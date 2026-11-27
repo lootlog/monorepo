@@ -74,6 +74,11 @@
       "loots": "Łupy",
       "ranking": "Ranking",
       "npcs": "Potwory"
+    },
+    "wrapped": {
+      "title": "Lootlog Wrapped {{year}}",
+      "description": "Rok Waszego Lootloga w łupach, zabiciach i nagrodach dla najlepszych.",
+      "open": "Zobacz Wasz rok"
     }
   },
   "save": "Zapisz",

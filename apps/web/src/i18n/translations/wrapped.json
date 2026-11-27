@@ -277,5 +277,75 @@
       "roast": "Karta gotowa. Udostępnij ją, zanim ktoś z ekipy wrzuci swoją.",
       "roastPublic": "Taki był ten rok. Następny zapowiada się jeszcze lepiej."
     }
+  },
+  "guild": {
+    "fallbackName": "Wasz Lootlog",
+    "status": {
+      "loading": "Liczymy Wasz rok…",
+      "emptyHint": "Podsumowanie pojawi się, gdy Lootlog zbierze Wasze pierwsze łupy i zabicia.",
+      "forbidden": "To podsumowanie nie jest dla Ciebie",
+      "forbiddenHint": "Wrapped Lootloga zobaczą tylko członkowie, którzy mogą przeglądać jego łupy.",
+      "notFound": "Nie ma takiego Lootloga",
+      "notFoundHint": "Sprawdź adres albo wróć do swoich Lootlogów.",
+      "backToStats": "Wróć do statystyk"
+    },
+    "slides": {
+      "intro": {
+        "kicker": "Wrapped Lootloga",
+        "headline": "Wasz rok {{year}}"
+      },
+      "loots": {
+        "kicker": "Przez cały rok do Waszego Lootloga wpadło",
+        "roastMany": "Tyle legend, że kanał z łupami przewija się sam.",
+        "roastSome": "Legendy są. Każdą dałoby się jeszcze wymienić z nazwy.",
+        "roastNone": "Zero legend w całym Lootlogu. Przynajmniej nikt nikomu nie zazdrości."
+      },
+      "bestDay": {
+        "kicker": "Dzień, w którym gra kochała Was wszystkich",
+        "roastMany": "Tego dnia powiadomienia o łupach nie nadążały.",
+        "roastSome": "Ktoś wracał z legendą, reszta z gratulacjami przez zaciśnięte zęby."
+      },
+      "kills": {
+        "kicker": "Tyle potworów nie przeżyło spotkania z Wami",
+        "kickerSince": "Od {{month}}, bo od wtedy liczymy zabicia",
+        "roastHeavy": "Potwory na Waszych mapach żyją krócej niż Wasze przerwy na herbatę.",
+        "roastMedium": "Solidna zmiana. Ktoś te mapy musi czyścić, padło na Was."
+      },
+      "awards": {
+        "title": "Nagrody roku",
+        "word": "nagrody",
+        "kicker": "Kapituła Lootloga ogłasza",
+        "unit": "za rok {{year}}, bez prawa do odwołania",
+        "luckiest": "Farciarz roku",
+        "unluckiest": "Pechowiec roku",
+        "hardestWorker": "Pracuś",
+        "nightOwl": "Nocny marek",
+        "socialite": "Dusza towarzystwa",
+        "bestDuo": "Najlepszy duet",
+        "duoPartner": "w parze z",
+        "roastFull": "Gratulacje dla wyróżnionych. Reszta ma cały rok na poprawę.",
+        "roastFew": "Skromna gala, ale statuetki prawdziwe."
+      },
+      "standing": {
+        "title": "Na tle innych",
+        "word": "top",
+        "kicker": "Wasz Lootlog na tle pozostałych",
+        "headline": "Top {{percentile}}%",
+        "unit_one": "wśród {{count}} Lootloga pod względem łupów",
+        "unit_few": "wśród {{count}} Lootlogów pod względem łupów",
+        "unit_many": "wśród {{count}} Lootlogów pod względem łupów",
+        "unit_other": "wśród {{count}} Lootloga pod względem łupów",
+        "roastTop": "Z tej wysokości reszty prawie nie widać.",
+        "roastUpper": "Górna połowa tabeli. Wstydu nie ma, ale puchar stoi wyżej.",
+        "roastLower": "Jest kogo gonić. Za rok będzie tylko lepiej."
+      },
+      "finale": {
+        "title": "Wasz rok",
+        "word": "finał",
+        "kicker": "Rok {{year}} należał do",
+        "unit": "taki był Wasz rok w Lootlogu",
+        "roast": "Tyle na ten rok. Za rok bijecie własne rekordy."
+      }
+    }
   }
 }

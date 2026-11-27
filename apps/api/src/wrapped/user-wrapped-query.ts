@@ -6,6 +6,7 @@ import {
   gte,
   lt,
   sql,
+  type SQL,
   type SQLWrapper,
 } from "drizzle-orm";
 import { QueryBuilder, type AnyPgColumn } from "drizzle-orm/pg-core";
@@ -27,7 +28,7 @@ import {
 import { statsLocalTimeOfUtc } from "#src/kills/kill-stats-period";
 import { legend, strongestNpcRank } from "#src/loots/query/loot-stats-query";
 
-type WrappedDatabase = Pick<
+export type WrappedDatabase = Pick<
   typeof ApiDatabase.Service,
   "select" | "$with" | "with"
 >;
@@ -39,9 +40,16 @@ const LOCAL_HOUR = sql.raw(`'YYYY-MM-DD"T"HH24'`);
 const intArray = (values: readonly number[]) =>
   sql`${sql.param(values)}::int[]`;
 
-export const buildUserWrappedLootHoursQuery = (
+export type LootSelection = (lootId: SQLWrapper) => SQL;
+
+export const lootsWithIds =
+  (lootIds: readonly number[]): LootSelection =>
+  (lootId) =>
+    sql`${lootId} = ANY(${intArray(lootIds)})`;
+
+export const buildWrappedLootHoursQuery = (
   database: WrappedDatabase,
-  lootIds: readonly number[],
+  selected: LootSelection,
 ) => {
   const hour = sql<string>`to_char(date_trunc('hour', ${statsLocalTimeOfUtc(loot.createdAt)}), ${LOCAL_HOUR})`;
 
@@ -61,13 +69,13 @@ export const buildUserWrappedLootHoursQuery = (
     .from(lootItem)
     .innerJoin(loot, eq(loot.id, lootItem.lootId))
     .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
-    .where(sql`${lootItem.lootId} = ANY(${intArray(lootIds)})`)
+    .where(selected(lootItem.lootId))
     .groupBy(hour);
 };
 
-export const buildUserWrappedLegendsQuery = (
+export const buildWrappedLegendsQuery = (
   database: WrappedDatabase,
-  lootIds: readonly number[],
+  selected: LootSelection,
 ) => {
   const legendItems = database.$with("legend_items").as(
     database
@@ -79,7 +87,7 @@ export const buildUserWrappedLegendsQuery = (
       })
       .from(lootItem)
       .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
-      .where(and(sql`${lootItem.lootId} = ANY(${intArray(lootIds)})`, legend)),
+      .where(and(selected(lootItem.lootId), legend)),
   );
 
   const rankedNpcs = database.$with("ranked_npcs").as(

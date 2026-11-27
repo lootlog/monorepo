@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { WrappedSlideBody } from "../wrapped-slide-body";
-import { slideDensity } from "../wrapped-slides";
+import { slideDensity } from "../wrapped-slide";
 import { posterColors } from "../wrapped-styles";
 import { PosterHeadline } from "./poster-headline";
 import type { CssVariables, StyleSlideProps } from "./style-slide";

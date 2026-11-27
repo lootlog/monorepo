@@ -1,4 +1,4 @@
-import type { WrappedRarity } from "../wrapped-slides";
+import type { WrappedRarity } from "../wrapped-slide";
 import { createSeededRandom } from "./seeded-random";
 
 type Point = readonly [number, number];

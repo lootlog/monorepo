@@ -19,12 +19,15 @@ import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 import { prefetchRouteQuery } from "@/lib/router/route-prefetch";
 import { loadAuthenticatedTranslations } from "@/i18n/config";
 
-const FULLSCREEN_ROUTE_ID = "/_authenticated/@me/wrapped";
+const FULLSCREEN_ROUTE_IDS: ReadonlySet<string> = new Set([
+  "/_authenticated/@me/wrapped",
+  "/_authenticated/$guildId/wrapped",
+]);
 
 function AuthenticatedLayout() {
   const isFullscreen = useMatches({
     select: (matches) =>
-      matches.some((match) => match.routeId === FULLSCREEN_ROUTE_ID),
+      matches.some((match) => FULLSCREEN_ROUTE_IDS.has(match.routeId)),
   });
 
   return (

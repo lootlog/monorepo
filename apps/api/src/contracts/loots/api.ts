@@ -34,6 +34,8 @@ import {
   VoidLootDrawRequest,
 } from "./schemas.js";
 import {
+  GuildWrappedPath,
+  GuildWrappedResponse,
   UserWrappedPath,
   UserWrappedResponse,
   UserWrappedShareRequest,
@@ -130,6 +132,24 @@ export class LootsGroup extends HttpApiGroup.make("loots").add(
     .annotate(
       OpenApi.Description,
       "Revokes the share token. A later share issues a new one.",
+    ),
+  HttpApiEndpoint.get(
+    "LootsControllerGetGuildWrapped",
+    "/guilds/:guildId/wrapped/:year",
+    {
+      params: GuildWrappedPath,
+      success: GuildWrappedResponse,
+      error: [403, 404].map((status) =>
+        HttpErrorResponse.pipe(HttpApiSchema.status(status)),
+      ),
+    },
+  )
+    .middleware(BearerSecurityMiddleware)
+    .annotate(OpenApi.Identifier, "LootsController_getGuildWrapped")
+    .annotate(OpenApi.Summary, "Get the Organization year in review")
+    .annotate(
+      OpenApi.Description,
+      "Loots, kills and awards of one Organization for a calendar year in Europe/Warsaw, limited to the loots and kills the caller's roles may read; the result is stored per visibility and recomputed at most once a day while the year lasts. luckiest caught the most legends by loot share; unluckiest has the lowest share of caught legends among those who watched at least ten go to someone else. socialite met the most different accounts in loots with a heroic or legendary item. hardestWorker and nightOwl (22:00 to 05:00) are Members by kills; the other awards name characters. standing ranks the Organization by its loots among all Organizations and names none of them; it is null when fewer than ten have loots or the caller cannot read every loot of the Organization.",
     ),
   HttpApiEndpoint.get(
     "LootsControllerResolveLootItemByHid",

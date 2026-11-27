@@ -7,7 +7,7 @@ import { useWrappedEffects } from "./effects/use-wrapped-effects";
 import type { CssVariables } from "./styles/style-slide";
 import { STYLE_SLIDES } from "./styles/style-slides";
 import { WrappedProgress } from "./wrapped-progress";
-import type { WrappedSlide } from "./wrapped-slides";
+import type { WrappedSlide } from "./wrapped-slide";
 import { WrappedStyleSheet } from "./wrapped-style-sheet";
 import type { WrappedStyle } from "@lootlog/schema/wrapped";
 import { posterColors } from "./wrapped-styles";

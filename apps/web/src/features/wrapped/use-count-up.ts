@@ -1,7 +1,7 @@
 import { usePrefersReducedMotion } from "@lootlog/ui/hooks/use-prefers-reduced-motion";
 import { useEffect, useState } from "react";
 import { formatCount } from "./wrapped-format";
-import type { WrappedHeadline } from "./wrapped-slides";
+import type { WrappedHeadline } from "./wrapped-slide";
 
 const COUNT_UP_MS = 900;
 

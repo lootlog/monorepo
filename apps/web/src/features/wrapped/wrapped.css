@@ -343,7 +343,7 @@
     font-size: 19cqw;
   }
   .a .num[data-len="t"] {
-    font-size: 19cqw;
+    font-size: calc(19cqw * var(--fit, 1));
     line-height: 0.92;
     text-wrap: balance;
   }
@@ -494,7 +494,7 @@
     font-size: 13.5cqw;
   }
   .b .num[data-len="t"] {
-    font-size: 13cqw;
+    font-size: calc(13cqw * var(--fit, 1));
     line-height: 1.02;
     text-wrap: balance;
     padding: 2cqw 0;
@@ -716,7 +716,7 @@
     font-size: 11.5cqw;
   }
   .c .num[data-len="t"] {
-    font-size: 11.5cqw;
+    font-size: calc(11.5cqw * var(--fit, 1));
     line-height: 1;
     letter-spacing: -0.03em;
     white-space: normal;
@@ -976,7 +976,7 @@
     font-size: 13.5cqw;
   }
   .d .num[data-len="t"] {
-    font-size: 14.1cqw;
+    font-size: calc(14.1cqw * var(--fit, 1));
     line-height: 1;
   }
   .d .unit {
@@ -1072,6 +1072,9 @@
   }
   .d.dense .num[data-len="x"] {
     font-size: 13.5cqw;
+  }
+  .d.dense .num[data-len="t"] {
+    font-size: calc(17.9cqw * var(--fit, 1));
   }
   .w {
     --rc: var(--uniq);
@@ -1192,7 +1195,7 @@
     font-size: 11cqw;
   }
   .w .num[data-len="t"] {
-    font-size: 11cqw;
+    font-size: calc(11cqw * var(--fit, 1));
     line-height: 1.02;
     text-wrap: balance;
   }
@@ -1375,7 +1378,7 @@
   .f .num[data-len="t"] {
     display: block;
     text-align: center;
-    font-size: 13cqw;
+    font-size: calc(13cqw * var(--fit, 1));
     line-height: 0.95;
     color: #ffe9a8;
     text-wrap: balance;
@@ -1570,7 +1573,7 @@
     font-size: 11cqw;
   }
   .k .num[data-len="t"] {
-    font-size: 10cqw;
+    font-size: calc(10cqw * var(--fit, 1));
     text-wrap: balance;
   }
   .k .unit {
@@ -1626,7 +1629,7 @@
     font-size: 6.4cqw;
   }
   .k.dense .num[data-len="t"] {
-    font-size: 6cqw;
+    font-size: calc(6cqw * var(--fit, 1));
   }
   .k.dense .unit {
     font-size: 3.7cqw;
@@ -1635,7 +1638,7 @@
     width: 60cqw;
   }
   .k.fin .num[data-len="t"] {
-    font-size: 8.4cqw;
+    font-size: calc(8.4cqw * var(--fit, 1));
     max-width: 46cqw;
   }
   .g {
@@ -1700,7 +1703,10 @@
     font-size: 11.5cqw;
   }
   .g .num[data-len="t"] {
-    font-size: 10.5cqw;
+    max-width: 100%;
+    font-size: calc(10.5cqw * var(--fit, 1));
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .g .unit {
     font: 700 4.6cqw/1.2 var(--poster);

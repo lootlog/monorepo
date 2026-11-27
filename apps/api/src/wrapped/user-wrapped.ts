@@ -16,10 +16,11 @@ import {
 } from "#src/loots/query/user-loot-scopes";
 import {
   buildUserWrappedKillQueries,
-  buildUserWrappedLegendsQuery,
-  buildUserWrappedLootHoursQuery,
   buildUserWrappedOwnCharacterQuery,
   buildUserWrappedTeammatesQuery,
+  buildWrappedLegendsQuery,
+  buildWrappedLootHoursQuery,
+  lootsWithIds,
 } from "./user-wrapped-query.js";
 import {
   summarizeKillHours,
@@ -68,11 +69,11 @@ export const makeUserWrappedCompute = (
       [
         runLootStatsQuery(
           "wrapped.user-loot-hours",
-          buildUserWrappedLootHoursQuery(database, lootIds),
+          buildWrappedLootHoursQuery(database, lootsWithIds(lootIds)),
         ),
         runLootStatsQuery(
           "wrapped.user-legends",
-          buildUserWrappedLegendsQuery(database, lootIds),
+          buildWrappedLegendsQuery(database, lootsWithIds(lootIds)),
         ),
       ] as const,
       { concurrency: "unbounded" },

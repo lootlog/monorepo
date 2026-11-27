@@ -1,4 +1,5 @@
 import type {
+  GuildWrappedResponse,
   UserWrappedResponse,
   UserWrappedShareResponse,
 } from "#src/contracts/loots/wrapped-schemas";
@@ -205,6 +206,10 @@ export class RecordsData extends Context.Service<
       caller: AuthenticatedCaller,
       year: number,
     ) => DataEffect<UserWrappedResponse>;
+    readonly getGuildWrapped: (
+      caller: AuthorizedGuildCaller,
+      year: number,
+    ) => DataEffect<GuildWrappedResponse>;
     readonly shareUserWrapped: (
       caller: AuthenticatedCaller,
       year: number,

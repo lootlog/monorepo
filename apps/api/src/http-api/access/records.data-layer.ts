@@ -11,6 +11,7 @@ import type { LootSubmissionAcceptance } from "#src/loots/submission/loot-submis
 import type { LootStatsService } from "#src/loots/query/loot-stats.service";
 import type { makeUserLootStats } from "#src/loots/query/user-loot-stats";
 import type { UserWrappedOperations } from "#src/wrapped/user-wrapped-operations";
+import type { GuildWrapped } from "#src/wrapped/guild-wrapped";
 import type { LootsOperations } from "#src/loots/loots.operations";
 import {
   LootResponse,
@@ -46,6 +47,7 @@ export interface RecordsServices {
   readonly lootStats: LootStatsService;
   readonly userLootStats: ReturnType<typeof makeUserLootStats>;
   readonly userWrapped: UserWrappedOperations;
+  readonly guildWrapped: GuildWrapped;
   readonly lootSubmissionAcceptance: LootSubmissionAcceptance;
   readonly lootAllocation: LootAllocationOperations;
   readonly recordNpcSpawnPositions: (
@@ -237,6 +239,16 @@ export const recordsDataLayer = (services: RecordsServices) =>
       lootOperation(
         "LootsController_getUserWrapped",
         services.userWrapped.get(caller, year),
+      ),
+    getGuildWrapped: (caller, year) =>
+      lootOperation(
+        "LootsController_getGuildWrapped",
+        services.guildWrapped(
+          caller.guild.id,
+          year,
+          caller.accessPolicy,
+          caller.roles,
+        ),
       ),
     shareUserWrapped: (caller, year, style) =>
       lootOperation(

@@ -1,4 +1,4 @@
-import type { WrappedRarity } from "../wrapped-slides";
+import type { WrappedRarity } from "../wrapped-slide";
 import type { WrappedStyle } from "@lootlog/schema/wrapped";
 import {
   advanceParticle,

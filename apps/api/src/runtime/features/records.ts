@@ -7,6 +7,7 @@ import { makeUserLootStats } from "#src/loots/query/user-loot-stats";
 import { makeUserWrappedCompute } from "#src/wrapped/user-wrapped";
 import { makeUserWrappedOperations } from "#src/wrapped/user-wrapped-operations";
 import { makeWrappedSections } from "#src/wrapped/wrapped-sections";
+import { makeGuildWrapped } from "#src/wrapped/guild-wrapped";
 import { ApiRuntimeConfig } from "#src/runtime/infrastructure/api-runtime-config";
 import { makeGuildKillActivityPublisher } from "#src/kills/guild-kill-activity";
 import { ApiDatabase } from "#src/database/drizzle/database";
@@ -171,6 +172,7 @@ export const recordsServicesLive = Layer.effect(
       layer: recordsDataLayer({
         userFeed: makeUserFeed(database),
         userLootStats: makeUserLootStats(database),
+        guildWrapped: makeGuildWrapped(database, redis),
         userWrapped: makeUserWrappedOperations(
           database,
           makeUserWrappedCompute(database, wrappedSections),

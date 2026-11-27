@@ -3772,6 +3772,67 @@ paths:
                 $ref: "#/components/schemas/HttpErrorResponse"
       description: Revokes the share token. A later share issues a new one.
       summary: Stop sharing the personal year in review
+  /guilds/{guildId}/wrapped/{year}:
+    get:
+      tags:
+        - loots
+      operationId: LootsController_getGuildWrapped
+      parameters:
+        - name: guildId
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: year
+          in: path
+          schema:
+            type: number
+          required: true
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: GuildWrappedResponseDto_Output
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuildWrappedResponseDto_Output"
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: Loots, kills and awards of one Organization for a calendar year in Europe/Warsaw, limited to the loots and kills the caller's roles may read; the result is stored per visibility and recomputed at most once a day while the year lasts. luckiest caught the most legends by loot share; unluckiest has the lowest share of caught legends among those who watched at least ten go to someone else. socialite met the most different accounts in loots with a heroic or legendary item. hardestWorker and nightOwl (22:00 to 05:00) are Members by kills; the other awards name characters. standing ranks the Organization by its loots among all Organizations and names none of them; it is null when fewer than ten have loots or the caller cannot read every loot of the Organization.
+      summary: Get the Organization year in review
   /guilds/{guildId}/loots/items/resolve:
     get:
       tags:
@@ -28772,6 +28833,348 @@ components:
         - rarity
         - lvl
         - prof
+      additionalProperties: false
+    GuildWrappedResponseDto_Output:
+      type: object
+      properties:
+        year:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        loots:
+          type: object
+          properties:
+            total:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            unique:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            heroic:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            legends:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            bestDay:
+              nullable: true
+              type: object
+              properties:
+                date:
+                  type: string
+                legends:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+                heroic:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - date
+                - legends
+                - heroic
+              additionalProperties: false
+            bestMonth:
+              nullable: true
+              type: object
+              properties:
+                month:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+                legends:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+                heroic:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - month
+                - legends
+                - heroic
+              additionalProperties: false
+            firstLegend:
+              nullable: true
+              type: object
+              properties:
+                itemName:
+                  type: string
+                itemIcon:
+                  type: string
+                npcName:
+                  nullable: true
+                  type: string
+                world:
+                  type: string
+                droppedAt:
+                  type: string
+                  format: date-time
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+              required:
+                - itemName
+                - itemIcon
+                - npcName
+                - world
+                - droppedAt
+              additionalProperties: false
+            luckyNpc:
+              nullable: true
+              type: object
+              properties:
+                name:
+                  type: string
+                icon:
+                  nullable: true
+                  type: string
+                world:
+                  type: string
+                legends:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - name
+                - icon
+                - world
+                - legends
+              additionalProperties: false
+            luckyMap:
+              nullable: true
+              type: object
+              properties:
+                name:
+                  type: string
+                legends:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - name
+                - legends
+              additionalProperties: false
+          required:
+            - total
+            - unique
+            - heroic
+            - legends
+            - bestDay
+            - bestMonth
+            - firstLegend
+            - luckyNpc
+            - luckyMap
+          additionalProperties: false
+        kills:
+          type: object
+          properties:
+            trackedSince:
+              nullable: true
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+            total:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            byType:
+              type: array
+              items:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - COMMON
+                      - ELITE
+                      - ELITE2
+                      - ELITE3
+                      - HERO
+                      - EVENT_HERO
+                      - COLOSSUS
+                      - TITAN
+                      - HERO_TRACKER
+                      - NPC
+                  kills:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                required:
+                  - type
+                  - kills
+                additionalProperties: false
+            months:
+              type: array
+              items:
+                type: object
+                properties:
+                  month:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                  kills:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                required:
+                  - month
+                  - kills
+                additionalProperties: false
+            recordDay:
+              nullable: true
+              type: object
+              properties:
+                date:
+                  type: string
+                kills:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - date
+                - kills
+              additionalProperties: false
+          required:
+            - trackedSince
+            - total
+            - byType
+            - months
+            - recordDay
+          additionalProperties: false
+        awards:
+          type: object
+          properties:
+            luckiest:
+              nullable: true
+              type: object
+              properties:
+                name:
+                  type: string
+                legends:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - name
+                - legends
+              additionalProperties: false
+            unluckiest:
+              nullable: true
+              type: object
+              properties:
+                name:
+                  type: string
+                missed:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+                caught:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - name
+                - missed
+                - caught
+              additionalProperties: false
+            hardestWorker:
+              nullable: true
+              type: object
+              properties:
+                name:
+                  type: string
+                kills:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - name
+                - kills
+              additionalProperties: false
+            nightOwl:
+              nullable: true
+              type: object
+              properties:
+                name:
+                  type: string
+                kills:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - name
+                - kills
+              additionalProperties: false
+            socialite:
+              nullable: true
+              type: object
+              properties:
+                name:
+                  type: string
+                teammates:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - name
+                - teammates
+              additionalProperties: false
+            bestDuo:
+              nullable: true
+              type: object
+              properties:
+                names:
+                  type: array
+                  items:
+                    type: string
+                legends:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - names
+                - legends
+              additionalProperties: false
+          required:
+            - luckiest
+            - unluckiest
+            - hardestWorker
+            - nightOwl
+            - socialite
+            - bestDuo
+          additionalProperties: false
+        standing:
+          nullable: true
+          type: object
+          properties:
+            percentile:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            organizations:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+          required:
+            - percentile
+            - organizations
+          additionalProperties: false
+        computedAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+      required:
+        - year
+        - loots
+        - kills
+        - awards
+        - standing
+        - computedAt
       additionalProperties: false
     UserWrappedShareResponseDto_Output:
       type: object

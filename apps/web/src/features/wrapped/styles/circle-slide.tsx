@@ -1,6 +1,6 @@
 import { WrappedNumber } from "../wrapped-number";
 import { WrappedSlideBody } from "../wrapped-slide-body";
-import { slideDensity } from "../wrapped-slides";
+import { slideDensity } from "../wrapped-slide";
 import { buildRuneRings } from "./rune-rings";
 import type { CssVariables, StyleSlideProps } from "./style-slide";
 

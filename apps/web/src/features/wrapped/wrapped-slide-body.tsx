@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { CssVariables } from "./styles/style-slide";
 import { formatCount, formatHour } from "./wrapped-format";
-import type { WrappedSlide } from "./wrapped-slides";
+import type { WrappedSlide } from "./wrapped-slide";
 
 const HOUR_MARKS = [0, 6, 12, 18, 23];
 

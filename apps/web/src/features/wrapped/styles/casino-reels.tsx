@@ -1,4 +1,4 @@
-import { headlineLength, type WrappedHeadline } from "../wrapped-slides";
+import { headlineLength, type WrappedHeadline } from "../wrapped-slide";
 import type { CssVariables } from "./style-slide";
 
 const SPINS = 20;

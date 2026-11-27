@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { WrappedSlide } from "../wrapped-slides";
+import type { WrappedSlide } from "../wrapped-slide";
 
 export type StyleSlideProps = {
   slide: WrappedSlide;

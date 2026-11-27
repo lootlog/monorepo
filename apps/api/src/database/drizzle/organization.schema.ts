@@ -424,3 +424,29 @@ export const organizationOperatorAuditTable = pgTable(
       .onUpdate("cascade"),
   ],
 );
+
+export const guildWrappedTable = pgTable(
+  "GuildWrapped",
+  {
+    guildId: text("guildId")
+      .notNull()
+      .references(() => guildTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    year: integer("year").notNull(),
+    visibilityKey: text("visibilityKey").notNull(),
+    payload: jsonb("payload").notNull(),
+    computedAt: timestamp("computedAt", {
+      mode: "date",
+      precision: 3,
+      withTimezone: true,
+    }).notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.guildId, table.year, table.visibilityKey],
+      name: "GuildWrapped_pkey",
+    }),
+  ],
+);

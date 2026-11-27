@@ -28,6 +28,7 @@ import { Route as AuthenticatedGuildIdReservationsRouteImport } from './routes/_
 import { Route as AuthenticatedGuildIdSettingsRouteImport } from './routes/_authenticated/$guildId/settings'
 import { Route as AuthenticatedGuildIdStatsRouteImport } from './routes/_authenticated/$guildId/stats'
 import { Route as AuthenticatedGuildIdTimersRouteImport } from './routes/_authenticated/$guildId/timers'
+import { Route as AuthenticatedGuildIdWrappedRouteImport } from './routes/_authenticated/$guildId/wrapped'
 import { Route as AuthenticatedAtmeIndexRouteImport } from './routes/_authenticated/@me/index'
 import { Route as AuthenticatedAtmeBattlePanelRouteImport } from './routes/_authenticated/@me/battle-panel'
 import { Route as AuthenticatedAtmeKillsRouteImport } from './routes/_authenticated/@me/kills'
@@ -203,6 +204,12 @@ const AuthenticatedGuildIdTimersRoute =
   AuthenticatedGuildIdTimersRouteImport.update({
     id: '/timers',
     path: '/timers',
+    getParentRoute: () => AuthenticatedGuildIdRoute,
+  } as any)
+const AuthenticatedGuildIdWrappedRoute =
+  AuthenticatedGuildIdWrappedRouteImport.update({
+    id: '/wrapped',
+    path: '/wrapped',
     getParentRoute: () => AuthenticatedGuildIdRoute,
   } as any)
 const AuthenticatedAtmeIndexRoute = AuthenticatedAtmeIndexRouteImport.update({
@@ -651,6 +658,7 @@ export interface FileRoutesByFullPath {
   '/$guildId/settings': typeof AuthenticatedGuildIdSettingsRouteWithChildren
   '/$guildId/stats': typeof AuthenticatedGuildIdStatsRouteWithChildren
   '/$guildId/timers': typeof AuthenticatedGuildIdTimersRoute
+  '/$guildId/wrapped': typeof AuthenticatedGuildIdWrappedRoute
   '/@me/battle-panel': typeof AuthenticatedAtmeBattlePanelRouteWithChildren
   '/@me/kills': typeof AuthenticatedAtmeKillsRoute
   '/@me/notifications': typeof AuthenticatedAtmeNotificationsRoute
@@ -736,6 +744,7 @@ export interface FileRoutesByTo {
   '/$guildId/events': typeof AuthenticatedGuildIdEventsRoute
   '/$guildId/hero-sightings': typeof AuthenticatedGuildIdHeroSightingsRoute
   '/$guildId/timers': typeof AuthenticatedGuildIdTimersRoute
+  '/$guildId/wrapped': typeof AuthenticatedGuildIdWrappedRoute
   '/@me/kills': typeof AuthenticatedAtmeKillsRoute
   '/@me/notifications': typeof AuthenticatedAtmeNotificationsRoute
   '/@me/reservations': typeof AuthenticatedAtmeReservationsRoute
@@ -824,6 +833,7 @@ export interface FileRoutesById {
   '/_authenticated/$guildId/settings': typeof AuthenticatedGuildIdSettingsRouteWithChildren
   '/_authenticated/$guildId/stats': typeof AuthenticatedGuildIdStatsRouteWithChildren
   '/_authenticated/$guildId/timers': typeof AuthenticatedGuildIdTimersRoute
+  '/_authenticated/$guildId/wrapped': typeof AuthenticatedGuildIdWrappedRoute
   '/_authenticated/@me/battle-panel': typeof AuthenticatedAtmeBattlePanelRouteWithChildren
   '/_authenticated/@me/kills': typeof AuthenticatedAtmeKillsRoute
   '/_authenticated/@me/notifications': typeof AuthenticatedAtmeNotificationsRoute
@@ -918,6 +928,7 @@ export interface FileRouteTypes {
     | '/$guildId/settings'
     | '/$guildId/stats'
     | '/$guildId/timers'
+    | '/$guildId/wrapped'
     | '/@me/battle-panel'
     | '/@me/kills'
     | '/@me/notifications'
@@ -1003,6 +1014,7 @@ export interface FileRouteTypes {
     | '/$guildId/events'
     | '/$guildId/hero-sightings'
     | '/$guildId/timers'
+    | '/$guildId/wrapped'
     | '/@me/kills'
     | '/@me/notifications'
     | '/@me/reservations'
@@ -1090,6 +1102,7 @@ export interface FileRouteTypes {
     | '/_authenticated/$guildId/settings'
     | '/_authenticated/$guildId/stats'
     | '/_authenticated/$guildId/timers'
+    | '/_authenticated/$guildId/wrapped'
     | '/_authenticated/@me/battle-panel'
     | '/_authenticated/@me/kills'
     | '/_authenticated/@me/notifications'
@@ -1306,6 +1319,13 @@ declare module '@tanstack/react-router' {
       path: '/timers'
       fullPath: '/$guildId/timers'
       preLoaderRoute: typeof AuthenticatedGuildIdTimersRouteImport
+      parentRoute: typeof AuthenticatedGuildIdRoute
+    }
+    '/_authenticated/$guildId/wrapped': {
+      id: '/_authenticated/$guildId/wrapped'
+      path: '/wrapped'
+      fullPath: '/$guildId/wrapped'
+      preLoaderRoute: typeof AuthenticatedGuildIdWrappedRouteImport
       parentRoute: typeof AuthenticatedGuildIdRoute
     }
     '/_authenticated/@me/': {
@@ -2012,6 +2032,7 @@ interface AuthenticatedGuildIdRouteChildren {
   AuthenticatedGuildIdSettingsRoute: typeof AuthenticatedGuildIdSettingsRouteWithChildren
   AuthenticatedGuildIdStatsRoute: typeof AuthenticatedGuildIdStatsRouteWithChildren
   AuthenticatedGuildIdTimersRoute: typeof AuthenticatedGuildIdTimersRoute
+  AuthenticatedGuildIdWrappedRoute: typeof AuthenticatedGuildIdWrappedRoute
   AuthenticatedGuildIdIndexRoute: typeof AuthenticatedGuildIdIndexRoute
   AuthenticatedGuildIdBingoBoardIdRoute: typeof AuthenticatedGuildIdBingoBoardIdRoute
   AuthenticatedGuildIdEventsEventIdRoute: typeof AuthenticatedGuildIdEventsEventIdRouteWithChildren
@@ -2033,6 +2054,7 @@ const AuthenticatedGuildIdRouteChildren: AuthenticatedGuildIdRouteChildren = {
     AuthenticatedGuildIdSettingsRouteWithChildren,
   AuthenticatedGuildIdStatsRoute: AuthenticatedGuildIdStatsRouteWithChildren,
   AuthenticatedGuildIdTimersRoute: AuthenticatedGuildIdTimersRoute,
+  AuthenticatedGuildIdWrappedRoute: AuthenticatedGuildIdWrappedRoute,
   AuthenticatedGuildIdIndexRoute: AuthenticatedGuildIdIndexRoute,
   AuthenticatedGuildIdBingoBoardIdRoute: AuthenticatedGuildIdBingoBoardIdRoute,
   AuthenticatedGuildIdEventsEventIdRoute:

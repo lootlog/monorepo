@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { StatsComputedAt } from "@/components/common/stats-computed-at";
 import { LootOverviewCards } from "@/components/common/loot-stats/loot-overview-cards";
+import { GuildWrappedEntry } from "./components/guild-wrapped-entry";
 import { LootStatsFilterBar } from "./components/loot-stats-filter-bar";
 import { LootTopContributors } from "./components/loot-top-contributors";
 import { LootTopItems } from "./components/loot-top-items";
@@ -81,6 +82,7 @@ export const LootStats = () => {
         />
         <LootTopItems data={data?.topItems} isLoading={isLoading} />
       </StatsSectionColumns>
+      {guildId && <GuildWrappedEntry guildId={guildId} />}
     </div>
   );
 };

@@ -9813,6 +9813,307 @@ export type NullableLootItemResponseDtoOutput = {
 /**
  * @nullable
  */
+export type GuildWrappedResponseDtoOutputLootsBestDay = {
+  date: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  heroic: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputLootsBestMonth = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  month: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  heroic: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputLootsFirstLegend = {
+  itemName: string;
+  itemIcon: string;
+  /** @nullable */
+  npcName: string | null;
+  world: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
+} | null;
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputLootsLuckyNpc = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputLootsLuckyMap = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+export type GuildWrappedResponseDtoOutputLoots = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  total: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  unique: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  heroic: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+  /** @nullable */
+  bestDay: GuildWrappedResponseDtoOutputLootsBestDay;
+  /** @nullable */
+  bestMonth: GuildWrappedResponseDtoOutputLootsBestMonth;
+  /** @nullable */
+  firstLegend: GuildWrappedResponseDtoOutputLootsFirstLegend;
+  /** @nullable */
+  luckyNpc: GuildWrappedResponseDtoOutputLootsLuckyNpc;
+  /** @nullable */
+  luckyMap: GuildWrappedResponseDtoOutputLootsLuckyMap;
+};
+
+export type GuildWrappedResponseDtoOutputKillsByTypeItemType = typeof GuildWrappedResponseDtoOutputKillsByTypeItemType[keyof typeof GuildWrappedResponseDtoOutputKillsByTypeItemType];
+
+
+export const GuildWrappedResponseDtoOutputKillsByTypeItemType = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export type GuildWrappedResponseDtoOutputKillsByTypeItem = {
+  type: GuildWrappedResponseDtoOutputKillsByTypeItemType;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+};
+
+export type GuildWrappedResponseDtoOutputKillsMonthsItem = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  month: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+};
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputKillsRecordDay = {
+  date: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+} | null;
+
+export type GuildWrappedResponseDtoOutputKills = {
+  /**
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+     */
+  trackedSince: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  total: number;
+  byType: GuildWrappedResponseDtoOutputKillsByTypeItem[];
+  months: GuildWrappedResponseDtoOutputKillsMonthsItem[];
+  /** @nullable */
+  recordDay: GuildWrappedResponseDtoOutputKillsRecordDay;
+};
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputAwardsLuckiest = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputAwardsUnluckiest = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  missed: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  caught: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputAwardsHardestWorker = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputAwardsNightOwl = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputAwardsSocialite = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  teammates: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputAwardsBestDuo = {
+  names: string[];
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+export type GuildWrappedResponseDtoOutputAwards = {
+  /** @nullable */
+  luckiest: GuildWrappedResponseDtoOutputAwardsLuckiest;
+  /** @nullable */
+  unluckiest: GuildWrappedResponseDtoOutputAwardsUnluckiest;
+  /** @nullable */
+  hardestWorker: GuildWrappedResponseDtoOutputAwardsHardestWorker;
+  /** @nullable */
+  nightOwl: GuildWrappedResponseDtoOutputAwardsNightOwl;
+  /** @nullable */
+  socialite: GuildWrappedResponseDtoOutputAwardsSocialite;
+  /** @nullable */
+  bestDuo: GuildWrappedResponseDtoOutputAwardsBestDuo;
+};
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputStanding = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  percentile: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  organizations: number;
+} | null;
+
+export interface GuildWrappedResponseDtoOutput {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  year: number;
+  loots: GuildWrappedResponseDtoOutputLoots;
+  kills: GuildWrappedResponseDtoOutputKills;
+  awards: GuildWrappedResponseDtoOutputAwards;
+  /** @nullable */
+  standing: GuildWrappedResponseDtoOutputStanding;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  computedAt: string;
+}
+
+/**
+ * @nullable
+ */
 export type UserWrappedShareResponseDtoOutputStyle = typeof UserWrappedShareResponseDtoOutputStyle[keyof typeof UserWrappedShareResponseDtoOutputStyle] | null;
 
 
@@ -13906,6 +14207,10 @@ export type LootsControllerShareUserWrappedPathParameters = {
  }
 export type LootsControllerUnshareUserWrappedPathParameters = {
  year: number,
+ }
+export type LootsControllerGetGuildWrappedPathParameters = {
+ guildId: string,
+    year: number,
  }
 export type LootsControllerResolveLootItemByHidPathParameters = {
  guildId: string,
@@ -22341,6 +22646,150 @@ export const useLootsControllerUnshareUserWrapped = <TError = ErrorType<RequestV
       > => {
       return useMutation(getLootsControllerUnshareUserWrappedMutationOptions(options), queryClient);
     }
+
+export const getLootsControllerGetGuildWrappedUrl = ({ guildId, year }: LootsControllerGetGuildWrappedPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/wrapped/${year}`
+}
+
+/**
+ * Loots, kills and awards of one Organization for a calendar year in Europe/Warsaw, limited to the loots and kills the caller's roles may read; the result is stored per visibility and recomputed at most once a day while the year lasts. luckiest caught the most legends by loot share; unluckiest has the lowest share of caught legends among those who watched at least ten go to someone else. socialite met the most different accounts in loots with a heroic or legendary item. hardestWorker and nightOwl (22:00 to 05:00) are Members by kills; the other awards name characters. standing ranks the Organization by its loots among all Organizations and names none of them; it is null when fewer than ten have loots or the caller cannot read every loot of the Organization.
+ * @summary Get the Organization year in review
+ */
+export const lootsControllerGetGuildWrapped = async ({ guildId, year }: LootsControllerGetGuildWrappedPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildWrappedResponseDtoOutput> => {
+
+  return mainFetch<GuildWrappedResponseDtoOutput>(getLootsControllerGetGuildWrappedUrl({ guildId, year }),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getLootsControllerGetGuildWrappedQueryKey = ({ guildId, year }: LootsControllerGetGuildWrappedPathParameters,) => {
+    return [
+    `/guilds/${guildId}/wrapped/${year}`
+    ] as const;
+    }
+
+
+export const getLootsControllerGetGuildWrappedQueryOptions = <TData = Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ guildId, year }: LootsControllerGetGuildWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getLootsControllerGetGuildWrappedQueryKey({ guildId, year });
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>> = ({ signal }) => lootsControllerGetGuildWrapped({ guildId, year }, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && year !== null && year !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type LootsControllerGetGuildWrappedQueryResult = NonNullable<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>>
+export type LootsControllerGetGuildWrappedQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+
+
+export function useLootsControllerGetGuildWrapped<TData = Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: LootsControllerGetGuildWrappedPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>,
+          TError,
+          Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useLootsControllerGetGuildWrapped<TData = Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: LootsControllerGetGuildWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>,
+          TError,
+          Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useLootsControllerGetGuildWrapped<TData = Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: LootsControllerGetGuildWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the Organization year in review
+ */
+
+export function useLootsControllerGetGuildWrapped<TData = Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ { guildId, year }: LootsControllerGetGuildWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getLootsControllerGetGuildWrappedQueryOptions({ guildId, year },options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Get the Organization year in review
+ */
+export const prefetchLootsControllerGetGuildWrappedQuery = async <TData = Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient, { guildId, year }: LootsControllerGetGuildWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getLootsControllerGetGuildWrappedQueryOptions({ guildId, year },options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useLootsControllerGetGuildWrapped} query
+ */
+export const invalidateLootsControllerGetGuildWrapped = async (
+ queryClient: QueryClient, { guildId, year }: LootsControllerGetGuildWrappedPathParameters, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getLootsControllerGetGuildWrappedQueryKey({ guildId, year }) }, options);
+
+  return queryClient;
+}
+
+/**
+ * @summary Get the Organization year in review
+ */
+export const useSetLootsControllerGetGuildWrappedQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId, year }: LootsControllerGetGuildWrappedPathParameters,updater: Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>> | undefined | ((old: Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>> | undefined) => Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>>({ exact: $exactMatch, queryKey: getLootsControllerGetGuildWrappedQueryKey({ guildId, year }) }, updater);
+  };
+}
+
+/**
+ * @summary Get the Organization year in review
+ */
+export const useGetLootsControllerGetGuildWrappedQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId, year }: LootsControllerGetGuildWrappedPathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>>(getLootsControllerGetGuildWrappedQueryKey({ guildId, year }));
+}
+
+
 
 export const getLootsControllerResolveLootItemByHidUrl = ({ guildId }: LootsControllerResolveLootItemByHidPathParameters,
     params: LootsControllerResolveLootItemByHidParams,) => {

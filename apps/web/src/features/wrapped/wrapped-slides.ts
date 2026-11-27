@@ -3,118 +3,42 @@ import {
   pickWrappedArchetype,
   pickWrappedDayPart,
 } from "@lootlog/domain/wrapped";
-import { compact, orderBy, upperFirst } from "es-toolkit";
+import { compact, upperFirst } from "es-toolkit";
 import type { TFunction } from "i18next";
 import { formatDuration } from "@/utils/date/format-duration";
 import {
   formatCompactCount,
   formatCount,
   formatDayMonth,
-  formatHour,
-  formatIsoWeekday,
-  formatMonth,
-  formatMonthGenitive,
   formatShortDate,
-  formatWeekdayOfDate,
-  localDateOfInstant,
-  partialYearStartMonth,
 } from "./wrapped-format";
+import {
+  bestDayUnit,
+  countHeadline,
+  kickerSince,
+  luckRows,
+  MAX_ROWS,
+  rarityRows,
+  recordDayRow,
+  textHeadline,
+  tier,
+  titleHeadline,
+  topBars,
+  type WrappedRow,
+  type WrappedSlide,
+} from "./wrapped-slide";
 
 export type WrappedStats = Pick<
   PublicWrappedResponseDtoOutput,
   "year" | "character" | "loots" | "kills" | "people" | "pvp" | "online"
 >;
 
-export type WrappedRarity = "uniq" | "hero" | "leg";
-
-type WrappedSlideId =
-  | "intro"
-  | "loots"
-  | "bestDay"
-  | "unlucky"
-  | "kills"
-  | "online"
-  | "people"
-  | "pvp"
-  | "finale";
-
-type WrappedRow = {
-  label: string;
-  value: string;
-  rarity?: WrappedRarity;
-};
-
-type WrappedBar = { label: string; value: number };
-
-export type WrappedHeadline = {
-  text: string;
-  count: number | null;
-  isTitle: boolean;
-};
-
-export type WrappedSlide = {
-  id: WrappedSlideId;
-  title: string;
-  word: string;
-  rarity: WrappedRarity;
-  kicker: string;
-  headline: WrappedHeadline;
-  unit: string;
-  rows: WrappedRow[];
-  bars: WrappedBar[];
-  hours: number[];
-  roast: string;
-};
-
 export type WrappedAudience = {
   isOwner: boolean;
   fallbackName: string | null;
 };
 
-const MAX_ROWS = 4;
-
-const MAX_TYPE_BARS = 5;
-
 const MAX_CREW_BARS = 10;
-
-const countHeadline = (count: number): WrappedHeadline => ({
-  text: formatCount(count),
-  count,
-  isTitle: false,
-});
-
-const textHeadline = (text: string): WrappedHeadline => ({
-  text,
-  count: null,
-  isTitle: false,
-});
-
-const titleHeadline = (text: string): WrappedHeadline => ({
-  text,
-  count: null,
-  isTitle: true,
-});
-
-const tier = <Value>(
-  amount: number,
-  tiers: ReadonlyArray<readonly [number, Value]>,
-  fallback: Value,
-) => tiers.find(([minimum]) => amount >= minimum)?.[1] ?? fallback;
-
-const kickerSince = (
-  t: TFunction,
-  slide: "unlucky" | "kills" | "online",
-  trackedSince: string | null,
-  year: number,
-) => {
-  const month = partialYearStartMonth(trackedSince, year);
-
-  return month === null
-    ? t(`wrapped.slides.${slide}.kicker`)
-    : t(`wrapped.slides.${slide}.kickerSince`, {
-        month: formatMonthGenitive(month),
-      });
-};
 
 const introSlide = (
   stats: WrappedStats,
@@ -167,23 +91,7 @@ const lootsSlide = (
     kicker: t("wrapped.slides.loots.kicker"),
     headline: countHeadline(loots.total),
     unit: t("wrapped.slides.loots.unit", { count: loots.total }),
-    rows: [
-      {
-        label: t("wrapped.slides.loots.unique"),
-        value: formatCount(loots.unique),
-        rarity: "uniq",
-      },
-      {
-        label: t("wrapped.slides.loots.heroic"),
-        value: formatCount(loots.heroic),
-        rarity: "hero",
-      },
-      {
-        label: t("wrapped.slides.loots.legends"),
-        value: formatCount(loots.legends),
-        rarity: "leg",
-      },
-    ],
+    rows: rarityRows(loots, t),
     bars: [],
     hours: [],
     roast: t(
@@ -197,61 +105,6 @@ const lootsSlide = (
       ),
     ),
   };
-};
-
-const luckRows = ({ loots }: WrappedStats, t: TFunction): WrappedRow[] =>
-  compact([
-    loots.doubleHit && {
-      label: t(
-        loots.doubleHit.seconds === 0
-          ? "wrapped.slides.bestDay.doubleHitSameFight"
-          : "wrapped.slides.bestDay.doubleHit",
-      ),
-      value:
-        loots.doubleHit.seconds === 0
-          ? t("wrapped.slides.bestDay.sameFight")
-          : formatDuration(loots.doubleHit.seconds, "human"),
-    },
-    loots.firstLegend && {
-      label: t("wrapped.slides.bestDay.firstLegend", {
-        date: formatDayMonth(localDateOfInstant(loots.firstLegend.droppedAt)),
-      }),
-      value: loots.firstLegend.itemName,
-    },
-    loots.luckyNpc && {
-      label: t("wrapped.slides.bestDay.luckyNpc"),
-      value: loots.luckyNpc.name,
-    },
-    loots.luckyHour && {
-      label: t("wrapped.slides.bestDay.luckyHour"),
-      value: formatHour(loots.luckyHour.hour),
-    },
-    loots.luckyWeekday && {
-      label: t("wrapped.slides.bestDay.luckyWeekday"),
-      value: formatIsoWeekday(loots.luckyWeekday.weekday),
-    },
-    loots.bestMonth && {
-      label: t("wrapped.slides.bestDay.bestMonth"),
-      value: formatMonth(loots.bestMonth.month),
-    },
-    loots.luckyMap && {
-      label: t("wrapped.slides.bestDay.luckyMap"),
-      value: loots.luckyMap.name,
-    },
-  ]).slice(0, MAX_ROWS);
-
-const bestDayLoots = (
-  day: { legends: number; heroic: number },
-  t: TFunction,
-) => {
-  const legends = t("wrapped.count.legends", { count: day.legends });
-  const heroics = t("wrapped.count.heroics", { count: day.heroic });
-
-  if (day.legends > 0 && day.heroic > 0) {
-    return t("wrapped.slides.bestDay.both", { legends, heroics });
-  }
-
-  return day.legends > 0 ? legends : heroics;
 };
 
 const bestDaySlide = (
@@ -269,11 +122,8 @@ const bestDaySlide = (
     rarity: "leg",
     kicker: t("wrapped.slides.bestDay.kicker"),
     headline: textHeadline(formatShortDate(day.date)),
-    unit: t("wrapped.slides.bestDay.unit", {
-      weekday: formatWeekdayOfDate(day.date),
-      loots: bestDayLoots(day, t),
-    }),
-    rows: luckRows(stats, t),
+    unit: bestDayUnit(day, t),
+    rows: luckRows(stats.loots, t),
     bars: [],
     hours: [],
     roast: t(
@@ -302,7 +152,7 @@ const unluckySlide = (
     title: t("wrapped.slides.unlucky.title"),
     word: t("wrapped.slides.unlucky.word"),
     rarity: "hero",
-    kicker: kickerSince(t, "unlucky", kills.trackedSince, year),
+    kicker: kickerSince(t, "wrapped.slides.unlucky", kills.trackedSince, year),
     headline: countHeadline(npc.kills),
     unit: t("wrapped.slides.unlucky.unit", {
       count: npc.kills,
@@ -339,12 +189,7 @@ const unluckySlide = (
 
 const killRows = ({ kills }: WrappedStats, t: TFunction): WrappedRow[] =>
   compact([
-    kills.recordDay && {
-      label: t("wrapped.slides.kills.recordDay", {
-        date: formatDayMonth(kills.recordDay.date),
-      }),
-      value: formatCount(kills.recordDay.kills),
-    },
+    kills.recordDay && recordDayRow(kills.recordDay, t),
     kills.recordHour && {
       label: t("wrapped.slides.kills.recordHour"),
       value: formatCount(kills.recordHour.kills),
@@ -373,20 +218,21 @@ const killsSlide = (stats: WrappedStats, t: TFunction): WrappedSlide | null => {
     title: t("wrapped.slides.kills.title"),
     word: t("wrapped.slides.kills.word"),
     rarity: "leg",
-    kicker: kickerSince(t, "kills", kills.trackedSince, stats.year),
+    kicker: kickerSince(
+      t,
+      "wrapped.slides.kills",
+      kills.trackedSince,
+      stats.year,
+    ),
     headline: countHeadline(kills.total),
     unit: t("wrapped.slides.kills.unit", { count: kills.total }),
     rows: killRows(stats, t),
-    bars: orderBy(
-      kills.byType.filter((entry) => entry.kills > 0),
-      [(entry) => entry.kills],
-      ["desc"],
-    )
-      .slice(0, MAX_TYPE_BARS)
-      .map((entry) => ({
+    bars: topBars(
+      kills.byType.map((entry) => ({
         label: t(`npcType.${entry.type}`),
         value: entry.kills,
       })),
+    ),
     hours: [],
     roast: t(
       tier(
@@ -429,7 +275,7 @@ const onlineSlide = (
     title: t("wrapped.slides.online.title"),
     word: t("wrapped.slides.online.word"),
     rarity: "uniq",
-    kicker: kickerSince(t, "online", online.trackedSince, year),
+    kicker: kickerSince(t, "wrapped.slides.online", online.trackedSince, year),
     headline: countHeadline(hours),
     unit: onlineUnit(hours, t),
     rows: compact([
@@ -558,16 +404,12 @@ const pvpSlide = ({ pvp }: WrappedStats, t: TFunction): WrappedSlide | null => {
         ? t("wrapped.slides.pvp.unitStreak", { count: pvp.longestWinStreak })
         : t("wrapped.slides.pvp.unit"),
     rows: pvpRows(pvp, t),
-    bars: orderBy(
-      pvp.legendaryBonuses.filter((entry) => entry.count > 0),
-      [(entry) => entry.count],
-      ["desc"],
-    )
-      .slice(0, MAX_TYPE_BARS)
-      .map((entry) => ({
+    bars: topBars(
+      pvp.legendaryBonuses.map((entry) => ({
         label: t(`wrapped.bonuses.${entry.bonus}`),
         value: entry.count,
       })),
+    ),
     hours: [],
     roast: t(pvpRoast(pvp)),
   };
@@ -649,25 +491,4 @@ export const buildWrappedSlides = (
         ...chapters,
         finaleSlide(stats, t, audience),
       ];
-};
-
-export const headlineLength = (headline: WrappedHeadline) => {
-  if (headline.isTitle) return "t";
-
-  if (headline.text.length <= 3) return "s";
-
-  if (headline.text.length <= 5) return "m";
-
-  return headline.text.length <= 7 ? "l" : "x";
-};
-
-export const slideDensity = (slide: WrappedSlide) => {
-  if (slide.id === "finale") return " dense fin";
-
-  const isDense =
-    slide.bars.length > 6 ||
-    (slide.bars.length > 0 && slide.rows.length > 2) ||
-    slide.hours.length > 0;
-
-  return isDense ? " dense" : "";
 };

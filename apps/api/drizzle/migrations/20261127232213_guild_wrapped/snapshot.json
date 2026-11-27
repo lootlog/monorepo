@@ -1,0 +1,159 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "b488c111-bb1f-4809-a9a4-e109148e8d1b",
+  "prevIds": ["3b079658-89b4-4dd6-8442-90696eafbadf"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "GuildWrapped"],
+      "writes": [
+        "s|tbl|public.GuildWrapped",
+        "n|tbl|public.GuildWrapped",
+        "e|tbl|public.GuildWrapped",
+        "n|rel|public.GuildWrapped",
+        "n|type|public.GuildWrapped",
+        "n|rel|public.GuildWrapped_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "GuildWrapped"],
+      "writes": [
+        "s|fk|public.GuildWrapped.GuildWrapped_guildId_Guild_id_fkey",
+        "n|fk|public.GuildWrapped.GuildWrapped_guildId_Guild_id_fkey",
+        "e|fk|public.GuildWrapped.GuildWrapped_guildId_Guild_id_fkey",
+        "n|con|public.GuildWrapped.GuildWrapped_guildId_Guild_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.GuildWrapped",
+        "n|sch|public",
+        "n|tbl|public.Guild",
+        "n|sch|public",
+        "n|col|public.GuildWrapped.guildId",
+        "n|col|public.Guild.id",
+        "e|uniqueness|public.Guild.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "GuildWrapped",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "GuildWrapped",
+        "name": "guildId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "GuildWrapped",
+        "name": "year",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "GuildWrapped",
+        "name": "visibilityKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "GuildWrapped",
+        "name": "payload",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "GuildWrapped",
+        "name": "computedAt",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "GuildWrapped",
+        "name": "GuildWrapped_guildId_Guild_id_fkey",
+        "nameExplicit": false,
+        "columns": ["guildId"],
+        "schemaTo": "public",
+        "tableTo": "Guild",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "GuildWrapped",
+        "name": "GuildWrapped_pkey",
+        "columns": ["guildId", "year", "visibilityKey"],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

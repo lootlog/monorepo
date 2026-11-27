@@ -58,6 +58,15 @@ const getUserWrapped = Effect.fn("loots.getUserWrapped")(function* (
   return yield* data((service) => service.getUserWrapped(caller, year));
 });
 
+const getGuildWrapped = Effect.fn("loots.getGuildWrapped")(function* (
+  guildId: string | undefined,
+  year: number,
+) {
+  const caller = yield* requireGuild(guildId, Capability.LOOTLOG_LOOTS_READ);
+
+  return yield* data((service) => service.getGuildWrapped(caller, year));
+});
+
 const shareUserWrapped = Effect.fn("loots.shareUserWrapped")(function* (
   year: number,
   style: WrappedStyle,
@@ -288,6 +297,11 @@ export const LootsHandlers = HttpApiBuilder.group(
       )
       .handle("LootsControllerGetUserWrapped", ({ params }) =>
         toRecordsHttpResponse(getUserWrapped(params.year)),
+      )
+      .handle("LootsControllerGetGuildWrapped", ({ params }) =>
+        toRecordsHttpResponse(
+          getGuildWrapped(optionalPathString(params.guildId), params.year),
+        ),
       )
       .handle("LootsControllerShareUserWrapped", ({ params, payload }) =>
         toRecordsHttpResponse(shareUserWrapped(params.year, payload.style)),

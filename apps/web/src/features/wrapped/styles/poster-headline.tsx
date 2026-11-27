@@ -1,4 +1,8 @@
-import { headlineLength, type WrappedHeadline } from "../wrapped-slides";
+import {
+  headlineFit,
+  headlineLength,
+  type WrappedHeadline,
+} from "../wrapped-slide";
 import type { CssVariables } from "./style-slide";
 
 const letterStyle = (position: number): CssVariables => ({ "--i": position });
@@ -11,9 +15,10 @@ const wordOffsets = (words: readonly string[]) =>
 export const PosterHeadline = ({ headline }: { headline: WrappedHeadline }) => {
   const words = headline.isTitle ? headline.text.split(" ") : [headline.text];
   const offsets = wordOffsets(words);
+  const fit: CssVariables = { "--fit": headlineFit(headline) };
 
   return (
-    <div className="num" data-len={headlineLength(headline)}>
+    <div className="num" data-len={headlineLength(headline)} style={fit}>
       <span className="sr">{headline.text}</span>
       <span aria-hidden="true">
         {words.map((word, wordIndex) => (

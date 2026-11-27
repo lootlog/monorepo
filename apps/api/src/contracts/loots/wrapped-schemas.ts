@@ -179,3 +179,62 @@ export const PublicWrappedResponse = Schema.Struct({
   ...UserWrappedPayload.fields,
   style: WrappedStoredStyle,
 }).annotate({ identifier: "PublicWrappedResponseDto_Output" });
+
+export type GuildWrappedPath = typeof GuildWrappedPath.Type;
+
+export const GuildWrappedPath = Schema.Struct({
+  guildId: Schema.String,
+  year: UserWrappedPath.fields.year,
+});
+
+const Named = Schema.Struct({ name: Schema.String });
+
+export type GuildWrappedPayload = typeof GuildWrappedPayload.Type;
+
+export const GuildWrappedPayload = Schema.Struct({
+  year: Count,
+  loots: Schema.Struct({
+    total: Count,
+    unique: Count,
+    heroic: Count,
+    legends: Count,
+    bestDay: WrappedLoots.fields.bestDay,
+    bestMonth: WrappedLoots.fields.bestMonth,
+    firstLegend: WrappedLoots.fields.firstLegend,
+    luckyNpc: WrappedLoots.fields.luckyNpc,
+    luckyMap: WrappedLoots.fields.luckyMap,
+  }),
+  kills: Schema.Struct({
+    trackedSince: Schema.NullOr(DateTimeString),
+    total: Count,
+    byType: WrappedKills.fields.byType,
+    months: WrappedKills.fields.months,
+    recordDay: WrappedKills.fields.recordDay,
+  }),
+  awards: Schema.Struct({
+    luckiest: Schema.NullOr(Schema.Struct({ ...Named.fields, legends: Count })),
+    unluckiest: Schema.NullOr(
+      Schema.Struct({ ...Named.fields, missed: Count, caught: Count }),
+    ),
+    hardestWorker: Schema.NullOr(
+      Schema.Struct({ ...Named.fields, kills: Count }),
+    ),
+    nightOwl: Schema.NullOr(Schema.Struct({ ...Named.fields, kills: Count })),
+    socialite: Schema.NullOr(
+      Schema.Struct({ ...Named.fields, teammates: Count }),
+    ),
+    bestDuo: Schema.NullOr(
+      Schema.Struct({ names: Schema.Array(Schema.String), legends: Count }),
+    ),
+  }),
+  standing: Schema.NullOr(
+    Schema.Struct({ percentile: Count, organizations: Count }),
+  ),
+});
+
+export type GuildWrappedResponse = typeof GuildWrappedResponse.Type;
+
+export const GuildWrappedResponse = Schema.Struct({
+  ...GuildWrappedPayload.fields,
+  computedAt: DateTimeString,
+}).annotate({ identifier: "GuildWrappedResponseDto_Output" });
