@@ -29,7 +29,7 @@ export const wrappedHeadlineFigures = (
       ? [
           {
             label: "PvP",
-            value: `${formatWrappedCount(source.pvp.wins)}:${formatWrappedCount(source.pvp.losses)}`,
+            value: `${source.pvp.wins}:${source.pvp.losses}`,
           },
         ]
       : []),

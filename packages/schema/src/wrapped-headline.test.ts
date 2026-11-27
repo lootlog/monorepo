@@ -13,7 +13,7 @@ describe("wrappedHeadlineFigures", () => {
     expect(wrappedHeadlineFigures(year)).toEqual([
       { label: "Łupy", value: "12 843" },
       { label: "Legendy", value: "37" },
-      { label: "PvP", value: "1 284:97" },
+      { label: "PvP", value: "1284:97" },
       { label: "Godziny", value: "1 021" },
     ]);
   });

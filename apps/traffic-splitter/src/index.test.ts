@@ -547,7 +547,7 @@ describe("traffic splitter", () => {
         '<meta property="og:title" content="Lootlog Wrapped 2026 – &lt;Merkey&gt;" />',
       );
       expect(html).toContain(
-        '<meta property="og:description" content="Łupy: 12\u00a0843 · Legendy: 37 · PvP: 1\u00a0284:97 · Godziny: 1\u00a0021" />',
+        '<meta property="og:description" content="Łupy: 12\u00a0843 · Legendy: 37 · PvP: 1284:97 · Godziny: 1\u00a0021" />',
       );
       expect(html).toContain(
         `<meta property="og:image" content="${environment.API_ORIGIN}/public/wrapped/${token}/card.png" />`,
