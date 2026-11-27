@@ -5,6 +5,7 @@ import { DashboardLiveFeed } from "./feed/dashboard-live-feed";
 import { DashboardRecentBattles } from "./components/dashboard-recent-battles";
 import { DashboardActivity } from "./components/dashboard-activity";
 import { DashboardToday } from "./components/dashboard-today";
+import { DashboardWrapped } from "./components/dashboard-wrapped";
 import { DashboardOnboarding } from "./onboarding/dashboard-onboarding";
 import { DashboardColumns } from "./dashboard-columns";
 
@@ -22,6 +23,7 @@ export const Dashboard = () => {
           reservations={<MyReservationsCard />}
           aside={
             <>
+              <DashboardWrapped />
               <DashboardRecentBattles />
               <DashboardActivity />
             </>

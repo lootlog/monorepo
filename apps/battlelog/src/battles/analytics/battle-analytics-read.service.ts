@@ -3,6 +3,7 @@ import {
   asc,
   desc,
   eq,
+  getColumns,
   gte,
   inArray,
   isNotNull,
@@ -80,6 +81,26 @@ const snapshotColumns = {
   critWoundDamageTaken: battleWarriors.critWoundDamageTaken,
 };
 
+const duelTotalColumns = {
+  damageDealt: battleWarriors.damageDealt,
+  criticalHits: battleWarriors.criticalHits,
+  evasions: battleWarriors.evasions,
+  blocks: battleWarriors.blocks,
+  verycrit: battleWarriors.legbonVerycrit,
+  curse: battleWarriors.legbonCurse,
+  lastheal: battleWarriors.legbonLastheal,
+  holytouch: battleWarriors.legbonHolytouch,
+  glare: battleWarriors.legbonGlare,
+  cleanse: battleWarriors.legbonCleanse,
+  anguish: battleWarriors.legbonAnguish,
+};
+
+const wonBy = (user: { team: SQLWrapper }) =>
+  sql<boolean>`not ${battles.hasFlee} and ${user.team} = ${battles.winningTeam}`;
+
+const lostBy = (user: { team: SQLWrapper }) =>
+  sql<boolean>`not ${battles.hasFlee} and ${user.team} <> ${battles.winningTeam} and ${user.team} = ${battles.losingTeam}`;
+
 export const makeBattleAnalyticsRead = (
   db: Pick<DrizzleDatabase, "select">,
   queryModule: BattleAnalyticsQuery,
@@ -110,6 +131,7 @@ export const makeBattleAnalyticsRead = (
         originalId: battleWarriorFilters.originalId,
         team: battleWarriorFilters.team,
         ph: battleWarriorFilters.ph,
+        lvl: battleWarriorFilters.lvl,
       })
       .from(battleWarriorFilters)
       .where(
@@ -125,6 +147,7 @@ export const makeBattleAnalyticsRead = (
     const opponent = db
       .select({
         originalId: battleWarriorFilters.originalId,
+        name: battleWarriorFilters.name,
         lvl: battleWarriorFilters.lvl,
       })
       .from(battleWarriorFilters)
@@ -547,14 +570,8 @@ export const makeBattleAnalyticsRead = (
         rating: battles.rating,
         pointsGained: battles.pointsGained,
         ratingDelta: battles.ratingDelta,
-        isWin:
-          sql<boolean>`not ${battles.hasFlee} and ${user.team} = ${battles.winningTeam}`.as(
-            "is_win",
-          ),
-        isLoss:
-          sql<boolean>`not ${battles.hasFlee} and ${user.team} <> ${battles.winningTeam} and ${user.team} = ${battles.losingTeam}`.as(
-            "is_loss",
-          ),
+        isWin: wonBy(user).as("is_win"),
+        isLoss: lostBy(user).as("is_loss"),
         startsSeason:
           sql<number>`case when ${battles.createdAt} - lag(${battles.createdAt}) over (order by ${battles.id}) > interval '14 days' then 1 else 0 end`.as(
             "starts_season",
@@ -709,7 +726,45 @@ export const makeBattleAnalyticsRead = (
     }));
   });
 
+  const getDuels = (
+    userId: string,
+    range: Required<Pick<BattleStatisticsQuery, "startDate" | "endDate">>,
+    characterIds: string[],
+  ) => {
+    const { user, opponent, where } = source(userId, range, characterIds);
+
+    const totals = db
+      .select(duelTotalColumns)
+      .from(battleWarriors)
+      .where(
+        and(
+          eq(battleWarriors.battleId, battles.id),
+          eq(battleWarriors.originalId, user.originalId),
+        ),
+      )
+      .as("duel_totals");
+
+    return db
+      .select({
+        fled: battles.hasFlee,
+        won: wonBy(user),
+        lost: lostBy(user),
+        level: user.lvl,
+        opponentId: opponent.originalId,
+        opponentName: opponent.name,
+        opponentLevel: opponent.lvl,
+        totals: getColumns(totals),
+      })
+      .from(battles)
+      .innerJoinLateral(user, sql`true`)
+      .leftJoinLateral(opponent, sql`true`)
+      .innerJoinLateral(totals, sql`true`)
+      .where(where)
+      .orderBy(asc(battles.id));
+  };
+
   return {
+    getDuels,
     getDuration,
     getStreak,
     getPhGrowth,

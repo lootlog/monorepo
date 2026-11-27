@@ -10,7 +10,7 @@ import type { LootAllocationOperations } from "#src/loots/allocation/loot-alloca
 import type { LootSubmissionAcceptance } from "#src/loots/submission/loot-submission-acceptance.service";
 import type { LootStatsService } from "#src/loots/query/loot-stats.service";
 import type { makeUserLootStats } from "#src/loots/query/user-loot-stats";
-import type { makeUserWrapped } from "#src/wrapped/user-wrapped";
+import type { UserWrappedOperations } from "#src/wrapped/user-wrapped-operations";
 import type { LootsOperations } from "#src/loots/loots.operations";
 import {
   LootResponse,
@@ -45,7 +45,7 @@ export interface RecordsServices {
   readonly loots: LootsOperations;
   readonly lootStats: LootStatsService;
   readonly userLootStats: ReturnType<typeof makeUserLootStats>;
-  readonly userWrapped: ReturnType<typeof makeUserWrapped>;
+  readonly userWrapped: UserWrappedOperations;
   readonly lootSubmissionAcceptance: LootSubmissionAcceptance;
   readonly lootAllocation: LootAllocationOperations;
   readonly recordNpcSpawnPositions: (
@@ -236,7 +236,17 @@ export const recordsDataLayer = (services: RecordsServices) =>
     getUserWrapped: (caller, year) =>
       lootOperation(
         "LootsController_getUserWrapped",
-        services.userWrapped(caller.discordId, year),
+        services.userWrapped.get(caller, year),
+      ),
+    shareUserWrapped: (caller, year, style) =>
+      lootOperation(
+        "LootsController_shareUserWrapped",
+        services.userWrapped.share(caller, year, style),
+      ),
+    unshareUserWrapped: (caller, year) =>
+      lootOperation(
+        "LootsController_unshareUserWrapped",
+        services.userWrapped.unshare(caller, year),
       ),
     resolveLootItem: (caller, query) =>
       lootOperation(

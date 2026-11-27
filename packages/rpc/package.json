@@ -14,7 +14,9 @@
     "./auth": "./src/auth.ts",
     "./gateway": "./src/gateway.ts",
     "./catalog": "./src/catalog.ts",
-    "./discord-bot": "./src/discord-bot.ts"
+    "./discord-bot": "./src/discord-bot.ts",
+    "./battlelog": "./src/battlelog.ts",
+    "./activity": "./src/activity.ts"
   },
   "scripts": {
     "lint": "oxlint src test && effect-tsgo diagnostics --project tsconfig.json --severity error,warning --strict",

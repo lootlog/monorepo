@@ -17,6 +17,13 @@
     "doctor": "react-doctor ."
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "5.3.0",
+    "@fontsource-variable/big-shoulders-display": "5.3.0",
+    "@fontsource-variable/cinzel": "5.3.0",
+    "@fontsource-variable/fraunces": "5.3.0",
+    "@fontsource-variable/unbounded": "5.3.0",
+    "@fontsource/jersey-15": "5.3.0",
+    "@fontsource/marcellus": "5.3.0",
     "@hookform/resolvers": "catalog:",
     "@lexical/code": "catalog:",
     "@lexical/code-prism": "catalog:",

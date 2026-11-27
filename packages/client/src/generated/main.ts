@@ -1909,6 +1909,623 @@ export interface GuildDocumentListResponseDto {
   limit: GuildDocumentListResponseDtoLimit;
 }
 
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputCharacter = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsBestDay = {
+  date: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  heroic: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsBestMonth = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  month: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  heroic: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsLuckyWeekday = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  weekday: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsLuckyHour = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  hour: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsFirstLegend = {
+  itemName: string;
+  itemIcon: string;
+  /** @nullable */
+  npcName: string | null;
+  world: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsLastLegend = {
+  itemName: string;
+  itemIcon: string;
+  /** @nullable */
+  npcName: string | null;
+  world: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
+} | null;
+
+export type PublicWrappedResponseDtoOutputLootsDoubleHitFirst = {
+  itemName: string;
+  itemIcon: string;
+  /** @nullable */
+  npcName: string | null;
+  world: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
+};
+
+export type PublicWrappedResponseDtoOutputLootsDoubleHitSecond = {
+  itemName: string;
+  itemIcon: string;
+  /** @nullable */
+  npcName: string | null;
+  world: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
+};
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsDoubleHit = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  seconds: number;
+  first: PublicWrappedResponseDtoOutputLootsDoubleHitFirst;
+  second: PublicWrappedResponseDtoOutputLootsDoubleHitSecond;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsLongestDrought = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  days: number;
+  from: string;
+  to: string;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsLuckyNpc = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsLuckyMap = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsTopTaker = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+export type PublicWrappedResponseDtoOutputLoots = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  total: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  unique: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  heroic: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+  /** @nullable */
+  bestDay: PublicWrappedResponseDtoOutputLootsBestDay;
+  /** @nullable */
+  bestMonth: PublicWrappedResponseDtoOutputLootsBestMonth;
+  /** @nullable */
+  luckyWeekday: PublicWrappedResponseDtoOutputLootsLuckyWeekday;
+  /** @nullable */
+  luckyHour: PublicWrappedResponseDtoOutputLootsLuckyHour;
+  /** @nullable */
+  firstLegend: PublicWrappedResponseDtoOutputLootsFirstLegend;
+  /** @nullable */
+  lastLegend: PublicWrappedResponseDtoOutputLootsLastLegend;
+  /** @nullable */
+  doubleHit: PublicWrappedResponseDtoOutputLootsDoubleHit;
+  /** @nullable */
+  longestDrought: PublicWrappedResponseDtoOutputLootsLongestDrought;
+  /** @nullable */
+  luckyNpc: PublicWrappedResponseDtoOutputLootsLuckyNpc;
+  /** @nullable */
+  luckyMap: PublicWrappedResponseDtoOutputLootsLuckyMap;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legendsCaught: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legendsToOthers: number;
+  /** @nullable */
+  topTaker: PublicWrappedResponseDtoOutputLootsTopTaker;
+};
+
+export type PublicWrappedResponseDtoOutputKillsByTypeItemType = typeof PublicWrappedResponseDtoOutputKillsByTypeItemType[keyof typeof PublicWrappedResponseDtoOutputKillsByTypeItemType];
+
+
+export const PublicWrappedResponseDtoOutputKillsByTypeItemType = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export type PublicWrappedResponseDtoOutputKillsByTypeItem = {
+  type: PublicWrappedResponseDtoOutputKillsByTypeItemType;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+};
+
+export type PublicWrappedResponseDtoOutputKillsMonthsItem = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  month: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+};
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputKillsRecordDay = {
+  date: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputKillsRecordHour = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  start: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputKillsUnluckiestNpc = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+} | null;
+
+export type PublicWrappedResponseDtoOutputKillsCharactersItem = {
+  world: string;
+  characterId: string;
+  /** @nullable */
+  name: string | null;
+  /** @nullable */
+  icon: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+};
+
+export type PublicWrappedResponseDtoOutputKills = {
+  /**
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+     */
+  trackedSince: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  total: number;
+  byType: PublicWrappedResponseDtoOutputKillsByTypeItem[];
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  distinctNpcs: number;
+  months: PublicWrappedResponseDtoOutputKillsMonthsItem[];
+  /** @nullable */
+  recordDay: PublicWrappedResponseDtoOutputKillsRecordDay;
+  /** @nullable */
+  recordHour: PublicWrappedResponseDtoOutputKillsRecordHour;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  longestMarathonHours: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  longestDayStreak: number;
+  /** @nullable */
+  unluckiestNpc: PublicWrappedResponseDtoOutputKillsUnluckiestNpc;
+  characters: PublicWrappedResponseDtoOutputKillsCharactersItem[];
+};
+
+export type PublicWrappedResponseDtoOutputPeopleCrewItem = {
+  name: string;
+  /** @nullable */
+  profession: string | null;
+  /** @nullable */
+  icon: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  loots: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+};
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputPeopleBestDuo = {
+  name: string;
+  /** @nullable */
+  profession: string | null;
+  /** @nullable */
+  icon: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  loots: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+export type PublicWrappedResponseDtoOutputPeople = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  distinct: number;
+  crew: PublicWrappedResponseDtoOutputPeopleCrewItem[];
+  /** @nullable */
+  bestDuo: PublicWrappedResponseDtoOutputPeopleBestDuo;
+};
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputStyle = typeof PublicWrappedResponseDtoOutputStyle[keyof typeof PublicWrappedResponseDtoOutputStyle] | null;
+
+
+export const PublicWrappedResponseDtoOutputStyle = {
+  forge: 'forge',
+  card: 'card',
+  poster: 'poster',
+  item: 'item',
+  glass: 'glass',
+  casino: 'casino',
+  stars: 'stars',
+  circle: 'circle',
+} as const;
+
+export type WrappedPvpDtoLegendaryBonusesItemBonus = typeof WrappedPvpDtoLegendaryBonusesItemBonus[keyof typeof WrappedPvpDtoLegendaryBonusesItemBonus];
+
+
+export const WrappedPvpDtoLegendaryBonusesItemBonus = {
+  verycrit: 'verycrit',
+  curse: 'curse',
+  lastheal: 'lastheal',
+  holytouch: 'holytouch',
+  glare: 'glare',
+  cleanse: 'cleanse',
+  anguish: 'anguish',
+} as const;
+
+/**
+ * @nullable
+ */
+export type WrappedPvpDtoNemesis = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  losses: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type WrappedPvpDtoFavouriteVictim = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  wins: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type WrappedPvpDtoGiantSlain = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  levelGap: number;
+} | null;
+
+export type WrappedPvpDtoLegendaryBonusesItem = {
+  bonus: WrappedPvpDtoLegendaryBonusesItemBonus;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  count: number;
+};
+
+export interface WrappedPvpDto {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  battles: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  wins: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  losses: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  longestWinStreak: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  damageDealt: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  criticalHits: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  evasions: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  blocks: number;
+  /** @nullable */
+  nemesis: WrappedPvpDtoNemesis;
+  /** @nullable */
+  favouriteVictim: WrappedPvpDtoFavouriteVictim;
+  /** @nullable */
+  giantSlain: WrappedPvpDtoGiantSlain;
+  legendaryBonuses: WrappedPvpDtoLegendaryBonusesItem[];
+}
+
+export type WrappedOnlineDtoWorldsItem = {
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  minutes: number;
+};
+
+export interface WrappedOnlineDto {
+  /**
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+     */
+  trackedSince: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  minutes: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  activeDays: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  longestDayStreak: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  longestSessionMinutes: number;
+  /** @nullable */
+  latestLogout: string | null;
+  /**
+     * @items.minimum 0
+     * @items.maximum 9007199254740991
+     */
+  minutesByHour: number[];
+  /**
+     * @items.minimum 0
+     * @items.maximum 9007199254740991
+     */
+  minutesByWeekday: number[];
+  worlds: WrappedOnlineDtoWorldsItem[];
+}
+
+export interface PublicWrappedResponseDtoOutput {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  year: number;
+  /** @nullable */
+  character: PublicWrappedResponseDtoOutputCharacter;
+  loots: PublicWrappedResponseDtoOutputLoots;
+  kills: PublicWrappedResponseDtoOutputKills;
+  people: PublicWrappedResponseDtoOutputPeople;
+  pvp: WrappedPvpDto | null;
+  online: WrappedOnlineDto | null;
+  /** @nullable */
+  style: PublicWrappedResponseDtoOutputStyle;
+}
+
 export interface RefreshStatsCardResponseDtoOutput {
   nextRefreshAt: string;
 }
@@ -9196,6 +9813,58 @@ export type NullableLootItemResponseDtoOutput = {
 /**
  * @nullable
  */
+export type UserWrappedShareResponseDtoOutputStyle = typeof UserWrappedShareResponseDtoOutputStyle[keyof typeof UserWrappedShareResponseDtoOutputStyle] | null;
+
+
+export const UserWrappedShareResponseDtoOutputStyle = {
+  forge: 'forge',
+  card: 'card',
+  poster: 'poster',
+  item: 'item',
+  glass: 'glass',
+  casino: 'casino',
+  stars: 'stars',
+  circle: 'circle',
+} as const;
+
+export interface UserWrappedShareResponseDtoOutput {
+  /** @nullable */
+  style: UserWrappedShareResponseDtoOutputStyle;
+  /** @nullable */
+  shareToken: string | null;
+}
+
+export type UserWrappedShareRequestDtoStyle = typeof UserWrappedShareRequestDtoStyle[keyof typeof UserWrappedShareRequestDtoStyle];
+
+
+export const UserWrappedShareRequestDtoStyle = {
+  forge: 'forge',
+  card: 'card',
+  poster: 'poster',
+  item: 'item',
+  glass: 'glass',
+  casino: 'casino',
+  stars: 'stars',
+  circle: 'circle',
+} as const;
+
+export interface UserWrappedShareRequestDto {
+  style: UserWrappedShareRequestDtoStyle;
+}
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputCharacter = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+} | null;
+
+/**
+ * @nullable
+ */
 export type UserWrappedResponseDtoOutputLootsBestDay = {
   date: string;
   /**
@@ -9608,15 +10277,42 @@ export type UserWrappedResponseDtoOutputPeople = {
   bestDuo: UserWrappedResponseDtoOutputPeopleBestDuo;
 };
 
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputStyle = typeof UserWrappedResponseDtoOutputStyle[keyof typeof UserWrappedResponseDtoOutputStyle] | null;
+
+
+export const UserWrappedResponseDtoOutputStyle = {
+  forge: 'forge',
+  card: 'card',
+  poster: 'poster',
+  item: 'item',
+  glass: 'glass',
+  casino: 'casino',
+  stars: 'stars',
+  circle: 'circle',
+} as const;
+
 export interface UserWrappedResponseDtoOutput {
   /**
      * @minimum 0
      * @maximum 9007199254740991
      */
   year: number;
+  /** @nullable */
+  character: UserWrappedResponseDtoOutputCharacter;
   loots: UserWrappedResponseDtoOutputLoots;
   kills: UserWrappedResponseDtoOutputKills;
   people: UserWrappedResponseDtoOutputPeople;
+  pvp: WrappedPvpDto | null;
+  online: WrappedOnlineDto | null;
+  /** @nullable */
+  style: UserWrappedResponseDtoOutputStyle;
+  /** @nullable */
+  shareToken: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  computedAt: string;
 }
 
 export type UserLootStatsResponseDtoOutputOverview = {
@@ -13205,6 +13901,12 @@ export const LootsControllerGetUserLootStatsDays = {
 export type LootsControllerGetUserWrappedPathParameters = {
  year: number,
  }
+export type LootsControllerShareUserWrappedPathParameters = {
+ year: number,
+ }
+export type LootsControllerUnshareUserWrappedPathParameters = {
+ year: number,
+ }
 export type LootsControllerResolveLootItemByHidPathParameters = {
  guildId: string,
  }
@@ -14165,6 +14867,12 @@ export type AuthenticatedGuildStatsCardControllerRefreshStatsCardPathParameters 
  }
 export type PublicGuildStatsCardControllerGetStatsCardPathParameters = {
  guildId: string,
+ }
+export type PublicWrappedControllerGetSharedWrappedPathParameters = {
+ token: string,
+ }
+export type PublicWrappedControllerGetSharedWrappedCardPathParameters = {
+ token: string,
  }
 export type DocsControllerGetDocumentsPathParameters = {
  guildId: string,
@@ -21334,7 +22042,7 @@ export const getLootsControllerGetUserWrappedUrl = ({ year }: LootsControllerGet
 }
 
 /**
- * Loots, kills and teammates of the authenticated user for one calendar year in Europe/Warsaw. Loots are those of fights that a character registered by the user took part in, each counted once however many Organizations recorded it, limited to loots their Organizations let them read. legends leave out blessings, upgrades and consumables. legendsCaught and legendsToOthers follow the loot share; a legend without a known receiver counts in neither. Kills cover the tracked NPC types since kill history began, so trackedSince may be later than the start of the year. Teammates are other accounts met in those loots. Days, months, weekdays and hours are local to Europe/Warsaw.
+ * Loots, kills, teammates, PvP and online time of the authenticated user for one calendar year in Europe/Warsaw. The result is stored: it is recomputed at most once a day while the year lasts and stays fixed once computed after the year ended. pvp and online are null when the user has none or their service did not answer. Loots are those of fights that a character registered by the user took part in, each counted once however many Organizations recorded it, limited to loots their Organizations let them read. legends leave out blessings, upgrades and consumables. legendsCaught and legendsToOthers follow the loot share; a legend without a known receiver counts in neither. Kills cover the tracked NPC types since kill history began, so trackedSince may be later than the start of the year. Teammates are other accounts met in those loots. Days, months, weekdays and hours are local to Europe/Warsaw.
  * @summary Get the personal year in review
  */
 export const lootsControllerGetUserWrapped = async ({ year }: LootsControllerGetUserWrappedPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<UserWrappedResponseDtoOutput> => {
@@ -21468,6 +22176,171 @@ export const useGetLootsControllerGetUserWrappedQueryData = () => {
 }
 
 
+
+export const getLootsControllerShareUserWrappedUrl = ({ year }: LootsControllerShareUserWrappedPathParameters,) => {
+
+
+
+
+  return `/users/@me/wrapped/${year}/share`
+}
+
+/**
+ * Saves the chosen style and returns the share token. The token stays the same on repeated calls; anyone holding it can read the year in review.
+ * @summary Share the personal year in review
+ */
+export const lootsControllerShareUserWrapped = async ({ year }: LootsControllerShareUserWrappedPathParameters,
+    userWrappedShareRequestDto: UserWrappedShareRequestDto, options?: Parameters<typeof mainFetch>[1]): Promise<UserWrappedShareResponseDtoOutput> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return mainFetch<UserWrappedShareResponseDtoOutput>(getLootsControllerShareUserWrappedUrl({ year }),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(userWrappedShareRequestDto)
+  }
+);}
+
+
+
+
+
+export const getLootsControllerShareUserWrappedMutationKey = () => ['lootsControllerShareUserWrapped'] as const;
+
+export const getLootsControllerShareUserWrappedMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lootsControllerShareUserWrapped>>, TError,LootsControllerShareUserWrappedMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof lootsControllerShareUserWrapped>>, TError,LootsControllerShareUserWrappedMutationVariables, TContext> => {
+
+const mutationKey = getLootsControllerShareUserWrappedMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof lootsControllerShareUserWrapped>>, LootsControllerShareUserWrappedMutationVariables> = (props) => {
+          const {pathParams,data} = props ?? {};
+
+          return  lootsControllerShareUserWrapped(pathParams,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LootsControllerShareUserWrappedMutationResult = NonNullable<Awaited<ReturnType<typeof lootsControllerShareUserWrapped>>>
+    export type LootsControllerShareUserWrappedMutationBody = BodyType<UserWrappedShareRequestDto>
+    export type LootsControllerShareUserWrappedMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type LootsControllerShareUserWrappedMutationVariables = {pathParams: LootsControllerShareUserWrappedPathParameters;data: BodyType<UserWrappedShareRequestDto>}
+
+    /**
+ * @summary Share the personal year in review
+ */
+export const useLootsControllerShareUserWrapped = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lootsControllerShareUserWrapped>>, TError,LootsControllerShareUserWrappedMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof lootsControllerShareUserWrapped>>,
+        TError,
+        LootsControllerShareUserWrappedMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLootsControllerShareUserWrappedMutationOptions(options), queryClient);
+    }
+
+export const getLootsControllerUnshareUserWrappedUrl = ({ year }: LootsControllerUnshareUserWrappedPathParameters,) => {
+
+
+
+
+  return `/users/@me/wrapped/${year}/share`
+}
+
+/**
+ * Revokes the share token. A later share issues a new one.
+ * @summary Stop sharing the personal year in review
+ */
+export const lootsControllerUnshareUserWrapped = async ({ year }: LootsControllerUnshareUserWrappedPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<UserWrappedShareResponseDtoOutput> => {
+
+  return mainFetch<UserWrappedShareResponseDtoOutput>(getLootsControllerUnshareUserWrappedUrl({ year }),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getLootsControllerUnshareUserWrappedMutationKey = () => ['lootsControllerUnshareUserWrapped'] as const;
+
+export const getLootsControllerUnshareUserWrappedMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lootsControllerUnshareUserWrapped>>, TError,LootsControllerUnshareUserWrappedMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof lootsControllerUnshareUserWrapped>>, TError,LootsControllerUnshareUserWrappedMutationVariables, TContext> => {
+
+const mutationKey = getLootsControllerUnshareUserWrappedMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof lootsControllerUnshareUserWrapped>>, LootsControllerUnshareUserWrappedMutationVariables> = (props) => {
+          const {pathParams} = props ?? {};
+
+          return  lootsControllerUnshareUserWrapped(pathParams,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LootsControllerUnshareUserWrappedMutationResult = NonNullable<Awaited<ReturnType<typeof lootsControllerUnshareUserWrapped>>>
+
+    export type LootsControllerUnshareUserWrappedMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type LootsControllerUnshareUserWrappedMutationVariables = {pathParams: LootsControllerUnshareUserWrappedPathParameters}
+
+    /**
+ * @summary Stop sharing the personal year in review
+ */
+export const useLootsControllerUnshareUserWrapped = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lootsControllerUnshareUserWrapped>>, TError,LootsControllerUnshareUserWrappedMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof lootsControllerUnshareUserWrapped>>,
+        TError,
+        LootsControllerUnshareUserWrappedMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLootsControllerUnshareUserWrappedMutationOptions(options), queryClient);
+    }
 
 export const getLootsControllerResolveLootItemByHidUrl = ({ guildId }: LootsControllerResolveLootItemByHidPathParameters,
     params: LootsControllerResolveLootItemByHidParams,) => {
@@ -37475,6 +38348,294 @@ export const useGetPublicGuildStatsCardControllerGetStatsCardQueryData = () => {
   const queryClient = useQueryClient();
   return ({ guildId }: PublicGuildStatsCardControllerGetStatsCardPathParameters,) =>
     queryClient.getQueryData<Awaited<ReturnType<typeof publicGuildStatsCardControllerGetStatsCard>>>(getPublicGuildStatsCardControllerGetStatsCardQueryKey({ guildId }));
+}
+
+
+
+export const getPublicWrappedControllerGetSharedWrappedUrl = ({ token }: PublicWrappedControllerGetSharedWrappedPathParameters,) => {
+
+
+
+
+  return `/public/wrapped/${token}`
+}
+
+/**
+ * The year in review its owner shared, read by share token without signing in. It names no Organization and carries no User, account or character identifier.
+ * @summary Get a shared year in review
+ */
+export const publicWrappedControllerGetSharedWrapped = async ({ token }: PublicWrappedControllerGetSharedWrappedPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<PublicWrappedResponseDtoOutput> => {
+
+  return mainFetch<PublicWrappedResponseDtoOutput>(getPublicWrappedControllerGetSharedWrappedUrl({ token }),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getPublicWrappedControllerGetSharedWrappedQueryKey = ({ token }: PublicWrappedControllerGetSharedWrappedPathParameters,) => {
+    return [
+    `/public/wrapped/${token}`
+    ] as const;
+    }
+
+
+export const getPublicWrappedControllerGetSharedWrappedQueryOptions = <TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ token }: PublicWrappedControllerGetSharedWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPublicWrappedControllerGetSharedWrappedQueryKey({ token });
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>> = ({ signal }) => publicWrappedControllerGetSharedWrapped({ token }, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: token !== null && token !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicWrappedControllerGetSharedWrappedQueryResult = NonNullable<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>>
+export type PublicWrappedControllerGetSharedWrappedQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+
+
+export function usePublicWrappedControllerGetSharedWrapped<TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: PublicWrappedControllerGetSharedWrappedPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>,
+          TError,
+          Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePublicWrappedControllerGetSharedWrapped<TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: PublicWrappedControllerGetSharedWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>,
+          TError,
+          Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePublicWrappedControllerGetSharedWrapped<TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: PublicWrappedControllerGetSharedWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get a shared year in review
+ */
+
+export function usePublicWrappedControllerGetSharedWrapped<TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ { token }: PublicWrappedControllerGetSharedWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPublicWrappedControllerGetSharedWrappedQueryOptions({ token },options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Get a shared year in review
+ */
+export const prefetchPublicWrappedControllerGetSharedWrappedQuery = async <TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, { token }: PublicWrappedControllerGetSharedWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getPublicWrappedControllerGetSharedWrappedQueryOptions({ token },options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link usePublicWrappedControllerGetSharedWrapped} query
+ */
+export const invalidatePublicWrappedControllerGetSharedWrapped = async (
+ queryClient: QueryClient, { token }: PublicWrappedControllerGetSharedWrappedPathParameters, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getPublicWrappedControllerGetSharedWrappedQueryKey({ token }) }, options);
+
+  return queryClient;
+}
+
+/**
+ * @summary Get a shared year in review
+ */
+export const useSetPublicWrappedControllerGetSharedWrappedQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ token }: PublicWrappedControllerGetSharedWrappedPathParameters,updater: Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>> | undefined | ((old: Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>> | undefined) => Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>>({ exact: $exactMatch, queryKey: getPublicWrappedControllerGetSharedWrappedQueryKey({ token }) }, updater);
+  };
+}
+
+/**
+ * @summary Get a shared year in review
+ */
+export const useGetPublicWrappedControllerGetSharedWrappedQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ token }: PublicWrappedControllerGetSharedWrappedPathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>>(getPublicWrappedControllerGetSharedWrappedQueryKey({ token }));
+}
+
+
+
+export const getPublicWrappedControllerGetSharedWrappedCardUrl = ({ token }: PublicWrappedControllerGetSharedWrappedCardPathParameters,) => {
+
+
+
+
+  return `/public/wrapped/${token}/card.png`
+}
+
+/**
+ * A 1200x630 PNG with the headline figures of a shared year in review, used as its link preview image.
+ * @summary Get the card image of a shared year in review
+ */
+export const publicWrappedControllerGetSharedWrappedCard = async ({ token }: PublicWrappedControllerGetSharedWrappedCardPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+
+  return mainFetch<void>(getPublicWrappedControllerGetSharedWrappedCardUrl({ token }),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getPublicWrappedControllerGetSharedWrappedCardQueryKey = ({ token }: PublicWrappedControllerGetSharedWrappedCardPathParameters,) => {
+    return [
+    `/public/wrapped/${token}/card.png`
+    ] as const;
+    }
+
+
+export const getPublicWrappedControllerGetSharedWrappedCardQueryOptions = <TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ token }: PublicWrappedControllerGetSharedWrappedCardPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPublicWrappedControllerGetSharedWrappedCardQueryKey({ token });
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>> = ({ signal }) => publicWrappedControllerGetSharedWrappedCard({ token }, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: token !== null && token !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicWrappedControllerGetSharedWrappedCardQueryResult = NonNullable<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>>
+export type PublicWrappedControllerGetSharedWrappedCardQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+
+
+export function usePublicWrappedControllerGetSharedWrappedCard<TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: PublicWrappedControllerGetSharedWrappedCardPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>,
+          TError,
+          Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePublicWrappedControllerGetSharedWrappedCard<TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: PublicWrappedControllerGetSharedWrappedCardPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>,
+          TError,
+          Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePublicWrappedControllerGetSharedWrappedCard<TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: PublicWrappedControllerGetSharedWrappedCardPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the card image of a shared year in review
+ */
+
+export function usePublicWrappedControllerGetSharedWrappedCard<TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ { token }: PublicWrappedControllerGetSharedWrappedCardPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPublicWrappedControllerGetSharedWrappedCardQueryOptions({ token },options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Get the card image of a shared year in review
+ */
+export const prefetchPublicWrappedControllerGetSharedWrappedCardQuery = async <TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, { token }: PublicWrappedControllerGetSharedWrappedCardPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getPublicWrappedControllerGetSharedWrappedCardQueryOptions({ token },options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link usePublicWrappedControllerGetSharedWrappedCard} query
+ */
+export const invalidatePublicWrappedControllerGetSharedWrappedCard = async (
+ queryClient: QueryClient, { token }: PublicWrappedControllerGetSharedWrappedCardPathParameters, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getPublicWrappedControllerGetSharedWrappedCardQueryKey({ token }) }, options);
+
+  return queryClient;
+}
+
+/**
+ * @summary Get the card image of a shared year in review
+ */
+export const useSetPublicWrappedControllerGetSharedWrappedCardQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ token }: PublicWrappedControllerGetSharedWrappedCardPathParameters,updater: Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>> | undefined | ((old: Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>> | undefined) => Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>>({ exact: $exactMatch, queryKey: getPublicWrappedControllerGetSharedWrappedCardQueryKey({ token }) }, updater);
+  };
+}
+
+/**
+ * @summary Get the card image of a shared year in review
+ */
+export const useGetPublicWrappedControllerGetSharedWrappedCardQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ token }: PublicWrappedControllerGetSharedWrappedCardPathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>>(getPublicWrappedControllerGetSharedWrappedCardQueryKey({ token }));
 }
 
 

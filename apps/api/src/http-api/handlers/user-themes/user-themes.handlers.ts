@@ -13,7 +13,7 @@ import {
 } from "#src/users/user-themes-data";
 import { statusCodeResponse } from "#src/shared/http/handler-response";
 
-import { randomBytes } from "node:crypto";
+import { makeShareToken } from "#src/shared/share-token";
 import { Context, Effect, Schema } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 
@@ -95,8 +95,6 @@ export const deleteUserTheme = Effect.fn("deleteUserTheme")(function* (
 
   return { success: true };
 });
-
-const makeShareToken = () => randomBytes(16).toString("base64url");
 
 export const shareUserTheme = Effect.fn("shareUserTheme")(function* (
   themeId: string,

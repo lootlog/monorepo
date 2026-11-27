@@ -33,7 +33,12 @@ import {
   LootDrawsResponse,
   VoidLootDrawRequest,
 } from "./schemas.js";
-import { UserWrappedPath, UserWrappedResponse } from "./wrapped-schemas.js";
+import {
+  UserWrappedPath,
+  UserWrappedResponse,
+  UserWrappedShareRequest,
+  UserWrappedShareResponse,
+} from "./wrapped-schemas.js";
 
 export class LootsGroup extends HttpApiGroup.make("loots").add(
   HttpApiEndpoint.get(
@@ -96,7 +101,35 @@ export class LootsGroup extends HttpApiGroup.make("loots").add(
     .annotate(OpenApi.Summary, "Get the personal year in review")
     .annotate(
       OpenApi.Description,
-      "Loots, kills and teammates of the authenticated user for one calendar year in Europe/Warsaw. Loots are those of fights that a character registered by the user took part in, each counted once however many Organizations recorded it, limited to loots their Organizations let them read. legends leave out blessings, upgrades and consumables. legendsCaught and legendsToOthers follow the loot share; a legend without a known receiver counts in neither. Kills cover the tracked NPC types since kill history began, so trackedSince may be later than the start of the year. Teammates are other accounts met in those loots. Days, months, weekdays and hours are local to Europe/Warsaw.",
+      "Loots, kills, teammates, PvP and online time of the authenticated user for one calendar year in Europe/Warsaw. The result is stored: it is recomputed at most once a day while the year lasts and stays fixed once computed after the year ended. pvp and online are null when the user has none or their service did not answer. Loots are those of fights that a character registered by the user took part in, each counted once however many Organizations recorded it, limited to loots their Organizations let them read. legends leave out blessings, upgrades and consumables. legendsCaught and legendsToOthers follow the loot share; a legend without a known receiver counts in neither. Kills cover the tracked NPC types since kill history began, so trackedSince may be later than the start of the year. Teammates are other accounts met in those loots. Days, months, weekdays and hours are local to Europe/Warsaw.",
+    ),
+  HttpApiEndpoint.put(
+    "LootsControllerShareUserWrapped",
+    "/users/@me/wrapped/:year/share",
+    {
+      params: UserWrappedPath,
+      payload: UserWrappedShareRequest,
+      success: UserWrappedShareResponse,
+    },
+  )
+    .middleware(BearerSecurityMiddleware)
+    .annotate(OpenApi.Identifier, "LootsController_shareUserWrapped")
+    .annotate(OpenApi.Summary, "Share the personal year in review")
+    .annotate(
+      OpenApi.Description,
+      "Saves the chosen style and returns the share token. The token stays the same on repeated calls; anyone holding it can read the year in review.",
+    ),
+  HttpApiEndpoint.delete(
+    "LootsControllerUnshareUserWrapped",
+    "/users/@me/wrapped/:year/share",
+    { params: UserWrappedPath, success: UserWrappedShareResponse },
+  )
+    .middleware(BearerSecurityMiddleware)
+    .annotate(OpenApi.Identifier, "LootsController_unshareUserWrapped")
+    .annotate(OpenApi.Summary, "Stop sharing the personal year in review")
+    .annotate(
+      OpenApi.Description,
+      "Revokes the share token. A later share issues a new one.",
     ),
   HttpApiEndpoint.get(
     "LootsControllerResolveLootItemByHid",

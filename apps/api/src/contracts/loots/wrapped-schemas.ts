@@ -1,5 +1,10 @@
 import { DateTimeString, FiniteNumber } from "@lootlog/schema/http-scalars";
 import { NpcTypeSchema } from "@lootlog/schema/npc-type";
+import {
+  WrappedOnline,
+  WrappedPvp,
+  WrappedStyle,
+} from "@lootlog/schema/wrapped";
 import * as Schema from "effect/Schema";
 
 const FIRST_WRAPPED_YEAR = 2026;
@@ -117,11 +122,60 @@ const WrappedPeople = Schema.Struct({
   bestDuo: Schema.NullOr(Teammate),
 });
 
-export type UserWrappedResponse = typeof UserWrappedResponse.Type;
+const WrappedCharacter = Schema.Struct({
+  name: Schema.String,
+  icon: NullableString,
+  world: Schema.String,
+});
 
-export const UserWrappedResponse = Schema.Struct({
+export type UserWrappedPayload = typeof UserWrappedPayload.Type;
+
+export const UserWrappedPayload = Schema.Struct({
   year: Count,
+  character: Schema.NullOr(WrappedCharacter),
   loots: WrappedLoots,
   kills: WrappedKills,
   people: WrappedPeople,
+  pvp: Schema.NullOr(WrappedPvp),
+  online: Schema.NullOr(WrappedOnline),
+});
+
+export const WrappedStoredStyle = Schema.NullOr(WrappedStyle);
+
+const WrappedShare = Schema.Struct({
+  style: WrappedStoredStyle,
+  shareToken: NullableString,
+});
+
+export type UserWrappedResponse = typeof UserWrappedResponse.Type;
+
+export const UserWrappedResponse = Schema.Struct({
+  ...UserWrappedPayload.fields,
+  ...WrappedShare.fields,
+  computedAt: DateTimeString,
 }).annotate({ identifier: "UserWrappedResponseDto_Output" });
+
+export type UserWrappedShareRequest = typeof UserWrappedShareRequest.Type;
+
+export const UserWrappedShareRequest = Schema.Struct({
+  style: WrappedStyle,
+}).annotate({ identifier: "UserWrappedShareRequestDto" });
+
+export type UserWrappedShareResponse = typeof UserWrappedShareResponse.Type;
+
+export const UserWrappedShareResponse = WrappedShare.annotate({
+  identifier: "UserWrappedShareResponseDto_Output",
+});
+
+export type PublicWrappedPath = typeof PublicWrappedPath.Type;
+
+export const PublicWrappedPath = Schema.Struct({
+  token: Schema.String.check(Schema.isPattern(/^[A-Za-z0-9_-]{16,64}$/)),
+});
+
+export type PublicWrappedResponse = typeof PublicWrappedResponse.Type;
+
+export const PublicWrappedResponse = Schema.Struct({
+  ...UserWrappedPayload.fields,
+  style: WrappedStoredStyle,
+}).annotate({ identifier: "PublicWrappedResponseDto_Output" });

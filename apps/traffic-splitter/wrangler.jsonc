@@ -11,6 +11,7 @@
     },
   ],
   "vars": {
+    "API_ORIGIN": "https://api.lootlog.pl",
     "BATTLELOG_ORIGIN": "https://battlelog.lootlog.pl",
     "DOCS_ORIGIN": "https://lootlog-docs.communicator-dev.workers.dev",
     "LANDING_ORIGIN": "https://lootlog-landing.pages.dev",
@@ -27,6 +28,7 @@
         },
       ],
       "vars": {
+        "API_ORIGIN": "https://dev-api.lootlog.pl",
         "BATTLELOG_ORIGIN": "https://dev-battlelog.lootlog.pl",
         "DOCS_ORIGIN": "https://lootlog-docs-develop.communicator-dev.workers.dev",
         "LANDING_ORIGIN": "https://develop.lootlog-landing.pages.dev",

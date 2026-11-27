@@ -179,3 +179,31 @@ export const userSettingDocumentTable = pgTable(
     ),
   ],
 );
+
+export const userWrappedTable = pgTable(
+  "UserWrapped",
+  {
+    userId: text("userId").notNull(),
+    year: integer("year").notNull(),
+    payload: jsonb("payload").notNull(),
+    computedAt: timestamp("computedAt", {
+      mode: "date",
+      precision: 3,
+      withTimezone: true,
+    }).notNull(),
+    style: text("style"),
+    shareToken: text("shareToken"),
+    sharedAt: timestamp("sharedAt", {
+      mode: "date",
+      precision: 3,
+      withTimezone: true,
+    }),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.userId, table.year],
+      name: "UserWrapped_pkey",
+    }),
+    uniqueIndex("UserWrapped_shareToken_key").on(table.shareToken),
+  ],
+);

@@ -1,4 +1,9 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Outlet,
+  redirect,
+  useMatches,
+} from "@tanstack/react-router";
 import { AuthenticationGuard } from "@/components/auth/authentication-guard";
 import { AppLayout } from "@/components/layout/app-layout";
 import { GatewayProvider } from "@/contexts/gateway-provider";
@@ -14,13 +19,20 @@ import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 import { prefetchRouteQuery } from "@/lib/router/route-prefetch";
 import { loadAuthenticatedTranslations } from "@/i18n/config";
 
+const FULLSCREEN_ROUTE_ID = "/_authenticated/@me/wrapped";
+
 function AuthenticatedLayout() {
+  const isFullscreen = useMatches({
+    select: (matches) =>
+      matches.some((match) => match.routeId === FULLSCREEN_ROUTE_ID),
+  });
+
   return (
     <AuthenticationGuard>
       <GatewayProvider>
         <TimersSocketSubscription />
         <HeroSightingsSocketSubscription />
-        <AppLayout />
+        {isFullscreen ? <Outlet /> : <AppLayout />}
       </GatewayProvider>
     </AuthenticationGuard>
   );

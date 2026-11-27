@@ -1,6 +1,7 @@
 import {
   and,
   countDistinct,
+  desc,
   eq,
   gte,
   lt,
@@ -169,6 +170,33 @@ export const buildUserWrappedTeammatesQuery = (
       ),
     )
     .groupBy(player.accountId);
+
+export const buildUserWrappedOwnCharacterQuery = (
+  database: WrappedDatabase,
+  options: {
+    lootIds: readonly number[];
+    ownAccountIds: readonly number[];
+  },
+) =>
+  database
+    .select({
+      name: sql<string>`mode() within group (order by ${player.name})`,
+      icon: sql<
+        string | null
+      >`(array_agg(${player.icon} order by ${player.id} desc) filter (where ${player.icon} is not null))[1]`,
+      world: player.world,
+    })
+    .from(lootPlayer)
+    .innerJoin(player, eq(player.id, lootPlayer.playerSnapshotId))
+    .where(
+      and(
+        sql`${lootPlayer.lootId} = ANY(${intArray(options.lootIds)})`,
+        sql`${player.accountId} = ANY(${intArray(options.ownAccountIds)})`,
+      ),
+    )
+    .groupBy(player.world, player.characterId)
+    .orderBy(desc(countDistinct(lootPlayer.lootId)))
+    .limit(1);
 
 export const buildUserWrappedKillQueries = (
   database: WrappedDatabase,

@@ -6,6 +6,7 @@ import {
 } from "./index";
 
 const environment = {
+  API_ORIGIN: "https://dev-api.lootlog.pl",
   BATTLELOG_ORIGIN: "https://dev-battlelog.lootlog.pl",
   DOCS_ORIGIN: "https://lootlog-docs-develop.example.workers.dev",
   LANDING_ORIGIN: "https://develop.lootlog-landing.pages.dev",
@@ -13,6 +14,7 @@ const environment = {
 } satisfies TrafficSplitterEnvironment;
 
 const productionEnvironment = {
+  API_ORIGIN: "https://api.lootlog.pl",
   BATTLELOG_ORIGIN: "https://battlelog.lootlog.pl",
   DOCS_ORIGIN: "https://lootlog-docs.example.workers.dev",
   LANDING_ORIGIN: "https://lootlog-landing.pages.dev",
@@ -485,6 +487,118 @@ describe("traffic splitter", () => {
 
       expect(upstreamFetch.mock.calls[1]?.[0].url).toBe(
         `${environment.WEB_ORIGIN}/battles/${battleId}?tab=log`,
+      );
+      expect(await response.text()).not.toContain("og:title");
+    });
+  });
+
+  describe("wrapped link previews", () => {
+    const token = "Zx3kQ9-_aB7cD1eF2gH4iJ";
+
+    const discordBot =
+      "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)";
+
+    const sharedWrapped = {
+      year: 2026,
+      character: { name: "<Merkey>", icon: null, world: "luvia" },
+      loots: { total: 12843, legends: 37 },
+      kills: { total: 284519 },
+      pvp: { wins: 1284, losses: 97 },
+      online: { minutes: 61234 },
+      style: "forge",
+    };
+
+    function createUpstream(wrappedResponse: Response) {
+      return vi.fn<UpstreamFetch>((request) =>
+        Promise.resolve(
+          request.url.startsWith(environment.API_ORIGIN)
+            ? wrappedResponse
+            : new Response("<!doctype html><div id=root></div>", {
+                headers: { "content-type": "text/html" },
+              }),
+        ),
+      );
+    }
+
+    function requestWrapped(userAgent: string) {
+      return new Request(`https://dev.lootlog.pl/wrapped/${token}?slide=2`, {
+        headers: { "user-agent": userAgent },
+      });
+    }
+
+    it("gives an unfurling bot the year's figures and its card image", async () => {
+      const upstreamFetch = createUpstream(Response.json(sharedWrapped));
+
+      const response = await routeRequest(
+        requestWrapped(discordBot),
+        environment,
+        upstreamFetch,
+      );
+
+      const html = await response.text();
+
+      expect(upstreamFetch).toHaveBeenCalledOnce();
+      expect(upstreamFetch.mock.calls[0]?.[0].url).toBe(
+        `${environment.API_ORIGIN}/public/wrapped/${token}`,
+      );
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      expect(response.headers.get("vary")).toBe("User-Agent");
+      expect(html).toContain(
+        '<meta property="og:title" content="Lootlog Wrapped 2026 – &lt;Merkey&gt;" />',
+      );
+      expect(html).toContain(
+        '<meta property="og:description" content="Łupy: 12\u00a0843 · Legendy: 37 · PvP: 1\u00a0284:97 · Godziny: 1\u00a0021" />',
+      );
+      expect(html).toContain(
+        `<meta property="og:image" content="${environment.API_ORIGIN}/public/wrapped/${token}/card.png" />`,
+      );
+      expect(html).toContain(
+        `<meta property="og:url" content="https://dev.lootlog.pl/wrapped/${token}" />`,
+      );
+    });
+
+    it("titles a year without a character by the year alone", async () => {
+      const upstreamFetch = createUpstream(
+        Response.json({ ...sharedWrapped, character: null }),
+      );
+
+      const response = await routeRequest(
+        requestWrapped(discordBot),
+        environment,
+        upstreamFetch,
+      );
+
+      expect(await response.text()).toContain(
+        '<meta property="og:title" content="Lootlog Wrapped 2026" />',
+      );
+    });
+
+    it("serves people the web app without asking the API", async () => {
+      const upstreamFetch = createUpstream(Response.json(sharedWrapped));
+
+      await routeRequest(
+        requestWrapped("Mozilla/5.0 (Macintosh) Chrome/142.0"),
+        environment,
+        upstreamFetch,
+      );
+
+      expect(upstreamFetch).toHaveBeenCalledOnce();
+      expect(upstreamFetch.mock.calls[0]?.[0].url).toBe(
+        `${environment.WEB_ORIGIN}/wrapped/${token}?slide=2`,
+      );
+    });
+
+    it("falls back to the web app when the link is no longer shared", async () => {
+      const upstreamFetch = createUpstream(new Response(null, { status: 404 }));
+
+      const response = await routeRequest(
+        requestWrapped(discordBot),
+        environment,
+        upstreamFetch,
+      );
+
+      expect(upstreamFetch.mock.calls[1]?.[0].url).toBe(
+        `${environment.WEB_ORIGIN}/wrapped/${token}?slide=2`,
       );
       expect(await response.text()).not.toContain("og:title");
     });

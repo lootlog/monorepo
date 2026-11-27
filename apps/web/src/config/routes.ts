@@ -36,6 +36,7 @@ const ROUTES = {
       base: `${USER_BASE}/notifications`,
     },
     whatsNew: `${USER_BASE}/whats-new`,
+    wrapped: `${USER_BASE}/wrapped`,
   },
 
   guild: {
@@ -98,6 +99,7 @@ const ROUTES = {
 
   public: {
     battle: (battleId: string) => `/battles/${battleId}`,
+    wrapped: (shareToken: string) => `/wrapped/${shareToken}`,
   },
 } as const;
 

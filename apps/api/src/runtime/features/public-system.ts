@@ -6,6 +6,9 @@ import {
   makePublicGuildStatsCard,
 } from "#src/public-guild-stats-card/public-guild-stats-card.service";
 import { Effect, Layer } from "effect";
+import { ApiDatabase } from "#src/database/drizzle/database";
+import { makeSharedWrappedReader } from "#src/wrapped/user-wrapped-operations";
+import { makeWrappedCard } from "#src/wrapped/wrapped-card";
 import { HttpClient } from "effect/http";
 import {
   PublicSystemData,
@@ -20,12 +23,15 @@ export const publicSystemData = Layer.unwrap(
     const config = yield* ApiRuntimeConfig;
     const httpClient = yield* HttpClient.HttpClient;
     const repository = yield* PublicGuildStatsCardRepository;
+    const database = yield* ApiDatabase;
 
     const cacheOperation = <A>(effect: Effect.Effect<A, unknown>) =>
       Effect.mapError(
         effect,
         (cause) => new PublicGuildStatsCardAdapterError({ cause }),
       );
+
+    const sharedWrapped = makeSharedWrappedReader(database);
 
     return PublicSystemData.layerServices({
       getMaps: makeMapsOperation({
@@ -46,6 +52,16 @@ export const publicSystemData = Layer.unwrap(
             cacheOperation(redis.setNX(key, value, ttl)),
           del: (key) => cacheOperation(redis.del(key)).pipe(Effect.asVoid),
         },
+      }),
+      sharedWrapped,
+      wrappedCard: makeWrappedCard({
+        read: sharedWrapped,
+        cache: config.isLocal
+          ? { get: () => Effect.succeed(null), set: () => Effect.void }
+          : {
+              get: (key) => redis.get(key),
+              set: (key, value, ttl) => redis.set(key, value, ttl),
+            },
       }),
       local: config.isLocal,
     });

@@ -68,3 +68,12 @@ packages/protocol/src/realtime/protocol.ts size-limit-exempt
 # The AirTag Redis store is one key layout and the Lua scripts that share
 # LUA_COMMON over it, so it stays whole
 apps/gateway/src/realtime/air-tag-store.ts size-limit-exempt
+
+# The Wrapped story is one fullscreen surface with its own art direction; its
+# eight styles share the slide anatomy, tokens and keyframes of one
+# stylesheet, so it stays whole
+apps/web/src/features/wrapped/wrapped.css size-limit-exempt
+
+# The battle analytics reads all drive from one closure of shared duel
+# subqueries, so the module stays whole
+apps/battlelog/src/battles/analytics/battle-analytics-read.service.ts size-limit-exempt

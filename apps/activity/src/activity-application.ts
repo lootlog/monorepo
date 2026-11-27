@@ -11,6 +11,7 @@ import { ActivityConfig } from "#src/config/activity-config";
 import { ActivityDatabase, PgClientLive } from "#src/database/database";
 import { ActivityReadiness, ActivityHttpServer } from "#src/http/activity-http";
 import { Permissions } from "#src/activities/activity-permissions";
+import { ActivityRpcServer } from "#src/rpc/activity-rpc-server";
 
 const RabbitLive = Layer.unwrap(
   Effect.gen(function* () {
@@ -43,6 +44,7 @@ const DatabaseServices = Layer.mergeAll(
 
 export const ActivityApplication = Layer.mergeAll(
   ActivityHttpServer,
+  ActivityRpcServer,
   ActivityConsumers,
   OnlineConsumer,
 ).pipe(

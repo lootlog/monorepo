@@ -6,6 +6,8 @@ const PUBLIC_ENDPOINTS = [
   "health.HealthzControllerHealthCheck",
   "maps.MapsControllerGetMaps",
   "public-guild-stats-card.PublicGuildStatsCardControllerGetStatsCard",
+  "public-wrapped.PublicWrappedControllerGetSharedWrapped",
+  "public-wrapped.PublicWrappedControllerGetSharedWrappedCard",
   "user-themes.UserThemesControllerGetSharedTheme",
 ];
 

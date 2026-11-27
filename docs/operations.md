@@ -83,6 +83,8 @@ development value.
 | gateway     | auth        | `getApiKeyStatuses`                                                |
 | discord-bot | gateway     | `getOrganizationPresence`                                          |
 | discord-bot | catalog     | `searchItems`                                                      |
+| api         | activity    | `userWrappedOnline`                                                |
+| api         | battlelog   | `userWrappedPvp`                                                   |
 | api         | discord-bot | `refreshGuildChannels`                                             |
 | admin       | auth        | the operator procedures (`AuthOperatorRpcGroup`)                   |
 | admin       | api         | the aura grant and Organization procedures (`ApiOperatorRpcGroup`) |

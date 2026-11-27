@@ -170,6 +170,11 @@
   "feedMoreItems_one": "+{{count}} kolejny",
   "feedMoreItems_few": "+{{count}} kolejne",
   "feedMoreItems_many": "+{{count}} kolejnych",
+  "wrapped": {
+    "title": "Lootlog Wrapped {{year}}",
+    "description": "Twój rok w łupach, zabiciach i walkach, w ośmiu stylach do wyboru.",
+    "open": "Zobacz swój rok"
+  },
   "recentBattles": {
     "title": "Ostatnie walki",
     "showAll": "Pokaż wszystkie",

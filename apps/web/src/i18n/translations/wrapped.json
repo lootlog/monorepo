@@ -1,0 +1,281 @@
+{
+  "stageLabel": "Lootlog Wrapped {{year}}",
+  "brand": "Lootlog Wrapped {{year}}",
+  "band": "Lootlog Wrapped {{year}} / {{title}} / ",
+  "controls": {
+    "previous": "Poprzedni slajd",
+    "next": "Następny slajd",
+    "pause": "Wstrzymaj",
+    "resume": "Wznów",
+    "close": "Zamknij",
+    "changeStyle": "Zmień styl",
+    "progress": "Slajd {{current}} z {{total}}: {{title}}"
+  },
+  "sheet": {
+    "title": "Wybierz styl swojego Wrapped"
+  },
+  "styles": {
+    "forge": "Kuźnia",
+    "card": "Karta",
+    "poster": "Plakat",
+    "item": "Przedmiot",
+    "glass": "Witraż",
+    "casino": "Kasyno",
+    "stars": "Gwiazdy",
+    "circle": "Krąg"
+  },
+  "rarity": {
+    "uniq": "unikatowy",
+    "hero": "heroiczny",
+    "leg": "legendarny"
+  },
+  "card": {
+    "count": "karta {{current}} z {{total}}",
+    "backFirst": "Lootlog",
+    "backSecond": "Wrapped"
+  },
+  "item": {
+    "bound": "Związany z właścicielem na stałe",
+    "year": "Rok {{year}}",
+    "experience": "{{percent}}% doświadczenia"
+  },
+  "status": {
+    "loading": "Liczymy Twój rok…",
+    "loadingPublic": "Wczytujemy podsumowanie…",
+    "error": "Nie udało się wczytać podsumowania",
+    "errorHint": "Spróbuj ponownie za chwilę.",
+    "retry": "Spróbuj ponownie",
+    "empty": "Ten rok jeszcze nic nie zapisał",
+    "emptyHint": "Podsumowanie pojawi się, gdy Lootlog zbierze Twoje pierwsze łupy i zabicia.",
+    "notFound": "Tego podsumowania już tu nie ma",
+    "notFoundHint": "Link wygasł albo został wyłączony przez właściciela.",
+    "backToDashboard": "Wróć do dashboardu",
+    "backToLanding": "Przejdź na Lootlog.pl"
+  },
+  "share": {
+    "share": "Udostępnij",
+    "sharing": "Udostępniam…",
+    "copy": "Kopiuj link",
+    "copied": "Skopiowano",
+    "copyFailed": "Nie udało się skopiować",
+    "disable": "Wyłącz link",
+    "card": "Pobierz kartę",
+    "linkLabel": "Publiczny link do Twojego Wrapped",
+    "failed": "Nie udało się zmienić udostępniania. Spróbuj ponownie."
+  },
+  "count": {
+    "legends_one": "{{count}} legenda",
+    "legends_few": "{{count}} legendy",
+    "legends_many": "{{count}} legend",
+    "legends_other": "{{count}} legendy",
+    "heroics_one": "{{count}} heroik",
+    "heroics_few": "{{count}} heroiki",
+    "heroics_many": "{{count}} heroików",
+    "heroics_other": "{{count}} heroika",
+    "days_one": "{{count}} dzień",
+    "days_few": "{{count}} dni",
+    "days_many": "{{count}} dni",
+    "days_other": "{{count}} dnia",
+    "hours": "{{count}} h",
+    "levels_one": "+{{count}} poziom",
+    "levels_few": "+{{count}} poziomy",
+    "levels_many": "+{{count}} poziomów",
+    "levels_other": "+{{count}} poziomu"
+  },
+  "dayPart": {
+    "night": "Nocny marek",
+    "morning": "Ranny ptaszek",
+    "day": "Dzienna zmiana",
+    "evening": "Wieczorny łowca"
+  },
+  "bonuses": {
+    "verycrit": "Cios bardzo krytyczny",
+    "curse": "Klątwa",
+    "lastheal": "Ostatni ratunek",
+    "holytouch": "Dotyk anioła",
+    "glare": "Oślepienie",
+    "cleanse": "Płomienne oczyszczenie",
+    "anguish": "Krwawa udręka"
+  },
+  "archetypes": {
+    "legendMagnet": {
+      "title": "Magnes na legendy",
+      "line": "legendy same pchają Ci się do plecaka"
+    },
+    "unlucky": {
+      "title": "Król pecha",
+      "line": "tyle prób i dalej nic, a mimo to wracasz"
+    },
+    "pvpTerror": {
+      "title": "Postrach PvP",
+      "line": "na Twój widok gracze przypominają sobie o innych mapach"
+    },
+    "nightHunter": {
+      "title": "Nocny łowca",
+      "line": "najlepsze łupy wpadają, kiedy inni śpią"
+    },
+    "partySoul": {
+      "title": "Dusza ekipy",
+      "line": "nie ma drużyny, w której nie było Cię choć raz"
+    },
+    "workhorse": {
+      "title": "Pracuś",
+      "line": "potwory same się nie wybiją, ktoś musi"
+    },
+    "collector": {
+      "title": "Łowca łupów",
+      "line": "plecak pęka w szwach, a Ty bierzesz dalej"
+    },
+    "wanderer": {
+      "title": "Wolny duch",
+      "line": "trochę tu, trochę tam, a rok jakoś zleciał"
+    }
+  },
+  "slides": {
+    "intro": {
+      "title": "Wrapped",
+      "kicker": "Lootlog Wrapped",
+      "headline": "Twój rok {{year}}",
+      "headlinePublic": "Rok {{year}}",
+      "unit": "{{name}}, świat {{world}}",
+      "anonymous": "Gracz Lootloga",
+      "roast": "Stuknij z prawej, żeby iść dalej. Z lewej, żeby wrócić."
+    },
+    "loots": {
+      "title": "Łupy",
+      "word": "łupy",
+      "kicker": "Przez cały rok na Twoje konto wpadło",
+      "unit_one": "łup",
+      "unit_few": "łupy",
+      "unit_many": "łupów",
+      "unit_other": "łupu",
+      "unique": "Unikaty",
+      "heroic": "Heroiki",
+      "legends": "Legendy",
+      "roastMany": "Tyle legend, że ekipa prosi, żeby już nie wrzucać screenów.",
+      "roastSome": "Legendy są. Mało, ale za to każdą pamiętasz z imienia.",
+      "roastNone": "Zero legend. Za to unikatów nikt Ci nie odbierze."
+    },
+    "bestDay": {
+      "title": "Najlepszy dzień",
+      "kicker": "Dzień, w którym gra Cię kochała",
+      "unit": "{{weekday}}, {{loots}}",
+      "both": "{{legends}} i {{heroics}}",
+      "doubleHit": "Dwie legendy w odstępie",
+      "doubleHitSameFight": "Dwie legendy naraz",
+      "sameFight": "w jednej walce",
+      "firstLegend": "Pierwsza legenda, {{date}}",
+      "luckyNpc": "Szczęśliwy potwór",
+      "luckyHour": "Szczęśliwa godzina",
+      "luckyWeekday": "Szczęśliwy dzień tygodnia",
+      "bestMonth": "Najlepszy miesiąc",
+      "luckyMap": "Szczęśliwa mapa",
+      "roastMany": "Tego dnia połowa ekipy przestała się do Ciebie odzywać.",
+      "roastOne": "Jedna legenda i od razu święto. Skromnie, ale się liczy.",
+      "roastNone": "Najlepszy dzień roku bez legendy. Poprzeczka nie wisiała wysoko."
+    },
+    "unlucky": {
+      "title": "Pech",
+      "word": "pech",
+      "kicker": "A to dzień jak co dzień",
+      "kickerSince": "A to dzień jak co dzień. Zabicia liczymy od {{month}}",
+      "unit_one": "zabicie potwora {{npc}} bez ani jednej legendy",
+      "unit_few": "zabicia potwora {{npc}} bez ani jednej legendy",
+      "unit_many": "zabić potwora {{npc}} bez ani jednej legendy",
+      "unit_other": "zabicia potwora {{npc}} bez ani jednej legendy",
+      "drought": "Najdłuższa susza",
+      "toOthers": "Legendy zgarnięte przez innych",
+      "topTaker": "Najczęściej zgarnia",
+      "roastHeavy": "Statystycznie to prawie niemożliwe. Gratulujemy wytrwałości.",
+      "roastMedium": "Jeszcze trochę i ten potwór zacznie Ci współczuć.",
+      "roastLight": "To jeszcze nie pech, to dopiero rozgrzewka."
+    },
+    "kills": {
+      "title": "Zabicia",
+      "word": "zabicia",
+      "kicker": "Tyle potworów nie doczekało końca roku",
+      "kickerSince": "Od {{month}}, bo od wtedy liczymy zabicia",
+      "unit_one": "zabicie",
+      "unit_few": "zabicia",
+      "unit_many": "zabić",
+      "unit_other": "zabicia",
+      "recordDay": "Rekordowy dzień, {{date}}",
+      "recordHour": "Rekordowa godzina",
+      "marathon": "Najdłuższy maraton",
+      "dayStreak": "Najdłuższa seria dni",
+      "distinct": "Różne potwory",
+      "roastHeavy": "Gdzieś jest potwór, który straszy Tobą swoje dzieci.",
+      "roastMedium": "Uczciwa robota. Ktoś te mapy musi czyścić.",
+      "roastLight": "Potwory mogły spać spokojnie. Przynajmniej większość."
+    },
+    "online": {
+      "title": "Czas w grze",
+      "word": "godziny",
+      "kicker": "Cały rok, godzina po godzinie",
+      "kickerSince": "Od {{month}}, bo od wtedy liczymy",
+      "unit_one": "godzina w grze",
+      "unit_few": "godziny w grze",
+      "unit_many": "godzin w grze",
+      "unit_other": "godziny w grze",
+      "unitWithDays": "{{unit}}, czyli {{days}}",
+      "fullDays_one": "{{count}} pełna doba",
+      "fullDays_few": "{{count}} pełne doby",
+      "fullDays_many": "{{count}} pełnych dób",
+      "fullDays_other": "{{count}} pełnej doby",
+      "dayPart": "Typ gracza",
+      "longestSession": "Najdłuższa sesja",
+      "latestLogout": "Najpóźniejsze wylogowanie",
+      "roastNight": "Sen jest dla tych, którzy mają już swoje legendy.",
+      "roastHeavy": "To już nie hobby, to drugi etat bez urlopu.",
+      "roastLight": "Rozsądne godziny. Podejrzanie rozsądne."
+    },
+    "people": {
+      "title": "Ludzie",
+      "word": "ekipa",
+      "kickerTen": "Stała dziesiątka, z którą dzielisz łupy",
+      "kicker": "Stała ekipa, z którą dzielisz łupy",
+      "unit_one": "gracz przewinął się przez Twoją drużynę",
+      "unit_few": "graczy przewinęło się przez Twoją drużynę",
+      "unit_many": "graczy przewinęło się przez Twoją drużynę",
+      "unit_other": "gracza przewinęło się przez Twoją drużynę",
+      "bestDuo": "Najlepszy duet",
+      "bestDuoLegends": "Najlepszy duet, {{legends}}",
+      "roastCrowd": "Pół świata z Tobą biło. Druga połowa czeka na zaproszenie.",
+      "roastCrew": "Sprawdzona ekipa. Nie kłóćcie się o podział.",
+      "roastFew": "Kameralnie. Mniej osób, mniej chętnych do łupów."
+    },
+    "pvp": {
+      "title": "PvP",
+      "word": "pvp",
+      "kicker": "Bilans walk z graczami",
+      "unitStreak": "najdłuższa seria zwycięstw: {{count}}",
+      "unit": "wygrane do porażek",
+      "damage": "Zadane obrażenia",
+      "nemesis_one": "Nemezis, {{count}} porażka",
+      "nemesis_few": "Nemezis, {{count}} porażki",
+      "nemesis_many": "Nemezis, {{count}} porażek",
+      "nemesis_other": "Nemezis, {{count}} porażki",
+      "victim_one": "Ofiara, {{count}} wygrana",
+      "victim_few": "Ofiara, {{count}} wygrane",
+      "victim_many": "Ofiara, {{count}} wygranych",
+      "victim_other": "Ofiara, {{count}} wygranej",
+      "giant": "Dawid i Goliat",
+      "roastDominant": "Rywale sprawdzają, czy jesteś online, zanim wyjdą z miasta.",
+      "roastPositive": "Bilans na plusie. Ledwo, ale w tabeli tego nie widać.",
+      "roastNegative": "Więcej porażek niż wygranych. Może pora zmienić mapę."
+    },
+    "finale": {
+      "title": "Tytuł roku",
+      "word": "tytuł",
+      "kicker": "Twój tytuł za {{year}}",
+      "kickerPublic": "Tytuł za {{year}}",
+      "loots": "Łupy",
+      "legends": "Legendy",
+      "kills": "Zabicia",
+      "pvp": "Bilans PvP",
+      "hours": "Godziny w grze",
+      "roast": "Karta gotowa. Udostępnij ją, zanim ktoś z ekipy wrzuci swoją.",
+      "roastPublic": "Taki był ten rok. Następny zapowiada się jeszcze lepiej."
+    }
+  }
+}

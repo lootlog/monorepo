@@ -5,6 +5,8 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./wrapped": "./src/wrapped.ts",
+    "./wrapped-headline": "./src/wrapped-headline.ts",
     "./account-preferences": "./src/account-preferences.ts",
     "./admin": "./src/admin.ts",
     "./admin-organizations": "./src/admin-organizations.ts",

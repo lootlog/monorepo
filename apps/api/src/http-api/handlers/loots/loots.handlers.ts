@@ -1,4 +1,5 @@
 import { Capability } from "@lootlog/schema/permissions";
+import type { WrappedStyle } from "@lootlog/schema/wrapped";
 import { Effect, Metric } from "effect";
 import { HttpServerResponse } from "effect/http";
 import type {
@@ -55,6 +56,25 @@ const getUserWrapped = Effect.fn("loots.getUserWrapped")(function* (
   const caller = yield* requireCaller;
 
   return yield* data((service) => service.getUserWrapped(caller, year));
+});
+
+const shareUserWrapped = Effect.fn("loots.shareUserWrapped")(function* (
+  year: number,
+  style: WrappedStyle,
+) {
+  const caller = yield* requireCaller;
+
+  return yield* data((service) =>
+    service.shareUserWrapped(caller, year, style),
+  );
+});
+
+const unshareUserWrapped = Effect.fn("loots.unshareUserWrapped")(function* (
+  year: number,
+) {
+  const caller = yield* requireCaller;
+
+  return yield* data((service) => service.unshareUserWrapped(caller, year));
 });
 
 const resolveLootItem = Effect.fn("loots.resolveLootItem")(function* (
@@ -268,6 +288,12 @@ export const LootsHandlers = HttpApiBuilder.group(
       )
       .handle("LootsControllerGetUserWrapped", ({ params }) =>
         toRecordsHttpResponse(getUserWrapped(params.year)),
+      )
+      .handle("LootsControllerShareUserWrapped", ({ params, payload }) =>
+        toRecordsHttpResponse(shareUserWrapped(params.year, payload.style)),
+      )
+      .handle("LootsControllerUnshareUserWrapped", ({ params }) =>
+        toRecordsHttpResponse(unshareUserWrapped(params.year)),
       )
       .handle("LootsControllerGetLootStats", ({ params, query }) =>
         toRecordsHttpResponse(

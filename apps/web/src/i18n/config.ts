@@ -65,29 +65,36 @@ i18n.use(initReactI18next).init({
 
 export default i18n;
 
-let authenticatedTranslations: Promise<void> | undefined;
+const deferTranslations = <Bundle extends object>(
+  load: () => Promise<Bundle>,
+) => {
+  let loading: Promise<void> | undefined;
 
-export function loadAuthenticatedTranslations() {
-  authenticatedTranslations ??= Promise.all([
+  return () => {
+    loading ??= load()
+      .then((bundle) => {
+        i18n.addResourceBundle("pl", "translation", bundle, true, true);
+      })
+      .catch((cause: unknown) => {
+        loading = undefined;
+        throw cause;
+      });
+
+    return loading;
+  };
+};
+
+export const loadAuthenticatedTranslations = deferTranslations(async () => {
+  const [settings, events] = await Promise.all([
     import("./translations/settings.json"),
     import("./translations/events.json"),
-  ])
-    .then(([settings, events]) => {
-      i18n.addResourceBundle(
-        "pl",
-        "translation",
-        {
-          settings: settings.default,
-          events: events.default,
-        },
-        true,
-        true,
-      );
-    })
-    .catch((cause: unknown) => {
-      authenticatedTranslations = undefined;
-      throw cause;
-    });
+  ]);
 
-  return authenticatedTranslations;
-}
+  return { settings: settings.default, events: events.default };
+});
+
+export const loadWrappedTranslations = deferTranslations(async () => {
+  const wrapped = await import("./translations/wrapped.json");
+
+  return { wrapped: wrapped.default };
+});

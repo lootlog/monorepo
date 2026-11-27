@@ -1,12 +1,10 @@
 import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
-import { makeJsonCodec } from "@lootlog/database/redis-cache-fill";
-import { stableJsonCacheKey } from "@lootlog/schema/stable-json";
+import type { WrappedOnline, WrappedPvp } from "@lootlog/schema/wrapped";
 import { eq } from "drizzle-orm";
 import { DateTime, Effect } from "effect";
-import { UserWrappedResponse } from "#src/contracts/loots/wrapped-schemas";
+import type { UserWrappedPayload } from "#src/contracts/loots/wrapped-schemas";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import { userCharactersLootlogSettingsTable } from "#src/database/drizzle/user.schema";
-import { buildLootVisibilityCacheScope } from "#src/loots/loot-visibility-cache";
 import {
   buildUserLootIdsQuery,
   runLootStatsQuery,
@@ -16,11 +14,11 @@ import {
   loadUserLootScopes,
   userLootScopeAccess,
 } from "#src/loots/query/user-loot-scopes";
-import type { RedisService } from "#src/redis/redis.service";
 import {
   buildUserWrappedKillQueries,
   buildUserWrappedLegendsQuery,
   buildUserWrappedLootHoursQuery,
+  buildUserWrappedOwnCharacterQuery,
   buildUserWrappedTeammatesQuery,
 } from "./user-wrapped-query.js";
 import {
@@ -31,19 +29,36 @@ import {
   summarizeTeammates,
 } from "./user-wrapped-stats.js";
 
-const USER_WRAPPED_CACHE_TTL_SECONDS = 3600;
+export type WrappedCaller = {
+  readonly discordId: string;
+  readonly userId: string;
+};
 
-const yearStart = (year: number) =>
-  DateTime.formatIso(
-    DateTime.makeZonedUnsafe(`${year}-01-01`, {
-      timeZone: MARGONEM_TIME_ZONE,
-      adjustForTimeZone: true,
-    }),
-  );
+type WrappedYearRange = {
+  readonly start: string;
+  readonly end: string;
+};
 
-export const makeUserWrapped = (
+export interface WrappedSections {
+  readonly pvp: (
+    userId: string,
+    range: WrappedYearRange,
+  ) => Effect.Effect<WrappedPvp | null>;
+  readonly online: (
+    userId: string,
+    range: WrappedYearRange,
+  ) => Effect.Effect<WrappedOnline | null>;
+}
+
+export const wrappedYearStart = (year: number) =>
+  DateTime.makeZonedUnsafe(`${year}-01-01`, {
+    timeZone: MARGONEM_TIME_ZONE,
+    adjustForTimeZone: true,
+  });
+
+export const makeUserWrappedCompute = (
   database: typeof ApiDatabase.Service,
-  redis: Pick<RedisService, "getOrSetJson">,
+  sections: WrappedSections,
 ) => {
   const readLoots = Effect.fnUntraced(function* (
     lootIds: readonly number[],
@@ -72,98 +87,113 @@ export const makeUserWrapped = (
       }),
     );
 
-    return { hours, legends, teammates };
+    const [character] = yield* runLootStatsQuery(
+      "wrapped.user-own-character",
+      buildUserWrappedOwnCharacterQuery(database, { lootIds, ownAccountIds }),
+    );
+
+    return { hours, legends, teammates, character };
   });
 
-  return Effect.fn("wrapped.user")(function* (discordId: string, year: number) {
+  return Effect.fn("wrapped.compute")(function* (
+    caller: WrappedCaller,
+    year: number,
+  ) {
+    const { discordId } = caller;
     const scopes = yield* loadUserLootScopes(database, discordId);
 
-    const visibility = scopes.flatMap((scope) => {
-      const access = userLootScopeAccess(scope, discordId);
+    const range = {
+      start: DateTime.formatIso(wrappedYearStart(year)),
+      end: DateTime.formatIso(wrappedYearStart(year + 1)),
+    };
 
-      return access
-        ? [
-            {
-              guildId: scope.guild.id,
-              ...buildLootVisibilityCacheScope(access.permissions, scope.roles),
-            },
-          ]
-        : [];
+    const characters = yield* database
+      .select({ accountId: userCharactersLootlogSettingsTable.accountId })
+      .from(userCharactersLootlogSettingsTable)
+      .where(eq(userCharactersLootlogSettingsTable.userId, discordId));
+
+    const ownAccountIds = [
+      ...new Set(
+        characters
+          .map((character) => Number(character.accountId))
+          .filter(Number.isSafeInteger),
+      ),
+    ];
+
+    const lootIds = scopes.some((scope) =>
+      userLootScopeAccess(scope, discordId),
+    )
+      ? (yield* runLootStatsQuery(
+          "wrapped.user-loots",
+          buildUserLootIdsQuery(database, {
+            discordId,
+            ...range,
+            visibleRecord: buildUserLootRecordCondition(scopes, discordId),
+          }),
+        )).map(({ lootId }) => lootId)
+      : [];
+
+    const killQueries = buildUserWrappedKillQueries(database, {
+      discordId,
+      ...range,
     });
 
-    const compute = Effect.gen(function* () {
-      const range = { start: yearStart(year), end: yearStart(year + 1) };
-
-      const characters = yield* database
-        .select({ accountId: userCharactersLootlogSettingsTable.accountId })
-        .from(userCharactersLootlogSettingsTable)
-        .where(eq(userCharactersLootlogSettingsTable.userId, discordId));
-
-      const ownAccountIds = [
-        ...new Set(
-          characters
-            .map((character) => Number(character.accountId))
-            .filter(Number.isSafeInteger),
-        ),
-      ];
-
-      const lootIds = visibility.length
-        ? (yield* runLootStatsQuery(
-            "wrapped.user-loots",
-            buildUserLootIdsQuery(database, {
-              discordId,
-              ...range,
-              visibleRecord: buildUserLootRecordCondition(scopes, discordId),
-            }),
-          )).map(({ lootId }) => lootId)
-        : [];
-
-      const killQueries = buildUserWrappedKillQueries(database, {
-        discordId,
-        ...range,
-      });
-
-      const [loots, killNpcs, killHours, killCharacters] = yield* Effect.all(
+    const [loots, killNpcs, killHours, killCharacters, pvp, online] =
+      yield* Effect.all(
         [
           lootIds.length
             ? readLoots(lootIds, ownAccountIds)
-            : Effect.succeed({ hours: [], legends: [], teammates: [] }),
+            : Effect.succeed({
+                hours: [],
+                legends: [],
+                teammates: [],
+                character: undefined,
+              }),
           runLootStatsQuery("wrapped.user-kill-npcs", killQueries.npcs),
           runLootStatsQuery("wrapped.user-kill-hours", killQueries.hours),
           runLootStatsQuery(
             "wrapped.user-kill-characters",
             killQueries.characters,
           ),
+          sections.pvp(caller.userId, range),
+          sections.online(caller.userId, range),
         ] as const,
         { concurrency: "unbounded" },
       );
 
-      const response: UserWrappedResponse = {
-        year,
-        loots: {
-          ...summarizeLootHours(loots.hours),
-          ...summarizeLegends(loots.legends, new Set(ownAccountIds)),
-        },
-        kills: {
-          ...summarizeKillHours(killHours),
-          ...summarizeKillNpcs(killNpcs, loots.legends),
-          characters: killCharacters.toSorted(
-            (left, right) => right.kills - left.kills,
-          ),
-        },
-        people: summarizeTeammates(loots.teammates),
-      };
+    const characterKills = killCharacters.toSorted(
+      (left, right) => right.kills - left.kills,
+    );
 
-      return response;
-    });
+    const mainCharacter = characterKills.find(
+      (character) => character.name !== null,
+    );
 
-    return yield* redis.getOrSetJson({
-      key: `user-wrapped:v1:${discordId}:${year}:${stableJsonCacheKey(visibility)}`,
-      codec: makeJsonCodec(UserWrappedResponse),
-      factory: compute,
-      ttlSeconds: USER_WRAPPED_CACHE_TTL_SECONDS,
-      onError: (error) =>
-        Effect.logWarning("User wrapped cache unavailable", error),
-    });
+    const payload: UserWrappedPayload = {
+      year,
+      character: mainCharacter?.name
+        ? {
+            name: mainCharacter.name,
+            icon: mainCharacter.icon,
+            world: mainCharacter.world,
+          }
+        : (loots.character ?? null),
+      loots: {
+        ...summarizeLootHours(loots.hours),
+        ...summarizeLegends(loots.legends, new Set(ownAccountIds)),
+      },
+      kills: {
+        ...summarizeKillHours(killHours),
+        ...summarizeKillNpcs(killNpcs, loots.legends),
+        characters: characterKills,
+      },
+      people: summarizeTeammates(loots.teammates),
+      pvp,
+      online,
+    };
+
+    return payload;
   });
 };
+
+export type UserWrappedCompute = ReturnType<typeof makeUserWrappedCompute>;

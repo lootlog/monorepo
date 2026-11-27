@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { routeRequest } from "../src/index.ts";
 
 const origins = {
+  API_ORIGIN: "https://api.invalid",
   BATTLELOG_ORIGIN: "https://battlelog.invalid",
   DOCS_ORIGIN: "https://docs.invalid",
   LANDING_ORIGIN: "https://landing.invalid",

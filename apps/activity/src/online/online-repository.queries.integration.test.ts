@@ -263,6 +263,7 @@ describe("durable private online history queries and ingestion", () => {
                 databaseUrl: Redacted.make(harness.postgres.getConnectionUri()),
                 rabbitmqUri: Redacted.make("amqp://unused"),
                 apiRpc: testRpcUpstream,
+                rpc: { port: 0, callerTokens: {} },
                 signatureSecret: Redacted.make(secret),
               }),
             ),

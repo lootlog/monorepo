@@ -4,7 +4,10 @@ import { getOrSetStaleJson } from "#src/redis/stale-json-cache";
 import { getLootListCacheScope } from "#src/shared/cache";
 import { makeUserFeed } from "#src/users/user-feed";
 import { makeUserLootStats } from "#src/loots/query/user-loot-stats";
-import { makeUserWrapped } from "#src/wrapped/user-wrapped";
+import { makeUserWrappedCompute } from "#src/wrapped/user-wrapped";
+import { makeUserWrappedOperations } from "#src/wrapped/user-wrapped-operations";
+import { makeWrappedSections } from "#src/wrapped/wrapped-sections";
+import { ApiRuntimeConfig } from "#src/runtime/infrastructure/api-runtime-config";
 import { makeGuildKillActivityPublisher } from "#src/kills/guild-kill-activity";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import { makeGuildKillQueries } from "#src/kills/guild-kill-queries";
@@ -59,6 +62,8 @@ export const recordsServicesLive = Layer.effect(
     const redis = yield* ApiRedis;
     const rabbit = yield* RabbitMessaging;
     const database = yield* ApiDatabase;
+    const config = yield* ApiRuntimeConfig;
+    const wrappedSections = yield* makeWrappedSections(config.rpc);
     const bingoOutboxes = yield* BingoOutboxes;
     const lootStats = new LootStatsService(database, redis);
     const locks = makeRedisLockManager(redis);
@@ -166,7 +171,10 @@ export const recordsServicesLive = Layer.effect(
       layer: recordsDataLayer({
         userFeed: makeUserFeed(database),
         userLootStats: makeUserLootStats(database),
-        userWrapped: makeUserWrapped(database, redis),
+        userWrapped: makeUserWrappedOperations(
+          database,
+          makeUserWrappedCompute(database, wrappedSections),
+        ),
         createKill: makeKillCreation(
           database,
           {

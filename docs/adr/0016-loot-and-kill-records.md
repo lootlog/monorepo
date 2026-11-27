@@ -98,6 +98,13 @@ must keep consistent.
 - **`kill_groups`** (`apps/api/src/users/user-feed.ts`): groups Organization kill fan-out by a hash of the complete `occurredAt` multiset, because kill creation assigns `occurredAt` once before fan-out and distinct kills in one minute must stay apart.
 - **`linked_loots`** (`apps/api/src/users/user-feed.ts`): joins each loot to the closest kill of its NPC within the Web feed's live window, expanding each loot to the kill minutes its window covers so the join stays an equality join.
 
+### Year in review
+
+- **`makeUserWrappedCompute`** (`apps/api/src/wrapped/user-wrapped.ts`): a year is a calendar year in Europe/Warsaw. A loot counts once however many Organizations recorded it, and only when one of them lets the User read it, through the same `buildUserLootIdsQuery` and `buildUserLootRecordCondition` as personal loot statistics. Teammates are other Margonem accounts met in those loots, so a player's own alternate characters never appear as their teammates.
+- **`summarizeLegends`** (`apps/api/src/wrapped/user-wrapped-stats.ts`): a legend counts as caught or as taken by someone else only when the loot share names its receiver, or the fight was solo; a legend without a known receiver counts in neither, because guessing would accuse a teammate.
+- **`makeUserWrappedOperations`** and **`isWrappedCurrent`** (`apps/api/src/wrapped/user-wrapped-operations.ts`): the result is stored in `UserWrapped` and served from there. It is recomputed at most once a day while the year lasts and never again once computed after the year ended, so a shared card shows the same numbers its owner saw. A stored payload that no longer matches the contract is recomputed.
+- **`makeWrappedSections`** (`apps/api/src/wrapped/wrapped-sections.ts`): PvP comes from battlelog and online time from activity over RPC, because each owns that data. A section whose upstream is not configured, fails or times out is stored as `null`, so one service being down never blocks the year in review.
+
 ## Consequences
 
 - Every writer of loot, kill or ranking rows must follow the documented key and lock orders; a new writer that locks in a different order can deadlock production traffic.

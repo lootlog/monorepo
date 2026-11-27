@@ -4,6 +4,7 @@ import {
   reauthenticationRequiredResponse,
 } from "@lootlog/protocol/http/errors";
 import { statusCodeResponse } from "#src/shared/http/handler-response";
+import { applicationErrorResponse } from "#src/http-api/application-error-response";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import { Context, Effect, Layer, Schema } from "effect";
 import type { Capability as PermissionValue } from "@lootlog/schema/permissions";
@@ -11,6 +12,8 @@ import type { PublicGuildStatsCard } from "#src/public-guild-stats-card/public-g
 
 import type { RefreshStatsCardResponse } from "#src/contracts/guild-stats-card/schemas";
 import type { GameMapsResponse } from "#src/contracts/maps/schemas";
+import type { PublicWrappedResponse } from "#src/contracts/loots/wrapped-schemas";
+import type { SharedWrapped } from "#src/wrapped/user-wrapped-operations";
 
 const PUBLIC_CACHE_CONTROL = "public, max-age=300, must-revalidate";
 
@@ -57,7 +60,13 @@ export class PublicSystemData extends Context.Service<
     readonly getStatsCard: (
       guildId: string,
     ) => Effect.Effect<Uint8Array, PublicSystemOperationError>;
-    readonly statsCardCacheControl: string;
+    readonly cardCacheControl: string;
+    readonly getSharedWrapped: (
+      token: string,
+    ) => Effect.Effect<PublicWrappedResponse, PublicSystemOperationError>;
+    readonly getWrappedCard: (
+      token: string,
+    ) => Effect.Effect<Uint8Array, PublicSystemOperationError>;
   }
 >()("@lootlog/api/http-api/public-system/data") {
   static layerServices(options: {
@@ -66,6 +75,10 @@ export class PublicSystemData extends Context.Service<
       PublicSystemOperationError
     >;
     readonly statsCard: PublicGuildStatsCard;
+    readonly sharedWrapped: (
+      token: string,
+    ) => Effect.Effect<SharedWrapped, unknown>;
+    readonly wrappedCard: (token: string) => Effect.Effect<Uint8Array, unknown>;
     readonly local: boolean;
   }) {
     return Layer.succeed(
@@ -80,6 +93,10 @@ export class PublicSystemData extends Context.Service<
       PublicSystemOperationError
     >;
     readonly statsCard: PublicGuildStatsCard;
+    readonly sharedWrapped: (
+      token: string,
+    ) => Effect.Effect<SharedWrapped, unknown>;
+    readonly wrappedCard: (token: string) => Effect.Effect<Uint8Array, unknown>;
     readonly local: boolean;
   }): PublicSystemData["Service"] {
     const operation = <A, E>(effect: Effect.Effect<A, E>) =>
@@ -94,7 +111,12 @@ export class PublicSystemData extends Context.Service<
         operation(options.statsCard.refreshStatsCard(guildId)),
       getStatsCard: (guildId) =>
         operation(options.statsCard.getStatsCard(guildId)),
-      statsCardCacheControl: options.local
+      getSharedWrapped: (token) =>
+        operation(options.sharedWrapped(token)).pipe(
+          Effect.map(({ payload, style }) => ({ ...payload, style })),
+        ),
+      getWrappedCard: (token) => operation(options.wrappedCard(token)),
+      cardCacheControl: options.local
         ? LOCAL_CACHE_CONTROL
         : PUBLIC_CACHE_CONTROL,
     });
@@ -121,5 +143,6 @@ export const toPublicSystemHttpResponse = <A, R>(
   Effect.catchTags(effect, {
     PublicSystemAccessDenied: statusCodeResponse,
     ReauthenticationRequired: reauthenticationRequiredResponse,
-    PublicSystemOperationError: (error) => Effect.die(error.cause),
+    PublicSystemOperationError: (error) =>
+      applicationErrorResponse(error.cause),
   });

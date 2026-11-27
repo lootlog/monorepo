@@ -39,7 +39,7 @@ so a lost entry would strand a job unless something recovers it.
 - **`buildAllowedMentionsForTarget`** (`apps/api/src/notifications/content/notification-content.service.ts`): derives `allowedMentions` from the admin-authored template before placeholders are filled, so role, @everyone and @here mentions written by admins are forwarded while Member-supplied values never grant a ping. DM targets skip mentions.
 - **`buildLootDrawPayload`** (`apps/api/src/notifications/content/notification-content.service.ts`): freezes the draw as announced in the job payload, so the image drawn at dispatch shows that outcome.
 - **`makeNotificationImages`** (`apps/api/src/notifications/content/notification-images.ts`): draws images at send time and sends the message without the image if drawing fails.
-- **`wheelSvg`** and **`GLYPH_WIDTHS`** (`apps/api/src/notifications/content/loot-draw-card.ts`): the wheel turns by `lootDrawLandingOffset` so the Discord card stops where the Web wheel stops, and text is measured with generous DejaVu Sans Bold glyph widths because SVG text neither wraps nor clips.
+- **`wheelSvg`** and **`GLYPH_WIDTHS`** (`apps/api/src/notifications/content/loot-draw-card.ts`, `apps/api/src/shared/svg-card-text.ts`): the wheel turns by `lootDrawLandingOffset` so the Discord card stops where the Web wheel stops, and text is measured with generous DejaVu Sans Bold glyph widths because SVG text neither wraps nor clips.
 - **`formatDiscordTimestamp`** (`apps/api/src/notifications/content/discord-timestamp.ts`): uses `<t:…>` timestamps because Discord renders them in each reader's locale and time zone.
 
 ### Discord tokens and member reads

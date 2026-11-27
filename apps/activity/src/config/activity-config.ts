@@ -4,7 +4,14 @@ import {
   type BaseServiceConfiguration,
   redisUrlConfig,
 } from "@lootlog/instrumentation/service-config";
-import { type RpcUpstream, rpcUpstreamConfig } from "@lootlog/rpc/callers";
+import { ActivityRpcGroup } from "@lootlog/rpc/activity";
+import {
+  type CallerTokens,
+  type RpcUpstream,
+  rpcCallerTokensConfig,
+  rpcUpstreamConfig,
+} from "@lootlog/rpc/callers";
+import { rpcPortConfig } from "@lootlog/rpc/server";
 import { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
 import { Config, Context, Effect, Layer, Option, Redacted } from "effect";
 
@@ -13,6 +20,10 @@ export interface ActivityConfigValue extends BaseServiceConfiguration {
   readonly rabbitmqUri: Redacted.Redacted<string>;
   readonly redisUrl?: Redacted.Redacted<string>;
   readonly apiRpc: RpcUpstream;
+  readonly rpc: {
+    readonly port: number;
+    readonly callerTokens: CallerTokens;
+  };
   readonly signatureSecret: Redacted.Redacted<string>;
 }
 
@@ -58,6 +69,13 @@ export class ActivityConfig extends Context.Service<
                 message: `REDIS_HOST is required when ENV=${environment}`,
               }),
         apiRpc: yield* rpcUpstreamConfig("activity", "api"),
+        rpc: {
+          port: yield* rpcPortConfig,
+          callerTokens: yield* rpcCallerTokensConfig(
+            "activity",
+            ActivityRpcGroup,
+          ),
+        },
         signatureSecret,
       });
     }),
