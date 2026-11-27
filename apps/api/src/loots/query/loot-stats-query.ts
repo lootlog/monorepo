@@ -11,6 +11,7 @@ import {
   gte,
   inArray,
   isNull,
+  lt,
   min,
   ne,
   notInArray,
@@ -54,12 +55,12 @@ const heroic =
     Number,
   );
 
-const strongestNpcRank = (lootId: SQLWrapper) =>
+export const strongestNpcRank = (lootId: SQLWrapper) =>
   sql<number>`row_number() over (partition by ${lootId} order by ${sql.join(strongestNpcFirst, sql`, `)})`.as(
     "rn",
   );
 
-const legend = and(
+export const legend = and(
   eq(item.rarity, "LEGENDARY"),
   notInArray(item.itemType, [...NON_LEGEND_ITEM_TYPES]),
 );
@@ -300,6 +301,7 @@ export const buildUserLootIdsQuery = (
   options: {
     discordId: string;
     start: string;
+    end?: string;
     world?: string;
     characterId?: number;
     visibleRecord: SQL;
@@ -359,6 +361,12 @@ export const buildUserLootIdsQuery = (
           ? undefined
           : eq(player.characterId, options.characterId),
         gte(lootPlayer.lootId, firstLootId),
+        options.end === undefined
+          ? undefined
+          : lt(
+              loot.createdAt,
+              sql`${options.end}::timestamptz at time zone 'UTC'`,
+            ),
         exists(
           new QueryBuilder()
             .select({ id: record.id })

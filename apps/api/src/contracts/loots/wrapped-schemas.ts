@@ -1,0 +1,127 @@
+import { DateTimeString, FiniteNumber } from "@lootlog/schema/http-scalars";
+import { NpcTypeSchema } from "@lootlog/schema/npc-type";
+import * as Schema from "effect/Schema";
+
+const FIRST_WRAPPED_YEAR = 2026;
+
+const Count = FiniteNumber.check(
+  Schema.isInt(),
+  Schema.isGreaterThanOrEqualTo(0),
+);
+
+const LocalDate = Schema.String.check(Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/));
+
+const NullableString = Schema.NullOr(Schema.String);
+
+export type UserWrappedPath = typeof UserWrappedPath.Type;
+
+export const UserWrappedPath = Schema.Struct({
+  year: FiniteNumber.check(
+    Schema.isInt(),
+    Schema.isGreaterThanOrEqualTo(FIRST_WRAPPED_YEAR),
+    Schema.isLessThanOrEqualTo(9999),
+  ),
+});
+
+const LegendDrop = Schema.Struct({
+  itemName: Schema.String,
+  itemIcon: Schema.String,
+  npcName: NullableString,
+  world: Schema.String,
+  droppedAt: DateTimeString,
+});
+
+const WrappedLoots = Schema.Struct({
+  total: Count,
+  unique: Count,
+  heroic: Count,
+  legends: Count,
+  bestDay: Schema.NullOr(
+    Schema.Struct({ date: LocalDate, legends: Count, heroic: Count }),
+  ),
+  bestMonth: Schema.NullOr(
+    Schema.Struct({ month: Count, legends: Count, heroic: Count }),
+  ),
+  luckyWeekday: Schema.NullOr(
+    Schema.Struct({ weekday: Count, legends: Count }),
+  ),
+  luckyHour: Schema.NullOr(Schema.Struct({ hour: Count, legends: Count })),
+  firstLegend: Schema.NullOr(LegendDrop),
+  lastLegend: Schema.NullOr(LegendDrop),
+  doubleHit: Schema.NullOr(
+    Schema.Struct({ seconds: Count, first: LegendDrop, second: LegendDrop }),
+  ),
+  longestDrought: Schema.NullOr(
+    Schema.Struct({ days: Count, from: LocalDate, to: LocalDate }),
+  ),
+  luckyNpc: Schema.NullOr(
+    Schema.Struct({
+      name: Schema.String,
+      icon: NullableString,
+      world: Schema.String,
+      legends: Count,
+    }),
+  ),
+  luckyMap: Schema.NullOr(
+    Schema.Struct({ name: Schema.String, legends: Count }),
+  ),
+  legendsCaught: Count,
+  legendsToOthers: Count,
+  topTaker: Schema.NullOr(
+    Schema.Struct({ name: Schema.String, legends: Count }),
+  ),
+});
+
+const WrappedKills = Schema.Struct({
+  trackedSince: Schema.NullOr(DateTimeString),
+  total: Count,
+  byType: Schema.Array(Schema.Struct({ type: NpcTypeSchema, kills: Count })),
+  distinctNpcs: Count,
+  months: Schema.Array(Schema.Struct({ month: Count, kills: Count })),
+  recordDay: Schema.NullOr(Schema.Struct({ date: LocalDate, kills: Count })),
+  recordHour: Schema.NullOr(
+    Schema.Struct({ start: DateTimeString, kills: Count }),
+  ),
+  longestMarathonHours: Count,
+  longestDayStreak: Count,
+  unluckiestNpc: Schema.NullOr(
+    Schema.Struct({
+      name: Schema.String,
+      icon: NullableString,
+      world: Schema.String,
+      kills: Count,
+    }),
+  ),
+  characters: Schema.Array(
+    Schema.Struct({
+      world: Schema.String,
+      characterId: Schema.String,
+      name: NullableString,
+      icon: NullableString,
+      kills: Count,
+    }),
+  ),
+});
+
+const Teammate = Schema.Struct({
+  name: Schema.String,
+  profession: NullableString,
+  icon: NullableString,
+  loots: Count,
+  legends: Count,
+});
+
+const WrappedPeople = Schema.Struct({
+  distinct: Count,
+  crew: Schema.Array(Teammate),
+  bestDuo: Schema.NullOr(Teammate),
+});
+
+export type UserWrappedResponse = typeof UserWrappedResponse.Type;
+
+export const UserWrappedResponse = Schema.Struct({
+  year: Count,
+  loots: WrappedLoots,
+  kills: WrappedKills,
+  people: WrappedPeople,
+}).annotate({ identifier: "UserWrappedResponseDto_Output" });

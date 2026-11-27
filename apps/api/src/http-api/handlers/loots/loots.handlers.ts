@@ -49,6 +49,14 @@ const getUserLootStats = Effect.fn("loots.getUserLootStats")(function* (
   return yield* data((service) => service.getUserLootStats(caller, query));
 });
 
+const getUserWrapped = Effect.fn("loots.getUserWrapped")(function* (
+  year: number,
+) {
+  const caller = yield* requireCaller;
+
+  return yield* data((service) => service.getUserWrapped(caller, year));
+});
+
 const resolveLootItem = Effect.fn("loots.resolveLootItem")(function* (
   guildId: string | undefined,
   query: ResolveLootItemQuery,
@@ -257,6 +265,9 @@ export const LootsHandlers = HttpApiBuilder.group(
       )
       .handle("LootsControllerGetUserLootStats", ({ query }) =>
         toRecordsHttpResponse(getUserLootStats(query)),
+      )
+      .handle("LootsControllerGetUserWrapped", ({ params }) =>
+        toRecordsHttpResponse(getUserWrapped(params.year)),
       )
       .handle("LootsControllerGetLootStats", ({ params, query }) =>
         toRecordsHttpResponse(

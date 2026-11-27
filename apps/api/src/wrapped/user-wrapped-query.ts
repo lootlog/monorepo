@@ -1,0 +1,232 @@
+import {
+  and,
+  countDistinct,
+  eq,
+  gte,
+  lt,
+  sql,
+  type SQLWrapper,
+} from "drizzle-orm";
+import { QueryBuilder, type AnyPgColumn } from "drizzle-orm/pg-core";
+import type { ApiDatabase } from "#src/database/drizzle/database";
+import {
+  userCharacterKillBucketTable as characterBucket,
+  userKillBucketTable as bucket,
+  userKillCharacterTable as killCharacter,
+} from "#src/database/drizzle/kill-statistics.schema";
+import {
+  itemSnapshotTable as item,
+  lootItemTable as lootItem,
+  lootNpcTable as lootNpc,
+  lootPlayerTable as lootPlayer,
+  lootTable as loot,
+  npcSnapshotTable as npc,
+  playerSnapshotTable as player,
+} from "#src/database/drizzle/loot.schema";
+import { statsLocalTimeOfUtc } from "#src/kills/kill-stats-period";
+import { legend, strongestNpcRank } from "#src/loots/query/loot-stats-query";
+
+type WrappedDatabase = Pick<
+  typeof ApiDatabase.Service,
+  "select" | "$with" | "with"
+>;
+
+const ISO_UTC = sql.raw(`'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'`);
+
+const LOCAL_HOUR = sql.raw(`'YYYY-MM-DD"T"HH24'`);
+
+const intArray = (values: readonly number[]) =>
+  sql`${sql.param(values)}::int[]`;
+
+export const buildUserWrappedLootHoursQuery = (
+  database: WrappedDatabase,
+  lootIds: readonly number[],
+) => {
+  const hour = sql<string>`to_char(date_trunc('hour', ${statsLocalTimeOfUtc(loot.createdAt)}), ${LOCAL_HOUR})`;
+
+  const rarity = (value: "UNIQUE" | "HEROIC") =>
+    sql<number>`count(*) filter (where ${item.rarity} = ${sql.raw(`'${value}'`)})`.mapWith(
+      Number,
+    );
+
+  return database
+    .select({
+      hour: hour.as("hour"),
+      loots: countDistinct(lootItem.lootId),
+      unique: rarity("UNIQUE"),
+      heroic: rarity("HEROIC"),
+      legends: sql<number>`count(*) filter (where ${legend})`.mapWith(Number),
+    })
+    .from(lootItem)
+    .innerJoin(loot, eq(loot.id, lootItem.lootId))
+    .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
+    .where(sql`${lootItem.lootId} = ANY(${intArray(lootIds)})`)
+    .groupBy(hour);
+};
+
+export const buildUserWrappedLegendsQuery = (
+  database: WrappedDatabase,
+  lootIds: readonly number[],
+) => {
+  const legendItems = database.$with("legend_items").as(
+    database
+      .select({
+        lootId: lootItem.lootId,
+        hid: lootItem.hid,
+        itemName: sql<string>`${item.name}`.as("item_name"),
+        itemIcon: sql<string>`${item.icon}`.as("item_icon"),
+      })
+      .from(lootItem)
+      .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
+      .where(and(sql`${lootItem.lootId} = ANY(${intArray(lootIds)})`, legend)),
+  );
+
+  const rankedNpcs = database.$with("ranked_npcs").as(
+    database
+      .select({
+        lootId: lootNpc.lootId,
+        name: sql<string>`${npc.name}`.as("npc_name"),
+        icon: sql<string | null>`${npc.icon}`.as("npc_icon"),
+        rank: strongestNpcRank(lootNpc.lootId),
+      })
+      .from(lootNpc)
+      .innerJoin(npc, eq(npc.id, lootNpc.npcSnapshotId))
+      .where(
+        sql`${lootNpc.lootId} in (select ${legendItems.lootId} from ${legendItems})`,
+      ),
+  );
+
+  const ownerKey = sql`(select share.key from jsonb_each(${loot.lootShare}) as share(key, value) where jsonb_typeof(share.value) = 'array' and jsonb_exists(share.value, ${legendItems.hid}) limit 1)`;
+
+  const ownerField = <T>(column: AnyPgColumn) =>
+    sql<T | null>`(${new QueryBuilder()
+      .select({ value: column })
+      .from(lootPlayer)
+      .innerJoin(player, eq(player.id, lootPlayer.playerSnapshotId))
+      .where(
+        and(
+          eq(lootPlayer.lootId, loot.id),
+          sql`${player.characterId}::text || ${player.accountId}::text = ${ownerKey}`,
+        ),
+      )
+      .limit(1)})`;
+
+  return database
+    .with(legendItems, rankedNpcs)
+    .select({
+      lootId: legendItems.lootId,
+      droppedAt: sql<string>`to_char(${loot.createdAt}, ${ISO_UTC})`,
+      world: loot.world,
+      location: loot.location,
+      itemName: legendItems.itemName,
+      itemIcon: legendItems.itemIcon,
+      npcName: rankedNpcs.name,
+      npcIcon: rankedNpcs.icon,
+      ownerAccountId: ownerField<number>(player.accountId),
+      ownerName: ownerField<string>(player.name),
+      solo: sql<boolean>`(${new QueryBuilder()
+        .select({ players: sql`count(*)` })
+        .from(lootPlayer)
+        .where(eq(lootPlayer.lootId, loot.id))}) = 1`,
+    })
+    .from(legendItems)
+    .innerJoin(loot, eq(loot.id, legendItems.lootId))
+    .leftJoin(
+      rankedNpcs,
+      and(eq(rankedNpcs.lootId, legendItems.lootId), eq(rankedNpcs.rank, 1)),
+    );
+};
+
+export const buildUserWrappedTeammatesQuery = (
+  database: WrappedDatabase,
+  options: {
+    lootIds: readonly number[];
+    legendLootIds: readonly number[];
+    ownAccountIds: readonly number[];
+  },
+) =>
+  database
+    .select({
+      name: sql<string>`mode() within group (order by ${player.name})`,
+      profession: sql<
+        string | null
+      >`mode() within group (order by ${player.prof})`,
+      icon: sql<
+        string | null
+      >`(array_agg(${player.icon} order by ${player.id} desc) filter (where ${player.icon} is not null))[1]`,
+      loots: countDistinct(lootPlayer.lootId),
+      legends:
+        sql<number>`count(distinct ${lootPlayer.lootId}) filter (where ${lootPlayer.lootId} = ANY(${intArray(options.legendLootIds)}))`.mapWith(
+          Number,
+        ),
+    })
+    .from(lootPlayer)
+    .innerJoin(player, eq(player.id, lootPlayer.playerSnapshotId))
+    .where(
+      and(
+        sql`${lootPlayer.lootId} = ANY(${intArray(options.lootIds)})`,
+        sql`${player.accountId} <> ALL(${intArray(options.ownAccountIds)})`,
+      ),
+    )
+    .groupBy(player.accountId);
+
+export const buildUserWrappedKillQueries = (
+  database: WrappedDatabase,
+  options: { discordId: string; start: string; end: string },
+) => {
+  const inYear = (table: typeof bucket | typeof characterBucket) =>
+    and(
+      eq(table.discordUserId, options.discordId),
+      gte(table.periodStart, sql`${options.start}::timestamptz`),
+      lt(table.periodStart, sql`${options.end}::timestamptz`),
+    );
+
+  const latest = <T>(column: SQLWrapper) =>
+    sql<T>`(array_agg(${column} order by ${bucket.periodStart} desc))[1]`;
+
+  const kills = (table: typeof bucket | typeof characterBucket) =>
+    sql<number>`sum(${table.kills})`.mapWith(Number);
+
+  return {
+    npcs: database
+      .select({
+        world: bucket.world,
+        name: bucket.npcName,
+        type: latest<(typeof bucket.$inferSelect)["npcType"]>(bucket.npcType),
+        icon: latest<string | null>(bucket.npcIcon),
+        kills: kills(bucket),
+      })
+      .from(bucket)
+      .where(inYear(bucket))
+      .groupBy(bucket.world, bucket.npcName),
+    hours: database
+      .select({ start: bucket.periodStart, kills: kills(bucket) })
+      .from(bucket)
+      .where(inYear(bucket))
+      .groupBy(bucket.periodStart),
+    characters: database
+      .select({
+        world: characterBucket.world,
+        characterId: characterBucket.characterId,
+        name: killCharacter.name,
+        icon: killCharacter.icon,
+        kills: kills(characterBucket),
+      })
+      .from(characterBucket)
+      .leftJoin(
+        killCharacter,
+        and(
+          eq(killCharacter.discordUserId, characterBucket.discordUserId),
+          eq(killCharacter.world, characterBucket.world),
+          eq(killCharacter.characterId, characterBucket.characterId),
+        ),
+      )
+      .where(inYear(characterBucket))
+      .groupBy(
+        characterBucket.world,
+        characterBucket.characterId,
+        killCharacter.name,
+        killCharacter.icon,
+      ),
+  };
+};

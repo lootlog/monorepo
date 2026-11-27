@@ -33,6 +33,7 @@ import {
   LootDrawsResponse,
   VoidLootDrawRequest,
 } from "./schemas.js";
+import { UserWrappedPath, UserWrappedResponse } from "./wrapped-schemas.js";
 
 export class LootsGroup extends HttpApiGroup.make("loots").add(
   HttpApiEndpoint.get(
@@ -84,6 +85,18 @@ export class LootsGroup extends HttpApiGroup.make("loots").add(
     .annotate(
       OpenApi.Description,
       "Loots of fights that a character registered by the authenticated user took part in, limited to loots their Organizations let them read. Days are calendar days in Europe/Warsaw; the timeline is daily up to 30 days and weekly beyond. legendaryItems and caughtLegendaryItems count every item of legendary rarity; legends and monsters list legends, which leave out blessings, upgrades and consumables.",
+    ),
+  HttpApiEndpoint.get(
+    "LootsControllerGetUserWrapped",
+    "/users/@me/wrapped/:year",
+    { params: UserWrappedPath, success: UserWrappedResponse },
+  )
+    .middleware(BearerSecurityMiddleware)
+    .annotate(OpenApi.Identifier, "LootsController_getUserWrapped")
+    .annotate(OpenApi.Summary, "Get the personal year in review")
+    .annotate(
+      OpenApi.Description,
+      "Loots, kills and teammates of the authenticated user for one calendar year in Europe/Warsaw. Loots are those of fights that a character registered by the user took part in, each counted once however many Organizations recorded it, limited to loots their Organizations let them read. legends leave out blessings, upgrades and consumables. legendsCaught and legendsToOthers follow the loot share; a legend without a known receiver counts in neither. Kills cover the tracked NPC types since kill history began, so trackedSince may be later than the start of the year. Teammates are other accounts met in those loots. Days, months, weekdays and hours are local to Europe/Warsaw.",
     ),
   HttpApiEndpoint.get(
     "LootsControllerResolveLootItemByHid",

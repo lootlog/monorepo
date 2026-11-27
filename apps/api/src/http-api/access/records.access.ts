@@ -1,3 +1,4 @@
+import type { UserWrappedResponse } from "#src/contracts/loots/wrapped-schemas";
 import type { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import {
   type ReauthenticationRequired,
@@ -196,6 +197,10 @@ export class RecordsData extends Context.Service<
       caller: AuthenticatedCaller,
       query: UserLootStatsQuery,
     ) => DataEffect<UserLootStatsResponse>;
+    readonly getUserWrapped: (
+      caller: AuthenticatedCaller,
+      year: number,
+    ) => DataEffect<UserWrappedResponse>;
     readonly resolveLootItem: (
       caller: AuthorizedGuildCaller,
       query: ResolveLootItemQuery,
