@@ -7,6 +7,11 @@ import {
 } from "@/lib/margonem-runtime/adapters/renderer-runtime-adapter";
 import { TITLE_TIP_MARKER, titleTipLine } from "./wrapped-title-tip";
 
+export const HERO_TITLE_KEY = "hero";
+
+const otherIdOf = (characterKey: string) =>
+  characterKey === HERO_TITLE_KEY ? null : characterKey;
+
 export type TitleLabelRenderer = {
   setTargets: (titlesByCharacterId: ReadonlyMap<string, string>) => void;
 };
@@ -69,7 +74,11 @@ function createCanvasTitleLabels(): TitleLabelRenderer {
         if (
           characterId === undefined ||
           title === undefined ||
-          !auraRuntimeAdapter.readOtherFeet(characterId, view.camera, feet)
+          !auraRuntimeAdapter.readFeet(
+            otherIdOf(characterId),
+            view.camera,
+            feet,
+          )
         ) {
           continue;
         }
@@ -116,7 +125,10 @@ function createLegacyTitleLabels(): TitleLabelRenderer {
 
     if (!label) return;
     label.element.remove();
-    legacyTitleLabelRuntimeAdapter.removeTipLine(characterId, label.line);
+    legacyTitleLabelRuntimeAdapter.removeTipLine(
+      otherIdOf(characterId),
+      label.line,
+    );
     labels.delete(characterId);
   };
 
@@ -139,9 +151,12 @@ function createLegacyTitleLabels(): TitleLabelRenderer {
         labels.set(characterId, label);
       }
 
-      legacyTitleLabelRuntimeAdapter.placeLabel(characterId, label.element);
+      legacyTitleLabelRuntimeAdapter.placeLabel(
+        otherIdOf(characterId),
+        label.element,
+      );
       legacyTitleLabelRuntimeAdapter.ensureTipLine(
-        characterId,
+        otherIdOf(characterId),
         TITLE_TIP_MARKER,
         line,
       );

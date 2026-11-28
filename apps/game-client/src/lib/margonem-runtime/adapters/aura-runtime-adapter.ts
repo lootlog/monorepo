@@ -203,15 +203,19 @@ export const auraRuntimeAdapter = {
     );
   },
 
-  readOtherFeet(
-    characterId: string,
+  readFeet(
+    otherId: string | null,
     camera: readonly [number, number],
     feet: { x: number; y: number },
   ): boolean {
-    const other = getRuntimeWindow().Engine?.others?.getById?.(characterId);
-    const box = other?.collider?.box;
+    const engine = getRuntimeWindow().Engine;
 
-    if (!other || !box || isHiddenByGame(other)) return false;
+    const character =
+      otherId === null ? engine?.hero : engine?.others?.getById?.(otherId);
+
+    const box = character?.collider?.box;
+
+    if (!character || !box || isHiddenByGame(character)) return false;
     feet.x = (box[0] + box[2]) / 2 - camera[0];
     feet.y = box[3] - camera[1];
 

@@ -2,7 +2,7 @@ import { installTestCanvas } from "@/test/canvas";
 import { installLegacyMap } from "@/test/legacy-map";
 import { testRuntimeWindow } from "@/test/test-runtime-window";
 import type { RuntimeDrawable } from "@/lib/margonem-runtime/adapters/renderer-runtime-adapter";
-import { titleLabelRenderer } from "./wrapped-title-labels";
+import { HERO_TITLE_KEY, titleLabelRenderer } from "./wrapped-title-labels";
 
 const SPRITE = { url: "sprite.png", width: 128, height: 192 };
 
@@ -21,6 +21,7 @@ describe("titles on the NI map", () => {
     const drawables: RuntimeDrawable[] = [];
     let onDraw: (() => void) | null = null;
     let hidden = false;
+    const hero = { d: { id: 0 }, collider: { box: [84, 202, 116, 250] } };
 
     testRuntimeWindow.API = {
       addCallbackToEvent: (_event: string, callback: () => void) => {
@@ -36,7 +37,7 @@ describe("titles on the NI map", () => {
         add: (drawable: RuntimeDrawable) => drawables.push(drawable),
       },
       map: { d: { id: 1 }, getOffset: () => [100, 50] },
-      hero: { d: { id: 0 } },
+      hero,
       rajCharacterHide: { checkHideObject: () => hidden },
       others: {
         getById: (id: string) =>
@@ -61,6 +62,11 @@ describe("titles on the NI map", () => {
 
         return data.some((value, index) => index % 4 === 3 && value > 0);
       },
+      inkUnderHero() {
+        const { data } = screen.context.getImageData(0, 202, 50, 16);
+
+        return data.some((value, index) => index % 4 === 3 && value > 0);
+      },
       inkElsewhere() {
         const { data } = screen.context.getImageData(0, 0, 400, 100);
 
@@ -81,6 +87,15 @@ describe("titles on the NI map", () => {
 
     expect(game.inkUnderFeet()).toBe(true);
     expect(game.inkElsewhere()).toBe(false);
+  });
+
+  it("draws the player's own title under their own character", () => {
+    const game = setGame();
+
+    titleLabelRenderer()?.setTargets(new Map([[HERO_TITLE_KEY, "Syzyf"]]));
+
+    expect(game.inkUnderFeet()).toBe(false);
+    expect(game.inkUnderHero()).toBe(true);
   });
 
   it("draws nothing for a player the game hides or once no title is left", () => {
