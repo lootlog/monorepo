@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@fontsource/pixelify-sans": "5.2.6",
+    "@fontsource/silkscreen": "^5.3.0",
     "@hookform/resolvers": "catalog:",
     "@lexical/code": "catalog:",
     "@lexical/code-prism": "catalog:",
