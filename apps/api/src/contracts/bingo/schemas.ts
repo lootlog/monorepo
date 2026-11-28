@@ -1,5 +1,7 @@
 import {
+  BINGO_MAX_BOARD_SIZE,
   BingoBoardModeSchema,
+  BingoBoardSizeSchema,
   BingoBoardStatusSchema,
   BingoLineIdSchema,
   BingoTileConditionKindSchema,
@@ -11,6 +13,7 @@ import {
   NonEmptyString,
 } from "@lootlog/schema/http-scalars";
 import * as Schema from "effect/Schema";
+import * as SchemaTransformation from "effect/SchemaTransformation";
 
 const BoardName = NonEmptyString.check(
   Schema.isMaxLength(100).annotate({
@@ -20,6 +23,13 @@ const BoardName = NonEmptyString.check(
 
 const BoardDescription = Schema.NullOr(
   Schema.String.check(Schema.isMaxLength(500)),
+);
+
+const BoardWorld = Schema.NullOr(
+  Schema.String.check(Schema.isMaxLength(64)).pipe(
+    Schema.decode(SchemaTransformation.trim()),
+    Schema.decode(SchemaTransformation.toLowerCase()),
+  ),
 );
 
 const TileTitle = NonEmptyString.check(
@@ -34,7 +44,7 @@ const TileDescription = Schema.NullOr(
 
 const GridIndex = Schema.Int.check(
   Schema.isGreaterThanOrEqualTo(0),
-  Schema.isLessThanOrEqualTo(4),
+  Schema.isLessThan(BINGO_MAX_BOARD_SIZE),
 );
 
 const NonNegativeScore = Schema.Int.check(
@@ -141,6 +151,7 @@ export const BingoBoardSummaryResponse = Schema.Struct({
   description: Schema.NullOr(Schema.String),
   world: Schema.NullOr(Schema.String),
   mode: BingoBoardModeSchema,
+  size: BingoBoardSizeSchema,
   status: BingoBoardStatusSchema,
   pointsPerTile: FiniteNumber,
   pointsPerLine: FiniteNumber,
@@ -190,10 +201,9 @@ export type BingoTileInput = typeof BingoTileInput.Type;
 export const CreateBingoBoardRequest = Schema.Struct({
   name: BoardName,
   description: Schema.optionalKey(BoardDescription),
-  world: Schema.optionalKey(
-    Schema.NullOr(Schema.String.check(Schema.isMaxLength(64))),
-  ),
+  world: Schema.optionalKey(BoardWorld),
   mode: Schema.optionalKey(BingoBoardModeSchema),
+  size: Schema.optionalKey(BingoBoardSizeSchema),
   pointsPerTile: Schema.optionalKey(NonNegativeScore),
   pointsPerLine: Schema.optionalKey(NonNegativeScore),
   firstCompleterBonus: Schema.optionalKey(NonNegativeScore),
@@ -209,10 +219,9 @@ export type CreateBingoBoardRequest = typeof CreateBingoBoardRequest.Type;
 export const UpdateBingoBoardRequest = Schema.Struct({
   name: Schema.optionalKey(BoardName),
   description: Schema.optionalKey(BoardDescription),
-  world: Schema.optionalKey(
-    Schema.NullOr(Schema.String.check(Schema.isMaxLength(64))),
-  ),
+  world: Schema.optionalKey(BoardWorld),
   mode: Schema.optionalKey(BingoBoardModeSchema),
+  size: Schema.optionalKey(BingoBoardSizeSchema),
   status: Schema.optionalKey(BingoBoardStatusSchema),
   pointsPerTile: Schema.optionalKey(NonNegativeScore),
   pointsPerLine: Schema.optionalKey(NonNegativeScore),

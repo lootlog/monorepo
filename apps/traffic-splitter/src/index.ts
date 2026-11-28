@@ -314,6 +314,7 @@ export async function routeRequest(
   upstreamFetch: UpstreamFetch = fetch,
 ): Promise<Response> {
   const requestUrl = new URL(request.url);
+
   const isReadRequest = request.method === "GET" || request.method === "HEAD";
 
   if (
