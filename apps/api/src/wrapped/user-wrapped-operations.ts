@@ -1,3 +1,4 @@
+import { pickWrappedTitle } from "@lootlog/domain/wrapped";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import type { WrappedStyle } from "@lootlog/schema/wrapped";
 import { and, eq, sql } from "drizzle-orm";
@@ -5,6 +6,7 @@ import { DateTime, Effect, Option, Schema } from "effect";
 import {
   UserWrappedPayload,
   WrappedStoredStyle,
+  WrappedTitle,
   type UserWrappedResponse,
   type UserWrappedShareResponse,
 } from "#src/contracts/loots/wrapped-schemas";
@@ -20,6 +22,8 @@ import {
 const REFRESH_AFTER_MS = 24 * 60 * 60 * 1000;
 
 const decodePayload = Schema.decodeUnknownOption(UserWrappedPayload);
+
+const decodeTitle = Schema.decodeUnknownOption(WrappedTitle);
 
 const decodeStyle = (style: string | null) =>
   Option.getOrNull(Schema.decodeUnknownOption(WrappedStoredStyle)(style));
@@ -56,7 +60,12 @@ export const makeUserWrappedOperations = (
 
     const current =
       stored && isWrappedCurrent(stored.computedAt, year, now)
-        ? Option.getOrUndefined(decodePayload(stored.payload))
+        ? Option.getOrUndefined(
+            Option.all({
+              payload: decodePayload(stored.payload),
+              title: decodeTitle(stored.title),
+            }),
+          )
         : undefined;
 
     const share = {
@@ -66,8 +75,9 @@ export const makeUserWrappedOperations = (
 
     if (stored && current) {
       const response: UserWrappedResponse = {
-        ...current,
+        ...current.payload,
         ...share,
+        title: current.title,
         computedAt: stored.computedAt.toISOString(),
       };
 
@@ -75,18 +85,20 @@ export const makeUserWrappedOperations = (
     }
 
     const payload = yield* compute(caller, year);
+    const title = pickWrappedTitle(payload);
 
     yield* database
       .insert(userWrappedTable)
-      .values({ userId: caller.userId, year, payload, computedAt: now })
+      .values({ userId: caller.userId, year, payload, title, computedAt: now })
       .onConflictDoUpdate({
         target: [userWrappedTable.userId, userWrappedTable.year],
-        set: { payload, computedAt: now },
+        set: { payload, title, computedAt: now },
       });
 
     const response: UserWrappedResponse = {
       ...payload,
       ...share,
+      title,
       computedAt: now.toISOString(),
     };
 
@@ -145,6 +157,7 @@ export const makeUserWrappedOperations = (
 
 export interface SharedWrapped {
   readonly payload: UserWrappedPayload;
+  readonly title: typeof WrappedTitle.Type;
   readonly style: WrappedStyle | null;
   readonly computedAt: Date;
 }
@@ -165,6 +178,9 @@ export const makeSharedWrappedReader = (database: typeof ApiDatabase.Service) =>
 
     const shared: SharedWrapped = {
       payload,
+      title: Option.getOrElse(decodeTitle(row.title), () =>
+        pickWrappedTitle(payload),
+      ),
       style: decodeStyle(row.style),
       computedAt: row.computedAt,
     };

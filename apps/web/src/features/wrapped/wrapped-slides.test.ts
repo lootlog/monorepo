@@ -6,6 +6,7 @@ import type { WrappedStats } from "./wrapped-title";
 
 const emptyYear: WrappedStats = {
   year: 2026,
+  title: "wanderer",
   character: null,
   loots: {
     total: 0,

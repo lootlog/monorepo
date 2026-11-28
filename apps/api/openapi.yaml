@@ -18137,6 +18137,78 @@ components:
         online:
           nullable: true
           $ref: "#/components/schemas/WrappedOnlineDto"
+        title:
+          type: string
+          enum:
+            - uniqueCollector
+            - loneWolf
+            - almostLegend
+            - privateSponsor
+            - afterMidnight
+            - closedCircle
+            - sponsor
+            - balanced
+            - legendVault
+            - oneSitting
+            - resident
+            - stickyFingers
+            - inseparable
+            - globetrotter
+            - witness
+            - earlyBird
+            - punchingBag
+            - pvpTerror
+            - untouchable
+            - regular
+            - unstoppable
+            - shieldWall
+            - nineLives
+            - oneLegend
+            - weekendShift
+            - nightmare
+            - favouriteTarget
+            - calendarChosen
+            - drought
+            - artillery
+            - mower
+            - giantSlayer
+            - nightShift
+            - brawler
+            - attendance
+            - oneManArmy
+            - marathon
+            - thirdDegree
+            - bestiary
+            - volunteer
+            - strawFire
+            - harvester
+            - heroicWardrobe
+            - titanTerror
+            - secondJob
+            - seasonalHunter
+            - noDayOff
+            - everybodyKnows
+            - noWitnesses
+            - sisyphus
+            - colossusBane
+            - dayOfGlory
+            - heroShadow
+            - legendMagnet
+            - passingThrough
+            - onHolidays
+            - slowLearner
+            - longFast
+            - troubleSeeker
+            - fullWardrobe
+            - unlucky
+            - workhorse
+            - partySoul
+            - curiousOfWorld
+            - likeClockwork
+            - oneMoreRound
+            - everyParty
+            - collector
+            - wanderer
         style:
           nullable: true
           type: string
@@ -18157,6 +18229,7 @@ components:
         - people
         - pvp
         - online
+        - title
         - style
       additionalProperties: false
     WrappedOnlineDto:
@@ -29835,6 +29908,78 @@ components:
         shareToken:
           nullable: true
           type: string
+        title:
+          type: string
+          enum:
+            - uniqueCollector
+            - loneWolf
+            - almostLegend
+            - privateSponsor
+            - afterMidnight
+            - closedCircle
+            - sponsor
+            - balanced
+            - legendVault
+            - oneSitting
+            - resident
+            - stickyFingers
+            - inseparable
+            - globetrotter
+            - witness
+            - earlyBird
+            - punchingBag
+            - pvpTerror
+            - untouchable
+            - regular
+            - unstoppable
+            - shieldWall
+            - nineLives
+            - oneLegend
+            - weekendShift
+            - nightmare
+            - favouriteTarget
+            - calendarChosen
+            - drought
+            - artillery
+            - mower
+            - giantSlayer
+            - nightShift
+            - brawler
+            - attendance
+            - oneManArmy
+            - marathon
+            - thirdDegree
+            - bestiary
+            - volunteer
+            - strawFire
+            - harvester
+            - heroicWardrobe
+            - titanTerror
+            - secondJob
+            - seasonalHunter
+            - noDayOff
+            - everybodyKnows
+            - noWitnesses
+            - sisyphus
+            - colossusBane
+            - dayOfGlory
+            - heroShadow
+            - legendMagnet
+            - passingThrough
+            - onHolidays
+            - slowLearner
+            - longFast
+            - troubleSeeker
+            - fullWardrobe
+            - unlucky
+            - workhorse
+            - partySoul
+            - curiousOfWorld
+            - likeClockwork
+            - oneMoreRound
+            - everyParty
+            - collector
+            - wanderer
         computedAt:
           type: string
           format: date-time
@@ -29849,6 +29994,7 @@ components:
         - online
         - style
         - shareToken
+        - title
         - computedAt
       additionalProperties: false
     UserLootStatsResponseDto_Output:

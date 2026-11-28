@@ -186,6 +186,7 @@ export const userWrappedTable = pgTable(
     userId: text("userId").notNull(),
     year: integer("year").notNull(),
     payload: jsonb("payload").notNull(),
+    title: text("title"),
     computedAt: timestamp("computedAt", {
       mode: "date",
       precision: 3,

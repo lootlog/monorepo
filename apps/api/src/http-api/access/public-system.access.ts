@@ -113,7 +113,11 @@ export class PublicSystemData extends Context.Service<
         operation(options.statsCard.getStatsCard(guildId)),
       getSharedWrapped: (token) =>
         operation(options.sharedWrapped(token)).pipe(
-          Effect.map(({ payload, style }) => ({ ...payload, style })),
+          Effect.map(({ payload, title, style }) => ({
+            ...payload,
+            title,
+            style,
+          })),
         ),
       getWrappedCard: (token) => operation(options.wrappedCard(token)),
       cardCacheControl: options.local

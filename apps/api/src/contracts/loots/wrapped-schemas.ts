@@ -1,3 +1,4 @@
+import { WRAPPED_TITLES } from "@lootlog/domain/wrapped";
 import { DateTimeString, FiniteNumber } from "@lootlog/schema/http-scalars";
 import { NpcTypeSchema } from "@lootlog/schema/npc-type";
 import {
@@ -142,6 +143,8 @@ export const UserWrappedPayload = Schema.Struct({
 
 export const WrappedStoredStyle = Schema.NullOr(WrappedStyle);
 
+export const WrappedTitle = Schema.Literals(WRAPPED_TITLES);
+
 const WrappedShare = Schema.Struct({
   style: WrappedStoredStyle,
   shareToken: NullableString,
@@ -152,6 +155,7 @@ export type UserWrappedResponse = typeof UserWrappedResponse.Type;
 export const UserWrappedResponse = Schema.Struct({
   ...UserWrappedPayload.fields,
   ...WrappedShare.fields,
+  title: WrappedTitle,
   computedAt: DateTimeString,
 }).annotate({ identifier: "UserWrappedResponseDto_Output" });
 
@@ -177,6 +181,7 @@ export type PublicWrappedResponse = typeof PublicWrappedResponse.Type;
 
 export const PublicWrappedResponse = Schema.Struct({
   ...UserWrappedPayload.fields,
+  title: WrappedTitle,
   style: WrappedStoredStyle,
 }).annotate({ identifier: "PublicWrappedResponseDto_Output" });
 

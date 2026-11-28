@@ -2334,6 +2334,81 @@ export type PublicWrappedResponseDtoOutputPeople = {
   bestDuo: PublicWrappedResponseDtoOutputPeopleBestDuo;
 };
 
+export type PublicWrappedResponseDtoOutputTitle = typeof PublicWrappedResponseDtoOutputTitle[keyof typeof PublicWrappedResponseDtoOutputTitle];
+
+
+export const PublicWrappedResponseDtoOutputTitle = {
+  uniqueCollector: 'uniqueCollector',
+  loneWolf: 'loneWolf',
+  almostLegend: 'almostLegend',
+  privateSponsor: 'privateSponsor',
+  afterMidnight: 'afterMidnight',
+  closedCircle: 'closedCircle',
+  sponsor: 'sponsor',
+  balanced: 'balanced',
+  legendVault: 'legendVault',
+  oneSitting: 'oneSitting',
+  resident: 'resident',
+  stickyFingers: 'stickyFingers',
+  inseparable: 'inseparable',
+  globetrotter: 'globetrotter',
+  witness: 'witness',
+  earlyBird: 'earlyBird',
+  punchingBag: 'punchingBag',
+  pvpTerror: 'pvpTerror',
+  untouchable: 'untouchable',
+  regular: 'regular',
+  unstoppable: 'unstoppable',
+  shieldWall: 'shieldWall',
+  nineLives: 'nineLives',
+  oneLegend: 'oneLegend',
+  weekendShift: 'weekendShift',
+  nightmare: 'nightmare',
+  favouriteTarget: 'favouriteTarget',
+  calendarChosen: 'calendarChosen',
+  drought: 'drought',
+  artillery: 'artillery',
+  mower: 'mower',
+  giantSlayer: 'giantSlayer',
+  nightShift: 'nightShift',
+  brawler: 'brawler',
+  attendance: 'attendance',
+  oneManArmy: 'oneManArmy',
+  marathon: 'marathon',
+  thirdDegree: 'thirdDegree',
+  bestiary: 'bestiary',
+  volunteer: 'volunteer',
+  strawFire: 'strawFire',
+  harvester: 'harvester',
+  heroicWardrobe: 'heroicWardrobe',
+  titanTerror: 'titanTerror',
+  secondJob: 'secondJob',
+  seasonalHunter: 'seasonalHunter',
+  noDayOff: 'noDayOff',
+  everybodyKnows: 'everybodyKnows',
+  noWitnesses: 'noWitnesses',
+  sisyphus: 'sisyphus',
+  colossusBane: 'colossusBane',
+  dayOfGlory: 'dayOfGlory',
+  heroShadow: 'heroShadow',
+  legendMagnet: 'legendMagnet',
+  passingThrough: 'passingThrough',
+  onHolidays: 'onHolidays',
+  slowLearner: 'slowLearner',
+  longFast: 'longFast',
+  troubleSeeker: 'troubleSeeker',
+  fullWardrobe: 'fullWardrobe',
+  unlucky: 'unlucky',
+  workhorse: 'workhorse',
+  partySoul: 'partySoul',
+  curiousOfWorld: 'curiousOfWorld',
+  likeClockwork: 'likeClockwork',
+  oneMoreRound: 'oneMoreRound',
+  everyParty: 'everyParty',
+  collector: 'collector',
+  wanderer: 'wanderer',
+} as const;
+
 /**
  * @nullable
  */
@@ -2522,6 +2597,7 @@ export interface PublicWrappedResponseDtoOutput {
   people: PublicWrappedResponseDtoOutputPeople;
   pvp: WrappedPvpDto | null;
   online: WrappedOnlineDto | null;
+  title: PublicWrappedResponseDtoOutputTitle;
   /** @nullable */
   style: PublicWrappedResponseDtoOutputStyle;
 }
@@ -10595,6 +10671,81 @@ export const UserWrappedResponseDtoOutputStyle = {
   circle: 'circle',
 } as const;
 
+export type UserWrappedResponseDtoOutputTitle = typeof UserWrappedResponseDtoOutputTitle[keyof typeof UserWrappedResponseDtoOutputTitle];
+
+
+export const UserWrappedResponseDtoOutputTitle = {
+  uniqueCollector: 'uniqueCollector',
+  loneWolf: 'loneWolf',
+  almostLegend: 'almostLegend',
+  privateSponsor: 'privateSponsor',
+  afterMidnight: 'afterMidnight',
+  closedCircle: 'closedCircle',
+  sponsor: 'sponsor',
+  balanced: 'balanced',
+  legendVault: 'legendVault',
+  oneSitting: 'oneSitting',
+  resident: 'resident',
+  stickyFingers: 'stickyFingers',
+  inseparable: 'inseparable',
+  globetrotter: 'globetrotter',
+  witness: 'witness',
+  earlyBird: 'earlyBird',
+  punchingBag: 'punchingBag',
+  pvpTerror: 'pvpTerror',
+  untouchable: 'untouchable',
+  regular: 'regular',
+  unstoppable: 'unstoppable',
+  shieldWall: 'shieldWall',
+  nineLives: 'nineLives',
+  oneLegend: 'oneLegend',
+  weekendShift: 'weekendShift',
+  nightmare: 'nightmare',
+  favouriteTarget: 'favouriteTarget',
+  calendarChosen: 'calendarChosen',
+  drought: 'drought',
+  artillery: 'artillery',
+  mower: 'mower',
+  giantSlayer: 'giantSlayer',
+  nightShift: 'nightShift',
+  brawler: 'brawler',
+  attendance: 'attendance',
+  oneManArmy: 'oneManArmy',
+  marathon: 'marathon',
+  thirdDegree: 'thirdDegree',
+  bestiary: 'bestiary',
+  volunteer: 'volunteer',
+  strawFire: 'strawFire',
+  harvester: 'harvester',
+  heroicWardrobe: 'heroicWardrobe',
+  titanTerror: 'titanTerror',
+  secondJob: 'secondJob',
+  seasonalHunter: 'seasonalHunter',
+  noDayOff: 'noDayOff',
+  everybodyKnows: 'everybodyKnows',
+  noWitnesses: 'noWitnesses',
+  sisyphus: 'sisyphus',
+  colossusBane: 'colossusBane',
+  dayOfGlory: 'dayOfGlory',
+  heroShadow: 'heroShadow',
+  legendMagnet: 'legendMagnet',
+  passingThrough: 'passingThrough',
+  onHolidays: 'onHolidays',
+  slowLearner: 'slowLearner',
+  longFast: 'longFast',
+  troubleSeeker: 'troubleSeeker',
+  fullWardrobe: 'fullWardrobe',
+  unlucky: 'unlucky',
+  workhorse: 'workhorse',
+  partySoul: 'partySoul',
+  curiousOfWorld: 'curiousOfWorld',
+  likeClockwork: 'likeClockwork',
+  oneMoreRound: 'oneMoreRound',
+  everyParty: 'everyParty',
+  collector: 'collector',
+  wanderer: 'wanderer',
+} as const;
+
 export interface UserWrappedResponseDtoOutput {
   /**
      * @minimum 0
@@ -10612,6 +10763,7 @@ export interface UserWrappedResponseDtoOutput {
   style: UserWrappedResponseDtoOutputStyle;
   /** @nullable */
   shareToken: string | null;
+  title: UserWrappedResponseDtoOutputTitle;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   computedAt: string;
 }

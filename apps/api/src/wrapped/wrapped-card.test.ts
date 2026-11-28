@@ -47,6 +47,7 @@ const payload: UserWrappedPayload = {
 
 const shared = {
   payload,
+  title: "wanderer" as const,
   style: null,
   computedAt: new Date("2026-12-20T10:00:00.000Z"),
 };

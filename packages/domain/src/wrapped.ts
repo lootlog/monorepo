@@ -352,7 +352,7 @@ const WRAPPED_TITLE_RULES = {
 
 export type WrappedTitle = keyof typeof WRAPPED_TITLE_RULES;
 
-const titles = Object.keys(WRAPPED_TITLE_RULES).filter(
+export const WRAPPED_TITLES = Object.keys(WRAPPED_TITLE_RULES).filter(
   (title): title is WrappedTitle => title in WRAPPED_TITLE_RULES,
 );
 
@@ -360,4 +360,5 @@ export const wrappedTitleFamily = (title: WrappedTitle): WrappedTitleFamily =>
   WRAPPED_TITLE_RULES[title][0];
 
 export const pickWrappedTitle = (stats: WrappedTitleStats): WrappedTitle =>
-  titles.find((title) => WRAPPED_TITLE_RULES[title][1](stats)) ?? "wanderer";
+  WRAPPED_TITLES.find((title) => WRAPPED_TITLE_RULES[title][1](stats)) ??
+  "wanderer";

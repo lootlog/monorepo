@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "e7c82adf-3948-4e7b-8f13-9aefeb391066",
+  "prevIds": ["a3c36714-6ae8-4e12-9864-4cc67e5b5c6e"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "UserWrapped", "title"],
+      "writes": [
+        "s|col|public.UserWrapped.title",
+        "n|col|public.UserWrapped.title",
+        "e|col|public.UserWrapped.title"
+      ],
+      "reads": ["n|tbl|public.UserWrapped", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserWrapped",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -1,5 +1,4 @@
 import {
-  pickWrappedTitle,
   wrappedTitleFamily,
   type WrappedTitle,
   type WrappedTitleFamily,
@@ -12,7 +11,14 @@ import { formatCount, formatIsoWeekday } from "./wrapped-format";
 
 export type WrappedStats = Pick<
   PublicWrappedResponseDtoOutput,
-  "year" | "character" | "loots" | "kills" | "people" | "pvp" | "online"
+  | "year"
+  | "character"
+  | "loots"
+  | "kills"
+  | "people"
+  | "pvp"
+  | "online"
+  | "title"
 >;
 
 type LineFigures = Record<string, string | number | undefined>;
@@ -115,14 +121,13 @@ type TitleCopy = (typeof wrappedCopy)["titles"];
 const copyOf = (title: keyof TitleCopy) => `wrapped.titles.${title}` as const;
 
 export const wrappedTitleOf = (stats: WrappedStats, t: TFunction) => {
-  const title = pickWrappedTitle(stats);
-  const copy = copyOf(title);
+  const copy = copyOf(stats.title);
 
   return {
     title: t(`${copy}.title`),
-    line: t(`${copy}.line`, LINE_FIGURES[title]?.(stats)),
+    line: t(`${copy}.line`, LINE_FIGURES[stats.title]?.(stats)),
   };
 };
 
 export const wrappedTitleStyle = (stats: WrappedStats) =>
-  FAMILY_STYLE[wrappedTitleFamily(pickWrappedTitle(stats))];
+  FAMILY_STYLE[wrappedTitleFamily(stats.title)];
