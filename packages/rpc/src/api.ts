@@ -37,6 +37,10 @@ import {
 } from "@lootlog/schema/bingo";
 import { ItemRaritySchema } from "@lootlog/schema/item-rarity";
 import { UserGuildPermissionsDtoSchema } from "@lootlog/schema/permissions";
+import {
+  PlatformFeatureChange,
+  PlatformFeatureState,
+} from "@lootlog/schema/platform-features";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { CallerAuth, RpcCallers } from "./callers.js";
@@ -546,6 +550,18 @@ export class ApiOperatorRpcGroup extends RpcGroup.make(
   Rpc.make("resumeOrganization", {
     payload: OrganizationByOperator,
     error: OperatorReadError,
+  }).annotate(RpcCallers, ["admin"]),
+  Rpc.make("listPlatformFeatures", {
+    success: Schema.Array(PlatformFeatureState),
+    error: RpcUnavailableError,
+  }).annotate(RpcCallers, ["admin"]),
+  Rpc.make("setPlatformFeature", {
+    payload: {
+      operatorUserId: Schema.NonEmptyString,
+      operatorName: Schema.String,
+      change: PlatformFeatureChange,
+    },
+    error: RpcUnavailableError,
   }).annotate(RpcCallers, ["admin"]),
 ).middleware(CallerAuth) {}
 

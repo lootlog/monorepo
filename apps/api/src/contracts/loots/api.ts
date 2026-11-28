@@ -96,7 +96,11 @@ export class LootsGroup extends HttpApiGroup.make("loots").add(
   HttpApiEndpoint.get(
     "LootsControllerGetUserWrapped",
     "/users/@me/wrapped/:year",
-    { params: UserWrappedPath, success: UserWrappedResponse },
+    {
+      params: UserWrappedPath,
+      success: UserWrappedResponse,
+      error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+    },
   )
     .middleware(BearerSecurityMiddleware)
     .annotate(OpenApi.Identifier, "LootsController_getUserWrapped")
@@ -112,6 +116,7 @@ export class LootsGroup extends HttpApiGroup.make("loots").add(
       params: UserWrappedPath,
       payload: UserWrappedShareRequest,
       success: UserWrappedShareResponse,
+      error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
     },
   )
     .middleware(BearerSecurityMiddleware)
@@ -124,7 +129,11 @@ export class LootsGroup extends HttpApiGroup.make("loots").add(
   HttpApiEndpoint.delete(
     "LootsControllerUnshareUserWrapped",
     "/users/@me/wrapped/:year/share",
-    { params: UserWrappedPath, success: UserWrappedShareResponse },
+    {
+      params: UserWrappedPath,
+      success: UserWrappedShareResponse,
+      error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+    },
   )
     .middleware(BearerSecurityMiddleware)
     .annotate(OpenApi.Identifier, "LootsController_unshareUserWrapped")

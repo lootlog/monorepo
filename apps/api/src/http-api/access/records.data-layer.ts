@@ -46,6 +46,7 @@ export interface RecordsServices {
   readonly loots: LootsOperations;
   readonly lootStats: LootStatsService;
   readonly userLootStats: ReturnType<typeof makeUserLootStats>;
+  readonly requireWrapped: (userId: string) => Effect.Effect<void, unknown>;
   readonly userWrapped: UserWrappedOperations;
   readonly guildWrapped: GuildWrapped;
   readonly lootSubmissionAcceptance: LootSubmissionAcceptance;
@@ -238,27 +239,39 @@ export const recordsDataLayer = (services: RecordsServices) =>
     getUserWrapped: (caller, year) =>
       lootOperation(
         "LootsController_getUserWrapped",
-        services.userWrapped.get(caller, year),
+        Effect.andThen(
+          services.requireWrapped(caller.userId),
+          services.userWrapped.get(caller, year),
+        ),
       ),
     getGuildWrapped: (caller, year) =>
       lootOperation(
         "LootsController_getGuildWrapped",
-        services.guildWrapped(
-          caller.guild.id,
-          year,
-          caller.accessPolicy,
-          caller.roles,
+        Effect.andThen(
+          services.requireWrapped(caller.userId),
+          services.guildWrapped(
+            caller.guild.id,
+            year,
+            caller.accessPolicy,
+            caller.roles,
+          ),
         ),
       ),
     shareUserWrapped: (caller, year, style) =>
       lootOperation(
         "LootsController_shareUserWrapped",
-        services.userWrapped.share(caller, year, style),
+        Effect.andThen(
+          services.requireWrapped(caller.userId),
+          services.userWrapped.share(caller, year, style),
+        ),
       ),
     unshareUserWrapped: (caller, year) =>
       lootOperation(
         "LootsController_unshareUserWrapped",
-        services.userWrapped.unshare(caller, year),
+        Effect.andThen(
+          services.requireWrapped(caller.userId),
+          services.userWrapped.unshare(caller, year),
+        ),
       ),
     resolveLootItem: (caller, query) =>
       lootOperation(

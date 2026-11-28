@@ -2,6 +2,7 @@ import { useLootsControllerGetUserWrapped } from "@lootlog/client/main";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useUserFeature } from "@/hooks/api/user/use-user-feature";
 import { useSession } from "@/hooks/auth/use-session";
 import { useWrappedShare } from "./use-wrapped-share";
 import { WrappedShareControls } from "./wrapped-share-controls";
@@ -20,9 +21,11 @@ export const WrappedPage = () => {
   const [pickedStyle, setPickedStyle] = useState<WrappedStyle | null>(null);
   const { share, unshare } = useWrappedShare(WRAPPED_YEAR);
 
+  const isAvailable = useUserFeature("wrapped");
+
   const query = useLootsControllerGetUserWrapped(
     { year: WRAPPED_YEAR },
-    { query: { staleTime: WRAPPED_STALE_MS } },
+    { query: { staleTime: WRAPPED_STALE_MS, enabled: isAvailable === true } },
   );
 
   const dashboardLink = (
@@ -30,6 +33,17 @@ export const WrappedPage = () => {
       {t("wrapped.status.backToDashboard")}
     </Link>
   );
+
+  if (isAvailable === false) {
+    return (
+      <WrappedStatus
+        title={t("wrapped.status.unavailable")}
+        hint={t("wrapped.status.unavailableHint")}
+      >
+        {dashboardLink}
+      </WrappedStatus>
+    );
+  }
 
   if (query.data === undefined) {
     return query.isError ? (

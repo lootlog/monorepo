@@ -12,6 +12,7 @@ const sections = [
     label: text.navOrganizations,
     matches: ["/organizations"],
   },
+  { to: "/features", label: text.navFeatures, matches: ["/features"] },
   { to: "/audit", label: text.navAudit, matches: ["/audit"] },
 ] as const;
 

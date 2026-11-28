@@ -43,6 +43,7 @@ const userPlansData = userPlansDataLayer.pipe(
 );
 
 import { organizationOperatorData } from "#src/runtime/features/organization-operator";
+import { platformFeaturesData } from "#src/runtime/features/platform-features";
 import { messagingData } from "#src/runtime/features/messaging";
 import { publicSystemData } from "#src/runtime/features/public-system";
 import {
@@ -85,6 +86,7 @@ const coreDataLayers = Layer.mergeAll(
   characterAurasData,
   userPlansData,
   organizationOperatorData,
+  platformFeaturesData,
   userLootlogConfigData,
   rolesData,
   guildConfigurationData,

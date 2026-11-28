@@ -5,12 +5,15 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { WRAPPED_YEAR } from "@/features/wrapped/wrapped-year";
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
+import { useUserFeature } from "@/hooks/api/user/use-user-feature";
 
 export const GuildWrappedEntry = ({ guildId }: { guildId: string }) => {
   const { t } = useTranslation();
   const { data: accessPolicy } = useGuildPermissions();
+  const isAvailable = useUserFeature("wrapped");
 
-  if (!accessPolicy?.allows(Capability.LOOTLOG_LOOTS_READ)) return null;
+  if (!isAvailable || !accessPolicy?.allows(Capability.LOOTLOG_LOOTS_READ))
+    return null;
 
   return (
     <BandSection

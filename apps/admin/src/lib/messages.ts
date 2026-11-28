@@ -6,6 +6,7 @@ import type {
 } from "@lootlog/schema/admin-organizations";
 import type { DiscordGuildSyncStatus } from "@lootlog/schema/discord";
 import type { PersonalCharacterAuraId } from "@lootlog/schema/character-aura";
+import type { PlatformFeature } from "@lootlog/schema/platform-features";
 import type { PlatformRole } from "@lootlog/schema/platform-roles";
 import type { Plan } from "@lootlog/schema/plans";
 import type { PlanPeriod, PlanValidityChoice } from "@/lib/plan-validity";
@@ -156,6 +157,32 @@ const permissionForms: Partial<Record<Intl.LDMLPluralRule, string>> = {
   many: "uprawnień",
 };
 
+export const featureText: Record<
+  PlatformFeature,
+  {
+    readonly name: string;
+    readonly description: string;
+    readonly whenEnabled: string;
+    readonly whenDisabled: string;
+    readonly enableConfirm: string;
+    readonly disableConfirm: string;
+  }
+> = {
+  wrapped: {
+    name: "Lootlog Wrapped",
+    description:
+      "Podsumowanie roku gracza i Lootloga razem z publicznymi linkami i kartą na Discorda.",
+    whenEnabled:
+      "Widzą je wszyscy: wejście jest na dashboardzie i w statystykach Lootloga, a publiczne linki działają.",
+    whenDisabled:
+      "Widzą je tylko administratorzy platformy. Pozostali nie mają wejścia, a publiczne linki nie działają.",
+    enableConfirm:
+      "Wejście do Wrapped pojawi się wszystkim przy następnym otwarciu aplikacji, a udostępnione linki zaczną działać od razu.",
+    disableConfirm:
+      "Wejście zniknie wszystkim poza administratorami, a udostępnione linki przestaną działać. Zapisane podsumowania i linki zostają i wrócą po włączeniu.",
+  },
+};
+
 export const text = {
   title: "Lootlog Admin",
   brandSection: "Admin",
@@ -163,6 +190,22 @@ export const text = {
   navUsers: "Użytkownicy",
   navAudit: "Dziennik",
   navOrganizations: "Lootlogi",
+  navFeatures: "Funkcje",
+  featuresHeading: "Funkcje",
+  featuresDescription:
+    "Funkcje, które włączasz dla wszystkich dopiero w wybranym momencie. Wyłączoną funkcję widzą tylko administratorzy platformy.",
+  featureEnabled: "Włączona",
+  featureDisabled: "Wyłączona",
+  featureEnable: "Włącz",
+  featureDisable: "Wyłącz",
+  featureEnableTitle: (name: string) => `Włączyć ${name} dla wszystkich?`,
+  featureDisableTitle: (name: string) => `Wyłączyć ${name}?`,
+  featureChanged: (name: string, date: string) =>
+    `Ostatnia zmiana: ${name}, ${date}`,
+  featureNotice: {
+    enable: "Funkcja jest włączona dla wszystkich.",
+    disable: "Funkcja jest wyłączona.",
+  },
   operator: "Operator",
   signInTitle: "Zaloguj się do Lootloga",
   signInDescription:

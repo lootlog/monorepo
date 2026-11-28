@@ -8,6 +8,8 @@ import { makeUserWrappedCompute } from "#src/wrapped/user-wrapped";
 import { makeUserWrappedOperations } from "#src/wrapped/user-wrapped-operations";
 import { makeWrappedSections } from "#src/wrapped/wrapped-sections";
 import { makeGuildWrapped } from "#src/wrapped/guild-wrapped";
+import { PlatformFeaturesData } from "#src/platform-features/platform-features";
+import { platformFeaturesData } from "#src/runtime/features/platform-features";
 import { ApiRuntimeConfig } from "#src/runtime/infrastructure/api-runtime-config";
 import { makeGuildKillActivityPublisher } from "#src/kills/guild-kill-activity";
 import { ApiDatabase } from "#src/database/drizzle/database";
@@ -65,6 +67,7 @@ export const recordsServicesLive = Layer.effect(
     const database = yield* ApiDatabase;
     const config = yield* ApiRuntimeConfig;
     const wrappedSections = yield* makeWrappedSections(config.rpc);
+    const features = yield* PlatformFeaturesData;
     const bingoOutboxes = yield* BingoOutboxes;
     const lootStats = new LootStatsService(database, redis);
     const locks = makeRedisLockManager(redis);
@@ -172,6 +175,7 @@ export const recordsServicesLive = Layer.effect(
       layer: recordsDataLayer({
         userFeed: makeUserFeed(database),
         userLootStats: makeUserLootStats(database),
+        requireWrapped: (userId) => features.require("wrapped", userId),
         guildWrapped: makeGuildWrapped(database, redis),
         userWrapped: makeUserWrappedOperations(
           database,
@@ -238,7 +242,7 @@ export const recordsServicesLive = Layer.effect(
       }),
     };
   }),
-);
+).pipe(Layer.provide(platformFeaturesData));
 
 export const recordsData = Layer.unwrap(
   Effect.map(RecordsServices, ({ layer }) => layer),

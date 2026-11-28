@@ -13000,6 +13000,10 @@ export interface GameClientBootstrapResponseDtoOutput {
   characterAuras: GameClientBootstrapResponseDtoOutputCharacterAuras;
 }
 
+export interface UserFeaturesResponseDto {
+  features: 'wrapped'[];
+}
+
 export type UserPreferencesResponseDtoOutputChatAppearanceNpcLayout = typeof UserPreferencesResponseDtoOutputChatAppearanceNpcLayout[keyof typeof UserPreferencesResponseDtoOutputChatAppearanceNpcLayout];
 
 
@@ -15891,6 +15895,150 @@ export const useGetUsersControllerGetUserLimitsQueryData = () => {
   const queryClient = useQueryClient();
   return () =>
     queryClient.getQueryData<Awaited<ReturnType<typeof usersControllerGetUserLimits>>>(getUsersControllerGetUserLimitsQueryKey());
+}
+
+
+
+export const getUsersControllerGetUserFeaturesUrl = () => {
+
+
+
+
+  return `/users/@me/features`
+}
+
+/**
+ * Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+ * @summary Get the features available to the user
+ */
+export const usersControllerGetUserFeatures = async ( options?: Parameters<typeof mainFetch>[1]): Promise<UserFeaturesResponseDto> => {
+
+  return mainFetch<UserFeaturesResponseDto>(getUsersControllerGetUserFeaturesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getUsersControllerGetUserFeaturesQueryKey = () => {
+    return [
+    `/users/@me/features`
+    ] as const;
+    }
+
+
+export const getUsersControllerGetUserFeaturesQueryOptions = <TData = Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getUsersControllerGetUserFeaturesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>> = ({ signal }) => usersControllerGetUserFeatures({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type UsersControllerGetUserFeaturesQueryResult = NonNullable<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>>
+export type UsersControllerGetUserFeaturesQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+
+
+export function useUsersControllerGetUserFeatures<TData = Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof usersControllerGetUserFeatures>>,
+          TError,
+          Awaited<ReturnType<typeof usersControllerGetUserFeatures>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUsersControllerGetUserFeatures<TData = Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof usersControllerGetUserFeatures>>,
+          TError,
+          Awaited<ReturnType<typeof usersControllerGetUserFeatures>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUsersControllerGetUserFeatures<TData = Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the features available to the user
+ */
+
+export function useUsersControllerGetUserFeatures<TData = Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getUsersControllerGetUserFeaturesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Get the features available to the user
+ */
+export const prefetchUsersControllerGetUserFeaturesQuery = async <TData = Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getUsersControllerGetUserFeaturesQueryOptions(options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useUsersControllerGetUserFeatures} query
+ */
+export const invalidateUsersControllerGetUserFeatures = async (
+ queryClient: QueryClient,  options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getUsersControllerGetUserFeaturesQueryKey() }, options);
+
+  return queryClient;
+}
+
+/**
+ * @summary Get the features available to the user
+ */
+export const useSetUsersControllerGetUserFeaturesQueryData = () => {
+  const queryClient = useQueryClient();
+  return (updater: Awaited<ReturnType<typeof usersControllerGetUserFeatures>> | undefined | ((old: Awaited<ReturnType<typeof usersControllerGetUserFeatures>> | undefined) => Awaited<ReturnType<typeof usersControllerGetUserFeatures>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>>({ exact: $exactMatch, queryKey: getUsersControllerGetUserFeaturesQueryKey() }, updater);
+  };
+}
+
+/**
+ * @summary Get the features available to the user
+ */
+export const useGetUsersControllerGetUserFeaturesQueryData = () => {
+  const queryClient = useQueryClient();
+  return () =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>>(getUsersControllerGetUserFeaturesQueryKey());
 }
 
 

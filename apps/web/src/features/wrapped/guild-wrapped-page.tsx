@@ -4,6 +4,7 @@ import { getRouteApi, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useLocalStorage } from "usehooks-ts";
 import { getRouteErrorStatus } from "@/lib/router/route-errors";
+import { useUserFeature } from "@/hooks/api/user/use-user-feature";
 import { buildGuildWrappedSlides } from "./guild-wrapped-slides";
 import { WrappedStatus } from "./wrapped-status";
 import { WrappedStory } from "./wrapped-story";
@@ -41,9 +42,11 @@ export const GuildWrappedPage = () => {
   const style =
     WRAPPED_STYLES.find((known) => known === storedStyle) ?? DEFAULT_STYLE;
 
+  const isAvailable = useUserFeature("wrapped");
+
   const query = useLootsControllerGetGuildWrapped(
     { guildId, year: WRAPPED_YEAR },
-    { query: { staleTime: WRAPPED_STALE_MS } },
+    { query: { staleTime: WRAPPED_STALE_MS, enabled: isAvailable === true } },
   );
 
   const statsLink = (
@@ -51,6 +54,17 @@ export const GuildWrappedPage = () => {
       {t("wrapped.guild.status.backToStats")}
     </Link>
   );
+
+  if (isAvailable === false) {
+    return (
+      <WrappedStatus
+        title={t("wrapped.status.unavailable")}
+        hint={t("wrapped.status.unavailableHint")}
+      >
+        {statsLink}
+      </WrappedStatus>
+    );
+  }
 
   if (query.data === undefined) {
     if (!query.isError) {

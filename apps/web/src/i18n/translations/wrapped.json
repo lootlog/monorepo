@@ -47,6 +47,8 @@
     "retry": "Spróbuj ponownie",
     "empty": "W tym roku nie ma jeszcze czego podsumować",
     "emptyHint": "Podsumowanie pojawi się, gdy Lootlog zapisze Twoje pierwsze łupy albo bicia.",
+    "unavailable": "Wrapped nie jest teraz dostępny",
+    "unavailableHint": "Podsumowanie roku pojawi się tutaj, gdy je udostępnimy.",
     "notFound": "Tego podsumowania już tu nie ma",
     "notFoundHint": "Link wygasł albo właściciel go wyłączył.",
     "backToDashboard": "Wróć do dashboardu",

@@ -286,6 +286,49 @@ paths:
                 $ref: "#/components/schemas/HttpErrorResponse"
       description: Return how many personal notification rules, watched items, custom themes and active API keys the authenticated user may hold.
       summary: Get user limits
+  /users/@me/features:
+    get:
+      tags:
+        - users
+      operationId: UsersController_getUserFeatures
+      parameters: []
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: UserFeaturesResponseDto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserFeaturesResponseDto"
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+      summary: Get the features available to the user
   /users/@me/guilds:
     get:
       tags:
@@ -3663,6 +3706,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
         "429":
           description: HttpErrorResponse
           content:
@@ -3706,6 +3755,12 @@ paths:
                   - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
           description: HttpErrorResponse
           content:
             application/json:
@@ -3759,6 +3814,12 @@ paths:
                   - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
           description: HttpErrorResponse
           content:
             application/json:
@@ -33214,6 +33275,19 @@ components:
         - publicStatsCardEnabled
         - hasLootlogAccess
         - isAccessDataStale
+      additionalProperties: false
+    UserFeaturesResponseDto:
+      type: object
+      properties:
+        features:
+          type: array
+          items:
+            anyOf:
+              - type: string
+                enum:
+                  - wrapped
+      required:
+        - features
       additionalProperties: false
     UserPreferencesResponseDto_Output:
       type: object

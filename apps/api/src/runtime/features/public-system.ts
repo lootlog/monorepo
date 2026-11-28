@@ -9,6 +9,8 @@ import { Effect, Layer } from "effect";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import { makeSharedWrappedReader } from "#src/wrapped/user-wrapped-operations";
 import { makeWrappedCard } from "#src/wrapped/wrapped-card";
+import { PlatformFeaturesData } from "#src/platform-features/platform-features";
+import { platformFeaturesData } from "#src/runtime/features/platform-features";
 import { HttpClient } from "effect/http";
 import {
   PublicSystemData,
@@ -31,7 +33,19 @@ export const publicSystemData = Layer.unwrap(
         (cause) => new PublicGuildStatsCardAdapterError({ cause }),
       );
 
-    const sharedWrapped = makeSharedWrappedReader(database);
+    const features = yield* PlatformFeaturesData;
+    const requireWrapped = features.require("wrapped", null);
+    const readSharedWrapped = makeSharedWrappedReader(database);
+
+    const wrappedCard = makeWrappedCard({
+      read: readSharedWrapped,
+      cache: config.isLocal
+        ? { get: () => Effect.succeed(null), set: () => Effect.void }
+        : {
+            get: (key) => redis.get(key),
+            set: (key, value, ttl) => redis.set(key, value, ttl),
+          },
+    });
 
     return PublicSystemData.layerServices({
       getMaps: makeMapsOperation({
@@ -53,17 +67,14 @@ export const publicSystemData = Layer.unwrap(
           del: (key) => cacheOperation(redis.del(key)).pipe(Effect.asVoid),
         },
       }),
-      sharedWrapped,
-      wrappedCard: makeWrappedCard({
-        read: sharedWrapped,
-        cache: config.isLocal
-          ? { get: () => Effect.succeed(null), set: () => Effect.void }
-          : {
-              get: (key) => redis.get(key),
-              set: (key, value, ttl) => redis.set(key, value, ttl),
-            },
-      }),
+      sharedWrapped: (token) =>
+        Effect.andThen(requireWrapped, readSharedWrapped(token)),
+      wrappedCard: (token) =>
+        Effect.andThen(requireWrapped, wrappedCard(token)),
       local: config.isLocal,
     });
   }),
-).pipe(Layer.provide(PublicGuildStatsCardRepository.layerDatabase));
+).pipe(
+  Layer.provide(PublicGuildStatsCardRepository.layerDatabase),
+  Layer.provide(platformFeaturesData),
+);
