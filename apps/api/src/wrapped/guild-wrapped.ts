@@ -26,6 +26,7 @@ import { buildLootVisibilityCacheScope } from "#src/loots/loot-visibility-cache"
 import { buildLootNpcVisibilityCondition } from "#src/loots/loot-visibility";
 import { runLootStatsQuery } from "#src/loots/query/loot-stats-query";
 import type { RedisService } from "#src/redis/redis.service";
+import { makeInFlight } from "#src/shared/in-flight";
 import {
   buildGuildWrappedKillQueries,
   buildOrganizationLootCountsQuery,
@@ -45,7 +46,7 @@ import {
   buildWrappedLootHoursQuery,
 } from "./user-wrapped-query.js";
 import { summarizeLegends, summarizeLootHours } from "./user-wrapped-stats.js";
-import { wrappedYearStart } from "./user-wrapped.js";
+import { wrappedYearRange } from "./user-wrapped.js";
 
 const ORGANIZATION_COUNTS_TTL_SECONDS = 24 * 60 * 60;
 
@@ -73,14 +74,12 @@ export const makeGuildWrapped = (
     accessPolicy: AccessPolicy,
     roles: ReadonlyArray<KillQueryRole>,
   ) {
-    const range = {
-      start: DateTime.formatIso(wrappedYearStart(year)),
-      end: DateTime.formatIso(wrappedYearStart(year + 1)),
-    };
+    const range = wrappedYearRange(year);
+    const capabilities = getEffectiveCapabilities(accessPolicy);
 
     const visibility = buildLootNpcVisibilityCondition(
       organizationLootRecordTable.npcVisibility,
-      getEffectiveCapabilities(accessPolicy),
+      capabilities,
       [...roles],
     );
 
@@ -197,27 +196,22 @@ export const makeGuildWrapped = (
             ? { name: socialite.name, teammates: socialite.teammates }
             : null,
       },
-      standing: rankOrganization(counts, guildId, lootSummary.total),
+      standing: rankOrganization(counts, guildId, capabilities),
     };
 
     return payload;
   });
 
-  return Effect.fn("wrapped.guild")(function* (
+  const inFlight = makeInFlight<GuildWrappedResponse, unknown>();
+
+  const read = Effect.fn("wrapped.guild")(function* (
     guildId: string,
     year: number,
+    visibilityKey: string,
     accessPolicy: AccessPolicy,
     roles: ReadonlyArray<KillQueryRole>,
   ) {
     const now = yield* DateTime.nowAsDate;
-
-    const visibilityKey = visibilityKeyOf({
-      loots: buildLootVisibilityCacheScope(
-        getEffectiveCapabilities(accessPolicy),
-        roles,
-      ),
-      kills: visibilityCacheScope(accessPolicy, readableRoles(roles)),
-    });
 
     const [stored] = yield* database
       .select()
@@ -231,7 +225,11 @@ export const makeGuildWrapped = (
       );
 
     const current =
-      stored && isWrappedCurrent(stored.computedAt, year, now)
+      stored &&
+      isWrappedCurrent(
+        { computedAt: stored.computedAt, year, complete: true },
+        now,
+      )
         ? Option.getOrUndefined(decodePayload(stored.payload))
         : undefined;
 
@@ -265,6 +263,26 @@ export const makeGuildWrapped = (
 
     return response;
   });
+
+  return (
+    guildId: string,
+    year: number,
+    accessPolicy: AccessPolicy,
+    roles: ReadonlyArray<KillQueryRole>,
+  ) => {
+    const visibilityKey = visibilityKeyOf({
+      loots: buildLootVisibilityCacheScope(
+        getEffectiveCapabilities(accessPolicy),
+        roles,
+      ),
+      kills: visibilityCacheScope(accessPolicy, readableRoles(roles)),
+    });
+
+    return inFlight(
+      `${guildId}:${year}:${visibilityKey}`,
+      read(guildId, year, visibilityKey, accessPolicy, roles),
+    );
+  };
 };
 
 export type GuildWrapped = ReturnType<typeof makeGuildWrapped>;

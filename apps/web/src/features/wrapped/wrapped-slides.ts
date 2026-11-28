@@ -1,10 +1,10 @@
+import { formatWrappedCount } from "@lootlog/schema/wrapped-headline";
 import { pickWrappedDayPart } from "@lootlog/domain/wrapped";
 import { compact, upperFirst } from "es-toolkit";
 import type { TFunction } from "i18next";
 import { formatDuration } from "@/utils/date/format-duration";
 import {
   formatCompactCount,
-  formatCount,
   formatDayMonth,
   formatShortDate,
 } from "./wrapped-format";
@@ -23,7 +23,21 @@ import {
   type WrappedRow,
   type WrappedSlide,
 } from "./wrapped-slide";
-import { wrappedTitleOf, type WrappedStats } from "./wrapped-title";
+import {
+  sharedNameOf,
+  wrappedTitleOf,
+  type SharedPerson,
+  type WrappedStats,
+} from "./wrapped-title";
+
+const sharedRow = (
+  label: string,
+  person: SharedPerson | null | undefined,
+): WrappedRow | undefined => {
+  const name = sharedNameOf(person);
+
+  return name === undefined ? undefined : { label, value: name };
+};
 
 export type WrappedAudience = {
   isOwner: boolean;
@@ -162,12 +176,9 @@ const unluckySlide = (
       },
       loots.legendsToOthers > 0 && {
         label: t("wrapped.slides.unlucky.toOthers"),
-        value: formatCount(loots.legendsToOthers),
+        value: formatWrappedCount(loots.legendsToOthers),
       },
-      loots.topTaker && {
-        label: t("wrapped.slides.unlucky.topTaker"),
-        value: loots.topTaker.name,
-      },
+      sharedRow(t("wrapped.slides.unlucky.topTaker"), loots.topTaker),
     ]),
     bars: [],
     hours: [],
@@ -189,7 +200,7 @@ const killRows = ({ kills }: WrappedStats, t: TFunction): WrappedRow[] =>
     kills.recordDay && recordDayRow(kills.recordDay, t),
     kills.recordHour && {
       label: t("wrapped.slides.kills.recordHour"),
-      value: formatCount(kills.recordHour.kills),
+      value: formatWrappedCount(kills.recordHour.kills),
     },
     kills.longestMarathonHours > 0 && {
       label: t("wrapped.slides.kills.marathon"),
@@ -201,7 +212,7 @@ const killRows = ({ kills }: WrappedStats, t: TFunction): WrappedRow[] =>
     },
     kills.distinctNpcs > 0 && {
       label: t("wrapped.slides.kills.distinct"),
-      value: formatCount(kills.distinctNpcs),
+      value: formatWrappedCount(kills.distinctNpcs),
     },
   ]).slice(0, MAX_ROWS);
 
@@ -368,16 +379,16 @@ const pvpRows = (pvp: WrappedPvp, t: TFunction): WrappedRow[] =>
       label: t("wrapped.slides.pvp.damage"),
       value: formatCompactCount(pvp.damageDealt),
     },
-    pvp.nemesis && {
-      label: t("wrapped.slides.pvp.nemesis", { count: pvp.nemesis.losses }),
-      value: pvp.nemesis.name,
-    },
-    pvp.favouriteVictim && {
-      label: t("wrapped.slides.pvp.victim", {
-        count: pvp.favouriteVictim.wins,
-      }),
-      value: pvp.favouriteVictim.name,
-    },
+    pvp.nemesis &&
+      sharedRow(
+        t("wrapped.slides.pvp.nemesis", { count: pvp.nemesis.losses }),
+        pvp.nemesis,
+      ),
+    pvp.favouriteVictim &&
+      sharedRow(
+        t("wrapped.slides.pvp.victim", { count: pvp.favouriteVictim.wins }),
+        pvp.favouriteVictim,
+      ),
     pvp.giantSlain && {
       label: t("wrapped.slides.pvp.giant"),
       value: t("wrapped.count.levels", { count: pvp.giantSlain.levelGap }),
@@ -438,15 +449,15 @@ const finaleSlide = (
     rows: compact([
       stats.loots.total > 0 && {
         label: t("wrapped.slides.finale.loots"),
-        value: formatCount(stats.loots.total),
+        value: formatWrappedCount(stats.loots.total),
       },
       stats.loots.legends > 0 && {
         label: t("wrapped.slides.finale.legends"),
-        value: formatCount(stats.loots.legends),
+        value: formatWrappedCount(stats.loots.legends),
       },
       stats.kills.total > 0 && {
         label: t("wrapped.slides.finale.kills"),
-        value: formatCount(stats.kills.total),
+        value: formatWrappedCount(stats.kills.total),
       },
       stats.pvp &&
         stats.pvp.wins + stats.pvp.losses > 0 && {
@@ -455,7 +466,7 @@ const finaleSlide = (
         },
       hours > 0 && {
         label: t("wrapped.slides.finale.hours"),
-        value: formatCount(hours),
+        value: formatWrappedCount(hours),
       },
     ]).slice(0, MAX_ROWS),
     bars: [],

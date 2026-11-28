@@ -80,9 +80,9 @@ export type KillTimelineUnit = "hour" | "day";
 export const getKillTimelineUnit = (period: Period): KillTimelineUnit =>
   period === "24h" || period === "3d" ? "hour" : "day";
 
-const HOUR_MS = 3_600_000;
+export const HOUR_MS = 3_600_000;
 
-const DAY_MS = 24 * HOUR_MS;
+export const DAY_MS = 24 * HOUR_MS;
 
 const timelineDate = (unit: KillTimelineUnit, date: Date) =>
   unit === "hour"

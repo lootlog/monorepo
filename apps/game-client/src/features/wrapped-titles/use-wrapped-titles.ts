@@ -12,35 +12,51 @@ import { subscribeCharacterTipUpdates } from "@/lib/margonem-runtime/adapters/to
 import { useGameStore } from "@/store/game.store";
 import { useOthersStore } from "@/store/others.store";
 import { useSettingsStore } from "@/store/settings.store";
-import { HERO_TITLE_KEY, titleLabelRenderer } from "./wrapped-title-labels";
+import {
+  NO_TITLE_TARGETS,
+  titleLabelRenderer,
+  type TitleTargets,
+} from "./wrapped-title-labels";
 import { titleTipLine } from "./wrapped-title-tip";
 
 const TITLES_REFRESH_INTERVAL_MS = 5 * 60_000;
 
-const NO_TITLES: ReadonlyMap<string, string> = new Map();
+const NO_TITLES_REFRESH_INTERVAL_MS = 60 * 60_000;
+
+type TitleByAccountId = ReadonlyMap<string, WrappedTitle>;
+
+const NO_ACCOUNT_TITLES: TitleByAccountId = new Map();
+
+const titleByAccountIdOf = ({
+  titles,
+}: WrappedTitlesResponseDtoOutput): TitleByAccountId =>
+  new Map(titles.map(({ gameAccountId, title }) => [gameAccountId, title]));
+
+const refreshIntervalOf = (
+  response: WrappedTitlesResponseDtoOutput | undefined,
+) =>
+  response?.titles.length === 0
+    ? NO_TITLES_REFRESH_INTERVAL_MS
+    : TITLES_REFRESH_INTERVAL_MS;
 
 function resolveWrappedTitleTargets(
-  listed: WrappedTitlesResponseDtoOutput["titles"],
+  titleByAccountId: TitleByAccountId,
   othersById: Readonly<Record<string, RuntimeOther>>,
   heroAccountId: string | undefined,
   nameOf: (title: WrappedTitle) => string,
-): ReadonlyMap<string, string> {
-  const titleByAccountId = new Map(
-    listed.map(({ gameAccountId, title }) => [gameAccountId, title]),
-  );
+): TitleTargets {
+  if (titleByAccountId.size === 0) return NO_TITLE_TARGETS;
 
-  const titlesByCharacterId = new Map<string, string>();
   const heroTitle = heroAccountId && titleByAccountId.get(heroAccountId);
-
-  if (heroTitle) titlesByCharacterId.set(HERO_TITLE_KEY, nameOf(heroTitle));
+  const others = new Map<string, string>();
 
   for (const other of Object.values(othersById)) {
     const title = titleByAccountId.get(other.accountId);
 
-    if (title) titlesByCharacterId.set(other.characterId, nameOf(title));
+    if (title) others.set(other.characterId, nameOf(title));
   }
 
-  return titlesByCharacterId;
+  return { hero: heroTitle ? nameOf(heroTitle) : null, others };
 }
 
 export const useWrappedTitles = () => {
@@ -53,25 +69,27 @@ export const useWrappedTitles = () => {
 
   const heroCharacterId = useGameStore((state) => state.game?.hero.characterId);
 
-  const { data: list } = useLootsControllerGetWrappedTitles({
-    query: {
-      enabled: shown && renderer !== null,
-      refetchInterval: TITLES_REFRESH_INTERVAL_MS,
-      refetchOnWindowFocus: false,
-      staleTime: TITLES_REFRESH_INTERVAL_MS,
-    },
-  });
+  const { data: titleByAccountId = NO_ACCOUNT_TITLES } =
+    useLootsControllerGetWrappedTitles({
+      query: {
+        enabled: shown && renderer !== null,
+        refetchInterval: (query) => refreshIntervalOf(query.state.data),
+        refetchOnWindowFocus: false,
+        select: titleByAccountIdOf,
+        staleTime: TITLES_REFRESH_INTERVAL_MS,
+      },
+    });
 
-  const titlesByCharacterId = resolveWrappedTitleTargets(
-    shown ? (list?.titles ?? []) : [],
+  const targets = resolveWrappedTitleTargets(
+    shown ? titleByAccountId : NO_ACCOUNT_TITLES,
     othersById,
     heroAccountId,
     (title) => t(`wrappedTitles:${title}`),
   );
 
-  const hasTitles = titlesByCharacterId.size > 0;
-  const tipTitles = useRef(NO_TITLES);
-  const drawn = useRef(NO_TITLES);
+  const hasTitles = targets.hero !== null || targets.others.size > 0;
+  const tipTargets = useRef(NO_TITLE_TARGETS);
+  const drawn = useRef(NO_TITLE_TARGETS);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- adds the title line to Margonem's player tooltips while titles are on the map
   useEffect(() => {
@@ -80,13 +98,12 @@ export const useWrappedTitles = () => {
     const unsubscribe = subscribeCharacterTipUpdates((update) => {
       const owner = auraRuntimeAdapter.getTipOwner(update.object);
 
+      if (!owner) return;
+
       const title =
-        owner &&
-        tipTitles.current.get(
-          owner.characterId === heroCharacterId
-            ? HERO_TITLE_KEY
-            : owner.characterId,
-        );
+        owner.characterId === heroCharacterId
+          ? tipTargets.current.hero
+          : tipTargets.current.others.get(owner.characterId);
 
       if (title) update.text += titleTipLine(title);
     });
@@ -97,33 +114,30 @@ export const useWrappedTitles = () => {
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keeps the labels drawn in Margonem in step with the titled players on the map
   useEffect(() => {
     if (!renderer) return;
-    tipTitles.current = titlesByCharacterId;
-    renderer.setTargets(titlesByCharacterId);
+    tipTargets.current = targets;
+    renderer.setTargets(targets);
 
     if (!canvas) return;
 
+    const previous = drawn.current;
     const changed = new Set<string>();
 
-    for (const characterId of new Set([
-      ...drawn.current.keys(),
-      ...titlesByCharacterId.keys(),
-    ])) {
-      if (
-        drawn.current.get(characterId) !== titlesByCharacterId.get(characterId)
-      ) {
-        changed.add(characterId);
-      }
+    for (const [characterId, title] of targets.others) {
+      if (previous.others.get(characterId) !== title) changed.add(characterId);
     }
 
-    drawn.current = titlesByCharacterId;
-    const heroChanged = changed.delete(HERO_TITLE_KEY);
-    auraRuntimeAdapter.refreshTips(changed, heroChanged);
-  }, [renderer, canvas, titlesByCharacterId]);
+    for (const characterId of previous.others.keys()) {
+      if (!targets.others.has(characterId)) changed.add(characterId);
+    }
+
+    drawn.current = targets;
+    auraRuntimeAdapter.refreshTips(changed, previous.hero !== targets.hero);
+  }, [renderer, canvas, targets]);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- removes the labels from Margonem when the add-on unmounts
   useEffect(() => {
     if (!renderer) return;
 
-    return () => renderer.setTargets(NO_TITLES);
+    return () => renderer.setTargets(NO_TITLE_TARGETS);
   }, [renderer]);
 };

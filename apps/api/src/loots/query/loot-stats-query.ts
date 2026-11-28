@@ -42,6 +42,7 @@ import type { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { NON_LEGEND_ITEM_TYPES } from "@lootlog/domain/item-type";
 import { strongestNpcFirst } from "#src/loots/strongest-npc-order";
 import { statsLocalTimeOfUtc } from "#src/kills/kill-stats-period";
+import { inIntArray, intArray } from "#src/shared/sql-array";
 
 export const runLootStatsQuery = adapterOperation("loot-stats.postgres");
 
@@ -390,8 +391,7 @@ export const buildUserCaughtItemsQueries = (
     shareKeys: string[];
   },
 ) => {
-  const selected = (lootId: SQLWrapper) =>
-    sql`${lootId} = ANY(${sql.param(options.lootIds)}::int[])`;
+  const selected = (lootId: SQLWrapper) => inIntArray(lootId, options.lootIds);
 
   const soloLoots = database
     .select({
@@ -445,16 +445,15 @@ export const buildUserLootStatsQueries = (
     truncUnit: "day" | "week";
   },
 ) => {
-  const selected = (lootId: SQLWrapper) =>
-    sql`${lootId} = ANY(${sql.param(options.lootIds)}::int[])`;
+  const selected = (lootId: SQLWrapper) => inIntArray(lootId, options.lootIds);
 
   const caught =
     or(
       options.soloLootIds.length
-        ? sql`${lootItem.lootId} = ANY(${sql.param(options.soloLootIds)}::int[])`
+        ? inIntArray(lootItem.lootId, options.soloLootIds)
         : undefined,
       options.sharedItems.length
-        ? sql`(${lootItem.lootId}, ${lootItem.hid}) IN (SELECT * FROM unnest(${sql.param(options.sharedItems.map((shared) => shared.lootId))}::int[], ${sql.param(options.sharedItems.map((shared) => shared.hid))}::text[]))`
+        ? sql`(${lootItem.lootId}, ${lootItem.hid}) IN (SELECT * FROM unnest(${intArray(options.sharedItems.map((shared) => shared.lootId))}, ${sql.param(options.sharedItems.map((shared) => shared.hid))}::text[]))`
         : undefined,
     ) ?? sql`false`;
 

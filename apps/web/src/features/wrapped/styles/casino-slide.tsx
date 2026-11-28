@@ -12,7 +12,7 @@ export const CasinoSlide = ({ slide, finale }: StyleSlideProps) => (
     <i className="bulbs" />
     <h2 className="neon">{slide.title}</h2>
     <p className="kicker">{slide.kicker}</p>
-    <div className="cab">
+    <div className={slide.headline.isTitle ? "cab titled" : "cab"}>
       {slide.headline.isTitle ? (
         <WrappedNumber headline={slide.headline} />
       ) : (

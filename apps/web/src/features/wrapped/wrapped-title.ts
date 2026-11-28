@@ -1,17 +1,19 @@
+import { formatWrappedCount } from "@lootlog/schema/wrapped-headline";
 import {
-  wrappedTitleFamily,
+  wrappedTitleDefaultStyle,
   type WrappedTitle,
-  type WrappedTitleFamily,
 } from "@lootlog/domain/wrapped";
-import type { PublicWrappedResponseDtoOutput } from "@lootlog/client/main";
-import type { WrappedStyle } from "@lootlog/schema/wrapped";
+import type {
+  PublicWrappedResponseDtoOutput,
+  UserWrappedResponseDtoOutput,
+} from "@lootlog/client/main";
 import type { TFunction } from "i18next";
-import type wrappedTitleNames from "@lootlog/ui/i18n/translations/wrapped-titles.json";
+import type wrappedTitleNames from "@lootlog/domain/wrapped-title-names.json";
 import type wrappedCopy from "@/i18n/translations/wrapped.json";
-import { formatCount, formatIsoWeekday } from "./wrapped-format";
+import { formatIsoWeekday } from "./wrapped-format";
 
 export type WrappedStats = Pick<
-  PublicWrappedResponseDtoOutput,
+  PublicWrappedResponseDtoOutput | UserWrappedResponseDtoOutput,
   | "year"
   | "character"
   | "loots"
@@ -24,18 +26,17 @@ export type WrappedStats = Pick<
 
 type LineFigures = Record<string, string | number | undefined>;
 
-const FAMILY_STYLE: Record<WrappedTitleFamily, WrappedStyle> = {
-  luck: "forge",
-  badLuck: "casino",
-  pvp: "poster",
-  online: "stars",
-  people: "glass",
-  grind: "item",
-  loot: "card",
-  free: "circle",
-};
+const count = (value: number | undefined) => formatWrappedCount(value ?? 0);
 
-const count = (value: number | undefined) => formatCount(value ?? 0);
+type SharedPvp = NonNullable<WrappedStats["pvp"]>;
+
+export type SharedPerson =
+  | NonNullable<WrappedStats["loots"]["topTaker"]>
+  | NonNullable<SharedPvp["nemesis"]>
+  | NonNullable<SharedPvp["favouriteVictim"]>;
+
+export const sharedNameOf = (person: SharedPerson | null | undefined) =>
+  person && "name" in person ? person.name : undefined;
 
 const activeCharacters = ({ kills }: WrappedStats) =>
   kills.characters.filter((character) => character.kills > 0);
@@ -82,13 +83,13 @@ const LINE_FIGURES: Partial<
   drought,
   longFast: drought,
   privateSponsor: ({ loots }) => ({
-    name: loots.topTaker?.name,
+    name: sharedNameOf(loots.topTaker),
     count: count(loots.topTaker?.legends),
   }),
   inseparable: ({ people }) => ({ name: people.crew[0]?.name }),
   giantSlayer: ({ pvp }) => ({ levels: count(pvp?.giantSlain?.levelGap) }),
-  nightmare: ({ pvp }) => ({ name: pvp?.favouriteVictim?.name }),
-  favouriteTarget: ({ pvp }) => ({ name: pvp?.nemesis?.name }),
+  nightmare: ({ pvp }) => ({ name: sharedNameOf(pvp?.favouriteVictim) }),
+  favouriteTarget: ({ pvp }) => ({ name: sharedNameOf(pvp?.nemesis) }),
   nineLives: ({ pvp }) => ({
     count: count(
       pvp?.legendaryBonuses.find((entry) => entry.bonus === "lastheal")?.count,
@@ -127,11 +128,16 @@ const lineOf = (title: keyof TitleLines) =>
   `wrapped.titleLines.${title}` as const;
 
 export const wrappedTitleOf = (stats: WrappedStats, t: TFunction) => {
+  const figures = LINE_FIGURES[stats.title]?.(stats);
+
   return {
     title: t(nameOf(stats.title)),
-    line: t(lineOf(stats.title), LINE_FIGURES[stats.title]?.(stats)),
+    line: t(lineOf(stats.title), {
+      ...figures,
+      name: figures?.name ?? t("wrapped.someone"),
+    }),
   };
 };
 
 export const wrappedTitleStyle = (stats: WrappedStats) =>
-  FAMILY_STYLE[wrappedTitleFamily(stats.title)];
+  wrappedTitleDefaultStyle(stats.title);

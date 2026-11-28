@@ -17997,14 +17997,11 @@ components:
               nullable: true
               type: object
               properties:
-                name:
-                  type: string
                 legends:
                   type: integer
                   minimum: 0
                   maximum: 9007199254740991
               required:
-                - name
                 - legends
               additionalProperties: false
           required:
@@ -18151,8 +18148,6 @@ components:
                 properties:
                   world:
                     type: string
-                  characterId:
-                    type: string
                   name:
                     nullable: true
                     type: string
@@ -18165,7 +18160,6 @@ components:
                     maximum: 9007199254740991
                 required:
                   - world
-                  - characterId
                   - name
                   - icon
                   - kills
@@ -18252,7 +18246,7 @@ components:
           additionalProperties: false
         pvp:
           nullable: true
-          $ref: "#/components/schemas/WrappedPvpDto"
+          $ref: "#/components/schemas/PublicWrappedPvpDto"
         online:
           nullable: true
           $ref: "#/components/schemas/WrappedOnlineDto"
@@ -18416,7 +18410,7 @@ components:
         - minutesByWeekday
         - worlds
       additionalProperties: false
-    WrappedPvpDto:
+    PublicWrappedPvpDto:
       type: object
       properties:
         battles:
@@ -18455,42 +18449,33 @@ components:
           nullable: true
           type: object
           properties:
-            name:
-              type: string
             losses:
               type: integer
               minimum: 0
               maximum: 9007199254740991
           required:
-            - name
             - losses
           additionalProperties: false
         favouriteVictim:
           nullable: true
           type: object
           properties:
-            name:
-              type: string
             wins:
               type: integer
               minimum: 0
               maximum: 9007199254740991
           required:
-            - name
             - wins
           additionalProperties: false
         giantSlain:
           nullable: true
           type: object
           properties:
-            name:
-              type: string
             levelGap:
               type: integer
               minimum: 0
               maximum: 9007199254740991
           required:
-            - name
             - levelGap
           additionalProperties: false
         legendaryBonuses:
@@ -30223,6 +30208,120 @@ components:
         - title
         - titleShownInGame
         - computedAt
+      additionalProperties: false
+    WrappedPvpDto:
+      type: object
+      properties:
+        battles:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        wins:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        losses:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        longestWinStreak:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        damageDealt:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        criticalHits:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        evasions:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        blocks:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        nemesis:
+          nullable: true
+          type: object
+          properties:
+            name:
+              type: string
+            losses:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+          required:
+            - name
+            - losses
+          additionalProperties: false
+        favouriteVictim:
+          nullable: true
+          type: object
+          properties:
+            name:
+              type: string
+            wins:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+          required:
+            - name
+            - wins
+          additionalProperties: false
+        giantSlain:
+          nullable: true
+          type: object
+          properties:
+            name:
+              type: string
+            levelGap:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+          required:
+            - name
+            - levelGap
+          additionalProperties: false
+        legendaryBonuses:
+          type: array
+          items:
+            type: object
+            properties:
+              bonus:
+                type: string
+                enum:
+                  - verycrit
+                  - curse
+                  - lastheal
+                  - holytouch
+                  - glare
+                  - cleanse
+                  - anguish
+              count:
+                type: integer
+                minimum: 0
+                maximum: 9007199254740991
+            required:
+              - bonus
+              - count
+            additionalProperties: false
+      required:
+        - battles
+        - wins
+        - losses
+        - longestWinStreak
+        - damageDealt
+        - criticalHits
+        - evasions
+        - blocks
+        - nemesis
+        - favouriteVictim
+        - giantSlain
+        - legendaryBonuses
       additionalProperties: false
     UserLootStatsResponseDto_Output:
       type: object

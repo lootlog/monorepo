@@ -13,7 +13,10 @@ import type { PublicGuildStatsCard } from "#src/public-guild-stats-card/public-g
 import type { RefreshStatsCardResponse } from "#src/contracts/guild-stats-card/schemas";
 import type { GameMapsResponse } from "#src/contracts/maps/schemas";
 import type { PublicWrappedResponse } from "#src/contracts/loots/wrapped-schemas";
-import type { SharedWrapped } from "#src/wrapped/user-wrapped-operations";
+import {
+  toPublicWrapped,
+  type SharedWrapped,
+} from "#src/wrapped/user-wrapped-operations";
 
 const PUBLIC_CACHE_CONTROL = "public, max-age=300, must-revalidate";
 
@@ -113,11 +116,7 @@ export class PublicSystemData extends Context.Service<
         operation(options.statsCard.getStatsCard(guildId)),
       getSharedWrapped: (token) =>
         operation(options.sharedWrapped(token)).pipe(
-          Effect.map(({ payload, title, style }) => ({
-            ...payload,
-            title,
-            style,
-          })),
+          Effect.map(toPublicWrapped),
         ),
       getWrappedCard: (token) => operation(options.wrappedCard(token)),
       cardCacheControl: options.local

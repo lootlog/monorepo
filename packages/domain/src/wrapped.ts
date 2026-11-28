@@ -1,3 +1,4 @@
+import type { WrappedStyle } from "@lootlog/schema/wrapped";
 import { maxBy, sum, sumBy } from "es-toolkit";
 
 const WRAPPED_DAY_PARTS = ["night", "morning", "day", "evening"] as const;
@@ -75,8 +76,11 @@ type Pvp = NonNullable<WrappedTitleStats["pvp"]>;
 
 type Online = NonNullable<WrappedTitleStats["online"]>;
 
+export const WRAPPED_NIGHT = { startsAt: 22, endsAt: 5 } as const;
+
 const dayPartOfHour = (hour: number): WrappedDayPart => {
-  if (hour >= 22 || hour < 5) return "night";
+  if (hour >= WRAPPED_NIGHT.startsAt || hour < WRAPPED_NIGHT.endsAt)
+    return "night";
 
   if (hour < 11) return "morning";
 
@@ -356,8 +360,22 @@ export const WRAPPED_TITLES = Object.keys(WRAPPED_TITLE_RULES).filter(
   (title): title is WrappedTitle => title in WRAPPED_TITLE_RULES,
 );
 
-export const wrappedTitleFamily = (title: WrappedTitle): WrappedTitleFamily =>
+const wrappedTitleFamily = (title: WrappedTitle): WrappedTitleFamily =>
   WRAPPED_TITLE_RULES[title][0];
+
+const FAMILY_STYLE: Record<WrappedTitleFamily, WrappedStyle> = {
+  luck: "forge",
+  badLuck: "casino",
+  pvp: "poster",
+  online: "stars",
+  people: "glass",
+  grind: "item",
+  loot: "card",
+  free: "circle",
+};
+
+export const wrappedTitleDefaultStyle = (title: WrappedTitle): WrappedStyle =>
+  FAMILY_STYLE[wrappedTitleFamily(title)];
 
 export const pickWrappedTitle = (stats: WrappedTitleStats): WrappedTitle =>
   WRAPPED_TITLES.find((title) => WRAPPED_TITLE_RULES[title][1](stats)) ??

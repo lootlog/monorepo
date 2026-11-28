@@ -6,6 +6,11 @@ export const FiniteNumber = Schema.Number.check(
   Schema.isFinite().annotate({ expected: "a finite number" }),
 );
 
+export const Count = FiniteNumber.check(
+  Schema.isInt(),
+  Schema.isGreaterThanOrEqualTo(0),
+);
+
 const dateTimeString = (pattern: string) =>
   Schema.String.annotate({ format: "date-time" }).check(
     Schema.isPattern(new RegExp(pattern, "u")).annotate({

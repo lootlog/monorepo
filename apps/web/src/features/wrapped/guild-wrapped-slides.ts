@@ -1,7 +1,8 @@
+import { formatWrappedCount } from "@lootlog/schema/wrapped-headline";
 import type { GuildWrappedResponseDtoOutput } from "@lootlog/client/main";
 import { compact } from "es-toolkit";
 import type { TFunction } from "i18next";
-import { formatCount, formatDayMonth, formatShortDate } from "./wrapped-format";
+import { formatDayMonth, formatShortDate } from "./wrapped-format";
 import {
   bestDayUnit,
   countHeadline,
@@ -265,15 +266,15 @@ const finaleSlide = (
   rows: compact([
     stats.loots.total > 0 && {
       label: t("wrapped.slides.finale.loots"),
-      value: formatCount(stats.loots.total),
+      value: formatWrappedCount(stats.loots.total),
     },
     stats.loots.legends > 0 && {
       label: t("wrapped.slides.finale.legends"),
-      value: formatCount(stats.loots.legends),
+      value: formatWrappedCount(stats.loots.legends),
     },
     stats.kills.total > 0 && {
       label: t("wrapped.slides.finale.kills"),
-      value: formatCount(stats.kills.total),
+      value: formatWrappedCount(stats.kills.total),
     },
     stats.standing && {
       label: t("wrapped.guild.slides.standing.title"),

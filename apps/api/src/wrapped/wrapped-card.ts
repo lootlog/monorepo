@@ -5,7 +5,7 @@ import type { SharedWrapped } from "./user-wrapped-operations.js";
 
 const CACHE_TTL_SECONDS = 3600;
 
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v3";
 
 export interface WrappedCardCache {
   readonly get: (key: string) => Effect.Effect<string | null, unknown>;
@@ -20,8 +20,8 @@ const cacheKey = (token: string, shared: SharedWrapped) =>
   `wrapped-card:${CACHE_VERSION}:${token}:${shared.style ?? "default"}:${shared.computedAt.getTime()}`;
 
 const renderWrappedCard = (shared: SharedWrapped) =>
-  Effect.tryPromise(() =>
-    sharp(Buffer.from(renderWrappedCardSvg(shared.payload, shared.style)))
+  Effect.tryPromise(async () =>
+    sharp(Buffer.from(await renderWrappedCardSvg(shared)))
       .png()
       .toBuffer(),
   );

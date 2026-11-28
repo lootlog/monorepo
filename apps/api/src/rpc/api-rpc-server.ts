@@ -97,19 +97,22 @@ const auraGrantsUnavailable = <A>(
     ),
   );
 
-const plansUnavailable = <A, E>(operation: Effect.Effect<A, E>) =>
-  Effect.catch(operation, (error) =>
-    Effect.logError("Plan entitlement operation failed", error).pipe(
-      Effect.andThen(Effect.fail(new RpcUnavailableError())),
-    ),
-  );
+const unavailableWhenFailing =
+  (message: string) =>
+  <A, E>(operation: Effect.Effect<A, E>) =>
+    Effect.catch(operation, (error) =>
+      Effect.logError(message, error).pipe(
+        Effect.andThen(Effect.fail(new RpcUnavailableError())),
+      ),
+    );
 
-const featuresUnavailable = <A, E>(operation: Effect.Effect<A, E>) =>
-  Effect.catch(operation, (error) =>
-    Effect.logError("Platform feature operation failed", error).pipe(
-      Effect.andThen(Effect.fail(new RpcUnavailableError())),
-    ),
-  );
+const plansUnavailable = unavailableWhenFailing(
+  "Plan entitlement operation failed",
+);
+
+const featuresUnavailable = unavailableWhenFailing(
+  "Platform feature operation failed",
+);
 
 const operatorUnavailable = (error: OrganizationOperatorFailure) =>
   Effect.logError("Organization operator call failed", error).pipe(

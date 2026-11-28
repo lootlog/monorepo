@@ -6,7 +6,11 @@ import {
   type WrappedScene,
 } from "./wrapped-effects";
 
-export const useWrappedEffects = (scene: WrappedScene, sceneKey: string) => {
+export const useWrappedEffects = (
+  scene: WrappedScene,
+  sceneKey: string,
+  isPaused: boolean,
+) => {
   const reducedMotion = usePrefersReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -34,6 +38,11 @@ export const useWrappedEffects = (scene: WrappedScene, sceneKey: string) => {
   useEffect(() => {
     effectsRef.current?.show({ style, rarity, isFinale, hasReels });
   }, [style, rarity, isFinale, hasReels, sceneKey, reducedMotion]);
+
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- freezes and resumes the canvas animation loop with the story's pause state
+  useEffect(() => {
+    effectsRef.current?.setPaused(isPaused);
+  }, [isPaused, reducedMotion]);
 
   return {
     stageRef,

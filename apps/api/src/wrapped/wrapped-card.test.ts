@@ -1,6 +1,15 @@
 import { describe, expect, it } from "bun:test";
+import {
+  WRAPPED_TITLES,
+  wrappedTitleDefaultStyle,
+} from "@lootlog/domain/wrapped";
+import { WRAPPED_STYLES } from "@lootlog/schema/wrapped";
 import { Effect } from "effect";
+import sharp from "sharp";
 import type { UserWrappedPayload } from "#src/contracts/loots/wrapped-schemas";
+import { fitHeadline, wrappedCardContent } from "./wrapped-card-content.js";
+import { loadWrappedCardFonts } from "./wrapped-card-fonts.js";
+import { renderWrappedCardSvg } from "./wrapped-card-svg.js";
 import { makeWrappedCard } from "./wrapped-card.js";
 
 const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71]);
@@ -52,7 +61,88 @@ const shared = {
   computedAt: new Date("2026-12-20T10:00:00.000Z"),
 };
 
+const uncached = {
+  get: () => Effect.succeed(null),
+  set: () => Effect.void,
+};
+
 describe("wrapped card", () => {
+  it.each(WRAPPED_STYLES)(
+    "draws the %s style as a link preview",
+    async (style) => {
+      const card = makeWrappedCard({
+        read: () => Effect.succeed({ ...shared, style }),
+        cache: uncached,
+      });
+
+      const image = await Effect.runPromise(card("token"));
+
+      expect(await sharp(image).metadata()).toMatchObject({
+        format: "png",
+        width: 1200,
+        height: 630,
+      });
+    },
+  );
+
+  it("draws the style of the title's family until the owner picks one", async () => {
+    const picked = wrappedTitleDefaultStyle(shared.title);
+    const other = WRAPPED_STYLES.find((style) => style !== picked) ?? picked;
+
+    const unpicked = await renderWrappedCardSvg(shared);
+
+    expect(unpicked).toBe(
+      await renderWrappedCardSvg({ ...shared, style: picked }),
+    );
+
+    expect(unpicked).not.toBe(
+      await renderWrappedCardSvg({ ...shared, style: other }),
+    );
+  });
+
+  it.each(WRAPPED_STYLES)(
+    "keeps markup in a character name out of the %s card",
+    async (style) => {
+      const svg = await renderWrappedCardSvg({
+        ...shared,
+        style,
+        payload: {
+          ...payload,
+          character: {
+            name: `"/><script>alert(1)</script><image href="x`,
+            icon: null,
+            world: `"><script>`,
+          },
+        },
+      });
+
+      expect(svg).not.toMatch(/script|alert|<image|<text/i);
+    },
+  );
+
+  it("fits every title inside its box without breaking a word", async () => {
+    const fonts = await loadWrappedCardFonts();
+    const box = { width: 600, height: 200, maxSize: 240, leading: 1 };
+
+    for (const title of WRAPPED_TITLES) {
+      const { title: name } = wrappedCardContent(payload, title);
+
+      for (const font of Object.values(fonts)) {
+        const headline = fitHeadline(font, name, box);
+
+        expect(headline.lines.join(" ")).toBe(name);
+
+        for (const line of headline.lines) {
+          expect(font.width(line, headline.size)).toBeLessThanOrEqual(
+            box.width + 0.01,
+          );
+        }
+
+        expect(headline.height).toBeLessThanOrEqual(box.height + 0.01);
+      }
+    }
+  });
+
   it("still draws the card when the cache is unavailable", async () => {
     const card = makeWrappedCard({
       read: () => Effect.succeed(shared),

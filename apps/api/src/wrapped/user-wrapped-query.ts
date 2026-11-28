@@ -1,10 +1,13 @@
+import type { WrappedYearRange } from "@lootlog/schema/wrapped";
 import {
   and,
+  count,
   countDistinct,
   desc,
   eq,
   gte,
   lt,
+  notInArray,
   sql,
   type SQL,
   type SQLWrapper,
@@ -27,6 +30,7 @@ import {
 } from "#src/database/drizzle/loot.schema";
 import { statsLocalTimeOfUtc } from "#src/kills/kill-stats-period";
 import { legend, strongestNpcRank } from "#src/loots/query/loot-stats-query";
+import { inIntArray } from "#src/shared/sql-array";
 
 export type WrappedDatabase = Pick<
   typeof ApiDatabase.Service,
@@ -37,15 +41,19 @@ const ISO_UTC = sql.raw(`'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'`);
 
 const LOCAL_HOUR = sql.raw(`'YYYY-MM-DD"T"HH24'`);
 
-const intArray = (values: readonly number[]) =>
-  sql`${sql.param(values)}::int[]`;
-
 export type LootSelection = (lootId: SQLWrapper) => SQL;
 
-export const lootsWithIds =
-  (lootIds: readonly number[]): LootSelection =>
-  (lootId) =>
-    sql`${lootId} = ANY(${intArray(lootIds)})`;
+export const bucketsInYear = (
+  periodStart: SQLWrapper,
+  range: WrappedYearRange,
+) =>
+  and(
+    gte(periodStart, sql`${range.start}::timestamptz`),
+    lt(periodStart, sql`${range.end}::timestamptz`),
+  );
+
+export const sumOfKills = (kills: SQLWrapper) =>
+  sql<number>`sum(${kills})`.mapWith(Number);
 
 export const buildWrappedLootHoursQuery = (
   database: WrappedDatabase,
@@ -54,7 +62,7 @@ export const buildWrappedLootHoursQuery = (
   const hour = sql<string>`to_char(date_trunc('hour', ${statsLocalTimeOfUtc(loot.createdAt)}), ${LOCAL_HOUR})`;
 
   const rarity = (value: "UNIQUE" | "HEROIC") =>
-    sql<number>`count(*) filter (where ${item.rarity} = ${sql.raw(`'${value}'`)})`.mapWith(
+    sql<number>`count(*) filter (where ${eq(item.rarity, value)})`.mapWith(
       Number,
     );
 
@@ -134,7 +142,7 @@ export const buildWrappedLegendsQuery = (
       ownerAccountId: ownerField<number>(player.accountId),
       ownerName: ownerField<string>(player.name),
       solo: sql<boolean>`(${new QueryBuilder()
-        .select({ players: sql`count(*)` })
+        .select({ players: count() })
         .from(lootPlayer)
         .where(eq(lootPlayer.lootId, loot.id))}) = 1`,
     })
@@ -165,7 +173,7 @@ export const buildUserWrappedTeammatesQuery = (
       >`(array_agg(${player.icon} order by ${player.id} desc) filter (where ${player.icon} is not null))[1]`,
       loots: countDistinct(lootPlayer.lootId),
       legends:
-        sql<number>`count(distinct ${lootPlayer.lootId}) filter (where ${lootPlayer.lootId} = ANY(${intArray(options.legendLootIds)}))`.mapWith(
+        sql<number>`count(distinct ${lootPlayer.lootId}) filter (where ${inIntArray(lootPlayer.lootId, options.legendLootIds)})`.mapWith(
           Number,
         ),
     })
@@ -173,8 +181,8 @@ export const buildUserWrappedTeammatesQuery = (
     .innerJoin(player, eq(player.id, lootPlayer.playerSnapshotId))
     .where(
       and(
-        sql`${lootPlayer.lootId} = ANY(${intArray(options.lootIds)})`,
-        sql`${player.accountId} <> ALL(${intArray(options.ownAccountIds)})`,
+        inIntArray(lootPlayer.lootId, options.lootIds),
+        notInArray(player.accountId, [...options.ownAccountIds]),
       ),
     )
     .groupBy(player.accountId);
@@ -198,8 +206,8 @@ export const buildUserWrappedOwnCharacterQuery = (
     .innerJoin(player, eq(player.id, lootPlayer.playerSnapshotId))
     .where(
       and(
-        sql`${lootPlayer.lootId} = ANY(${intArray(options.lootIds)})`,
-        sql`${player.accountId} = ANY(${intArray(options.ownAccountIds)})`,
+        inIntArray(lootPlayer.lootId, options.lootIds),
+        inIntArray(player.accountId, options.ownAccountIds),
       ),
     )
     .groupBy(player.world, player.characterId)
@@ -208,20 +216,16 @@ export const buildUserWrappedOwnCharacterQuery = (
 
 export const buildUserWrappedKillQueries = (
   database: WrappedDatabase,
-  options: { discordId: string; start: string; end: string },
+  options: { discordId: string; range: WrappedYearRange },
 ) => {
   const inYear = (table: typeof bucket | typeof characterBucket) =>
     and(
       eq(table.discordUserId, options.discordId),
-      gte(table.periodStart, sql`${options.start}::timestamptz`),
-      lt(table.periodStart, sql`${options.end}::timestamptz`),
+      bucketsInYear(table.periodStart, options.range),
     );
 
   const latest = <T>(column: SQLWrapper) =>
     sql<T>`(array_agg(${column} order by ${bucket.periodStart} desc))[1]`;
-
-  const kills = (table: typeof bucket | typeof characterBucket) =>
-    sql<number>`sum(${table.kills})`.mapWith(Number);
 
   return {
     npcs: database
@@ -230,13 +234,13 @@ export const buildUserWrappedKillQueries = (
         name: bucket.npcName,
         type: latest<(typeof bucket.$inferSelect)["npcType"]>(bucket.npcType),
         icon: latest<string | null>(bucket.npcIcon),
-        kills: kills(bucket),
+        kills: sumOfKills(bucket.kills),
       })
       .from(bucket)
       .where(inYear(bucket))
       .groupBy(bucket.world, bucket.npcName),
     hours: database
-      .select({ start: bucket.periodStart, kills: kills(bucket) })
+      .select({ start: bucket.periodStart, kills: sumOfKills(bucket.kills) })
       .from(bucket)
       .where(inYear(bucket))
       .groupBy(bucket.periodStart),
@@ -246,7 +250,7 @@ export const buildUserWrappedKillQueries = (
         characterId: characterBucket.characterId,
         name: killCharacter.name,
         icon: killCharacter.icon,
-        kills: kills(characterBucket),
+        kills: sumOfKills(characterBucket.kills),
       })
       .from(characterBucket)
       .leftJoin(

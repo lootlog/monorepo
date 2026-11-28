@@ -1,17 +1,14 @@
 import { getLegacyOtherElement } from "./tooltip-runtime-adapter";
 
-const LABEL_STYLE =
-  "position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;padding:0 4px;border-radius:3px;background:rgba(21,15,13,.8);color:#f3d98b;font:bold 10px/14px Arial,sans-serif;white-space:nowrap;pointer-events:none";
-
 const characterElement = (otherId: string | null) =>
   otherId === null
     ? document.getElementById("hero")
     : getLegacyOtherElement(otherId);
 
 export const legacyTitleLabelRuntimeAdapter = {
-  createLabel(): HTMLElement {
+  createLabel(style: string): HTMLElement {
     const label = document.createElement("div");
-    label.style.cssText = LABEL_STYLE;
+    label.style.cssText = style;
 
     return label;
   },

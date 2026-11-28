@@ -1,3 +1,6 @@
-import { randomBytes } from "node:crypto";
+const SHARE_TOKEN_BYTES = 16;
 
-export const makeShareToken = () => randomBytes(16).toString("base64url");
+export const makeShareToken = () =>
+  Buffer.from(
+    crypto.getRandomValues(new Uint8Array(SHARE_TOKEN_BYTES)),
+  ).toString("base64url");

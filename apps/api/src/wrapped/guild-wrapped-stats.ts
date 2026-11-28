@@ -1,6 +1,11 @@
 import { groupBy, sumBy } from "es-toolkit";
 import type { GuildWrappedPayload } from "#src/contracts/loots/wrapped-schemas";
-import type { LegendRow } from "./user-wrapped-stats.js";
+import { readsEveryLoot } from "#src/loots/loot-visibility";
+import {
+  killsByMonth,
+  mostCommon,
+  type LegendRow,
+} from "./user-wrapped-stats.js";
 
 const MIN_RANKED_ORGANIZATIONS = 10;
 
@@ -39,12 +44,13 @@ export const summarizeLegendAwards = (
     Object.values(groupBy(parties, (row) => row.accountId)).flatMap((rows) => {
       const [first] = rows;
 
-      const [commonest] = Object.values(
-        groupBy(rows, (row) => row.name),
-      ).toSorted((left, right) => right.length - left.length);
-
       return first
-        ? [[first.accountId, commonest?.[0]?.name ?? first.name] as const]
+        ? [
+            [
+              first.accountId,
+              mostCommon(rows, (row) => row.name)?.[0]?.name ?? first.name,
+            ] as const,
+          ]
         : [];
     }),
   );
@@ -156,13 +162,7 @@ export const summarizeGuildKillDays = (
       ? new Date(Math.min(...firstHours)).toISOString()
       : null,
     total: sumBy(days, (day) => day.kills),
-    months: Array.from({ length: 12 }, (_, index) => ({
-      month: index + 1,
-      kills: sumBy(
-        days.filter((day) => Number(day.date.slice(5, 7)) === index + 1),
-        (day) => day.kills,
-      ),
-    })),
+    months: killsByMonth(days),
     recordDay: recordDay
       ? { date: recordDay.date, kills: recordDay.kills }
       : null,
@@ -172,13 +172,13 @@ export const summarizeGuildKillDays = (
 export const rankOrganization = (
   counts: readonly { readonly guildId: string; readonly loots: number }[],
   guildId: string,
-  visibleLoots: number,
+  callerCapabilities: readonly string[],
 ): GuildWrappedPayload["standing"] => {
   const own = counts.find((entry) => entry.guildId === guildId);
 
   if (
     !own ||
-    visibleLoots < own.loots ||
+    !readsEveryLoot(callerCapabilities) ||
     counts.length < MIN_RANKED_ORGANIZATIONS
   )
     return null;

@@ -1,6 +1,7 @@
 import {
   WRAPPED_LEGENDARY_BONUSES,
   type WrappedPvp,
+  type WrappedYearOfUser,
 } from "@lootlog/schema/wrapped";
 import { Effect } from "effect";
 import type { BattleAnalyticsQuery } from "#src/battles/analytics/battle-analytics-query.service";
@@ -120,11 +121,7 @@ export const makeWrappedPvp =
     queryModule: Pick<BattleAnalyticsQuery, "getCharacterIds">,
     read: BattleReadBudget,
   ) =>
-  (year: {
-    readonly userId: string;
-    readonly start: string;
-    readonly end: string;
-  }) =>
+  (year: WrappedYearOfUser) =>
     Effect.gen(function* () {
       const characterIds = yield* queryModule.getCharacterIds(year.userId, {});
 

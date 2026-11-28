@@ -1,5 +1,10 @@
 import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
-import type { WrappedOnline, WrappedPvp } from "@lootlog/schema/wrapped";
+import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
+import type {
+  WrappedOnline,
+  WrappedPvp,
+  WrappedYearRange,
+} from "@lootlog/schema/wrapped";
 import { eq } from "drizzle-orm";
 import { DateTime, Effect } from "effect";
 import type { UserWrappedPayload } from "#src/contracts/loots/wrapped-schemas";
@@ -14,13 +19,14 @@ import {
   loadUserLootScopes,
   userLootScopeAccess,
 } from "#src/loots/query/user-loot-scopes";
+import { inIntArray } from "#src/shared/sql-array";
 import {
   buildUserWrappedKillQueries,
   buildUserWrappedOwnCharacterQuery,
   buildUserWrappedTeammatesQuery,
   buildWrappedLegendsQuery,
   buildWrappedLootHoursQuery,
-  lootsWithIds,
+  type LootSelection,
 } from "./user-wrapped-query.js";
 import {
   summarizeKillHours,
@@ -35,20 +41,33 @@ export type WrappedCaller = {
   readonly userId: string;
 };
 
-type WrappedYearRange = {
-  readonly start: string;
-  readonly end: string;
-};
+export const WRAPPED_SECTIONS = ["pvp", "online"] as const;
+
+export type WrappedSectionName = (typeof WRAPPED_SECTIONS)[number];
+
+export type WrappedSection<A> =
+  | { readonly answered: true; readonly value: A | null }
+  | { readonly answered: false };
 
 export interface WrappedSections {
   readonly pvp: (
     userId: string,
     range: WrappedYearRange,
-  ) => Effect.Effect<WrappedPvp | null>;
+  ) => Effect.Effect<WrappedSection<WrappedPvp>>;
   readonly online: (
     userId: string,
     range: WrappedYearRange,
-  ) => Effect.Effect<WrappedOnline | null>;
+  ) => Effect.Effect<WrappedSection<WrappedOnline>>;
+}
+
+export interface SettledWrappedSections {
+  pvp?: WrappedPvp | null;
+  online?: WrappedOnline | null;
+}
+
+export interface ComputedUserWrapped {
+  readonly payload: UserWrappedPayload;
+  readonly unavailableSections: ReadonlyArray<WrappedSectionName>;
 }
 
 export const wrappedYearStart = (year: number) =>
@@ -56,6 +75,26 @@ export const wrappedYearStart = (year: number) =>
     timeZone: MARGONEM_TIME_ZONE,
     adjustForTimeZone: true,
   });
+
+export const wrappedYearRange = (year: number): WrappedYearRange => ({
+  start: DateTime.formatIso(wrappedYearStart(year)),
+  end: DateTime.formatIso(wrappedYearStart(year + 1)),
+});
+
+export const hasWrappedYearStarted = (year: number, now: Date) =>
+  now.getTime() >= DateTime.toEpochMillis(wrappedYearStart(year));
+
+export const requireStartedWrappedYear = (year: number) =>
+  Effect.flatMap(DateTime.nowAsDate, (now) =>
+    hasWrappedYearStarted(year, now)
+      ? Effect.void
+      : Effect.fail(new ResourceNotFoundError("Wrapped not found")),
+  );
+
+const settled = <A>(value: A | null): WrappedSection<A> => ({
+  answered: true,
+  value,
+});
 
 export const makeUserWrappedCompute = (
   database: typeof ApiDatabase.Service,
@@ -65,15 +104,17 @@ export const makeUserWrappedCompute = (
     lootIds: readonly number[],
     ownAccountIds: readonly number[],
   ) {
+    const selected: LootSelection = (lootId) => inIntArray(lootId, lootIds);
+
     const [hours, legends] = yield* Effect.all(
       [
         runLootStatsQuery(
           "wrapped.user-loot-hours",
-          buildWrappedLootHoursQuery(database, lootsWithIds(lootIds)),
+          buildWrappedLootHoursQuery(database, selected),
         ),
         runLootStatsQuery(
           "wrapped.user-legends",
-          buildWrappedLegendsQuery(database, lootsWithIds(lootIds)),
+          buildWrappedLegendsQuery(database, selected),
         ),
       ] as const,
       { concurrency: "unbounded" },
@@ -99,14 +140,11 @@ export const makeUserWrappedCompute = (
   return Effect.fn("wrapped.compute")(function* (
     caller: WrappedCaller,
     year: number,
+    settledSections: SettledWrappedSections,
   ) {
     const { discordId } = caller;
     const scopes = yield* loadUserLootScopes(database, discordId);
-
-    const range = {
-      start: DateTime.formatIso(wrappedYearStart(year)),
-      end: DateTime.formatIso(wrappedYearStart(year + 1)),
-    };
+    const range = wrappedYearRange(year);
 
     const characters = yield* database
       .select({ accountId: userCharactersLootlogSettingsTable.accountId })
@@ -136,7 +174,7 @@ export const makeUserWrappedCompute = (
 
     const killQueries = buildUserWrappedKillQueries(database, {
       discordId,
-      ...range,
+      range,
     });
 
     const [loots, killNpcs, killHours, killCharacters, pvp, online] =
@@ -156,8 +194,12 @@ export const makeUserWrappedCompute = (
             "wrapped.user-kill-characters",
             killQueries.characters,
           ),
-          sections.pvp(caller.userId, range),
-          sections.online(caller.userId, range),
+          settledSections.pvp === undefined
+            ? sections.pvp(caller.userId, range)
+            : Effect.succeed(settled(settledSections.pvp)),
+          settledSections.online === undefined
+            ? sections.online(caller.userId, range)
+            : Effect.succeed(settled(settledSections.online)),
         ] as const,
         { concurrency: "unbounded" },
       );
@@ -189,11 +231,18 @@ export const makeUserWrappedCompute = (
         characters: characterKills,
       },
       people: summarizeTeammates(loots.teammates),
-      pvp,
-      online,
+      pvp: pvp.answered ? pvp.value : null,
+      online: online.answered ? online.value : null,
     };
 
-    return payload;
+    const computed: ComputedUserWrapped = {
+      payload,
+      unavailableSections: WRAPPED_SECTIONS.filter(
+        (section) => !{ pvp, online }[section].answered,
+      ),
+    };
+
+    return computed;
   });
 };
 

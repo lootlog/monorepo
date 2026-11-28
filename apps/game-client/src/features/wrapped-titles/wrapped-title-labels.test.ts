@@ -2,14 +2,20 @@ import { installTestCanvas } from "@/test/canvas";
 import { installLegacyMap } from "@/test/legacy-map";
 import { testRuntimeWindow } from "@/test/test-runtime-window";
 import type { RuntimeDrawable } from "@/lib/margonem-runtime/adapters/renderer-runtime-adapter";
-import { HERO_TITLE_KEY, titleLabelRenderer } from "./wrapped-title-labels";
+import { NO_TITLE_TARGETS, titleLabelRenderer } from "./wrapped-title-labels";
+
+const others = (...titled: [characterId: string, title: string][]) => ({
+  hero: null,
+  others: new Map(titled),
+});
 
 const SPRITE = { url: "sprite.png", width: 128, height: 192 };
 
 afterEach(() => {
-  titleLabelRenderer()?.setTargets(new Map());
+  titleLabelRenderer()?.setTargets(NO_TITLE_TARGETS);
   delete testRuntimeWindow.API;
   delete testRuntimeWindow.Engine;
+  Reflect.deleteProperty(document, "fonts");
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.useRealTimers();
@@ -18,9 +24,14 @@ afterEach(() => {
 describe("titles on the NI map", () => {
   function setGame() {
     const canvas = installTestCanvas();
+    Object.defineProperty(document, "fonts", {
+      configurable: true,
+      value: new EventTarget(),
+    });
     const drawables: RuntimeDrawable[] = [];
     let onDraw: (() => void) | null = null;
     let hidden = false;
+    let broken: "frame" | "feet" | null = null;
     const hero = { d: { id: 0 }, collider: { box: [84, 202, 116, 250] } };
 
     testRuntimeWindow.API = {
@@ -34,14 +45,22 @@ describe("titles on the NI map", () => {
     testRuntimeWindow.Engine = {
       apiData: { CALL_DRAW_ADD_TO_RENDERER: "draw" },
       renderer: {
-        add: (drawable: RuntimeDrawable) => drawables.push(drawable),
+        add: (drawable: RuntimeDrawable) => {
+          if (broken === "frame") throw new Error("renderer not ready");
+          drawables.push(drawable);
+        },
       },
       map: { d: { id: 1 }, getOffset: () => [100, 50] },
       hero,
       rajCharacterHide: { checkHideObject: () => hidden },
       others: {
-        getById: (id: string) =>
-          id === "42" ? { collider: { box: [284, 102, 316, 150] } } : undefined,
+        getById: (id: string) => {
+          if (broken === "feet") throw new Error("others not ready");
+
+          return id === "42"
+            ? { collider: { box: [284, 102, 316, 150] } }
+            : undefined;
+        },
       },
     };
 
@@ -50,6 +69,12 @@ describe("titles on the NI map", () => {
     return {
       hide() {
         hidden = true;
+      },
+      breakFor(part: "frame" | "feet", frames: number) {
+        broken = part;
+
+        for (let frame = 0; frame < frames; frame += 1) this.inkUnderFeet();
+        broken = null;
       },
       inkUnderFeet() {
         screen.context.clearRect(0, 0, 400, 300);
@@ -79,10 +104,7 @@ describe("titles on the NI map", () => {
     const game = setGame();
 
     titleLabelRenderer()?.setTargets(
-      new Map([
-        ["42", "Kosiarka"],
-        ["7", "Syzyf"],
-      ]),
+      others(["42", "Kosiarka"], ["7", "Syzyf"]),
     );
 
     expect(game.inkUnderFeet()).toBe(true);
@@ -92,7 +114,7 @@ describe("titles on the NI map", () => {
   it("draws the player's own title under their own character", () => {
     const game = setGame();
 
-    titleLabelRenderer()?.setTargets(new Map([[HERO_TITLE_KEY, "Syzyf"]]));
+    titleLabelRenderer()?.setTargets({ hero: "Syzyf", others: new Map() });
 
     expect(game.inkUnderFeet()).toBe(false);
     expect(game.inkUnderHero()).toBe(true);
@@ -102,13 +124,31 @@ describe("titles on the NI map", () => {
     const game = setGame();
     const renderer = titleLabelRenderer();
 
-    renderer?.setTargets(new Map([["42", "Kosiarka"]]));
+    renderer?.setTargets(others(["42", "Kosiarka"]));
     game.hide();
     expect(game.inkUnderFeet()).toBe(false);
 
-    renderer?.setTargets(new Map());
+    renderer?.setTargets(NO_TITLE_TARGETS);
     expect(game.inkUnderFeet()).toBe(false);
   });
+
+  it.each(["frame", "feet"] as const)(
+    "draws titles again for the next titled player after a long run of failing %s work stopped them",
+    (part) => {
+      const game = setGame();
+      const renderer = titleLabelRenderer();
+      vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+      renderer?.setTargets(others(["42", "Kosiarka"]));
+      game.breakFor(part, 120);
+      expect(game.inkUnderFeet()).toBe(false);
+
+      renderer?.setTargets(others(["42", "Kosiarka"], ["7", "Syzyf"]));
+      expect(game.inkUnderFeet()).toBe(true);
+
+      expect(() => renderer?.setTargets(NO_TITLE_TARGETS)).not.toThrow();
+    },
+  );
 });
 
 describe("titles on the SI map", () => {
@@ -119,7 +159,7 @@ describe("titles on the SI map", () => {
     map.addOther("42", placement).setAttribute("tip", "<b>Gracz</b>");
 
     const renderer = titleLabelRenderer();
-    renderer?.setTargets(new Map([["42", "Kosiarka"]]));
+    renderer?.setTargets(others(["42", "Kosiarka"]));
 
     const shown = () => document.getElementById("other42");
 
@@ -134,7 +174,7 @@ describe("titles on the SI map", () => {
     expect(shown()?.textContent).toBe("Kosiarka");
     expect(shown()?.getAttribute("tip")?.split("Kosiarka")).toHaveLength(2);
 
-    renderer?.setTargets(new Map());
+    renderer?.setTargets(NO_TITLE_TARGETS);
 
     expect(shown()?.textContent).toBe("");
     expect(shown()?.getAttribute("tip")).toBe("<b>Gracz</b>");

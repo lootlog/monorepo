@@ -12,9 +12,7 @@ import { WrappedStatus } from "./wrapped-status";
 import { WrappedStory } from "./wrapped-story";
 import type { WrappedStyle } from "@lootlog/schema/wrapped";
 import { wrappedTitleStyle } from "./wrapped-title";
-import { WRAPPED_YEAR } from "./wrapped-year";
-
-const WRAPPED_STALE_MS = 5 * 60_000;
+import { WRAPPED_STALE_MS, WRAPPED_YEAR } from "./wrapped-year";
 
 export const WrappedPage = () => {
   const { t } = useTranslation();

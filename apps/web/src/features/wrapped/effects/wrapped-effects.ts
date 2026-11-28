@@ -87,8 +87,21 @@ export const createWrappedEffects = (
   let dissolve: Dissolve | null = null;
   let circle: Circle | null = null;
   let frame = 0;
+  let isPaused = false;
 
-  const find = (selector: string) => stage.querySelector<HTMLElement>(selector);
+  const found = new Map<string, HTMLElement | null>();
+
+  const find = (selector: string) => {
+    const known = found.get(selector);
+
+    if (known !== undefined) return known;
+
+    const element = stage.querySelector<HTMLElement>(selector);
+
+    found.set(selector, element);
+
+    return element;
+  };
 
   const later = (delay: number, run: () => void) => {
     const timer = setTimeout(() => {
@@ -397,7 +410,7 @@ export const createWrappedEffects = (
   };
 
   const paint = (time: number) => {
-    frame = requestAnimationFrame(paint);
+    frame = isPaused ? 0 : requestAnimationFrame(paint);
 
     if (!context) return;
 
@@ -436,10 +449,13 @@ export const createWrappedEffects = (
 
   return {
     show: (next: WrappedScene) => {
+      found.clear();
       clearTimers();
       swarm.stop();
 
       if (scene?.style !== next.style) particles = [];
+
+      if (isPaused) context?.clearRect(0, 0, metrics.width, metrics.height);
 
       scene = next;
       dissolve = null;
@@ -462,6 +478,14 @@ export const createWrappedEffects = (
     },
     releasePointer: () => {
       pointer = null;
+    },
+    setPaused: (paused: boolean) => {
+      if (paused === isPaused) return;
+
+      isPaused = paused;
+      cancelAnimationFrame(frame);
+
+      if (!paused) frame = requestAnimationFrame(paint);
     },
     destroy: () => {
       cancelAnimationFrame(frame);

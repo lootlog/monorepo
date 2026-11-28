@@ -52,6 +52,9 @@ export const lootNpcVisibilityOf = (lootId: number | SQLWrapper) =>
     .innerJoin(encodedNpc, eq(encodedNpc.id, encodedLootNpc.npcSnapshotId))
     .where(eq(encodedLootNpc.lootId, lootId))})`;
 
+export const readsEveryLoot = (permissions: readonly string[]) =>
+  permissions.includes(Capability.OWNER);
+
 export function buildLootNpcVisibilityCondition(
   npcVisibility: SQLWrapper,
   permissions: readonly string[],
@@ -61,7 +64,7 @@ export function buildLootNpcVisibilityCondition(
     readonly permissions: readonly string[];
   }[],
 ) {
-  if (permissions.includes(Capability.OWNER)) return undefined;
+  if (readsEveryLoot(permissions)) return undefined;
 
   const granted = roles.flatMap((role) => {
     if (!role.permissions.includes(LOOT_PERMISSION.read)) return [];

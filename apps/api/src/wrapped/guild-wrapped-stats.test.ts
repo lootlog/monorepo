@@ -1,3 +1,4 @@
+import { Capability } from "@lootlog/schema/permissions";
 import { describe, expect, it } from "bun:test";
 import {
   rankOrganization,
@@ -72,20 +73,28 @@ describe("rankOrganization", () => {
     loots: (20 - index) * 100,
   }));
 
+  const owner = [Capability.OWNER];
+
   it("places an Organization among the others without naming them", () => {
-    expect(rankOrganization(counts, "guild-0", 2000)).toEqual({
+    expect(rankOrganization(counts, "guild-0", owner)).toEqual({
       percentile: 5,
       organizations: 20,
     });
-    expect(rankOrganization(counts, "guild-9", 1100)?.percentile).toBe(50);
+    expect(rankOrganization(counts, "guild-9", owner)?.percentile).toBe(50);
   });
 
   it("gives no standing when too few Organizations have loots", () => {
-    expect(rankOrganization(counts.slice(0, 9), "guild-0", 2000)).toBeNull();
-    expect(rankOrganization(counts, "missing", 2000)).toBeNull();
+    expect(rankOrganization(counts.slice(0, 9), "guild-0", owner)).toBeNull();
+    expect(rankOrganization(counts, "missing", owner)).toBeNull();
   });
 
-  it("hides the standing from a caller who cannot read every loot", () => {
-    expect(rankOrganization(counts, "guild-0", 1999)).toBeNull();
+  it("hides the standing from a Member whose loot access comes from roles", () => {
+    expect(
+      rankOrganization(counts, "guild-0", [
+        Capability.LOOTLOG_LOOTS_READ,
+        Capability.LOOTLOG_LOOTS_HEROES_READ,
+        Capability.LOOTLOG_LOOTS_TITANS_READ,
+      ]),
+    ).toBeNull();
   });
 });

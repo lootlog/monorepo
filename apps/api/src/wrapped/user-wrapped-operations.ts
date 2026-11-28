@@ -6,107 +6,186 @@ import { DateTime, Effect, Option, Schema } from "effect";
 import {
   UserWrappedPayload,
   WrappedStoredStyle,
-  WrappedTitle,
+  type PublicWrappedResponse,
   type UserWrappedGameTitleResponse,
   type UserWrappedResponse,
   type UserWrappedShareResponse,
+  type WrappedTitle,
 } from "#src/contracts/loots/wrapped-schemas";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import { userWrappedTable } from "#src/database/drizzle/user.schema";
+import { DAY_MS, HOUR_MS } from "#src/kills/kill-stats-period";
+import { makeInFlight } from "#src/shared/in-flight";
 import { makeShareToken } from "#src/shared/share-token";
 import {
+  WRAPPED_SECTIONS,
   wrappedYearStart,
+  type SettledWrappedSections,
   type UserWrappedCompute,
   type WrappedCaller,
 } from "./user-wrapped.js";
+import { decodeWrappedTitle } from "./wrapped-titles.js";
 
-const REFRESH_AFTER_MS = 24 * 60 * 60 * 1000;
+const REFRESH_AFTER_MS = DAY_MS;
+
+const RETRY_UNAVAILABLE_AFTER_MS = HOUR_MS;
+
+const FINAL_AFTER_YEAR_END_MS = DAY_MS;
+
+const StoredUserWrapped = Schema.Struct({
+  ...UserWrappedPayload.fields,
+  unavailableSections: Schema.Array(Schema.Literals(WRAPPED_SECTIONS)),
+});
+
+type StoredUserWrapped = typeof StoredUserWrapped.Type;
+
+const decodeStored = Schema.decodeUnknownOption(StoredUserWrapped);
 
 const decodePayload = Schema.decodeUnknownOption(UserWrappedPayload);
-
-const decodeTitle = Schema.decodeUnknownOption(WrappedTitle);
 
 const decodeStyle = (style: string | null) =>
   Option.getOrNull(Schema.decodeUnknownOption(WrappedStoredStyle)(style));
 
-export const isWrappedCurrent = (computedAt: Date, year: number, now: Date) => {
-  const yearEnd = DateTime.toEpochMillis(wrappedYearStart(year + 1));
+const yearEndOf = (year: number) =>
+  DateTime.toEpochMillis(wrappedYearStart(year + 1));
+
+export const isWrappedCurrent = (
+  wrapped: {
+    readonly computedAt: Date;
+    readonly year: number;
+    readonly complete: boolean;
+  },
+  now: Date,
+) => {
+  const computedAt = wrapped.computedAt.getTime();
+  const age = now.getTime() - computedAt;
+
+  if (!wrapped.complete) return age < RETRY_UNAVAILABLE_AFTER_MS;
 
   return (
-    computedAt.getTime() >= yearEnd ||
-    now.getTime() - computedAt.getTime() < REFRESH_AFTER_MS
+    computedAt >= yearEndOf(wrapped.year) + FINAL_AFTER_YEAR_END_MS ||
+    age < REFRESH_AFTER_MS
   );
+};
+
+const sectionsSettledAfterYearEnd = (
+  stored: StoredUserWrapped,
+  computedAt: Date,
+): SettledWrappedSections => {
+  const settled: SettledWrappedSections = {};
+
+  if (computedAt.getTime() < yearEndOf(stored.year)) return settled;
+
+  if (!stored.unavailableSections.includes("pvp")) settled.pvp = stored.pvp;
+
+  if (!stored.unavailableSections.includes("online"))
+    settled.online = stored.online;
+
+  return settled;
 };
 
 export const makeUserWrappedOperations = (
   database: typeof ApiDatabase.Service,
   compute: UserWrappedCompute,
 ) => {
+  const inFlight = makeInFlight<UserWrappedResponse, unknown>();
+
   const ownRow = (caller: WrappedCaller, year: number) =>
     and(
       eq(userWrappedTable.userId, caller.userId),
       eq(userWrappedTable.year, year),
     );
 
-  const get = Effect.fn("wrapped.get")(function* (
+  const read = Effect.fn("wrapped.get")(function* (
     caller: WrappedCaller,
     year: number,
   ) {
     const now = yield* DateTime.nowAsDate;
 
-    const [stored] = yield* database
+    const [row] = yield* database
       .select()
       .from(userWrappedTable)
       .where(ownRow(caller, year));
 
-    const current =
-      stored && isWrappedCurrent(stored.computedAt, year, now)
-        ? Option.getOrUndefined(
-            Option.all({
-              payload: decodePayload(stored.payload),
-              title: decodeTitle(stored.title),
-            }),
-          )
-        : undefined;
+    const stored = row
+      ? Option.getOrUndefined(decodeStored(row.payload))
+      : undefined;
+
+    const title = row
+      ? Option.getOrUndefined(decodeWrappedTitle(row.title))
+      : undefined;
 
     const share = {
-      style: decodeStyle(stored?.style ?? null),
-      shareToken: stored?.shareToken ?? null,
+      style: decodeStyle(row?.style ?? null),
+      shareToken: row?.shareToken ?? null,
     };
 
-    if (stored && current) {
+    if (
+      row &&
+      stored &&
+      title &&
+      isWrappedCurrent(
+        {
+          computedAt: row.computedAt,
+          year,
+          complete: stored.unavailableSections.length === 0,
+        },
+        now,
+      )
+    ) {
+      const { unavailableSections: _, ...payload } = stored;
+
       const response: UserWrappedResponse = {
-        ...current.payload,
+        ...payload,
         ...share,
-        title: current.title,
-        titleShownInGame: stored.titleShownInGame,
-        computedAt: stored.computedAt.toISOString(),
+        title,
+        titleShownInGame: row.titleShownInGame,
+        computedAt: row.computedAt.toISOString(),
       };
 
       return response;
     }
 
-    const payload = yield* compute(caller, year);
-    const title = pickWrappedTitle(payload);
+    const computed = yield* compute(
+      caller,
+      year,
+      row && stored ? sectionsSettledAfterYearEnd(stored, row.computedAt) : {},
+    );
+
+    const computedTitle = pickWrappedTitle(computed.payload);
+
+    const payload: StoredUserWrapped = {
+      ...computed.payload,
+      unavailableSections: computed.unavailableSections,
+    };
 
     yield* database
       .insert(userWrappedTable)
-      .values({ userId: caller.userId, year, payload, title, computedAt: now })
+      .values({
+        userId: caller.userId,
+        year,
+        payload,
+        title: computedTitle,
+        computedAt: now,
+      })
       .onConflictDoUpdate({
         target: [userWrappedTable.userId, userWrappedTable.year],
-        set: { payload, title, computedAt: now },
+        set: { payload, title: computedTitle, computedAt: now },
       });
 
     const response: UserWrappedResponse = {
-      ...payload,
+      ...computed.payload,
       ...share,
-      title,
-      titleShownInGame: stored?.titleShownInGame ?? false,
+      title: computedTitle,
+      titleShownInGame: row?.titleShownInGame ?? false,
       computedAt: now.toISOString(),
     };
 
     return response;
   });
+
+  const get = (caller: WrappedCaller, year: number) =>
+    inFlight(`${caller.userId}:${year}`, read(caller, year));
 
   const toShare = (
     row: Pick<typeof userWrappedTable.$inferSelect, "style" | "shareToken">,
@@ -178,7 +257,7 @@ export const makeUserWrappedOperations = (
 
 export interface SharedWrapped {
   readonly payload: UserWrappedPayload;
-  readonly title: typeof WrappedTitle.Type;
+  readonly title: WrappedTitle;
   readonly style: WrappedStyle | null;
   readonly computedAt: Date;
 }
@@ -199,7 +278,7 @@ export const makeSharedWrappedReader = (database: typeof ApiDatabase.Service) =>
 
     const shared: SharedWrapped = {
       payload,
-      title: Option.getOrElse(decodeTitle(row.title), () =>
+      title: Option.getOrElse(decodeWrappedTitle(row.title), () =>
         pickWrappedTitle(payload),
       ),
       style: decodeStyle(row.style),
@@ -208,6 +287,41 @@ export const makeSharedWrappedReader = (database: typeof ApiDatabase.Service) =>
 
     return shared;
   });
+
+export const toPublicWrapped = ({
+  payload,
+  title,
+  style,
+}: SharedWrapped): PublicWrappedResponse => ({
+  year: payload.year,
+  character: payload.character,
+  loots: {
+    ...payload.loots,
+    topTaker: payload.loots.topTaker && {
+      legends: payload.loots.topTaker.legends,
+    },
+  },
+  kills: {
+    ...payload.kills,
+    characters: payload.kills.characters.map(
+      ({ world, name, icon, kills }) => ({ world, name, icon, kills }),
+    ),
+  },
+  people: payload.people,
+  pvp: payload.pvp && {
+    ...payload.pvp,
+    nemesis: payload.pvp.nemesis && { losses: payload.pvp.nemesis.losses },
+    favouriteVictim: payload.pvp.favouriteVictim && {
+      wins: payload.pvp.favouriteVictim.wins,
+    },
+    giantSlain: payload.pvp.giantSlain && {
+      levelGap: payload.pvp.giantSlain.levelGap,
+    },
+  },
+  online: payload.online,
+  title,
+  style,
+});
 
 export type UserWrappedOperations = ReturnType<
   typeof makeUserWrappedOperations

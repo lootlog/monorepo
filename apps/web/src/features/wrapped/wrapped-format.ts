@@ -1,29 +1,27 @@
-import { formatWrappedCount } from "@lootlog/schema/wrapped-headline";
+import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 import {
   getDateFormatter,
   getLocalDate,
   MARGONEM_TIME_ZONE,
 } from "@lootlog/datetime";
 
-const LOCALE = "pl-PL";
-
-const COMPACT = new Intl.NumberFormat(LOCALE, {
+const COMPACT = new Intl.NumberFormat(PRODUCT_LOCALE, {
   notation: "compact",
   maximumFractionDigits: 1,
 });
 
-const DAY_MONTH = new Intl.DateTimeFormat(LOCALE, {
+const DAY_MONTH = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
   day: "numeric",
   month: "long",
   timeZone: "UTC",
 });
 
-const MONTH = new Intl.DateTimeFormat(LOCALE, {
+const MONTH = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
   month: "long",
   timeZone: "UTC",
 });
 
-const WEEKDAY = new Intl.DateTimeFormat(LOCALE, {
+const WEEKDAY = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
   weekday: "long",
   timeZone: "UTC",
 });
@@ -32,8 +30,6 @@ const noonOf = (localDate: string) => new Date(`${localDate}T12:00:00Z`);
 
 const middleOfMonth = (month: number) =>
   new Date(Date.UTC(2024, month - 1, 15));
-
-export const formatCount = formatWrappedCount;
 
 export const formatCompactCount = (value: number) => COMPACT.format(value);
 

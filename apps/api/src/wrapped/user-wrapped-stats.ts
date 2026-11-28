@@ -2,11 +2,7 @@ import { groupBy, sumBy } from "es-toolkit";
 import type { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { comparePolish } from "@lootlog/domain/locale";
 import type { UserWrappedResponse } from "#src/contracts/loots/wrapped-schemas";
-import { toStatsDate } from "#src/kills/kill-stats-period";
-
-const HOUR_MS = 3_600_000;
-
-const DAY_MS = 86_400_000;
+import { DAY_MS, HOUR_MS, toStatsDate } from "#src/kills/kill-stats-period";
 
 const CREW_SIZE = 10;
 
@@ -129,7 +125,7 @@ const toLegendDrop = (legend: LegendRow) => ({
   droppedAt: legend.droppedAt,
 });
 
-const mostCommon = <T>(rows: readonly T[], key: (row: T) => string) =>
+export const mostCommon = <T>(rows: readonly T[], key: (row: T) => string) =>
   Object.values(groupBy(rows, key))
     .toSorted((left, right) => right.length - left.length)
     .at(0);
@@ -223,6 +219,17 @@ export const summarizeLegends = (
   } satisfies Partial<UserWrappedResponse["loots"]>;
 };
 
+export const killsByMonth = (
+  days: readonly { readonly date: string; readonly kills: number }[],
+) =>
+  Array.from({ length: 12 }, (_, index) => ({
+    month: index + 1,
+    kills: sumBy(
+      days.filter((day) => Number(day.date.slice(5, 7)) === index + 1),
+      (day) => day.kills,
+    ),
+  }));
+
 const longestRun = (values: readonly number[], step: number) => {
   let longest = 0;
   let current = 0;
@@ -254,13 +261,7 @@ export const summarizeKillHours = (rows: readonly KillHour[]) => {
   return {
     trackedSince: hours[0]?.start.toISOString() ?? null,
     total: sumBy(hours, (hour) => hour.kills),
-    months: Array.from({ length: 12 }, (_, index) => ({
-      month: index + 1,
-      kills: sumBy(
-        byDate.filter((day) => Number(day.date.slice(5, 7)) === index + 1),
-        (day) => day.kills,
-      ),
-    })),
+    months: killsByMonth(byDate),
     recordDay:
       byDate.toSorted((left, right) => right.kills - left.kills).at(0) ?? null,
     recordHour: recordHour

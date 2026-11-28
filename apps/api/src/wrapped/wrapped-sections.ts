@@ -3,22 +3,39 @@ import { BattlelogRpcGroup } from "@lootlog/rpc/battlelog";
 import type { RpcUpstream } from "@lootlog/rpc/callers";
 import { makeRpcClient } from "@lootlog/rpc/client";
 import { Effect, Option } from "effect";
-import type { WrappedSections } from "./user-wrapped.js";
+import type { WrappedOnline, WrappedPvp } from "@lootlog/schema/wrapped";
+import type { WrappedSection, WrappedSections } from "./user-wrapped.js";
 
 const SECTION_TIMEOUT = "15 seconds";
 
+const UNAVAILABLE = { answered: false } as const;
+
 const optionalSection =
-  (name: string) =>
-  <A, E>(effect: Effect.Effect<A, E>) =>
+  <A>(name: string, isEmpty: (value: A) => boolean) =>
+  <E>(effect: Effect.Effect<A, E>): Effect.Effect<WrappedSection<A>> =>
     effect.pipe(
       Effect.timeout(SECTION_TIMEOUT),
+      Effect.map((value): WrappedSection<A> => ({
+        answered: true,
+        value: isEmpty(value) ? null : value,
+      })),
       Effect.catch((error) =>
         Effect.as(
           Effect.logWarning(`Wrapped ${name} section unavailable`, error),
-          null,
+          UNAVAILABLE,
         ),
       ),
     );
+
+const pvpSection = optionalSection<WrappedPvp>(
+  "PvP",
+  (pvp) => pvp.battles === 0,
+);
+
+const onlineSection = optionalSection<WrappedOnline>(
+  "online",
+  (online) => online.minutes === 0,
+);
 
 export const makeWrappedSections = Effect.fnUntraced(function* (upstreams: {
   readonly battlelog: Option.Option<RpcUpstream>;
@@ -41,18 +58,12 @@ export const makeWrappedSections = Effect.fnUntraced(function* (upstreams: {
   const sections: WrappedSections = {
     pvp: (userId, range) =>
       battlelog
-        ? battlelog.userWrappedPvp({ userId, ...range }).pipe(
-            Effect.map((pvp) => (pvp.battles > 0 ? pvp : null)),
-            optionalSection("PvP"),
-          )
-        : Effect.succeed(null),
+        ? pvpSection(battlelog.userWrappedPvp({ userId, ...range }))
+        : Effect.succeed(UNAVAILABLE),
     online: (userId, range) =>
       activity
-        ? activity.userWrappedOnline({ userId, ...range }).pipe(
-            Effect.map((online) => (online.minutes > 0 ? online : null)),
-            optionalSection("online"),
-          )
-        : Effect.succeed(null),
+        ? onlineSection(activity.userWrappedOnline({ userId, ...range }))
+        : Effect.succeed(UNAVAILABLE),
   };
 
   return sections;

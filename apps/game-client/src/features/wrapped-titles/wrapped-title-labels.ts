@@ -5,173 +5,224 @@ import {
   rendererRuntimeAdapter,
   type RuntimeDrawable,
 } from "@/lib/margonem-runtime/adapters/renderer-runtime-adapter";
+import { TITLE_PLATE, TITLE_PLATE_LABEL_STYLE } from "./wrapped-title-plate";
 import { TITLE_TIP_MARKER, titleTipLine } from "./wrapped-title-tip";
 
-export const HERO_TITLE_KEY = "hero";
-
-const otherIdOf = (characterKey: string) =>
-  characterKey === HERO_TITLE_KEY ? null : characterKey;
-
-export type TitleLabelRenderer = {
-  setTargets: (titlesByCharacterId: ReadonlyMap<string, string>) => void;
+export type TitleTargets = {
+  hero: string | null;
+  others: ReadonlyMap<string, string>;
 };
 
-const FONT = "bold 11px Arimo, Arial, sans-serif";
+export const NO_TITLE_TARGETS: TitleTargets = { hero: null, others: new Map() };
 
-const PLATE_HEIGHT = 16;
+export type TitleLabelRenderer = {
+  setTargets: (targets: TitleTargets) => void;
+};
 
-const PLATE_PADDING = 5;
+const isEmpty = (targets: TitleTargets) =>
+  targets.hero === null && targets.others.size === 0;
 
-const FEET_GAP = 2;
+function sameTargets(current: TitleTargets, next: TitleTargets): boolean {
+  if (current.hero !== next.hero || current.others.size !== next.others.size) {
+    return false;
+  }
 
-const plates = new Map<string, HTMLCanvasElement>();
+  for (const [characterId, title] of current.others) {
+    if (next.others.get(characterId) !== title) return false;
+  }
 
-function plateOf(title: string): HTMLCanvasElement {
-  const cached = plates.get(title);
+  return true;
+}
 
-  if (cached) return cached;
+const plates = new Map<string, HTMLCanvasElement | null>();
+
+function createPlate(title: string): HTMLCanvasElement | null {
   const plate = document.createElement("canvas");
   const context = plate.getContext("2d");
 
-  if (context) {
-    context.font = FONT;
-    plate.width =
-      Math.ceil(context.measureText(title).width) + PLATE_PADDING * 2;
-    plate.height = PLATE_HEIGHT;
-    context.fillStyle = "rgba(21,15,13,.8)";
-    context.beginPath();
-    context.roundRect(0, 0, plate.width, plate.height, 3);
-    context.fill();
-    context.font = FONT;
-    context.textBaseline = "middle";
-    context.fillStyle = "#f3d98b";
-    context.fillText(title, PLATE_PADDING, PLATE_HEIGHT / 2 + 0.5);
-  }
-
-  plates.set(title, plate);
+  if (!context) return null;
+  context.font = TITLE_PLATE.font;
+  plate.width =
+    Math.ceil(context.measureText(title).width) + TITLE_PLATE.paddingX * 2;
+  plate.height = TITLE_PLATE.height;
+  context.fillStyle = TITLE_PLATE.background;
+  context.beginPath();
+  context.roundRect(0, 0, plate.width, plate.height, TITLE_PLATE.radius);
+  context.fill();
+  context.font = TITLE_PLATE.font;
+  context.textBaseline = "middle";
+  context.fillStyle = TITLE_PLATE.color;
+  context.fillText(title, TITLE_PLATE.paddingX, TITLE_PLATE.height / 2 + 0.5);
 
   return plate;
 }
 
+function plateOf(title: string): HTMLCanvasElement | null {
+  let plate = plates.get(title);
+
+  if (plate === undefined) {
+    plate = createPlate(title);
+    plates.set(title, plate);
+  }
+
+  return plate;
+}
+
+const forgetPlates = () => plates.clear();
+
 function createCanvasTitleLabels(): TitleLabelRenderer {
   const feet = { x: 0, y: 0 };
-  let characterIds: readonly string[] = [];
-  let titles: readonly string[] = [];
+  let targets = NO_TITLE_TARGETS;
+  let otherIds: readonly string[] = [];
+  let otherTitles: readonly string[] = [];
   let unsubscribe: (() => void) | null = null;
 
-  const drawable: RuntimeDrawable = {
-    getAlwaysDraw: () => true,
-    getOrder: () => rendererRuntimeAdapter.getHighestOrder() + 1,
-    draw(context) {
-      const view = auraRuntimeAdapter.getView();
+  const drawPlate = (
+    context: CanvasRenderingContext2D,
+    otherId: string | null,
+    title: string,
+    camera: readonly [number, number],
+  ) => {
+    if (!auraRuntimeAdapter.readFeet(otherId, camera, feet)) return;
+    const plate = plateOf(title);
 
-      if (!view) return;
+    if (!plate) return;
 
-      for (let index = 0; index < characterIds.length; index += 1) {
-        const characterId = characterIds[index];
-        const title = titles[index];
-
-        if (
-          characterId === undefined ||
-          title === undefined ||
-          !auraRuntimeAdapter.readFeet(
-            otherIdOf(characterId),
-            view.camera,
-            feet,
-          )
-        ) {
-          continue;
-        }
-
-        const plate = plateOf(title);
-
-        if (plate.width === 0) continue;
-
-        context.drawImage(
-          plate,
-          Math.round(feet.x - plate.width / 2),
-          Math.round(feet.y + FEET_GAP),
-        );
-      }
-    },
+    context.drawImage(
+      plate,
+      Math.round(feet.x - plate.width / 2),
+      Math.round(feet.y + TITLE_PLATE.gap),
+    );
   };
 
-  const addDrawable = () => rendererRuntimeAdapter.addDrawable(drawable);
+  const draw = (context: CanvasRenderingContext2D) => {
+    const view = auraRuntimeAdapter.getView();
+
+    if (!view) return;
+
+    if (targets.hero !== null) {
+      drawPlate(context, null, targets.hero, view.camera);
+    }
+
+    for (let index = 0; index < otherIds.length; index += 1) {
+      const otherId = otherIds[index];
+      const title = otherTitles[index];
+
+      if (otherId !== undefined && title !== undefined) {
+        drawPlate(context, otherId, title, view.camera);
+      }
+    }
+  };
+
+  const stop = () => {
+    unsubscribe?.();
+    unsubscribe = null;
+    document.fonts.removeEventListener("loadingdone", forgetPlates);
+  };
+
+  const start = () => {
+    const drawable: RuntimeDrawable = {
+      draw,
+      getAlwaysDraw: () => true,
+      getOrder: () => rendererRuntimeAdapter.getHighestOrder() + 1,
+      onDisabled: stop,
+    };
+
+    document.fonts.addEventListener("loadingdone", forgetPlates);
+    unsubscribe = rendererRuntimeAdapter.subscribeDraw(
+      () => rendererRuntimeAdapter.addDrawable(drawable),
+      stop,
+    );
+  };
 
   return {
-    setTargets(titlesByCharacterId) {
-      characterIds = [...titlesByCharacterId.keys()];
-      titles = [...titlesByCharacterId.values()];
+    setTargets(next) {
+      if (sameTargets(targets, next)) return;
+      targets = next;
+      otherIds = [...next.others.keys()];
+      otherTitles = [...next.others.values()];
 
-      if (characterIds.length === 0) {
-        unsubscribe?.();
-        unsubscribe = null;
-      } else {
-        unsubscribe ??= rendererRuntimeAdapter.subscribeDraw(addDrawable);
-      }
+      if (isEmpty(next)) {
+        stop();
+        forgetPlates();
+      } else if (!unsubscribe) start();
     },
   };
 }
 
 const LEGACY_SYNC_INTERVAL_MS = 1000;
 
+type LegacyLabel = { element: HTMLElement; line: string };
+
+function releaseLegacyLabel(otherId: string | null, label: LegacyLabel): void {
+  label.element.remove();
+  legacyTitleLabelRuntimeAdapter.removeTipLine(otherId, label.line);
+}
+
+function syncLegacyLabel(
+  otherId: string | null,
+  title: string,
+  current: LegacyLabel | null,
+): LegacyLabel {
+  const line = titleTipLine(title);
+  let label = current;
+
+  if (label && label.line !== line) {
+    releaseLegacyLabel(otherId, label);
+    label = null;
+  }
+
+  if (!label) {
+    label = {
+      element: legacyTitleLabelRuntimeAdapter.createLabel(
+        TITLE_PLATE_LABEL_STYLE,
+      ),
+      line,
+    };
+    label.element.textContent = title;
+  }
+
+  legacyTitleLabelRuntimeAdapter.placeLabel(otherId, label.element);
+  legacyTitleLabelRuntimeAdapter.ensureTipLine(otherId, TITLE_TIP_MARKER, line);
+
+  return label;
+}
+
 function createLegacyTitleLabels(): TitleLabelRenderer {
-  const labels = new Map<string, { element: HTMLElement; line: string }>();
-  let targets: ReadonlyMap<string, string> = new Map();
+  const otherLabels = new Map<string, LegacyLabel>();
+  let heroLabel: LegacyLabel | null = null;
+  let targets = NO_TITLE_TARGETS;
   let timer: ReturnType<typeof setInterval> | null = null;
 
-  const release = (characterId: string) => {
-    const label = labels.get(characterId);
-
-    if (!label) return;
-    label.element.remove();
-    legacyTitleLabelRuntimeAdapter.removeTipLine(
-      otherIdOf(characterId),
-      label.line,
-    );
-    labels.delete(characterId);
-  };
-
   const sync = () => {
-    for (const [characterId, title] of targets) {
-      let label = labels.get(characterId);
-      const line = titleTipLine(title);
+    if (targets.hero !== null) {
+      heroLabel = syncLegacyLabel(null, targets.hero, heroLabel);
+    }
 
-      if (label && label.line !== line) {
-        release(characterId);
-        label = undefined;
-      }
-
-      if (!label) {
-        label = {
-          element: legacyTitleLabelRuntimeAdapter.createLabel(),
-          line,
-        };
-        label.element.textContent = title;
-        labels.set(characterId, label);
-      }
-
-      legacyTitleLabelRuntimeAdapter.placeLabel(
-        otherIdOf(characterId),
-        label.element,
-      );
-      legacyTitleLabelRuntimeAdapter.ensureTipLine(
-        otherIdOf(characterId),
-        TITLE_TIP_MARKER,
-        line,
+    for (const [otherId, title] of targets.others) {
+      otherLabels.set(
+        otherId,
+        syncLegacyLabel(otherId, title, otherLabels.get(otherId) ?? null),
       );
     }
   };
 
   return {
-    setTargets(titlesByCharacterId) {
-      targets = titlesByCharacterId;
+    setTargets(next) {
+      targets = next;
 
-      for (const characterId of labels.keys()) {
-        if (!targets.has(characterId)) release(characterId);
+      if (heroLabel && next.hero === null) {
+        releaseLegacyLabel(null, heroLabel);
+        heroLabel = null;
       }
 
-      if (targets.size === 0) {
+      for (const [otherId, label] of otherLabels) {
+        if (next.others.has(otherId)) continue;
+        releaseLegacyLabel(otherId, label);
+        otherLabels.delete(otherId);
+      }
+
+      if (isEmpty(next)) {
         if (timer !== null) clearInterval(timer);
         timer = null;
 

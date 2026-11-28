@@ -5,7 +5,7 @@ import {
   readWrappedOnlineFacts,
   summarizeWrappedOnline,
 } from "./online-wrapped.js";
-import type { WrappedOnline } from "@lootlog/schema/wrapped";
+import type { WrappedOnline, WrappedYearOfUser } from "@lootlog/schema/wrapped";
 import { PgClient } from "@effect/sql-pg";
 import { Clock, Context, Effect, Layer, Schema } from "effect";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
@@ -45,11 +45,9 @@ export interface OnlineRepositoryValue {
     userId: string,
     query: UserOnlineQuery,
   ) => Effect.Effect<UserOnlineResponse, ActivityDatabaseFailure>;
-  readonly wrapped: (range: {
-    readonly userId: string;
-    readonly start: string;
-    readonly end: string;
-  }) => Effect.Effect<WrappedOnline, ActivityDatabaseFailure>;
+  readonly wrapped: (
+    range: WrappedYearOfUser,
+  ) => Effect.Effect<WrappedOnline, ActivityDatabaseFailure>;
   readonly prune: Effect.Effect<void, ActivityDatabaseFailure>;
 }
 
@@ -237,11 +235,9 @@ export class OnlineRepository extends Context.Service<
         };
       });
 
-      const wrapped = Effect.fn("OnlineRepository.wrapped")(function* (range: {
-        readonly userId: string;
-        readonly start: string;
-        readonly end: string;
-      }) {
+      const wrapped = Effect.fn("OnlineRepository.wrapped")(function* (
+        range: WrappedYearOfUser,
+      ) {
         const retainedFrom = Math.max(
           Date.parse(range.start),
           Date.parse(onlineHistoryCutoff(yield* Clock.currentTimeMillis)),

@@ -8,9 +8,7 @@ import { useUserFeature } from "@/hooks/api/user/use-user-feature";
 import { buildGuildWrappedSlides } from "./guild-wrapped-slides";
 import { WrappedStatus } from "./wrapped-status";
 import { WrappedStory } from "./wrapped-story";
-import { WRAPPED_YEAR } from "./wrapped-year";
-
-const WRAPPED_STALE_MS = 5 * 60_000;
+import { WRAPPED_STALE_MS, WRAPPED_YEAR } from "./wrapped-year";
 
 const STYLE_STORAGE_KEY = "guild-wrapped-style";
 

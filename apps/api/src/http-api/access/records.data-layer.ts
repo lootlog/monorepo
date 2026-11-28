@@ -12,6 +12,7 @@ import type { LootStatsService } from "#src/loots/query/loot-stats.service";
 import type { makeUserLootStats } from "#src/loots/query/user-loot-stats";
 import type { UserWrappedOperations } from "#src/wrapped/user-wrapped-operations";
 import type { GuildWrapped } from "#src/wrapped/guild-wrapped";
+import { requireStartedWrappedYear } from "#src/wrapped/user-wrapped";
 import type { WrappedTitles } from "#src/wrapped/wrapped-titles";
 import type { LootsOperations } from "#src/loots/loots.operations";
 import {
@@ -108,8 +109,24 @@ const mutableLootQuery = <
   itemNames: query.itemNames ? [...query.itemNames] : undefined,
 });
 
-export const recordsDataLayer = (services: RecordsServices) =>
-  RecordsData.layer({
+export const recordsDataLayer = (services: RecordsServices) => {
+  const wrappedOperation = <A>(
+    operationId: string,
+    caller: { readonly userId: string },
+    year: number,
+    effect: Effect.Effect<A, unknown>,
+  ) =>
+    lootOperation(
+      operationId,
+      services
+        .requireWrapped(caller.userId)
+        .pipe(
+          Effect.andThen(requireStartedWrappedYear(year)),
+          Effect.andThen(effect),
+        ),
+    );
+
+  return RecordsData.layer({
     createKill: (caller, payload) =>
       lootOperation(
         "KillsController_createKill",
@@ -242,49 +259,47 @@ export const recordsDataLayer = (services: RecordsServices) =>
         services.userLootStats(caller.discordId, query),
       ),
     getUserWrapped: (caller, year) =>
-      lootOperation(
+      wrappedOperation(
         "LootsController_getUserWrapped",
-        Effect.andThen(
-          services.requireWrapped(caller.userId),
-          services.userWrapped.get(caller, year),
-        ),
+        caller,
+        year,
+        services.userWrapped.get(caller, year),
       ),
     getGuildWrapped: (caller, year) =>
-      lootOperation(
+      wrappedOperation(
         "LootsController_getGuildWrapped",
-        Effect.andThen(
-          services.requireWrapped(caller.userId),
-          services.guildWrapped(
-            caller.guild.id,
-            year,
-            caller.accessPolicy,
-            caller.roles,
-          ),
+        caller,
+        year,
+        services.guildWrapped(
+          caller.guild.id,
+          year,
+          caller.accessPolicy,
+          caller.roles,
         ),
       ),
     shareUserWrapped: (caller, year, style) =>
-      lootOperation(
+      wrappedOperation(
         "LootsController_shareUserWrapped",
-        Effect.andThen(
-          services.requireWrapped(caller.userId),
-          services.userWrapped.share(caller, year, style),
-        ),
+        caller,
+        year,
+        services.userWrapped.share(caller, year, style),
       ),
     unshareUserWrapped: (caller, year) =>
-      lootOperation(
+      wrappedOperation(
         "LootsController_unshareUserWrapped",
-        Effect.andThen(
-          services.requireWrapped(caller.userId),
-          services.userWrapped.unshare(caller, year),
-        ),
+        caller,
+        year,
+        services.userWrapped.unshare(caller, year),
       ),
     showUserWrappedTitle: (caller, year, shown) =>
-      lootOperation(
+      wrappedOperation(
         "LootsController_showUserWrappedTitle",
-        Effect.andThen(
-          services.requireWrapped(caller.userId),
+        caller,
+        year,
+        Effect.tap(
           services.userWrapped.showTitle(caller, year, shown),
-        ).pipe(Effect.tap(() => services.wrappedTitles.invalidate)),
+          () => services.wrappedTitles.invalidate,
+        ),
       ),
     getWrappedTitles: (caller) =>
       lootOperation(
@@ -456,3 +471,4 @@ export const recordsDataLayer = (services: RecordsServices) =>
         }),
       ),
   });
+};

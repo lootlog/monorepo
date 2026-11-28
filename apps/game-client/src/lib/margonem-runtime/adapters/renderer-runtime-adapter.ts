@@ -2,6 +2,7 @@ export type RuntimeDrawable = {
   draw: (context: CanvasRenderingContext2D) => void;
   getOrder: () => number;
   getAlwaysDraw: () => boolean;
+  onDisabled?: () => void;
 };
 
 export type RuntimeMapGeometry = {
@@ -42,7 +43,10 @@ export interface RendererRuntimeAdapter {
     character: RuntimeCharacterRef,
   ): RuntimeCharacterBounds | null;
   isAvailable(): boolean;
-  subscribeDraw(callback: () => void): (() => void) | null;
+  subscribeDraw(
+    callback: () => void,
+    onDisabled?: () => void,
+  ): (() => void) | null;
 }
 
 type RuntimeCharacterHandle = {
@@ -126,7 +130,7 @@ const guardDrawable = (drawable: RuntimeDrawable): RuntimeDrawable => {
   const existing = guardedDrawables.get(drawable);
 
   if (existing) return existing;
-  const guard = makeDrawGuard();
+  const guard = makeDrawGuard(() => drawable.onDisabled?.());
 
   const drawInto = (context: CanvasRenderingContext2D) =>
     drawable.draw(context);
@@ -280,20 +284,27 @@ class MargonemRendererRuntimeAdapter implements RendererRuntimeAdapter {
     );
   }
 
-  subscribeDraw(callback: () => void): (() => void) | null {
+  subscribeDraw(
+    callback: () => void,
+    onDisabled?: () => void,
+  ): (() => void) | null {
     const event = this.runtimeWindow.Engine?.apiData?.CALL_DRAW_ADD_TO_RENDERER;
     const api = this.runtimeWindow.API;
 
     if (!event || !api) return null;
+    let subscribed = true;
 
     const unsubscribe = () => {
-      const currentApi = this.runtimeWindow.API;
-
-      if (!currentApi) return;
-      currentApi.removeCallbackFromEvent(event, guarded);
+      if (!subscribed) return;
+      subscribed = false;
+      this.runtimeWindow.API?.removeCallbackFromEvent(event, guarded);
     };
 
-    const guard = makeDrawGuard(unsubscribe);
+    const guard = makeDrawGuard(() => {
+      unsubscribe();
+      onDisabled?.();
+    });
+
     const guarded = () => guard(callback, undefined);
 
     api.addCallbackToEvent(event, guarded);

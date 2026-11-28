@@ -6,8 +6,7 @@ import { buildWrappedSlides } from "./wrapped-slides";
 import { WrappedStatus } from "./wrapped-status";
 import { WrappedStory } from "./wrapped-story";
 import { wrappedTitleStyle } from "./wrapped-title";
-
-const WRAPPED_STALE_MS = 5 * 60_000;
+import { WRAPPED_STALE_MS } from "./wrapped-year";
 
 export const PublicWrappedPage = () => {
   const { t } = useTranslation();

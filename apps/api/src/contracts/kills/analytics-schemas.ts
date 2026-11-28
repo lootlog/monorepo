@@ -1,12 +1,7 @@
 import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
-import { FiniteNumber, WorldParam } from "@lootlog/schema/http-scalars";
+import { Count, FiniteNumber, WorldParam } from "@lootlog/schema/http-scalars";
 import { Schema } from "effect";
 import { NpcType } from "./schemas.js";
-
-const Count = FiniteNumber.check(
-  Schema.isInt(),
-  Schema.isGreaterThanOrEqualTo(0),
-);
 
 const NullableNumber = Schema.NullOr(FiniteNumber);
 

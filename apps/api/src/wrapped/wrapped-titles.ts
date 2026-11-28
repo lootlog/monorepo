@@ -14,7 +14,7 @@ import type { RedisService } from "#src/redis/redis.service";
 import { WRAPPED_TITLES_CACHE_SCOPE } from "#src/shared/cache";
 import { currentMargonemAccountPlayers } from "#src/users/margonem-accounts";
 
-const decodeTitle = Schema.decodeUnknownOption(WrappedTitle);
+export const decodeWrappedTitle = Schema.decodeUnknownOption(WrappedTitle);
 
 const codec = makeJsonCodec(WrappedTitlesResponse);
 
@@ -64,7 +64,7 @@ export const makeWrappedTitles = (
 
     const response: WrappedTitlesResponse = {
       titles: rows.flatMap(({ gameAccountId, title }) =>
-        Option.match(decodeTitle(title), {
+        Option.match(decodeWrappedTitle(title), {
           onNone: () => [],
           onSome: (known) => [{ gameAccountId, title: known }],
         }),

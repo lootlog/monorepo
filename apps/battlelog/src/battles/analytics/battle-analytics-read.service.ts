@@ -20,7 +20,11 @@ import {
   battleWarriorFilters,
   battleWarriors,
 } from "#src/database/schema";
-import type { BattleAnalyticsQuery } from "./battle-analytics-query.service.js";
+import {
+  lostBy,
+  wonBy,
+  type BattleAnalyticsQuery,
+} from "./battle-analytics-query.service.js";
 import type {
   BattleStatisticsQuery,
   PlayerVsPlayerQuery,
@@ -94,12 +98,6 @@ const duelTotalColumns = {
   cleanse: battleWarriors.legbonCleanse,
   anguish: battleWarriors.legbonAnguish,
 };
-
-const wonBy = (user: { team: SQLWrapper }) =>
-  sql<boolean>`not ${battles.hasFlee} and ${user.team} = ${battles.winningTeam}`;
-
-const lostBy = (user: { team: SQLWrapper }) =>
-  sql<boolean>`not ${battles.hasFlee} and ${user.team} <> ${battles.winningTeam} and ${user.team} = ${battles.losingTeam}`;
 
 export const makeBattleAnalyticsRead = (
   db: Pick<DrizzleDatabase, "select">,

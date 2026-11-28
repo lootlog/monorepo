@@ -1,0 +1,35 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "f0aae25d-dfd8-4cb0-b3eb-b9f41eea5550",
+  "prevIds": [
+    "5fda4683-600a-4048-bf0f-ce8c5532472b",
+    "509907ee-8fb2-4b48-897c-e92028142c89"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "PlatformFeature", "updatedAt"],
+      "writes": [
+        "s|colprop|public.PlatformFeature.updatedAt.type",
+        "s|colprop|public.PlatformFeature.updatedAt.default"
+      ],
+      "reads": [
+        "n|tbl|public.PlatformFeature",
+        "n|sch|public",
+        "n|col|public.PlatformFeature.updatedAt"
+      ],
+      "sqlHash": "bd4ff82d50d302e8"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"PlatformFeature\",\"updatedAt\"]",
+      "set": {
+        "type": "timestamp(3) with time zone"
+      }
+    }
+  ]
+}

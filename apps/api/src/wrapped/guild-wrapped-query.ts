@@ -1,3 +1,5 @@
+import { WRAPPED_NIGHT } from "@lootlog/domain/wrapped";
+import type { WrappedYearRange } from "@lootlog/schema/wrapped";
 import {
   and,
   count,
@@ -28,17 +30,17 @@ import {
 } from "#src/kills/kill-stats.repository";
 import { statsLocalTime } from "#src/kills/kill-stats-period";
 import { lootRarityCondition } from "#src/loots/loot-record-facts";
-import type { LootSelection, WrappedDatabase } from "./user-wrapped-query.js";
-
-type YearRange = { readonly start: string; readonly end: string };
-
-const NIGHT_STARTS_AT = 22;
-
-const NIGHT_ENDS_AT = 5;
+import { inIntArray } from "#src/shared/sql-array";
+import {
+  bucketsInYear,
+  sumOfKills,
+  type LootSelection,
+  type WrappedDatabase,
+} from "./user-wrapped-query.js";
 
 const LOCAL_DATE = sql.raw(`'YYYY-MM-DD'`);
 
-const recordInYear = (range: YearRange) =>
+const recordInYear = (range: WrappedYearRange) =>
   and(
     isNull(record.archivedAt),
     gte(
@@ -51,7 +53,7 @@ const recordInYear = (range: YearRange) =>
 export const organizationLoots =
   (options: {
     guildId: string;
-    range: YearRange;
+    range: WrappedYearRange;
     visibility: SQL | undefined;
     rareOnly?: boolean;
   }): LootSelection =>
@@ -75,7 +77,7 @@ export const organizationLoots =
 
 export const buildOrganizationLootCountsQuery = (
   database: WrappedDatabase,
-  range: YearRange,
+  range: WrappedYearRange,
 ) =>
   database
     .select({ guildId: record.guildId, loots: count() })
@@ -95,7 +97,7 @@ export const buildWrappedPartiesQuery = (
     })
     .from(lootPlayer)
     .innerJoin(player, eq(player.id, lootPlayer.playerSnapshotId))
-    .where(sql`${lootPlayer.lootId} = ANY(${sql.param(lootIds)}::int[])`);
+    .where(inIntArray(lootPlayer.lootId, lootIds));
 
 export const buildWrappedSocialiteQuery = (
   database: WrappedDatabase,
@@ -127,17 +129,15 @@ export const buildWrappedSocialiteQuery = (
 
 export const buildGuildWrappedKillQueries = (
   database: WrappedDatabase,
-  options: { guildId: string; range: YearRange; visibility: KillStatsFilter },
+  options: {
+    guildId: string;
+    range: WrappedYearRange;
+    visibility: KillStatsFilter;
+  },
 ) => {
   const filter: KillStatsFilter = {
     AND: [{ guildId: options.guildId }, options.visibility],
   };
-
-  const inYear = (table: typeof guildBucket | typeof memberBucket) =>
-    and(
-      gte(table.periodStart, sql`${options.range.start}::timestamptz`),
-      lt(table.periodStart, sql`${options.range.end}::timestamptz`),
-    );
 
   const guildKills = and(
     buildKillStatsCondition(
@@ -151,25 +151,25 @@ export const buildGuildWrappedKillQueries = (
       },
       filter,
     ),
-    inYear(guildBucket),
+    bucketsInYear(guildBucket.periodStart, options.range),
   );
-
-  const sumOf = (table: typeof guildBucket | typeof memberBucket) =>
-    sql<number>`sum(${table.kills})`.mapWith(Number);
 
   const date = sql<string>`to_char(${statsLocalTime(guildBucket.periodStart)}, ${LOCAL_DATE})`;
   const localHour = sql`extract(hour from ${statsLocalTime(memberBucket.periodStart)})`;
 
   return {
     types: database
-      .select({ type: guildBucket.npcType, kills: sumOf(guildBucket) })
+      .select({
+        type: guildBucket.npcType,
+        kills: sumOfKills(guildBucket.kills),
+      })
       .from(guildBucket)
       .where(guildKills)
       .groupBy(guildBucket.npcType),
     days: database
       .select({
         date: date.as("date"),
-        kills: sumOf(guildBucket),
+        kills: sumOfKills(guildBucket.kills),
         firstHour: min(guildBucket.periodStart),
       })
       .from(guildBucket)
@@ -178,9 +178,9 @@ export const buildGuildWrappedKillQueries = (
     members: database
       .select({
         memberId: memberBucket.memberId,
-        kills: sumOf(memberBucket),
+        kills: sumOfKills(memberBucket.kills),
         nightKills:
-          sql<number>`coalesce(sum(${memberBucket.kills}) filter (where ${localHour} >= ${NIGHT_STARTS_AT} or ${localHour} < ${NIGHT_ENDS_AT}), 0)`.mapWith(
+          sql<number>`coalesce(sum(${memberBucket.kills}) filter (where ${localHour} >= ${WRAPPED_NIGHT.startsAt} or ${localHour} < ${WRAPPED_NIGHT.endsAt}), 0)`.mapWith(
             Number,
           ),
       })
@@ -200,7 +200,7 @@ export const buildGuildWrappedKillQueries = (
             },
             filter,
           ),
-          inYear(memberBucket),
+          bucketsInYear(memberBucket.periodStart, options.range),
         ),
       )
       .groupBy(memberBucket.memberId),

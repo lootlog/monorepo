@@ -1,6 +1,8 @@
+import { formatWrappedCount } from "@lootlog/schema/wrapped-headline";
 import { usePrefersReducedMotion } from "@lootlog/ui/hooks/use-prefers-reduced-motion";
+import { clamp } from "es-toolkit";
 import { useEffect, useState } from "react";
-import { formatCount } from "./wrapped-format";
+
 import type { WrappedHeadline } from "./wrapped-slide";
 
 const COUNT_UP_MS = 900;
@@ -18,7 +20,7 @@ export const useCountUp = (headline: WrappedHeadline) => {
     let frame = 0;
 
     const step = (time: number) => {
-      const elapsed = Math.min(1, (time - startedAt) / COUNT_UP_MS);
+      const elapsed = clamp((time - startedAt) / COUNT_UP_MS, 0, 1);
 
       setProgress(1 - (1 - elapsed) ** 3);
 
@@ -32,5 +34,5 @@ export const useCountUp = (headline: WrappedHeadline) => {
 
   return headline.count === null || !isAnimated || progress >= 1
     ? headline.text
-    : formatCount(Math.round(headline.count * progress));
+    : formatWrappedCount(Math.round(headline.count * progress));
 };

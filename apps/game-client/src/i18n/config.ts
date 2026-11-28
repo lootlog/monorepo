@@ -13,7 +13,7 @@ import lootSplit from "./translations/loot-split.json";
 import notifications from "./translations/notifications.json";
 import npcType from "@lootlog/ui/i18n/translations/npc-type.json";
 import professions from "@lootlog/ui/i18n/translations/professions.json";
-import wrappedTitles from "@lootlog/ui/i18n/translations/wrapped-titles.json";
+import wrappedTitles from "@lootlog/domain/wrapped-title-names.json";
 import npcDetector from "./translations/npc-detector.json";
 import onlinePlayers from "./translations/online-players.json";
 import partyFinder from "./translations/party-finder.json";

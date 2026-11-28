@@ -34,6 +34,7 @@ import {
   userLootScopeAccess,
 } from "#src/loots/query/user-loot-scopes";
 import { comparePolish } from "@lootlog/domain/locale";
+import { inIntArray } from "#src/shared/sql-array";
 
 const empty: UserLootStatsResponse = {
   overview: {
@@ -120,7 +121,7 @@ const readCharacterNames = (
         )
         .where(
           and(
-            sql`${lootPlayerTable.lootId} = ANY(${sql.param(lootIds)}::int[])`,
+            inIntArray(lootPlayerTable.lootId, lootIds),
             sql`(${playerSnapshotTable.world}, ${playerSnapshotTable.accountId}, ${playerSnapshotTable.characterId}) IN (SELECT * FROM unnest(${sql.param(characters.map((character) => character.world))}::text[], ${sql.param(characters.map((character) => character.accountId))}::int[], ${sql.param(characters.map((character) => character.characterId))}::int[]))`,
           ),
         )

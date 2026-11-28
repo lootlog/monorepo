@@ -2089,7 +2089,6 @@ export type PublicWrappedResponseDtoOutputLootsLuckyMap = {
  * @nullable
  */
 export type PublicWrappedResponseDtoOutputLootsTopTaker = {
-  name: string;
   /**
      * @minimum 0
      * @maximum 9007199254740991
@@ -2232,7 +2231,6 @@ export type PublicWrappedResponseDtoOutputKillsUnluckiestNpc = {
 
 export type PublicWrappedResponseDtoOutputKillsCharactersItem = {
   world: string;
-  characterId: string;
   /** @nullable */
   name: string | null;
   /** @nullable */
@@ -2423,10 +2421,10 @@ export const PublicWrappedResponseDtoOutputStyle = {
   circle: 'circle',
 } as const;
 
-export type WrappedPvpDtoLegendaryBonusesItemBonus = typeof WrappedPvpDtoLegendaryBonusesItemBonus[keyof typeof WrappedPvpDtoLegendaryBonusesItemBonus];
+export type PublicWrappedPvpDtoLegendaryBonusesItemBonus = typeof PublicWrappedPvpDtoLegendaryBonusesItemBonus[keyof typeof PublicWrappedPvpDtoLegendaryBonusesItemBonus];
 
 
-export const WrappedPvpDtoLegendaryBonusesItemBonus = {
+export const PublicWrappedPvpDtoLegendaryBonusesItemBonus = {
   verycrit: 'verycrit',
   curse: 'curse',
   lastheal: 'lastheal',
@@ -2439,8 +2437,7 @@ export const WrappedPvpDtoLegendaryBonusesItemBonus = {
 /**
  * @nullable
  */
-export type WrappedPvpDtoNemesis = {
-  name: string;
+export type PublicWrappedPvpDtoNemesis = {
   /**
      * @minimum 0
      * @maximum 9007199254740991
@@ -2451,8 +2448,7 @@ export type WrappedPvpDtoNemesis = {
 /**
  * @nullable
  */
-export type WrappedPvpDtoFavouriteVictim = {
-  name: string;
+export type PublicWrappedPvpDtoFavouriteVictim = {
   /**
      * @minimum 0
      * @maximum 9007199254740991
@@ -2463,8 +2459,7 @@ export type WrappedPvpDtoFavouriteVictim = {
 /**
  * @nullable
  */
-export type WrappedPvpDtoGiantSlain = {
-  name: string;
+export type PublicWrappedPvpDtoGiantSlain = {
   /**
      * @minimum 0
      * @maximum 9007199254740991
@@ -2472,8 +2467,8 @@ export type WrappedPvpDtoGiantSlain = {
   levelGap: number;
 } | null;
 
-export type WrappedPvpDtoLegendaryBonusesItem = {
-  bonus: WrappedPvpDtoLegendaryBonusesItemBonus;
+export type PublicWrappedPvpDtoLegendaryBonusesItem = {
+  bonus: PublicWrappedPvpDtoLegendaryBonusesItemBonus;
   /**
      * @minimum 0
      * @maximum 9007199254740991
@@ -2481,7 +2476,7 @@ export type WrappedPvpDtoLegendaryBonusesItem = {
   count: number;
 };
 
-export interface WrappedPvpDto {
+export interface PublicWrappedPvpDto {
   /**
      * @minimum 0
      * @maximum 9007199254740991
@@ -2523,12 +2518,12 @@ export interface WrappedPvpDto {
      */
   blocks: number;
   /** @nullable */
-  nemesis: WrappedPvpDtoNemesis;
+  nemesis: PublicWrappedPvpDtoNemesis;
   /** @nullable */
-  favouriteVictim: WrappedPvpDtoFavouriteVictim;
+  favouriteVictim: PublicWrappedPvpDtoFavouriteVictim;
   /** @nullable */
-  giantSlain: WrappedPvpDtoGiantSlain;
-  legendaryBonuses: WrappedPvpDtoLegendaryBonusesItem[];
+  giantSlain: PublicWrappedPvpDtoGiantSlain;
+  legendaryBonuses: PublicWrappedPvpDtoLegendaryBonusesItem[];
 }
 
 export type WrappedOnlineDtoWorldsItem = {
@@ -2592,7 +2587,7 @@ export interface PublicWrappedResponseDtoOutput {
   loots: PublicWrappedResponseDtoOutputLoots;
   kills: PublicWrappedResponseDtoOutputKills;
   people: PublicWrappedResponseDtoOutputPeople;
-  pvp: WrappedPvpDto | null;
+  pvp: PublicWrappedPvpDto | null;
   online: WrappedOnlineDto | null;
   title: PublicWrappedResponseDtoOutputTitle;
   /** @nullable */
@@ -10834,6 +10829,114 @@ export const UserWrappedResponseDtoOutputTitle = {
   collector: 'collector',
   wanderer: 'wanderer',
 } as const;
+
+export type WrappedPvpDtoLegendaryBonusesItemBonus = typeof WrappedPvpDtoLegendaryBonusesItemBonus[keyof typeof WrappedPvpDtoLegendaryBonusesItemBonus];
+
+
+export const WrappedPvpDtoLegendaryBonusesItemBonus = {
+  verycrit: 'verycrit',
+  curse: 'curse',
+  lastheal: 'lastheal',
+  holytouch: 'holytouch',
+  glare: 'glare',
+  cleanse: 'cleanse',
+  anguish: 'anguish',
+} as const;
+
+/**
+ * @nullable
+ */
+export type WrappedPvpDtoNemesis = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  losses: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type WrappedPvpDtoFavouriteVictim = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  wins: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type WrappedPvpDtoGiantSlain = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  levelGap: number;
+} | null;
+
+export type WrappedPvpDtoLegendaryBonusesItem = {
+  bonus: WrappedPvpDtoLegendaryBonusesItemBonus;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  count: number;
+};
+
+export interface WrappedPvpDto {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  battles: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  wins: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  losses: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  longestWinStreak: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  damageDealt: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  criticalHits: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  evasions: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  blocks: number;
+  /** @nullable */
+  nemesis: WrappedPvpDtoNemesis;
+  /** @nullable */
+  favouriteVictim: WrappedPvpDtoFavouriteVictim;
+  /** @nullable */
+  giantSlain: WrappedPvpDtoGiantSlain;
+  legendaryBonuses: WrappedPvpDtoLegendaryBonusesItem[];
+}
 
 export interface UserWrappedResponseDtoOutput {
   /**

@@ -1,5 +1,9 @@
 import { WRAPPED_TITLES } from "@lootlog/domain/wrapped";
-import { DateTimeString, FiniteNumber } from "@lootlog/schema/http-scalars";
+import {
+  Count,
+  DateTimeString,
+  FiniteNumber,
+} from "@lootlog/schema/http-scalars";
 import { NpcTypeSchema } from "@lootlog/schema/npc-type";
 import {
   WrappedOnline,
@@ -9,11 +13,6 @@ import {
 import * as Schema from "effect/Schema";
 
 const FIRST_WRAPPED_YEAR = 2026;
-
-const Count = FiniteNumber.check(
-  Schema.isInt(),
-  Schema.isGreaterThanOrEqualTo(0),
-);
 
 const LocalDate = Schema.String.check(Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/));
 
@@ -143,6 +142,8 @@ export const UserWrappedPayload = Schema.Struct({
 
 export const WrappedStoredStyle = Schema.NullOr(WrappedStyle);
 
+export type WrappedTitle = typeof WrappedTitle.Type;
+
 export const WrappedTitle = Schema.Literals(WRAPPED_TITLES);
 
 const WrappedShare = Schema.Struct({
@@ -201,6 +202,29 @@ export type PublicWrappedResponse = typeof PublicWrappedResponse.Type;
 
 export const PublicWrappedResponse = Schema.Struct({
   ...UserWrappedPayload.fields,
+  loots: Schema.Struct({
+    ...WrappedLoots.fields,
+    topTaker: Schema.NullOr(Schema.Struct({ legends: Count })),
+  }),
+  kills: Schema.Struct({
+    ...WrappedKills.fields,
+    characters: Schema.Array(
+      Schema.Struct({
+        world: Schema.String,
+        name: NullableString,
+        icon: NullableString,
+        kills: Count,
+      }),
+    ),
+  }),
+  pvp: Schema.NullOr(
+    Schema.Struct({
+      ...WrappedPvp.fields,
+      nemesis: Schema.NullOr(Schema.Struct({ losses: Count })),
+      favouriteVictim: Schema.NullOr(Schema.Struct({ wins: Count })),
+      giantSlain: Schema.NullOr(Schema.Struct({ levelGap: Count })),
+    }).annotate({ identifier: "PublicWrappedPvpDto" }),
+  ),
   title: WrappedTitle,
   style: WrappedStoredStyle,
 }).annotate({ identifier: "PublicWrappedResponseDto_Output" });

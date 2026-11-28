@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
 
+const HINT_ID = "wrapped-game-title-hint";
+
 export const WrappedGameTitleToggle = ({
   isShown,
   isBusy,
@@ -18,11 +20,14 @@ export const WrappedGameTitleToggle = ({
         className="btn alt sm"
         aria-pressed={isShown}
         aria-disabled={isBusy}
-        title={t("wrapped.gameTitle.hint")}
+        aria-describedby={HINT_ID}
         onClick={isBusy ? undefined : () => onChange(!isShown)}
       >
         {t(isShown ? "wrapped.gameTitle.hide" : "wrapped.gameTitle.show")}
       </button>
+      <p id={HINT_ID} className="hint">
+        {t("wrapped.gameTitle.hint")}
+      </p>
     </div>
   );
 };

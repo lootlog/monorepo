@@ -143,6 +143,50 @@ describe("buildWrappedSlides", () => {
   });
 });
 
+describe("a shared Wrapped without other players' names", () => {
+  const sharedSponsor: WrappedStats = {
+    ...emptyYear,
+    title: "privateSponsor",
+    loots: {
+      ...emptyYear.loots,
+      total: 40,
+      legends: 9,
+      legendsToOthers: 7,
+      topTaker: { legends: 7 },
+    },
+    kills: {
+      ...emptyYear.kills,
+      total: 300,
+      unluckiestNpc: {
+        name: "Renegat Baulus",
+        icon: null,
+        world: "luvia",
+        kills: 300,
+      },
+    },
+  };
+
+  const slides = () =>
+    buildWrappedSlides(sharedSponsor, i18n.t, {
+      isOwner: false,
+      fallbackName: null,
+    });
+
+  it("leaves out the row that would name the player who took the legends", () => {
+    const unlucky = slides().find((slide) => slide.id === "unlucky");
+
+    expect(unlucky?.rows.map((row) => row.label)).not.toContain(
+      i18n.t("wrapped.slides.unlucky.topTaker"),
+    );
+  });
+
+  it("speaks of the missing player as someone in the title line", () => {
+    expect(slides().find((slide) => slide.id === "finale")?.unit).toBe(
+      "Ktoś dziękuje za legendy (7) i prosi o więcej",
+    );
+  });
+});
+
 describe("partialYearStartMonth", () => {
   it("treats tracking that began at Warsaw midnight on 1 January as the whole year", () => {
     expect(partialYearStartMonth("2025-12-31T23:00:00Z", 2026)).toBeNull();

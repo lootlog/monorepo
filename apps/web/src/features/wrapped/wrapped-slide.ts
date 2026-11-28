@@ -1,9 +1,9 @@
+import { formatWrappedCount } from "@lootlog/schema/wrapped-headline";
 import type { PublicWrappedResponseDtoOutput } from "@lootlog/client/main";
 import { compact, orderBy } from "es-toolkit";
 import type { TFunction } from "i18next";
 import { formatDuration } from "@/utils/date/format-duration";
 import {
-  formatCount,
   formatDayMonth,
   formatHour,
   formatIsoWeekday,
@@ -76,7 +76,7 @@ export const MAX_ROWS = 4;
 const MAX_BARS = 5;
 
 export const countHeadline = (count: number): WrappedHeadline => ({
-  text: formatCount(count),
+  text: formatWrappedCount(count),
   count,
   isTitle: false,
 });
@@ -118,17 +118,17 @@ export const rarityRows = (
 ): WrappedRow[] => [
   {
     label: t("wrapped.slides.loots.unique"),
-    value: formatCount(loots.unique),
+    value: formatWrappedCount(loots.unique),
     rarity: "uniq",
   },
   {
     label: t("wrapped.slides.loots.heroic"),
-    value: formatCount(loots.heroic),
+    value: formatWrappedCount(loots.heroic),
     rarity: "hero",
   },
   {
     label: t("wrapped.slides.loots.legends"),
-    value: formatCount(loots.legends),
+    value: formatWrappedCount(loots.legends),
     rarity: "leg",
   },
 ];
@@ -204,7 +204,7 @@ export const recordDayRow = (
   label: t("wrapped.slides.kills.recordDay", {
     date: formatDayMonth(day.date),
   }),
-  value: formatCount(day.kills),
+  value: formatWrappedCount(day.kills),
 });
 
 export const topBars = (bars: readonly WrappedBar[]) =>

@@ -1,6 +1,12 @@
 import { usePrefersReducedMotion } from "@lootlog/ui/hooks/use-prefers-reduced-motion";
 import { clamp } from "es-toolkit";
-import { useId, useState, type MouseEvent, type ReactNode } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { useEventListener } from "usehooks-ts";
 import { useWrappedEffects } from "./effects/use-wrapped-effects";
@@ -50,6 +56,7 @@ export const WrappedStory = ({
   const { t } = useTranslation();
   const reducedMotion = usePrefersReducedMotion();
   const sheetId = useId();
+  const styleTriggerRef = useRef<HTMLButtonElement>(null);
 
   const [playhead, setPlayhead] = useState<Playhead>({
     index: 0,
@@ -73,7 +80,13 @@ export const WrappedStory = ({
         hasReels: !slide.headline.isTitle,
       },
       slide.id,
+      isPaused,
     );
+
+  const closeSheet = () => {
+    setIsSheetOpen(false);
+    styleTriggerRef.current?.focus();
+  };
 
   const go = (step: number, origin: Playhead["origin"] = null) => {
     setPlayhead((current) => {
@@ -88,7 +101,7 @@ export const WrappedStory = ({
     if (isControl(event.target)) return;
 
     if (isSheetOpen) {
-      setIsSheetOpen(false);
+      closeSheet();
 
       return;
     }
@@ -109,13 +122,13 @@ export const WrappedStory = ({
     )
       return;
 
-    if (event.key === "Escape") setIsSheetOpen(false);
+    if (event.key === "Escape" && isSheetOpen) closeSheet();
 
     if (event.key === "ArrowRight") go(1);
 
     if (event.key === "ArrowLeft") go(-1);
 
-    if (event.key === " " && !isControl(event.target)) {
+    if (event.key === " " && !reducedMotion && !isControl(event.target)) {
       event.preventDefault();
       setIsHeld((held) => !held);
     }
@@ -164,6 +177,7 @@ export const WrappedStory = ({
             )}
             {onStyleChange && (
               <button
+                ref={styleTriggerRef}
                 type="button"
                 className="pill"
                 aria-haspopup="dialog"
@@ -220,7 +234,7 @@ export const WrappedStory = ({
               id={sheetId}
               selected={style}
               onSelect={(next) => {
-                setIsSheetOpen(false);
+                closeSheet();
                 onStyleChange(next);
               }}
             />

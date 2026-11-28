@@ -31,11 +31,17 @@ export const ItemSlide = ({
       </div>
       <div className="tip">
         <h2>{slide.title}</h2>
-        <p className="rar">* {t(`wrapped.rarity.${slide.rarity}`)} *</p>
+        <p className="rar">
+          {t("wrapped.item.rarity", {
+            rarity: t(`wrapped.rarity.${slide.rarity}`),
+          })}
+        </p>
         <WrappedNumber headline={slide.headline} />
         <p className="unit">{slide.unit}</p>
         <WrappedSlideBody slide={slide} finale={finale} />
-        <p className="roast">„{slide.roast}”</p>
+        <p className="roast">
+          {t("wrapped.item.roast", { roast: slide.roast })}
+        </p>
         <p className="bound">{t("wrapped.item.bound")}</p>
       </div>
       <div className="xp">

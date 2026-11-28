@@ -1,6 +1,7 @@
 {
   "stageLabel": "Lootlog Wrapped {{year}}",
   "brand": "Lootlog Wrapped {{year}}",
+  "someone": "Ktoś",
   "band": "Lootlog Wrapped {{year}} / {{title}} / ",
   "controls": {
     "previous": "Poprzedni slajd",
@@ -36,6 +37,8 @@
   },
   "item": {
     "bound": "Związany z właścicielem na stałe",
+    "rarity": "* {{rarity}} *",
+    "roast": "„{{roast}}”",
     "year": "Rok {{year}}",
     "experience": "{{percent}}% doświadczenia"
   },

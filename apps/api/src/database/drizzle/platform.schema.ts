@@ -5,5 +5,9 @@ export const platformFeatureTable = pgTable("PlatformFeature", {
   enabled: boolean("enabled").notNull(),
   updatedByUserId: text("updatedByUserId").notNull(),
   updatedByName: text("updatedByName").notNull(),
-  updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+  updatedAt: timestamp("updatedAt", {
+    mode: "date",
+    precision: 3,
+    withTimezone: true,
+  }).notNull(),
 });

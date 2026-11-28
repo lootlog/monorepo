@@ -1,10 +1,5 @@
 import { Schema } from "effect";
-import { DateTimeString, FiniteNumber } from "./http-scalars.js";
-
-const Count = FiniteNumber.check(
-  Schema.isInt(),
-  Schema.isGreaterThanOrEqualTo(0),
-);
+import { Count, DateTimeString } from "./http-scalars.js";
 
 export const WRAPPED_STYLES = [
   "forge",
@@ -73,8 +68,16 @@ export const WrappedOnline = Schema.Struct({
   worlds: Schema.Array(Schema.Struct({ world: Schema.String, minutes: Count })),
 }).annotate({ identifier: "WrappedOnlineDto" });
 
-export const WrappedYearOfUser = Schema.Struct({
-  userId: Schema.String,
+export type WrappedYearRange = typeof WrappedYearRange.Type;
+
+export const WrappedYearRange = Schema.Struct({
   start: DateTimeString,
   end: DateTimeString,
+});
+
+export type WrappedYearOfUser = typeof WrappedYearOfUser.Type;
+
+export const WrappedYearOfUser = Schema.Struct({
+  userId: Schema.String,
+  ...WrappedYearRange.fields,
 });
