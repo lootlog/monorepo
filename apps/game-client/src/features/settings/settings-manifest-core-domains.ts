@@ -48,6 +48,13 @@ export const CORE_SETTINGS_DOMAINS = [
             settingKeys: ["device.mapAuras"],
           },
           {
+            id: "wrapped-titles",
+            labelKey: "settings.general.wrappedTitlesLabel",
+            descriptionKey: "settings.general.wrappedTitlesDescription",
+            aliases: ["tytuły", "tytuł", "wrapped", "nick"],
+            settingKeys: ["device.wrappedTitlesShown"],
+          },
+          {
             id: "mobile-ui-mode",
             labelKey: "settings.general.mobileUiModeLabel",
             descriptionKey: "settings.general.mobileUiModeDescription",

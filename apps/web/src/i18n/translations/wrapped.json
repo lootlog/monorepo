@@ -65,6 +65,12 @@
     "linkLabel": "Publiczny link do Twojego Wrapped",
     "failed": "Nie udało się zmienić udostępniania. Spróbuj ponownie za chwilę."
   },
+  "gameTitle": {
+    "show": "Pokaż tytuł pod nickiem w grze",
+    "hide": "Ukryj tytuł w grze",
+    "hint": "Twój tytuł zobaczą przy Twoich postaciach w Margonem inni gracze z Lootlogiem.",
+    "failed": "Nie udało się zmienić widoczności tytułu. Spróbuj ponownie za chwilę."
+  },
   "count": {
     "legends_one": "{{count}} legenda",
     "legends_few": "{{count}} legendy",
@@ -99,283 +105,76 @@
     "cleanse": "Płomienne oczyszczenie",
     "anguish": "Krwawa udręka"
   },
-  "titles": {
-    "sponsor": {
-      "title": "Sponsor ekipy",
-      "line": "legendy lecą jedna za drugą, tylko zawsze do cudzego plecaka"
-    },
-    "oneSitting": {
-      "title": "Jedno posiedzenie",
-      "line": "sesja na {{hours}} h bez wylogowania. Fotel pamięta wszystko"
-    },
-    "resident": {
-      "title": "Stały mieszkaniec",
-      "line": "Margonem to adres zameldowania, dom służy do spania"
-    },
-    "legendVault": {
-      "title": "Skarbiec legend",
-      "line": "tyle własnych legend, że plecak ma osobną ochronę"
-    },
-    "unstoppable": {
-      "title": "Nie do zatrzymania",
-      "line": "seria {{count}} wygranych bez porażki. Rywale zmienili mapę"
-    },
-    "balanced": {
-      "title": "Remis ze światem",
-      "line": "tyle samo wygranych co porażek. Sprawiedliwość musi być"
-    },
-    "titanTerror": {
-      "title": "Postrach tytanów",
-      "line": "tytani pytają, czy da się to przełożyć na jutro"
-    },
-    "bestiary": {
-      "title": "Chodzący bestiariusz",
-      "line": "różne potwory na rozkładzie: {{count}}. Wiki bierze korepetycje"
-    },
-    "mower": {
-      "title": "Kosiarka",
-      "line": "rekord godziny: {{kills}}. Mapa nie nadąża z odradzaniem"
-    },
-    "noDayOff": {
-      "title": "Bez dnia wolnego",
-      "line": "{{days}} dni bicia z rzędu. Urlop to tylko plotka"
-    },
-    "sisyphus": {
-      "title": "Syzyf",
-      "line": "{{kills}} razy {{npc}} i ani jednej legendy. Kamień znowu na dole"
-    },
-    "drought": {
-      "title": "Wielka susza",
-      "line": "{{days}} dni bez legendy. Pustynia ma częstsze opady"
-    },
-    "privateSponsor": {
-      "title": "Prywatny sponsor",
-      "line": "{{name}} dziękuje za legendy ({{count}}) i prosi o więcej"
-    },
-    "stickyFingers": {
-      "title": "Lepkie ręce",
-      "line": "co wypadnie, zostaje w tym plecaku. Ekipa liczy i pamięta"
-    },
-    "inseparable": {
-      "title": "Papużki nierozłączki",
-      "line": "{{name}} i długo, długo nikt. Kiedy ślub?"
-    },
-    "loneWolf": {
-      "title": "Samotny wilk",
-      "line": "drużyna? Łupy lepiej smakują w pojedynkę"
-    },
-    "punchingBag": {
-      "title": "Worek treningowy",
-      "line": "ktoś musi przegrywać, żeby inni mieli ładny bilans"
-    },
-    "pvpTerror": {
-      "title": "Postrach PvP",
-      "line": "rywale sprawdzają listę online, zanim wyjdą z miasta"
-    },
-    "giantSlayer": {
-      "title": "Mały, ale wariat",
-      "line": "różnica poziomów: {{levels}}. Wygrana i tak została tutaj"
-    },
-    "nightmare": {
-      "title": "Osobisty koszmar",
-      "line": "{{name}} sprawdza listę online, zanim wyjdzie z miasta"
-    },
-    "favouriteTarget": {
-      "title": "Ulubiony cel",
-      "line": "{{name}} ma tu abonament na wygrane"
-    },
-    "artillery": {
-      "title": "Chodząca artyleria",
-      "line": "zadanych obrażeń starczyłoby na cały serwer"
-    },
-    "nineLives": {
-      "title": "Dziewięć żyć",
-      "line": "ostatni ratunek zadziałał {{count}} razy. Kot by pozazdrościł"
-    },
-    "untouchable": {
-      "title": "Nie do trafienia",
-      "line": "uniki: {{count}}. Rywale celują, a tam już nikogo nie ma"
-    },
-    "shieldWall": {
-      "title": "Chodząca tarcza",
-      "line": "bloki: {{count}}. Ciosy odbijają się jak od ściany"
-    },
-    "brawler": {
-      "title": "Zadyma",
-      "line": "walki w tym roku: {{count}}. Gdzie ten nick, tam awantura"
-    },
-    "nightShift": {
-      "title": "Nocna zmiana",
-      "line": "sen jest dla tych, którzy mają już swoje legendy"
-    },
-    "earlyBird": {
-      "title": "Przed kogutem",
-      "line": "potwory jeszcze śpią, a tu już po pierwszej rundzie"
-    },
-    "weekendShift": {
-      "title": "Weekendowa zmiana",
-      "line": "w tygodniu cisza, w weekend nadrabianie za wszystkie dni naraz"
-    },
-    "attendance": {
-      "title": "Lista obecności",
-      "line": "{{days}} dni z rzędu w grze. Usprawiedliwień nie potrzeba"
-    },
-    "secondJob": {
-      "title": "Drugi etat",
-      "line": "pełen wymiar godzin, zero urlopu, wypłata w łupach"
-    },
-    "dayOfGlory": {
-      "title": "Dzień konia",
-      "line": "legendy jednego dnia: {{count}}. Reszta roku mogła się nie odbyć"
-    },
-    "harvester": {
-      "title": "Kombajn",
-      "line": "potwory odradzają się wolniej, niż padają"
-    },
-    "marathon": {
-      "title": "Bez przerwy na sen",
-      "line": "{{hours}} h bicia bez przerwy. Krzesło prosi o litość"
-    },
-    "colossusBane": {
-      "title": "Zmora kolosów",
-      "line": "kolosy maleją w oczach, kiedy ten nick wchodzi na mapę"
-    },
-    "heroShadow": {
-      "title": "Cień herosów",
-      "line": "heros jeszcze się dobrze nie odrodził, a już ma towarzystwo"
-    },
-    "seasonalHunter": {
-      "title": "Łowca okazji",
-      "line": "herosi eventowi nie zdążyli się nawet rozpakować"
-    },
-    "thirdDegree": {
-      "title": "Trzeci stopień",
-      "line": "elity III padają tu częściej, niż wypada"
-    },
-    "oneManArmy": {
-      "title": "Jednoosobowa armia",
-      "line": "postaci w akcji: {{count}}. Każda coś bije, żadna nie odpoczywa"
-    },
-    "globetrotter": {
-      "title": "Obieżyświat",
-      "line": "światy zaliczone: {{count}}. Wszędzie dobrze, gdzie dropi"
-    },
-    "everybodyKnows": {
-      "title": "Znajoma twarz",
-      "line": "{{count}} graczy w drużynie. Pół serwera mówi po imieniu"
-    },
-    "heroicWardrobe": {
-      "title": "Heroiczna szafa",
-      "line": "heroików tyle, że drzwi się nie domykają"
-    },
-    "legendMagnet": {
-      "title": "Magnes na legendy",
-      "line": "legendy same pchają się do plecaka"
-    },
-    "calendarChosen": {
-      "title": "Wybraniec kalendarza",
-      "line": "{{weekday}} to dzień legend, reszta tygodnia to rozgrzewka"
-    },
-    "regular": {
-      "title": "Stały klient",
-      "line": "{{npc}} oddaje legendy z przyzwyczajenia, już nawet się nie broni"
-    },
-    "afterMidnight": {
-      "title": "Legenda po północy",
-      "line": "najlepsze łupy wpadają, kiedy ekipa dawno śpi"
-    },
-    "strawFire": {
-      "title": "Słomiany zapał",
-      "line": "jeden miesiąc na pełnych obrotach, a potem cisza"
-    },
-    "witness": {
-      "title": "Świadek legend",
-      "line": "każda legenda widziana z bliska i każda w cudzym plecaku"
-    },
-    "noWitnesses": {
-      "title": "Bez świadków",
-      "line": "bicia są, a łupów nikt nie widział. Przypadek?"
-    },
-    "volunteer": {
-      "title": "Wolontariat",
-      "line": "setki bić i ani jednej legendy. Czysta pasja, zero zysku"
-    },
-    "oneLegend": {
-      "title": "Jedna jedyna",
-      "line": "jedna legenda w całym roku, za to opowiadana przy każdej okazji"
-    },
-    "almostLegend": {
-      "title": "Prawie legenda",
-      "line": "heroików cała szafa, legend jak na lekarstwo"
-    },
-    "closedCircle": {
-      "title": "Zamknięty krąg",
-      "line": "stała ekipa i ani jednego wolnego miejsca"
-    },
-    "oneMoreRound": {
-      "title": "Jeszcze jedna runda",
-      "line": "i tak przez {{hours}} h z rzędu"
-    },
-    "likeClockwork": {
-      "title": "Jak w zegarku",
-      "line": "{{days}} dni z rzędu, bez jednego spóźnienia"
-    },
-    "slowLearner": {
-      "title": "Nauka przez porażki",
-      "line": "bilans na minusie, ale doświadczenie bezcenne"
-    },
-    "longFast": {
-      "title": "Długi post",
-      "line": "{{days}} dni bez legendy. Podobno to hartuje charakter"
-    },
-    "fullWardrobe": {
-      "title": "Szafa pełna postaci",
-      "line": "postaci w użyciu: {{count}}. Na każdą okazję inna"
-    },
-    "unlucky": {
-      "title": "Pech wcielony",
-      "line": "{{kills}} razy {{npc}} i dalej nic. Jutro pewnie znowu"
-    },
-    "troubleSeeker": {
-      "title": "Szuka guza",
-      "line": "PvP nie jest obowiązkowe, ale nie każdemu da się to wytłumaczyć"
-    },
-    "partySoul": {
-      "title": "Dusza ekipy",
-      "line": "nie ma drużyny, w której zabrakło tego nicku"
-    },
-    "curiousOfWorld": {
-      "title": "Ciekawość świata",
-      "line": "byle nie dwa razy to samo. Różne potwory na liczniku: {{count}}"
-    },
-    "workhorse": {
-      "title": "Pracuś",
-      "line": "potwory same się nie wybiją, ktoś musi"
-    },
-    "uniqueCollector": {
-      "title": "Kolekcja unikatów",
-      "line": "legendy omijają ten plecak szerokim łukiem"
-    },
-    "collector": {
-      "title": "Łowca łupów",
-      "line": "plecak pęka w szwach, a zbieranie trwa"
-    },
-    "everyParty": {
-      "title": "Na każdej imprezie",
-      "line": "gdzie biją, tam i ten nick. Zaproszenia nie były potrzebne"
-    },
-    "onHolidays": {
-      "title": "Od święta",
-      "line": "gra tylko przy specjalnych okazjach, za to z klasą"
-    },
-    "passingThrough": {
-      "title": "Przelotem",
-      "line": "wpaść, zgarnąć łup i zniknąć. Też styl"
-    },
-    "wanderer": {
-      "title": "Wolny duch",
-      "line": "trochę tu, trochę tam, a rok jakoś zleciał"
-    }
+  "titleLines": {
+    "sponsor": "legendy lecą jedna za drugą, tylko zawsze do cudzego plecaka",
+    "oneSitting": "sesja na {{hours}} h bez wylogowania. Fotel pamięta wszystko",
+    "resident": "Margonem to adres zameldowania, dom służy do spania",
+    "legendVault": "tyle własnych legend, że plecak ma osobną ochronę",
+    "unstoppable": "seria {{count}} wygranych bez porażki. Rywale zmienili mapę",
+    "balanced": "tyle samo wygranych co porażek. Sprawiedliwość musi być",
+    "titanTerror": "tytani pytają, czy da się to przełożyć na jutro",
+    "bestiary": "różne potwory na rozkładzie: {{count}}. Wiki bierze korepetycje",
+    "mower": "rekord godziny: {{kills}}. Mapa nie nadąża z odradzaniem",
+    "noDayOff": "{{days}} dni bicia z rzędu. Urlop to tylko plotka",
+    "sisyphus": "{{kills}} razy {{npc}} i ani jednej legendy. Kamień znowu na dole",
+    "drought": "{{days}} dni bez legendy. Pustynia ma częstsze opady",
+    "privateSponsor": "{{name}} dziękuje za legendy ({{count}}) i prosi o więcej",
+    "stickyFingers": "co wypadnie, zostaje w tym plecaku. Ekipa liczy i pamięta",
+    "inseparable": "{{name}} i długo, długo nikt. Kiedy ślub?",
+    "loneWolf": "drużyna? Łupy lepiej smakują w pojedynkę",
+    "punchingBag": "ktoś musi przegrywać, żeby inni mieli ładny bilans",
+    "pvpTerror": "rywale sprawdzają listę online, zanim wyjdą z miasta",
+    "giantSlayer": "różnica poziomów: {{levels}}. Wygrana i tak została tutaj",
+    "nightmare": "{{name}} sprawdza listę online, zanim wyjdzie z miasta",
+    "favouriteTarget": "{{name}} ma tu abonament na wygrane",
+    "artillery": "zadanych obrażeń starczyłoby na cały serwer",
+    "nineLives": "ostatni ratunek zadziałał {{count}} razy. Kot by pozazdrościł",
+    "untouchable": "uniki: {{count}}. Rywale celują, a tam już nikogo nie ma",
+    "shieldWall": "bloki: {{count}}. Ciosy odbijają się jak od ściany",
+    "brawler": "walki w tym roku: {{count}}. Gdzie ten nick, tam awantura",
+    "nightShift": "sen jest dla tych, którzy mają już swoje legendy",
+    "earlyBird": "potwory jeszcze śpią, a tu już po pierwszej rundzie",
+    "weekendShift": "w tygodniu cisza, w weekend nadrabianie za wszystkie dni naraz",
+    "attendance": "{{days}} dni z rzędu w grze. Usprawiedliwień nie potrzeba",
+    "secondJob": "pełen wymiar godzin, zero urlopu, wypłata w łupach",
+    "dayOfGlory": "legendy jednego dnia: {{count}}. Reszta roku mogła się nie odbyć",
+    "harvester": "potwory odradzają się wolniej, niż padają",
+    "marathon": "{{hours}} h bicia bez przerwy. Krzesło prosi o litość",
+    "colossusBane": "kolosy maleją w oczach, kiedy ten nick wchodzi na mapę",
+    "heroShadow": "heros jeszcze się dobrze nie odrodził, a już ma towarzystwo",
+    "seasonalHunter": "herosi eventowi nie zdążyli się nawet rozpakować",
+    "thirdDegree": "elity III padają tu częściej, niż wypada",
+    "oneManArmy": "postaci w akcji: {{count}}. Każda coś bije, żadna nie odpoczywa",
+    "globetrotter": "światy zaliczone: {{count}}. Wszędzie dobrze, gdzie dropi",
+    "everybodyKnows": "{{count}} graczy w drużynie. Pół serwera mówi po imieniu",
+    "heroicWardrobe": "heroików tyle, że drzwi się nie domykają",
+    "legendMagnet": "legendy same pchają się do plecaka",
+    "calendarChosen": "{{weekday}} to dzień legend, reszta tygodnia to rozgrzewka",
+    "regular": "{{npc}} oddaje legendy z przyzwyczajenia, już nawet się nie broni",
+    "afterMidnight": "najlepsze łupy wpadają, kiedy ekipa dawno śpi",
+    "strawFire": "jeden miesiąc na pełnych obrotach, a potem cisza",
+    "witness": "każda legenda widziana z bliska i każda w cudzym plecaku",
+    "noWitnesses": "bicia są, a łupów nikt nie widział. Przypadek?",
+    "volunteer": "setki bić i ani jednej legendy. Czysta pasja, zero zysku",
+    "oneLegend": "jedna legenda w całym roku, za to opowiadana przy każdej okazji",
+    "almostLegend": "heroików cała szafa, legend jak na lekarstwo",
+    "closedCircle": "stała ekipa i ani jednego wolnego miejsca",
+    "oneMoreRound": "i tak przez {{hours}} h z rzędu",
+    "likeClockwork": "{{days}} dni z rzędu, bez jednego spóźnienia",
+    "slowLearner": "bilans na minusie, ale doświadczenie bezcenne",
+    "longFast": "{{days}} dni bez legendy. Podobno to hartuje charakter",
+    "fullWardrobe": "postaci w użyciu: {{count}}. Na każdą okazję inna",
+    "unlucky": "{{kills}} razy {{npc}} i dalej nic. Jutro pewnie znowu",
+    "troubleSeeker": "PvP nie jest obowiązkowe, ale nie każdemu da się to wytłumaczyć",
+    "partySoul": "nie ma drużyny, w której zabrakło tego nicku",
+    "curiousOfWorld": "byle nie dwa razy to samo. Różne potwory na liczniku: {{count}}",
+    "workhorse": "potwory same się nie wybiją, ktoś musi",
+    "uniqueCollector": "legendy omijają ten plecak szerokim łukiem",
+    "collector": "plecak pęka w szwach, a zbieranie trwa",
+    "everyParty": "gdzie biją, tam i ten nick. Zaproszenia nie były potrzebne",
+    "onHolidays": "gra tylko przy specjalnych okazjach, za to z klasą",
+    "passingThrough": "wpaść, zgarnąć łup i zniknąć. Też styl",
+    "wanderer": "trochę tu, trochę tam, a rok jakoś zleciał"
   },
   "slides": {
     "intro": {

@@ -2,7 +2,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getLootsControllerGetUserWrappedQueryKey,
   lootsControllerShareUserWrapped,
+  lootsControllerShowUserWrappedTitle,
   lootsControllerUnshareUserWrapped,
+  type UserWrappedGameTitleResponseDtoOutput,
   type UserWrappedResponseDtoOutput,
   type UserWrappedShareResponseDtoOutput,
 } from "@lootlog/client/main";
@@ -17,7 +19,11 @@ export const useWrappedShare = (year: number) => {
   const queryClient = useQueryClient();
   const queryKey = getLootsControllerGetUserWrappedQueryKey({ year });
 
-  const writeShare = async (share: UserWrappedShareResponseDtoOutput) => {
+  const writeShare = async (
+    share:
+      | UserWrappedShareResponseDtoOutput
+      | UserWrappedGameTitleResponseDtoOutput,
+  ) => {
     await queryClient.cancelQueries({ queryKey });
 
     queryClient.setQueryData<UserWrappedResponseDtoOutput>(
@@ -45,5 +51,15 @@ export const useWrappedShare = (year: number) => {
     onError: reportFailure,
   });
 
-  return { share, unshare };
+  const showTitle = useMutation({
+    scope: SHARE_SCOPE,
+    mutationFn: (shown: boolean) =>
+      lootsControllerShowUserWrappedTitle({ year }, { shown }),
+    onSuccess: writeShare,
+    onError: () => {
+      toast.error(t("wrapped.gameTitle.failed"));
+    },
+  });
+
+  return { share, unshare, showTitle };
 };

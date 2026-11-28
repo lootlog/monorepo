@@ -7,6 +7,7 @@ import {
   UserWrappedPayload,
   WrappedStoredStyle,
   WrappedTitle,
+  type UserWrappedGameTitleResponse,
   type UserWrappedResponse,
   type UserWrappedShareResponse,
 } from "#src/contracts/loots/wrapped-schemas";
@@ -78,6 +79,7 @@ export const makeUserWrappedOperations = (
         ...current.payload,
         ...share,
         title: current.title,
+        titleShownInGame: stored.titleShownInGame,
         computedAt: stored.computedAt.toISOString(),
       };
 
@@ -99,6 +101,7 @@ export const makeUserWrappedOperations = (
       ...payload,
       ...share,
       title,
+      titleShownInGame: stored?.titleShownInGame ?? false,
       computedAt: now.toISOString(),
     };
 
@@ -136,6 +139,24 @@ export const makeUserWrappedOperations = (
         });
 
       return toShare(row ?? { style, shareToken: null });
+    }),
+    showTitle: Effect.fn("wrapped.showTitle")(function* (
+      caller: WrappedCaller,
+      year: number,
+      shown: boolean,
+    ) {
+      yield* get(caller, year);
+
+      yield* database
+        .update(userWrappedTable)
+        .set({ titleShownInGame: shown })
+        .where(ownRow(caller, year));
+
+      const response: UserWrappedGameTitleResponse = {
+        titleShownInGame: shown,
+      };
+
+      return response;
     }),
     unshare: Effect.fn("wrapped.unshare")(function* (
       caller: WrappedCaller,

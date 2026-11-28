@@ -47,6 +47,14 @@ export const GeneralSettingsTab: FC = () => {
     (state) => state.toggleAnimationEffects,
   );
 
+  const wrappedTitlesShown = useSettingsStore(
+    (state) => state.wrappedTitlesShown,
+  );
+
+  const toggleWrappedTitlesShown = useSettingsStore(
+    (state) => state.toggleWrappedTitlesShown,
+  );
+
   const mapAuras = useSettingsStore((state) => state.mapAuras);
   const setMapAuras = useSettingsStore((state) => state.setMapAuras);
   const mobileUiMode = useSettingsStore((state) => state.mobileUiMode);
@@ -84,6 +92,20 @@ export const GeneralSettingsTab: FC = () => {
               toggleAnimationEffects();
             }}
             id="animation-effects"
+          />
+        </SettingsRow>
+        <SettingsRow
+          controlId="wrapped-titles"
+          htmlFor="wrapped-titles"
+          label={t("settings.general.wrappedTitlesLabel")}
+          description={t("settings.general.wrappedTitlesDescription")}
+        >
+          <Switch
+            checked={wrappedTitlesShown}
+            onCheckedChange={() => {
+              toggleWrappedTitlesShown();
+            }}
+            id="wrapped-titles"
           />
         </SettingsRow>
         <SettingsRow

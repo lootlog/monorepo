@@ -77,3 +77,7 @@ apps/web/src/features/wrapped/wrapped.css size-limit-exempt
 # The battle analytics reads all drive from one closure of shared duel
 # subqueries, so the module stays whole
 apps/battlelog/src/battles/analytics/battle-analytics-read.service.ts size-limit-exempt
+
+# The admin panel has no i18n files; this module is its one copy namespace,
+# every operator-facing text in one place, so it stays whole
+apps/admin/src/lib/messages.ts size-limit-exempt

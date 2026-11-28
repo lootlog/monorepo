@@ -110,3 +110,5 @@ export function getLootListCacheScope(guildId: string): string {
 }
 
 export const CHARACTER_AURAS_CACHE_SCOPE = "character-auras:characters";
+
+export const WRAPPED_TITLES_CACHE_SCOPE = "wrapped-titles:accounts";

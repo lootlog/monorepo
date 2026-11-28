@@ -18,6 +18,7 @@ const {
   mobileUiMode: mobileUiModeSetting,
   masterVolume: masterVolumeSetting,
   soundsMuted: soundsMutedSetting,
+  wrappedTitlesShown: wrappedTitlesShownSetting,
 } = DEVICE_SETTINGS_CATALOG;
 
 interface SettingsState {
@@ -27,6 +28,7 @@ interface SettingsState {
   lootDebugLoggingEnabled: boolean;
   masterVolume: number;
   soundsMuted: boolean;
+  wrappedTitlesShown: boolean;
   allowWorldSelection?: boolean;
   worldByGuildId: Record<string, string>;
   guildIdByCharId: Record<string, string>;
@@ -41,6 +43,7 @@ interface SettingsState {
   setAllowWorldSelection: (enabled: boolean) => void;
   toggleAllowWorldSelection: () => void;
   toggleSoundsMuted: () => void;
+  toggleWrappedTitlesShown: () => void;
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -52,6 +55,7 @@ export const useSettingsStore = create<SettingsState>()(
       lootDebugLoggingEnabled: false,
       masterVolume: masterVolumeSetting.defaultValue,
       soundsMuted: soundsMutedSetting.defaultValue,
+      wrappedTitlesShown: wrappedTitlesShownSetting.defaultValue,
       allowWorldSelection: false,
       worldByGuildId: {},
       guildIdByCharId: {},
@@ -129,6 +133,9 @@ export const useSettingsStore = create<SettingsState>()(
       toggleSoundsMuted: () => {
         set((state) => ({ soundsMuted: !state.soundsMuted }));
       },
+      toggleWrappedTitlesShown: () => {
+        set((state) => ({ wrappedTitlesShown: !state.wrappedTitlesShown }));
+      },
     }),
     {
       name: STORAGE_KEY,
@@ -138,6 +145,7 @@ export const useSettingsStore = create<SettingsState>()(
         mobileUiMode: state.mobileUiMode,
         lootDebugLoggingEnabled: state.lootDebugLoggingEnabled,
         masterVolume: state.masterVolume,
+        wrappedTitlesShown: state.wrappedTitlesShown,
         soundsMuted: state.soundsMuted,
         allowWorldSelection: state.allowWorldSelection,
         worldByGuildId: state.worldByGuildId,

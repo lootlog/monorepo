@@ -1,7 +1,7 @@
 import { Schema } from "effect";
 import { DateTimeString } from "./http-scalars.js";
 
-export const PLATFORM_FEATURES = ["wrapped"] as const;
+export const PLATFORM_FEATURES = ["wrapped", "wrappedTitles"] as const;
 
 export const PlatformFeature = Schema.Literals(PLATFORM_FEATURES);
 

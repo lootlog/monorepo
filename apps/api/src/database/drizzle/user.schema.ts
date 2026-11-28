@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   index,
   integer,
   jsonb,
@@ -187,6 +188,7 @@ export const userWrappedTable = pgTable(
     year: integer("year").notNull(),
     payload: jsonb("payload").notNull(),
     title: text("title"),
+    titleShownInGame: boolean("titleShownInGame").default(false).notNull(),
     computedAt: timestamp("computedAt", {
       mode: "date",
       precision: 3,

@@ -31,6 +31,7 @@ type RuntimeCanvasCharacter = {
   imgLoaded?: boolean;
   fh?: number;
   ry?: number;
+  collider?: { box?: readonly [number, number, number, number] } | null;
   d?: { account?: number | string; id?: number | string; y?: number };
   drawIcon?: (
     context: CharacterIconContext,
@@ -200,6 +201,21 @@ export const auraRuntimeAdapter = {
     return toAuraCharacter(
       getRuntimeWindow().Engine?.others?.getById?.(characterId),
     );
+  },
+
+  readOtherFeet(
+    characterId: string,
+    camera: readonly [number, number],
+    feet: { x: number; y: number },
+  ): boolean {
+    const other = getRuntimeWindow().Engine?.others?.getById?.(characterId);
+    const box = other?.collider?.box;
+
+    if (!other || !box || isHiddenByGame(other)) return false;
+    feet.x = (box[0] + box[2]) / 2 - camera[0];
+    feet.y = box[3] - camera[1];
+
+    return Number.isFinite(feet.x) && Number.isFinite(feet.y);
   },
 
   getTipOwner(

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useUserFeature } from "@/hooks/api/user/use-user-feature";
 import { useSession } from "@/hooks/auth/use-session";
 import { useWrappedShare } from "./use-wrapped-share";
+import { WrappedGameTitleToggle } from "./wrapped-game-title-toggle";
 import { WrappedShareControls } from "./wrapped-share-controls";
 import { buildWrappedSlides } from "./wrapped-slides";
 import { WrappedStatus } from "./wrapped-status";
@@ -19,7 +20,8 @@ export const WrappedPage = () => {
   const { t } = useTranslation();
   const session = useSession();
   const [pickedStyle, setPickedStyle] = useState<WrappedStyle | null>(null);
-  const { share, unshare } = useWrappedShare(WRAPPED_YEAR);
+  const { share, unshare, showTitle } = useWrappedShare(WRAPPED_YEAR);
+  const canShowTitleInGame = useUserFeature("wrappedTitles") === true;
 
   const isAvailable = useUserFeature("wrapped");
 
@@ -102,12 +104,21 @@ export const WrappedPage = () => {
         </Link>
       }
       finale={
-        <WrappedShareControls
-          shareToken={wrapped.shareToken}
-          isBusy={share.isPending || unshare.isPending}
-          onShare={() => share.mutate(style)}
-          onUnshare={() => unshare.mutate()}
-        />
+        <>
+          <WrappedShareControls
+            shareToken={wrapped.shareToken}
+            isBusy={share.isPending || unshare.isPending}
+            onShare={() => share.mutate(style)}
+            onUnshare={() => unshare.mutate()}
+          />
+          {canShowTitleInGame && (
+            <WrappedGameTitleToggle
+              isShown={wrapped.titleShownInGame}
+              isBusy={showTitle.isPending}
+              onChange={(shown) => showTitle.mutate(shown)}
+            />
+          )}
+        </>
       }
       onStyleChange={(next) => {
         setPickedStyle(next);

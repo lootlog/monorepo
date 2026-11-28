@@ -12,6 +12,7 @@ import type { LootStatsService } from "#src/loots/query/loot-stats.service";
 import type { makeUserLootStats } from "#src/loots/query/user-loot-stats";
 import type { UserWrappedOperations } from "#src/wrapped/user-wrapped-operations";
 import type { GuildWrapped } from "#src/wrapped/guild-wrapped";
+import type { WrappedTitles } from "#src/wrapped/wrapped-titles";
 import type { LootsOperations } from "#src/loots/loots.operations";
 import {
   LootResponse,
@@ -49,6 +50,10 @@ export interface RecordsServices {
   readonly requireWrapped: (userId: string) => Effect.Effect<void, unknown>;
   readonly userWrapped: UserWrappedOperations;
   readonly guildWrapped: GuildWrapped;
+  readonly wrappedTitles: WrappedTitles;
+  readonly wrappedTitlesShownTo: (
+    userId: string,
+  ) => Effect.Effect<boolean, unknown>;
   readonly lootSubmissionAcceptance: LootSubmissionAcceptance;
   readonly lootAllocation: LootAllocationOperations;
   readonly recordNpcSpawnPositions: (
@@ -271,6 +276,21 @@ export const recordsDataLayer = (services: RecordsServices) =>
         Effect.andThen(
           services.requireWrapped(caller.userId),
           services.userWrapped.unshare(caller, year),
+        ),
+      ),
+    showUserWrappedTitle: (caller, year, shown) =>
+      lootOperation(
+        "LootsController_showUserWrappedTitle",
+        Effect.andThen(
+          services.requireWrapped(caller.userId),
+          services.userWrapped.showTitle(caller, year, shown),
+        ).pipe(Effect.tap(() => services.wrappedTitles.invalidate)),
+      ),
+    getWrappedTitles: (caller) =>
+      lootOperation(
+        "LootsController_getWrappedTitles",
+        Effect.flatMap(services.wrappedTitlesShownTo(caller.userId), (shown) =>
+          shown ? services.wrappedTitles.list : Effect.succeed({ titles: [] }),
         ),
       ),
     resolveLootItem: (caller, query) =>

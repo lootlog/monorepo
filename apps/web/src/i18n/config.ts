@@ -94,7 +94,10 @@ export const loadAuthenticatedTranslations = deferTranslations(async () => {
 });
 
 export const loadWrappedTranslations = deferTranslations(async () => {
-  const wrapped = await import("./translations/wrapped.json");
+  const [wrapped, wrappedTitles] = await Promise.all([
+    import("./translations/wrapped.json"),
+    import("@lootlog/ui/i18n/translations/wrapped-titles.json"),
+  ]);
 
-  return { wrapped: wrapped.default };
+  return { wrapped: wrapped.default, wrappedTitles: wrappedTitles.default };
 });

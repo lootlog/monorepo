@@ -84,6 +84,8 @@ const makeData = (overrides: Partial<RecordsData["Service"]> = {}) =>
     getGuildWrapped: unimplemented,
     shareUserWrapped: unimplemented,
     unshareUserWrapped: unimplemented,
+    showUserWrappedTitle: unimplemented,
+    getWrappedTitles: unimplemented,
     resolveLootItem: unimplemented,
     fetchLoot: unimplemented,
     archiveLoot: unimplemented,

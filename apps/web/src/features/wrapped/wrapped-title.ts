@@ -6,6 +6,7 @@ import {
 import type { PublicWrappedResponseDtoOutput } from "@lootlog/client/main";
 import type { WrappedStyle } from "@lootlog/schema/wrapped";
 import type { TFunction } from "i18next";
+import type wrappedTitleNames from "@lootlog/ui/i18n/translations/wrapped-titles.json";
 import type wrappedCopy from "@/i18n/translations/wrapped.json";
 import { formatCount, formatIsoWeekday } from "./wrapped-format";
 
@@ -116,16 +117,19 @@ const LINE_FIGURES: Partial<
   regular: ({ loots }) => ({ npc: loots.luckyNpc?.name }),
 };
 
-type TitleCopy = (typeof wrappedCopy)["titles"];
+type TitleLines = (typeof wrappedCopy)["titleLines"];
 
-const copyOf = (title: keyof TitleCopy) => `wrapped.titles.${title}` as const;
+type TitleNames = typeof wrappedTitleNames;
+
+const nameOf = (title: keyof TitleNames) => `wrappedTitles.${title}` as const;
+
+const lineOf = (title: keyof TitleLines) =>
+  `wrapped.titleLines.${title}` as const;
 
 export const wrappedTitleOf = (stats: WrappedStats, t: TFunction) => {
-  const copy = copyOf(stats.title);
-
   return {
-    title: t(`${copy}.title`),
-    line: t(`${copy}.line`, LINE_FIGURES[stats.title]?.(stats)),
+    title: t(nameOf(stats.title)),
+    line: t(lineOf(stats.title), LINE_FIGURES[stats.title]?.(stats)),
   };
 };
 

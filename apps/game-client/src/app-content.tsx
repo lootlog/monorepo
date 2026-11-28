@@ -27,6 +27,7 @@ import { Timers } from "@/features/timers/timers";
 import { useGameEventHandlers } from "@/hooks/game-events/use-game-event-handlers";
 import { gameEventObservers } from "@/composition/feature-observers";
 import { useCharacterAuras } from "@/features/character-auras/hooks/use-character-auras";
+import { useWrappedTitles } from "@/features/wrapped-titles/use-wrapped-titles";
 import { useGlobalStore } from "@/store/global.store";
 import { useHotkeys } from "@/features/hotkeys/use-hotkeys";
 import { useInit } from "@/hooks/use-init";
@@ -50,6 +51,7 @@ import { useSelectedLootlogGuildInitialization } from "@/hooks/use-selected-loot
 export const AppContent = () => {
   useGameClientBootstrap();
   useCharacterAuras();
+  useWrappedTitles();
   useGameEventHandlers(gameEventObservers);
   useInit();
   useSelectedLootlogGuildInitialization();

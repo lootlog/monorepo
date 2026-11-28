@@ -1,0 +1,1 @@
+ALTER TABLE "UserWrapped" ADD COLUMN "titleShownInGame" boolean DEFAULT false NOT NULL;

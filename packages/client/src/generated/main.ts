@@ -10187,6 +10187,98 @@ export interface GuildWrappedResponseDtoOutput {
   computedAt: string;
 }
 
+export type WrappedTitlesResponseDtoOutputTitlesItemTitle = typeof WrappedTitlesResponseDtoOutputTitlesItemTitle[keyof typeof WrappedTitlesResponseDtoOutputTitlesItemTitle];
+
+
+export const WrappedTitlesResponseDtoOutputTitlesItemTitle = {
+  uniqueCollector: 'uniqueCollector',
+  loneWolf: 'loneWolf',
+  almostLegend: 'almostLegend',
+  privateSponsor: 'privateSponsor',
+  afterMidnight: 'afterMidnight',
+  closedCircle: 'closedCircle',
+  sponsor: 'sponsor',
+  balanced: 'balanced',
+  legendVault: 'legendVault',
+  oneSitting: 'oneSitting',
+  resident: 'resident',
+  stickyFingers: 'stickyFingers',
+  inseparable: 'inseparable',
+  globetrotter: 'globetrotter',
+  witness: 'witness',
+  earlyBird: 'earlyBird',
+  punchingBag: 'punchingBag',
+  pvpTerror: 'pvpTerror',
+  untouchable: 'untouchable',
+  regular: 'regular',
+  unstoppable: 'unstoppable',
+  shieldWall: 'shieldWall',
+  nineLives: 'nineLives',
+  oneLegend: 'oneLegend',
+  weekendShift: 'weekendShift',
+  nightmare: 'nightmare',
+  favouriteTarget: 'favouriteTarget',
+  calendarChosen: 'calendarChosen',
+  drought: 'drought',
+  artillery: 'artillery',
+  mower: 'mower',
+  giantSlayer: 'giantSlayer',
+  nightShift: 'nightShift',
+  brawler: 'brawler',
+  attendance: 'attendance',
+  oneManArmy: 'oneManArmy',
+  marathon: 'marathon',
+  thirdDegree: 'thirdDegree',
+  bestiary: 'bestiary',
+  volunteer: 'volunteer',
+  strawFire: 'strawFire',
+  harvester: 'harvester',
+  heroicWardrobe: 'heroicWardrobe',
+  titanTerror: 'titanTerror',
+  secondJob: 'secondJob',
+  seasonalHunter: 'seasonalHunter',
+  noDayOff: 'noDayOff',
+  everybodyKnows: 'everybodyKnows',
+  noWitnesses: 'noWitnesses',
+  sisyphus: 'sisyphus',
+  colossusBane: 'colossusBane',
+  dayOfGlory: 'dayOfGlory',
+  heroShadow: 'heroShadow',
+  legendMagnet: 'legendMagnet',
+  passingThrough: 'passingThrough',
+  onHolidays: 'onHolidays',
+  slowLearner: 'slowLearner',
+  longFast: 'longFast',
+  troubleSeeker: 'troubleSeeker',
+  fullWardrobe: 'fullWardrobe',
+  unlucky: 'unlucky',
+  workhorse: 'workhorse',
+  partySoul: 'partySoul',
+  curiousOfWorld: 'curiousOfWorld',
+  likeClockwork: 'likeClockwork',
+  oneMoreRound: 'oneMoreRound',
+  everyParty: 'everyParty',
+  collector: 'collector',
+  wanderer: 'wanderer',
+} as const;
+
+export type WrappedTitlesResponseDtoOutputTitlesItem = {
+  gameAccountId: string;
+  title: WrappedTitlesResponseDtoOutputTitlesItemTitle;
+};
+
+export interface WrappedTitlesResponseDtoOutput {
+  titles: WrappedTitlesResponseDtoOutputTitlesItem[];
+}
+
+export interface UserWrappedGameTitleResponseDtoOutput {
+  titleShownInGame: boolean;
+}
+
+export interface UserWrappedGameTitleRequestDto {
+  shown: boolean;
+}
+
 /**
  * @nullable
  */
@@ -10764,6 +10856,7 @@ export interface UserWrappedResponseDtoOutput {
   /** @nullable */
   shareToken: string | null;
   title: UserWrappedResponseDtoOutputTitle;
+  titleShownInGame: boolean;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   computedAt: string;
 }
@@ -13152,8 +13245,16 @@ export interface GameClientBootstrapResponseDtoOutput {
   characterAuras: GameClientBootstrapResponseDtoOutputCharacterAuras;
 }
 
+export type UserFeaturesResponseDtoFeaturesItem = typeof UserFeaturesResponseDtoFeaturesItem[keyof typeof UserFeaturesResponseDtoFeaturesItem];
+
+
+export const UserFeaturesResponseDtoFeaturesItem = {
+  wrapped: 'wrapped',
+  wrappedTitles: 'wrappedTitles',
+} as const;
+
 export interface UserFeaturesResponseDto {
-  features: 'wrapped'[];
+  features: UserFeaturesResponseDtoFeaturesItem[];
 }
 
 export type UserPreferencesResponseDtoOutputChatAppearanceNpcLayout = typeof UserPreferencesResponseDtoOutputChatAppearanceNpcLayout[keyof typeof UserPreferencesResponseDtoOutputChatAppearanceNpcLayout];
@@ -14362,6 +14463,9 @@ export type LootsControllerShareUserWrappedPathParameters = {
  year: number,
  }
 export type LootsControllerUnshareUserWrappedPathParameters = {
+ year: number,
+ }
+export type LootsControllerShowUserWrappedTitlePathParameters = {
  year: number,
  }
 export type LootsControllerGetGuildWrappedPathParameters = {
@@ -22946,6 +23050,240 @@ export const useLootsControllerUnshareUserWrapped = <TError = ErrorType<RequestV
       > => {
       return useMutation(getLootsControllerUnshareUserWrappedMutationOptions(options), queryClient);
     }
+
+export const getLootsControllerShowUserWrappedTitleUrl = ({ year }: LootsControllerShowUserWrappedTitlePathParameters,) => {
+
+
+
+
+  return `/users/@me/wrapped/${year}/game-title`
+}
+
+/**
+ * Chooses whether other Lootlog users see the title of the year of the authenticated user on the characters of Margonem accounts the user proved to play. Hidden until the user turns it on.
+ * @summary Show or hide the title of the year in the game
+ */
+export const lootsControllerShowUserWrappedTitle = async ({ year }: LootsControllerShowUserWrappedTitlePathParameters,
+    userWrappedGameTitleRequestDto: UserWrappedGameTitleRequestDto, options?: Parameters<typeof mainFetch>[1]): Promise<UserWrappedGameTitleResponseDtoOutput> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return mainFetch<UserWrappedGameTitleResponseDtoOutput>(getLootsControllerShowUserWrappedTitleUrl({ year }),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(userWrappedGameTitleRequestDto)
+  }
+);}
+
+
+
+
+
+export const getLootsControllerShowUserWrappedTitleMutationKey = () => ['lootsControllerShowUserWrappedTitle'] as const;
+
+export const getLootsControllerShowUserWrappedTitleMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lootsControllerShowUserWrappedTitle>>, TError,LootsControllerShowUserWrappedTitleMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof lootsControllerShowUserWrappedTitle>>, TError,LootsControllerShowUserWrappedTitleMutationVariables, TContext> => {
+
+const mutationKey = getLootsControllerShowUserWrappedTitleMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof lootsControllerShowUserWrappedTitle>>, LootsControllerShowUserWrappedTitleMutationVariables> = (props) => {
+          const {pathParams,data} = props ?? {};
+
+          return  lootsControllerShowUserWrappedTitle(pathParams,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LootsControllerShowUserWrappedTitleMutationResult = NonNullable<Awaited<ReturnType<typeof lootsControllerShowUserWrappedTitle>>>
+    export type LootsControllerShowUserWrappedTitleMutationBody = BodyType<UserWrappedGameTitleRequestDto>
+    export type LootsControllerShowUserWrappedTitleMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type LootsControllerShowUserWrappedTitleMutationVariables = {pathParams: LootsControllerShowUserWrappedTitlePathParameters;data: BodyType<UserWrappedGameTitleRequestDto>}
+
+    /**
+ * @summary Show or hide the title of the year in the game
+ */
+export const useLootsControllerShowUserWrappedTitle = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lootsControllerShowUserWrappedTitle>>, TError,LootsControllerShowUserWrappedTitleMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof lootsControllerShowUserWrappedTitle>>,
+        TError,
+        LootsControllerShowUserWrappedTitleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLootsControllerShowUserWrappedTitleMutationOptions(options), queryClient);
+    }
+
+export const getLootsControllerGetWrappedTitlesUrl = () => {
+
+
+
+
+  return `/wrapped-titles`
+}
+
+/**
+ * List every Margonem account whose latest proven player chose to show a title of the year, with that title, for any signed-in user; the list names no Lootlog user and is empty while the feature is switched off
+ * @summary Get the titles of the year shown in the game
+ */
+export const lootsControllerGetWrappedTitles = async ( options?: Parameters<typeof mainFetch>[1]): Promise<WrappedTitlesResponseDtoOutput> => {
+
+  return mainFetch<WrappedTitlesResponseDtoOutput>(getLootsControllerGetWrappedTitlesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getLootsControllerGetWrappedTitlesQueryKey = () => {
+    return [
+    `/wrapped-titles`
+    ] as const;
+    }
+
+
+export const getLootsControllerGetWrappedTitlesQueryOptions = <TData = Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getLootsControllerGetWrappedTitlesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>> = ({ signal }) => lootsControllerGetWrappedTitles({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type LootsControllerGetWrappedTitlesQueryResult = NonNullable<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>>
+export type LootsControllerGetWrappedTitlesQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+
+
+export function useLootsControllerGetWrappedTitles<TData = Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>,
+          TError,
+          Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useLootsControllerGetWrappedTitles<TData = Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>,
+          TError,
+          Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useLootsControllerGetWrappedTitles<TData = Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the titles of the year shown in the game
+ */
+
+export function useLootsControllerGetWrappedTitles<TData = Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getLootsControllerGetWrappedTitlesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Get the titles of the year shown in the game
+ */
+export const prefetchLootsControllerGetWrappedTitlesQuery = async <TData = Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getLootsControllerGetWrappedTitlesQueryOptions(options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useLootsControllerGetWrappedTitles} query
+ */
+export const invalidateLootsControllerGetWrappedTitles = async (
+ queryClient: QueryClient,  options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getLootsControllerGetWrappedTitlesQueryKey() }, options);
+
+  return queryClient;
+}
+
+/**
+ * @summary Get the titles of the year shown in the game
+ */
+export const useSetLootsControllerGetWrappedTitlesQueryData = () => {
+  const queryClient = useQueryClient();
+  return (updater: Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>> | undefined | ((old: Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>> | undefined) => Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>>({ exact: $exactMatch, queryKey: getLootsControllerGetWrappedTitlesQueryKey() }, updater);
+  };
+}
+
+/**
+ * @summary Get the titles of the year shown in the game
+ */
+export const useGetLootsControllerGetWrappedTitlesQueryData = () => {
+  const queryClient = useQueryClient();
+  return () =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>>(getLootsControllerGetWrappedTitlesQueryKey());
+}
+
+
 
 export const getLootsControllerGetGuildWrappedUrl = ({ guildId, year }: LootsControllerGetGuildWrappedPathParameters,) => {
 

@@ -156,6 +156,7 @@ export const UserWrappedResponse = Schema.Struct({
   ...UserWrappedPayload.fields,
   ...WrappedShare.fields,
   title: WrappedTitle,
+  titleShownInGame: Schema.Boolean,
   computedAt: DateTimeString,
 }).annotate({ identifier: "UserWrappedResponseDto_Output" });
 
@@ -170,6 +171,25 @@ export type UserWrappedShareResponse = typeof UserWrappedShareResponse.Type;
 export const UserWrappedShareResponse = WrappedShare.annotate({
   identifier: "UserWrappedShareResponseDto_Output",
 });
+
+export const UserWrappedGameTitleRequest = Schema.Struct({
+  shown: Schema.Boolean,
+}).annotate({ identifier: "UserWrappedGameTitleRequestDto" });
+
+export type UserWrappedGameTitleResponse =
+  typeof UserWrappedGameTitleResponse.Type;
+
+export const UserWrappedGameTitleResponse = Schema.Struct({
+  titleShownInGame: Schema.Boolean,
+}).annotate({ identifier: "UserWrappedGameTitleResponseDto_Output" });
+
+export type WrappedTitlesResponse = typeof WrappedTitlesResponse.Type;
+
+export const WrappedTitlesResponse = Schema.Struct({
+  titles: Schema.Array(
+    Schema.Struct({ gameAccountId: Schema.String, title: WrappedTitle }),
+  ),
+}).annotate({ identifier: "WrappedTitlesResponseDto_Output" });
 
 export type PublicWrappedPath = typeof PublicWrappedPath.Type;
 

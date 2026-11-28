@@ -86,6 +86,23 @@ const unshareUserWrapped = Effect.fn("loots.unshareUserWrapped")(function* (
   return yield* data((service) => service.unshareUserWrapped(caller, year));
 });
 
+const showUserWrappedTitle = Effect.fn("loots.showUserWrappedTitle")(function* (
+  year: number,
+  shown: boolean,
+) {
+  const caller = yield* requireCaller;
+
+  return yield* data((service) =>
+    service.showUserWrappedTitle(caller, year, shown),
+  );
+});
+
+const getWrappedTitles = Effect.fn("loots.getWrappedTitles")(function* () {
+  const caller = yield* requireCaller;
+
+  return yield* data((service) => service.getWrappedTitles(caller));
+});
+
 const resolveLootItem = Effect.fn("loots.resolveLootItem")(function* (
   guildId: string | undefined,
   query: ResolveLootItemQuery,
@@ -308,6 +325,12 @@ export const LootsHandlers = HttpApiBuilder.group(
       )
       .handle("LootsControllerUnshareUserWrapped", ({ params }) =>
         toRecordsHttpResponse(unshareUserWrapped(params.year)),
+      )
+      .handle("LootsControllerShowUserWrappedTitle", ({ params, payload }) =>
+        toRecordsHttpResponse(showUserWrappedTitle(params.year, payload.shown)),
+      )
+      .handle("LootsControllerGetWrappedTitles", () =>
+        toRecordsHttpResponse(getWrappedTitles()),
       )
       .handle("LootsControllerGetLootStats", ({ params, query }) =>
         toRecordsHttpResponse(

@@ -3833,6 +3833,109 @@ paths:
                 $ref: "#/components/schemas/HttpErrorResponse"
       description: Revokes the share token. A later share issues a new one.
       summary: Stop sharing the personal year in review
+  /users/@me/wrapped/{year}/game-title:
+    put:
+      tags:
+        - loots
+      operationId: LootsController_showUserWrappedTitle
+      parameters:
+        - name: year
+          in: path
+          schema:
+            type: number
+          required: true
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: UserWrappedGameTitleResponseDto_Output
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserWrappedGameTitleResponseDto_Output"
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: Chooses whether other Lootlog users see the title of the year of the authenticated user on the characters of Margonem accounts the user proved to play. Hidden until the user turns it on.
+      summary: Show or hide the title of the year in the game
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserWrappedGameTitleRequestDto"
+        required: true
+  /wrapped-titles:
+    get:
+      tags:
+        - loots
+      operationId: LootsController_getWrappedTitles
+      parameters: []
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: WrappedTitlesResponseDto_Output
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WrappedTitlesResponseDto_Output"
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: List every Margonem account whose latest proven player chose to show a title of the year, with that title, for any signed-in user; the list names no Lootlog user and is empty while the feature is switched off
+      summary: Get the titles of the year shown in the game
   /guilds/{guildId}/wrapped/{year}:
     get:
       tags:
@@ -29310,6 +29413,111 @@ components:
         - standing
         - computedAt
       additionalProperties: false
+    WrappedTitlesResponseDto_Output:
+      type: object
+      properties:
+        titles:
+          type: array
+          items:
+            type: object
+            properties:
+              gameAccountId:
+                type: string
+              title:
+                type: string
+                enum:
+                  - uniqueCollector
+                  - loneWolf
+                  - almostLegend
+                  - privateSponsor
+                  - afterMidnight
+                  - closedCircle
+                  - sponsor
+                  - balanced
+                  - legendVault
+                  - oneSitting
+                  - resident
+                  - stickyFingers
+                  - inseparable
+                  - globetrotter
+                  - witness
+                  - earlyBird
+                  - punchingBag
+                  - pvpTerror
+                  - untouchable
+                  - regular
+                  - unstoppable
+                  - shieldWall
+                  - nineLives
+                  - oneLegend
+                  - weekendShift
+                  - nightmare
+                  - favouriteTarget
+                  - calendarChosen
+                  - drought
+                  - artillery
+                  - mower
+                  - giantSlayer
+                  - nightShift
+                  - brawler
+                  - attendance
+                  - oneManArmy
+                  - marathon
+                  - thirdDegree
+                  - bestiary
+                  - volunteer
+                  - strawFire
+                  - harvester
+                  - heroicWardrobe
+                  - titanTerror
+                  - secondJob
+                  - seasonalHunter
+                  - noDayOff
+                  - everybodyKnows
+                  - noWitnesses
+                  - sisyphus
+                  - colossusBane
+                  - dayOfGlory
+                  - heroShadow
+                  - legendMagnet
+                  - passingThrough
+                  - onHolidays
+                  - slowLearner
+                  - longFast
+                  - troubleSeeker
+                  - fullWardrobe
+                  - unlucky
+                  - workhorse
+                  - partySoul
+                  - curiousOfWorld
+                  - likeClockwork
+                  - oneMoreRound
+                  - everyParty
+                  - collector
+                  - wanderer
+            required:
+              - gameAccountId
+              - title
+            additionalProperties: false
+      required:
+        - titles
+      additionalProperties: false
+    UserWrappedGameTitleResponseDto_Output:
+      type: object
+      properties:
+        titleShownInGame:
+          type: boolean
+      required:
+        - titleShownInGame
+      additionalProperties: false
+    UserWrappedGameTitleRequestDto:
+      type: object
+      properties:
+        shown:
+          type: boolean
+      required:
+        - shown
+      additionalProperties: false
     UserWrappedShareResponseDto_Output:
       type: object
       properties:
@@ -29980,6 +30188,8 @@ components:
             - everyParty
             - collector
             - wanderer
+        titleShownInGame:
+          type: boolean
         computedAt:
           type: string
           format: date-time
@@ -29995,6 +30205,7 @@ components:
         - style
         - shareToken
         - title
+        - titleShownInGame
         - computedAt
       additionalProperties: false
     UserLootStatsResponseDto_Output:
@@ -33428,10 +33639,10 @@ components:
         features:
           type: array
           items:
-            anyOf:
-              - type: string
-                enum:
-                  - wrapped
+            type: string
+            enum:
+              - wrapped
+              - wrappedTitles
       required:
         - features
       additionalProperties: false

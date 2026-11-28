@@ -181,6 +181,19 @@ export const featureText: Record<
     disableConfirm:
       "Wejście zniknie wszystkim poza administratorami, a udostępnione linki przestaną działać. Zapisane podsumowania i linki zostają i wrócą po włączeniu.",
   },
+  wrappedTitles: {
+    name: "Tytuły Wrapped w grze",
+    description:
+      "Tytuł roku pod nickiem postaci w Margonem, u graczy, którzy włączyli jego pokazywanie we Wrapped.",
+    whenEnabled:
+      "Gracze mogą włączyć pokazywanie tytułu we Wrapped, a dodatek rysuje tytuły przy postaciach.",
+    whenDisabled:
+      "Tytuły w grze widzą tylko administratorzy platformy. Przełącznik we Wrapped jest ukryty.",
+    enableConfirm:
+      "Tytuły pojawią się w grze w ciągu kilku minut u graczy, którzy je włączyli, a przełącznik stanie się widoczny we Wrapped.",
+    disableConfirm:
+      "Tytuły znikną z gry w ciągu kilku minut. Wybory graczy zostają zapisane i wrócą po włączeniu.",
+  },
 };
 
 export const text = {

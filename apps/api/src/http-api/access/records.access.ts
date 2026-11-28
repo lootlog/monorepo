@@ -1,7 +1,9 @@
 import type {
   GuildWrappedResponse,
+  UserWrappedGameTitleResponse,
   UserWrappedResponse,
   UserWrappedShareResponse,
+  WrappedTitlesResponse,
 } from "#src/contracts/loots/wrapped-schemas";
 import type { WrappedStyle } from "@lootlog/schema/wrapped";
 import type { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
@@ -219,6 +221,14 @@ export class RecordsData extends Context.Service<
       caller: AuthenticatedCaller,
       year: number,
     ) => DataEffect<UserWrappedShareResponse>;
+    readonly showUserWrappedTitle: (
+      caller: AuthenticatedCaller,
+      year: number,
+      shown: boolean,
+    ) => DataEffect<UserWrappedGameTitleResponse>;
+    readonly getWrappedTitles: (
+      caller: AuthenticatedCaller,
+    ) => DataEffect<WrappedTitlesResponse>;
     readonly resolveLootItem: (
       caller: AuthorizedGuildCaller,
       query: ResolveLootItemQuery,

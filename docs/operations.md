@@ -146,7 +146,10 @@ Public, unauthenticated endpoints of a feature stay closed to everyone until it
 is on. A switch takes effect on the next request; the Web app picks it up within
 five minutes or on reload. The row keeps who made the last change and when, and
 the switch is not written to `admin_audit_log`. Lootlog Wrapped is the first
-such feature: deploy it switched off and switch it on at launch.
+such feature: deploy it switched off and switch it on at launch. `wrappedTitles`
+shows the titles of the year next to characters in the game; while it is off the
+titles list reads as empty and the Web app hides the switch a player uses to
+show their title, and Game clients pick a change up within five minutes.
 
 A suspended Organization stays in the database but is treated like one the
 bot has left: member access, the Discord bot's slash commands, Organization

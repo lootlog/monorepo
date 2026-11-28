@@ -8,6 +8,7 @@ import { makeUserWrappedCompute } from "#src/wrapped/user-wrapped";
 import { makeUserWrappedOperations } from "#src/wrapped/user-wrapped-operations";
 import { makeWrappedSections } from "#src/wrapped/wrapped-sections";
 import { makeGuildWrapped } from "#src/wrapped/guild-wrapped";
+import { makeWrappedTitles } from "#src/wrapped/wrapped-titles";
 import { PlatformFeaturesData } from "#src/platform-features/platform-features";
 import { platformFeaturesData } from "#src/runtime/features/platform-features";
 import { ApiRuntimeConfig } from "#src/runtime/infrastructure/api-runtime-config";
@@ -177,6 +178,11 @@ export const recordsServicesLive = Layer.effect(
         userLootStats: makeUserLootStats(database),
         requireWrapped: (userId) => features.require("wrapped", userId),
         guildWrapped: makeGuildWrapped(database, redis),
+        wrappedTitles: makeWrappedTitles(database, redis),
+        wrappedTitlesShownTo: (userId) =>
+          Effect.map(features.availableTo(userId), (available) =>
+            available.includes("wrappedTitles"),
+          ),
         userWrapped: makeUserWrappedOperations(
           database,
           makeUserWrappedCompute(database, wrappedSections),

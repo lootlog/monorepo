@@ -36,10 +36,13 @@ import {
 import {
   GuildWrappedPath,
   GuildWrappedResponse,
+  UserWrappedGameTitleRequest,
+  UserWrappedGameTitleResponse,
   UserWrappedPath,
   UserWrappedResponse,
   UserWrappedShareRequest,
   UserWrappedShareResponse,
+  WrappedTitlesResponse,
 } from "./wrapped-schemas.js";
 
 export class LootsGroup extends HttpApiGroup.make("loots").add(
@@ -141,6 +144,33 @@ export class LootsGroup extends HttpApiGroup.make("loots").add(
     .annotate(
       OpenApi.Description,
       "Revokes the share token. A later share issues a new one.",
+    ),
+  HttpApiEndpoint.put(
+    "LootsControllerShowUserWrappedTitle",
+    "/users/@me/wrapped/:year/game-title",
+    {
+      params: UserWrappedPath,
+      payload: UserWrappedGameTitleRequest,
+      success: UserWrappedGameTitleResponse,
+      error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+    },
+  )
+    .middleware(BearerSecurityMiddleware)
+    .annotate(OpenApi.Identifier, "LootsController_showUserWrappedTitle")
+    .annotate(OpenApi.Summary, "Show or hide the title of the year in the game")
+    .annotate(
+      OpenApi.Description,
+      "Chooses whether other Lootlog users see the title of the year of the authenticated user on the characters of Margonem accounts the user proved to play. Hidden until the user turns it on.",
+    ),
+  HttpApiEndpoint.get("LootsControllerGetWrappedTitles", "/wrapped-titles", {
+    success: WrappedTitlesResponse,
+  })
+    .middleware(BearerSecurityMiddleware)
+    .annotate(OpenApi.Identifier, "LootsController_getWrappedTitles")
+    .annotate(OpenApi.Summary, "Get the titles of the year shown in the game")
+    .annotate(
+      OpenApi.Description,
+      "List every Margonem account whose latest proven player chose to show a title of the year, with that title, for any signed-in user; the list names no Lootlog user and is empty while the feature is switched off",
     ),
   HttpApiEndpoint.get(
     "LootsControllerGetGuildWrapped",
