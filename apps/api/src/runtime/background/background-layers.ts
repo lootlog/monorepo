@@ -3,7 +3,8 @@ import { makeNotificationContent } from "#src/notifications/content/notification
 import { HeroSightingResponse } from "#src/contracts/hero-sightings/schemas";
 import { makeGuildKillActivityCleanup } from "#src/kills/guild-kill-activity";
 import { recordMargonemAccountVerification } from "#src/users/margonem-accounts";
-import { Effect, FiberSet, Layer, Schedule, Schema } from "effect";
+import { Effect, FiberSet, Layer, Option, Schedule, Schema } from "effect";
+import { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { RabbitMessaging } from "@lootlog/messaging";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import { makeEventHeroKillProcessor } from "#src/events/kills/event-hero-kill.processor";
@@ -40,6 +41,22 @@ import { MemberServices } from "#src/runtime/features/members";
 import { BingoEvaluator, BingoOutboxes } from "#src/bingo/bingo-data";
 
 const decodeHeroSighting = Schema.decodeUnknownEffect(HeroSightingResponse);
+
+const decodeHeroSpotNotification = Schema.decodeUnknownOption(
+  Schema.Struct({
+    guildId: Schema.NonEmptyString,
+    discordId: Schema.NonEmptyString,
+    notificationId: Schema.NonEmptyString,
+    world: Schema.NonEmptyString,
+    createdAt: Schema.NonEmptyString,
+    npc: Schema.Struct({
+      id: Schema.Finite,
+      name: Schema.NonEmptyString,
+      lvl: Schema.Finite,
+      type: Schema.Literals([NpcTypeEnum.HERO, NpcTypeEnum.EVENT_HERO]),
+    }),
+  }),
+);
 
 export const RabbitConsumers = Layer.effectDiscard(
   Effect.gen(function* () {
@@ -186,21 +203,22 @@ export const RabbitConsumers = Layer.effectDiscard(
         guildIds: data.guildIds,
       }),
     );
-    yield* consume(apiRabbitRoutes.bingoHeroSightingUpdated, (data) =>
-      decodeHeroSighting(data).pipe(
-        Effect.flatMap((sighting) =>
+    yield* consume(apiRabbitRoutes.bingoHeroSpotted, (data) =>
+      Option.match(decodeHeroSpotNotification(data), {
+        onNone: () => Effect.void,
+        onSome: (event) =>
           bingoEvaluator.evaluateHeroSighting({
-            guildId: sighting.guildId,
-            sightingId: sighting.id,
-            world: sighting.world,
-            heroName: sighting.hero.name,
-            heroLvl: sighting.hero.lvl,
-            manual: sighting.manual,
-            detectedById: sighting.detectedBy.memberId,
-            occurredAt: new Date(sighting.firstSeenAt),
+            guildId: event.guildId,
+            notificationId: event.notificationId,
+            world: event.world,
+            npcId: event.npc.id,
+            heroName: event.npc.name,
+            heroLvl: event.npc.lvl,
+            npcType: event.npc.type,
+            discordId: event.discordId,
+            occurredAt: new Date(event.createdAt),
           }),
-        ),
-      ),
+      }),
     );
     yield* consume(apiRabbitRoutes.bingoBattleRecorded, (data) =>
       bingoEvaluator.evaluateBattle(data),

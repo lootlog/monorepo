@@ -8,6 +8,7 @@ import { Capability } from "@lootlog/schema/permissions";
 import { eq, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { makeBingoEvaluator } from "#src/bingo/bingo-evaluator";
+import type { HeroSpotClaimStore } from "#src/bingo/bingo-hero-spot";
 import { makeBingoService } from "#src/bingo/bingo.service";
 import {
   bingoBoardTable,
@@ -219,6 +220,367 @@ describe("bingo world normalization", () => {
           ["board-null", null],
         ]),
       );
+    } finally {
+      await boundary.dispose();
+    }
+  });
+});
+
+const createInMemoryHeroSpotClaim = (): HeroSpotClaimStore => {
+  const claims = new Map<string, string>();
+
+  return {
+    claim: (key, value) =>
+      Effect.sync(() => {
+        const existing = claims.get(key);
+
+        if (existing !== undefined) return existing;
+
+        claims.set(key, value);
+
+        return null;
+      }),
+  };
+};
+
+describe("bingo hero spotting", () => {
+  it("credits only the first finder per organization and allows the next respawn after the cooldown", async () => {
+    const boundary = await createDatabaseBoundary();
+
+    try {
+      const database = boundary.database;
+      const now = new Date("2026-11-27T12:00:00.000Z");
+
+      await boundary.run(
+        database.insert(guildTable).values([
+          {
+            id: "guild-a",
+            name: "Guild A",
+            ownerId: "finder",
+            updatedAt: now,
+          },
+          {
+            id: "guild-b",
+            name: "Guild B",
+            ownerId: "other-guild-finder",
+            updatedAt: now,
+          },
+        ]),
+      );
+
+      const insertedMembers = await boundary.run(
+        database
+          .insert(memberTable)
+          .values([
+            {
+              userId: "finder",
+              guildId: "guild-a",
+              name: "Finder",
+              lastDiscordSyncAt: now,
+              updatedAt: now,
+            },
+            {
+              userId: "helper",
+              guildId: "guild-a",
+              name: "Helper",
+              lastDiscordSyncAt: now,
+              updatedAt: now,
+            },
+            {
+              userId: "other-guild-finder",
+              guildId: "guild-b",
+              name: "OtherFinder",
+              lastDiscordSyncAt: now,
+              updatedAt: now,
+            },
+          ])
+          .returning({
+            id: memberTable.id,
+            userId: memberTable.userId,
+          }),
+      );
+
+      const memberIdByDiscordId = new Map(
+        insertedMembers.map((member) => [member.userId, member.id]),
+      );
+
+      const service = makeBingoService(database, NOOP_PUBLISHER);
+
+      const createHeroBoard = async (guildId: string, ownerId: string) => {
+        const viewer = { discordId: ownerId, permissions: [Capability.ADMIN] };
+
+        const created = await boundary.run(
+          service.createBoard(guildId, viewer, {
+            name: "Hero Hunt",
+            world: "arkantes",
+            size: 3,
+            populateStarterTiles: false,
+            tiles: [
+              {
+                row: 0,
+                col: 0,
+                title: "Find 3 heroes",
+                condition: {
+                  kind: BingoTileConditionKind.HERO_SIGHTING,
+                  targetCount: 3,
+                  includeManual: false,
+                },
+              },
+            ],
+          }),
+        );
+
+        await boundary.run(
+          service.updateBoard(guildId, created.board.id, viewer, {
+            status: BingoBoardStatus.ACTIVE,
+          }),
+        );
+
+        const tileId = created.tiles[0]?.id;
+
+        if (!tileId) throw new Error("Tile was not created");
+
+        return tileId;
+      };
+
+      const guildATileId = await createHeroBoard("guild-a", "finder");
+
+      const guildBTileId = await createHeroBoard(
+        "guild-b",
+        "other-guild-finder",
+      );
+
+      const evaluator = makeBingoEvaluator(database, NOOP_PUBLISHER);
+
+      const spot = (options: {
+        readonly guildId: string;
+        readonly discordId: string;
+        readonly notificationId: string;
+        readonly offsetMs: number;
+      }) =>
+        boundary.run(
+          evaluator.evaluateHeroSighting({
+            guildId: options.guildId,
+            notificationId: options.notificationId,
+            world: "Arkantes",
+            npcId: 500,
+            heroName: "Mroczny Patryk",
+            heroLvl: 35,
+            npcType: NpcTypeEnum.HERO,
+            discordId: options.discordId,
+            occurredAt: new Date(now.getTime() + options.offsetMs),
+          }),
+        );
+
+      const readCounts = async (tileId: string) => {
+        const rows = await boundary.run(
+          database
+            .select({
+              memberId: bingoTileProgressTable.memberId,
+              currentCount: bingoTileProgressTable.currentCount,
+            })
+            .from(bingoTileProgressTable)
+            .where(eq(bingoTileProgressTable.tileId, tileId)),
+        );
+
+        return new Map(rows.map((row) => [row.memberId, row.currentCount]));
+      };
+
+      await spot({
+        guildId: "guild-a",
+        discordId: "finder",
+        notificationId: "notif-1",
+        offsetMs: 60_000,
+      });
+
+      await spot({
+        guildId: "guild-a",
+        discordId: "helper",
+        notificationId: "notif-2",
+        offsetMs: 65_000,
+      });
+
+      await spot({
+        guildId: "guild-a",
+        discordId: "finder",
+        notificationId: "notif-3",
+        offsetMs: 70_000,
+      });
+
+      await spot({
+        guildId: "guild-a",
+        discordId: "finder",
+        notificationId: "notif-1",
+        offsetMs: 60_000,
+      });
+
+      await spot({
+        guildId: "guild-b",
+        discordId: "other-guild-finder",
+        notificationId: "notif-b-1",
+        offsetMs: 65_000,
+      });
+
+      const finderId = memberIdByDiscordId.get("finder")!;
+      const helperId = memberIdByDiscordId.get("helper")!;
+      const otherGuildFinderId = memberIdByDiscordId.get("other-guild-finder")!;
+
+      expect(await readCounts(guildATileId)).toEqual(new Map([[finderId, 1]]));
+      expect(await readCounts(guildBTileId)).toEqual(
+        new Map([[otherGuildFinderId, 1]]),
+      );
+
+      await spot({
+        guildId: "guild-a",
+        discordId: "helper",
+        notificationId: "notif-4",
+        offsetMs: 32 * 60_000,
+      });
+
+      expect(await readCounts(guildATileId)).toEqual(
+        new Map([
+          [finderId, 1],
+          [helperId, 1],
+        ]),
+      );
+    } finally {
+      await boundary.dispose();
+    }
+  });
+
+  it("blocks helpers via claim store even when the first finder already completed the tile", async () => {
+    const boundary = await createDatabaseBoundary();
+
+    try {
+      const database = boundary.database;
+      const now = new Date("2026-11-27T12:00:00.000Z");
+
+      await boundary.run(
+        database.insert(guildTable).values({
+          id: "guild-completed",
+          name: "Guild Completed",
+          ownerId: "finder",
+          updatedAt: now,
+        }),
+      );
+
+      const insertedMembers = await boundary.run(
+        database
+          .insert(memberTable)
+          .values([
+            {
+              userId: "finder",
+              guildId: "guild-completed",
+              name: "Finder",
+              lastDiscordSyncAt: now,
+              updatedAt: now,
+            },
+            {
+              userId: "helper",
+              guildId: "guild-completed",
+              name: "Helper",
+              lastDiscordSyncAt: now,
+              updatedAt: now,
+            },
+          ])
+          .returning({ id: memberTable.id, userId: memberTable.userId }),
+      );
+
+      const finderId = insertedMembers.find(
+        (member) => member.userId === "finder",
+      )!.id;
+
+      const service = makeBingoService(database, NOOP_PUBLISHER);
+      const viewer = { discordId: "finder", permissions: [Capability.ADMIN] };
+
+      const created = await boundary.run(
+        service.createBoard("guild-completed", viewer, {
+          name: "Hero Race",
+          world: "arkantes",
+          size: 3,
+          populateStarterTiles: false,
+          tiles: [
+            {
+              row: 0,
+              col: 0,
+              title: "Find 1 hero",
+              condition: {
+                kind: BingoTileConditionKind.HERO_SIGHTING,
+                targetCount: 1,
+                includeManual: false,
+              },
+            },
+          ],
+        }),
+      );
+
+      await boundary.run(
+        service.updateBoard("guild-completed", created.board.id, viewer, {
+          status: BingoBoardStatus.ACTIVE,
+        }),
+      );
+
+      const tileId = created.tiles[0]!.id;
+
+      const evaluator = makeBingoEvaluator(
+        database,
+        NOOP_PUBLISHER,
+        createInMemoryHeroSpotClaim(),
+      );
+
+      await boundary.run(
+        evaluator.evaluateHeroSighting({
+          guildId: "guild-completed",
+          notificationId: "notif-hero-1",
+          world: "arkantes",
+          npcId: 500,
+          heroName: "Karmazynowy Mściciel",
+          heroLvl: 45,
+          npcType: NpcTypeEnum.HERO,
+          discordId: "finder",
+          occurredAt: new Date(now.getTime() + 60_000),
+        }),
+      );
+
+      await boundary.run(
+        evaluator.evaluateHeroSighting({
+          guildId: "guild-completed",
+          notificationId: "notif-hero-2",
+          world: "arkantes",
+          npcId: 501,
+          heroName: "Mroczny Patryk",
+          heroLvl: 35,
+          npcType: NpcTypeEnum.HERO,
+          discordId: "finder",
+          occurredAt: new Date(now.getTime() + 120_000),
+        }),
+      );
+
+      await boundary.run(
+        evaluator.evaluateHeroSighting({
+          guildId: "guild-completed",
+          notificationId: "notif-hero-2-helper",
+          world: "arkantes",
+          npcId: 501,
+          heroName: "Mroczny Patryk",
+          heroLvl: 35,
+          npcType: NpcTypeEnum.HERO,
+          discordId: "helper",
+          occurredAt: new Date(now.getTime() + 125_000),
+        }),
+      );
+
+      const rows = await boundary.run(
+        database
+          .select({
+            memberId: bingoTileProgressTable.memberId,
+            currentCount: bingoTileProgressTable.currentCount,
+          })
+          .from(bingoTileProgressTable)
+          .where(eq(bingoTileProgressTable.tileId, tileId)),
+      );
+
+      expect(rows).toEqual([{ memberId: finderId, currentCount: 1 }]);
     } finally {
       await boundary.dispose();
     }

@@ -241,14 +241,14 @@ export const matchesKillCondition = (
 export type BingoHeroSightingEvaluationInput = {
   readonly heroName: string;
   readonly heroLvl: number;
-  readonly manual: boolean;
+  readonly manual?: boolean;
 };
 
 export const matchesHeroSightingCondition = (
   condition: BingoHeroSightingCondition,
   input: BingoHeroSightingEvaluationInput,
 ): boolean => {
-  if (input.manual && !condition.includeManual) {
+  if (input.manual === true && !condition.includeManual) {
     return false;
   }
 
@@ -485,7 +485,7 @@ export const BINGO_TILE_PRESETS: readonly BingoTilePreset[] = [
   {
     id: "find-3-heroes",
     title: "Znajdź 3 herosów",
-    description: "Wykryj 3 herosów automatycznie w kliencie gry",
+    description: "Znajdź jako pierwszy 3 herosów w grze",
     condition: {
       kind: BingoTileConditionKind.HERO_SIGHTING,
       targetCount: 3,

@@ -236,7 +236,8 @@ it("does not submit a one-team battle", async () => {
 
 it.each([
   { weight: 9, tracked: false },
-  { weight: 19, tracked: false },
+  { weight: 10, tracked: true },
+  { weight: 19, tracked: true },
   { weight: 20, tracked: true },
   { weight: 29, tracked: true },
   { weight: 85, tracked: true },
