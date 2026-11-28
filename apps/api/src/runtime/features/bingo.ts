@@ -14,6 +14,7 @@ import {
   bingoMilestoneOutboxTable,
 } from "#src/database/drizzle/bingo.schema";
 import { ApiDatabase } from "#src/database/drizzle/database";
+import { ApiRedis } from "#src/runtime/infrastructure/api-redis";
 import { ignorePublicationFailure } from "#src/shared/best-effort-publication";
 import {
   makeOutboxDispatcher,
@@ -24,6 +25,7 @@ export const bingoServicesLive = Layer.unwrap(
   Effect.gen(function* () {
     const database = yield* ApiDatabase;
     const rabbit = yield* RabbitMessaging;
+    const redis = yield* ApiRedis;
 
     const milestones = yield* makeOutboxWorker(
       "Bingo milestone",
@@ -52,7 +54,9 @@ export const bingoServicesLive = Layer.unwrap(
       signalMilestones: milestones.signal,
     };
 
-    const evaluator = makeBingoEvaluator(database, publisher);
+    const evaluator = makeBingoEvaluator(database, publisher, {
+      claim: redis.setNxGet,
+    });
 
     const kills = yield* makeOutboxWorker(
       "Bingo kill",

@@ -127,9 +127,9 @@ export const apiRabbitRoutes = {
     RabbitRoutingKey.NOTIFICATIONS_LOOT_CREATED,
     { failure: "retry" },
   ),
-  bingoHeroSightingUpdated: consumerRoute(
-    "backend-bingo-hero-sighting-updated",
-    RabbitRoutingKey.NOTIFICATIONS_HERO_SIGHTING_UPDATED,
+  bingoHeroSpotted: consumerRoute(
+    "backend-bingo-hero-spotted",
+    RabbitRoutingKey.GUILDS_NOTIFICATIONS_SEND,
     { failure: "retry" },
   ),
   bingoBattleRecorded: consumerRoute(

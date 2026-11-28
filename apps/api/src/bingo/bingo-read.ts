@@ -5,7 +5,7 @@ import {
 } from "@lootlog/domain/access-policy";
 import { calculateMemberBingoScore } from "@lootlog/domain/bingo";
 import { canViewLoot } from "@lootlog/domain/loot-visibility";
-import { canReadHeroSighting } from "@lootlog/domain/npc-permissions";
+import { canReadNpcFeatureSource } from "@lootlog/domain/npc-permissions";
 import { BingoTileConditionKind } from "@lootlog/schema/bingo";
 import type { Capability } from "@lootlog/schema/permissions";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
@@ -85,7 +85,12 @@ const canViewActivitySource = (
       ) ||
       (npcs.length > 0 &&
         npcs.every(
-          ({ lvl }) => lvl !== null && canReadHeroSighting(roles, lvl),
+          ({ lvl }) =>
+            lvl !== null &&
+            canReadNpcFeatureSource(roles, "notifications", {
+              tier: "heroes",
+              npcLevel: lvl,
+            }),
         ))
     );
   }

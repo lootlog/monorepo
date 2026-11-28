@@ -9,10 +9,7 @@ import {
   BingoBoardStatus,
   BingoTileConditionKind,
 } from "@lootlog/schema/bingo";
-import {
-  NpcTypeEnum,
-  type NpcTypeEnum as NpcType,
-} from "@lootlog/schema/npc-type";
+import type { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   bingoBoardTable,
@@ -35,6 +32,13 @@ import { userMargonemAccountTable } from "#src/database/drizzle/user.schema";
 import type { KillInput, KillWrite } from "#src/kills/kill-creation.writes";
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import { Effect } from "effect";
+import {
+  applyHeroSpotToTile,
+  claimFirstHeroSpot,
+  resolveHeroSpotKey,
+  type BingoHeroSightingSignal,
+  type HeroSpotClaimStore,
+} from "./bingo-hero-spot.js";
 import {
   applyBingoTileProgress,
   lockBingoBoardForProgress,
@@ -77,17 +81,6 @@ export type BingoKillSignal = {
   readonly npcType: NpcType;
   readonly npcLvl: number;
   readonly killedAt: Date;
-};
-
-export type BingoHeroSightingSignal = {
-  readonly guildId: string;
-  readonly sightingId: number;
-  readonly world: string;
-  readonly heroName: string;
-  readonly heroLvl: number;
-  readonly manual: boolean;
-  readonly detectedById: number;
-  readonly occurredAt: Date;
 };
 
 export type BingoLootSignal = {
@@ -134,6 +127,7 @@ export const enqueueBingoKill =
 export const makeBingoEvaluator = (
   database: typeof ApiDatabase.Service,
   publisher: BingoPublisher,
+  heroSpotClaim?: HeroSpotClaimStore,
 ) => {
   const findActiveBoards = Effect.fn("bingo.evaluator.findActiveBoards")(
     function* (guildIds: ReadonlyArray<string>, world: string, at: Date) {
@@ -195,6 +189,20 @@ export const makeBingoEvaluator = (
       .limit(1)
       .pipe(Effect.map((rows) => rows[0] ?? null));
 
+  const findActiveMemberByDiscordId = (guildId: string, discordId: string) =>
+    database
+      .select({ id: memberTable.id, name: memberTable.name })
+      .from(memberTable)
+      .where(
+        and(
+          eq(memberTable.guildId, guildId),
+          eq(memberTable.userId, discordId),
+          eq(memberTable.active, true),
+        ),
+      )
+      .limit(1)
+      .pipe(Effect.map((rows) => rows[0] ?? null));
+
   const evaluateKill = Effect.fn("bingo.evaluator.kill")(function* (
     signal: BingoKillSignal,
   ) {
@@ -252,6 +260,9 @@ export const makeBingoEvaluator = (
   const evaluateHeroSighting = Effect.fn("bingo.evaluator.heroSighting")(
     function* (signal: BingoHeroSightingSignal) {
       const world = normalizeSignalWorld(signal.world);
+      const heroKey = resolveHeroSpotKey(signal.heroName);
+
+      if (!heroKey) return;
 
       const boards = yield* findActiveBoards(
         [signal.guildId],
@@ -261,9 +272,21 @@ export const makeBingoEvaluator = (
 
       if (boards.length === 0) return;
 
-      const member = yield* findMember(signal.guildId, signal.detectedById);
+      const member = yield* findActiveMemberByDiscordId(
+        signal.guildId,
+        signal.discordId,
+      );
 
       if (!member) return;
+
+      const claimed = yield* claimFirstHeroSpot(heroSpotClaim, {
+        guildId: signal.guildId,
+        world,
+        heroKey,
+        notificationId: signal.notificationId,
+      });
+
+      if (!claimed) return;
 
       yield* progressBoards(
         boards,
@@ -276,27 +299,17 @@ export const makeBingoEvaluator = (
                 matchesHeroSightingCondition(tile.condition, {
                   heroName: signal.heroName,
                   heroLvl: signal.heroLvl,
-                  manual: signal.manual,
                 }),
             ),
             (tile) =>
-              applyBingoTileProgress(transaction, {
+              applyHeroSpotToTile(transaction, {
                 board,
                 boardTiles: tiles,
                 tile,
-                memberId: member.id,
-                memberName: member.name,
-                sourceKind: BingoTileConditionKind.HERO_SIGHTING,
-                dedupKey: `sighting:${signal.sightingId}`,
-                mode: { kind: "delta", delta: 1 },
-                summary: `Wykryto: ${signal.heroName} (${signal.heroLvl} lvl)`,
-                metadata: {
-                  sightingId: signal.sightingId,
-                  heroName: signal.heroName,
-                  world,
-                  npcs: [{ type: NpcTypeEnum.HERO, lvl: signal.heroLvl }],
-                },
-                occurredAt: signal.occurredAt,
+                member,
+                signal,
+                world,
+                heroKey,
               }),
           ),
       );

@@ -37,6 +37,7 @@ import {
 } from "./battle-submission-ledger";
 
 const TRACKABLE_NPC_TYPES: ReadonlySet<NpcType> = new Set([
+  NpcType.ELITE,
   NpcType.ELITE2,
   NpcType.ELITE3,
   NpcType.HERO,

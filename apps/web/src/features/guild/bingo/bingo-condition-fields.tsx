@@ -287,17 +287,9 @@ export const BingoConditionFields = ({
             />
           </div>
         </div>
-        <div className="flex items-center justify-between gap-3">
-          <Label className="text-sm">
-            {t("bingo.tileEditor.includeManualSightings")}
-          </Label>
-          <Switch
-            checked={condition.includeManual}
-            onCheckedChange={(includeManual) =>
-              onChange({ ...condition, includeManual })
-            }
-          />
-        </div>
+        <p className="text-xs text-muted-foreground">
+          {t("bingo.tileEditor.heroSightingHint")}
+        </p>
       </div>
     );
   }

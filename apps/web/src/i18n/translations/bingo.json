@@ -118,7 +118,7 @@
     "conditionKind": "Typ automatycznego warunku",
     "targetCount": "Wymagana liczba",
     "rarities": "Rzadkość przedmiotu (puste = dowolna)",
-    "npcTypes": "Typ potwora (puste = dowolny)",
+    "npcTypes": "Typ potwora (puste = dowolny z poniższych)",
     "npcNamePattern": "Fragment nazwy NPC (opcjonalnie)",
     "npcNamePlaceholder": "np. Mamlambo",
     "itemNamePattern": "Fragment nazwy przedmiotu (opcjonalnie)",
@@ -127,7 +127,7 @@
     "heroNamePlaceholder": "np. Mroczny Patryk",
     "minLvl": "Min. poziom",
     "maxLvl": "Maks. poziom",
-    "includeManualSightings": "Uwzględniaj ręcznie dodane wykrycia herosów",
+    "heroSightingHint": "Punkt otrzymuje tylko pierwsza osoba z organizacji, która znajdzie herosa i wyśle powiadomienie w grze.",
     "battleMetric": "Sposób liczenia walk",
     "matchmakingOnly": "Tylko Otchłań (matchmaking)",
     "excludeFlee": "Nie zaliczaj ucieczek (i przerywaj serię przy ucieczce)"
