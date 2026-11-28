@@ -196,7 +196,7 @@ export const makeGuildWrapped = (
             ? { name: socialite.name, teammates: socialite.teammates }
             : null,
       },
-      standing: rankOrganization(counts, guildId, capabilities),
+      standing: rankOrganization(counts, guildId),
     };
 
     return payload;

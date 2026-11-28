@@ -1,6 +1,5 @@
 import { groupBy, sumBy } from "es-toolkit";
 import type { GuildWrappedPayload } from "#src/contracts/loots/wrapped-schemas";
-import { readsEveryLoot } from "#src/loots/loot-visibility";
 import {
   killsByMonth,
   mostCommon,
@@ -172,16 +171,10 @@ export const summarizeGuildKillDays = (
 export const rankOrganization = (
   counts: readonly { readonly guildId: string; readonly loots: number }[],
   guildId: string,
-  callerCapabilities: readonly string[],
 ): GuildWrappedPayload["standing"] => {
   const own = counts.find((entry) => entry.guildId === guildId);
 
-  if (
-    !own ||
-    !readsEveryLoot(callerCapabilities) ||
-    counts.length < MIN_RANKED_ORGANIZATIONS
-  )
-    return null;
+  if (!own || counts.length < MIN_RANKED_ORGANIZATIONS) return null;
 
   const rank = counts.filter((entry) => entry.loots > own.loots).length + 1;
 

@@ -52,7 +52,7 @@ export const lootNpcVisibilityOf = (lootId: number | SQLWrapper) =>
     .innerJoin(encodedNpc, eq(encodedNpc.id, encodedLootNpc.npcSnapshotId))
     .where(eq(encodedLootNpc.lootId, lootId))})`;
 
-export const readsEveryLoot = (permissions: readonly string[]) =>
+const readsEveryLoot = (permissions: readonly string[]) =>
   permissions.includes(Capability.OWNER);
 
 export function buildLootNpcVisibilityCondition(
