@@ -2,10 +2,15 @@ import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 
 export const REPLAY_FONT_FAMILY = "Pixelify Sans";
 
+export const REPLAY_COUNTER_FONT_FAMILY = "Silkscreen";
+
+type ReplayFontVariant = "pixel" | "counter";
+
 type PixelTextStyle = {
   readonly size: number;
   readonly color: string;
-  readonly weight?: 500 | 700;
+  readonly weight?: 400 | 500 | 700;
+  readonly family?: ReplayFontVariant;
   readonly align?: CanvasTextAlign;
   readonly baseline?: CanvasTextBaseline;
   readonly outline?: string | null;
@@ -15,18 +20,23 @@ type PixelTextStyle = {
 const setPixelFont = (
   ctx: CanvasRenderingContext2D,
   size: number,
-  weight: 500 | 700 = 700,
+  weight: 400 | 500 | 700 = 700,
+  family: ReplayFontVariant = "pixel",
 ) => {
-  ctx.font = `${weight} ${size}px "${REPLAY_FONT_FAMILY}", "Trebuchet MS", sans-serif`;
+  ctx.font =
+    family === "counter"
+      ? `${weight} ${size}px "${REPLAY_COUNTER_FONT_FAMILY}", ui-monospace, monospace`
+      : `${weight} ${size}px "${REPLAY_FONT_FAMILY}", "Trebuchet MS", sans-serif`;
 };
 
 export const measurePixelText = (
   ctx: CanvasRenderingContext2D,
   text: string,
   size: number,
-  weight: 500 | 700 = 700,
+  weight: 400 | 500 | 700 = 700,
+  family: ReplayFontVariant = "pixel",
 ) => {
-  setPixelFont(ctx, size, weight);
+  setPixelFont(ctx, size, weight, family);
 
   return ctx.measureText(text).width;
 };
@@ -38,7 +48,7 @@ export const drawPixelText = (
   y: number,
   style: PixelTextStyle,
 ) => {
-  setPixelFont(ctx, style.size, style.weight);
+  setPixelFont(ctx, style.size, style.weight, style.family);
   ctx.textAlign = style.align ?? "left";
   ctx.textBaseline = style.baseline ?? "alphabetic";
 

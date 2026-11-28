@@ -1,5 +1,6 @@
 import "@fontsource/pixelify-sans/500.css";
 import "@fontsource/pixelify-sans/700.css";
+import "@fontsource/silkscreen/400.css";
 import type { ReplayParticipant } from "@lootlog/battle-processor/replay-timeline";
 import {
   MARGONEM_CDN_BATTLEGROUNDS_URL,
@@ -10,7 +11,10 @@ import type {
   ReplayLoadedSprite,
   ReplaySpriteMap,
 } from "./replay-canvas-types";
-import { REPLAY_FONT_FAMILY } from "./replay-pixel-text";
+import {
+  REPLAY_COUNTER_FONT_FAMILY,
+  REPLAY_FONT_FAMILY,
+} from "./replay-pixel-text";
 
 const SAFE_BATTLEGROUND_FILE = /^[a-z0-9_-]+\.(?:jpe?g|png|webp)$/iu;
 
@@ -180,13 +184,16 @@ const loadSprites = async (
 };
 
 const loadFonts = () =>
-  Promise.all(
-    ["500", "700"].map((weight) =>
+  Promise.all([
+    ...["500", "700"].map((weight) =>
       document.fonts
         .load(`${weight} 16px "${REPLAY_FONT_FAMILY}"`, "Ąą0")
         .catch(() => []),
     ),
-  );
+    document.fonts
+      .load(`400 16px "${REPLAY_COUNTER_FONT_FAMILY}"`, "TURA 0123456789/")
+      .catch(() => []),
+  ]);
 
 export const loadReplayAssets = async (
   participants: readonly ReplayParticipant[],
