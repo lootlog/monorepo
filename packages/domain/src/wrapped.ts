@@ -1,55 +1,79 @@
-import { maxBy, sum } from "es-toolkit";
-
-const WRAPPED_ARCHETYPES = [
-  "legendMagnet",
-  "unlucky",
-  "pvpTerror",
-  "nightHunter",
-  "partySoul",
-  "workhorse",
-  "collector",
-  "wanderer",
-] as const;
-
-export type WrappedArchetype = (typeof WRAPPED_ARCHETYPES)[number];
+import { maxBy, sum, sumBy } from "es-toolkit";
 
 const WRAPPED_DAY_PARTS = ["night", "morning", "day", "evening"] as const;
 
 export type WrappedDayPart = (typeof WRAPPED_DAY_PARTS)[number];
 
-export type WrappedArchetypeStats = {
-  readonly loots: { readonly total: number; readonly legends: number };
-  readonly kills: {
-    readonly total: number;
-    readonly unluckiestNpc: { readonly kills: number } | null;
+export type WrappedTitleFamily =
+  | "luck"
+  | "badLuck"
+  | "grind"
+  | "people"
+  | "pvp"
+  | "online"
+  | "loot"
+  | "free";
+
+type Counted<Key extends string> = { readonly [K in Key]: number };
+
+export type WrappedTitleStats = {
+  readonly loots: Counted<
+    "total" | "heroic" | "legends" | "legendsCaught" | "legendsToOthers"
+  > & {
+    readonly bestDay: Counted<"legends"> | null;
+    readonly luckyWeekday: Counted<"legends"> | null;
+    readonly luckyHour: Counted<"hour" | "legends"> | null;
+    readonly longestDrought: Counted<"days"> | null;
+    readonly luckyNpc: Counted<"legends"> | null;
+    readonly topTaker: Counted<"legends"> | null;
   };
-  readonly people: { readonly distinct: number };
-  readonly pvp: {
-    readonly battles: number;
-    readonly wins: number;
-    readonly losses: number;
-  } | null;
-  readonly online: {
-    readonly minutes: number;
-    readonly minutesByHour: readonly number[];
-  } | null;
+  readonly kills: Counted<
+    "total" | "distinctNpcs" | "longestMarathonHours" | "longestDayStreak"
+  > & {
+    readonly byType: ReadonlyArray<
+      { readonly type: string } & Counted<"kills">
+    >;
+    readonly months: ReadonlyArray<Counted<"month" | "kills">>;
+    readonly recordHour: Counted<"kills"> | null;
+    readonly unluckiestNpc: Counted<"kills"> | null;
+    readonly characters: ReadonlyArray<
+      { readonly world: string } & Counted<"kills">
+    >;
+  };
+  readonly people: Counted<"distinct"> & {
+    readonly crew: ReadonlyArray<Counted<"loots">>;
+  };
+  readonly pvp:
+    | (Counted<
+        | "battles"
+        | "wins"
+        | "losses"
+        | "longestWinStreak"
+        | "damageDealt"
+        | "evasions"
+        | "blocks"
+      > & {
+        readonly nemesis: Counted<"losses"> | null;
+        readonly favouriteVictim: Counted<"wins"> | null;
+        readonly giantSlain: Counted<"levelGap"> | null;
+        readonly legendaryBonuses: ReadonlyArray<
+          { readonly bonus: string } & Counted<"count">
+        >;
+      })
+    | null;
+  readonly online:
+    | (Counted<
+        "minutes" | "activeDays" | "longestDayStreak" | "longestSessionMinutes"
+      > & {
+        readonly minutesByHour: readonly number[];
+        readonly minutesByWeekday: readonly number[];
+      })
+    | null;
 };
 
-const LEGEND_MAGNET_LEGENDS = 10;
+type Pvp = NonNullable<WrappedTitleStats["pvp"]>;
 
-const UNLUCKY_KILLS_WITHOUT_LEGEND = 250;
-
-const PVP_TERROR_BATTLES = 100;
-
-const NIGHT_HUNTER_MINUTES = 100 * 60;
-
-const NIGHT_HUNTER_SHARE = 0.4;
-
-const PARTY_SOUL_PEOPLE = 100;
-
-const WORKHORSE_KILLS = 5000;
-
-const COLLECTOR_LOOTS = 500;
+type Online = NonNullable<WrappedTitleStats["online"]>;
 
 const dayPartOfHour = (hour: number): WrappedDayPart => {
   if (hour >= 22 || hour < 5) return "night";
@@ -84,32 +108,256 @@ export const pickWrappedDayPart = (
   return busiest !== undefined && minutes[busiest] > 0 ? busiest : null;
 };
 
-const isPvpTerror = (pvp: WrappedArchetypeStats["pvp"]) =>
-  pvp !== null &&
-  pvp.battles >= PVP_TERROR_BATTLES &&
-  pvp.wins * 2 >= pvp.losses * 3;
+const share = (part: number, whole: number) => (whole > 0 ? part / whole : 0);
 
-const isNightHunter = (online: WrappedArchetypeStats["online"]) =>
-  online !== null &&
-  online.minutes >= NIGHT_HUNTER_MINUTES &&
-  wrappedMinutesByDayPart(online.minutesByHour).night >=
-    sum(online.minutesByHour) * NIGHT_HUNTER_SHARE;
+const killsOfType = ({ kills }: WrappedTitleStats, type: string) =>
+  kills.byType.find((entry) => entry.type === type)?.kills ?? 0;
 
-export const pickWrappedArchetype = (
-  stats: WrappedArchetypeStats,
-): WrappedArchetype => {
-  const candidates: ReadonlyArray<readonly [WrappedArchetype, boolean]> = [
-    ["legendMagnet", stats.loots.legends >= LEGEND_MAGNET_LEGENDS],
-    [
-      "unlucky",
-      (stats.kills.unluckiestNpc?.kills ?? 0) >= UNLUCKY_KILLS_WITHOUT_LEGEND,
-    ],
-    ["pvpTerror", isPvpTerror(stats.pvp)],
-    ["nightHunter", isNightHunter(stats.online)],
-    ["partySoul", stats.people.distinct >= PARTY_SOUL_PEOPLE],
-    ["workhorse", stats.kills.total >= WORKHORSE_KILLS],
-    ["collector", stats.loots.total >= COLLECTOR_LOOTS],
-  ];
+const activeCharacters = ({ kills }: WrappedTitleStats) =>
+  kills.characters.filter((character) => character.kills > 0);
 
-  return candidates.find(([, matches]) => matches)?.[0] ?? "wanderer";
-};
+const busiestKillMonth = ({ kills }: WrappedTitleStats) =>
+  maxBy(kills.months, (month) => month.kills);
+
+const WEEKEND = [4, 5, 6];
+
+const SETTLED_ONLINE_MINUTES = 50 * 60;
+
+const SETTLED_ONLINE_DAYS = 30;
+
+const dailyMinutes = (online: Online) =>
+  online.activeDays >= SETTLED_ONLINE_DAYS
+    ? online.minutes / online.activeDays
+    : 0;
+
+const onlineShare = (
+  online: Online | null,
+  minutes: (online: Online) => number,
+) =>
+  online !== null && online.minutes >= SETTLED_ONLINE_MINUTES
+    ? share(minutes(online), sum(online.minutesByHour))
+    : 0;
+
+const nightShare = (online: Online | null) =>
+  onlineShare(
+    online,
+    (settled) => wrappedMinutesByDayPart(settled.minutesByHour).night,
+  );
+
+const dawnShare = (online: Online | null) =>
+  onlineShare(online, (settled) => sum(settled.minutesByHour.slice(5, 9)));
+
+const weekendShare = (online: Online | null) =>
+  online !== null && online.minutes >= SETTLED_ONLINE_MINUTES
+    ? share(
+        sumBy(WEEKEND, (weekday) => online.minutesByWeekday[weekday] ?? 0),
+        sum(online.minutesByWeekday),
+      )
+    : 0;
+
+const bonusCount = (pvp: Pvp | null, bonus: string) =>
+  pvp?.legendaryBonuses.find((entry) => entry.bonus === bonus)?.count ?? 0;
+
+const decided = (pvp: Pvp) => pvp.wins + pvp.losses;
+
+type TitleRule = readonly [
+  family: WrappedTitleFamily,
+  earned: (stats: WrappedTitleStats) => boolean,
+];
+
+const WRAPPED_TITLE_RULES = {
+  uniqueCollector: [
+    "loot",
+    ({ loots }) => loots.legends === 0 && loots.total >= 100,
+  ],
+  loneWolf: [
+    "people",
+    ({ loots, people }) => loots.total >= 50 && people.distinct <= 10,
+  ],
+  almostLegend: [
+    "badLuck",
+    ({ loots }) => loots.heroic >= 300 && loots.legends <= 3,
+  ],
+  privateSponsor: [
+    "badLuck",
+    ({ loots }) =>
+      (loots.topTaker?.legends ?? 0) >= 8 &&
+      share(loots.topTaker?.legends ?? 0, loots.legendsToOthers) >= 0.2,
+  ],
+  afterMidnight: [
+    "luck",
+    ({ loots }) =>
+      loots.legends >= 10 &&
+      (loots.luckyHour?.legends ?? 0) >= 3 &&
+      (loots.luckyHour?.hour ?? 12) < 5,
+  ],
+  closedCircle: [
+    "people",
+    ({ loots, people }) => loots.total >= 300 && people.distinct <= 40,
+  ],
+  sponsor: [
+    "badLuck",
+    ({ loots }) =>
+      loots.legends >= 40 && share(loots.legendsToOthers, loots.legends) >= 0.9,
+  ],
+  balanced: [
+    "pvp",
+    ({ pvp }) =>
+      !!pvp &&
+      decided(pvp) >= 300 &&
+      Math.abs(pvp.wins - pvp.losses) <= decided(pvp) * 0.01,
+  ],
+  legendVault: ["luck", ({ loots }) => loots.legendsCaught >= 150],
+  oneSitting: [
+    "online",
+    ({ online }) => (online?.longestSessionMinutes ?? 0) >= 18 * 60,
+  ],
+  resident: ["online", ({ online }) => !!online && dailyMinutes(online) >= 480],
+  stickyFingers: [
+    "luck",
+    ({ loots }) =>
+      loots.legends >= 20 && share(loots.legendsCaught, loots.legends) >= 0.45,
+  ],
+  inseparable: [
+    "people",
+    ({ loots, people }) =>
+      loots.total >= 200 &&
+      people.distinct >= 2 &&
+      share(people.crew[0]?.loots ?? 0, loots.total) >= 0.6,
+  ],
+  globetrotter: [
+    "grind",
+    (stats) =>
+      new Set(activeCharacters(stats).map((character) => character.world))
+        .size >= 5,
+  ],
+  witness: [
+    "badLuck",
+    ({ loots }) =>
+      loots.legends >= 5 &&
+      loots.legendsCaught === 0 &&
+      share(loots.legendsToOthers, loots.legends) >= 0.8,
+  ],
+  earlyBird: ["online", ({ online }) => dawnShare(online) >= 0.3],
+  punchingBag: [
+    "pvp",
+    ({ pvp }) => !!pvp && pvp.battles >= 100 && pvp.losses >= pvp.wins * 1.5,
+  ],
+  pvpTerror: [
+    "pvp",
+    ({ pvp }) => !!pvp && pvp.battles >= 300 && pvp.wins >= pvp.losses * 3,
+  ],
+  untouchable: [
+    "pvp",
+    ({ pvp }) =>
+      !!pvp && pvp.battles >= 300 && pvp.evasions >= pvp.battles * 3.2,
+  ],
+  regular: [
+    "luck",
+    ({ loots }) =>
+      loots.legends >= 15 &&
+      share(loots.luckyNpc?.legends ?? 0, loots.legends) >= 0.5,
+  ],
+  unstoppable: ["pvp", ({ pvp }) => (pvp?.longestWinStreak ?? 0) >= 60],
+  shieldWall: [
+    "pvp",
+    ({ pvp }) => !!pvp && pvp.battles >= 300 && pvp.blocks >= pvp.battles * 5,
+  ],
+  nineLives: ["pvp", ({ pvp }) => bonusCount(pvp, "lastheal") >= 1500],
+  oneLegend: ["luck", ({ loots }) => loots.legends === 1],
+  weekendShift: ["online", ({ online }) => weekendShare(online) >= 0.6],
+  nightmare: ["pvp", ({ pvp }) => (pvp?.favouriteVictim?.wins ?? 0) >= 80],
+  favouriteTarget: ["pvp", ({ pvp }) => (pvp?.nemesis?.losses ?? 0) >= 70],
+  calendarChosen: [
+    "luck",
+    ({ loots }) =>
+      loots.legends >= 15 &&
+      share(loots.luckyWeekday?.legends ?? 0, loots.legends) >= 0.35,
+  ],
+  drought: ["badLuck", ({ loots }) => (loots.longestDrought?.days ?? 0) >= 120],
+  artillery: ["pvp", ({ pvp }) => (pvp?.damageDealt ?? 0) >= 500_000_000],
+  mower: ["grind", ({ kills }) => (kills.recordHour?.kills ?? 0) >= 120],
+  giantSlayer: ["pvp", ({ pvp }) => (pvp?.giantSlain?.levelGap ?? 0) >= 190],
+  nightShift: ["online", ({ online }) => nightShare(online) >= 0.4],
+  brawler: ["pvp", ({ pvp }) => (pvp?.battles ?? 0) >= 3500],
+  attendance: ["online", ({ online }) => (online?.longestDayStreak ?? 0) >= 75],
+  oneManArmy: ["grind", (stats) => activeCharacters(stats).length >= 22],
+  marathon: ["grind", ({ kills }) => kills.longestMarathonHours >= 20],
+  thirdDegree: ["grind", (stats) => killsOfType(stats, "ELITE3") >= 250],
+  bestiary: ["grind", ({ kills }) => kills.distinctNpcs >= 140],
+  volunteer: [
+    "badLuck",
+    ({ loots, kills }) => loots.legends === 0 && kills.total >= 500,
+  ],
+  strawFire: [
+    "free",
+    (stats) => {
+      const busiest = busiestKillMonth(stats);
+
+      return (
+        busiest !== undefined &&
+        stats.kills.total >= 200 &&
+        busiest.month <= 10 &&
+        share(busiest.kills, stats.kills.total) >= 0.75
+      );
+    },
+  ],
+  harvester: ["grind", ({ kills }) => kills.total >= 14_000],
+  heroicWardrobe: ["loot", ({ loots }) => loots.heroic >= 15_000],
+  titanTerror: ["grind", (stats) => killsOfType(stats, "TITAN") >= 200],
+  secondJob: [
+    "online",
+    ({ online }) => !!online && dailyMinutes(online) >= 300,
+  ],
+  seasonalHunter: ["grind", (stats) => killsOfType(stats, "EVENT_HERO") >= 200],
+  noDayOff: ["grind", ({ kills }) => kills.longestDayStreak >= 80],
+  everybodyKnows: ["people", ({ people }) => people.distinct >= 1300],
+  noWitnesses: [
+    "free",
+    ({ loots, kills }) => loots.total === 0 && kills.total >= 100,
+  ],
+  sisyphus: [
+    "badLuck",
+    ({ kills }) => (kills.unluckiestNpc?.kills ?? 0) >= 900,
+  ],
+  colossusBane: ["grind", (stats) => killsOfType(stats, "COLOSSUS") >= 1100],
+  dayOfGlory: ["luck", ({ loots }) => (loots.bestDay?.legends ?? 0) >= 10],
+  heroShadow: ["grind", (stats) => killsOfType(stats, "HERO") >= 380],
+  legendMagnet: ["luck", ({ loots }) => loots.legendsCaught >= 45],
+  passingThrough: [
+    "free",
+    ({ loots, kills }) => loots.total < 30 && kills.total < 100,
+  ],
+  onHolidays: [
+    "free",
+    ({ loots, kills }) => loots.total < 150 && kills.total < 300,
+  ],
+  slowLearner: [
+    "pvp",
+    ({ pvp }) => !!pvp && pvp.battles >= 50 && pvp.losses > pvp.wins,
+  ],
+  longFast: ["badLuck", ({ loots }) => (loots.longestDrought?.days ?? 0) >= 50],
+  troubleSeeker: ["pvp", ({ pvp }) => (pvp?.battles ?? 0) >= 1000],
+  fullWardrobe: ["grind", (stats) => activeCharacters(stats).length >= 10],
+  unlucky: ["badLuck", ({ kills }) => (kills.unluckiestNpc?.kills ?? 0) >= 400],
+  workhorse: ["grind", ({ kills }) => kills.total >= 4500],
+  partySoul: ["people", ({ people }) => people.distinct >= 600],
+  curiousOfWorld: ["grind", ({ kills }) => kills.distinctNpcs >= 75],
+  likeClockwork: ["grind", ({ kills }) => kills.longestDayStreak >= 30],
+  oneMoreRound: ["grind", ({ kills }) => kills.longestMarathonHours >= 13],
+  everyParty: ["people", ({ people }) => people.distinct >= 300],
+  collector: ["loot", ({ loots }) => loots.total >= 800],
+  wanderer: ["free", () => true],
+} as const satisfies Record<string, TitleRule>;
+
+export type WrappedTitle = keyof typeof WRAPPED_TITLE_RULES;
+
+const titles = Object.keys(WRAPPED_TITLE_RULES).filter(
+  (title): title is WrappedTitle => title in WRAPPED_TITLE_RULES,
+);
+
+export const wrappedTitleFamily = (title: WrappedTitle): WrappedTitleFamily =>
+  WRAPPED_TITLE_RULES[title][0];
+
+export const pickWrappedTitle = (stats: WrappedTitleStats): WrappedTitle =>
+  titles.find((title) => WRAPPED_TITLE_RULES[title][1](stats)) ?? "wanderer";

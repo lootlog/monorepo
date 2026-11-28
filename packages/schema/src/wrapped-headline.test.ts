@@ -21,13 +21,13 @@ describe("wrappedHeadlineFigures", () => {
   it("fills in with kills when PvP or presence was not tracked", () => {
     expect(
       wrappedHeadlineFigures({ ...year, pvp: null }).map(({ label }) => label),
-    ).toEqual(["Łupy", "Legendy", "Godziny", "Zabicia"]);
+    ).toEqual(["Łupy", "Legendy", "Godziny", "Bicia"]);
     expect(
       wrappedHeadlineFigures({ ...year, pvp: null, online: null }),
     ).toEqual([
       { label: "Łupy", value: "12 843" },
       { label: "Legendy", value: "37" },
-      { label: "Zabicia", value: "284 519" },
+      { label: "Bicia", value: "284 519" },
     ]);
   });
 });

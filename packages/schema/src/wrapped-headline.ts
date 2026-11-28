@@ -41,5 +41,5 @@ export const wrappedHeadlineFigures = (
           },
         ]
       : []),
-    { label: "Zabicia", value: formatWrappedCount(source.kills.total) },
+    { label: "Bicia", value: formatWrappedCount(source.kills.total) },
   ].slice(0, HEADLINE_FIGURE_LIMIT);

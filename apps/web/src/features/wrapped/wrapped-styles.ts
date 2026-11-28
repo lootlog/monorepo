@@ -1,4 +1,3 @@
-import type { WrappedArchetype } from "@lootlog/domain/wrapped";
 import type { WrappedStyle } from "@lootlog/schema/wrapped";
 
 export const WRAPPED_STYLE_SWATCH: Record<WrappedStyle, string> = {
@@ -15,17 +14,6 @@ export const WRAPPED_STYLE_SWATCH: Record<WrappedStyle, string> = {
     "radial-gradient(70% 50% at 20% 15%,#1fe0a8,transparent),radial-gradient(70% 50% at 80% 90%,#ff5fb0,transparent),radial-gradient(80% 60% at 70% 40%,#6a5cff,transparent),#050814",
   circle:
     "radial-gradient(circle,transparent 0 24%,#6ef3ff 24% 27%,transparent 27% 38%,#b06bff 38% 41%,transparent 41% 52%,#6ef3ff 52% 54%,transparent 54%),radial-gradient(circle,#2a1458,#0a0714 75%)",
-};
-
-export const WRAPPED_ARCHETYPE_STYLE: Record<WrappedArchetype, WrappedStyle> = {
-  legendMagnet: "forge",
-  unlucky: "casino",
-  pvpTerror: "poster",
-  nightHunter: "stars",
-  partySoul: "glass",
-  workhorse: "item",
-  collector: "card",
-  wanderer: "circle",
 };
 
 const POSTER_PALETTE = [

@@ -1,95 +1,140 @@
 import { describe, expect, it } from "bun:test";
 import {
-  pickWrappedArchetype,
   pickWrappedDayPart,
-  type WrappedArchetypeStats,
+  pickWrappedTitle,
+  type WrappedTitleStats,
 } from "./wrapped.js";
 
 const hours = (minutes: Record<number, number>) =>
   Array.from({ length: 24 }, (_, hour) => minutes[hour] ?? 0);
 
-const quietYear: WrappedArchetypeStats = {
-  loots: { total: 40, legends: 0 },
-  kills: { total: 300, unluckiestNpc: { kills: 30 } },
-  people: { distinct: 12 },
+const months = (kills: Record<number, number>) =>
+  Array.from({ length: 12 }, (_, index) => ({
+    month: index + 1,
+    kills: kills[index + 1] ?? 0,
+  }));
+
+const steadyYear: WrappedTitleStats = {
+  loots: {
+    total: 400,
+    heroic: 200,
+    legends: 12,
+    legendsCaught: 3,
+    legendsToOthers: 6,
+    bestDay: { legends: 2 },
+    luckyWeekday: { legends: 3 },
+    luckyHour: { hour: 20, legends: 2 },
+    longestDrought: { days: 20 },
+    luckyNpc: { legends: 3 },
+    topTaker: { legends: 2 },
+  },
+  kills: {
+    total: 600,
+    distinctNpcs: 30,
+    longestMarathonHours: 5,
+    longestDayStreak: 8,
+    byType: [{ type: "ELITE2", kills: 600 }],
+    months: months({ 6: 100, 7: 100, 8: 100, 9: 100, 10: 100, 11: 100 }),
+    recordHour: { kills: 20 },
+    unluckiestNpc: { kills: 80 },
+    characters: [{ world: "gordion", kills: 600 }],
+  },
+  people: { distinct: 120, crew: [{ loots: 90 }] },
   pvp: null,
   online: null,
 };
 
-const everythingAtOnce: WrappedArchetypeStats = {
-  loots: { total: 900, legends: 14 },
-  kills: { total: 9000, unluckiestNpc: { kills: 400 } },
-  people: { distinct: 150 },
-  pvp: { battles: 300, wins: 240, losses: 60 },
-  online: { minutes: 30_000, minutesByHour: hours({ 23: 20_000, 14: 10_000 }) },
-};
+const fighter = (
+  pvp: Partial<NonNullable<WrappedTitleStats["pvp"]>>,
+): WrappedTitleStats => ({
+  ...steadyYear,
+  pvp: {
+    battles: 400,
+    wins: 200,
+    losses: 180,
+    longestWinStreak: 6,
+    damageDealt: 1_000_000,
+    evasions: 100,
+    blocks: 100,
+    nemesis: null,
+    favouriteVictim: null,
+    giantSlain: null,
+    legendaryBonuses: [],
+    ...pvp,
+  },
+});
 
-describe("pickWrappedArchetype", () => {
-  it("falls back to the wanderer when no threshold is reached", () => {
-    expect(pickWrappedArchetype(quietYear)).toBe("wanderer");
+const online = (
+  minutesByHour: readonly number[],
+): NonNullable<WrappedTitleStats["online"]> => ({
+  minutes: minutesByHour.reduce((total, minutes) => total + minutes, 0),
+  activeDays: 60,
+  longestDayStreak: 10,
+  longestSessionMinutes: 240,
+  minutesByHour,
+  minutesByWeekday: [100, 100, 100, 100, 100, 100, 100],
+});
+
+describe("pickWrappedTitle", () => {
+  it("leaves an unremarkable year with the free-spirit title", () => {
+    expect(pickWrappedTitle(steadyYear)).toBe("wanderer");
   });
 
-  it("puts legends before every other title a player also earned", () => {
-    expect(pickWrappedArchetype(everythingAtOnce)).toBe("legendMagnet");
+  it("prefers the rarest title among those a player earned", () => {
+    const everyLegendToOthers = {
+      ...steadyYear,
+      loots: {
+        ...steadyYear.loots,
+        total: 2000,
+        legends: 50,
+        legendsCaught: 0,
+        legendsToOthers: 48,
+      },
+      kills: { ...steadyYear.kills, total: 6000 },
+    };
+
+    expect(pickWrappedTitle(everyLegendToOthers)).toBe("sponsor");
   });
 
-  it("walks the remaining titles in a fixed order as earlier ones stop applying", () => {
-    const withoutLegends = {
-      ...everythingAtOnce,
-      loots: { total: 900, legends: 2 },
-    };
-
-    const withoutBadLuck = {
-      ...withoutLegends,
-      kills: { total: 9000, unluckiestNpc: null },
-    };
-
-    const withoutPvp = { ...withoutBadLuck, pvp: null };
-    const withoutNights = { ...withoutPvp, online: null };
-    const withoutPeople = { ...withoutNights, people: { distinct: 20 } };
-
-    const withoutKills = {
-      ...withoutPeople,
-      kills: { total: 800, unluckiestNpc: null },
-    };
-
-    expect(
-      [
-        withoutLegends,
-        withoutBadLuck,
-        withoutPvp,
-        withoutNights,
-        withoutPeople,
-        withoutKills,
-      ].map(pickWrappedArchetype),
-    ).toEqual([
-      "unlucky",
+  it("tells a dominant fighter from one who mostly loses", () => {
+    expect(pickWrappedTitle(fighter({ wins: 320, losses: 70 }))).toBe(
       "pvpTerror",
-      "nightHunter",
-      "partySoul",
-      "workhorse",
-      "collector",
-    ]);
+    );
+
+    expect(pickWrappedTitle(fighter({ wins: 120, losses: 270 }))).toBe(
+      "punchingBag",
+    );
   });
 
-  it("does not call a losing fighter a PvP terror", () => {
+  it("calls a single burst of activity a straw fire only once the player went quiet", () => {
+    const burstIn = (month: number) => ({
+      ...steadyYear,
+      kills: { ...steadyYear.kills, months: months({ [month]: 550, 6: 50 }) },
+    });
+
+    expect(pickWrappedTitle(burstIn(8))).toBe("strawFire");
+    expect(pickWrappedTitle(burstIn(12))).toBe("wanderer");
+  });
+
+  it("needs most of the time at night for the night shift, not just long hours", () => {
     expect(
-      pickWrappedArchetype({
-        ...quietYear,
-        pvp: { battles: 400, wins: 150, losses: 250 },
+      pickWrappedTitle({
+        ...steadyYear,
+        online: online(hours({ 23: 3000, 1: 2000, 14: 3000 })),
+      }),
+    ).toBe("nightShift");
+
+    expect(
+      pickWrappedTitle({
+        ...steadyYear,
+        online: online(hours({ 13: 7000, 23: 1000 })),
       }),
     ).toBe("wanderer");
   });
 
-  it("needs most of the time at night for the night hunter, not just long hours", () => {
+  it("does not judge the rhythm of a player with only a few recorded hours", () => {
     expect(
-      pickWrappedArchetype({
-        ...quietYear,
-        online: {
-          minutes: 30_000,
-          minutesByHour: hours({ 13: 25_000, 23: 5000 }),
-        },
-      }),
+      pickWrappedTitle({ ...steadyYear, online: online(hours({ 23: 600 })) }),
     ).toBe("wanderer");
   });
 });

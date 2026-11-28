@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import i18n, { loadWrappedTranslations } from "@/i18n/config";
 import { partialYearStartMonth } from "./wrapped-format";
-import { buildWrappedSlides, type WrappedStats } from "./wrapped-slides";
+import { buildWrappedSlides } from "./wrapped-slides";
+import type { WrappedStats } from "./wrapped-title";
 
 const emptyYear: WrappedStats = {
   year: 2026,

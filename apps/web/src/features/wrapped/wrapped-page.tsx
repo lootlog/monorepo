@@ -1,5 +1,4 @@
 import { useLootsControllerGetUserWrapped } from "@lootlog/client/main";
-import { pickWrappedArchetype } from "@lootlog/domain/wrapped";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,7 +9,7 @@ import { buildWrappedSlides } from "./wrapped-slides";
 import { WrappedStatus } from "./wrapped-status";
 import { WrappedStory } from "./wrapped-story";
 import type { WrappedStyle } from "@lootlog/schema/wrapped";
-import { WRAPPED_ARCHETYPE_STYLE } from "./wrapped-styles";
+import { wrappedTitleStyle } from "./wrapped-title";
 import { WRAPPED_YEAR } from "./wrapped-year";
 
 const WRAPPED_STALE_MS = 5 * 60_000;
@@ -72,10 +71,7 @@ export const WrappedPage = () => {
     );
   }
 
-  const style =
-    pickedStyle ??
-    wrapped.style ??
-    WRAPPED_ARCHETYPE_STYLE[pickWrappedArchetype(wrapped)];
+  const style = pickedStyle ?? wrapped.style ?? wrappedTitleStyle(wrapped);
 
   return (
     <WrappedStory

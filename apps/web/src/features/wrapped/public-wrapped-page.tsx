@@ -1,12 +1,11 @@
 import { usePublicWrappedControllerGetSharedWrapped } from "@lootlog/client/main";
-import { pickWrappedArchetype } from "@lootlog/domain/wrapped";
 import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { getRouteErrorStatus } from "@/lib/router/route-errors";
 import { buildWrappedSlides } from "./wrapped-slides";
 import { WrappedStatus } from "./wrapped-status";
 import { WrappedStory } from "./wrapped-story";
-import { WRAPPED_ARCHETYPE_STYLE } from "./wrapped-styles";
+import { wrappedTitleStyle } from "./wrapped-title";
 
 const WRAPPED_STALE_MS = 5 * 60_000;
 
@@ -65,10 +64,7 @@ export const PublicWrappedPage = () => {
   return (
     <WrappedStory
       slides={[firstSlide, ...otherSlides]}
-      style={
-        query.data.style ??
-        WRAPPED_ARCHETYPE_STYLE[pickWrappedArchetype(query.data)]
-      }
+      style={query.data.style ?? wrappedTitleStyle(query.data)}
       year={query.data.year}
       close={
         <a href="/" className="pill" aria-label={t("wrapped.controls.close")}>
