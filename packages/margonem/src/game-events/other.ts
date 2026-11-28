@@ -4,9 +4,13 @@ type OtherMovement = {
   dir: number;
 };
 
-type OtherDelete = {
-  del: number;
-};
+export type OtherDelete =
+  | {
+      action: "REMOVE";
+    }
+  | {
+      del: number;
+    };
 
 export type OtherCreate = {
   action: "CREATE";

@@ -714,4 +714,28 @@ describe("useOtherCatchingGuildGlow", () => {
 
     expect(drawnGlows().size).toBe(0);
   });
+
+  it("removes glows for players that disappear while shift is held even without a cached entry", () => {
+    const other = createOther("1");
+    seedRuntimeOthers({ "1": other });
+    useSettingsStore.setState({
+      guildIdByCharId: {
+        "101": "guild-blue",
+      },
+    });
+
+    renderGlowHook(() => useOtherCatchingGuildGlow());
+
+    act(() => {
+      useCharacterTooltipCatchingGuildsStore.getState().setShiftPressed(true);
+    });
+    expect(drawnGlows().get("1")).toBe(LOOTLOG_OTHER_GLOW_UNKNOWN);
+
+    act(() => {
+      useCharacterTooltipCatchingGuildsStore.setState({ entriesByKey: {} });
+      useOthersStore.getState().applyBatch({ removeIds: ["1"] });
+    });
+
+    expect(drawnGlows().size).toBe(0);
+  });
 });

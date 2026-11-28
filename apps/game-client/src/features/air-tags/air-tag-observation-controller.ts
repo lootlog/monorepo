@@ -1,5 +1,9 @@
 import { useGameStore } from "@/store/game.store";
 import { runtimeOtherHandles } from "@/lib/margonem-runtime/runtime-other-handles";
+import {
+  createsOther,
+  deletesOther,
+} from "@/lib/margonem-runtime/runtime-event-parser";
 import { isInHeroSight } from "./air-tag-game-visibility";
 import {
   AIR_TAG_MAX_BATCH_SIZE,
@@ -157,10 +161,10 @@ export class AirTagObservationController {
     for (const [targetId, entry] of Object.entries(entries)) {
       if (!entry || typeof entry !== "object") continue;
 
-      if ("action" in entry && entry.action === "CREATE") {
+      if (createsOther(entry)) {
         this.handleCreate(targetId, entry);
-      } else if ("del" in entry) {
-        if (typeof entry.del === "number") this.handleDelete(targetId);
+      } else if (deletesOther(entry)) {
+        this.handleDelete(targetId);
       } else {
         this.handleUpdate(targetId, entry);
       }

@@ -19,14 +19,6 @@ import {
   useShiftCatchingGuildsGuildId,
 } from "./use-shift-catching-guilds-guild-id";
 
-function getEntryCharacterId(targetKey: string): string {
-  const separatorIndex = targetKey.lastIndexOf(":");
-
-  return separatorIndex === -1
-    ? targetKey
-    : targetKey.slice(separatorIndex + 1);
-}
-
 export function useOtherCatchingGuildGlow(): void {
   const selectedGuildId = useShiftCatchingGuildsGuildId();
   const active = selectedGuildId !== null;
@@ -77,9 +69,10 @@ export function useOtherCatchingGuildGlow(): void {
       if (!other) continue;
 
       const runtimeHandle = runtimeOtherHandles.get(characterId);
-      visibleCharacterIds.add(other.characterId);
 
       if (!runtimeHandle) continue;
+
+      visibleCharacterIds.add(other.characterId);
 
       const target = getOtherCatchingGuildsTarget(other);
 
@@ -97,13 +90,7 @@ export function useOtherCatchingGuildGlow(): void {
       );
     }
 
-    for (const targetKey of Object.keys(entriesByKey)) {
-      const entryCharacterId = getEntryCharacterId(targetKey);
-
-      if (entryCharacterId && !visibleCharacterIds.has(entryCharacterId)) {
-        lootlogOtherGlowManager.removeGlow(entryCharacterId);
-      }
-    }
+    lootlogOtherGlowManager.retainGlows(visibleCharacterIds);
   }, [entriesByKey, active, othersById, ownersByCharacterKey, selectedGuildId]);
 
   useEffect(() => {
