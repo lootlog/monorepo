@@ -1,16 +1,12 @@
 import { normalizeNpcIcon } from "@lootlog/domain/npc-icon";
 import { isHeroTrackerName } from "@lootlog/domain/npc-type";
 import { getEntranceClosesAt } from "@/utils/game/hero-tracker-entrance";
-import { createsOther } from "./runtime-event-parser";
+import { createsOther, deletesOther } from "./runtime-event-parser";
 import { useGameStore } from "@/store/game.store";
 import { useNpcsStore } from "@/store/npcs.store";
 import { useOthersStore } from "@/store/others.store";
 import { usePartyStore } from "@/store/party.store";
-import type {
-  GameEvent,
-  OtherCreate,
-  OtherEntry,
-} from "@lootlog/margonem/game-events";
+import type { GameEvent, OtherCreate } from "@lootlog/margonem/game-events";
 import {
   createRuntimeAdapter,
   normalizeNpcTemplateId,
@@ -100,10 +96,6 @@ type Dependencies = {
 const EMPTY_NPCS: Readonly<Record<number, RuntimeNpc>> = Object.freeze({});
 
 const EMPTY_OTHERS: Readonly<Record<string, RuntimeOther>> = Object.freeze({});
-
-function deletesOther(entry: OtherEntry): boolean {
-  return "del" in entry && entry.del === 1;
-}
 
 function resolveClan(
   currentClan: RuntimeGameSnapshot["hero"]["clan"],
@@ -320,6 +312,8 @@ export class RuntimeStateProjection {
     const mapChanged =
       event.town?.id !== undefined && event.town.id !== currentGame?.map.id;
 
+    const reloaded = event.t === "reload";
+
     if (mapChanged) {
       this.icons.clear();
       this.npcTemplates.clear();
@@ -342,8 +336,8 @@ export class RuntimeStateProjection {
         );
     }
 
-    if (event.other || mapChanged) {
-      this.applyOthers(event.other ?? {}, mapChanged);
+    if (event.other || mapChanged || reloaded) {
+      this.applyOthers(event.other ?? {}, mapChanged, reloaded);
     }
 
     if (event.other) observeOthers(event.other);
@@ -437,6 +431,7 @@ export class RuntimeStateProjection {
   private applyOthers(
     others: NonNullable<GameEvent["other"]>,
     mapChanged: boolean,
+    reloaded: boolean,
   ): void {
     const removeIds: string[] = [];
     const upserts: Record<string, RuntimeOther> = {};
@@ -471,9 +466,9 @@ export class RuntimeStateProjection {
       resolve: (id: string) => this.adapter.getOtherHandle(id),
     };
 
-    if (mapChanged) {
+    if (mapChanged || reloaded) {
       runtimeOtherHandles.replace(handleUpserts, pending);
-      useOthersStore.getState().replaceOthers(upserts, true);
+      useOthersStore.getState().replaceOthers(upserts, mapChanged);
 
       return;
     }

@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterAll, describe, expect, test } from "vitest";
 import { EventDispatcher } from "@/lib/event-dispatcher";
+import { deletesOther } from "./runtime-event-parser";
 import { useGameStore } from "@/store/game.store";
 import { useNpcsStore } from "@/store/npcs.store";
 import { useOthersStore } from "@/store/others.store";
@@ -387,7 +388,7 @@ function createFullReplayHarness(
     }
 
     for (const [id, entry] of Object.entries(event.other ?? {})) {
-      if ("del" in entry) {
+      if (deletesOther(entry)) {
         delete rawOthers[id];
         continue;
       }

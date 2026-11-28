@@ -673,6 +673,48 @@ describe("RuntimeStateProjection", () => {
     });
     projection.apply(createEnvelope({ other: { "33": { del: 1 } } }));
     expect(useOthersStore.getState().othersById).toEqual({});
+    projection.apply(
+      createEnvelope({
+        other: {
+          "44": {
+            account: 55,
+            action: "CREATE",
+            icon: "c.gif",
+            lvl: 100,
+            nick: "LoggingOut",
+            prof: "b",
+            relation: 1,
+            x: 3,
+            y: 4,
+          },
+        },
+      }),
+    );
+    expect(useOthersStore.getState().getOther("44")).toBeDefined();
+    projection.apply(createEnvelope({ other: { "44": { action: "REMOVE" } } }));
+    expect(useOthersStore.getState().othersById).toEqual({});
+    expect(runtimeOtherHandles.get("44")).toBeUndefined();
+    projection.apply(
+      createEnvelope({
+        other: {
+          "45": {
+            account: 56,
+            action: "CREATE",
+            icon: "d.gif",
+            lvl: 100,
+            nick: "BeforeReload",
+            prof: "w",
+            relation: 1,
+            x: 5,
+            y: 6,
+          },
+        },
+      }),
+    );
+    expect(useOthersStore.getState().getOther("45")).toBeDefined();
+    projection.apply(createEnvelope({ t: "reload" }));
+    expect(useOthersStore.getState().othersById).toEqual({});
+    expect(runtimeOtherHandles.get("45")).toBeUndefined();
     projection.cleanup();
     expect(useOthersStore.getState().status).toBe("uninitialized");
     expect(projection.bootstrap()).toBe(true);

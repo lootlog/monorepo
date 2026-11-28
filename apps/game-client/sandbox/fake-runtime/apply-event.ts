@@ -69,9 +69,12 @@ function applyOthers(
   others: NonNullable<GameEvent["other"]>,
 ): void {
   for (const [id, entry] of Object.entries(others)) {
-    if ("del" in entry) {
+    if (
+      ("action" in entry && entry.action === "REMOVE") ||
+      ("del" in entry && Boolean(entry.del))
+    ) {
       delete world.others[id];
-    } else if ("action" in entry) {
+    } else if ("action" in entry && entry.action === "CREATE") {
       world.others[id] = {
         id,
         account: entry.account,

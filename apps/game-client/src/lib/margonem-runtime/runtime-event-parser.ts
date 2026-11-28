@@ -1,6 +1,7 @@
 import type {
   GameEvent,
   OtherCreate,
+  OtherDelete,
   OtherEntry,
 } from "@lootlog/margonem/game-events";
 import type { RuntimeFact } from "./runtime.types";
@@ -33,4 +34,11 @@ export function parseRuntimeFacts(event: GameEvent): readonly RuntimeFact[] {
 
 export function createsOther(entry: OtherEntry): entry is OtherCreate {
   return "action" in entry && entry.action === "CREATE";
+}
+
+export function deletesOther(entry: OtherEntry): entry is OtherDelete {
+  return (
+    ("action" in entry && entry.action === "REMOVE") ||
+    ("del" in entry && Boolean(entry.del))
+  );
 }

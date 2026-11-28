@@ -108,9 +108,9 @@ describe("AirTagObservationController", () => {
     vi.advanceTimersByTime(AIR_TAG_BATCH_INTERVAL_MS);
     controller.handle({ unsent: createOther({ x: 11, y: 10 }) });
     controller.handle({
-      near: { del: 1 },
+      near: { action: "REMOVE" },
       edge: { del: 1 },
-      unsent: { del: 1 },
+      unsent: { action: "REMOVE" },
     });
     vi.advanceTimersByTime(AIR_TAG_BATCH_INTERVAL_MS);
 

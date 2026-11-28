@@ -396,8 +396,12 @@ class LootlogOtherGlowManager {
         combined.push(drawable);
       }
 
-      for (const glow of this.glowsByCharacterId.values()) {
+      for (const [characterId, glow] of this.glowsByCharacterId) {
         try {
+          if (others.getById && !others.getById(Number(characterId))) {
+            continue;
+          }
+
           glow.update();
           combined.push(glow);
         } catch (error) {
@@ -454,8 +458,12 @@ class LootlogOtherGlowManager {
     );
   }
 
-  removeGlow(characterId: string): void {
-    this.glowsByCharacterId.delete(characterId);
+  retainGlows(characterIds: ReadonlySet<string>): void {
+    for (const characterId of this.glowsByCharacterId.keys()) {
+      if (!characterIds.has(characterId)) {
+        this.glowsByCharacterId.delete(characterId);
+      }
+    }
   }
 
   clear(): void {
