@@ -28,6 +28,7 @@
     "test:integration": "bun test .integration."
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1150.0",
     "@effect/platform-bun": "catalog:",
     "@effect/sql-pg": "catalog:",
     "@lootlog/battle-processor": "workspace:*",
