@@ -65,9 +65,10 @@ one step:
   of relying on cascading foreign keys into the hypertable.
 - **Timelines.** New battles store the submitted events in `battle_timelines`
   in the same transaction as the battle. Battles saved before kept their events
-  in R2, which is gone; their rows and statistics remain, but their timeline
-  and raw views answer 404. `battle_legacy_ids` maps their old ID (Prisma CUID,
-  cuid2 or UUIDv4) to the new one, so old public links still resolve.
+  in R2, which stays readable while the `R2_*` variables configure it; without
+  them their timeline and raw views answer 404. `battle_legacy_ids` maps their
+  old ID (Prisma CUID, cuid2 or UUIDv4) to the new one, so old public links
+  resolve and R2 reads use the old key.
 - **No JIT.** Plans over the hypertables cost more than `jit_above_cost`, and
   compiling them adds about 85 ms to every analytics read.
   `20261008203752_battlelog_disable_jit` sets `jit = off` on the database, so

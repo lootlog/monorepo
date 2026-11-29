@@ -12,9 +12,7 @@ blow must be stored once, and no side effect may abort an accepted battle.
 Battles live in TimescaleDB hypertables partitioned by UUIDv7 battle id, with
 older chunks compressed. Queries and deletions must respect compression
 quirks, partition-key comparisons and planner behaviour. Battles saved before
-UUIDv7 ids lost their timelines with the R2 bucket, but keep their records,
-statistics and the legacy ids that public links use, and those links are a
-compatibility contract.
+UUIDv7 ids keep their timelines in R2 under legacy ids until the bucket is deleted, and keep their records, statistics and the legacy ids that public links use, and those links are a compatibility contract.
 
 ## Decisions
 
@@ -23,13 +21,13 @@ compatibility contract.
 - **`createBattleId`** (`apps/battlelog/src/battles/battle-id.ts`): a battle id is a UUIDv7 whose first 48 bits are `createdAt` in Unix milliseconds, enforced by the database, so ordering by id orders battles by save time and the id serves as the hypertable partition key.
 - **`boundaryId`** (`apps/battlelog/src/battles/battle-id.ts`): time bounds on battle ids are the smallest or largest UUIDv7 of a millisecond (`firstBattleIdAt`, `lastBattleIdAt`), because TimescaleDB compares its UUID partition column only with UUIDv7 values.
 - **`resolveBattleId`** (`apps/battlelog/src/battles/catalog/battle-catalog.ts`): accepts legacy pre-UUIDv7 ids through `battle_legacy_ids`, because old public battle links use them.
-- **`battleLegacyIds`** (`apps/battlelog/src/database/schema.ts`): keeps old public links of pre-UUIDv7 battles resolving.
+- **`battleLegacyIds`** (`apps/battlelog/src/database/schema.ts`): keeps old public links of pre-UUIDv7 battles resolving and names their R2 object keys.
 
 ### Storage layout
 
 - **Hypertables** (`apps/battlelog/src/database/schema.ts`): `battles` and `battle_timelines` are partitioned by battle id and created by the migration, because the Drizzle schema cannot express hypertables.
 - **`encodeBattleEvents`** (`apps/battlelog/src/battles/battle-timeline.ts`): a timeline stores only the Margonem events the client submitted, as zstd-compressed JSON (about a third smaller than jsonb with TOAST); parsed moves and the timeline view are derived on read.
-- **`loadBattleEvents`** (`apps/battlelog/src/battles/battle-timeline-read.ts`): `battle_timelines` is the only source of battle events; a legacy battle without a row answers its timeline and raw views with 404, and the Web app shows its summary with the timeline marked unavailable.
+- **`loadBattleEvents`** (`apps/battlelog/src/battles/battle-timeline-read.ts`): newer battles keep events in `battle_timelines`; a legacy battle without a row is read from the R2 bucket under its legacy id while the `R2_*` variables configure it, read-only and without cleanup on deletion, because the bucket is kept only temporarily. Without them, or without the object, its timeline and raw views answer 404 and the Web app shows its summary with the timeline marked unavailable.
 - **`battleWarriorFilters`** (`apps/battlelog/src/database/schema.ts`): duplicates filterable warrior columns keyed by owner with a covering primary key, because `battle_warriors` can only be read per battle. Rows are written and removed with their `battle_warriors` row and never change.
 
 ### Submission idempotency
