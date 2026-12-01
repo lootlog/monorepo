@@ -35,13 +35,22 @@ type ElasticItem = Parameters<typeof itemAtLevel>[0] & {
   elasticLevel?: boolean;
 };
 
+export const scalesToCharacterLevel = (
+  item: Pick<ElasticItem, "type" | "lvl">,
+) => item.type === "BLESS" && item.lvl > 0;
+
 export const itemForCharacter = <Item extends ElasticItem>(
   item: Item,
   characterLevel: number | null,
-): Item =>
-  item.elasticLevel
-    ? itemAtLevel(
-        item,
-        elasticItemLevel(item.type, characterLevel ?? ELASTIC_LEVELS.max),
-      )
+): Item => {
+  if (item.elasticLevel) {
+    return itemAtLevel(
+      item,
+      elasticItemLevel(item.type, characterLevel ?? ELASTIC_LEVELS.max),
+    );
+  }
+
+  return characterLevel !== null && scalesToCharacterLevel(item)
+    ? itemAtLevel(item, characterLevel)
     : item;
+};

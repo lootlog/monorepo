@@ -33,13 +33,17 @@ const HITS = 40;
 
 const ALL_FILTERS = "all-filters";
 
-const describeCharacter = ({
-  profession,
-  level,
-}: Pick<EquipmentSet, "profession" | "level">) => {
+const describeCharacter = (
+  { profession, level }: Pick<EquipmentSet, "profession" | "level">,
+  scalesToLevel: boolean,
+) => {
   const parts = [
     profession ? t(`filters.professions.${profession}`) : undefined,
-    level === null ? undefined : t("setPicker.upToLevel", { level }),
+    level === null
+      ? undefined
+      : t(scalesToLevel ? "setPicker.atLevel" : "setPicker.upToLevel", {
+          level,
+        }),
   ].filter((part) => part !== undefined);
 
   return parts.length > 0 ? parts.join(" · ") : t("setPicker.anyCharacter");
@@ -64,6 +68,7 @@ export function SetItemPicker({
   const debouncedQuery = useDebounce(query.trim(), 150);
 
   const slotLabel = t(`slots.${slotId}`);
+  const scalesToLevel = slotId === "blessing";
   const worn = wornItems.get(slotId);
 
   const fittingTypes =
@@ -78,7 +83,7 @@ export function SetItemPicker({
     slot: fittingTypes ? "" : slotId,
     types: fittingTypes?.join(",") ?? "",
     professions: set.profession ?? "",
-    maxLevel: set.level ?? undefined,
+    maxLevel: scalesToLevel ? undefined : (set.level ?? undefined),
     rarities: rarities.join(","),
   };
 
@@ -98,7 +103,7 @@ export function SetItemPicker({
     ? selectedValue
     : (rowValues[0] ?? "");
 
-  const character = describeCharacter(set);
+  const character = describeCharacter(set, scalesToLevel);
 
   return (
     <CommandDialog

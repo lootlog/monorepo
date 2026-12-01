@@ -148,6 +148,7 @@ const messages = {
       "Przedmioty, które postać z zestawu może założyć w tym slocie. Wybranie przedmiotu zakłada go.",
     placeholder: "{{slot}}: szukaj po nazwie…",
     upToLevel: "do {{level}} lvl",
+    atLevel: "statystyki na {{level}} lvl",
     anyCharacter: "Ustaw profesję i poziom, żeby zawęzić listę",
     noResults: "Żaden przedmiot nie pasuje do postaci i filtrów.",
     allFilters: "Więcej filtrów w wyszukiwarce przedmiotów",
@@ -748,10 +749,27 @@ const messages = {
       "Postać z zestawu zdobyłaby go na {{level}} poziomie. Wpisz inny poziom, żeby go podejrzeć; zestaw się nie zmieni.",
     previewLevel:
       "Postać na {{character}} poziomie zdobyłaby go na {{level}} poziomie. Zestaw się nie zmienia.",
+    blessingDescription:
+      "Lootlog liczy statystyki błogosławieństwa dla poziomu postaci z zestawu, żeby pasowały do Twojej postaci.",
+    blessingLevel:
+      "Pokazujemy błogosławieństwo ze statystykami na {{level}} poziomie. Zestaw liczy je tak samo.",
+    blessingDefaultLevel:
+      "Pokazujemy błogosławieństwo na {{level}} poziomie. Wpisz poziom postaci, żeby przeliczyć statystyki.",
     dropsHint:
       "Część przedmiotów dostaje poziom postaci, która je zdobyła. Bez poziomu postaci pokazujemy je na 300 poziomie; wpisz swój, żeby zobaczyć je takie, jakie byś zdobył.",
     computed:
       "Statystyki na innym poziomie Lootlog wylicza ze wzorów gry, więc obrażenia broni mogą różnić się od gry o 1.",
+  },
+  reforge: {
+    label: "Przekucie",
+    none: "bez przekucia",
+    times: "{{count}}×",
+    description:
+      "Młot przekucia podnosi poziom przedmiotu o 1, a gra liczy od niego statystyki na nowo. Ulepszenie liczy się dalej od poziomu po przekuciu.",
+    available: "Przekucia",
+    reforgedLevel: "Poziom po przekuciu",
+    changes: "Co daje przekucie",
+    noChanges: "Bez przekucia przedmiot ma statystyki takie jak po zdobyciu.",
   },
   upgrade: {
     label: "Ulepszenie",
@@ -1375,6 +1393,9 @@ const messages = {
     open: "Otwórz porównywarkę ({{count}})",
     remove: "Usuń z porównania: {{name}}",
     upgradeOf: "Ulepszenie: {{name}}",
+    reforgeOf: "Przekucie: {{name}}",
+    stat: "Statystyka",
+    present: "Ma tę cechę",
     clear: "Wyczyść porównanie",
     empty:
       "Nie porównujesz jeszcze żadnego przedmiotu. Dodaj go przyciskiem Porównaj na stronie przedmiotu albo w wynikach wyszukiwania.",

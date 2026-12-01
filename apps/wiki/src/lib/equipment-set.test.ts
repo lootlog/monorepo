@@ -27,8 +27,9 @@ describe("equipment set link", () => {
         gloves: 41,
       },
       upgrades: {
-        weapon: { level: 5 as const, bonus: "ds" as const },
+        weapon: { reforge: 9, level: 5 as const, bonus: "ds" as const },
         boots: { level: 2 as const },
+        helmet: { reforge: 3, level: 0 as const },
         armor: {
           level: 5 as const,
           bonus: "hp" as const,

@@ -1,10 +1,10 @@
 import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import { cn } from "cn";
 import {
-  itemUpgradeCost,
   UPGRADE_LEVELS,
   type UpgradeLevel,
 } from "@lootlog/domain/item-upgrade";
+import { itemUpgradeCost } from "@lootlog/domain/item-upgrade-cost";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import { t } from "@/i18n/messages";

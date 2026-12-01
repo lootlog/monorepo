@@ -20,6 +20,7 @@ export const itemPageParams = (item: { id: number; name: string }) => ({
 });
 
 export type ItemPageSearch = {
+  reforge?: number;
   upgrade?: UpgradeLevel;
   bonus?: UpgradeBonusKey;
   symbol?: SocketBonus;
@@ -27,11 +28,14 @@ export type ItemPageSearch = {
 };
 
 export const itemPageSearch = ({
+  reforge,
   level,
   bonus,
   symbol,
 }: ItemUpgrade): ItemPageSearch => {
   const search: ItemPageSearch = {};
+
+  if (reforge) search.reforge = reforge;
 
   if (level > 0) {
     search.upgrade = level;

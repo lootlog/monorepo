@@ -18,6 +18,7 @@ import {
 import {
   type ItemUpgrade,
   NO_UPGRADE,
+  reforgeItem,
   upgradeItemStat,
 } from "@lootlog/domain/item-upgrade";
 import { keepFittingSymbol, useSocketCatalog } from "@/hooks/use-socket-items";
@@ -83,7 +84,7 @@ const wornIn = (
   const weapon = weaponId === undefined ? undefined : itemsById.get(weaponId);
 
   return {
-    item: { ...looted, stat },
+    item: { ...reforgeItem(looted, upgrade.reforge), stat },
     dropped: looted,
     upgrade,
     issues: [

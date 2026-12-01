@@ -5,12 +5,13 @@ import {
   FieldDescription,
   FieldLabel,
 } from "@lootlog/ui/components/field";
+import { scalesToCharacterLevel } from "@lootlog/domain/elastic-level";
 import { LevelInput } from "@/components/equipment/level-input";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { t } from "@/i18n/messages";
 
 type ItemElasticLevelSectionProps = {
-  item: Pick<CatalogItemDtoOutput, "lvl" | "elasticLevel">;
+  item: Pick<CatalogItemDtoOutput, "lvl" | "elasticLevel" | "type">;
   level: number;
   previewLevel: number | undefined;
   onPreviewLevelChange: (level: number | undefined) => void;
@@ -26,10 +27,17 @@ export function ItemElasticLevelSection({
   const inputId = useId();
   const statusId = useId();
 
-  if (!item.elasticLevel) return null;
+  const isBlessing = scalesToCharacterLevel(item);
 
-  const status =
-    previewLevel !== undefined
+  if (!item.elasticLevel && !isBlessing) return null;
+
+  const characterLevel = previewLevel ?? set.level;
+
+  const status = isBlessing
+    ? characterLevel === null
+      ? t("elastic.blessingDefaultLevel", { level })
+      : t("elastic.blessingLevel", { level })
+    : previewLevel !== undefined
       ? t("elastic.previewLevel", { character: previewLevel, level })
       : set.level !== null
         ? t("elastic.itemLevel", { level })
@@ -48,7 +56,9 @@ export function ItemElasticLevelSection({
           {t("elastic.title")}
         </h2>
         <p className="text-sm text-pretty text-muted-foreground">
-          {t("elastic.description")}
+          {isBlessing
+            ? t("elastic.blessingDescription")
+            : t("elastic.description")}
         </p>
       </div>
       <Field className="max-w-60">

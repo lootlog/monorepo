@@ -35,15 +35,7 @@ export const itemStatTemplate = (displayValue: ItemDisplayValue) => {
   );
 };
 
-export const itemStatText = (displayValue: ItemDisplayValue) => {
-  if (!displayValue.key) return "";
-
-  const template = itemStatTemplate(displayValue);
-
-  if (!template) {
-    return `${displayValue.key}: ${formatItemDisplayValue(displayValue.value)}`;
-  }
-
+const stripItemStatTags = (template: string) => {
   let text = template;
   let untagged = text.replace(itemStatTagPattern(), "$2");
 
@@ -53,4 +45,58 @@ export const itemStatText = (displayValue: ItemDisplayValue) => {
   }
 
   return text;
+};
+
+export const itemStatText = (displayValue: ItemDisplayValue) => {
+  if (!displayValue.key) return "";
+
+  const template = itemStatTemplate(displayValue);
+
+  if (!template) {
+    return `${displayValue.key}: ${formatItemDisplayValue(displayValue.value)}`;
+  }
+
+  return stripItemStatTags(template);
+};
+
+const VALUE_TAG = /<value>.*?<\/value>/gs;
+
+export type ItemStatParts = {
+  label: string;
+  valueTemplate: string | undefined;
+};
+
+export const itemStatParts = (
+  displayValue: ItemDisplayValue,
+): ItemStatParts => {
+  const template = itemStatTemplate(displayValue);
+
+  if (!template) {
+    return {
+      label: displayValue.key ?? "",
+      valueTemplate: `<value>${formatItemDisplayValue(displayValue.value)}</value>`,
+    };
+  }
+
+  const flat = template.replace(/<(?!\/?value>)\/?[a-z]+>/g, "");
+
+  const values = [...flat.matchAll(VALUE_TAG)];
+  const first = values[0];
+  const last = values[values.length - 1];
+
+  if (!first || !last) {
+    return { label: stripItemStatTags(template), valueTemplate: undefined };
+  }
+
+  const end = last.index + last[0].length;
+  const before = stripItemStatTags(flat.slice(0, first.index)).trim();
+  const after = stripItemStatTags(flat.slice(end)).trim();
+
+  return {
+    label: [before, before && after ? "…" : "", after]
+      .filter(Boolean)
+      .join(" ")
+      .replace(/:$/, ""),
+    valueTemplate: flat.slice(first.index, end),
+  };
 };

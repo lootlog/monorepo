@@ -12,13 +12,12 @@ import {
   findEquipmentSlot,
   handsFit,
 } from "@/lib/equipment-slots";
+import { isCrafted, type ItemUpgrade } from "@lootlog/domain/item-upgrade";
 import {
   decodeItemUpgrade,
   encodeItemUpgrade,
-  isCrafted,
-  type ItemUpgrade,
   ITEM_UPGRADE_PATTERN,
-} from "@lootlog/domain/item-upgrade";
+} from "@lootlog/domain/item-upgrade-link";
 
 export type Profession = (typeof PROFESSION_OPTIONS)[number];
 
@@ -198,7 +197,7 @@ export const decodeEquipmentSet = (value: string): EquipmentSet => {
 
     items[slot.id] = Number(match[2]);
 
-    const upgrade = decodeItemUpgrade(match[3], match[4], match[5]);
+    const upgrade = decodeItemUpgrade(match.groups ?? {});
 
     if (upgrade) upgrades[slot.id] = upgrade;
   }

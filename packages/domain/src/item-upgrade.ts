@@ -1,16 +1,10 @@
-import { maxBy, minBy, range } from "es-toolkit";
-import { itemAttackSpeed } from "./attack-speed.js";
+import { clamp, minBy, range } from "es-toolkit";
 import {
   hasItemStat,
   itemStatValue,
   parseItemStatEntries,
 } from "./item-stat.js";
-import {
-  hasSocket,
-  isSocketBonus,
-  type SocketBonus,
-  socketItemStat,
-} from "./item-socket.js";
+import { hasSocket, type SocketBonus, socketItemStat } from "./item-socket.js";
 
 export const UPGRADE_LEVELS = [0, 1, 2, 3, 4, 5] as const;
 
@@ -25,6 +19,7 @@ export const upgradedItemLevel = (level: number, upgrade: UpgradeLevel) =>
   level + Math.round(level * 0.03) * upgrade;
 
 export type ItemUpgrade = {
+  reforge?: number;
   level: UpgradeLevel;
   bonus?: UpgradeBonusKey;
   symbol?: SocketBonus;
@@ -32,7 +27,7 @@ export type ItemUpgrade = {
 
 export const NO_UPGRADE: ItemUpgrade = { level: 0 };
 
-const MAX_UPGRADE_LEVEL = 5;
+export const MAX_UPGRADE_LEVEL = 5;
 
 const levelPower = (level: number) => 0.02 * level ** 2 + 2.6 * level;
 
@@ -212,7 +207,7 @@ const scaleValue = (
   );
 };
 
-type UpgradableItem = {
+export type UpgradableItem = {
   stat: string;
   lvl: number;
   rarity: string | null;
@@ -445,24 +440,73 @@ const upgradeLevelStat = (item: UpgradableItem, upgrade: ItemUpgrade) => {
   );
 };
 
+export const itemReforges = (item: Pick<UpgradableItem, "stat">) => {
+  const reforges = Number(itemStatValue(item.stat, "lvlupgs") ?? 0);
+
+  return Number.isSafeInteger(reforges) && reforges > 0 ? reforges : 0;
+};
+
+const fittingReforge = (
+  item: Pick<UpgradableItem, "stat">,
+  reforge: number | undefined,
+) => clamp(Math.trunc(reforge ?? 0), 0, itemReforges(item));
+
+export const reforgeItem = <Item extends UpgradableItem>(
+  item: Item,
+  reforge: number | undefined,
+): Item => {
+  const done = fittingReforge(item, reforge);
+
+  if (done === 0) return item;
+
+  const reforged = itemAtLevel(item, item.lvl + done);
+  const left = itemReforges(item) - done;
+
+  return {
+    ...reforged,
+    stat: parseItemStatEntries(reforged.stat)
+      .flatMap(({ key, value }) => {
+        if (key === "lvlupgs") return left > 0 ? [`lvlupgs=${left}`] : [];
+
+        if (key === "lvlnext") {
+          return left > 0 ? [`lvlnext=${reforged.lvl + 1}`] : [];
+        }
+
+        if (key === "lvlupgcost" && left === 0) return [];
+
+        return [value === true ? key : `${key}=${value}`];
+      })
+      .join(";"),
+  };
+};
+
 export const upgradeItemStat = (item: UpgradableItem, upgrade: ItemUpgrade) => {
-  const upgraded = upgradeLevelStat(item, upgrade);
+  const reforged = reforgeItem(item, upgrade.reforge);
+  const upgraded = upgradeLevelStat(reforged, upgrade);
   const { symbol } = upgrade;
 
-  return symbol && hasSocket(item)
+  return symbol && hasSocket(reforged)
     ? socketItemStat(
         upgraded,
         symbol,
-        upgradedItemLevel(item.lvl, isUpgradable(item) ? upgrade.level : 0),
+        upgradedItemLevel(
+          reforged.lvl,
+          isUpgradable(reforged) ? upgrade.level : 0,
+        ),
       )
     : upgraded;
 };
 
 export const isCrafted = (upgrade: ItemUpgrade) =>
-  upgrade.level > 0 || upgrade.symbol !== undefined;
+  (upgrade.reforge ?? 0) > 0 ||
+  upgrade.level > 0 ||
+  upgrade.symbol !== undefined;
 
 export const isSameUpgrade = (a: ItemUpgrade, b: ItemUpgrade) =>
-  a.level === b.level && a.bonus === b.bonus && a.symbol === b.symbol;
+  (a.reforge ?? 0) === (b.reforge ?? 0) &&
+  a.level === b.level &&
+  a.bonus === b.bonus &&
+  a.symbol === b.symbol;
 
 const UPGRADE_BONUS_KEYS = [
   "da",
@@ -500,35 +544,6 @@ export type UpgradeBonusKey = (typeof UPGRADE_BONUS_KEYS)[number];
 
 export const isUpgradeBonusKey = (value: string): value is UpgradeBonusKey =>
   UPGRADE_BONUS_KEYS.some((key) => key === value);
-
-export const encodeItemUpgrade = (upgrade: ItemUpgrade | undefined) =>
-  [
-    upgrade && upgrade.level > 0
-      ? `u${upgrade.level}${upgrade.bonus ?? ""}`
-      : "",
-    upgrade?.symbol ? `-${upgrade.symbol}` : "",
-  ].join("");
-
-export const ITEM_UPGRADE_PATTERN = "(?:u(\\d)([a-z]*))?(?:-([a-z]+))?";
-
-export const decodeItemUpgrade = (
-  level: string | undefined,
-  bonus: string | undefined,
-  symbol?: string,
-): ItemUpgrade | undefined => {
-  const value = Number(level);
-  const upgradeLevel = isUpgradeLevel(value) ? value : 0;
-
-  const socket =
-    symbol !== undefined && isSocketBonus(symbol) ? { symbol } : {};
-
-  const upgrade: ItemUpgrade =
-    upgradeLevel === 5 && bonus !== undefined && isUpgradeBonusKey(bonus)
-      ? { level: upgradeLevel, bonus, ...socket }
-      : { level: upgradeLevel, ...socket };
-
-  return isCrafted(upgrade) ? upgrade : undefined;
-};
 
 export const UPGRADE_BONUS_GROUP_POWER = [10, 5, 1] as const;
 
@@ -674,7 +689,7 @@ const bonusContext = (item: UpgradableItem, level: number): BonusContext => ({
   type: item.type ?? "",
 });
 
-const bonusPool = (item: UpgradableItem) =>
+export const bonusPool = (item: UpgradableItem) =>
   BONUS_POOLS.find(({ types }) => types.has(item.type ?? ""))?.groups.flat();
 
 export type UpgradeBonusOption = {
@@ -737,98 +752,4 @@ export const upgradeBonusOptions = (
     value: addUpgradeBonus(entries, key, item, level).added,
     offerChance: chances[index] ?? 0,
   }));
-};
-
-const ATTACK_SPEED_BONUSES: ReadonlyArray<UpgradeBonusKey> = ["sa", "dz", "da"];
-
-export const itemStatAttackSpeed = (stat: string) =>
-  itemAttackSpeed(
-    Object.fromEntries(
-      ATTACK_SPEED_BONUSES.map((key) => [
-        key,
-        Number(itemStatValue(stat, key) ?? 0),
-      ]),
-    ),
-  );
-
-export const attackSpeedUpgrade = (item: UpgradableItem): ItemUpgrade => {
-  if (!isUpgradable(item)) return NO_UPGRADE;
-
-  const pool = bonusPool(item) ?? [];
-
-  const upgrades: ItemUpgrade[] = [
-    { level: MAX_UPGRADE_LEVEL },
-    ...ATTACK_SPEED_BONUSES.flatMap((bonus): ItemUpgrade[] =>
-      pool.includes(bonus) ? [{ level: MAX_UPGRADE_LEVEL, bonus }] : [],
-    ),
-  ];
-
-  return (
-    maxBy(upgrades, (upgrade) =>
-      itemStatAttackSpeed(upgradeItemStat(item, upgrade)),
-    ) ?? NO_UPGRADE
-  );
-};
-
-export const upgradedAttackSpeed = (item: UpgradableItem) =>
-  itemStatAttackSpeed(upgradeItemStat(item, attackSpeedUpgrade(item)));
-
-const UPGRADE_COST_FACTORS = new Map(
-  Object.entries({
-    COMMON: { points: 1, gold: 1 },
-    UNIQUE: { points: 10, gold: 10 },
-    HEROIC: { points: 100, gold: 30 },
-    UPGRADED: { points: undefined, gold: 40 },
-    LEGENDARY: { points: 1000, gold: 60 },
-  }),
-);
-
-const UPGRADE_LEVEL_COST_FACTORS = [0, 1, 2.1, 3.4, 5, 7] as const;
-
-const DEFAULT_ARTISAN_BONUS = 100;
-
-const ESSENCE_COST_MULTIPLIER = 3;
-
-export type ItemUpgradeCost = {
-  points: number;
-  essence: number;
-  gold: number;
-};
-
-const NO_UPGRADE_COST: ItemUpgradeCost = {
-  points: 0,
-  essence: 0,
-  gold: 0,
-};
-
-export const itemUpgradeCost = (
-  item: UpgradableItem,
-  level: UpgradeLevel,
-): ItemUpgradeCost => {
-  const factors = UPGRADE_COST_FACTORS.get(item.rarity ?? "COMMON");
-
-  if (level === 0 || !factors || !isUpgradable(item)) return NO_UPGRADE_COST;
-
-  const levelFactor = UPGRADE_LEVEL_COST_FACTORS[level];
-
-  const points =
-    factors.points === undefined
-      ? levelFactor * (150 * item.lvl + 27_000)
-      : factors.points * levelFactor * (180 + item.lvl);
-
-  if (level !== MAX_UPGRADE_LEVEL) {
-    return { ...NO_UPGRADE_COST, points: Math.round(points) };
-  }
-
-  const artisanBonus = Number(
-    itemStatValue(item.stat, "artisanbon") ?? DEFAULT_ARTISAN_BONUS,
-  );
-
-  const breakdown = ((item.lvl / 10 + 10) * artisanBonus) / 100;
-
-  return {
-    points: Math.round(points),
-    essence: Math.round(ESSENCE_COST_MULTIPLIER * breakdown),
-    gold: Math.round((10 * item.lvl + 1300) * item.lvl * factors.gold),
-  };
 };
