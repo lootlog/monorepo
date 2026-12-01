@@ -3,7 +3,10 @@ import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { bootstrapPublicApi } from "../index";
 import { useGlobalStore } from "@/store/global.store";
 import { queryKeys } from "@/lib/query-keys";
+import { setTestRuntimeGame } from "@/test/test-runtime-window";
+import { airTagReceiveController } from "@/features/air-tags/air-tag-receive-controller";
 import { NpcTypeEnum } from "@lootlog/schema/npc-type";
+import type { AirTagTarget } from "@lootlog/schema/air-tag";
 import {
   getMembersControllerGetGuildMembersSummaryQueryKey,
   type UserCurrentGuildResponseDtoOutput,
@@ -443,6 +446,100 @@ describe("Public API", () => {
 
       queryClient.setQueryData(queryKeys.guilds(), [makeGuild()]);
 
+      expect(listener).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("air tags", () => {
+    const RED_MAP = { id: 7, name: "Ithan", visibility: 30, pvp: 2 };
+
+    const NOW = 1_000_000;
+
+    const target = (overrides: Partial<AirTagTarget>): AirTagTarget => ({
+      targetId: "1",
+      nickname: "Rival",
+      relation: 6,
+      x: 80,
+      y: 60,
+      lvl: 250,
+      prof: "m",
+      clan: { id: 5, name: "Rivals" },
+      observedAt: NOW,
+      ...overrides,
+    });
+
+    const report = (targets: AirTagTarget[]) => {
+      airTagReceiveController.beginSubscription("request", "luvia", 7);
+      airTagReceiveController.applySubscriptionAck({
+        status: "accepted",
+        requestId: "request",
+        scopes: [
+          {
+            guildId: "guild-1",
+            world: "luvia",
+            mapId: 7,
+            epochId: "epoch",
+            epochStartedAt: 1,
+            revision: 1,
+            serverTime: NOW,
+            targets,
+          },
+        ],
+      });
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers({ now: NOW });
+      setTestRuntimeGame({ map: RED_MAP });
+    });
+
+    afterEach(() => {
+      airTagReceiveController.clear();
+      vi.useRealTimers();
+    });
+
+    it("returns the clan enemies the hero cannot see, without their character ids", () => {
+      report([
+        target({}),
+        target({ targetId: "near", nickname: "Near", x: 3, y: 4 }),
+        target({ targetId: "friend", nickname: "Friend", relation: 1 }),
+      ]);
+
+      expect(getPublicApi().getAirTags()).toEqual([
+        {
+          nickname: "Rival",
+          lvl: 250,
+          prof: "m",
+          clan: { id: 5, name: "Rivals" },
+          x: 80,
+          y: 60,
+          stasis: undefined,
+          observedAt: NOW,
+        },
+      ]);
+    });
+
+    it("returns nothing outside full PvP maps", () => {
+      setTestRuntimeGame({ map: { ...RED_MAP, pvp: 0 } });
+      report([target({})]);
+
+      expect(getPublicApi().getAirTags()).toEqual([]);
+    });
+
+    it("emits air-tags:changed when reports change, until unsubscribed", () => {
+      const listener = vi.fn<() => void>();
+
+      const unsubscribe = getPublicApi().subscribe(
+        "air-tags:changed",
+        listener,
+      );
+
+      report([target({})]);
+      expect(listener).toHaveBeenCalled();
+
+      unsubscribe();
+      listener.mockClear();
+      airTagReceiveController.clear();
       expect(listener).not.toHaveBeenCalled();
     });
   });

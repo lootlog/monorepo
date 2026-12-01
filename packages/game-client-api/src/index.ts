@@ -99,6 +99,20 @@ export type PublicOnlinePlayersResult =
       code: "ONLINE_PLAYERS_ACCESS_DENIED";
     };
 
+export type PublicAirTag = {
+  nickname: string;
+  lvl?: number;
+  prof?: string;
+  clan?: {
+    id: number;
+    name: string;
+  };
+  x: number;
+  y: number;
+  stasis?: boolean;
+  observedAt: number;
+};
+
 export type PublicOnlinePlayersChangedEvent = {
   guildId: string;
   world: string;
@@ -114,6 +128,7 @@ export type ApiEventMap = {
   };
   "online-players:changed": PublicOnlinePlayersChangedEvent;
   "socket:state-changed": PublicSocketState;
+  "air-tags:changed": void;
 };
 
 export type ApiEventName = keyof ApiEventMap;
@@ -128,6 +143,7 @@ export interface LootlogGameClientApi {
     world: string;
   }): Promise<PublicOnlinePlayersResult>;
   getSocketState(): PublicSocketState;
+  getAirTags(): PublicAirTag[];
   subscribe<E extends ApiEventName>(
     eventName: E,
     listener: (payload: ApiEventMap[E]) => void,

@@ -3,6 +3,13 @@ title: Contract changelog
 description: Every change to the HTTP, realtime and game client contracts, by the date it reached production.
 ---
 
+## 2026-12-01 — Air tags in the game client API
+
+`window.lootlogGameClientApi` adds `getAirTags()` and the `air-tags:changed`
+event. Add-ons can read the clan enemies that the player's Organizations
+report on the current map, the same ones the game client draws on the
+minimap. The change is additive: `apiVersion` stays `2`.
+
 ## 2026-11-24 — Catalog events in calendar order
 
 `GET /public/catalog/events` lists events by when each edition ends, the
