@@ -14,6 +14,21 @@ import {
 
 export const HP_BASE = 3.08 * 8;
 
+export const RESOURCE_DRAIN_CHANCE = 40;
+
+export const RESOURCE_DRAINS = {
+  enfatig: (level: number) => 2 + 0.04 * level,
+  manafatig: (level: number) => 6 + 0.08 * level,
+} as const;
+
+export type ResourceDrainKey = keyof typeof RESOURCE_DRAINS;
+
+export const isResourceDrainKey = (key: string): key is ResourceDrainKey =>
+  key in RESOURCE_DRAINS;
+
+export const resourceDrainChance = (amount: number) =>
+  Math.min(100, RESOURCE_DRAIN_CHANCE * amount);
+
 export const hpPerBonus = (level: number, classPower: number) =>
   3.08 * (level + 0.2 * levelPower(level) * classPower);
 
@@ -112,8 +127,8 @@ export const statRules = (rarity: string | null, type: string | null) => {
       hpbon: [{ ...linear(0, 1 / 100), decimals: 1 }],
       manabon: [linear(5, 1 / 4)],
       energybon: [{ base: 0, growth: (level) => 10 + level / 15 }],
-      enfatig: [null, { base: 0, growth: (level) => 2 + 0.04 * level }],
-      manafatig: [null, { base: 0, growth: (level) => 6 + 0.08 * level }],
+      enfatig: [null, { base: 0, growth: RESOURCE_DRAINS.enfatig }],
+      manafatig: [null, { base: 0, growth: RESOURCE_DRAINS.manafatig }],
       endest: [{ base: 0, growth: (level) => 2 + 0.02 * level }],
       manadest: [{ base: 0, growth: (level) => 5 + 0.04 * level }],
     }),

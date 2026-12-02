@@ -825,6 +825,7 @@ const messages = {
         LEGENDARY: "Esencja sakryfikacji",
       },
     },
+    resourceDrainBonus: "+{{chance}}% szans na {{value}}",
     bonusGroups: {
       0: "Częste",
       1: "Rzadsze",
@@ -839,8 +840,8 @@ const messages = {
       crit: "Cios krytyczny",
       acdmg: "Niszczenie pancerza",
       resdmg: "Niszczenie odporności",
-      endest: "Niszczenie energii",
-      manadest: "Niszczenie many",
+      enfatig: "Niszczenie energii",
+      manafatig: "Niszczenie many",
       abdest: "Niszczenie absorpcji",
       ac: "Pancerz",
       resfire: "Odporność na ogień",

@@ -12,6 +12,7 @@ import {
   upgradedAttackSpeed,
 } from "./item-upgrade-attack-speed.js";
 import { itemUpgradeCost } from "./item-upgrade-cost.js";
+import { decodeItemUpgrade } from "./item-upgrade-link.js";
 import { itemStatValue } from "./item-stat.js";
 
 const statOf = (stat: string, key: string) => itemStatValue(stat, key);
@@ -135,7 +136,38 @@ describe("item upgrade", () => {
     expect(statOf(upgraded, "bonus")).toBe("sa,87");
     expect(
       upgradeBonusOptions(orb).find(({ key }) => key === "sa")?.value,
-    ).toBe(87);
+    ).toEqual([87]);
+  });
+
+  it("drains energy and mana by chance from weapons, as the game does since retiring steady drains", () => {
+    const drainingSword = { ...sword, stat: `${sword.stat};enfatig=40,11` };
+
+    const drainsEnergy = upgradeItemStat(drainingSword, {
+      level: 5,
+      bonus: "enfatig",
+    });
+
+    expect(statOf(drainsEnergy, "enfatig")).toBe("80,12");
+    expect(statOf(drainsEnergy, "bonus")).toBe("enfatig,40,12");
+
+    const drainsMana = upgradeItemStat(sword, { level: 5, bonus: "manafatig" });
+
+    expect(statOf(drainsMana, "manafatig")).toBe("40,27");
+    expect(statOf(drainsMana, "bonus")).toBe("manafatig,40,27");
+    expect(upgradeBonusOptions(sword).map(({ key }) => key)).not.toContain(
+      "manadest",
+    );
+  });
+
+  it("opens shared links to the retired steady drains with the drain that replaced them", () => {
+    expect(decodeItemUpgrade({ level: "5", bonus: "manadest" })).toEqual({
+      level: 5,
+      bonus: "manafatig",
+    });
+    expect(decodeItemUpgrade({ level: "5", bonus: "endest" })).toEqual({
+      level: 5,
+      bonus: "enfatig",
+    });
   });
 
   it("grows native armor and absorption apart from the bonuses added to them", () => {

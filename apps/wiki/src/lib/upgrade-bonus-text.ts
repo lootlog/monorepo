@@ -24,8 +24,15 @@ const number = new Intl.NumberFormat(PRODUCT_LOCALE, {
 
 export const formatUpgradeBonusValue = ({
   key,
-  value,
+  value: [value = 0, drained],
 }: Pick<UpgradeBonusOption, "key" | "value">) => {
+  if (drained !== undefined) {
+    return t("upgrade.resourceDrainBonus", {
+      chance: number.format(value),
+      value: number.format(drained),
+    });
+  }
+
   const shown = HUNDREDTHS_BONUSES.has(key) ? value / 100 : value;
 
   const text = formatNumericText(number.format(shown));
