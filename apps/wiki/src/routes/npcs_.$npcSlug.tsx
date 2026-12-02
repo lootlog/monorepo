@@ -19,6 +19,7 @@ import { ArticleSection } from "@/components/article/article-section";
 import { PageBreadcrumbs } from "@/components/article/page-breadcrumbs";
 import { NpcPortrait } from "@/components/common/npc-portrait";
 import { ReportButton } from "@/components/reports/report-button";
+import { NpcFactLinks } from "@/components/npcs/npc-fact-links";
 import { NpcFacts } from "@/components/npcs/npc-facts";
 import { NpcFormerLevels } from "@/components/npcs/npc-former-levels";
 import { NpcLocations } from "@/components/npcs/npc-locations";
@@ -169,6 +170,7 @@ function NpcRoute() {
           <>
             <NpcFacts npc={npc} />
             <NpcFormerLevels formerLevels={npc.formerLevels} />
+            <NpcFactLinks npc={npc} />
           </>
         ) : (
           <Skeleton className="h-16 w-full" />
