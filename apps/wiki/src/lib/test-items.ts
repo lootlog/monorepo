@@ -1,6 +1,7 @@
 import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import {
   type BonusKey,
+  bonusBudget,
   CREATED_ITEM_RARITIES,
   CREATED_ITEM_TYPES,
   type CreatedItem,
@@ -12,7 +13,9 @@ import {
   isBonusKey,
   LEGENDARY_BONUSES,
   NATIVE_RESISTANCES,
+  spentBonuses,
 } from "@lootlog/domain/item-creation";
+import { readCreatedItemStat } from "@lootlog/domain/item-creation-reading";
 import { Schema } from "effect";
 import { FIRST_TEST_ITEM_ID } from "@/lib/catalog-links";
 import { isCharacterLevel } from "@/lib/equipment-set";
@@ -140,6 +143,49 @@ export const findTestItemDraftIssues = (
     ? (["nonstandard"] as const)
     : []),
 ];
+
+const isCreatedItemType = (
+  type: string | null | undefined,
+): type is CreatedItemType =>
+  CREATED_ITEM_TYPES.some((known) => known === type);
+
+export const isCreatableItem = (item: Pick<CatalogItemDtoOutput, "type">) =>
+  isCreatedItemType(item.type);
+
+const fittingOrigin = (item: CreatedItem) =>
+  ITEM_CREATION_ORIGINS.find(
+    (origin) => spentBonuses(item) <= bonusBudget({ ...item, origin }),
+  ) ?? item.origin;
+
+export type BaseItemDraft = {
+  draft: TestItemDraft;
+  unmatched: ReadonlyArray<string>;
+};
+
+export const draftFromCatalogItem = (
+  base: CatalogItemDtoOutput,
+): BaseItemDraft | undefined => {
+  if (!isCreatedItemType(base.type)) return undefined;
+
+  const read = readCreatedItemStat(base.stat, {
+    ...EMPTY_TEST_ITEM_DRAFT.item,
+    type: base.type,
+    level: base.lvl,
+  });
+
+  const item = { ...read.item, origin: fittingOrigin(read.item) };
+
+  return {
+    draft: {
+      name: base.name,
+      icon: base.icon,
+      folder: "",
+      allowNonstandard: isNonstandardItem(item),
+      item,
+    },
+    unmatched: read.unmatched,
+  };
+};
 
 export const toCatalogItem = ({
   id,

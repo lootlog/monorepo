@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Option, Schema } from "effect";
+import { useCatalogControllerGetItems } from "@lootlog/client/catalog";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { ItemCreator } from "@/components/item-creator/item-creator";
 import { useAreTestItemsReadable, useTestItems } from "@/hooks/use-test-items";
 import { t } from "@/i18n/messages";
 import { wikiPageHead } from "@/lib/link-preview";
-import { TestItemId } from "@/lib/test-items";
+import { itemPageQuery } from "@/lib/catalog-page-queries";
+import { draftFromCatalogItem, TestItemId } from "@/lib/test-items";
 
 const decodeEditedItemId = Schema.decodeUnknownOption(
   Schema.Union([
@@ -14,11 +16,24 @@ const decodeEditedItemId = Schema.decodeUnknownOption(
   ]),
 );
 
+const decodeBaseItemId = Schema.decodeUnknownOption(
+  Schema.NumberFromString.check(Schema.isInt(), Schema.isGreaterThan(0)),
+);
+
+type ItemCreatorSearch = { item?: number; base?: number };
+
 export const Route = createFileRoute("/item-creator")({
   component: ItemCreatorRoute,
-  validateSearch: (search: { item?: unknown }): { item?: number } =>
+  validateSearch: (search: {
+    item?: unknown;
+    base?: unknown;
+  }): ItemCreatorSearch =>
     Option.match(decodeEditedItemId(search.item), {
-      onNone: () => ({}),
+      onNone: () =>
+        Option.match(decodeBaseItemId(String(search.base ?? "")), {
+          onNone: () => ({}),
+          onSome: (base) => ({ base }),
+        }),
       onSome: (item) => ({ item }),
     }),
   head: () =>
@@ -31,12 +46,33 @@ export const Route = createFileRoute("/item-creator")({
 });
 
 function ItemCreatorRoute() {
-  const { item } = Route.useSearch();
+  const { item, base } = Route.useSearch();
   const isReadable = useAreTestItemsReadable();
   const items = useTestItems();
   const edited = items.find((stored) => stored.id === item);
 
-  if (item !== undefined && !isReadable) {
+  const baseItem = useCatalogControllerGetItems(itemPageQuery(base ?? 0), {
+    query: { enabled: base !== undefined },
+  });
+
+  const baseHit = baseItem.data?.hits[0];
+  const based = baseHit ? draftFromCatalogItem(baseHit) : undefined;
+
+  if (base !== undefined && baseItem.isError) {
+    return (
+      <div className="pt-3">
+        <h1 className="sr-only">{t("itemCreator.title")}</h1>
+        <p role="alert" className="py-6 text-sm text-destructive">
+          {t("catalog.loadError")}
+        </p>
+      </div>
+    );
+  }
+
+  if (
+    (item !== undefined && !isReadable) ||
+    (base !== undefined && baseItem.isPending)
+  ) {
     return (
       <div className="pt-3">
         <h1 className="sr-only">{t("itemCreator.title")}</h1>
@@ -48,7 +84,11 @@ function ItemCreatorRoute() {
   return (
     <>
       <h1 className="sr-only">{t("itemCreator.title")}</h1>
-      <ItemCreator key={edited?.id ?? "new"} edited={edited} />
+      <ItemCreator
+        key={edited?.id ?? (based ? `base-${base}` : "new")}
+        edited={edited}
+        based={based}
+      />
     </>
   );
 }

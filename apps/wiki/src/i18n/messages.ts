@@ -1028,6 +1028,14 @@ const messages = {
     description:
       "Twórz testowe przedmioty i sprawdzaj je w zestawach oraz w symulatorze walk. Przedmioty zostają w tej przeglądarce i nikt poza tobą ich nie widzi.",
     newItem: "Nowy przedmiot",
+    basedOn: "Na bazie: {{name}}",
+    pickBase: "Bazuj na przedmiocie z wiki",
+    basePickerTitle: "Bazuj na przedmiocie z wiki",
+    basePickerDescription:
+      "Kreator wczyta typ, rzadkość, poziom, profesje i bonusy wybranego przedmiotu. Niezapisane zmiany przepadną.",
+    basePickerPlaceholder: "Szukaj przedmiotu po nazwie…",
+    basePickerNoResults: "Żaden przedmiot nie pasuje do wyszukiwania.",
+    modify: "Modyfikuj w kreatorze",
     item: "Przedmiot",
     unsaved: "Niezapisany",
     budgetLabel: "Bonusy",

@@ -19,6 +19,7 @@ import { cn } from "cn";
 import { ItemNotFound } from "@/components/items/item-not-found";
 import { CompareButton } from "@/components/comparison/compare-button";
 import { EquipButton } from "@/components/equipment/equip-button";
+import { ModifyItemButton } from "@/components/item-creator/modify-item-button";
 import { PageBreadcrumbs } from "@/components/article/page-breadcrumbs";
 import { ReportButton } from "@/components/reports/report-button";
 import { ItemDropSources } from "@/components/items/item-drop-sources";
@@ -336,6 +337,7 @@ function ItemRoute() {
           >
             <EquipButton item={item} upgrade={upgrade} />
             <CompareButton item={item} upgrade={upgrade} />
+            <ModifyItemButton item={item} />
             <ReportButton
               subjectType="ITEM"
               subjectId={item.id}

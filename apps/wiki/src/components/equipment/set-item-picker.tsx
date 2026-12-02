@@ -33,7 +33,7 @@ import {
 import { RARITY_OPTIONS } from "@/lib/item-options";
 import { type ItemsSearch, toCatalogParams } from "@/lib/items-search";
 import { EMPTY_ITEMS_SEARCH } from "@/navigation/wiki-navigation";
-import { SetItemPickerGroup } from "./set-item-picker-group";
+import { ItemPickerGroup } from "@/components/common/item-picker-group";
 
 const HITS = 40;
 
@@ -165,7 +165,7 @@ export function SetItemPicker({
         <p className="ml-auto text-xs text-muted-foreground">{character}</p>
       </div>
       <CommandList className={ITEM_PICKER_LIST_CLASS}>
-        <SetItemPickerGroup
+        <ItemPickerGroup
           heading={t("setPicker.testItems")}
           items={testHits}
           query={debouncedQuery}
@@ -174,7 +174,7 @@ export function SetItemPicker({
           onPick={pick}
         />
         <ItemPickerState isError={isError} isPending={isPending}>
-          <SetItemPickerGroup
+          <ItemPickerGroup
             heading={catalogHeading}
             items={hits}
             query={debouncedQuery}
@@ -183,7 +183,7 @@ export function SetItemPicker({
             onPick={pick}
           >
             {hits.length === 0 ? <ItemPickerNoResults /> : null}
-          </SetItemPickerGroup>
+          </ItemPickerGroup>
         </ItemPickerState>
       </CommandList>
       <div className="border-t border-border p-1.5">
