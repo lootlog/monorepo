@@ -34,11 +34,17 @@ const NO_UPGRADE_COST: ItemUpgradeCost = {
   gold: 0,
 };
 
+export const upgradeGoldCost = (level: number, rarity: string) =>
+  Math.round(
+    (10 * level + 1300) * level * (UPGRADE_COST_FACTORS.get(rarity)?.gold ?? 0),
+  );
+
 export const itemUpgradeCost = (
   item: ScalableItem,
   level: UpgradeLevel,
 ): ItemUpgradeCost => {
-  const factors = UPGRADE_COST_FACTORS.get(item.rarity ?? "COMMON");
+  const rarity = item.rarity ?? "COMMON";
+  const factors = UPGRADE_COST_FACTORS.get(rarity);
 
   if (level === 0 || !factors || !isUpgradable(item)) return NO_UPGRADE_COST;
 
@@ -62,6 +68,6 @@ export const itemUpgradeCost = (
   return {
     points: Math.round(points),
     essence: Math.round(ESSENCE_COST_MULTIPLIER * breakdown),
-    gold: Math.round((10 * item.lvl + 1300) * item.lvl * factors.gold),
+    gold: upgradeGoldCost(item.lvl, rarity),
   };
 };
