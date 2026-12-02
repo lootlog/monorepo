@@ -81,8 +81,12 @@ export const npcDropsQuery = (npcKey: string) =>
     limit: NPC_DROPS_LIMIT,
   }) satisfies CatalogControllerGetItemsParams;
 
-export const relatedDropsSource = (item: CatalogItemDtoOutput) =>
-  item.droppedBy.find(({ retired }) => !retired) ?? item.droppedBy[0];
+export const relatedDropsSource = (item: CatalogItemDtoOutput) => {
+  const active = item.droppedBy.filter(({ retired }) => !retired);
+  const sources = active.length > 0 ? active : item.droppedBy;
+
+  return sources.length === 1 ? sources[0] : undefined;
+};
 
 export const relatedDropsQuery = (npcKey: string) =>
   ({
