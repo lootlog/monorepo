@@ -16,6 +16,10 @@ import {
   defenseScale,
   HP_BASE,
   hpPerBonus,
+  isResourceDrainKey,
+  RESOURCE_DRAIN_CHANCE,
+  RESOURCE_DRAINS,
+  type ResourceDrainKey,
   itemAtLevel,
   type ScalableItem,
   scaleStats,
@@ -67,12 +71,48 @@ export const isUpgradable = (item: ScalableItem) =>
   !hasItemStat(item.stat, "cursed") &&
   !hasItemStat(item.stat, "expire_duration");
 
+const replaceEntry = (
+  entries: ReadonlyArray<string>,
+  index: number,
+  entry: string,
+) =>
+  index === -1
+    ? [...entries, entry]
+    : entries.map((current, entryIndex) =>
+        entryIndex === index ? entry : current,
+      );
+
+const addResourceDrainBonus = (
+  entries: ReadonlyArray<string>,
+  key: ResourceDrainKey,
+  toLevel: number,
+) => {
+  const prefix = `${key}=`;
+  const index = entries.findIndex((entry) => entry.startsWith(prefix));
+
+  const [currentChance = 0] = (entries[index]?.slice(prefix.length) ?? "")
+    .split(",")
+    .map(Number);
+
+  const chance = Math.min(100, currentChance + RESOURCE_DRAIN_CHANCE);
+  const value = Math.round(RESOURCE_DRAINS[key](toLevel));
+
+  return {
+    entries: replaceEntry(entries, index, `${prefix}${chance},${value}`),
+    added: [chance - currentChance, value],
+  };
+};
+
 const addUpgradeBonus = (
   entries: ReadonlyArray<string>,
   key: UpgradeBonusKey,
   item: ScalableItem,
   toLevel: number,
 ) => {
+  if (isResourceDrainKey(key)) {
+    return addResourceDrainBonus(entries, key, toLevel);
+  }
+
   const formula = BONUS_VALUES[key];
   const perBonus = formula.perBonus(bonusContext(item, toLevel));
   const prefix = `${key}=`;
@@ -84,7 +124,7 @@ const addUpgradeBonus = (
   if (current === undefined) {
     const value = Math.round(formula.base + perBonus);
 
-    return { entries: [...entries, `${prefix}${value}`], added: value };
+    return { entries: [...entries, `${prefix}${value}`], added: [value] };
   }
 
   const scale = statRules(item.rarity, item.type).get(key)?.[0];
@@ -100,10 +140,8 @@ const addUpgradeBonus = (
       : String(Math.round(Number(current) + perBonus));
 
   return {
-    entries: entries.map((entry, entryIndex) =>
-      entryIndex === index ? `${prefix}${next}` : entry,
-    ),
-    added: Number(next) - Number(current),
+    entries: replaceEntry(entries, index, `${prefix}${next}`),
+    added: [Number(next) - Number(current)],
   };
 };
 
@@ -125,9 +163,11 @@ const upgradeLevelStat = (item: ScalableItem, upgrade: ItemUpgrade) => {
 
   const upgraded = addUpgradeBonus(entries, bonus, item, toLevel);
 
-  return [...upgraded.entries, level, `bonus=${bonus},${upgraded.added}`].join(
-    ";",
-  );
+  return [
+    ...upgraded.entries,
+    level,
+    `bonus=${[bonus, ...upgraded.added].join(",")}`,
+  ].join(";");
 };
 
 export const itemReforges = (item: Pick<ScalableItem, "stat">) => {
@@ -207,8 +247,8 @@ const UPGRADE_BONUS_KEYS = [
   "crit",
   "acdmg",
   "resdmg",
-  "endest",
-  "manadest",
+  "enfatig",
+  "manafatig",
   "abdest",
   "ac",
   "resfire",
@@ -252,7 +292,7 @@ const BONUS_POOLS: ReadonlyArray<{
     groups: [
       ATTRIBUTES,
       ["sa", "crit"],
-      ["acdmg", "resdmg", "endest", "manadest", "abdest"],
+      ["acdmg", "resdmg", "enfatig", "manafatig", "abdest"],
     ],
   },
   {
@@ -290,8 +330,10 @@ export type BonusContext = {
   type: string;
 };
 
+type ValuedUpgradeBonusKey = Exclude<UpgradeBonusKey, ResourceDrainKey>;
+
 const BONUS_VALUES: Record<
-  UpgradeBonusKey,
+  ValuedUpgradeBonusKey,
   { base: number; perBonus: (context: BonusContext) => number }
 > = {
   da: { base: 8, perBonus: ({ level }) => 0.25 * level },
@@ -307,8 +349,6 @@ const BONUS_VALUES: Record<
     perBonus: ({ levelPower, type }) =>
       ((WEAPON_TYPES.has(type) ? 1 : 0.75) * levelPower) / 50,
   },
-  endest: { base: 0, perBonus: ({ level }) => 2 + 0.02 * level },
-  manadest: { base: 0, perBonus: ({ level }) => 5 + 0.04 * level },
   abdest: {
     base: 0,
     perBonus: ({ levelPower, rarityPower, type }) =>
@@ -349,7 +389,7 @@ const BONUS_VALUES: Record<
   },
 };
 
-const AMOUNT_SCALED_BONUSES: ReadonlySet<UpgradeBonusKey> = new Set([
+const AMOUNT_SCALED_BONUSES: ReadonlySet<ValuedUpgradeBonusKey> = new Set([
   "da",
   "ds",
   "dz",
@@ -357,8 +397,6 @@ const AMOUNT_SCALED_BONUSES: ReadonlySet<UpgradeBonusKey> = new Set([
   "sa",
   "slow",
   "acdmg",
-  "endest",
-  "manadest",
   "hp",
   "blok",
   "evade",
@@ -369,7 +407,7 @@ const AMOUNT_SCALED_BONUSES: ReadonlySet<UpgradeBonusKey> = new Set([
 ]);
 
 export const bonusValue = (
-  key: UpgradeBonusKey,
+  key: ValuedUpgradeBonusKey,
   amount: number,
   context: BonusContext,
 ) => {
@@ -392,7 +430,7 @@ export const bonusPool = (item: ScalableItem) =>
 export type UpgradeBonusOption = {
   key: UpgradeBonusKey;
   group: number;
-  value: number;
+  value: ReadonlyArray<number>;
   offerChance: number;
 };
 

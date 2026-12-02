@@ -4,7 +4,19 @@ import {
   type ItemUpgrade,
   isUpgradeBonusKey,
   isUpgradeLevel,
+  type UpgradeBonusKey,
 } from "./item-upgrade.js";
+
+const LEGACY_UPGRADE_BONUSES = new Map<string, UpgradeBonusKey>([
+  ["endest", "enfatig"],
+  ["manadest", "manafatig"],
+]);
+
+const decodeUpgradeBonus = (bonus: string | undefined) => {
+  if (bonus === undefined) return undefined;
+
+  return isUpgradeBonusKey(bonus) ? bonus : LEGACY_UPGRADE_BONUSES.get(bonus);
+};
 
 export const encodeItemUpgrade = (upgrade: ItemUpgrade | undefined) =>
   [
@@ -43,9 +55,11 @@ export const decodeItemUpgrade = ({
   const socket =
     symbol !== undefined && isSocketBonus(symbol) ? { symbol } : {};
 
+  const upgradeBonus = decodeUpgradeBonus(bonus);
+
   const upgrade: ItemUpgrade =
-    upgradeLevel === 5 && bonus !== undefined && isUpgradeBonusKey(bonus)
-      ? { ...reforged, level: upgradeLevel, bonus, ...socket }
+    upgradeLevel === 5 && upgradeBonus !== undefined
+      ? { ...reforged, level: upgradeLevel, bonus: upgradeBonus, ...socket }
       : { ...reforged, level: upgradeLevel, ...socket };
 
   return isCrafted(upgrade) ? upgrade : undefined;

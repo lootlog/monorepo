@@ -26,6 +26,7 @@ import {
   WEAPON_DAMAGE,
   WEAPON_SLOW,
 } from "./item-creation-factors.js";
+import { RESOURCE_DRAINS, resourceDrainChance } from "./item-level-scaling.js";
 
 export const CREATED_ITEM_TYPES = [
   "ONE_HAND_WEAPON",
@@ -600,12 +601,9 @@ const bonusStat = (
             (0.5 * level + 0.1 * context.levelPower * context.classPower),
       );
     case "enfatig":
-      return textOf(
-        `${Math.min(100, 40 * amount)},${roundStat(2 + 0.04 * level)}`,
-      );
     case "manafatig":
       return textOf(
-        `${Math.min(100, 40 * amount)},${roundStat(6 + 0.08 * level)}`,
+        `${resourceDrainChance(amount)},${roundStat(RESOURCE_DRAINS[key](level))}`,
       );
     case "energybon":
       return amountOf(amount * (10 + level / 15));
