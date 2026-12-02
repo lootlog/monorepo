@@ -8,16 +8,18 @@ import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { useSocketItems } from "@/hooks/use-socket-items";
 import { t } from "@/i18n/messages";
 import { SocketItem } from "./socket-item";
+import { SymbolTargetsLink } from "./symbol-targets-link";
 
 type SymbolCardProps = { tier: SymbolTier; bonus: SocketBonus };
 
 export function SymbolCard({ tier, bonus }: SymbolCardProps) {
   const itemsById = useSocketItems();
   const symbolId = tier.symbols[bonus];
+  const symbol = itemsById.get(symbolId);
 
   return (
     <article className="flex w-full min-w-0 flex-col gap-3 rounded-lg border border-border bg-card p-3">
-      <SocketItem item={itemsById.get(symbolId)} />
+      <SocketItem item={symbol} />
       <dl className="flex flex-col gap-2 text-sm">
         <div className="flex flex-col gap-1">
           <dt className="text-xs text-muted-foreground">
@@ -45,6 +47,7 @@ export function SymbolCard({ tier, bonus }: SymbolCardProps) {
           </dd>
         </div>
       </dl>
+      {symbol ? <SymbolTargetsLink symbolStat={symbol.stat} /> : null}
     </article>
   );
 }

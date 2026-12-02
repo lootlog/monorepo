@@ -27,7 +27,7 @@ export const useTestItemStore = create<TestItemStore>()(
         const { items } = get();
         const savedId = id ?? nextTestItemId(items, Date.now());
 
-        const item: TestItem = {
+        const saved: TestItem = {
           id: savedId,
           name: draft.name.trim(),
           icon: draft.icon.trim(),
@@ -43,6 +43,9 @@ export const useTestItemStore = create<TestItemStore>()(
           },
           updatedAt: new Date().toISOString(),
         };
+
+        const item: TestItem =
+          draft.baseId === null ? saved : { ...saved, baseId: draft.baseId };
 
         set({
           items: [item, ...items.filter((stored) => stored.id !== savedId)],

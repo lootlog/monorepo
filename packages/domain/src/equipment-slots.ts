@@ -1,3 +1,5 @@
+import type { ProfessionShortname as Profession } from "./profession.js";
+
 export type EquipmentSlotId =
   | "blessing"
   | "helmet"
@@ -87,10 +89,44 @@ const SECONDARY_TYPES_BY_WEAPON = new Map<string, readonly string[]>([
 
 type ItemTypeName = string | null | undefined;
 
-export const secondaryTypesBeside = (weaponType: ItemTypeName) =>
+const secondaryTypesBeside = (weaponType: ItemTypeName) =>
   weaponType === null || weaponType === undefined
     ? undefined
     : SECONDARY_TYPES_BY_WEAPON.get(weaponType);
+
+const MELEE_WEAPON_TYPES = [
+  "ONE_HAND_WEAPON",
+  "TWO_HAND_WEAPON",
+  "ONE_AND_HALF_HAND_WEAPON",
+] as const;
+
+const PROFESSION_WEAPON_TYPES: Record<Profession, readonly string[]> = {
+  w: MELEE_WEAPON_TYPES,
+  p: MELEE_WEAPON_TYPES,
+  b: ["ONE_HAND_WEAPON"],
+  m: ["WAND_WEAPON"],
+  h: ["DISTANCE_WEAPON"],
+  t: ["DISTANCE_WEAPON"],
+};
+
+export const fittingSecondaryTypes = (
+  weaponType: ItemTypeName,
+  profession: Profession | null,
+) => {
+  if (weaponType !== null && weaponType !== undefined) {
+    return secondaryTypesBeside(weaponType);
+  }
+
+  if (profession === null) return undefined;
+
+  return [
+    ...new Set(
+      PROFESSION_WEAPON_TYPES[profession].flatMap(
+        (type) => secondaryTypesBeside(type) ?? [],
+      ),
+    ),
+  ];
+};
 
 export const weaponTakesBothHands = (weaponType: ItemTypeName) =>
   secondaryTypesBeside(weaponType)?.length === 0;

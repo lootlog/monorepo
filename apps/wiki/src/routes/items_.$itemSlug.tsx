@@ -19,16 +19,20 @@ import { cn } from "cn";
 import { ItemNotFound } from "@/components/items/item-not-found";
 import { CompareButton } from "@/components/comparison/compare-button";
 import { EquipButton } from "@/components/equipment/equip-button";
+import { FightWithItemButton } from "@/components/equipment/fight-with-item-button";
 import { ModifyItemButton } from "@/components/item-creator/modify-item-button";
 import { PageBreadcrumbs } from "@/components/article/page-breadcrumbs";
 import { ReportButton } from "@/components/reports/report-button";
 import { ItemDropSources } from "@/components/items/item-drop-sources";
-import { ItemEventLinks } from "@/components/items/item-event-links";
+import { ItemFactLinks } from "@/components/items/item-fact-links";
 import { ItemPageTooltip } from "@/components/items/item-page-tooltip";
 import { ItemRelatedDrops } from "@/components/items/item-related-drops";
+import { ItemReferences } from "@/components/items/item-references";
+import { ItemVersions } from "@/components/items/item-versions";
 import { ItemRevisions } from "@/components/items/item-revisions";
 import { ItemElasticLevelSection } from "@/components/items/item-elastic-level-section";
 import { ItemReforgeSection } from "@/components/items/item-reforge-section";
+import { ItemUpgradeCost } from "@/components/items/item-upgrade-cost";
 import { ItemUpgradeSection } from "@/components/items/item-upgrade-section";
 import { ItemSocketSections } from "@/components/items/item-socket-sections";
 import {
@@ -73,6 +77,7 @@ import {
   findSymbol,
   hasSocket,
 } from "@lootlog/domain/item-socket";
+import { itemKindSearch } from "@/lib/items-search";
 import { EMPTY_ITEMS_SEARCH } from "@/navigation/wiki-navigation";
 
 export const Route = createFileRoute("/items_/$itemSlug")({
@@ -289,9 +294,10 @@ function ItemRoute() {
                   label: typeLabel,
                   link: linkOptions({
                     to: "/items",
-                    search: slot
-                      ? { ...EMPTY_ITEMS_SEARCH, slot: slot.id }
-                      : { ...EMPTY_ITEMS_SEARCH, types: item.type },
+                    search: {
+                      ...EMPTY_ITEMS_SEARCH,
+                      ...itemKindSearch(item.type),
+                    },
                   }),
                 },
               ]
@@ -337,6 +343,7 @@ function ItemRoute() {
           >
             <EquipButton item={item} upgrade={upgrade} />
             <CompareButton item={item} upgrade={upgrade} />
+            <FightWithItemButton item={item} upgrade={upgrade} />
             <ModifyItemButton item={item} />
             <ReportButton
               subjectType="ITEM"
@@ -347,7 +354,7 @@ function ItemRoute() {
         }
       />
 
-      <ItemEventLinks stat={item.stat} />
+      <ItemFactLinks item={item} level={reforged.lvl} upgrade={upgrade.level} />
 
       <div className="grid items-start gap-x-8 gap-y-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div
@@ -403,6 +410,9 @@ function ItemRoute() {
             upgrade={upgrade}
             onChange={showUpgrade}
           />
+          <ItemUpgradeCost item={reforged} level={upgrade.level} />
+          <ItemReferences itemId={item.id} />
+          <ItemVersions item={item} />
           <ItemRevisions item={item} />
           <ItemRelatedDrops item={item} />
         </div>

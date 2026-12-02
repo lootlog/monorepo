@@ -50,6 +50,7 @@ describe("item based on a catalog item", () => {
     expect(based?.unmatched).toEqual([]);
     expect(based?.draft.item.origin).toBe("reward");
     expect(based?.draft.allowNonstandard).toBe(false);
+    expect(based?.draft.baseId).toBe(1);
     expect(createdItemStats(based!.draft.item)).toBe(createdItemStats(reward));
     expect(based?.draft).toMatchObject({
       name: "Pierścień",

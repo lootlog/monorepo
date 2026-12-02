@@ -14,7 +14,7 @@ export function ProfessionChangeCalculator() {
 
   return (
     <CalculatorCard
-      id="zmiana-profesji"
+      id="profession-change"
       title={t("calculators.profession.title")}
       description={t("calculators.profession.description")}
       source="community"

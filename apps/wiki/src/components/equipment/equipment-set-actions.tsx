@@ -1,4 +1,5 @@
-import { Trash2 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Swords, Trash2 } from "lucide-react";
 import { Button } from "@lootlog/ui/components/button";
 import { ShareLinkButton } from "@/components/common/share-link-button";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
@@ -25,6 +26,17 @@ export function EquipmentSetActions({
 
   return (
     <>
+      {compact ? null : (
+        <Button
+          variant="outline"
+          size="sm"
+          nativeButton={false}
+          render={<Link to="/fight" />}
+        >
+          <Swords aria-hidden="true" />
+          {t("equipment.simulateFight")}
+        </Button>
+      )}
       <SavedSetsButton compact={compact} />
       <MargonemImportButton
         action="load"

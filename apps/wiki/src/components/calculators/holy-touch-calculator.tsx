@@ -19,7 +19,7 @@ export function HolyTouchCalculator() {
 
   return (
     <CalculatorCard
-      id="dotyk-aniola"
+      id="holy-touch"
       title={t("calculators.holyTouch.title")}
       description={t("calculators.holyTouch.description")}
       source="official"

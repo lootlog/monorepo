@@ -6,6 +6,7 @@ import {
 import { isEquippableItemType } from "@lootlog/domain/item-type";
 import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
 import {
+  findEquipmentSlot,
   findEquipmentSlotById,
   slotTypes,
 } from "@lootlog/domain/equipment-slots";
@@ -26,6 +27,14 @@ export type ItemsSearch = {
   bonuses: string;
   bosses: string;
   sort: string;
+};
+
+export const itemKindSearch = (
+  type: string,
+): Pick<ItemsSearch, "slot"> | Pick<ItemsSearch, "types"> => {
+  const slot = findEquipmentSlot(type);
+
+  return slot ? { slot: slot.id } : { types: type };
 };
 
 export const ITEM_SCOPE_TABS = ["equipment", "other", "all"] as const;
@@ -100,6 +109,7 @@ export const STAT_OPTIONS = [
   "heal",
   "manabon",
   "energybon",
+  "socket_content",
 ] as const;
 
 export const EVENT_OPTIONS = ["exclude", "only"] as const;

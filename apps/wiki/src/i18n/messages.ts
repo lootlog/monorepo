@@ -119,6 +119,8 @@ const messages = {
   },
   equipment: {
     title: "Mój zestaw",
+    simulateFight: "Symuluj walkę",
+    fightWithItem: "Porównaj w walce",
     wornCount: "{{worn}}/{{total}}",
     profession: "Profesja postaci",
     anyProfession: "Dowolna profesja",
@@ -835,10 +837,22 @@ const messages = {
     level: "Poziom",
     inGame: "Tak wygląda w grze",
     events: "Event",
+    facts: "Powiązania przedmiotu",
+    factProfessions: "Więcej dla profesji",
+    factBonus: "Więcej z bonusem",
+    factSources: "Więcej łupów z",
+    factCalculators: "Kalkulatory",
     actions: "Akcje przedmiotu",
     relatedTitle: "Inne dropy: {{name}}",
     relatedDescription: "Pozostałe przedmioty, które wypadają z tego potwora.",
     relatedAll: "Wszystkie dropy",
+    referencesTitle: "Gdzie go używasz",
+    referencesDescription:
+      "Twoje zapisane postacie i przedmioty z kreatora, które zawierają ten przedmiot.",
+    referencesTestItems: "Przedmioty z kreatora na jego podstawie",
+    versionsTitle: "Inne wersje",
+    versionsDescription:
+      "Przedmioty o tej samej nazwie: kolejne stopnie serii i wersje z innych lat.",
   },
   revisions: {
     title: "Zmiany w grze",
@@ -901,9 +915,7 @@ const messages = {
     description:
       "Każdy poziom ulepszenia podnosi poziom, od którego gra liczy statystyki przedmiotu.",
     itemLevel: "Poziom przedmiotu",
-    effectiveLevel: "Statystyki liczone od",
     effectiveLevelValue: "{{level}} lvl",
-    changedStats: "Zmienione statystyki",
     changes: "Co daje ulepszenie",
     noChanges: "Na +0 przedmiot ma statystyki takie jak po zdobyciu.",
     before: "+0",
@@ -976,6 +988,7 @@ const messages = {
   },
   socket: {
     label: "Gniazdo",
+    targets: "Przedmioty z gniazdem na ten symbol",
     none: "Bez symbolu",
     noneFleeting: "Symbol ulotny",
     title: "Symbol w gnieździe",
@@ -1642,6 +1655,7 @@ const messages = {
       heal: "Leczenie",
       manabon: "Mana",
       energybon: "Energia",
+      socket_content: "Gniazdo na ornament",
     },
     events: "Przedmioty eventowe",
     world: "Dostępne na świecie",
@@ -1899,6 +1913,9 @@ const messages = {
     COINAGE: "Waluta",
   },
   npc: {
+    facts: "Powiązania NPC",
+    factSimilar: "Podobni przeciwnicy",
+    similarKind: "{{kind}} · {{min}}–{{max}} lvl",
     heroTrackers: "Tropiciele Herosów",
     eventTitan: "Tytan eventowy",
     eventColossus: "Kolos eventowy",

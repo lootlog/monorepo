@@ -38,6 +38,7 @@ const CATALOG_STAT_KEYS = [
   "energybon",
   "manabon",
   "etiquette",
+  "socket_content",
 ] as const;
 
 const CatalogStatKey = Schema.Literals(CATALOG_STAT_KEYS);
@@ -204,7 +205,8 @@ export const CatalogControllerGetItemsQuery = Schema.Struct({
   ),
   statKeys: Schema.optionalKey(
     Schema.Array(CatalogStatKey).annotate({
-      description: "Items that have every one of these stats.",
+      description:
+        "Items that have every one of these stats; `socket_content` keeps the items with a socket for a symbol.",
     }),
   ),
   excludedStatKeys: Schema.optionalKey(

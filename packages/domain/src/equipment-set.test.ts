@@ -5,6 +5,7 @@ import {
   encodeEquipmentSet,
   equipItem,
 } from "./equipment-set.js";
+import { fittingSecondaryTypes } from "./equipment-slots.js";
 
 describe("equipment set link", () => {
   it("opens the set it was shared from", () => {
@@ -76,5 +77,15 @@ describe("equipping the hands", () => {
   it("takes the shield off for a two-handed weapon, and the weapon off for a shield", () => {
     expect(wear([3, 2])).toEqual({ weapon: 2 });
     expect(wear([2, 3])).toEqual({ secondary: 3 });
+  });
+
+  it("offers an unarmed hunter quivers, and what fits the worn weapon otherwise", () => {
+    expect(fittingSecondaryTypes(undefined, "h")).toEqual(["QUIVER"]);
+    expect(fittingSecondaryTypes(undefined, "m")).toEqual(["ORB_WEAPON"]);
+    expect(fittingSecondaryTypes("ONE_HAND_WEAPON", "h")).toEqual([
+      "SHIELD",
+      "HELP_WEAPON",
+    ]);
+    expect(fittingSecondaryTypes(undefined, null)).toBeUndefined();
   });
 });
