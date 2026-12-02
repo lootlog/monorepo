@@ -1,18 +1,30 @@
-import { useCatalogControllerGetItems } from "@lootlog/client/catalog";
+import {
+  type CatalogControllerGetItemsParams,
+  useCatalogControllerGetItems,
+} from "@lootlog/client/catalog";
 import { useTestItems } from "@/hooks/use-test-items";
 import { isTestItemId, WIKI_GAME_VERSION } from "@/lib/catalog-links";
 import { testItemCatalogItem } from "@/lib/test-items";
 
-export const useCatalogItemsById = (ids: ReadonlyArray<number>) => {
-  const testItems = useTestItems();
+export const catalogItemsParams = (
+  ids: ReadonlyArray<number>,
+): CatalogControllerGetItemsParams & { ids: number[] } => {
   const catalogIds = ids.filter((id) => !isTestItemId(id));
 
+  return {
+    ids: catalogIds,
+    gameVersion: WIKI_GAME_VERSION,
+    limit: catalogIds.length,
+  };
+};
+
+export const useCatalogItemsById = (ids: ReadonlyArray<number>) => {
+  const testItems = useTestItems();
+  const params = catalogItemsParams(ids);
+  const catalogIds = params.ids;
+
   const { data, isError, isPlaceholderData } = useCatalogControllerGetItems(
-    {
-      ids: catalogIds,
-      gameVersion: WIKI_GAME_VERSION,
-      limit: catalogIds.length,
-    },
+    params,
     {
       query: {
         enabled: catalogIds.length > 0,

@@ -43,7 +43,7 @@ export function TestItemMenu({ item, equip, onRemoved }: TestItemMenuProps) {
             <Shirt aria-hidden="true" />
             {t("itemCreator.equip")}
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => equip.opponent(item)}>
+          <DropdownMenuItem onClick={() => void equip.opponent(item)}>
             <Swords aria-hidden="true" />
             {t("itemCreator.equipOpponent")}
           </DropdownMenuItem>

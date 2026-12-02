@@ -197,6 +197,9 @@ export function SetItemPicker({
               to="/items"
               search={search}
               onClick={() => onOpenChange(false)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") event.stopPropagation();
+              }}
             />
           }
         >

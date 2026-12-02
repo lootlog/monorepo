@@ -8,25 +8,11 @@ type SharedStoredStateOptions<Value> = {
   empty: Value;
 };
 
-const readInitialValue = <Value>({
+export const readStoredValue = <Value>({
   storageKey,
-  params,
   decode,
   empty,
 }: SharedStoredStateOptions<Value>): Value => {
-  const url = new URL(window.location.href);
-  const param = params.find((name) => url.searchParams.has(name));
-
-  if (param !== undefined) {
-    const shared = url.searchParams.get(param) ?? "";
-
-    for (const name of params) url.searchParams.delete(name);
-
-    window.history.replaceState(window.history.state, "", url);
-
-    return decode(shared);
-  }
-
   try {
     const stored = localStorage.getItem(storageKey);
 
@@ -36,7 +22,24 @@ const readInitialValue = <Value>({
   }
 };
 
-export const writeStoredValue = <Value>(
+const readInitialValue = <Value>(
+  options: SharedStoredStateOptions<Value>,
+): Value => {
+  const url = new URL(window.location.href);
+  const param = options.params.find((name) => url.searchParams.has(name));
+
+  if (param === undefined) return readStoredValue(options);
+
+  const shared = url.searchParams.get(param) ?? "";
+
+  for (const name of options.params) url.searchParams.delete(name);
+
+  window.history.replaceState(window.history.state, "", url);
+
+  return options.decode(shared);
+};
+
+const writeStoredValue = <Value>(
   { storageKey, encode }: SharedStoredStateOptions<Value>,
   value: Value,
 ) => {
