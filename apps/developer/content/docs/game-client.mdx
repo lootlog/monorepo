@@ -1,11 +1,11 @@
 ---
 title: Game client API
-description: Build a Margonem add-on that reads Lootlog timers, Organizations, and player presence through the installed game client.
+description: Build a Margonem add-on that reads Lootlog timers, Organizations, player presence, and air tags through the installed game client.
 ---
 
 The game client exposes `window.lootlogGameClientApi` inside the Margonem page. Your add-on uses the player's running Lootlog client and its existing session. You do not need an API key, the HTTP SDK, or a second WebSocket connection.
 
-This is a **read-only API**: you can read Organizations, timers, connection state, and online players, and subscribe to changes. API v2 does not expose timer creation, chat sending, or arbitrary HTTP requests. For server-side integrations, use the [HTTP API](/docs/http).
+This is a **read-only API**: you can read Organizations, timers, connection state, online players, and air tags, and subscribe to changes. API v2 does not expose timer creation, chat sending, or arbitrary HTTP requests. For server-side integrations, use the [HTTP API](/docs/http).
 
 ## Read timers
 
@@ -140,6 +140,7 @@ This interval only waits for the API object. Use `timers:changed` for subsequent
 | `getTimers({ world })`                 | `PublicTimer[] \| undefined`          | Reads cached timers across Organizations for the exact world provided. Omitting `world` returns `undefined`; it does not select the current world. |
 | `getOnlinePlayers({ guildId, world })` | `Promise<PublicOnlinePlayersResult>`  | Requests presence for one Organization and world. Both arguments must be non-empty strings.                                                        |
 | `getSocketState()`                     | `{ connected, joined, joinedGuilds }` | Reads connection state; `joinedGuilds` contains Organization IDs.                                                                                  |
+| `getAirTags()`                         | `PublicAirTag[]`                      | Reads the clan enemies Organization members report on the current map, outside the hero's sight. See [Read air tags](#read-air-tags).              |
 | `subscribe(eventName, listener)`       | `() => void`                          | Registers a callback and returns an unsubscribe function that is safe to call repeatedly.                                                          |
 
 Returned data is mapped into public snapshots. Editing a result does not update Lootlog or write to the server. The API object itself is frozen.
@@ -197,6 +198,20 @@ Keep the returned unsubscribe function and call it when disabling the view or le
 | Rejected `TypeError`                                            | `guildId` or `world` is missing, empty, or not a string. Fix the arguments.                                                                   |
 | Rejected `Error`                                                | The gateway is not ready, the response is missing, or the request failed. Show a failure state and allow retry after the connection is ready. |
 
+## Read air tags
+
+Organization members report the clan enemies they see on full PvP maps. `getAirTags()` returns the same enemies the game client draws on the minimap: those on the hero's current map that the hero cannot see, that are not online members of the player's Organizations, and that were reported within the last 10 seconds. It reads Lootlog's memory immediately, so **do not use `await`**. An empty array means there is nothing to show, including on maps without full PvP and in the old interface.
+
+```js
+const unsubscribe = api.subscribe("air-tags:changed", () => {
+  console.table(api.getAirTags());
+});
+
+window.addEventListener("pagehide", unsubscribe, { once: true });
+```
+
+`air-tags:changed` fires when reports arrive or are removed, when an Organization's online members change, and on a map change. The result also changes without an event when the hero moves or a report expires, so a map view should re-read `getAirTags()` on its own redraw, at most a few times a second. Keep the subscription while you read: it keeps loaded the presence that leaves online members out. Use `observedAt` (milliseconds on the player's clock) to fade or label old reports. Reports follow the player's presence access in each Organization.
+
 ## Events
 
 Subscriptions observe future changes; they do not replay the current state. Subscribe before the initial read. In particular, `ready` will not fire again just because you subscribe after the game has initialized: also read `api.ready`.
@@ -208,6 +223,7 @@ Subscriptions observe future changes; they do not replay the current state. Subs
 | `timers:changed`         | `{ world, guildId, timers: PublicTimer[] }`                                                         | Replace timers for this world and Organization. `timers: []` clears that Organization's timers. |
 | `online-players:changed` | `{ guildId, world, status: "success", players }` or `{ guildId, world, status: "forbidden", code }` | Replace or clear presence for the matching pair.                                                |
 | `socket:state-changed`   | `{ connected, joined, joinedGuilds }`                                                               | Update connection indicators and check whether requests can run.                                |
+| `air-tags:changed`       | `undefined`                                                                                         | Re-read `getAirTags()`.                                                                         |
 
 Timer and Organization events reflect changes to loaded cache data. They are not a durable event history, and cache removal does not emit a timer-cleared event. Re-read snapshots when remounting your view; do not rely on these events to maintain an independent permanent database.
 
@@ -239,6 +255,19 @@ Timer timestamps are date strings; `updatedAt` may be `null`. Parse spawn times 
 | `location`, `mapName`           | Optional; present only when the player's access policy allows location reads.                 |
 | `margonemAccountVerified`       | Optional boolean; account verification is not write authorization.                            |
 | `updatedAt`                     | Optional number, unlike timer date strings.                                                   |
+
+### Air tags
+
+`PublicAirTag` describes one reported enemy character. Entries carry no user, session, account, or character identifier.
+
+| Field         | Type and meaning                                                                          |
+| ------------- | ----------------------------------------------------------------------------------------- |
+| `nickname`    | Required string.                                                                          |
+| `x`, `y`      | Required numbers: the tile on the current map where the enemy was seen.                   |
+| `observedAt`  | Required number: when it was seen, in milliseconds since the epoch on the player's clock. |
+| `lvl`, `prof` | Optional level and profession.                                                            |
+| `clan`        | Optional Margonem clan with `id` and `name`.                                              |
+| `stasis`      | Optional boolean: the character was in stasis.                                            |
 
 ## Troubleshooting
 

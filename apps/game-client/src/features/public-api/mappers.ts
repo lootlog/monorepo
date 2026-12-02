@@ -8,7 +8,9 @@ import type {
   PlayerPresenceResponse,
 } from "@/lib/online-players-presence";
 import type { UserCurrentGuildResponseDtoOutput } from "@lootlog/client/main";
+import type { AirTagTarget } from "@lootlog/schema/air-tag";
 import type {
+  PublicAirTag,
   PublicGuild,
   PublicMember,
   PublicNpc,
@@ -18,6 +20,18 @@ import type {
   PublicUser,
 } from "@lootlog/game-client-api";
 import { comparePolish } from "@lootlog/domain/locale";
+
+export const mapAirTags = (targets: readonly AirTagTarget[]): PublicAirTag[] =>
+  targets.map((target) => ({
+    nickname: target.nickname,
+    lvl: target.lvl,
+    prof: target.prof,
+    clan: target.clan ? { ...target.clan } : undefined,
+    x: target.x,
+    y: target.y,
+    stasis: target.stasis,
+    observedAt: target.observedAt,
+  }));
 
 const toPublicOnlinePlayer = (
   presence: PlayerPresence,
