@@ -158,6 +158,10 @@ export const usePageVirtualizer = <TItemElement extends Element>({
   return scrollsDocument ? documentVirtualizer : viewportVirtualizer;
 };
 
+export const useScrollerVirtualizer = <TItemElement extends Element>(
+  options: Parameters<typeof useVirtualizer<HTMLDivElement, TItemElement>>[0],
+) => useVirtualizer<HTMLDivElement, TItemElement>(options);
+
 export const getVirtualListPadding = (
   virtualItems: VirtualItem[],
   totalSize: number,

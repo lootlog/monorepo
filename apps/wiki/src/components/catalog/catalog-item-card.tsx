@@ -7,11 +7,11 @@ import { EquipButton } from "@/components/equipment/equip-button";
 import { useItemForCharacter } from "@/hooks/use-item-for-character";
 import { t } from "@/i18n/messages";
 import {
-  attackSpeedUpgrade,
   isCrafted,
   NO_UPGRADE,
   upgradeItemStat,
 } from "@lootlog/domain/item-upgrade";
+import { attackSpeedUpgrade } from "@lootlog/domain/item-upgrade-attack-speed";
 import { CatalogItemTile } from "./catalog-item-tile";
 import { type AttackSpeedRanking, ItemAttackSpeed } from "./item-attack-speed";
 import { ItemDamageTypes } from "./item-damage-types";

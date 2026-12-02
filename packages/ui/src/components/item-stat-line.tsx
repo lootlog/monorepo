@@ -13,7 +13,7 @@ const tagClassNames = new Map<string, string>(
   Object.entries(ITEM_STAT_TAG_CLASS_NAMES),
 );
 
-const renderTaggedTemplate = (template: string): ReactNode[] => {
+export const renderTaggedTemplate = (template: string): ReactNode[] => {
   const tagPattern = itemStatTagPattern();
   const nodes: ReactNode[] = [];
   let currentIndex = 0;

@@ -18,11 +18,11 @@ import {
   elasticItemLevel,
 } from "@lootlog/domain/elastic-level";
 import { isEventEditionAvailableSince } from "@lootlog/domain/item-events";
+import { itemAtLevel } from "@lootlog/domain/item-upgrade";
 import {
-  itemAtLevel,
   itemStatAttackSpeed,
   upgradedAttackSpeed,
-} from "@lootlog/domain/item-upgrade";
+} from "@lootlog/domain/item-upgrade-attack-speed";
 import type { NpcIdentityNamespace } from "@lootlog/schema/npc-identity";
 import type { CatalogMonsterLocation } from "@lootlog/protocol/rabbit/catalog";
 import type { CatalogReads } from "#src/database/catalog-store";

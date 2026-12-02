@@ -35,6 +35,28 @@ export const itemStatTemplate = (displayValue: ItemDisplayValue) => {
   );
 };
 
+const unwrapTags = (template: string, pattern: () => RegExp) => {
+  let text = template;
+  let untagged = text.replace(pattern(), "$2");
+
+  while (untagged !== text) {
+    text = untagged;
+    untagged = text.replace(pattern(), "$2");
+  }
+
+  return text;
+};
+
+const stripItemStatTags = (template: string) =>
+  unwrapTags(template, itemStatTagPattern);
+
+const NON_VALUE_TAG_NAMES = Object.keys(ITEM_STAT_TAG_CLASS_NAMES)
+  .filter((name) => name !== "value")
+  .join("|");
+
+const nonValueTagPattern = () =>
+  new RegExp(`<(${NON_VALUE_TAG_NAMES})>(.*?)</\\1>`, "gs");
+
 export const itemStatText = (displayValue: ItemDisplayValue) => {
   if (!displayValue.key) return "";
 
@@ -44,13 +66,47 @@ export const itemStatText = (displayValue: ItemDisplayValue) => {
     return `${displayValue.key}: ${formatItemDisplayValue(displayValue.value)}`;
   }
 
-  let text = template;
-  let untagged = text.replace(itemStatTagPattern(), "$2");
+  return stripItemStatTags(template);
+};
 
-  while (untagged !== text) {
-    text = untagged;
-    untagged = text.replace(itemStatTagPattern(), "$2");
+const VALUE_TAG = /<value>.*?<\/value>/gs;
+
+export type ItemStatParts = {
+  label: string;
+  valueTemplate: string | undefined;
+};
+
+export const itemStatParts = (
+  displayValue: ItemDisplayValue,
+): ItemStatParts => {
+  const template = itemStatTemplate(displayValue);
+
+  if (!template) {
+    return {
+      label: displayValue.key ?? "",
+      valueTemplate: `<value>${formatItemDisplayValue(displayValue.value)}</value>`,
+    };
   }
 
-  return text;
+  const flat = unwrapTags(template, nonValueTagPattern);
+
+  const values = [...flat.matchAll(VALUE_TAG)];
+  const first = values[0];
+  const last = values[values.length - 1];
+
+  if (!first || !last) {
+    return { label: stripItemStatTags(template), valueTemplate: undefined };
+  }
+
+  const end = last.index + last[0].length;
+  const before = stripItemStatTags(flat.slice(0, first.index)).trim();
+  const after = stripItemStatTags(flat.slice(end)).trim();
+
+  return {
+    label: [before, before && after ? "…" : "", after]
+      .filter(Boolean)
+      .join(" ")
+      .replace(/:$/, ""),
+    valueTemplate: flat.slice(first.index, end),
+  };
 };

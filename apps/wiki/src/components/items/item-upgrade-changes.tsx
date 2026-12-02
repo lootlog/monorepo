@@ -13,11 +13,13 @@ const percent = new Intl.NumberFormat(PRODUCT_LOCALE, {
 
 export function ItemUpgradeChanges({
   changes,
+  emptyText = t("upgrade.noChanges"),
 }: {
   changes: ReadonlyArray<StatChange>;
+  emptyText?: string;
 }) {
   if (changes.length === 0) {
-    return <EmptyNotice>{t("upgrade.noChanges")}</EmptyNotice>;
+    return <EmptyNotice>{emptyText}</EmptyNotice>;
   }
 
   return (

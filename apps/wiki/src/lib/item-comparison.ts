@@ -4,13 +4,12 @@ import {
   type ItemDisplayValue,
   mapStatsToDisplaySections,
 } from "@lootlog/ui/components/item-stat-utils";
+import { type ItemUpgrade, NO_UPGRADE } from "@lootlog/domain/item-upgrade";
 import {
   decodeItemUpgrade,
   encodeItemUpgrade,
   ITEM_UPGRADE_PATTERN,
-  type ItemUpgrade,
-  NO_UPGRADE,
-} from "@lootlog/domain/item-upgrade";
+} from "@lootlog/domain/item-upgrade-link";
 
 export const MAX_COMPARED_ITEMS = 4;
 
@@ -34,8 +33,7 @@ export const decodeItemComparison = (value: string): ComparedItem[] =>
         ? [
             {
               id: Number(match[1]),
-              upgrade:
-                decodeItemUpgrade(match[2], match[3], match[4]) ?? NO_UPGRADE,
+              upgrade: decodeItemUpgrade(match.groups ?? {}) ?? NO_UPGRADE,
             },
           ]
         : [];
@@ -55,7 +53,7 @@ const covers = (value: number[], other: number[]) =>
   value.length === other.length &&
   value.every((number, index) => number >= (other[index] ?? number));
 
-const UNRANKED_STATS = new Set(["lvl"]);
+const UNRANKED_STATS = new Set(["lvl", "lvlnext", "lvlupgcost", "lvlupgs"]);
 
 export type ComparisonRow = {
   key: string;

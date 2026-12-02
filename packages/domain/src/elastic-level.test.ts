@@ -55,4 +55,21 @@ describe("elastic items", () => {
     expect(itemForCharacter(fixed, 41)).toBe(fixed);
     expect(itemForCharacter(fixed, null)).toBe(fixed);
   });
+
+  it("scales a levelled blessing to the character's level", () => {
+    const blessing = {
+      stat: "crit=1;da=49;heal=143;lvl=82;rarity=unique",
+      lvl: 82,
+      rarity: "UNIQUE",
+      type: "BLESS",
+    };
+
+    const scaled = itemForCharacter(blessing, 200);
+
+    expect(scaled.lvl).toBe(200);
+    expect(scaled.stat).toContain("da=108");
+    expect(scaled.stat).toContain("lvl=200");
+    expect(itemForCharacter(blessing, null)).toBe(blessing);
+    expect(itemForCharacter({ ...blessing, lvl: 0 }, 200).lvl).toBe(0);
+  });
 });

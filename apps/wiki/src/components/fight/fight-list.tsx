@@ -1,10 +1,14 @@
 import { ArrowDown, ArrowUp, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import { cn } from "cn";
 import { formatNumber } from "@lootlog/domain/locale";
 import { Button } from "@lootlog/ui/components/button";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
+import {
+  getVirtualListPadding,
+  useScrollerVirtualizer,
+} from "@lootlog/ui/hooks/use-page-scroll";
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -20,7 +24,7 @@ import {
 import type { FightRecord } from "@/lib/fight/fight-summary";
 import { FIGHT_LIST_COLUMNS, FightListRow } from "./fight-list-row";
 
-const PAGE_SIZE = 200;
+const ROW_HEIGHT = 28;
 
 const SORT_COLUMNS: readonly { key: FightSortKey; align: string }[] = [
   { key: "index", align: "justify-start" },
@@ -49,25 +53,36 @@ export function FightList({
   selected,
   onSelect,
 }: FightListProps) {
+  "use no memo";
+
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [limit, setLimit] = useState(PAGE_SIZE);
-  const selectedPosition = selected === null ? -1 : order.indexOf(selected);
-  const shown = order.slice(0, Math.max(limit, selectedPosition + 1));
+
+  const virtualizer = useScrollerVirtualizer<HTMLLIElement>({
+    count: order.length,
+    getScrollElement: () => scrollRef.current,
+    getItemKey: (position) => order[position] ?? position,
+    estimateSize: () => ROW_HEIGHT,
+    overscan: 12,
+  });
+
+  const rows = virtualizer.getVirtualItems();
+
+  const padding = getVirtualListPadding(
+    rows,
+    virtualizer.getTotalSize(),
+    virtualizer.options.scrollMargin,
+  );
+
+  const revealSelected = useEffectEvent((fight: number) => {
+    const position = order.indexOf(fight);
+
+    if (position >= 0) virtualizer.scrollToIndex(position);
+  });
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scrolls the list viewport to the fight picked from outside it
   useEffect(() => {
-    scrollRef.current
-      ?.querySelector(`[data-fight="${selected}"]`)
-      ?.scrollIntoView({ block: "nearest" });
+    if (selected !== null) revealSelected(selected);
   }, [selected]);
-
-  const showMoreNearEnd = (scroller: HTMLDivElement) => {
-    const remaining =
-      scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
-
-    if (remaining < scroller.clientHeight && shown.length < order.length)
-      setLimit(shown.length + PAGE_SIZE);
-  };
 
   const counts: Record<FightOutcome, number> = { won: 0, lost: 0, drawn: 0 };
 
@@ -181,23 +196,23 @@ export function FightList({
           {t("fightPage.columns.outcome")}
         </span>
       </div>
-      <div
-        ref={scrollRef}
-        onScroll={(event) => showMoreNearEnd(event.currentTarget)}
-        className="min-h-0 flex-1 overflow-y-auto"
-      >
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
         {order.length === 0 ? (
           <p className="p-4 text-center text-sm text-muted-foreground">
             {t("fightPage.noFights")}
           </p>
         ) : (
-          <ul aria-label={t("fightPage.fightsTitle")}>
-            {shown.map((index) => {
-              const fight = fights[index];
+          <ul
+            aria-label={t("fightPage.fightsTitle")}
+            style={{ paddingTop: padding.top, paddingBottom: padding.bottom }}
+          >
+            {rows.map((row) => {
+              const index = order[row.index];
+              const fight = index === undefined ? undefined : fights[index];
 
-              return fight ? (
+              return index !== undefined && fight ? (
                 <FightListRow
-                  key={index}
+                  key={row.key}
                   index={index}
                   fight={fight}
                   isSelected={index === selected}

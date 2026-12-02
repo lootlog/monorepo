@@ -16,7 +16,9 @@ import {
 } from "./fight-summary";
 import { toCombatant, type FighterProfile } from "./fighter-profile";
 
-export const SIMULATION_RUN_OPTIONS = [100, 500, 1000, 2500, 5000] as const;
+export const SIMULATION_RUN_OPTIONS = [
+  100, 500, 1000, 2500, 5000, 10_000, 25_000, 50_000,
+] as const;
 
 export const DEFAULT_SIMULATION_RUNS = 1000;
 
