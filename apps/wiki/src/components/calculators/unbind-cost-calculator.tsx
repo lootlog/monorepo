@@ -9,6 +9,7 @@ import {
 } from "@lootlog/ui/components/select";
 import { t } from "@/i18n/messages";
 import {
+  isUnbindRarity,
   UNBIND_RARITIES,
   type UnbindRarity,
   unbindCost,
@@ -16,6 +17,7 @@ import {
 import { formatScales } from "@/lib/calculator-format";
 import { readNumberInput } from "@/lib/number-input";
 import { CalculatorCard } from "./calculator-card";
+import type { CalculatorPrefill } from "./calculator-list";
 import { CALCULATOR_FIELDS } from "./calculator-fields";
 import { CalculatorNumberField } from "./calculator-number-field";
 import { CalculatorResults } from "./calculator-results";
@@ -25,18 +27,23 @@ const RARITY_OPTIONS = UNBIND_RARITIES.map((rarity) => ({
   label: t(`itemRarity.${rarity}`),
 }));
 
-const isUnbindRarity = (value: string): value is UnbindRarity =>
-  UNBIND_RARITIES.some((rarity) => rarity === value);
-
-export function UnbindCostCalculator() {
+export function UnbindCostCalculator({
+  prefill,
+}: {
+  prefill: CalculatorPrefill;
+}) {
   const rarityFieldId = useId();
-  const [level, setLevel] = useState("");
-  const [rarity, setRarity] = useState<UnbindRarity>("HEROIC");
+  const [level, setLevel] = useState(String(prefill.level ?? ""));
+
+  const [rarity, setRarity] = useState<UnbindRarity>(
+    prefill.rarity ?? "HEROIC",
+  );
+
   const value = readNumberInput(level, { min: 1, max: 300 });
 
   return (
     <CalculatorCard
-      id="odwiazanie"
+      id="unbind"
       title={t("calculators.unbind.title")}
       description={t("calculators.unbind.description")}
       source="community"

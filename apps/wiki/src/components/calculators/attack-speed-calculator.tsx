@@ -18,7 +18,7 @@ export function AttackSpeedCalculator() {
 
   return (
     <CalculatorCard
-      id="szybkosc-ataku"
+      id="attack-speed"
       title={t("calculators.attackSpeed.title")}
       description={t("calculators.attackSpeed.description")}
       source="official"
