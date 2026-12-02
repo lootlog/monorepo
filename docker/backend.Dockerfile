@@ -49,7 +49,8 @@ ARG APP_DIR
 ARG GITHUB_SHA
 ARG INSTALL_FONTS=0
 
-RUN apk add --no-cache --upgrade dumb-init libcrypto3 libssl3 && \
+RUN apk upgrade --no-cache && \
+    apk add --no-cache dumb-init && \
     case "${INSTALL_FONTS}" in \
       0) ;; \
       1) apk add --no-cache fontconfig ttf-dejavu ;; \

@@ -55,7 +55,8 @@ FROM oven/bun:1.4.4-alpine@sha256:4cf82f5686b196504fe119db3fcd9185b191f82ece82c4
 ARG APP_DIR
 ARG GITHUB_SHA
 
-RUN apk add --no-cache --upgrade dumb-init libcrypto3 libssl3
+RUN apk upgrade --no-cache && \
+    apk add --no-cache dumb-init
 
 ENV NODE_ENV=production
 ENV COMMIT_SHA=${GITHUB_SHA}
