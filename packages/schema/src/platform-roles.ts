@@ -4,6 +4,7 @@ export const PLATFORM_ROLES = [
   "admin",
   "wiki-moderator",
   "global-chat-admin",
+  "tester",
 ] as const;
 
 export const PlatformRole = Schema.Literals(PLATFORM_ROLES);

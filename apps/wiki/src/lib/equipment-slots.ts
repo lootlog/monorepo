@@ -112,3 +112,6 @@ export const handsFit = (
   secondaryType === null ||
   secondaryType === undefined ||
   (secondaryTypesBeside(weaponType)?.includes(secondaryType) ?? true);
+
+export const slotTypes = (id: string): readonly string[] =>
+  findEquipmentSlotById(id)?.types ?? [];

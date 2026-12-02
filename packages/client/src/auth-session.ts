@@ -15,7 +15,10 @@ export const createLootlogAuthClient = (
     }),
     plugins: [
       inferAdditionalFields({
-        user: { discordId: { type: "string", required: true } },
+        user: {
+          discordId: { type: "string", required: true },
+          role: { type: "string", required: false, input: false },
+        },
       }),
     ],
   });

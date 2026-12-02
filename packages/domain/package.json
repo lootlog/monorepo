@@ -23,6 +23,8 @@
     "./item-events": "./src/item-events.ts",
     "./item-rarity": "./src/item-rarity.ts",
     "./item-type": "./src/item-type.ts",
+    "./item-creation": "./src/item-creation.ts",
+    "./item-creation-reading": "./src/item-creation-reading.ts",
     "./item-stat": "./src/item-stat.ts",
     "./item-socket": "./src/item-socket.ts",
     "./item-upgrade": "./src/item-upgrade.ts",

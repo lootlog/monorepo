@@ -5,7 +5,7 @@ import {
 } from "@lootlog/client/catalog";
 import { isEquippableItemType } from "@lootlog/domain/item-type";
 import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
-import { findEquipmentSlotById } from "@/lib/equipment-slots";
+import { findEquipmentSlotById, slotTypes } from "@/lib/equipment-slots";
 import { findMargonemWorld } from "@lootlog/domain/margonem-worlds";
 
 export type ItemsSearch = {
@@ -173,10 +173,7 @@ export const toCatalogParams = (
     gameVersion: WIKI_GAME_VERSION,
     search: search.query.trim() || undefined,
     categories,
-    types: [
-      ...(findEquipmentSlotById(search.slot)?.types ?? []),
-      ...splitList(search.types),
-    ],
+    types: [...slotTypes(search.slot), ...splitList(search.types)],
     professions: splitList(search.professions),
     rarities: splitList(search.rarities),
     minLevel: search.minLevel,
