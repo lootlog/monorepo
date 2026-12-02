@@ -71,7 +71,7 @@ const critMagicValue = ({ attacker, defender }: Hit, element: number) =>
 
 export const physicalStrength = (hit: Hit) => {
   const { attacker, plan, crit, scale, vulture, rage, random } = hit;
-  const added = plan.effect("adddmg_physical-perw") / 100;
+  const added = plan.effect("adddmg_physical-perw") / 100 + rage;
   const rolled = roll(random, attacker.combatant.physical);
 
   return {
@@ -80,7 +80,6 @@ export const physicalStrength = (hit: Hit) => {
       rolled *
       (crit > 0 ? (crit * critValue(hit)) / 100 + added : 1 + added) *
       (1 + buffTotal(attacker, "aura-adddmg2_per-meele_physical") / 100) *
-      (1 + rage) *
       scale *
       (1 + vulture),
   };
