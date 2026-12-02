@@ -1,5 +1,5 @@
 import { useSavedEquipmentSets } from "@/hooks/use-saved-equipment-sets";
-import { decodeEquipmentSet } from "@/lib/equipment-set";
+import { decodeEquipmentSet } from "@lootlog/domain/equipment-set";
 import type { TestItem } from "@/lib/test-items";
 import { ItemReferencesList } from "./item-references-list";
 

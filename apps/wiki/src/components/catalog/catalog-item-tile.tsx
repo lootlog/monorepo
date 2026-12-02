@@ -5,7 +5,7 @@ import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { useWornItem } from "@/hooks/use-worn-items";
 import { t } from "@/i18n/messages";
 import { itemPageLink } from "@/lib/catalog-links";
-import { findEquipmentSlot } from "@/lib/equipment-slots";
+import { findEquipmentSlot } from "@lootlog/domain/equipment-slots";
 import { ITEM_TILE_LABELS } from "@/lib/item-options";
 import {
   isSameUpgrade,

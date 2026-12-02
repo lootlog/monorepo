@@ -4,7 +4,7 @@ import type { UserEquipmentSetResponseDto } from "@lootlog/client/main";
 import { Button } from "@lootlog/ui/components/button";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { t } from "@/i18n/messages";
-import { decodeEquipmentSet } from "@/lib/equipment-set";
+import { decodeEquipmentSet } from "@lootlog/domain/equipment-set";
 import { savedSetSummary } from "@/lib/saved-set-summary";
 import { SavedSetEditForm } from "./saved-set-edit-form";
 import { SavedSetMenu } from "./saved-set-menu";

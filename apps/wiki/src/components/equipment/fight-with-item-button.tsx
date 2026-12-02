@@ -5,7 +5,7 @@ import { Button } from "@lootlog/ui/components/button";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { useFightWithItem } from "@/hooks/use-fight-with-item";
 import { t } from "@/i18n/messages";
-import { findEquipmentSlot } from "@/lib/equipment-slots";
+import { findEquipmentSlot } from "@lootlog/domain/equipment-slots";
 
 export function FightWithItemButton({
   item,

@@ -13,6 +13,7 @@ import {
   type MargonemRuntimeAdapter,
 } from "./runtime-adapter";
 import { runtimeOtherHandles } from "./runtime-other-handles";
+import { applyCharacterBuild } from "./character-build-projection";
 import { applySocialLists, observeOthers } from "./social-relations-projection";
 import type {
   RuntimeEventEnvelope,
@@ -352,6 +353,7 @@ export class RuntimeStateProjection {
     }
 
     applySocialLists(event);
+    applyCharacterBuild(event, envelope.observedAt);
   }
 
   cleanup(): void {

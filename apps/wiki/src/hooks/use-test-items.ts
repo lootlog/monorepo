@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { useTestItemStore } from "@/lib/test-item-store";
 import { matchesAllWords } from "@/lib/highlight-segments";
 import { testItemCatalogItem } from "@/lib/test-items";
-import type { EquipmentSet } from "@/lib/equipment-set";
+import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { findRequirementIssues } from "@/lib/item-stat-totals";
 
 const NO_TEST_ITEMS = [] as const;

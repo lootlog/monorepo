@@ -20,7 +20,7 @@ import {
   isUnbindRarity,
   type UnbindRarity,
 } from "@/lib/calculators";
-import { isCharacterLevel } from "@/lib/equipment-set";
+import { isCharacterLevel } from "@lootlog/domain/equipment-set";
 
 type Calculator = {
   id: string;

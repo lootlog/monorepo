@@ -1,5 +1,5 @@
-import type { Profession } from "../../../wiki/src/lib/equipment-set.ts";
-import type { EquipmentSlotId } from "../../../wiki/src/lib/equipment-slots.ts";
+import type { Profession } from "@lootlog/domain/equipment-set";
+import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
 import type { Combatant } from "../../../wiki/src/lib/fight/fight-state.ts";
 import { armorReduced } from "../../../wiki/src/lib/fight/fight-strike.ts";
 import {

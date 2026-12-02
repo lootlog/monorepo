@@ -9,7 +9,7 @@ import {
   findEquipmentSlot,
   findEquipmentSlotById,
   slotTypes,
-} from "@/lib/equipment-slots";
+} from "@lootlog/domain/equipment-slots";
 import { findMargonemWorld } from "@lootlog/domain/margonem-worlds";
 
 export type ItemsSearch = {

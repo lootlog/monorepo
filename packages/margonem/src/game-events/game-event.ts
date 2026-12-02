@@ -94,6 +94,7 @@ export type GameEvent = {
   skill_set?: unknown;
   skill_data?: unknown;
   skills_learnt?: unknown;
+  battleskills?: unknown;
   freeskills_ts?: unknown;
   myclan?: unknown;
   shop?: unknown;

@@ -27,7 +27,7 @@ import { ITEM_RARITY_STYLES } from "@lootlog/ui/lib/item-rarity-colors";
 import { cn } from "cn";
 import { t } from "@/i18n/messages";
 import { bonusElementStyle, damageTypeStyle } from "@/lib/damage-types";
-import { MAX_CHARACTER_LEVEL } from "@/lib/equipment-set";
+import { MAX_CHARACTER_LEVEL } from "@lootlog/domain/equipment-set";
 import { ITEM_TILE_LABELS } from "@/lib/item-options";
 import {
   findTestItemDraftIssues,

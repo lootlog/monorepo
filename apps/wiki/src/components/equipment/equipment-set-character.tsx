@@ -8,22 +8,19 @@ import {
 import { cn } from "cn";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { t } from "@/i18n/messages";
-import type { Profession } from "@/lib/equipment-set";
-import { PROFESSION_OPTIONS } from "@/lib/item-options";
+import { isProfession } from "@lootlog/domain/equipment-set";
+import { PROFESSION_SHORTNAMES } from "@lootlog/domain/profession";
 import { CharacterLevelInput } from "./character-level-input";
 
 const ANY_PROFESSION = "any";
 
 const professionOptions = [
   { value: ANY_PROFESSION, label: t("equipment.anyProfession") },
-  ...PROFESSION_OPTIONS.map((value) => ({
+  ...PROFESSION_SHORTNAMES.map((value) => ({
     value,
     label: t(`filters.professions.${value}`),
   })),
 ];
-
-const isProfession = (value: string): value is Profession =>
-  PROFESSION_OPTIONS.some((profession) => profession === value);
 
 export function EquipmentSetCharacter({ className }: { className?: string }) {
   const { set, setCharacter } = useEquipmentSet();

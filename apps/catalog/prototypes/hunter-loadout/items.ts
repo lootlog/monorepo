@@ -2,8 +2,7 @@ import { SQL } from "bun";
 import { itemForCharacter } from "@lootlog/domain/elastic-level";
 import { itemStatRecord } from "@lootlog/domain/item-stat";
 import { itemIconUrl } from "@lootlog/domain/margonem-cdn";
-import type { Profession } from "../../../wiki/src/lib/equipment-set.ts";
-import type { SkillRanks } from "../../../wiki/src/lib/skills/skill-tree.ts";
+import type { Profession, SkillRanks } from "@lootlog/domain/equipment-set";
 
 export const PROFESSIONS = [
   "h",

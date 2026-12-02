@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { SetItemPickerContext } from "@/contexts/set-item-picker-context";
-import type { EquipmentSlotId } from "@/lib/equipment-slots";
+import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
 import { SetItemPicker } from "./set-item-picker";
 
 export function SetItemPickerProvider({ children }: { children: ReactNode }) {

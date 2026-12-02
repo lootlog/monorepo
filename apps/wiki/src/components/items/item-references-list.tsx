@@ -3,7 +3,10 @@ import type { UserEquipmentSetResponseDto } from "@lootlog/client/main";
 import { ArticleSection } from "@/components/article/article-section";
 import { CatalogItemTile } from "@/components/catalog/catalog-item-tile";
 import { t } from "@/i18n/messages";
-import { decodeEquipmentSet, EQUIPMENT_SET_PARAM } from "@/lib/equipment-set";
+import {
+  decodeEquipmentSet,
+  EQUIPMENT_SET_PARAM,
+} from "@lootlog/domain/equipment-set";
 import { savedSetSummary } from "@/lib/saved-set-summary";
 import { type TestItem, testItemCatalogItem } from "@/lib/test-items";
 

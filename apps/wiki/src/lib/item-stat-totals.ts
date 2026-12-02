@@ -1,5 +1,5 @@
 import { parseItemStatEntries } from "@lootlog/domain/item-stat";
-import type { Profession } from "@/lib/equipment-set";
+import type { Profession } from "@lootlog/domain/equipment-set";
 
 type SetStat = {
   id: string;

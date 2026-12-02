@@ -6,7 +6,7 @@ import {
   decodeEquipmentSet,
   EMPTY_EQUIPMENT_SET,
   encodeEquipmentSet,
-} from "./equipment-set";
+} from "@lootlog/domain/equipment-set";
 import {
   draftFromCatalogItem,
   EMPTY_TEST_ITEM_DRAFT,

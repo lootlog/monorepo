@@ -1,0 +1,42 @@
+import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
+import { once } from "es-toolkit";
+import type { FC } from "react";
+import { useTranslation } from "react-i18next";
+import { SettingsRow } from "@/features/settings/components/shared/settings-row";
+
+const getCapturedAtFormatter = once(
+  () =>
+    new Intl.DateTimeFormat(PRODUCT_LOCALE, {
+      dateStyle: "short",
+      timeStyle: "short",
+    }),
+);
+
+type WikiCaptureRowProps = {
+  label: string;
+  capturedAt: number | undefined;
+  missingInstruction: string;
+};
+
+export const WikiCaptureRow: FC<WikiCaptureRowProps> = ({
+  label,
+  capturedAt,
+  missingInstruction,
+}) => {
+  const { t } = useTranslation();
+
+  return (
+    <SettingsRow
+      label={label}
+      description={capturedAt === undefined ? missingInstruction : undefined}
+    >
+      <span className="ll:text-xs ll:tabular-nums ll:text-muted-foreground">
+        {capturedAt === undefined
+          ? t("settings.wiki.characterExport.missing")
+          : t("settings.wiki.characterExport.capturedAt", {
+              time: getCapturedAtFormatter().format(capturedAt),
+            })}
+      </span>
+    </SettingsRow>
+  );
+};

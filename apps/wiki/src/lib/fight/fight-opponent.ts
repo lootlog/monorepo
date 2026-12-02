@@ -4,7 +4,7 @@ import {
   encodeEquipmentSet,
   LEGACY_OPPONENT_SET_PARAM,
   OPPONENT_SET_PARAM,
-} from "@/lib/equipment-set";
+} from "@lootlog/domain/equipment-set";
 
 export const STORED_OPPONENT = {
   storageKey: "lootlog-wiki-fight-opponent",

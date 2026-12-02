@@ -1,7 +1,10 @@
 import type { ComponentProps } from "react";
 import { Input } from "@lootlog/ui/components/input";
 import { t } from "@/i18n/messages";
-import { isCharacterLevel, MAX_CHARACTER_LEVEL } from "@/lib/equipment-set";
+import {
+  isCharacterLevel,
+  MAX_CHARACTER_LEVEL,
+} from "@lootlog/domain/equipment-set";
 
 type LevelInputProps = Pick<
   ComponentProps<typeof Input>,

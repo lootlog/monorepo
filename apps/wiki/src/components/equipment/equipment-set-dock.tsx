@@ -14,7 +14,7 @@ import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { useSetSummary } from "@/hooks/use-set-summary";
 import { t } from "@/i18n/messages";
-import { EQUIPMENT_SLOTS } from "@/lib/equipment-slots";
+import { EQUIPMENT_SLOTS } from "@lootlog/domain/equipment-slots";
 import { EquipmentSetCharacter } from "./equipment-set-character";
 import { EquipmentSetDockBody } from "./equipment-set-dock-body";
 import { EquipmentSetDockPreview } from "./equipment-set-dock-preview";

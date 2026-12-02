@@ -161,6 +161,33 @@ const messages = {
     testItems: "Twoje przedmioty testowe",
     catalogItems: "Przedmioty z wiki",
   },
+  margonemImport: {
+    open: "Importuj z Margonem",
+    title: "Import postaci z Margonem",
+    description:
+      "Wklej link do profilu konta z margonem.pl. Margonem odświeża ekwipunek na profilu raz dziennie, około 5:25, więc może się różnić od obecnego. Umiejętności i mistrzostwo walki nie są importowane.",
+    linkLabel: "Link do profilu",
+    linkPlaceholder: "https://www.margonem.pl/profile/view,…",
+    load: "Wczytaj postacie",
+    pick: "Wybierz postać",
+    character: "{{level}} lvl · {{profession}} · {{world}}",
+    invalidLink:
+      "To nie jest link do profilu Margonem. Skopiuj adres strony profilu z margonem.pl.",
+    profileFailed: "Nie udało się wczytać profilu. Spróbuj ponownie.",
+    noCharacters: "Ten profil nie ma postaci.",
+    characterMissing:
+      "Na profilu nie ma już postaci z linku. Wybierz postać z listy.",
+    equipmentFailed:
+      "Nie udało się pobrać ekwipunku tej postaci. Spróbuj ponownie.",
+    catalogFailed:
+      "Ekwipunek pobrany, ale katalog wiki nie odpowiada, więc nie da się dopasować przedmiotów. Spróbuj ponownie za chwilę.",
+    saveFailed: "Nie udało się zapisać postaci. Spróbuj ponownie.",
+    loaded: "Wczytano postać {{nick}}, przedmioty: {{worn}}/{{total}}.",
+    saved:
+      "Zapisano postać {{nick}} jako nową, przedmioty: {{worn}}/{{total}}.",
+    skipped: "Pominięte przedmioty spoza katalogu wiki: {{count}}.",
+    close: "Zamknij",
+  },
   savedSets: {
     open: "Zapisane",
     title: "Zapisane postacie",
@@ -257,6 +284,9 @@ const messages = {
     runsOption: "{{runs}} walk",
     levelAdvantage: "Przewaga poziomowa",
     missingProfession: "Wybierz profesję obu postaci, żeby zasymulować walkę.",
+    itemsLoading: "Wczytuję przedmioty obu postaci…",
+    itemsFailed:
+      "Nie udało się wczytać przedmiotów z katalogu. Odśwież stronę, żeby spróbować ponownie.",
     emptyTitle: "Brak symulacji",
     notSimulated:
       "Ustaw obie postacie i kliknij „Symuluj”. Zmiany w zestawach wymagają ponownej symulacji.",

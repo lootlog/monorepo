@@ -18,7 +18,7 @@ import {
 import { readCreatedItemStat } from "@lootlog/domain/item-creation-reading";
 import { Schema } from "effect";
 import { FIRST_TEST_ITEM_ID } from "@/lib/catalog-links";
-import { isCharacterLevel } from "@/lib/equipment-set";
+import { isCharacterLevel } from "@lootlog/domain/equipment-set";
 
 export const TestItemId = Schema.Int.check(
   Schema.isGreaterThanOrEqualTo(FIRST_TEST_ITEM_ID),

@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { EquipmentSlotId } from "@/lib/equipment-slots";
+import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
 
 type SetItemPickerContextValue = {
   pickItem: (slot: EquipmentSlotId) => void;

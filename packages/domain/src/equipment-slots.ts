@@ -1,4 +1,4 @@
-import type { Profession } from "@/lib/equipment-set";
+import type { ProfessionShortname as Profession } from "./profession.js";
 
 export type EquipmentSlotId =
   | "blessing"
@@ -15,7 +15,6 @@ export type EquipmentSlot = {
   id: EquipmentSlotId;
   code: string;
   types: readonly string[];
-  position: string;
 };
 
 export const EQUIPMENT_SLOTS: readonly EquipmentSlot[] = [
@@ -23,31 +22,26 @@ export const EQUIPMENT_SLOTS: readonly EquipmentSlot[] = [
     id: "blessing",
     code: "l",
     types: ["BLESS"],
-    position: "col-start-1 row-start-1",
   },
   {
     id: "helmet",
     code: "h",
     types: ["HELMET"],
-    position: "col-start-2 row-start-1",
   },
   {
     id: "ring",
     code: "r",
     types: ["RING"],
-    position: "col-start-1 row-start-2",
   },
   {
     id: "necklace",
     code: "n",
     types: ["NECKLACE"],
-    position: "col-start-2 row-start-2",
   },
   {
     id: "gloves",
     code: "g",
     types: ["GLOVES"],
-    position: "col-start-3 row-start-2",
   },
   {
     id: "weapon",
@@ -59,25 +53,21 @@ export const EQUIPMENT_SLOTS: readonly EquipmentSlot[] = [
       "DISTANCE_WEAPON",
       "WAND_WEAPON",
     ],
-    position: "col-start-1 row-start-3",
   },
   {
     id: "armor",
     code: "a",
     types: ["ARMOR"],
-    position: "col-start-2 row-start-3",
   },
   {
     id: "secondary",
     code: "s",
     types: ["SHIELD", "HELP_WEAPON", "ORB_WEAPON", "QUIVER"],
-    position: "col-start-3 row-start-3",
   },
   {
     id: "boots",
     code: "b",
     types: ["BOOTS"],
-    position: "col-start-2 row-start-4",
   },
 ];
 

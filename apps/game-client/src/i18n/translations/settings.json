@@ -16,6 +16,7 @@
     "pings": "Pingi",
     "sounds": "Dźwięki",
     "controls": "Sterowanie",
+    "wiki": "Wiki",
     "diagnostics": "Diagnostyka",
     "information": "Informacje"
   },
@@ -41,7 +42,8 @@
     "hotkeys": "Skróty klawiszowe",
     "logs": "Logi",
     "debug": "Debugowanie",
-    "characterAura": "Aura postaci"
+    "characterAura": "Aura postaci",
+    "characterExport": "Eksport postaci"
   },
   "servers": {
     "title": "Widoczność Lootlogów",
@@ -276,6 +278,34 @@
     "copyFailed": "Nie udało się skopiować",
     "diagnosticsTitle": "Informacje diagnostyczne",
     "diagnosticsDescription": "Dołącz je do zgłoszenia błędu. Zawierają wersję, sposób instalacji, przeglądarkę, stan sesji i połączeń oraz ostatnie nieudane żądania – bez haseł, tokenów, ciasteczek i adresu e-mail."
+  },
+  "wiki": {
+    "characterExport": {
+      "title": "Eksport postaci do wiki",
+      "description": "Przenieś aktualną postać do wiki Lootloga: założony ekwipunek, umiejętności i mistrzostwo walki.",
+      "noCharacter": "Wejdź do gry postacią, żeby ją wyeksportować.",
+      "equipment": "Ekwipunek",
+      "equipmentStatus": "Odczytywany z gry w chwili eksportu",
+      "skills": "Umiejętności",
+      "mastery": "Mistrzostwo walki",
+      "capturedAt": "Odczytano {{time}}",
+      "missing": "Nie odczytano",
+      "skillsMissing": "Otwórz w grze okno umiejętności, żeby Lootlog je odczytał.",
+      "masteryMissing": "Otwórz w grze okno umiejętności i zakładkę Mistrzostwo, żeby Lootlog je odczytał.",
+      "missingHint": "Bez nich wyeksportujesz sam ekwipunek.",
+      "reforgeNote": "Przekucia przedmiotów nie są przenoszone. Ustaw je ręcznie w wiki.",
+      "actionsLabel": "Eksport postaci",
+      "openSet": "Otwórz w zestawie",
+      "openFight": "Otwórz w symulatorze",
+      "copyLink": "Kopiuj link",
+      "copied": "Skopiowano link do zestawu",
+      "copyFailed": "Nie udało się skopiować linku",
+      "save": "Zapisz w moich postaciach",
+      "saved": "Zapisano „{{name}}” w Twoich postaciach na wiki.",
+      "limitReached": "Masz już {{limit}} zapisanych postaci. Usuń którąś na wiki, żeby zapisać nową.",
+      "limitReachedUnknown": "Masz już maksymalną liczbę zapisanych postaci. Usuń którąś na wiki, żeby zapisać nową.",
+      "saveFailed": "Nie udało się zapisać postaci. Spróbuj ponownie."
+    }
   },
   "airTags": {
     "seenAgo": "{{seconds}} s",

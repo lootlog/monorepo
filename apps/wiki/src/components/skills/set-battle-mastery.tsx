@@ -14,7 +14,7 @@ import {
   queueMasteryAction,
   removeMasteryAction,
   STEP_FORWARD,
-} from "@/lib/skills/battle-mastery";
+} from "@lootlog/domain/battle-mastery";
 import {
   type SkillDefinition,
   skillState,

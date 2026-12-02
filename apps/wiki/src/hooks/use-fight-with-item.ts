@@ -9,7 +9,7 @@ import {
   type EquipmentSet,
   equipItem,
   OPPONENT_SET_PARAM,
-} from "@/lib/equipment-set";
+} from "@lootlog/domain/equipment-set";
 import { testItemCatalogItem } from "@/lib/test-items";
 
 type FightItem = { id: number; type: string | null };
