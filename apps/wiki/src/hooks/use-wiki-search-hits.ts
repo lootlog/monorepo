@@ -4,7 +4,10 @@ import {
   useCatalogControllerGetNpcs,
 } from "@lootlog/client/catalog";
 import { useDebounce } from "@lootlog/ui/hooks/use-debounce";
+import { useTestItems } from "@/hooks/use-test-items";
 import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
+import { creatorItemsMatching } from "@/lib/creator-item-search";
+import { testItemCatalogItem } from "@/lib/test-items";
 
 export const MIN_SEARCH_QUERY_LENGTH = 2;
 
@@ -37,8 +40,18 @@ export function useWikiSearchHits(query: string, enabled: boolean) {
     { query: queryOptions },
   );
 
+  const testItems = useTestItems();
+
+  const creatorHits =
+    debouncedQuery.length >= MIN_SEARCH_QUERY_LENGTH
+      ? creatorItemsMatching(testItems.map(testItemCatalogItem), {
+          search: debouncedQuery,
+        }).slice(0, HITS_PER_GROUP)
+      : [];
+
   return {
     debouncedQuery,
+    creatorHits,
     itemHits: items.data?.hits ?? [],
     npcHits: npcs.data?.hits ?? [],
     isPending: items.isPending || npcs.isPending,

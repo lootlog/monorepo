@@ -96,6 +96,7 @@ const messages = {
     placeholder: "Nazwa przedmiotu lub potwora…",
     sections: "Działy",
     items: "Przedmioty",
+    creatorItems: "Twoje przedmioty z kreatora",
     npcs: "Potwory",
     allItems: "Wszystkie przedmioty: „{{query}}”",
     allNpcs: "Wszystkie potwory: „{{query}}”",
@@ -1638,6 +1639,15 @@ const messages = {
       exclude: "Bez eventowych",
       only: "Tylko eventowe",
     },
+    source: "Przedmioty z kreatora",
+    sourceOptions: {
+      catalog: "Ukryj",
+      creator: "Tylko one",
+    },
+    sourceChips: {
+      catalog: "Bez przedmiotów z kreatora",
+      creator: "Tylko z kreatora",
+    },
     scope: "Kategoria przedmiotów",
     scopeOptions: {
       equipment: "Ekwipunek",
@@ -1905,6 +1915,7 @@ const messages = {
   },
   items: {
     title: "Wyszukiwarka przedmiotów",
+    creatorResults: "Z kreatora: {{count}}",
   },
   npcs: {
     title: "Wyszukiwarka NPC",
