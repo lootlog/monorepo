@@ -1,7 +1,14 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { createdItemValue } from "@lootlog/domain/item-creation";
+import {
+  type ItemUpgrade,
+  NO_UPGRADE,
+  upgradeItemStat,
+} from "@lootlog/domain/item-upgrade";
 import { ItemStatLine } from "@lootlog/ui/components/item-stat-line";
+import { ITEM_STAT_TAG_CLASS_NAMES } from "@lootlog/ui/components/item-stat-utils";
+import { useMaxWidth } from "@lootlog/ui/hooks/use-max-width";
 import { ItemPageTooltip } from "@/components/items/item-page-tooltip";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { t } from "@/i18n/messages";
@@ -17,14 +24,15 @@ import {
   toCatalogItem,
 } from "@/lib/test-items";
 import { ItemBonusEditor } from "./item-bonus-editor";
-import { ItemCreatorSources } from "./item-creator-sources";
 import { ItemCreatorToolbar } from "./item-creator-toolbar";
 import { ItemGameCode } from "./item-game-code";
 import { ItemPropertiesPanel } from "./item-properties-panel";
 import { ItemSaveDialog } from "./item-save-dialog";
 import { ItemStatField } from "./item-stat-field";
-import { TestItemCompare } from "./test-item-compare";
+import { ItemUpgradePreview } from "./item-upgrade-preview";
 import { TestItemList } from "./test-item-list";
+
+const OUTPUT_COLUMN_MIN_WIDTH = 1600;
 
 type ItemCreatorProps = {
   edited: TestItem | undefined;
@@ -36,6 +44,7 @@ export function ItemCreator({ edited }: ItemCreatorProps) {
   const save = useTestItemStore((state) => state.save);
   const [engineNames, setEngineNames] = useState(false);
   const [isSaveOpen, setSaveOpen] = useState(false);
+  const hasOutputColumn = !useMaxWidth(OUTPUT_COLUMN_MIN_WIDTH);
 
   const [draft, setDraft] = useState(() =>
     edited ? draftOf(edited) : EMPTY_TEST_ITEM_DRAFT,
@@ -45,6 +54,9 @@ export function ItemCreator({ edited }: ItemCreatorProps) {
     ...draft,
     id: edited?.id ?? FIRST_TEST_ITEM_ID,
   });
+
+  const [upgrade, setUpgrade] = useState<ItemUpgrade>(NO_UPGRADE);
+  const upgradedStat = upgradeItemStat(preview, upgrade);
 
   const canSave = findTestItemDraftIssues(draft).length === 0;
 
@@ -64,8 +76,19 @@ export function ItemCreator({ edited }: ItemCreatorProps) {
     void navigate({ to: "/set" });
   };
 
+  const outputs = (
+    <>
+      <ItemStatField
+        item={draft.item}
+        stat={preview.stat}
+        onLoad={(item) => setDraft({ ...draft, item })}
+      />
+      <ItemGameCode draft={draft} />
+    </>
+  );
+
   return (
-    <div className="pb-10">
+    <div className="pb-3">
       <ItemCreatorToolbar
         title={edited ? edited.name : t("itemCreator.newItem")}
         folder={edited?.folder ?? ""}
@@ -87,21 +110,30 @@ export function ItemCreator({ edited }: ItemCreatorProps) {
       />
 
       <div className="grid items-start gap-3 pt-3 lg:grid-cols-[20rem_minmax(0,1fr)] min-[100rem]:grid-cols-[20rem_minmax(0,1fr)_22rem]">
-        <div className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-[6.75rem] lg:row-span-2 lg:max-h-[calc(100dvh-7.75rem)] lg:overflow-y-auto lg:[scrollbar-width:thin]">
+        <div className="flex min-w-0 flex-col gap-3 *:shrink-0 lg:sticky lg:top-[7.25rem] lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:[scrollbar-width:thin]">
           <ItemPageTooltip
             item={preview}
-            stat={preview.stat}
+            stat={upgradedStat}
             renderStat={(displayValue) => (
               <ItemStatLine displayValue={displayValue} />
             )}
-            footerNote={t("itemCreator.itemValue", {
-              value: formatGold(createdItemValue(draft.item)),
-            })}
+            footerNote={
+              <>
+                {t("itemCreator.itemValue")}{" "}
+                <span className={ITEM_STAT_TAG_CLASS_NAMES.value}>
+                  {formatGold(createdItemValue(draft.item))}
+                </span>
+              </>
+            }
           />
-          <TestItemCompare editedId={edited?.id} onEdit={open} />
+          <ItemUpgradePreview
+            item={preview}
+            upgrade={upgrade}
+            onChange={setUpgrade}
+          />
+          {hasOutputColumn ? null : outputs}
           <TestItemList
             editedId={edited?.id}
-            onEdit={open}
             onEquip={equipItem}
             onRemoved={(id) => {
               if (id === edited?.id) startNew();
@@ -124,15 +156,9 @@ export function ItemCreator({ edited }: ItemCreatorProps) {
           />
         </div>
 
-        <div className="grid min-w-0 items-start gap-3 lg:col-start-2 md:grid-cols-2 min-[100rem]:col-start-3 min-[100rem]:row-start-1 min-[100rem]:grid-cols-1">
-          <ItemStatField
-            item={draft.item}
-            stat={preview.stat}
-            onLoad={(item) => setDraft({ ...draft, item })}
-          />
-          <ItemGameCode draft={draft} />
-          <ItemCreatorSources />
-        </div>
+        {hasOutputColumn ? (
+          <div className="flex min-w-0 flex-col gap-3">{outputs}</div>
+        ) : null}
       </div>
 
       {isSaveOpen ? (

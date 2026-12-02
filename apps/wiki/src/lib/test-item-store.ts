@@ -5,11 +5,8 @@ import { nextTestItemId, TestItem, type TestItemDraft } from "@/lib/test-items";
 
 type TestItemStore = {
   items: ReadonlyArray<TestItem>;
-  comparedIds: ReadonlyArray<number>;
   save: (draft: TestItemDraft, id: number | null) => number;
   remove: (id: number) => void;
-  compare: (id: number) => void;
-  stopComparing: (id: number) => void;
 };
 
 const TEST_ITEMS_STORAGE_KEY = "lootlog-wiki-test-items-v1";
@@ -17,7 +14,6 @@ const TEST_ITEMS_STORAGE_KEY = "lootlog-wiki-test-items-v1";
 const decodeStoredItems = Schema.decodeUnknownOption(
   Schema.Struct({
     items: Schema.Array(Schema.Unknown),
-    comparedIds: Schema.optionalKey(Schema.Array(Schema.Number)),
   }),
 );
 
@@ -27,7 +23,6 @@ export const useTestItemStore = create<TestItemStore>()(
   persist(
     (set, get) => ({
       items: [],
-      comparedIds: [],
       save: (draft, id) => {
         const { items } = get();
         const savedId = id ?? nextTestItemId(items, Date.now());
@@ -49,41 +44,28 @@ export const useTestItemStore = create<TestItemStore>()(
           updatedAt: new Date().toISOString(),
         };
 
-        set(({ comparedIds }) => ({
+        set({
           items: [item, ...items.filter((stored) => stored.id !== savedId)],
-          comparedIds: comparedIds.filter((compared) => compared !== savedId),
-        }));
+        });
 
         return savedId;
       },
       remove: (id) =>
-        set(({ items, comparedIds }) => ({
+        set(({ items }) => ({
           items: items.filter((item) => item.id !== id),
-          comparedIds: comparedIds.filter((compared) => compared !== id),
-        })),
-      compare: (id) =>
-        set(({ comparedIds }) => ({
-          comparedIds: comparedIds.includes(id)
-            ? comparedIds
-            : [...comparedIds, id],
-        })),
-      stopComparing: (id) =>
-        set(({ comparedIds }) => ({
-          comparedIds: comparedIds.filter((compared) => compared !== id),
         })),
     }),
     {
       name: TEST_ITEMS_STORAGE_KEY,
       storage: createJSONStorage(() => localStorage),
       version: 1,
-      partialize: ({ items, comparedIds }) => ({ items, comparedIds }),
+      partialize: ({ items }) => ({ items }),
       merge: (persisted, current) =>
         Option.match(decodeStoredItems(persisted), {
           onNone: () => current,
-          onSome: ({ items, comparedIds = [] }) => ({
+          onSome: ({ items }) => ({
             ...current,
             items: items.filter(isTestItem),
-            comparedIds,
           }),
         }),
     },

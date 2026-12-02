@@ -19,6 +19,7 @@ import {
 } from "@/lib/test-item-bonus-groups";
 import { withBonus } from "@/lib/test-items";
 import { ItemBonusRow } from "./item-bonus-row";
+import { ItemCreatorSources } from "./item-creator-sources";
 
 type ItemBonusEditorProps = {
   item: CreatedItem;
@@ -117,6 +118,7 @@ export function ItemBonusEditor({
           </fieldset>
         ))}
       </SectionCardContent>
+      <ItemCreatorSources />
     </SectionCard>
   );
 }

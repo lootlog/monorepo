@@ -25,10 +25,35 @@ export function ItemGameCode({ draft }: ItemGameCodeProps) {
 
   return (
     <SectionCard aria-labelledby={`${id}-title`}>
-      <SectionCardHeader id={`${id}-title`} title={t("itemCreator.inGame")} />
+      <SectionCardHeader
+        id={`${id}-title`}
+        title={t("itemCreator.inGame")}
+        actions={
+          <Button
+            type="button"
+            size="xs"
+            variant="outline"
+            aria-describedby={`${id}-description`}
+            onClick={() => void copy(testItemGameCode(draft, slot))}
+          >
+            <CopyStateIcon
+              state={state}
+              idleIcon={<Code aria-hidden="true" />}
+            />
+            <span aria-live="polite">
+              {state === "copied"
+                ? t("itemCreator.gameCodeCopied")
+                : t("itemCreator.copyGameCode")}
+            </span>
+          </Button>
+        }
+      />
       <SectionCardContent className="flex flex-col gap-2">
         <div className="flex items-center gap-2">
-          <Label htmlFor={`${id}-slot`} className="font-normal">
+          <Label
+            htmlFor={`${id}-slot`}
+            className="font-normal whitespace-nowrap"
+          >
             {t("itemCreator.bagSlot")}
           </Label>
           <Input
@@ -49,24 +74,6 @@ export function ItemGameCode({ draft }: ItemGameCodeProps) {
               )
             }
           />
-          <Button
-            type="button"
-            size="xs"
-            variant="outline"
-            className="ml-auto"
-            aria-describedby={`${id}-description`}
-            onClick={() => void copy(testItemGameCode(draft, slot))}
-          >
-            <CopyStateIcon
-              state={state}
-              idleIcon={<Code aria-hidden="true" />}
-            />
-            <span aria-live="polite">
-              {state === "copied"
-                ? t("itemCreator.gameCodeCopied")
-                : t("itemCreator.copyGameCode")}
-            </span>
-          </Button>
         </div>
         <p id={`${id}-description`} className="text-xs text-muted-foreground">
           {t("itemCreator.gameCodeDescription")}

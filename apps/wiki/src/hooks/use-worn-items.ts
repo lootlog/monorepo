@@ -1,9 +1,5 @@
-import {
-  type CatalogItemDtoOutput,
-  useCatalogControllerGetItems,
-} from "@lootlog/client/catalog";
+import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
-import { isTestItemId, WIKI_GAME_VERSION } from "@/lib/catalog-links";
 import { itemForCharacter } from "@lootlog/domain/elastic-level";
 import type { EquipmentSet } from "@/lib/equipment-set";
 import {
@@ -22,8 +18,7 @@ import {
   upgradeItemStat,
 } from "@lootlog/domain/item-upgrade";
 import { keepFittingSymbol, useSocketCatalog } from "@/hooks/use-socket-items";
-import { useTestItems } from "@/hooks/use-test-items";
-import { testItemCatalogItem } from "@/lib/test-items";
+import { useCatalogItemsById } from "@/hooks/use-catalog-items-by-id";
 
 type WornItemIssue = ItemRequirementIssue | "hands";
 
@@ -34,29 +29,8 @@ export type WornItem = {
   issues: readonly WornItemIssue[];
 };
 
-export const useSetCatalogItems = (set: EquipmentSet) => {
-  const testItems = useTestItems();
-  const ids = Object.values(set.items).filter((id) => !isTestItemId(id));
-
-  const { data, isPlaceholderData } = useCatalogControllerGetItems(
-    { ids, gameVersion: WIKI_GAME_VERSION, limit: ids.length },
-    {
-      query: {
-        enabled: ids.length > 0,
-        placeholderData: (previous) => previous,
-      },
-    },
-  );
-
-  return {
-    itemsById: new Map(
-      [...(data?.hits ?? []), ...testItems.map(testItemCatalogItem)].map(
-        (item) => [item.id, item],
-      ),
-    ),
-    isLoaded: ids.length === 0 || (data !== undefined && !isPlaceholderData),
-  };
-};
+export const useSetCatalogItems = (set: EquipmentSet) =>
+  useCatalogItemsById(Object.values(set.items));
 
 const useSetItems = (set: EquipmentSet) => {
   const hasSymbol = Object.values(set.upgrades).some(

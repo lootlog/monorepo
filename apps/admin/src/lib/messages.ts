@@ -34,7 +34,7 @@ export const roleText: Record<
   tester: {
     name: "Tester",
     description:
-      "Tworzy w kreatorze na wiki testowe przedmioty, które widzi tylko on, i używa ich w zestawach oraz symulatorze walk.",
+      "Rola na potrzeby testów nowych funkcji. Obecnie nie daje dodatkowych uprawnień.",
   },
 };
 

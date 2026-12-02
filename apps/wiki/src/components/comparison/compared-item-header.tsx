@@ -11,7 +11,7 @@ import { UpgradeSelect } from "@/components/common/upgrade-select";
 import { EquipButton } from "@/components/equipment/equip-button";
 import { useItemComparison } from "@/contexts/item-comparison-context";
 import { t } from "@/i18n/messages";
-import { itemPageParams, itemPageSearch } from "@/lib/catalog-links";
+import { itemPageLink } from "@/lib/catalog-links";
 import {
   isUpgradable,
   itemReforges,
@@ -50,9 +50,7 @@ export function ComparedItemHeader({ item, upgrade }: ComparedItemHeaderProps) {
       </div>
       <div className="flex min-w-0 flex-col gap-0.5">
         <Link
-          to="/items/$itemSlug"
-          params={itemPageParams(item)}
-          search={itemPageSearch(upgrade)}
+          {...itemPageLink(item, upgrade)}
           title={item.name}
           className={cn(
             "line-clamp-2 text-sm font-semibold [overflow-wrap:anywhere] outline-none hover:underline focus-visible:underline",

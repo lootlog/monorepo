@@ -5,7 +5,7 @@ export type HighlightSegment = {
   readonly marked: boolean;
 };
 
-const foldForMatch = (value: string) => foldText(value).toLowerCase();
+export const foldForMatch = (value: string) => foldText(value).toLowerCase();
 
 const queryWords = (query: string) =>
   query.trim().split(/\s+/).filter(Boolean).map(foldForMatch);
