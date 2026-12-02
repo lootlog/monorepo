@@ -41,9 +41,13 @@ export function FightRunsSelect({
       <SelectTrigger size="sm" aria-label={t("fightPage.runsLabel")}>
         <SelectValue />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent className="min-w-fit">
         {RUN_OPTIONS.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
+          <SelectItem
+            key={option.value}
+            value={option.value}
+            className="whitespace-nowrap"
+          >
             {option.label}
           </SelectItem>
         ))}
