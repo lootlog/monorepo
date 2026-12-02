@@ -22,8 +22,8 @@ export function FightFighter({
   const { wornItems } = useSetSummary();
 
   return (
-    <div className="flex gap-3">
-      <EquipmentSetDoll />
+    <div className="flex flex-col gap-3 @sm:flex-row">
+      <EquipmentSetDoll className="@max-sm:self-center" />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex items-baseline justify-between gap-2">
           <span className={cn("truncate text-sm font-semibold", nameClassName)}>
