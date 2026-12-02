@@ -45,13 +45,21 @@ export const armorReduced = (damage: number, armor: number) => {
 const cappedChance = (percent: number) =>
   clamp(percent, 0, MAX_EVADE_OR_BLOCK) / 100;
 
+const percentPerPoint = (attacker: FighterState) =>
+  EVADE_OR_BLOCK_PER_POINT /
+  Math.min(attacker.combatant.level, LEVEL_CAP_FOR_CHANCES);
+
+const puncturedChance = (
+  points: number,
+  percent: number,
+  attacker: FighterState,
+) => (points * percentPerPoint(attacker) + percent) * (1 - puncture(attacker));
+
 export const evadeParts = (defender: FighterState, attacker: FighterState) => {
   if (UNAVOIDABLE.has(attacker.combatant.profession) || defender.stunned)
     return null;
 
-  const perPoint =
-    EVADE_OR_BLOCK_PER_POINT /
-    Math.min(attacker.combatant.level, LEVEL_CAP_FOR_CHANCES);
+  const perPoint = percentPerPoint(attacker);
 
   const { adrenalinEvade } = defender.combatant.passives;
 
@@ -59,9 +67,11 @@ export const evadeParts = (defender: FighterState, attacker: FighterState) => {
     ? adrenalinEvade.value
     : 0;
 
-  const own =
-    defender.combatant.evadePoints * (1 - puncture(attacker)) * perPoint +
-    defender.combatant.evadePercent;
+  const own = puncturedChance(
+    defender.combatant.evadePoints,
+    defender.combatant.evadePercent,
+    attacker,
+  );
 
   const lowered =
     attacker.combatant.evadeReduction * perPoint +
@@ -93,12 +103,11 @@ export const blockChance = (
   if (!defender.combatant.hasShield || defender.stunned) return 0;
 
   const chance =
-    (defender.combatant.blockPoints *
-      (1 - puncture(attacker)) *
-      EVADE_OR_BLOCK_PER_POINT) /
-      Math.min(attacker.combatant.level, LEVEL_CAP_FOR_CHANCES) +
-    defender.combatant.blockPercent +
-    buffTotal(defender, "active_block_per");
+    puncturedChance(
+      defender.combatant.blockPoints,
+      defender.combatant.blockPercent,
+      attacker,
+    ) + buffTotal(defender, "active_block_per");
 
   return cappedChance(
     chance -
