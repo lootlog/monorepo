@@ -78,6 +78,7 @@ const PASSIVE_STATS = new Set([
   "heal_per-enemies",
   "redstun",
   "redslow",
+  "slow",
   "woundred",
   "absagain_per",
   "resdmg",

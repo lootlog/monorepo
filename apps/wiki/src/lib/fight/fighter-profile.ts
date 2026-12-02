@@ -49,8 +49,6 @@ export type FighterProfile = {
   position: BattlePosition;
   stats: CharacterStats;
   extra: Record<string, number>;
-  skillSlow: number;
-  slowMax: number;
   ignoredActives: string[];
   mastery: MasteryQueue;
   comboGain: ComboGain;
@@ -65,7 +63,6 @@ const EXTRA_SKILL_KEYS = [
   "blok_per",
   "decevade_per",
   "heal1_per",
-  "redslow",
   "fastarrow",
   "critslow_per",
   "dmg_from_player_per",
@@ -326,7 +323,6 @@ const learnedSkillEffects = (
   level: number,
   weapons: ReadonlySet<SkillWeapon>,
 ) => {
-  let skillSlow = 0;
   const actives: ActiveSkill[] = [];
   const ignoredActives: string[] = [];
   const comboGain = { crit: 0, pierce: 0, wound: 0, block: 0 };
@@ -358,14 +354,9 @@ const learnedSkillEffects = (
 
       continue;
     }
-
-    const slow = rankStats.get("slow");
-
-    if (slow !== undefined) skillSlow += skillValueAt(slow, level) ?? 0;
   }
 
   return {
-    skillSlow,
     actives,
     ignoredActives,
     comboGain,
@@ -458,8 +449,6 @@ export const fighterProfile = ({
     extra[key] = bonuses.get(key) ?? 0;
   }
 
-  const slows = items.map((item) => itemNumber(item, "slow"));
-
   extra.shields = items.filter((item) => item.item.type === "SHIELD").length;
 
   extra.shieldArmor = totalOf(
@@ -467,8 +456,6 @@ export const fighterProfile = ({
       item.item.type === "SHIELD" ? [itemNumber(item, "ac")] : [],
     ),
   );
-
-  extra.slowSum = totalOf(slows);
 
   extra.redstun =
     (bonuses.get("redstun") ?? 0) +
@@ -490,8 +477,6 @@ export const fighterProfile = ({
     position: battlePosition(items),
     stats,
     extra,
-    skillSlow: learned.skillSlow,
-    slowMax: Math.max(0, ...slows),
     ignoredActives: learned.ignoredActives,
     mastery: masteryQueue(mastery, learned.actives),
     comboGain: learned.comboGain,
@@ -579,9 +564,9 @@ export const toCombatant = (
     lightDamageBonus: extraOf("itemLightDamage"),
     unavoidableBonus: extraOf("dmgmulabsolute") + extraOf("itemUnavoidable"),
     damageTakenBonus: extraOf("dmg_from_player_per"),
-    enemySlow: (extraOf("slowSum") + profile.skillSlow) / 100,
-    enemySlowFromSkills: profile.skillSlow / 100,
-    slowReduction: extraOf("redslow"),
+    enemySlow: stats.enemySlow,
+    enemySlowFromSkills: stats.enemySlowFromSkills,
+    slowReduction: stats.slowResistance,
     stunReduction: extraOf("redstun"),
     counterChance: stats.counterChance,
     parryChance: stats.parryChance,
