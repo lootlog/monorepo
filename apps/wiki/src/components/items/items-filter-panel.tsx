@@ -22,6 +22,7 @@ import {
   BOSS_OPTIONS,
   effectiveScope,
   EVENT_OPTIONS,
+  SOURCE_OPTIONS,
   type ItemsSearch,
   joinList,
   splitList,
@@ -40,6 +41,7 @@ import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 type ItemsFilterPanelProps = {
   search: ItemsSearch;
   onChange: (change: Partial<ItemsSearch>) => void;
+  hasCreatorItems: boolean;
 };
 
 const OTHER_TYPE_OPTIONS = ITEM_TYPE_OPTIONS.filter(
@@ -48,7 +50,11 @@ const OTHER_TYPE_OPTIONS = ITEM_TYPE_OPTIONS.filter(
 
 const TILE_GRID = "grid grid-cols-2 gap-1.5";
 
-export function ItemsFilterPanel({ search, onChange }: ItemsFilterPanelProps) {
+export function ItemsFilterPanel({
+  search,
+  onChange,
+  hasCreatorItems,
+}: ItemsFilterPanelProps) {
   const listFilter = (
     key: "professions" | "rarities" | "bonuses" | "bosses" | "stats" | "types",
   ) => {
@@ -221,6 +227,29 @@ export function ItemsFilterPanel({ search, onChange }: ItemsFilterPanelProps) {
           })}
         </div>
       </FilterSection>
+
+      {hasCreatorItems || search.source ? (
+        <FilterSection
+          title={t("filters.source")}
+          count={search.source ? 1 : 0}
+          onClear={() => onChange({ source: "" })}
+          defaultOpen
+        >
+          <div className={TILE_GRID}>
+            {SOURCE_OPTIONS.map((value) => (
+              <FilterTile
+                key={value}
+                label={t(`filters.sourceOptions.${value}`)}
+                pressed={search.source === value}
+                onPressedChange={(pressed) =>
+                  onChange({ source: pressed ? value : "" })
+                }
+                centered
+              />
+            ))}
+          </div>
+        </FilterSection>
+      ) : null}
 
       <FilterSection
         title={t("filters.events")}

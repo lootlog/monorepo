@@ -26,6 +26,7 @@ export type ItemsSearch = {
   world: string;
   bonuses: string;
   bosses: string;
+  source: string;
   sort: string;
 };
 
@@ -114,6 +115,13 @@ export const STAT_OPTIONS = [
 
 export const EVENT_OPTIONS = ["exclude", "only"] as const;
 
+export const SOURCE_OPTIONS = ["catalog", "creator"] as const;
+
+type ItemSource = (typeof SOURCE_OPTIONS)[number];
+
+const isItemSource = (value: unknown): value is ItemSource =>
+  SOURCE_OPTIONS.some((source) => source === value);
+
 type EventOption = (typeof EVENT_OPTIONS)[number];
 
 export const isEventOption = (value: unknown): value is EventOption =>
@@ -141,6 +149,7 @@ export function validateItemsSearch(search: {
   world?: unknown;
   bonuses?: unknown;
   bosses?: unknown;
+  source?: unknown;
   sort?: unknown;
 }): ItemsSearch {
   return {
@@ -164,6 +173,7 @@ export function validateItemsSearch(search: {
         : "",
     bonuses: typeof search.bonuses === "string" ? search.bonuses : "",
     bosses: typeof search.bosses === "string" ? search.bosses : "",
+    source: isItemSource(search.source) ? search.source : "",
     sort:
       typeof search.sort === "string" && isSortOption(search.sort)
         ? search.sort

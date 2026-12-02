@@ -9,13 +9,9 @@ import {
   CommandItem,
   CommandList,
 } from "@lootlog/ui/components/command";
-import { ItemImage } from "@lootlog/ui/components/item-image";
-import { ITEM_RARITY_STYLES } from "@lootlog/ui/lib/item-rarity-colors";
 import { Kbd } from "@lootlog/ui/components/kbd";
 import { Spinner } from "@lootlog/ui/components/spinner";
 import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
-import { resolveItemRarity } from "@lootlog/domain/item-rarity";
-import { cn } from "cn";
 import { HighlightedText } from "@/components/highlighted-text";
 import {
   ITEM_PICKER_DIALOG_CLASS,
@@ -25,12 +21,12 @@ import { ItemPickerNoResults } from "@/components/common/item-picker-no-results"
 import { ItemPickerState } from "@/components/common/item-picker-state";
 import { t } from "@/i18n/messages";
 import { NpcKindLevel } from "@/components/npcs/npc-kind-level";
+import { WikiSearchItemRow } from "@/components/layout/wiki-search-item-row";
 import {
   MIN_SEARCH_QUERY_LENGTH,
   useWikiSearchHits,
 } from "@/hooks/use-wiki-search-hits";
-import { itemPageParams, npcPageParams } from "@/lib/catalog-links";
-import { ITEM_TILE_LABELS } from "@/lib/item-options";
+import { itemPageLink, npcPageParams } from "@/lib/catalog-links";
 import {
   EMPTY_ITEMS_SEARCH,
   EMPTY_NPCS_SEARCH,
@@ -66,6 +62,7 @@ export function WikiSearchDialog({
 
   const {
     debouncedQuery,
+    creatorHits,
     itemHits,
     npcHits,
     isPending,
@@ -76,6 +73,7 @@ export function WikiSearchDialog({
 
   const rowValues = showsHits
     ? [
+        ...creatorHits.map((item) => `item-${item.id}`),
         ...itemHits.map((item) => `item-${item.id}`),
         ...(itemHits.length > 0 ? ["items-all"] : []),
         ...npcHits.map((npc) => `npc-${npc.key}`),
@@ -134,7 +132,12 @@ export function WikiSearchDialog({
       );
     }
 
-    if (itemHits.length === 0 && npcHits.length === 0 && !isFetching) {
+    if (
+      creatorHits.length === 0 &&
+      itemHits.length === 0 &&
+      npcHits.length === 0 &&
+      !isFetching
+    ) {
       return (
         <ItemPickerNoResults
           message={t("quickSearch.noResults", { query: debouncedQuery })}
@@ -144,61 +147,32 @@ export function WikiSearchDialog({
 
     return (
       <>
+        {creatorHits.length > 0 ? (
+          <CommandGroup heading={t("quickSearch.creatorItems")}>
+            {creatorHits.map((item) => (
+              <WikiSearchItemRow
+                key={item.id}
+                item={item}
+                query={debouncedQuery}
+                disabled={false}
+                className={ROW_CLASS_NAME}
+                onSelect={() => go(() => navigate(itemPageLink(item)))}
+              />
+            ))}
+          </CommandGroup>
+        ) : null}
         {itemHits.length > 0 ? (
           <CommandGroup heading={t("quickSearch.items")}>
-            {itemHits.map((item) => {
-              const rarity = resolveItemRarity(item.rarity);
-
-              const typeLabel = item.type
-                ? ITEM_TILE_LABELS.type[item.type]
-                : undefined;
-
-              return (
-                <CommandItem
-                  key={item.id}
-                  value={`item-${item.id}`}
-                  disabled={isStale}
-                  onSelect={() =>
-                    go(() =>
-                      navigate({
-                        to: "/items/$itemSlug",
-                        params: itemPageParams(item),
-                      }),
-                    )
-                  }
-                  className={ROW_CLASS_NAME}
-                >
-                  <ItemImage
-                    icon={item.icon}
-                    rarity={rarity}
-                    className="shrink-0"
-                  />
-                  <span className="flex min-w-0 flex-col">
-                    <span
-                      className={cn(
-                        "truncate font-medium",
-                        ITEM_RARITY_STYLES[rarity].label,
-                      )}
-                    >
-                      <HighlightedText
-                        text={item.name}
-                        query={debouncedQuery}
-                      />
-                    </span>
-                    <span className="truncate text-xs text-muted-foreground">
-                      {[
-                        typeLabel,
-                        item.lvl > 0
-                          ? t("common.levelShort", { level: item.lvl })
-                          : undefined,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </span>
-                  </span>
-                </CommandItem>
-              );
-            })}
+            {itemHits.map((item) => (
+              <WikiSearchItemRow
+                key={item.id}
+                item={item}
+                query={debouncedQuery}
+                disabled={isStale}
+                className={ROW_CLASS_NAME}
+                onSelect={() => go(() => navigate(itemPageLink(item)))}
+              />
+            ))}
             <CommandItem
               value="items-all"
               disabled={isStale}
