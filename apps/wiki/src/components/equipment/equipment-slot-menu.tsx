@@ -57,7 +57,7 @@ export function EquipmentSlotMenu({
   const { item } = worn;
   const canUpgrade = isUpgradable(item);
   const reforges = itemReforges(worn.dropped);
-  const reforge = worn.upgrade.reforge ?? 0;
+  const reforge = Math.min(worn.upgrade.reforge ?? 0, reforges);
   const bonuses = upgradeBonusOptions(item);
 
   const { options: symbols } = useSocketOptions(worn.dropped);

@@ -753,6 +753,8 @@ const messages = {
       "Lootlog liczy statystyki błogosławieństwa dla poziomu postaci z zestawu, żeby pasowały do Twojej postaci.",
     blessingLevel:
       "Pokazujemy błogosławieństwo ze statystykami na {{level}} poziomie. Zestaw liczy je tak samo.",
+    blessingPreviewLevel:
+      "Pokazujemy błogosławieństwo ze statystykami na {{level}} poziomie. Zestaw się nie zmienia.",
     blessingDefaultLevel:
       "Pokazujemy błogosławieństwo na {{level}} poziomie. Wpisz poziom postaci, żeby przeliczyć statystyki.",
     dropsHint:

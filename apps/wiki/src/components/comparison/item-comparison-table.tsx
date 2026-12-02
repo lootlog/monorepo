@@ -11,7 +11,6 @@ import {
 import { cn } from "cn";
 import { ItemStatValue } from "@lootlog/ui/components/item-stat-value";
 import { itemStatParts } from "@lootlog/ui/lib/item-stat-text";
-import { Fragment } from "react";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { t } from "@/i18n/messages";
 import { itemForCharacter } from "@lootlog/domain/elastic-level";
@@ -69,77 +68,75 @@ export function ItemComparisonTable({ items }: ItemComparisonTableProps) {
             ))}
           </TableRow>
         </TableHeader>
-        <TableBody>
-          {rows.map((row) => {
-            const shown = row.values.find((value) => value !== undefined);
-            const label = shown ? itemStatParts(shown).label : row.key;
+        {rows.map((row) => {
+          const shown = row.values.find((value) => value !== undefined);
+          const label = shown ? itemStatParts(shown).label : row.key;
 
-            return (
-              <Fragment key={row.key}>
-                <TableRow className="border-b-0 hover:bg-transparent sm:hidden">
-                  <TableHead
-                    scope="colgroup"
-                    colSpan={columns}
-                    className="h-auto px-2 pt-2.5 pb-0 text-xs font-normal whitespace-normal text-muted-foreground"
-                  >
-                    {label}
-                  </TableHead>
-                </TableRow>
-                <TableRow>
-                  <TableHead
-                    scope="row"
-                    title={label}
-                    className="h-auto px-3 py-2 align-top text-sm font-normal whitespace-normal text-muted-foreground max-sm:hidden"
-                  >
-                    <span className="line-clamp-2">{label}</span>
-                  </TableHead>
-                  {row.values.map((value, index) => {
-                    const isBest = row.best[index] ?? false;
+          return (
+            <TableBody key={row.key} className="border-b last:border-b-0">
+              <TableRow className="border-b-0 hover:bg-transparent sm:hidden">
+                <TableHead
+                  scope="rowgroup"
+                  colSpan={columns}
+                  className="h-auto px-2 pt-2.5 pb-0 text-xs font-normal whitespace-normal text-muted-foreground"
+                >
+                  {label}
+                </TableHead>
+              </TableRow>
+              <TableRow>
+                <TableHead
+                  scope="row"
+                  title={label}
+                  className="h-auto px-3 py-2 align-top text-sm font-normal whitespace-normal text-muted-foreground max-sm:hidden"
+                >
+                  <span className="line-clamp-2">{label}</span>
+                </TableHead>
+                {row.values.map((value, index) => {
+                  const isBest = row.best[index] ?? false;
 
-                    return (
-                      <TableCell
-                        key={items[index]?.item.id ?? index}
-                        className={cn(
-                          "h-auto px-2 py-2 align-top text-sm whitespace-normal tabular-nums transition-colors duration-300 [overflow-wrap:anywhere] motion-reduce:transition-none sm:px-3",
-                          isBest && "bg-signal-ready/8 font-medium",
-                        )}
-                      >
-                        {value ? (
-                          <span className="flex items-center gap-1.5">
-                            <span className="min-w-0">
-                              <ItemStatValue
-                                displayValue={value}
-                                presentLabel={t("comparison.present")}
+                  return (
+                    <TableCell
+                      key={items[index]?.item.id ?? index}
+                      className={cn(
+                        "h-auto px-2 py-2 align-top text-sm whitespace-normal tabular-nums transition-colors duration-300 [overflow-wrap:anywhere] motion-reduce:transition-none sm:px-3",
+                        isBest && "bg-signal-ready/8 font-medium",
+                      )}
+                    >
+                      {value ? (
+                        <span className="flex items-center gap-1.5">
+                          <span className="min-w-0">
+                            <ItemStatValue
+                              displayValue={value}
+                              presentLabel={t("comparison.present")}
+                            />
+                          </span>
+                          {isBest ? (
+                            <>
+                              <Crown
+                                aria-hidden="true"
+                                className="size-3.5 shrink-0 animate-pop-in text-signal-ready motion-reduce:animate-none"
                               />
-                            </span>
-                            {isBest ? (
-                              <>
-                                <Crown
-                                  aria-hidden="true"
-                                  className="size-3.5 shrink-0 animate-pop-in text-signal-ready motion-reduce:animate-none"
-                                />
-                                <span className="sr-only">
-                                  {t("comparison.best")}
-                                </span>
-                              </>
-                            ) : null}
+                              <span className="sr-only">
+                                {t("comparison.best")}
+                              </span>
+                            </>
+                          ) : null}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground/60">
+                          <span aria-hidden="true">—</span>
+                          <span className="sr-only">
+                            {t("comparison.missing")}
                           </span>
-                        ) : (
-                          <span className="text-muted-foreground/60">
-                            <span aria-hidden="true">—</span>
-                            <span className="sr-only">
-                              {t("comparison.missing")}
-                            </span>
-                          </span>
-                        )}
-                      </TableCell>
-                    );
-                  })}
-                </TableRow>
-              </Fragment>
-            );
-          })}
-        </TableBody>
+                        </span>
+                      )}
+                    </TableCell>
+                  );
+                })}
+              </TableRow>
+            </TableBody>
+          );
+        })}
       </Table>
     </div>
   );

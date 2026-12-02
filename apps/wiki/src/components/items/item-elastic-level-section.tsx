@@ -17,6 +17,19 @@ type ItemElasticLevelSectionProps = {
   onPreviewLevelChange: (level: number | undefined) => void;
 };
 
+const blessingStatus = (
+  level: number,
+  previewLevel: number | undefined,
+  setLevel: number | null,
+) => {
+  if (previewLevel !== undefined)
+    return t("elastic.blessingPreviewLevel", { level });
+
+  return setLevel === null
+    ? t("elastic.blessingDefaultLevel", { level })
+    : t("elastic.blessingLevel", { level });
+};
+
 export function ItemElasticLevelSection({
   item,
   level,
@@ -31,12 +44,8 @@ export function ItemElasticLevelSection({
 
   if (!item.elasticLevel && !isBlessing) return null;
 
-  const characterLevel = previewLevel ?? set.level;
-
   const status = isBlessing
-    ? characterLevel === null
-      ? t("elastic.blessingDefaultLevel", { level })
-      : t("elastic.blessingLevel", { level })
+    ? blessingStatus(level, previewLevel, set.level)
     : previewLevel !== undefined
       ? t("elastic.previewLevel", { character: previewLevel, level })
       : set.level !== null
