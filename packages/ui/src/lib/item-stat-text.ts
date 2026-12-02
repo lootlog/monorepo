@@ -35,17 +35,27 @@ export const itemStatTemplate = (displayValue: ItemDisplayValue) => {
   );
 };
 
-const stripItemStatTags = (template: string) => {
+const unwrapTags = (template: string, pattern: () => RegExp) => {
   let text = template;
-  let untagged = text.replace(itemStatTagPattern(), "$2");
+  let untagged = text.replace(pattern(), "$2");
 
   while (untagged !== text) {
     text = untagged;
-    untagged = text.replace(itemStatTagPattern(), "$2");
+    untagged = text.replace(pattern(), "$2");
   }
 
   return text;
 };
+
+const stripItemStatTags = (template: string) =>
+  unwrapTags(template, itemStatTagPattern);
+
+const NON_VALUE_TAG_NAMES = Object.keys(ITEM_STAT_TAG_CLASS_NAMES)
+  .filter((name) => name !== "value")
+  .join("|");
+
+const nonValueTagPattern = () =>
+  new RegExp(`<(${NON_VALUE_TAG_NAMES})>(.*?)</\\1>`, "gs");
 
 export const itemStatText = (displayValue: ItemDisplayValue) => {
   if (!displayValue.key) return "";
@@ -78,7 +88,7 @@ export const itemStatParts = (
     };
   }
 
-  const flat = template.replace(/<(?!\/?value>)\/?[a-z]+>/g, "");
+  const flat = unwrapTags(template, nonValueTagPattern);
 
   const values = [...flat.matchAll(VALUE_TAG)];
   const first = values[0];

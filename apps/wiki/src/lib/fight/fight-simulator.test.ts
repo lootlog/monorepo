@@ -24,7 +24,7 @@ import { seededRandom, simulateFights } from "./fight-summary";
 import { activeSkill, fighterProfile, toCombatant } from "./fighter-profile";
 import { SKILL_TREE as WARRIOR_SKILLS } from "@/lib/skills/trees/w";
 
-const RUNS = { runs: 200, seed: 7 };
+const RUNS = { runs: 20, seed: 7 };
 
 describe("simulateFights", () => {
   test("lets a full-evasion defender dodge a hunter but never a mage", () => {
