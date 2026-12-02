@@ -1,4 +1,4 @@
-import { FilePlus2, RotateCcw, Save } from "lucide-react";
+import { CopyPlus, FilePlus2, RotateCcw, Save } from "lucide-react";
 import {
   bonusBudget,
   type CreatedItem,
@@ -32,6 +32,7 @@ type ItemCreatorToolbarProps = {
   onEngineNamesChange: (engineNames: boolean) => void;
   onResetBonuses: () => void;
   onNew: () => void;
+  onPickBase: () => void;
   onSave: () => void;
   onSaveAs: () => void;
 };
@@ -48,6 +49,7 @@ export function ItemCreatorToolbar({
   onEngineNamesChange,
   onResetBonuses,
   onNew,
+  onPickBase,
   onSave,
   onSaveAs,
 }: ItemCreatorToolbarProps) {
@@ -124,6 +126,11 @@ export function ItemCreatorToolbar({
           label={t("itemCreator.reset")}
           icon={<FilePlus2 aria-hidden="true" />}
           onClick={onNew}
+        />
+        <TestItemAction
+          label={t("itemCreator.pickBase")}
+          icon={<CopyPlus aria-hidden="true" />}
+          onClick={onPickBase}
         />
         {isEditing ? (
           <Button

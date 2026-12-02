@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { baseAttributes, characterStats } from "./character-stats";
+import { sumSkillBonuses } from "./skills/skill-stats";
+import { SKILL_TREE as PALADIN_SKILLS } from "./skills/trees/p";
 
 const worn = (type: string, stat: string) => ({ item: { type, stat } });
 
@@ -15,6 +17,25 @@ describe("character stats", () => {
       agility: 22,
       intellect: 3,
     });
+  });
+
+  it("lowers the enemy's attack speed by worn items and the frost parry skill", () => {
+    const frostParry = sumSkillBonuses(
+      PALADIN_SKILLS,
+      { 190: 10 },
+      250,
+      new Set(["frost"]),
+    );
+
+    const stats = characterStats(
+      "p",
+      250,
+      [worn("RING", "slow=50"), worn("NECKLACE", "slow=20")],
+      frostParry,
+    );
+
+    expect(stats.enemySlow).toBeCloseTo(0.7 + 1);
+    expect(stats.enemySlowFromSkills).toBeCloseTo(1);
   });
 
   it("derives life, crit and evade from the level as the game documents", () => {

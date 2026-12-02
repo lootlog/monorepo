@@ -16,12 +16,14 @@ import { FIRST_TEST_ITEM_ID } from "@/lib/catalog-links";
 import { useTestItemStore } from "@/lib/test-item-store";
 import { formatGold } from "@/lib/upgrade-cost-format";
 import {
+  type BaseItemDraft,
   draftOf,
   EMPTY_TEST_ITEM_DRAFT,
   findTestItemDraftIssues,
   type TestItem,
   toCatalogItem,
 } from "@/lib/test-items";
+import { BaseItemPicker } from "./base-item-picker";
 import { ItemBonusEditor } from "./item-bonus-editor";
 import { ItemCreatorToolbar } from "./item-creator-toolbar";
 import { ItemGameCode } from "./item-game-code";
@@ -35,18 +37,20 @@ const OUTPUT_COLUMN_MIN_WIDTH = 1600;
 
 type ItemCreatorProps = {
   edited: TestItem | undefined;
+  based: BaseItemDraft | undefined;
 };
 
-export function ItemCreator({ edited }: ItemCreatorProps) {
+export function ItemCreator({ edited, based }: ItemCreatorProps) {
   const navigate = useNavigate();
   const equip = useEquipTestItem();
   const save = useTestItemStore((state) => state.save);
   const [engineNames, setEngineNames] = useState(false);
   const [isSaveOpen, setSaveOpen] = useState(false);
+  const [isBasePickerOpen, setBasePickerOpen] = useState(false);
   const hasOutputColumn = !useMaxWidth(OUTPUT_COLUMN_MIN_WIDTH);
 
   const [draft, setDraft] = useState(() =>
-    edited ? draftOf(edited) : EMPTY_TEST_ITEM_DRAFT,
+    edited ? draftOf(edited) : (based?.draft ?? EMPTY_TEST_ITEM_DRAFT),
   );
 
   const preview = toCatalogItem({
@@ -75,6 +79,7 @@ export function ItemCreator({ edited }: ItemCreatorProps) {
       <ItemStatField
         item={draft.item}
         stat={preview.stat}
+        initialUnmatched={based?.unmatched}
         onLoad={(item) => setDraft({ ...draft, item })}
       />
       <ItemGameCode draft={draft} />
@@ -84,7 +89,13 @@ export function ItemCreator({ edited }: ItemCreatorProps) {
   return (
     <div className="pb-3">
       <ItemCreatorToolbar
-        title={edited ? edited.name : t("itemCreator.newItem")}
+        title={
+          edited
+            ? edited.name
+            : based
+              ? t("itemCreator.basedOn", { name: based.draft.name })
+              : t("itemCreator.newItem")
+        }
         folder={edited?.folder ?? ""}
         item={draft.item}
         allowNonstandard={draft.allowNonstandard}
@@ -99,6 +110,7 @@ export function ItemCreator({ edited }: ItemCreatorProps) {
           setDraft({ ...draft, item: { ...draft.item, bonuses: {} } })
         }
         onNew={startNew}
+        onPickBase={() => setBasePickerOpen(true)}
         onSave={() => open(save(draft, edited?.id ?? null))}
         onSaveAs={() => setSaveOpen(true)}
       />
@@ -154,6 +166,15 @@ export function ItemCreator({ edited }: ItemCreatorProps) {
           <div className="flex min-w-0 flex-col gap-3">{outputs}</div>
         ) : null}
       </div>
+
+      <BaseItemPicker
+        open={isBasePickerOpen}
+        onOpenChange={setBasePickerOpen}
+        onPick={(item) => {
+          setBasePickerOpen(false);
+          void navigate({ to: "/item-creator", search: { base: item.id } });
+        }}
+      />
 
       {isSaveOpen ? (
         <ItemSaveDialog

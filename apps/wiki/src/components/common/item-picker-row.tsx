@@ -13,7 +13,7 @@ import { useItemForCharacter } from "@/hooks/use-item-for-character";
 import { t } from "@/i18n/messages";
 import { ITEM_TILE_LABELS } from "@/lib/item-options";
 
-type SetItemPickerRowProps = {
+type ItemPickerRowProps = {
   item: CatalogItemDtoOutput;
   value: string;
   query: string;
@@ -22,14 +22,14 @@ type SetItemPickerRowProps = {
   onSelect: () => void;
 };
 
-export function SetItemPickerRow({
+export function ItemPickerRow({
   item,
   value,
   query,
   isWorn,
   disabled,
   onSelect,
-}: SetItemPickerRowProps) {
+}: ItemPickerRowProps) {
   const looted = useItemForCharacter(item);
   const rarity = resolveItemRarity(item.rarity);
   const typeLabel = item.type ? ITEM_TILE_LABELS.type[item.type] : undefined;

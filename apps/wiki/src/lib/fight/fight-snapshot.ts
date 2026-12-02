@@ -3,7 +3,7 @@ import {
   elementResistance,
   resistanceReduction,
 } from "./fight-defence";
-import { attackTime } from "./fight-simulator";
+import { type AttackSpeedParts, attackSpeedParts } from "./fight-simulator";
 import { buffTotal } from "./fight-skills";
 import { MAX_RESISTANCE } from "@/lib/character-stats";
 import { clamp, type FighterState } from "./fight-state";
@@ -64,6 +64,8 @@ export type FighterSnapshot = {
     readonly poison: number;
   };
   readonly attackSpeed: number;
+  readonly attackSpeedParts: AttackSpeedParts;
+  readonly inflictedSlow: { readonly items: number; readonly skills: number };
   readonly stepsForward: number;
   readonly buffs: readonly FighterBuff[];
   readonly conditions: readonly FighterCondition[];
@@ -112,7 +114,7 @@ const conditionsOf = (state: FighterState): FighterCondition[] => [
           id: "frostSlow" as const,
           value: state.frostSlow.slow,
           turns: state.frostSlow.turnsLeft,
-          source: null,
+          source: state.frostSlow.source,
         },
       ]
     : []),
@@ -175,6 +177,7 @@ const percentOf = (share: number) => Math.round(share * 100);
 
 export const snapshotFighter = (state: FighterState): FighterSnapshot => {
   const c = state.combatant;
+  const speed = attackSpeedParts(state);
 
   return {
     hp: state.hp,
@@ -202,7 +205,12 @@ export const snapshotFighter = (state: FighterState): FighterSnapshot => {
         MAX_RESISTANCE,
       ),
     },
-    attackSpeed: 1 / attackTime(state),
+    attackSpeed: 1 / speed.attackTime,
+    attackSpeedParts: speed,
+    inflictedSlow: {
+      items: c.enemySlow - c.enemySlowFromSkills,
+      skills: c.enemySlowFromSkills,
+    },
     stepsForward: state.stepsForward,
     buffs: state.buffs.map((buff) => ({
       key: buff.key,

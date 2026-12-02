@@ -341,14 +341,29 @@ const missedHit = (hit: Hit) => {
   };
 };
 
+export const damageScaleParts = (
+  attacker: FighterState,
+  defender: FighterState,
+  plan: ActionPlan,
+) => ({
+  lowered: plan.effect("lowdmg_self"),
+  raised: buffTotal(attacker, "perdmg", "perdmg-allies"),
+  weakening: weakeningFactor(attacker, defender),
+});
+
 const damageScaleOf = (
   attacker: FighterState,
   defender: FighterState,
   plan: ActionPlan,
-) =>
-  (1 - plan.effect("lowdmg_self") / 100) *
-  (1 + buffTotal(attacker, "perdmg", "perdmg-allies") / 100) *
-  weakeningFactor(attacker, defender);
+) => {
+  const { lowered, raised, weakening } = damageScaleParts(
+    attacker,
+    defender,
+    plan,
+  );
+
+  return (1 - lowered / 100) * (1 + raised / 100) * weakening;
+};
 
 const NO_OFFHAND = {
   crit: false,

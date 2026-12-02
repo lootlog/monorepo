@@ -99,6 +99,9 @@ export type CharacterStats = {
   offhandPoison: SlowingDamage;
   offhandWound: ChanceDamage;
   attackSpeed: number;
+  enemySlow: number;
+  enemySlowFromSkills: number;
+  slowResistance: number;
   critChance: number;
   critValue: number;
   critMagicValue: number;
@@ -495,6 +498,9 @@ export const characterStats = (
     offhandPoison: poisonOf(items.offhandPoison),
     offhandWound: woundOf(items.offhandWound, "of-wounddmgbon_perw"),
     attackSpeed,
+    enemySlow: (item("slow") + skill("slow")) / 100,
+    enemySlowFromSkills: skill("slow") / 100,
+    slowResistance: skill("redslow"),
     critChance: baseCrit + items.mainCrit + items.sharedCrit + skill("crit"),
     critValue:
       (BASE_CRIT_MULTIPLIER +

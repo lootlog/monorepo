@@ -14,13 +14,19 @@ import { t } from "@/i18n/messages";
 type ItemStatFieldProps = {
   item: CreatedItem;
   stat: string;
+  initialUnmatched?: ReadonlyArray<string>;
   onLoad: (item: CreatedItem) => void;
 };
 
-export function ItemStatField({ item, stat, onLoad }: ItemStatFieldProps) {
+export function ItemStatField({
+  item,
+  stat,
+  initialUnmatched = [],
+  onLoad,
+}: ItemStatFieldProps) {
   const id = useId();
   const [pasted, setPasted] = useState<string | null>(null);
-  const [unmatched, setUnmatched] = useState<ReadonlyArray<string>>([]);
+  const [unmatched, setUnmatched] = useState(initialUnmatched);
   const { state, copy } = useClipboardCopy();
   const text = pasted ?? stat;
 

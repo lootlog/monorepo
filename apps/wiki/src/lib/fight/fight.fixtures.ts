@@ -74,6 +74,7 @@ export const fighter = (overrides: Partial<Combatant>): Combatant => ({
   unavoidableBonus: 0,
   damageTakenBonus: 0,
   enemySlow: 0,
+  enemySlowFromSkills: 0,
   slowReduction: 0,
   stunReduction: 0,
   counterChance: 0,
