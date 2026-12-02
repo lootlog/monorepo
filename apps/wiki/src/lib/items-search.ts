@@ -11,6 +11,9 @@ import {
   slotTypes,
 } from "@lootlog/domain/equipment-slots";
 import { findMargonemWorld } from "@lootlog/domain/margonem-worlds";
+import { PROFESSION_SHORTNAMES } from "@lootlog/domain/profession";
+import { LEGENDARY_BONUS_NAMES } from "@lootlog/ui/components/item-stat-utils";
+import { ITEM_TYPE_OPTIONS, RARITY_OPTIONS } from "@/lib/item-options";
 
 export type ItemsSearch = {
   query: string;
@@ -135,6 +138,9 @@ export const splitList = (value: string) =>
 
 export const joinList = (values: readonly string[]) => values.join(",");
 
+const readKnownList = (value: string, known: readonly string[]) =>
+  joinList(splitList(value).filter((entry) => known.includes(entry)));
+
 export function validateItemsSearch(search: {
   query?: unknown;
   scope?: unknown;
@@ -159,20 +165,22 @@ export function validateItemsSearch(search: {
       typeof search.slot === "string" && findEquipmentSlotById(search.slot)
         ? search.slot
         : "",
-    types: typeof search.types === "string" ? search.types : "",
-    professions:
-      typeof search.professions === "string" ? search.professions : "",
-    rarities: typeof search.rarities === "string" ? search.rarities : "",
+    types: readKnownList(String(search.types ?? ""), ITEM_TYPE_OPTIONS),
+    professions: readKnownList(
+      String(search.professions ?? ""),
+      PROFESSION_SHORTNAMES,
+    ),
+    rarities: readKnownList(String(search.rarities ?? ""), RARITY_OPTIONS),
     minLevel: readLevel(String(search.minLevel ?? "")),
     maxLevel: readLevel(String(search.maxLevel ?? "")),
-    stats: typeof search.stats === "string" ? search.stats : "",
+    stats: readKnownList(String(search.stats ?? ""), STAT_OPTIONS),
     events: isEventOption(search.events) ? search.events : "",
     world:
       typeof search.world === "string" && findMargonemWorld(search.world)
         ? search.world
         : "",
-    bonuses: typeof search.bonuses === "string" ? search.bonuses : "",
-    bosses: typeof search.bosses === "string" ? search.bosses : "",
+    bonuses: readKnownList(String(search.bonuses ?? ""), LEGENDARY_BONUS_NAMES),
+    bosses: readKnownList(String(search.bosses ?? ""), BOSS_OPTIONS),
     source: isItemSource(search.source) ? search.source : "",
     sort:
       typeof search.sort === "string" && isSortOption(search.sort)
