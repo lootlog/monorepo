@@ -21,7 +21,7 @@ export function QuestExperienceCalculator() {
 
   return (
     <CalculatorCard
-      id="doswiadczenie-z-questa"
+      id="quest-experience"
       title={t("calculators.quest.title")}
       description={t("calculators.quest.description")}
       source="community"

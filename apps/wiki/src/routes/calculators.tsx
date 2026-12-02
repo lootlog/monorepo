@@ -4,8 +4,10 @@ import { AnguishCalculator } from "@/components/calculators/anguish-calculator";
 import { AttackSpeedCalculator } from "@/components/calculators/attack-speed-calculator";
 import {
   type CalculatorId,
+  type CalculatorPrefill,
   DEFAULT_CALCULATOR,
-  isCalculatorId,
+  readCalculatorId,
+  validateCalculatorSearch,
 } from "@/components/calculators/calculator-list";
 import { CalculatorNav } from "@/components/calculators/calculator-nav";
 import { DefenceChanceCalculator } from "@/components/calculators/defence-chance-calculator";
@@ -19,16 +21,19 @@ import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
 import { t } from "@/i18n/messages";
 import { wikiPageHead } from "@/lib/link-preview";
 
-const CALCULATORS: Record<CalculatorId, () => React.JSX.Element> = {
-  "unik-i-blok": DefenceChanceCalculator,
-  "szybkosc-ataku": AttackSpeedCalculator,
-  "bonus-legendarny": LegendaryBonusCalculator,
-  "krwawa-udreka": AnguishCalculator,
-  "dotyk-aniola": HolyTouchCalculator,
-  "przeniesienie-postaci": TransferCostCalculator,
-  odwiazanie: UnbindCostCalculator,
-  "zmiana-profesji": ProfessionChangeCalculator,
-  "doswiadczenie-z-questa": QuestExperienceCalculator,
+const CALCULATORS: Record<
+  CalculatorId,
+  (props: { prefill: CalculatorPrefill }) => React.JSX.Element
+> = {
+  defence: DefenceChanceCalculator,
+  "attack-speed": AttackSpeedCalculator,
+  "legendary-bonus": LegendaryBonusCalculator,
+  anguish: AnguishCalculator,
+  "holy-touch": HolyTouchCalculator,
+  "character-transfer": TransferCostCalculator,
+  unbind: UnbindCostCalculator,
+  "profession-change": ProfessionChangeCalculator,
+  "quest-experience": QuestExperienceCalculator,
 };
 
 export const Route = createFileRoute("/calculators")({
@@ -39,22 +44,21 @@ export const Route = createFileRoute("/calculators")({
       title: t("calculators.metaTitle"),
       description: t("meta.calculatorsDescription"),
     }),
-  validateSearch: (search: {
-    calculator?: unknown;
-  }): { calculator?: CalculatorId } =>
-    isCalculatorId(search.calculator) ? { calculator: search.calculator } : {},
+  validateSearch: validateCalculatorSearch,
 });
 
 function CalculatorsRoute() {
-  const { calculator } = Route.useSearch();
+  const { calculator, ...prefill } = Route.useSearch();
   const navigate = Route.useNavigate();
   const current = calculator ?? DEFAULT_CALCULATOR;
   const Calculator = CALCULATORS[current];
 
   useEffect(() => {
-    const anchor = decodeURIComponent(window.location.hash.slice(1));
+    const anchor = readCalculatorId(
+      decodeURIComponent(window.location.hash.slice(1)),
+    );
 
-    if (!calculator && isCalculatorId(anchor)) {
+    if (!calculator && anchor) {
       void navigate({ search: { calculator: anchor }, replace: true });
     }
   }, [calculator, navigate]);
@@ -69,7 +73,7 @@ function CalculatorsRoute() {
         <div className="min-w-0 lg:sticky lg:top-20">
           <CalculatorNav current={current} />
         </div>
-        <Calculator key={current} />
+        <Calculator key={current} prefill={prefill} />
       </div>
     </div>
   );

@@ -43,6 +43,7 @@ export const TestItem = Schema.Struct({
   item: StoredCreatedItem,
   folder: Schema.optionalKey(Schema.String),
   allowNonstandard: Schema.optionalKey(Schema.Boolean),
+  baseId: Schema.optionalKey(Schema.Int),
   updatedAt: Schema.String,
 });
 
@@ -54,6 +55,7 @@ export type TestItemDraft = {
   item: CreatedItem;
   folder: string;
   allowNonstandard: boolean;
+  baseId: number | null;
 };
 
 const PLACEHOLDER_ICON_FOLDERS: Record<CreatedItemType, string> = {
@@ -79,6 +81,7 @@ export const EMPTY_TEST_ITEM_DRAFT: TestItemDraft = {
   icon: "",
   folder: "",
   allowNonstandard: false,
+  baseId: null,
   item: {
     type: "ONE_HAND_WEAPON",
     rarity: "COMMON",
@@ -115,6 +118,7 @@ export const draftOf = (stored: TestItem): TestItemDraft => ({
   item: createdItemOf(stored),
   folder: stored.folder ?? "",
   allowNonstandard: stored.allowNonstandard ?? false,
+  baseId: stored.baseId ?? null,
 });
 
 export const withBonus = (
@@ -181,6 +185,7 @@ export const draftFromCatalogItem = (
       icon: base.icon,
       folder: "",
       allowNonstandard: isNonstandardItem(item),
+      baseId: base.id,
       item,
     },
     unmatched: read.unmatched,

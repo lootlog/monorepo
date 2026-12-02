@@ -215,6 +215,9 @@ export const UNBIND_RARITIES = [
 
 export type UnbindRarity = (typeof UNBIND_RARITIES)[number];
 
+export const isUnbindRarity = (value: unknown): value is UnbindRarity =>
+  UNBIND_RARITIES.some((rarity) => rarity === value);
+
 const UNBIND_RARITY_RULES: Record<
   UnbindRarity,
   { maxBase: number; multiplier: number }

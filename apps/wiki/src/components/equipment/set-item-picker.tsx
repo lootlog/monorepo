@@ -27,7 +27,7 @@ import { t } from "@/i18n/messages";
 import type { EquipmentSet } from "@/lib/equipment-set";
 import {
   type EquipmentSlotId,
-  secondaryTypesBeside,
+  fittingSecondaryTypes,
   slotTypes,
 } from "@/lib/equipment-slots";
 import { RARITY_OPTIONS } from "@/lib/item-options";
@@ -76,7 +76,10 @@ export function SetItemPicker({
 
   const fittingTypes =
     slotId === "secondary"
-      ? secondaryTypesBeside(wornItems.get("weapon")?.item.type)
+      ? fittingSecondaryTypes(
+          wornItems.get("weapon")?.item.type,
+          set.profession,
+        )
       : undefined;
 
   const search: ItemsSearch = {
@@ -103,6 +106,10 @@ export function SetItemPicker({
     types: fittingTypes ?? slotTypes(slotId),
     rarities,
     query: debouncedQuery,
+    character: {
+      profession: set.profession,
+      level: scalesToLevel ? null : set.level,
+    },
   });
 
   const pick = (item: CatalogItemDtoOutput) => {

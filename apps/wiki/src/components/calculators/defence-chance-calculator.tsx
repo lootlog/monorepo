@@ -41,7 +41,7 @@ export function DefenceChanceCalculator() {
 
   return (
     <CalculatorCard
-      id="unik-i-blok"
+      id="defence"
       title={t("calculators.defence.title")}
       description={t("calculators.defence.description")}
       source="official"
