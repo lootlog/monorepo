@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { t } from "@/i18n/messages";
+import { OVERLINE_CLASS } from "@/components/common/overline";
 
 type VersusCell = { value: number; text: string };
 
@@ -71,7 +72,10 @@ export function FightVersusTable({
               <th
                 scope="colgroup"
                 colSpan={3}
-                className="border-b border-border/50 pt-3 pb-1 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+                className={cn(
+                  "border-b border-border/50 pt-3 pb-1 text-left",
+                  OVERLINE_CLASS,
+                )}
               >
                 {section.title}
               </th>

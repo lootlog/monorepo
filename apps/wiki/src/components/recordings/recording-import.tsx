@@ -19,6 +19,8 @@ import {
   readRecordingFile,
   type RecordingImport as Recording,
 } from "@/lib/recording-import";
+import { ErrorNotice } from "@/components/common/error-notice";
+import { ArticleSections } from "@/components/article/article-sections";
 
 const recordedAt = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
   dateStyle: "medium",
@@ -82,13 +84,9 @@ export function RecordingImport() {
           onChange={(event) => void choose(event.target.files?.[0])}
         />
         {read.status === "failed" ? (
-          <p
-            id="recording-file-error"
-            role="alert"
-            className="text-sm text-destructive"
-          >
+          <ErrorNotice id="recording-file-error">
             {t("moderation.recordings.readError")}
-          </p>
+          </ErrorNotice>
         ) : null}
       </div>
 
@@ -116,9 +114,7 @@ export function RecordingImport() {
       ) : null}
 
       {preview.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("moderation.recordings.previewError")}
-        </p>
+        <ErrorNotice>{t("moderation.recordings.previewError")}</ErrorNotice>
       ) : null}
 
       {recording && preview.data ? (
@@ -129,12 +125,14 @@ export function RecordingImport() {
             </p>
           ) : null}
 
-          <RecordingFactCounts counts={countFactsByKind(preview.data)} />
-          <RecordingChanges
-            preview={preview.data}
-            facts={recording.request.facts}
-          />
-          <RecordingCoverage coverage={recording.extraction.coverage} />
+          <ArticleSections>
+            <RecordingFactCounts counts={countFactsByKind(preview.data)} />
+            <RecordingChanges
+              preview={preview.data}
+              facts={recording.request.facts}
+            />
+            <RecordingCoverage coverage={recording.extraction.coverage} />
+          </ArticleSections>
 
           <div className="flex flex-col items-start gap-2 border-t border-border/50 pt-4">
             <Button
@@ -151,9 +149,9 @@ export function RecordingImport() {
               </ButtonLoadingContent>
             </Button>
             {submit.isError ? (
-              <p role="alert" className="text-sm text-destructive">
+              <ErrorNotice>
                 {t("moderation.recordings.submitError")}
-              </p>
+              </ErrorNotice>
             ) : null}
             {submit.data ? (
               <p role="status" className="text-sm">

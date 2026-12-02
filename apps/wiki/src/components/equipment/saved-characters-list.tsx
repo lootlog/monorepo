@@ -6,6 +6,7 @@ import { EmptyNotice } from "@/components/common/empty-notice";
 import { useSavedEquipmentSets } from "@/hooks/use-saved-equipment-sets";
 import { t } from "@/i18n/messages";
 import { SavedCharacterCard } from "./saved-character-card";
+import { ErrorNotice } from "@/components/common/error-notice";
 
 const GRID = "grid gap-4 lg:grid-cols-2 2xl:grid-cols-3";
 
@@ -23,11 +24,7 @@ export function SavedCharactersList() {
   }
 
   if (hasError) {
-    return (
-      <p role="alert" className="text-sm text-destructive">
-        {t("savedSets.loadFailed")}
-      </p>
-    );
+    return <ErrorNotice>{t("savedSets.loadFailed")}</ErrorNotice>;
   }
 
   if (sets.length === 0) {

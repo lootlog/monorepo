@@ -1,4 +1,4 @@
-import { type UpgradeBonusKey } from "@lootlog/domain/item-upgrade";
+import type { UpgradeBonusKey } from "@lootlog/domain/item-upgrade";
 import { itemStatAttackSpeed } from "@lootlog/domain/item-upgrade-attack-speed";
 import { t } from "@/i18n/messages";
 import { upgradeBonusName } from "@/lib/upgrade-bonus-text";

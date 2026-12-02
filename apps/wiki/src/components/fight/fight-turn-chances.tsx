@@ -5,6 +5,7 @@ import { type BlockParts, MAX_EVADE_OR_BLOCK } from "@/lib/fight/fight-defence";
 import type { EvadeChance } from "@/lib/fight/fight-chances";
 import { type CritParts, MIN_CRIT_CHANCE } from "@/lib/fight/fight-crit";
 import type { FightEvent } from "@/lib/fight/fight-events";
+import { RULED_OVERLINE_CLASS } from "@/components/common/overline";
 
 type StrikeEvent = Extract<FightEvent, { kind: "strike" }>;
 
@@ -174,10 +175,7 @@ export function FightTurnChances({
       aria-labelledby={`fight-turn-chances-${row}`}
       className="flex flex-col gap-1"
     >
-      <h3
-        id={`fight-turn-chances-${row}`}
-        className="border-b border-border/50 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-      >
+      <h3 id={`fight-turn-chances-${row}`} className={RULED_OVERLINE_CLASS}>
         {t("fightPage.turn.chancesTitle", {
           row: formatNumber(row),
           attacker: nameOf(event.actor),

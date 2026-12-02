@@ -16,6 +16,7 @@ import {
   type ProfileCharacter,
 } from "@/lib/margonem-profile";
 import { MargonemCharacterList } from "./margonem-character-list";
+import { ErrorNotice } from "@/components/common/error-notice";
 
 export type MargonemImportAction = "load" | "save";
 
@@ -159,9 +160,7 @@ export function MargonemImportPanel({
         </div>
       </form>
       {problem ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t(`margonemImport.${problem}`)}
-        </p>
+        <ErrorNotice>{t(`margonemImport.${problem}`)}</ErrorNotice>
       ) : null}
       {characters.length > 0 ? (
         <MargonemCharacterList

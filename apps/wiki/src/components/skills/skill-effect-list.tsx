@@ -1,5 +1,6 @@
 import { skillEffectLines } from "@/lib/skills/skill-effects";
 import type { SkillDefinition } from "@/lib/skills/skill-tree";
+import { OVERLINE_CLASS } from "@/components/common/overline";
 
 export function SkillEffectList({
   skill,
@@ -16,9 +17,7 @@ export function SkillEffectList({
 
   return (
     <div className="flex flex-col gap-1">
-      <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-        {title}
-      </h4>
+      <h4 className={OVERLINE_CLASS}>{title}</h4>
       <ul className="flex flex-col gap-0.5 text-[0.8125rem] text-foreground">
         {lines.map((line, index) => (
           <li key={`${index}-${line}`}>{line}</li>

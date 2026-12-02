@@ -8,13 +8,14 @@ import {
 } from "@lootlog/ui/components/table";
 import { t } from "@/i18n/messages";
 import { PREVIEW_STATUSES, type FactCounts } from "@/lib/recording-import";
+import { ArticleSection } from "@/components/article/article-section";
 
 export function RecordingFactCounts({ counts }: { counts: FactCounts }) {
   return (
-    <section className="flex flex-col gap-3" aria-labelledby="recording-counts">
-      <h2 id="recording-counts" className="text-base font-semibold">
-        {t("moderation.recordings.countsTitle")}
-      </h2>
+    <ArticleSection
+      id="recording-counts"
+      title={t("moderation.recordings.countsTitle")}
+    >
       <ul className="grid gap-2 sm:hidden">
         {counts.map(({ kind, counts: byStatus }) => (
           <li key={kind} className="flex flex-col gap-2 rounded-xl border p-3">
@@ -71,6 +72,6 @@ export function RecordingFactCounts({ counts }: { counts: FactCounts }) {
           </TableBody>
         </Table>
       </div>
-    </section>
+    </ArticleSection>
   );
 }

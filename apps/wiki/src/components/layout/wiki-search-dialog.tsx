@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowRight, CircleAlert, Search, SearchX } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { useState } from "react";
 import { npcIconUrl } from "@lootlog/domain/npc-icon";
 import {
@@ -21,6 +21,8 @@ import {
   ITEM_PICKER_DIALOG_CLASS,
   ITEM_PICKER_LIST_CLASS,
 } from "@/components/common/item-picker-dialog";
+import { ItemPickerNoResults } from "@/components/common/item-picker-no-results";
+import { ItemPickerState } from "@/components/common/item-picker-state";
 import { t } from "@/i18n/messages";
 import { NpcKindLevel } from "@/components/npcs/npc-kind-level";
 import {
@@ -124,33 +126,19 @@ export function WikiSearchDialog({
       );
     }
 
-    if (hasError) {
+    if (hasError || isPending) {
       return (
-        <p
-          role="alert"
-          className="flex flex-col items-center gap-3 px-6 py-10 text-center text-sm text-muted-foreground"
-        >
-          <CircleAlert aria-hidden="true" className="size-5 text-destructive" />
-          {t("quickSearch.error")}
-        </p>
-      );
-    }
-
-    if (isPending) {
-      return (
-        <p className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
-          <Spinner className="size-4" />
-          {t("quickSearch.loading")}
-        </p>
+        <ItemPickerState isError={hasError} isPending={isPending}>
+          {null}
+        </ItemPickerState>
       );
     }
 
     if (itemHits.length === 0 && npcHits.length === 0 && !isFetching) {
       return (
-        <p className="flex flex-col items-center gap-3 px-6 py-10 text-center text-sm text-muted-foreground">
-          <SearchX aria-hidden="true" className="size-5" />
-          {t("quickSearch.noResults", { query: debouncedQuery })}
-        </p>
+        <ItemPickerNoResults
+          message={t("quickSearch.noResults", { query: debouncedQuery })}
+        />
       );
     }
 

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { RULED_OVERLINE_CLASS } from "@/components/common/overline";
 
 type EquipmentStatSectionProps = {
   id: string;
@@ -19,10 +20,7 @@ export function EquipmentStatSection({
       hidden={hidden}
       className="flex flex-col gap-1"
     >
-      <h3
-        id={id}
-        className="border-b border-border/50 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-      >
+      <h3 id={id} className={RULED_OVERLINE_CLASS}>
         {title}
       </h3>
       <dl className="flex flex-col">{children}</dl>

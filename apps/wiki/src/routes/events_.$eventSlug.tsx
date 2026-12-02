@@ -2,7 +2,6 @@ import { createFileRoute, linkOptions, notFound } from "@tanstack/react-router";
 import { orderBy } from "es-toolkit";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
-import { PageBreadcrumbs } from "@/components/article/page-breadcrumbs";
 import { CatalogItemGrid } from "@/components/catalog/catalog-item-grid";
 import { NpcPortrait } from "@/components/common/npc-portrait";
 import { EventMonsterItems } from "@/components/events/event-monster-items";
@@ -15,6 +14,9 @@ import { prefetchPageQueries } from "@/lib/catalog-page-queries";
 import { eventNameOf } from "@/lib/item-events";
 import { wikiPageHead } from "@/lib/link-preview";
 import { formatNumber } from "@lootlog/domain/locale";
+import { ErrorNotice } from "@/components/common/error-notice";
+import { WikiPage } from "@/components/layout/wiki-page";
+import { ArticleSections } from "@/components/article/article-sections";
 
 export const Route = createFileRoute("/events_/$eventSlug")({
   component: EventRoute,
@@ -58,9 +60,9 @@ function EventRoute() {
 
   if (isError) {
     return (
-      <p role="alert" className="py-6 text-sm text-destructive">
-        {t("catalog.loadError")}
-      </p>
+      <WikiPage>
+        <ErrorNotice>{t("catalog.loadError")}</ErrorNotice>
+      </WikiPage>
     );
   }
 
@@ -80,17 +82,16 @@ function EventRoute() {
   );
 
   return (
-    <div className="flex flex-col gap-10 py-6">
-      <PageBreadcrumbs
-        items={[
-          {
-            label: t("navigation.events"),
-            link: linkOptions({ to: "/events" }),
-          },
-          ...(name ? [{ label: name }] : []),
-        ]}
-      />
-      <div className="flex flex-col gap-5">
+    <WikiPage
+      breadcrumbs={[
+        {
+          label: t("navigation.events"),
+          link: linkOptions({ to: "/events" }),
+        },
+        ...(name ? [{ label: name }] : []),
+      ]}
+    >
+      <div className="flex flex-col gap-4">
         {name ? (
           <PortalPageHeader
             eyebrow={
@@ -146,13 +147,15 @@ function EventRoute() {
         ) : null}
       </div>
       {items ? (
-        monsters.map(({ monster, items: monsterItems }) => (
-          <EventMonsterItems
-            key={monster?.key ?? "other"}
-            monster={monster}
-            items={monsterItems}
-          />
-        ))
+        <ArticleSections>
+          {monsters.map(({ monster, items: monsterItems }) => (
+            <EventMonsterItems
+              key={monster?.key ?? "other"}
+              monster={monster}
+              items={monsterItems}
+            />
+          ))}
+        </ArticleSections>
       ) : (
         <CatalogItemGrid
           items={undefined}
@@ -161,6 +164,6 @@ function EventRoute() {
           emptyLabel=""
         />
       )}
-    </div>
+    </WikiPage>
   );
 }

@@ -5,6 +5,7 @@ import { t } from "@/i18n/messages";
 import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
 import { ITEM_LIST_CLASS } from "@/lib/item-list-layout";
 import { ItemChangeCard } from "./item-change-card";
+import { ErrorNotice } from "@/components/common/error-notice";
 
 const ITEMS_SHOWN = 12;
 
@@ -16,11 +17,7 @@ export function RecentItemChanges() {
   });
 
   if (isError) {
-    return (
-      <p role="alert" className="text-sm text-destructive">
-        {t("catalog.loadError")}
-      </p>
-    );
+    return <ErrorNotice>{t("catalog.loadError")}</ErrorNotice>;
   }
 
   if (!data) {

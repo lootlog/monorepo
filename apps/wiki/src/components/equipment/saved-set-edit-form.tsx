@@ -11,6 +11,7 @@ import { Label } from "@lootlog/ui/components/label";
 import { Textarea } from "@lootlog/ui/components/textarea";
 import { useSavedEquipmentSetMutations } from "@/hooks/use-saved-equipment-sets";
 import { t } from "@/i18n/messages";
+import { ErrorNotice } from "@/components/common/error-notice";
 
 type SavedSetEditFormProps = {
   saved: UserEquipmentSetResponseDto;
@@ -81,9 +82,7 @@ export function SavedSetEditForm({ saved, onDone }: SavedSetEditFormProps) {
         />
       </div>
       {update.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("savedSets.saveFailed")}
-        </p>
+        <ErrorNotice>{t("savedSets.saveFailed")}</ErrorNotice>
       ) : null}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={onDone}>

@@ -7,6 +7,7 @@ import { useSavedEquipmentSets } from "@/hooks/use-saved-equipment-sets";
 import { t } from "@/i18n/messages";
 import { SavedSetRow } from "./saved-set-row";
 import { SavedSetSaveForm } from "./saved-set-save-form";
+import { ErrorNotice } from "@/components/common/error-notice";
 
 export function SavedSetsManager({ onClose }: { onClose: () => void }) {
   const { sets, isPending, hasError, limit } = useSavedEquipmentSets();
@@ -22,9 +23,7 @@ export function SavedSetsManager({ onClose }: { onClose: () => void }) {
       {isPending ? (
         <Spinner className="mx-auto" />
       ) : hasError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("savedSets.loadFailed")}
-        </p>
+        <ErrorNotice>{t("savedSets.loadFailed")}</ErrorNotice>
       ) : sets.length === 0 ? (
         <EmptyNotice>{t("savedSets.empty")}</EmptyNotice>
       ) : (

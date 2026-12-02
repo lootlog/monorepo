@@ -2,6 +2,8 @@ import type { TestItemEquip } from "@/hooks/use-equip-test-item";
 import { t } from "@/i18n/messages";
 import { type TestItem, testItemFolders } from "@/lib/test-items";
 import { TestItemRows } from "./test-item-rows";
+import { cn } from "cn";
+import { OVERLINE_CLASS } from "@/components/common/overline";
 
 type TestItemFoldersProps = {
   items: ReadonlyArray<TestItem>;
@@ -27,7 +29,7 @@ export function TestItemFolders({ items, equip }: TestItemFoldersProps) {
             className="flex flex-col gap-1"
           >
             {folders.length > 0 ? (
-              <h2 className="flex items-baseline gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              <h2 className={cn("flex items-baseline gap-2", OVERLINE_CLASS)}>
                 {name}
                 <span className="font-normal tabular-nums">
                   {inFolder.length}

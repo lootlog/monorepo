@@ -9,6 +9,7 @@ import { blessingLevel } from "@lootlog/domain/elastic-level";
 import { LevelInput } from "@/components/equipment/level-input";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { t } from "@/i18n/messages";
+import { ArticleSection } from "@/components/article/article-section";
 
 type ItemElasticLevelSectionProps = {
   item: Pick<
@@ -57,23 +58,13 @@ export function ItemElasticLevelSection({
         : t("elastic.defaultLevel", { level });
 
   return (
-    <section
-      aria-labelledby="item-elastic-level"
-      className="flex flex-col gap-4"
+    <ArticleSection
+      id="item-elastic-level"
+      title={t("elastic.title")}
+      description={
+        isBlessing ? t("elastic.blessingDescription") : t("elastic.description")
+      }
     >
-      <div className="flex flex-col gap-1">
-        <h2
-          id="item-elastic-level"
-          className="text-lg font-semibold tracking-tight text-foreground"
-        >
-          {t("elastic.title")}
-        </h2>
-        <p className="text-sm text-pretty text-muted-foreground">
-          {isBlessing
-            ? t("elastic.blessingDescription")
-            : t("elastic.description")}
-        </p>
-      </div>
       <Field className="max-w-60">
         <FieldLabel htmlFor={inputId}>{t("equipment.level")}</FieldLabel>
         <LevelInput
@@ -92,6 +83,6 @@ export function ItemElasticLevelSection({
           {t("elastic.computed")}
         </p>
       )}
-    </section>
+    </ArticleSection>
   );
 }

@@ -22,6 +22,7 @@ import {
   REPORT_COMMENT_MAX_LENGTH,
   REPORT_REASONS,
 } from "@/lib/catalog-reports";
+import { ErrorNotice } from "@/components/common/error-notice";
 
 type ReportFormProps = {
   subject: CatalogReportsControllerGetOwnParams;
@@ -125,11 +126,11 @@ export function ReportForm({ subject, report, onDone }: ReportFormProps) {
       </div>
 
       {failure ? (
-        <p role="alert" className="text-sm text-destructive">
+        <ErrorNotice>
           {getApiErrorStatus(failure) === 429
             ? t("reports.limitReached")
             : t("reports.sendFailed")}
-        </p>
+        </ErrorNotice>
       ) : null}
 
       <DialogFooter className="sm:justify-between">

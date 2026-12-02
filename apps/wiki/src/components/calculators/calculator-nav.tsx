@@ -5,6 +5,7 @@ import {
   CALCULATOR_GROUPS,
   type CalculatorId,
 } from "@/components/calculators/calculator-list";
+import { OVERLINE_CLASS } from "@/components/common/overline";
 
 export function CalculatorNav({ current }: { current: CalculatorId }) {
   return (
@@ -12,9 +13,7 @@ export function CalculatorNav({ current }: { current: CalculatorId }) {
       <div className="-mx-4 flex gap-6 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:-mx-6 md:px-6 lg:mx-0 lg:flex-col lg:gap-5 lg:overflow-visible lg:px-0">
         {CALCULATOR_GROUPS.map(({ titleKey, calculators }) => (
           <section key={titleKey} className="flex shrink-0 flex-col gap-1.5">
-            <h2 className="px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              {t(titleKey)}
-            </h2>
+            <h2 className={cn("px-2", OVERLINE_CLASS)}>{t(titleKey)}</h2>
             <ul className="flex gap-1 lg:flex-col">
               {calculators.map(({ id, titleKey: labelKey, icon: Icon }) => {
                 const isCurrent = id === current;

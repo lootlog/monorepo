@@ -10,6 +10,7 @@ import { npcPageParams } from "@/lib/catalog-links";
 import { BossPicker } from "./boss-picker";
 import { HeroBossDrops } from "./hero-boss-drops";
 import { PixelSprite } from "./pixel-sprite";
+import { ErrorNotice } from "@/components/common/error-notice";
 
 export function HeroBoss() {
   const { bosses, isError } = useNewBosses();
@@ -18,9 +19,9 @@ export function HeroBoss() {
 
   if (isError) {
     return (
-      <p role="alert" className="text-center text-sm text-destructive">
+      <ErrorNotice className="text-center">
         {t("catalog.loadError")}
-      </p>
+      </ErrorNotice>
     );
   }
 

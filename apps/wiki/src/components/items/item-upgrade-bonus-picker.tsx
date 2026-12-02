@@ -11,6 +11,7 @@ import {
   formatUpgradeBonusValue,
   upgradeBonusName,
 } from "@/lib/upgrade-bonus-text";
+import { OVERLINE_CLASS } from "@/components/common/overline";
 
 type ItemUpgradeBonusPickerProps = {
   options: ReadonlyArray<UpgradeBonusOption>;
@@ -45,7 +46,7 @@ export function ItemUpgradeBonusPicker({
 
         return (
           <div key={group} className="flex flex-col gap-2">
-            <h4 className="flex items-center gap-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            <h4 className={cn("flex items-center gap-3", OVERLINE_CLASS)}>
               {t(`upgrade.bonusGroups.${group}`)}
               <span aria-hidden="true" className="h-px flex-1 bg-border" />
               <span className="font-normal tracking-normal normal-case tabular-nums">
