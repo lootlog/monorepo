@@ -14,6 +14,8 @@ import { ModerationQueue } from "@/components/reports/moderation-queue";
 import { useSession } from "@/hooks/use-session";
 import { useSignedInCatalogRequest } from "@/hooks/use-signed-in-catalog-request";
 import { t } from "@/i18n/messages";
+import { WikiPage } from "@/components/layout/wiki-page";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 const MODERATION_TABS = ["reports", "recordings"] as const;
 
@@ -49,21 +51,19 @@ function ModerationRoute() {
 
   if (isPending || (session && viewer.isPending)) {
     return (
-      <div className="flex flex-col gap-6 py-6">
+      <WikiPage>
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-40 w-full rounded-xl" />
-      </div>
+      </WikiPage>
     );
   }
 
   if (session && viewer.isError) {
     return (
-      <div className="flex flex-col gap-6 py-6">
+      <WikiPage>
         <PortalPageHeader title={t("moderation.title")} />
-        <p role="alert" className="text-sm text-muted-foreground">
-          {t("moderation.loadError")}
-        </p>
-      </div>
+        <ErrorNotice>{t("moderation.loadError")}</ErrorNotice>
+      </WikiPage>
     );
   }
 
@@ -78,7 +78,7 @@ function ModerationRoute() {
   }
 
   return (
-    <div className="flex flex-col gap-6 py-6">
+    <WikiPage>
       <PortalPageHeader title={t("moderation.title")} />
       <Tabs
         value={tab}
@@ -105,6 +105,6 @@ function ModerationRoute() {
           <RecordingImport />
         </TabsContent>
       </Tabs>
-    </div>
+    </WikiPage>
   );
 }

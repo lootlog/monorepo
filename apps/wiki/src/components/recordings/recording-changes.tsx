@@ -2,6 +2,7 @@ import type { CatalogFactPreviewResponse } from "@lootlog/client/catalog";
 import type { ObservedGameFact } from "@lootlog/game-facts/facts";
 import { t } from "@/i18n/messages";
 import { factChanges, factName } from "@/lib/recording-import";
+import { ArticleSection } from "@/components/article/article-section";
 
 type RecordingChangesProps = {
   preview: CatalogFactPreviewResponse;
@@ -20,18 +21,11 @@ export function RecordingChanges({ preview, facts }: RecordingChangesProps) {
   if (changed.length === 0) return null;
 
   return (
-    <section
-      className="flex flex-col gap-3"
-      aria-labelledby="recording-changes"
+    <ArticleSection
+      id="recording-changes"
+      title={t("moderation.recordings.changesTitle")}
+      description={t("moderation.recordings.changesDescription")}
     >
-      <div className="flex flex-col gap-1">
-        <h2 id="recording-changes" className="text-base font-semibold">
-          {t("moderation.recordings.changesTitle")}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {t("moderation.recordings.changesDescription")}
-        </p>
-      </div>
       <ul className="flex flex-col gap-3">
         {changed.map(({ entry, incoming, changes }) => (
           <li
@@ -61,6 +55,6 @@ export function RecordingChanges({ preview, facts }: RecordingChangesProps) {
           </li>
         ))}
       </ul>
-    </section>
+    </ArticleSection>
   );
 }

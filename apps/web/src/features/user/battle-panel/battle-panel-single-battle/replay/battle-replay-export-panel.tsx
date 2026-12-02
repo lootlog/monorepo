@@ -16,6 +16,7 @@ import type {
   ReplayExportFormat,
   ReplayExportProgress,
 } from "./replay-export-types";
+import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 type BattleReplayExportPanelProps = {
   readonly layout: ReplayLayout;
@@ -78,7 +79,7 @@ export function BattleReplayExportPanel({
   return (
     <aside className="flex w-full shrink-0 flex-col gap-4 border-t border-border/60 p-4 lg:w-80 lg:border-t-0 lg:border-l">
       <div className="flex flex-col gap-3">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <h3 className={OVERLINE_CLASS}>
           {t("battlePanel.single.replay.settingsTitle")}
         </h3>
 
@@ -115,7 +116,7 @@ export function BattleReplayExportPanel({
 
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <h3 className={OVERLINE_CLASS}>
             {t("battlePanel.single.replay.exportTitle")}
           </h3>
           <p className="text-xs text-muted-foreground">

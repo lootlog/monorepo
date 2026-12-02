@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Server, Skull } from "lucide-react";
 import { useUsersControllerGetCurrentUserAccessibleGuilds } from "@lootlog/client/main";
@@ -13,9 +12,8 @@ import {
   AvatarImage,
 } from "@lootlog/ui/components/avatar";
 import { FilterPopover } from "@lootlog/ui/components/filter-popover";
-import { Label } from "@lootlog/ui/components/label";
-import { Switch } from "@lootlog/ui/components/switch";
 import { FilterPanelField } from "@/components/filters/filter-panel-field";
+import { LabeledSwitch } from "@lootlog/ui/components/labeled-switch";
 
 type Props = {
   settings: ActivityFeedSettings;
@@ -30,7 +28,6 @@ const toggle = <T,>(values: ReadonlyArray<T>, value: T) =>
 
 export function LiveFeedFilters({ settings, disabled, onChange }: Props) {
   const { t } = useTranslation();
-  const lootOnlyId = useId();
 
   const { data: guilds = [] } =
     useUsersControllerGetCurrentUserAccessibleGuilds();
@@ -130,17 +127,12 @@ export function LiveFeedFilters({ settings, disabled, onChange }: Props) {
         />
       </FilterPanelField>
       <FilterPanelField>
-        <div className="flex items-center gap-2">
-          <Switch
-            id={lootOnlyId}
-            checked={settings.withLootOnly}
-            disabled={disabled}
-            onCheckedChange={(checked) => onChange({ withLootOnly: checked })}
-          />
-          <Label htmlFor={lootOnlyId} className="text-sm font-normal">
-            {t("statistics.feedWithLootOnly")}
-          </Label>
-        </div>
+        <LabeledSwitch
+          label={t("statistics.feedWithLootOnly")}
+          checked={settings.withLootOnly}
+          disabled={disabled}
+          onChange={(checked) => onChange({ withLootOnly: checked })}
+        />
       </FilterPanelField>
     </>
   );

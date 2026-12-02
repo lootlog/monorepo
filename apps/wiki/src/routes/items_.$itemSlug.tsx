@@ -21,7 +21,6 @@ import { CompareButton } from "@/components/comparison/compare-button";
 import { EquipButton } from "@/components/equipment/equip-button";
 import { FightWithItemButton } from "@/components/equipment/fight-with-item-button";
 import { ModifyItemButton } from "@/components/item-creator/modify-item-button";
-import { PageBreadcrumbs } from "@/components/article/page-breadcrumbs";
 import { ReportButton } from "@/components/reports/report-button";
 import { ItemDropSources } from "@/components/items/item-drop-sources";
 import { ItemFactLinks } from "@/components/items/item-fact-links";
@@ -79,6 +78,9 @@ import {
 } from "@lootlog/domain/item-socket";
 import { itemKindSearch } from "@/lib/items-search";
 import { EMPTY_ITEMS_SEARCH } from "@/navigation/wiki-navigation";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
+import { WikiPage } from "@/components/layout/wiki-page";
+import { ArticleSections } from "@/components/article/article-sections";
 
 export const Route = createFileRoute("/items_/$itemSlug")({
   component: ItemRoute,
@@ -231,9 +233,9 @@ function ItemRoute() {
 
   if (isError) {
     return (
-      <p role="alert" className="py-6 text-sm text-destructive">
-        {t("catalog.loadError")}
-      </p>
+      <WikiPage>
+        <ErrorNotice>{t("catalog.loadError")}</ErrorNotice>
+      </WikiPage>
     );
   }
 
@@ -243,14 +245,14 @@ function ItemRoute() {
 
   if (!item) {
     return (
-      <div className="flex flex-col gap-6 py-6">
+      <WikiPage>
         <Skeleton className="h-4 w-64" />
         <Skeleton className="h-12 w-96 max-w-full" />
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
           <Skeleton className="h-96 w-full rounded-xl" />
           <Skeleton className="h-96 w-full max-w-sm rounded-xl max-lg:order-first" />
         </div>
-      </div>
+      </WikiPage>
     );
   }
 
@@ -281,31 +283,31 @@ function ItemRoute() {
     });
 
   return (
-    <article className={cn("flex flex-col gap-6 py-6", styles.accent)}>
-      <PageBreadcrumbs
-        items={[
-          {
-            label: t("navigation.items"),
-            link: linkOptions({ to: "/items", search: EMPTY_ITEMS_SEARCH }),
-          },
-          ...(typeLabel && item.type
-            ? [
-                {
-                  label: typeLabel,
-                  link: linkOptions({
-                    to: "/items",
-                    search: {
-                      ...EMPTY_ITEMS_SEARCH,
-                      ...itemKindSearch(item.type),
-                    },
-                  }),
-                },
-              ]
-            : []),
-          { label: item.name },
-        ]}
-      />
-
+    <WikiPage
+      as="article"
+      className={styles.accent}
+      breadcrumbs={[
+        {
+          label: t("navigation.items"),
+          link: linkOptions({ to: "/items", search: EMPTY_ITEMS_SEARCH }),
+        },
+        ...(typeLabel && item.type
+          ? [
+              {
+                label: typeLabel,
+                link: linkOptions({
+                  to: "/items",
+                  search: {
+                    ...EMPTY_ITEMS_SEARCH,
+                    ...itemKindSearch(item.type),
+                  },
+                }),
+              },
+            ]
+          : []),
+        { label: item.name },
+      ]}
+    >
       <PortalPageHeader
         media={
           <span className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-[color-mix(in_oklab,var(--item-rarity)_45%,var(--border))] bg-[radial-gradient(60%_60%_at_50%_50%,color-mix(in_oklab,var(--item-rarity)_25%,var(--background)),var(--background))] md:size-20">
@@ -368,7 +370,7 @@ function ItemRoute() {
           />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-12 lg:col-start-1 lg:row-start-1">
+        <ArticleSections className="lg:col-start-1 lg:row-start-1">
           <ItemDropSources sources={item.droppedBy} />
           <ItemElasticLevelSection
             item={item}
@@ -415,8 +417,8 @@ function ItemRoute() {
           <ItemVersions item={item} />
           <ItemRevisions item={item} />
           <ItemRelatedDrops item={item} />
-        </div>
+        </ArticleSections>
       </div>
-    </article>
+    </WikiPage>
   );
 }

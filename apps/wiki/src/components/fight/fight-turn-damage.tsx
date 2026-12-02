@@ -1,6 +1,7 @@
 import { formatDecimal, formatNumber } from "@lootlog/domain/locale";
 import { t } from "@/i18n/messages";
 import type { FightEvent } from "@/lib/fight/fight-events";
+import { RULED_OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 type StrikeEvent = Extract<FightEvent, { kind: "strike" }>;
 
@@ -178,10 +179,7 @@ export function FightTurnDamage({
       aria-labelledby={`fight-turn-damage-${row}`}
       className="flex flex-col gap-1"
     >
-      <h3
-        id={`fight-turn-damage-${row}`}
-        className="border-b border-border/50 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-      >
+      <h3 id={`fight-turn-damage-${row}`} className={RULED_OVERLINE_CLASS}>
         {t("fightPage.turn.damageTitle", { row: formatNumber(row) })}
       </h3>
       <dl className="flex flex-col text-[0.8125rem]">

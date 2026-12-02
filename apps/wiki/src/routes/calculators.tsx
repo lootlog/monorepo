@@ -20,6 +20,7 @@ import { UnbindCostCalculator } from "@/components/calculators/unbind-cost-calcu
 import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
 import { t } from "@/i18n/messages";
 import { wikiPageHead } from "@/lib/link-preview";
+import { WikiPage } from "@/components/layout/wiki-page";
 
 const CALCULATORS: Record<
   CalculatorId,
@@ -64,7 +65,7 @@ function CalculatorsRoute() {
   }, [calculator, navigate]);
 
   return (
-    <div className="flex flex-col gap-6 py-6">
+    <WikiPage>
       <PortalPageHeader
         title={t("calculators.title")}
         description={t("calculators.description")}
@@ -75,6 +76,6 @@ function CalculatorsRoute() {
         </div>
         <Calculator key={current} prefill={prefill} />
       </div>
-    </div>
+    </WikiPage>
   );
 }

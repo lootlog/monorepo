@@ -3,6 +3,7 @@ import {
   type ExtractionCoverage,
 } from "@lootlog/game-facts/extractor";
 import { t } from "@/i18n/messages";
+import { ArticleSection } from "@/components/article/article-section";
 
 const byFrequency = (entries: ReadonlyArray<readonly [string, number]>) =>
   [...entries].sort(([, a], [, b]) => b - a);
@@ -34,20 +35,15 @@ export function RecordingCoverage({
   ].filter(({ entries }) => entries.length > 0);
 
   return (
-    <section
-      className="flex flex-col gap-3"
-      aria-labelledby="recording-coverage"
+    <ArticleSection
+      id="recording-coverage"
+      title={t("moderation.recordings.coverageTitle")}
+      description={
+        groups.length === 0
+          ? t("moderation.recordings.coverageComplete")
+          : t("moderation.recordings.coverageDescription")
+      }
     >
-      <div className="flex flex-col gap-1">
-        <h2 id="recording-coverage" className="text-base font-semibold">
-          {t("moderation.recordings.coverageTitle")}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {groups.length === 0
-            ? t("moderation.recordings.coverageComplete")
-            : t("moderation.recordings.coverageDescription")}
-        </p>
-      </div>
       {groups.map(({ label, entries, packetKeys }) => (
         <div key={label} className="flex flex-col gap-1.5">
           <h3 className="text-sm font-medium">{label}</h3>
@@ -68,6 +64,6 @@ export function RecordingCoverage({
           </ul>
         </div>
       ))}
-    </section>
+    </ArticleSection>
   );
 }

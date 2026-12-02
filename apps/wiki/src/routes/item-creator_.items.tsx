@@ -1,12 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Plus, Search } from "lucide-react";
+import { createFileRoute, Link, linkOptions } from "@tanstack/react-router";
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@lootlog/ui/components/button";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@lootlog/ui/components/input-group";
 import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { EmptyNotice } from "@/components/common/empty-notice";
@@ -16,6 +11,8 @@ import { useAreTestItemsReadable, useTestItems } from "@/hooks/use-test-items";
 import { t } from "@/i18n/messages";
 import { matchesAllWords } from "@/lib/highlight-segments";
 import { wikiPageHead } from "@/lib/link-preview";
+import { WikiPage } from "@/components/layout/wiki-page";
+import { SearchQueryField } from "@/components/common/search-query-field";
 
 export const Route = createFileRoute("/item-creator_/items")({
   component: TestItemsRoute,
@@ -53,7 +50,15 @@ function TestItemsRoute() {
   };
 
   return (
-    <div className="flex flex-col gap-6 py-6">
+    <WikiPage
+      breadcrumbs={[
+        {
+          label: t("itemCreator.title"),
+          link: linkOptions({ to: "/item-creator" }),
+        },
+        { label: t("testItems.title") },
+      ]}
+    >
       <PortalPageHeader
         title={t("testItems.title")}
         description={t("testItems.description")}
@@ -65,18 +70,13 @@ function TestItemsRoute() {
         }
       />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <InputGroup size="lg" className="max-w-md min-w-48 flex-1">
-          <InputGroupAddon>
-            <Search aria-hidden="true" />
-          </InputGroupAddon>
-          <InputGroupInput
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            aria-label={t("testItems.queryLabel")}
-            placeholder={t("testItems.queryPlaceholder")}
-          />
-        </InputGroup>
+        <SearchQueryField
+          className="max-w-md"
+          value={query}
+          onChange={setQuery}
+          label={t("testItems.queryLabel")}
+          placeholder={t("testItems.queryPlaceholder")}
+        />
         {isReadable && items.length > 0 ? (
           <p
             aria-live="polite"
@@ -87,6 +87,6 @@ function TestItemsRoute() {
         ) : null}
       </div>
       {list()}
-    </div>
+    </WikiPage>
   );
 }

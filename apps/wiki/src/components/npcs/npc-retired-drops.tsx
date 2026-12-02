@@ -27,7 +27,7 @@ export function NpcRetiredDrops({
           </span>
         </CollapsibleTrigger>
       </h3>
-      <CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none">
+      <CollapsibleContent animated>
         <div className="flex flex-col gap-6 px-1 pb-1">
           <p className="text-sm text-muted-foreground">
             {t("catalog.retiredDropsDescription")}

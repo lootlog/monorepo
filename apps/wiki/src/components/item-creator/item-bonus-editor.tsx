@@ -20,6 +20,8 @@ import {
 import { withBonus } from "@/lib/test-items";
 import { ItemBonusRow } from "./item-bonus-row";
 import { ItemCreatorSources } from "./item-creator-sources";
+import { cn } from "cn";
+import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 type ItemBonusEditorProps = {
   item: CreatedItem;
@@ -96,7 +98,7 @@ export function ItemBonusEditor({
             key={group.id}
             className="mb-3 flex break-inside-avoid flex-col"
           >
-            <legend className="mb-1 px-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <legend className={cn("mb-1 px-1.5", OVERLINE_CLASS)}>
               {t(`itemCreator.groups.${group.id}`)}
             </legend>
             {group.keys.map((key) => (

@@ -1,4 +1,4 @@
-import { FilterCount } from "@/components/common/filter-count";
+import { FilterCount } from "@lootlog/ui/components/filter-count";
 import { Button } from "@lootlog/ui/components/button";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { cn } from "cn";

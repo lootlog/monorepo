@@ -14,6 +14,7 @@ import { SetSocketComponents } from "@/components/equipment/set-socket-component
 import { SetSkills } from "@/components/skills/set-skills";
 import { t } from "@/i18n/messages";
 import { wikiPageHead } from "@/lib/link-preview";
+import { WikiPage } from "@/components/layout/wiki-page";
 
 export const Route = createFileRoute("/set")({
   component: SetRoute,
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/set")({
 
 function SetRoute() {
   return (
-    <div className="flex flex-col gap-6 py-6">
+    <WikiPage>
       <PortalPageHeader
         title={t("equipment.title")}
         description={t("setPage.description")}
@@ -58,6 +59,6 @@ function SetRoute() {
           </TabsContent>
         </Tabs>
       </EquipmentSetLayout>
-    </div>
+    </WikiPage>
   );
 }

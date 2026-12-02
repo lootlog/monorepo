@@ -18,6 +18,7 @@ import { MultiSelect } from "@/components/ui/multi-select";
 import { WatchedItemSelector } from "@/features/user/notifications/components/watched-item-selector";
 
 import type { WatchedItemResponseDto } from "@lootlog/client/main";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 type WatchFormDialogContentProps = {
   onOpenChange: (open: boolean) => void;
@@ -140,11 +141,11 @@ export const WatchFormDialogContent = ({
                         />
                       />
                       {form.formState.errors.manualItemId ? (
-                        <p className="text-sm text-destructive">
+                        <ErrorNotice>
                           {t(
                             `settings.userNotifications.validation.${form.formState.errors.manualItemId.message}`,
                           )}
-                        </p>
+                        </ErrorNotice>
                       ) : null}
                     </FormItem>
                   )}
@@ -168,11 +169,11 @@ export const WatchFormDialogContent = ({
                         />
                       />
                       {form.formState.errors.manualItemName ? (
-                        <p className="text-sm text-destructive">
+                        <ErrorNotice>
                           {t(
                             `settings.userNotifications.validation.${form.formState.errors.manualItemName.message}`,
                           )}
-                        </p>
+                        </ErrorNotice>
                       ) : null}
                     </FormItem>
                   )}
@@ -219,11 +220,11 @@ export const WatchFormDialogContent = ({
                       />
                     />
                     {form.formState.errors.item ? (
-                      <p className="text-sm text-destructive">
+                      <ErrorNotice>
                         {t(
                           `settings.userNotifications.validation.${form.formState.errors.item.message}`,
                         )}
-                      </p>
+                      </ErrorNotice>
                     ) : null}
                   </FormItem>
                 )}

@@ -12,6 +12,7 @@ import {
 import { formatPercent } from "@/lib/calculator-format";
 import { LEGENDARY_BONUS_NAMES } from "@lootlog/ui/components/item-stat-utils";
 import { skillPlanLevel } from "@/lib/skills/skill-tree";
+import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 export function EquipmentLegendaryBonuses() {
   const { set } = useEquipmentSet();
@@ -33,10 +34,7 @@ export function EquipmentLegendaryBonuses() {
       aria-labelledby="set-stats-legendary"
       className="flex flex-col gap-1.5"
     >
-      <h3
-        id="set-stats-legendary"
-        className="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-      >
+      <h3 id="set-stats-legendary" className={OVERLINE_CLASS}>
         {t("setStats.sections.legendary")}
       </h3>
       <dl className="flex flex-wrap gap-x-6 gap-y-1.5 text-[0.8125rem]">

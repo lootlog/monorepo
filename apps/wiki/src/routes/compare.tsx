@@ -20,6 +20,8 @@ import {
   MAX_COMPARED_ITEMS,
 } from "@/lib/item-comparison";
 import { EMPTY_ITEMS_SEARCH } from "@/navigation/wiki-navigation";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
+import { WikiPage } from "@/components/layout/wiki-page";
 
 export const Route = createFileRoute("/compare")({
   component: CompareRoute,
@@ -45,7 +47,7 @@ function CompareRoute() {
   });
 
   return (
-    <div className="flex flex-col gap-6 py-6">
+    <WikiPage>
       <PortalPageHeader
         title={t("comparison.title")}
         description={t("comparison.description", { count: MAX_COMPARED_ITEMS })}
@@ -73,11 +75,7 @@ function CompareRoute() {
         }
       />
 
-      {isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("catalog.loadError")}
-        </p>
-      ) : null}
+      {isError ? <ErrorNotice>{t("catalog.loadError")}</ErrorNotice> : null}
       {isError && compared.length === 0 ? null : items.length === 0 ? (
         <Empty>
           <EmptyDescription>{t("comparison.empty")}</EmptyDescription>
@@ -139,6 +137,6 @@ function CompareRoute() {
           ) : null}
         </>
       )}
-    </div>
+    </WikiPage>
   );
 }

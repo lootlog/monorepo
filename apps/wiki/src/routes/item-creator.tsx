@@ -8,6 +8,7 @@ import { t } from "@/i18n/messages";
 import { wikiPageHead } from "@/lib/link-preview";
 import { itemPageQuery } from "@/lib/catalog-page-queries";
 import { draftFromCatalogItem, TestItemId } from "@/lib/test-items";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 const decodeEditedItemId = Schema.decodeUnknownOption(
   Schema.Union([
@@ -62,9 +63,7 @@ function ItemCreatorRoute() {
     return (
       <div className="pt-3">
         <h1 className="sr-only">{t("itemCreator.title")}</h1>
-        <p role="alert" className="py-6 text-sm text-destructive">
-          {t("catalog.loadError")}
-        </p>
+        <ErrorNotice className="py-6">{t("catalog.loadError")}</ErrorNotice>
       </div>
     );
   }

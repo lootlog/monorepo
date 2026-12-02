@@ -16,7 +16,7 @@ export function FiltersAside({ count, children }: FiltersAsideProps) {
     >
       <FiltersHeader count={count} />
       <ScrollArea orientation="vertical" className="min-h-0 flex-1">
-        <div className="px-3">{children}</div>
+        {children}
       </ScrollArea>
     </aside>
   );

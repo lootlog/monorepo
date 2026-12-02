@@ -43,9 +43,9 @@ export function FiltersSheet({ count, children }: FiltersSheetProps) {
           )}
         />
         <ScrollArea orientation="vertical" className="min-h-0 flex-1">
-          <div className="px-3">{children}</div>
+          {children}
         </ScrollArea>
-        <SheetFooter className="mt-0 border-t border-border/50 p-3">
+        <SheetFooter className="mt-0 border-t border-sidebar-border p-3">
           <Button
             type="button"
             size="lg"

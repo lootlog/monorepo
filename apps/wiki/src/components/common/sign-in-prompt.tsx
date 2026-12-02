@@ -6,6 +6,7 @@ import { ButtonLoadingContent } from "@lootlog/ui/components/button-loading-cont
 import { DialogFooter } from "@lootlog/ui/components/dialog";
 import { useWikiContext } from "@/contexts/wiki-context";
 import { t } from "@/i18n/messages";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 type SignInPromptProps = {
   reason: string;
@@ -20,9 +21,7 @@ export function SignInPrompt({ reason, className }: SignInPromptProps) {
     <div className={cn("flex flex-col gap-4 px-4 pb-4", className)}>
       <p className="text-sm text-muted-foreground">{reason}</p>
       {signIn.hasError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("userMenu.signInFailed")}
-        </p>
+        <ErrorNotice>{t("userMenu.signInFailed")}</ErrorNotice>
       ) : null}
       <DialogFooter>
         <Button
