@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
+import { itemAtLevel } from "./item-level-scaling.js";
 import {
-  itemAtLevel,
   itemReforges,
   reforgeItem,
   upgradeBonusOptions,

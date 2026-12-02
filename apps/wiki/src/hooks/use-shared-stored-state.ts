@@ -36,12 +36,21 @@ const readInitialValue = <Value>({
   }
 };
 
+export const writeStoredValue = <Value>(
+  { storageKey, encode }: SharedStoredStateOptions<Value>,
+  value: Value,
+) => {
+  try {
+    localStorage.setItem(storageKey, encode(value));
+  } catch {}
+};
+
 export const useSharedStoredState = <Value>(
   options: SharedStoredStateOptions<Value>,
 ) => {
   const [value, setValue] = useState<Value | null>(null);
   const hasReadInitialValue = useRef(false);
-  const { storageKey, encode, empty } = options;
+  const { empty } = options;
 
   useEffect(() => {
     if (hasReadInitialValue.current) return;
@@ -51,12 +60,8 @@ export const useSharedStoredState = <Value>(
   }, [options]);
 
   useEffect(() => {
-    if (value === null) return;
-
-    try {
-      localStorage.setItem(storageKey, encode(value));
-    } catch {}
-  }, [value, storageKey, encode]);
+    if (value !== null) writeStoredValue(options, value);
+  }, [value, options]);
 
   const update = (change: (current: Value) => Value) =>
     setValue((current) => change(current ?? empty));

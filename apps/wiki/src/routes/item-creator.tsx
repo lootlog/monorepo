@@ -36,7 +36,7 @@ function ItemCreatorRoute() {
   const items = useTestItems();
   const edited = items.find((stored) => stored.id === item);
 
-  if (!isReadable) {
+  if (item !== undefined && !isReadable) {
     return (
       <div className="pt-3">
         <h1 className="sr-only">{t("itemCreator.title")}</h1>

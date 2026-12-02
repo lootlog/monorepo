@@ -18,7 +18,7 @@ import {
   elasticItemLevel,
 } from "@lootlog/domain/elastic-level";
 import { isEventEditionAvailableSince } from "@lootlog/domain/item-events";
-import { itemAtLevel } from "@lootlog/domain/item-upgrade";
+import { itemAtLevel } from "@lootlog/domain/item-level-scaling";
 import {
   itemStatAttackSpeed,
   upgradedAttackSpeed,

@@ -60,7 +60,7 @@ export function EquipmentSetDock() {
           />
         </button>
         <div className="mx-auto flex h-16 w-full max-w-[100rem] items-center gap-4 px-6 max-md:hidden">
-          <div className="flex min-w-0 flex-1 basis-0 items-center gap-4">
+          <div className="flex min-w-fit flex-1 basis-0 items-center gap-4">
             <div className="flex shrink-0 items-baseline gap-2">
               <ChevronLink
                 className="text-sm font-semibold text-foreground"

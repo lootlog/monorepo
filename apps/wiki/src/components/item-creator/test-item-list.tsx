@@ -1,35 +1,47 @@
+import { Link } from "@tanstack/react-router";
+import { ChevronLink } from "@lootlog/ui/components/chevron-link";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardContent } from "@lootlog/ui/components/section-card-content";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
 import { EmptyNotice } from "@/components/common/empty-notice";
+import type { TestItemEquip } from "@/hooks/use-equip-test-item";
 import { useTestItems } from "@/hooks/use-test-items";
 import { t } from "@/i18n/messages";
-import { type TestItem, testItemFolders } from "@/lib/test-items";
-import { TestItemRow } from "./test-item-row";
+import { TestItemRows } from "./test-item-rows";
+
+const RECENT_ITEMS = 8;
 
 type TestItemListProps = {
   editedId: number | undefined;
-  onEquip: (item: TestItem) => void;
+  equip: TestItemEquip;
   onRemoved: (id: number) => void;
 };
 
 export function TestItemList({
   editedId,
-  onEquip,
+  equip,
   onRemoved,
 }: TestItemListProps) {
   const items = useTestItems();
-  const folders = testItemFolders(items);
+  const recent = items.slice(0, RECENT_ITEMS);
 
   return (
     <SectionCard>
       <SectionCardHeader
         title={t("itemCreator.savedItems")}
+        description={
+          items.length > recent.length
+            ? t("itemCreator.recentItems", {
+                shown: recent.length,
+                count: items.length,
+              })
+            : undefined
+        }
         actions={
           items.length > 0 ? (
-            <span className="text-xs text-muted-foreground tabular-nums">
-              {items.length}
-            </span>
+            <ChevronLink render={<Link to="/item-creator/items" />}>
+              {t("itemCreator.allItems", { count: items.length })}
+            </ChevronLink>
           ) : null
         }
       />
@@ -37,40 +49,12 @@ export function TestItemList({
         {items.length === 0 ? (
           <EmptyNotice>{t("itemCreator.noSavedItems")}</EmptyNotice>
         ) : (
-          <div className="flex flex-col gap-3">
-            {["", ...folders].map((folder) => {
-              const inFolder = items.filter(
-                (item) => (item.folder ?? "") === folder,
-              );
-
-              if (inFolder.length === 0) return null;
-
-              return (
-                <section
-                  key={folder}
-                  aria-label={folder || t("itemCreator.noFolder")}
-                  className="flex flex-col gap-1"
-                >
-                  {folders.length > 0 ? (
-                    <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                      {folder || t("itemCreator.noFolder")}
-                    </h3>
-                  ) : null}
-                  <ul className="-mx-1 flex flex-col">
-                    {inFolder.map((item) => (
-                      <TestItemRow
-                        key={item.id}
-                        item={item}
-                        isEdited={item.id === editedId}
-                        onEquip={() => onEquip(item)}
-                        onRemoved={() => onRemoved(item.id)}
-                      />
-                    ))}
-                  </ul>
-                </section>
-              );
-            })}
-          </div>
+          <TestItemRows
+            items={recent}
+            editedId={editedId}
+            equip={equip}
+            onRemoved={onRemoved}
+          />
         )}
       </SectionCardContent>
     </SectionCard>

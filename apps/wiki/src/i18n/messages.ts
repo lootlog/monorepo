@@ -1013,6 +1013,15 @@ const messages = {
       },
     },
   },
+  testItems: {
+    title: "Twoje przedmioty testowe",
+    description:
+      "Wszystkie przedmioty zapisane w kreatorze. Są tylko w tej przeglądarce; możesz je edytować, porównać albo założyć sobie lub przeciwnikowi w symulatorze.",
+    queryLabel: "Szukaj przedmiotu testowego",
+    queryPlaceholder: "Nazwa albo folder…",
+    count: "{{shown}} z {{count}}",
+    noResults: "Żaden przedmiot nie pasuje do wyszukiwania.",
+  },
   itemCreator: {
     title: "Kreator przedmiotów",
     description:
@@ -1159,10 +1168,13 @@ const messages = {
     reset: "Nowy przedmiot",
     preview: "Podgląd",
     equip: "Załóż w zestawie",
+    equipOpponent: "Załóż przeciwnikowi w symulatorze",
     upgradePreview: "Ulepszenie",
     upgradePreviewHint:
       "Podgląd ulepszenia. Przedmiot zapisuje się bez niego, a ulepszenie ustawiasz w zestawie.",
     savedItems: "Twoje przedmioty",
+    recentItems: "Ostatnio zapisane: {{shown}} z {{count}}",
+    allItems: "Wszystkie ({{count}})",
     noSavedItems:
       "Nie masz jeszcze zapisanych przedmiotów. Zapisane trafią tutaj i do wyboru przedmiotów w zestawie.",
     edit: "Edytuj {{name}}",

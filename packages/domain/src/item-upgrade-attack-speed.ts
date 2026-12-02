@@ -1,5 +1,6 @@
 import { maxBy } from "es-toolkit";
 import { itemAttackSpeed } from "./attack-speed.js";
+import type { ScalableItem } from "./item-level-scaling.js";
 import { itemStatValue } from "./item-stat.js";
 import {
   bonusPool,
@@ -7,7 +8,6 @@ import {
   type ItemUpgrade,
   MAX_UPGRADE_LEVEL,
   NO_UPGRADE,
-  type UpgradableItem,
   type UpgradeBonusKey,
   upgradeItemStat,
 } from "./item-upgrade.js";
@@ -24,7 +24,7 @@ export const itemStatAttackSpeed = (stat: string) =>
     ),
   );
 
-export const attackSpeedUpgrade = (item: UpgradableItem): ItemUpgrade => {
+export const attackSpeedUpgrade = (item: ScalableItem): ItemUpgrade => {
   if (!isUpgradable(item)) return NO_UPGRADE;
 
   const pool = bonusPool(item) ?? [];
@@ -43,5 +43,5 @@ export const attackSpeedUpgrade = (item: UpgradableItem): ItemUpgrade => {
   );
 };
 
-export const upgradedAttackSpeed = (item: UpgradableItem) =>
+export const upgradedAttackSpeed = (item: ScalableItem) =>
   itemStatAttackSpeed(upgradeItemStat(item, attackSpeedUpgrade(item)));

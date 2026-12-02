@@ -1,16 +1,13 @@
 import { keepPreviousData } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { ArrowRight, Search } from "lucide-react";
 import { useState } from "react";
 import {
   type CatalogItemDtoOutput,
   useCatalogControllerGetItems,
 } from "@lootlog/client/catalog";
-import {
-  CommandDialog,
-  CommandItem,
-  CommandList,
-} from "@lootlog/ui/components/command";
+import { Button } from "@lootlog/ui/components/button";
+import { CommandDialog, CommandList } from "@lootlog/ui/components/command";
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -40,8 +37,6 @@ import { SetItemPickerGroup } from "./set-item-picker-group";
 
 const HITS = 40;
 
-const ALL_FILTERS = "all-filters";
-
 const describeCharacter = (
   { profession, level }: Pick<EquipmentSet, "profession" | "level">,
   scalesToLevel: boolean,
@@ -69,7 +64,6 @@ export function SetItemPicker({
   open,
   onOpenChange,
 }: SetItemPickerProps) {
-  const navigate = useNavigate();
   const { set, equip } = useEquipmentSet();
   const wornItems = useWornItems();
   const [query, setQuery] = useState("");
@@ -124,7 +118,6 @@ export function SetItemPicker({
   const rowValues = [
     ...testHits.map((item) => `item-${item.id}`),
     ...hits.map((item) => `item-${item.id}`),
-    ALL_FILTERS,
   ];
 
   const [selectedValue, setSelectedValue] = useState("");
@@ -190,23 +183,30 @@ export function SetItemPicker({
             onPick={pick}
           >
             {hits.length === 0 ? <ItemPickerNoResults /> : null}
-            <CommandItem
-              value={ALL_FILTERS}
-              onSelect={() => {
-                onOpenChange(false);
-                void navigate({ to: "/items", search });
-              }}
-              className="gap-3 rounded-lg px-2.5 py-2 text-muted-foreground"
-            >
-              <Search aria-hidden="true" />
-              <span className="min-w-0 flex-1 truncate">
-                {t("setPicker.allFilters")}
-              </span>
-              <ArrowRight aria-hidden="true" />
-            </CommandItem>
           </SetItemPickerGroup>
         </ItemPickerState>
       </CommandList>
+      <div className="border-t border-border p-1.5">
+        <Button
+          variant="ghost"
+          size="sm"
+          nativeButton={false}
+          className="w-full justify-start text-muted-foreground"
+          render={
+            <Link
+              to="/items"
+              search={search}
+              onClick={() => onOpenChange(false)}
+            />
+          }
+        >
+          <Search aria-hidden="true" />
+          <span className="min-w-0 flex-1 truncate text-left">
+            {t("setPicker.allFilters")}
+          </span>
+          <ArrowRight aria-hidden="true" />
+        </Button>
+      </div>
     </CommandDialog>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MoreHorizontal, Shirt, Trash2 } from "lucide-react";
+import { MoreHorizontal, Shirt, Swords, Trash2 } from "lucide-react";
 import { Button } from "@lootlog/ui/components/button";
 import { ConfirmDialog } from "@lootlog/ui/components/confirm-dialog";
 import {
@@ -8,17 +8,18 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@lootlog/ui/components/dropdown-menu";
+import type { TestItemEquip } from "@/hooks/use-equip-test-item";
 import { t } from "@/i18n/messages";
 import { useTestItemStore } from "@/lib/test-item-store";
 import type { TestItem } from "@/lib/test-items";
 
 type TestItemMenuProps = {
   item: TestItem;
-  onEquip: () => void;
+  equip: TestItemEquip;
   onRemoved: () => void;
 };
 
-export function TestItemMenu({ item, onEquip, onRemoved }: TestItemMenuProps) {
+export function TestItemMenu({ item, equip, onRemoved }: TestItemMenuProps) {
   const remove = useTestItemStore((state) => state.remove);
   const [isConfirming, setConfirming] = useState(false);
 
@@ -38,9 +39,13 @@ export function TestItemMenu({ item, onEquip, onRemoved }: TestItemMenuProps) {
           <MoreHorizontal aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={onEquip}>
+          <DropdownMenuItem onClick={() => equip.mine(item)}>
             <Shirt aria-hidden="true" />
             {t("itemCreator.equip")}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => equip.opponent(item)}>
+            <Swords aria-hidden="true" />
+            {t("itemCreator.equipOpponent")}
           </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"
