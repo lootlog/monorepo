@@ -1,6 +1,8 @@
 import { cn } from "cn";
 import { t } from "@/i18n/messages";
 import type { FighterSnapshot } from "@/lib/fight/fight-snapshot";
+import { ATTACK_SPEED_BUFF_KEYS } from "@/lib/fight/fight-simulator";
+import { FightAttackSpeedInfo } from "./fight-attack-speed-info";
 import {
   buffLabel,
   conditionLabel,
@@ -12,7 +14,10 @@ type EffectLine = {
   label: string;
   turns: number | null;
   source: number | null;
+  affectsSpeed: boolean;
 };
+
+const SLOWING_CONDITIONS = new Set(["frostSlow", "critSlow", "enemySlow"]);
 
 const effectLines = (fighter: FighterSnapshot): EffectLine[] => [
   ...fighter.conditions.map((condition, index) => ({
@@ -20,26 +25,34 @@ const effectLines = (fighter: FighterSnapshot): EffectLine[] => [
     label: conditionLabel(condition),
     turns: condition.turns,
     source: condition.source,
+    affectsSpeed:
+      SLOWING_CONDITIONS.has(condition.id) ||
+      (condition.id === "poison" && fighter.attackSpeedParts.poisonSlow > 0),
   })),
   ...fighter.buffs.map((buff, index) => ({
     id: `buff-${buff.key}-${index}`,
     label: buffLabel(buff),
     turns: buff.turns,
     source: buff.source,
+    affectsSpeed: ATTACK_SPEED_BUFF_KEYS.has(buff.key),
   })),
 ];
 
 export function FightTurnFighterEffects({
   index,
-  fighter,
+  fighters,
   nameOf,
   nameClass,
 }: {
   index: number;
-  fighter: FighterSnapshot;
+  fighters: readonly FighterSnapshot[];
   nameOf: (index: number) => string;
   nameClass: string;
 }) {
+  const fighter = fighters[index];
+
+  if (!fighter) return null;
+
   const effects = effectLines(fighter);
 
   return (
@@ -51,7 +64,16 @@ export function FightTurnFighterEffects({
         <ul className="flex flex-col gap-1">
           {effects.map((effect) => (
             <li key={effect.id} className="flex flex-col">
-              <span>{effect.label}</span>
+              <span className="flex items-center gap-1">
+                {effect.label}
+                {effect.affectsSpeed ? (
+                  <FightAttackSpeedInfo
+                    index={index}
+                    fighters={fighters}
+                    nameOf={nameOf}
+                  />
+                ) : null}
+              </span>
               <span className="text-xs text-muted-foreground">
                 {[
                   turnsLeftText(effect.turns),

@@ -78,6 +78,9 @@ export const evadeParts = (defender: FighterState, attacker: FighterState) => {
     attacker.combatant.evadeReductionPercent;
 
   return {
+    own,
+    lowered,
+    puncture: puncture(attacker) * 100,
     points: Math.max(0, own - lowered),
     adrenaline: Math.max(0, adrenaline + Math.min(0, own - lowered)),
   };
@@ -95,26 +98,43 @@ export const evadeChance = (
     : 0;
 };
 
+export const blockParts = (
+  defender: FighterState,
+  attacker: FighterState,
+  activeReduction: number,
+) =>
+  !defender.combatant.hasShield || defender.stunned
+    ? null
+    : {
+        own: puncturedChance(
+          defender.combatant.blockPoints,
+          defender.combatant.blockPercent,
+          attacker,
+        ),
+        skills: buffTotal(defender, "active_block_per"),
+        activeReduction,
+        passiveReduction: attacker.combatant.passives.blockReduction,
+        auraReduction: buffTotal(defender, "active_decblock_per-enemies"),
+      };
+
+export type BlockParts = NonNullable<ReturnType<typeof blockParts>>;
+
 export const blockChance = (
   defender: FighterState,
   attacker: FighterState,
   activeReduction: number,
 ) => {
-  if (!defender.combatant.hasShield || defender.stunned) return 0;
+  const parts = blockParts(defender, attacker, activeReduction);
 
-  const chance =
-    puncturedChance(
-      defender.combatant.blockPoints,
-      defender.combatant.blockPercent,
-      attacker,
-    ) + buffTotal(defender, "active_block_per");
-
-  return cappedChance(
-    chance -
-      activeReduction -
-      attacker.combatant.passives.blockReduction -
-      buffTotal(defender, "active_decblock_per-enemies"),
-  );
+  return parts
+    ? cappedChance(
+        parts.own +
+          parts.skills -
+          parts.activeReduction -
+          parts.passiveReduction -
+          parts.auraReduction,
+      )
+    : 0;
 };
 
 const bonusArmor = (defender: FighterState) =>

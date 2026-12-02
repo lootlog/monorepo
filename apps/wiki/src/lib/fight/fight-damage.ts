@@ -26,9 +26,9 @@ export type ElementalDamage = {
   readonly light: number;
 };
 
-const MAGIC_ARMOR_FACTOR = 0.5;
+export const MAGIC_ARMOR_FACTOR = 0.5;
 
-const MAGIC_ABSORB_SHARE = 0.9;
+export const MAGIC_ABSORB_SHARE = 0.9;
 
 const LIGHT_RAMP_PER_ATTACK = 0.025;
 
@@ -54,13 +54,23 @@ export const critValueBonus = (
 
 export const MIN_CRIT_VALUE = 100;
 
-const critValue = ({ attacker, defender }: Hit) =>
+export const physicalCritValue = (
+  attacker: FighterState,
+  defender: FighterState,
+) =>
   Math.max(
     MIN_CRIT_VALUE,
     attacker.combatant.critValue + critValueBonus(attacker, defender),
   );
 
-const critMagicValue = ({ attacker, defender }: Hit, element: number) =>
+const critValue = ({ attacker, defender }: Hit) =>
+  physicalCritValue(attacker, defender);
+
+export const magicCritValue = (
+  attacker: FighterState,
+  defender: FighterState,
+  element: number,
+) =>
   Math.max(
     MIN_CRIT_VALUE,
     attacker.combatant.critMagicValue +
@@ -68,6 +78,9 @@ const critMagicValue = ({ attacker, defender }: Hit, element: number) =>
       buffTotal(attacker, "critmval-allies", "critmval-enemies") +
       critValueShift(attacker, defender),
   );
+
+export const physicalAuraBonus = (attacker: FighterState) =>
+  buffTotal(attacker, "aura-adddmg2_per-meele_physical");
 
 export const physicalStrength = (hit: Hit) => {
   const { attacker, plan, crit, scale, vulture, rage, random } = hit;
@@ -79,20 +92,26 @@ export const physicalStrength = (hit: Hit) => {
     strength:
       rolled *
       (crit > 0 ? (crit * critValue(hit)) / 100 + added : 1 + added) *
-      (1 + buffTotal(attacker, "aura-adddmg2_per-meele_physical") / 100) *
+      (1 + physicalAuraBonus(attacker) / 100) *
       scale *
       (1 + vulture),
   };
 };
 
+const critMagicValue = ({ attacker, defender }: Hit, element: number) =>
+  magicCritValue(attacker, defender, element);
+
+export const lightRamp = (attacker: FighterState, defender: FighterState) =>
+  Math.min(
+    LIGHT_RAMP_MAX,
+    LIGHT_RAMP_PER_ATTACK * (attacker.lightAttacks.get(defender.index) ?? 0),
+  );
+
 export const magicStrength = (hit: Hit) => {
   const { attacker, defender, plan, crit, scale, random } = hit;
   const a = attacker.combatant;
 
-  const lightRamp = Math.min(
-    LIGHT_RAMP_MAX,
-    LIGHT_RAMP_PER_ATTACK * (attacker.lightAttacks.get(defender.index) ?? 0),
-  );
+  const ramp = lightRamp(attacker, defender);
 
   const multiplier = (element: keyof ElementalBonus, added: number) =>
     crit > 0
@@ -108,11 +127,11 @@ export const magicStrength = (hit: Hit) => {
       multiplier("fire", plan.effect("adddmg_fire-perw") / 100),
     ),
     frost: rolled(a.frost, multiplier("frost", 0)),
-    light: rolled(a.light, (1 + lightRamp) * multiplier("light", 0)),
+    light: rolled(a.light, (1 + ramp) * multiplier("light", 0)),
   };
 };
 
-const physicalAbsorbShare = (
+export const physicalAbsorbShare = (
   attacker: FighterState,
   defender: FighterState,
 ) => {

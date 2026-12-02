@@ -580,6 +580,7 @@ export const toCombatant = (
     unavoidableBonus: extraOf("dmgmulabsolute") + extraOf("itemUnavoidable"),
     damageTakenBonus: extraOf("dmg_from_player_per"),
     enemySlow: (extraOf("slowSum") + profile.skillSlow) / 100,
+    enemySlowFromSkills: profile.skillSlow / 100,
     slowReduction: extraOf("redslow"),
     stunReduction: extraOf("redstun"),
     counterChance: stats.counterChance,

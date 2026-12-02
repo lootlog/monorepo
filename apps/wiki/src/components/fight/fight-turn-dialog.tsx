@@ -20,6 +20,7 @@ import { battleI18n } from "@/lib/battle-i18n";
 import type { FightTurn } from "@/lib/fight/fight-turns";
 import { FightStepButtons } from "./fight-step-buttons";
 import { FightTurnChances } from "./fight-turn-chances";
+import { FightTurnDamage } from "./fight-turn-damage";
 import { FightTurnFighterEffects } from "./fight-turn-fighter-effects";
 import { FightTurnState } from "./fight-turn-state";
 
@@ -141,10 +142,15 @@ export function FightTurnDialog({
                   event?.kind === "strike"
                     ? [
                         <FightTurnChances
-                          key={row}
+                          key={`chances-${row}`}
                           row={row}
                           event={event}
                           nameOf={nameOf}
+                        />,
+                        <FightTurnDamage
+                          key={`damage-${row}`}
+                          row={row}
+                          event={event}
                         />,
                       ]
                     : [],
@@ -160,11 +166,11 @@ export function FightTurnDialog({
                     {t("fightPage.turn.effectsTitle")}
                   </h3>
                   <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1">
-                    {turn.after.map((fighter, index) => (
+                    {turn.after.map((_, index) => (
                       <FightTurnFighterEffects
                         key={index}
                         index={index}
-                        fighter={fighter}
+                        fighters={turn.after}
                         nameOf={nameOf}
                         nameClass={TEAM_CLASSES[index] ?? ""}
                       />

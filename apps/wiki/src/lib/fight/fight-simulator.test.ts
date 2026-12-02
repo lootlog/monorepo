@@ -763,6 +763,24 @@ describe("skill effects", () => {
     expect(slowedBy(1, 2)).toBeCloseTo(1 / (5 - 0.5 * 0.8 - 0.4 * 1.3));
   });
 
+  test("explains a slowed attack speed by its strongest enemy slow cut by slow resistance", () => {
+    const state = createState(fighter({ slowReduction: 50 }), 0, 0);
+
+    state.slowBySource.set(1, 0.6);
+    state.slowBySource.set(2, 1);
+
+    const speed = snapshotFighter(state);
+
+    expect(speed.attackSpeedParts).toMatchObject({
+      enemySlow: 0.5,
+      enemySlowSource: 2,
+      slowResistance: 50,
+    });
+    expect(speed.attackSpeed).toBeCloseTo(
+      speed.attackSpeedParts.base - speed.attackSpeedParts.enemySlow,
+    );
+  });
+
   test("speeds up a fighter from its next turn on after a critical speed-up, not in the turn that earned it", () => {
     const state = createState(fighter({}), 0, 0);
     const before = attackTime(state);
