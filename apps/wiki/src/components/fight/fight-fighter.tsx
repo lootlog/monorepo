@@ -3,10 +3,12 @@ import { cn } from "cn";
 import { Button } from "@lootlog/ui/components/button";
 import { EquipmentSetCharacter } from "@/components/equipment/equipment-set-character";
 import { EquipmentSetDoll } from "@/components/equipment/equipment-set-doll";
+import { MargonemImportButton } from "@/components/equipment/margonem-import-button";
 import { SavedSetsButton } from "@/components/equipment/saved-sets-button";
+import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { useSetSummary } from "@/hooks/use-set-summary";
 import { t } from "@/i18n/messages";
-import { EQUIPMENT_SLOTS } from "@/lib/equipment-slots";
+import { EQUIPMENT_SLOTS } from "@lootlog/domain/equipment-slots";
 
 type FightFighterProps = {
   name: string;
@@ -20,6 +22,7 @@ export function FightFighter({
   onEdit,
 }: FightFighterProps) {
   const { wornItems } = useSetSummary();
+  const { replace } = useEquipmentSet();
 
   return (
     <div className="flex flex-col gap-3 @sm:flex-row">
@@ -43,6 +46,11 @@ export function FightFighter({
             {t("fightPage.editSet")}
           </Button>
           <SavedSetsButton size="xs" />
+          <MargonemImportButton
+            action="load"
+            size="xs"
+            onImport={({ set }) => replace(set)}
+          />
         </div>
       </div>
     </div>

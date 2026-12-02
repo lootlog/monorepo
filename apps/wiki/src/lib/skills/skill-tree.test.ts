@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { EquipmentSlotId } from "@/lib/equipment-slots";
+import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
 import {
   SET_STAT_SECTIONS,
   type SetStatDefinition,

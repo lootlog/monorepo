@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { EquipmentSlotId } from "@/lib/equipment-slots";
+import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
 
 const HAND = (
   <>

@@ -19,7 +19,7 @@ import { useSetItemPicker } from "@/contexts/set-item-picker-context";
 import type { WornItem } from "@/hooks/use-worn-items";
 import { t } from "@/i18n/messages";
 import { itemPageLink } from "@/lib/catalog-links";
-import type { EquipmentSlotId } from "@/lib/equipment-slots";
+import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
 import {
   isUpgradable,
   isUpgradeBonusKey,

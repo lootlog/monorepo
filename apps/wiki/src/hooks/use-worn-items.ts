@@ -1,12 +1,12 @@
 import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { itemForCharacter } from "@lootlog/domain/elastic-level";
-import type { EquipmentSet } from "@/lib/equipment-set";
+import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import {
   EQUIPMENT_SLOTS,
   type EquipmentSlotId,
   handsFit,
-} from "@/lib/equipment-slots";
+} from "@lootlog/domain/equipment-slots";
 import {
   findRequirementIssues,
   type ItemRequirementIssue,
@@ -89,7 +89,11 @@ const wornItemsOf = (setItems: ReturnType<typeof useSetItems>) =>
 export const useSetWornItems = (set: EquipmentSet) => {
   const setItems = useSetItems(set);
 
-  return { wornItems: wornItemsOf(setItems), isLoaded: setItems.isLoaded };
+  return {
+    wornItems: wornItemsOf(setItems),
+    isLoaded: setItems.isLoaded,
+    isError: setItems.isError,
+  };
 };
 
 export const useWornItems = (): Map<EquipmentSlotId, WornItem> =>

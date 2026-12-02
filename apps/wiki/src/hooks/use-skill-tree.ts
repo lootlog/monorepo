@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { Profession } from "@/lib/equipment-set";
+import type { Profession } from "@lootlog/domain/equipment-set";
 import { loadSkillTree } from "@/lib/skills/skill-tree";
 
 export const useSkillTree = (profession: Profession | null) =>

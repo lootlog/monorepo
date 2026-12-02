@@ -54,8 +54,8 @@ import {
 } from "@/lib/catalog-page-queries";
 import { itemLinkPreview, linkPreviewHead } from "@/lib/link-preview";
 import { itemForCharacter } from "@lootlog/domain/elastic-level";
-import { isCharacterLevel } from "@/lib/equipment-set";
-import { findEquipmentSlot } from "@/lib/equipment-slots";
+import { isCharacterLevel } from "@lootlog/domain/equipment-set";
+import { findEquipmentSlot } from "@lootlog/domain/equipment-slots";
 import { ITEM_TILE_LABELS } from "@/lib/item-options";
 import {
   isUpgradable,

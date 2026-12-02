@@ -1,6 +1,5 @@
 import { sortBy } from "es-toolkit";
-import type { Profession } from "../../../wiki/src/lib/equipment-set.ts";
-import type { SkillRanks } from "../../../wiki/src/lib/skills/skill-tree.ts";
+import type { Profession, SkillRanks } from "@lootlog/domain/equipment-set";
 import { TREES, sum, type Fighter, type Model } from "./combat-model.js";
 import { activeSkill } from "../../../wiki/src/lib/fight/fighter-profile.ts";
 import { isSimulatedActive } from "../../../wiki/src/lib/fight/fight-skills.ts";

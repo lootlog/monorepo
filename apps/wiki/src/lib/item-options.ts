@@ -1,5 +1,6 @@
 import { itemStatValue } from "@lootlog/domain/item-stat";
 import { DisplayItemRarity } from "@lootlog/domain/item-rarity";
+import { PROFESSION_SHORTNAMES } from "@lootlog/domain/profession";
 import { t } from "@/i18n/messages";
 
 export const RARITY_OPTIONS = [
@@ -9,12 +10,10 @@ export const RARITY_OPTIONS = [
   DisplayItemRarity.LEGENDARY,
 ] as const;
 
-export const PROFESSION_OPTIONS = ["w", "p", "h", "m", "b", "t"] as const;
-
 export const findRequiredProfessions = (stat: string) => {
   const required = itemStatValue(stat, "reqp") ?? "";
 
-  return PROFESSION_OPTIONS.filter((profession) =>
+  return PROFESSION_SHORTNAMES.filter((profession) =>
     required.includes(profession),
   );
 };

@@ -4,7 +4,7 @@ import { ITEM_RARITY_FRAME_CLASS } from "@lootlog/ui/lib/item-rarity-colors";
 import { cn } from "cn";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import type { WornItem } from "@/hooks/use-worn-items";
-import type { EquipmentSlotId } from "@/lib/equipment-slots";
+import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
 
 type EquipmentSetDockPreviewProps = {
   wornItems: ReadonlyMap<EquipmentSlotId, WornItem>;

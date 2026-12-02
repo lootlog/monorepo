@@ -10,9 +10,9 @@ import {
   rankSkill,
   unequipSlot,
   upgradeSlot,
-} from "@/lib/equipment-set";
-import { findEquipmentSlot } from "@/lib/equipment-slots";
-import { EMPTY_BATTLE_MASTERY } from "@/lib/skills/battle-mastery";
+} from "@lootlog/domain/equipment-set";
+import { findEquipmentSlot } from "@lootlog/domain/equipment-slots";
+import { EMPTY_BATTLE_MASTERY } from "@lootlog/domain/battle-mastery";
 import { useSetCatalogItems } from "@/hooks/use-worn-items";
 
 type EquipmentSetEditorProps = {

@@ -28,6 +28,7 @@ import { Route as ItemsItemSlugRouteImport } from './routes/items_.$itemSlug'
 import { Route as NpcsNpcSlugRouteImport } from './routes/npcs_.$npcSlug'
 import { Route as ThemesSplatRouteImport } from './routes/themes.$'
 import { Route as ApiCatalogSplatRouteImport } from './routes/api.catalog.$'
+import { Route as ApiMargonemCharactersAccountIdRouteImport } from './routes/api.margonem-characters.$accountId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -124,6 +125,12 @@ const ApiCatalogSplatRoute = ApiCatalogSplatRouteImport.update({
   path: '/api/catalog/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMargonemCharactersAccountIdRoute =
+  ApiMargonemCharactersAccountIdRouteImport.update({
+    id: '/api/margonem-characters/$accountId',
+    path: '/api/margonem-characters/$accountId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -145,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/npcs/$npcSlug': typeof NpcsNpcSlugRoute
   '/themes/$': typeof ThemesSplatRoute
   '/api/catalog/$': typeof ApiCatalogSplatRoute
+  '/api/margonem-characters/$accountId': typeof ApiMargonemCharactersAccountIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -166,6 +174,7 @@ export interface FileRoutesByTo {
   '/npcs/$npcSlug': typeof NpcsNpcSlugRoute
   '/themes/$': typeof ThemesSplatRoute
   '/api/catalog/$': typeof ApiCatalogSplatRoute
+  '/api/margonem-characters/$accountId': typeof ApiMargonemCharactersAccountIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -188,6 +197,7 @@ export interface FileRoutesById {
   '/npcs_/$npcSlug': typeof NpcsNpcSlugRoute
   '/themes/$': typeof ThemesSplatRoute
   '/api/catalog/$': typeof ApiCatalogSplatRoute
+  '/api/margonem-characters/$accountId': typeof ApiMargonemCharactersAccountIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -211,6 +221,7 @@ export interface FileRouteTypes {
     | '/npcs/$npcSlug'
     | '/themes/$'
     | '/api/catalog/$'
+    | '/api/margonem-characters/$accountId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -232,6 +243,7 @@ export interface FileRouteTypes {
     | '/npcs/$npcSlug'
     | '/themes/$'
     | '/api/catalog/$'
+    | '/api/margonem-characters/$accountId'
   id:
     | '__root__'
     | '/'
@@ -253,6 +265,7 @@ export interface FileRouteTypes {
     | '/npcs_/$npcSlug'
     | '/themes/$'
     | '/api/catalog/$'
+    | '/api/margonem-characters/$accountId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -275,6 +288,7 @@ export interface RootRouteChildren {
   NpcsNpcSlugRoute: typeof NpcsNpcSlugRoute
   ThemesSplatRoute: typeof ThemesSplatRoute
   ApiCatalogSplatRoute: typeof ApiCatalogSplatRoute
+  ApiMargonemCharactersAccountIdRoute: typeof ApiMargonemCharactersAccountIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -412,6 +426,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCatalogSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/margonem-characters/$accountId': {
+      id: '/api/margonem-characters/$accountId'
+      path: '/api/margonem-characters/$accountId'
+      fullPath: '/api/margonem-characters/$accountId'
+      preLoaderRoute: typeof ApiMargonemCharactersAccountIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -435,6 +456,7 @@ const rootRouteChildren: RootRouteChildren = {
   NpcsNpcSlugRoute: NpcsNpcSlugRoute,
   ThemesSplatRoute: ThemesSplatRoute,
   ApiCatalogSplatRoute: ApiCatalogSplatRoute,
+  ApiMargonemCharactersAccountIdRoute: ApiMargonemCharactersAccountIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

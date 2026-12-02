@@ -9,12 +9,12 @@ import {
   wornLegendaryBonusItems,
 } from "@/lib/calculators";
 import { characterStats, type CharacterStats } from "@/lib/character-stats";
-import type { Profession } from "@/lib/equipment-set";
+import type { Profession, SkillRanks } from "@lootlog/domain/equipment-set";
 import {
   type BattleMastery,
   NORMAL_ATTACK,
   STEP_FORWARD,
-} from "@/lib/skills/battle-mastery";
+} from "@lootlog/domain/battle-mastery";
 import { sumSkillBonuses } from "@/lib/skills/skill-stats";
 import {
   skillPlanLevel,
@@ -22,7 +22,6 @@ import {
   skillState,
   skillValueAt,
   type SkillDefinition,
-  type SkillRanks,
   type SkillWeapon,
 } from "@/lib/skills/skill-tree";
 import {

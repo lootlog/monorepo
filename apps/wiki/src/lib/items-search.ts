@@ -5,7 +5,10 @@ import {
 } from "@lootlog/client/catalog";
 import { isEquippableItemType } from "@lootlog/domain/item-type";
 import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
-import { findEquipmentSlotById, slotTypes } from "@/lib/equipment-slots";
+import {
+  findEquipmentSlotById,
+  slotTypes,
+} from "@lootlog/domain/equipment-slots";
 import { findMargonemWorld } from "@lootlog/domain/margonem-worlds";
 
 export type ItemsSearch = {

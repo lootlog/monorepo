@@ -15,6 +15,7 @@ export const SETTINGS_DOMAIN_VALUES = [
   "pings",
   "sounds",
   "controls",
+  "wiki",
   "diagnostics",
   "information",
 ] as const;
@@ -57,6 +58,7 @@ export const SETTINGS_SUBSECTION_DOMAINS = {
   hotkeys: "controls",
   "battle-panel": "battle-panel",
   pings: "pings",
+  "character-export": "wiki",
   logs: "diagnostics",
   debug: "diagnostics",
   "whats-new": "information",
@@ -92,6 +94,7 @@ export const SETTINGS_DOMAIN_FIRST_SUBSECTIONS = {
   pings: "pings",
   sounds: "sounds",
   controls: "hotkeys",
+  wiki: "character-export",
   diagnostics: "logs",
   information: "whats-new",
 } as const satisfies Record<SettingsDomainValue, SettingsSubsectionValue>;

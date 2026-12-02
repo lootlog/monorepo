@@ -1,7 +1,10 @@
 import { cn } from "cn";
 import { useSetSummary } from "@/hooks/use-set-summary";
 import { t } from "@/i18n/messages";
-import { EQUIPMENT_SLOTS, weaponTakesBothHands } from "@/lib/equipment-slots";
+import {
+  EQUIPMENT_SLOTS,
+  weaponTakesBothHands,
+} from "@lootlog/domain/equipment-slots";
 import { EquipmentSetCharacter } from "./equipment-set-character";
 import { EquipmentSetDoll } from "./equipment-set-doll";
 import { EquipmentSetItemRow } from "./equipment-set-item-row";

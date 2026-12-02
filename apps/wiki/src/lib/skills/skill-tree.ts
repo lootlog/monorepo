@@ -1,6 +1,6 @@
 import { parseItemStatEntries } from "@lootlog/domain/item-stat";
-import type { Profession } from "@/lib/equipment-set";
-import type { EquipmentSlotId } from "@/lib/equipment-slots";
+import type { Profession, SkillRanks } from "@lootlog/domain/equipment-set";
+import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
 
 export type SkillWeapon =
   | "1h"
@@ -34,8 +34,6 @@ export type SkillDefinition = {
   weapons: readonly SkillWeapon[];
   ranks: readonly string[];
 };
-
-export type SkillRanks = Partial<Record<number, number>>;
 
 const learnedRank = (skill: SkillDefinition, ranks: SkillRanks) =>
   Math.min(ranks[skill.id] ?? 0, skill.maxRank);

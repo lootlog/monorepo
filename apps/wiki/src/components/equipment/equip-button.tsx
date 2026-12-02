@@ -3,7 +3,7 @@ import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import { Button } from "@lootlog/ui/components/button";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { t } from "@/i18n/messages";
-import { findEquipmentSlot } from "@/lib/equipment-slots";
+import { findEquipmentSlot } from "@lootlog/domain/equipment-slots";
 import {
   isSameUpgrade,
   type ItemUpgrade,

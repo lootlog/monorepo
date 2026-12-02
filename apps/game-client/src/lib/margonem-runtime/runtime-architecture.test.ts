@@ -54,6 +54,7 @@ describe("runtime architecture", () => {
 
   it("keeps Margonem model imports out of canonical domain stores", () => {
     const stores = [
+      "character-build.store.ts",
       "game.store.ts",
       "npcs.store.ts",
       "others.store.ts",

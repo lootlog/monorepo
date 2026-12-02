@@ -7,7 +7,7 @@ import {
   encodeEquipmentSet,
   EQUIPMENT_SET_PARAM,
   LEGACY_EQUIPMENT_SET_PARAM,
-} from "@/lib/equipment-set";
+} from "@lootlog/domain/equipment-set";
 
 const STORED_SET = {
   storageKey: "lootlog-wiki-equipment-set",

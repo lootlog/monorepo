@@ -11,7 +11,7 @@ import { ITEM_TILE_LABELS } from "@/lib/item-options";
 import {
   type EquipmentSlot,
   weaponTakesBothHands,
-} from "@/lib/equipment-slots";
+} from "@lootlog/domain/equipment-slots";
 import { EquipmentSlotMenu } from "./equipment-slot-menu";
 import { SLOT_FRAME } from "./equipment-slot-frame";
 

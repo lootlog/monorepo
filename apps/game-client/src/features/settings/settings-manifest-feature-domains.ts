@@ -324,6 +324,33 @@ export const FEATURE_SETTINGS_DOMAINS = [
     ],
   },
   {
+    id: "wiki",
+    labelKey: "settings.domains.wiki",
+    icon: "bookOpen",
+    subsections: [
+      {
+        id: "character-export",
+        labelKey: "settings.subsections.characterExport",
+        controls: [
+          {
+            id: "wiki-character-export",
+            labelKey: "settings.wiki.characterExport.title",
+            descriptionKey: "settings.wiki.characterExport.description",
+            aliases: [
+              "eksport",
+              "zestaw",
+              "symulator",
+              "ekwipunek",
+              "umiejętności",
+              "mistrzostwo",
+              "postać",
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "diagnostics",
     labelKey: "settings.domains.diagnostics",
     icon: "activity",

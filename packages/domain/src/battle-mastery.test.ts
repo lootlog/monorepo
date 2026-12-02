@@ -1,5 +1,5 @@
-import { describe, expect, test } from "vitest";
-import { moveMasteryAction } from "./battle-mastery";
+import { describe, expect, test } from "bun:test";
+import { moveMasteryAction } from "./battle-mastery.js";
 
 const mastery = { actions: [10, 20, 30, 40], repeat: true };
 

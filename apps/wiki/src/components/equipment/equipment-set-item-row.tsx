@@ -5,7 +5,7 @@ import { ItemNameLink } from "@/components/catalog/item-name-link";
 import { useSetItemPicker } from "@/contexts/set-item-picker-context";
 import type { WornItem } from "@/hooks/use-worn-items";
 import { t } from "@/i18n/messages";
-import type { EquipmentSlot } from "@/lib/equipment-slots";
+import type { EquipmentSlot } from "@lootlog/domain/equipment-slots";
 
 type EquipmentSetItemRowProps = {
   slot: EquipmentSlot;

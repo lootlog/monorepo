@@ -6,7 +6,7 @@ import { Separator } from "@lootlog/ui/components/separator";
 import { EquipmentSetEditor } from "@/components/equipment/equipment-set-editor";
 import { SetItemPickerProvider } from "@/components/equipment/set-item-picker-provider";
 import { t } from "@/i18n/messages";
-import type { EquipmentSet } from "@/lib/equipment-set";
+import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { FightFighter } from "./fight-fighter";
 
 type FightFightersProps = {

@@ -24,12 +24,12 @@ import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { useFittingTestItems } from "@/hooks/use-test-items";
 import { useWornItems } from "@/hooks/use-worn-items";
 import { t } from "@/i18n/messages";
-import type { EquipmentSet } from "@/lib/equipment-set";
+import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import {
   type EquipmentSlotId,
   secondaryTypesBeside,
   slotTypes,
-} from "@/lib/equipment-slots";
+} from "@lootlog/domain/equipment-slots";
 import { RARITY_OPTIONS } from "@/lib/item-options";
 import { type ItemsSearch, toCatalogParams } from "@/lib/items-search";
 import { EMPTY_ITEMS_SEARCH } from "@/navigation/wiki-navigation";

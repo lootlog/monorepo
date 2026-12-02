@@ -10,7 +10,7 @@ import {
   type EquipmentSet,
   equipItem,
   OPPONENT_SET_PARAM,
-} from "@/lib/equipment-set";
+} from "@lootlog/domain/equipment-set";
 import { STORED_OPPONENT } from "@/lib/fight/fight-opponent";
 import { type TestItem, testItemCatalogItem } from "@/lib/test-items";
 

@@ -9,7 +9,7 @@ import { Label } from "@lootlog/ui/components/label";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { useSavedEquipmentSetMutations } from "@/hooks/use-saved-equipment-sets";
 import { t } from "@/i18n/messages";
-import { encodeEquipmentSet } from "@/lib/equipment-set";
+import { encodeEquipmentSet } from "@lootlog/domain/equipment-set";
 
 type SavedSetSaveFormProps = {
   count: number;

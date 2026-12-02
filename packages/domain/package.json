@@ -60,7 +60,11 @@
     "./guild-preferences": "./src/guild-preferences.ts",
     "./guild-documents": "./src/guild-documents.ts",
     "./color": "./src/color.ts",
-    "./custom-theme": "./src/custom-theme.ts"
+    "./custom-theme": "./src/custom-theme.ts",
+    "./battle-mastery": "./src/battle-mastery.ts",
+    "./equipment-set": "./src/equipment-set.ts",
+    "./equipment-slots": "./src/equipment-slots.ts",
+    "./worn-equipment": "./src/worn-equipment.ts"
   },
   "scripts": {
     "lint": "oxlint src && effect-tsgo diagnostics --project tsconfig.json --severity error,warning --strict",

@@ -1,25 +1,29 @@
-import { PROFESSION_OPTIONS } from "@/lib/item-options";
 import {
   type BattleMastery,
   decodeBattleMastery,
   EMPTY_BATTLE_MASTERY,
   encodeBattleMastery,
-} from "@/lib/skills/battle-mastery";
-import type { SkillRanks } from "@/lib/skills/skill-tree";
+} from "./battle-mastery.js";
 import {
   EQUIPMENT_SLOTS,
   type EquipmentSlotId,
   findEquipmentSlot,
   handsFit,
-} from "@/lib/equipment-slots";
-import { isCrafted, type ItemUpgrade } from "@lootlog/domain/item-upgrade";
+} from "./equipment-slots.js";
+import { isCrafted, type ItemUpgrade } from "./item-upgrade.js";
 import {
   decodeItemUpgrade,
   encodeItemUpgrade,
   ITEM_UPGRADE_PATTERN,
-} from "@lootlog/domain/item-upgrade-link";
+} from "./item-upgrade-link.js";
+import {
+  PROFESSION_SHORTNAMES,
+  type ProfessionShortname,
+} from "./profession.js";
 
-export type Profession = (typeof PROFESSION_OPTIONS)[number];
+export type Profession = ProfessionShortname;
+
+export type SkillRanks = Partial<Record<number, number>>;
 
 export type EquipmentSet = {
   profession: Profession | null;
@@ -57,6 +61,11 @@ export const unequipSlot = (
   upgrades: without(set.upgrades, slotId),
 });
 
+const OTHER_HAND: Partial<Record<EquipmentSlotId, EquipmentSlotId>> = {
+  weapon: "secondary",
+  secondary: "weapon",
+};
+
 export const equipItem = (
   set: EquipmentSet,
   item: { id: number; type: string | null },
@@ -67,12 +76,7 @@ export const equipItem = (
 
   if (!slot) return set;
 
-  const otherHand =
-    slot.id === "weapon"
-      ? "secondary"
-      : slot.id === "secondary"
-        ? "weapon"
-        : undefined;
+  const otherHand = OTHER_HAND[slot.id];
 
   const otherId = otherHand ? set.items[otherHand] : undefined;
   const otherType = otherId === undefined ? undefined : typeOf(otherId);
@@ -144,8 +148,8 @@ const SET_PART = new RegExp(`^([a-z])(\\d{1,12})${ITEM_UPGRADE_PATTERN}$`);
 
 const SKILL_PART = /^(\d{1,5})x(\d{1,2})$/;
 
-const isProfession = (value: string): value is Profession =>
-  PROFESSION_OPTIONS.some((profession) => profession === value);
+export const isProfession = (value: string): value is Profession =>
+  PROFESSION_SHORTNAMES.some((profession) => profession === value);
 
 export const encodeEquipmentSet = (set: EquipmentSet) =>
   [

@@ -12,12 +12,12 @@ import { LOOT_RARITY_PILL_CLASS } from "@lootlog/ui/lib/item-rarity-colors";
 import { cn } from "cn";
 import { EquipmentGrid } from "@/components/equipment/equipment-grid";
 import { t } from "@/i18n/messages";
-import { EQUIPMENT_SLOTS, findEquipmentSlotById } from "@/lib/equipment-slots";
 import {
-  ITEM_TYPE_OPTIONS,
-  PROFESSION_OPTIONS,
-  RARITY_OPTIONS,
-} from "@/lib/item-options";
+  EQUIPMENT_SLOTS,
+  findEquipmentSlotById,
+} from "@lootlog/domain/equipment-slots";
+import { ITEM_TYPE_OPTIONS, RARITY_OPTIONS } from "@/lib/item-options";
+import { PROFESSION_SHORTNAMES } from "@lootlog/domain/profession";
 import {
   BOSS_OPTIONS,
   effectiveScope,
@@ -180,7 +180,7 @@ export function ItemsFilterPanel({ search, onChange }: ItemsFilterPanelProps) {
         defaultOpen
       >
         <div className={TILE_GRID}>
-          {PROFESSION_OPTIONS.map((value) => (
+          {PROFESSION_SHORTNAMES.map((value) => (
             <FilterTile
               key={value}
               label={t(`filters.professions.${value}`)}
