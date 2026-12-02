@@ -733,29 +733,34 @@ describe("skill effects", () => {
     expect(attacker.alive).toBe(true);
   });
 
-  test("adds the poison and frost weapon slows of one attacker, each reduced by slow reduction and only frost boosted", () => {
-    const state = createState(
-      fighter({ attackSpeed: 5, slowReduction: 20 }),
-      0,
-      0,
-    );
+  test("keeps only the larger of one attacker's poison and frost weapon slows and adds up those of two attackers, each reduced by slow reduction and only frost boosted", () => {
+    const slowedBy = (poisonSource: number, frostSource: number) => {
+      const state = createState(
+        fighter({ attackSpeed: 5, slowReduction: 20 }),
+        0,
+        0,
+      );
 
-    state.poison = {
-      damage: 0,
-      turnsLeft: 5,
-      source: 1,
-      slow: 0.5,
-      boosted: false,
-    };
-    state.frostSlow = {
-      source: 1,
-      slow: 0.4,
-      turnsLeft: 3,
-      boost: 0.5,
-      boostTurnsLeft: 2,
+      state.poison = {
+        damage: 0,
+        turnsLeft: 5,
+        source: poisonSource,
+        slow: 0.5,
+        boosted: false,
+      };
+      state.frostSlow = {
+        source: frostSource,
+        slow: 0.4,
+        turnsLeft: 3,
+        boost: 0.5,
+        boostTurnsLeft: 2,
+      };
+
+      return attackTime(state);
     };
 
-    expect(attackTime(state)).toBeCloseTo(1 / (5 - 0.5 * 0.8 - 0.4 * 1.3));
+    expect(slowedBy(1, 1)).toBeCloseTo(1 / (5 - 0.4 * 1.3));
+    expect(slowedBy(1, 2)).toBeCloseTo(1 / (5 - 0.5 * 0.8 - 0.4 * 1.3));
   });
 
   test("speeds up a fighter from its next turn on after a critical speed-up, not in the turn that earned it", () => {

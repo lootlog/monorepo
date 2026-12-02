@@ -167,11 +167,14 @@ describe("passive skill effects", () => {
     expect(crushed(1500)).toBe(0);
   });
 
-  test("enrages a critically hit fighter, raising only its physical damage and logging the share first", () => {
+  test("enrages a critically hit fighter, adding the rage share to its physical crit instead of multiplying it, and logging the share first", () => {
     const { events, rows } = fightOf(
       { critChance: 100, critValue: 100 },
       {
         rageTurns: 3,
+        critChance: 100,
+        critValue: 200,
+        critMagicValue: 100,
         physical: { min: 1000, max: 1000 },
         fire: { min: 1000, max: 1000 },
       },
@@ -180,7 +183,7 @@ describe("passive skill effects", () => {
     const [enraged] = strikesBy(events, 1);
 
     expect(enraged?.rage).toBe(100);
-    expect(enraged?.strength).toMatchObject({ physical: 1100, fire: 1000 });
+    expect(enraged?.strength).toMatchObject({ physical: 2100, fire: 1000 });
     expect(rows.some((row) => /^2=[\d.]+;1=[\d.]+;\+rage=100;/.test(row))).toBe(
       true,
     );
