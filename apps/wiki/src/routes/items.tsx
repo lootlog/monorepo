@@ -21,9 +21,13 @@ import {
 import { ActiveFilterChips } from "@/components/common/active-filter-chips";
 import { FiltersAside } from "@/components/common/filters-aside";
 import { FiltersSheet } from "@/components/common/filters-sheet";
+import { CreatorItemResults } from "@/components/items/creator-item-results";
 import { ItemResults } from "@/components/items/item-results";
 import { ItemsFilterPanel } from "@/components/items/items-filter-panel";
 import { useDebouncedQuery } from "@/hooks/use-debounced-query";
+import { useTestItems } from "@/hooks/use-test-items";
+import { creatorItemsMatching } from "@/lib/creator-item-search";
+import { testItemCatalogItem } from "@/lib/test-items";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { t } from "@/i18n/messages";
 import {
@@ -103,6 +107,15 @@ const activeFilters = (search: ItemsSearch): ActiveFilter[] => [
         },
       ]
     : []),
+  ...(search.source
+    ? [
+        {
+          key: "source",
+          label: t(`filters.sourceChips.${search.source}`),
+          clear: { source: "" },
+        },
+      ]
+    : []),
   ...(search.scope === "crafting"
     ? [
         {
@@ -125,11 +138,18 @@ const activeFilters = (search: ItemsSearch): ActiveFilter[] => [
 
 export const Route = createFileRoute("/items")({
   component: ItemsRoute,
-  loaderDeps: ({ search }) => ({ params: toCatalogParams(search) }),
+  loaderDeps: ({ search }) => ({
+    params: toCatalogParams(search),
+    onlyCreator: search.source === "creator",
+  }),
   loader: ({ deps, context: { queryClient } }) =>
-    prefetchPageQueries(
-      queryClient.prefetchInfiniteQuery(itemResultsQueryOptions(deps.params)),
-    ),
+    deps.onlyCreator
+      ? undefined
+      : prefetchPageQueries(
+          queryClient.prefetchInfiniteQuery(
+            itemResultsQueryOptions(deps.params),
+          ),
+        ),
   head: () =>
     wikiPageHead({
       path: "/items",
@@ -158,6 +178,14 @@ function ItemsRoute() {
   );
 
   const filters = activeFilters(search);
+  const params = toCatalogParams(search);
+  const testItems = useTestItems();
+
+  const creatorItems =
+    search.source === "catalog"
+      ? []
+      : creatorItemsMatching(testItems.map(testItemCatalogItem), params);
+
   const scope = effectiveScope(search);
   const currentScopeTab = activeScopeTab(scope);
 
@@ -173,7 +201,24 @@ function ItemsRoute() {
     search.professions === character.professions &&
     search.maxLevel === character.maxLevel;
 
-  const panel = <ItemsFilterPanel search={search} onChange={change} />;
+  const panel = (
+    <ItemsFilterPanel
+      search={search}
+      onChange={change}
+      hasCreatorItems={testItems.length > 0}
+    />
+  );
+
+  const chips = (
+    <ActiveFilterChips
+      filters={filters.map((filter) => ({
+        key: filter.key,
+        label: filter.label,
+        onRemove: () => change(filter.clear),
+      }))}
+      onClearAll={() => change({ ...EMPTY_ITEMS_SEARCH, query: search.query })}
+    />
+  );
 
   return (
     <div className="grid items-start md:grid-cols-[17rem_minmax(0,1fr)]">
@@ -282,22 +327,25 @@ function ItemsRoute() {
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-        <ItemResults
-          params={toCatalogParams(search)}
-          query={search.query}
-          filters={
-            <ActiveFilterChips
-              filters={filters.map((filter) => ({
-                key: filter.key,
-                label: filter.label,
-                onRemove: () => change(filter.clear),
-              }))}
-              onClearAll={() =>
-                change({ ...EMPTY_ITEMS_SEARCH, query: search.query })
-              }
-            />
-          }
-        />
+        {search.source === "creator" ? (
+          <CreatorItemResults
+            items={creatorItems}
+            query={search.query}
+            maxLevel={params.maxLevel}
+            filters={chips}
+          />
+        ) : (
+          <>
+            {creatorItems.length > 0 ? (
+              <CreatorItemResults
+                items={creatorItems}
+                query={search.query}
+                maxLevel={params.maxLevel}
+              />
+            ) : null}
+            <ItemResults params={params} query={search.query} filters={chips} />
+          </>
+        )}
       </div>
     </div>
   );
