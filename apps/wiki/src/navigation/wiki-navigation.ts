@@ -38,6 +38,7 @@ export const EMPTY_ITEMS_SEARCH: ItemsSearch = {
   world: "",
   bonuses: "",
   bosses: "",
+  source: "",
   sort: "",
 };
 
