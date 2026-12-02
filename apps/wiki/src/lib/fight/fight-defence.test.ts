@@ -113,6 +113,32 @@ describe("damage and defence", () => {
     expect(blocks(false)).toBe(false);
   });
 
+  test("ignores evade and block gained from skills with the attacker's puncture, like the points from items", () => {
+    const hitsOf = (puncture: number) =>
+      strikesBy(
+        eventsOf(
+          {
+            profession: "w",
+            physical: { min: 1000, max: 1000 },
+            legendary: { ...NO_LEGENDARY_BONUSES, puncture },
+          },
+          {
+            profession: "w",
+            evadePercent: 25,
+            blockPercent: 25,
+            hasShield: true,
+          },
+        ),
+        0,
+      );
+
+    const stopped = (puncture: number) =>
+      hitsOf(puncture).some((hit) => hit.evaded || hit.blocked > 0);
+
+    expect(stopped(0)).toBe(true);
+    expect(stopped(100)).toBe(false);
+  });
+
   test("adds crit chance for a level lead beyond five levels", () => {
     const critRate = (level: number) => {
       const hits = strikesBy(
