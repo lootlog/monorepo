@@ -15,6 +15,9 @@ import { isSignedOut } from "@/lib/auth-client";
 import { createAutoTimer } from "@/api/timers.api";
 import { logSkippedAction } from "@/lib/logs/log-actions";
 import { getFreshCharacterCatchingGuildIds } from "@/hooks/api/use-lootlog-characters-config";
+import { isWithinHeroSight } from "@/utils/game/hero-sight";
+
+const KILL_SIGHT_MARGIN_TILES = 1;
 
 export class NpcsDeleteProcessor {
   handle(event: GameEvent, ingress?: RuntimeIngressSnapshot): void {
@@ -42,6 +45,11 @@ export class NpcsDeleteProcessor {
       mapId: number;
       mapName: string;
     } | null = null;
+
+    const heroPosition = game && {
+      x: event.h?.x ?? game.hero.x,
+      y: event.h?.y ?? game.hero.y,
+    };
 
     const getTimerContext = () => {
       if (timerContext) return timerContext;
@@ -88,6 +96,22 @@ export class NpcsDeleteProcessor {
 
       if (deletion.respBaseSeconds < MIN_RESP_BASE_SECONDS) {
         skip("respawn-below-minimum");
+
+        return;
+      }
+
+      if (
+        game &&
+        heroPosition &&
+        !data.isHeroFromEvent &&
+        !isWithinHeroSight(
+          data,
+          heroPosition,
+          game.map.visibility,
+          KILL_SIGHT_MARGIN_TILES,
+        )
+      ) {
+        skip("left-sight");
 
         return;
       }
