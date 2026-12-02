@@ -3,7 +3,7 @@ import {
   useCatalogControllerGetItems,
 } from "@lootlog/client/catalog";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
-import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
+import { isTestItemId, WIKI_GAME_VERSION } from "@/lib/catalog-links";
 import { itemForCharacter } from "@lootlog/domain/elastic-level";
 import type { EquipmentSet } from "@/lib/equipment-set";
 import {
@@ -22,6 +22,8 @@ import {
   upgradeItemStat,
 } from "@lootlog/domain/item-upgrade";
 import { keepFittingSymbol, useSocketCatalog } from "@/hooks/use-socket-items";
+import { useTestItems } from "@/hooks/use-test-items";
+import { testItemCatalogItem } from "@/lib/test-items";
 
 type WornItemIssue = ItemRequirementIssue | "hands";
 
@@ -33,7 +35,8 @@ export type WornItem = {
 };
 
 export const useSetCatalogItems = (set: EquipmentSet) => {
-  const ids = Object.values(set.items);
+  const testItems = useTestItems();
+  const ids = Object.values(set.items).filter((id) => !isTestItemId(id));
 
   const { data, isPlaceholderData } = useCatalogControllerGetItems(
     { ids, gameVersion: WIKI_GAME_VERSION, limit: ids.length },
@@ -46,7 +49,11 @@ export const useSetCatalogItems = (set: EquipmentSet) => {
   );
 
   return {
-    itemsById: new Map((data?.hits ?? []).map((item) => [item.id, item])),
+    itemsById: new Map(
+      [...(data?.hits ?? []), ...testItems.map(testItemCatalogItem)].map(
+        (item) => [item.id, item],
+      ),
+    ),
     isLoaded: ids.length === 0 || (data !== undefined && !isPlaceholderData),
   };
 };

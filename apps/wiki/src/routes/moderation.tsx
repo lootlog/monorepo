@@ -8,6 +8,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@lootlog/ui/components/tabs";
+import { AccessState } from "@/components/common/access-state";
 import { RecordingImport } from "@/components/recordings/recording-import";
 import { ModerationQueue } from "@/components/reports/moderation-queue";
 import { useSession } from "@/hooks/use-session";
@@ -55,21 +56,24 @@ function ModerationRoute() {
     );
   }
 
-  if (!session || !viewer.data?.canModerate) {
+  if (session && viewer.isError) {
     return (
       <div className="flex flex-col gap-6 py-6">
         <PortalPageHeader title={t("moderation.title")} />
-        <p
-          role={viewer.isError ? "alert" : undefined}
-          className="text-sm text-muted-foreground"
-        >
-          {!session
-            ? t("moderation.signInRequired")
-            : viewer.isError
-              ? t("moderation.loadError")
-              : t("moderation.moderatorsOnly")}
+        <p role="alert" className="text-sm text-muted-foreground">
+          {t("moderation.loadError")}
         </p>
       </div>
+    );
+  }
+
+  if (!session || !viewer.data?.canModerate) {
+    return (
+      <AccessState
+        isSignedIn={session !== null}
+        signedOutDescription={t("moderation.signInRequired")}
+        forbiddenDescription={t("moderation.moderatorsOnly")}
+      />
     );
   }
 

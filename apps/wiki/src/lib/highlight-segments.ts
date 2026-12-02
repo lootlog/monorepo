@@ -7,11 +7,20 @@ export type HighlightSegment = {
 
 const foldForMatch = (value: string) => foldText(value).toLowerCase();
 
+const queryWords = (query: string) =>
+  query.trim().split(/\s+/).filter(Boolean).map(foldForMatch);
+
+export const matchesAllWords = (text: string, query: string) => {
+  const folded = foldForMatch(text);
+
+  return queryWords(query).every((word) => folded.includes(word));
+};
+
 export const highlightSegments = (
   text: string,
   query: string,
 ): HighlightSegment[] => {
-  const words = query.trim().split(/\s+/).filter(Boolean).map(foldForMatch);
+  const words = queryWords(query);
   const chars = Array.from(text);
   const charAt: number[] = [];
   let folded = "";

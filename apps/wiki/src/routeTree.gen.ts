@@ -15,6 +15,7 @@ import { Route as CharactersRouteImport } from './routes/characters'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as FightRouteImport } from './routes/fight'
+import { Route as ItemCreatorRouteImport } from './routes/item-creator'
 import { Route as ItemsRouteImport } from './routes/items'
 import { Route as ModerationRouteImport } from './routes/moderation'
 import { Route as NpcsRouteImport } from './routes/npcs'
@@ -55,6 +56,11 @@ const EventsRoute = EventsRouteImport.update({
 const FightRoute = FightRouteImport.update({
   id: '/fight',
   path: '/fight',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ItemCreatorRoute = ItemCreatorRouteImport.update({
+  id: '/item-creator',
+  path: '/item-creator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ItemsRoute = ItemsRouteImport.update({
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/compare': typeof CompareRoute
   '/events': typeof EventsRoute
   '/fight': typeof FightRoute
+  '/item-creator': typeof ItemCreatorRoute
   '/items': typeof ItemsRoute
   '/moderation': typeof ModerationRoute
   '/npcs': typeof NpcsRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/compare': typeof CompareRoute
   '/events': typeof EventsRoute
   '/fight': typeof FightRoute
+  '/item-creator': typeof ItemCreatorRoute
   '/items': typeof ItemsRoute
   '/moderation': typeof ModerationRoute
   '/npcs': typeof NpcsRoute
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/compare': typeof CompareRoute
   '/events': typeof EventsRoute
   '/fight': typeof FightRoute
+  '/item-creator': typeof ItemCreatorRoute
   '/items': typeof ItemsRoute
   '/moderation': typeof ModerationRoute
   '/npcs': typeof NpcsRoute
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/events'
     | '/fight'
+    | '/item-creator'
     | '/items'
     | '/moderation'
     | '/npcs'
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/events'
     | '/fight'
+    | '/item-creator'
     | '/items'
     | '/moderation'
     | '/npcs'
@@ -218,6 +229,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/events'
     | '/fight'
+    | '/item-creator'
     | '/items'
     | '/moderation'
     | '/npcs'
@@ -238,6 +250,7 @@ export interface RootRouteChildren {
   CompareRoute: typeof CompareRoute
   EventsRoute: typeof EventsRoute
   FightRoute: typeof FightRoute
+  ItemCreatorRoute: typeof ItemCreatorRoute
   ItemsRoute: typeof ItemsRoute
   ModerationRoute: typeof ModerationRoute
   NpcsRoute: typeof NpcsRoute
@@ -293,6 +306,13 @@ declare module '@tanstack/react-router' {
       path: '/fight'
       fullPath: '/fight'
       preLoaderRoute: typeof FightRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/item-creator': {
+      id: '/item-creator'
+      path: '/item-creator'
+      fullPath: '/item-creator'
+      preLoaderRoute: typeof ItemCreatorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/items': {
@@ -382,6 +402,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompareRoute: CompareRoute,
   EventsRoute: EventsRoute,
   FightRoute: FightRoute,
+  ItemCreatorRoute: ItemCreatorRoute,
   ItemsRoute: ItemsRoute,
   ModerationRoute: ModerationRoute,
   NpcsRoute: NpcsRoute,

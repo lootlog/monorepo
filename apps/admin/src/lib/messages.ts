@@ -31,6 +31,11 @@ export const roleText: Record<
     description:
       "Usuwa i przypina wiadomości, wycisza graczy i pisze ogłoszenia na wszystkie światy. Zmiana działa w ciągu minuty.",
   },
+  tester: {
+    name: "Tester",
+    description:
+      "Tworzy w kreatorze na wiki testowe przedmioty, które widzi tylko on, i używa ich w zestawach oraz symulatorze walk.",
+  },
 };
 
 export const banDurationText: Record<BanDuration, string> = {

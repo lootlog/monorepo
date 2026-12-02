@@ -43,6 +43,13 @@ export const getItemTypeByCl = (cl: number): ItemTypeValue | undefined => {
   return ITEM_TYPES.get(cl);
 };
 
+const ITEM_CLASSES = new Map(
+  [...ITEM_TYPES].map(([cl, type]) => [type, cl] as const),
+);
+
+export const getItemClByType = (type: ItemTypeValue): number | undefined =>
+  ITEM_CLASSES.get(type);
+
 export const NON_LEGEND_ITEM_TYPES = [
   ItemType.BLESS,
   ItemType.UPGRADE,

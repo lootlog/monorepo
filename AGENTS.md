@@ -250,6 +250,10 @@ Before calling a change complete, account for every applicable item:
 - Keep one React component per file. Put all user-facing static text behind
   i18n; Polish is the supported player-facing product language. The developer
   portal and integration documentation use English.
+- Name URL path segments and query parameters in English on every surface;
+  Polish appears in a URL only inside a slug built from content, such as an
+  item or NPC name. Renaming a shipped key keeps reading the old one, so
+  shared links still open (`LEGACY_EQUIPMENT_SET_PARAM`).
 - Treat `apps/web` as client-rendered and meet WCAG 2.2 AA, including keyboard
   use, visible focus, reduced motion, semantic names, and responsive core
   workflows.

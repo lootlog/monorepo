@@ -4,6 +4,13 @@ import {
   itemStatValue,
   parseItemStatEntries,
 } from "./item-stat.js";
+import {
+  itemClassPower,
+  itemRarityFactor,
+  levelPower,
+  rarityPower,
+  WEAPON_TYPES,
+} from "./item-power.js";
 import { hasSocket, type SocketBonus, socketItemStat } from "./item-socket.js";
 
 export const UPGRADE_LEVELS = [0, 1, 2, 3, 4, 5] as const;
@@ -29,40 +36,10 @@ export const NO_UPGRADE: ItemUpgrade = { level: 0 };
 
 export const MAX_UPGRADE_LEVEL = 5;
 
-const levelPower = (level: number) => 0.02 * level ** 2 + 2.6 * level;
-
-const RARITY_FACTOR = new Map(
-  Object.entries({
-    COMMON: 0,
-    UNIQUE: 1,
-    HEROIC: 2,
-    UPGRADED: 2,
-    LEGENDARY: 3,
-  }),
-);
-
-const rarityPower = (level: number, factor: number) =>
-  0.02 * level * Math.ceil((10 * factor) / 3) +
-  Math.sign(factor) * (7.8 * factor + 2.6);
-
 const HP_BASE = 3.08 * 8;
 
 const hpPerBonus = (level: number, classPower: number) =>
   3.08 * (level + 0.2 * levelPower(level) * classPower);
-
-const WEAPON_TYPES = new Set([
-  "ONE_HAND_WEAPON",
-  "TWO_HAND_WEAPON",
-  "ONE_AND_HALF_HAND_WEAPON",
-  "DISTANCE_WEAPON",
-  "HELP_WEAPON",
-  "WAND_WEAPON",
-  "ORB_WEAPON",
-]);
-
-const CLASS_POWER = new Map(
-  Object.entries({ HELMET: 0.33, BOOTS: 0.3, GLOVES: 0.25, SHIELD: 0.75 }),
-);
 
 type Scale = {
   base: number;
@@ -91,8 +68,8 @@ const POWER_AMOUNTS = [
 ];
 
 const statRules = (rarity: string | null, type: string | null) => {
-  const factor = RARITY_FACTOR.get(rarity ?? "COMMON") ?? 0;
-  const classPower = CLASS_POWER.get(type ?? "") ?? 1;
+  const factor = itemRarityFactor(rarity);
+  const classPower = itemClassPower(type);
 
   const power: Scale = {
     base: 0,
@@ -296,8 +273,8 @@ const defenseScale = (item: UpgradableItem, key: string, shown: number) => {
     ? (defense.factors.get(professions) ?? 0)
     : 0;
 
-  const classPower = CLASS_POWER.get(item.type ?? "") ?? 1;
-  const rarity = RARITY_FACTOR.get(item.rarity ?? "COMMON") ?? 0;
+  const classPower = itemClassPower(item.type);
+  const rarity = itemRarityFactor(item.rarity);
 
   const valueAt = (level: number, quality: number, bonuses: number) =>
     defense.scale *
@@ -592,7 +569,7 @@ const ABSORB_DESTRUCTION_SHARE = new Map(
   }),
 );
 
-type BonusContext = {
+export type BonusContext = {
   level: number;
   levelPower: number;
   rarityPower: number;
@@ -678,14 +655,21 @@ const AMOUNT_SCALED_BONUSES: ReadonlySet<UpgradeBonusKey> = new Set([
   "heal",
 ]);
 
+export const bonusValue = (
+  key: UpgradeBonusKey,
+  amount: number,
+  context: BonusContext,
+) => {
+  const { base, perBonus } = BONUS_VALUES[key];
+
+  return base + amount * perBonus(context);
+};
+
 const bonusContext = (item: UpgradableItem, level: number): BonusContext => ({
   level,
   levelPower: levelPower(level),
-  rarityPower: rarityPower(
-    level,
-    RARITY_FACTOR.get(item.rarity ?? "COMMON") ?? 0,
-  ),
-  classPower: CLASS_POWER.get(item.type ?? "") ?? 1,
+  rarityPower: rarityPower(level, itemRarityFactor(item.rarity)),
+  classPower: itemClassPower(item.type),
   type: item.type ?? "",
 });
 

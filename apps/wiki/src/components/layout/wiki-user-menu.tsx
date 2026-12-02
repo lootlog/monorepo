@@ -6,6 +6,7 @@ import {
   LogIn,
   LogOut,
   Palette,
+  WandSparkles,
 } from "lucide-react";
 import { useCatalogReportsControllerGetViewer } from "@lootlog/client/catalog";
 import {
@@ -26,6 +27,7 @@ import { Spinner } from "@lootlog/ui/components/spinner";
 import { useWikiContext } from "@/contexts/wiki-context";
 import { useDiscordSignIn, useLogout } from "@lootlog/client/auth-session";
 import { useSession } from "@/hooks/use-session";
+import { useTesterAccess } from "@/hooks/use-test-items";
 import { useSignedInCatalogRequest } from "@/hooks/use-signed-in-catalog-request";
 import { t } from "@/i18n/messages";
 
@@ -35,6 +37,7 @@ export function WikiUserMenu() {
   const signIn = useDiscordSignIn(authClient);
   const { logout, isPending: isLogoutPending } = useLogout(authClient);
   const request = useSignedInCatalogRequest();
+  const { canTest } = useTesterAccess();
 
   const viewer = useCatalogReportsControllerGetViewer({
     query: { enabled: session !== null },
@@ -130,6 +133,15 @@ export function WikiUserMenu() {
             >
               <Flag />
               {t("userMenu.moderation")}
+            </DropdownMenuItem>
+          ) : null}
+          {canTest ? (
+            <DropdownMenuItem
+              render={<Link to="/item-creator" />}
+              className="rounded-lg px-2.5 py-2"
+            >
+              <WandSparkles />
+              {t("userMenu.itemCreator")}
             </DropdownMenuItem>
           ) : null}
         </div>

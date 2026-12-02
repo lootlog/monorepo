@@ -5,7 +5,7 @@ import { LOOT_RARITY_TEXT_CLASS } from "@lootlog/ui/lib/item-rarity-colors";
 import { cn } from "cn";
 import { HighlightedText } from "@/components/highlighted-text";
 import { TruncatedText } from "@/components/truncated-text";
-import { itemPageParams, itemPageSearch } from "@/lib/catalog-links";
+import { itemPageLink } from "@/lib/catalog-links";
 import { type ItemUpgrade, NO_UPGRADE } from "@lootlog/domain/item-upgrade";
 
 type ItemNameLinkProps = {
@@ -21,9 +21,7 @@ export function ItemNameLink({
 }: ItemNameLinkProps) {
   return (
     <Link
-      to="/items/$itemSlug"
-      params={itemPageParams(item)}
-      search={itemPageSearch(upgrade)}
+      {...itemPageLink(item, upgrade)}
       className={cn(
         "flex min-w-0 text-sm/tight font-semibold outline-none hover:underline focus-visible:underline",
         LOOT_RARITY_TEXT_CLASS[resolveItemRarity(item.rarity)],

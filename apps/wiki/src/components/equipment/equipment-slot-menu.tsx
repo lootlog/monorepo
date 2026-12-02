@@ -18,7 +18,7 @@ import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { useSetItemPicker } from "@/contexts/set-item-picker-context";
 import type { WornItem } from "@/hooks/use-worn-items";
 import { t } from "@/i18n/messages";
-import { itemPageParams, itemPageSearch } from "@/lib/catalog-links";
+import { itemPageLink } from "@/lib/catalog-links";
 import type { EquipmentSlotId } from "@/lib/equipment-slots";
 import {
   isUpgradable,
@@ -265,13 +265,7 @@ export function EquipmentSlotMenu({
           {t("equipment.change")}
         </ContextMenuItem>
         <ContextMenuItem
-          render={
-            <Link
-              to="/items/$itemSlug"
-              params={itemPageParams(item)}
-              search={itemPageSearch(worn.upgrade)}
-            />
-          }
+          render={<Link {...itemPageLink(item, worn.upgrade)} />}
         >
           {t("equipment.openItem")}
         </ContextMenuItem>

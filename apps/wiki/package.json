@@ -33,12 +33,14 @@
     "@tanstack/react-router-ssr-query": "^1.167.3",
     "@tanstack/react-start": "^1.169.1",
     "cn": "catalog:",
+    "effect": "catalog:",
     "es-toolkit": "catalog:",
     "i18next": "^26.4.4",
     "lucide-react": "^1.56.0",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-i18next": "^17.0.16"
+    "react-i18next": "^17.0.16",
+    "zustand": "^5.0.15"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.63.2",

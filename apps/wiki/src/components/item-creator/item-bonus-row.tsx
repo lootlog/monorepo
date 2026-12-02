@@ -1,0 +1,95 @@
+import { Minus, Plus } from "lucide-react";
+import { type ReactNode, useId } from "react";
+import { BONUS_RANGES, type BonusKey } from "@lootlog/domain/item-creation";
+import { Button } from "@lootlog/ui/components/button";
+import { Input } from "@lootlog/ui/components/input";
+import { cn } from "cn";
+import { t } from "@/i18n/messages";
+
+type ItemBonusRowProps = {
+  bonus: BonusKey;
+  label: string;
+  amount: number;
+  value: ReactNode;
+  isOutOfRange: boolean;
+  labelClassName: string | undefined;
+  canDecrease: boolean;
+  canIncrease: boolean;
+  onChange: (amount: number) => void;
+};
+
+export function ItemBonusRow({
+  bonus,
+  label,
+  amount,
+  value,
+  isOutOfRange,
+  labelClassName,
+  canDecrease,
+  canIncrease,
+  onChange,
+}: ItemBonusRowProps) {
+  const id = useId();
+  const [min, max] = BONUS_RANGES[bonus];
+
+  return (
+    <div
+      className={cn(
+        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 rounded-md px-1.5 py-1",
+        amount !== 0 && "bg-accent/50",
+        isOutOfRange && "bg-destructive/15",
+      )}
+    >
+      <label htmlFor={id} className="min-w-0 text-sm/tight text-foreground">
+        <span className={labelClassName}>{label}</span>
+        {value ? (
+          <span className="block text-xs/tight text-pretty text-muted-foreground tabular-nums">
+            {value}
+          </span>
+        ) : null}
+      </label>
+      <div className="flex items-center gap-1">
+        <Button
+          type="button"
+          variant="outline"
+          size="icon-sm"
+          aria-label={t("itemCreator.decrease", { stat: label })}
+          disabled={!canDecrease}
+          onClick={() => onChange(amount - 1)}
+        >
+          <Minus aria-hidden="true" />
+        </Button>
+        <Input
+          id={id}
+          size="sm"
+          type="number"
+          inputMode="numeric"
+          step={1}
+          value={String(amount)}
+          title={t("itemCreator.range", { min, max })}
+          aria-invalid={isOutOfRange}
+          className={cn(
+            "w-12 px-1 text-center tabular-nums",
+            amount > 0 && "font-semibold text-signal-ready",
+            amount < 0 && "font-semibold text-destructive",
+          )}
+          onChange={(event) => {
+            const next = Math.trunc(Number(event.target.value));
+
+            onChange(Number.isFinite(next) ? next : 0);
+          }}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="icon-sm"
+          aria-label={t("itemCreator.increase", { stat: label })}
+          disabled={!canIncrease}
+          onClick={() => onChange(amount + 1)}
+        >
+          <Plus aria-hidden="true" />
+        </Button>
+      </div>
+    </div>
+  );
+}
