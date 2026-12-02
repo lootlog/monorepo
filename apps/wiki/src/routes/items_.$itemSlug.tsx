@@ -29,6 +29,7 @@ import { ItemRelatedDrops } from "@/components/items/item-related-drops";
 import { ItemRevisions } from "@/components/items/item-revisions";
 import { ItemElasticLevelSection } from "@/components/items/item-elastic-level-section";
 import { ItemReforgeSection } from "@/components/items/item-reforge-section";
+import { ItemUpgradeCost } from "@/components/items/item-upgrade-cost";
 import { ItemUpgradeSection } from "@/components/items/item-upgrade-section";
 import { ItemSocketSections } from "@/components/items/item-socket-sections";
 import {
@@ -403,6 +404,7 @@ function ItemRoute() {
             upgrade={upgrade}
             onChange={showUpgrade}
           />
+          <ItemUpgradeCost item={reforged} level={upgrade.level} />
           <ItemRevisions item={item} />
           <ItemRelatedDrops item={item} />
         </div>

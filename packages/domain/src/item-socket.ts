@@ -1,5 +1,6 @@
 import { orderBy, sortBy } from "es-toolkit";
 import { getItemTypeByCl } from "./item-type.js";
+import { upgradeGoldCost } from "./item-upgrade-cost.js";
 import {
   hasItemStat,
   itemStatValue,
@@ -164,10 +165,10 @@ export const SYMBOL_TIERS: readonly SymbolTier[] = [
   },
 ];
 
-const COMPONENT_RARITY_FACTOR = 1000;
+const FUSION_GOLD_MULTIPLIER = 5;
 
 export const fusionGoldCost = (tier: Pick<SymbolTier, "maxLevel">) =>
-  5 * (10 * tier.maxLevel + 1300) * tier.maxLevel * COMPONENT_RARITY_FACTOR;
+  FUSION_GOLD_MULTIPLIER * upgradeGoldCost(tier.maxLevel, "LEGENDARY");
 
 export type ComponentChest = {
   id: number;
