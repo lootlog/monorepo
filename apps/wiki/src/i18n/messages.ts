@@ -871,9 +871,7 @@ const messages = {
     description:
       "Każdy poziom ulepszenia podnosi poziom, od którego gra liczy statystyki przedmiotu.",
     itemLevel: "Poziom przedmiotu",
-    effectiveLevel: "Statystyki liczone od",
     effectiveLevelValue: "{{level}} lvl",
-    changedStats: "Zmienione statystyki",
     changes: "Co daje ulepszenie",
     noChanges: "Na +0 przedmiot ma statystyki takie jak po zdobyciu.",
     before: "+0",
