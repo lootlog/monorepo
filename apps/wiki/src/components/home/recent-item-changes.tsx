@@ -5,7 +5,7 @@ import { t } from "@/i18n/messages";
 import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
 import { ITEM_LIST_CLASS } from "@/lib/item-list-layout";
 import { ItemChangeCard } from "./item-change-card";
-import { ErrorNotice } from "@/components/common/error-notice";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 const ITEMS_SHOWN = 12;
 

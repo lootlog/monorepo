@@ -16,7 +16,7 @@ import {
   type ProfileCharacter,
 } from "@/lib/margonem-profile";
 import { MargonemCharacterList } from "./margonem-character-list";
-import { ErrorNotice } from "@/components/common/error-notice";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 export type MargonemImportAction = "load" | "save";
 

@@ -22,7 +22,7 @@ import {
   REPORT_COMMENT_MAX_LENGTH,
   REPORT_REASONS,
 } from "@/lib/catalog-reports";
-import { ErrorNotice } from "@/components/common/error-notice";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 type ReportFormProps = {
   subject: CatalogReportsControllerGetOwnParams;

@@ -33,7 +33,7 @@ import {
   npcPageQuery,
 } from "@/lib/catalog-page-queries";
 import { linkPreviewHead, npcLinkPreview } from "@/lib/link-preview";
-import { ErrorNotice } from "@/components/common/error-notice";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 import { WikiPage } from "@/components/layout/wiki-page";
 import { ArticleSections } from "@/components/article/article-sections";
 

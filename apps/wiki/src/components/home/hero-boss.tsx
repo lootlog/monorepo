@@ -10,7 +10,7 @@ import { npcPageParams } from "@/lib/catalog-links";
 import { BossPicker } from "./boss-picker";
 import { HeroBossDrops } from "./hero-boss-drops";
 import { PixelSprite } from "./pixel-sprite";
-import { ErrorNotice } from "@/components/common/error-notice";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 export function HeroBoss() {
   const { bosses, isError } = useNewBosses();

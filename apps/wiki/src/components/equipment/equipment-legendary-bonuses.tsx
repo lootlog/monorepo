@@ -12,7 +12,7 @@ import {
 import { formatPercent } from "@/lib/calculator-format";
 import { LEGENDARY_BONUS_NAMES } from "@lootlog/ui/components/item-stat-utils";
 import { skillPlanLevel } from "@/lib/skills/skill-tree";
-import { OVERLINE_CLASS } from "@/components/common/overline";
+import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 export function EquipmentLegendaryBonuses() {
   const { set } = useEquipmentSet();

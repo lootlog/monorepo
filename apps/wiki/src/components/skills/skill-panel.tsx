@@ -5,7 +5,7 @@ import { t } from "@/i18n/messages";
 import type { SkillDefinition, SkillState } from "@/lib/skills/skill-tree";
 import { SkillEffectList } from "./skill-effect-list";
 import { SkillIcon } from "./skill-icon";
-import { OVERLINE_CLASS } from "@/components/common/overline";
+import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 const weaponNames = (weapons: SkillDefinition["weapons"]) =>
   weapons.map((weapon) => t(`skills.weapons.${weapon}`)).join(", ");

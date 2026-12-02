@@ -11,7 +11,7 @@ import { Label } from "@lootlog/ui/components/label";
 import { Textarea } from "@lootlog/ui/components/textarea";
 import { useSavedEquipmentSetMutations } from "@/hooks/use-saved-equipment-sets";
 import { t } from "@/i18n/messages";
-import { ErrorNotice } from "@/components/common/error-notice";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 type SavedSetEditFormProps = {
   saved: UserEquipmentSetResponseDto;

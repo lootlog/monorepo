@@ -21,7 +21,7 @@ import { withBonus } from "@/lib/test-items";
 import { ItemBonusRow } from "./item-bonus-row";
 import { ItemCreatorSources } from "./item-creator-sources";
 import { cn } from "cn";
-import { OVERLINE_CLASS } from "@/components/common/overline";
+import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 type ItemBonusEditorProps = {
   item: CreatedItem;

@@ -23,7 +23,7 @@ import { FightTurnChances } from "./fight-turn-chances";
 import { FightTurnDamage } from "./fight-turn-damage";
 import { FightTurnFighterEffects } from "./fight-turn-fighter-effects";
 import { FightTurnState } from "./fight-turn-state";
-import { RULED_OVERLINE_CLASS } from "@/components/common/overline";
+import { RULED_OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 const TEAM_CLASSES = [
   BATTLE_TEXT_COLORS.team.friendly,

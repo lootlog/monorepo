@@ -20,7 +20,7 @@ import {
   MAX_COMPARED_ITEMS,
 } from "@/lib/item-comparison";
 import { EMPTY_ITEMS_SEARCH } from "@/navigation/wiki-navigation";
-import { ErrorNotice } from "@/components/common/error-notice";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 import { WikiPage } from "@/components/layout/wiki-page";
 
 export const Route = createFileRoute("/compare")({

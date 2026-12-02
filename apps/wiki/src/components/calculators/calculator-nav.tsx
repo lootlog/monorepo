@@ -5,7 +5,7 @@ import {
   CALCULATOR_GROUPS,
   type CalculatorId,
 } from "@/components/calculators/calculator-list";
-import { OVERLINE_CLASS } from "@/components/common/overline";
+import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 export function CalculatorNav({ current }: { current: CalculatorId }) {
   return (

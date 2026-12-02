@@ -3,7 +3,7 @@ import { Square, Swords } from "lucide-react";
 import { Button } from "@lootlog/ui/components/button";
 import { Progress } from "@lootlog/ui/components/progress";
 import { TabsList, TabsTrigger } from "@lootlog/ui/components/tabs";
-import { LabeledSwitch } from "@/components/common/labeled-switch";
+import { LabeledSwitch } from "@lootlog/ui/components/labeled-switch";
 import { t } from "@/i18n/messages";
 import { FightRunsSelect } from "./fight-runs-select";
 

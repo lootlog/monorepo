@@ -1,7 +1,7 @@
 import { formatDecimal, formatNumber } from "@lootlog/domain/locale";
 import { t } from "@/i18n/messages";
 import type { FightEvent } from "@/lib/fight/fight-events";
-import { RULED_OVERLINE_CLASS } from "@/components/common/overline";
+import { RULED_OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 type StrikeEvent = Extract<FightEvent, { kind: "strike" }>;
 

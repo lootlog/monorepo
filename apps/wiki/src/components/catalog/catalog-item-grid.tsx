@@ -9,7 +9,7 @@ import { t } from "@/i18n/messages";
 import { ITEM_LIST_CLASS } from "@/lib/item-list-layout";
 import { CatalogItemCard } from "./catalog-item-card";
 import type { AttackSpeedRanking } from "./item-attack-speed";
-import { ErrorNotice } from "@/components/common/error-notice";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 type CatalogItemGridProps = {
   items: readonly CatalogItemDtoOutput[] | undefined;

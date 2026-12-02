@@ -14,7 +14,7 @@ import { ITEM_LIST_CLASS } from "@/lib/item-list-layout";
 import type { NpcSearchParams } from "@/lib/npcs-search";
 import { NpcCard } from "./npc-card";
 import { formatNumber } from "@lootlog/domain/locale";
-import { ErrorNotice } from "@/components/common/error-notice";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 import { SearchResultsSection } from "@/components/common/search-results-section";
 
 type NpcResultsProps = {

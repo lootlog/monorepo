@@ -3,7 +3,7 @@ import { t } from "@/i18n/messages";
 import { type TestItem, testItemFolders } from "@/lib/test-items";
 import { TestItemRows } from "./test-item-rows";
 import { cn } from "cn";
-import { OVERLINE_CLASS } from "@/components/common/overline";
+import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 type TestItemFoldersProps = {
   items: ReadonlyArray<TestItem>;

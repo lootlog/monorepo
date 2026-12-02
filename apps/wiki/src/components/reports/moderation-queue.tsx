@@ -17,7 +17,7 @@ import {
 import { ReportedSubjectCard } from "@/components/reports/reported-subject-card";
 import { useSignedInCatalogRequest } from "@/hooks/use-signed-in-catalog-request";
 import { t } from "@/i18n/messages";
-import { ErrorNotice } from "@/components/common/error-notice";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 const PAGE_SIZE = 20;
 

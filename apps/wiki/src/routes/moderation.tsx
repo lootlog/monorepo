@@ -15,7 +15,7 @@ import { useSession } from "@/hooks/use-session";
 import { useSignedInCatalogRequest } from "@/hooks/use-signed-in-catalog-request";
 import { t } from "@/i18n/messages";
 import { WikiPage } from "@/components/layout/wiki-page";
-import { ErrorNotice } from "@/components/common/error-notice";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 const MODERATION_TABS = ["reports", "recordings"] as const;
 

@@ -1,6 +1,6 @@
 import { skillEffectLines } from "@/lib/skills/skill-effects";
 import type { SkillDefinition } from "@/lib/skills/skill-tree";
-import { OVERLINE_CLASS } from "@/components/common/overline";
+import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 export function SkillEffectList({
   skill,

@@ -19,7 +19,7 @@ import {
   readRecordingFile,
   type RecordingImport as Recording,
 } from "@/lib/recording-import";
-import { ErrorNotice } from "@/components/common/error-notice";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 import { ArticleSections } from "@/components/article/article-sections";
 
 const recordedAt = new Intl.DateTimeFormat(PRODUCT_LOCALE, {

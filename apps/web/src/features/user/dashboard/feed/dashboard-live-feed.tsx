@@ -14,7 +14,7 @@ import { getPrefersReducedMotion } from "@lootlog/ui/hooks/use-prefers-reduced-m
 import { LiveFeedSkeleton } from "./live-feed-skeleton";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { BandSection } from "@lootlog/ui/components/band-section";
-import { FilterCount } from "@/components/common/filter-count";
+import { FilterCount } from "@lootlog/ui/components/filter-count";
 import { FiltersOverlay } from "@/components/filters/filters-overlay";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { useMediaQuery } from "usehooks-ts";

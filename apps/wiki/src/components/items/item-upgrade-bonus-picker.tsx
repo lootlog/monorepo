@@ -11,7 +11,7 @@ import {
   formatUpgradeBonusValue,
   upgradeBonusName,
 } from "@/lib/upgrade-bonus-text";
-import { OVERLINE_CLASS } from "@/components/common/overline";
+import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 type ItemUpgradeBonusPickerProps = {
   options: ReadonlyArray<UpgradeBonusOption>;

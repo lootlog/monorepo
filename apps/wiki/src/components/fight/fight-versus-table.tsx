@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { t } from "@/i18n/messages";
-import { OVERLINE_CLASS } from "@/components/common/overline";
+import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 type VersusCell = { value: number; text: string };
 

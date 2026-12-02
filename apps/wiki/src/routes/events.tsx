@@ -15,7 +15,7 @@ import { WIKI_EVENTS_QUERY, eventSubtitle } from "@/lib/item-events";
 import { wikiPageHead } from "@/lib/link-preview";
 import { formatNumber } from "@lootlog/domain/locale";
 import { Card } from "@lootlog/ui/components/card";
-import { ErrorNotice } from "@/components/common/error-notice";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 import { WikiPage } from "@/components/layout/wiki-page";
 import { ArticleSections } from "@/components/article/article-sections";
 

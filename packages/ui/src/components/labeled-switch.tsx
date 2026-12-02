@@ -1,6 +1,6 @@
 import { useId } from "react";
-import { Label } from "@lootlog/ui/components/label";
-import { Switch } from "@lootlog/ui/components/switch";
+import { Label } from "./label";
+import { Switch } from "./switch";
 
 type LabeledSwitchProps = {
   label: string;

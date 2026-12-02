@@ -8,7 +8,7 @@ import { t } from "@/i18n/messages";
 import { wikiPageHead } from "@/lib/link-preview";
 import { itemPageQuery } from "@/lib/catalog-page-queries";
 import { draftFromCatalogItem, TestItemId } from "@/lib/test-items";
-import { ErrorNotice } from "@/components/common/error-notice";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 const decodeEditedItemId = Schema.decodeUnknownOption(
   Schema.Union([

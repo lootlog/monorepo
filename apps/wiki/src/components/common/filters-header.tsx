@@ -22,7 +22,7 @@ export function FiltersHeader({
   return (
     <div
       className={cn(
-        "flex h-12 shrink-0 items-center gap-2 border-b border-border/50 px-4",
+        "flex h-12 shrink-0 items-center gap-2 border-b border-sidebar-border px-4",
         className,
       )}
     >

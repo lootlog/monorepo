@@ -19,8 +19,7 @@ import {
   type ReactNode,
 } from "react";
 import { LootDirectSearchNotice } from "./loot-direct-search-notice";
-import { FilterCount } from "@/components/common/filter-count";
-import { LootFilterSection } from "./loot-filter-section";
+import { FilterCount } from "@lootlog/ui/components/filter-count";
 import {
   LOOT_FILTER_SECTIONS,
   getLootFilterSectionState,
@@ -32,6 +31,7 @@ import { LootItemFilters } from "./loot-item-filters";
 import { LootNpcFilters } from "./loot-npc-filters";
 import { LootPlayerFilters } from "./loot-player-filters";
 import { LootQuickFilters } from "./loot-quick-filters";
+import { FilterSection } from "@lootlog/ui/components/filter-section";
 
 type LootsFiltersSidebarProps = {
   state: LootFiltersState;
@@ -198,11 +198,15 @@ export const LootsFiltersSidebar = ({
             const { count, clear } = getLootFilterSectionState(state, key);
 
             return (
-              <LootFilterSection
+              <FilterSection
                 key={key}
                 icon={icon}
                 title={t(titleKey)}
                 count={count}
+                clearLabel={t("loots.filtersPanel.clear")}
+                clearSectionLabel={t("loots.filtersPanel.clearSection", {
+                  section: t(titleKey),
+                })}
                 open={openSections[key]}
                 onOpenChange={(open) =>
                   setOpenSections((current) => ({ ...current, [key]: open }))
@@ -216,7 +220,7 @@ export const LootsFiltersSidebar = ({
                 {key === "npc" && <LootNpcFilters {...state} />}
                 {key === "item" && <LootItemFilters {...state} />}
                 {key === "player" && <LootPlayerFilters {...state} />}
-              </LootFilterSection>
+              </FilterSection>
             );
           })}
         </ScrollArea>

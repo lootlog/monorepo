@@ -2,7 +2,7 @@ import { t } from "@/i18n/messages";
 import { useNewBosses } from "@/hooks/use-new-bosses";
 import { NewItemsCardsSkeleton } from "./new-items-cards-skeleton";
 import { NewMonsterCard } from "./new-monster-card";
-import { ErrorNotice } from "@/components/common/error-notice";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 const MONSTERS_SHOWN = 4;
 

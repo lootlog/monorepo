@@ -6,7 +6,7 @@ import { ButtonLoadingContent } from "@lootlog/ui/components/button-loading-cont
 import { DialogFooter } from "@lootlog/ui/components/dialog";
 import { useWikiContext } from "@/contexts/wiki-context";
 import { t } from "@/i18n/messages";
-import { ErrorNotice } from "@/components/common/error-notice";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 type SignInPromptProps = {
   reason: string;

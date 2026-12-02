@@ -4,7 +4,7 @@ import { cn } from "cn";
 import { useHomeEvents } from "@/hooks/use-home-events";
 import { t } from "@/i18n/messages";
 import { EventBentoTile } from "./event-bento-tile";
-import { ErrorNotice } from "@/components/common/error-notice";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 const LG_BREAKPOINT = 1024;
 

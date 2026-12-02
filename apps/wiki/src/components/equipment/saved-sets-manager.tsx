@@ -7,7 +7,7 @@ import { useSavedEquipmentSets } from "@/hooks/use-saved-equipment-sets";
 import { t } from "@/i18n/messages";
 import { SavedSetRow } from "./saved-set-row";
 import { SavedSetSaveForm } from "./saved-set-save-form";
-import { ErrorNotice } from "@/components/common/error-notice";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 export function SavedSetsManager({ onClose }: { onClose: () => void }) {
   const { sets, isPending, hasError, limit } = useSavedEquipmentSets();

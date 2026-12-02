@@ -5,7 +5,7 @@ import { type BlockParts, MAX_EVADE_OR_BLOCK } from "@/lib/fight/fight-defence";
 import type { EvadeChance } from "@/lib/fight/fight-chances";
 import { type CritParts, MIN_CRIT_CHANCE } from "@/lib/fight/fight-crit";
 import type { FightEvent } from "@/lib/fight/fight-events";
-import { RULED_OVERLINE_CLASS } from "@/components/common/overline";
+import { RULED_OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 type StrikeEvent = Extract<FightEvent, { kind: "strike" }>;
 

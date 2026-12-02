@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { RULED_OVERLINE_CLASS } from "@/components/common/overline";
+import { RULED_OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 type EquipmentStatSectionProps = {
   id: string;

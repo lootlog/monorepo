@@ -1636,6 +1636,7 @@ const messages = {
     levelBracket: "{{min}}–{{max}}",
     levelFrom: "{{min}}+",
     upcoming: "Wkrótce",
+    clear: "Wyczyść",
     clearSection: "Wyczyść: {{section}}",
     showResults: "Pokaż wyniki",
     activeCount: "Aktywne filtry: {{count}}",

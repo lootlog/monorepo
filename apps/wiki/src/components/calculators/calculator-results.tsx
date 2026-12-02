@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { t } from "@/i18n/messages";
-import { OVERLINE_CLASS } from "@/components/common/overline";
+import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 type CalculatorResultsProps = {
   results: ReadonlyArray<{ label: string; value: string | undefined }>;

@@ -6,7 +6,7 @@ import { EmptyNotice } from "@/components/common/empty-notice";
 import { useSavedEquipmentSets } from "@/hooks/use-saved-equipment-sets";
 import { t } from "@/i18n/messages";
 import { SavedCharacterCard } from "./saved-character-card";
-import { ErrorNotice } from "@/components/common/error-notice";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 const GRID = "grid gap-4 lg:grid-cols-2 2xl:grid-cols-3";
 
