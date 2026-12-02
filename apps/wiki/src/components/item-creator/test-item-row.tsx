@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { ITEM_RARITY_STYLES } from "@lootlog/ui/lib/item-rarity-colors";
 import { cn } from "cn";
+import type { TestItemEquip } from "@/hooks/use-equip-test-item";
 import { t } from "@/i18n/messages";
 import { ITEM_TILE_LABELS } from "@/lib/item-options";
 import { CatalogItemTile } from "@/components/catalog/catalog-item-tile";
@@ -12,14 +13,14 @@ import { TestItemMenu } from "./test-item-menu";
 type TestItemRowProps = {
   item: TestItem;
   isEdited: boolean;
-  onEquip: () => void;
+  equip: TestItemEquip;
   onRemoved: () => void;
 };
 
 export function TestItemRow({
   item,
   isEdited,
-  onEquip,
+  equip,
   onRemoved,
 }: TestItemRowProps) {
   const rarity = resolveItemRarity(item.item.rarity);
@@ -56,7 +57,7 @@ export function TestItemRow({
         </span>
       </Link>
       <CompareButton item={catalogItem} compact />
-      <TestItemMenu item={item} onEquip={onEquip} onRemoved={onRemoved} />
+      <TestItemMenu item={item} equip={equip} onRemoved={onRemoved} />
     </li>
   );
 }

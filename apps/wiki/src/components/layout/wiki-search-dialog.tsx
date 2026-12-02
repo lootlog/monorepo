@@ -17,6 +17,10 @@ import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
 import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { cn } from "cn";
 import { HighlightedText } from "@/components/highlighted-text";
+import {
+  ITEM_PICKER_DIALOG_CLASS,
+  ITEM_PICKER_LIST_CLASS,
+} from "@/components/common/item-picker-dialog";
 import { t } from "@/i18n/messages";
 import { NpcKindLevel } from "@/components/npcs/npc-kind-level";
 import {
@@ -299,7 +303,7 @@ export function WikiSearchDialog({
       title={t("quickSearch.title")}
       description={t("quickSearch.description")}
       showCloseButton={isMobile}
-      className="top-[12vh] w-[calc(100%-1rem)] max-w-[600px] translate-y-0 rounded-xl border-border bg-card shadow-[0_24px_64px_rgba(0,0,0,0.55)] max-md:top-2 sm:max-w-[600px] [&_[data-slot=command]]:rounded-xl [&_[data-slot=command]]:bg-card"
+      className={ITEM_PICKER_DIALOG_CLASS}
     >
       <div className="relative">
         <CommandInput
@@ -312,7 +316,7 @@ export function WikiSearchDialog({
           <Spinner className="absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted-foreground max-md:right-12" />
         ) : null}
       </div>
-      <CommandList className="max-h-[min(60dvh,30rem)] min-h-48 p-1.5">
+      <CommandList className={ITEM_PICKER_LIST_CLASS}>
         {renderBody()}
       </CommandList>
       <div className="flex h-10 items-center gap-4 border-t border-border px-3.5 text-xs text-muted-foreground max-md:hidden">

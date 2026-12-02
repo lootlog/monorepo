@@ -10,7 +10,7 @@ import { ItemStatLine } from "@lootlog/ui/components/item-stat-line";
 import { ITEM_STAT_TAG_CLASS_NAMES } from "@lootlog/ui/components/item-stat-utils";
 import { useMaxWidth } from "@lootlog/ui/hooks/use-max-width";
 import { ItemPageTooltip } from "@/components/items/item-page-tooltip";
-import { useEquipmentSet } from "@/contexts/equipment-set-context";
+import { useEquipTestItem } from "@/hooks/use-equip-test-item";
 import { t } from "@/i18n/messages";
 import { FIRST_TEST_ITEM_ID } from "@/lib/catalog-links";
 import { useTestItemStore } from "@/lib/test-item-store";
@@ -20,7 +20,6 @@ import {
   EMPTY_TEST_ITEM_DRAFT,
   findTestItemDraftIssues,
   type TestItem,
-  testItemCatalogItem,
   toCatalogItem,
 } from "@/lib/test-items";
 import { ItemBonusEditor } from "./item-bonus-editor";
@@ -40,7 +39,7 @@ type ItemCreatorProps = {
 
 export function ItemCreator({ edited }: ItemCreatorProps) {
   const navigate = useNavigate();
-  const { equip } = useEquipmentSet();
+  const equip = useEquipTestItem();
   const save = useTestItemStore((state) => state.save);
   const [engineNames, setEngineNames] = useState(false);
   const [isSaveOpen, setSaveOpen] = useState(false);
@@ -69,11 +68,6 @@ export function ItemCreator({ edited }: ItemCreatorProps) {
   const startNew = () => {
     setDraft(EMPTY_TEST_ITEM_DRAFT);
     open(undefined);
-  };
-
-  const equipItem = (item: TestItem) => {
-    equip(testItemCatalogItem(item));
-    void navigate({ to: "/set" });
   };
 
   const outputs = (
@@ -134,7 +128,7 @@ export function ItemCreator({ edited }: ItemCreatorProps) {
           {hasOutputColumn ? null : outputs}
           <TestItemList
             editedId={edited?.id}
-            onEquip={equipItem}
+            equip={equip}
             onRemoved={(id) => {
               if (id === edited?.id) startNew();
             }}

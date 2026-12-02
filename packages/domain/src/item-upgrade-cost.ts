@@ -1,8 +1,8 @@
+import type { ScalableItem } from "./item-level-scaling.js";
 import { itemStatValue } from "./item-stat.js";
 import {
   isUpgradable,
   MAX_UPGRADE_LEVEL,
-  type UpgradableItem,
   type UpgradeLevel,
 } from "./item-upgrade.js";
 
@@ -35,7 +35,7 @@ const NO_UPGRADE_COST: ItemUpgradeCost = {
 };
 
 export const itemUpgradeCost = (
-  item: UpgradableItem,
+  item: ScalableItem,
   level: UpgradeLevel,
 ): ItemUpgradeCost => {
   const factors = UPGRADE_COST_FACTORS.get(item.rarity ?? "COMMON");

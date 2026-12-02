@@ -22,13 +22,11 @@ import { useSharedStoredState } from "@/hooks/use-shared-stored-state";
 import { t } from "@/i18n/messages";
 import { wikiPageHead } from "@/lib/link-preview";
 import {
-  decodeEquipmentSet,
-  EMPTY_EQUIPMENT_SET,
   encodeEquipmentSet,
   EQUIPMENT_SET_PARAM,
-  LEGACY_OPPONENT_SET_PARAM,
   OPPONENT_SET_PARAM,
 } from "@/lib/equipment-set";
+import { STORED_OPPONENT } from "@/lib/fight/fight-opponent";
 import { fightHighlights } from "@/lib/fight/fight-highlights";
 import {
   DEFAULT_FIGHT_LIST_VIEW,
@@ -58,14 +56,6 @@ export const Route = createFileRoute("/fight")({
       ? { tab: search.tab }
       : {},
 });
-
-const STORED_OPPONENT = {
-  storageKey: "lootlog-wiki-fight-opponent",
-  params: [OPPONENT_SET_PARAM, LEGACY_OPPONENT_SET_PARAM],
-  encode: encodeEquipmentSet,
-  decode: decodeEquipmentSet,
-  empty: EMPTY_EQUIPMENT_SET,
-};
 
 type FightTab = "analysis" | "mine" | "opponent";
 

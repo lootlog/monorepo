@@ -23,6 +23,7 @@ import { Route as SetRouteImport } from './routes/set'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SocketsRouteImport } from './routes/sockets'
 import { Route as EventsEventSlugRouteImport } from './routes/events_.$eventSlug'
+import { Route as ItemCreatorItemsRouteImport } from './routes/item-creator_.items'
 import { Route as ItemsItemSlugRouteImport } from './routes/items_.$itemSlug'
 import { Route as NpcsNpcSlugRouteImport } from './routes/npcs_.$npcSlug'
 import { Route as ThemesSplatRouteImport } from './routes/themes.$'
@@ -98,6 +99,11 @@ const EventsEventSlugRoute = EventsEventSlugRouteImport.update({
   path: '/events/$eventSlug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ItemCreatorItemsRoute = ItemCreatorItemsRouteImport.update({
+  id: '/item-creator_/items',
+  path: '/item-creator/items',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ItemsItemSlugRoute = ItemsItemSlugRouteImport.update({
   id: '/items_/$itemSlug',
   path: '/items/$itemSlug',
@@ -134,6 +140,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sockets': typeof SocketsRoute
   '/events/$eventSlug': typeof EventsEventSlugRoute
+  '/item-creator/items': typeof ItemCreatorItemsRoute
   '/items/$itemSlug': typeof ItemsItemSlugRoute
   '/npcs/$npcSlug': typeof NpcsNpcSlugRoute
   '/themes/$': typeof ThemesSplatRoute
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sockets': typeof SocketsRoute
   '/events/$eventSlug': typeof EventsEventSlugRoute
+  '/item-creator/items': typeof ItemCreatorItemsRoute
   '/items/$itemSlug': typeof ItemsItemSlugRoute
   '/npcs/$npcSlug': typeof NpcsNpcSlugRoute
   '/themes/$': typeof ThemesSplatRoute
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sockets': typeof SocketsRoute
   '/events_/$eventSlug': typeof EventsEventSlugRoute
+  '/item-creator_/items': typeof ItemCreatorItemsRoute
   '/items_/$itemSlug': typeof ItemsItemSlugRoute
   '/npcs_/$npcSlug': typeof NpcsNpcSlugRoute
   '/themes/$': typeof ThemesSplatRoute
@@ -197,6 +206,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sockets'
     | '/events/$eventSlug'
+    | '/item-creator/items'
     | '/items/$itemSlug'
     | '/npcs/$npcSlug'
     | '/themes/$'
@@ -217,6 +227,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sockets'
     | '/events/$eventSlug'
+    | '/item-creator/items'
     | '/items/$itemSlug'
     | '/npcs/$npcSlug'
     | '/themes/$'
@@ -237,6 +248,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sockets'
     | '/events_/$eventSlug'
+    | '/item-creator_/items'
     | '/items_/$itemSlug'
     | '/npcs_/$npcSlug'
     | '/themes/$'
@@ -258,6 +270,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SocketsRoute: typeof SocketsRoute
   EventsEventSlugRoute: typeof EventsEventSlugRoute
+  ItemCreatorItemsRoute: typeof ItemCreatorItemsRoute
   ItemsItemSlugRoute: typeof ItemsItemSlugRoute
   NpcsNpcSlugRoute: typeof NpcsNpcSlugRoute
   ThemesSplatRoute: typeof ThemesSplatRoute
@@ -364,6 +377,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventsEventSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/item-creator_/items': {
+      id: '/item-creator_/items'
+      path: '/item-creator/items'
+      fullPath: '/item-creator/items'
+      preLoaderRoute: typeof ItemCreatorItemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/items_/$itemSlug': {
       id: '/items_/$itemSlug'
       path: '/items/$itemSlug'
@@ -410,6 +430,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SocketsRoute: SocketsRoute,
   EventsEventSlugRoute: EventsEventSlugRoute,
+  ItemCreatorItemsRoute: ItemCreatorItemsRoute,
   ItemsItemSlugRoute: ItemsItemSlugRoute,
   NpcsNpcSlugRoute: NpcsNpcSlugRoute,
   ThemesSplatRoute: ThemesSplatRoute,

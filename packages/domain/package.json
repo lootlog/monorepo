@@ -26,6 +26,7 @@
     "./item-creation": "./src/item-creation.ts",
     "./item-creation-reading": "./src/item-creation-reading.ts",
     "./item-stat": "./src/item-stat.ts",
+    "./item-level-scaling": "./src/item-level-scaling.ts",
     "./item-socket": "./src/item-socket.ts",
     "./item-upgrade": "./src/item-upgrade.ts",
     "./item-upgrade-attack-speed": "./src/item-upgrade-attack-speed.ts",

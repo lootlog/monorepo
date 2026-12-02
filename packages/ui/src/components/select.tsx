@@ -124,7 +124,9 @@ function SelectItem({
       )}
       {...props}
     >
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      <SelectPrimitive.ItemText className="flex min-w-0 flex-1 items-center gap-2">
+        {children}
+      </SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator
         render={
           <span className="absolute right-2 flex size-3.5 items-center justify-center" />
