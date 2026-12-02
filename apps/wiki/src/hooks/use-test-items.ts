@@ -1,31 +1,24 @@
-import {
-  hasPlatformRole,
-  parsePlatformRoles,
-} from "@lootlog/schema/platform-roles";
-import { useSession } from "@/hooks/use-session";
+import { useSyncExternalStore } from "react";
+import { useTestItemStore } from "@/lib/test-item-store";
 import { matchesAllWords } from "@/lib/highlight-segments";
 import { testItemCatalogItem } from "@/lib/test-items";
-import { useTestItemStore } from "@/lib/test-item-store";
-
-export const useTesterAccess = () => {
-  const { session, isPending } = useSession();
-
-  return {
-    isPending,
-    isSignedIn: session !== null,
-    canTest:
-      session !== null &&
-      hasPlatformRole(parsePlatformRoles(session.user.role), "tester"),
-  };
-};
 
 const NO_TEST_ITEMS = [] as const;
 
+const subscribeToNothing = () => () => {};
+
+export const useAreTestItemsReadable = () =>
+  useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
+
 export const useTestItems = () => {
-  const { canTest } = useTesterAccess();
+  const isReadable = useAreTestItemsReadable();
   const items = useTestItemStore((state) => state.items);
 
-  return canTest ? items : NO_TEST_ITEMS;
+  return isReadable ? items : NO_TEST_ITEMS;
 };
 
 export const useFittingTestItems = ({

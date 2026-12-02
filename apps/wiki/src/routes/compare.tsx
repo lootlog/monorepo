@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search, Trash2 } from "lucide-react";
-import { useCatalogControllerGetItems } from "@lootlog/client/catalog";
 import { Button } from "@lootlog/ui/components/button";
 import {
   Empty,
@@ -14,7 +13,7 @@ import { useItemComparison } from "@/contexts/item-comparison-context";
 import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
 import { t } from "@/i18n/messages";
 import { wikiPageHead } from "@/lib/link-preview";
-import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
+import { useCatalogItemsById } from "@/hooks/use-catalog-items-by-id";
 import {
   encodeItemComparison,
   ITEM_COMPARISON_PARAM,
@@ -37,20 +36,10 @@ function CompareRoute() {
   const { items, clear } = useItemComparison();
   const ids = items.map(({ id }) => id);
 
-  const { data, isError, isFetching } = useCatalogControllerGetItems(
-    { ids, gameVersion: WIKI_GAME_VERSION, limit: MAX_COMPARED_ITEMS },
-    {
-      query: {
-        enabled: ids.length > 0,
-        placeholderData: (previous) => previous,
-      },
-    },
-  );
-
-  const byId = new Map((data?.hits ?? []).map((item) => [item.id, item]));
+  const { itemsById, isError, isLoaded } = useCatalogItemsById(ids);
 
   const compared = items.flatMap(({ id, upgrade }) => {
-    const item = byId.get(id);
+    const item = itemsById.get(id);
 
     return item ? [{ item, upgrade }] : [];
   });
@@ -88,7 +77,8 @@ function CompareRoute() {
         <p role="alert" className="text-sm text-destructive">
           {t("catalog.loadError")}
         </p>
-      ) : items.length === 0 ? (
+      ) : null}
+      {isError && compared.length === 0 ? null : items.length === 0 ? (
         <Empty>
           <EmptyDescription>{t("comparison.empty")}</EmptyDescription>
           <EmptyContent>
@@ -104,7 +94,7 @@ function CompareRoute() {
           </EmptyContent>
         </Empty>
       ) : compared.length === 0 ? (
-        !data || isFetching ? (
+        !isLoaded ? (
           <Skeleton className="h-96 w-full rounded-xl" />
         ) : (
           <Empty>

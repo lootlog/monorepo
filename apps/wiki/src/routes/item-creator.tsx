@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Option, Schema } from "effect";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
-import { AccessState } from "@/components/common/access-state";
 import { ItemCreator } from "@/components/item-creator/item-creator";
-import { useTesterAccess, useTestItems } from "@/hooks/use-test-items";
+import { useAreTestItemsReadable, useTestItems } from "@/hooks/use-test-items";
 import { t } from "@/i18n/messages";
 import { wikiPageHead } from "@/lib/link-preview";
 import { TestItemId } from "@/lib/test-items";
@@ -33,26 +32,16 @@ export const Route = createFileRoute("/item-creator")({
 
 function ItemCreatorRoute() {
   const { item } = Route.useSearch();
-  const { canTest, isPending, isSignedIn } = useTesterAccess();
+  const isReadable = useAreTestItemsReadable();
   const items = useTestItems();
   const edited = items.find((stored) => stored.id === item);
 
-  if (isPending) {
+  if (!isReadable) {
     return (
       <div className="pt-3">
         <h1 className="sr-only">{t("itemCreator.title")}</h1>
         <Skeleton className="h-[calc(100dvh-6rem)] w-full rounded-xl" />
       </div>
-    );
-  }
-
-  if (!canTest) {
-    return (
-      <AccessState
-        isSignedIn={isSignedIn}
-        signedOutDescription={t("itemCreator.signInRequired")}
-        forbiddenDescription={t("itemCreator.testersOnly")}
-      />
     );
   }
 

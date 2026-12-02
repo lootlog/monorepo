@@ -14,6 +14,7 @@ import { Label } from "@lootlog/ui/components/label";
 import { useTestItems } from "@/hooks/use-test-items";
 import { t } from "@/i18n/messages";
 import { testItemFolders } from "@/lib/test-items";
+import { TestItemFolderField } from "./test-item-folder-field";
 
 type ItemSaveDialogProps = {
   open: boolean;
@@ -52,7 +53,7 @@ export function ItemSaveDialog({
             {t("itemCreator.saveDialogDescription")}
           </DialogDescription>
         </DialogHeader>
-        <form className="flex flex-col gap-4" onSubmit={submit}>
+        <form className="flex flex-col gap-5 px-4 pt-2 pb-4" onSubmit={submit}>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={`${id}-name`}>{t("itemCreator.name")}</Label>
             <Input
@@ -64,18 +65,12 @@ export function ItemSaveDialog({
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={`${id}-folder`}>{t("itemCreator.folder")}</Label>
-            <Input
+            <TestItemFolderField
               id={`${id}-folder`}
               value={savedFolder}
-              list={`${id}-folders`}
-              placeholder={t("itemCreator.noFolder")}
-              onChange={(event) => setSavedFolder(event.target.value)}
+              folders={folders}
+              onChange={setSavedFolder}
             />
-            <datalist id={`${id}-folders`}>
-              {folders.map((option) => (
-                <option key={option} value={option} />
-              ))}
-            </datalist>
           </div>
           <DialogFooter>
             <Button

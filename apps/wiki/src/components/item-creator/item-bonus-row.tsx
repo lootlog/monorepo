@@ -34,9 +34,11 @@ export function ItemBonusRow({
 
   return (
     <div
+      data-added={amount !== 0 || isOutOfRange ? "" : undefined}
       className={cn(
-        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 rounded-md px-1.5 py-1",
-        amount !== 0 && "bg-accent/50",
+        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 rounded-md px-1.5 py-1 transition-colors duration-200 motion-reduce:transition-none [[data-added]+&]:rounded-t-none [&:has(+[data-added])]:rounded-b-none",
+        amount > 0 && "bg-signal-ready/8",
+        amount < 0 && "bg-destructive/10",
         isOutOfRange && "bg-destructive/15",
       )}
     >

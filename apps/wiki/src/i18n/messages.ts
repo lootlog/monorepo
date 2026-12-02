@@ -41,6 +41,7 @@ const messages = {
     compare: "Porównywarka",
     calculators: "Kalkulatory",
     sockets: "Gniazda",
+    itemCreator: "Kreator przedmiotów",
     set: "Mój zestaw",
     fight: "Symulator walki",
     breadcrumbs: "Ścieżka strony",
@@ -962,7 +963,6 @@ const messages = {
     appearance: "Wygląd",
     savedSets: "Zapisane postacie",
     moderation: "Moderacja",
-    itemCreator: "Kreator przedmiotów",
     logout: "Wyloguj się",
   },
   reports: {
@@ -1017,8 +1017,6 @@ const messages = {
     title: "Kreator przedmiotów",
     description:
       "Twórz testowe przedmioty i sprawdzaj je w zestawach oraz w symulatorze walk. Przedmioty zostają w tej przeglądarce i nikt poza tobą ich nie widzi.",
-    signInRequired: "Zaloguj się, żeby korzystać z kreatora przedmiotów.",
-    testersOnly: "Kreator przedmiotów jest dostępny tylko dla testerów.",
     newItem: "Nowy przedmiot",
     item: "Przedmiot",
     unsaved: "Niezapisany",
@@ -1026,7 +1024,7 @@ const messages = {
     budgetLeft: "Do rozdania: {{count}}",
     budgetOver: "Za dużo o {{count}}",
     budgetDone: "Rozdane",
-    itemValue: "Wartość: {{value}}",
+    itemValue: "Wartość:",
     stat: "Stat",
     statDescription:
       "Wklej stat przedmiotu z gry albo wiki, a kreator odtworzy bonusy dla wybranego typu.",
@@ -1042,7 +1040,8 @@ const messages = {
     editing: "Edytujesz: {{name}}",
     name: "Nazwa",
     icon: "Grafika",
-    iconPlaceholder: "Domyślny placeholder",
+    iconPlaceholder: "Domyślna grafika typu",
+    iconHint: "Ścieżka grafiki z gry, np. mie/miecz01.gif.",
     type: "Typ przedmiotu",
     rarity: "Rzadkość",
     level: "Poziom",
@@ -1141,10 +1140,8 @@ const messages = {
     unusedDamageType: "Ten typ przedmiotu nie zadaje obrażeń: {{type}}.",
     folder: "Folder",
     noFolder: "Bez folderu",
-    compareWith: "Porównaj z",
-    compareWithPlaceholder: "Dodaj zapisany przedmiot",
-    compared: "Porównanie",
-    stopComparing: "Usuń {{name}} z porównania",
+    folders: "Foldery",
+    createFolder: "Utwórz folder „{{name}}”",
     inGame: "Pokaż w grze",
     bagSlot: "Slot w torbie",
     copyGameCode: "Skopiuj kod do gry",
@@ -1162,12 +1159,14 @@ const messages = {
     reset: "Nowy przedmiot",
     preview: "Podgląd",
     equip: "Załóż w zestawie",
+    upgradePreview: "Ulepszenie",
+    upgradePreviewHint:
+      "Podgląd ulepszenia. Przedmiot zapisuje się bez niego, a ulepszenie ustawiasz w zestawie.",
     savedItems: "Twoje przedmioty",
-    savedItemsCount: "{{count}} w tej przeglądarce",
     noSavedItems:
       "Nie masz jeszcze zapisanych przedmiotów. Zapisane trafią tutaj i do wyboru przedmiotów w zestawie.",
     edit: "Edytuj {{name}}",
-    remove: "Usuń {{name}}",
+    more: "Więcej akcji: {{name}}",
     removeTitle: "Usunąć przedmiot?",
     removeDescription:
       "{{name}} zniknie z tej przeglądarki i z zestawów, w których go założono.",
@@ -1175,7 +1174,7 @@ const messages = {
     cancel: "Anuluj",
     sources: "Skąd są wzory",
     sourcesDescription:
-      "Wartości bonusów, statystyki natywne i liczba bonusów pochodzą z oficjalnej dokumentacji mechanik Margonem oraz z Menogramu Hypercube'a, czyli wzorów wyprowadzonych z przedmiotów w grze. Wartość przedmiotu liczymy wzorem z ogłoszenia Garmory z 26.03.2026. Kreator odwzorowuje MargoItemMaker (Priw8, rozwijany przez Haftana). Ulepszenie +1 do +5 i bonus za +5 ustawiasz w zestawie, tak jak dla przedmiotów z wiki.",
+      "Wartości bonusów, statystyki natywne i liczba bonusów pochodzą z oficjalnej dokumentacji mechanik Margonem oraz z Menogramu Hypercube'a, czyli wzorów wyprowadzonych z przedmiotów w grze. Wartość przedmiotu liczymy wzorem z ogłoszenia Garmory z 26.03.2026. Kreator odwzorowuje MargoItemMaker gracza Priw8. Ulepszenie +1 do +5 i bonus za +5 sprawdzisz w karcie Ulepszenie, a na stałe ustawiasz je w zestawie, tak jak dla przedmiotów z wiki.",
     menogram: "Menogram na forum Margonem",
     itemMaker: "MargoItemMaker",
   },
@@ -1340,6 +1339,8 @@ const messages = {
       "Policz unik, blok, bonusy legendarne i koszty usług według wzorów z gry.",
     socketsDescription:
       "Sprawdź, jak powstają symbole i które bonusy legendarne pasują do gniazd.",
+    itemCreatorDescription:
+      "Złóż własny przedmiot z bonusów i sprawdź go w zestawie oraz symulatorze walki. Zostaje tylko w tej przeglądarce.",
     fightDescription:
       "Ustaw swoją postać i przeciwnika, a potem sprawdź szanse w szybkiej walce i jej przebieg tura po turze.",
     open: "Otwórz",

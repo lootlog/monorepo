@@ -12,8 +12,8 @@ import {
   PROFESSION_ORDER,
 } from "@lootlog/domain/item-creation";
 import { resolveItemRarity } from "@lootlog/domain/item-rarity";
-import { Checkbox } from "@lootlog/ui/components/checkbox";
 import { Input } from "@lootlog/ui/components/input";
+import { Checkbox } from "@lootlog/ui/components/checkbox";
 import { ItemImage } from "@lootlog/ui/components/item-image";
 import { Label } from "@lootlog/ui/components/label";
 import { SectionCard } from "@lootlog/ui/components/section-card";
@@ -24,6 +24,7 @@ import {
   ToggleGroupItem,
 } from "@lootlog/ui/components/toggle-group";
 import { ITEM_RARITY_STYLES } from "@lootlog/ui/lib/item-rarity-colors";
+import { cn } from "cn";
 import { t } from "@/i18n/messages";
 import { bonusElementStyle, damageTypeStyle } from "@/lib/damage-types";
 import { MAX_CHARACTER_LEVEL } from "@/lib/equipment-set";
@@ -67,6 +68,10 @@ export function ItemPropertiesPanel({
   const changeItem = (patch: Partial<CreatedItem>) =>
     onChange({ ...draft, item: { ...item, ...patch } });
 
+  const isFolded = item.origin === "folded" && canBeFolded(item.type);
+
+  const hasSideSelect = damageTypes.length > 0 || hasNativeDefence(item.type);
+
   const levelResistance = nativeResistanceOf({
     ...item,
     nativeResistance: null,
@@ -75,8 +80,8 @@ export function ItemPropertiesPanel({
   return (
     <SectionCard aria-labelledby={`${id}-title`}>
       <SectionCardHeader id={`${id}-title`} title={t("itemCreator.item")} />
-      <SectionCardContent className="grid grid-cols-2 gap-x-3 gap-y-3 md:grid-cols-4 2xl:grid-cols-6">
-        <div className="col-span-2 flex flex-col gap-1.5">
+      <SectionCardContent className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-6">
+        <div className="col-span-2 flex min-w-0 flex-col gap-1.5 sm:col-span-3">
           <Label htmlFor={`${id}-name`}>{t("itemCreator.name")}</Label>
           <Input
             id={`${id}-name`}
@@ -89,7 +94,7 @@ export function ItemPropertiesPanel({
           />
         </div>
 
-        <div className="col-span-2 flex flex-col gap-1.5">
+        <div className="col-span-2 flex min-w-0 flex-col gap-1.5 sm:col-span-3">
           <Label htmlFor={`${id}-icon`}>{t("itemCreator.icon")}</Label>
           <div className="flex items-center gap-2">
             <ItemImage
@@ -102,16 +107,22 @@ export function ItemPropertiesPanel({
               value={draft.icon}
               placeholder={t("itemCreator.iconPlaceholder")}
               spellCheck={false}
+              autoComplete="off"
               size="sm"
+              aria-describedby={`${id}-icon-hint`}
               className="font-mono text-xs"
               onChange={(event) =>
                 onChange({ ...draft, icon: event.target.value })
               }
             />
           </div>
+          <p id={`${id}-icon-hint`} className="text-xs text-muted-foreground">
+            {t("itemCreator.iconHint")}
+          </p>
         </div>
 
         <ItemPropertySelect
+          className="col-span-2"
           label={t("itemCreator.type")}
           value={item.type}
           options={TYPE_OPTIONS}
@@ -123,6 +134,7 @@ export function ItemPropertiesPanel({
         />
 
         <ItemPropertySelect
+          className="sm:col-span-2"
           label={t("itemCreator.rarity")}
           value={item.rarity}
           options={RARITY_OPTIONS}
@@ -135,7 +147,7 @@ export function ItemPropertiesPanel({
           }}
         />
 
-        <div className="flex flex-col gap-1.5">
+        <div className="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
           <Label htmlFor={`${id}-level`}>{t("itemCreator.level")}</Label>
           <Input
             id={`${id}-level`}
@@ -158,7 +170,7 @@ export function ItemPropertiesPanel({
           />
         </div>
 
-        <div className="col-span-2 flex flex-col gap-1.5">
+        <div className="col-span-2 flex min-w-0 flex-col gap-1.5 sm:col-span-3">
           <Label id={`${id}-professions`}>{t("itemCreator.professions")}</Label>
           <ToggleGroup
             aria-labelledby={`${id}-professions`}
@@ -166,6 +178,7 @@ export function ItemPropertiesPanel({
             variant="outline"
             size="sm"
             spacing={1}
+            className="w-full"
             value={[...item.professions]}
             onValueChange={(professions) =>
               changeItem({ professions: professions.join("") })
@@ -185,8 +198,28 @@ export function ItemPropertiesPanel({
           </ToggleGroup>
         </div>
 
+        <ItemPropertySelect
+          className="col-span-2 sm:col-span-3"
+          label={t("itemCreator.legendaryBonus")}
+          value={item.legendaryBonus ?? NONE}
+          options={[
+            { value: NONE, label: t("itemCreator.noLegendaryBonus") },
+            ...LEGENDARY_BONUSES.map((bonus) => ({
+              value: bonus,
+              label: engineNames ? bonus : t(`legendaryBonus.${bonus}`),
+            })),
+          ]}
+          onChange={(next) =>
+            changeItem({
+              legendaryBonus:
+                LEGENDARY_BONUSES.find((bonus) => bonus === next) ?? null,
+            })
+          }
+        />
+
         {damageTypes.length > 0 ? (
           <ItemPropertySelect
+            className="col-span-2 sm:col-span-3"
             label={t("itemCreator.damageType")}
             value={item.damageType ?? NONE}
             options={[
@@ -209,6 +242,7 @@ export function ItemPropertiesPanel({
 
         {hasNativeDefence(item.type) ? (
           <ItemPropertySelect
+            className="col-span-2 sm:col-span-3"
             label={t("itemCreator.nativeResistance")}
             value={item.nativeResistance ?? NONE}
             options={[
@@ -233,50 +267,43 @@ export function ItemPropertiesPanel({
           />
         ) : null}
 
-        <ItemPropertySelect
-          label={t("itemCreator.legendaryBonus")}
-          value={item.legendaryBonus ?? NONE}
-          options={[
-            { value: NONE, label: t("itemCreator.noLegendaryBonus") },
-            ...LEGENDARY_BONUSES.map((bonus) => ({
-              value: bonus,
-              label: engineNames ? bonus : t(`legendaryBonus.${bonus}`),
-            })),
-          ]}
-          onChange={(next) =>
-            changeItem({
-              legendaryBonus:
-                LEGENDARY_BONUSES.find((bonus) => bonus === next) ?? null,
-            })
-          }
-        />
-
-        <div className="col-span-2 flex flex-col justify-end gap-2">
-          <div className="flex items-center gap-2">
+        <div
+          className={cn(
+            "col-span-2 flex min-w-0 flex-col justify-center gap-2.5",
+            hasSideSelect ? "sm:col-span-3 sm:pt-5" : "sm:col-span-6",
+          )}
+        >
+          <div className="flex items-start gap-2">
             <Checkbox
               id={`${id}-reward`}
               checked={item.origin === "reward"}
-              disabled={item.origin === "folded" && canBeFolded(item.type)}
+              disabled={isFolded}
               onCheckedChange={(checked) =>
                 changeItem({ origin: checked === true ? "reward" : "standard" })
               }
             />
-            <Label htmlFor={`${id}-reward`} className="font-normal">
+            <Label
+              htmlFor={`${id}-reward`}
+              className="leading-tight font-normal"
+            >
               {t("itemCreator.rewardBonus")}
             </Label>
           </div>
           {canBeFolded(item.type) ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-start gap-2">
               <Checkbox
                 id={`${id}-folded`}
-                checked={item.origin === "folded"}
+                checked={isFolded}
                 onCheckedChange={(checked) =>
                   changeItem({
                     origin: checked === true ? "folded" : "standard",
                   })
                 }
               />
-              <Label htmlFor={`${id}-folded`} className="font-normal">
+              <Label
+                htmlFor={`${id}-folded`}
+                className="leading-tight font-normal"
+              >
                 {t("itemCreator.foldedArmor")}
               </Label>
             </div>

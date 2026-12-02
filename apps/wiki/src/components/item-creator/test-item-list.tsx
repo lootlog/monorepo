@@ -9,14 +9,12 @@ import { TestItemRow } from "./test-item-row";
 
 type TestItemListProps = {
   editedId: number | undefined;
-  onEdit: (id: number) => void;
   onEquip: (item: TestItem) => void;
   onRemoved: (id: number) => void;
 };
 
 export function TestItemList({
   editedId,
-  onEdit,
   onEquip,
   onRemoved,
 }: TestItemListProps) {
@@ -30,7 +28,7 @@ export function TestItemList({
         actions={
           items.length > 0 ? (
             <span className="text-xs text-muted-foreground tabular-nums">
-              {t("itemCreator.savedItemsCount", { count: items.length })}
+              {items.length}
             </span>
           ) : null
         }
@@ -64,7 +62,6 @@ export function TestItemList({
                         key={item.id}
                         item={item}
                         isEdited={item.id === editedId}
-                        onEdit={() => onEdit(item.id)}
                         onEquip={() => onEquip(item)}
                         onRemoved={() => onRemoved(item.id)}
                       />

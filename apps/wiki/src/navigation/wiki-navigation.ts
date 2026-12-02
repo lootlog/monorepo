@@ -10,6 +10,7 @@ import {
   Scale,
   Skull,
   Swords,
+  WandSparkles,
 } from "lucide-react";
 import type { ItemsSearch } from "@/lib/items-search";
 
@@ -104,6 +105,13 @@ export const WIKI_NAVIGATION = [
     group: "tools",
     descriptionKey: "home.socketsDescription",
     icon: Gem,
+  },
+  {
+    link: linkOptions({ to: "/item-creator" }),
+    labelKey: "navigation.itemCreator",
+    group: "tools",
+    descriptionKey: "home.itemCreatorDescription",
+    icon: WandSparkles,
   },
 ];
 
