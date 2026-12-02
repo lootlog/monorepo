@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { ChoiceCard } from "@/components/common/choice-card";
 import { t } from "@/i18n/messages";
 import {
@@ -17,9 +18,6 @@ type ItemUpgradeBonusPickerProps = {
   onChange: (bonus: UpgradeBonusKey | undefined) => void;
 };
 
-const OPTION_CLASS_NAME =
-  "flex-row items-baseline justify-between gap-3 px-3 py-2";
-
 export function ItemUpgradeBonusPicker({
   options,
   value,
@@ -33,7 +31,7 @@ export function ItemUpgradeBonusPicker({
         value=""
         checked={!value}
         onChange={() => onChange(undefined)}
-        className={`${OPTION_CLASS_NAME} self-start`}
+        className="self-start px-3 py-2"
       >
         <span className="text-sm font-medium text-foreground">
           {t("upgrade.bonusNone")}
@@ -43,17 +41,18 @@ export function ItemUpgradeBonusPicker({
         const groupOptions = options.filter((option) => option.group === group);
         const offerChance = groupOptions[0]?.offerChance;
 
+        if (offerChance === undefined) return null;
+
         return (
-          <div key={group} className="flex flex-col gap-1.5">
-            <h4 className="flex items-baseline gap-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          <div key={group} className="flex flex-col gap-2">
+            <h4 className="flex items-center gap-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">
               {t(`upgrade.bonusGroups.${group}`)}
-              {offerChance === undefined ? null : (
-                <span className="font-normal tracking-normal normal-case tabular-nums">
-                  {formatOfferChance(offerChance)}
-                </span>
-              )}
+              <span aria-hidden="true" className="h-px flex-1 bg-border" />
+              <span className="font-normal tracking-normal normal-case tabular-nums">
+                {formatOfferChance(offerChance)}
+              </span>
             </h4>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-1.5">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-2">
               {groupOptions.map((option) => (
                 <ChoiceCard
                   key={option.key}
@@ -61,12 +60,19 @@ export function ItemUpgradeBonusPicker({
                   value={option.key}
                   checked={option.key === value}
                   onChange={() => onChange(option.key)}
-                  className={OPTION_CLASS_NAME}
+                  className="justify-between gap-1 px-3 py-2.5"
                 >
-                  <span className="min-w-0 text-sm leading-tight text-foreground/90">
+                  <span className="text-xs leading-tight text-pretty text-muted-foreground">
                     {upgradeBonusName(option.key)}
                   </span>
-                  <span className="shrink-0 text-sm font-semibold text-foreground tabular-nums">
+                  <span
+                    className={cn(
+                      "text-base leading-tight font-semibold text-balance tabular-nums",
+                      option.key === value
+                        ? "text-(--item-rarity)"
+                        : "text-foreground",
+                    )}
+                  >
                     {formatUpgradeBonusValue(option)}
                   </span>
                 </ChoiceCard>
