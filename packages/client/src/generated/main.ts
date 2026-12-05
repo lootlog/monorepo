@@ -2012,37 +2012,21 @@ export type PublicWrappedResponseDtoOutputLootsLastLegend = {
   droppedAt: string;
 } | null;
 
-export type PublicWrappedResponseDtoOutputLootsDoubleHitFirst = {
-  itemName: string;
-  itemIcon: string;
-  /** @nullable */
-  npcName: string | null;
-  world: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  droppedAt: string;
-};
-
-export type PublicWrappedResponseDtoOutputLootsDoubleHitSecond = {
-  itemName: string;
-  itemIcon: string;
-  /** @nullable */
-  npcName: string | null;
-  world: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  droppedAt: string;
-};
-
 /**
  * @nullable
  */
-export type PublicWrappedResponseDtoOutputLootsDoubleHit = {
+export type PublicWrappedResponseDtoOutputLootsRichestFight = {
   /**
      * @minimum 0
      * @maximum 9007199254740991
      */
-  seconds: number;
-  first: PublicWrappedResponseDtoOutputLootsDoubleHitFirst;
-  second: PublicWrappedResponseDtoOutputLootsDoubleHitSecond;
+  legends: number;
+  /** @nullable */
+  npcName: string | null;
+  /** @nullable */
+  npcIcon: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
 } | null;
 
 /**
@@ -2208,7 +2192,7 @@ export type PublicWrappedResponseDtoOutputLoots = {
   /** @nullable */
   lastLegend: PublicWrappedResponseDtoOutputLootsLastLegend;
   /** @nullable */
-  doubleHit: PublicWrappedResponseDtoOutputLootsDoubleHit;
+  richestFight: PublicWrappedResponseDtoOutputLootsRichestFight;
   /** @nullable */
   longestDrought: PublicWrappedResponseDtoOutputLootsLongestDrought;
   /** @nullable */
@@ -10648,37 +10632,21 @@ export type UserWrappedResponseDtoOutputLootsLastLegend = {
   droppedAt: string;
 } | null;
 
-export type UserWrappedResponseDtoOutputLootsDoubleHitFirst = {
-  itemName: string;
-  itemIcon: string;
-  /** @nullable */
-  npcName: string | null;
-  world: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  droppedAt: string;
-};
-
-export type UserWrappedResponseDtoOutputLootsDoubleHitSecond = {
-  itemName: string;
-  itemIcon: string;
-  /** @nullable */
-  npcName: string | null;
-  world: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  droppedAt: string;
-};
-
 /**
  * @nullable
  */
-export type UserWrappedResponseDtoOutputLootsDoubleHit = {
+export type UserWrappedResponseDtoOutputLootsRichestFight = {
   /**
      * @minimum 0
      * @maximum 9007199254740991
      */
-  seconds: number;
-  first: UserWrappedResponseDtoOutputLootsDoubleHitFirst;
-  second: UserWrappedResponseDtoOutputLootsDoubleHitSecond;
+  legends: number;
+  /** @nullable */
+  npcName: string | null;
+  /** @nullable */
+  npcIcon: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
 } | null;
 
 /**
@@ -10861,7 +10829,7 @@ export type UserWrappedResponseDtoOutputLoots = {
   /** @nullable */
   lastLegend: UserWrappedResponseDtoOutputLootsLastLegend;
   /** @nullable */
-  doubleHit: UserWrappedResponseDtoOutputLootsDoubleHit;
+  richestFight: UserWrappedResponseDtoOutputLootsRichestFight;
   /** @nullable */
   longestDrought: UserWrappedResponseDtoOutputLootsLongestDrought;
   /** @nullable */

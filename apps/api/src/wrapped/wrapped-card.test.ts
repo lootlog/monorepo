@@ -28,7 +28,7 @@ const payload: UserWrappedPayload = {
     luckyHour: null,
     firstLegend: null,
     lastLegend: null,
-    doubleHit: null,
+    richestFight: null,
     longestDrought: null,
     luckyNpc: null,
     luckyMap: null,

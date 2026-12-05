@@ -78,8 +78,13 @@ const WrappedLoots = Schema.Struct({
   luckyHour: Schema.NullOr(Schema.Struct({ hour: Count, legends: Count })),
   firstLegend: Schema.NullOr(LegendDrop),
   lastLegend: Schema.NullOr(LegendDrop),
-  doubleHit: Schema.NullOr(
-    Schema.Struct({ seconds: Count, first: LegendDrop, second: LegendDrop }),
+  richestFight: Schema.NullOr(
+    Schema.Struct({
+      legends: Count,
+      npcName: NullableString,
+      npcIcon: NullableString,
+      droppedAt: DateTimeString,
+    }),
   ),
   longestDrought: Schema.NullOr(
     Schema.Struct({ days: Count, from: LocalDate, to: LocalDate }),

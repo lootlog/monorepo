@@ -17874,64 +17874,29 @@ components:
                 - world
                 - droppedAt
               additionalProperties: false
-            doubleHit:
+            richestFight:
               nullable: true
               type: object
               properties:
-                seconds:
+                legends:
                   type: integer
                   minimum: 0
                   maximum: 9007199254740991
-                first:
-                  type: object
-                  properties:
-                    itemName:
-                      type: string
-                    itemIcon:
-                      type: string
-                    npcName:
-                      nullable: true
-                      type: string
-                    world:
-                      type: string
-                    droppedAt:
-                      type: string
-                      format: date-time
-                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-                  required:
-                    - itemName
-                    - itemIcon
-                    - npcName
-                    - world
-                    - droppedAt
-                  additionalProperties: false
-                second:
-                  type: object
-                  properties:
-                    itemName:
-                      type: string
-                    itemIcon:
-                      type: string
-                    npcName:
-                      nullable: true
-                      type: string
-                    world:
-                      type: string
-                    droppedAt:
-                      type: string
-                      format: date-time
-                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-                  required:
-                    - itemName
-                    - itemIcon
-                    - npcName
-                    - world
-                    - droppedAt
-                  additionalProperties: false
+                npcName:
+                  nullable: true
+                  type: string
+                npcIcon:
+                  nullable: true
+                  type: string
+                droppedAt:
+                  type: string
+                  format: date-time
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
               required:
-                - seconds
-                - first
-                - second
+                - legends
+                - npcName
+                - npcIcon
+                - droppedAt
               additionalProperties: false
             longestDrought:
               nullable: true
@@ -18112,7 +18077,7 @@ components:
             - luckyHour
             - firstLegend
             - lastLegend
-            - doubleHit
+            - richestFight
             - longestDrought
             - luckyNpc
             - luckyMap
@@ -30007,64 +29972,29 @@ components:
                 - world
                 - droppedAt
               additionalProperties: false
-            doubleHit:
+            richestFight:
               nullable: true
               type: object
               properties:
-                seconds:
+                legends:
                   type: integer
                   minimum: 0
                   maximum: 9007199254740991
-                first:
-                  type: object
-                  properties:
-                    itemName:
-                      type: string
-                    itemIcon:
-                      type: string
-                    npcName:
-                      nullable: true
-                      type: string
-                    world:
-                      type: string
-                    droppedAt:
-                      type: string
-                      format: date-time
-                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-                  required:
-                    - itemName
-                    - itemIcon
-                    - npcName
-                    - world
-                    - droppedAt
-                  additionalProperties: false
-                second:
-                  type: object
-                  properties:
-                    itemName:
-                      type: string
-                    itemIcon:
-                      type: string
-                    npcName:
-                      nullable: true
-                      type: string
-                    world:
-                      type: string
-                    droppedAt:
-                      type: string
-                      format: date-time
-                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-                  required:
-                    - itemName
-                    - itemIcon
-                    - npcName
-                    - world
-                    - droppedAt
-                  additionalProperties: false
+                npcName:
+                  nullable: true
+                  type: string
+                npcIcon:
+                  nullable: true
+                  type: string
+                droppedAt:
+                  type: string
+                  format: date-time
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
               required:
-                - seconds
-                - first
-                - second
+                - legends
+                - npcName
+                - npcIcon
+                - droppedAt
               additionalProperties: false
             longestDrought:
               nullable: true
@@ -30272,7 +30202,7 @@ components:
             - luckyHour
             - firstLegend
             - lastLegend
-            - doubleHit
+            - richestFight
             - longestDrought
             - luckyNpc
             - luckyMap

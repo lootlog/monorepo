@@ -294,7 +294,7 @@
     transparent 82%
   );
   filter: blur(26px);
-  animation: wrapped-drift 11s ease-in-out infinite alternate;
+  animation: wrapped-drift 5s ease-in-out infinite alternate;
 }
 
 .wrapped .backdrop i:nth-child(2)::before {
@@ -305,12 +305,12 @@
     var(--b3) 56%,
     transparent 82%
   );
-  animation-duration: 14s;
+  animation-duration: 6.2s;
   animation-direction: alternate-reverse;
 }
 
 .wrapped .backdrop i:nth-child(3)::before {
-  animation-duration: 17s;
+  animation-duration: 7.4s;
 }
 
 .wrapped .backdrop i:nth-child(3) {
@@ -418,19 +418,19 @@
 
 @keyframes wrapped-drift {
   from {
-    transform: translate(-10%, -12%) rotate(-9deg) scale(1, 0.94);
+    transform: translate(-16%, -20%) rotate(-14deg) scale(0.96, 0.88);
   }
 
   35% {
-    transform: translate(7%, -2%) rotate(4deg) scale(1.14, 1.08);
+    transform: translate(10%, -4%) rotate(6deg) scale(1.2, 1.12);
   }
 
   70% {
-    transform: translate(-3%, 12%) rotate(11deg) scale(0.96, 1.16);
+    transform: translate(-5%, 20%) rotate(16deg) scale(0.94, 1.26);
   }
 
   to {
-    transform: translate(10%, 4%) rotate(-4deg) scale(1.1, 1);
+    transform: translate(16%, 6%) rotate(-7deg) scale(1.16, 1);
   }
 }
 

@@ -21,7 +21,7 @@ const emptyYear: WrappedStats = {
     luckyHour: null,
     firstLegend: null,
     lastLegend: null,
-    doubleHit: null,
+    richestFight: null,
     longestDrought: null,
     luckyNpc: null,
     luckyMap: null,
@@ -193,16 +193,20 @@ describe("buildWrappedScreens", () => {
 });
 
 describe("the luck rows", () => {
-  const firstRowLabel = (seconds: number) =>
-    luckRows(
-      { ...emptyYear.loots, doubleHit: { seconds } },
+  it("opens with the fight that dropped the most legends", () => {
+    const [row] = luckRows(
+      {
+        ...emptyYear.loots,
+        richestFight: { legends: 5, npcName: "Renegat Baulus" },
+      },
       i18n.t,
       "wrapped.story.luck.firstLegend",
-    )[0]?.label;
+    );
 
-  it("calls two legends a double hit only within the hour", () => {
-    expect(firstRowLabel(3600)).toBe(i18n.t("wrapped.story.luck.doubleHit"));
-    expect(firstRowLabel(3601)).toBeUndefined();
+    expect([row?.label, row?.value]).toEqual([
+      "Rekord jednej walki, Renegat Baulus",
+      "5 legend",
+    ]);
   });
 });
 

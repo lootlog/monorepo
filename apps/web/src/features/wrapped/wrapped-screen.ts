@@ -1,7 +1,6 @@
 import { formatWrappedCount } from "@lootlog/schema/wrapped-headline";
 import { compact, orderBy } from "es-toolkit";
 import type { TFunction } from "i18next";
-import { formatDuration } from "@/utils/date/format-duration";
 import {
   formatDayMonth,
   formatHourSpan,
@@ -143,7 +142,7 @@ type LuckLoots = {
   luckyNpc: { name: string } | null;
   bestMonth: { month: number } | null;
   luckyMap: { name: string } | null;
-  doubleHit?: { seconds: number } | null;
+  richestFight?: { legends: number; npcName: string | null } | null;
   luckyHour?: { hour: number } | null;
   luckyWeekday?: { weekday: number } | null;
 };
@@ -240,8 +239,6 @@ export const bestDayUnit = (day: BestDay, t: TFunction) =>
     loots: bestDayLoots(day, t),
   });
 
-const MAX_DOUBLE_HIT_SECONDS = 60 * 60;
-
 export const luckRows = (
   loots: LuckLoots,
   t: TFunction,
@@ -250,18 +247,15 @@ export const luckRows = (
     | "wrapped.story.luck.firstCaughtLegend",
 ): WrappedListRow[] =>
   compact([
-    loots.doubleHit &&
-      loots.doubleHit.seconds <= MAX_DOUBLE_HIT_SECONDS && {
-        label: t(
-          loots.doubleHit.seconds === 0
-            ? "wrapped.story.luck.doubleHitSameFight"
-            : "wrapped.story.luck.doubleHit",
-        ),
-        value:
-          loots.doubleHit.seconds === 0
-            ? t("wrapped.story.luck.sameFight")
-            : formatDuration(loots.doubleHit.seconds, "human"),
-      },
+    loots.richestFight && {
+      label: t("wrapped.story.luck.richestFight", {
+        context: loots.richestFight.npcName === null ? "unnamed" : undefined,
+        npc: loots.richestFight.npcName,
+      }),
+      value: t("wrapped.story.luck.richestFightLegends", {
+        count: loots.richestFight.legends,
+      }),
+    },
     loots.firstLegend && {
       label: t(firstLegendLabel, {
         date: formatDayMonth(localDateOfInstant(loots.firstLegend.droppedAt)),

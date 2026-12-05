@@ -1,4 +1,4 @@
-import { countBy, groupBy, sumBy } from "es-toolkit";
+import { countBy, groupBy, maxBy, sumBy } from "es-toolkit";
 import type { GameVersion } from "@lootlog/schema/game-version";
 import { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { comparePolish } from "@lootlog/domain/locale";
@@ -257,7 +257,11 @@ export const summarizeLegends = (
       : [];
   });
 
-  const shortest = gaps.toSorted((left, right) => left.ms - right.ms).at(0);
+  const richestFight = maxBy(
+    Object.values(groupBy(legends, (legend) => legend.lootId)),
+    (fight) => fight.length,
+  );
+
   const longest = gaps.toSorted((left, right) => right.ms - left.ms).at(0);
 
   const takenByOthers = legends.filter(
@@ -290,13 +294,15 @@ export const summarizeLegends = (
     legends: legends.length,
     firstLegend: first ? toLegendDrop(first) : null,
     lastLegend: last ? toLegendDrop(last) : null,
-    doubleHit: shortest
-      ? {
-          seconds: Math.round(shortest.ms / 1000),
-          first: toLegendDrop(shortest.first),
-          second: toLegendDrop(shortest.second),
-        }
-      : null,
+    richestFight:
+      richestFight?.[0] && richestFight.length >= 2
+        ? {
+            legends: richestFight.length,
+            npcName: richestFight[0].npcName,
+            npcIcon: richestFight[0].npcIcon,
+            droppedAt: richestFight[0].droppedAt,
+          }
+        : null,
     longestDrought:
       longest && longest.ms >= DAY_MS
         ? {

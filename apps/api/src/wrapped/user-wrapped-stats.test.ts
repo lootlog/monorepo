@@ -78,7 +78,32 @@ describe("summarizeLegends", () => {
     expect(summary.topTaker).toEqual({ name: "Verix", legends: 3 });
   });
 
-  it("finds the shortest and longest gap whatever order the rows arrive in", () => {
+  it("names the fight that dropped the most legends and none when every legend fell alone", () => {
+    const fromFight = (lootId: number, npcName: string) =>
+      legend({ lootId, npcName });
+
+    expect(
+      summarizeLegends(
+        [
+          fromFight(1, "Lowca"),
+          fromFight(2, "Tytan"),
+          fromFight(2, "Tytan"),
+          fromFight(2, "Tytan"),
+          fromFight(3, "Lowca"),
+          fromFight(3, "Lowca"),
+        ],
+        new Set(),
+      ).richestFight,
+    ).toMatchObject({ legends: 3, npcName: "Tytan" });
+    expect(
+      summarizeLegends(
+        [fromFight(1, "Lowca"), fromFight(2, "Tytan")],
+        new Set(),
+      ).richestFight,
+    ).toBeNull();
+  });
+
+  it("finds the longest gap whatever order the rows arrive in", () => {
     const summary = summarizeLegends(
       [
         legend({ droppedAt: "2026-03-20T10:00:00.000Z", itemName: "C" }),
@@ -90,7 +115,6 @@ describe("summarizeLegends", () => {
 
     expect(summary.firstLegend?.itemName).toBe("A");
     expect(summary.lastLegend?.itemName).toBe("C");
-    expect(summary.doubleHit?.seconds).toBe(660);
     expect(summary.longestDrought).toEqual({
       days: 18,
       from: "2026-03-01",

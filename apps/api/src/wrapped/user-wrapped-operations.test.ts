@@ -93,7 +93,7 @@ describe("toPublicWrapped", () => {
         luckyHour: null,
         firstLegend: drop,
         lastLegend: drop,
-        doubleHit: null,
+        richestFight: null,
         longestDrought: null,
         luckyNpc: null,
         luckyMap: null,
