@@ -1,3 +1,4 @@
+import { useUserFeature } from "@/hooks/api/user/use-user-feature";
 import { useSidebar } from "@lootlog/ui/components/sidebar";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
@@ -37,7 +38,13 @@ export const GuildsSidebarNav: FC<GuildsSidebarNavProps> = ({
   const { setOpenMobile } = useSidebar();
   const { t } = useTranslation();
   const matches = useMatches();
-  const navigation = resolveAppNavigation({ matches, accessPolicy });
+  const isWrappedAvailable = useUserFeature("wrapped") ?? false;
+
+  const navigation = resolveAppNavigation({
+    matches,
+    accessPolicy,
+    isWrappedAvailable,
+  });
 
   const eventsNavigationItem = navigation.sidebarItems.find(
     ({ id }) => id === "organization-events",
@@ -75,6 +82,7 @@ export const GuildsSidebarNav: FC<GuildsSidebarNavProps> = ({
       label: item.label,
       path: item.href,
       group: item.group,
+      isHighlighted: item.id === "organization-wrapped",
       badge: hasActiveCount
         ? { content: activeCount, variant: "default" }
         : undefined,

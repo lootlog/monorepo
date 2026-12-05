@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import {
   AppSidebar,
   COMPACT_SIDEBAR_WIDTH,
@@ -13,10 +13,9 @@ import { SidebarProvider } from "@lootlog/ui/components/sidebar";
 import { Outlet, useMatches } from "@tanstack/react-router";
 import { usePresentedPathname } from "@/lib/router/use-presented-location";
 import { GlobalModals } from "@/components/common/global-modals";
-import { SupportAnnouncement } from "@/components/common/support-announcement";
 import { getRouteErrorStatus } from "@/lib/router/route-errors";
 
-export const AppLayout = () => {
+export const AppLayout = ({ announcement }: { announcement: ReactNode }) => {
   const pathname = usePresentedPathname();
 
   const guildRouteMatch = useMatches({
@@ -68,7 +67,7 @@ export const AppLayout = () => {
       className="flex min-h-dvh w-full flex-col bg-background text-foreground md:h-dvh md:overflow-hidden"
       data-design-system="signal-v2"
     >
-      <SupportAnnouncement />
+      {announcement}
       <SidebarProvider
         open
         keyboardShortcut={false}

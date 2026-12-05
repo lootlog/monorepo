@@ -1,4 +1,5 @@
-import { useId, type ReactNode } from "react";
+import { useId, type ReactElement, type ReactNode } from "react";
+import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 import { Button } from "@lootlog/ui/components/button";
 import { X } from "lucide-react";
@@ -6,12 +7,15 @@ import { useLocalStorage } from "usehooks-ts";
 
 type AnnouncementBarProps = {
   dismissedStorageKey: string;
-  icon: ReactNode;
+  icon?: ReactNode;
   title: string;
   description: string;
   actionLabel: string;
-  href: string;
+  link: ReactElement;
+  opensNewTab?: boolean;
   dismissLabel: string;
+  className?: string;
+  backdrop?: ReactNode;
 };
 
 export const AnnouncementBar = ({
@@ -20,8 +24,11 @@ export const AnnouncementBar = ({
   title,
   description,
   actionLabel,
-  href,
+  link,
+  opensNewTab = false,
   dismissLabel,
+  className,
+  backdrop,
 }: AnnouncementBarProps) => {
   const [isDismissed, setIsDismissed] = useLocalStorage(
     dismissedStorageKey,
@@ -42,44 +49,58 @@ export const AnnouncementBar = ({
   return (
     <section
       aria-labelledby={titleId}
-      className="shrink-0 border-b border-border bg-card text-card-foreground"
+      className={cn(
+        "relative isolate shrink-0 overflow-hidden border-b border-border bg-card text-card-foreground",
+        className,
+      )}
     >
-      <div className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center px-3 py-2.5 text-sm lg:grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:px-4">
-        <div
-          aria-hidden="true"
-          className="mr-3 flex size-8 items-center justify-center rounded-full bg-accent text-primary"
-        >
-          {icon}
-        </div>
+      {backdrop}
+      <div className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center px-3 py-2.5 text-sm lg:grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] sm:px-4">
+        {icon ? (
+          <div
+            aria-hidden="true"
+            className="mr-3 flex size-8 items-center justify-center rounded-full bg-accent text-primary"
+          >
+            {icon}
+          </div>
+        ) : (
+          <span aria-hidden="true" />
+        )}
         <span
           id={titleId}
-          className="min-w-0 truncate font-semibold whitespace-nowrap"
+          data-slot="announcement-title"
+          className="col-span-2 col-start-2 row-start-1 min-w-0 truncate pr-8 font-semibold whitespace-nowrap lg:col-span-1 lg:pr-0"
         >
           {title}
         </span>
-        <span className="col-span-2 col-start-2 row-start-2 mt-1 text-pretty text-muted-foreground lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:mt-0 lg:ml-2 lg:truncate">
+        <span
+          data-slot="announcement-description"
+          className="col-start-2 row-start-2 mt-1 text-pretty text-muted-foreground lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:mt-0 lg:ml-2 lg:truncate"
+        >
           {description}
         </span>
-        <div className="col-start-3 row-start-1 ml-4 flex items-center gap-2 lg:col-start-4">
-          <Button
-            size="sm"
-            nativeButton={false}
-            render={<a href={href} target="_blank" rel="noopener noreferrer" />}
-            onClick={handleDismiss}
-          >
-            {actionLabel}
+        <Button
+          size="sm"
+          nativeButton={false}
+          render={link}
+          data-slot="announcement-action"
+          className="col-start-3 row-start-2 mt-1 ml-4 justify-self-end lg:col-start-4 lg:row-start-1 lg:mt-0"
+          onClick={handleDismiss}
+        >
+          {actionLabel}
+          {opensNewTab && (
             <span className="sr-only">{t("ui.externalLink.newTab")}</span>
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={dismissLabel}
-            className="-mr-2 text-muted-foreground hover:text-foreground"
-            onClick={handleDismiss}
-          >
-            <X aria-hidden="true" className="size-4" />
-          </Button>
-        </div>
+          )}
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={dismissLabel}
+          className="col-start-3 row-start-1 -mr-2 justify-self-end text-muted-foreground hover:text-foreground lg:col-start-5 lg:ml-2"
+          onClick={handleDismiss}
+        >
+          <X aria-hidden="true" className="size-4" />
+        </Button>
       </div>
     </section>
   );

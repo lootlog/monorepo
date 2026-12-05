@@ -8,6 +8,7 @@ import { AuthenticationGuard } from "@/components/auth/authentication-guard";
 import { AppLayout } from "@/components/layout/app-layout";
 import { GatewayProvider } from "@/contexts/gateway-provider";
 import { HeroSightingsSocketSubscription } from "@/features/guild/hero-sightings/hero-sightings-socket-subscription";
+import { AppAnnouncement } from "@/features/wrapped/app-announcement";
 import { TimersSocketSubscription } from "@/features/guild/timers/timers-socket-subscription";
 import { sessionQueryOptions } from "@/hooks/auth/use-session-query";
 import { authScopesQueryOptions } from "@/hooks/api/use-auth-scopes";
@@ -35,7 +36,11 @@ function AuthenticatedLayout() {
       <GatewayProvider>
         <TimersSocketSubscription />
         <HeroSightingsSocketSubscription />
-        {isFullscreen ? <Outlet /> : <AppLayout />}
+        {isFullscreen ? (
+          <Outlet />
+        ) : (
+          <AppLayout announcement={<AppAnnouncement />} />
+        )}
       </GatewayProvider>
     </AuthenticationGuard>
   );

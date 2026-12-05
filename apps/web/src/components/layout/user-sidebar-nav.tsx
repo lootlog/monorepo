@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { useUserFeature } from "@/hooks/api/user/use-user-feature";
 import { useSession } from "@/hooks/auth/use-session";
 import { SidebarNav } from "./sidebar-nav/sidebar-nav";
 import type { MenuItem } from "./sidebar-nav/types";
@@ -12,7 +13,8 @@ export const UserSidebarNav = () => {
   const greetingSuffix = useThemeGreetingSuffix();
   const { t } = useTranslation();
   const matches = useMatches();
-  const navigation = resolveAppNavigation({ matches });
+  const isWrappedAvailable = useUserFeature("wrapped") ?? false;
+  const navigation = resolveAppNavigation({ matches, isWrappedAvailable });
 
   const menuItems: MenuItem[] = navigation.sidebarItems.map((item) => {
     const Icon = APP_NAVIGATION_ICONS[item.id];
@@ -25,6 +27,7 @@ export const UserSidebarNav = () => {
       label: item.label,
       path: item.href,
       group: item.group,
+      isHighlighted: item.id === "user-wrapped",
       badge:
         item.id === "user-battles"
           ? { content: t("layout.navigation.beta"), variant: "default" }

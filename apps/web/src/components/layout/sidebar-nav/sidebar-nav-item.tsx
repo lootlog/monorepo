@@ -22,6 +22,7 @@ export const SidebarNavItem = ({
   icon,
   label,
   badge,
+  isHighlighted,
   isCatTheme,
   size,
   onItemClick,
@@ -32,6 +33,7 @@ export const SidebarNavItem = ({
   icon: ReactNode;
   label: string;
   badge?: MenuItem["badge"];
+  isHighlighted?: boolean;
   isCatTheme: boolean;
   size?: "default" | "touch";
   onItemClick: (e: MouseEvent) => void;
@@ -54,6 +56,7 @@ export const SidebarNavItem = ({
       icon={icon}
       label={label}
       badge={badge}
+      isHighlighted={isHighlighted}
       size={size}
     >
       {isCatTheme && isHovered && !badge ? (

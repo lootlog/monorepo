@@ -334,7 +334,8 @@
       "line_many": "<b>{{kills}}</b> bić, czyli <b>{{share}}%</b> wszystkich.",
       "line_other": "<b>{{kills}}</b> bicia, czyli <b>{{share}}%</b> wszystkich.",
       "type": "Rodzaj",
-      "roast": "Zna Cię lepiej niż połowa ekipy."
+      "roast": "Zna Cię lepiej niż połowa ekipy.",
+      "roast_public": "Zna tę postać lepiej niż połowa ekipy."
     },
     "topNpcs": {
       "title": "Twoje najczęściej bite potwory",

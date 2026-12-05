@@ -13,7 +13,8 @@ export const SupportAnnouncement = () => {
       title={t("layout.supportAnnouncement.title")}
       description={t("layout.supportAnnouncement.description")}
       actionLabel={t("layout.supportAnnouncement.open")}
-      href={SUPPORT_URL}
+      link={<a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" />}
+      opensNewTab
       dismissLabel={t("layout.supportAnnouncement.dismiss")}
     />
   );

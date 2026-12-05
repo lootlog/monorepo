@@ -60,6 +60,7 @@ export type AppNavigationItemId =
   | "user-dashboard"
   | "user-statistics"
   | "user-battles"
+  | "user-wrapped"
   | "user-notifications"
   | "user-settings"
   | "organization-loots"
@@ -70,6 +71,7 @@ export type AppNavigationItemId =
   | "organization-events"
   | "organization-bingo"
   | "organization-stats"
+  | "organization-wrapped"
   | "organization-activity"
   | "organization-notifications"
   | "organization-settings";
@@ -102,6 +104,7 @@ type ResolveAppNavigationOptions = {
   currentEntityLabel?: string;
   organizationName?: string;
   accessPolicy?: AccessPolicy;
+  isWrappedAvailable?: boolean;
 };
 
 type RegistryItem = {
@@ -110,7 +113,10 @@ type RegistryItem = {
   shortLabelKey?: string;
   groupKey?: string;
   path: string;
-  visible: (accessPolicy: AccessPolicy | undefined) => boolean;
+  visible: (
+    accessPolicy: AccessPolicy | undefined,
+    isWrappedAvailable: boolean,
+  ) => boolean;
 };
 
 const alwaysVisible = () => true;
@@ -135,6 +141,12 @@ function buildUserSidebarRegistry(): RegistryItem[] {
       shortLabelKey: "layout.navigation.short.battles",
       path: ROUTES.user.battlePanel.base,
       visible: alwaysVisible,
+    },
+    {
+      id: "user-wrapped",
+      labelKey: "layout.navigation.wrapped",
+      path: ROUTES.user.wrapped,
+      visible: (_, isWrappedAvailable) => isWrappedAvailable,
     },
     {
       id: "user-notifications",
@@ -223,6 +235,14 @@ function buildOrganizationSidebarRegistry(
         accessPolicy?.allows(Capability.LOOTLOG_LOOTS_READ) ?? false,
     },
     {
+      id: "organization-wrapped",
+      labelKey: "layout.navigation.wrapped",
+      path: ROUTES.guild.wrapped(organizationId),
+      visible: (accessPolicy, isWrappedAvailable) =>
+        isWrappedAvailable &&
+        (accessPolicy?.allows(Capability.LOOTLOG_LOOTS_READ) ?? false),
+    },
+    {
       id: "organization-activity",
       labelKey: "layout.navigation.activityLogs",
       groupKey: "layout.navigation.groups.management",
@@ -251,7 +271,7 @@ export function getOrganizationLandingItemId(
   accessPolicy: AccessPolicy | undefined,
 ): AppNavigationItemId | null {
   const item = buildOrganizationSidebarRegistry(organizationId).find((entry) =>
-    entry.visible(accessPolicy),
+    entry.visible(accessPolicy, false),
   );
 
   return item?.id ?? null;
@@ -334,7 +354,8 @@ function isPathActive(pathname: string, href: string) {
 function resolveSidebarItems(
   pathname: string,
   registry: readonly RegistryItem[],
-  accessPolicy?: AccessPolicy,
+  accessPolicy: AccessPolicy | undefined,
+  isWrappedAvailable: boolean,
 ): AppNavigationSidebarItem[] {
   const matchingItems = registry.filter((item) =>
     isPathActive(pathname, item.path),
@@ -349,7 +370,7 @@ function resolveSidebarItems(
     label: t(item.labelKey),
     shortLabel: t(item.shortLabelKey ?? item.labelKey),
     group: item.groupKey && t(item.groupKey),
-    visible: item.visible(accessPolicy),
+    visible: item.visible(accessPolicy, isWrappedAvailable),
   }));
 }
 
@@ -439,7 +460,12 @@ function resolvePageNavigation(
     return resolveScopedNavigation(
       page,
       page.breadcrumbs[0]?.label,
-      resolveSidebarItems(lastMatch.pathname, buildUserSidebarRegistry()),
+      resolveSidebarItems(
+        lastMatch.pathname,
+        buildUserSidebarRegistry(),
+        undefined,
+        options.isWrappedAvailable ?? false,
+      ),
     );
   }
 
@@ -454,6 +480,7 @@ function resolvePageNavigation(
             lastMatch.pathname,
             buildOrganizationSidebarRegistry(organizationId),
             options.accessPolicy,
+            options.isWrappedAvailable ?? false,
           )
         : [],
     );

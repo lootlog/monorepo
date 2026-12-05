@@ -90,6 +90,12 @@
       "selectedCount_other": "{{count}} wybranych"
     }
   },
+  "wrappedAnnouncement": {
+    "title": "Lootlog Wrapped {{year}}",
+    "description": "Twój rok w\u00a0łupach, biciach i\u00a0legendach już czeka. Sprawdź, jaki tytuł Ci przypadł.",
+    "open": "Zobacz swój rok",
+    "dismiss": "Ukryj ogłoszenie"
+  },
   "supportAnnouncement": {
     "title": "Wesprzyj Lootloga",
     "description": "Lootlog jest darmowy i\u00a0open source. Każda kawa pomaga utrzymać serwery i\u00a0rozwijać nowe funkcje.",

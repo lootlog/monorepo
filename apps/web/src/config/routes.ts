@@ -45,6 +45,7 @@ const ROUTES = {
     timers: (guildId: string) => `/${guildId}/timers`,
     heroSightings: (guildId: string) => `/${guildId}/hero-sightings`,
     stats: (guildId: string) => `/${guildId}/stats`,
+    wrapped: (guildId: string) => `/${guildId}/wrapped`,
     statsKills: (guildId: string) => `/${guildId}/stats/kills`,
     statsLoots: (guildId: string) => `/${guildId}/stats/loots`,
     statsNpcs: (guildId: string) => `/${guildId}/stats/npcs`,

@@ -86,7 +86,7 @@ const favouriteNpcs = (
           value: upperFirst(favourite.world),
         },
       ],
-      roast: t("wrapped.story.topNpc.roast"),
+      roast: say("wrapped.story.topNpc.roast"),
     },
     kills.topNpcs.length >= MIN_LISTED_NPCS && {
       kind: "list",

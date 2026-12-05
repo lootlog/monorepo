@@ -453,3 +453,37 @@ describe("resolveAppNavigation", () => {
     expect(getOrganizationLandingItemId("org", policy())).toBeNull();
   });
 });
+
+describe("the Wrapped sidebar entries", () => {
+  const visibleWrapped = (
+    href: string,
+    options: Omit<Parameters<typeof resolveAppNavigation>[0], "matches">,
+  ) =>
+    resolveAppNavigation({ matches: matchPage(href), ...options })
+      .sidebarItems.filter(({ visible }) => visible)
+      .flatMap(({ id }) => (id.endsWith("-wrapped") ? [id] : []));
+
+  it("appear only while the feature is on, and in an Organization only to a Member who reads its loots", () => {
+    const readsLoots = policy(Capability.LOOTLOG_LOOTS_READ);
+
+    expect(visibleWrapped("/@me", { isWrappedAvailable: true })).toEqual([
+      "user-wrapped",
+    ]);
+    expect(visibleWrapped("/@me", {})).toEqual([]);
+    expect(
+      visibleWrapped("/1/timers", {
+        isWrappedAvailable: true,
+        accessPolicy: readsLoots,
+      }),
+    ).toEqual(["organization-wrapped"]);
+    expect(
+      visibleWrapped("/1/timers", {
+        isWrappedAvailable: true,
+        accessPolicy: policy(Capability.LOOTLOG_TIMERS_READ),
+      }),
+    ).toEqual([]);
+    expect(visibleWrapped("/1/timers", { accessPolicy: readsLoots })).toEqual(
+      [],
+    );
+  });
+});
