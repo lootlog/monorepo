@@ -13,10 +13,10 @@ import { useGameStore } from "@/store/game.store";
 import { useOthersStore } from "@/store/others.store";
 import { useSettingsStore } from "@/store/settings.store";
 import {
+  legacyTitleTipsOf,
   NO_TITLE_TARGETS,
-  titleLabelRenderer,
   type TitleTargets,
-} from "./wrapped-title-labels";
+} from "./legacy-title-tips";
 import { titleTipLine } from "./wrapped-title-tip";
 
 const TITLES_REFRESH_INTERVAL_MS = 5 * 60_000;
@@ -61,8 +61,8 @@ function resolveWrappedTitleTargets(
 
 export const useWrappedTitles = () => {
   const { t } = useTranslation();
-  const renderer = titleLabelRenderer();
   const canvas = rendererRuntimeAdapter.isAvailable();
+  const legacyTips = canvas ? null : legacyTitleTipsOf();
   const shown = useSettingsStore((state) => state.wrappedTitlesShown);
   const othersById = useOthersStore((state) => state.othersById);
   const heroAccountId = useGameStore((state) => state.game?.hero.accountId);
@@ -72,7 +72,7 @@ export const useWrappedTitles = () => {
   const { data: titleByAccountId = NO_ACCOUNT_TITLES } =
     useLootsControllerGetWrappedTitles({
       query: {
-        enabled: shown && renderer !== null,
+        enabled: shown && (canvas || legacyTips !== null),
         refetchInterval: (query) => refreshIntervalOf(query.state.data),
         refetchOnWindowFocus: false,
         select: titleByAccountIdOf,
@@ -111,11 +111,10 @@ export const useWrappedTitles = () => {
     return () => unsubscribe?.();
   }, [canvas, hasTitles, heroCharacterId]);
 
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keeps the labels drawn in Margonem in step with the titled players on the map
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keeps the title line of Margonem's player tooltips in step with the titled players on the map
   useEffect(() => {
-    if (!renderer) return;
     tipTargets.current = targets;
-    renderer.setTargets(targets);
+    legacyTips?.setTargets(targets);
 
     if (!canvas) return;
 
@@ -132,12 +131,12 @@ export const useWrappedTitles = () => {
 
     drawn.current = targets;
     auraRuntimeAdapter.refreshTips(changed, previous.hero !== targets.hero);
-  }, [renderer, canvas, targets]);
+  }, [legacyTips, canvas, targets]);
 
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- removes the labels from Margonem when the add-on unmounts
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- removes the title lines from Margonem's tooltips when the add-on unmounts
   useEffect(() => {
-    if (!renderer) return;
+    if (!legacyTips) return;
 
-    return () => renderer.setTargets(NO_TITLE_TARGETS);
-  }, [renderer]);
+    return () => legacyTips.setTargets(NO_TITLE_TARGETS);
+  }, [legacyTips]);
 };
