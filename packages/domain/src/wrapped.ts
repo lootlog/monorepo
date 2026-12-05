@@ -216,7 +216,7 @@ const WRAPPED_TITLE_RULES = {
     "online",
     ({ online }) => (online?.longestSessionMinutes ?? 0) >= 18 * 60,
   ],
-  resident: ["online", ({ online }) => !!online && dailyMinutes(online) >= 480],
+  resident: ["online", ({ online }) => !!online && dailyMinutes(online) >= 600],
   stickyFingers: [
     "luck",
     ({ loots }) =>
@@ -312,7 +312,7 @@ const WRAPPED_TITLE_RULES = {
   titanTerror: ["grind", (stats) => killsOfType(stats, "TITAN") >= 200],
   secondJob: [
     "online",
-    ({ online }) => !!online && dailyMinutes(online) >= 300,
+    ({ online }) => !!online && dailyMinutes(online) >= 360,
   ],
   seasonalHunter: ["grind", (stats) => killsOfType(stats, "EVENT_HERO") >= 200],
   noDayOff: ["grind", ({ kills }) => kills.longestDayStreak >= 80],
