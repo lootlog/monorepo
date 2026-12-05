@@ -148,6 +148,21 @@ describe("pickWrappedTitle", () => {
     ).toBe("wanderer");
   });
 
+  it("keeps the resident and second-job titles for ten and six hours a day", () => {
+    const daily = (hoursPerDay: number) =>
+      pickWrappedTitle({
+        ...steadyYear,
+        online: online(
+          Array.from({ length: 24 }, () => (hoursPerDay * 60 * 60) / 24),
+        ),
+      });
+
+    expect(daily(10)).toBe("resident");
+    expect(daily(9)).toBe("secondJob");
+    expect(daily(6)).toBe("secondJob");
+    expect(daily(5)).toBe("wanderer");
+  });
+
   it("does not judge the rhythm of a player with only a few recorded hours", () => {
     expect(
       pickWrappedTitle({ ...steadyYear, online: online(hours({ 23: 600 })) }),
