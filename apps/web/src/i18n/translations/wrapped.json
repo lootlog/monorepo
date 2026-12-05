@@ -48,7 +48,7 @@
     "cardStyle": "Styl karty do pobrania: {{style}}"
   },
   "gameTitle": {
-    "show": "Pokaż tytuł pod nickiem w grze",
+    "show": "Pokaż tytuł w dymku postaci w grze",
     "hide": "Ukryj tytuł w grze",
     "hint": "Twój tytuł zobaczą przy Twoich postaciach w Margonem inni gracze z Lootlogiem.",
     "failed": "Nie udało się zmienić widoczności tytułu. Spróbuj ponownie za chwilę."
@@ -429,7 +429,7 @@
       "label": "Tytuł roku",
       "lead": "Twój tytuł za {{year}}",
       "lead_public": "Tytuł za {{year}}",
-      "inGame": "Tak wygląda w grze",
+      "inGame": "Tak wygląda w dymku postaci",
       "loots": "Łupy",
       "legends": "Legendy",
       "kills": "Bicia",

@@ -5,21 +5,7 @@ const characterElement = (otherId: string | null) =>
     ? document.getElementById("hero")
     : getLegacyOtherElement(otherId);
 
-export const legacyTitleLabelRuntimeAdapter = {
-  createLabel(style: string): HTMLElement {
-    const label = document.createElement("div");
-    label.style.cssText = style;
-
-    return label;
-  },
-
-  placeLabel(otherId: string | null, label: HTMLElement): void {
-    const element = characterElement(otherId);
-
-    if (!element) label.remove();
-    else if (label.parentElement !== element) element.append(label);
-  },
-
+export const legacyTitleTipRuntimeAdapter = {
   ensureTipLine(otherId: string | null, marker: string, line: string): void {
     const element = characterElement(otherId);
     const tip = element?.getAttribute("tip");
