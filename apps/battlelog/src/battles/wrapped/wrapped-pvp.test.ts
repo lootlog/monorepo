@@ -19,6 +19,7 @@ const duel = (
   outcome: "won" | "lost" | "fled" | "draw",
   overrides: Partial<WrappedDuel> = {},
 ): WrappedDuel => ({
+  world: "tempest",
   fled: outcome === "fled",
   won: outcome === "won",
   lost: outcome === "lost",
@@ -59,6 +60,18 @@ it("counts a renamed opponent as one player under the latest name", () => {
 
   expect(summary.nemesis).toEqual({ name: "New name", losses: 2 });
   expect(summary.favouriteVictim).toEqual({ name: "Other", wins: 1 });
+});
+
+it("counts the same character id on two worlds as two players", () => {
+  const summary = summarizeWrappedPvp([
+    duel("lost", { world: "tempest", opponentName: "Here" }),
+    duel("lost", { world: "tempest", opponentName: "Here" }),
+    duel("lost", { world: "narwhals", opponentName: "There" }),
+    duel("lost", { world: "narwhals", opponentName: "There" }),
+    duel("lost", { world: "narwhals", opponentName: "There" }),
+  ]);
+
+  expect(summary.nemesis).toEqual({ name: "There", losses: 3 });
 });
 
 it("names the giant only from wins against a higher level", () => {

@@ -17,6 +17,7 @@ type DuelTotal =
   | (typeof WRAPPED_LEGENDARY_BONUSES)[number];
 
 export interface WrappedDuel {
+  readonly world: string;
   readonly fled: boolean;
   readonly won: boolean;
   readonly lost: boolean;
@@ -75,9 +76,10 @@ export const summarizeWrappedPvp = (
     )
       continue;
 
-    const known = opponents.get(duel.opponentId);
+    const opponentKey = `${duel.world}:${duel.opponentId}`;
+    const known = opponents.get(opponentKey);
 
-    opponents.set(duel.opponentId, {
+    opponents.set(opponentKey, {
       name: duel.opponentName,
       wins: (known?.wins ?? 0) + Number(duel.won),
       losses: (known?.losses ?? 0) + Number(duel.lost),

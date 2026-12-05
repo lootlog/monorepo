@@ -745,6 +745,7 @@ export const makeBattleAnalyticsRead = (
 
     return db
       .select({
+        world: battles.world,
         fled: battles.hasFlee,
         won: wonBy(user),
         lost: lostBy(user),

@@ -239,30 +239,29 @@ export const makeUserWrappedCompute = (
     );
   });
 
-  const readLoots = Effect.fnUntraced(function* (
-    lootIds: readonly number[],
-    ownAccountIds: readonly number[],
-  ) {
+  const readLoots = Effect.fnUntraced(function* ({
+    lootIds,
+    ownAccountIds,
+    ownCharacterLootIds,
+  }: ReturnType<typeof summarizeLootPresence>) {
     const selected: LootSelection = (lootId) => inIntArray(lootId, lootIds);
 
-    const [hours, legends] = yield* Effect.all(
+    const [hours, legends, teammates] = yield* Effect.all(
       [
         runLootStatsQuery(
           "wrapped.user-loot-hours",
           buildWrappedLootHoursQuery(database, selected),
         ),
         readWrappedLegends(database, selected),
+        runLootStatsQuery(
+          "wrapped.user-teammates",
+          buildUserWrappedTeammatesQuery(database, {
+            lootIds: ownCharacterLootIds,
+            ownAccountIds,
+          }),
+        ),
       ] as const,
       { concurrency: "unbounded" },
-    );
-
-    const teammates = yield* runLootStatsQuery(
-      "wrapped.user-teammates",
-      buildUserWrappedTeammatesQuery(database, {
-        lootIds,
-        legendLootIds: [...new Set(legends.map((legend) => legend.lootId))],
-        ownAccountIds,
-      }),
     );
 
     const [characters, worlds] = yield* Effect.all(
@@ -294,7 +293,7 @@ export const makeUserWrappedCompute = (
     const scopes = yield* loadUserLootScopes(database, discordId);
     const range = wrappedYearRange(year);
 
-    const { lootIds, ownAccountIds } = summarizeLootPresence(
+    const presence = summarizeLootPresence(
       scopes.some((scope) => userLootScopeAccess(scope, discordId))
         ? yield* runLootStatsQuery(
             "wrapped.user-loots",
@@ -316,8 +315,8 @@ export const makeUserWrappedCompute = (
     const [loots, killNpcs, killHours, killCharacters, pvp, online] =
       yield* Effect.all(
         [
-          lootIds.length
-            ? readLoots(lootIds, ownAccountIds)
+          presence.lootIds.length
+            ? readLoots(presence)
             : Effect.succeed({
                 hours: [],
                 legends: [],
@@ -341,6 +340,7 @@ export const makeUserWrappedCompute = (
         { concurrency: "unbounded" },
       );
 
+    const { lootIds, ownAccountIds } = presence;
     const ownAccounts = new Set(ownAccountIds);
 
     const [totals, organizationLegendRank] = yield* Effect.all(
