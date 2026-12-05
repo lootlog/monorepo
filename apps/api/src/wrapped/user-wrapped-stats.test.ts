@@ -32,12 +32,16 @@ describe("summarizeLegends", () => {
   it("counts a legend for the user only when the share or a solo fight proves it", () => {
     const summary = summarizeLegends(
       [
-        legend({ ownerAccountId: 7, ownerName: "Ja" }),
+        legend({ ownerAccountId: 7, ownerCharacterId: 7, ownerName: "Ja" }),
         legend({ solo: true }),
         legend({}),
-        legend({ ownerAccountId: 9, ownerName: "Xardaz" }),
-        legend({ ownerAccountId: 9, ownerName: "Xardaz" }),
-        legend({ ownerAccountId: 5, ownerName: "Morrigan" }),
+        legend({ ownerAccountId: 9, ownerCharacterId: 9, ownerName: "Xardaz" }),
+        legend({ ownerAccountId: 9, ownerCharacterId: 9, ownerName: "Xardaz" }),
+        legend({
+          ownerAccountId: 5,
+          ownerCharacterId: 5,
+          ownerName: "Morrigan",
+        }),
       ],
       new Set([7]),
     );
@@ -50,9 +54,24 @@ describe("summarizeLegends", () => {
   it("counts no Colossus legend as taken, because its loot is assigned before anyone can take it", () => {
     const summary = summarizeLegends(
       [
-        legend({ ownerAccountId: 9, ownerName: "Xardaz", npcType: "COLOSSUS" }),
-        legend({ ownerAccountId: 9, ownerName: "Xardaz", npcType: "COLOSSUS" }),
-        legend({ ownerAccountId: 5, ownerName: "Morrigan", npcType: "ELITE2" }),
+        legend({
+          ownerAccountId: 9,
+          ownerCharacterId: 9,
+          ownerName: "Xardaz",
+          npcType: "COLOSSUS",
+        }),
+        legend({
+          ownerAccountId: 9,
+          ownerCharacterId: 9,
+          ownerName: "Xardaz",
+          npcType: "COLOSSUS",
+        }),
+        legend({
+          ownerAccountId: 5,
+          ownerCharacterId: 5,
+          ownerName: "Morrigan",
+          npcType: "ELITE2",
+        }),
       ],
       new Set([7]),
     );
@@ -61,21 +80,21 @@ describe("summarizeLegends", () => {
     expect(summary.topTaker).toEqual({ name: "Morrigan", legends: 1 });
   });
 
-  it("names the account that took the most by the character that took most of them", () => {
+  it("names the character that took the most, even when unrelated characters share an account", () => {
     const taken = (ownerCharacterId: number, ownerName: string, day: number) =>
       legend({
-        ownerAccountId: 9,
+        ownerAccountId: 0,
         ownerCharacterId,
         ownerName,
         droppedAt: `2026-03-0${day}T12:00:00.000Z`,
       });
 
     const summary = summarizeLegends(
-      [taken(1, "Verix", 1), taken(1, "Verix", 2), taken(2, "Alt", 3)],
+      [taken(1, "Verix", 1), taken(1, "Verix", 2), taken(2, "Obcy", 3)],
       new Set([7]),
     );
 
-    expect(summary.topTaker).toEqual({ name: "Verix", legends: 3 });
+    expect(summary.topTaker).toEqual({ name: "Verix", legends: 2 });
   });
 
   it("names the fight that dropped the most legends and none when every legend fell alone", () => {
@@ -372,6 +391,9 @@ describe("summarizeLootPresence", () => {
       100, 101, 102, 103, 104, 105, 106, 107, 200,
     ]);
     expect(presence.ownAccountIds).toEqual([7]);
+    expect(presence.ownCharacterLootIds.toSorted()).toEqual([
+      100, 101, 102, 103, 104, 105, 106, 107, 108, 109,
+    ]);
   });
 
   it("counts a fight once when two of the user's accounts stood in it", () => {
@@ -397,6 +419,7 @@ describe("summarizeLootPresence", () => {
     expect(summarizeLootPresence(loots(7, 100, 0, 3))).toEqual({
       lootIds: [],
       ownAccountIds: [],
+      ownCharacterLootIds: [],
     });
   });
 });

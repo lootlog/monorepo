@@ -9,18 +9,15 @@ import { buildLegendItemNamesQuery } from "./wrapped-legends-query.js";
 import {
   mainLegendLanguage,
   namedInLanguage,
-  withCurrentOwnerNames,
 } from "./wrapped-legends-stats.js";
 
 export const readWrappedLegends = Effect.fnUntraced(function* (
   database: WrappedDatabase,
   selected: LootSelection,
 ) {
-  const legends = withCurrentOwnerNames(
-    yield* runLootStatsQuery(
-      "wrapped.legends",
-      buildWrappedLegendsQuery(database, selected),
-    ),
+  const legends = yield* runLootStatsQuery(
+    "wrapped.legends",
+    buildWrappedLegendsQuery(database, selected),
   );
 
   const language = mainLegendLanguage(legends);

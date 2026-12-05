@@ -38,7 +38,7 @@ import { lootRarityCondition } from "#src/loots/loot-record-facts";
 import { inIntArray } from "#src/shared/sql-array";
 import {
   bucketsInYear,
-  currentCharacterName,
+  latestCharacterName,
   sumOfKills,
   type LootSelection,
   type WrappedDatabase,
@@ -118,7 +118,9 @@ export const buildWrappedPartiesQuery = (
     .select({
       lootId: lootPlayer.lootId,
       accountId: player.accountId,
-      name: player.name,
+      world: player.world,
+      characterId: player.characterId,
+      name: latestCharacterName(player),
     })
     .from(lootPlayer)
     .innerJoin(player, eq(player.id, lootPlayer.playerSnapshotId))
@@ -131,33 +133,36 @@ export const buildWrappedSocialiteQuery = (
   const mate = alias(lootPlayer, "mate");
   const matePlayer = alias(player, "mate_player");
 
-  const appearances = database.$with("appearances").as(
+  const socialites = database.$with("socialites").as(
     database
       .select({
-        lootId: lootPlayer.lootId,
-        accountId: player.accountId,
-        name: currentCharacterName.as("current_name"),
+        world: player.world,
+        characterId: player.characterId,
+        accountId: sql<number>`max(${player.accountId})`.as("account_id"),
+        teammates: countDistinct(matePlayer.characterId).as("teammates"),
       })
       .from(lootPlayer)
       .innerJoin(player, eq(player.id, lootPlayer.playerSnapshotId))
-      .where(selected(lootPlayer.lootId)),
+      .innerJoin(mate, eq(mate.lootId, lootPlayer.lootId))
+      .innerJoin(matePlayer, eq(matePlayer.id, mate.playerSnapshotId))
+      .where(
+        and(
+          selected(lootPlayer.lootId),
+          ne(matePlayer.characterId, player.characterId),
+        ),
+      )
+      .groupBy(player.world, player.characterId)
+      .orderBy(desc(countDistinct(matePlayer.characterId)))
+      .limit(1),
   );
 
-  const teammates = countDistinct(matePlayer.accountId);
-
   return database
-    .with(appearances)
+    .with(socialites)
     .select({
-      name: sql<string>`mode() within group (order by ${appearances.name})`,
-      teammates,
+      name: latestCharacterName(socialites),
+      teammates: socialites.teammates,
     })
-    .from(appearances)
-    .innerJoin(mate, eq(mate.lootId, appearances.lootId))
-    .innerJoin(matePlayer, eq(matePlayer.id, mate.playerSnapshotId))
-    .where(ne(matePlayer.accountId, appearances.accountId))
-    .groupBy(appearances.accountId)
-    .orderBy(desc(teammates))
-    .limit(1);
+    .from(socialites);
 };
 
 export const buildGuildWrappedKillQueries = (

@@ -5,7 +5,6 @@ import {
   namedInLanguage,
   pickRarestLegends,
   rankByLegends,
-  withCurrentOwnerNames,
 } from "./wrapped-legends-stats.js";
 
 const legend = (
@@ -30,24 +29,6 @@ const legend = (
   ownerCharacterId: null,
   ownerName: "Ja",
   solo: false,
-});
-
-describe("withCurrentOwnerNames", () => {
-  it("shows a renamed character under its newest name on every legend it caught", () => {
-    const caughtBy = (droppedAt: string, ownerName: string) => ({
-      ...legend(1, 100, droppedAt),
-      ownerCharacterId: 4,
-      ownerName,
-    });
-
-    expect(
-      withCurrentOwnerNames([
-        caughtBy("2026-09-01T10:00:00.000Z", "Nowy nick"),
-        caughtBy("2026-02-01T10:00:00.000Z", "Stary nick"),
-        { ...legend(2, 100, "2026-10-01T10:00:00.000Z"), world: "luvia" },
-      ]).map(({ ownerName }) => ownerName),
-    ).toEqual(["Nowy nick", "Nowy nick", "Ja"]);
-  });
 });
 
 describe("pickRarestLegends", () => {

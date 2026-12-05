@@ -18,7 +18,7 @@ import {
   type SQL,
   type SQLWrapper,
 } from "drizzle-orm";
-import { QueryBuilder, type AnyPgColumn } from "drizzle-orm/pg-core";
+import { alias, QueryBuilder, type AnyPgColumn } from "drizzle-orm/pg-core";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   userCharacterKillBucketTable as characterBucket,
@@ -128,7 +128,7 @@ export const buildWrappedLegendsQuery = (
 
   const ownerKey = sql`(select share.key from jsonb_each(${loot.lootShare}) as share(key, value) where jsonb_typeof(share.value) = 'array' and jsonb_exists(share.value, ${legendItems.hid}) limit 1)`;
 
-  const ownerField = <T>(column: AnyPgColumn) =>
+  const ownerField = <T>(column: AnyPgColumn | SQL) =>
     sql<T | null>`(${new QueryBuilder()
       .select({ value: column })
       .from(lootPlayer)
@@ -157,7 +157,7 @@ export const buildWrappedLegendsQuery = (
       npcType: rankedNpcs.type,
       ownerAccountId: ownerField<number>(player.accountId),
       ownerCharacterId: ownerField<number>(player.characterId),
-      ownerName: ownerField<string>(player.name),
+      ownerName: ownerField<string>(latestCharacterName(player)),
       solo: sql<boolean>`(${new QueryBuilder()
         .select({ players: count() })
         .from(lootPlayer)
@@ -171,53 +171,100 @@ export const buildWrappedLegendsQuery = (
     );
 };
 
-export const currentCharacterName = sql<string>`first_value(${player.name}) over (partition by ${player.world}, ${player.characterId} order by ${lootPlayer.lootId} desc)`;
+const newestSnapshot = alias(player, "newest_snapshot");
+
+export const latestCharacterName = (character: {
+  world: SQLWrapper;
+  accountId: SQLWrapper;
+  characterId: SQLWrapper;
+}) =>
+  sql<string>`(${new QueryBuilder()
+    .select({ name: newestSnapshot.name })
+    .from(newestSnapshot)
+    .where(
+      and(
+        eq(newestSnapshot.world, character.world),
+        eq(newestSnapshot.accountId, character.accountId),
+        eq(newestSnapshot.characterId, character.characterId),
+      ),
+    )
+    .orderBy(desc(newestSnapshot.id))
+    .limit(1)})`;
 
 export const buildUserWrappedTeammatesQuery = (
   database: WrappedDatabase,
   options: {
     lootIds: readonly number[];
-    legendLootIds: readonly number[];
     ownAccountIds: readonly number[];
   },
 ) => {
-  const appearances = database.$with("appearances").as(
+  const ownSlot = alias(lootPlayer, "own_slot");
+  const ownPlayer = alias(player, "own_player");
+
+  const latest = <T>(column: SQLWrapper) =>
+    sql<T>`(array_agg(${column} order by ${lootPlayer.lootId} desc) filter (where ${column} is not null))[1]`;
+
+  const legendLoots = database.$with("legend_loots").as(
+    database
+      .selectDistinct({ lootId: lootItem.lootId })
+      .from(lootItem)
+      .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
+      .where(and(inIntArray(lootItem.lootId, options.lootIds), legend)),
+  );
+
+  const pairs = database.$with("pairs").as(
     database
       .select({
-        lootId: lootPlayer.lootId,
-        accountId: player.accountId,
-        name: currentCharacterName.as("current_name"),
-        prof: player.prof,
-        icon: player.icon,
+        world: player.world,
+        characterId: player.characterId,
+        ownCharacterId: sql<number>`${ownPlayer.characterId}`.as(
+          "own_character_id",
+        ),
+        accountId: sql<number>`max(${player.accountId})`.as("account_id"),
+        profession: latest<string | null>(player.prof).as("profession"),
+        icon: latest<string | null>(player.icon).as("icon"),
+        loots: countDistinct(lootPlayer.lootId).as("loots"),
+        legends: countDistinct(legendLoots.lootId).as("legends"),
       })
       .from(lootPlayer)
       .innerJoin(player, eq(player.id, lootPlayer.playerSnapshotId))
+      .innerJoin(ownSlot, eq(ownSlot.lootId, lootPlayer.lootId))
+      .innerJoin(ownPlayer, eq(ownPlayer.id, ownSlot.playerSnapshotId))
+      .leftJoin(legendLoots, eq(legendLoots.lootId, lootPlayer.lootId))
       .where(
         and(
           inIntArray(lootPlayer.lootId, options.lootIds),
           notInArray(player.accountId, [...options.ownAccountIds]),
+          inIntArray(ownPlayer.accountId, options.ownAccountIds),
         ),
-      ),
+      )
+      .groupBy(player.world, player.characterId, ownPlayer.characterId),
   );
 
-  return database
-    .with(appearances)
-    .select({
-      name: sql<string>`mode() within group (order by ${appearances.name})`,
-      profession: sql<
-        string | null
-      >`mode() within group (order by ${appearances.prof})`,
-      icon: sql<
-        string | null
-      >`(array_agg(${appearances.icon} order by ${appearances.lootId} desc) filter (where ${appearances.icon} is not null))[1]`,
-      loots: countDistinct(appearances.lootId),
-      legends:
-        sql<number>`count(distinct ${appearances.lootId}) filter (where ${inIntArray(appearances.lootId, options.legendLootIds)})`.mapWith(
-          Number,
+  const teammates = database
+    .$with("teammates")
+    .as(
+      database
+        .selectDistinctOn([pairs.world, pairs.characterId])
+        .from(pairs)
+        .orderBy(
+          pairs.world,
+          pairs.characterId,
+          desc(pairs.loots),
+          desc(pairs.legends),
         ),
+    );
+
+  return database
+    .with(legendLoots, pairs, teammates)
+    .select({
+      name: latestCharacterName(teammates),
+      profession: teammates.profession,
+      icon: teammates.icon,
+      loots: teammates.loots,
+      legends: teammates.legends,
     })
-    .from(appearances)
-    .groupBy(appearances.accountId);
+    .from(teammates);
 };
 
 export const buildWrappedLootWorldsQuery = (

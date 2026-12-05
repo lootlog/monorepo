@@ -183,7 +183,7 @@ const toLegendDrop = (legend: LegendRow) => ({
   droppedAt: legend.droppedAt,
 });
 
-export const mostCommon = <T>(rows: readonly T[], key: (row: T) => string) =>
+const mostCommon = <T>(rows: readonly T[], key: (row: T) => string) =>
   Object.values(groupBy(rows, key))
     .toSorted((left, right) => right.length - left.length)
     .at(0);
@@ -268,15 +268,24 @@ export const summarizeLootPresence = (rows: readonly LootPresenceRow[]) => {
     ({ loots, submitted }) => submitted / loots > OWN_ACCOUNT_SUBMITTED_SHARE,
   );
 
+  const ownAccountIds = (owned.length ? owned : played.slice(0, 1)).map(
+    ({ accountId }) => accountId,
+  );
+
   return {
     lootIds: [
       ...new Set(
         rows.flatMap(({ lootId, submitted }) => (submitted ? [lootId] : [])),
       ),
     ],
-    ownAccountIds: (owned.length ? owned : played.slice(0, 1)).map(
-      ({ accountId }) => accountId,
-    ),
+    ownAccountIds,
+    ownCharacterLootIds: [
+      ...new Set(
+        rows.flatMap(({ lootId, accountId }) =>
+          ownAccountIds.includes(accountId) ? [lootId] : [],
+        ),
+      ),
+    ],
   };
 };
 
@@ -344,17 +353,15 @@ export const summarizeLegends = (
     everywhere.maps,
   );
 
-  const topTaker = mostCommon(takenByOthers, (legend) =>
-    String(legend.ownerAccountId),
+  const topTaker = mostCommon(
+    takenByOthers,
+    (legend) => `${legend.world}:${legend.ownerCharacterId}`,
   );
 
   const [first] = legends;
   const last = legends.at(-1);
 
-  const takerName = mostCommon(
-    topTaker ?? [],
-    (legend) => `${legend.world}:${legend.ownerCharacterId}`,
-  )?.at(-1)?.ownerName;
+  const takerName = topTaker?.at(-1)?.ownerName;
 
   return {
     legends: legends.length,

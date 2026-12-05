@@ -8,7 +8,7 @@ import type { LegendRow } from "./user-wrapped-stats.js";
 
 const legend = (
   lootId: number,
-  ownerAccountId: number | null,
+  ownerCharacterId: number | null,
   solo = false,
 ): LegendRow => ({
   lootId,
@@ -22,17 +22,19 @@ const legend = (
   npcName: "Renegat",
   npcIcon: null,
   npcType: null,
-  ownerAccountId,
-  ownerCharacterId: null,
+  ownerAccountId: ownerCharacterId === null ? null : 0,
+  ownerCharacterId,
   ownerName: null,
   solo,
 });
 
-const party = (lootId: number, ...accountIds: number[]): PartyRow[] =>
-  accountIds.map((accountId) => ({
+const party = (lootId: number, ...characterIds: number[]): PartyRow[] =>
+  characterIds.map((characterId) => ({
     lootId,
-    accountId,
-    name: `Gracz ${accountId}`,
+    accountId: 0,
+    world: "tempest",
+    characterId,
+    name: `Gracz ${characterId}`,
   }));
 
 describe("summarizeLegendAwards", () => {
@@ -48,6 +50,27 @@ describe("summarizeLegendAwards", () => {
       legends: 2,
     });
     expect(awards.unluckiest).toBeNull();
+  });
+
+  it("tells characters apart by world, not by a shared account or id", () => {
+    const elsewhere = (lootId: number, characterId: number): PartyRow => ({
+      lootId,
+      accountId: 0,
+      world: "narwhals",
+      characterId,
+      name: `Obcy ${characterId}`,
+    });
+
+    const awards = summarizeLegendAwards(
+      [legend(1, 7), legend(2, 7), legend(3, null)],
+      [...party(1, 7, 8), ...party(2, 7, 8), elsewhere(3, 7), elsewhere(3, 9)],
+    );
+
+    expect(awards.bestDuo).toEqual({
+      names: ["Gracz 7", "Gracz 8"],
+      legends: 2,
+    });
+    expect(awards.luckiest).toEqual({ name: "Gracz 7", legends: 2 });
   });
 
   it("names the lowest catch rate, not the busiest player, as unluckiest", () => {

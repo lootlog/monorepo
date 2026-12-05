@@ -3,7 +3,6 @@ import type { GuildWrappedPayload } from "#src/contracts/loots/wrapped-schemas";
 import {
   couldBeTaken,
   killsByMonth,
-  mostCommon,
   type LegendRow,
 } from "./user-wrapped-stats.js";
 
@@ -14,6 +13,8 @@ const MIN_LEGENDS_FOR_BAD_LUCK = 10;
 export type PartyRow = {
   readonly lootId: number;
   readonly accountId: number;
+  readonly world: string;
+  readonly characterId: number;
   readonly name: string;
 };
 
@@ -29,6 +30,11 @@ const top = <T>(rows: readonly T[], score: (row: T) => number) =>
     .toSorted((left, right) => score(right) - score(left))
     .at(0);
 
+const characterKey = (world: string, characterId: number) =>
+  `${world}:${characterId}`;
+
+const characterOf = (row: PartyRow) => characterKey(row.world, row.characterId);
+
 export const summarizeLegendAwards = (
   legends: readonly LegendRow[],
   parties: readonly PartyRow[],
@@ -38,44 +44,33 @@ export const summarizeLegendAwards = (
 > => {
   const partyOf = groupBy(parties, (row) => row.lootId);
 
-  const names = new Map(
-    Object.values(groupBy(parties, (row) => row.accountId)).flatMap((rows) => {
-      const [first] = rows;
-
-      return first
-        ? [
-            [
-              first.accountId,
-              mostCommon(rows, (row) => row.name)?.[0]?.name ?? first.name,
-            ] as const,
-          ]
-        : [];
-    }),
-  );
+  const names = new Map(parties.map((row) => [characterOf(row), row.name]));
 
   const drops = legends.map((legend) => {
     const party = partyOf[legend.lootId] ?? [];
+    const [soloFighter] = party;
 
     return {
-      party,
+      characters: new Set(party.map(characterOf)),
       couldBeTaken: couldBeTaken(legend),
       owner:
-        legend.ownerAccountId ??
-        (legend.solo ? (party[0]?.accountId ?? null) : null),
+        legend.ownerCharacterId === null
+          ? legend.solo && soloFighter
+            ? characterOf(soloFighter)
+            : null
+          : characterKey(legend.world, legend.ownerCharacterId),
     };
   });
 
-  const accounts = [...names.keys()].map((accountId) => {
-    const attended = drops.filter((drop) =>
-      drop.party.some((member) => member.accountId === accountId),
-    );
+  const accounts = [...names.keys()].map((character) => {
+    const attended = drops.filter((drop) => drop.characters.has(character));
 
     return {
-      name: names.get(accountId) ?? "",
-      caught: attended.filter((drop) => drop.owner === accountId).length,
+      name: names.get(character) ?? "",
+      caught: attended.filter((drop) => drop.owner === character).length,
       missed: attended.filter(
         (drop) =>
-          drop.couldBeTaken && drop.owner !== null && drop.owner !== accountId,
+          drop.couldBeTaken && drop.owner !== null && drop.owner !== character,
       ).length,
     };
   });
@@ -96,15 +91,13 @@ export const summarizeLegendAwards = (
   const lootsOfPair = Object.values(
     groupBy(
       Object.values(partyOf).flatMap((party) => {
-        const members = [
-          ...new Set(party.map((member) => member.accountId)),
-        ].toSorted((left, right) => left - right);
+        const members = [...new Set(party.map(characterOf))].toSorted();
 
         return members.flatMap((first, index) =>
           members.slice(index + 1).map((second) => ({ first, second })),
         );
       }),
-      (pair) => `${pair.first}:${pair.second}`,
+      (pair) => `${pair.first}|${pair.second}`,
     ),
   );
 
