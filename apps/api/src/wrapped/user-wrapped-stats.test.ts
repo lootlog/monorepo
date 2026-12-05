@@ -61,6 +61,23 @@ describe("summarizeLegends", () => {
     expect(summary.topTaker).toEqual({ name: "Morrigan", legends: 1 });
   });
 
+  it("names the account that took the most by the character that took most of them", () => {
+    const taken = (ownerCharacterId: number, ownerName: string, day: number) =>
+      legend({
+        ownerAccountId: 9,
+        ownerCharacterId,
+        ownerName,
+        droppedAt: `2026-03-0${day}T12:00:00.000Z`,
+      });
+
+    const summary = summarizeLegends(
+      [taken(1, "Verix", 1), taken(1, "Verix", 2), taken(2, "Alt", 3)],
+      new Set([7]),
+    );
+
+    expect(summary.topTaker).toEqual({ name: "Verix", legends: 3 });
+  });
+
   it("finds the shortest and longest gap whatever order the rows arrive in", () => {
     const summary = summarizeLegends(
       [

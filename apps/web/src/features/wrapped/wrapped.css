@@ -1090,6 +1090,77 @@
   animation: wrapped-walk 0.9s steps(4) infinite;
 }
 
+.wrapped .hearts {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 62%;
+  width: 0;
+  height: 0;
+}
+
+.wrapped .hearts i {
+  position: absolute;
+  left: calc(var(--x) - 14px);
+  bottom: 0;
+  width: 28px;
+  height: 24px;
+  background: linear-gradient(#ff8fb1, #ff3d6e);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 6' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  filter: drop-shadow(0 0 8px rgb(255 61 110 / 0.7));
+  opacity: 0;
+  animation: wrapped-heart 2.8s ease-out var(--d) infinite;
+}
+
+.wrapped .hearts i:nth-child(1) {
+  --x: -6px;
+  --d: 1.1s;
+}
+
+.wrapped .hearts i:nth-child(2) {
+  --x: 22px;
+  --d: 1.9s;
+  scale: 0.7;
+}
+
+.wrapped .hearts i:nth-child(3) {
+  --x: -30px;
+  --d: 2.6s;
+  scale: 0.55;
+}
+
+.wrapped .hearts i:nth-child(4) {
+  --x: 8px;
+  --d: 3.3s;
+  scale: 0.85;
+}
+
+.wrapped .stage[data-paused="true"] .hearts i {
+  animation-play-state: paused;
+}
+
+@keyframes wrapped-heart {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.4);
+  }
+
+  18% {
+    opacity: 1;
+    transform: translateY(0) scale(1.1);
+  }
+
+  30% {
+    transform: translateY(-14px) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-120px) translateX(calc(var(--x) * 0.6)) scale(0.9);
+  }
+}
+
 .wrapped .screen[data-phase="in"] .aura {
   animation: wrapped-bloom 1.3s var(--ease-out) backwards;
 }
@@ -1497,7 +1568,8 @@
   flex-basis: 100%;
   margin: 0;
   font-size: 13px;
-  color: var(--haze);
+  line-height: 1.45;
+  color: rgb(243 236 223 / 0.86);
 }
 
 .wrapped .swatches {

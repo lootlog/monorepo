@@ -280,7 +280,11 @@ export const summarizeLegends = (
 
   const [first] = legends;
   const last = legends.at(-1);
-  const takerName = topTaker?.at(-1)?.ownerName;
+
+  const takerName = mostCommon(
+    topTaker ?? [],
+    (legend) => `${legend.world}:${legend.ownerCharacterId}`,
+  )?.at(-1)?.ownerName;
 
   return {
     legends: legends.length,

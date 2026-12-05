@@ -37,7 +37,7 @@ const SCREEN_DEPTH = {
   number: "full",
   reveal: "dim",
   list: "quiet",
-  title: "quiet",
+  title: "dim",
 } as const satisfies Record<WrappedScreen["kind"], string>;
 
 type Story = {

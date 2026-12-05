@@ -47,6 +47,14 @@ export const RevealScene = ({
 
   return (
     <div className="scene" data-scene="party">
+      {companion?.kind === "outfit" && (
+        <span className="hearts" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+      )}
       <span className="lair">
         {companion?.kind === "outfit" && (
           <WrappedOutfit
