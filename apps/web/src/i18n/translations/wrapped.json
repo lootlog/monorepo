@@ -266,6 +266,13 @@
       "partySize": "drużyna: {{count}}",
       "solo": "solo"
     },
+    "organizationRanking": {
+      "label": "Ranking w Lootlogu",
+      "title": "Legendy w {{organization}}",
+      "you": "Ty",
+      "footer": "Liczba obok to legendy, które wypadły przy graczu w tym roku.",
+      "footerOutside": "Ty: {{place}}. miejsce, {{legends}}."
+    },
     "legendList": {
       "title": "Twoje najrzadsze legendy",
       "title_public": "Najrzadsze legendy tego roku",
@@ -283,7 +290,8 @@
       "lootlog": "Innym wypadło z niego",
       "drought": "Najdłuższa susza",
       "toOthers": "Legendy zgarnięte przez innych",
-      "topTaker": "Najczęściej zgarnia",
+      "topTaker": "Najczęściej zgarnia przy Tobie",
+      "topTakerValue": "{{name}}, {{legends}}",
       "roastHeavy": "Statystycznie to prawie niemożliwe. Gratulujemy wytrwałości.",
       "roastMedium": "Jeszcze trochę i ten potwór zacznie współczuć.",
       "roastLight": "To jeszcze nie pech, to dopiero rozgrzewka."
@@ -296,7 +304,8 @@
       "unit_few": "bicia",
       "unit_many": "bić",
       "unit_other": "bicia",
-      "roastHeavy": "Gdzieś jest potwór, który straszy tym nickiem swoje dzieci.",
+      "roastHeavy": "Gdzieś jest potwór, który straszy Twoim nickiem swoje dzieci.",
+      "roastHeavy_public": "Gdzieś jest potwór, który straszy tym nickiem swoje dzieci.",
       "roastMedium": "Uczciwa robota. Ktoś te mapy musi czyścić.",
       "roastLight": "Potwory mogły spać spokojnie. Przynajmniej większość.",
       "count_one": "{{kills}} bicie",

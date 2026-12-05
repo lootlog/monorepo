@@ -107,6 +107,10 @@ const WrappedLoots = Schema.Struct({
     Schema.Struct({
       organization: Schema.String,
       ...organizationLegendRankFields,
+      legends: Count,
+      leaders: Schema.Array(
+        Schema.Struct({ name: Schema.String, legends: Count }),
+      ),
     }),
   ),
 });

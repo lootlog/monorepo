@@ -59,6 +59,67 @@ const sharedFact = (
   return name === undefined ? undefined : { label, value: name };
 };
 
+const topTakerFact = (
+  taker: WrappedStats["loots"]["topTaker"],
+  t: TFunction,
+): WrappedFact | undefined => {
+  const name = sharedNameOf(taker);
+
+  return taker && name !== undefined
+    ? {
+        label: t("wrapped.story.unlucky.topTaker"),
+        value: t("wrapped.story.unlucky.topTakerValue", {
+          name,
+          legends: t("wrapped.count.legends", { count: taker.legends }),
+        }),
+      }
+    : undefined;
+};
+
+const MAX_LEADER_ROWS = 5;
+
+const organizationRanking = (
+  place: NonNullable<WrappedStats["loots"]["organizationLegendRank"]>,
+  t: TFunction,
+): WrappedScreen | false => {
+  if (!("leaders" in place) || place.leaders.length === 0) return false;
+
+  const own = { name: t("wrapped.story.organizationRanking.you"), isOwn: true };
+
+  const ranking = [
+    ...place.leaders.slice(0, place.place - 1),
+    { ...own, legends: place.legends },
+    ...place.leaders.slice(place.place - 1),
+  ].map((player) => ({
+    label: player.name,
+    value: formatWrappedCount(player.legends),
+    isMarked: "isOwn" in player,
+  }));
+
+  const isListed = place.place <= MAX_LEADER_ROWS;
+
+  return {
+    kind: "list",
+    id: "organizationRanking",
+    chapter: "legends",
+    label: t("wrapped.story.organizationRanking.label"),
+    tone: "ember",
+    title: t("wrapped.story.organizationRanking.title", {
+      organization: place.organization,
+    }),
+    isRanked: true,
+    rows: isListed
+      ? ranking.slice(0, MAX_LEADER_ROWS)
+      : ranking.filter((row) => !row.isMarked).slice(0, MAX_LEADER_ROWS),
+    footer: isListed
+      ? t("wrapped.story.organizationRanking.footer")
+      : t("wrapped.story.organizationRanking.footerOutside", {
+          place: place.place,
+          legends: t("wrapped.count.legends", { count: place.legends }),
+        }),
+  };
+};
+
 const lootsChapter: Chapter = ({ loots }, t, say) => {
   if (loots.total === 0) return [];
 
@@ -208,6 +269,7 @@ const legendsChapter: Chapter = ({ loots }, t, say) => {
         members: formatWrappedCount(place.members),
       }),
     },
+    place && organizationRanking(place, t),
     ...legendCountdown(loots.rarestLegends, t, {
       teaser: t("wrapped.story.legendTeaser.text"),
       teaserSub: (first) => say("wrapped.story.legendTeaser.sub", { first }),
@@ -251,7 +313,7 @@ const unluckyChapter: Chapter = ({ kills, loots, year }, t) => {
           label: t("wrapped.story.unlucky.toOthers"),
           value: formatWrappedCount(loots.legendsToOthers),
         },
-        sharedFact(t("wrapped.story.unlucky.topTaker"), loots.topTaker),
+        topTakerFact(loots.topTaker, t),
       ]),
       roast: t(
         tier(

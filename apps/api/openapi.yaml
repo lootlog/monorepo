@@ -30235,10 +30235,31 @@ components:
                   type: integer
                   minimum: 0
                   maximum: 9007199254740991
+                legends:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+                leaders:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                      legends:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                    required:
+                      - name
+                      - legends
+                    additionalProperties: false
               required:
                 - organization
                 - members
                 - place
+                - legends
+                - leaders
               additionalProperties: false
           required:
             - total

@@ -112,12 +112,14 @@ export const buildLegendItemNamesQuery = (
     )
     .orderBy(item.itemId, desc(item.createdAt), desc(item.id));
 
-export const buildLegendsPerPlayerQuery = (
+type LegendsPerPlayerOptions = {
+  selected: LootSelection;
+  withoutUserId?: string;
+};
+
+const legendsPerPlayer = (
   database: WrappedDatabase,
-  options: {
-    selected: LootSelection;
-    withoutUserId?: string;
-  },
+  options: LegendsPerPlayerOptions,
 ) => {
   const legendLoots = database.$with("legend_loots").as(
     database
@@ -156,11 +158,44 @@ export const buildLegendsPerPlayerQuery = (
       .groupBy(presence.player),
   );
 
+  return { perPlayer, ctes: [legendLoots, presence, perPlayer] as const };
+};
+
+export const buildLegendsPerPlayerQuery = (
+  database: WrappedDatabase,
+  options: LegendsPerPlayerOptions,
+) => {
+  const { perPlayer, ctes } = legendsPerPlayer(database, options);
+
   return database
-    .with(legendLoots, presence, perPlayer)
+    .with(...ctes)
     .select({ legends: perPlayer.legends, players: count() })
     .from(perPlayer)
     .groupBy(perPlayer.legends);
+};
+
+export const buildLegendLeadersQuery = (
+  database: WrappedDatabase,
+  options: LegendsPerPlayerOptions & { guildId: string; limit: number },
+) => {
+  const { perPlayer, ctes } = legendsPerPlayer(database, options);
+
+  return database
+    .with(...ctes)
+    .select({
+      name: sql<string>`coalesce(${member.discordDisplayName}, ${member.name})`,
+      legends: perPlayer.legends,
+    })
+    .from(perPlayer)
+    .innerJoin(
+      member,
+      and(
+        eq(member.userId, perPlayer.player),
+        eq(member.guildId, options.guildId),
+      ),
+    )
+    .orderBy(desc(perPlayer.legends), asc(member.id))
+    .limit(options.limit);
 };
 
 export const buildUserLootOrganizationQuery = (

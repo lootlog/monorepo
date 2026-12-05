@@ -137,7 +137,7 @@ export const killsChapter = (
           })),
         ),
       },
-      roast: t(
+      roast: say(
         tier(
           kills.total,
           [

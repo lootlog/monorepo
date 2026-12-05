@@ -51,6 +51,7 @@ import {
   type WrappedLegendTotals,
 } from "./wrapped-legend-totals.js";
 import {
+  buildLegendLeadersQuery,
   buildLegendsPerPlayerQuery,
   buildSelectedLootIdsQuery,
   buildUserLootOrganizationQuery,
@@ -68,6 +69,8 @@ export type WrappedCaller = {
 };
 
 export const WRAPPED_SECTIONS = ["pvp", "online"] as const;
+
+const ORGANIZATION_LEGEND_LEADERS = 5;
 
 export type WrappedSectionName = (typeof WRAPPED_SECTIONS)[number];
 
@@ -187,7 +190,7 @@ export const makeUserWrappedCompute = (
       visibility: buildUserLootRecordCondition([scope], options.discordId),
     });
 
-    const [seenThere, others] = yield* Effect.all(
+    const [seenThere, others, leaders] = yield* Effect.all(
       [
         runLootStatsQuery(
           "wrapped.user-organization-legend-loots",
@@ -205,22 +208,34 @@ export const makeUserWrappedCompute = (
             withoutUserId: options.discordId,
           }),
         ),
+        runLootStatsQuery(
+          "wrapped.user-organization-legend-leaders",
+          buildLegendLeadersQuery(database, {
+            selected,
+            withoutUserId: options.discordId,
+            guildId: scope.guild.id,
+            limit: ORGANIZATION_LEGEND_LEADERS,
+          }),
+        ),
       ] as const,
       { concurrency: "unbounded" },
     );
 
     const there = new Set(seenThere.map(({ id }) => id));
 
-    const rank = rankByLegends(
-      others,
-      options.legends.filter((legend) => there.has(legend.lootId)).length,
-    );
+    const legends = options.legends.filter((legend) =>
+      there.has(legend.lootId),
+    ).length;
+
+    const rank = rankByLegends(others, legends);
 
     return (
       rank && {
         organization: scope.guild.name,
         members: rank.players + 1,
         place: rank.ahead + 1,
+        legends,
+        leaders,
       }
     );
   });

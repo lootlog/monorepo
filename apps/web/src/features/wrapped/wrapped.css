@@ -1333,8 +1333,19 @@
   overflow-wrap: anywhere;
 }
 
-.wrapped .rows[data-ranked="true"] li:first-child .what {
+.wrapped .rows[data-ranked="true"][data-marked="false"] li:first-child .what,
+.wrapped .rows li[data-mark="true"] :is(.what, .val, .no) {
   color: var(--accent);
+}
+
+.wrapped .rows li[data-aside="true"] {
+  grid-template-columns: 1fr 48px;
+  column-gap: 12px;
+}
+
+.wrapped .rows li[data-aside="true"] .thumb {
+  grid-column: 2;
+  grid-row: 1 / span 2;
 }
 
 .wrapped .val {

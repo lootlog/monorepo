@@ -107,6 +107,8 @@ describe("toPublicWrapped", () => {
           organization: "Tajna Organizacja",
           members: 40,
           place: 3,
+          legends: 9,
+          leaders: [{ name: "Tajny Lider", legends: 30 }],
         },
       },
       roster: {

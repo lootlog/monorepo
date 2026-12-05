@@ -312,6 +312,34 @@ describe("a shared Wrapped without other players' names", () => {
     );
   });
 
+  it("ranks the owner among the Organization's legend leaders and tells a visitor none of it", () => {
+    const ranked: WrappedStats = {
+      ...sharedSponsor,
+      loots: {
+        ...sharedSponsor.loots,
+        organizationLegendRank: {
+          organization: "Wilki",
+          members: 40,
+          place: 2,
+          legends: 9,
+          leaders: [
+            { name: "Lider", legends: 30 },
+            { name: "Trzeci", legends: 4 },
+          ],
+        },
+      },
+    };
+
+    const ranking = buildWrappedScreens(ranked, i18n.t, owner).find(
+      (candidate) => candidate.id === "organizationRanking",
+    );
+
+    expect(
+      ranking?.kind === "list" && ranking.rows.map((row) => row.label),
+    ).toEqual(["Lider", "Ty", "Trzeci"]);
+    expect(screen("organizationRanking")).toBeUndefined();
+  });
+
   it("gives the place among Members without naming the Organization", () => {
     const rank = screen("organizationRank");
 

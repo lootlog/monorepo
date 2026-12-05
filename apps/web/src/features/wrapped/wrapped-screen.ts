@@ -39,7 +39,10 @@ export type WrappedArt = { kind: "item" | "npc" | "outfit"; icon: string };
 
 export type WrappedFact = { label: string; value: string };
 
-export type WrappedListRow = WrappedFact & { art?: WrappedArt };
+export type WrappedListRow = WrappedFact & {
+  art?: WrappedArt;
+  isMarked?: boolean;
+};
 
 export type WrappedBar = { label: string; value: number };
 
@@ -133,7 +136,7 @@ type SinceLead =
 
 type BestDay = { date: string; legends: number; heroic: number };
 
-type LegendDrop = { itemName: string; droppedAt: string };
+type LegendDrop = { itemName: string; itemIcon: string; droppedAt: string };
 
 type LuckLoots = {
   firstLegend: LegendDrop | null;
@@ -255,6 +258,7 @@ export const luckRows = (loots: LuckLoots, t: TFunction): WrappedListRow[] =>
         date: formatDayMonth(localDateOfInstant(loots.firstLegend.droppedAt)),
       }),
       value: loots.firstLegend.itemName,
+      art: { kind: "item" as const, icon: loots.firstLegend.itemIcon },
     },
     loots.luckyNpc && {
       label: t("wrapped.story.luck.luckyNpc"),

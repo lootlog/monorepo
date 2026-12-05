@@ -10795,6 +10795,15 @@ export type UserWrappedResponseDtoOutputLootsLegendRank = {
   ahead: number;
 } | null;
 
+export type UserWrappedResponseDtoOutputLootsOrganizationLegendRankLeadersItem = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+};
+
 /**
  * @nullable
  */
@@ -10810,6 +10819,12 @@ export type UserWrappedResponseDtoOutputLootsOrganizationLegendRank = {
      * @maximum 9007199254740991
      */
   place: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+  leaders: UserWrappedResponseDtoOutputLootsOrganizationLegendRankLeadersItem[];
 } | null;
 
 export type UserWrappedResponseDtoOutputLoots = {
