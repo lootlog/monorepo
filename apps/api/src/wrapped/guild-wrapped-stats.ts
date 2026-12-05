@@ -1,6 +1,7 @@
 import { groupBy, sumBy } from "es-toolkit";
 import type { GuildWrappedPayload } from "#src/contracts/loots/wrapped-schemas";
 import {
+  couldBeTaken,
   killsByMonth,
   mostCommon,
   type LegendRow,
@@ -57,6 +58,7 @@ export const summarizeLegendAwards = (
 
     return {
       party,
+      couldBeTaken: couldBeTaken(legend),
       owner:
         legend.ownerAccountId ??
         (legend.solo ? (party[0]?.accountId ?? null) : null),
@@ -72,7 +74,8 @@ export const summarizeLegendAwards = (
       name: names.get(accountId) ?? "",
       caught: attended.filter((drop) => drop.owner === accountId).length,
       missed: attended.filter(
-        (drop) => drop.owner !== null && drop.owner !== accountId,
+        (drop) =>
+          drop.couldBeTaken && drop.owner !== null && drop.owner !== accountId,
       ).length,
     };
   });

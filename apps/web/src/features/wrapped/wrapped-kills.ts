@@ -18,6 +18,7 @@ import {
   type Say,
   type WrappedFact,
   type WrappedScreen,
+  countLabel,
 } from "./wrapped-screen";
 import type { WrappedStats } from "./wrapped-title";
 
@@ -35,11 +36,11 @@ const killRecords = ({ kills }: WrappedStats, t: TFunction): WrappedFact[] =>
     },
     kills.longestMarathonHours > 0 && {
       label: t("wrapped.story.killRecords.marathon"),
-      value: t("wrapped.count.hours", { count: kills.longestMarathonHours }),
+      value: countLabel(t, "hours", kills.longestMarathonHours),
     },
     kills.longestDayStreak > 1 && {
       label: t("wrapped.story.killRecords.dayStreak"),
-      value: t("wrapped.count.days", { count: kills.longestDayStreak }),
+      value: countLabel(t, "days", kills.longestDayStreak),
     },
     kills.distinctNpcs > 0 && {
       label: t("wrapped.story.killRecords.distinct"),

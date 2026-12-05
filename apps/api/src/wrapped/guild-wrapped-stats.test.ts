@@ -70,6 +70,20 @@ describe("summarizeLegendAwards", () => {
   });
 });
 
+describe("the unluckiest Member", () => {
+  it("is not judged by Colossus legends, which nobody could have taken", () => {
+    const loots = Array.from({ length: 12 }, (_, index) => index + 1);
+
+    const awards = summarizeLegendAwards(
+      loots.map((lootId) => ({ ...legend(lootId, 1), npcType: "COLOSSUS" })),
+      loots.flatMap((lootId) => party(lootId, 1, 2)),
+    );
+
+    expect(awards.unluckiest).toBeNull();
+    expect(awards.luckiest).toEqual({ name: "Gracz 1", legends: 12 });
+  });
+});
+
 describe("rankOrganization", () => {
   const counts = Array.from({ length: 20 }, (_, index) => ({
     guildId: `guild-${index}`,

@@ -235,6 +235,9 @@ export const caughtLegends = <T extends LegendRow>(
       : ownAccountIds.has(legend.ownerAccountId),
   );
 
+export const couldBeTaken = (legend: LegendRow) =>
+  legend.npcType !== NpcTypeEnum.COLOSSUS;
+
 export const summarizeLegends = (
   rows: readonly LegendRow[],
   ownAccountIds: ReadonlySet<number>,
@@ -266,7 +269,7 @@ export const summarizeLegends = (
 
   const takenByOthers = legends.filter(
     (legend) =>
-      legend.npcType !== NpcTypeEnum.COLOSSUS &&
+      couldBeTaken(legend) &&
       legend.ownerAccountId !== null &&
       !ownAccountIds.has(legend.ownerAccountId),
   );

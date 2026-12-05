@@ -222,9 +222,15 @@ export const monthsFigure = (
   };
 };
 
+export const countLabel = (
+  t: TFunction,
+  unit: "legends" | "heroics" | "days" | "hours" | "levels",
+  count: number,
+) => t(`wrapped.count.${unit}`, { count, amount: formatWrappedCount(count) });
+
 const bestDayLoots = (day: BestDay, t: TFunction) => {
-  const legends = t("wrapped.count.legends", { count: day.legends });
-  const heroics = t("wrapped.count.heroics", { count: day.heroic });
+  const legends = countLabel(t, "legends", day.legends);
+  const heroics = countLabel(t, "heroics", day.heroic);
 
   if (day.legends > 0 && day.heroic > 0) {
     return t("wrapped.story.bestDay.both", { legends, heroics });

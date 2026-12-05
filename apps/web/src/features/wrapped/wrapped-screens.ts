@@ -20,6 +20,7 @@ import {
   type Say,
   type WrappedFact,
   type WrappedScreen,
+  countLabel,
 } from "./wrapped-screen";
 import {
   sharedNameOf,
@@ -98,7 +99,7 @@ const organizationRanking = (
       ? t("wrapped.story.organizationRanking.footer")
       : t("wrapped.story.organizationRanking.footerOutside", {
           place: place.place,
-          legends: t("wrapped.count.legends", { count: place.legends }),
+          legends: countLabel(t, "legends", place.legends),
         }),
   };
 };
@@ -286,11 +287,11 @@ const takenLegends = (
       taker &&
         say("wrapped.story.takenLegends.taker", {
           name: sharedNameOf(taker) ?? "",
-          legends: t("wrapped.count.legends", { count: taker.legends }),
+          legends: countLabel(t, "legends", taker.legends),
         }),
       loots.longestDrought &&
         t("wrapped.story.takenLegends.drought", {
-          days: t("wrapped.count.days", { count: loots.longestDrought.days }),
+          days: countLabel(t, "days", loots.longestDrought.days),
         }),
     ]).join(" "),
   };
@@ -324,7 +325,7 @@ const unluckyNpc = (
     facts: [
       {
         label: t("wrapped.story.unlucky.lootlog"),
-        value: t("wrapped.count.legends", { count: npc.lootlogLegends }),
+        value: countLabel(t, "legends", npc.lootlogLegends),
       },
       {
         label: t("wrapped.story.unlucky.world"),
@@ -511,7 +512,7 @@ const pvpDetails = (pvp: WrappedPvp, t: TFunction): WrappedFact[] =>
       ),
     pvp.giantSlain && {
       label: t("wrapped.story.pvpDetails.giant"),
-      value: t("wrapped.count.levels", { count: pvp.giantSlain.levelGap }),
+      value: countLabel(t, "levels", pvp.giantSlain.levelGap),
     },
     ...topBars(
       pvp.legendaryBonuses.map((entry) => ({
