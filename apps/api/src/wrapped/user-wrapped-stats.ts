@@ -262,6 +262,7 @@ export const summarizeLegends = (
 
   const takenByOthers = legends.filter(
     (legend) =>
+      legend.npcType !== NpcTypeEnum.COLOSSUS &&
       legend.ownerAccountId !== null &&
       !ownAccountIds.has(legend.ownerAccountId),
   );

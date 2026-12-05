@@ -47,6 +47,20 @@ describe("summarizeLegends", () => {
     expect(summary.topTaker).toEqual({ name: "Xardaz", legends: 2 });
   });
 
+  it("counts no Colossus legend as taken, because its loot is assigned before anyone can take it", () => {
+    const summary = summarizeLegends(
+      [
+        legend({ ownerAccountId: 9, ownerName: "Xardaz", npcType: "COLOSSUS" }),
+        legend({ ownerAccountId: 9, ownerName: "Xardaz", npcType: "COLOSSUS" }),
+        legend({ ownerAccountId: 5, ownerName: "Morrigan", npcType: "ELITE2" }),
+      ],
+      new Set([7]),
+    );
+
+    expect(summary.legendsToOthers).toBe(1);
+    expect(summary.topTaker).toEqual({ name: "Morrigan", legends: 1 });
+  });
+
   it("finds the shortest and longest gap whatever order the rows arrive in", () => {
     const summary = summarizeLegends(
       [
