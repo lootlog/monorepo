@@ -25,9 +25,15 @@
     "./item-events": "./src/item-events.ts",
     "./item-rarity": "./src/item-rarity.ts",
     "./item-type": "./src/item-type.ts",
+    "./item-creation": "./src/item-creation.ts",
+    "./item-creation-reading": "./src/item-creation-reading.ts",
     "./item-stat": "./src/item-stat.ts",
+    "./item-level-scaling": "./src/item-level-scaling.ts",
     "./item-socket": "./src/item-socket.ts",
     "./item-upgrade": "./src/item-upgrade.ts",
+    "./item-upgrade-attack-speed": "./src/item-upgrade-attack-speed.ts",
+    "./item-upgrade-cost": "./src/item-upgrade-cost.ts",
+    "./item-upgrade-link": "./src/item-upgrade-link.ts",
     "./loot-acceptance": "./src/loot-acceptance.ts",
     "./loot-draw": "./src/loot-draw.ts",
     "./loot-rolls": "./src/loot-rolls.ts",
@@ -56,7 +62,11 @@
     "./guild-preferences": "./src/guild-preferences.ts",
     "./guild-documents": "./src/guild-documents.ts",
     "./color": "./src/color.ts",
-    "./custom-theme": "./src/custom-theme.ts"
+    "./custom-theme": "./src/custom-theme.ts",
+    "./battle-mastery": "./src/battle-mastery.ts",
+    "./equipment-set": "./src/equipment-set.ts",
+    "./equipment-slots": "./src/equipment-slots.ts",
+    "./worn-equipment": "./src/worn-equipment.ts"
   },
   "scripts": {
     "lint": "oxlint src && effect-tsgo diagnostics --project tsconfig.json --severity error,warning --strict",

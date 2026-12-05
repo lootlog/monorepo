@@ -5,10 +5,17 @@ import { ArticleSection } from "@/components/article/article-section";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import { SymbolRecipe } from "@/components/sockets/symbol-recipe";
+import { SymbolTargetsLink } from "@/components/sockets/symbol-targets-link";
 import { t } from "@/i18n/messages";
 import { formatGold } from "@/lib/upgrade-cost-format";
 
-export function ItemSymbolSection({ symbol }: { symbol: SymbolInfo }) {
+export function ItemSymbolSection({
+  symbol,
+  stat,
+}: {
+  symbol: SymbolInfo;
+  stat: string;
+}) {
   const { tier } = symbol;
 
   return (
@@ -36,6 +43,7 @@ export function ItemSymbolSection({ symbol }: { symbol: SymbolInfo }) {
           value={formatGold(fusionGoldCost(tier))}
         />
       </StatsTileGrid>
+      <SymbolTargetsLink symbolStat={stat} />
     </ArticleSection>
   );
 }

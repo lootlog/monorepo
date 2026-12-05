@@ -2,7 +2,7 @@ import { Button } from "@lootlog/ui/components/button";
 import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
 import { SlidersHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { FilterCount } from "@/components/common/filter-count";
+import { FilterCount } from "@lootlog/ui/components/filter-count";
 import { HeaderSlotPortal } from "@/components/layout/header-slot-portal";
 import { TopBarItemGroup } from "@/components/layout/top-bar-item-group";
 

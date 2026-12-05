@@ -3,8 +3,8 @@ import { Square, Swords } from "lucide-react";
 import { Button } from "@lootlog/ui/components/button";
 import { Progress } from "@lootlog/ui/components/progress";
 import { TabsList, TabsTrigger } from "@lootlog/ui/components/tabs";
+import { LabeledSwitch } from "@lootlog/ui/components/labeled-switch";
 import { t } from "@/i18n/messages";
-import { FightLevelAdvantageSwitch } from "./fight-level-advantage-switch";
 import { FightRunsSelect } from "./fight-runs-select";
 
 type FightToolbarProps = {
@@ -44,7 +44,8 @@ export function FightToolbar({
         <TabsTrigger value="opponent">{t("fightPage.opponentTab")}</TabsTrigger>
       </TabsList>
       <div className="ml-auto flex flex-wrap items-center gap-2">
-        <FightLevelAdvantageSwitch
+        <LabeledSwitch
+          label={t("fightPage.levelAdvantage")}
           checked={levelAdvantage}
           onChange={onLevelAdvantageChange}
           disabled={isRunning}

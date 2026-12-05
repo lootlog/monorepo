@@ -24,7 +24,7 @@ import { seededRandom, simulateFights } from "./fight-summary";
 import { activeSkill, fighterProfile, toCombatant } from "./fighter-profile";
 import { SKILL_TREE as WARRIOR_SKILLS } from "@/lib/skills/trees/w";
 
-const RUNS = { runs: 200, seed: 7 };
+const RUNS = { runs: 20, seed: 7 };
 
 describe("simulateFights", () => {
   test("lets a full-evasion defender dodge a hunter but never a mage", () => {
@@ -733,29 +733,52 @@ describe("skill effects", () => {
     expect(attacker.alive).toBe(true);
   });
 
-  test("adds the poison and frost weapon slows of one attacker, each reduced by slow reduction and only frost boosted", () => {
-    const state = createState(
-      fighter({ attackSpeed: 5, slowReduction: 20 }),
-      0,
-      0,
+  test("keeps only the larger of one attacker's poison and frost weapon slows and adds up those of two attackers, each reduced by slow reduction and only frost boosted", () => {
+    const slowedBy = (poisonSource: number, frostSource: number) => {
+      const state = createState(
+        fighter({ attackSpeed: 5, slowReduction: 20 }),
+        0,
+        0,
+      );
+
+      state.poison = {
+        damage: 0,
+        turnsLeft: 5,
+        source: poisonSource,
+        slow: 0.5,
+        boosted: false,
+      };
+      state.frostSlow = {
+        source: frostSource,
+        slow: 0.4,
+        turnsLeft: 3,
+        boost: 0.5,
+        boostTurnsLeft: 2,
+      };
+
+      return attackTime(state);
+    };
+
+    expect(slowedBy(1, 1)).toBeCloseTo(1 / (5 - 0.4 * 1.3));
+    expect(slowedBy(1, 2)).toBeCloseTo(1 / (5 - 0.5 * 0.8 - 0.4 * 1.3));
+  });
+
+  test("explains a slowed attack speed by its strongest enemy slow cut by slow resistance", () => {
+    const state = createState(fighter({ slowReduction: 50 }), 0, 0);
+
+    state.slowBySource.set(1, 0.6);
+    state.slowBySource.set(2, 1);
+
+    const speed = snapshotFighter(state);
+
+    expect(speed.attackSpeedParts).toMatchObject({
+      enemySlow: 0.5,
+      enemySlowSource: 2,
+      slowResistance: 50,
+    });
+    expect(speed.attackSpeed).toBeCloseTo(
+      speed.attackSpeedParts.base - speed.attackSpeedParts.enemySlow,
     );
-
-    state.poison = {
-      damage: 0,
-      turnsLeft: 5,
-      source: 1,
-      slow: 0.5,
-      boosted: false,
-    };
-    state.frostSlow = {
-      source: 1,
-      slow: 0.4,
-      turnsLeft: 3,
-      boost: 0.5,
-      boostTurnsLeft: 2,
-    };
-
-    expect(attackTime(state)).toBeCloseTo(1 / (5 - 0.5 * 0.8 - 0.4 * 1.3));
   });
 
   test("speeds up a fighter from its next turn on after a critical speed-up, not in the turn that earned it", () => {

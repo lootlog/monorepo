@@ -1,16 +1,12 @@
-import {
-  type CatalogItemDtoOutput,
-  useCatalogControllerGetItems,
-} from "@lootlog/client/catalog";
+import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
-import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
 import { itemForCharacter } from "@lootlog/domain/elastic-level";
-import type { EquipmentSet } from "@/lib/equipment-set";
+import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import {
   EQUIPMENT_SLOTS,
   type EquipmentSlotId,
   handsFit,
-} from "@/lib/equipment-slots";
+} from "@lootlog/domain/equipment-slots";
 import {
   findRequirementIssues,
   type ItemRequirementIssue,
@@ -18,9 +14,11 @@ import {
 import {
   type ItemUpgrade,
   NO_UPGRADE,
+  reforgeItem,
   upgradeItemStat,
 } from "@lootlog/domain/item-upgrade";
 import { keepFittingSymbol, useSocketCatalog } from "@/hooks/use-socket-items";
+import { useCatalogItemsById } from "@/hooks/use-catalog-items-by-id";
 
 type WornItemIssue = ItemRequirementIssue | "hands";
 
@@ -31,24 +29,8 @@ export type WornItem = {
   issues: readonly WornItemIssue[];
 };
 
-export const useSetCatalogItems = (set: EquipmentSet) => {
-  const ids = Object.values(set.items);
-
-  const { data, isPlaceholderData } = useCatalogControllerGetItems(
-    { ids, gameVersion: WIKI_GAME_VERSION, limit: ids.length },
-    {
-      query: {
-        enabled: ids.length > 0,
-        placeholderData: (previous) => previous,
-      },
-    },
-  );
-
-  return {
-    itemsById: new Map((data?.hits ?? []).map((item) => [item.id, item])),
-    isLoaded: ids.length === 0 || (data !== undefined && !isPlaceholderData),
-  };
-};
+export const useSetCatalogItems = (set: EquipmentSet) =>
+  useCatalogItemsById(Object.values(set.items));
 
 const useSetItems = (set: EquipmentSet) => {
   const hasSymbol = Object.values(set.upgrades).some(
@@ -83,7 +65,7 @@ const wornIn = (
   const weapon = weaponId === undefined ? undefined : itemsById.get(weaponId);
 
   return {
-    item: { ...looted, stat },
+    item: { ...reforgeItem(looted, upgrade.reforge), stat },
     dropped: looted,
     upgrade,
     issues: [
@@ -107,7 +89,11 @@ const wornItemsOf = (setItems: ReturnType<typeof useSetItems>) =>
 export const useSetWornItems = (set: EquipmentSet) => {
   const setItems = useSetItems(set);
 
-  return { wornItems: wornItemsOf(setItems), isLoaded: setItems.isLoaded };
+  return {
+    wornItems: wornItemsOf(setItems),
+    isLoaded: setItems.isLoaded,
+    isError: setItems.isError,
+  };
 };
 
 export const useWornItems = (): Map<EquipmentSlotId, WornItem> =>

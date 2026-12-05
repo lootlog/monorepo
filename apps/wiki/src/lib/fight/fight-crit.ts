@@ -11,7 +11,7 @@ const CRIT_VALUE_PER_LEVEL = 10;
 
 const MAX_CRIT_VALUE_GAIN = 300;
 
-const MIN_CRIT = 1;
+export const MIN_CRIT_CHANCE = 1;
 
 const VERY_CRIT_FACTOR = 1.75;
 
@@ -34,31 +34,44 @@ export const critValueShift = (
     levelGap(attacker, defender) * CRIT_VALUE_PER_LEVEL,
   ) - defender.combatant.critValueReduction;
 
+const critParts = (
+  attacker: FighterState,
+  defender: FighterState,
+  ownChance: number,
+) => {
+  const { lastCrit } = attacker.combatant.passives;
+
+  return {
+    own: ownChance,
+    skills: buffTotal(attacker, "active_crit", "active_crit-allies"),
+    levelGap: levelGap(attacker, defender) * CRIT_PER_LEVEL,
+    disturbed: buffTotal(attacker, "disturb_crit", "stinkbomb_crit"),
+    reduction: defender.combatant.critReduction,
+    finishing: isBelow(defender, lastCrit) ? lastCrit.value : 0,
+  };
+};
+
+export type CritParts = ReturnType<typeof critParts>;
+
 export const critChances = (
   attacker: FighterState,
   defender: FighterState,
   ownChance: number,
 ) => {
-  const ownCritChance =
-    ownChance +
-    buffTotal(attacker, "active_crit", "active_crit-allies") +
-    levelGap(attacker, defender) * CRIT_PER_LEVEL;
-
-  const { lastCrit } = attacker.combatant.passives;
-  const finishing = isBelow(defender, lastCrit) ? lastCrit.value : 0;
+  const parts = critParts(attacker, defender, ownChance);
+  const ownCritChance = parts.own + parts.skills + parts.levelGap;
 
   return {
+    parts,
     veryCrit:
       (attacker.combatant.legendary.verycrit *
-        Math.max(0, ownCritChance + finishing)) /
+        Math.max(0, ownCritChance + parts.finishing)) /
       100,
     crit:
       Math.max(
-        MIN_CRIT,
-        ownCritChance -
-          buffTotal(attacker, "disturb_crit", "stinkbomb_crit") -
-          defender.combatant.critReduction,
-      ) + finishing,
+        MIN_CRIT_CHANCE,
+        ownCritChance - parts.disturbed - parts.reduction,
+      ) + parts.finishing,
   };
 };
 

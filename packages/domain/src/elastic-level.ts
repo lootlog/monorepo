@@ -1,5 +1,5 @@
 import { clamp } from "es-toolkit";
-import { itemAtLevel } from "./item-upgrade.js";
+import { itemAtLevel, levelFromStats } from "./item-level-scaling.js";
 
 export const ELASTIC_LEVELS = { min: 40, max: 300 } as const;
 
@@ -35,13 +35,31 @@ type ElasticItem = Parameters<typeof itemAtLevel>[0] & {
   elasticLevel?: boolean;
 };
 
+export const blessingLevel = (item: Parameters<typeof itemAtLevel>[0]) => {
+  if (item.type !== "BLESS") return undefined;
+
+  return item.lvl > 0 ? item.lvl : levelFromStats(item, ELASTIC_LEVELS.max);
+};
+
 export const itemForCharacter = <Item extends ElasticItem>(
   item: Item,
   characterLevel: number | null,
-): Item =>
-  item.elasticLevel
-    ? itemAtLevel(
-        item,
-        elasticItemLevel(item.type, characterLevel ?? ELASTIC_LEVELS.max),
-      )
-    : item;
+): Item => {
+  if (item.elasticLevel) {
+    return itemAtLevel(
+      item,
+      elasticItemLevel(item.type, characterLevel ?? ELASTIC_LEVELS.max),
+    );
+  }
+
+  const sourceLevel = blessingLevel(item);
+
+  if (sourceLevel === undefined) return item;
+
+  const blessing =
+    sourceLevel === item.lvl ? item : { ...item, lvl: sourceLevel };
+
+  return characterLevel === null
+    ? blessing
+    : itemAtLevel(blessing, characterLevel);
+};

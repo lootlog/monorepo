@@ -1,5 +1,6 @@
 import { useGameStore } from "@/store/game.store";
 import { useOthersStore } from "@/store/others.store";
+import { isWithinHeroSight } from "@/utils/game/hero-sight";
 
 const FULL_PVP_MAP = 2;
 
@@ -14,13 +15,12 @@ export const isInHeroSight = (
   const game = useGameStore.getState().game;
 
   if (!game) return false;
-  const range = game.map.visibility;
 
-  if (range <= 0) return true;
-
-  return (
-    Math.hypot(position.x - game.hero.x, position.y - game.hero.y) <=
-    range - marginTiles
+  return isWithinHeroSight(
+    position,
+    game.hero,
+    game.map.visibility,
+    marginTiles,
   );
 };
 

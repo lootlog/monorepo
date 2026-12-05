@@ -15,6 +15,7 @@ import { Route as CharactersRouteImport } from './routes/characters'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as FightRouteImport } from './routes/fight'
+import { Route as ItemCreatorRouteImport } from './routes/item-creator'
 import { Route as ItemsRouteImport } from './routes/items'
 import { Route as ModerationRouteImport } from './routes/moderation'
 import { Route as NpcsRouteImport } from './routes/npcs'
@@ -22,10 +23,12 @@ import { Route as SetRouteImport } from './routes/set'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SocketsRouteImport } from './routes/sockets'
 import { Route as EventsEventSlugRouteImport } from './routes/events_.$eventSlug'
+import { Route as ItemCreatorItemsRouteImport } from './routes/item-creator_.items'
 import { Route as ItemsItemSlugRouteImport } from './routes/items_.$itemSlug'
 import { Route as NpcsNpcSlugRouteImport } from './routes/npcs_.$npcSlug'
 import { Route as ThemesSplatRouteImport } from './routes/themes.$'
 import { Route as ApiCatalogSplatRouteImport } from './routes/api.catalog.$'
+import { Route as ApiMargonemCharactersAccountIdRouteImport } from './routes/api.margonem-characters.$accountId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -55,6 +58,11 @@ const EventsRoute = EventsRouteImport.update({
 const FightRoute = FightRouteImport.update({
   id: '/fight',
   path: '/fight',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ItemCreatorRoute = ItemCreatorRouteImport.update({
+  id: '/item-creator',
+  path: '/item-creator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ItemsRoute = ItemsRouteImport.update({
@@ -92,6 +100,11 @@ const EventsEventSlugRoute = EventsEventSlugRouteImport.update({
   path: '/events/$eventSlug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ItemCreatorItemsRoute = ItemCreatorItemsRouteImport.update({
+  id: '/item-creator_/items',
+  path: '/item-creator/items',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ItemsItemSlugRoute = ItemsItemSlugRouteImport.update({
   id: '/items_/$itemSlug',
   path: '/items/$itemSlug',
@@ -112,6 +125,12 @@ const ApiCatalogSplatRoute = ApiCatalogSplatRouteImport.update({
   path: '/api/catalog/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMargonemCharactersAccountIdRoute =
+  ApiMargonemCharactersAccountIdRouteImport.update({
+    id: '/api/margonem-characters/$accountId',
+    path: '/api/margonem-characters/$accountId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -120,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/compare': typeof CompareRoute
   '/events': typeof EventsRoute
   '/fight': typeof FightRoute
+  '/item-creator': typeof ItemCreatorRoute
   '/items': typeof ItemsRoute
   '/moderation': typeof ModerationRoute
   '/npcs': typeof NpcsRoute
@@ -127,10 +147,12 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sockets': typeof SocketsRoute
   '/events/$eventSlug': typeof EventsEventSlugRoute
+  '/item-creator/items': typeof ItemCreatorItemsRoute
   '/items/$itemSlug': typeof ItemsItemSlugRoute
   '/npcs/$npcSlug': typeof NpcsNpcSlugRoute
   '/themes/$': typeof ThemesSplatRoute
   '/api/catalog/$': typeof ApiCatalogSplatRoute
+  '/api/margonem-characters/$accountId': typeof ApiMargonemCharactersAccountIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -139,6 +161,7 @@ export interface FileRoutesByTo {
   '/compare': typeof CompareRoute
   '/events': typeof EventsRoute
   '/fight': typeof FightRoute
+  '/item-creator': typeof ItemCreatorRoute
   '/items': typeof ItemsRoute
   '/moderation': typeof ModerationRoute
   '/npcs': typeof NpcsRoute
@@ -146,10 +169,12 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sockets': typeof SocketsRoute
   '/events/$eventSlug': typeof EventsEventSlugRoute
+  '/item-creator/items': typeof ItemCreatorItemsRoute
   '/items/$itemSlug': typeof ItemsItemSlugRoute
   '/npcs/$npcSlug': typeof NpcsNpcSlugRoute
   '/themes/$': typeof ThemesSplatRoute
   '/api/catalog/$': typeof ApiCatalogSplatRoute
+  '/api/margonem-characters/$accountId': typeof ApiMargonemCharactersAccountIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -159,6 +184,7 @@ export interface FileRoutesById {
   '/compare': typeof CompareRoute
   '/events': typeof EventsRoute
   '/fight': typeof FightRoute
+  '/item-creator': typeof ItemCreatorRoute
   '/items': typeof ItemsRoute
   '/moderation': typeof ModerationRoute
   '/npcs': typeof NpcsRoute
@@ -166,10 +192,12 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sockets': typeof SocketsRoute
   '/events_/$eventSlug': typeof EventsEventSlugRoute
+  '/item-creator_/items': typeof ItemCreatorItemsRoute
   '/items_/$itemSlug': typeof ItemsItemSlugRoute
   '/npcs_/$npcSlug': typeof NpcsNpcSlugRoute
   '/themes/$': typeof ThemesSplatRoute
   '/api/catalog/$': typeof ApiCatalogSplatRoute
+  '/api/margonem-characters/$accountId': typeof ApiMargonemCharactersAccountIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -180,6 +208,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/events'
     | '/fight'
+    | '/item-creator'
     | '/items'
     | '/moderation'
     | '/npcs'
@@ -187,10 +216,12 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sockets'
     | '/events/$eventSlug'
+    | '/item-creator/items'
     | '/items/$itemSlug'
     | '/npcs/$npcSlug'
     | '/themes/$'
     | '/api/catalog/$'
+    | '/api/margonem-characters/$accountId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -199,6 +230,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/events'
     | '/fight'
+    | '/item-creator'
     | '/items'
     | '/moderation'
     | '/npcs'
@@ -206,10 +238,12 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sockets'
     | '/events/$eventSlug'
+    | '/item-creator/items'
     | '/items/$itemSlug'
     | '/npcs/$npcSlug'
     | '/themes/$'
     | '/api/catalog/$'
+    | '/api/margonem-characters/$accountId'
   id:
     | '__root__'
     | '/'
@@ -218,6 +252,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/events'
     | '/fight'
+    | '/item-creator'
     | '/items'
     | '/moderation'
     | '/npcs'
@@ -225,10 +260,12 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sockets'
     | '/events_/$eventSlug'
+    | '/item-creator_/items'
     | '/items_/$itemSlug'
     | '/npcs_/$npcSlug'
     | '/themes/$'
     | '/api/catalog/$'
+    | '/api/margonem-characters/$accountId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -238,6 +275,7 @@ export interface RootRouteChildren {
   CompareRoute: typeof CompareRoute
   EventsRoute: typeof EventsRoute
   FightRoute: typeof FightRoute
+  ItemCreatorRoute: typeof ItemCreatorRoute
   ItemsRoute: typeof ItemsRoute
   ModerationRoute: typeof ModerationRoute
   NpcsRoute: typeof NpcsRoute
@@ -245,10 +283,12 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SocketsRoute: typeof SocketsRoute
   EventsEventSlugRoute: typeof EventsEventSlugRoute
+  ItemCreatorItemsRoute: typeof ItemCreatorItemsRoute
   ItemsItemSlugRoute: typeof ItemsItemSlugRoute
   NpcsNpcSlugRoute: typeof NpcsNpcSlugRoute
   ThemesSplatRoute: typeof ThemesSplatRoute
   ApiCatalogSplatRoute: typeof ApiCatalogSplatRoute
+  ApiMargonemCharactersAccountIdRoute: typeof ApiMargonemCharactersAccountIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -293,6 +333,13 @@ declare module '@tanstack/react-router' {
       path: '/fight'
       fullPath: '/fight'
       preLoaderRoute: typeof FightRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/item-creator': {
+      id: '/item-creator'
+      path: '/item-creator'
+      fullPath: '/item-creator'
+      preLoaderRoute: typeof ItemCreatorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/items': {
@@ -344,6 +391,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventsEventSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/item-creator_/items': {
+      id: '/item-creator_/items'
+      path: '/item-creator/items'
+      fullPath: '/item-creator/items'
+      preLoaderRoute: typeof ItemCreatorItemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/items_/$itemSlug': {
       id: '/items_/$itemSlug'
       path: '/items/$itemSlug'
@@ -372,6 +426,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCatalogSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/margonem-characters/$accountId': {
+      id: '/api/margonem-characters/$accountId'
+      path: '/api/margonem-characters/$accountId'
+      fullPath: '/api/margonem-characters/$accountId'
+      preLoaderRoute: typeof ApiMargonemCharactersAccountIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -382,6 +443,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompareRoute: CompareRoute,
   EventsRoute: EventsRoute,
   FightRoute: FightRoute,
+  ItemCreatorRoute: ItemCreatorRoute,
   ItemsRoute: ItemsRoute,
   ModerationRoute: ModerationRoute,
   NpcsRoute: NpcsRoute,
@@ -389,10 +451,12 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SocketsRoute: SocketsRoute,
   EventsEventSlugRoute: EventsEventSlugRoute,
+  ItemCreatorItemsRoute: ItemCreatorItemsRoute,
   ItemsItemSlugRoute: ItemsItemSlugRoute,
   NpcsNpcSlugRoute: NpcsNpcSlugRoute,
   ThemesSplatRoute: ThemesSplatRoute,
   ApiCatalogSplatRoute: ApiCatalogSplatRoute,
+  ApiMargonemCharactersAccountIdRoute: ApiMargonemCharactersAccountIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

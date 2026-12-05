@@ -2,8 +2,8 @@ import {
   parseItemStatEntries,
   resistedEnergyDestruction,
 } from "@lootlog/domain/item-stat";
-import type { Profession } from "@/lib/equipment-set";
-import { findEquipmentSlot } from "@/lib/equipment-slots";
+import type { Profession } from "@lootlog/domain/equipment-set";
+import { findEquipmentSlot } from "@lootlog/domain/equipment-slots";
 import type { SkillBonuses } from "@/lib/skills/skill-stats";
 import { SKILL_LEVEL_CAP } from "@/lib/skills/skill-tree";
 
@@ -99,6 +99,9 @@ export type CharacterStats = {
   offhandPoison: SlowingDamage;
   offhandWound: ChanceDamage;
   attackSpeed: number;
+  enemySlow: number;
+  enemySlowFromSkills: number;
+  slowResistance: number;
   critChance: number;
   critValue: number;
   critMagicValue: number;
@@ -495,6 +498,9 @@ export const characterStats = (
     offhandPoison: poisonOf(items.offhandPoison),
     offhandWound: woundOf(items.offhandWound, "of-wounddmgbon_perw"),
     attackSpeed,
+    enemySlow: (item("slow") + skill("slow")) / 100,
+    enemySlowFromSkills: skill("slow") / 100,
+    slowResistance: skill("redslow"),
     critChance: baseCrit + items.mainCrit + items.sharedCrit + skill("crit"),
     critValue:
       (BASE_CRIT_MULTIPLIER +

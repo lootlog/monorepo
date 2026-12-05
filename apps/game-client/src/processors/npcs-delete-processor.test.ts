@@ -435,3 +435,86 @@ it("reports an HTTP rejection and permits a subsequent attempt", async () => {
   fixture.handle(event);
   await waitFor(() => expect(fixture.requests).toHaveLength(2));
 });
+
+const standAtSightEdge = (
+  fixture: ReturnType<typeof createFixture>,
+  npc: Partial<RuntimeNpc> = {},
+) => {
+  const game = fixture.ingress.game;
+
+  if (!game) throw new Error("Expected the test runtime game");
+  fixture.ingress.game = {
+    ...game,
+    hero: { ...game.hero, x: 66, y: 55 },
+    map: { ...game.map, visibility: 16 },
+  };
+  fixture.ingress.npcsById = {
+    500: { ...fixture.ingress.npcsById[500]!, x: 81, y: 53, ...npc },
+  };
+};
+
+it("submits a kill of a monster that stays within the hero's sight", async () => {
+  const fixture = createFixture();
+  standAtSightEdge(fixture);
+  fixture.handle({
+    h: { x: 66, y: 54 },
+    npcs_del: [{ id: 500, respBaseSeconds: 1122 }],
+  });
+  await waitFor(() => expect(fixture.requests).toHaveLength(1));
+});
+
+it("does not submit a monster the game removes because the hero walked out of sight", () => {
+  const fixture = createFixture();
+  standAtSightEdge(fixture);
+  fixture.handle({
+    h: { x: 64, y: 55 },
+    npcs_del: [{ id: 500, respBaseSeconds: 1122 }],
+  });
+  expect(fixture.requests).toHaveLength(0);
+  expect(skippedTimerReasons()).toEqual([{ reason: "left-sight" }]);
+});
+
+it("submits a kill of an event hero seen from beyond the map's sight range", async () => {
+  const fixture = createFixture();
+  standAtSightEdge(fixture, { isHeroFromEvent: true, weight: 85 });
+  fixture.handle({
+    h: { x: 20, y: 55 },
+    npcs_del: [{ id: 500, respBaseSeconds: 1122 }],
+  });
+  await waitFor(() => expect(fixture.requests).toHaveLength(1));
+});
+
+const standNearRegularHero = (
+  fixture: ReturnType<typeof createFixture>,
+  hero: { x: number; y: number },
+) => {
+  const game = fixture.ingress.game;
+
+  if (!game) throw new Error("Expected the test runtime game");
+  fixture.ingress.game = {
+    ...game,
+    hero: { ...game.hero, ...hero },
+    map: { ...game.map, visibility: 0 },
+  };
+  fixture.ingress.npcsById = {
+    500: { ...fixture.ingress.npcsById[500]!, weight: 85, x: 34, y: 13 },
+  };
+};
+
+it("submits a kill of a regular hero inside its sight radius on a map without fog", async () => {
+  const fixture = createFixture();
+  standNearRegularHero(fixture, { x: 30, y: 20 });
+  fixture.handle({ npcs_del: [{ id: 500, respBaseSeconds: 13860 }] });
+  await waitFor(() => expect(fixture.requests).toHaveLength(1));
+});
+
+it("does not submit a regular hero the game removes beyond its sight radius on a map without fog", () => {
+  const fixture = createFixture();
+  standNearRegularHero(fixture, { x: 30, y: 24 });
+  fixture.handle({
+    h: { x: 29, y: 24 },
+    npcs_del: [{ id: 500, respBaseSeconds: 13860 }],
+  });
+  expect(fixture.requests).toHaveLength(0);
+  expect(skippedTimerReasons()).toEqual([{ reason: "left-sight" }]);
+});

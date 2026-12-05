@@ -11,6 +11,7 @@ import {
 } from "@/lib/catalog-page-queries";
 import { CATALOG_MAX_HITS } from "@/lib/catalog-pages";
 import { formatNumber } from "@lootlog/domain/locale";
+import { SearchResultsSection } from "@/components/common/search-results-section";
 
 const ATTACK_SPEED_RANKINGS = new Map<string | undefined, AttackSpeedRanking>([
   ["attackSpeed:desc", "dropped"],
@@ -41,26 +42,20 @@ export function ItemResults({ params, query, filters }: ItemResultsProps) {
   const reachable = Math.min(total, CATALOG_MAX_HITS);
 
   return (
-    <section aria-labelledby="items-results" className="flex flex-col gap-3">
-      <div className="flex min-h-7 flex-wrap items-center gap-x-3 gap-y-1.5">
-        <h2
-          id="items-results"
-          aria-live="polite"
-          className="text-sm font-semibold text-foreground tabular-nums"
-        >
-          {data
-            ? t(
-                total >= CATALOG_MAX_HITS
-                  ? "search.resultsCapped"
-                  : "search.results",
-                {
-                  count: formatNumber(total),
-                },
-              )
-            : t("search.loading")}
-        </h2>
-        {filters}
-      </div>
+    <SearchResultsSection
+      id="items-results"
+      summary={
+        data
+          ? t(
+              total >= CATALOG_MAX_HITS
+                ? "search.resultsCapped"
+                : "search.results",
+              { count: formatNumber(total) },
+            )
+          : t("search.loading")
+      }
+      filters={filters}
+    >
       <CatalogItemGrid
         items={items}
         isError={isError}
@@ -81,6 +76,6 @@ export function ItemResults({ params, query, filters }: ItemResultsProps) {
           onShowMore={() => void fetchNextPage()}
         />
       ) : null}
-    </section>
+    </SearchResultsSection>
   );
 }

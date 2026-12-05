@@ -42,6 +42,7 @@ export const CHARACTER_STAT_SECTIONS: ReadonlyArray<{
         value: (stats) => stats.frost.min,
         max: (stats) => stats.frost.max,
       },
+      { id: "frostSlow", value: (stats) => stats.frostSlow },
       { id: "poison", value: (stats) => stats.poison.damage },
       { id: "poisonSlow", value: (stats) => stats.poison.slow },
       { id: "wound", value: (stats) => stats.wound.damage },
@@ -56,6 +57,7 @@ export const CHARACTER_STAT_SECTIONS: ReadonlyArray<{
       },
       { id: "physicalBonus", unit: "%", value: (stats) => stats.physicalBonus },
       { id: "attackSpeed", value: (stats) => stats.attackSpeed, always: true },
+      { id: "enemySlow", value: (stats) => stats.enemySlow },
       {
         id: "critChance",
         unit: "%",
@@ -129,6 +131,11 @@ export const CHARACTER_STAT_SECTIONS: ReadonlyArray<{
       },
       { id: "resistPoison", unit: "%", value: (stats) => stats.resistPoison },
       { id: "resistWound", unit: "%", value: (stats) => stats.resistWound },
+      {
+        id: "slowResistance",
+        unit: "%",
+        value: (stats) => stats.slowResistance,
+      },
       { id: "pierceBlock", unit: "%", value: (stats) => stats.pierceBlock },
       { id: "counterChance", unit: "%", value: (stats) => stats.counterChance },
       { id: "parryChance", unit: "%", value: (stats) => stats.parryChance },

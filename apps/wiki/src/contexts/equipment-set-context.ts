@@ -1,8 +1,8 @@
 import { createContext, useContext } from "react";
 import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
-import type { EquipmentSet } from "@/lib/equipment-set";
-import type { EquipmentSlotId } from "@/lib/equipment-slots";
-import type { BattleMastery } from "@/lib/skills/battle-mastery";
+import type { EquipmentSet } from "@lootlog/domain/equipment-set";
+import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
+import type { BattleMastery } from "@lootlog/domain/battle-mastery";
 import type { ItemUpgrade } from "@lootlog/domain/item-upgrade";
 
 export type EquipEvent = {

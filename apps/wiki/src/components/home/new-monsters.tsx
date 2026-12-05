@@ -2,6 +2,7 @@ import { t } from "@/i18n/messages";
 import { useNewBosses } from "@/hooks/use-new-bosses";
 import { NewItemsCardsSkeleton } from "./new-items-cards-skeleton";
 import { NewMonsterCard } from "./new-monster-card";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 const MONSTERS_SHOWN = 4;
 
@@ -9,11 +10,7 @@ export function NewMonsters() {
   const { bosses, isError } = useNewBosses();
 
   if (isError) {
-    return (
-      <p role="alert" className="text-sm text-destructive">
-        {t("catalog.loadError")}
-      </p>
-    );
+    return <ErrorNotice>{t("catalog.loadError")}</ErrorNotice>;
   }
 
   if (!bosses) return <NewItemsCardsSkeleton count={MONSTERS_SHOWN} />;

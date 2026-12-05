@@ -4,7 +4,7 @@ import { cn } from "cn";
 import type { WornItem } from "@/hooks/use-worn-items";
 import { t } from "@/i18n/messages";
 import { ITEM_TILE_LABELS } from "@/lib/item-options";
-import type { EquipmentSlot } from "@/lib/equipment-slots";
+import type { EquipmentSlot } from "@lootlog/domain/equipment-slots";
 import { EquipmentSlotIcon } from "./equipment-slot-icon";
 import { SLOT_FRAME } from "./equipment-slot-frame";
 

@@ -44,7 +44,7 @@ export function AnguishCalculator() {
 
   return (
     <CalculatorCard
-      id="krwawa-udreka"
+      id="anguish"
       title={t("calculators.anguish.title")}
       description={t("calculators.anguish.description")}
       source="official"

@@ -670,9 +670,16 @@ export const getReplayStateAtTime = (
       )
     : 0;
 
+  const rawTurn = activeEvents[0]?.turn ?? currentSnapshot.turn;
+
+  const currentTurn =
+    timeline.totalTurns > 0
+      ? Math.max(1, Math.min(timeline.totalTurns, rawTurn))
+      : 0;
+
   return {
     timeMs,
-    currentTurn: activeEvents[0]?.turn ?? currentSnapshot.turn,
+    currentTurn,
     hpById: impactSnapshot.hpById,
     trailingHpById,
     rowById: currentSnapshot.rowById,

@@ -6,6 +6,7 @@ import {
   redirect,
 } from "@tanstack/react-router";
 import {
+  type CatalogItemDtoOutput,
   getCatalogControllerGetItemsQueryOptions,
   useCatalogControllerGetItems,
 } from "@lootlog/client/catalog";
@@ -18,14 +19,19 @@ import { cn } from "cn";
 import { ItemNotFound } from "@/components/items/item-not-found";
 import { CompareButton } from "@/components/comparison/compare-button";
 import { EquipButton } from "@/components/equipment/equip-button";
-import { PageBreadcrumbs } from "@/components/article/page-breadcrumbs";
+import { FightWithItemButton } from "@/components/equipment/fight-with-item-button";
+import { ModifyItemButton } from "@/components/item-creator/modify-item-button";
 import { ReportButton } from "@/components/reports/report-button";
 import { ItemDropSources } from "@/components/items/item-drop-sources";
-import { ItemEventLinks } from "@/components/items/item-event-links";
+import { ItemFactLinks } from "@/components/items/item-fact-links";
 import { ItemPageTooltip } from "@/components/items/item-page-tooltip";
 import { ItemRelatedDrops } from "@/components/items/item-related-drops";
+import { ItemReferences } from "@/components/items/item-references";
+import { ItemVersions } from "@/components/items/item-versions";
 import { ItemRevisions } from "@/components/items/item-revisions";
 import { ItemElasticLevelSection } from "@/components/items/item-elastic-level-section";
+import { ItemReforgeSection } from "@/components/items/item-reforge-section";
+import { ItemUpgradeCost } from "@/components/items/item-upgrade-cost";
 import { ItemUpgradeSection } from "@/components/items/item-upgrade-section";
 import { ItemSocketSections } from "@/components/items/item-socket-sections";
 import {
@@ -51,16 +57,18 @@ import {
 } from "@/lib/catalog-page-queries";
 import { itemLinkPreview, linkPreviewHead } from "@/lib/link-preview";
 import { itemForCharacter } from "@lootlog/domain/elastic-level";
-import { isCharacterLevel } from "@/lib/equipment-set";
-import { findEquipmentSlot } from "@/lib/equipment-slots";
+import { isCharacterLevel } from "@lootlog/domain/equipment-set";
+import { findEquipmentSlot } from "@lootlog/domain/equipment-slots";
 import { ITEM_TILE_LABELS } from "@/lib/item-options";
 import {
-  decodeItemUpgrade,
   isUpgradable,
+  itemReforges,
   type ItemUpgrade,
   NO_UPGRADE,
+  reforgeItem,
   upgradeItemStat,
 } from "@lootlog/domain/item-upgrade";
+import { decodeItemUpgrade } from "@lootlog/domain/item-upgrade-link";
 import { findStatChanges } from "@/lib/stat-changes";
 import {
   findChest,
@@ -68,7 +76,11 @@ import {
   findSymbol,
   hasSocket,
 } from "@lootlog/domain/item-socket";
+import { itemKindSearch } from "@/lib/items-search";
 import { EMPTY_ITEMS_SEARCH } from "@/navigation/wiki-navigation";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
+import { WikiPage } from "@/components/layout/wiki-page";
+import { ArticleSections } from "@/components/article/article-sections";
 
 export const Route = createFileRoute("/items_/$itemSlug")({
   component: ItemRoute,
@@ -138,6 +150,7 @@ export const Route = createFileRoute("/items_/$itemSlug")({
       : { meta: [{ title: `${t("meta.itemTitle")} | ${t("meta.title")}` }] },
   notFoundComponent: ItemNotFound,
   validateSearch: (search: {
+    reforge?: unknown;
     upgrade?: unknown;
     bonus?: unknown;
     symbol?: unknown;
@@ -145,11 +158,12 @@ export const Route = createFileRoute("/items_/$itemSlug")({
   }): ItemPageSearch => {
     const characterLevel = Number(search.level);
 
-    const upgrade = decodeItemUpgrade(
-      String(search.upgrade ?? ""),
-      String(search.bonus ?? ""),
-      String(search.symbol ?? ""),
-    );
+    const upgrade = decodeItemUpgrade({
+      reforge: String(search.reforge ?? ""),
+      level: String(search.upgrade ?? ""),
+      bonus: String(search.bonus ?? ""),
+      symbol: String(search.symbol ?? ""),
+    });
 
     const validated = itemPageSearch(upgrade ?? NO_UPGRADE);
 
@@ -160,10 +174,46 @@ export const Route = createFileRoute("/items_/$itemSlug")({
 });
 
 const searchedUpgrade = ({
+  reforge,
   upgrade,
   bonus,
   symbol,
-}: ItemPageSearch): ItemUpgrade => ({ level: upgrade ?? 0, bonus, symbol });
+}: ItemPageSearch): ItemUpgrade => ({
+  reforge,
+  level: upgrade ?? 0,
+  bonus,
+  symbol,
+});
+
+const craftedItem = (
+  item: CatalogItemDtoOutput,
+  search: ItemPageSearch,
+  characterLevel: number | null,
+  symbols: Parameters<typeof keepFittingSymbol>[2],
+) => {
+  const looted = itemForCharacter(item, characterLevel);
+  const reforges = itemReforges(looted);
+  const reforge = Math.min(search.reforge ?? 0, reforges);
+  const reforged = reforgeItem(looted, reforge);
+  const canUpgrade = isUpgradable(reforged);
+
+  const upgrade = {
+    ...(canUpgrade
+      ? keepFittingSymbol(reforged, searchedUpgrade(search), symbols)
+      : NO_UPGRADE),
+    reforge: reforge || undefined,
+  };
+
+  return {
+    looted,
+    reforges,
+    reforge,
+    reforged,
+    canUpgrade,
+    upgrade,
+    stat: upgradeItemStat(looted, upgrade),
+  };
+};
 
 function ItemRoute() {
   const tooltipSticky = useStickyTop();
@@ -183,9 +233,9 @@ function ItemRoute() {
 
   if (isError) {
     return (
-      <p role="alert" className="py-6 text-sm text-destructive">
-        {t("catalog.loadError")}
-      </p>
+      <WikiPage>
+        <ErrorNotice>{t("catalog.loadError")}</ErrorNotice>
+      </WikiPage>
     );
   }
 
@@ -195,14 +245,14 @@ function ItemRoute() {
 
   if (!item) {
     return (
-      <div className="flex flex-col gap-6 py-6">
+      <WikiPage>
         <Skeleton className="h-4 w-64" />
         <Skeleton className="h-12 w-96 max-w-full" />
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
           <Skeleton className="h-96 w-full rounded-xl" />
           <Skeleton className="h-96 w-full max-w-sm rounded-xl max-lg:order-first" />
         </div>
-      </div>
+      </WikiPage>
     );
   }
 
@@ -217,14 +267,9 @@ function ItemRoute() {
     );
   }
 
-  const looted = itemForCharacter(item, search.level ?? set.level);
-  const canUpgrade = isUpgradable(looted);
+  const { looted, reforges, reforge, reforged, canUpgrade, upgrade, stat } =
+    craftedItem(item, search, search.level ?? set.level, symbols);
 
-  const upgrade = canUpgrade
-    ? keepFittingSymbol(looted, searchedUpgrade(search), symbols)
-    : NO_UPGRADE;
-
-  const stat = upgradeItemStat(looted, upgrade);
   const rarity = resolveItemRarity(item.rarity);
   const styles = ITEM_RARITY_STYLES[rarity];
   const typeLabel = item.type ? ITEM_TILE_LABELS.type[item.type] : undefined;
@@ -238,30 +283,31 @@ function ItemRoute() {
     });
 
   return (
-    <article className={cn("flex flex-col gap-6 py-6", styles.accent)}>
-      <PageBreadcrumbs
-        items={[
-          {
-            label: t("navigation.items"),
-            link: linkOptions({ to: "/items", search: EMPTY_ITEMS_SEARCH }),
-          },
-          ...(typeLabel && item.type
-            ? [
-                {
-                  label: typeLabel,
-                  link: linkOptions({
-                    to: "/items",
-                    search: slot
-                      ? { ...EMPTY_ITEMS_SEARCH, slot: slot.id }
-                      : { ...EMPTY_ITEMS_SEARCH, types: item.type },
-                  }),
-                },
-              ]
-            : []),
-          { label: item.name },
-        ]}
-      />
-
+    <WikiPage
+      as="article"
+      className={styles.accent}
+      breadcrumbs={[
+        {
+          label: t("navigation.items"),
+          link: linkOptions({ to: "/items", search: EMPTY_ITEMS_SEARCH }),
+        },
+        ...(typeLabel && item.type
+          ? [
+              {
+                label: typeLabel,
+                link: linkOptions({
+                  to: "/items",
+                  search: {
+                    ...EMPTY_ITEMS_SEARCH,
+                    ...itemKindSearch(item.type),
+                  },
+                }),
+              },
+            ]
+          : []),
+        { label: item.name },
+      ]}
+    >
       <PortalPageHeader
         media={
           <span className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-[color-mix(in_oklab,var(--item-rarity)_45%,var(--border))] bg-[radial-gradient(60%_60%_at_50%_50%,color-mix(in_oklab,var(--item-rarity)_25%,var(--background)),var(--background))] md:size-20">
@@ -282,10 +328,10 @@ function ItemRoute() {
             {typeLabel ? (
               <span className="text-muted-foreground"> · {typeLabel}</span>
             ) : null}
-            {looted.lvl > 0 ? (
+            {reforged.lvl > 0 ? (
               <span className="text-muted-foreground tabular-nums">
                 {" "}
-                · {t("common.levelShort", { level: looted.lvl })}
+                · {t("common.levelShort", { level: reforged.lvl })}
               </span>
             ) : null}
           </p>
@@ -299,6 +345,8 @@ function ItemRoute() {
           >
             <EquipButton item={item} upgrade={upgrade} />
             <CompareButton item={item} upgrade={upgrade} />
+            <FightWithItemButton item={item} upgrade={upgrade} />
+            <ModifyItemButton item={item} />
             <ReportButton
               subjectType="ITEM"
               subjectId={item.id}
@@ -308,7 +356,7 @@ function ItemRoute() {
         }
       />
 
-      <ItemEventLinks stat={item.stat} />
+      <ItemFactLinks item={item} level={reforged.lvl} upgrade={upgrade.level} />
 
       <div className="grid items-start gap-x-8 gap-y-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div
@@ -322,7 +370,7 @@ function ItemRoute() {
           />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-12 lg:col-start-1 lg:row-start-1">
+        <ArticleSections className="lg:col-start-1 lg:row-start-1">
           <ItemDropSources sources={item.droppedBy} />
           <ItemElasticLevelSection
             item={item}
@@ -336,11 +384,22 @@ function ItemRoute() {
               })
             }
           />
+          {reforges > 0 ? (
+            <ItemReforgeSection
+              itemLevel={looted.lvl}
+              reforges={reforges}
+              value={reforge}
+              changes={findStatChanges(looted.stat, reforged.stat)}
+              onChange={(next) =>
+                showUpgrade({ ...upgrade, reforge: next || undefined })
+              }
+            />
+          ) : null}
           {canUpgrade ? (
             <ItemUpgradeSection
-              item={looted}
+              item={reforged}
               upgrade={upgrade}
-              changes={findStatChanges(looted.stat, stat)}
+              changes={findStatChanges(reforged.stat, stat)}
               onChange={showUpgrade}
             />
           ) : slot ? (
@@ -349,14 +408,17 @@ function ItemRoute() {
             </p>
           ) : null}
           <ItemSocketSections
-            item={looted}
+            item={reforged}
             upgrade={upgrade}
             onChange={showUpgrade}
           />
+          <ItemUpgradeCost item={reforged} level={upgrade.level} />
+          <ItemReferences itemId={item.id} />
+          <ItemVersions item={item} />
           <ItemRevisions item={item} />
           <ItemRelatedDrops item={item} />
-        </div>
+        </ArticleSections>
       </div>
-    </article>
+    </WikiPage>
   );
 }

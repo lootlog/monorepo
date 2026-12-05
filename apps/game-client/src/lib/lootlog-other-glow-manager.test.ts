@@ -316,4 +316,22 @@ describe("lootlogOtherGlowManager", () => {
     expect(drawables).not.toContain(nativeMaskGlow);
     expect(drawables).not.toContain(nativeColorMark);
   });
+
+  it("skips managed glows for players no longer present in Engine.others", () => {
+    const presentOther = createOther("617");
+    const loggedOutOther = createOther("618");
+    const engine = setRuntime([presentOther]);
+
+    Object.assign(engine.others, {
+      getById: vi.fn<(id: number) => TestOther | undefined>((id) =>
+        id === 617 ? presentOther : undefined,
+      ),
+    });
+
+    lootlogOtherGlowManager.install();
+    lootlogOtherGlowManager.setGlow(presentOther, LOOTLOG_OTHER_GLOW_BLUE);
+    lootlogOtherGlowManager.setGlow(loggedOutOther, LOOTLOG_OTHER_GLOW_BLUE);
+
+    expect(Array.from(drawnGlows().keys())).toEqual(["617"]);
+  });
 });

@@ -8,11 +8,14 @@ import {
   TabsList,
   TabsTrigger,
 } from "@lootlog/ui/components/tabs";
+import { AccessState } from "@/components/common/access-state";
 import { RecordingImport } from "@/components/recordings/recording-import";
 import { ModerationQueue } from "@/components/reports/moderation-queue";
 import { useSession } from "@/hooks/use-session";
 import { useSignedInCatalogRequest } from "@/hooks/use-signed-in-catalog-request";
 import { t } from "@/i18n/messages";
+import { WikiPage } from "@/components/layout/wiki-page";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 const MODERATION_TABS = ["reports", "recordings"] as const;
 
@@ -48,33 +51,34 @@ function ModerationRoute() {
 
   if (isPending || (session && viewer.isPending)) {
     return (
-      <div className="flex flex-col gap-6 py-6">
+      <WikiPage>
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-40 w-full rounded-xl" />
-      </div>
+      </WikiPage>
+    );
+  }
+
+  if (session && viewer.isError) {
+    return (
+      <WikiPage>
+        <PortalPageHeader title={t("moderation.title")} />
+        <ErrorNotice>{t("moderation.loadError")}</ErrorNotice>
+      </WikiPage>
     );
   }
 
   if (!session || !viewer.data?.canModerate) {
     return (
-      <div className="flex flex-col gap-6 py-6">
-        <PortalPageHeader title={t("moderation.title")} />
-        <p
-          role={viewer.isError ? "alert" : undefined}
-          className="text-sm text-muted-foreground"
-        >
-          {!session
-            ? t("moderation.signInRequired")
-            : viewer.isError
-              ? t("moderation.loadError")
-              : t("moderation.moderatorsOnly")}
-        </p>
-      </div>
+      <AccessState
+        isSignedIn={session !== null}
+        signedOutDescription={t("moderation.signInRequired")}
+        forbiddenDescription={t("moderation.moderatorsOnly")}
+      />
     );
   }
 
   return (
-    <div className="flex flex-col gap-6 py-6">
+    <WikiPage>
       <PortalPageHeader title={t("moderation.title")} />
       <Tabs
         value={tab}
@@ -101,6 +105,6 @@ function ModerationRoute() {
           <RecordingImport />
         </TabsContent>
       </Tabs>
-    </div>
+    </WikiPage>
   );
 }

@@ -15,6 +15,28 @@ import { isSignedOut } from "@/lib/auth-client";
 import { createAutoTimer } from "@/api/timers.api";
 import { logSkippedAction } from "@/lib/logs/log-actions";
 import { getFreshCharacterCatchingGuildIds } from "@/hooks/api/use-lootlog-characters-config";
+import { isWithinHeroRadius, isWithinHeroSight } from "@/utils/game/hero-sight";
+
+const KILL_SIGHT_MARGIN_TILES = 1;
+
+const REGULAR_HERO_SIGHT_RADIUS_TILES = 12;
+
+type TilePosition = { readonly x: number; readonly y: number };
+
+const isKillInSight = (
+  npcType: NpcType,
+  npc: TilePosition,
+  hero: TilePosition,
+  visibility: number,
+): boolean =>
+  npcType === NpcType.EVENT_HERO ||
+  (isWithinHeroSight(npc, hero, visibility, KILL_SIGHT_MARGIN_TILES) &&
+    (npcType !== NpcType.HERO ||
+      isWithinHeroRadius(
+        npc,
+        hero,
+        REGULAR_HERO_SIGHT_RADIUS_TILES - KILL_SIGHT_MARGIN_TILES,
+      )));
 
 export class NpcsDeleteProcessor {
   handle(event: GameEvent, ingress?: RuntimeIngressSnapshot): void {
@@ -42,6 +64,11 @@ export class NpcsDeleteProcessor {
       mapId: number;
       mapName: string;
     } | null = null;
+
+    const heroPosition = game && {
+      x: event.h?.x ?? game.hero.x,
+      y: event.h?.y ?? game.hero.y,
+    };
 
     const getTimerContext = () => {
       if (timerContext) return timerContext;
@@ -92,6 +119,25 @@ export class NpcsDeleteProcessor {
         return;
       }
 
+      const npcType = getNpcType(NpcType, {
+        wt: data.weight,
+        prof: data.profession,
+        type: data.type,
+        icon: data.icon,
+        isHeroFromEvent: data.isHeroFromEvent,
+        name: data.name,
+      });
+
+      if (
+        game &&
+        heroPosition &&
+        !isKillInSight(npcType, data, heroPosition, game.map.visibility)
+      ) {
+        skip("left-sight");
+
+        return;
+      }
+
       if (game?.hero.stasis) {
         skip("stasis");
 
@@ -107,15 +153,6 @@ export class NpcsDeleteProcessor {
       }
 
       const elite2Name = SpecialE2.get(String(context.mapId)) || data.name;
-
-      const npcType = getNpcType(NpcType, {
-        wt: data.weight,
-        prof: data.profession,
-        type: data.type,
-        icon: data.icon,
-        isHeroFromEvent: data.isHeroFromEvent,
-        name: data.name,
-      });
 
       const npcName = npcType === NpcType.ELITE2 ? elite2Name : data.name;
 

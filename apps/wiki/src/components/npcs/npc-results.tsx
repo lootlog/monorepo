@@ -14,6 +14,8 @@ import { ITEM_LIST_CLASS } from "@/lib/item-list-layout";
 import type { NpcSearchParams } from "@/lib/npcs-search";
 import { NpcCard } from "./npc-card";
 import { formatNumber } from "@lootlog/domain/locale";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
+import { SearchResultsSection } from "@/components/common/search-results-section";
 
 type NpcResultsProps = {
   params: NpcSearchParams;
@@ -40,23 +42,17 @@ export function NpcResults({ params, query, filters }: NpcResultsProps) {
   const appendedFrom = data?.pages[0]?.hits.length ?? 0;
 
   return (
-    <section aria-labelledby="npcs-results" className="flex flex-col gap-3">
-      <div className="flex min-h-7 flex-wrap items-center gap-x-3 gap-y-1.5">
-        <h2
-          id="npcs-results"
-          aria-live="polite"
-          className="text-sm font-semibold text-foreground tabular-nums"
-        >
-          {data
-            ? t("search.results", { count: formatNumber(total) })
-            : t("search.loading")}
-        </h2>
-        {filters}
-      </div>
+    <SearchResultsSection
+      id="npcs-results"
+      summary={
+        data
+          ? t("search.results", { count: formatNumber(total) })
+          : t("search.loading")
+      }
+      filters={filters}
+    >
       {isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("catalog.loadError")}
-        </p>
+        <ErrorNotice>{t("catalog.loadError")}</ErrorNotice>
       ) : npcs?.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("search.noResults")}</p>
       ) : (
@@ -98,6 +94,6 @@ export function NpcResults({ params, query, filters }: NpcResultsProps) {
           onShowMore={() => void fetchNextPage()}
         />
       ) : null}
-    </section>
+    </SearchResultsSection>
   );
 }

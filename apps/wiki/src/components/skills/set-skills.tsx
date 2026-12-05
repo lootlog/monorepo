@@ -15,7 +15,7 @@ import { t } from "@/i18n/messages";
 import {
   BATTLE_MASTERY_SLOTS,
   queueMasteryAction,
-} from "@/lib/skills/battle-mastery";
+} from "@lootlog/domain/battle-mastery";
 import {
   SKILL_TIER_LEVELS,
   type SkillDefinition,

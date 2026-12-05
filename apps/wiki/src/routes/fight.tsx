@@ -6,7 +6,10 @@ import { EquipmentSetEditor } from "@/components/equipment/equipment-set-editor"
 import { SetItemPickerProvider } from "@/components/equipment/set-item-picker-provider";
 import { FightAnalysis } from "@/components/fight/fight-analysis";
 import { FightCharacterStats } from "@/components/fight/fight-character-stats";
-import { FightEmptyState } from "@/components/fight/fight-empty-state";
+import {
+  type FightBlocker,
+  FightEmptyState,
+} from "@/components/fight/fight-empty-state";
 import { FightFighters } from "@/components/fight/fight-fighters";
 import { FightHighlights } from "@/components/fight/fight-highlights";
 import { FightList } from "@/components/fight/fight-list";
@@ -22,13 +25,11 @@ import { useSharedStoredState } from "@/hooks/use-shared-stored-state";
 import { t } from "@/i18n/messages";
 import { wikiPageHead } from "@/lib/link-preview";
 import {
-  decodeEquipmentSet,
-  EMPTY_EQUIPMENT_SET,
   encodeEquipmentSet,
   EQUIPMENT_SET_PARAM,
-  LEGACY_OPPONENT_SET_PARAM,
   OPPONENT_SET_PARAM,
-} from "@/lib/equipment-set";
+} from "@lootlog/domain/equipment-set";
+import { STORED_OPPONENT } from "@/lib/fight/fight-opponent";
 import { fightHighlights } from "@/lib/fight/fight-highlights";
 import {
   DEFAULT_FIGHT_LIST_VIEW,
@@ -58,14 +59,6 @@ export const Route = createFileRoute("/fight")({
       ? { tab: search.tab }
       : {},
 });
-
-const STORED_OPPONENT = {
-  storageKey: "lootlog-wiki-fight-opponent",
-  params: [OPPONENT_SET_PARAM, LEGACY_OPPONENT_SET_PARAM],
-  encode: encodeEquipmentSet,
-  decode: decodeEquipmentSet,
-  empty: EMPTY_EQUIPMENT_SET,
-};
 
 type FightTab = "analysis" | "mine" | "opponent";
 
@@ -104,6 +97,19 @@ const useFightTab = () => {
   return [tab, setTab] as const;
 };
 
+type FighterReadiness = ReturnType<typeof useFighterProfile>;
+
+const fightBlocker = (
+  mine: FighterReadiness,
+  opponent: FighterReadiness,
+): FightBlocker | null => {
+  if (!mine.profile || !opponent.profile) return "missingProfession";
+
+  if (mine.isLoaded && opponent.isLoaded) return null;
+
+  return mine.isError || opponent.isError ? "itemsFailed" : "itemsLoading";
+};
+
 function FightRoute() {
   const { set: mySet } = useEquipmentSet();
   const [opponentSet, updateOpponent] = useSharedStoredState(STORED_OPPONENT);
@@ -128,8 +134,10 @@ function FightRoute() {
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- stops the running simulation loop when the page unmounts
   useEffect(() => () => running.current?.abort(), []);
 
+  const blocker = fightBlocker(mine, opponent);
+
   const fighters =
-    mine.profile && opponent.profile && mine.isLoaded && opponent.isLoaded
+    blocker === null && mine.profile && opponent.profile
       ? {
           mine: mine.profile,
           opponent: opponent.profile,
@@ -289,10 +297,7 @@ function FightRoute() {
             fighters={fightersCard}
             characterStats={characterStats}
             emptyState={
-              <FightEmptyState
-                canSimulate={fighters !== null}
-                onSimulate={simulate}
-              />
+              <FightEmptyState blocker={blocker} onSimulate={simulate} />
             }
           />
         )}

@@ -1,29 +1,19 @@
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
-import { Search, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 import { startTransition } from "react";
 import { Button } from "@lootlog/ui/components/button";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@lootlog/ui/components/input-group";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@lootlog/ui/components/select";
 import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@lootlog/ui/components/toggle-group";
 import { ActiveFilterChips } from "@/components/common/active-filter-chips";
-import { FiltersAside } from "@/components/common/filters-aside";
-import { FiltersSheet } from "@/components/common/filters-sheet";
+import { CreatorItemResults } from "@/components/items/creator-item-results";
 import { ItemResults } from "@/components/items/item-results";
 import { ItemsFilterPanel } from "@/components/items/items-filter-panel";
 import { useDebouncedQuery } from "@/hooks/use-debounced-query";
+import { useTestItems } from "@/hooks/use-test-items";
+import { creatorItemsMatching } from "@/lib/creator-item-search";
+import { testItemCatalogItem } from "@/lib/test-items";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { t } from "@/i18n/messages";
 import {
@@ -45,6 +35,9 @@ import {
 import { wikiPageHead } from "@/lib/link-preview";
 import { findMargonemWorld } from "@lootlog/domain/margonem-worlds";
 import { EMPTY_ITEMS_SEARCH } from "@/navigation/wiki-navigation";
+import { SearchPage } from "@/components/common/search-page";
+import { SearchQueryField } from "@/components/common/search-query-field";
+import { SortSelect } from "@/components/common/sort-select";
 
 const LIST_FILTERS = [
   {
@@ -103,6 +96,15 @@ const activeFilters = (search: ItemsSearch): ActiveFilter[] => [
         },
       ]
     : []),
+  ...(search.source
+    ? [
+        {
+          key: "source",
+          label: t(`filters.sourceChips.${search.source}`),
+          clear: { source: "" },
+        },
+      ]
+    : []),
   ...(search.scope === "crafting"
     ? [
         {
@@ -125,11 +127,18 @@ const activeFilters = (search: ItemsSearch): ActiveFilter[] => [
 
 export const Route = createFileRoute("/items")({
   component: ItemsRoute,
-  loaderDeps: ({ search }) => ({ params: toCatalogParams(search) }),
+  loaderDeps: ({ search }) => ({
+    params: toCatalogParams(search),
+    onlyCreator: search.source === "creator",
+  }),
   loader: ({ deps, context: { queryClient } }) =>
-    prefetchPageQueries(
-      queryClient.prefetchInfiniteQuery(itemResultsQueryOptions(deps.params)),
-    ),
+    deps.onlyCreator
+      ? undefined
+      : prefetchPageQueries(
+          queryClient.prefetchInfiniteQuery(
+            itemResultsQueryOptions(deps.params),
+          ),
+        ),
   head: () =>
     wikiPageHead({
       path: "/items",
@@ -158,6 +167,14 @@ function ItemsRoute() {
   );
 
   const filters = activeFilters(search);
+  const params = toCatalogParams(search);
+  const testItems = useTestItems();
+
+  const creatorItems =
+    search.source === "catalog"
+      ? []
+      : creatorItemsMatching(testItems.map(testItemCatalogItem), params);
+
   const scope = effectiveScope(search);
   const currentScopeTab = activeScopeTab(scope);
 
@@ -173,53 +190,44 @@ function ItemsRoute() {
     search.professions === character.professions &&
     search.maxLevel === character.maxLevel;
 
-  const panel = <ItemsFilterPanel search={search} onChange={change} />;
+  const panel = (
+    <ItemsFilterPanel
+      search={search}
+      onChange={change}
+      hasCreatorItems={testItems.length > 0}
+    />
+  );
+
+  const chips = (
+    <ActiveFilterChips
+      filters={filters.map((filter) => ({
+        key: filter.key,
+        label: filter.label,
+        onRemove: () => change(filter.clear),
+      }))}
+      onClearAll={() => change({ ...EMPTY_ITEMS_SEARCH, query: search.query })}
+    />
+  );
 
   return (
-    <div className="grid items-start md:grid-cols-[17rem_minmax(0,1fr)]">
-      <FiltersAside count={filters.length}>{panel}</FiltersAside>
-
-      <div className="flex min-w-0 flex-col gap-4 py-6 md:pl-6">
-        <h1 className="sr-only">{t("items.title")}</h1>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <InputGroup size="lg" className="min-w-48 flex-1">
-            <InputGroupAddon>
-              <Search aria-hidden="true" />
-            </InputGroupAddon>
-            <InputGroupInput
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              aria-label={t("search.queryLabel")}
-              placeholder={t("search.queryPlaceholder")}
-            />
-          </InputGroup>
-          <Select
+    <SearchPage
+      title={t("items.title")}
+      filterCount={filters.length}
+      filters={panel}
+      toolbar={
+        <>
+          <SearchQueryField
+            value={query}
+            onChange={setQuery}
+            label={t("search.queryLabel")}
+            placeholder={t("search.queryPlaceholder")}
+          />
+          <SortSelect
             value={effectiveSort(search)}
-            onValueChange={(sort) => {
-              if (sort !== null) change({ sort });
-            }}
-            items={SORT_OPTIONS.map((value) => ({
-              value,
-              label: t(`filters.sortOptions.${value}`),
-            }))}
-          >
-            <SelectTrigger
-              size="lg"
-              className="w-44"
-              aria-label={t("filters.sort")}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {SORT_OPTIONS.map((value) => (
-                <SelectItem key={value} value={value}>
-                  {t(`filters.sortOptions.${value}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            options={SORT_OPTIONS}
+            labelOf={(sort) => t(`filters.sortOptions.${sort}`)}
+            onChange={(sort) => change({ sort })}
+          />
           {hasCharacter ? (
             <Button
               type="button"
@@ -250,55 +258,58 @@ function ItemsRoute() {
               </span>
             </Button>
           ) : null}
-          <FiltersSheet count={filters.length}>{panel}</FiltersSheet>
-        </div>
-        <ToggleGroup
-          aria-label={t("filters.scope")}
-          variant="outline"
-          size="sm"
-          spacing={1.5}
-          className="flex-wrap"
-          value={[currentScopeTab]}
-          onValueChange={([pressed]) => {
-            const next = ITEM_SCOPE_TABS.find((value) => value === pressed);
+        </>
+      }
+    >
+      <ToggleGroup
+        aria-label={t("filters.scope")}
+        variant="outline"
+        size="sm"
+        spacing={1.5}
+        className="flex-wrap"
+        value={[currentScopeTab]}
+        onValueChange={([pressed]) => {
+          const next = ITEM_SCOPE_TABS.find((value) => value === pressed);
 
-            if (!next) return;
+          if (!next) return;
 
-            if (next === "equipment") {
-              change({
-                scope: search.query.trim() ? "equipment" : "",
-                types: "",
-              });
-            } else if (next === "other") {
-              change({ scope: "other", slot: "" });
-            } else {
-              change({ scope: search.query.trim() ? "" : "all" });
-            }
-          }}
-        >
-          {ITEM_SCOPE_TABS.map((value) => (
-            <ToggleGroupItem key={value} value={value}>
-              {t(`filters.scopeOptions.${value}`)}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-        <ItemResults
-          params={toCatalogParams(search)}
-          query={search.query}
-          filters={
-            <ActiveFilterChips
-              filters={filters.map((filter) => ({
-                key: filter.key,
-                label: filter.label,
-                onRemove: () => change(filter.clear),
-              }))}
-              onClearAll={() =>
-                change({ ...EMPTY_ITEMS_SEARCH, query: search.query })
-              }
-            />
+          if (next === "equipment") {
+            change({
+              scope: search.query.trim() ? "equipment" : "",
+              types: "",
+            });
+          } else if (next === "other") {
+            change({ scope: "other", slot: "" });
+          } else {
+            change({ scope: search.query.trim() ? "" : "all" });
           }
+        }}
+      >
+        {ITEM_SCOPE_TABS.map((value) => (
+          <ToggleGroupItem key={value} value={value}>
+            {t(`filters.scopeOptions.${value}`)}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+      {search.source === "creator" ? (
+        <CreatorItemResults
+          items={creatorItems}
+          query={search.query}
+          maxLevel={params.maxLevel}
+          filters={chips}
         />
-      </div>
-    </div>
+      ) : (
+        <>
+          {creatorItems.length > 0 ? (
+            <CreatorItemResults
+              items={creatorItems}
+              query={search.query}
+              maxLevel={params.maxLevel}
+            />
+          ) : null}
+          <ItemResults params={params} query={search.query} filters={chips} />
+        </>
+      )}
+    </SearchPage>
   );
 }

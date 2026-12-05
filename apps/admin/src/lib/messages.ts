@@ -32,6 +32,11 @@ export const roleText: Record<
     description:
       "Usuwa i przypina wiadomości, wycisza graczy i pisze ogłoszenia na wszystkie światy. Zmiana działa w ciągu minuty.",
   },
+  tester: {
+    name: "Tester",
+    description:
+      "Rola na potrzeby testów nowych funkcji. Obecnie nie daje dodatkowych uprawnień.",
+  },
 };
 
 export const banDurationText: Record<BanDuration, string> = {

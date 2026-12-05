@@ -5,9 +5,14 @@ import { EquipmentSetDock } from "@/components/equipment/equipment-set-dock";
 import { WikiFooter } from "./wiki-footer";
 import { WikiHeader } from "./wiki-header";
 
-const PAGES_WITHOUT_DOCK = new Set(["/", "/set", "/fight"]);
+const PAGES_WITHOUT_DOCK = new Set(["/", "/set", "/fight", "/item-creator"]);
 
-const FULL_WIDTH_PAGES = new Set(["/items", "/npcs", "/fight"]);
+const FULL_WIDTH_PAGES = new Set([
+  "/items",
+  "/npcs",
+  "/fight",
+  "/item-creator",
+]);
 
 export function WikiLayout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
@@ -23,7 +28,7 @@ export function WikiLayout({ children }: { children: ReactNode }) {
   return (
     <div
       className={cn(
-        "app-content-frame flex min-h-dvh w-full flex-col overflow-x-clip bg-background text-foreground",
+        "app-content-frame relative flex min-h-dvh w-full flex-col overflow-x-clip bg-background text-foreground",
         docksSet && "pb-(--wiki-dock-height) [--wiki-dock-height:4.0625rem]",
       )}
     >

@@ -4,8 +4,8 @@ import { ItemTile } from "@lootlog/ui/components/item-tile";
 import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { useWornItem } from "@/hooks/use-worn-items";
 import { t } from "@/i18n/messages";
-import { itemPageParams, itemPageSearch } from "@/lib/catalog-links";
-import { findEquipmentSlot } from "@/lib/equipment-slots";
+import { itemPageLink } from "@/lib/catalog-links";
+import { findEquipmentSlot } from "@lootlog/domain/equipment-slots";
 import { ITEM_TILE_LABELS } from "@/lib/item-options";
 import {
   isSameUpgrade,
@@ -55,9 +55,7 @@ export function CatalogItemTile({
       labels={ITEM_TILE_LABELS}
       render={
         <Link
-          to="/items/$itemSlug"
-          params={itemPageParams(item)}
-          search={itemPageSearch(upgrade)}
+          {...itemPageLink(item, upgrade)}
           className="block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       }

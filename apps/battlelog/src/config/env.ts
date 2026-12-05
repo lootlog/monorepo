@@ -6,7 +6,15 @@ import {
 import { BattlelogRpcGroup } from "@lootlog/rpc/battlelog";
 import { type CallerTokens, rpcCallerTokensConfig } from "@lootlog/rpc/callers";
 import { rpcPortConfig } from "@lootlog/rpc/server";
-import { Config, Context, Effect, Layer, type Redacted } from "effect";
+import {
+  Config,
+  Context,
+  Effect,
+  Layer,
+  type Option,
+  type Redacted,
+} from "effect";
+import type { R2Config } from "#src/config/r2.config";
 
 const DEFAULT_SERVICE_NAME = "battlelog-service";
 
@@ -24,6 +32,7 @@ export interface BattlelogConfiguration extends BaseServiceConfiguration {
   };
   readonly rabbitmqUri: Redacted.Redacted<string>;
   readonly redisUrl: Redacted.Redacted<string>;
+  readonly legacyBattleStorage: Option.Option<R2Config>;
 }
 
 const loadConfiguration = Effect.gen(function* () {
@@ -40,6 +49,15 @@ const loadConfiguration = Effect.gen(function* () {
     },
     rabbitmqUri: yield* Config.Redacted("RABBITMQ_URI"),
     redisUrl: yield* redisUrlConfig,
+    legacyBattleStorage: yield* Config.option(
+      Config.all({
+        accessKeyId: Config.Redacted("R2_ACCESS_KEY_ID"),
+        secretAccessKey: Config.Redacted("R2_SECRET_ACCESS_KEY"),
+        endpoint: Config.String("R2_ENDPOINT"),
+        region: Config.String("R2_REGION").pipe(Config.withDefault("auto")),
+        bucketName: Config.String("R2_BUCKET_NAME"),
+      }),
+    ),
   } satisfies BattlelogConfiguration;
 });
 

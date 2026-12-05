@@ -44,6 +44,7 @@ const renderStatRows = (
 type ItemTileDetailsProps = {
   children?: ReactNode;
   color: string;
+  footerNote?: ReactNode;
   labels: ItemTileLabels;
   renderStat?: (displayValue: ItemDisplayValue) => ReactNode;
   icon: string;
@@ -57,6 +58,7 @@ type ItemTileDetailsProps = {
 export const ItemTileDetails: FC<ItemTileDetailsProps> = ({
   children,
   color,
+  footerNote,
   icon,
   labels,
   name,
@@ -139,9 +141,10 @@ export const ItemTileDetails: FC<ItemTileDetailsProps> = ({
         </div>
       ) : null}
       {children}
-      {footerValues.length > 0 || showObtainedBy ? (
+      {footerValues.length > 0 || showObtainedBy || footerNote ? (
         <div className="flex flex-col gap-0.5 border-t border-border bg-muted/30 px-3 py-2 text-xs leading-5 text-muted-foreground">
           {renderStatRows(footerValues, renderStat)}
+          {footerNote ? <div>{footerNote}</div> : null}
           {showObtainedBy ? (
             <div>
               {labels.obtainedBy}{" "}

@@ -38,7 +38,7 @@ export function TransferCostCalculator() {
 
   return (
     <CalculatorCard
-      id="przeniesienie-postaci"
+      id="character-transfer"
       title={t("calculators.transfer.title")}
       description={t("calculators.transfer.description")}
       source="official"

@@ -20,16 +20,15 @@ import { battleI18n } from "@/lib/battle-i18n";
 import type { FightTurn } from "@/lib/fight/fight-turns";
 import { FightStepButtons } from "./fight-step-buttons";
 import { FightTurnChances } from "./fight-turn-chances";
+import { FightTurnDamage } from "./fight-turn-damage";
 import { FightTurnFighterEffects } from "./fight-turn-fighter-effects";
 import { FightTurnState } from "./fight-turn-state";
+import { RULED_OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 const TEAM_CLASSES = [
   BATTLE_TEXT_COLORS.team.friendly,
   BATTLE_TEXT_COLORS.team.enemy,
 ] as const;
-
-const SECTION_HEADING_CLASS =
-  "border-b border-border/50 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase";
 
 type FightTurnDialogProps = {
   turn: FightTurn | null;
@@ -141,10 +140,15 @@ export function FightTurnDialog({
                   event?.kind === "strike"
                     ? [
                         <FightTurnChances
-                          key={row}
+                          key={`chances-${row}`}
                           row={row}
                           event={event}
                           nameOf={nameOf}
+                        />,
+                        <FightTurnDamage
+                          key={`damage-${row}`}
+                          row={row}
+                          event={event}
                         />,
                       ]
                     : [],
@@ -155,16 +159,16 @@ export function FightTurnDialog({
                 >
                   <h3
                     id={`${titleId}-effects`}
-                    className={SECTION_HEADING_CLASS}
+                    className={RULED_OVERLINE_CLASS}
                   >
                     {t("fightPage.turn.effectsTitle")}
                   </h3>
                   <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1">
-                    {turn.after.map((fighter, index) => (
+                    {turn.after.map((_, index) => (
                       <FightTurnFighterEffects
                         key={index}
                         index={index}
-                        fighter={fighter}
+                        fighters={turn.after}
                         nameOf={nameOf}
                         nameClass={TEAM_CLASSES[index] ?? ""}
                       />

@@ -17,6 +17,7 @@ import {
 import { ReportedSubjectCard } from "@/components/reports/reported-subject-card";
 import { useSignedInCatalogRequest } from "@/hooks/use-signed-in-catalog-request";
 import { t } from "@/i18n/messages";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 const PAGE_SIZE = 20;
 
@@ -88,17 +89,15 @@ export function ModerationQueue() {
       </ToggleGroup>
 
       {review.error ? (
-        <p role="alert" className="text-sm text-destructive">
+        <ErrorNotice>
           {getApiErrorStatus(review.error) === 409
             ? t("moderation.reopenConflict")
             : t("moderation.reviewFailed")}
-        </p>
+        </ErrorNotice>
       ) : null}
 
       {isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("moderation.loadError")}
-        </p>
+        <ErrorNotice>{t("moderation.loadError")}</ErrorNotice>
       ) : isPending ? (
         <Skeleton className="h-40 w-full rounded-xl" />
       ) : data.subjects.length === 0 ? (

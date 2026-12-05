@@ -1,7 +1,7 @@
 import { t } from "@/i18n/messages";
 import { characterStats } from "@/lib/character-stats";
 import { CHARACTER_STAT_SECTIONS } from "@/lib/character-stat-lines";
-import type { Profession } from "@/lib/equipment-set";
+import type { Profession } from "@lootlog/domain/equipment-set";
 import type { SkillBonuses } from "@/lib/skills/skill-stats";
 import { skillPlanLevel } from "@/lib/skills/skill-tree";
 import { EquipmentStatGrid } from "./equipment-stat-grid";

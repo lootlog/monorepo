@@ -9,6 +9,7 @@ import { t } from "@/i18n/messages";
 import { ITEM_LIST_CLASS } from "@/lib/item-list-layout";
 import { CatalogItemCard } from "./catalog-item-card";
 import type { AttackSpeedRanking } from "./item-attack-speed";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 type CatalogItemGridProps = {
   items: readonly CatalogItemDtoOutput[] | undefined;
@@ -38,11 +39,7 @@ export function CatalogItemGrid({
   appendedFrom,
 }: CatalogItemGridProps) {
   if (isError) {
-    return (
-      <p role="alert" className="text-sm text-destructive">
-        {t("catalog.loadError")}
-      </p>
-    );
+    return <ErrorNotice>{t("catalog.loadError")}</ErrorNotice>;
   }
 
   if (!items) {

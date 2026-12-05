@@ -12,7 +12,10 @@ import {
   CHARACTER_STAT_SECTIONS,
   formatCharacterStatLine,
 } from "@/lib/character-stat-lines";
-import { decodeEquipmentSet, OPPONENT_SET_PARAM } from "@/lib/equipment-set";
+import {
+  decodeEquipmentSet,
+  OPPONENT_SET_PARAM,
+} from "@lootlog/domain/equipment-set";
 import { savedSetSummary } from "@/lib/saved-set-summary";
 import { EquipmentGrid } from "./equipment-grid";
 import { SavedSetEditForm } from "./saved-set-edit-form";

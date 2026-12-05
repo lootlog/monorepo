@@ -4,7 +4,11 @@ import type {
   ReplayTimeline,
 } from "@lootlog/battle-processor/replay-timeline";
 import type { ReplayRenderLabels } from "./replay-canvas-types";
-import { drawPixelText, fitPixelText } from "./replay-pixel-text";
+import {
+  drawPixelText,
+  fitPixelText,
+  measurePixelText,
+} from "./replay-pixel-text";
 import type { ReplayScene, ReplaySide } from "./replay-scene-layout";
 import { paintPixelBar } from "./replay-warrior-painter";
 
@@ -132,6 +136,46 @@ const getTeam = (timeline: ReplayTimeline, side: ReplaySide) =>
     .filter((participant) => participant.side === side)
     .sort((a, b) => a.slotIndex - b.slotIndex);
 
+const formatTurnLabel = (template: string, current: number, total: number) =>
+  template
+    .replace("{{current}}", String(current))
+    .replace("{{total}}", String(total));
+
+const paintTurnPlate = (
+  ctx: CanvasRenderingContext2D,
+  scene: ReplayScene,
+  turnText: string,
+  maxTurnText: string,
+) => {
+  const fontSize = scene.isVertical ? 11 : 9;
+  const minWidth = scene.isVertical ? 100 : 84;
+  const paddingX = scene.isVertical ? 14 : 12;
+  const top = scene.isVertical ? 14 : 7;
+  const height = scene.isVertical ? 26 : 22;
+
+  const measuredWidth = measurePixelText(
+    ctx,
+    maxTurnText,
+    fontSize,
+    400,
+    "counter",
+  );
+
+  const width = Math.max(minWidth, Math.ceil(measuredWidth) + paddingX * 2);
+  const left = Math.round(scene.width / 2 - width / 2);
+
+  paintPlate(ctx, left, top, width, height);
+  drawPixelText(ctx, turnText, scene.width / 2, top + height / 2 + 0.5, {
+    size: fontSize,
+    weight: 400,
+    family: "counter",
+    color: "#ffe6a8",
+    align: "center",
+    baseline: "middle",
+    outline: null,
+  });
+};
+
 export const paintReplayHud = (
   ctx: CanvasRenderingContext2D,
   timeline: ReplayTimeline,
@@ -147,9 +191,17 @@ export const paintReplayHud = (
     labels.enemyTeam,
   );
 
-  const turnText = labels.turn
-    .replace("{{current}}", String(Math.max(1, state.currentTurn)))
-    .replace("{{total}}", String(timeline.totalTurns));
+  const turnText = formatTurnLabel(
+    labels.turn,
+    state.currentTurn,
+    timeline.totalTurns,
+  );
+
+  const maxTurnText = formatTurnLabel(
+    labels.turn,
+    timeline.totalTurns,
+    timeline.totalTurns,
+  );
 
   if (!scene.isVertical) {
     const shade = ctx.createLinearGradient(0, 0, 0, 52);
@@ -160,14 +212,7 @@ export const paintReplayHud = (
 
     paintTeamPanel(ctx, ally, 12, 6, 220, "left", 12);
     paintTeamPanel(ctx, enemy, scene.width - 232, 6, 220, "right", 12);
-
-    paintPlate(ctx, scene.width / 2 - 42, 7, 84, 22);
-    drawPixelText(ctx, turnText, scene.width / 2, 22, {
-      size: 11,
-      color: "#ffe6a8",
-      align: "center",
-      outline: null,
-    });
+    paintTurnPlate(ctx, scene, turnText, maxTurnText);
 
     drawPixelText(ctx, labels.watermark, scene.width - 10, scene.height - 9, {
       size: 10,
@@ -197,13 +242,7 @@ export const paintReplayHud = (
   ctx.fillStyle = bottomShade;
   ctx.fillRect(0, scene.height - 130, scene.width, 130);
 
-  paintPlate(ctx, scene.width / 2 - 50, 14, 100, 26);
-  drawPixelText(ctx, turnText, scene.width / 2, 32, {
-    size: 13,
-    color: "#ffe6a8",
-    align: "center",
-    outline: null,
-  });
+  paintTurnPlate(ctx, scene, turnText, maxTurnText);
 
   paintTeamPanel(ctx, enemy, 24, 52, scene.width - 48, "left", 15);
   paintTeamPanel(

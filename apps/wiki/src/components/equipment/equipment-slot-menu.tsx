@@ -18,11 +18,12 @@ import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { useSetItemPicker } from "@/contexts/set-item-picker-context";
 import type { WornItem } from "@/hooks/use-worn-items";
 import { t } from "@/i18n/messages";
-import { itemPageParams, itemPageSearch } from "@/lib/catalog-links";
-import type { EquipmentSlotId } from "@/lib/equipment-slots";
+import { itemPageLink } from "@/lib/catalog-links";
+import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
 import {
   isUpgradable,
   isUpgradeBonusKey,
+  itemReforges,
   UPGRADE_BONUS_GROUP_POWER,
   UPGRADE_LEVELS,
   upgradeBonusOptions,
@@ -55,6 +56,8 @@ export function EquipmentSlotMenu({
   const { pickItem } = useSetItemPicker();
   const { item } = worn;
   const canUpgrade = isUpgradable(item);
+  const reforges = itemReforges(worn.dropped);
+  const reforge = Math.min(worn.upgrade.reforge ?? 0, reforges);
   const bonuses = upgradeBonusOptions(item);
 
   const { options: symbols } = useSocketOptions(worn.dropped);
@@ -73,6 +76,44 @@ export function EquipmentSlotMenu({
           <ContextMenuLabel className="truncate">{item.name}</ContextMenuLabel>
         </ContextMenuGroup>
         <ContextMenuSeparator />
+        {reforges > 0 ? (
+          <ContextMenuSub>
+            <ContextMenuSubTrigger>
+              {t("reforge.label")}
+              <span className="ml-auto pl-3 text-xs text-muted-foreground tabular-nums">
+                {t("common.levelShort", { level: worn.dropped.lvl + reforge })}
+              </span>
+            </ContextMenuSubTrigger>
+            <ContextMenuSubContent className="max-h-80 w-52 overflow-y-auto">
+              <ContextMenuRadioGroup
+                value={String(reforge)}
+                onValueChange={(value) =>
+                  upgrade(slotId, {
+                    ...worn.upgrade,
+                    reforge: Number(value) || undefined,
+                  })
+                }
+              >
+                {Array.from({ length: reforges + 1 }, (_, count) => (
+                  <ContextMenuRadioItem
+                    key={count}
+                    value={String(count)}
+                    className="tabular-nums"
+                  >
+                    {t("common.levelShort", {
+                      level: worn.dropped.lvl + count,
+                    })}
+                    <span className="ml-auto pl-3 text-xs text-muted-foreground">
+                      {count === 0
+                        ? t("reforge.none")
+                        : t("reforge.times", { count })}
+                    </span>
+                  </ContextMenuRadioItem>
+                ))}
+              </ContextMenuRadioGroup>
+            </ContextMenuSubContent>
+          </ContextMenuSub>
+        ) : null}
         {canUpgrade ? (
           <>
             <ContextMenuSub>
@@ -224,13 +265,7 @@ export function EquipmentSlotMenu({
           {t("equipment.change")}
         </ContextMenuItem>
         <ContextMenuItem
-          render={
-            <Link
-              to="/items/$itemSlug"
-              params={itemPageParams(item)}
-              search={itemPageSearch(worn.upgrade)}
-            />
-          }
+          render={<Link {...itemPageLink(item, worn.upgrade)} />}
         >
           {t("equipment.openItem")}
         </ContextMenuItem>

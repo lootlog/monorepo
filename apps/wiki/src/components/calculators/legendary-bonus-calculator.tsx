@@ -33,6 +33,7 @@ import { UpgradeSelect } from "@/components/common/upgrade-select";
 import { CalculatorCard } from "./calculator-card";
 import { CALCULATOR_FIELDS } from "./calculator-fields";
 import { CalculatorFromSetButton } from "./calculator-from-set-button";
+import type { CalculatorPrefill } from "./calculator-list";
 import { CalculatorNumberField } from "./calculator-number-field";
 import { CalculatorResults } from "./calculator-results";
 
@@ -51,17 +52,26 @@ const newItem = (level = "", upgrade: UpgradeLevel = 0): BonusItem => ({
   upgrade,
 });
 
-export function LegendaryBonusCalculator() {
+export function LegendaryBonusCalculator({
+  prefill,
+}: {
+  prefill: CalculatorPrefill;
+}) {
   const bonusFieldId = useId();
   const { set } = useEquipmentSet();
   const wornItems = useWornItems();
-  const [bonus, setBonus] = useState<CalculableLegendaryBonus>("verycrit");
+
+  const [bonus, setBonus] = useState<CalculableLegendaryBonus>(
+    prefill.bonus ?? "verycrit",
+  );
 
   const [characterLevel, setCharacterLevel] = useState(
     String(set.level ?? 300),
   );
 
-  const [items, setItems] = useState<BonusItem[]>(() => [newItem()]);
+  const [items, setItems] = useState<BonusItem[]>(() => [
+    newItem(String(prefill.level ?? ""), prefill.upgrade),
+  ]);
 
   const character = readNumberInput(characterLevel, { min: 1, max: 300 });
 
@@ -103,7 +113,7 @@ export function LegendaryBonusCalculator() {
 
   return (
     <CalculatorCard
-      id="bonus-legendarny"
+      id="legendary-bonus"
       title={t("calculators.legendary.title")}
       description={t("calculators.legendary.description")}
       source="official"

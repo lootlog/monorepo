@@ -54,4 +54,24 @@ describe("items search scope", () => {
     expect(validateItemsSearch({ scope: "bogus" }).scope).toBe("");
     expect(validateItemsSearch({ scope: "crafting" }).scope).toBe("crafting");
   });
+
+  it("drops unknown list filter values from URL params and keeps the known ones", () => {
+    const search = validateItemsSearch({
+      rarities: "legendary,HEROIC",
+      types: "BAG,bogus",
+      professions: "w,x",
+      stats: "crit,bogus",
+      bonuses: "curse,bogus",
+      bosses: "TITAN,bogus",
+    });
+
+    expect(search).toMatchObject({
+      rarities: "HEROIC",
+      types: "BAG",
+      professions: "w",
+      stats: "crit",
+      bonuses: "curse",
+      bosses: "TITAN",
+    });
+  });
 });

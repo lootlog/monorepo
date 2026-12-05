@@ -19,7 +19,7 @@ import {
   mock,
 } from "bun:test";
 import { sql } from "drizzle-orm";
-import { Effect, ManagedRuntime, Schema } from "effect";
+import { Effect, ManagedRuntime, Option, Schema } from "effect";
 import { Redis } from "effect/persistence";
 import { ConnectionError, SqlError } from "effect/sql/SqlError";
 import { BattleResponseSchemas } from "#src/battles/catalog/battle-response";
@@ -381,8 +381,27 @@ export const createTestApplication = ({
     invalidateAnalyticsCache: mock(() => Effect.void),
   };
 
+  const objects = new Map<string, unknown>();
+
+  const readBattleData = mock((battleId: string) =>
+    objects.has(battleId) ? JSON.stringify(objects.get(battleId)) : null,
+  );
+
+  const objectStorage = {
+    getBattleData: <TData>(
+      battleId: string,
+      decodeJson: (value: string) => TData,
+    ) =>
+      Effect.sync(() => {
+        const data = readBattleData(battleId);
+
+        return data === null ? null : decodeJson(data);
+      }),
+  };
+
   const battlesModule = makeBattles(
     drizzle,
+    Option.some(objectStorage),
     redisService,
     { paginateBattles: () => Effect.die("Unexpected pagination") },
     analyticsService,
@@ -418,7 +437,7 @@ export const createTestApplication = ({
     battles: battlesService,
   };
 
-  return { app, database, analyticsService };
+  return { app, database, objects, readBattleData, analyticsService };
 };
 
 export const useBattleCreationDatabase = (

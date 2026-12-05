@@ -1,13 +1,18 @@
 import { describe, expect, it } from "bun:test";
+import { itemAtLevel } from "./item-level-scaling.js";
 import {
-  attackSpeedUpgrade,
-  itemAtLevel,
-  itemUpgradeCost,
+  itemReforges,
+  reforgeItem,
   upgradeBonusOptions,
-  upgradedAttackSpeed,
   upgradedItemLevel,
   upgradeItemStat,
 } from "./item-upgrade.js";
+import {
+  attackSpeedUpgrade,
+  upgradedAttackSpeed,
+} from "./item-upgrade-attack-speed.js";
+import { itemUpgradeCost } from "./item-upgrade-cost.js";
+import { decodeItemUpgrade } from "./item-upgrade-link.js";
 import { itemStatValue } from "./item-stat.js";
 
 const statOf = (stat: string, key: string) => itemStatValue(stat, key);
@@ -131,7 +136,38 @@ describe("item upgrade", () => {
     expect(statOf(upgraded, "bonus")).toBe("sa,87");
     expect(
       upgradeBonusOptions(orb).find(({ key }) => key === "sa")?.value,
-    ).toBe(87);
+    ).toEqual([87]);
+  });
+
+  it("drains energy and mana by chance from weapons, as the game does since retiring steady drains", () => {
+    const drainingSword = { ...sword, stat: `${sword.stat};enfatig=40,11` };
+
+    const drainsEnergy = upgradeItemStat(drainingSword, {
+      level: 5,
+      bonus: "enfatig",
+    });
+
+    expect(statOf(drainsEnergy, "enfatig")).toBe("80,12");
+    expect(statOf(drainsEnergy, "bonus")).toBe("enfatig,40,12");
+
+    const drainsMana = upgradeItemStat(sword, { level: 5, bonus: "manafatig" });
+
+    expect(statOf(drainsMana, "manafatig")).toBe("40,27");
+    expect(statOf(drainsMana, "bonus")).toBe("manafatig,40,27");
+    expect(upgradeBonusOptions(sword).map(({ key }) => key)).not.toContain(
+      "manadest",
+    );
+  });
+
+  it("opens shared links to the retired steady drains with the drain that replaced them", () => {
+    expect(decodeItemUpgrade({ level: "5", bonus: "manadest" })).toEqual({
+      level: 5,
+      bonus: "manafatig",
+    });
+    expect(decodeItemUpgrade({ level: "5", bonus: "endest" })).toEqual({
+      level: 5,
+      bonus: "enfatig",
+    });
   });
 
   it("grows native armor and absorption apart from the bonuses added to them", () => {
@@ -239,5 +275,40 @@ describe("upgrade cost", () => {
       essence: 0,
       gold: 0,
     });
+  });
+});
+
+describe("item reforge", () => {
+  const baton = {
+    stat: "dmg=7157,8747;hp=2418;lvl=290;lvlnext=291;lvlupgcost=35;lvlupgs=9;rarity=heroic;reqp=w",
+    lvl: 290,
+    rarity: "HEROIC",
+    type: "TWO_HAND_WEAPON",
+  };
+
+  it("raises the item level by one per reforge and recounts its stats from there", () => {
+    const reforged = reforgeItem(baton, 4);
+
+    expect(reforged.lvl).toBe(294);
+    expect(reforged.stat).toBe(itemAtLevel(reforged, 294).stat);
+    expect(Number(statOf(reforged.stat, "hp"))).toBeGreaterThan(2418);
+    expect(statOf(reforged.stat, "lvlupgs")).toBe("5");
+    expect(statOf(reforged.stat, "lvlnext")).toBe("295");
+  });
+
+  it("stops at the reforges the item allows", () => {
+    const maxed = reforgeItem(baton, 50);
+
+    expect(itemReforges(baton)).toBe(9);
+    expect(maxed.lvl).toBe(299);
+    expect(statOf(maxed.stat, "lvlupgs")).toBeUndefined();
+    expect(statOf(maxed.stat, "lvlnext")).toBeUndefined();
+    expect(reforgeItem(necklace, 3)).toBe(necklace);
+  });
+
+  it("upgrades a reforged item from its new level", () => {
+    expect(upgradeItemStat(baton, { reforge: 9, level: 5 })).toBe(
+      upgradeItemStat(reforgeItem(baton, 9), { level: 5 }),
+    );
   });
 });

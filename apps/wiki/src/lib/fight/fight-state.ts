@@ -174,6 +174,7 @@ export type Combatant = {
   readonly unavoidableBonus: number;
   readonly damageTakenBonus: number;
   readonly enemySlow: number;
+  readonly enemySlowFromSkills: number;
   readonly slowReduction: number;
   readonly stunReduction: number;
   readonly counterChance: number;

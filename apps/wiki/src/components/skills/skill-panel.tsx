@@ -5,6 +5,7 @@ import { t } from "@/i18n/messages";
 import type { SkillDefinition, SkillState } from "@/lib/skills/skill-tree";
 import { SkillEffectList } from "./skill-effect-list";
 import { SkillIcon } from "./skill-icon";
+import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 const weaponNames = (weapons: SkillDefinition["weapons"]) =>
   weapons.map((weapon) => t(`skills.weapons.${weapon}`)).join(", ");
@@ -81,9 +82,7 @@ export function SkillPanel({
       ) : null}
       <div className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-2">
-          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            {t("skills.points")}
-          </p>
+          <p className={OVERLINE_CLASS}>{t("skills.points")}</p>
           <p
             aria-live="polite"
             className="text-sm font-semibold text-foreground tabular-nums"

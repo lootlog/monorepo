@@ -18,6 +18,7 @@ export type SettingsIconName =
   | "mapPin"
   | "volume2"
   | "keyboard"
+  | "bookOpen"
   | "activity"
   | "info";
 

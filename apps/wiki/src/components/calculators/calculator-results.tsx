@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import { t } from "@/i18n/messages";
+import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 type CalculatorResultsProps = {
   results: ReadonlyArray<{ label: string; value: string | undefined }>;
@@ -8,9 +9,7 @@ type CalculatorResultsProps = {
 export function CalculatorResults({ results }: CalculatorResultsProps) {
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-        {t("calculators.resultsTitle")}
-      </h3>
+      <h3 className={OVERLINE_CLASS}>{t("calculators.resultsTitle")}</h3>
       <dl aria-live="polite" className="flex flex-col gap-4">
         {results.map(({ label, value }, index) => (
           <div key={label} className="flex min-w-0 flex-col gap-0.5">

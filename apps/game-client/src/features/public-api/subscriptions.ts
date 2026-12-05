@@ -1,6 +1,8 @@
 import { Option, Schema } from "effect";
 import type { Query, QueryClient } from "@tanstack/react-query";
 import { useGlobalStore } from "@/store/global.store";
+import { airTagReceiveController } from "@/features/air-tags/air-tag-receive-controller";
+import { getAirTagMemberSources } from "@/features/air-tags/air-tag-unseen-enemies";
 import type { Emitter } from "./emitter";
 import { groupTimersByGuild, mapGuilds, mapTimers } from "./mappers";
 import { queryKeys } from "@/lib/query-keys";
@@ -25,6 +27,42 @@ function getQueryWorld(query: Query): string | undefined {
   return Option.isSome(params) ? params.value.world : undefined;
 }
 
+function watchAirTagsHoldingMemberPresence(emit: () => void): Unsubscribe {
+  let held: ReturnType<typeof getAirTagMemberSources> = [];
+  let releases: Unsubscribe[] = [];
+
+  const hold = () => {
+    const sources = airTagReceiveController.hasTargets()
+      ? getAirTagMemberSources()
+      : [];
+
+    if (
+      sources.length === held.length &&
+      sources.every((source, index) => source === held[index])
+    )
+      return;
+
+    for (const release of releases) release();
+    held = sources;
+    releases = sources.map((source) => source.subscribeChanges(emit));
+  };
+
+  const unsubscribe = airTagReceiveController.subscribe(() => {
+    hold();
+    emit();
+  });
+
+  hold();
+
+  return () => {
+    unsubscribe();
+
+    for (const release of releases) release();
+    held = [];
+    releases = [];
+  };
+}
+
 export function setupSubscriptions(
   queryClient: QueryClient,
   emitter: Emitter<ApiEventMap>,
@@ -36,6 +74,7 @@ export function setupSubscriptions(
   let unsubscribeQueryCache: Unsubscribe | null = null;
   let unsubscribeSocket: Unsubscribe | null = null;
   let unsubscribeReady: Unsubscribe | null = null;
+  let unsubscribeAirTags: Unsubscribe | null = null;
 
   const diffWorldTimers = (query: Query, emit: boolean) => {
     const world = getQueryWorld(query);
@@ -208,6 +247,14 @@ export function setupSubscriptions(
         return;
       }
 
+      if (eventName === "air-tags:changed") {
+        unsubscribeAirTags = watchAirTagsHoldingMemberPresence(() =>
+          emitter.emit("air-tags:changed", undefined),
+        );
+
+        return;
+      }
+
       unsubscribeReady = useGlobalStore.subscribe((state, prevState) => {
         if (
           !prevState.gameState.gameInitialized &&
@@ -250,6 +297,13 @@ export function setupSubscriptions(
         return;
       }
 
+      if (eventName === "air-tags:changed") {
+        unsubscribeAirTags?.();
+        unsubscribeAirTags = null;
+
+        return;
+      }
+
       unsubscribeReady?.();
       unsubscribeReady = null;
     },
@@ -259,10 +313,12 @@ export function setupSubscriptions(
       unsubscribeQueryCache?.();
       unsubscribeSocket?.();
       unsubscribeReady?.();
+      unsubscribeAirTags?.();
       onlinePlayersController.deactivate();
       unsubscribeQueryCache = null;
       unsubscribeSocket = null;
       unsubscribeReady = null;
+      unsubscribeAirTags = null;
       lastGuildsJson = "";
       lastTimersJson.clear();
     },

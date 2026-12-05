@@ -1,10 +1,12 @@
 import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import { cn } from "cn";
 import {
-  itemUpgradeCost,
+  isUpgradable,
   UPGRADE_LEVELS,
   type UpgradeLevel,
 } from "@lootlog/domain/item-upgrade";
+import { itemUpgradeCost } from "@lootlog/domain/item-upgrade-cost";
+import { ArticleSection } from "@/components/article/article-section";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import { t } from "@/i18n/messages";
@@ -23,6 +25,8 @@ type ItemUpgradeCostProps = {
 const MAX_LEVEL = UPGRADE_LEVELS.at(-1) ?? 5;
 
 export function ItemUpgradeCost({ item, level }: ItemUpgradeCostProps) {
+  if (!isUpgradable(item)) return null;
+
   const target = level === 0 ? MAX_LEVEL : level;
   const total = itemUpgradeCost(item, target);
   const currency = upgradeCurrencyName(item.rarity);
@@ -43,22 +47,11 @@ export function ItemUpgradeCost({ item, level }: ItemUpgradeCostProps) {
   });
 
   return (
-    <section
-      aria-labelledby="item-upgrade-cost"
-      className="flex flex-col gap-3"
+    <ArticleSection
+      id="item-upgrade-cost"
+      title={t("upgrade.cost.title")}
+      description={t("upgrade.cost.description")}
     >
-      <div className="flex flex-col gap-1">
-        <h3
-          id="item-upgrade-cost"
-          className="text-base font-semibold text-foreground"
-        >
-          {t("upgrade.cost.title")}
-        </h3>
-        <p className="text-sm text-pretty text-muted-foreground">
-          {t("upgrade.cost.description")}
-        </p>
-      </div>
-
       <p className="text-sm font-medium text-foreground">
         {t("upgrade.cost.totalTo", { level: target })}
       </p>
@@ -116,6 +109,6 @@ export function ItemUpgradeCost({ item, level }: ItemUpgradeCostProps) {
           </li>
         ))}
       </ol>
-    </section>
+    </ArticleSection>
   );
 }

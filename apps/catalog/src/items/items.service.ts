@@ -1,5 +1,5 @@
 import { uniqueWorlds } from "#src/shared/unique-worlds";
-import { upgradedAttackSpeed } from "@lootlog/domain/item-upgrade";
+import { upgradedAttackSpeed } from "@lootlog/domain/item-upgrade-attack-speed";
 import { Effect } from "effect";
 import { groupBy, sortBy } from "es-toolkit";
 import type {

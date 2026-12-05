@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export function EmptyNotice({ children }: { children: ReactNode }) {
   return (
-    <p className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
+    <p className="px-4 py-6 text-center text-sm text-pretty text-muted-foreground">
       {children}
     </p>
   );

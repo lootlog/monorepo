@@ -22,11 +22,13 @@ import { TimersSettingsAppearance } from "@/features/settings/components/timers/
 import { TimersSettingsColors } from "@/features/settings/components/timers/timers-settings-colors";
 import { TimersSettingsLists } from "@/features/settings/components/timers/timers-settings-lists";
 import { TimersSettingsGeneral } from "@/features/settings/components/timers/timers-settings-general";
+import { WikiCharacterExportSettings } from "@/features/settings/components/wiki/wiki-character-export-settings";
 import type { SettingsSubsectionValue } from "@/constants/settings-tabs";
 import type { SettingsIconName } from "@/features/settings/settings-manifest-types";
 import {
   Activity,
   Bell,
+  BookOpen,
   BellOff,
   Clock,
   Crosshair,
@@ -58,6 +60,7 @@ export const SETTINGS_DOMAIN_ICONS = {
   mapPin: MapPin,
   volume2: Volume2,
   keyboard: Keyboard,
+  bookOpen: BookOpen,
   activity: Activity,
   info: Info,
 } satisfies Record<SettingsIconName, LucideIcon>;
@@ -83,6 +86,7 @@ export const SETTINGS_SUBSECTION_CONTENT = {
   pings: PingsSettingsTab,
   sounds: SoundsSettingsTab,
   hotkeys: HotkeysSettingsTab,
+  "character-export": WikiCharacterExportSettings,
   logs: LogsSettingsTab,
   debug: import.meta.env.DEV ? DebugTab : () => null,
   "whats-new": WhatsNewSettingsTab,

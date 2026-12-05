@@ -1,5 +1,5 @@
 import { sortBy } from "es-toolkit";
-import type { Profession } from "../../../wiki/src/lib/equipment-set.ts";
+import type { Profession } from "@lootlog/domain/equipment-set";
 import {
   TREES,
   average,

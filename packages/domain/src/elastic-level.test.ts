@@ -55,4 +55,61 @@ describe("elastic items", () => {
     expect(itemForCharacter(fixed, 41)).toBe(fixed);
     expect(itemForCharacter(fixed, null)).toBe(fixed);
   });
+
+  it("scales a levelled blessing to the character's level", () => {
+    const blessing = {
+      stat: "crit=1;da=49;heal=143;lvl=82;rarity=unique",
+      lvl: 82,
+      rarity: "UNIQUE",
+      type: "BLESS",
+    };
+
+    const scaled = itemForCharacter(blessing, 200);
+
+    expect(scaled.lvl).toBe(200);
+    expect(scaled.stat).toContain("da=108");
+    expect(scaled.stat).toContain("lvl=200");
+    expect(itemForCharacter(blessing, null)).toBe(blessing);
+  });
+
+  it("scales a blessing without a level from the level its stats were seen at", () => {
+    const seenAt300 = {
+      stat: "cansplit=0;da=83;heal=764;hp=2538;permbound;rarity=heroic;sa=83;ttl=120",
+      lvl: 0,
+      rarity: "HEROIC",
+      type: "BLESS",
+    };
+
+    const seenAt60 = {
+      ...seenAt300,
+      stat: "cansplit=0;da=23;heal=102;hp=350;permbound;rarity=heroic;sa=23;ttl=120",
+    };
+
+    const legendary = {
+      stat: "da=83;hp=2538;legbon=curse,300;rarity=legendary;sa=158;ttl=60",
+      lvl: 0,
+      rarity: "LEGENDARY",
+      type: "BLESS",
+    };
+
+    expect(itemForCharacter(seenAt300, null).lvl).toBe(300);
+    expect(itemForCharacter(seenAt60, null).lvl).toBe(60);
+    expect(itemForCharacter(seenAt300, 100).stat).toBe(
+      itemForCharacter(seenAt60, 100).stat,
+    );
+    expect(itemForCharacter(seenAt300, 100).stat).toContain("hp=616");
+    expect(itemForCharacter(legendary, 100).stat).toContain("legbon=curse,100");
+    expect(itemForCharacter(legendary, 100).stat).toContain("sa=58");
+  });
+
+  it("leaves a blessing whose stats do not depend on level unchanged", () => {
+    const experience = {
+      stat: "npc_expbon=50;permbound;rarity=unique;ttl=60",
+      lvl: 0,
+      rarity: "UNIQUE",
+      type: "BLESS",
+    };
+
+    expect(itemForCharacter(experience, 200)).toBe(experience);
+  });
 });

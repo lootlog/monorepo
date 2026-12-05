@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search, Trash2 } from "lucide-react";
-import { useCatalogControllerGetItems } from "@lootlog/client/catalog";
 import { Button } from "@lootlog/ui/components/button";
 import {
   Empty,
@@ -14,13 +13,15 @@ import { useItemComparison } from "@/contexts/item-comparison-context";
 import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
 import { t } from "@/i18n/messages";
 import { wikiPageHead } from "@/lib/link-preview";
-import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
+import { useCatalogItemsById } from "@/hooks/use-catalog-items-by-id";
 import {
   encodeItemComparison,
   ITEM_COMPARISON_PARAM,
   MAX_COMPARED_ITEMS,
 } from "@/lib/item-comparison";
 import { EMPTY_ITEMS_SEARCH } from "@/navigation/wiki-navigation";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
+import { WikiPage } from "@/components/layout/wiki-page";
 
 export const Route = createFileRoute("/compare")({
   component: CompareRoute,
@@ -37,26 +38,16 @@ function CompareRoute() {
   const { items, clear } = useItemComparison();
   const ids = items.map(({ id }) => id);
 
-  const { data, isError, isFetching } = useCatalogControllerGetItems(
-    { ids, gameVersion: WIKI_GAME_VERSION, limit: MAX_COMPARED_ITEMS },
-    {
-      query: {
-        enabled: ids.length > 0,
-        placeholderData: (previous) => previous,
-      },
-    },
-  );
-
-  const byId = new Map((data?.hits ?? []).map((item) => [item.id, item]));
+  const { itemsById, isError, isLoaded } = useCatalogItemsById(ids);
 
   const compared = items.flatMap(({ id, upgrade }) => {
-    const item = byId.get(id);
+    const item = itemsById.get(id);
 
     return item ? [{ item, upgrade }] : [];
   });
 
   return (
-    <div className="flex flex-col gap-6 py-6">
+    <WikiPage>
       <PortalPageHeader
         title={t("comparison.title")}
         description={t("comparison.description", { count: MAX_COMPARED_ITEMS })}
@@ -84,11 +75,8 @@ function CompareRoute() {
         }
       />
 
-      {isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("catalog.loadError")}
-        </p>
-      ) : items.length === 0 ? (
+      {isError ? <ErrorNotice>{t("catalog.loadError")}</ErrorNotice> : null}
+      {isError && compared.length === 0 ? null : items.length === 0 ? (
         <Empty>
           <EmptyDescription>{t("comparison.empty")}</EmptyDescription>
           <EmptyContent>
@@ -104,7 +92,7 @@ function CompareRoute() {
           </EmptyContent>
         </Empty>
       ) : compared.length === 0 ? (
-        !data || isFetching ? (
+        !isLoaded ? (
           <Skeleton className="h-96 w-full rounded-xl" />
         ) : (
           <Empty>
@@ -149,6 +137,6 @@ function CompareRoute() {
           ) : null}
         </>
       )}
-    </div>
+    </WikiPage>
   );
 }

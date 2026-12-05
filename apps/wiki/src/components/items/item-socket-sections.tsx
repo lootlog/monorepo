@@ -32,7 +32,7 @@ export function ItemSocketSections({
       {hasSocket(item) ? (
         <ItemSocketSection item={item} upgrade={upgrade} onChange={onChange} />
       ) : null}
-      {symbol ? <ItemSymbolSection symbol={symbol} /> : null}
+      {symbol ? <ItemSymbolSection symbol={symbol} stat={item.stat} /> : null}
       {component ? (
         <>
           <ItemComponentChests component={component} />

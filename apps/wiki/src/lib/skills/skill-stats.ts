@@ -3,10 +3,10 @@ import {
   setStatValue,
   type StatTotals,
 } from "@/lib/item-stat-totals";
+import type { SkillRanks } from "@lootlog/domain/equipment-set";
 import {
   type SkillDefinition,
   skillPlanLevel,
-  type SkillRanks,
   skillRankStats,
   skillState,
   skillValueAt,
@@ -78,6 +78,7 @@ const PASSIVE_STATS = new Set([
   "heal_per-enemies",
   "redstun",
   "redslow",
+  "slow",
   "woundred",
   "absagain_per",
   "resdmg",

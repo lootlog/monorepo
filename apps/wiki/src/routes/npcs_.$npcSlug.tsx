@@ -16,9 +16,9 @@ import { CatalogItemGrid } from "@/components/catalog/catalog-item-grid";
 import { NpcDrops } from "@/components/npcs/npc-drops";
 import { NpcNotFound } from "@/components/npcs/npc-not-found";
 import { ArticleSection } from "@/components/article/article-section";
-import { PageBreadcrumbs } from "@/components/article/page-breadcrumbs";
 import { NpcPortrait } from "@/components/common/npc-portrait";
 import { ReportButton } from "@/components/reports/report-button";
+import { NpcFactLinks } from "@/components/npcs/npc-fact-links";
 import { NpcFacts } from "@/components/npcs/npc-facts";
 import { NpcFormerLevels } from "@/components/npcs/npc-former-levels";
 import { NpcLocations } from "@/components/npcs/npc-locations";
@@ -33,6 +33,9 @@ import {
   npcPageQuery,
 } from "@/lib/catalog-page-queries";
 import { linkPreviewHead, npcLinkPreview } from "@/lib/link-preview";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
+import { WikiPage } from "@/components/layout/wiki-page";
+import { ArticleSections } from "@/components/article/article-sections";
 
 export const Route = createFileRoute("/npcs_/$npcSlug")({
   component: NpcRoute,
@@ -96,9 +99,9 @@ function NpcRoute() {
 
   if (npcQuery.isError) {
     return (
-      <p role="alert" className="py-6 text-sm text-destructive">
-        {t("catalog.loadError")}
-      </p>
+      <WikiPage>
+        <ErrorNotice>{t("catalog.loadError")}</ErrorNotice>
+      </WikiPage>
     );
   }
 
@@ -107,31 +110,30 @@ function NpcRoute() {
   }
 
   return (
-    <article className="flex flex-col gap-6 py-6">
-      <PageBreadcrumbs
-        items={[
-          {
-            label: t("navigation.npcs"),
-            link: linkOptions({
-              to: "/npcs",
-              search: EMPTY_NPCS_SEARCH,
-            }),
-          },
-          ...(kind
-            ? [
-                {
-                  label: npcKindLabel(kind),
-                  link: linkOptions({
-                    to: "/npcs",
-                    search: { ...EMPTY_NPCS_SEARCH, ...npcKindSearch(kind) },
-                  }),
-                },
-              ]
-            : []),
-          ...(npc ? [{ label: npc.name }] : []),
-        ]}
-      />
-
+    <WikiPage
+      as="article"
+      breadcrumbs={[
+        {
+          label: t("navigation.npcs"),
+          link: linkOptions({
+            to: "/npcs",
+            search: EMPTY_NPCS_SEARCH,
+          }),
+        },
+        ...(kind
+          ? [
+              {
+                label: npcKindLabel(kind),
+                link: linkOptions({
+                  to: "/npcs",
+                  search: { ...EMPTY_NPCS_SEARCH, ...npcKindSearch(kind) },
+                }),
+              },
+            ]
+          : []),
+        ...(npc ? [{ label: npc.name }] : []),
+      ]}
+    >
       <div className="flex flex-col gap-4">
         {npc ? (
           <PortalPageHeader
@@ -169,13 +171,14 @@ function NpcRoute() {
           <>
             <NpcFacts npc={npc} />
             <NpcFormerLevels formerLevels={npc.formerLevels} />
+            <NpcFactLinks npc={npc} />
           </>
         ) : (
           <Skeleton className="h-16 w-full" />
         )}
       </div>
 
-      <div className="flex min-w-0 flex-col gap-12">
+      <ArticleSections>
         <ArticleSection
           id="npc-locations"
           title={t("catalog.locationsTitle")}
@@ -202,7 +205,7 @@ function NpcRoute() {
             />
           )}
         </ArticleSection>
-      </div>
-    </article>
+      </ArticleSections>
+    </WikiPage>
   );
 }

@@ -12,16 +12,17 @@ import { LOOT_RARITY_PILL_CLASS } from "@lootlog/ui/lib/item-rarity-colors";
 import { cn } from "cn";
 import { EquipmentGrid } from "@/components/equipment/equipment-grid";
 import { t } from "@/i18n/messages";
-import { EQUIPMENT_SLOTS, findEquipmentSlotById } from "@/lib/equipment-slots";
 import {
-  ITEM_TYPE_OPTIONS,
-  PROFESSION_OPTIONS,
-  RARITY_OPTIONS,
-} from "@/lib/item-options";
+  EQUIPMENT_SLOTS,
+  findEquipmentSlotById,
+} from "@lootlog/domain/equipment-slots";
+import { ITEM_TYPE_OPTIONS, RARITY_OPTIONS } from "@/lib/item-options";
+import { PROFESSION_SHORTNAMES } from "@lootlog/domain/profession";
 import {
   BOSS_OPTIONS,
   effectiveScope,
   EVENT_OPTIONS,
+  SOURCE_OPTIONS,
   type ItemsSearch,
   joinList,
   splitList,
@@ -40,6 +41,7 @@ import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 type ItemsFilterPanelProps = {
   search: ItemsSearch;
   onChange: (change: Partial<ItemsSearch>) => void;
+  hasCreatorItems: boolean;
 };
 
 const OTHER_TYPE_OPTIONS = ITEM_TYPE_OPTIONS.filter(
@@ -48,7 +50,11 @@ const OTHER_TYPE_OPTIONS = ITEM_TYPE_OPTIONS.filter(
 
 const TILE_GRID = "grid grid-cols-2 gap-1.5";
 
-export function ItemsFilterPanel({ search, onChange }: ItemsFilterPanelProps) {
+export function ItemsFilterPanel({
+  search,
+  onChange,
+  hasCreatorItems,
+}: ItemsFilterPanelProps) {
   const listFilter = (
     key: "professions" | "rarities" | "bonuses" | "bosses" | "stats" | "types",
   ) => {
@@ -180,7 +186,7 @@ export function ItemsFilterPanel({ search, onChange }: ItemsFilterPanelProps) {
         defaultOpen
       >
         <div className={TILE_GRID}>
-          {PROFESSION_OPTIONS.map((value) => (
+          {PROFESSION_SHORTNAMES.map((value) => (
             <FilterTile
               key={value}
               label={t(`filters.professions.${value}`)}
@@ -221,6 +227,29 @@ export function ItemsFilterPanel({ search, onChange }: ItemsFilterPanelProps) {
           })}
         </div>
       </FilterSection>
+
+      {hasCreatorItems || search.source ? (
+        <FilterSection
+          title={t("filters.source")}
+          count={search.source ? 1 : 0}
+          onClear={() => onChange({ source: "" })}
+          defaultOpen
+        >
+          <div className={TILE_GRID}>
+            {SOURCE_OPTIONS.map((value) => (
+              <FilterTile
+                key={value}
+                label={t(`filters.sourceOptions.${value}`)}
+                pressed={search.source === value}
+                onPressedChange={(pressed) =>
+                  onChange({ source: pressed ? value : "" })
+                }
+                centered
+              />
+            ))}
+          </div>
+        </FilterSection>
+      ) : null}
 
       <FilterSection
         title={t("filters.events")}

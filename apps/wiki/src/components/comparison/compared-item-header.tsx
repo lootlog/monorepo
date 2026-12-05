@@ -6,12 +6,18 @@ import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { LOOT_RARITY_TEXT_CLASS } from "@lootlog/ui/lib/item-rarity-colors";
 import { cn } from "cn";
 import { CatalogItemTile } from "@/components/catalog/catalog-item-tile";
+import { ReforgeSelect } from "@/components/common/reforge-select";
 import { UpgradeSelect } from "@/components/common/upgrade-select";
 import { EquipButton } from "@/components/equipment/equip-button";
 import { useItemComparison } from "@/contexts/item-comparison-context";
 import { t } from "@/i18n/messages";
-import { itemPageParams, itemPageSearch } from "@/lib/catalog-links";
-import { isUpgradable, type ItemUpgrade } from "@lootlog/domain/item-upgrade";
+import { itemPageLink } from "@/lib/catalog-links";
+import {
+  isUpgradable,
+  itemReforges,
+  type ItemUpgrade,
+  reforgeItem,
+} from "@lootlog/domain/item-upgrade";
 
 type ComparedItemHeaderProps = {
   item: CatalogItemDtoOutput;
@@ -21,6 +27,8 @@ type ComparedItemHeaderProps = {
 export function ComparedItemHeader({ item, upgrade }: ComparedItemHeaderProps) {
   const { remove, setUpgrade } = useItemComparison();
   const rarity = resolveItemRarity(item.rarity);
+  const reforges = itemReforges(item);
+  const reforged = reforgeItem(item, upgrade.reforge);
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
@@ -42,9 +50,7 @@ export function ComparedItemHeader({ item, upgrade }: ComparedItemHeaderProps) {
       </div>
       <div className="flex min-w-0 flex-col gap-0.5">
         <Link
-          to="/items/$itemSlug"
-          params={itemPageParams(item)}
-          search={itemPageSearch(upgrade)}
+          {...itemPageLink(item, upgrade)}
           title={item.name}
           className={cn(
             "line-clamp-2 text-sm font-semibold [overflow-wrap:anywhere] outline-none hover:underline focus-visible:underline",
@@ -54,23 +60,46 @@ export function ComparedItemHeader({ item, upgrade }: ComparedItemHeaderProps) {
           {item.name}
         </Link>
         <span className="text-xs font-normal text-muted-foreground tabular-nums">
-          {t("common.levelShort", { level: item.lvl })}
+          {t("common.levelShort", { level: reforged.lvl })}
         </span>
       </div>
-      {isUpgradable(item) ? (
-        <UpgradeSelect
-          compact
-          label={t("comparison.upgradeOf", { name: item.name })}
-          value={upgrade.level}
-          onChange={(level) =>
-            setUpgrade(
-              item.id,
-              level === upgrade.level
-                ? upgrade
-                : { level, symbol: upgrade.symbol },
-            )
-          }
-        />
+      {reforges > 0 || isUpgradable(reforged) ? (
+        <div className="grid gap-1.5">
+          {reforges > 0 ? (
+            <ReforgeSelect
+              compact
+              label={t("comparison.reforgeOf", { name: item.name })}
+              itemLevel={item.lvl}
+              reforges={reforges}
+              value={Math.min(upgrade.reforge ?? 0, reforges)}
+              onChange={(reforge) =>
+                setUpgrade(item.id, {
+                  ...upgrade,
+                  reforge: reforge || undefined,
+                })
+              }
+            />
+          ) : null}
+          {isUpgradable(reforged) ? (
+            <UpgradeSelect
+              compact
+              label={t("comparison.upgradeOf", { name: item.name })}
+              value={upgrade.level}
+              onChange={(level) =>
+                setUpgrade(
+                  item.id,
+                  level === upgrade.level
+                    ? upgrade
+                    : {
+                        reforge: upgrade.reforge,
+                        level,
+                        symbol: upgrade.symbol,
+                      },
+                )
+              }
+            />
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

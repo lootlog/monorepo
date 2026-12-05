@@ -2,7 +2,7 @@ import { Button } from "@lootlog/ui/components/button";
 import { cn } from "cn";
 import { FilterX, SlidersHorizontal } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { FilterCount } from "@/components/common/filter-count";
+import { FilterCount } from "@lootlog/ui/components/filter-count";
 import {
   LOOT_FILTER_SECTIONS,
   getLootFilterSectionState,

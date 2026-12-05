@@ -1,0 +1,198 @@
+{
+  "skillshop": {
+    "skill_set": 5,
+    "skill_list": {
+      "14": {
+        "isLearnable": true,
+        "lvl": 0
+      },
+      "15": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "26": {
+        "isLearnable": true,
+        "lvl": 0
+      },
+      "61": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "68": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "89": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "90": {
+        "isLearnable": true,
+        "lvl": 5
+      },
+      "95": {
+        "isLearnable": true,
+        "lvl": 0
+      },
+      "102": {
+        "isLearnable": true,
+        "lvl": 1
+      },
+      "103": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "105": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "106": {
+        "isLearnable": true,
+        "lvl": 1
+      },
+      "119": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "120": {
+        "isLearnable": true,
+        "lvl": 1
+      },
+      "168": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "174": {
+        "isLearnable": true,
+        "lvl": 0
+      },
+      "192": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "193": {
+        "isLearnable": true,
+        "lvl": 0
+      },
+      "194": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "195": {
+        "isLearnable": true,
+        "lvl": 0
+      },
+      "215": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "226": {
+        "isLearnable": true,
+        "lvl": 1
+      },
+      "231": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "233": {
+        "isLearnable": true,
+        "lvl": 1
+      },
+      "239": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "240": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "242": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "243": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "244": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "248": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "254": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "255": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "257": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "260": {
+        "isLearnable": true,
+        "lvl": 0
+      },
+      "261": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "263": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "268": {
+        "isLearnable": true,
+        "lvl": 5
+      },
+      "269": {
+        "isLearnable": true,
+        "lvl": 0
+      },
+      "270": {
+        "isLearnable": true,
+        "lvl": 1
+      },
+      "274": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "275": {
+        "isLearnable": false,
+        "lvl": 10
+      },
+      "303": {
+        "isLearnable": false,
+        "lvl": 10
+      }
+    },
+    "skills_learnt": 276,
+    "skills_total": 276,
+    "selectedskills": [-1, -2, 68, 239, 89, 231, 105, 192, 248, 244, 254, 102]
+  },
+  "skills": {
+    "battleskills": {
+      "list": [89, 244, 239, 68, 105, 231, 239, 68, 192],
+      "cost": {
+        "gold": [
+          250000, 500000, 1000000, 2000000, 3000000, 5000000, 5000000, 5000000,
+          5000000, 5000000, 5000000, 5000000, 5000000, 5000000, 5000000,
+          5000000, 5000000, 5000000, 5000000, 5000000
+        ],
+        "credits": [
+          25, 50, 75, 100, 125, 150, 150, 150, 150, 150, 150, 150, 150, 150,
+          150, 150, 150, 150, 150, 150
+        ]
+      },
+      "cur": 18,
+      "max": 20,
+      "rpt": 1,
+      "skill_set": 5
+    }
+  }
+}

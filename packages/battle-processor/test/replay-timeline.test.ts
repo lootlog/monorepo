@@ -183,6 +183,7 @@ describe("replay-timeline", () => {
     );
 
     const startState = getReplayStateAtTime(timeline, 0);
+    expect(startState.currentTurn).toBe(1);
     expect(startState.hpById["2"]).toBe(100);
     expect(startState.trailingHpById["2"]).toBe(100);
 
@@ -213,6 +214,7 @@ describe("replay-timeline", () => {
       timeline.actionDurationMs + 900,
     );
 
+    expect(outroState.currentTurn).toBe(timeline.totalTurns);
     expect(outroState.victoryEvent?.outcome).toBe("victory");
     expect(outroState.victoryProgress).toBeGreaterThan(0);
     expect(outroState.deadIds.has("2")).toBe(true);

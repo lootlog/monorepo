@@ -51,28 +51,59 @@ const HEAL_DECAY = 0.05;
 
 const strongestEnemySlow = (state: FighterState) => {
   let strongest = 0;
+  let source: number | null = null;
 
-  for (const value of state.slowBySource.values())
-    strongest = Math.max(strongest, value);
+  for (const [index, value] of state.slowBySource) {
+    if (value > strongest) {
+      strongest = value;
+      source = index;
+    }
+  }
 
-  return strongest;
+  return { value: strongest, source };
 };
 
-export const attackTime = (state: FighterState) => {
-  const { attackSpeed, slowReduction } = state.combatant;
+const SPEED_BUFF_KEYS = ["sa_per", "sa2_per", "aura-sa_per", "critsa"] as const;
+
+const SLOW_BUFF_KEYS = ["allslow_per", "lightshield_slow"] as const;
+
+export const ATTACK_SPEED_BUFF_KEYS: ReadonlySet<string> = new Set([
+  ...SPEED_BUFF_KEYS,
+  ...SLOW_BUFF_KEYS,
+]);
+
+export type AttackSpeedParts = {
+  readonly base: number;
+  readonly speedBonusPercent: number;
+  readonly adrenalinePercent: number;
+  readonly skillSlowPercent: number;
+  readonly critSlowPercent: number;
+  readonly slowResistance: number;
+  readonly poisonSlow: number;
+  readonly frostSlow: number;
+  readonly weaponSlow: number;
+  readonly enemySlow: number;
+  readonly enemySlowSource: number | null;
+  readonly floored: boolean;
+  readonly attackTime: number;
+};
+
+export const attackSpeedParts = (state: FighterState): AttackSpeedParts => {
+  const { attackSpeed, slowReduction, passives } = state.combatant;
+
+  const speedBonusPercent = buffTotal(state, ...SPEED_BUFF_KEYS);
+
+  const adrenalinePercent = isBelow(state, passives.adrenalinSpeed)
+    ? passives.adrenalinSpeed.value
+    : 0;
+
+  const skillSlowPercent = buffTotal(state, ...SLOW_BUFF_KEYS);
+
+  const critSlowPercent = state.critSlowTurns > 0 ? state.critSlowValue : 0;
 
   const additive =
-    (buffTotal(state, "sa_per") +
-      buffTotal(state, "sa2_per") +
-      buffTotal(state, "aura-sa_per") +
-      buffTotal(state, "critsa") +
-      (isBelow(state, state.combatant.passives.adrenalinSpeed)
-        ? state.combatant.passives.adrenalinSpeed.value
-        : 0) -
-      buffTotal(state, "allslow_per") -
-      buffTotal(state, "lightshield_slow")) /
-      100 -
-    (state.critSlowTurns > 0 ? state.critSlowValue / 100 : 0);
+    (speedBonusPercent + adrenalinePercent - skillSlowPercent) / 100 -
+    critSlowPercent / 100;
 
   const reduction = clamp(slowReduction, 0, 100) / 100;
 
@@ -85,16 +116,36 @@ export const attackTime = (state: FighterState) => {
         reduction)
     : 0;
 
-  const constantSlow =
-    poisonSlow + frostSlow + strongestEnemySlow(state) * (1 - reduction);
+  const weaponSlow =
+    state.poison?.source === state.frostSlow?.source
+      ? Math.max(poisonSlow, frostSlow)
+      : poisonSlow + frostSlow;
 
-  const modified = attackSpeed * (1 + additive) - constantSlow;
+  const strongest = strongestEnemySlow(state);
+  const enemySlow = strongest.value * (1 - reduction);
+  const modified = attackSpeed * (1 + additive) - weaponSlow - enemySlow;
+  const floor = SLOW_FLOOR_FACTOR / attackSpeed;
+  const time = 1 / Math.max(modified, 1e-9);
 
-  return Math.min(
-    1 / Math.max(modified, 1e-9),
-    SLOW_FLOOR_FACTOR / attackSpeed,
-  );
+  return {
+    base: attackSpeed,
+    speedBonusPercent,
+    adrenalinePercent,
+    skillSlowPercent,
+    critSlowPercent,
+    slowResistance: reduction * 100,
+    poisonSlow,
+    frostSlow,
+    weaponSlow,
+    enemySlow,
+    enemySlowSource: strongest.source,
+    floored: time > floor,
+    attackTime: Math.min(time, floor),
+  };
 };
+
+export const attackTime = (state: FighterState) =>
+  attackSpeedParts(state).attackTime;
 
 const LAST_HEAL_THRESHOLD = 0.18;
 

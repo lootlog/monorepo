@@ -1,10 +1,7 @@
 import { useState } from "react";
 import { groupBy, sumBy } from "es-toolkit";
-import {
-  isUpgradable,
-  itemUpgradeCost,
-  UPGRADE_LEVELS,
-} from "@lootlog/domain/item-upgrade";
+import { isUpgradable, UPGRADE_LEVELS } from "@lootlog/domain/item-upgrade";
+import { itemUpgradeCost } from "@lootlog/domain/item-upgrade-cost";
 import {
   ToggleGroup,
   ToggleGroupItem,

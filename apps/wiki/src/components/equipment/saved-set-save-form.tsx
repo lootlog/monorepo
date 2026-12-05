@@ -9,7 +9,8 @@ import { Label } from "@lootlog/ui/components/label";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { useSavedEquipmentSetMutations } from "@/hooks/use-saved-equipment-sets";
 import { t } from "@/i18n/messages";
-import { encodeEquipmentSet } from "@/lib/equipment-set";
+import { encodeEquipmentSet } from "@lootlog/domain/equipment-set";
+import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 type SavedSetSaveFormProps = {
   count: number;
@@ -69,11 +70,11 @@ export function SavedSetSaveForm({ count, limit }: SavedSetSaveFormProps) {
           {t("savedSets.limitReached", { limit })}
         </p>
       ) : create.error ? (
-        <p role="alert" className="text-sm text-destructive">
+        <ErrorNotice>
           {getApiErrorStatus(create.error) === 409
             ? t("savedSets.limitReached", { limit: limit ?? count })
             : t("savedSets.saveFailed")}
-        </p>
+        </ErrorNotice>
       ) : null}
     </form>
   );

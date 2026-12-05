@@ -13,7 +13,7 @@ import { cn } from "cn";
 import { EquipmentSlotIcon } from "@/components/equipment/equipment-slot-icon";
 import { useItemComparison } from "@/contexts/item-comparison-context";
 import { t } from "@/i18n/messages";
-import { EQUIPMENT_SLOTS } from "@/lib/equipment-slots";
+import { EQUIPMENT_SLOTS } from "@lootlog/domain/equipment-slots";
 import {
   EMPTY_ITEMS_SEARCH,
   WIKI_NAVIGATION,

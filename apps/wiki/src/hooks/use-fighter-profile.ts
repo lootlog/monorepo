@@ -1,15 +1,15 @@
 import { useSkillTree } from "@/hooks/use-skill-tree";
 import { useSetWornItems } from "@/hooks/use-worn-items";
-import type { EquipmentSet } from "@/lib/equipment-set";
+import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { fighterProfile } from "@/lib/fight/fighter-profile";
 import { SKILL_LEVEL_CAP, wornSkillWeapons } from "@/lib/skills/skill-tree";
 
 export const useFighterProfile = (set: EquipmentSet) => {
-  const { wornItems, isLoaded } = useSetWornItems(set);
+  const { wornItems, isLoaded, isError } = useSetWornItems(set);
   const { data: tree, isPending } = useSkillTree(set.profession);
 
   if (set.profession === null) {
-    return { profile: null, wornItems, isLoaded };
+    return { profile: null, wornItems, isLoaded, isError };
   }
 
   return {
@@ -24,5 +24,6 @@ export const useFighterProfile = (set: EquipmentSet) => {
     }),
     wornItems,
     isLoaded: isLoaded && !isPending,
+    isError,
   };
 };

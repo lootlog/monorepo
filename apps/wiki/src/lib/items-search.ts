@@ -5,8 +5,15 @@ import {
 } from "@lootlog/client/catalog";
 import { isEquippableItemType } from "@lootlog/domain/item-type";
 import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
-import { findEquipmentSlotById } from "@/lib/equipment-slots";
+import {
+  findEquipmentSlot,
+  findEquipmentSlotById,
+  slotTypes,
+} from "@lootlog/domain/equipment-slots";
 import { findMargonemWorld } from "@lootlog/domain/margonem-worlds";
+import { PROFESSION_SHORTNAMES } from "@lootlog/domain/profession";
+import { LEGENDARY_BONUS_NAMES } from "@lootlog/ui/components/item-stat-utils";
+import { ITEM_TYPE_OPTIONS, RARITY_OPTIONS } from "@/lib/item-options";
 
 export type ItemsSearch = {
   query: string;
@@ -22,7 +29,16 @@ export type ItemsSearch = {
   world: string;
   bonuses: string;
   bosses: string;
+  source: string;
   sort: string;
+};
+
+export const itemKindSearch = (
+  type: string,
+): Pick<ItemsSearch, "slot"> | Pick<ItemsSearch, "types"> => {
+  const slot = findEquipmentSlot(type);
+
+  return slot ? { slot: slot.id } : { types: type };
 };
 
 export const ITEM_SCOPE_TABS = ["equipment", "other", "all"] as const;
@@ -97,9 +113,17 @@ export const STAT_OPTIONS = [
   "heal",
   "manabon",
   "energybon",
+  "socket_content",
 ] as const;
 
 export const EVENT_OPTIONS = ["exclude", "only"] as const;
+
+export const SOURCE_OPTIONS = ["catalog", "creator"] as const;
+
+type ItemSource = (typeof SOURCE_OPTIONS)[number];
+
+const isItemSource = (value: unknown): value is ItemSource =>
+  SOURCE_OPTIONS.some((source) => source === value);
 
 type EventOption = (typeof EVENT_OPTIONS)[number];
 
@@ -113,6 +137,9 @@ export const splitList = (value: string) =>
     .filter(Boolean);
 
 export const joinList = (values: readonly string[]) => values.join(",");
+
+const readKnownList = (value: string, known: readonly string[]) =>
+  joinList(splitList(value).filter((entry) => known.includes(entry)));
 
 export function validateItemsSearch(search: {
   query?: unknown;
@@ -128,6 +155,7 @@ export function validateItemsSearch(search: {
   world?: unknown;
   bonuses?: unknown;
   bosses?: unknown;
+  source?: unknown;
   sort?: unknown;
 }): ItemsSearch {
   return {
@@ -137,20 +165,23 @@ export function validateItemsSearch(search: {
       typeof search.slot === "string" && findEquipmentSlotById(search.slot)
         ? search.slot
         : "",
-    types: typeof search.types === "string" ? search.types : "",
-    professions:
-      typeof search.professions === "string" ? search.professions : "",
-    rarities: typeof search.rarities === "string" ? search.rarities : "",
+    types: readKnownList(String(search.types ?? ""), ITEM_TYPE_OPTIONS),
+    professions: readKnownList(
+      String(search.professions ?? ""),
+      PROFESSION_SHORTNAMES,
+    ),
+    rarities: readKnownList(String(search.rarities ?? ""), RARITY_OPTIONS),
     minLevel: readLevel(String(search.minLevel ?? "")),
     maxLevel: readLevel(String(search.maxLevel ?? "")),
-    stats: typeof search.stats === "string" ? search.stats : "",
+    stats: readKnownList(String(search.stats ?? ""), STAT_OPTIONS),
     events: isEventOption(search.events) ? search.events : "",
     world:
       typeof search.world === "string" && findMargonemWorld(search.world)
         ? search.world
         : "",
-    bonuses: typeof search.bonuses === "string" ? search.bonuses : "",
-    bosses: typeof search.bosses === "string" ? search.bosses : "",
+    bonuses: readKnownList(String(search.bonuses ?? ""), LEGENDARY_BONUS_NAMES),
+    bosses: readKnownList(String(search.bosses ?? ""), BOSS_OPTIONS),
+    source: isItemSource(search.source) ? search.source : "",
     sort:
       typeof search.sort === "string" && isSortOption(search.sort)
         ? search.sort
@@ -173,10 +204,7 @@ export const toCatalogParams = (
     gameVersion: WIKI_GAME_VERSION,
     search: search.query.trim() || undefined,
     categories,
-    types: [
-      ...(findEquipmentSlotById(search.slot)?.types ?? []),
-      ...splitList(search.types),
-    ],
+    types: [...slotTypes(search.slot), ...splitList(search.types)],
     professions: splitList(search.professions),
     rarities: splitList(search.rarities),
     minLevel: search.minLevel,

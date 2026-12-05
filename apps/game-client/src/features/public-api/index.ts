@@ -1,7 +1,8 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { useGlobalStore } from "@/store/global.store";
 import { queryKeys } from "@/lib/query-keys";
-import { mapGuilds, mapTimers } from "./mappers";
+import { readUnseenAirTagEnemies } from "@/features/air-tags/air-tag-unseen-enemies";
+import { mapAirTags, mapGuilds, mapTimers } from "./mappers";
 import { Emitter } from "./emitter";
 import { setupSubscriptions } from "./subscriptions";
 import { PublicOnlinePlayersController } from "./online-players-controller";
@@ -65,6 +66,10 @@ export function bootstrapPublicApi(queryClient: QueryClient): () => void {
         joined,
         joinedGuilds: [...joinedGuilds],
       };
+    },
+
+    getAirTags() {
+      return mapAirTags(readUnseenAirTagEnemies(Date.now()).enemies);
     },
 
     subscribe<E extends ApiEventName>(
