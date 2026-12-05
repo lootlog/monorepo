@@ -1,6 +1,9 @@
 import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
 import type { PgClient } from "@effect/sql-pg";
-import type { WrappedOnline } from "@lootlog/schema/wrapped";
+import {
+  WRAPPED_TEST_WORLD,
+  type WrappedOnline,
+} from "@lootlog/schema/wrapped";
 import { and, between, eq, ne, sql as drizzleSql } from "drizzle-orm";
 import { Effect } from "effect";
 import type { ActivityDatabaseValue } from "#src/database/database";
@@ -125,6 +128,7 @@ export const readWrappedOnlineFacts = (
       * tstzmultirange(tstzrange(${start}::timestamptz, ${end}::timestamptz)) AS spans
     FROM "UserOnlineDay"
     WHERE "userId" = ${userId}
+      AND "world" <> ${WRAPPED_TEST_WORLD}
       AND "date" BETWEEN (${start}::timestamptz AT TIME ZONE ${MARGONEM_TIME_ZONE})::date
         AND ((${end}::timestamptz - interval '1 microsecond') AT TIME ZONE ${MARGONEM_TIME_ZONE})::date`;
 
@@ -161,6 +165,7 @@ export const readWrappedOnlineFacts = (
           and(
             eq(userOnlineDays.userId, userId),
             ne(userOnlineDays.world, ""),
+            ne(userOnlineDays.world, WRAPPED_TEST_WORLD),
             between(
               userOnlineDays.date,
               drizzleSql<string>`(${start}::timestamptz AT TIME ZONE ${MARGONEM_TIME_ZONE})::date`,

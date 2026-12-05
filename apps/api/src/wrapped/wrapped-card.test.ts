@@ -35,7 +35,11 @@ const payload: UserWrappedPayload = {
     legendsCaught: 0,
     legendsToOthers: 0,
     topTaker: null,
+    rarestLegends: [],
+    legendRank: null,
+    organizationLegendRank: null,
   },
+  roster: { characterCount: 0, characters: [], forgotten: null, worlds: [] },
   kills: {
     trackedSince: null,
     total: 284519,

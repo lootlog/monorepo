@@ -2096,6 +2096,84 @@ export type PublicWrappedResponseDtoOutputLootsTopTaker = {
   legends: number;
 } | null;
 
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsRarestLegendsItemNpcType = typeof PublicWrappedResponseDtoOutputLootsRarestLegendsItemNpcType[keyof typeof PublicWrappedResponseDtoOutputLootsRarestLegendsItemNpcType] | null;
+
+
+export const PublicWrappedResponseDtoOutputLootsRarestLegendsItemNpcType = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export type PublicWrappedResponseDtoOutputLootsRarestLegendsItem = {
+  itemName: string;
+  itemIcon: string;
+  /** @nullable */
+  npcName: string | null;
+  /** @nullable */
+  npcIcon: string | null;
+  /** @nullable */
+  npcType: PublicWrappedResponseDtoOutputLootsRarestLegendsItemNpcType;
+  world: string;
+  location: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  partySize: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  lootlogDrops: number;
+  /** @nullable */
+  character: string | null;
+};
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsLegendRank = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  players: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  ahead: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsOrganizationLegendRank = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  members: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  place: number;
+} | null;
+
 export type PublicWrappedResponseDtoOutputLoots = {
   /**
      * @minimum 0
@@ -2149,6 +2227,69 @@ export type PublicWrappedResponseDtoOutputLoots = {
   legendsToOthers: number;
   /** @nullable */
   topTaker: PublicWrappedResponseDtoOutputLootsTopTaker;
+  rarestLegends: PublicWrappedResponseDtoOutputLootsRarestLegendsItem[];
+  /** @nullable */
+  legendRank: PublicWrappedResponseDtoOutputLootsLegendRank;
+  /** @nullable */
+  organizationLegendRank: PublicWrappedResponseDtoOutputLootsOrganizationLegendRank;
+};
+
+export type PublicWrappedResponseDtoOutputRosterCharactersItem = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  loots: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legendsCaught: number;
+};
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputRosterForgotten = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  loots: number;
+} | null;
+
+export type PublicWrappedResponseDtoOutputRosterWorldsItem = {
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  loots: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+};
+
+export type PublicWrappedResponseDtoOutputRoster = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  characterCount: number;
+  characters: PublicWrappedResponseDtoOutputRosterCharactersItem[];
+  /** @nullable */
+  forgotten: PublicWrappedResponseDtoOutputRosterForgotten;
+  worlds: PublicWrappedResponseDtoOutputRosterWorldsItem[];
 };
 
 export type PublicWrappedResponseDtoOutputKillsByTypeItemType = typeof PublicWrappedResponseDtoOutputKillsByTypeItemType[keyof typeof PublicWrappedResponseDtoOutputKillsByTypeItemType];
@@ -2585,6 +2726,7 @@ export interface PublicWrappedResponseDtoOutput {
   /** @nullable */
   character: PublicWrappedResponseDtoOutputCharacter;
   loots: PublicWrappedResponseDtoOutputLoots;
+  roster: PublicWrappedResponseDtoOutputRoster;
   kills: PublicWrappedResponseDtoOutputKills;
   people: PublicWrappedResponseDtoOutputPeople;
   pvp: PublicWrappedPvpDto | null;
@@ -9956,6 +10098,52 @@ export type GuildWrappedResponseDtoOutputLootsLuckyMap = {
   legends: number;
 } | null;
 
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputLootsRarestLegendsItemNpcType = typeof GuildWrappedResponseDtoOutputLootsRarestLegendsItemNpcType[keyof typeof GuildWrappedResponseDtoOutputLootsRarestLegendsItemNpcType] | null;
+
+
+export const GuildWrappedResponseDtoOutputLootsRarestLegendsItemNpcType = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export type GuildWrappedResponseDtoOutputLootsRarestLegendsItem = {
+  itemName: string;
+  itemIcon: string;
+  /** @nullable */
+  npcName: string | null;
+  /** @nullable */
+  npcIcon: string | null;
+  /** @nullable */
+  npcType: GuildWrappedResponseDtoOutputLootsRarestLegendsItemNpcType;
+  world: string;
+  location: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  partySize: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  lootlogDrops: number;
+  /** @nullable */
+  ownerName: string | null;
+};
+
 export type GuildWrappedResponseDtoOutputLoots = {
   /**
      * @minimum 0
@@ -9987,6 +10175,7 @@ export type GuildWrappedResponseDtoOutputLoots = {
   luckyNpc: GuildWrappedResponseDtoOutputLootsLuckyNpc;
   /** @nullable */
   luckyMap: GuildWrappedResponseDtoOutputLootsLuckyMap;
+  rarestLegends: GuildWrappedResponseDtoOutputLootsRarestLegendsItem[];
 };
 
 export type GuildWrappedResponseDtoOutputKillsByTypeItemType = typeof GuildWrappedResponseDtoOutputKillsByTypeItemType[keyof typeof GuildWrappedResponseDtoOutputKillsByTypeItemType];
@@ -10504,6 +10693,85 @@ export type UserWrappedResponseDtoOutputLootsTopTaker = {
   legends: number;
 } | null;
 
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputLootsRarestLegendsItemNpcType = typeof UserWrappedResponseDtoOutputLootsRarestLegendsItemNpcType[keyof typeof UserWrappedResponseDtoOutputLootsRarestLegendsItemNpcType] | null;
+
+
+export const UserWrappedResponseDtoOutputLootsRarestLegendsItemNpcType = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export type UserWrappedResponseDtoOutputLootsRarestLegendsItem = {
+  itemName: string;
+  itemIcon: string;
+  /** @nullable */
+  npcName: string | null;
+  /** @nullable */
+  npcIcon: string | null;
+  /** @nullable */
+  npcType: UserWrappedResponseDtoOutputLootsRarestLegendsItemNpcType;
+  world: string;
+  location: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  partySize: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  lootlogDrops: number;
+  /** @nullable */
+  character: string | null;
+};
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputLootsLegendRank = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  players: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  ahead: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputLootsOrganizationLegendRank = {
+  organization: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  members: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  place: number;
+} | null;
+
 export type UserWrappedResponseDtoOutputLoots = {
   /**
      * @minimum 0
@@ -10557,6 +10825,69 @@ export type UserWrappedResponseDtoOutputLoots = {
   legendsToOthers: number;
   /** @nullable */
   topTaker: UserWrappedResponseDtoOutputLootsTopTaker;
+  rarestLegends: UserWrappedResponseDtoOutputLootsRarestLegendsItem[];
+  /** @nullable */
+  legendRank: UserWrappedResponseDtoOutputLootsLegendRank;
+  /** @nullable */
+  organizationLegendRank: UserWrappedResponseDtoOutputLootsOrganizationLegendRank;
+};
+
+export type UserWrappedResponseDtoOutputRosterCharactersItem = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  loots: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legendsCaught: number;
+};
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputRosterForgotten = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  loots: number;
+} | null;
+
+export type UserWrappedResponseDtoOutputRosterWorldsItem = {
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  loots: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+};
+
+export type UserWrappedResponseDtoOutputRoster = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  characterCount: number;
+  characters: UserWrappedResponseDtoOutputRosterCharactersItem[];
+  /** @nullable */
+  forgotten: UserWrappedResponseDtoOutputRosterForgotten;
+  worlds: UserWrappedResponseDtoOutputRosterWorldsItem[];
 };
 
 export type UserWrappedResponseDtoOutputKillsByTypeItemType = typeof UserWrappedResponseDtoOutputKillsByTypeItemType[keyof typeof UserWrappedResponseDtoOutputKillsByTypeItemType];
@@ -10947,6 +11278,7 @@ export interface UserWrappedResponseDtoOutput {
   /** @nullable */
   character: UserWrappedResponseDtoOutputCharacter;
   loots: UserWrappedResponseDtoOutputLoots;
+  roster: UserWrappedResponseDtoOutputRoster;
   kills: UserWrappedResponseDtoOutputKills;
   people: UserWrappedResponseDtoOutputPeople;
   pvp: WrappedPvpDto | null;

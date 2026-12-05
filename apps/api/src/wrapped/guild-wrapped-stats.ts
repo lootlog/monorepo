@@ -10,8 +10,6 @@ const MIN_RANKED_ORGANIZATIONS = 10;
 
 const MIN_LEGENDS_FOR_BAD_LUCK = 10;
 
-export type GuildLegendRow = LegendRow & { readonly lootId: number };
-
 export type PartyRow = {
   readonly lootId: number;
   readonly accountId: number;
@@ -31,7 +29,7 @@ const top = <T>(rows: readonly T[], score: (row: T) => number) =>
     .at(0);
 
 export const summarizeLegendAwards = (
-  legends: readonly GuildLegendRow[],
+  legends: readonly LegendRow[],
   parties: readonly PartyRow[],
 ): Pick<
   GuildWrappedPayload["awards"],

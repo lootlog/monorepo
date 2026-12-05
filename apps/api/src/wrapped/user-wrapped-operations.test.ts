@@ -100,6 +100,19 @@ describe("toPublicWrapped", () => {
         legendsCaught: 1,
         legendsToOthers: 3,
         topTaker: { name: "Zabierajacy Legendy", legends: 3 },
+        rarestLegends: [],
+        legendRank: { players: 900, ahead: 12 },
+        organizationLegendRank: {
+          organization: "Tajna Organizacja",
+          members: 40,
+          place: 3,
+        },
+      },
+      roster: {
+        characterCount: 0,
+        characters: [],
+        forgotten: null,
+        worlds: [],
       },
       kills: {
         trackedSince: null,
@@ -141,7 +154,7 @@ describe("toPublicWrapped", () => {
     },
   };
 
-  it("publishes the owner and teammates but no opponent, taker or character id", () => {
+  it("publishes the owner and teammates but no opponent, taker, Organization or character id", () => {
     const published = toPublicWrapped(shared);
     const text = JSON.stringify(published);
 
@@ -150,6 +163,7 @@ describe("toPublicWrapped", () => {
       "Ofiara",
       "Olbrzym",
       "Zabierajacy Legendy",
+      "Tajna Organizacja",
       "character-4821",
       "characterId",
     ])
@@ -161,5 +175,10 @@ describe("toPublicWrapped", () => {
     expect(published.pvp?.favouriteVictim).toEqual({ wins: 9 });
     expect(published.pvp?.giantSlain).toEqual({ levelGap: 40 });
     expect(published.loots.topTaker).toEqual({ legends: 3 });
+    expect(published.loots.legendRank).toEqual({ players: 900, ahead: 12 });
+    expect(published.loots.organizationLegendRank).toEqual({
+      members: 40,
+      place: 3,
+    });
   });
 });

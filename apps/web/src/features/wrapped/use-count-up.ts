@@ -3,7 +3,7 @@ import { usePrefersReducedMotion } from "@lootlog/ui/hooks/use-prefers-reduced-m
 import { clamp } from "es-toolkit";
 import { useEffect, useState } from "react";
 
-import type { WrappedHeadline } from "./wrapped-slide";
+import type { WrappedHeadline } from "./wrapped-screen";
 
 const COUNT_UP_MS = 900;
 

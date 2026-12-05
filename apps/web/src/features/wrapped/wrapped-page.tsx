@@ -7,7 +7,8 @@ import { useSession } from "@/hooks/auth/use-session";
 import { useWrappedShare } from "./use-wrapped-share";
 import { WrappedGameTitleToggle } from "./wrapped-game-title-toggle";
 import { WrappedShareControls } from "./wrapped-share-controls";
-import { buildWrappedSlides } from "./wrapped-slides";
+import { WrappedCardStylePicker } from "./wrapped-card-style-picker";
+import { buildWrappedScreens } from "./wrapped-screens";
 import { WrappedStatus } from "./wrapped-status";
 import { WrappedStory } from "./wrapped-story";
 import type { WrappedStyle } from "@lootlog/schema/wrapped";
@@ -69,12 +70,12 @@ export const WrappedPage = () => {
 
   const wrapped = query.data;
 
-  const [firstSlide, ...otherSlides] = buildWrappedSlides(wrapped, t, {
+  const [firstScreen, ...otherScreens] = buildWrappedScreens(wrapped, t, {
     isOwner: true,
     fallbackName: session.data?.user.name ?? null,
   });
 
-  if (firstSlide === undefined) {
+  if (firstScreen === undefined) {
     return (
       <WrappedStatus
         title={t("wrapped.status.empty")}
@@ -87,10 +88,15 @@ export const WrappedPage = () => {
 
   const style = pickedStyle ?? wrapped.style ?? wrappedTitleStyle(wrapped);
 
+  const pickStyle = (next: WrappedStyle) => {
+    setPickedStyle(next);
+
+    if (wrapped.shareToken !== null) share.mutate(next);
+  };
+
   return (
     <WrappedStory
-      slides={[firstSlide, ...otherSlides]}
-      style={style}
+      screens={[firstScreen, ...otherScreens]}
       year={wrapped.year}
       close={
         <Link
@@ -102,7 +108,8 @@ export const WrappedPage = () => {
         </Link>
       }
       finale={
-        <>
+        <div className="controls">
+          <WrappedCardStylePicker selected={style} onSelect={pickStyle} />
           <WrappedShareControls
             shareToken={wrapped.shareToken}
             isBusy={share.isPending || unshare.isPending}
@@ -116,13 +123,8 @@ export const WrappedPage = () => {
               onChange={(shown) => showTitle.mutate(shown)}
             />
           )}
-        </>
+        </div>
       }
-      onStyleChange={(next) => {
-        setPickedStyle(next);
-
-        if (wrapped.shareToken !== null) share.mutate(next);
-      }}
     />
   );
 };

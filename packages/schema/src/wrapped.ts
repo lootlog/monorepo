@@ -1,6 +1,8 @@
 import { Schema } from "effect";
 import { Count, DateTimeString } from "./http-scalars.js";
 
+export const WRAPPED_TEST_WORLD = "experimental";
+
 export const WRAPPED_STYLES = [
   "forge",
   "card",

@@ -1,4 +1,9 @@
-import type { WrappedYearRange } from "@lootlog/schema/wrapped";
+import type { GameVersion } from "@lootlog/schema/game-version";
+import type { NpcTypeEnum } from "@lootlog/schema/npc-type";
+import {
+  WRAPPED_TEST_WORLD,
+  type WrappedYearRange,
+} from "@lootlog/schema/wrapped";
 import {
   and,
   count,
@@ -7,6 +12,7 @@ import {
   eq,
   gte,
   lt,
+  ne,
   notInArray,
   sql,
   type SQL,
@@ -34,7 +40,7 @@ import { inIntArray } from "#src/shared/sql-array";
 
 export type WrappedDatabase = Pick<
   typeof ApiDatabase.Service,
-  "select" | "$with" | "with"
+  "select" | "selectDistinct" | "selectDistinctOn" | "$with" | "with"
 >;
 
 const ISO_UTC = sql.raw(`'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'`);
@@ -43,13 +49,17 @@ const LOCAL_HOUR = sql.raw(`'YYYY-MM-DD"T"HH24'`);
 
 export type LootSelection = (lootId: SQLWrapper) => SQL;
 
+export const onPlayedWorld = (world: SQLWrapper) =>
+  ne(world, WRAPPED_TEST_WORLD);
+
 export const bucketsInYear = (
-  periodStart: SQLWrapper,
+  table: { periodStart: SQLWrapper; world: SQLWrapper },
   range: WrappedYearRange,
 ) =>
   and(
-    gte(periodStart, sql`${range.start}::timestamptz`),
-    lt(periodStart, sql`${range.end}::timestamptz`),
+    gte(table.periodStart, sql`${range.start}::timestamptz`),
+    lt(table.periodStart, sql`${range.end}::timestamptz`),
+    onPlayedWorld(table.world),
   );
 
 export const sumOfKills = (kills: SQLWrapper) =>
@@ -90,6 +100,8 @@ export const buildWrappedLegendsQuery = (
       .select({
         lootId: lootItem.lootId,
         hid: lootItem.hid,
+        itemId: sql<number>`${item.itemId}`.as("item_id"),
+        itemLanguage: sql<GameVersion>`${item.gameVersion}`.as("item_language"),
         itemName: sql<string>`${item.name}`.as("item_name"),
         itemIcon: sql<string>`${item.icon}`.as("item_icon"),
       })
@@ -104,6 +116,7 @@ export const buildWrappedLegendsQuery = (
         lootId: lootNpc.lootId,
         name: sql<string>`${npc.name}`.as("npc_name"),
         icon: sql<string | null>`${npc.icon}`.as("npc_icon"),
+        type: sql<NpcTypeEnum | null>`${npc.type}`.as("npc_type"),
         rank: strongestNpcRank(lootNpc.lootId),
       })
       .from(lootNpc)
@@ -135,10 +148,13 @@ export const buildWrappedLegendsQuery = (
       droppedAt: sql<string>`to_char(${loot.createdAt}, ${ISO_UTC})`,
       world: loot.world,
       location: loot.location,
+      itemId: legendItems.itemId,
+      itemLanguage: legendItems.itemLanguage,
       itemName: legendItems.itemName,
       itemIcon: legendItems.itemIcon,
       npcName: rankedNpcs.name,
       npcIcon: rankedNpcs.icon,
+      npcType: rankedNpcs.type,
       ownerAccountId: ownerField<number>(player.accountId),
       ownerName: ownerField<string>(player.name),
       solo: sql<boolean>`(${new QueryBuilder()
@@ -187,7 +203,23 @@ export const buildUserWrappedTeammatesQuery = (
     )
     .groupBy(player.accountId);
 
-export const buildUserWrappedOwnCharacterQuery = (
+export const buildWrappedLootWorldsQuery = (
+  database: WrappedDatabase,
+  selected: LootSelection,
+) =>
+  database
+    .select({
+      world: loot.world,
+      loots: countDistinct(lootItem.lootId),
+      legends: sql<number>`count(*) filter (where ${legend})`.mapWith(Number),
+    })
+    .from(lootItem)
+    .innerJoin(loot, eq(loot.id, lootItem.lootId))
+    .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
+    .where(selected(lootItem.lootId))
+    .groupBy(loot.world);
+
+export const buildUserWrappedOwnCharactersQuery = (
   database: WrappedDatabase,
   options: {
     lootIds: readonly number[];
@@ -201,6 +233,7 @@ export const buildUserWrappedOwnCharacterQuery = (
         string | null
       >`(array_agg(${player.icon} order by ${player.id} desc) filter (where ${player.icon} is not null))[1]`,
       world: player.world,
+      loots: countDistinct(lootPlayer.lootId),
     })
     .from(lootPlayer)
     .innerJoin(player, eq(player.id, lootPlayer.playerSnapshotId))
@@ -211,8 +244,7 @@ export const buildUserWrappedOwnCharacterQuery = (
       ),
     )
     .groupBy(player.world, player.characterId)
-    .orderBy(desc(countDistinct(lootPlayer.lootId)))
-    .limit(1);
+    .orderBy(desc(countDistinct(lootPlayer.lootId)));
 
 export const buildUserWrappedKillQueries = (
   database: WrappedDatabase,
@@ -221,7 +253,7 @@ export const buildUserWrappedKillQueries = (
   const inYear = (table: typeof bucket | typeof characterBucket) =>
     and(
       eq(table.discordUserId, options.discordId),
-      bucketsInYear(table.periodStart, options.range),
+      bucketsInYear(table, options.range),
     );
 
   const latest = <T>(column: SQLWrapper) =>

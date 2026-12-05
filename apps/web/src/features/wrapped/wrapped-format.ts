@@ -26,6 +26,12 @@ const WEEKDAY = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
   timeZone: "UTC",
 });
 
+const TIME = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: MARGONEM_TIME_ZONE,
+});
+
 const noonOf = (localDate: string) => new Date(`${localDate}T12:00:00Z`);
 
 const middleOfMonth = (month: number) =>
@@ -35,9 +41,6 @@ export const formatCompactCount = (value: number) => COMPACT.format(value);
 
 export const formatDayMonth = (localDate: string) =>
   DAY_MONTH.format(noonOf(localDate));
-
-export const formatShortDate = (localDate: string) =>
-  `${localDate.slice(8, 10)}.${localDate.slice(5, 7)}`;
 
 export const formatWeekdayOfDate = (localDate: string) =>
   WEEKDAY.format(noonOf(localDate));
@@ -54,6 +57,8 @@ export const formatMonthGenitive = (month: number) =>
   )?.value ?? formatMonth(month);
 
 export const formatHour = (hour: number) => `${hour}:00`;
+
+export const formatTime = (instant: string) => TIME.format(new Date(instant));
 
 export const localDateOfInstant = (instant: string) =>
   getDateFormatter(MARGONEM_TIME_ZONE).format(new Date(instant));

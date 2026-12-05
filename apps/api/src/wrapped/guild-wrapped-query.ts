@@ -1,5 +1,8 @@
 import { WRAPPED_NIGHT } from "@lootlog/domain/wrapped";
-import type { WrappedYearRange } from "@lootlog/schema/wrapped";
+import {
+  WRAPPED_TEST_WORLD,
+  type WrappedYearRange,
+} from "@lootlog/schema/wrapped";
 import {
   and,
   count,
@@ -11,6 +14,7 @@ import {
   lt,
   min,
   ne,
+  notInArray,
   sql,
   type SQL,
 } from "drizzle-orm";
@@ -21,6 +25,7 @@ import {
 } from "#src/database/drizzle/kill-statistics.schema";
 import {
   lootPlayerTable as lootPlayer,
+  lootTable as loot,
   organizationLootRecordTable as record,
   playerSnapshotTable as player,
 } from "#src/database/drizzle/loot.schema";
@@ -48,6 +53,25 @@ const recordInYear = (range: WrappedYearRange) =>
       sql`${range.start}::timestamptz at time zone 'UTC'`,
     ),
     lt(record.lootCreatedAt, sql`${range.end}::timestamptz at time zone 'UTC'`),
+    notInArray(
+      record.lootId,
+      new QueryBuilder()
+        .select({ id: loot.id })
+        .from(loot)
+        .where(
+          and(
+            eq(loot.world, WRAPPED_TEST_WORLD),
+            gte(
+              loot.createdAt,
+              sql`${range.start}::timestamptz at time zone 'UTC'`,
+            ),
+            lt(
+              loot.createdAt,
+              sql`${range.end}::timestamptz at time zone 'UTC'`,
+            ),
+          ),
+        ),
+    ),
   );
 
 export const organizationLoots =
@@ -151,7 +175,7 @@ export const buildGuildWrappedKillQueries = (
       },
       filter,
     ),
-    bucketsInYear(guildBucket.periodStart, options.range),
+    bucketsInYear(guildBucket, options.range),
   );
 
   const date = sql<string>`to_char(${statsLocalTime(guildBucket.periodStart)}, ${LOCAL_DATE})`;
@@ -200,7 +224,7 @@ export const buildGuildWrappedKillQueries = (
             },
             filter,
           ),
-          bucketsInYear(memberBucket.periodStart, options.range),
+          bucketsInYear(memberBucket, options.range),
         ),
       )
       .groupBy(memberBucket.memberId),

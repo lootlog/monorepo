@@ -9,7 +9,10 @@ import {
   ApiDatabaseLive,
 } from "../src/database/drizzle/database.js";
 import { userWrappedTable } from "../src/database/drizzle/user.schema.js";
-import { makeUserWrappedOperations } from "../src/wrapped/user-wrapped-operations.js";
+import {
+  makeSharedWrappedReader,
+  makeUserWrappedOperations,
+} from "../src/wrapped/user-wrapped-operations.js";
 import type {
   ComputedUserWrapped,
   SettledWrappedSections,
@@ -72,7 +75,11 @@ const payloadWith = (
     legendsCaught: 0,
     legendsToOthers: 0,
     topTaker: null,
+    rarestLegends: [],
+    legendRank: null,
+    organizationLegendRank: null,
   },
+  roster: { characterCount: 0, characters: [], forgotten: null, worlds: [] },
   kills: {
     trackedSince: null,
     total: 0,
@@ -161,6 +168,46 @@ describe("User year in review against migrated PostgreSQL", () => {
         expect(wrapped.asked).toHaveLength(3);
       }).pipe(Effect.provide(TestClock.layer())),
     );
+  });
+
+  it("keeps a shared link readable when its result was stored before legend rarity, ranks and the roster existed", async () => {
+    const {
+      rarestLegends: _rarestLegends,
+      legendRank: _legendRank,
+      organizationLegendRank: _organizationLegendRank,
+      ...lootsBefore
+    } = payloadWith({ pvp, online }).loots;
+
+    const { roster: _roster, ...payloadBefore } = payloadWith({ pvp, online });
+
+    const shared = await runtime.runPromise(
+      Effect.gen(function* () {
+        const database = yield* ApiDatabase;
+
+        yield* database.insert(userWrappedTable).values({
+          userId: owner.userId,
+          year: ENDED_YEAR,
+          payload: {
+            ...payloadBefore,
+            loots: lootsBefore,
+            unavailableSections: [],
+          },
+          title: "wanderer",
+          shareToken: "shared-before-legend-ranks",
+          computedAt: new Date("2026-01-03T00:00:00.000Z"),
+        });
+
+        return yield* makeSharedWrappedReader(database)(
+          "shared-before-legend-ranks",
+        );
+      }),
+    );
+
+    expect(shared.payload.pvp).toEqual(pvp);
+    expect(shared.payload.loots.rarestLegends).toEqual([]);
+    expect(shared.payload.loots.legendRank).toBeNull();
+    expect(shared.payload.loots.organizationLegendRank).toBeNull();
+    expect(shared.payload.roster.characters).toEqual([]);
   });
 
   it("computes once when several first reads arrive together", async () => {

@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import i18n, { loadWrappedTranslations } from "@/i18n/config";
 import {
-  buildGuildWrappedSlides,
+  buildGuildWrappedScreens,
   type GuildWrappedStats,
-} from "./guild-wrapped-slides";
+} from "./guild-wrapped-screens";
 
 const emptyYear: GuildWrappedStats = {
   year: 2026,
@@ -17,6 +17,7 @@ const emptyYear: GuildWrappedStats = {
     firstLegend: null,
     luckyNpc: null,
     luckyMap: null,
+    rarestLegends: [],
   },
   kills: {
     trackedSince: null,
@@ -36,17 +37,17 @@ const emptyYear: GuildWrappedStats = {
   standing: null,
 };
 
-const slidesOf = (stats: GuildWrappedStats) =>
-  buildGuildWrappedSlides(stats, "Zakon Świtu", i18n.t);
+const screensOf = (stats: GuildWrappedStats) =>
+  buildGuildWrappedScreens(stats, "Zakon Świtu", i18n.t);
 
-const slide = (stats: GuildWrappedStats, id: string) =>
-  slidesOf(stats).find((candidate) => candidate.id === id);
+const screen = (stats: GuildWrappedStats, id: string) =>
+  screensOf(stats).find((candidate) => candidate.id === id);
 
 beforeAll(loadWrappedTranslations);
 
-describe("buildGuildWrappedSlides", () => {
+describe("buildGuildWrappedScreens", () => {
   it("tells no story about a year without any recorded activity", () => {
-    expect(slidesOf(emptyYear)).toEqual([]);
+    expect(screensOf(emptyYear)).toEqual([]);
   });
 
   it("leaves out the chapters an Organization has no data for", () => {
@@ -60,43 +61,45 @@ describe("buildGuildWrappedSlides", () => {
       standing: { percentile: 7, organizations: 812 },
     };
 
-    expect(slidesOf(stats).map(({ id }) => id)).toEqual([
+    expect(screensOf(stats).map(({ id }) => id)).toEqual([
       "intro",
       "loots",
       "standing",
-      "finale",
+      "title",
     ]);
   });
 
-  it("names only the awards that have a winner", () => {
-    const awards = slide(
-      {
-        ...emptyYear,
-        awards: {
-          ...emptyYear.awards,
-          hardestWorker: { name: "Jarek", kills: 9000 },
-          bestDuo: { names: ["Jarek", "Mira"], legends: 12 },
-        },
+  it("hands out only the awards that have a winner", () => {
+    const screens = screensOf({
+      ...emptyYear,
+      awards: {
+        ...emptyYear.awards,
+        hardestWorker: { name: "Jarek", kills: 9000 },
+        bestDuo: { names: ["Jarek", "Mira"], legends: 12 },
       },
-      "awards",
-    );
+    });
 
-    expect(awards?.rows.map((row) => row.value)).toEqual([
-      "Jarek",
-      "Jarek",
-      "Mira",
+    expect(screens.map(({ id }) => id)).toEqual([
+      "intro",
+      "awardsTeaser",
+      "award-hardestWorker",
+      "award-bestDuo",
+      "title",
     ]);
   });
 
   it("says since which month kills count when tracking began during the year", () => {
-    const kills = (trackedSince: string | null) =>
-      slide(
+    const kills = (trackedSince: string | null) => {
+      const found = screen(
         {
           ...emptyYear,
           kills: { ...emptyYear.kills, total: 500, trackedSince },
         },
         "kills",
-      )?.kicker;
+      );
+
+      return found?.kind === "number" ? found.lead : null;
+    };
 
     expect(kills("2026-05-31T22:30:00Z")).toContain("czerwca");
     expect(kills("2025-12-31T23:00:00Z")).toBe(kills(null));

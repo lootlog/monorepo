@@ -18004,6 +18004,99 @@ components:
               required:
                 - legends
               additionalProperties: false
+            rarestLegends:
+              type: array
+              items:
+                type: object
+                properties:
+                  itemName:
+                    type: string
+                  itemIcon:
+                    type: string
+                  npcName:
+                    nullable: true
+                    type: string
+                  npcIcon:
+                    nullable: true
+                    type: string
+                  npcType:
+                    nullable: true
+                    type: string
+                    enum:
+                      - COMMON
+                      - ELITE
+                      - ELITE2
+                      - ELITE3
+                      - HERO
+                      - EVENT_HERO
+                      - COLOSSUS
+                      - TITAN
+                      - HERO_TRACKER
+                      - NPC
+                  world:
+                    type: string
+                  location:
+                    type: string
+                  droppedAt:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+                  partySize:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                  lootlogDrops:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                  character:
+                    nullable: true
+                    type: string
+                required:
+                  - itemName
+                  - itemIcon
+                  - npcName
+                  - npcIcon
+                  - npcType
+                  - world
+                  - location
+                  - droppedAt
+                  - partySize
+                  - lootlogDrops
+                  - character
+                additionalProperties: false
+            legendRank:
+              nullable: true
+              type: object
+              properties:
+                players:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+                ahead:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - players
+                - ahead
+              additionalProperties: false
+            organizationLegendRank:
+              nullable: true
+              type: object
+              properties:
+                members:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+                place:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - members
+                - place
+              additionalProperties: false
           required:
             - total
             - unique
@@ -18022,6 +18115,90 @@ components:
             - legendsCaught
             - legendsToOthers
             - topTaker
+            - rarestLegends
+            - legendRank
+            - organizationLegendRank
+          additionalProperties: false
+        roster:
+          type: object
+          properties:
+            characterCount:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            characters:
+              type: array
+              items:
+                type: object
+                properties:
+                  name:
+                    type: string
+                  icon:
+                    nullable: true
+                    type: string
+                  world:
+                    type: string
+                  loots:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                  legendsCaught:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                required:
+                  - name
+                  - icon
+                  - world
+                  - loots
+                  - legendsCaught
+                additionalProperties: false
+            forgotten:
+              nullable: true
+              type: object
+              properties:
+                name:
+                  type: string
+                icon:
+                  nullable: true
+                  type: string
+                world:
+                  type: string
+                loots:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - name
+                - icon
+                - world
+                - loots
+              additionalProperties: false
+            worlds:
+              type: array
+              items:
+                type: object
+                properties:
+                  world:
+                    type: string
+                  loots:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                  legends:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                required:
+                  - world
+                  - loots
+                  - legends
+                additionalProperties: false
+          required:
+            - characterCount
+            - characters
+            - forgotten
+            - worlds
           additionalProperties: false
         kills:
           type: object
@@ -18338,6 +18515,7 @@ components:
         - year
         - character
         - loots
+        - roster
         - kills
         - people
         - pvp
@@ -29197,6 +29375,67 @@ components:
                 - name
                 - legends
               additionalProperties: false
+            rarestLegends:
+              type: array
+              items:
+                type: object
+                properties:
+                  itemName:
+                    type: string
+                  itemIcon:
+                    type: string
+                  npcName:
+                    nullable: true
+                    type: string
+                  npcIcon:
+                    nullable: true
+                    type: string
+                  npcType:
+                    nullable: true
+                    type: string
+                    enum:
+                      - COMMON
+                      - ELITE
+                      - ELITE2
+                      - ELITE3
+                      - HERO
+                      - EVENT_HERO
+                      - COLOSSUS
+                      - TITAN
+                      - HERO_TRACKER
+                      - NPC
+                  world:
+                    type: string
+                  location:
+                    type: string
+                  droppedAt:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+                  partySize:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                  lootlogDrops:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                  ownerName:
+                    nullable: true
+                    type: string
+                required:
+                  - itemName
+                  - itemIcon
+                  - npcName
+                  - npcIcon
+                  - npcType
+                  - world
+                  - location
+                  - droppedAt
+                  - partySize
+                  - lootlogDrops
+                  - ownerName
+                additionalProperties: false
           required:
             - total
             - unique
@@ -29207,6 +29446,7 @@ components:
             - firstLegend
             - luckyNpc
             - luckyMap
+            - rarestLegends
           additionalProperties: false
         kills:
           type: object
@@ -29853,6 +30093,102 @@ components:
                 - name
                 - legends
               additionalProperties: false
+            rarestLegends:
+              type: array
+              items:
+                type: object
+                properties:
+                  itemName:
+                    type: string
+                  itemIcon:
+                    type: string
+                  npcName:
+                    nullable: true
+                    type: string
+                  npcIcon:
+                    nullable: true
+                    type: string
+                  npcType:
+                    nullable: true
+                    type: string
+                    enum:
+                      - COMMON
+                      - ELITE
+                      - ELITE2
+                      - ELITE3
+                      - HERO
+                      - EVENT_HERO
+                      - COLOSSUS
+                      - TITAN
+                      - HERO_TRACKER
+                      - NPC
+                  world:
+                    type: string
+                  location:
+                    type: string
+                  droppedAt:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+                  partySize:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                  lootlogDrops:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                  character:
+                    nullable: true
+                    type: string
+                required:
+                  - itemName
+                  - itemIcon
+                  - npcName
+                  - npcIcon
+                  - npcType
+                  - world
+                  - location
+                  - droppedAt
+                  - partySize
+                  - lootlogDrops
+                  - character
+                additionalProperties: false
+            legendRank:
+              nullable: true
+              type: object
+              properties:
+                players:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+                ahead:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - players
+                - ahead
+              additionalProperties: false
+            organizationLegendRank:
+              nullable: true
+              type: object
+              properties:
+                organization:
+                  type: string
+                members:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+                place:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - organization
+                - members
+                - place
+              additionalProperties: false
           required:
             - total
             - unique
@@ -29871,6 +30207,90 @@ components:
             - legendsCaught
             - legendsToOthers
             - topTaker
+            - rarestLegends
+            - legendRank
+            - organizationLegendRank
+          additionalProperties: false
+        roster:
+          type: object
+          properties:
+            characterCount:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            characters:
+              type: array
+              items:
+                type: object
+                properties:
+                  name:
+                    type: string
+                  icon:
+                    nullable: true
+                    type: string
+                  world:
+                    type: string
+                  loots:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                  legendsCaught:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                required:
+                  - name
+                  - icon
+                  - world
+                  - loots
+                  - legendsCaught
+                additionalProperties: false
+            forgotten:
+              nullable: true
+              type: object
+              properties:
+                name:
+                  type: string
+                icon:
+                  nullable: true
+                  type: string
+                world:
+                  type: string
+                loots:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - name
+                - icon
+                - world
+                - loots
+              additionalProperties: false
+            worlds:
+              type: array
+              items:
+                type: object
+                properties:
+                  world:
+                    type: string
+                  loots:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                  legends:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                required:
+                  - world
+                  - loots
+                  - legends
+                additionalProperties: false
+          required:
+            - characterCount
+            - characters
+            - forgotten
+            - worlds
           additionalProperties: false
         kills:
           type: object
@@ -30199,6 +30619,7 @@ components:
         - year
         - character
         - loots
+        - roster
         - kills
         - people
         - pvp

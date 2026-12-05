@@ -1,18 +1,12 @@
 import { useLootsControllerGetGuildWrapped } from "@lootlog/client/main";
-import { WRAPPED_STYLES, type WrappedStyle } from "@lootlog/schema/wrapped";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { useLocalStorage } from "usehooks-ts";
 import { getRouteErrorStatus } from "@/lib/router/route-errors";
 import { useUserFeature } from "@/hooks/api/user/use-user-feature";
-import { buildGuildWrappedSlides } from "./guild-wrapped-slides";
+import { buildGuildWrappedScreens } from "./guild-wrapped-screens";
 import { WrappedStatus } from "./wrapped-status";
 import { WrappedStory } from "./wrapped-story";
 import { WRAPPED_STALE_MS, WRAPPED_YEAR } from "./wrapped-year";
-
-const STYLE_STORAGE_KEY = "guild-wrapped-style";
-
-const DEFAULT_STYLE: WrappedStyle = "glass";
 
 const guildRouteApi = getRouteApi("/_authenticated/$guildId");
 
@@ -31,14 +25,6 @@ export const GuildWrappedPage = () => {
   const { t } = useTranslation();
   const { guildId } = guildRouteApi.useParams();
   const organization = guildRouteApi.useLoaderData();
-
-  const [storedStyle, setStoredStyle] = useLocalStorage<string>(
-    STYLE_STORAGE_KEY,
-    DEFAULT_STYLE,
-  );
-
-  const style =
-    WRAPPED_STYLES.find((known) => known === storedStyle) ?? DEFAULT_STYLE;
 
   const isAvailable = useUserFeature("wrapped");
 
@@ -97,13 +83,13 @@ export const GuildWrappedPage = () => {
     );
   }
 
-  const [firstSlide, ...otherSlides] = buildGuildWrappedSlides(
+  const [firstScreen, ...otherScreens] = buildGuildWrappedScreens(
     query.data,
     organization?.guild.name ?? t("wrapped.guild.fallbackName"),
     t,
   );
 
-  if (firstSlide === undefined) {
+  if (firstScreen === undefined) {
     return (
       <WrappedStatus
         title={t("wrapped.status.empty")}
@@ -116,8 +102,7 @@ export const GuildWrappedPage = () => {
 
   return (
     <WrappedStory
-      slides={[firstSlide, ...otherSlides]}
-      style={style}
+      screens={[firstScreen, ...otherScreens]}
       year={query.data.year}
       close={
         <Link
@@ -130,7 +115,6 @@ export const GuildWrappedPage = () => {
         </Link>
       }
       finale={null}
-      onStyleChange={setStoredStyle}
     />
   );
 };

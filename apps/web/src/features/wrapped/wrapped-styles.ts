@@ -15,22 +15,3 @@ export const WRAPPED_STYLE_SWATCH: Record<WrappedStyle, string> = {
   circle:
     "radial-gradient(circle,transparent 0 24%,#6ef3ff 24% 27%,transparent 27% 38%,#b06bff 38% 41%,transparent 41% 52%,#6ef3ff 52% 54%,transparent 54%),radial-gradient(circle,#2a1458,#0a0714 75%)",
 };
-
-const POSTER_PALETTE = [
-  ["#ff4b2b", "#16121c"],
-  ["#ffd23f", "#16121c"],
-  ["#2b3cff", "#ffffff"],
-  ["#ff8fd0", "#16121c"],
-  ["#16121c", "#ffd23f"],
-  ["#19c37d", "#16121c"],
-  ["#ffffff", "#2b3cff"],
-  ["#ffd23f", "#16121c"],
-  ["#ff4b2b", "#ffffff"],
-] as const;
-
-export const posterColors = (index: number) => {
-  const [background, foreground] =
-    POSTER_PALETTE[index % POSTER_PALETTE.length] ?? POSTER_PALETTE[0];
-
-  return { background, foreground };
-};

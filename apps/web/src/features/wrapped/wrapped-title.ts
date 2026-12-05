@@ -17,6 +17,7 @@ export type WrappedStats = Pick<
   | "year"
   | "character"
   | "loots"
+  | "roster"
   | "kills"
   | "people"
   | "pvp"

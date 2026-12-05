@@ -36,6 +36,31 @@ const LegendDrop = Schema.Struct({
   droppedAt: DateTimeString,
 });
 
+const rarestLegendFields = {
+  itemName: Schema.String,
+  itemIcon: Schema.String,
+  npcName: NullableString,
+  npcIcon: NullableString,
+  npcType: Schema.NullOr(NpcTypeSchema),
+  world: Schema.String,
+  location: Schema.String,
+  droppedAt: DateTimeString,
+  partySize: Count,
+  lootlogDrops: Count,
+};
+
+const UserRarestLegend = Schema.Struct({
+  ...rarestLegendFields,
+  character: NullableString,
+});
+
+const GuildRarestLegend = Schema.Struct({
+  ...rarestLegendFields,
+  ownerName: NullableString,
+});
+
+const organizationLegendRankFields = { members: Count, place: Count };
+
 const WrappedLoots = Schema.Struct({
   total: Count,
   unique: Count,
@@ -74,6 +99,32 @@ const WrappedLoots = Schema.Struct({
   legendsToOthers: Count,
   topTaker: Schema.NullOr(
     Schema.Struct({ name: Schema.String, legends: Count }),
+  ),
+  rarestLegends: Schema.Array(UserRarestLegend),
+  legendRank: Schema.NullOr(Schema.Struct({ players: Count, ahead: Count })),
+  organizationLegendRank: Schema.NullOr(
+    Schema.Struct({
+      organization: Schema.String,
+      ...organizationLegendRankFields,
+    }),
+  ),
+});
+
+const rosterCharacterFields = {
+  name: Schema.String,
+  icon: NullableString,
+  world: Schema.String,
+  loots: Count,
+};
+
+const WrappedRoster = Schema.Struct({
+  characterCount: Count,
+  characters: Schema.Array(
+    Schema.Struct({ ...rosterCharacterFields, legendsCaught: Count }),
+  ),
+  forgotten: Schema.NullOr(Schema.Struct(rosterCharacterFields)),
+  worlds: Schema.Array(
+    Schema.Struct({ world: Schema.String, loots: Count, legends: Count }),
   ),
 });
 
@@ -134,6 +185,7 @@ export const UserWrappedPayload = Schema.Struct({
   year: Count,
   character: Schema.NullOr(WrappedCharacter),
   loots: WrappedLoots,
+  roster: WrappedRoster,
   kills: WrappedKills,
   people: WrappedPeople,
   pvp: Schema.NullOr(WrappedPvp),
@@ -205,6 +257,9 @@ export const PublicWrappedResponse = Schema.Struct({
   loots: Schema.Struct({
     ...WrappedLoots.fields,
     topTaker: Schema.NullOr(Schema.Struct({ legends: Count })),
+    organizationLegendRank: Schema.NullOr(
+      Schema.Struct(organizationLegendRankFields),
+    ),
   }),
   kills: Schema.Struct({
     ...WrappedKills.fields,
@@ -252,6 +307,7 @@ export const GuildWrappedPayload = Schema.Struct({
     firstLegend: WrappedLoots.fields.firstLegend,
     luckyNpc: WrappedLoots.fields.luckyNpc,
     luckyMap: WrappedLoots.fields.luckyMap,
+    rarestLegends: Schema.Array(GuildRarestLegend),
   }),
   kills: Schema.Struct({
     trackedSince: Schema.NullOr(DateTimeString),

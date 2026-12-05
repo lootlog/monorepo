@@ -1,5 +1,6 @@
 import {
   WRAPPED_LEGENDARY_BONUSES,
+  WRAPPED_TEST_WORLD,
   type WrappedPvp,
   type WrappedYearOfUser,
 } from "@lootlog/schema/wrapped";
@@ -135,6 +136,7 @@ export const makeWrappedPvp =
             endDate: new Date(Date.parse(year.end) - 1).toISOString(),
           },
           characterIds,
+          WRAPPED_TEST_WORLD,
         ),
       );
     }).pipe(read);

@@ -4,17 +4,23 @@ import {
   summarizeKillNpcs,
   summarizeLegends,
   summarizeLootHours,
+  summarizeLootPresence,
+  summarizeRoster,
   type LegendRow,
 } from "./user-wrapped-stats.js";
 
 const legend = (overrides: Partial<LegendRow>): LegendRow => ({
+  lootId: 1,
   droppedAt: "2026-03-01T12:00:00.000Z",
   world: "tempest",
   location: "Krypta",
+  itemId: 1,
+  itemLanguage: "pl",
   itemName: "Zguba",
   itemIcon: "zguba.gif",
   npcName: "Renegat",
   npcIcon: null,
+  npcType: null,
   ownerAccountId: null,
   ownerName: null,
   solo: false,
@@ -142,5 +148,103 @@ describe("summarizeLootHours", () => {
     expect(summary.luckyWeekday).toBeNull();
     expect(summary.luckyHour).toBeNull();
     expect(summary.bestDay?.heroic).toBe(4);
+  });
+});
+
+describe("summarizeRoster", () => {
+  const character = (name: string, world: string, loots: number) => ({
+    name,
+    icon: null,
+    world,
+    loots,
+  });
+
+  it("credits a caught legend to the character of the same name on the same world only", () => {
+    const roster = summarizeRoster(
+      [character("Mira", "luvia", 5), character("Mira", "gordion", 90)],
+      [],
+      [
+        legend({ lootId: 1, world: "luvia", ownerName: "Mira" }),
+        legend({ lootId: 2, world: "luvia", ownerName: "Mira" }),
+        legend({ lootId: 3, world: "gordion", ownerName: null }),
+      ],
+    );
+
+    expect(
+      roster.characters.map(({ world, legendsCaught }) => [
+        world,
+        legendsCaught,
+      ]),
+    ).toEqual([
+      ["gordion", 0],
+      ["luvia", 2],
+    ]);
+  });
+
+  it("names a forgotten character only when there are enough to forget one", () => {
+    const three = [
+      character("A", "luvia", 30),
+      character("B", "luvia", 20),
+      character("C", "luvia", 1),
+    ];
+
+    expect(summarizeRoster(three, [], []).forgotten).toBeNull();
+    expect(
+      summarizeRoster([...three, character("D", "gordion", 2)], [], [])
+        .forgotten?.name,
+    ).toBe("C");
+  });
+});
+
+describe("summarizeLootPresence", () => {
+  const loots = (
+    accountId: number,
+    firstLootId: number,
+    submitted: number,
+    missed: number,
+  ) =>
+    Array.from({ length: submitted + missed }, (_, index) => ({
+      lootId: firstLootId + index,
+      accountId,
+      submitted: index < submitted,
+    }));
+
+  it("counts only the loots the user's own client sent and owns the accounts where those are the majority", () => {
+    const presence = summarizeLootPresence([
+      ...loots(7, 100, 8, 2),
+      ...loots(9, 200, 1, 9),
+      ...loots(11, 300, 0, 4),
+    ]);
+
+    expect(presence.lootIds.toSorted()).toEqual([
+      100, 101, 102, 103, 104, 105, 106, 107, 200,
+    ]);
+    expect(presence.ownAccountIds).toEqual([7]);
+  });
+
+  it("counts a fight once when two of the user's accounts stood in it", () => {
+    const presence = summarizeLootPresence([
+      { lootId: 1, accountId: 7, submitted: true },
+      { lootId: 1, accountId: 9, submitted: true },
+    ]);
+
+    expect(presence.lootIds).toEqual([1]);
+    expect(presence.ownAccountIds.toSorted()).toEqual([7, 9]);
+  });
+
+  it("falls back to the account played most when the user's client sent no majority anywhere", () => {
+    const presence = summarizeLootPresence([
+      ...loots(7, 100, 2, 8),
+      ...loots(9, 200, 4, 6),
+    ]);
+
+    expect(presence.ownAccountIds).toEqual([9]);
+  });
+
+  it("owns nothing when the user's client sent no loot", () => {
+    expect(summarizeLootPresence(loots(7, 100, 0, 3))).toEqual({
+      lootIds: [],
+      ownAccountIds: [],
+    });
   });
 });

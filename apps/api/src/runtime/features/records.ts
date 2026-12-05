@@ -8,6 +8,7 @@ import { makeUserWrappedCompute } from "#src/wrapped/user-wrapped";
 import { makeUserWrappedOperations } from "#src/wrapped/user-wrapped-operations";
 import { makeWrappedSections } from "#src/wrapped/wrapped-sections";
 import { makeGuildWrapped } from "#src/wrapped/guild-wrapped";
+import { makeWrappedLegendTotals } from "#src/wrapped/wrapped-legend-totals";
 import { makeWrappedTitles } from "#src/wrapped/wrapped-titles";
 import { PlatformFeaturesData } from "#src/platform-features/platform-features";
 import { platformFeaturesData } from "#src/runtime/features/platform-features";
@@ -169,6 +170,8 @@ export const recordsServicesLive = Layer.effect(
         }),
     };
 
+    const legendTotals = makeWrappedLegendTotals(database, redis);
+
     return {
       runLootPublications: lootPublications.run,
       runLootDrawAnnouncements: lootDrawAnnouncements.run,
@@ -177,7 +180,7 @@ export const recordsServicesLive = Layer.effect(
         userFeed: makeUserFeed(database),
         userLootStats: makeUserLootStats(database),
         requireWrapped: (userId) => features.require("wrapped", userId),
-        guildWrapped: makeGuildWrapped(database, redis),
+        guildWrapped: makeGuildWrapped(database, redis, legendTotals),
         wrappedTitles: makeWrappedTitles(database, redis),
         wrappedTitlesShownTo: (userId) =>
           Effect.map(features.availableTo(userId), (available) =>
@@ -185,7 +188,7 @@ export const recordsServicesLive = Layer.effect(
           ),
         userWrapped: makeUserWrappedOperations(
           database,
-          makeUserWrappedCompute(database, wrappedSections),
+          makeUserWrappedCompute(database, wrappedSections, legendTotals),
         ),
         createKill: makeKillCreation(
           database,

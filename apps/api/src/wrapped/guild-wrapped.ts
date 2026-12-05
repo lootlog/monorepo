@@ -41,12 +41,15 @@ import {
   summarizeMemberAwards,
 } from "./guild-wrapped-stats.js";
 import { isWrappedCurrent } from "./user-wrapped-operations.js";
-import {
-  buildWrappedLegendsQuery,
-  buildWrappedLootHoursQuery,
-} from "./user-wrapped-query.js";
+import { buildWrappedLootHoursQuery } from "./user-wrapped-query.js";
 import { summarizeLegends, summarizeLootHours } from "./user-wrapped-stats.js";
 import { wrappedYearRange } from "./user-wrapped.js";
+import { readWrappedLegends } from "./wrapped-legend-names.js";
+import type { WrappedLegendTotals } from "./wrapped-legend-totals.js";
+import {
+  describeRarestLegend,
+  pickRarestLegends,
+} from "./wrapped-legends-stats.js";
 
 const ORGANIZATION_COUNTS_TTL_SECONDS = 24 * 60 * 60;
 
@@ -67,6 +70,7 @@ const visibilityKeyOf = (scope: {
 export const makeGuildWrapped = (
   database: typeof ApiDatabase.Service,
   redis: Pick<RedisService, "getOrSetJson">,
+  legendTotals: WrappedLegendTotals,
 ) => {
   const compute = Effect.fn("wrapped.guild-compute")(function* (
     guildId: string,
@@ -98,10 +102,7 @@ export const makeGuildWrapped = (
             "wrapped.guild-loot-hours",
             buildWrappedLootHoursQuery(database, loots),
           ),
-          runLootStatsQuery(
-            "wrapped.guild-legends",
-            buildWrappedLegendsQuery(database, loots),
-          ),
+          readWrappedLegends(database, loots),
           runLootStatsQuery(
             "wrapped.guild-socialite",
             buildWrappedSocialiteQuery(
@@ -113,7 +114,7 @@ export const makeGuildWrapped = (
           runLootStatsQuery("wrapped.guild-kill-days", killQueries.days),
           runLootStatsQuery("wrapped.guild-kill-members", killQueries.members),
           redis.getOrSetJson({
-            key: `wrapped-organization-loots:v1:${year}`,
+            key: `wrapped-organization-loots:v2:${year}`,
             codec: makeJsonCodec(OrganizationLootCounts),
             ttlSeconds: ORGANIZATION_COUNTS_TTL_SECONDS,
             factory: runLootStatsQuery(
@@ -131,7 +132,7 @@ export const makeGuildWrapped = (
 
     const memberIds = memberKills.map((member) => member.memberId);
 
-    const [parties, members] = yield* Effect.all(
+    const [parties, members, totals] = yield* Effect.all(
       [
         legendLootIds.length
           ? runLootStatsQuery(
@@ -153,6 +154,9 @@ export const makeGuildWrapped = (
                 ),
             )
           : Effect.succeed([]),
+        legendLootIds.length
+          ? legendTotals(year)
+          : Effect.succeed({ items: [], players: [] }),
       ] as const,
       { concurrency: "unbounded" },
     );
@@ -177,6 +181,18 @@ export const makeGuildWrapped = (
         firstLegend: legendSummary.firstLegend,
         luckyNpc: legendSummary.luckyNpc,
         luckyMap: legendSummary.luckyMap,
+        rarestLegends: pickRarestLegends(legends, totals.items).map((entry) => {
+          const party = parties.filter(
+            (member) => member.lootId === entry.legend.lootId,
+          );
+
+          return {
+            ...describeRarestLegend(entry, party),
+            ownerName:
+              entry.legend.ownerName ??
+              (entry.legend.solo ? (party[0]?.name ?? null) : null),
+          };
+        }),
       },
       kills: {
         ...summarizeGuildKillDays(days),

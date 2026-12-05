@@ -1,4 +1,5 @@
-import { groupBy, sumBy } from "es-toolkit";
+import { countBy, groupBy, sumBy } from "es-toolkit";
+import type { GameVersion } from "@lootlog/schema/game-version";
 import type { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { comparePolish } from "@lootlog/domain/locale";
 import type { UserWrappedResponse } from "#src/contracts/loots/wrapped-schemas";
@@ -15,13 +16,17 @@ export type LootHour = {
 };
 
 export type LegendRow = {
+  readonly lootId: number;
   readonly droppedAt: string;
   readonly world: string;
   readonly location: string;
+  readonly itemId: number;
+  readonly itemLanguage: GameVersion;
   readonly itemName: string;
   readonly itemIcon: string;
   readonly npcName: string | null;
   readonly npcIcon: string | null;
+  readonly npcType: NpcTypeEnum | null;
   readonly ownerAccountId: number | null;
   readonly ownerName: string | null;
   readonly solo: boolean;
@@ -33,6 +38,49 @@ export type KillNpc = {
   readonly type: NpcTypeEnum;
   readonly icon: string | null;
   readonly kills: number;
+};
+
+export type OwnCharacterRow = {
+  readonly name: string;
+  readonly icon: string | null;
+  readonly world: string;
+  readonly loots: number;
+};
+
+export type LootWorldRow = {
+  readonly world: string;
+  readonly loots: number;
+  readonly legends: number;
+};
+
+const ROSTER_CHARACTERS = 10;
+
+const FORGOTTEN_AMONG_CHARACTERS = 4;
+
+export const summarizeRoster = (
+  characters: readonly OwnCharacterRow[],
+  worlds: readonly LootWorldRow[],
+  caught: readonly LegendRow[],
+) => {
+  const played = characters.toSorted((left, right) => right.loots - left.loots);
+
+  const caughtBy = countBy(
+    caught.filter((legend) => legend.ownerName !== null),
+    (legend) => `${legend.world}:${legend.ownerName}`,
+  );
+
+  return {
+    characterCount: played.length,
+    characters: played.slice(0, ROSTER_CHARACTERS).map((character) => ({
+      ...character,
+      legendsCaught: caughtBy[`${character.world}:${character.name}`] ?? 0,
+    })),
+    forgotten:
+      played.length >= FORGOTTEN_AMONG_CHARACTERS
+        ? (played.at(-1) ?? null)
+        : null,
+    worlds: worlds.toSorted((left, right) => right.loots - left.loots),
+  };
 };
 
 export type KillHour = { readonly start: Date; readonly kills: number };
@@ -130,6 +178,53 @@ export const mostCommon = <T>(rows: readonly T[], key: (row: T) => string) =>
     .toSorted((left, right) => right.length - left.length)
     .at(0);
 
+export type LootPresenceRow = {
+  lootId: number;
+  accountId: number;
+  submitted: boolean;
+};
+
+const OWN_ACCOUNT_SUBMITTED_SHARE = 0.5;
+
+export const summarizeLootPresence = (rows: readonly LootPresenceRow[]) => {
+  const accounts = Object.entries(
+    groupBy(rows, ({ accountId }) => accountId),
+  ).map(([accountId, loots]) => ({
+    accountId: Number(accountId),
+    loots: loots.length,
+    submitted: loots.filter(({ submitted }) => submitted).length,
+  }));
+
+  const played = accounts
+    .filter(({ submitted }) => submitted > 0)
+    .toSorted((left, right) => right.submitted - left.submitted);
+
+  const owned = played.filter(
+    ({ loots, submitted }) => submitted / loots > OWN_ACCOUNT_SUBMITTED_SHARE,
+  );
+
+  return {
+    lootIds: [
+      ...new Set(
+        rows.flatMap(({ lootId, submitted }) => (submitted ? [lootId] : [])),
+      ),
+    ],
+    ownAccountIds: (owned.length ? owned : played.slice(0, 1)).map(
+      ({ accountId }) => accountId,
+    ),
+  };
+};
+
+export const caughtLegends = <T extends LegendRow>(
+  legends: readonly T[],
+  ownAccountIds: ReadonlySet<number>,
+) =>
+  legends.filter((legend) =>
+    legend.ownerAccountId === null
+      ? legend.solo
+      : ownAccountIds.has(legend.ownerAccountId),
+  );
+
 export const summarizeLegends = (
   rows: readonly LegendRow[],
   ownAccountIds: ReadonlySet<number>,
@@ -206,11 +301,7 @@ export const summarizeLegends = (
     luckyMap: luckyMap?.[0]
       ? { name: luckyMap[0].location, legends: luckyMap.length }
       : null,
-    legendsCaught: legends.filter((legend) =>
-      legend.ownerAccountId === null
-        ? legend.solo
-        : ownAccountIds.has(legend.ownerAccountId),
-    ).length,
+    legendsCaught: caughtLegends(legends, ownAccountIds).length,
     legendsToOthers: takenByOthers.length,
     topTaker:
       topTaker && takerName

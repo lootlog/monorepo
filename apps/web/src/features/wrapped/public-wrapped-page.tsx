@@ -2,10 +2,9 @@ import { usePublicWrappedControllerGetSharedWrapped } from "@lootlog/client/main
 import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { getRouteErrorStatus } from "@/lib/router/route-errors";
-import { buildWrappedSlides } from "./wrapped-slides";
+import { buildWrappedScreens } from "./wrapped-screens";
 import { WrappedStatus } from "./wrapped-status";
 import { WrappedStory } from "./wrapped-story";
-import { wrappedTitleStyle } from "./wrapped-title";
 import { WRAPPED_STALE_MS } from "./wrapped-year";
 
 export const PublicWrappedPage = () => {
@@ -27,11 +26,11 @@ export const PublicWrappedPage = () => {
     return <WrappedStatus title={t("wrapped.status.loadingPublic")} isBusy />;
   }
 
-  const [firstSlide, ...otherSlides] = query.data
-    ? buildWrappedSlides(query.data, t, { isOwner: false, fallbackName: null })
+  const [firstScreen, ...otherScreens] = query.data
+    ? buildWrappedScreens(query.data, t, { isOwner: false, fallbackName: null })
     : [];
 
-  if (query.data === undefined || firstSlide === undefined) {
+  if (query.data === undefined || firstScreen === undefined) {
     const isMissing =
       query.data !== undefined || getRouteErrorStatus(query.error) === 404;
 
@@ -62,8 +61,7 @@ export const PublicWrappedPage = () => {
 
   return (
     <WrappedStory
-      slides={[firstSlide, ...otherSlides]}
-      style={query.data.style ?? wrappedTitleStyle(query.data)}
+      screens={[firstScreen, ...otherScreens]}
       year={query.data.year}
       close={
         <a href="/" className="pill" aria-label={t("wrapped.controls.close")}>

@@ -70,7 +70,7 @@ packages/protocol/src/realtime/protocol.ts size-limit-exempt
 apps/gateway/src/realtime/air-tag-store.ts size-limit-exempt
 
 # The Wrapped story is one fullscreen surface with its own art direction; its
-# eight styles share the slide anatomy, tokens and keyframes of one
+# screens share the tokens, anatomy and transition keyframes of one
 # stylesheet, so it stays whole
 apps/web/src/features/wrapped/wrapped.css size-limit-exempt
 

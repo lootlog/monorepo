@@ -2,23 +2,26 @@ import { describe, expect, it } from "bun:test";
 import {
   rankOrganization,
   summarizeLegendAwards,
-  type GuildLegendRow,
   type PartyRow,
 } from "./guild-wrapped-stats.js";
+import type { LegendRow } from "./user-wrapped-stats.js";
 
 const legend = (
   lootId: number,
   ownerAccountId: number | null,
   solo = false,
-): GuildLegendRow => ({
+): LegendRow => ({
   lootId,
   droppedAt: "2026-03-01T12:00:00.000Z",
   world: "tempest",
   location: "Krypta",
+  itemId: 1,
+  itemLanguage: "pl",
   itemName: "Zguba",
   itemIcon: "zguba.gif",
   npcName: "Renegat",
   npcIcon: null,
+  npcType: null,
   ownerAccountId,
   ownerName: null,
   solo,

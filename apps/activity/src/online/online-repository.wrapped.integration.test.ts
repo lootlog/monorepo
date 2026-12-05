@@ -18,7 +18,7 @@ describe("wrapped online summary of one user", () => {
     await harness?.stop();
   });
 
-  it("counts overlapping worlds once, joins sessions across Warsaw midnight and clips to the range", async () => {
+  it("counts overlapping worlds once, joins sessions across Warsaw midnight, clips to the range and leaves the test world out", async () => {
     await harness.runAt(
       "2027-01-02T12:00:00Z",
       Effect.gen(function* () {
@@ -59,6 +59,16 @@ describe("wrapped online summary of one user", () => {
             "2026-10-26T12:00:00Z",
           ),
           world: "luvia",
+        });
+
+        yield* repo.ingest({
+          ...checkpoint(
+            "wrapped",
+            "test-world",
+            "2026-11-10T10:00:00Z",
+            "2026-11-10T12:00:00Z",
+          ),
+          world: "experimental",
         });
 
         const summary = yield* repo.wrapped({

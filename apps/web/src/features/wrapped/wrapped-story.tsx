@@ -1,116 +1,129 @@
 import { usePrefersReducedMotion } from "@lootlog/ui/hooks/use-prefers-reduced-motion";
 import { clamp } from "es-toolkit";
-import {
-  useId,
-  useRef,
-  useState,
-  type MouseEvent,
-  type ReactNode,
-} from "react";
+import { useState, type MouseEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useEventListener } from "usehooks-ts";
-import { useWrappedEffects } from "./effects/use-wrapped-effects";
-import type { CssVariables } from "./styles/style-slide";
-import { STYLE_SLIDES } from "./styles/style-slides";
 import { WrappedProgress } from "./wrapped-progress";
-import type { WrappedSlide } from "./wrapped-slide";
-import { WrappedStyleSheet } from "./wrapped-style-sheet";
-import type { WrappedStyle } from "@lootlog/schema/wrapped";
-import { posterColors } from "./wrapped-styles";
+import {
+  SCREEN_SECONDS,
+  type WrappedChapter,
+  type WrappedScreen,
+} from "./wrapped-screen";
+import { WrappedScreenView } from "./wrapped-screen-view";
 import "./wrapped.css";
 
-type Playhead = {
-  index: number;
-  previous: number | null;
-  origin: { x: number; y: number } | null;
+const BACK_ZONE = 0.3;
+
+type Shift = "chapter" | "step" | "count";
+
+type Turn =
+  | "none"
+  | "iris"
+  | "sweep"
+  | "drop"
+  | "slash"
+  | "depth"
+  | "push"
+  | "doors"
+  | "bloom";
+
+const CHAPTER_TURN: Record<WrappedChapter, Turn> = {
+  intro: "iris",
+  loots: "iris",
+  legends: "sweep",
+  unlucky: "drop",
+  kills: "slash",
+  roster: "doors",
+  online: "depth",
+  people: "push",
+  pvp: "doors",
+  awards: "push",
+  standing: "depth",
+  finale: "iris",
 };
 
-const BURST_OUTLINE = `polygon(${Array.from({ length: 36 }, (_, corner) => {
-  const radius = corner % 2 ? 50 : 42;
-  const angle = (corner / 36) * Math.PI * 2;
+type Story = {
+  position: number;
+  leaving: number | null;
+  direction: "forward" | "back";
+  shift: Shift;
+  turn: Turn;
+};
 
-  return `${(50 + radius * Math.cos(angle)).toFixed(1)}% ${(50 + radius * Math.sin(angle)).toFixed(1)}%`;
-}).join(",")})`;
+const shiftBetween = (from: WrappedScreen, to: WrappedScreen): Shift => {
+  if (from.chapter !== to.chapter) return "chapter";
 
-const BACK_ZONE = 0.33;
+  return from.kind === "reveal" && to.kind === "reveal" ? "count" : "step";
+};
 
 const isControl = (target: EventTarget | null) =>
   target instanceof Element &&
-  target.closest("a, button, input, .sheet") !== null;
+  target.closest("a, button, input, .controls") !== null;
 
 export const WrappedStory = ({
-  slides,
-  style,
+  screens,
   year,
   close,
   finale,
-  onStyleChange,
 }: {
-  slides: readonly [WrappedSlide, ...WrappedSlide[]];
-  style: WrappedStyle;
+  screens: readonly [WrappedScreen, ...WrappedScreen[]];
   year: number;
   close: ReactNode;
   finale: ReactNode;
-  onStyleChange?: (style: WrappedStyle) => void;
 }) => {
   const { t } = useTranslation();
   const reducedMotion = usePrefersReducedMotion();
-  const sheetId = useId();
-  const styleTriggerRef = useRef<HTMLButtonElement>(null);
 
-  const [playhead, setPlayhead] = useState<Playhead>({
-    index: 0,
-    previous: null,
-    origin: null,
+  const [story, setStory] = useState<Story>({
+    position: 0,
+    leaving: null,
+    direction: "forward",
+    shift: "chapter",
+    turn: "iris",
   });
 
   const [isHeld, setIsHeld] = useState(false);
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const index = Math.min(playhead.index, slides.length - 1);
-  const slide = slides[index] ?? slides[0];
-  const isPaused = isHeld || isSheetOpen || reducedMotion;
-  const Slide = STYLE_SLIDES[style];
+  const last = screens.length - 1;
+  const index = Math.min(story.position, last);
+  const screen = screens[index] ?? screens[0];
+  const left = story.leaving === null ? undefined : screens[story.leaving];
+  const isPaused = isHeld || reducedMotion;
 
-  const { stageRef, canvasRef, onPointerMove, onPointerLeave } =
-    useWrappedEffects(
-      {
-        style,
-        rarity: slide.rarity,
-        isFinale: slide.id === "finale",
-        hasReels: !slide.headline.isTitle,
-      },
-      slide.id,
-      isPaused,
-    );
+  const layers = [
+    ...(left && left.id !== screen.id
+      ? [{ shown: left, phase: "out" as const }]
+      : []),
+    { shown: screen, phase: "in" as const },
+  ];
 
-  const closeSheet = () => {
-    setIsSheetOpen(false);
-    styleTriggerRef.current?.focus();
-  };
+  const go = (step: number) => {
+    setStory((current) => {
+      const from = Math.min(current.position, last);
+      const to = clamp(from + step, 0, last);
+      const origin = screens[from];
+      const target = screens[to];
 
-  const go = (step: number, origin: Playhead["origin"] = null) => {
-    setPlayhead((current) => {
-      const from = Math.min(current.index, slides.length - 1);
-      const next = clamp(from + step, 0, slides.length - 1);
+      if (to === from || !origin || !target) return current;
 
-      return next === from ? current : { index: next, previous: from, origin };
+      const shift = shiftBetween(origin, target);
+      const stepTurn = target.kind === "title" ? "bloom" : "none";
+
+      return {
+        position: to,
+        leaving: reducedMotion ? null : from,
+        direction: to > from ? "forward" : "back",
+        shift,
+        turn: shift === "chapter" ? CHAPTER_TURN[target.chapter] : stepTurn,
+      };
     });
   };
 
   const handleStageClick = (event: MouseEvent<HTMLDivElement>) => {
     if (isControl(event.target)) return;
 
-    if (isSheetOpen) {
-      closeSheet();
-
-      return;
-    }
-
     const box = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - box.left) / box.width;
-    const y = (event.clientY - box.top) / box.height;
 
-    go(x < BACK_ZONE ? -1 : 1, { x, y });
+    go((event.clientX - box.left) / box.width < BACK_ZONE ? -1 : 1);
   };
 
   useEventListener("keydown", (event) => {
@@ -122,8 +135,6 @@ export const WrappedStory = ({
     )
       return;
 
-    if (event.key === "Escape" && isSheetOpen) closeSheet();
-
     if (event.key === "ArrowRight") go(1);
 
     if (event.key === "ArrowLeft") go(-1);
@@ -134,32 +145,26 @@ export const WrappedStory = ({
     }
   });
 
-  const stageStyle: CssVariables = {
-    "--burst": BURST_OUTLINE,
-    ...(playhead.origin && {
-      "--wx": `${playhead.origin.x * 100}%`,
-      "--wy": `${playhead.origin.y * 100}%`,
-    }),
-    ...(style === "poster" &&
-      playhead.previous !== null && {
-        background: posterColors(playhead.previous).background,
-      }),
-  };
-
   return (
-    <div className="wrapped">
+    <div className="wrapped" data-tone={screen.tone}>
       <div className="wrap">
         <div
-          ref={stageRef}
           className="stage"
           role="group"
           aria-label={t("wrapped.stageLabel", { year })}
           data-paused={isPaused}
-          style={stageStyle}
+          data-dir={story.direction}
           onClick={handleStageClick}
-          onPointerMove={onPointerMove}
-          onPointerLeave={onPointerLeave}
         >
+          <WrappedProgress
+            key={`progress:${screen.id}`}
+            current={index}
+            total={screens.length}
+            seconds={SCREEN_SECONDS[screen.kind]}
+            onElapsed={() => {
+              if (!isPaused) go(1);
+            }}
+          />
           <div className="topbar">
             {close}
             <span className="gap" />
@@ -175,19 +180,6 @@ export const WrappedStory = ({
                 <span aria-hidden="true">{isHeld ? "▶" : "❚❚"}</span>
               </button>
             )}
-            {onStyleChange && (
-              <button
-                ref={styleTriggerRef}
-                type="button"
-                className="pill"
-                aria-haspopup="dialog"
-                aria-expanded={isSheetOpen}
-                aria-controls={isSheetOpen ? sheetId : undefined}
-                onClick={() => setIsSheetOpen(!isSheetOpen)}
-              >
-                {t("wrapped.controls.changeStyle")}
-              </button>
-            )}
           </div>
           <button
             type="button"
@@ -200,45 +192,40 @@ export const WrappedStory = ({
           <button
             type="button"
             className="nav next"
-            disabled={index === slides.length - 1}
+            disabled={index === screens.length - 1}
             onClick={() => go(1)}
           >
             {t("wrapped.controls.next")}
           </button>
-          <Slide
-            key={`${style}:${slide.id}`}
-            slide={slide}
-            index={index}
-            total={slides.length}
-            year={year}
-            finale={slide.id === "finale" ? finale : null}
-          />
-          <canvas ref={canvasRef} className="fx" aria-hidden="true" />
-          <WrappedProgress
-            key={`progress:${style}:${slide.id}`}
-            current={index}
-            total={slides.length}
-            onElapsed={() => {
-              if (!isPaused) go(1);
-            }}
-          />
+          {layers.map(({ shown, phase }) => (
+            <div
+              className="screen"
+              key={shown.id}
+              data-kind={shown.kind}
+              data-tone={shown.tone}
+              data-phase={phase}
+              data-shift={story.shift}
+              data-turn={story.turn}
+              inert={phase === "out"}
+              onAnimationEnd={(event) => {
+                if (phase === "out" && event.target === event.currentTarget) {
+                  setStory((current) => ({ ...current, leaving: null }));
+                }
+              }}
+            >
+              <WrappedScreenView
+                screen={shown}
+                finale={shown.kind === "title" ? finale : null}
+              />
+            </div>
+          ))}
           <p className="sr" aria-live="polite">
             {t("wrapped.controls.progress", {
               current: index + 1,
-              total: slides.length,
-              title: slide.title,
+              total: screens.length,
+              title: screen.label,
             })}
           </p>
-          {isSheetOpen && onStyleChange && (
-            <WrappedStyleSheet
-              id={sheetId}
-              selected={style}
-              onSelect={(next) => {
-                closeSheet();
-                onStyleChange(next);
-              }}
-            />
-          )}
         </div>
       </div>
     </div>

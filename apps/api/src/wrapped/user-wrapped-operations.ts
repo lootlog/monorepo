@@ -41,7 +41,35 @@ type StoredUserWrapped = typeof StoredUserWrapped.Type;
 
 const decodeStored = Schema.decodeUnknownOption(StoredUserWrapped);
 
-const decodePayload = Schema.decodeUnknownOption(UserWrappedPayload);
+const lootFields = UserWrappedPayload.fields.loots.fields;
+
+const SharedWrappedPayload = Schema.Struct({
+  ...UserWrappedPayload.fields,
+  roster: UserWrappedPayload.fields.roster.pipe(
+    Schema.withDecodingDefaultKey(
+      Effect.succeed({
+        characterCount: 0,
+        characters: [],
+        forgotten: null,
+        worlds: [],
+      }),
+    ),
+  ),
+  loots: Schema.Struct({
+    ...lootFields,
+    rarestLegends: lootFields.rarestLegends.pipe(
+      Schema.withDecodingDefaultKey(Effect.succeed([])),
+    ),
+    legendRank: lootFields.legendRank.pipe(
+      Schema.withDecodingDefaultKey(Effect.succeed(null)),
+    ),
+    organizationLegendRank: lootFields.organizationLegendRank.pipe(
+      Schema.withDecodingDefaultKey(Effect.succeed(null)),
+    ),
+  }),
+});
+
+const decodeShared = Schema.decodeUnknownOption(SharedWrappedPayload);
 
 const decodeStyle = (style: string | null) =>
   Option.getOrNull(Schema.decodeUnknownOption(WrappedStoredStyle)(style));
@@ -270,7 +298,7 @@ export const makeSharedWrappedReader = (database: typeof ApiDatabase.Service) =>
       .where(eq(userWrappedTable.shareToken, token));
 
     const payload = row
-      ? Option.getOrUndefined(decodePayload(row.payload))
+      ? Option.getOrUndefined(decodeShared(row.payload))
       : undefined;
 
     if (!row || !payload)
@@ -300,7 +328,12 @@ export const toPublicWrapped = ({
     topTaker: payload.loots.topTaker && {
       legends: payload.loots.topTaker.legends,
     },
+    organizationLegendRank: payload.loots.organizationLegendRank && {
+      members: payload.loots.organizationLegendRank.members,
+      place: payload.loots.organizationLegendRank.place,
+    },
   },
+  roster: payload.roster,
   kills: {
     ...payload.kills,
     characters: payload.kills.characters.map(

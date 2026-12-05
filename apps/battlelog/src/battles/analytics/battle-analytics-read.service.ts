@@ -728,6 +728,7 @@ export const makeBattleAnalyticsRead = (
     userId: string,
     range: Required<Pick<BattleStatisticsQuery, "startDate" | "endDate">>,
     characterIds: string[],
+    withoutWorld: string,
   ) => {
     const { user, opponent, where } = source(userId, range, characterIds);
 
@@ -757,7 +758,7 @@ export const makeBattleAnalyticsRead = (
       .innerJoinLateral(user, sql`true`)
       .leftJoinLateral(opponent, sql`true`)
       .innerJoinLateral(totals, sql`true`)
-      .where(where)
+      .where(and(where, ne(battles.world, withoutWorld)))
       .orderBy(asc(battles.id));
   };
 
