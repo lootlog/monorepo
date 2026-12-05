@@ -293,15 +293,12 @@ describe("a shared Wrapped without other players' names", () => {
       (candidate) => candidate.id === id,
     );
 
-  it("leaves out the fact that would name the player who took the legends", () => {
-    const unlucky = screen("unlucky");
+  it("counts the legends others took without naming who took the most", () => {
+    const taken = screen("takenLegends");
 
-    expect(
-      unlucky?.kind === "reveal" && unlucky.facts.map((fact) => fact.label),
-    ).toEqual([
-      i18n.t("wrapped.story.unlucky.lootlog"),
-      i18n.t("wrapped.story.unlucky.toOthers"),
-    ]);
+    expect(taken?.kind === "number" && taken.sub).toBe(
+      "Jedna osoba zgarnęła z nich 7 legend.",
+    );
   });
 
   it("speaks of the missing player as someone in the title line", () => {

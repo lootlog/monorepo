@@ -1,6 +1,6 @@
 import { formatWrappedCount } from "@lootlog/schema/wrapped-headline";
 import { pickWrappedDayPart } from "@lootlog/domain/wrapped";
-import { compact } from "es-toolkit";
+import { compact, upperFirst } from "es-toolkit";
 import type { TFunction } from "i18next";
 import { formatDuration } from "@/utils/date/format-duration";
 import { formatCompactCount, formatDayMonth } from "./wrapped-format";
@@ -57,23 +57,6 @@ const sharedFact = (
   const name = sharedNameOf(person);
 
   return name === undefined ? undefined : { label, value: name };
-};
-
-const topTakerFact = (
-  taker: WrappedStats["loots"]["topTaker"],
-  t: TFunction,
-): WrappedFact | undefined => {
-  const name = sharedNameOf(taker);
-
-  return taker && name !== undefined
-    ? {
-        label: t("wrapped.story.unlucky.topTaker"),
-        value: t("wrapped.story.unlucky.topTakerValue", {
-          name,
-          legends: t("wrapped.count.legends", { count: taker.legends }),
-        }),
-      }
-    : undefined;
 };
 
 const MAX_LEADER_ROWS = 5;
@@ -279,55 +262,90 @@ const legendsChapter: Chapter = ({ loots }, t, say) => {
   ];
 };
 
-const unluckyChapter: Chapter = ({ kills, loots, year }, t) => {
+const takenLegends = (
+  loots: WrappedStats["loots"],
+  t: TFunction,
+  say: Say,
+): WrappedScreen | false => {
+  if (loots.legendsToOthers === 0) return false;
+
+  const taker = loots.topTaker;
+
+  return {
+    kind: "number",
+    id: "takenLegends",
+    chapter: "unlucky",
+    label: t("wrapped.story.takenLegends.label"),
+    tone: "frost",
+    lead: say("wrapped.story.takenLegends.lead"),
+    headline: countHeadline(loots.legendsToOthers),
+    unit: t("wrapped.story.takenLegends.unit", {
+      count: loots.legendsToOthers,
+    }),
+    sub: compact([
+      taker &&
+        say("wrapped.story.takenLegends.taker", {
+          name: sharedNameOf(taker) ?? "",
+          legends: t("wrapped.count.legends", { count: taker.legends }),
+        }),
+      loots.longestDrought &&
+        t("wrapped.story.takenLegends.drought", {
+          days: t("wrapped.count.days", { count: loots.longestDrought.days }),
+        }),
+    ]).join(" "),
+  };
+};
+
+const unluckyNpc = (
+  { kills, year }: WrappedStats,
+  t: TFunction,
+): WrappedScreen | false => {
   const npc = kills.unluckiestNpc;
 
-  if (!npc || npc.kills === 0) return [];
+  if (!npc || npc.kills === 0) return false;
 
-  return [
-    {
-      kind: "reveal",
-      id: "unlucky",
-      chapter: "unlucky",
-      label: t("wrapped.story.unlucky.label"),
-      tone: "frost",
-      isBest: false,
-      place: leadSince(t, "wrapped.story.unlucky", kills.trackedSince, year),
-      name: npc.name,
-      line: t("wrapped.story.unlucky.line", {
-        count: npc.kills,
-        kills: formatWrappedCount(npc.kills),
-      }),
-      art: npc.icon ? { kind: "npc", icon: npc.icon } : null,
-      companion: null,
-      facts: compact([
-        {
-          label: t("wrapped.story.unlucky.lootlog"),
-          value: t("wrapped.count.legends", { count: npc.lootlogLegends }),
-        },
-        loots.longestDrought && {
-          label: t("wrapped.story.unlucky.drought"),
-          value: t("wrapped.count.days", { count: loots.longestDrought.days }),
-        },
-        loots.legendsToOthers > 0 && {
-          label: t("wrapped.story.unlucky.toOthers"),
-          value: formatWrappedCount(loots.legendsToOthers),
-        },
-        topTakerFact(loots.topTaker, t),
-      ]),
-      roast: t(
-        tier(
-          npc.kills,
-          [
-            [600, "wrapped.story.unlucky.roastHeavy"],
-            [200, "wrapped.story.unlucky.roastMedium"],
-          ],
-          "wrapped.story.unlucky.roastLight",
-        ),
+  return {
+    kind: "reveal",
+    id: "unlucky",
+    chapter: "unlucky",
+    label: t("wrapped.story.unlucky.label"),
+    tone: "frost",
+    isBest: false,
+    place: leadSince(t, "wrapped.story.unlucky", kills.trackedSince, year),
+    name: npc.name,
+    line: t("wrapped.story.unlucky.line", {
+      count: npc.kills,
+      kills: formatWrappedCount(npc.kills),
+    }),
+    art: npc.icon ? { kind: "npc", icon: npc.icon } : null,
+    companion: null,
+    facts: [
+      {
+        label: t("wrapped.story.unlucky.lootlog"),
+        value: t("wrapped.count.legends", { count: npc.lootlogLegends }),
+      },
+      {
+        label: t("wrapped.story.unlucky.world"),
+        value: upperFirst(npc.world),
+      },
+    ],
+    roast: t(
+      tier(
+        npc.kills,
+        [
+          [600, "wrapped.story.unlucky.roastHeavy"],
+          [200, "wrapped.story.unlucky.roastMedium"],
+        ],
+        "wrapped.story.unlucky.roastLight",
       ),
-    },
-  ];
+    ),
+  };
 };
+
+const unluckyChapter: Chapter = (stats, t, say) => [
+  unluckyNpc(stats, t),
+  takenLegends(stats.loots, t, say),
+];
 
 const onlineUnit = (hours: number, t: TFunction) => {
   const unit = t("wrapped.story.online.unit", { count: hours });

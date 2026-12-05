@@ -280,6 +280,18 @@
       "drops": "{{drops}}×",
       "footer": "Liczba obok to wypadnięcia we wszystkich Lootlogach w tym roku."
     },
+    "takenLegends": {
+      "label": "Sprzed nosa",
+      "lead": "Sprzed nosa uciekło Ci",
+      "lead_public": "Sprzed nosa tej postaci uciekło",
+      "unit_one": "legenda, którą zabrał ktoś inny",
+      "unit_few": "legendy, które zabrał ktoś inny",
+      "unit_many": "legend, które zabrał ktoś inny",
+      "unit_other": "legendy, które zabrał ktoś inny",
+      "taker": "Najwięcej zgarnia przy Tobie <b>{{name}}</b>: {{legends}}.",
+      "taker_public": "Jedna osoba zgarnęła z nich {{legends}}.",
+      "drought": "Najdłuższa susza bez żadnej legendy: <b>{{days}}</b>."
+    },
     "unlucky": {
       "label": "Pech",
       "lead": "A tak wyglądała codzienność",
@@ -289,10 +301,7 @@
       "line_many": "<b>{{kills}}</b> bić bez ani jednej legendy.",
       "line_other": "<b>{{kills}}</b> bicia bez ani jednej legendy.",
       "lootlog": "Innym wypadło z niego",
-      "drought": "Najdłuższa susza",
-      "toOthers": "Legendy zgarnięte przez innych",
-      "topTaker": "Najczęściej zgarnia przy Tobie",
-      "topTakerValue": "{{name}}, {{legends}}",
+      "world": "Świat",
       "roastHeavy": "Statystycznie to prawie niemożliwe. Gratulujemy wytrwałości.",
       "roastMedium": "Jeszcze trochę i ten potwór zacznie współczuć.",
       "roastLight": "To jeszcze nie pech, to dopiero rozgrzewka."
