@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@lootlog/domain": "workspace:*",
+    "@lootlog/schema": "workspace:*",
     "effect": "catalog:",
     "es-toolkit": "catalog:"
   },

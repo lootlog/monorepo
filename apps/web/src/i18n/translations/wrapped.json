@@ -1,0 +1,589 @@
+{
+  "stageLabel": "Lootlog Wrapped {{year}}",
+  "brand": "Lootlog Wrapped {{year}}",
+  "someone": "Ktoś",
+  "controls": {
+    "previous": "Poprzedni slajd",
+    "next": "Następny slajd",
+    "pause": "Wstrzymaj",
+    "resume": "Wznów",
+    "close": "Zamknij",
+    "progress": "Slajd {{current}} z {{total}}: {{title}}"
+  },
+  "styles": {
+    "forge": "Kuźnia",
+    "card": "Karta",
+    "poster": "Plakat",
+    "item": "Przedmiot",
+    "glass": "Witraż",
+    "casino": "Kasyno",
+    "stars": "Gwiazdy",
+    "circle": "Krąg"
+  },
+  "status": {
+    "loading": "Liczymy Twój rok…",
+    "loadingPublic": "Wczytujemy podsumowanie…",
+    "error": "Nie udało się wczytać podsumowania",
+    "errorHint": "Spróbuj ponownie za chwilę.",
+    "retry": "Spróbuj ponownie",
+    "empty": "W tym roku nie ma jeszcze czego podsumować",
+    "emptyHint": "Podsumowanie pojawi się, gdy Lootlog zapisze Twoje pierwsze łupy albo bicia.",
+    "unavailable": "Wrapped nie jest teraz dostępny",
+    "unavailableHint": "Podsumowanie roku pojawi się tutaj, gdy je udostępnimy.",
+    "notFound": "Tego podsumowania już tu nie ma",
+    "notFoundHint": "Link wygasł albo właściciel go wyłączył.",
+    "backToDashboard": "Wróć do dashboardu",
+    "backToLanding": "Przejdź na Lootlog.pl"
+  },
+  "share": {
+    "share": "Udostępnij",
+    "sharing": "Udostępnianie…",
+    "copy": "Kopiuj link",
+    "copied": "Skopiowano",
+    "copyFailed": "Nie udało się skopiować",
+    "disable": "Wyłącz link",
+    "card": "Pobierz kartę",
+    "linkLabel": "Publiczny link do Twojego Wrapped",
+    "failed": "Nie udało się zmienić udostępniania. Spróbuj ponownie za chwilę.",
+    "cardStyle": "Styl karty do pobrania: {{style}}"
+  },
+  "gameTitle": {
+    "show": "Pokaż tytuł pod nickiem w grze",
+    "hide": "Ukryj tytuł w grze",
+    "hint": "Twój tytuł zobaczą przy Twoich postaciach w Margonem inni gracze z Lootlogiem.",
+    "failed": "Nie udało się zmienić widoczności tytułu. Spróbuj ponownie za chwilę."
+  },
+  "count": {
+    "legends_one": "{{amount}} legenda",
+    "legends_few": "{{amount}} legendy",
+    "legends_many": "{{amount}} legend",
+    "legends_other": "{{amount}} legendy",
+    "heroics_one": "{{amount}} heroik",
+    "heroics_few": "{{amount}} heroiki",
+    "heroics_many": "{{amount}} heroików",
+    "heroics_other": "{{amount}} heroika",
+    "days_one": "{{amount}} dzień",
+    "days_few": "{{amount}} dni",
+    "days_many": "{{amount}} dni",
+    "days_other": "{{amount}} dnia",
+    "hours": "{{amount}} h",
+    "levels_one": "+{{amount}} poziom",
+    "levels_few": "+{{amount}} poziomy",
+    "levels_many": "+{{amount}} poziomów",
+    "levels_other": "+{{amount}} poziomu"
+  },
+  "dayPart": {
+    "night": "Nocny marek",
+    "morning": "Ranny ptaszek",
+    "day": "Dzienna zmiana",
+    "evening": "Wieczorna zmiana"
+  },
+  "bonuses": {
+    "verycrit": "Cios bardzo krytyczny",
+    "curse": "Klątwa",
+    "lastheal": "Ostatni ratunek",
+    "holytouch": "Dotyk anioła",
+    "glare": "Oślepienie",
+    "cleanse": "Płomienne oczyszczenie",
+    "anguish": "Krwawa udręka"
+  },
+  "titleLines": {
+    "sponsor": "legendy lecą jedna za drugą, tylko zawsze do cudzego plecaka",
+    "oneSitting": "sesja na {{hours}} h bez wylogowania. Fotel pamięta wszystko",
+    "resident": "Margonem to adres zameldowania, dom służy do spania",
+    "legendVault": "tyle własnych legend, że plecak ma osobną ochronę",
+    "unstoppable": "seria {{count}} wygranych bez porażki. Rywale zmienili mapę",
+    "balanced": "tyle samo wygranych co porażek. Sprawiedliwość musi być",
+    "titanTerror": "tytani pytają, czy da się to przełożyć na jutro",
+    "bestiary": "różne potwory na rozkładzie: {{count}}. Wiki bierze korepetycje",
+    "mower": "rekord godziny: {{kills}}. Mapa nie nadąża z odradzaniem",
+    "noDayOff": "{{days}} dni bicia z rzędu. Urlop to tylko plotka",
+    "sisyphus": "{{kills}} razy {{npc}} i ani jednej legendy. Kamień znowu na dole",
+    "drought": "{{days}} dni bez legendy. Pustynia ma częstsze opady",
+    "privateSponsor": "{{name}} dziękuje za legendy ({{count}}) i prosi o więcej",
+    "stickyFingers": "co wypadnie, zostaje w tym plecaku. Ekipa liczy i pamięta",
+    "inseparable": "{{name}} i długo, długo nikt. Kiedy ślub?",
+    "loneWolf": "drużyna? Łupy lepiej smakują w pojedynkę",
+    "punchingBag": "ktoś musi przegrywać, żeby inni mieli ładny bilans",
+    "pvpTerror": "rywale sprawdzają listę online, zanim wyjdą z miasta",
+    "giantSlayer": "różnica poziomów: {{levels}}. Wygrana i tak została tutaj",
+    "nightmare": "{{name}} sprawdza listę online, zanim wyjdzie z miasta",
+    "favouriteTarget": "{{name}} ma tu abonament na wygrane",
+    "artillery": "zadanych obrażeń starczyłoby na cały serwer",
+    "nineLives": "ostatni ratunek zadziałał {{count}} razy. Kot by pozazdrościł",
+    "untouchable": "uniki: {{count}}. Rywale celują, a tam już nikogo nie ma",
+    "shieldWall": "bloki: {{count}}. Ciosy odbijają się jak od ściany",
+    "brawler": "walki w tym roku: {{count}}. Gdzie ten nick, tam awantura",
+    "nightShift": "sen jest dla tych, którzy mają już swoje legendy",
+    "earlyBird": "potwory jeszcze śpią, a tu już po pierwszej rundzie",
+    "weekendShift": "w tygodniu cisza, w weekend nadrabianie za wszystkie dni naraz",
+    "attendance": "{{days}} dni z rzędu w grze. Usprawiedliwień nie potrzeba",
+    "secondJob": "pełen wymiar godzin, zero urlopu, wypłata w łupach",
+    "dayOfGlory": "legendy jednego dnia: {{count}}. Reszta roku mogła się nie odbyć",
+    "harvester": "potwory odradzają się wolniej, niż padają",
+    "marathon": "{{hours}} h bicia bez przerwy. Krzesło prosi o litość",
+    "colossusBane": "kolosy maleją w oczach, kiedy ten nick wchodzi na mapę",
+    "heroShadow": "heros jeszcze się dobrze nie odrodził, a już ma towarzystwo",
+    "seasonalHunter": "herosi eventowi nie zdążyli się nawet rozpakować",
+    "thirdDegree": "elity III padają tu częściej, niż wypada",
+    "oneManArmy": "postaci w akcji: {{count}}. Każda coś bije, żadna nie odpoczywa",
+    "globetrotter": "światy zaliczone: {{count}}. Wszędzie dobrze, gdzie dropi",
+    "everybodyKnows": "{{count}} graczy w drużynie. Pół serwera mówi po imieniu",
+    "heroicWardrobe": "heroików tyle, że drzwi się nie domykają",
+    "legendMagnet": "legendy same pchają się do plecaka",
+    "calendarChosen": "{{weekday}} to dzień legend, reszta tygodnia to rozgrzewka",
+    "regular": "{{npc}} oddaje legendy z przyzwyczajenia, już nawet się nie broni",
+    "afterMidnight": "najlepsze łupy wpadają, kiedy ekipa dawno śpi",
+    "strawFire": "jeden miesiąc na pełnych obrotach, a potem cisza",
+    "witness": "każda legenda widziana z bliska i każda w cudzym plecaku",
+    "noWitnesses": "bicia są, a łupów nikt nie widział. Przypadek?",
+    "volunteer": "setki bić i ani jednej legendy. Czysta pasja, zero zysku",
+    "oneLegend": "jedna legenda w całym roku, za to opowiadana przy każdej okazji",
+    "almostLegend": "heroików cała szafa, legend jak na lekarstwo",
+    "closedCircle": "stała ekipa i ani jednego wolnego miejsca",
+    "oneMoreRound": "i tak przez {{hours}} h z rzędu",
+    "likeClockwork": "{{days}} dni z rzędu, bez jednego spóźnienia",
+    "slowLearner": "bilans na minusie, ale doświadczenie bezcenne",
+    "longFast": "{{days}} dni bez legendy. Podobno to hartuje charakter",
+    "fullWardrobe": "postaci w użyciu: {{count}}. Na każdą okazję inna",
+    "unlucky": "{{kills}} razy {{npc}} i dalej nic. Jutro pewnie znowu",
+    "troubleSeeker": "PvP nie jest obowiązkowe, ale nie każdemu da się to wytłumaczyć",
+    "partySoul": "nie ma drużyny, w której zabrakło tego nicku",
+    "curiousOfWorld": "byle nie dwa razy to samo. Różne potwory na liczniku: {{count}}",
+    "workhorse": "potwory same się nie wybiją, ktoś musi",
+    "uniqueCollector": "legendy omijają ten plecak szerokim łukiem",
+    "collector": "plecak pęka w szwach, a zbieranie trwa",
+    "everyParty": "gdzie biją, tam i ten nick. Zaproszenia nie były potrzebne",
+    "onHolidays": "gra tylko przy specjalnych okazjach, za to z klasą",
+    "passingThrough": "wpaść, zgarnąć łup i zniknąć. Też styl",
+    "wanderer": "trochę tu, trochę tam, a rok jakoś zleciał"
+  },
+  "story": {
+    "intro": {
+      "text": "<b>{{name}}</b>, mamy na Ciebie papiery.",
+      "text_public": "<b>{{name}}</b> i rok {{year}}.",
+      "anonymous": "Gracz Lootloga",
+      "sub": "Prawa strona ekranu prowadzi dalej, lewa cofa."
+    },
+    "loots": {
+      "label": "Łupy",
+      "lead": "W tym roku łup wypadł Ci",
+      "lead_public": "W tym roku łup wypadł tej postaci",
+      "unit_one": "raz",
+      "unit_few": "razy",
+      "unit_many": "razy",
+      "unit_other": "raza",
+      "roastMany": "Tyle legend, że ekipa prosi, żeby już nie wrzucać screenów.",
+      "roastSome": "Legendy są. Każdą da się jeszcze wymienić z nazwy.",
+      "roastNone": "Zero legend. Unikatów za to nikt nie odbierze.",
+      "unique": "Unikaty",
+      "heroic": "Heroiki",
+      "legends": "Legendy"
+    },
+    "bestDay": {
+      "label": "Najlepszy dzień",
+      "lead": "Dzień, w którym gra kochała Cię najmocniej",
+      "lead_public": "Dzień, w którym gra kochała najmocniej",
+      "unit": "{{weekday}}, {{loots}}",
+      "both": "{{legends}} i {{heroics}}",
+      "roastMany": "Tego dnia pół ekipy zamilkło z zazdrości.",
+      "roastSome": "Taki dzień zdarza się raz w roku. Dosłownie.",
+      "roastOne": "Jedna legenda i od razu święto. Skromnie, ale się liczy.",
+      "roastNone": "Najlepszy dzień roku bez legendy. Poprzeczka nie wisiała wysoko."
+    },
+    "luck": {
+      "title": "Twoje szczęście miało rozkład jazdy",
+      "title_public": "To szczęście miało rozkład jazdy",
+      "richestFight": "Rekord jednej walki, {{npc}}",
+      "richestFight_unnamed": "Rekord jednej walki",
+      "richestFightLegends_one": "{{count}} legenda",
+      "richestFightLegends_few": "{{count}} legendy",
+      "richestFightLegends_many": "{{count}} legend",
+      "richestFightLegends_other": "{{count}} legendy",
+      "firstLegend": "Pierwsza legenda, {{date}}",
+      "firstCaughtLegend": "Pierwsza złapana legenda, {{date}}",
+      "luckyNpc": "Szczęśliwy potwór",
+      "luckyHour": "Szczęśliwa godzina",
+      "luckyWeekday": "Szczęśliwy dzień tygodnia",
+      "bestMonth": "Najlepszy miesiąc",
+      "luckyMap": "Szczęśliwa mapa"
+    },
+    "lootlogLegends": {
+      "label": "Legendy w całym Lootlogu",
+      "lead": "We wszystkich Lootlogach wypadło w tym roku",
+      "sub": "Teraz Twoja kolej.",
+      "sub_public": "A teraz ta postać."
+    },
+    "legends": {
+      "label": "Legendy",
+      "lead": "Przed oczami przeszło Ci",
+      "lead_public": "Przed oczami tej postaci przeszło",
+      "unit_one": "legenda",
+      "unit_few": "legendy",
+      "unit_many": "legend",
+      "unit_other": "legendy",
+      "caught": "Do Twojego plecaka trafiło: <b>{{caught}}</b>.",
+      "caught_public": "Do plecaka trafiło: <b>{{caught}}</b>.",
+      "caughtEvery": "Do Twojego plecaka trafiło <b>{{caught}}</b>, czyli mniej więcej co <b>{{every}}.</b>",
+      "caughtEvery_public": "Do plecaka trafiło <b>{{caught}}</b>, czyli mniej więcej co <b>{{every}}.</b>"
+    },
+    "legendRank": {
+      "label": "Na tle wszystkich graczy",
+      "lead": "To daje Ci miejsce w",
+      "lead_public": "To daje miejsce w",
+      "headline": "top {{share}}%",
+      "players": "We wszystkich Lootlogach legendę widziało w tym roku graczy: <b>{{players}}</b>.",
+      "ahead": "Więcej od Ciebie: <b>{{ahead}}</b>.",
+      "ahead_public": "Więcej od tej postaci: <b>{{ahead}}</b>.",
+      "nobodyAhead": "Nikt nie widział ich więcej."
+    },
+    "organizationRank": {
+      "label": "Miejsce w Lootlogu",
+      "lead": "A w Lootlogu {{organization}}",
+      "lead_public": "A we własnym Lootlogu",
+      "headline": "{{place}}. miejsce",
+      "unit_one": "wśród {{members}} gracza z legendą",
+      "unit_few": "wśród {{members}} graczy z legendą",
+      "unit_many": "wśród {{members}} graczy z legendą",
+      "unit_other": "wśród {{members}} gracza z legendą"
+    },
+    "legendTeaser": {
+      "text": "Ale niektóre prawie nikomu nie wypadają.",
+      "sub": "Odliczamy Twoje najrzadsze. Zaczynamy od miejsca {{first}}.",
+      "sub_public": "Odliczamy najrzadsze. Zaczynamy od miejsca {{first}}."
+    },
+    "legend": {
+      "place": "Miejsce {{rank}}",
+      "best": "Numer jeden",
+      "drops_one": "We wszystkich Lootlogach wypadła w tym roku <b>tylko raz</b>.",
+      "drops_few": "We wszystkich Lootlogach wypadła w tym roku <b>{{drops}} razy</b>.",
+      "drops_many": "We wszystkich Lootlogach wypadła w tym roku <b>{{drops}} razy</b>.",
+      "drops_other": "We wszystkich Lootlogach wypadła w tym roku <b>{{drops}} raza</b>.",
+      "bestSuffix": "Rzadszej nie masz.",
+      "bestSuffix_public": "Rzadszej tu nie ma.",
+      "from": "Z kogo",
+      "npc": "{{name}}, {{type}}",
+      "when": "Kiedy",
+      "moment": "{{date}}, {{time}}",
+      "owner": "Do kogo",
+      "party": "Kto bił",
+      "partySize": "drużyna: {{count}}",
+      "solo": "solo"
+    },
+    "organizationRanking": {
+      "label": "Ranking w Lootlogu",
+      "title": "Legendy w {{organization}}",
+      "you": "Ty",
+      "footer": "Liczba obok to legendy, które wypadły przy graczu w tym roku.",
+      "footerOutside": "Ty: {{place}}. miejsce, {{legends}}."
+    },
+    "legendList": {
+      "title": "Twoje najrzadsze legendy",
+      "title_public": "Najrzadsze legendy tego roku",
+      "drops": "{{drops}}×",
+      "footer": "Liczba obok to wypadnięcia we wszystkich Lootlogach w tym roku."
+    },
+    "takenLegends": {
+      "label": "Sprzed nosa",
+      "lead": "Sprzed nosa uciekło Ci",
+      "lead_public": "Sprzed nosa tej postaci uciekło",
+      "unit_one": "legenda, którą zabrał ktoś inny",
+      "unit_few": "legendy, które zabrał ktoś inny",
+      "unit_many": "legend, które zabrał ktoś inny",
+      "unit_other": "legendy, które zabrał ktoś inny",
+      "taker": "Najwięcej zgarnia przy Tobie <b>{{name}}</b>: {{legends}}.",
+      "taker_public": "Jedna osoba zgarnęła z nich {{legends}}.",
+      "drought": "Najdłuższa susza bez żadnej legendy: <b>{{days}}</b>."
+    },
+    "unlucky": {
+      "label": "Pech",
+      "lead": "A tak wyglądała codzienność",
+      "leadSince": "A tak wyglądała codzienność. Bicia liczymy od {{month}}",
+      "line_one": "<b>{{kills}}</b> bicie bez ani jednej legendy.",
+      "line_few": "<b>{{kills}}</b> bicia bez ani jednej legendy.",
+      "line_many": "<b>{{kills}}</b> bić bez ani jednej legendy.",
+      "line_other": "<b>{{kills}}</b> bicia bez ani jednej legendy.",
+      "lootlog": "Innym wypadło z niego",
+      "world": "Świat",
+      "roastHeavy": "Statystycznie to prawie niemożliwe. Gratulujemy wytrwałości.",
+      "roastMedium": "Jeszcze trochę i ten potwór zacznie współczuć.",
+      "roastLight": "To jeszcze nie pech, to dopiero rozgrzewka."
+    },
+    "kills": {
+      "label": "Bicia",
+      "lead": "Tyle potworów nie doczekało końca roku",
+      "leadSince": "Od {{month}}, bo od wtedy liczymy bicia",
+      "unit_one": "bicie",
+      "unit_few": "bicia",
+      "unit_many": "bić",
+      "unit_other": "bicia",
+      "roastHeavy": "Gdzieś jest potwór, który straszy Twoim nickiem swoje dzieci.",
+      "roastHeavy_public": "Gdzieś jest potwór, który straszy tym nickiem swoje dzieci.",
+      "roastMedium": "Uczciwa robota. Ktoś te mapy musi czyścić.",
+      "roastLight": "Potwory mogły spać spokojnie. Przynajmniej większość.",
+      "count_one": "{{kills}} bicie",
+      "count_few": "{{kills}} bicia",
+      "count_many": "{{kills}} bić",
+      "count_other": "{{kills}} bicia"
+    },
+    "topNpc": {
+      "place": "Twój potwór roku",
+      "place_public": "Potwór roku",
+      "line_one": "<b>{{kills}}</b> bicie, czyli <b>{{share}}%</b> wszystkich.",
+      "line_few": "<b>{{kills}}</b> bicia, czyli <b>{{share}}%</b> wszystkich.",
+      "line_many": "<b>{{kills}}</b> bić, czyli <b>{{share}}%</b> wszystkich.",
+      "line_other": "<b>{{kills}}</b> bicia, czyli <b>{{share}}%</b> wszystkich.",
+      "type": "Rodzaj",
+      "roast": "Zna Cię lepiej niż połowa ekipy.",
+      "roast_public": "Zna tę postać lepiej niż połowa ekipy."
+    },
+    "topNpcs": {
+      "title": "Twoje najczęściej bite potwory",
+      "title_public": "Najczęściej bite potwory",
+      "footer": "Liczba obok to bicia w tym roku."
+    },
+    "killMonths": {
+      "lead": "Najmocniejszy miesiąc"
+    },
+    "killRecords": {
+      "title": "Twoje rekordy bicia",
+      "title_public": "Rekordy bicia",
+      "recordDay": "Rekordowy dzień, {{date}}",
+      "recordHour": "Rekordowa godzina, {{date}} od {{time}}",
+      "marathon": "Najdłuższy maraton",
+      "dayStreak": "Dni z rzędu",
+      "distinct": "Różne potwory"
+    },
+    "online": {
+      "label": "Czas w grze",
+      "lead": "Cały rok, godzina po godzinie",
+      "leadSince": "Od {{month}}, bo od wtedy liczymy czas w grze",
+      "unit_one": "godzina w grze",
+      "unit_few": "godziny w grze",
+      "unit_many": "godzin w grze",
+      "unit_other": "godziny w grze",
+      "unitWithDays": "{{unit}}, czyli {{days}}",
+      "fullDays_one": "{{count}} pełna doba",
+      "fullDays_few": "{{count}} pełne doby",
+      "fullDays_many": "{{count}} pełnych dób",
+      "fullDays_other": "{{count}} pełnej doby",
+      "roastNight": "Sen jest dla tych, którzy mają już swoje legendy.",
+      "roastHeavy": "To już nie hobby, to drugi etat bez urlopu.",
+      "roastLight": "Rozsądne godziny. Podejrzanie rozsądne."
+    },
+    "dayPart": {
+      "lead": "Pora gry",
+      "longestSession": "Najdłuższa sesja: <b>{{duration}}</b>.",
+      "latestLogout": "Najpóźniejsze wylogowanie: <b>{{time}}</b>."
+    },
+    "people": {
+      "label": "Ekipa",
+      "lead": "Przez Twoje drużyny przewinęło się",
+      "lead_public": "Przez te drużyny przewinęło się",
+      "unit_one": "gracz",
+      "unit_few": "graczy",
+      "unit_many": "graczy",
+      "unit_other": "gracza",
+      "roastCrowd": "Pół serwera w jednej drużynie. Druga połowa czeka na zaproszenie.",
+      "roastCrew": "Sprawdzona ekipa. Byle bez kłótni o podział.",
+      "roastFew": "Kameralnie. Mniej osób, mniej chętnych do łupów."
+    },
+    "duo": {
+      "place": "Najlepszy duet",
+      "loots": "Wspólne łupy: <b>{{loots}}</b>.",
+      "legends": "W tym legendy: <b>{{legends}}</b>."
+    },
+    "crew": {
+      "title": "Stała ekipa, z którą dzielisz łupy",
+      "title_public": "Stała ekipa od wspólnych łupów",
+      "footer": "Liczba obok to wspólne łupy w tym roku."
+    },
+    "pvp": {
+      "label": "PvP",
+      "lead": "Bilans walk z graczami",
+      "unitStreak": "najdłuższa seria wygranych: {{count}}",
+      "unit": "wygrane do porażek",
+      "roastDominant": "Rywale sprawdzają listę online, zanim wyjdą z miasta.",
+      "roastPositive": "Bilans na plusie. Rywale wolą o tym nie rozmawiać.",
+      "roastNegative": "Więcej porażek niż wygranych. Liczy się udział."
+    },
+    "pvpDetails": {
+      "title": "PvP w szczegółach",
+      "damage": "Zadane obrażenia",
+      "nemesis_one": "Nemezis, {{count}} porażka",
+      "nemesis_few": "Nemezis, {{count}} porażki",
+      "nemesis_many": "Nemezis, {{count}} porażek",
+      "nemesis_other": "Nemezis, {{count}} porażki",
+      "victim_one": "Ofiara, {{count}} wygrana",
+      "victim_few": "Ofiara, {{count}} wygrane",
+      "victim_many": "Ofiara, {{count}} wygranych",
+      "victim_other": "Ofiara, {{count}} wygranej",
+      "giant": "Dawid i Goliat"
+    },
+    "titleTeaser": {
+      "text": "Jeden tytuł mówi o tym roku wszystko.",
+      "sub": "Zapracowany uczciwie. Oto Twój.",
+      "sub_public": "Zapracowany uczciwie."
+    },
+    "title": {
+      "label": "Tytuł roku",
+      "lead": "Twój tytuł za {{year}}",
+      "lead_public": "Tytuł za {{year}}",
+      "inGame": "Tak wygląda w grze",
+      "loots": "Łupy",
+      "legends": "Legendy",
+      "kills": "Bicia",
+      "pvp": "Bilans PvP",
+      "hours": "Godziny w grze",
+      "roast": "Karta gotowa. Udostępnij ją, zanim ktoś z ekipy wrzuci swoją.",
+      "roast_public": "Taki był ten rok. Następny zapowiada się jeszcze lepiej."
+    },
+    "roster": {
+      "label": "Postacie",
+      "lead": "Łupy zbierało dla Ciebie",
+      "lead_public": "Łupy zbierało tutaj",
+      "unit_one": "postać",
+      "unit_few": "postacie",
+      "unit_many": "postaci",
+      "unit_other": "postaci",
+      "worlds_one": "Na <b>{{count}}</b> świecie: {{names}}.",
+      "worlds_few": "Na <b>{{count}}</b> światach: {{names}}.",
+      "worlds_many": "Na <b>{{count}}</b> światach: {{names}}.",
+      "worlds_other": "Na <b>{{count}}</b> świata: {{names}}.",
+      "oneWorld": "Wszystkie na świecie <b>{{name}}</b>.",
+      "roastArmy": "Jedna osoba, a lista postaci jak skład klanu.",
+      "roastSquad": "Na każdą okazję inna postać.",
+      "roastFew": "Kameralny skład. Każda postać zna swoje miejsce."
+    },
+    "mainCharacter": {
+      "place": "Główna postać",
+      "line_one": "<b>{{loots}}</b> łup, czyli <b>{{share}}%</b> wszystkich.",
+      "line_few": "<b>{{loots}}</b> łupy, czyli <b>{{share}}%</b> wszystkich.",
+      "line_many": "<b>{{loots}}</b> łupów, czyli <b>{{share}}%</b> wszystkich.",
+      "line_other": "<b>{{loots}}</b> łupu, czyli <b>{{share}}%</b> wszystkich.",
+      "world": "Świat",
+      "legends": "Złapane legendy"
+    },
+    "rosterList": {
+      "title": "Twój skład roku",
+      "title_public": "Skład roku",
+      "onWorld": "{{world}}, {{loots}}",
+      "footer": "Liczba obok to łupy tej postaci w tym roku."
+    },
+    "worlds": {
+      "title": "Twoje światy",
+      "title_public": "Światy tego roku",
+      "loots_one": "{{loots}} łup",
+      "loots_few": "{{loots}} łupy",
+      "loots_many": "{{loots}} łupów",
+      "loots_other": "{{loots}} łupu",
+      "legends_one": "{{legends}} legenda",
+      "legends_few": "{{legends}} legendy",
+      "legends_many": "{{legends}} legend",
+      "legends_other": "{{legends}} legendy"
+    },
+    "catcher": {
+      "lead": "Legendy najchętniej wpadały do postaci",
+      "sub": "Złapała ich <b>{{legends}}</b>, więcej niż Twoja główna postać.",
+      "sub_public": "Złapała ich <b>{{legends}}</b>, więcej niż główna postać."
+    },
+    "forgotten": {
+      "lead": "A pamiętasz jeszcze tę postać?",
+      "lead_public": "Postać, o której łatwo zapomnieć",
+      "sub_one": "W tym roku zebrała <b>{{count}}</b> łup na świecie {{world}}.",
+      "sub_few": "W tym roku zebrała <b>{{count}}</b> łupy na świecie {{world}}.",
+      "sub_many": "W tym roku zebrała <b>{{count}}</b> łupów na świecie {{world}}.",
+      "sub_other": "W tym roku zebrała <b>{{count}}</b> łupu na świecie {{world}}.",
+      "roast": "Czeka przy ognisku. Nie ocenia."
+    }
+  },
+  "guild": {
+    "fallbackName": "Wasz Lootlog",
+    "status": {
+      "loading": "Liczymy Wasz rok…",
+      "emptyHint": "Podsumowanie pojawi się, gdy Lootlog zapisze Wasze pierwsze łupy albo bicia.",
+      "forbidden": "To podsumowanie nie jest dla Ciebie",
+      "forbiddenHint": "Wrapped Lootloga zobaczą tylko członkowie, którzy mogą przeglądać jego łupy.",
+      "notFound": "Nie ma takiego Lootloga",
+      "notFoundHint": "Sprawdź adres albo wróć do swoich Lootlogów.",
+      "backToStats": "Wróć do statystyk"
+    },
+    "story": {
+      "intro": {
+        "lead": "Wrapped Lootloga {{year}}",
+        "text": "<b>{{name}}</b>, nikt się nie wywinie."
+      },
+      "loots": {
+        "lead": "W tym roku łup wpadł do Waszego Lootloga",
+        "roastMany": "Tyle legend, że kanał z łupami przewija się sam.",
+        "roastSome": "Legendy są. Każdą da się jeszcze wymienić z nazwy.",
+        "roastNone": "Zero legend w całym Lootlogu. Przynajmniej nikt nikomu nie zazdrości."
+      },
+      "bestDay": {
+        "lead": "Dzień, w którym gra kochała Was wszystkich",
+        "roastMany": "Tego dnia powiadomienia o łupach nie nadążały.",
+        "roastSome": "Ktoś wracał z legendą, reszta z gratulacjami przez zaciśnięte zęby."
+      },
+      "luck": {
+        "title": "Wasze szczęście miało rozkład jazdy"
+      },
+      "legends": {
+        "lead": "Przez Wasz Lootlog przeszło"
+      },
+      "legendTeaser": {
+        "sub": "Odliczamy Wasze najrzadsze. Zaczynamy od miejsca {{first}}."
+      },
+      "legend": {
+        "bestSuffix": "Rzadszej nie macie."
+      },
+      "legendList": {
+        "title": "Wasze najrzadsze legendy"
+      },
+      "kills": {
+        "lead": "Tyle potworów nie przeżyło spotkania z Wami",
+        "leadSince": "Od {{month}}, bo od wtedy liczymy bicia",
+        "recordDay": "{{date}}: <b>{{kills}}</b>.",
+        "roastHeavy": "Potwory na Waszych mapach żyją krócej niż Wasze przerwy na herbatę.",
+        "roastMedium": "Solidna zmiana. Ktoś te mapy musi czyścić, padło na Was."
+      },
+      "awards": {
+        "title": "Nagrody roku",
+        "teaser": "Kapituła Lootloga ogłasza.",
+        "teaserSub": "za rok {{year}}, bez prawa do odwołania",
+        "luckiest": "Farciarz roku",
+        "luckiestSub": "Legendy w plecaku: <b>{{legends}}</b>.",
+        "unluckiest": "Pechowiec roku",
+        "unluckiestSub": "Złapane legendy: <b>{{caught}}</b>. Oddane innym: <b>{{missed}}</b>.",
+        "hardestWorker": "Pracuś",
+        "killsSub": "Bicia: <b>{{kills}}</b>.",
+        "nightOwl": "Nocny marek",
+        "nightKillsSub": "Nocne bicia: <b>{{kills}}</b>.",
+        "socialite": "Dusza towarzystwa",
+        "socialiteSub": "Różni towarzysze w drużynach: <b>{{teammates}}</b>.",
+        "bestDuo": "Najlepszy duet",
+        "and": " i ",
+        "bestDuoSub": "Wspólne legendy: <b>{{legends}}</b>.",
+        "roastFull": "Gratulacje dla wyróżnionych. Reszta ma cały rok na poprawę.",
+        "roastFew": "Skromna gala, ale statuetki prawdziwe."
+      },
+      "standing": {
+        "label": "Na tle innych",
+        "lead": "Wasz Lootlog na tle pozostałych",
+        "headline": "Top {{percentile}}%",
+        "unit_one": "wśród {{count}} Lootloga pod względem łupów",
+        "unit_few": "wśród {{count}} Lootlogów pod względem łupów",
+        "unit_many": "wśród {{count}} Lootlogów pod względem łupów",
+        "unit_other": "wśród {{count}} Lootloga pod względem łupów",
+        "roastTop": "Z tej wysokości reszty prawie nie widać.",
+        "roastUpper": "Górna połowa tabeli. Wstydu nie ma, ale puchar stoi wyżej.",
+        "roastLower": "Jest kogo gonić. Za rok będzie z górki."
+      },
+      "finale": {
+        "label": "Wasz rok",
+        "lead": "Rok {{year}} należał do",
+        "line": "taki był Wasz rok w Lootlogu",
+        "roast": "Tyle na ten rok. W następnym bijecie własne rekordy."
+      }
+    }
+  }
+}

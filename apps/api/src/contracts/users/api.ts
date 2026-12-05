@@ -8,6 +8,7 @@ import {
 } from "effect/http-api";
 import { BearerSecurityMiddleware } from "#src/contracts/api-shared";
 import { UserLimits } from "@lootlog/schema/plans";
+import { UserFeaturesResponse } from "@lootlog/schema/platform-features";
 import {
   AccountDeletionAccepted,
   CurrentOrganizationsResponse,
@@ -70,6 +71,16 @@ export class UsersGroup extends HttpApiGroup.make("users").add(
     .annotate(
       OpenApi.Description,
       "Return how many personal notification rules, watched items, custom themes and active API keys the authenticated user may hold.",
+    ),
+  HttpApiEndpoint.get("UsersControllerGetUserFeatures", "/users/@me/features", {
+    success: UserFeaturesResponse,
+  })
+    .middleware(BearerSecurityMiddleware)
+    .annotate(OpenApi.Identifier, "UsersController_getUserFeatures")
+    .annotate(OpenApi.Summary, "Get the features available to the user")
+    .annotate(
+      OpenApi.Description,
+      "Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.",
     ),
   HttpApiEndpoint.get(
     "UsersControllerGetCurrentUserGuilds",

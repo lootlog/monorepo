@@ -17,6 +17,9 @@
     "doctor": "react-doctor ."
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "5.3.0",
+    "@fontsource-variable/unbounded": "5.3.0",
+    "@fontsource/jersey-15": "5.3.0",
     "@fontsource/pixelify-sans": "5.2.6",
     "@fontsource/silkscreen": "^5.3.0",
     "@hookform/resolvers": "catalog:",

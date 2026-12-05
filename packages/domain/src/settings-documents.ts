@@ -492,6 +492,11 @@ export const DEVICE_SETTINGS_CATALOG = {
     persistence: "DEVICE",
     isValid: isOneOf(MOBILE_UI_MODES),
   },
+  wrappedTitlesShown: {
+    defaultValue: true,
+    persistence: "DEVICE",
+    isValid: isBoolean,
+  },
   masterVolume: {
     defaultValue: 0.5,
     persistence: "DEVICE",

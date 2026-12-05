@@ -7,6 +7,7 @@
     "signinError": "Błąd logowania",
     "init": "Start",
     "publicBattle": "Walka #{{id}}",
+    "publicWrapped": "Lootlog Wrapped",
     "fallback": "Lootlog"
   },
   "presence": {

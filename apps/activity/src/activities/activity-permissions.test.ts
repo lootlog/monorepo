@@ -86,6 +86,7 @@ describe("Activity permissions", () => {
       rabbitmqUri: Redacted.make("amqp://unused"),
       redisUrl: Redacted.make("redis://configured"),
       apiRpc: testRpcUpstream,
+      rpc: { port: 0, callerTokens: {} },
       signatureSecret: Redacted.make("a".repeat(32)),
     });
 

@@ -14,6 +14,8 @@ import {
 } from "../../access/account-organization.access.js";
 import type { UserFeedQuery } from "#src/contracts/users/feed-schemas";
 import { Effect } from "effect";
+import { PlatformFeaturesData } from "#src/platform-features/platform-features";
+import { AccountOrganizationOperationError } from "#src/guilds/account-organization-data";
 import {
   requireCaller,
   data as recordsData,
@@ -75,6 +77,20 @@ const getCurrentUserLimits = Effect.fn("getCurrentUserLimits")(function* () {
   return yield* data((service) => service.getUserLimits(current.userId));
 });
 
+const getCurrentUserFeatures = Effect.fn("getCurrentUserFeatures")(
+  function* () {
+    const current = yield* identity;
+    const features = yield* PlatformFeaturesData;
+
+    return {
+      features: yield* Effect.mapError(
+        features.availableTo(current.userId),
+        (cause) => new AccountOrganizationOperationError({ cause }),
+      ),
+    };
+  },
+);
+
 const getCurrentUserGuilds = Effect.fn("getCurrentUserGuilds")(function* (
   refresh: boolean,
 ) {
@@ -129,6 +145,9 @@ export const UsersHandlers = HttpApiBuilder.group(
       )
       .handle("UsersControllerGetUserLimits", () =>
         toAccountOrganizationHttpResponse(getCurrentUserLimits()),
+      )
+      .handle("UsersControllerGetUserFeatures", () =>
+        toAccountOrganizationHttpResponse(getCurrentUserFeatures()),
       )
       .handle("UsersControllerGetCurrentUserGuilds", () =>
         toAccountOrganizationHttpResponse(getCurrentUserGuilds(false)),

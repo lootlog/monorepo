@@ -10,6 +10,10 @@ import type { LootAllocationOperations } from "#src/loots/allocation/loot-alloca
 import type { LootSubmissionAcceptance } from "#src/loots/submission/loot-submission-acceptance.service";
 import type { LootStatsService } from "#src/loots/query/loot-stats.service";
 import type { makeUserLootStats } from "#src/loots/query/user-loot-stats";
+import type { UserWrappedOperations } from "#src/wrapped/user-wrapped-operations";
+import type { GuildWrapped } from "#src/wrapped/guild-wrapped";
+import { requireStartedWrappedYear } from "#src/wrapped/user-wrapped";
+import type { WrappedTitles } from "#src/wrapped/wrapped-titles";
 import type { LootsOperations } from "#src/loots/loots.operations";
 import {
   LootResponse,
@@ -44,6 +48,13 @@ export interface RecordsServices {
   readonly loots: LootsOperations;
   readonly lootStats: LootStatsService;
   readonly userLootStats: ReturnType<typeof makeUserLootStats>;
+  readonly requireWrapped: (userId: string) => Effect.Effect<void, unknown>;
+  readonly userWrapped: UserWrappedOperations;
+  readonly guildWrapped: GuildWrapped;
+  readonly wrappedTitles: WrappedTitles;
+  readonly wrappedTitlesShownTo: (
+    userId: string,
+  ) => Effect.Effect<boolean, unknown>;
   readonly lootSubmissionAcceptance: LootSubmissionAcceptance;
   readonly lootAllocation: LootAllocationOperations;
   readonly recordNpcSpawnPositions: (
@@ -98,8 +109,24 @@ const mutableLootQuery = <
   itemNames: query.itemNames ? [...query.itemNames] : undefined,
 });
 
-export const recordsDataLayer = (services: RecordsServices) =>
-  RecordsData.layer({
+export const recordsDataLayer = (services: RecordsServices) => {
+  const wrappedOperation = <A>(
+    operationId: string,
+    caller: { readonly userId: string },
+    year: number,
+    effect: Effect.Effect<A, unknown>,
+  ) =>
+    lootOperation(
+      operationId,
+      services
+        .requireWrapped(caller.userId)
+        .pipe(
+          Effect.andThen(requireStartedWrappedYear(year)),
+          Effect.andThen(effect),
+        ),
+    );
+
+  return RecordsData.layer({
     createKill: (caller, payload) =>
       lootOperation(
         "KillsController_createKill",
@@ -230,6 +257,56 @@ export const recordsDataLayer = (services: RecordsServices) =>
       lootOperation(
         "LootsController_getUserLootStats",
         services.userLootStats(caller.discordId, query),
+      ),
+    getUserWrapped: (caller, year) =>
+      wrappedOperation(
+        "LootsController_getUserWrapped",
+        caller,
+        year,
+        services.userWrapped.get(caller, year),
+      ),
+    getGuildWrapped: (caller, year) =>
+      wrappedOperation(
+        "LootsController_getGuildWrapped",
+        caller,
+        year,
+        services.guildWrapped(
+          caller.guild.id,
+          year,
+          caller.accessPolicy,
+          caller.roles,
+        ),
+      ),
+    shareUserWrapped: (caller, year, style) =>
+      wrappedOperation(
+        "LootsController_shareUserWrapped",
+        caller,
+        year,
+        services.userWrapped.share(caller, year, style),
+      ),
+    unshareUserWrapped: (caller, year) =>
+      wrappedOperation(
+        "LootsController_unshareUserWrapped",
+        caller,
+        year,
+        services.userWrapped.unshare(caller, year),
+      ),
+    showUserWrappedTitle: (caller, year, shown) =>
+      wrappedOperation(
+        "LootsController_showUserWrappedTitle",
+        caller,
+        year,
+        Effect.tap(
+          services.userWrapped.showTitle(caller, year, shown),
+          () => services.wrappedTitles.invalidate,
+        ),
+      ),
+    getWrappedTitles: (caller) =>
+      lootOperation(
+        "LootsController_getWrappedTitles",
+        Effect.flatMap(services.wrappedTitlesShownTo(caller.userId), (shown) =>
+          shown ? services.wrappedTitles.list : Effect.succeed({ titles: [] }),
+        ),
       ),
     resolveLootItem: (caller, query) =>
       lootOperation(
@@ -394,3 +471,4 @@ export const recordsDataLayer = (services: RecordsServices) =>
         }),
       ),
   });
+};

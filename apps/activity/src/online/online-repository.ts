@@ -1,6 +1,11 @@
 import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
 import { onlineHistoryCutoff } from "./online-retention.js";
 import { rebuildOnlineDays, upsertOnlineDays } from "./online-days.js";
+import {
+  readWrappedOnlineFacts,
+  summarizeWrappedOnline,
+} from "./online-wrapped.js";
+import type { WrappedOnline, WrappedYearOfUser } from "@lootlog/schema/wrapped";
 import { PgClient } from "@effect/sql-pg";
 import { Clock, Context, Effect, Layer, Schema } from "effect";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
@@ -40,6 +45,9 @@ export interface OnlineRepositoryValue {
     userId: string,
     query: UserOnlineQuery,
   ) => Effect.Effect<UserOnlineResponse, ActivityDatabaseFailure>;
+  readonly wrapped: (
+    range: WrappedYearOfUser,
+  ) => Effect.Effect<WrappedOnline, ActivityDatabaseFailure>;
   readonly prune: Effect.Effect<void, ActivityDatabaseFailure>;
 }
 
@@ -227,6 +235,34 @@ export class OnlineRepository extends Context.Service<
         };
       });
 
+      const wrapped = Effect.fn("OnlineRepository.wrapped")(function* (
+        range: WrappedYearOfUser,
+      ) {
+        const retainedFrom = Math.max(
+          Date.parse(range.start),
+          Date.parse(onlineHistoryCutoff(yield* Clock.currentTimeMillis)),
+        );
+
+        const until = Date.parse(range.end);
+
+        if (retainedFrom >= until)
+          return summarizeWrappedOnline({
+            sessions: [],
+            hours: [],
+            worlds: [],
+          });
+
+        return summarizeWrappedOnline(
+          yield* readWrappedOnlineFacts(
+            sql,
+            db,
+            range.userId,
+            new Date(retainedFrom).toISOString(),
+            new Date(until).toISOString(),
+          ),
+        );
+      });
+
       const prune = Effect.gen(function* () {
         const now = yield* Clock.currentTimeMillis;
 
@@ -351,7 +387,7 @@ export class OnlineRepository extends Context.Service<
         }
       }).pipe(Effect.withSpan("OnlineRepository.prune"));
 
-      return OnlineRepository.of({ ingest, find, prune });
+      return OnlineRepository.of({ ingest, find, wrapped, prune });
     }),
   ).pipe(Layer.provide(ActivityDatabase.layer));
 }

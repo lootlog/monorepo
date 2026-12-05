@@ -33,6 +33,17 @@ import {
   LootDrawsResponse,
   VoidLootDrawRequest,
 } from "./schemas.js";
+import {
+  GuildWrappedPath,
+  GuildWrappedResponse,
+  UserWrappedGameTitleRequest,
+  UserWrappedGameTitleResponse,
+  UserWrappedPath,
+  UserWrappedResponse,
+  UserWrappedShareRequest,
+  UserWrappedShareResponse,
+  WrappedTitlesResponse,
+} from "./wrapped-schemas.js";
 
 export class LootsGroup extends HttpApiGroup.make("loots").add(
   HttpApiEndpoint.get(
@@ -84,6 +95,100 @@ export class LootsGroup extends HttpApiGroup.make("loots").add(
     .annotate(
       OpenApi.Description,
       "Loots of fights that a character registered by the authenticated user took part in, limited to loots their Organizations let them read. Days are calendar days in Europe/Warsaw; the timeline is daily up to 30 days and weekly beyond. legendaryItems and caughtLegendaryItems count every item of legendary rarity; legends and monsters list legends, which leave out blessings, upgrades and consumables.",
+    ),
+  HttpApiEndpoint.get(
+    "LootsControllerGetUserWrapped",
+    "/users/@me/wrapped/:year",
+    {
+      params: UserWrappedPath,
+      success: UserWrappedResponse,
+      error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+    },
+  )
+    .middleware(BearerSecurityMiddleware)
+    .annotate(OpenApi.Identifier, "LootsController_getUserWrapped")
+    .annotate(OpenApi.Summary, "Get the personal year in review")
+    .annotate(
+      OpenApi.Description,
+      "Loots, kills, teammates, PvP and online time of the authenticated user for one calendar year in Europe/Warsaw. The result is stored: it is recomputed at most once a day while the year lasts and stays fixed once computed after the year ended. pvp and online are null when the user has none or their service did not answer. Loots are those of fights that a character registered by the user took part in, each counted once however many Organizations recorded it, limited to loots their Organizations let them read. legends leave out blessings, upgrades and consumables. legendsCaught and legendsToOthers follow the loot share; a legend without a known receiver counts in neither. Kills cover the tracked NPC types since kill history began, so trackedSince may be later than the start of the year. Teammates are other accounts met in those loots. Days, months, weekdays and hours are local to Europe/Warsaw.",
+    ),
+  HttpApiEndpoint.put(
+    "LootsControllerShareUserWrapped",
+    "/users/@me/wrapped/:year/share",
+    {
+      params: UserWrappedPath,
+      payload: UserWrappedShareRequest,
+      success: UserWrappedShareResponse,
+      error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+    },
+  )
+    .middleware(BearerSecurityMiddleware)
+    .annotate(OpenApi.Identifier, "LootsController_shareUserWrapped")
+    .annotate(OpenApi.Summary, "Share the personal year in review")
+    .annotate(
+      OpenApi.Description,
+      "Saves the chosen style and returns the share token. The token stays the same on repeated calls; anyone holding it can read the year in review.",
+    ),
+  HttpApiEndpoint.delete(
+    "LootsControllerUnshareUserWrapped",
+    "/users/@me/wrapped/:year/share",
+    {
+      params: UserWrappedPath,
+      success: UserWrappedShareResponse,
+      error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+    },
+  )
+    .middleware(BearerSecurityMiddleware)
+    .annotate(OpenApi.Identifier, "LootsController_unshareUserWrapped")
+    .annotate(OpenApi.Summary, "Stop sharing the personal year in review")
+    .annotate(
+      OpenApi.Description,
+      "Revokes the share token. A later share issues a new one.",
+    ),
+  HttpApiEndpoint.put(
+    "LootsControllerShowUserWrappedTitle",
+    "/users/@me/wrapped/:year/game-title",
+    {
+      params: UserWrappedPath,
+      payload: UserWrappedGameTitleRequest,
+      success: UserWrappedGameTitleResponse,
+      error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+    },
+  )
+    .middleware(BearerSecurityMiddleware)
+    .annotate(OpenApi.Identifier, "LootsController_showUserWrappedTitle")
+    .annotate(OpenApi.Summary, "Show or hide the title of the year in the game")
+    .annotate(
+      OpenApi.Description,
+      "Chooses whether other Lootlog users see the title of the year of the authenticated user on the characters of Margonem accounts the user proved to play. Hidden until the user turns it on.",
+    ),
+  HttpApiEndpoint.get("LootsControllerGetWrappedTitles", "/wrapped-titles", {
+    success: WrappedTitlesResponse,
+  })
+    .middleware(BearerSecurityMiddleware)
+    .annotate(OpenApi.Identifier, "LootsController_getWrappedTitles")
+    .annotate(OpenApi.Summary, "Get the titles of the year shown in the game")
+    .annotate(
+      OpenApi.Description,
+      "List every Margonem account whose latest proven player chose to show a title of the year, with that title, for any signed-in user; the list names no Lootlog user and is empty while the feature is switched off",
+    ),
+  HttpApiEndpoint.get(
+    "LootsControllerGetGuildWrapped",
+    "/guilds/:guildId/wrapped/:year",
+    {
+      params: GuildWrappedPath,
+      success: GuildWrappedResponse,
+      error: [403, 404].map((status) =>
+        HttpErrorResponse.pipe(HttpApiSchema.status(status)),
+      ),
+    },
+  )
+    .middleware(BearerSecurityMiddleware)
+    .annotate(OpenApi.Identifier, "LootsController_getGuildWrapped")
+    .annotate(OpenApi.Summary, "Get the Organization year in review")
+    .annotate(
+      OpenApi.Description,
+      "Loots, kills and awards of one Organization for a calendar year in Europe/Warsaw, limited to the loots and kills the caller's roles may read; the result is stored per visibility and recomputed at most once a day while the year lasts. luckiest caught the most legends by loot share; unluckiest has the lowest share of caught legends among those who watched at least ten go to someone else. socialite met the most different accounts in loots with a heroic or legendary item. hardestWorker and nightOwl (22:00 to 05:00) are Members by kills; the other awards name characters. standing ranks the Organization by its loots among all Organizations and names none of them; it is null when fewer than ten have loots or the caller cannot read every loot of the Organization.",
     ),
   HttpApiEndpoint.get(
     "LootsControllerResolveLootItemByHid",

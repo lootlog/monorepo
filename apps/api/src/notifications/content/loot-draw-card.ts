@@ -11,12 +11,16 @@ import { Effect } from "effect";
 import type { HttpClient as HttpClientValue } from "effect/http/HttpClient";
 import sharp from "sharp";
 import { outboundHttpRequest } from "#src/shared/http/outbound-http";
+import {
+  CARD_FONT_FAMILY,
+  cardTextWidth,
+  escapeSvgText,
+  fitCardText,
+} from "#src/shared/svg-card-text";
 
 const WIDTH = 1400;
 
 const HEIGHT = 630;
-
-const FONT = "DejaVu Sans, Arial, sans-serif";
 
 const BACKGROUND = "#10141C";
 
@@ -73,57 +77,6 @@ const MAX_ICON_BYTES = 200_000;
 const sliceColor = (index: number) =>
   SLICE_COLORS[index % SLICE_COLORS.length] ?? GOLD;
 
-const escapeSvg = (text: string) =>
-  text.replace(
-    /[&<>"']/g,
-    (character) =>
-      ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      })[character] ?? character,
-  );
-
-const GLYPH_WIDTHS: ReadonlyArray<readonly [string, number]> = [
-  [" ", 0.35],
-  ["iljIł.,:;'!|", 0.4],
-  ["frt()[]-", 0.5],
-  ["mwMW", 1.05],
-];
-
-const glyphWidth = (character: string) =>
-  GLYPH_WIDTHS.find(([characters]) => characters.includes(character))?.[1] ??
-  (character === character.toLowerCase() ? 0.72 : 0.8);
-
-const textWidth = (body: string, size: number, letterSpacing = 0) =>
-  [...body].reduce(
-    (width, character) => width + glyphWidth(character) * size + letterSpacing,
-    0,
-  );
-
-const fit = (
-  body: string,
-  size: number,
-  maxWidth: number,
-  letterSpacing = 0,
-) => {
-  if (textWidth(body, size, letterSpacing) <= maxWidth) return body;
-
-  const characters = [...body];
-  const cut = () => `${characters.join("").trimEnd()}…`;
-
-  while (
-    characters.length > 0 &&
-    textWidth(cut(), size, letterSpacing) > maxWidth
-  ) {
-    characters.pop();
-  }
-
-  return cut();
-};
-
 const wrap = (
   body: string,
   size: number,
@@ -135,7 +88,10 @@ const wrap = (
   for (const word of body.split(" ")) {
     const last = lines.at(-1);
 
-    if (last !== undefined && textWidth(`${last} ${word}`, size) <= maxWidth) {
+    if (
+      last !== undefined &&
+      cardTextWidth(`${last} ${word}`, size) <= maxWidth
+    ) {
       lines[lines.length - 1] = `${last} ${word}`;
     } else if (word) {
       lines.push(word);
@@ -145,7 +101,7 @@ const wrap = (
   return [
     ...lines.slice(0, maxLines - 1),
     lines.slice(maxLines - 1).join(" "),
-  ].flatMap((line) => (line ? [fit(line, size, maxWidth)] : []));
+  ].flatMap((line) => (line ? [fitCardText(line, size, maxWidth)] : []));
 };
 
 const text = (
@@ -157,7 +113,7 @@ const text = (
   body: string,
   extra = "",
 ) =>
-  `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${size}" font-weight="${weight}" fill="${fill}" ${extra}>${body}</text>`;
+  `<text x="${x}" y="${y}" font-family="${CARD_FONT_FAMILY}" font-size="${size}" font-weight="${weight}" fill="${fill}" ${extra}>${body}</text>`;
 
 const polar = (cx: number, cy: number, radius: number, degrees: number) => {
   const radians = (degrees * Math.PI) / 180;
@@ -233,7 +189,7 @@ const wheelSvg = (draw: LootDrawResolvedNotificationEvent["draw"]) => {
       SLICE_LABEL.size,
       800,
       voided ? MUTED : TEXT,
-      escapeSvg(fit(name, SLICE_LABEL.size, outer - inner)),
+      escapeSvgText(fitCardText(name, SLICE_LABEL.size, outer - inner)),
       `stroke="${BACKGROUND}" stroke-width="3" stroke-opacity="0.6" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" dy="0.35em" transform="translate(${x} ${y}) rotate(${flipped ? middle + 180 : middle})"`,
     );
 
@@ -267,7 +223,7 @@ const entrantListSvg = (draw: LootDrawResolvedNotificationEvent["draw"]) => {
       const y = top + 30 + row * 28;
 
       return `<rect x="${COLUMN.left}" y="${y - 12}" width="12" height="12" rx="3" fill="${sliceColor(index)}"/>
-        ${text(612, y, 17, 700, "#DCE3F0", escapeSvg(fit(entrant.name, 17, COLUMN.right - 612 - 120)))}
+        ${text(612, y, 17, 700, "#DCE3F0", escapeSvgText(fitCardText(entrant.name, 17, COLUMN.right - 612 - 120)))}
         ${text(COLUMN.right, y, 16, 700, MUTED, formatLootDrawTickets(entrant.tickets), 'text-anchor="end"')}`;
     })
     .join("");
@@ -279,12 +235,12 @@ const entrantListSvg = (draw: LootDrawResolvedNotificationEvent["draw"]) => {
 
 const voidedSvg = (voided: { by: string; reason: string }) => `
   <rect x="${COLUMN.left}" y="380" width="${COLUMN.right - COLUMN.left}" height="84" rx="14" fill="${RED}" fill-opacity="0.1" stroke="${RED}" stroke-opacity="0.35"/>
-  ${text(612, 412, 14, 800, RED, escapeSvg(fit(`POWÓD · ${voided.by.toUpperCase()}`, 14, COLUMN.right - 634, 2)), 'letter-spacing="2"')}
-  ${text(612, 442, 19, 700, "#F3D3D9", escapeSvg(fit(voided.reason, 19, COLUMN.right - 634)))}`;
+  ${text(612, 412, 14, 800, RED, escapeSvgText(fitCardText(`POWÓD · ${voided.by.toUpperCase()}`, 14, COLUMN.right - 634, 2)), 'letter-spacing="2"')}
+  ${text(612, 442, 19, 700, "#F3D3D9", escapeSvgText(fitCardText(voided.reason, 19, COLUMN.right - 634)))}`;
 
 const itemSvg = (item: LootDrawResolvedNotificationEvent["item"]) => {
   const maxWidth = COLUMN.right - ITEM_NAME.x;
-  const oneLine = textWidth(item.name, ITEM_NAME.size) <= maxWidth;
+  const oneLine = cardTextWidth(item.name, ITEM_NAME.size) <= maxWidth;
 
   const lines = oneLine
     ? [item.name]
@@ -301,7 +257,7 @@ const itemSvg = (item: LootDrawResolvedNotificationEvent["item"]) => {
         size,
         850,
         LEGENDARY,
-        escapeSvg(line),
+        escapeSvgText(line),
       ),
     )
     .join("")}
@@ -326,14 +282,14 @@ const lootDrawCardSvg = (
     .filter(Boolean)
     .join(" · ");
 
-  const heading = fit(
+  const heading = fitCardText(
     event.npcName ? `KOŁO · ${event.npcName.toUpperCase()}` : "KOŁO",
     14,
     COLUMN.right - COLUMN.left - 160,
     3,
   );
 
-  const footer = fit(
+  const footer = fitCardText(
     voided
       ? `Zakręcił ${draw.drawnBy} · unieważnił ${voided.by}`
       : `Zakręcił ${draw.drawnBy}`,
@@ -344,16 +300,16 @@ const lootDrawCardSvg = (
   return `<svg width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" xmlns="http://www.w3.org/2000/svg">
     <rect width="${WIDTH}" height="${HEIGHT}" rx="12" fill="${BACKGROUND}"/>
     ${wheelSvg(shownDraw)}
-    ${text(COLUMN.left, 74, 14, 800, MUTED, escapeSvg(heading), 'letter-spacing="3"')}
+    ${text(COLUMN.left, 74, 14, 800, MUTED, escapeSvgText(heading), 'letter-spacing="3"')}
     ${text(COLUMN.right, 74, 14, 800, MUTED, "lootlog.pl", 'text-anchor="end" fill-opacity="0.7"')}
     <rect x="${COLUMN.left}" y="100" width="84" height="84" rx="17" fill="#24190D" stroke="${LEGENDARY}" stroke-width="3"/>
     ${iconDataUrl ? `<image x="602" y="112" width="60" height="60" href="${iconDataUrl}"/>` : ""}
     ${itemSvg(item)}
     ${text(COLUMN.left, 250, 15, 800, voided ? MUTED : GOLD, voided ? "WYNIK UNIEWAŻNIONY" : "WYGRYWA", 'letter-spacing="3"')}
-    ${text(588, 310, 54, 900, voided ? MUTED : TEXT, escapeSvg(fit(winner?.name ?? "", 54, COLUMN.right - 588)), voided ? 'text-decoration="line-through"' : "")}
-    ${text(COLUMN.left, 344, 18, 600, MUTED, escapeSvg(fit(winnerDetail, 18, COLUMN.right - COLUMN.left)))}
+    ${text(588, 310, 54, 900, voided ? MUTED : TEXT, escapeSvgText(fitCardText(winner?.name ?? "", 54, COLUMN.right - 588)), voided ? 'text-decoration="line-through"' : "")}
+    ${text(COLUMN.left, 344, 18, 600, MUTED, escapeSvgText(fitCardText(winnerDetail, 18, COLUMN.right - COLUMN.left)))}
     ${voided ? voidedSvg(voided) : entrantListSvg(shownDraw)}
-    ${text(COLUMN.left, 596, 14, 600, FAINT, escapeSvg(footer))}
+    ${text(COLUMN.left, 596, 14, 600, FAINT, escapeSvgText(footer))}
   </svg>`;
 };
 

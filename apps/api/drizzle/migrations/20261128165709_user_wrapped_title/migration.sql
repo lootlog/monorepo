@@ -1,0 +1,1 @@
+ALTER TABLE "UserWrapped" ADD COLUMN "title" text;

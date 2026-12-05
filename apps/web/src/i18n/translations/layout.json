@@ -5,6 +5,7 @@
     "guildAriaLabel": "Nawigacja Lootloga",
     "beta": "BETA",
     "dashboard": "Dashboard",
+    "wrapped": "Lootlog Wrapped",
     "battlePanel": "Panel walk",
     "notifications": "Powiadomienia",
     "settings": "Ustawienia",
@@ -88,6 +89,12 @@
       "selectedCount_many": "{{count}} wybranych",
       "selectedCount_other": "{{count}} wybranych"
     }
+  },
+  "wrappedAnnouncement": {
+    "title": "Lootlog Wrapped {{year}}",
+    "description": "Twój rok w\u00a0łupach, biciach i\u00a0legendach już czeka. Sprawdź, jaki tytuł Ci przypadł.",
+    "open": "Zobacz swój rok",
+    "dismiss": "Ukryj ogłoszenie"
   },
   "supportAnnouncement": {
     "title": "Wesprzyj Lootloga",

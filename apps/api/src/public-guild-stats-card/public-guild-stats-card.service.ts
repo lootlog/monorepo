@@ -16,6 +16,11 @@ import type {
   PublicGuildStatsCardRepositoryService,
 } from "./public-guild-stats-card.repository.js";
 import { formatNumber } from "@lootlog/domain/locale";
+import {
+  CARD_FONT_FAMILY,
+  escapeSvgText,
+  fitCardText,
+} from "#src/shared/svg-card-text";
 
 type GuildStatsCardData = {
   guild: {
@@ -41,7 +46,9 @@ const CACHE_TTL_SECONDS = 86_400;
 
 const CACHE_VERSION = "v2";
 
-const FONT_FAMILY = "DejaVu Sans, Arial, sans-serif";
+const GUILD_NAME_FONT_SIZE = 52;
+
+const GUILD_NAME_MAX_WIDTH = 780;
 
 const ICON_SIZE = 112;
 
@@ -228,7 +235,12 @@ export class PublicGuildStatsCardImageAdapter {
   }
 
   private buildSvg(data: GuildStatsCardData, showInitials: boolean) {
-    const guildName = this.truncate(data.guild.name, 34);
+    const guildName = fitCardText(
+      data.guild.name,
+      GUILD_NAME_FONT_SIZE,
+      GUILD_NAME_MAX_WIDTH,
+    );
+
     const initials = this.getInitials(data.guild.name);
 
     return `
@@ -266,13 +278,13 @@ export class PublicGuildStatsCardImageAdapter {
         <rect x="${ICON_LEFT}" y="${ICON_TOP}" width="${ICON_SIZE}" height="${ICON_SIZE}" rx="26" fill="#182238" stroke="white" stroke-opacity="0.20" stroke-width="3"/>
         ${
           showInitials
-            ? `<text x="${ICON_LEFT + ICON_SIZE / 2}" y="${ICON_TOP + 70}" text-anchor="middle" font-family="${FONT_FAMILY}" font-size="38" font-weight="800" fill="#F8D76D">${this.escapeSvg(initials)}</text>`
+            ? `<text x="${ICON_LEFT + ICON_SIZE / 2}" y="${ICON_TOP + 70}" text-anchor="middle" font-family="${CARD_FONT_FAMILY}" font-size="38" font-weight="800" fill="#F8D76D">${escapeSvgText(initials)}</text>`
             : ""
         }
 
-        <text x="222" y="134" font-family="${FONT_FAMILY}" font-size="52" font-weight="850" fill="#FFFFFF">${this.escapeSvg(guildName)}</text>
-        <text x="224" y="176" font-family="${FONT_FAMILY}" font-size="18" font-weight="700" letter-spacing="3" fill="#AAB4C8">STATYSTYKI - OSTATNIE 30 DNI</text>
-        <text x="1028" y="104" font-family="${FONT_FAMILY}" font-size="18" font-weight="800" fill="#FFFFFF" fill-opacity="0.58">lootlog.pl</text>
+        <text x="222" y="134" font-family="${CARD_FONT_FAMILY}" font-size="${GUILD_NAME_FONT_SIZE}" font-weight="850" fill="#FFFFFF">${escapeSvgText(guildName)}</text>
+        <text x="224" y="176" font-family="${CARD_FONT_FAMILY}" font-size="18" font-weight="700" letter-spacing="3" fill="#AAB4C8">STATYSTYKI - OSTATNIE 30 DNI</text>
+        <text x="1028" y="104" font-family="${CARD_FONT_FAMILY}" font-size="18" font-weight="800" fill="#FFFFFF" fill-opacity="0.58">lootlog.pl</text>
 
         ${this.metricBlock(82, 314, "LOOTY", data.stats.totalLoots, "#FFFFFF", "rgba(255,255,255,0.10)", "rgba(255,255,255,0.15)")}
         ${this.metricBlock(430, 314, "LEGENDY", data.stats.legendaryItems, "#FFE28A", "rgba(255,214,95,0.13)", "rgba(255,214,95,0.26)")}
@@ -293,8 +305,8 @@ export class PublicGuildStatsCardImageAdapter {
     return `
       <g>
         <rect x="${x}" y="${y}" width="312" height="176" rx="26" fill="${fill}" stroke="${stroke}" stroke-width="1"/>
-        <text x="${x + 30}" y="${y + 58}" font-family="${FONT_FAMILY}" font-size="18" font-weight="800" letter-spacing="3" fill="#AAB4C8">${label}</text>
-        <text x="${x + 30}" y="${y + 132}" font-family="${FONT_FAMILY}" font-size="68" font-weight="900" fill="${valueColor}">${this.formatNumber(value)}</text>
+        <text x="${x + 30}" y="${y + 58}" font-family="${CARD_FONT_FAMILY}" font-size="18" font-weight="800" letter-spacing="3" fill="#AAB4C8">${label}</text>
+        <text x="${x + 30}" y="${y + 132}" font-family="${CARD_FONT_FAMILY}" font-size="68" font-weight="900" fill="${valueColor}">${this.formatNumber(value)}</text>
       </g>
     `;
   }
@@ -398,24 +410,7 @@ export class PublicGuildStatsCardImageAdapter {
       .join("");
   }
 
-  private truncate(value: string, maxLength: number) {
-    if (value.length <= maxLength) {
-      return value;
-    }
-
-    return `${value.slice(0, maxLength - 3)}...`;
-  }
-
   private formatNumber(value: number) {
     return formatNumber(value);
-  }
-
-  private escapeSvg(value: string) {
-    return value
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;")
-      .replaceAll("'", "&apos;");
   }
 }

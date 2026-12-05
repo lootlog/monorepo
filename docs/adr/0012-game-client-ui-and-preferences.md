@@ -98,6 +98,7 @@ concurrent writers must not overwrite each other.
 - **`characterAuraKey`** (`apps/game-client/src/features/character-auras/character-aura-targets.ts`): combines account and character id, because Margonem character ids repeat across accounts.
 - **`applyCharacterAuraChanges`** (`apps/game-client/src/features/character-auras/character-aura-changes.ts`): patches the cache with each change's full auras so redelivery is idempotent, maps unknown auras to none, and ignores changes when nothing is cached.
 - **`use-character-auras.ts`** (`apps/game-client/src/features/character-auras/hooks/use-character-auras.ts`): refetches every `AURAS_REFRESH_INTERVAL_MS` (5 min) to recover changes lost while disconnected, and installs the tooltip overlay in an effect declared before the one that applies targets.
+- **`useWrappedTitles`** (`apps/game-client/src/features/wrapped-titles/use-wrapped-titles.ts`): titles are matched to players by account alone and refetched every five minutes without a realtime event, because a title changes at most once a day. The player's own character gets its title from the same list, so it appears only once they chose to show it and is exactly what others see. The `wrappedTitlesShown` device setting stops both the request and the drawing. The API answers with an empty list while the `wrappedTitles` platform feature is off, and the client has no other feature source, so an empty list slows the refetch to once an hour instead of adding a second request.
 
 ## Consequences
 

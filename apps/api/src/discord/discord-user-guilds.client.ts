@@ -15,7 +15,8 @@ import {
   type RESTGetAPICurrentUserGuildsResult,
 } from "discord-api-types/v10";
 import type { LockRetry, RedisLockManager } from "#src/redis/redlock";
-import { Clock, Deferred, Effect, Option, Schema } from "effect";
+import { Clock, Effect, Option, Schema } from "effect";
+import { makeInFlight } from "#src/shared/in-flight";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import type { RedisError } from "effect/persistence/Redis";
 import { decodeJsonUnknownEffect } from "#src/shared/schema/json";
@@ -146,9 +147,9 @@ export const makeDiscordUserGuildsClient = (dependencies: {
       ? GUILDS_CACHE_TTL_LOCAL_SECONDS
       : GUILDS_CACHE_TTL_PROD_SECONDS;
 
-  const completeUserGuildRequests = new Map<
-    string,
-    Deferred.Deferred<CompleteUserGuildsEntry, DiscordGuildsError>
+  const completeUserGuildsInFlight = makeInFlight<
+    CompleteUserGuildsEntry,
+    DiscordGuildsError
   >();
 
   const fetchUserGuildsPage = (userId: string, rest: REST, after?: string) => {
@@ -392,37 +393,9 @@ export const makeDiscordUserGuildsClient = (dependencies: {
     identity: UserIdentity,
     maxAgeMs: number,
   ) =>
-    Effect.uninterruptibleMask((restore) =>
-      Effect.suspend(() => {
-        const requestKey = `${getCompleteUserGuildsRequestKey(identity)}:${maxAgeMs}`;
-        const inFlightRequest = completeUserGuildRequests.get(requestKey);
-
-        if (inFlightRequest) {
-          return restore(Deferred.await(inFlightRequest));
-        }
-
-        const request = Deferred.makeUnsafe<
-          CompleteUserGuildsEntry,
-          DiscordGuildsError
-        >();
-
-        completeUserGuildRequests.set(requestKey, request);
-
-        return fetchCompleteUserGuildsWithDistributedSingleFlight(
-          identity,
-          maxAgeMs,
-        ).pipe(
-          Effect.onExit((exit) =>
-            Effect.sync(() => {
-              if (completeUserGuildRequests.get(requestKey) === request) {
-                completeUserGuildRequests.delete(requestKey);
-              }
-            }).pipe(Effect.andThen(Deferred.done(request, exit))),
-          ),
-          Effect.forkDetach,
-          Effect.andThen(restore(Deferred.await(request))),
-        );
-      }),
+    completeUserGuildsInFlight(
+      `${getCompleteUserGuildsRequestKey(identity)}:${maxAgeMs}`,
+      fetchCompleteUserGuildsWithDistributedSingleFlight(identity, maxAgeMs),
     );
 
   const refreshStaleCompleteUserGuilds = (

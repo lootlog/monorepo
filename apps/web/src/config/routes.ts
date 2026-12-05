@@ -36,6 +36,7 @@ const ROUTES = {
       base: `${USER_BASE}/notifications`,
     },
     whatsNew: `${USER_BASE}/whats-new`,
+    wrapped: `${USER_BASE}/wrapped`,
   },
 
   guild: {
@@ -44,6 +45,7 @@ const ROUTES = {
     timers: (guildId: string) => `/${guildId}/timers`,
     heroSightings: (guildId: string) => `/${guildId}/hero-sightings`,
     stats: (guildId: string) => `/${guildId}/stats`,
+    wrapped: (guildId: string) => `/${guildId}/wrapped`,
     statsKills: (guildId: string) => `/${guildId}/stats/kills`,
     statsLoots: (guildId: string) => `/${guildId}/stats/loots`,
     statsNpcs: (guildId: string) => `/${guildId}/stats/npcs`,
@@ -98,6 +100,7 @@ const ROUTES = {
 
   public: {
     battle: (battleId: string) => `/battles/${battleId}`,
+    wrapped: (shareToken: string) => `/wrapped/${shareToken}`,
   },
 } as const;
 

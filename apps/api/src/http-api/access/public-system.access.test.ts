@@ -1,3 +1,4 @@
+import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import { AccessRequirement } from "@lootlog/domain/access-policy";
 import { describe, expect, it } from "bun:test";
@@ -13,6 +14,8 @@ import {
   PublicSystemAccessDenied,
   PublicSystemAuthorization,
   PublicSystemData,
+  PublicSystemOperationError,
+  toPublicSystemHttpResponse,
 } from "./public-system.access.js";
 
 const png = Uint8Array.from([137, 80, 78, 71]);
@@ -24,7 +27,9 @@ const makeData = (overrides: Partial<PublicSystemData["Service"]> = {}) =>
     refreshStatsCard: () =>
       Effect.succeed({ nextRefreshAt: "2026-09-02T12:00:00.000Z" }),
     getStatsCard: () => Effect.succeed(png),
-    statsCardCacheControl: "public, max-age=300, must-revalidate",
+    cardCacheControl: "public, max-age=300, must-revalidate",
+    getSharedWrapped: () => Effect.die("unexpected data access"),
+    getWrappedCard: () => Effect.die("unexpected data access"),
     ...overrides,
   });
 
@@ -149,5 +154,25 @@ describe("public system HttpApi handlers", () => {
     if (Predicate.isTagged(response.body, "Uint8Array")) {
       expect(response.body.body).toEqual(png);
     }
+  });
+
+  it("answers 404 for a card whose Organization or share is gone", async () => {
+    const response = await Effect.runPromise(
+      toPublicSystemHttpResponse(getPublicStatsCard("missing")).pipe(
+        Effect.provideService(
+          PublicSystemData,
+          makeData({
+            getStatsCard: () =>
+              Effect.fail(
+                new PublicSystemOperationError({
+                  cause: new ResourceNotFoundError("Guild not found"),
+                }),
+              ),
+          }),
+        ),
+      ),
+    );
+
+    expect(response.status).toBe(404);
   });
 });

@@ -1906,6 +1906,860 @@ export interface GuildDocumentListResponseDto {
   limit: GuildDocumentListResponseDtoLimit;
 }
 
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputCharacter = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsBestDay = {
+  date: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  heroic: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsBestMonth = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  month: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  heroic: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsLuckyWeekday = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  weekday: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsLuckyHour = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  hour: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsFirstLegend = {
+  itemName: string;
+  itemIcon: string;
+  /** @nullable */
+  npcName: string | null;
+  world: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsLastLegend = {
+  itemName: string;
+  itemIcon: string;
+  /** @nullable */
+  npcName: string | null;
+  world: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsRichestFight = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+  /** @nullable */
+  npcName: string | null;
+  /** @nullable */
+  npcIcon: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsLongestDrought = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  days: number;
+  from: string;
+  to: string;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsLuckyNpc = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsLuckyMap = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsTopTaker = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsRarestLegendsItemNpcType = typeof PublicWrappedResponseDtoOutputLootsRarestLegendsItemNpcType[keyof typeof PublicWrappedResponseDtoOutputLootsRarestLegendsItemNpcType] | null;
+
+
+export const PublicWrappedResponseDtoOutputLootsRarestLegendsItemNpcType = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export type PublicWrappedResponseDtoOutputLootsRarestLegendsItem = {
+  itemName: string;
+  itemIcon: string;
+  /** @nullable */
+  npcName: string | null;
+  /** @nullable */
+  npcIcon: string | null;
+  /** @nullable */
+  npcType: PublicWrappedResponseDtoOutputLootsRarestLegendsItemNpcType;
+  world: string;
+  location: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  partySize: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  lootlogDrops: number;
+  /** @nullable */
+  character: string | null;
+};
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsLegendRank = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  players: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  ahead: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputLootsOrganizationLegendRank = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  members: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  place: number;
+} | null;
+
+export type PublicWrappedResponseDtoOutputLoots = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  total: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  unique: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  heroic: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+  /** @nullable */
+  bestDay: PublicWrappedResponseDtoOutputLootsBestDay;
+  /** @nullable */
+  bestMonth: PublicWrappedResponseDtoOutputLootsBestMonth;
+  /** @nullable */
+  luckyWeekday: PublicWrappedResponseDtoOutputLootsLuckyWeekday;
+  /** @nullable */
+  luckyHour: PublicWrappedResponseDtoOutputLootsLuckyHour;
+  /** @nullable */
+  firstLegend: PublicWrappedResponseDtoOutputLootsFirstLegend;
+  /** @nullable */
+  lastLegend: PublicWrappedResponseDtoOutputLootsLastLegend;
+  /** @nullable */
+  richestFight: PublicWrappedResponseDtoOutputLootsRichestFight;
+  /** @nullable */
+  longestDrought: PublicWrappedResponseDtoOutputLootsLongestDrought;
+  /** @nullable */
+  luckyNpc: PublicWrappedResponseDtoOutputLootsLuckyNpc;
+  /** @nullable */
+  luckyMap: PublicWrappedResponseDtoOutputLootsLuckyMap;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legendsCaught: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legendsToOthers: number;
+  /** @nullable */
+  topTaker: PublicWrappedResponseDtoOutputLootsTopTaker;
+  rarestLegends: PublicWrappedResponseDtoOutputLootsRarestLegendsItem[];
+  /** @nullable */
+  legendRank: PublicWrappedResponseDtoOutputLootsLegendRank;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  lootlogLegends: number;
+  /** @nullable */
+  organizationLegendRank: PublicWrappedResponseDtoOutputLootsOrganizationLegendRank;
+};
+
+export type PublicWrappedResponseDtoOutputRosterCharactersItem = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  loots: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legendsCaught: number;
+};
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputRosterForgotten = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  loots: number;
+} | null;
+
+export type PublicWrappedResponseDtoOutputRosterWorldsItem = {
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  loots: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+};
+
+export type PublicWrappedResponseDtoOutputRoster = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  characterCount: number;
+  characters: PublicWrappedResponseDtoOutputRosterCharactersItem[];
+  /** @nullable */
+  forgotten: PublicWrappedResponseDtoOutputRosterForgotten;
+  worlds: PublicWrappedResponseDtoOutputRosterWorldsItem[];
+};
+
+export type PublicWrappedResponseDtoOutputKillsByTypeItemType = typeof PublicWrappedResponseDtoOutputKillsByTypeItemType[keyof typeof PublicWrappedResponseDtoOutputKillsByTypeItemType];
+
+
+export const PublicWrappedResponseDtoOutputKillsByTypeItemType = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export type PublicWrappedResponseDtoOutputKillsByTypeItem = {
+  type: PublicWrappedResponseDtoOutputKillsByTypeItemType;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+};
+
+export type PublicWrappedResponseDtoOutputKillsMonthsItem = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  month: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+};
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputKillsRecordDay = {
+  date: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputKillsRecordHour = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  start: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputKillsUnluckiestNpc = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  lootlogLegends: number;
+} | null;
+
+export type PublicWrappedResponseDtoOutputKillsTopNpcsItemType = typeof PublicWrappedResponseDtoOutputKillsTopNpcsItemType[keyof typeof PublicWrappedResponseDtoOutputKillsTopNpcsItemType];
+
+
+export const PublicWrappedResponseDtoOutputKillsTopNpcsItemType = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export type PublicWrappedResponseDtoOutputKillsTopNpcsItem = {
+  world: string;
+  name: string;
+  type: PublicWrappedResponseDtoOutputKillsTopNpcsItemType;
+  /** @nullable */
+  icon: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+};
+
+export type PublicWrappedResponseDtoOutputKillsCharactersItem = {
+  world: string;
+  /** @nullable */
+  name: string | null;
+  /** @nullable */
+  icon: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+};
+
+export type PublicWrappedResponseDtoOutputKills = {
+  /**
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+     */
+  trackedSince: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  total: number;
+  byType: PublicWrappedResponseDtoOutputKillsByTypeItem[];
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  distinctNpcs: number;
+  months: PublicWrappedResponseDtoOutputKillsMonthsItem[];
+  /** @nullable */
+  recordDay: PublicWrappedResponseDtoOutputKillsRecordDay;
+  /** @nullable */
+  recordHour: PublicWrappedResponseDtoOutputKillsRecordHour;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  longestMarathonHours: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  longestDayStreak: number;
+  /** @nullable */
+  unluckiestNpc: PublicWrappedResponseDtoOutputKillsUnluckiestNpc;
+  topNpcs: PublicWrappedResponseDtoOutputKillsTopNpcsItem[];
+  characters: PublicWrappedResponseDtoOutputKillsCharactersItem[];
+};
+
+export type PublicWrappedResponseDtoOutputPeopleCrewItem = {
+  name: string;
+  /** @nullable */
+  profession: string | null;
+  /** @nullable */
+  icon: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  loots: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+};
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputPeopleBestDuo = {
+  name: string;
+  /** @nullable */
+  profession: string | null;
+  /** @nullable */
+  icon: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  loots: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+export type PublicWrappedResponseDtoOutputPeople = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  distinct: number;
+  crew: PublicWrappedResponseDtoOutputPeopleCrewItem[];
+  /** @nullable */
+  bestDuo: PublicWrappedResponseDtoOutputPeopleBestDuo;
+};
+
+export type PublicWrappedResponseDtoOutputTitle = typeof PublicWrappedResponseDtoOutputTitle[keyof typeof PublicWrappedResponseDtoOutputTitle];
+
+
+export const PublicWrappedResponseDtoOutputTitle = {
+  uniqueCollector: 'uniqueCollector',
+  loneWolf: 'loneWolf',
+  almostLegend: 'almostLegend',
+  privateSponsor: 'privateSponsor',
+  afterMidnight: 'afterMidnight',
+  closedCircle: 'closedCircle',
+  sponsor: 'sponsor',
+  balanced: 'balanced',
+  legendVault: 'legendVault',
+  oneSitting: 'oneSitting',
+  resident: 'resident',
+  stickyFingers: 'stickyFingers',
+  inseparable: 'inseparable',
+  globetrotter: 'globetrotter',
+  witness: 'witness',
+  earlyBird: 'earlyBird',
+  punchingBag: 'punchingBag',
+  pvpTerror: 'pvpTerror',
+  untouchable: 'untouchable',
+  regular: 'regular',
+  unstoppable: 'unstoppable',
+  shieldWall: 'shieldWall',
+  nineLives: 'nineLives',
+  oneLegend: 'oneLegend',
+  weekendShift: 'weekendShift',
+  nightmare: 'nightmare',
+  favouriteTarget: 'favouriteTarget',
+  calendarChosen: 'calendarChosen',
+  drought: 'drought',
+  artillery: 'artillery',
+  mower: 'mower',
+  giantSlayer: 'giantSlayer',
+  nightShift: 'nightShift',
+  brawler: 'brawler',
+  attendance: 'attendance',
+  oneManArmy: 'oneManArmy',
+  marathon: 'marathon',
+  thirdDegree: 'thirdDegree',
+  bestiary: 'bestiary',
+  volunteer: 'volunteer',
+  strawFire: 'strawFire',
+  harvester: 'harvester',
+  heroicWardrobe: 'heroicWardrobe',
+  titanTerror: 'titanTerror',
+  secondJob: 'secondJob',
+  seasonalHunter: 'seasonalHunter',
+  noDayOff: 'noDayOff',
+  everybodyKnows: 'everybodyKnows',
+  noWitnesses: 'noWitnesses',
+  sisyphus: 'sisyphus',
+  colossusBane: 'colossusBane',
+  dayOfGlory: 'dayOfGlory',
+  heroShadow: 'heroShadow',
+  legendMagnet: 'legendMagnet',
+  passingThrough: 'passingThrough',
+  onHolidays: 'onHolidays',
+  slowLearner: 'slowLearner',
+  longFast: 'longFast',
+  troubleSeeker: 'troubleSeeker',
+  fullWardrobe: 'fullWardrobe',
+  unlucky: 'unlucky',
+  workhorse: 'workhorse',
+  partySoul: 'partySoul',
+  curiousOfWorld: 'curiousOfWorld',
+  likeClockwork: 'likeClockwork',
+  oneMoreRound: 'oneMoreRound',
+  everyParty: 'everyParty',
+  collector: 'collector',
+  wanderer: 'wanderer',
+} as const;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedResponseDtoOutputStyle = typeof PublicWrappedResponseDtoOutputStyle[keyof typeof PublicWrappedResponseDtoOutputStyle] | null;
+
+
+export const PublicWrappedResponseDtoOutputStyle = {
+  forge: 'forge',
+  card: 'card',
+  poster: 'poster',
+  item: 'item',
+  glass: 'glass',
+  casino: 'casino',
+  stars: 'stars',
+  circle: 'circle',
+} as const;
+
+export type PublicWrappedPvpDtoLegendaryBonusesItemBonus = typeof PublicWrappedPvpDtoLegendaryBonusesItemBonus[keyof typeof PublicWrappedPvpDtoLegendaryBonusesItemBonus];
+
+
+export const PublicWrappedPvpDtoLegendaryBonusesItemBonus = {
+  verycrit: 'verycrit',
+  curse: 'curse',
+  lastheal: 'lastheal',
+  holytouch: 'holytouch',
+  glare: 'glare',
+  cleanse: 'cleanse',
+  anguish: 'anguish',
+} as const;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedPvpDtoNemesis = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  losses: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedPvpDtoFavouriteVictim = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  wins: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PublicWrappedPvpDtoGiantSlain = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  levelGap: number;
+} | null;
+
+export type PublicWrappedPvpDtoLegendaryBonusesItem = {
+  bonus: PublicWrappedPvpDtoLegendaryBonusesItemBonus;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  count: number;
+};
+
+export interface PublicWrappedPvpDto {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  battles: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  wins: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  losses: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  longestWinStreak: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  damageDealt: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  criticalHits: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  evasions: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  blocks: number;
+  /** @nullable */
+  nemesis: PublicWrappedPvpDtoNemesis;
+  /** @nullable */
+  favouriteVictim: PublicWrappedPvpDtoFavouriteVictim;
+  /** @nullable */
+  giantSlain: PublicWrappedPvpDtoGiantSlain;
+  legendaryBonuses: PublicWrappedPvpDtoLegendaryBonusesItem[];
+}
+
+export type WrappedOnlineDtoWorldsItem = {
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  minutes: number;
+};
+
+export interface WrappedOnlineDto {
+  /**
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+     */
+  trackedSince: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  minutes: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  activeDays: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  longestDayStreak: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  longestSessionMinutes: number;
+  /** @nullable */
+  latestLogout: string | null;
+  /**
+     * @items.minimum 0
+     * @items.maximum 9007199254740991
+     */
+  minutesByHour: number[];
+  /**
+     * @items.minimum 0
+     * @items.maximum 9007199254740991
+     */
+  minutesByWeekday: number[];
+  worlds: WrappedOnlineDtoWorldsItem[];
+}
+
+export interface PublicWrappedResponseDtoOutput {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  year: number;
+  /** @nullable */
+  character: PublicWrappedResponseDtoOutputCharacter;
+  loots: PublicWrappedResponseDtoOutputLoots;
+  roster: PublicWrappedResponseDtoOutputRoster;
+  kills: PublicWrappedResponseDtoOutputKills;
+  people: PublicWrappedResponseDtoOutputPeople;
+  pvp: PublicWrappedPvpDto | null;
+  online: WrappedOnlineDto | null;
+  title: PublicWrappedResponseDtoOutputTitle;
+  /** @nullable */
+  style: PublicWrappedResponseDtoOutputStyle;
+}
+
 export interface RefreshStatsCardResponseDtoOutput {
   nextRefreshAt: string;
 }
@@ -9190,6 +10044,1318 @@ export type NullableLootItemResponseDtoOutput = {
   prof: NullableLootItemResponseDtoOutputProfItem[];
 } | null;
 
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputLootsBestDay = {
+  date: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  heroic: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputLootsBestMonth = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  month: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  heroic: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputLootsFirstLegend = {
+  itemName: string;
+  itemIcon: string;
+  /** @nullable */
+  npcName: string | null;
+  world: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
+} | null;
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputLootsLuckyNpc = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputLootsLuckyMap = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputLootsRarestLegendsItemNpcType = typeof GuildWrappedResponseDtoOutputLootsRarestLegendsItemNpcType[keyof typeof GuildWrappedResponseDtoOutputLootsRarestLegendsItemNpcType] | null;
+
+
+export const GuildWrappedResponseDtoOutputLootsRarestLegendsItemNpcType = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export type GuildWrappedResponseDtoOutputLootsRarestLegendsItem = {
+  itemName: string;
+  itemIcon: string;
+  /** @nullable */
+  npcName: string | null;
+  /** @nullable */
+  npcIcon: string | null;
+  /** @nullable */
+  npcType: GuildWrappedResponseDtoOutputLootsRarestLegendsItemNpcType;
+  world: string;
+  location: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  partySize: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  lootlogDrops: number;
+  /** @nullable */
+  ownerName: string | null;
+};
+
+export type GuildWrappedResponseDtoOutputLoots = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  total: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  unique: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  heroic: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+  /** @nullable */
+  bestDay: GuildWrappedResponseDtoOutputLootsBestDay;
+  /** @nullable */
+  bestMonth: GuildWrappedResponseDtoOutputLootsBestMonth;
+  /** @nullable */
+  firstLegend: GuildWrappedResponseDtoOutputLootsFirstLegend;
+  /** @nullable */
+  luckyNpc: GuildWrappedResponseDtoOutputLootsLuckyNpc;
+  /** @nullable */
+  luckyMap: GuildWrappedResponseDtoOutputLootsLuckyMap;
+  rarestLegends: GuildWrappedResponseDtoOutputLootsRarestLegendsItem[];
+};
+
+export type GuildWrappedResponseDtoOutputKillsByTypeItemType = typeof GuildWrappedResponseDtoOutputKillsByTypeItemType[keyof typeof GuildWrappedResponseDtoOutputKillsByTypeItemType];
+
+
+export const GuildWrappedResponseDtoOutputKillsByTypeItemType = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export type GuildWrappedResponseDtoOutputKillsByTypeItem = {
+  type: GuildWrappedResponseDtoOutputKillsByTypeItemType;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+};
+
+export type GuildWrappedResponseDtoOutputKillsMonthsItem = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  month: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+};
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputKillsRecordDay = {
+  date: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+} | null;
+
+export type GuildWrappedResponseDtoOutputKills = {
+  /**
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+     */
+  trackedSince: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  total: number;
+  byType: GuildWrappedResponseDtoOutputKillsByTypeItem[];
+  months: GuildWrappedResponseDtoOutputKillsMonthsItem[];
+  /** @nullable */
+  recordDay: GuildWrappedResponseDtoOutputKillsRecordDay;
+};
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputAwardsLuckiest = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputAwardsUnluckiest = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  missed: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  caught: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputAwardsHardestWorker = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputAwardsNightOwl = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputAwardsSocialite = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  teammates: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputAwardsBestDuo = {
+  names: string[];
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+export type GuildWrappedResponseDtoOutputAwards = {
+  /** @nullable */
+  luckiest: GuildWrappedResponseDtoOutputAwardsLuckiest;
+  /** @nullable */
+  unluckiest: GuildWrappedResponseDtoOutputAwardsUnluckiest;
+  /** @nullable */
+  hardestWorker: GuildWrappedResponseDtoOutputAwardsHardestWorker;
+  /** @nullable */
+  nightOwl: GuildWrappedResponseDtoOutputAwardsNightOwl;
+  /** @nullable */
+  socialite: GuildWrappedResponseDtoOutputAwardsSocialite;
+  /** @nullable */
+  bestDuo: GuildWrappedResponseDtoOutputAwardsBestDuo;
+};
+
+/**
+ * @nullable
+ */
+export type GuildWrappedResponseDtoOutputStanding = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  percentile: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  organizations: number;
+} | null;
+
+export interface GuildWrappedResponseDtoOutput {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  year: number;
+  loots: GuildWrappedResponseDtoOutputLoots;
+  kills: GuildWrappedResponseDtoOutputKills;
+  awards: GuildWrappedResponseDtoOutputAwards;
+  /** @nullable */
+  standing: GuildWrappedResponseDtoOutputStanding;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  computedAt: string;
+}
+
+export type WrappedTitlesResponseDtoOutputTitlesItemTitle = typeof WrappedTitlesResponseDtoOutputTitlesItemTitle[keyof typeof WrappedTitlesResponseDtoOutputTitlesItemTitle];
+
+
+export const WrappedTitlesResponseDtoOutputTitlesItemTitle = {
+  uniqueCollector: 'uniqueCollector',
+  loneWolf: 'loneWolf',
+  almostLegend: 'almostLegend',
+  privateSponsor: 'privateSponsor',
+  afterMidnight: 'afterMidnight',
+  closedCircle: 'closedCircle',
+  sponsor: 'sponsor',
+  balanced: 'balanced',
+  legendVault: 'legendVault',
+  oneSitting: 'oneSitting',
+  resident: 'resident',
+  stickyFingers: 'stickyFingers',
+  inseparable: 'inseparable',
+  globetrotter: 'globetrotter',
+  witness: 'witness',
+  earlyBird: 'earlyBird',
+  punchingBag: 'punchingBag',
+  pvpTerror: 'pvpTerror',
+  untouchable: 'untouchable',
+  regular: 'regular',
+  unstoppable: 'unstoppable',
+  shieldWall: 'shieldWall',
+  nineLives: 'nineLives',
+  oneLegend: 'oneLegend',
+  weekendShift: 'weekendShift',
+  nightmare: 'nightmare',
+  favouriteTarget: 'favouriteTarget',
+  calendarChosen: 'calendarChosen',
+  drought: 'drought',
+  artillery: 'artillery',
+  mower: 'mower',
+  giantSlayer: 'giantSlayer',
+  nightShift: 'nightShift',
+  brawler: 'brawler',
+  attendance: 'attendance',
+  oneManArmy: 'oneManArmy',
+  marathon: 'marathon',
+  thirdDegree: 'thirdDegree',
+  bestiary: 'bestiary',
+  volunteer: 'volunteer',
+  strawFire: 'strawFire',
+  harvester: 'harvester',
+  heroicWardrobe: 'heroicWardrobe',
+  titanTerror: 'titanTerror',
+  secondJob: 'secondJob',
+  seasonalHunter: 'seasonalHunter',
+  noDayOff: 'noDayOff',
+  everybodyKnows: 'everybodyKnows',
+  noWitnesses: 'noWitnesses',
+  sisyphus: 'sisyphus',
+  colossusBane: 'colossusBane',
+  dayOfGlory: 'dayOfGlory',
+  heroShadow: 'heroShadow',
+  legendMagnet: 'legendMagnet',
+  passingThrough: 'passingThrough',
+  onHolidays: 'onHolidays',
+  slowLearner: 'slowLearner',
+  longFast: 'longFast',
+  troubleSeeker: 'troubleSeeker',
+  fullWardrobe: 'fullWardrobe',
+  unlucky: 'unlucky',
+  workhorse: 'workhorse',
+  partySoul: 'partySoul',
+  curiousOfWorld: 'curiousOfWorld',
+  likeClockwork: 'likeClockwork',
+  oneMoreRound: 'oneMoreRound',
+  everyParty: 'everyParty',
+  collector: 'collector',
+  wanderer: 'wanderer',
+} as const;
+
+export type WrappedTitlesResponseDtoOutputTitlesItem = {
+  gameAccountId: string;
+  title: WrappedTitlesResponseDtoOutputTitlesItemTitle;
+};
+
+export interface WrappedTitlesResponseDtoOutput {
+  titles: WrappedTitlesResponseDtoOutputTitlesItem[];
+}
+
+export interface UserWrappedGameTitleResponseDtoOutput {
+  titleShownInGame: boolean;
+}
+
+export interface UserWrappedGameTitleRequestDto {
+  shown: boolean;
+}
+
+/**
+ * @nullable
+ */
+export type UserWrappedShareResponseDtoOutputStyle = typeof UserWrappedShareResponseDtoOutputStyle[keyof typeof UserWrappedShareResponseDtoOutputStyle] | null;
+
+
+export const UserWrappedShareResponseDtoOutputStyle = {
+  forge: 'forge',
+  card: 'card',
+  poster: 'poster',
+  item: 'item',
+  glass: 'glass',
+  casino: 'casino',
+  stars: 'stars',
+  circle: 'circle',
+} as const;
+
+export interface UserWrappedShareResponseDtoOutput {
+  /** @nullable */
+  style: UserWrappedShareResponseDtoOutputStyle;
+  /** @nullable */
+  shareToken: string | null;
+}
+
+export type UserWrappedShareRequestDtoStyle = typeof UserWrappedShareRequestDtoStyle[keyof typeof UserWrappedShareRequestDtoStyle];
+
+
+export const UserWrappedShareRequestDtoStyle = {
+  forge: 'forge',
+  card: 'card',
+  poster: 'poster',
+  item: 'item',
+  glass: 'glass',
+  casino: 'casino',
+  stars: 'stars',
+  circle: 'circle',
+} as const;
+
+export interface UserWrappedShareRequestDto {
+  style: UserWrappedShareRequestDtoStyle;
+}
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputCharacter = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+} | null;
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputLootsBestDay = {
+  date: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  heroic: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputLootsBestMonth = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  month: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  heroic: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputLootsLuckyWeekday = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  weekday: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputLootsLuckyHour = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  hour: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputLootsFirstLegend = {
+  itemName: string;
+  itemIcon: string;
+  /** @nullable */
+  npcName: string | null;
+  world: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
+} | null;
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputLootsLastLegend = {
+  itemName: string;
+  itemIcon: string;
+  /** @nullable */
+  npcName: string | null;
+  world: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
+} | null;
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputLootsRichestFight = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+  /** @nullable */
+  npcName: string | null;
+  /** @nullable */
+  npcIcon: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
+} | null;
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputLootsLongestDrought = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  days: number;
+  from: string;
+  to: string;
+} | null;
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputLootsLuckyNpc = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputLootsLuckyMap = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputLootsTopTaker = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputLootsRarestLegendsItemNpcType = typeof UserWrappedResponseDtoOutputLootsRarestLegendsItemNpcType[keyof typeof UserWrappedResponseDtoOutputLootsRarestLegendsItemNpcType] | null;
+
+
+export const UserWrappedResponseDtoOutputLootsRarestLegendsItemNpcType = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export type UserWrappedResponseDtoOutputLootsRarestLegendsItem = {
+  itemName: string;
+  itemIcon: string;
+  /** @nullable */
+  npcName: string | null;
+  /** @nullable */
+  npcIcon: string | null;
+  /** @nullable */
+  npcType: UserWrappedResponseDtoOutputLootsRarestLegendsItemNpcType;
+  world: string;
+  location: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  droppedAt: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  partySize: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  lootlogDrops: number;
+  /** @nullable */
+  character: string | null;
+};
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputLootsLegendRank = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  players: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  ahead: number;
+} | null;
+
+export type UserWrappedResponseDtoOutputLootsOrganizationLegendRankLeadersItem = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+};
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputLootsOrganizationLegendRank = {
+  organization: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  members: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  place: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+  leaders: UserWrappedResponseDtoOutputLootsOrganizationLegendRankLeadersItem[];
+} | null;
+
+export type UserWrappedResponseDtoOutputLoots = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  total: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  unique: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  heroic: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+  /** @nullable */
+  bestDay: UserWrappedResponseDtoOutputLootsBestDay;
+  /** @nullable */
+  bestMonth: UserWrappedResponseDtoOutputLootsBestMonth;
+  /** @nullable */
+  luckyWeekday: UserWrappedResponseDtoOutputLootsLuckyWeekday;
+  /** @nullable */
+  luckyHour: UserWrappedResponseDtoOutputLootsLuckyHour;
+  /** @nullable */
+  firstLegend: UserWrappedResponseDtoOutputLootsFirstLegend;
+  /** @nullable */
+  lastLegend: UserWrappedResponseDtoOutputLootsLastLegend;
+  /** @nullable */
+  richestFight: UserWrappedResponseDtoOutputLootsRichestFight;
+  /** @nullable */
+  longestDrought: UserWrappedResponseDtoOutputLootsLongestDrought;
+  /** @nullable */
+  luckyNpc: UserWrappedResponseDtoOutputLootsLuckyNpc;
+  /** @nullable */
+  luckyMap: UserWrappedResponseDtoOutputLootsLuckyMap;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legendsCaught: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legendsToOthers: number;
+  /** @nullable */
+  topTaker: UserWrappedResponseDtoOutputLootsTopTaker;
+  rarestLegends: UserWrappedResponseDtoOutputLootsRarestLegendsItem[];
+  /** @nullable */
+  legendRank: UserWrappedResponseDtoOutputLootsLegendRank;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  lootlogLegends: number;
+  /** @nullable */
+  organizationLegendRank: UserWrappedResponseDtoOutputLootsOrganizationLegendRank;
+};
+
+export type UserWrappedResponseDtoOutputRosterCharactersItem = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  loots: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legendsCaught: number;
+};
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputRosterForgotten = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  loots: number;
+} | null;
+
+export type UserWrappedResponseDtoOutputRosterWorldsItem = {
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  loots: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+};
+
+export type UserWrappedResponseDtoOutputRoster = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  characterCount: number;
+  characters: UserWrappedResponseDtoOutputRosterCharactersItem[];
+  /** @nullable */
+  forgotten: UserWrappedResponseDtoOutputRosterForgotten;
+  worlds: UserWrappedResponseDtoOutputRosterWorldsItem[];
+};
+
+export type UserWrappedResponseDtoOutputKillsByTypeItemType = typeof UserWrappedResponseDtoOutputKillsByTypeItemType[keyof typeof UserWrappedResponseDtoOutputKillsByTypeItemType];
+
+
+export const UserWrappedResponseDtoOutputKillsByTypeItemType = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export type UserWrappedResponseDtoOutputKillsByTypeItem = {
+  type: UserWrappedResponseDtoOutputKillsByTypeItemType;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+};
+
+export type UserWrappedResponseDtoOutputKillsMonthsItem = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  month: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+};
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputKillsRecordDay = {
+  date: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputKillsRecordHour = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  start: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputKillsUnluckiestNpc = {
+  name: string;
+  /** @nullable */
+  icon: string | null;
+  world: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  lootlogLegends: number;
+} | null;
+
+export type UserWrappedResponseDtoOutputKillsTopNpcsItemType = typeof UserWrappedResponseDtoOutputKillsTopNpcsItemType[keyof typeof UserWrappedResponseDtoOutputKillsTopNpcsItemType];
+
+
+export const UserWrappedResponseDtoOutputKillsTopNpcsItemType = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export type UserWrappedResponseDtoOutputKillsTopNpcsItem = {
+  world: string;
+  name: string;
+  type: UserWrappedResponseDtoOutputKillsTopNpcsItemType;
+  /** @nullable */
+  icon: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+};
+
+export type UserWrappedResponseDtoOutputKillsCharactersItem = {
+  world: string;
+  characterId: string;
+  /** @nullable */
+  name: string | null;
+  /** @nullable */
+  icon: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+};
+
+export type UserWrappedResponseDtoOutputKills = {
+  /**
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+     */
+  trackedSince: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  total: number;
+  byType: UserWrappedResponseDtoOutputKillsByTypeItem[];
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  distinctNpcs: number;
+  months: UserWrappedResponseDtoOutputKillsMonthsItem[];
+  /** @nullable */
+  recordDay: UserWrappedResponseDtoOutputKillsRecordDay;
+  /** @nullable */
+  recordHour: UserWrappedResponseDtoOutputKillsRecordHour;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  longestMarathonHours: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  longestDayStreak: number;
+  /** @nullable */
+  unluckiestNpc: UserWrappedResponseDtoOutputKillsUnluckiestNpc;
+  topNpcs: UserWrappedResponseDtoOutputKillsTopNpcsItem[];
+  characters: UserWrappedResponseDtoOutputKillsCharactersItem[];
+};
+
+export type UserWrappedResponseDtoOutputPeopleCrewItem = {
+  name: string;
+  /** @nullable */
+  profession: string | null;
+  /** @nullable */
+  icon: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  loots: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+};
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputPeopleBestDuo = {
+  name: string;
+  /** @nullable */
+  profession: string | null;
+  /** @nullable */
+  icon: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  loots: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  legends: number;
+} | null;
+
+export type UserWrappedResponseDtoOutputPeople = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  distinct: number;
+  crew: UserWrappedResponseDtoOutputPeopleCrewItem[];
+  /** @nullable */
+  bestDuo: UserWrappedResponseDtoOutputPeopleBestDuo;
+};
+
+/**
+ * @nullable
+ */
+export type UserWrappedResponseDtoOutputStyle = typeof UserWrappedResponseDtoOutputStyle[keyof typeof UserWrappedResponseDtoOutputStyle] | null;
+
+
+export const UserWrappedResponseDtoOutputStyle = {
+  forge: 'forge',
+  card: 'card',
+  poster: 'poster',
+  item: 'item',
+  glass: 'glass',
+  casino: 'casino',
+  stars: 'stars',
+  circle: 'circle',
+} as const;
+
+export type UserWrappedResponseDtoOutputTitle = typeof UserWrappedResponseDtoOutputTitle[keyof typeof UserWrappedResponseDtoOutputTitle];
+
+
+export const UserWrappedResponseDtoOutputTitle = {
+  uniqueCollector: 'uniqueCollector',
+  loneWolf: 'loneWolf',
+  almostLegend: 'almostLegend',
+  privateSponsor: 'privateSponsor',
+  afterMidnight: 'afterMidnight',
+  closedCircle: 'closedCircle',
+  sponsor: 'sponsor',
+  balanced: 'balanced',
+  legendVault: 'legendVault',
+  oneSitting: 'oneSitting',
+  resident: 'resident',
+  stickyFingers: 'stickyFingers',
+  inseparable: 'inseparable',
+  globetrotter: 'globetrotter',
+  witness: 'witness',
+  earlyBird: 'earlyBird',
+  punchingBag: 'punchingBag',
+  pvpTerror: 'pvpTerror',
+  untouchable: 'untouchable',
+  regular: 'regular',
+  unstoppable: 'unstoppable',
+  shieldWall: 'shieldWall',
+  nineLives: 'nineLives',
+  oneLegend: 'oneLegend',
+  weekendShift: 'weekendShift',
+  nightmare: 'nightmare',
+  favouriteTarget: 'favouriteTarget',
+  calendarChosen: 'calendarChosen',
+  drought: 'drought',
+  artillery: 'artillery',
+  mower: 'mower',
+  giantSlayer: 'giantSlayer',
+  nightShift: 'nightShift',
+  brawler: 'brawler',
+  attendance: 'attendance',
+  oneManArmy: 'oneManArmy',
+  marathon: 'marathon',
+  thirdDegree: 'thirdDegree',
+  bestiary: 'bestiary',
+  volunteer: 'volunteer',
+  strawFire: 'strawFire',
+  harvester: 'harvester',
+  heroicWardrobe: 'heroicWardrobe',
+  titanTerror: 'titanTerror',
+  secondJob: 'secondJob',
+  seasonalHunter: 'seasonalHunter',
+  noDayOff: 'noDayOff',
+  everybodyKnows: 'everybodyKnows',
+  noWitnesses: 'noWitnesses',
+  sisyphus: 'sisyphus',
+  colossusBane: 'colossusBane',
+  dayOfGlory: 'dayOfGlory',
+  heroShadow: 'heroShadow',
+  legendMagnet: 'legendMagnet',
+  passingThrough: 'passingThrough',
+  onHolidays: 'onHolidays',
+  slowLearner: 'slowLearner',
+  longFast: 'longFast',
+  troubleSeeker: 'troubleSeeker',
+  fullWardrobe: 'fullWardrobe',
+  unlucky: 'unlucky',
+  workhorse: 'workhorse',
+  partySoul: 'partySoul',
+  curiousOfWorld: 'curiousOfWorld',
+  likeClockwork: 'likeClockwork',
+  oneMoreRound: 'oneMoreRound',
+  everyParty: 'everyParty',
+  collector: 'collector',
+  wanderer: 'wanderer',
+} as const;
+
+export type WrappedPvpDtoLegendaryBonusesItemBonus = typeof WrappedPvpDtoLegendaryBonusesItemBonus[keyof typeof WrappedPvpDtoLegendaryBonusesItemBonus];
+
+
+export const WrappedPvpDtoLegendaryBonusesItemBonus = {
+  verycrit: 'verycrit',
+  curse: 'curse',
+  lastheal: 'lastheal',
+  holytouch: 'holytouch',
+  glare: 'glare',
+  cleanse: 'cleanse',
+  anguish: 'anguish',
+} as const;
+
+/**
+ * @nullable
+ */
+export type WrappedPvpDtoNemesis = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  losses: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type WrappedPvpDtoFavouriteVictim = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  wins: number;
+} | null;
+
+/**
+ * @nullable
+ */
+export type WrappedPvpDtoGiantSlain = {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  levelGap: number;
+} | null;
+
+export type WrappedPvpDtoLegendaryBonusesItem = {
+  bonus: WrappedPvpDtoLegendaryBonusesItemBonus;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  count: number;
+};
+
+export interface WrappedPvpDto {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  battles: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  wins: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  losses: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  longestWinStreak: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  damageDealt: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  criticalHits: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  evasions: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  blocks: number;
+  /** @nullable */
+  nemesis: WrappedPvpDtoNemesis;
+  /** @nullable */
+  favouriteVictim: WrappedPvpDtoFavouriteVictim;
+  /** @nullable */
+  giantSlain: WrappedPvpDtoGiantSlain;
+  legendaryBonuses: WrappedPvpDtoLegendaryBonusesItem[];
+}
+
+export interface UserWrappedResponseDtoOutput {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  year: number;
+  /** @nullable */
+  character: UserWrappedResponseDtoOutputCharacter;
+  loots: UserWrappedResponseDtoOutputLoots;
+  roster: UserWrappedResponseDtoOutputRoster;
+  kills: UserWrappedResponseDtoOutputKills;
+  people: UserWrappedResponseDtoOutputPeople;
+  pvp: WrappedPvpDto | null;
+  online: WrappedOnlineDto | null;
+  /** @nullable */
+  style: UserWrappedResponseDtoOutputStyle;
+  /** @nullable */
+  shareToken: string | null;
+  title: UserWrappedResponseDtoOutputTitle;
+  titleShownInGame: boolean;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  computedAt: string;
+}
+
 export type UserLootStatsResponseDtoOutputOverview = {
   totalLoots: number;
   totalItems: number;
@@ -11574,6 +13740,18 @@ export interface GameClientBootstrapResponseDtoOutput {
   characterAuras: GameClientBootstrapResponseDtoOutputCharacterAuras;
 }
 
+export type UserFeaturesResponseDtoFeaturesItem = typeof UserFeaturesResponseDtoFeaturesItem[keyof typeof UserFeaturesResponseDtoFeaturesItem];
+
+
+export const UserFeaturesResponseDtoFeaturesItem = {
+  wrapped: 'wrapped',
+  wrappedTitles: 'wrappedTitles',
+} as const;
+
+export interface UserFeaturesResponseDto {
+  features: UserFeaturesResponseDtoFeaturesItem[];
+}
+
 export type UserPreferencesResponseDtoOutputChatAppearanceNpcLayout = typeof UserPreferencesResponseDtoOutputChatAppearanceNpcLayout[keyof typeof UserPreferencesResponseDtoOutputChatAppearanceNpcLayout];
 
 
@@ -12773,6 +14951,22 @@ export const LootsControllerGetUserLootStatsDays = {
   NUMBER_365: '365',
 } as const;
 
+export type LootsControllerGetUserWrappedPathParameters = {
+ year: number,
+ }
+export type LootsControllerShareUserWrappedPathParameters = {
+ year: number,
+ }
+export type LootsControllerUnshareUserWrappedPathParameters = {
+ year: number,
+ }
+export type LootsControllerShowUserWrappedTitlePathParameters = {
+ year: number,
+ }
+export type LootsControllerGetGuildWrappedPathParameters = {
+ guildId: string,
+    year: number,
+ }
 export type LootsControllerResolveLootItemByHidPathParameters = {
  guildId: string,
  }
@@ -13734,6 +15928,12 @@ export type AuthenticatedGuildStatsCardControllerRefreshStatsCardPathParameters 
 export type PublicGuildStatsCardControllerGetStatsCardPathParameters = {
  guildId: string,
  }
+export type PublicWrappedControllerGetSharedWrappedPathParameters = {
+ token: string,
+ }
+export type PublicWrappedControllerGetSharedWrappedCardPathParameters = {
+ token: string,
+ }
 export type DocsControllerGetDocumentsPathParameters = {
  guildId: string,
  }
@@ -14446,6 +16646,150 @@ export const useGetUsersControllerGetUserLimitsQueryData = () => {
   const queryClient = useQueryClient();
   return () =>
     queryClient.getQueryData<Awaited<ReturnType<typeof usersControllerGetUserLimits>>>(getUsersControllerGetUserLimitsQueryKey());
+}
+
+
+
+export const getUsersControllerGetUserFeaturesUrl = () => {
+
+
+
+
+  return `/users/@me/features`
+}
+
+/**
+ * Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+ * @summary Get the features available to the user
+ */
+export const usersControllerGetUserFeatures = async ( options?: Parameters<typeof mainFetch>[1]): Promise<UserFeaturesResponseDto> => {
+
+  return mainFetch<UserFeaturesResponseDto>(getUsersControllerGetUserFeaturesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getUsersControllerGetUserFeaturesQueryKey = () => {
+    return [
+    `/users/@me/features`
+    ] as const;
+    }
+
+
+export const getUsersControllerGetUserFeaturesQueryOptions = <TData = Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getUsersControllerGetUserFeaturesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>> = ({ signal }) => usersControllerGetUserFeatures({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type UsersControllerGetUserFeaturesQueryResult = NonNullable<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>>
+export type UsersControllerGetUserFeaturesQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+
+
+export function useUsersControllerGetUserFeatures<TData = Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof usersControllerGetUserFeatures>>,
+          TError,
+          Awaited<ReturnType<typeof usersControllerGetUserFeatures>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUsersControllerGetUserFeatures<TData = Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof usersControllerGetUserFeatures>>,
+          TError,
+          Awaited<ReturnType<typeof usersControllerGetUserFeatures>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUsersControllerGetUserFeatures<TData = Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the features available to the user
+ */
+
+export function useUsersControllerGetUserFeatures<TData = Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getUsersControllerGetUserFeaturesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Get the features available to the user
+ */
+export const prefetchUsersControllerGetUserFeaturesQuery = async <TData = Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getUsersControllerGetUserFeaturesQueryOptions(options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useUsersControllerGetUserFeatures} query
+ */
+export const invalidateUsersControllerGetUserFeatures = async (
+ queryClient: QueryClient,  options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getUsersControllerGetUserFeaturesQueryKey() }, options);
+
+  return queryClient;
+}
+
+/**
+ * @summary Get the features available to the user
+ */
+export const useSetUsersControllerGetUserFeaturesQueryData = () => {
+  const queryClient = useQueryClient();
+  return (updater: Awaited<ReturnType<typeof usersControllerGetUserFeatures>> | undefined | ((old: Awaited<ReturnType<typeof usersControllerGetUserFeatures>> | undefined) => Awaited<ReturnType<typeof usersControllerGetUserFeatures>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>>({ exact: $exactMatch, queryKey: getUsersControllerGetUserFeaturesQueryKey() }, updater);
+  };
+}
+
+/**
+ * @summary Get the features available to the user
+ */
+export const useGetUsersControllerGetUserFeaturesQueryData = () => {
+  const queryClient = useQueryClient();
+  return () =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof usersControllerGetUserFeatures>>>(getUsersControllerGetUserFeaturesQueryKey());
 }
 
 
@@ -20889,6 +23233,693 @@ export const useGetLootsControllerGetUserLootStatsQueryData = () => {
   const queryClient = useQueryClient();
   return (params?: LootsControllerGetUserLootStatsParams,) =>
     queryClient.getQueryData<Awaited<ReturnType<typeof lootsControllerGetUserLootStats>>>(getLootsControllerGetUserLootStatsQueryKey(params));
+}
+
+
+
+export const getLootsControllerGetUserWrappedUrl = ({ year }: LootsControllerGetUserWrappedPathParameters,) => {
+
+
+
+
+  return `/users/@me/wrapped/${year}`
+}
+
+/**
+ * Loots, kills, teammates, PvP and online time of the authenticated user for one calendar year in Europe/Warsaw. The result is stored: it is recomputed at most once a day while the year lasts and stays fixed once computed after the year ended. pvp and online are null when the user has none or their service did not answer. Loots are those of fights that a character registered by the user took part in, each counted once however many Organizations recorded it, limited to loots their Organizations let them read. legends leave out blessings, upgrades and consumables. legendsCaught and legendsToOthers follow the loot share; a legend without a known receiver counts in neither. Kills cover the tracked NPC types since kill history began, so trackedSince may be later than the start of the year. Teammates are other accounts met in those loots. Days, months, weekdays and hours are local to Europe/Warsaw.
+ * @summary Get the personal year in review
+ */
+export const lootsControllerGetUserWrapped = async ({ year }: LootsControllerGetUserWrappedPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<UserWrappedResponseDtoOutput> => {
+
+  return mainFetch<UserWrappedResponseDtoOutput>(getLootsControllerGetUserWrappedUrl({ year }),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getLootsControllerGetUserWrappedQueryKey = ({ year }: LootsControllerGetUserWrappedPathParameters,) => {
+    return [
+    `/users/@me/wrapped/${year}`
+    ] as const;
+    }
+
+
+export const getLootsControllerGetUserWrappedQueryOptions = <TData = Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ year }: LootsControllerGetUserWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getLootsControllerGetUserWrappedQueryKey({ year });
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>> = ({ signal }) => lootsControllerGetUserWrapped({ year }, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: year !== null && year !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type LootsControllerGetUserWrappedQueryResult = NonNullable<Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>>
+export type LootsControllerGetUserWrappedQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+
+
+export function useLootsControllerGetUserWrapped<TData = Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: LootsControllerGetUserWrappedPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>,
+          TError,
+          Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useLootsControllerGetUserWrapped<TData = Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: LootsControllerGetUserWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>,
+          TError,
+          Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useLootsControllerGetUserWrapped<TData = Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: LootsControllerGetUserWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the personal year in review
+ */
+
+export function useLootsControllerGetUserWrapped<TData = Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ { year }: LootsControllerGetUserWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getLootsControllerGetUserWrappedQueryOptions({ year },options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Get the personal year in review
+ */
+export const prefetchLootsControllerGetUserWrappedQuery = async <TData = Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient, { year }: LootsControllerGetUserWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getLootsControllerGetUserWrappedQueryOptions({ year },options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useLootsControllerGetUserWrapped} query
+ */
+export const invalidateLootsControllerGetUserWrapped = async (
+ queryClient: QueryClient, { year }: LootsControllerGetUserWrappedPathParameters, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getLootsControllerGetUserWrappedQueryKey({ year }) }, options);
+
+  return queryClient;
+}
+
+/**
+ * @summary Get the personal year in review
+ */
+export const useSetLootsControllerGetUserWrappedQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ year }: LootsControllerGetUserWrappedPathParameters,updater: Awaited<ReturnType<typeof lootsControllerGetUserWrapped>> | undefined | ((old: Awaited<ReturnType<typeof lootsControllerGetUserWrapped>> | undefined) => Awaited<ReturnType<typeof lootsControllerGetUserWrapped>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>>({ exact: $exactMatch, queryKey: getLootsControllerGetUserWrappedQueryKey({ year }) }, updater);
+  };
+}
+
+/**
+ * @summary Get the personal year in review
+ */
+export const useGetLootsControllerGetUserWrappedQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ year }: LootsControllerGetUserWrappedPathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof lootsControllerGetUserWrapped>>>(getLootsControllerGetUserWrappedQueryKey({ year }));
+}
+
+
+
+export const getLootsControllerShareUserWrappedUrl = ({ year }: LootsControllerShareUserWrappedPathParameters,) => {
+
+
+
+
+  return `/users/@me/wrapped/${year}/share`
+}
+
+/**
+ * Saves the chosen style and returns the share token. The token stays the same on repeated calls; anyone holding it can read the year in review.
+ * @summary Share the personal year in review
+ */
+export const lootsControllerShareUserWrapped = async ({ year }: LootsControllerShareUserWrappedPathParameters,
+    userWrappedShareRequestDto: UserWrappedShareRequestDto, options?: Parameters<typeof mainFetch>[1]): Promise<UserWrappedShareResponseDtoOutput> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return mainFetch<UserWrappedShareResponseDtoOutput>(getLootsControllerShareUserWrappedUrl({ year }),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(userWrappedShareRequestDto)
+  }
+);}
+
+
+
+
+
+export const getLootsControllerShareUserWrappedMutationKey = () => ['lootsControllerShareUserWrapped'] as const;
+
+export const getLootsControllerShareUserWrappedMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lootsControllerShareUserWrapped>>, TError,LootsControllerShareUserWrappedMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof lootsControllerShareUserWrapped>>, TError,LootsControllerShareUserWrappedMutationVariables, TContext> => {
+
+const mutationKey = getLootsControllerShareUserWrappedMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof lootsControllerShareUserWrapped>>, LootsControllerShareUserWrappedMutationVariables> = (props) => {
+          const {pathParams,data} = props ?? {};
+
+          return  lootsControllerShareUserWrapped(pathParams,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LootsControllerShareUserWrappedMutationResult = NonNullable<Awaited<ReturnType<typeof lootsControllerShareUserWrapped>>>
+    export type LootsControllerShareUserWrappedMutationBody = BodyType<UserWrappedShareRequestDto>
+    export type LootsControllerShareUserWrappedMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type LootsControllerShareUserWrappedMutationVariables = {pathParams: LootsControllerShareUserWrappedPathParameters;data: BodyType<UserWrappedShareRequestDto>}
+
+    /**
+ * @summary Share the personal year in review
+ */
+export const useLootsControllerShareUserWrapped = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lootsControllerShareUserWrapped>>, TError,LootsControllerShareUserWrappedMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof lootsControllerShareUserWrapped>>,
+        TError,
+        LootsControllerShareUserWrappedMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLootsControllerShareUserWrappedMutationOptions(options), queryClient);
+    }
+
+export const getLootsControllerUnshareUserWrappedUrl = ({ year }: LootsControllerUnshareUserWrappedPathParameters,) => {
+
+
+
+
+  return `/users/@me/wrapped/${year}/share`
+}
+
+/**
+ * Revokes the share token. A later share issues a new one.
+ * @summary Stop sharing the personal year in review
+ */
+export const lootsControllerUnshareUserWrapped = async ({ year }: LootsControllerUnshareUserWrappedPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<UserWrappedShareResponseDtoOutput> => {
+
+  return mainFetch<UserWrappedShareResponseDtoOutput>(getLootsControllerUnshareUserWrappedUrl({ year }),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getLootsControllerUnshareUserWrappedMutationKey = () => ['lootsControllerUnshareUserWrapped'] as const;
+
+export const getLootsControllerUnshareUserWrappedMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lootsControllerUnshareUserWrapped>>, TError,LootsControllerUnshareUserWrappedMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof lootsControllerUnshareUserWrapped>>, TError,LootsControllerUnshareUserWrappedMutationVariables, TContext> => {
+
+const mutationKey = getLootsControllerUnshareUserWrappedMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof lootsControllerUnshareUserWrapped>>, LootsControllerUnshareUserWrappedMutationVariables> = (props) => {
+          const {pathParams} = props ?? {};
+
+          return  lootsControllerUnshareUserWrapped(pathParams,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LootsControllerUnshareUserWrappedMutationResult = NonNullable<Awaited<ReturnType<typeof lootsControllerUnshareUserWrapped>>>
+
+    export type LootsControllerUnshareUserWrappedMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type LootsControllerUnshareUserWrappedMutationVariables = {pathParams: LootsControllerUnshareUserWrappedPathParameters}
+
+    /**
+ * @summary Stop sharing the personal year in review
+ */
+export const useLootsControllerUnshareUserWrapped = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lootsControllerUnshareUserWrapped>>, TError,LootsControllerUnshareUserWrappedMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof lootsControllerUnshareUserWrapped>>,
+        TError,
+        LootsControllerUnshareUserWrappedMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLootsControllerUnshareUserWrappedMutationOptions(options), queryClient);
+    }
+
+export const getLootsControllerShowUserWrappedTitleUrl = ({ year }: LootsControllerShowUserWrappedTitlePathParameters,) => {
+
+
+
+
+  return `/users/@me/wrapped/${year}/game-title`
+}
+
+/**
+ * Chooses whether other Lootlog users see the title of the year of the authenticated user on the characters of Margonem accounts the user proved to play. Hidden until the user turns it on.
+ * @summary Show or hide the title of the year in the game
+ */
+export const lootsControllerShowUserWrappedTitle = async ({ year }: LootsControllerShowUserWrappedTitlePathParameters,
+    userWrappedGameTitleRequestDto: UserWrappedGameTitleRequestDto, options?: Parameters<typeof mainFetch>[1]): Promise<UserWrappedGameTitleResponseDtoOutput> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return mainFetch<UserWrappedGameTitleResponseDtoOutput>(getLootsControllerShowUserWrappedTitleUrl({ year }),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(userWrappedGameTitleRequestDto)
+  }
+);}
+
+
+
+
+
+export const getLootsControllerShowUserWrappedTitleMutationKey = () => ['lootsControllerShowUserWrappedTitle'] as const;
+
+export const getLootsControllerShowUserWrappedTitleMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lootsControllerShowUserWrappedTitle>>, TError,LootsControllerShowUserWrappedTitleMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof lootsControllerShowUserWrappedTitle>>, TError,LootsControllerShowUserWrappedTitleMutationVariables, TContext> => {
+
+const mutationKey = getLootsControllerShowUserWrappedTitleMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof lootsControllerShowUserWrappedTitle>>, LootsControllerShowUserWrappedTitleMutationVariables> = (props) => {
+          const {pathParams,data} = props ?? {};
+
+          return  lootsControllerShowUserWrappedTitle(pathParams,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LootsControllerShowUserWrappedTitleMutationResult = NonNullable<Awaited<ReturnType<typeof lootsControllerShowUserWrappedTitle>>>
+    export type LootsControllerShowUserWrappedTitleMutationBody = BodyType<UserWrappedGameTitleRequestDto>
+    export type LootsControllerShowUserWrappedTitleMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type LootsControllerShowUserWrappedTitleMutationVariables = {pathParams: LootsControllerShowUserWrappedTitlePathParameters;data: BodyType<UserWrappedGameTitleRequestDto>}
+
+    /**
+ * @summary Show or hide the title of the year in the game
+ */
+export const useLootsControllerShowUserWrappedTitle = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lootsControllerShowUserWrappedTitle>>, TError,LootsControllerShowUserWrappedTitleMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof lootsControllerShowUserWrappedTitle>>,
+        TError,
+        LootsControllerShowUserWrappedTitleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLootsControllerShowUserWrappedTitleMutationOptions(options), queryClient);
+    }
+
+export const getLootsControllerGetWrappedTitlesUrl = () => {
+
+
+
+
+  return `/wrapped-titles`
+}
+
+/**
+ * List every Margonem account whose latest proven player chose to show a title of the year, with that title, for any signed-in user; the list names no Lootlog user and is empty while the feature is switched off
+ * @summary Get the titles of the year shown in the game
+ */
+export const lootsControllerGetWrappedTitles = async ( options?: Parameters<typeof mainFetch>[1]): Promise<WrappedTitlesResponseDtoOutput> => {
+
+  return mainFetch<WrappedTitlesResponseDtoOutput>(getLootsControllerGetWrappedTitlesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getLootsControllerGetWrappedTitlesQueryKey = () => {
+    return [
+    `/wrapped-titles`
+    ] as const;
+    }
+
+
+export const getLootsControllerGetWrappedTitlesQueryOptions = <TData = Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getLootsControllerGetWrappedTitlesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>> = ({ signal }) => lootsControllerGetWrappedTitles({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type LootsControllerGetWrappedTitlesQueryResult = NonNullable<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>>
+export type LootsControllerGetWrappedTitlesQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+
+
+export function useLootsControllerGetWrappedTitles<TData = Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>,
+          TError,
+          Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useLootsControllerGetWrappedTitles<TData = Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>,
+          TError,
+          Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useLootsControllerGetWrappedTitles<TData = Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the titles of the year shown in the game
+ */
+
+export function useLootsControllerGetWrappedTitles<TData = Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getLootsControllerGetWrappedTitlesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Get the titles of the year shown in the game
+ */
+export const prefetchLootsControllerGetWrappedTitlesQuery = async <TData = Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getLootsControllerGetWrappedTitlesQueryOptions(options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useLootsControllerGetWrappedTitles} query
+ */
+export const invalidateLootsControllerGetWrappedTitles = async (
+ queryClient: QueryClient,  options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getLootsControllerGetWrappedTitlesQueryKey() }, options);
+
+  return queryClient;
+}
+
+/**
+ * @summary Get the titles of the year shown in the game
+ */
+export const useSetLootsControllerGetWrappedTitlesQueryData = () => {
+  const queryClient = useQueryClient();
+  return (updater: Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>> | undefined | ((old: Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>> | undefined) => Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>>({ exact: $exactMatch, queryKey: getLootsControllerGetWrappedTitlesQueryKey() }, updater);
+  };
+}
+
+/**
+ * @summary Get the titles of the year shown in the game
+ */
+export const useGetLootsControllerGetWrappedTitlesQueryData = () => {
+  const queryClient = useQueryClient();
+  return () =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof lootsControllerGetWrappedTitles>>>(getLootsControllerGetWrappedTitlesQueryKey());
+}
+
+
+
+export const getLootsControllerGetGuildWrappedUrl = ({ guildId, year }: LootsControllerGetGuildWrappedPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/wrapped/${year}`
+}
+
+/**
+ * Loots, kills and awards of one Organization for a calendar year in Europe/Warsaw, limited to the loots and kills the caller's roles may read; the result is stored per visibility and recomputed at most once a day while the year lasts. luckiest caught the most legends by loot share; unluckiest has the lowest share of caught legends among those who watched at least ten go to someone else. socialite met the most different accounts in loots with a heroic or legendary item. hardestWorker and nightOwl (22:00 to 05:00) are Members by kills; the other awards name characters. standing ranks the Organization by its loots among all Organizations and names none of them; it is null when fewer than ten have loots or the caller cannot read every loot of the Organization.
+ * @summary Get the Organization year in review
+ */
+export const lootsControllerGetGuildWrapped = async ({ guildId, year }: LootsControllerGetGuildWrappedPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildWrappedResponseDtoOutput> => {
+
+  return mainFetch<GuildWrappedResponseDtoOutput>(getLootsControllerGetGuildWrappedUrl({ guildId, year }),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getLootsControllerGetGuildWrappedQueryKey = ({ guildId, year }: LootsControllerGetGuildWrappedPathParameters,) => {
+    return [
+    `/guilds/${guildId}/wrapped/${year}`
+    ] as const;
+    }
+
+
+export const getLootsControllerGetGuildWrappedQueryOptions = <TData = Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ guildId, year }: LootsControllerGetGuildWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getLootsControllerGetGuildWrappedQueryKey({ guildId, year });
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>> = ({ signal }) => lootsControllerGetGuildWrapped({ guildId, year }, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && year !== null && year !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type LootsControllerGetGuildWrappedQueryResult = NonNullable<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>>
+export type LootsControllerGetGuildWrappedQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+
+
+export function useLootsControllerGetGuildWrapped<TData = Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: LootsControllerGetGuildWrappedPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>,
+          TError,
+          Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useLootsControllerGetGuildWrapped<TData = Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: LootsControllerGetGuildWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>,
+          TError,
+          Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useLootsControllerGetGuildWrapped<TData = Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: LootsControllerGetGuildWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the Organization year in review
+ */
+
+export function useLootsControllerGetGuildWrapped<TData = Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ { guildId, year }: LootsControllerGetGuildWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getLootsControllerGetGuildWrappedQueryOptions({ guildId, year },options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Get the Organization year in review
+ */
+export const prefetchLootsControllerGetGuildWrappedQuery = async <TData = Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient, { guildId, year }: LootsControllerGetGuildWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getLootsControllerGetGuildWrappedQueryOptions({ guildId, year },options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useLootsControllerGetGuildWrapped} query
+ */
+export const invalidateLootsControllerGetGuildWrapped = async (
+ queryClient: QueryClient, { guildId, year }: LootsControllerGetGuildWrappedPathParameters, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getLootsControllerGetGuildWrappedQueryKey({ guildId, year }) }, options);
+
+  return queryClient;
+}
+
+/**
+ * @summary Get the Organization year in review
+ */
+export const useSetLootsControllerGetGuildWrappedQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId, year }: LootsControllerGetGuildWrappedPathParameters,updater: Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>> | undefined | ((old: Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>> | undefined) => Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>>({ exact: $exactMatch, queryKey: getLootsControllerGetGuildWrappedQueryKey({ guildId, year }) }, updater);
+  };
+}
+
+/**
+ * @summary Get the Organization year in review
+ */
+export const useGetLootsControllerGetGuildWrappedQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId, year }: LootsControllerGetGuildWrappedPathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof lootsControllerGetGuildWrapped>>>(getLootsControllerGetGuildWrappedQueryKey({ guildId, year }));
 }
 
 
@@ -36899,6 +39930,294 @@ export const useGetPublicGuildStatsCardControllerGetStatsCardQueryData = () => {
   const queryClient = useQueryClient();
   return ({ guildId }: PublicGuildStatsCardControllerGetStatsCardPathParameters,) =>
     queryClient.getQueryData<Awaited<ReturnType<typeof publicGuildStatsCardControllerGetStatsCard>>>(getPublicGuildStatsCardControllerGetStatsCardQueryKey({ guildId }));
+}
+
+
+
+export const getPublicWrappedControllerGetSharedWrappedUrl = ({ token }: PublicWrappedControllerGetSharedWrappedPathParameters,) => {
+
+
+
+
+  return `/public/wrapped/${token}`
+}
+
+/**
+ * The year in review its owner shared, read by share token without signing in. It names no Organization and carries no User, account or character identifier.
+ * @summary Get a shared year in review
+ */
+export const publicWrappedControllerGetSharedWrapped = async ({ token }: PublicWrappedControllerGetSharedWrappedPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<PublicWrappedResponseDtoOutput> => {
+
+  return mainFetch<PublicWrappedResponseDtoOutput>(getPublicWrappedControllerGetSharedWrappedUrl({ token }),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getPublicWrappedControllerGetSharedWrappedQueryKey = ({ token }: PublicWrappedControllerGetSharedWrappedPathParameters,) => {
+    return [
+    `/public/wrapped/${token}`
+    ] as const;
+    }
+
+
+export const getPublicWrappedControllerGetSharedWrappedQueryOptions = <TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ token }: PublicWrappedControllerGetSharedWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPublicWrappedControllerGetSharedWrappedQueryKey({ token });
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>> = ({ signal }) => publicWrappedControllerGetSharedWrapped({ token }, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: token !== null && token !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicWrappedControllerGetSharedWrappedQueryResult = NonNullable<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>>
+export type PublicWrappedControllerGetSharedWrappedQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+
+
+export function usePublicWrappedControllerGetSharedWrapped<TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: PublicWrappedControllerGetSharedWrappedPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>,
+          TError,
+          Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePublicWrappedControllerGetSharedWrapped<TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: PublicWrappedControllerGetSharedWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>,
+          TError,
+          Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePublicWrappedControllerGetSharedWrapped<TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: PublicWrappedControllerGetSharedWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get a shared year in review
+ */
+
+export function usePublicWrappedControllerGetSharedWrapped<TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ { token }: PublicWrappedControllerGetSharedWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPublicWrappedControllerGetSharedWrappedQueryOptions({ token },options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Get a shared year in review
+ */
+export const prefetchPublicWrappedControllerGetSharedWrappedQuery = async <TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, { token }: PublicWrappedControllerGetSharedWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getPublicWrappedControllerGetSharedWrappedQueryOptions({ token },options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link usePublicWrappedControllerGetSharedWrapped} query
+ */
+export const invalidatePublicWrappedControllerGetSharedWrapped = async (
+ queryClient: QueryClient, { token }: PublicWrappedControllerGetSharedWrappedPathParameters, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getPublicWrappedControllerGetSharedWrappedQueryKey({ token }) }, options);
+
+  return queryClient;
+}
+
+/**
+ * @summary Get a shared year in review
+ */
+export const useSetPublicWrappedControllerGetSharedWrappedQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ token }: PublicWrappedControllerGetSharedWrappedPathParameters,updater: Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>> | undefined | ((old: Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>> | undefined) => Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>>({ exact: $exactMatch, queryKey: getPublicWrappedControllerGetSharedWrappedQueryKey({ token }) }, updater);
+  };
+}
+
+/**
+ * @summary Get a shared year in review
+ */
+export const useGetPublicWrappedControllerGetSharedWrappedQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ token }: PublicWrappedControllerGetSharedWrappedPathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrapped>>>(getPublicWrappedControllerGetSharedWrappedQueryKey({ token }));
+}
+
+
+
+export const getPublicWrappedControllerGetSharedWrappedCardUrl = ({ token }: PublicWrappedControllerGetSharedWrappedCardPathParameters,) => {
+
+
+
+
+  return `/public/wrapped/${token}/card.png`
+}
+
+/**
+ * A 1200x630 PNG with the headline figures of a shared year in review, used as its link preview image.
+ * @summary Get the card image of a shared year in review
+ */
+export const publicWrappedControllerGetSharedWrappedCard = async ({ token }: PublicWrappedControllerGetSharedWrappedCardPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+
+  return mainFetch<void>(getPublicWrappedControllerGetSharedWrappedCardUrl({ token }),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getPublicWrappedControllerGetSharedWrappedCardQueryKey = ({ token }: PublicWrappedControllerGetSharedWrappedCardPathParameters,) => {
+    return [
+    `/public/wrapped/${token}/card.png`
+    ] as const;
+    }
+
+
+export const getPublicWrappedControllerGetSharedWrappedCardQueryOptions = <TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ token }: PublicWrappedControllerGetSharedWrappedCardPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPublicWrappedControllerGetSharedWrappedCardQueryKey({ token });
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>> = ({ signal }) => publicWrappedControllerGetSharedWrappedCard({ token }, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: token !== null && token !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicWrappedControllerGetSharedWrappedCardQueryResult = NonNullable<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>>
+export type PublicWrappedControllerGetSharedWrappedCardQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+
+
+export function usePublicWrappedControllerGetSharedWrappedCard<TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: PublicWrappedControllerGetSharedWrappedCardPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>,
+          TError,
+          Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePublicWrappedControllerGetSharedWrappedCard<TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: PublicWrappedControllerGetSharedWrappedCardPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>,
+          TError,
+          Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePublicWrappedControllerGetSharedWrappedCard<TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: PublicWrappedControllerGetSharedWrappedCardPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the card image of a shared year in review
+ */
+
+export function usePublicWrappedControllerGetSharedWrappedCard<TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ { token }: PublicWrappedControllerGetSharedWrappedCardPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPublicWrappedControllerGetSharedWrappedCardQueryOptions({ token },options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Get the card image of a shared year in review
+ */
+export const prefetchPublicWrappedControllerGetSharedWrappedCardQuery = async <TData = Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, { token }: PublicWrappedControllerGetSharedWrappedCardPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getPublicWrappedControllerGetSharedWrappedCardQueryOptions({ token },options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link usePublicWrappedControllerGetSharedWrappedCard} query
+ */
+export const invalidatePublicWrappedControllerGetSharedWrappedCard = async (
+ queryClient: QueryClient, { token }: PublicWrappedControllerGetSharedWrappedCardPathParameters, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getPublicWrappedControllerGetSharedWrappedCardQueryKey({ token }) }, options);
+
+  return queryClient;
+}
+
+/**
+ * @summary Get the card image of a shared year in review
+ */
+export const useSetPublicWrappedControllerGetSharedWrappedCardQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ token }: PublicWrappedControllerGetSharedWrappedCardPathParameters,updater: Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>> | undefined | ((old: Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>> | undefined) => Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>>({ exact: $exactMatch, queryKey: getPublicWrappedControllerGetSharedWrappedCardQueryKey({ token }) }, updater);
+  };
+}
+
+/**
+ * @summary Get the card image of a shared year in review
+ */
+export const useGetPublicWrappedControllerGetSharedWrappedCardQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ token }: PublicWrappedControllerGetSharedWrappedCardPathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof publicWrappedControllerGetSharedWrappedCard>>>(getPublicWrappedControllerGetSharedWrappedCardQueryKey({ token }));
 }
 
 

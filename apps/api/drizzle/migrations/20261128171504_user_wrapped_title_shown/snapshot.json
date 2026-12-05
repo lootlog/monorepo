@@ -1,0 +1,42 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "5fda4683-600a-4048-bf0f-ce8c5532472b",
+  "prevIds": ["e7c82adf-3948-4e7b-8f13-9aefeb391066"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserWrapped",
+        "titleShownInGame"
+      ],
+      "writes": [
+        "s|col|public.UserWrapped.titleShownInGame",
+        "n|col|public.UserWrapped.titleShownInGame",
+        "e|col|public.UserWrapped.titleShownInGame"
+      ],
+      "reads": ["n|tbl|public.UserWrapped", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserWrapped",
+        "name": "titleShownInGame",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

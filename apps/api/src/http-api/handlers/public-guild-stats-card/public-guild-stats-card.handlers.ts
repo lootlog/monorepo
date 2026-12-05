@@ -16,7 +16,7 @@ export const getPublicStatsCard = Effect.fn(
   return HttpServerResponse.uint8Array(image, {
     status: 200,
     contentType: "image/png",
-    headers: { "Cache-Control": data.statsCardCacheControl },
+    headers: { "Cache-Control": data.cardCacheControl },
   });
 });
 

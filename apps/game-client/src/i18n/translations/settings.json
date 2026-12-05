@@ -200,6 +200,8 @@
     "allowWorldSelectionDescription": "Pozwala wybrać świat przy dodawaniu timera; nie działa na zgrupowanych timerach.",
     "animationEffectsLabel": "Efekty animacji",
     "animationEffectsDescription": "Wyłącz, jeśli gra traci płynność.",
+    "wrappedTitlesLabel": "Tytuły graczy",
+    "wrappedTitlesDescription": "Pokazuje tytuł roku pod postacią i w dymku graczy, którzy włączyli go w swoim Wrapped.",
     "mapAurasLabel": "Aury na mapie",
     "mapAurasDescription": "Które aury postaci rysować na mapie. Na komputerze bez akceleracji grafiki tryb automatyczny pokazuje tylko twoją aurę i dwie najbliższe.",
     "mapAurasModes": {

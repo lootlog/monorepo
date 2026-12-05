@@ -150,7 +150,15 @@ export const SidebarNav = ({
                       )}
                     >
                       {visibleItems.map(
-                        ({ active, icon, path, label, available, badge }) => (
+                        ({
+                          active,
+                          icon,
+                          path,
+                          label,
+                          available,
+                          badge,
+                          isHighlighted,
+                        }) => (
                           <SidebarNavItem
                             key={path}
                             url={`${basePath}${path}`}
@@ -159,6 +167,7 @@ export const SidebarNav = ({
                             icon={icon}
                             label={label}
                             badge={badge}
+                            isHighlighted={isHighlighted}
                             isCatTheme={family === "cat"}
                             size={isMobile ? "touch" : "default"}
                             onItemClick={() => {

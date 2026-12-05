@@ -73,19 +73,21 @@ and set to the same value on both ends. Outside `ENV=local` a service refuses
 to start without the tokens of its edges; locally they default to a fixed
 development value.
 
-| Caller      | Callee      | Procedures                                                         |
-| ----------- | ----------- | ------------------------------------------------------------------ |
-| gateway     | api         | `getUserGuildPermissions`                                          |
-| activity    | api         | `getUserGuildPermissions`, `getGuildByIdOrVanityUrl`               |
-| auth        | api         | `getUserAccessibleGuilds`                                          |
-| discord-bot | api         | `getMemberIdentity`, the member reads, and `getGuildStatsCard`     |
-| api         | auth        | `getIdpToken`, `listPlatformRoleHolders`                           |
-| gateway     | auth        | `getApiKeyStatuses`                                                |
-| discord-bot | gateway     | `getOrganizationPresence`                                          |
-| discord-bot | catalog     | `searchItems`                                                      |
-| api         | discord-bot | `refreshGuildChannels`                                             |
-| admin       | auth        | the operator procedures (`AuthOperatorRpcGroup`)                   |
-| admin       | api         | the aura grant and Organization procedures (`ApiOperatorRpcGroup`) |
+| Caller      | Callee      | Procedures                                                                  |
+| ----------- | ----------- | --------------------------------------------------------------------------- |
+| gateway     | api         | `getUserGuildPermissions`                                                   |
+| activity    | api         | `getUserGuildPermissions`, `getGuildByIdOrVanityUrl`                        |
+| auth        | api         | `getUserAccessibleGuilds`                                                   |
+| discord-bot | api         | `getMemberIdentity`, the member reads, and `getGuildStatsCard`              |
+| api         | auth        | `getIdpToken`, `listPlatformRoleHolders`                                    |
+| gateway     | auth        | `getApiKeyStatuses`                                                         |
+| discord-bot | gateway     | `getOrganizationPresence`                                                   |
+| discord-bot | catalog     | `searchItems`                                                               |
+| api         | activity    | `userWrappedOnline`                                                         |
+| api         | battlelog   | `userWrappedPvp`                                                            |
+| api         | discord-bot | `refreshGuildChannels`                                                      |
+| admin       | auth        | the operator procedures (`AuthOperatorRpcGroup`)                            |
+| admin       | api         | the aura grant, Organization and feature procedures (`ApiOperatorRpcGroup`) |
 
 A new edge needs the caller listed on the procedure in `packages/rpc`, the
 token in both deployments, and the caller added to the callee's
@@ -132,6 +134,22 @@ suspend or resume the Organization. These calls go to the API's Organization
 procedures over internal RPC, again after the auth service authorizes the
 operator. The API writes each change and its `OrganizationOperatorAudit` entry
 in one transaction; the audit page shows those entries under its Lootlogi tab.
+
+The **Funkcje** page (`/features`) switches platform features on and off.
+A feature is listed in `PLATFORM_FEATURES` (`@lootlog/schema/platform-features`)
+and its state is a row in the API's `PlatformFeature` table; a feature without a
+row is off. While a feature is off the API answers 404 on its endpoints and
+`GET /users/@me/features` leaves it out, so the Web app shows no entry to it.
+Users with the `admin` platform role are the exception: they keep the feature
+while it is off, which lets an operator try it on production before the launch.
+Public, unauthenticated endpoints of a feature stay closed to everyone until it
+is on. A switch takes effect on the next request; the Web app picks it up within
+five minutes or on reload. The row keeps who made the last change and when, and
+the switch is not written to `admin_audit_log`. Lootlog Wrapped is the first
+such feature: deploy it switched off and switch it on at launch. `wrappedTitles`
+shows the titles of the year next to characters in the game; while it is off the
+titles list reads as empty and the Web app hides the switch a player uses to
+show their title, and Game clients pick a change up within five minutes.
 
 A suspended Organization stays in the database but is treated like one the
 bot has left: member access, the Discord bot's slash commands, Organization

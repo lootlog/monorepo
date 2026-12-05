@@ -1,3 +1,11 @@
+import type {
+  GuildWrappedResponse,
+  UserWrappedGameTitleResponse,
+  UserWrappedResponse,
+  UserWrappedShareResponse,
+  WrappedTitlesResponse,
+} from "#src/contracts/loots/wrapped-schemas";
+import type { WrappedStyle } from "@lootlog/schema/wrapped";
 import type { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import {
   type ReauthenticationRequired,
@@ -196,6 +204,31 @@ export class RecordsData extends Context.Service<
       caller: AuthenticatedCaller,
       query: UserLootStatsQuery,
     ) => DataEffect<UserLootStatsResponse>;
+    readonly getUserWrapped: (
+      caller: AuthenticatedCaller,
+      year: number,
+    ) => DataEffect<UserWrappedResponse>;
+    readonly getGuildWrapped: (
+      caller: AuthorizedGuildCaller,
+      year: number,
+    ) => DataEffect<GuildWrappedResponse>;
+    readonly shareUserWrapped: (
+      caller: AuthenticatedCaller,
+      year: number,
+      style: WrappedStyle,
+    ) => DataEffect<UserWrappedShareResponse>;
+    readonly unshareUserWrapped: (
+      caller: AuthenticatedCaller,
+      year: number,
+    ) => DataEffect<UserWrappedShareResponse>;
+    readonly showUserWrappedTitle: (
+      caller: AuthenticatedCaller,
+      year: number,
+      shown: boolean,
+    ) => DataEffect<UserWrappedGameTitleResponse>;
+    readonly getWrappedTitles: (
+      caller: AuthenticatedCaller,
+    ) => DataEffect<WrappedTitlesResponse>;
     readonly resolveLootItem: (
       caller: AuthorizedGuildCaller,
       query: ResolveLootItemQuery,

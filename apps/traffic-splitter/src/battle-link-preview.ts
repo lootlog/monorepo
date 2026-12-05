@@ -1,14 +1,9 @@
 import { formatLevel } from "@lootlog/domain/profession";
-import { escape, upperFirst } from "es-toolkit";
-import * as Option from "effect/Option";
+import { upperFirst } from "es-toolkit";
 import * as Schema from "effect/Schema";
-
-const linkPreviewBotPattern =
-  /discordbot|slackbot|twitterbot|facebookexternalhit|facebot|telegrambot|whatsapp|linkedinbot|skypeuripreview|redditbot|embedly|iframely|mastodon|bluesky|cardyb/iu;
+import { createLinkPreview } from "./link-preview";
 
 const publicBattlePathPattern = /^\/battles\/([^/]+)\/?$/u;
-
-const battleFetchTimeoutMs = 2000;
 
 const maxNamedWarriorsPerTeam = 3;
 
@@ -30,20 +25,7 @@ const PreviewBattle = Schema.Struct({
 
 type PreviewBattle = typeof PreviewBattle.Type;
 
-const decodePreviewBattle = Schema.decodeUnknownOption(PreviewBattle);
-
-export function getPreviewBattleId(
-  request: Request,
-  requestUrl: URL,
-): string | null {
-  if (request.method !== "GET" && request.method !== "HEAD") {
-    return null;
-  }
-
-  if (!linkPreviewBotPattern.test(request.headers.get("user-agent") ?? "")) {
-    return null;
-  }
-
+export function getPreviewBattleId(requestUrl: URL): string | null {
   const battleId = publicBattlePathPattern.exec(requestUrl.pathname)?.[1];
 
   return battleId ? decodeURIComponent(battleId) : null;
@@ -79,78 +61,24 @@ function formatOutcome(battle: PreviewBattle): string {
   return battle.hasFlee ? "Walka zakończona ucieczką" : "Remis";
 }
 
-function renderPreviewDocument(battle: PreviewBattle, pageUrl: URL): string {
-  const title = escape(formatTitle(battle));
-
-  const description = escape(
-    `${formatOutcome(battle)} · ${upperFirst(battle.world)} · ${battle.type}`,
-  );
-
-  const url = escape(pageUrl.href);
-  const image = escape(new URL("/brand/lootlog-social.png", pageUrl).href);
-
-  return `<!doctype html>
-<html lang="pl">
-  <head>
-    <meta charset="utf-8" />
-    <title>${title}</title>
-    <meta name="description" content="${description}" />
-    <meta property="og:site_name" content="Lootlog" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="${title}" />
-    <meta property="og:description" content="${description}" />
-    <meta property="og:url" content="${url}" />
-    <meta property="og:image" content="${image}" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-  </head>
-  <body>
-    <a href="${url}">${title}</a>
-  </body>
-</html>
-`;
-}
-
-export async function createBattleLinkPreview(
+export function createBattleLinkPreview(
   battleId: string,
   requestUrl: URL,
   battlelogOrigin: string,
   upstreamFetch: (request: Request) => Promise<Response>,
 ): Promise<Response | null> {
-  const battleUrl = new URL(
-    `/battles/public/${encodeURIComponent(battleId)}`,
-    battlelogOrigin,
-  );
-
-  try {
-    const response = await upstreamFetch(
-      new Request(battleUrl, {
-        headers: { accept: "application/json" },
-        signal: AbortSignal.timeout(battleFetchTimeoutMs),
-      }),
-    );
-
-    if (!response.ok) {
-      return null;
-    }
-
-    const battle = decodePreviewBattle(await response.json());
-
-    if (Option.isNone(battle)) {
-      return null;
-    }
-
-    const pageUrl = new URL(requestUrl.pathname, requestUrl.origin);
-
-    return new Response(renderPreviewDocument(battle.value, pageUrl), {
-      headers: {
-        "cache-control": "private, no-store",
-        "content-type": "text/html; charset=utf-8",
-        vary: "User-Agent",
-      },
-    });
-  } catch {
-    return null;
-  }
+  return createLinkPreview({
+    sourceUrl: new URL(
+      `/battles/public/${encodeURIComponent(battleId)}`,
+      battlelogOrigin,
+    ),
+    source: PreviewBattle,
+    describe: (battle, pageUrl) => ({
+      title: formatTitle(battle),
+      description: `${formatOutcome(battle)} · ${upperFirst(battle.world)} · ${battle.type}`,
+      image: new URL("/brand/lootlog-social.png", pageUrl),
+    }),
+    requestUrl,
+    upstreamFetch,
+  });
 }

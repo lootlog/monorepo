@@ -31,6 +31,7 @@ import {
   userSettingDocumentTable,
   userSettingsTable,
   userThemeTable,
+  userWrappedTable,
 } from "#src/database/drizzle/user.schema";
 import { userEntitlementTable } from "#src/database/drizzle/plan.schema";
 import { userEquipmentSetTable } from "#src/database/drizzle/equipment-set.schema";
@@ -151,6 +152,10 @@ const deletePersistedAccount = (
       yield* transaction
         .delete(userThemeTable)
         .where(eq(userThemeTable.userId, identity.userId));
+
+      yield* transaction
+        .delete(userWrappedTable)
+        .where(eq(userWrappedTable.userId, identity.userId));
       yield* transaction
         .delete(userEquipmentSetTable)
         .where(eq(userEquipmentSetTable.userId, identity.userId));

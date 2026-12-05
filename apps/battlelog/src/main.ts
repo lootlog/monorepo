@@ -5,6 +5,7 @@ import { Effect, Layer, Redacted } from "effect";
 import { BattlelogApplication } from "#src/battlelog-application";
 import { BattlelogConfig } from "#src/config/env";
 import { BattlelogHttpServer } from "#src/http/battlelog-http";
+import { BattlelogRpcServer } from "#src/rpc/battlelog-rpc-server";
 import { UserDataDeletionConsumer } from "#src/messaging/user-data-deletion-consumer";
 
 const RabbitLive = Layer.unwrap(
@@ -23,6 +24,7 @@ runService({
   config: BattlelogConfig.pipe(Effect.provide(BattlelogConfig.layer)),
   application: Layer.mergeAll(
     BattlelogHttpServer,
+    BattlelogRpcServer,
     UserDataDeletionConsumer,
   ).pipe(Layer.provide(BattlelogApplication.layer), Layer.provide(RabbitLive)),
   supervise: RabbitMessaging.supervised,

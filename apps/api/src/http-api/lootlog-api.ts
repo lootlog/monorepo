@@ -25,6 +25,7 @@ import { MapTemplatesGroup } from "#src/contracts/map-templates/api";
 import { KillsGroup } from "#src/contracts/kills/api";
 import { GuildStatsCardGroup } from "#src/contracts/guild-stats-card/api";
 import { PublicGuildStatsCardGroup } from "#src/contracts/public-guild-stats-card/api";
+import { PublicWrappedGroup } from "#src/contracts/public-wrapped/api";
 import { DocsGroup } from "#src/contracts/docs/api";
 import { UserThemesGroup } from "#src/contracts/user-themes/api";
 import { UserEquipmentSetsGroup } from "#src/contracts/user-equipment-sets/api";
@@ -64,6 +65,7 @@ export class LootlogApi extends HttpApi.make("LootlogApi")
     KillsGroup,
     GuildStatsCardGroup,
     PublicGuildStatsCardGroup,
+    PublicWrappedGroup,
     DocsGroup,
     UserThemesGroup,
     UserEquipmentSetsGroup,

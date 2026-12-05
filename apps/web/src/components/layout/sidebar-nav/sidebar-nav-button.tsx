@@ -2,6 +2,7 @@ import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { cn } from "cn";
 import { Badge } from "@lootlog/ui/components/badge";
 import { Button } from "@lootlog/ui/components/button";
+import "./sidebar-nav-highlight.css";
 
 export type SidebarNavBadge = {
   content: ReactNode;
@@ -14,6 +15,7 @@ type SidebarNavButtonProps = {
   icon: ReactNode;
   label: string;
   badge?: SidebarNavBadge;
+  isHighlighted?: boolean;
   size?: "default" | "touch";
   children?: ReactNode;
 };
@@ -24,6 +26,7 @@ export const SidebarNavButton = ({
   icon,
   label,
   badge,
+  isHighlighted = false,
   size = "default",
   children,
 }: SidebarNavButtonProps) => (
@@ -32,6 +35,7 @@ export const SidebarNavButton = ({
     render={link}
     nativeButton={!link}
     role={link ? "link" : undefined}
+    data-highlight={isHighlighted || undefined}
     className={cn(
       "justify-between w-full transition-colors duration-200 relative",
       size === "touch" && "h-11",
@@ -45,7 +49,7 @@ export const SidebarNavButton = ({
       className={cn("flex items-center", isActive && "[&_svg]:text-primary")}
     >
       {icon}
-      {label}
+      <span data-slot="sidebar-nav-label">{label}</span>
     </div>
     {badge && (
       <Badge variant={badge.variant ?? "default"} className="ml-auto">

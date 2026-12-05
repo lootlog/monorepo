@@ -20,6 +20,8 @@
     "./catalog-slug": "./src/catalog-slug.ts",
     "./public-sites": "./src/public-sites.ts",
     "./wiki-links": "./src/wiki-links.ts",
+    "./wrapped": "./src/wrapped.ts",
+    "./wrapped-title-names.json": "./src/wrapped-title-names.json",
     "./item-events": "./src/item-events.ts",
     "./item-rarity": "./src/item-rarity.ts",
     "./item-type": "./src/item-type.ts",

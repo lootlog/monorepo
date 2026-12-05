@@ -13,6 +13,7 @@ export type RpcService =
   | "admin"
   | "api"
   | "auth"
+  | "battlelog"
   | "catalog"
   | "discord-bot"
   | "gateway";

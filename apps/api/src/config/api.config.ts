@@ -27,6 +27,8 @@ export interface ApiConfiguration extends BaseServiceConfiguration {
     readonly callerTokens: CallerTokens;
     readonly auth: RpcUpstream;
     readonly discordBot: RpcUpstream;
+    readonly battlelog: Option.Option<RpcUpstream>;
+    readonly activity: Option.Option<RpcUpstream>;
   };
   readonly isLocal: boolean;
   readonly rabbitmqUri: Redacted.Redacted<string>;
@@ -52,6 +54,8 @@ export const apiConfiguration: Config.Config<ApiConfiguration> = Config.all({
     callerTokens: rpcCallerTokensConfig("api", ApiServedRpcGroup),
     auth: rpcUpstreamConfig("api", "auth"),
     discordBot: rpcUpstreamConfig("api", "discord-bot"),
+    battlelog: Config.option(rpcUpstreamConfig("api", "battlelog")),
+    activity: Config.option(rpcUpstreamConfig("api", "activity")),
   }),
   rabbitmqUri: rabbitmqUriConfig,
   redisUrl: redisUrlConfig,

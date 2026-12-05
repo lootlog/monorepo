@@ -36,6 +36,10 @@ import { makeBattleCombatProfileRead } from "#src/battles/analytics/battle-comba
 import { makeBattleAnalytics } from "#src/battles/analytics/battle-analytics.service";
 import { makeBattleListFilter } from "#src/battles/catalog/battle-list-filter.service";
 import { makeBattleMetadata } from "#src/battles/catalog/battle-metadata.service";
+import {
+  makeWrappedPvp,
+  type WrappedPvpRead,
+} from "#src/battles/wrapped/wrapped-pvp";
 import { makeBattlePagination } from "#src/battles/analytics/pagination.service";
 import { BattlelogConfig } from "#src/config/env";
 import { makeBattleReadBudget } from "#src/database/battle-read-budget";
@@ -47,6 +51,7 @@ import { makeWeaponKills } from "#src/battles/weapon-kills/weapon-kills";
 export interface BattlelogApplicationService {
   readonly port: number;
   readonly operations: BattlelogOperations;
+  readonly wrappedPvp: WrappedPvpRead;
 }
 
 export class BattlelogApplication extends Context.Service<
@@ -75,8 +80,16 @@ export class BattlelogApplication extends Context.Service<
 
       const read = makeBattleReadBudget(drizzle);
 
+      const wrappedRead = makeBattleReadBudget(drizzle, {
+        concurrency: 1,
+        statementTimeoutMs: 10_000,
+        timeoutMs: 12_000,
+      });
+
+      const analyticsRead = makeBattleAnalyticsRead(drizzle, queryService);
+
       const analyticsService = makeBattleAnalytics(
-        makeBattleAnalyticsRead(drizzle, queryService),
+        analyticsRead,
         makeBattleCombatProfileRead(drizzle, queryService),
         cacheService,
         queryService,
@@ -159,6 +172,9 @@ export class BattlelogApplication extends Context.Service<
 
       return BattlelogApplication.of({
         operations,
+        wrappedPvp: makeWrappedPvp(analyticsRead, queryService, (effect) =>
+          wrappedRead(effect, { consistentSnapshot: true }),
+        ),
         port: config.port,
       });
     }),

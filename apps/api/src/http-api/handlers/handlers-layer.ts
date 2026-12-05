@@ -17,6 +17,7 @@ import { NotificationsHandlers } from "./notifications/notifications.handlers.js
 import { PartyReadyRoomHandlers } from "./party-ready-room/party-ready-room.handlers.js";
 import { PreferencesHandlers } from "./preferences/preferences.handlers.js";
 import { PublicGuildStatsCardHandlers } from "./public-guild-stats-card/public-guild-stats-card.handlers.js";
+import { PublicWrappedHandlers } from "./public-wrapped/public-wrapped.handlers.js";
 import { ReservationSharingHandlers } from "./reservation-sharing/reservation-sharing.handlers.js";
 import { ReservationsHandlers } from "./reservations/reservations.handlers.js";
 import { RolesHandlers } from "./roles/roles.handlers.js";
@@ -54,6 +55,7 @@ export const LootlogApiHandlers = Layer.mergeAll(
   KillsHandlers,
   GuildStatsCardHandlers,
   PublicGuildStatsCardHandlers,
+  PublicWrappedHandlers,
   DocsHandlers,
   UserThemesHandlers,
   UserEquipmentSetsHandlers,

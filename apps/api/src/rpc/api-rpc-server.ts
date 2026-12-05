@@ -31,6 +31,7 @@ import {
 } from "#src/character-auras/character-auras-data";
 import { InternalGuildsData } from "#src/guilds/internal-guilds-data";
 import { UserPlansData } from "#src/plans/user-plans";
+import { PlatformFeaturesData } from "#src/platform-features/platform-features";
 import {
   OrganizationOperatorData,
   type OrganizationOperatorFailure,
@@ -96,12 +97,22 @@ const auraGrantsUnavailable = <A>(
     ),
   );
 
-const plansUnavailable = <A, E>(operation: Effect.Effect<A, E>) =>
-  Effect.catch(operation, (error) =>
-    Effect.logError("Plan entitlement operation failed", error).pipe(
-      Effect.andThen(Effect.fail(new RpcUnavailableError())),
-    ),
-  );
+const unavailableWhenFailing =
+  (message: string) =>
+  <A, E>(operation: Effect.Effect<A, E>) =>
+    Effect.catch(operation, (error) =>
+      Effect.logError(message, error).pipe(
+        Effect.andThen(Effect.fail(new RpcUnavailableError())),
+      ),
+    );
+
+const plansUnavailable = unavailableWhenFailing(
+  "Plan entitlement operation failed",
+);
+
+const featuresUnavailable = unavailableWhenFailing(
+  "Platform feature operation failed",
+);
 
 const operatorUnavailable = (error: OrganizationOperatorFailure) =>
   Effect.logError("Organization operator call failed", error).pipe(
@@ -157,6 +168,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
       const auras = yield* CharacterAurasData;
       const organizations = yield* OrganizationOperatorData;
       const plans = yield* UserPlansData;
+      const features = yield* PlatformFeaturesData;
 
       const context = (yield* Effect.context<
         Exclude<
@@ -397,6 +409,9 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
           operatorTarget(organizations.suspend(operator, reason)),
         resumeOrganization: (operator) =>
           operatorTarget(organizations.resume(operator)),
+        listPlatformFeatures: () => featuresUnavailable(features.states),
+        setPlatformFeature: ({ change, ...operator }) =>
+          featuresUnavailable(features.set(operator, change)),
       });
 
       return Layer.merge(memberHandlers, operatorHandlers);

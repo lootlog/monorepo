@@ -1,4 +1,5 @@
 import { Capability } from "@lootlog/schema/permissions";
+import type { WrappedStyle } from "@lootlog/schema/wrapped";
 import { Effect, Metric } from "effect";
 import { HttpServerResponse } from "effect/http";
 import type {
@@ -47,6 +48,59 @@ const getUserLootStats = Effect.fn("loots.getUserLootStats")(function* (
   const caller = yield* requireCaller;
 
   return yield* data((service) => service.getUserLootStats(caller, query));
+});
+
+const getUserWrapped = Effect.fn("loots.getUserWrapped")(function* (
+  year: number,
+) {
+  const caller = yield* requireCaller;
+
+  return yield* data((service) => service.getUserWrapped(caller, year));
+});
+
+const getGuildWrapped = Effect.fn("loots.getGuildWrapped")(function* (
+  guildId: string | undefined,
+  year: number,
+) {
+  const caller = yield* requireGuild(guildId, Capability.LOOTLOG_LOOTS_READ);
+
+  return yield* data((service) => service.getGuildWrapped(caller, year));
+});
+
+const shareUserWrapped = Effect.fn("loots.shareUserWrapped")(function* (
+  year: number,
+  style: WrappedStyle,
+) {
+  const caller = yield* requireCaller;
+
+  return yield* data((service) =>
+    service.shareUserWrapped(caller, year, style),
+  );
+});
+
+const unshareUserWrapped = Effect.fn("loots.unshareUserWrapped")(function* (
+  year: number,
+) {
+  const caller = yield* requireCaller;
+
+  return yield* data((service) => service.unshareUserWrapped(caller, year));
+});
+
+const showUserWrappedTitle = Effect.fn("loots.showUserWrappedTitle")(function* (
+  year: number,
+  shown: boolean,
+) {
+  const caller = yield* requireCaller;
+
+  return yield* data((service) =>
+    service.showUserWrappedTitle(caller, year, shown),
+  );
+});
+
+const getWrappedTitles = Effect.fn("loots.getWrappedTitles")(function* () {
+  const caller = yield* requireCaller;
+
+  return yield* data((service) => service.getWrappedTitles(caller));
 });
 
 const resolveLootItem = Effect.fn("loots.resolveLootItem")(function* (
@@ -257,6 +311,26 @@ export const LootsHandlers = HttpApiBuilder.group(
       )
       .handle("LootsControllerGetUserLootStats", ({ query }) =>
         toRecordsHttpResponse(getUserLootStats(query)),
+      )
+      .handle("LootsControllerGetUserWrapped", ({ params }) =>
+        toRecordsHttpResponse(getUserWrapped(params.year)),
+      )
+      .handle("LootsControllerGetGuildWrapped", ({ params }) =>
+        toRecordsHttpResponse(
+          getGuildWrapped(optionalPathString(params.guildId), params.year),
+        ),
+      )
+      .handle("LootsControllerShareUserWrapped", ({ params, payload }) =>
+        toRecordsHttpResponse(shareUserWrapped(params.year, payload.style)),
+      )
+      .handle("LootsControllerUnshareUserWrapped", ({ params }) =>
+        toRecordsHttpResponse(unshareUserWrapped(params.year)),
+      )
+      .handle("LootsControllerShowUserWrappedTitle", ({ params, payload }) =>
+        toRecordsHttpResponse(showUserWrappedTitle(params.year, payload.shown)),
+      )
+      .handle("LootsControllerGetWrappedTitles", () =>
+        toRecordsHttpResponse(getWrappedTitles()),
       )
       .handle("LootsControllerGetLootStats", ({ params, query }) =>
         toRecordsHttpResponse(

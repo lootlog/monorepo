@@ -18,6 +18,7 @@ import {
   sql,
   desc,
   type SQL,
+  type SQLWrapper,
 } from "drizzle-orm";
 import { EmptyFilter } from "drizzle-orm/relations";
 import { Effect } from "effect";
@@ -33,6 +34,12 @@ import {
 } from "#src/database/schema";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+export const wonBy = (user: { team: SQLWrapper }) =>
+  sql<boolean>`not ${battles.hasFlee} and ${user.team} = ${battles.winningTeam}`;
+
+export const lostBy = (user: { team: SQLWrapper }) =>
+  sql<boolean>`not ${battles.hasFlee} and ${user.team} <> ${battles.winningTeam} and ${user.team} = ${battles.losingTeam}`;
 
 type BattleAnalyticsQueryDatabase = Pick<DrizzleDatabase, "select"> & {
   query: {
@@ -252,13 +259,12 @@ export const makeBattleAnalyticsQuery = (
 
     const [result] = yield* drizzle
       .select({
-        wins: sql<number>`count(*) filter (where not ${battles.hasFlee} and ${user.team} = ${battles.winningTeam})`.mapWith(
+        wins: sql<number>`count(*) filter (where ${wonBy(user)})`.mapWith(
           Number,
         ),
-        losses:
-          sql<number>`count(*) filter (where not ${battles.hasFlee} and ${user.team} <> ${battles.winningTeam} and ${user.team} = ${battles.losingTeam})`.mapWith(
-            Number,
-          ),
+        losses: sql<number>`count(*) filter (where ${lostBy(user)})`.mapWith(
+          Number,
+        ),
         totalPH: sql<number>`coalesce(sum(${user.ph}), 0)`.mapWith(Number),
       })
       .from(battles)

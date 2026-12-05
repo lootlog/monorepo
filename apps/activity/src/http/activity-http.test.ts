@@ -77,6 +77,8 @@ const unusedOnlineRepository = Layer.succeed(OnlineRepository, {
     Effect.die(new Error("Unexpected online ingest in activity route test")),
   find: () =>
     Effect.die(new Error("Unexpected online query in activity route test")),
+  wrapped: () =>
+    Effect.die(new Error("Unexpected online summary in activity route test")),
   prune: Effect.die(
     new Error("Unexpected online pruning in activity route test"),
   ),
@@ -300,6 +302,7 @@ it("returns 503 while permissions are unavailable and recovers without caching t
     rabbitmqUri: Redacted.make("amqp://unused"),
     redisUrl: Redacted.make("redis://configured"),
     apiRpc: testRpcUpstream,
+    rpc: { port: 0, callerTokens: {} },
     signatureSecret: Redacted.make("a".repeat(32)),
   });
 

@@ -10,4 +10,5 @@ export interface MenuItem {
   enabled: boolean;
   group?: string;
   badge?: SidebarNavBadge;
+  isHighlighted?: boolean;
 }

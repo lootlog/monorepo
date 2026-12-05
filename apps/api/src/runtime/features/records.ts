@@ -4,6 +4,15 @@ import { getOrSetStaleJson } from "#src/redis/stale-json-cache";
 import { getLootListCacheScope } from "#src/shared/cache";
 import { makeUserFeed } from "#src/users/user-feed";
 import { makeUserLootStats } from "#src/loots/query/user-loot-stats";
+import { makeUserWrappedCompute } from "#src/wrapped/user-wrapped";
+import { makeUserWrappedOperations } from "#src/wrapped/user-wrapped-operations";
+import { makeWrappedSections } from "#src/wrapped/wrapped-sections";
+import { makeGuildWrapped } from "#src/wrapped/guild-wrapped";
+import { makeWrappedLegendTotals } from "#src/wrapped/wrapped-legend-totals";
+import { makeWrappedTitles } from "#src/wrapped/wrapped-titles";
+import { PlatformFeaturesData } from "#src/platform-features/platform-features";
+import { platformFeaturesData } from "#src/runtime/features/platform-features";
+import { ApiRuntimeConfig } from "#src/runtime/infrastructure/api-runtime-config";
 import { makeGuildKillActivityPublisher } from "#src/kills/guild-kill-activity";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import { makeGuildKillQueries } from "#src/kills/guild-kill-queries";
@@ -58,6 +67,9 @@ export const recordsServicesLive = Layer.effect(
     const redis = yield* ApiRedis;
     const rabbit = yield* RabbitMessaging;
     const database = yield* ApiDatabase;
+    const config = yield* ApiRuntimeConfig;
+    const wrappedSections = yield* makeWrappedSections(config.rpc);
+    const features = yield* PlatformFeaturesData;
     const bingoOutboxes = yield* BingoOutboxes;
     const lootStats = new LootStatsService(database, redis);
     const locks = makeRedisLockManager(redis);
@@ -158,6 +170,8 @@ export const recordsServicesLive = Layer.effect(
         }),
     };
 
+    const legendTotals = makeWrappedLegendTotals(database, redis);
+
     return {
       runLootPublications: lootPublications.run,
       runLootDrawAnnouncements: lootDrawAnnouncements.run,
@@ -165,6 +179,17 @@ export const recordsServicesLive = Layer.effect(
       layer: recordsDataLayer({
         userFeed: makeUserFeed(database),
         userLootStats: makeUserLootStats(database),
+        requireWrapped: (userId) => features.require("wrapped", userId),
+        guildWrapped: makeGuildWrapped(database, redis, legendTotals),
+        wrappedTitles: makeWrappedTitles(database, redis),
+        wrappedTitlesShownTo: (userId) =>
+          Effect.map(features.availableTo(userId), (available) =>
+            available.includes("wrappedTitles"),
+          ),
+        userWrapped: makeUserWrappedOperations(
+          database,
+          makeUserWrappedCompute(database, wrappedSections, legendTotals),
+        ),
         createKill: makeKillCreation(
           database,
           {
@@ -226,7 +251,7 @@ export const recordsServicesLive = Layer.effect(
       }),
     };
   }),
-);
+).pipe(Layer.provide(platformFeaturesData));
 
 export const recordsData = Layer.unwrap(
   Effect.map(RecordsServices, ({ layer }) => layer),

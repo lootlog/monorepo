@@ -2,8 +2,14 @@ import {
   createBattleLinkPreview,
   getPreviewBattleId,
 } from "./battle-link-preview";
+import { isLinkPreviewRequest } from "./link-preview";
+import {
+  createWrappedLinkPreview,
+  getPreviewWrappedToken,
+} from "./wrapped-link-preview";
 
 export interface TrafficSplitterEnvironment {
+  API_ORIGIN: string;
   BATTLELOG_ORIGIN: string;
   DOCS_ORIGIN: string;
   LANDING_ORIGIN: string;
@@ -272,6 +278,36 @@ function createUpstreamRequest(request: Request, origin: string): Request {
   return upstreamRequest;
 }
 
+function createLinkPreviewResponse(
+  requestUrl: URL,
+  environment: TrafficSplitterEnvironment,
+  upstreamFetch: UpstreamFetch,
+): Promise<Response | null> {
+  const battleId = getPreviewBattleId(requestUrl);
+
+  if (battleId) {
+    return createBattleLinkPreview(
+      battleId,
+      requestUrl,
+      environment.BATTLELOG_ORIGIN,
+      upstreamFetch,
+    );
+  }
+
+  const wrappedToken = getPreviewWrappedToken(requestUrl);
+
+  if (wrappedToken) {
+    return createWrappedLinkPreview(
+      wrappedToken,
+      requestUrl,
+      environment.API_ORIGIN,
+      upstreamFetch,
+    );
+  }
+
+  return Promise.resolve(null);
+}
+
 export async function routeRequest(
   request: Request,
   environment: TrafficSplitterEnvironment,
@@ -293,13 +329,10 @@ export async function routeRequest(
     return Response.redirect(canonicalUrl.href, 308);
   }
 
-  const previewBattleId = getPreviewBattleId(request, requestUrl);
-
-  if (previewBattleId) {
-    const preview = await createBattleLinkPreview(
-      previewBattleId,
+  if (isLinkPreviewRequest(request)) {
+    const preview = await createLinkPreviewResponse(
       requestUrl,
-      environment.BATTLELOG_ORIGIN,
+      environment,
       upstreamFetch,
     );
 

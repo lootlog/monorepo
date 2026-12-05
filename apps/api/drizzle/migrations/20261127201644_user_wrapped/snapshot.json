@@ -1,0 +1,203 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "3b079658-89b4-4dd6-8442-90696eafbadf",
+  "prevIds": [
+    "18b849bc-3667-4166-b597-6f30c6caae83",
+    "9721c69e-f4d2-47b0-ae95-de31825be87e"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "UserWrapped"],
+      "writes": [
+        "s|tbl|public.UserWrapped",
+        "n|tbl|public.UserWrapped",
+        "e|tbl|public.UserWrapped",
+        "n|rel|public.UserWrapped",
+        "n|type|public.UserWrapped",
+        "n|rel|public.UserWrapped_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "UserWrapped",
+        "UserWrapped_shareToken_key"
+      ],
+      "writes": [
+        "s|idx|public.UserWrapped_shareToken_key",
+        "n|idx|public.UserWrapped_shareToken_key",
+        "e|idx|public.UserWrapped_shareToken_key",
+        "n|rel|public.UserWrapped_shareToken_key"
+      ],
+      "reads": [
+        "n|tbl|public.UserWrapped",
+        "n|sch|public",
+        "n|col|public.UserWrapped.shareToken"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "UserWrapped",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserWrapped",
+        "name": "userId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserWrapped",
+        "name": "year",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserWrapped",
+        "name": "payload",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserWrapped",
+        "name": "computedAt",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserWrapped",
+        "name": "style",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserWrapped",
+        "name": "shareToken",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserWrapped",
+        "name": "sharedAt",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserWrapped",
+        "name": "UserWrapped_shareToken_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "shareToken",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserWrapped",
+        "name": "UserWrapped_pkey",
+        "columns": ["userId", "year"],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

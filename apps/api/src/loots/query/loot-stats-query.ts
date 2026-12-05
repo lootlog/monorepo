@@ -11,6 +11,7 @@ import {
   gte,
   inArray,
   isNull,
+  lt,
   min,
   ne,
   notInArray,
@@ -41,6 +42,7 @@ import type { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { NON_LEGEND_ITEM_TYPES } from "@lootlog/domain/item-type";
 import { strongestNpcFirst } from "#src/loots/strongest-npc-order";
 import { statsLocalTimeOfUtc } from "#src/kills/kill-stats-period";
+import { inIntArray, intArray } from "#src/shared/sql-array";
 
 export const runLootStatsQuery = adapterOperation("loot-stats.postgres");
 
@@ -54,12 +56,12 @@ const heroic =
     Number,
   );
 
-const strongestNpcRank = (lootId: SQLWrapper) =>
+export const strongestNpcRank = (lootId: SQLWrapper) =>
   sql<number>`row_number() over (partition by ${lootId} order by ${sql.join(strongestNpcFirst, sql`, `)})`.as(
     "rn",
   );
 
-const legend = and(
+export const legend = and(
   eq(item.rarity, "LEGENDARY"),
   notInArray(item.itemType, [...NON_LEGEND_ITEM_TYPES]),
 );
@@ -295,19 +297,22 @@ export const buildLootStatsQueries = (
   return { overview, timeline, topNpcs, topContributors, topItems };
 };
 
-export const buildUserLootIdsQuery = (
-  database: LootStatsDatabase,
-  options: {
-    discordId: string;
-    start: string;
-    world?: string;
-    characterId?: number;
-    visibleRecord: SQL;
-  },
-) => {
-  const numeric = (column: typeof settings.accountId) =>
-    sql`${column} ~ '^[0-9]{1,9}$'`;
+const isGameId = (column: SQLWrapper) => sql`${column} ~ '^[0-9]{1,9}$'`;
 
+type UserLootOptions = {
+  discordId: string;
+  start: string;
+  end?: string;
+  world?: string;
+  withoutWorld?: string;
+  characterId?: number;
+  visibleRecord: SQL;
+};
+
+const userLootSource = (
+  database: LootStatsDatabase,
+  options: UserLootOptions,
+) => {
   const characters = database.$with("user_characters").as(
     database
       .select({
@@ -320,8 +325,8 @@ export const buildUserLootIdsQuery = (
       .where(
         and(
           eq(settings.userId, options.discordId),
-          numeric(settings.accountId),
-          numeric(settings.characterId),
+          isGameId(settings.accountId),
+          isGameId(settings.characterId),
         ),
       ),
   );
@@ -338,41 +343,100 @@ export const buildUserLootIdsQuery = (
     .orderBy(asc(loot.createdAt))
     .limit(1);
 
+  return {
+    characters,
+    ownPlayer: and(
+      eq(player.accountId, characters.accountId),
+      eq(player.characterId, characters.characterId),
+    ),
+    counted: and(
+      eq(loot.source, "FIGHT"),
+      options.world ? eq(player.world, options.world) : undefined,
+      options.withoutWorld ? ne(player.world, options.withoutWorld) : undefined,
+      options.characterId === undefined
+        ? undefined
+        : eq(player.characterId, options.characterId),
+      gte(lootPlayer.lootId, firstLootId),
+      options.end === undefined
+        ? undefined
+        : lt(
+            loot.createdAt,
+            sql`${options.end}::timestamptz at time zone 'UTC'`,
+          ),
+      exists(
+        new QueryBuilder()
+          .select({ id: record.id })
+          .from(record)
+          .where(
+            and(
+              eq(record.lootId, lootPlayer.lootId),
+              isNull(record.archivedAt),
+              options.visibleRecord,
+            ),
+          ),
+      ),
+    ),
+  };
+};
+
+export const buildUserLootIdsQuery = (
+  database: LootStatsDatabase,
+  options: UserLootOptions,
+) => {
+  const { characters, ownPlayer, counted } = userLootSource(database, options);
+
   return database
     .with(characters)
     .selectDistinct({ lootId: lootPlayer.lootId })
     .from(characters)
-    .innerJoin(
-      player,
-      and(
-        eq(player.accountId, characters.accountId),
-        eq(player.characterId, characters.characterId),
-      ),
-    )
+    .innerJoin(player, ownPlayer)
     .innerJoin(lootPlayer, eq(lootPlayer.playerSnapshotId, player.id))
     .innerJoin(loot, eq(loot.id, lootPlayer.lootId))
-    .where(
-      and(
-        eq(loot.source, "FIGHT"),
-        options.world ? eq(player.world, options.world) : undefined,
-        options.characterId === undefined
-          ? undefined
-          : eq(player.characterId, options.characterId),
-        gte(lootPlayer.lootId, firstLootId),
-        exists(
-          new QueryBuilder()
-            .select({ id: record.id })
-            .from(record)
-            .where(
-              and(
-                eq(record.lootId, lootPlayer.lootId),
-                isNull(record.archivedAt),
-                options.visibleRecord,
+    .where(counted);
+};
+
+export const buildUserLootPresenceQuery = (
+  database: LootStatsDatabase,
+  options: UserLootOptions,
+) => {
+  const { characters, ownPlayer, counted } = userLootSource(database, options);
+
+  const submitted = database.$with("submitted_loots").as(
+    database
+      .selectDistinct({ lootId: record.lootId })
+      .from(member)
+      .innerJoin(submission, eq(submission.memberId, member.id))
+      .innerJoin(record, eq(record.id, submission.organizationLootRecordId))
+      .where(
+        and(
+          eq(member.userId, options.discordId),
+          gte(
+            record.lootCreatedAt,
+            sql`${options.start}::timestamptz at time zone 'UTC'`,
+          ),
+          options.end === undefined
+            ? undefined
+            : lt(
+                record.lootCreatedAt,
+                sql`${options.end}::timestamptz at time zone 'UTC'`,
               ),
-            ),
         ),
       ),
-    );
+  );
+
+  return database
+    .with(characters, submitted)
+    .selectDistinct({
+      lootId: lootPlayer.lootId,
+      accountId: player.accountId,
+      submitted: sql<boolean>`${submitted.lootId} is not null`.as("submitted"),
+    })
+    .from(characters)
+    .innerJoin(player, ownPlayer)
+    .innerJoin(lootPlayer, eq(lootPlayer.playerSnapshotId, player.id))
+    .innerJoin(loot, eq(loot.id, lootPlayer.lootId))
+    .leftJoin(submitted, eq(submitted.lootId, lootPlayer.lootId))
+    .where(counted);
 };
 
 export const buildUserCaughtItemsQueries = (
@@ -382,8 +446,7 @@ export const buildUserCaughtItemsQueries = (
     shareKeys: string[];
   },
 ) => {
-  const selected = (lootId: SQLWrapper) =>
-    sql`${lootId} = ANY(${sql.param(options.lootIds)}::int[])`;
+  const selected = (lootId: SQLWrapper) => inIntArray(lootId, options.lootIds);
 
   const soloLoots = database
     .select({
@@ -437,16 +500,15 @@ export const buildUserLootStatsQueries = (
     truncUnit: "day" | "week";
   },
 ) => {
-  const selected = (lootId: SQLWrapper) =>
-    sql`${lootId} = ANY(${sql.param(options.lootIds)}::int[])`;
+  const selected = (lootId: SQLWrapper) => inIntArray(lootId, options.lootIds);
 
   const caught =
     or(
       options.soloLootIds.length
-        ? sql`${lootItem.lootId} = ANY(${sql.param(options.soloLootIds)}::int[])`
+        ? inIntArray(lootItem.lootId, options.soloLootIds)
         : undefined,
       options.sharedItems.length
-        ? sql`(${lootItem.lootId}, ${lootItem.hid}) IN (SELECT * FROM unnest(${sql.param(options.sharedItems.map((shared) => shared.lootId))}::int[], ${sql.param(options.sharedItems.map((shared) => shared.hid))}::text[]))`
+        ? sql`(${lootItem.lootId}, ${lootItem.hid}) IN (SELECT * FROM unnest(${intArray(options.sharedItems.map((shared) => shared.lootId))}, ${sql.param(options.sharedItems.map((shared) => shared.hid))}::text[]))`
         : undefined,
     ) ?? sql`false`;
 

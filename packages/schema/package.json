@@ -5,6 +5,8 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./wrapped": "./src/wrapped.ts",
+    "./wrapped-headline": "./src/wrapped-headline.ts",
     "./account-preferences": "./src/account-preferences.ts",
     "./admin": "./src/admin.ts",
     "./admin-organizations": "./src/admin-organizations.ts",
@@ -52,6 +54,7 @@
     "./equipment-sets": "./src/equipment-sets.ts",
     "./character-aura": "./src/character-aura.ts",
     "./plans": "./src/plans.ts",
+    "./platform-features": "./src/platform-features.ts",
     "./platform-roles": "./src/platform-roles.ts"
   },
   "scripts": {
