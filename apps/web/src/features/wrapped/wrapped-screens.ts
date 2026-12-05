@@ -296,13 +296,15 @@ const takenLegends = (
   };
 };
 
+const MIN_UNLUCKY_KILLS = 100;
+
 const unluckyNpc = (
   { kills, year }: WrappedStats,
   t: TFunction,
 ): WrappedScreen | false => {
   const npc = kills.unluckiestNpc;
 
-  if (!npc || npc.kills === 0) return false;
+  if (!npc || npc.kills < MIN_UNLUCKY_KILLS) return false;
 
   return {
     kind: "reveal",

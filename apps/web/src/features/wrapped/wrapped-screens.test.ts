@@ -293,6 +293,29 @@ describe("a shared Wrapped without other players' names", () => {
       (candidate) => candidate.id === id,
     );
 
+  it("calls no NPC unlucky after too few kills to mean anything", () => {
+    const ids = buildWrappedScreens(
+      {
+        ...sharedSponsor,
+        kills: {
+          ...sharedSponsor.kills,
+          unluckiestNpc: {
+            name: "Fovos",
+            icon: null,
+            world: "luvia",
+            kills: 53,
+            lootlogLegends: 253,
+          },
+        },
+      },
+      i18n.t,
+      owner,
+    ).map(({ id }) => id);
+
+    expect(ids).not.toContain("unlucky");
+    expect(ids).toContain("takenLegends");
+  });
+
   it("counts the legends others took without naming who took the most", () => {
     const taken = screen("takenLegends");
 
