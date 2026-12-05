@@ -392,12 +392,10 @@ export type LegendNpcDrops = {
 
 export const summarizeKillNpcs = (
   npcs: readonly KillNpc[],
-  legends: readonly Pick<LegendRow, "world" | "npcName">[],
+  legends: readonly Pick<LegendRow, "npcName">[],
   legendNpcs: readonly LegendNpcDrops[],
 ) => {
-  const rewarded = new Set(
-    legends.map((legend) => `${legend.world}:${legend.npcName}`),
-  );
+  const rewarded = new Set(legends.map((legend) => legend.npcName));
 
   const lootlogLegends = new Map(
     legendNpcs.map((entry) => [entry.name, entry.drops]),
@@ -408,7 +406,7 @@ export const summarizeKillNpcs = (
   const unluckiest = byKills.find(
     (npc) =>
       npc.type !== NpcTypeEnum.ELITE3 &&
-      !rewarded.has(`${npc.world}:${npc.name}`) &&
+      !rewarded.has(npc.name) &&
       (lootlogLegends.get(npc.name) ?? 0) >= LEGEND_SOURCE_DROPS,
   );
 

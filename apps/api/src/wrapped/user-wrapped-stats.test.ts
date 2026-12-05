@@ -117,14 +117,14 @@ describe("summarizeKillNpcs", () => {
     expect(summary.topNpcs[0]?.name).toBe("Eventowa");
   });
 
-  it("names the most killed NPC that gave no legend on that world", () => {
+  it("names the most killed NPC that gave no legend on any world", () => {
     const summary = summarizeKillNpcs(
       [
         npc("tempest", "Renegat", 900),
         npc("nerthus", "Renegat", 400),
         npc("tempest", "Orlica", 100),
       ],
-      [{ world: "tempest", npcName: "Renegat" }],
+      [{ npcName: "Renegat" }],
       [
         { name: "Renegat", drops: 40 },
         { name: "Orlica", drops: 12 },
@@ -132,11 +132,11 @@ describe("summarizeKillNpcs", () => {
     );
 
     expect(summary.unluckiestNpc).toEqual({
-      world: "nerthus",
-      name: "Renegat",
+      world: "tempest",
+      name: "Orlica",
       icon: null,
-      kills: 400,
-      lootlogLegends: 40,
+      kills: 100,
+      lootlogLegends: 12,
     });
     expect(summary.distinctNpcs).toBe(2);
     expect(summary.topNpcs.map(({ kills }) => kills)).toEqual([900, 400, 100]);
