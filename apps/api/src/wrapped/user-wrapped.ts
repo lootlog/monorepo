@@ -342,7 +342,6 @@ export const makeUserWrappedCompute = (
       );
 
     const ownAccounts = new Set(ownAccountIds);
-    const legendSummary = summarizeLegends(loots.legends, ownAccounts);
 
     const [totals, organizationLegendRank] = yield* Effect.all(
       [
@@ -359,6 +358,8 @@ export const makeUserWrappedCompute = (
       ] as const,
       { concurrency: "unbounded" },
     );
+
+    const legendSummary = summarizeLegends(loots.legends, ownAccounts, totals);
 
     const rarestLegends = yield* readRarestLegends(
       pickRarestLegends(

@@ -59,6 +59,18 @@ export const buildLegendItemDropsQuery = (
     .where(and(lootsOfYear(range)(lootItem.lootId), legend))
     .groupBy(item.itemId);
 
+export const buildLegendMapDropsQuery = (
+  database: WrappedDatabase,
+  range: WrappedYearRange,
+) =>
+  database
+    .select({ name: loot.location, drops: countDistinct(loot.id) })
+    .from(loot)
+    .innerJoin(lootItem, eq(lootItem.lootId, loot.id))
+    .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
+    .where(and(lootInYear(range), legend))
+    .groupBy(loot.location);
+
 export const buildLegendNpcDropsQuery = (
   database: WrappedDatabase,
   range: WrappedYearRange,

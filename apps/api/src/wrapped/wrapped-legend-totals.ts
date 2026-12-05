@@ -6,6 +6,7 @@ import type { RedisService } from "#src/redis/redis.service";
 import { wrappedYearRange } from "./user-wrapped.js";
 import {
   buildLegendItemDropsQuery,
+  buildLegendMapDropsQuery,
   buildLegendNpcDropsQuery,
   buildLegendsPerPlayerQuery,
   lootsOfYear,
@@ -25,12 +26,16 @@ const LegendTotals = Schema.Struct({
   npcs: Schema.Array(
     Schema.Struct({ name: Schema.String, drops: Schema.Finite }),
   ),
+  maps: Schema.Array(
+    Schema.Struct({ name: Schema.String, drops: Schema.Finite }),
+  ),
 });
 
 export const NO_LEGEND_TOTALS: typeof LegendTotals.Type = {
   items: [],
   players: [],
   npcs: [],
+  maps: [],
 };
 
 export const makeWrappedLegendTotals =
@@ -42,7 +47,7 @@ export const makeWrappedLegendTotals =
     const range = wrappedYearRange(year);
 
     return redis.getOrSetJson({
-      key: `wrapped-legend-totals:v5:${year}`,
+      key: `wrapped-legend-totals:v6:${year}`,
       codec: makeJsonCodec(LegendTotals),
       ttlSeconds: LEGEND_TOTALS_TTL_SECONDS,
       lockTtlSeconds: LEGEND_TOTALS_FILL_SECONDS,
@@ -62,6 +67,10 @@ export const makeWrappedLegendTotals =
           npcs: runLootStatsQuery(
             "wrapped.legend-npc-drops",
             buildLegendNpcDropsQuery(database, range),
+          ),
+          maps: runLootStatsQuery(
+            "wrapped.legend-map-drops",
+            buildLegendMapDropsQuery(database, range),
           ),
         },
         { concurrency: "unbounded" },

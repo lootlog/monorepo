@@ -103,6 +103,54 @@ describe("summarizeLegends", () => {
     ).toBeNull();
   });
 
+  it("picks the lucky monster and map that beat their share of all Lootlog legends", () => {
+    const fromEvent = Array.from({ length: 6 }, (_, lootId) =>
+      legend({ lootId, npcName: "Kolos", location: "Arena" }),
+    );
+
+    const fromFavourite = Array.from({ length: 4 }, (_, index) =>
+      legend({ lootId: 10 + index, npcName: "Renegat", location: "Krypta" }),
+    );
+
+    const summary = summarizeLegends(
+      [...fromEvent, ...fromFavourite],
+      new Set(),
+      {
+        npcs: [
+          { name: "Kolos", drops: 900 },
+          { name: "Renegat", drops: 100 },
+        ],
+        maps: [
+          { name: "Arena", drops: 900 },
+          { name: "Krypta", drops: 100 },
+        ],
+      },
+    );
+
+    expect(summary.luckyNpc).toMatchObject({ name: "Renegat", legends: 4 });
+    expect(summary.luckyMap).toEqual({ name: "Krypta", legends: 4 });
+  });
+
+  it("keeps the most common monster when none gave three legends", () => {
+    const summary = summarizeLegends(
+      [
+        legend({ lootId: 1, npcName: "Kolos" }),
+        legend({ lootId: 2, npcName: "Kolos" }),
+        legend({ lootId: 3, npcName: "Renegat" }),
+      ],
+      new Set(),
+      {
+        npcs: [
+          { name: "Kolos", drops: 900 },
+          { name: "Renegat", drops: 100 },
+        ],
+        maps: [],
+      },
+    );
+
+    expect(summary.luckyNpc).toMatchObject({ name: "Kolos", legends: 2 });
+  });
+
   it("finds the longest gap whatever order the rows arrive in", () => {
     const summary = summarizeLegends(
       [

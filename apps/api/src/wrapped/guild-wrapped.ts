@@ -45,7 +45,10 @@ import { buildWrappedLootHoursQuery } from "./user-wrapped-query.js";
 import { summarizeLegends, summarizeLootHours } from "./user-wrapped-stats.js";
 import { wrappedYearRange } from "./user-wrapped.js";
 import { readWrappedLegends } from "./wrapped-legend-names.js";
-import type { WrappedLegendTotals } from "./wrapped-legend-totals.js";
+import {
+  NO_LEGEND_TOTALS,
+  type WrappedLegendTotals,
+} from "./wrapped-legend-totals.js";
 import {
   describeRarestLegend,
   pickRarestLegends,
@@ -156,7 +159,7 @@ export const makeGuildWrapped = (
           : Effect.succeed([]),
         legendLootIds.length
           ? legendTotals(year)
-          : Effect.succeed({ items: [], players: [] }),
+          : Effect.succeed(NO_LEGEND_TOTALS),
       ] as const,
       { concurrency: "unbounded" },
     );
@@ -165,7 +168,7 @@ export const makeGuildWrapped = (
       members.map((member) => [member.id, member.name]),
     );
 
-    const legendSummary = summarizeLegends(legends, new Set());
+    const legendSummary = summarizeLegends(legends, new Set(), totals);
     const lootSummary = summarizeLootHours(hours);
     const [socialite] = socialites;
 

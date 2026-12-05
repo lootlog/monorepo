@@ -188,6 +188,61 @@ export const mostCommon = <T>(rows: readonly T[], key: (row: T) => string) =>
     .toSorted((left, right) => right.length - left.length)
     .at(0);
 
+export type LegendDrops = readonly {
+  readonly name: string;
+  readonly drops: number;
+}[];
+
+export type LegendDropsEverywhere = {
+  readonly npcs: LegendDrops;
+  readonly maps: LegendDrops;
+};
+
+const NO_LEGEND_DROPS_EVERYWHERE: LegendDropsEverywhere = {
+  npcs: [],
+  maps: [],
+};
+
+const LUCKY_LEGENDS_MIN = 3;
+
+const LUCKY_LEGENDS_MIN_SHARE = 0.03;
+
+const mostAboveEverywhere = <T>(
+  rows: readonly T[],
+  key: (row: T) => string,
+  name: (row: T) => string,
+  everywhere: LegendDrops,
+) => {
+  const groups = Object.values(groupBy(rows, key)).toSorted(
+    (left, right) => right.length - left.length,
+  );
+
+  const dropsByName = new Map(
+    everywhere.map((entry) => [entry.name, entry.drops]),
+  );
+
+  const timesTheUsualShare = (group: readonly T[]) => {
+    const [row] = group;
+    const drops = row ? (dropsByName.get(name(row)) ?? 0) : 0;
+
+    return group.length / Math.max(drops, group.length);
+  };
+
+  const enough = Math.max(
+    LUCKY_LEGENDS_MIN,
+    rows.length * LUCKY_LEGENDS_MIN_SHARE,
+  );
+
+  return (
+    (everywhere.length
+      ? maxBy(
+          groups.filter((group) => group.length >= enough),
+          timesTheUsualShare,
+        )
+      : undefined) ?? groups.at(0)
+  );
+};
+
 export type LootPresenceRow = {
   lootId: number;
   accountId: number;
@@ -241,6 +296,7 @@ export const couldBeTaken = (legend: LegendRow) =>
 export const summarizeLegends = (
   rows: readonly LegendRow[],
   ownAccountIds: ReadonlySet<number>,
+  everywhere: LegendDropsEverywhere = NO_LEGEND_DROPS_EVERYWHERE,
 ) => {
   const legends = rows.toSorted(
     (left, right) => Date.parse(left.droppedAt) - Date.parse(right.droppedAt),
@@ -274,12 +330,19 @@ export const summarizeLegends = (
       !ownAccountIds.has(legend.ownerAccountId),
   );
 
-  const luckyNpc = mostCommon(
+  const luckyNpc = mostAboveEverywhere(
     legends.filter((legend) => legend.npcName !== null),
     (legend) => `${legend.world}:${legend.npcName}`,
+    (legend) => legend.npcName ?? "",
+    everywhere.npcs,
   );
 
-  const luckyMap = mostCommon(legends, (legend) => legend.location);
+  const luckyMap = mostAboveEverywhere(
+    legends,
+    (legend) => legend.location,
+    (legend) => legend.location,
+    everywhere.maps,
+  );
 
   const topTaker = mostCommon(takenByOthers, (legend) =>
     String(legend.ownerAccountId),
