@@ -511,7 +511,7 @@
     "story": {
       "intro": {
         "lead": "Wrapped Lootloga {{year}}",
-        "text": "<b>{{name}}</b>, mamy na Was papiery."
+        "text": "<b>{{name}}</b>, nikt się nie wywinie."
       },
       "loots": {
         "lead": "W tym roku łup wpadł do Waszego Lootloga",
