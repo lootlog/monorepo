@@ -213,7 +213,6 @@ export const makeUserWrappedCompute = (
           buildLegendLeadersQuery(database, {
             selected,
             withoutUserId: options.discordId,
-            guildId: scope.guild.id,
             limit: ORGANIZATION_LEGEND_LEADERS,
           }),
         ),
@@ -403,6 +402,10 @@ export const makeUserWrappedCompute = (
       loots: {
         ...summarizeLootHours(loots.hours),
         ...legendSummary,
+        firstLegend: summarizeLegends(
+          caughtLegends(loots.legends, ownAccounts),
+          ownAccounts,
+        ).firstLegend,
         rarestLegends,
         legendRank: totals.players.length
           ? rankByLegends(totals.players, legendSummary.legends)

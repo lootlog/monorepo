@@ -240,7 +240,13 @@ export const bestDayUnit = (day: BestDay, t: TFunction) =>
     loots: bestDayLoots(day, t),
   });
 
-export const luckRows = (loots: LuckLoots, t: TFunction): WrappedListRow[] =>
+export const luckRows = (
+  loots: LuckLoots,
+  t: TFunction,
+  firstLegendLabel:
+    | "wrapped.story.luck.firstLegend"
+    | "wrapped.story.luck.firstCaughtLegend",
+): WrappedListRow[] =>
   compact([
     loots.doubleHit && {
       label: t(
@@ -254,7 +260,7 @@ export const luckRows = (loots: LuckLoots, t: TFunction): WrappedListRow[] =>
           : formatDuration(loots.doubleHit.seconds, "human"),
     },
     loots.firstLegend && {
-      label: t("wrapped.story.luck.firstLegend", {
+      label: t(firstLegendLabel, {
         date: formatDayMonth(localDateOfInstant(loots.firstLegend.droppedAt)),
       }),
       value: loots.firstLegend.itemName,

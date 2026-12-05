@@ -198,6 +198,7 @@
       "doubleHitSameFight": "Dwie legendy naraz",
       "sameFight": "w jednej walce",
       "firstLegend": "Pierwsza legenda, {{date}}",
+      "firstCaughtLegend": "Pierwsza złapana legenda, {{date}}",
       "luckyNpc": "Szczęśliwy potwór",
       "luckyHour": "Szczęśliwa godzina",
       "luckyWeekday": "Szczęśliwy dzień tygodnia",

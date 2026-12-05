@@ -46,7 +46,7 @@ const lootsChapter: Chapter = ({ loots }, t) => {
   if (loots.total === 0) return [];
 
   const day = loots.bestDay;
-  const luck = luckRows(loots, t);
+  const luck = luckRows(loots, t, "wrapped.story.luck.firstLegend");
 
   return [
     {
