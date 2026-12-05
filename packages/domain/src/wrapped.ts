@@ -291,7 +291,8 @@ const WRAPPED_TITLE_RULES = {
   bestiary: ["grind", ({ kills }) => kills.distinctNpcs >= 140],
   volunteer: [
     "badLuck",
-    ({ loots, kills }) => loots.legends === 0 && kills.total >= 500,
+    ({ loots, kills }) =>
+      loots.total > 0 && loots.legends === 0 && kills.total >= 500,
   ],
   strawFire: [
     "free",

@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import i18n, { loadWrappedTranslations } from "@/i18n/config";
 import { partialYearStartMonth } from "./wrapped-format";
+import { luckRows } from "./wrapped-screen";
 import { buildWrappedScreens } from "./wrapped-screens";
 import type { WrappedStats } from "./wrapped-title";
 
@@ -188,6 +189,20 @@ describe("buildWrappedScreens", () => {
       "titleTeaser",
       "title",
     ]);
+  });
+});
+
+describe("the luck rows", () => {
+  const firstRowLabel = (seconds: number) =>
+    luckRows(
+      { ...emptyYear.loots, doubleHit: { seconds } },
+      i18n.t,
+      "wrapped.story.luck.firstLegend",
+    )[0]?.label;
+
+  it("calls two legends a double hit only within the hour", () => {
+    expect(firstRowLabel(3600)).toBe(i18n.t("wrapped.story.luck.doubleHit"));
+    expect(firstRowLabel(3601)).toBeUndefined();
   });
 });
 

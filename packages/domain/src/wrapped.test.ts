@@ -116,6 +116,22 @@ describe("pickWrappedTitle", () => {
     expect(pickWrappedTitle(burstIn(12))).toBe("wanderer");
   });
 
+  it("reads kills without any recorded loot as missing loot, not as a year without a legend", () => {
+    const legendless: WrappedTitleStats = {
+      ...steadyYear,
+      loots: { ...steadyYear.loots, total: 60, heroic: 10, legends: 0 },
+    };
+
+    expect(pickWrappedTitle(legendless)).toBe("volunteer");
+    expect(
+      pickWrappedTitle({
+        ...legendless,
+        loots: { ...legendless.loots, total: 0, heroic: 0 },
+        people: { distinct: 0, crew: [] },
+      }),
+    ).toBe("noWitnesses");
+  });
+
   it("needs most of the time at night for the night shift, not just long hours", () => {
     expect(
       pickWrappedTitle({
