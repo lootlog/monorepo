@@ -18081,6 +18081,10 @@ components:
                 - players
                 - ahead
               additionalProperties: false
+            lootlogLegends:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
             organizationLegendRank:
               nullable: true
               type: object
@@ -18117,6 +18121,7 @@ components:
             - topTaker
             - rarestLegends
             - legendRank
+            - lootlogLegends
             - organizationLegendRank
           additionalProperties: false
         roster:
@@ -18312,12 +18317,53 @@ components:
                   type: integer
                   minimum: 0
                   maximum: 9007199254740991
+                lootlogLegends:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
               required:
                 - name
                 - icon
                 - world
                 - kills
+                - lootlogLegends
               additionalProperties: false
+            topNpcs:
+              type: array
+              items:
+                type: object
+                properties:
+                  world:
+                    type: string
+                  name:
+                    type: string
+                  type:
+                    type: string
+                    enum:
+                      - COMMON
+                      - ELITE
+                      - ELITE2
+                      - ELITE3
+                      - HERO
+                      - EVENT_HERO
+                      - COLOSSUS
+                      - TITAN
+                      - HERO_TRACKER
+                      - NPC
+                  icon:
+                    nullable: true
+                    type: string
+                  kills:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                required:
+                  - world
+                  - name
+                  - type
+                  - icon
+                  - kills
+                additionalProperties: false
             characters:
               type: array
               items:
@@ -18352,6 +18398,7 @@ components:
             - longestMarathonHours
             - longestDayStreak
             - unluckiestNpc
+            - topNpcs
             - characters
           additionalProperties: false
         people:
@@ -30170,6 +30217,10 @@ components:
                 - players
                 - ahead
               additionalProperties: false
+            lootlogLegends:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
             organizationLegendRank:
               nullable: true
               type: object
@@ -30209,6 +30260,7 @@ components:
             - topTaker
             - rarestLegends
             - legendRank
+            - lootlogLegends
             - organizationLegendRank
           additionalProperties: false
         roster:
@@ -30404,12 +30456,53 @@ components:
                   type: integer
                   minimum: 0
                   maximum: 9007199254740991
+                lootlogLegends:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
               required:
                 - name
                 - icon
                 - world
                 - kills
+                - lootlogLegends
               additionalProperties: false
+            topNpcs:
+              type: array
+              items:
+                type: object
+                properties:
+                  world:
+                    type: string
+                  name:
+                    type: string
+                  type:
+                    type: string
+                    enum:
+                      - COMMON
+                      - ELITE
+                      - ELITE2
+                      - ELITE3
+                      - HERO
+                      - EVENT_HERO
+                      - COLOSSUS
+                      - TITAN
+                      - HERO_TRACKER
+                      - NPC
+                  icon:
+                    nullable: true
+                    type: string
+                  kills:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                required:
+                  - world
+                  - name
+                  - type
+                  - icon
+                  - kills
+                additionalProperties: false
             characters:
               type: array
               items:
@@ -30447,6 +30540,7 @@ components:
             - longestMarathonHours
             - longestDayStreak
             - unluckiestNpc
+            - topNpcs
             - characters
           additionalProperties: false
         people:

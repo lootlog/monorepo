@@ -13,6 +13,7 @@ const emptyYear: WrappedStats = {
     unique: 0,
     heroic: 0,
     legends: 0,
+    lootlogLegends: 0,
     bestDay: null,
     bestMonth: null,
     luckyWeekday: null,
@@ -36,6 +37,7 @@ const emptyYear: WrappedStats = {
     total: 0,
     byType: [],
     distinctNpcs: 0,
+    topNpcs: [],
     months: [],
     recordDay: null,
     recordHour: null,
@@ -106,7 +108,13 @@ describe("buildWrappedScreens", () => {
         kills: {
           ...emptyYear.kills,
           total: 40,
-          unluckiestNpc: { name: "Renegat", icon: null, world: "x", kills: 0 },
+          unluckiestNpc: {
+            name: "Renegat",
+            icon: null,
+            world: "x",
+            kills: 0,
+            lootlogLegends: 0,
+          },
         },
         pvp: {
           battles: 0,
@@ -236,9 +244,9 @@ describe("the characters chapter", () => {
           [
             main,
             character("Alt", "gordion", 15, 4),
-            character("Bank", "luvia", 5),
+            character("Bank", "tarhuna", 5),
           ],
-          ["luvia", "gordion"],
+          ["luvia", "gordion", "tarhuna"],
         ),
       ),
     ).toEqual([
@@ -275,6 +283,7 @@ describe("a shared Wrapped without other players' names", () => {
         icon: null,
         world: "luvia",
         kills: 300,
+        lootlogLegends: 12,
       },
     },
   };
@@ -289,7 +298,10 @@ describe("a shared Wrapped without other players' names", () => {
 
     expect(
       unlucky?.kind === "reveal" && unlucky.facts.map((fact) => fact.label),
-    ).toEqual([i18n.t("wrapped.story.unlucky.toOthers")]);
+    ).toEqual([
+      i18n.t("wrapped.story.unlucky.lootlog"),
+      i18n.t("wrapped.story.unlucky.toOthers"),
+    ]);
   });
 
   it("speaks of the missing player as someone in the title line", () => {

@@ -4,6 +4,7 @@ import { compact } from "es-toolkit";
 import type { TFunction } from "i18next";
 import { formatDuration } from "@/utils/date/format-duration";
 import { formatCompactCount, formatDayMonth } from "./wrapped-format";
+import { killsChapter } from "./wrapped-kills";
 import { legendCountdown } from "./wrapped-legends";
 import { rosterChapter } from "./wrapped-roster";
 import {
@@ -11,8 +12,7 @@ import {
   countHeadline,
   leadSince,
   luckRows,
-  rarityLine,
-  recordDayRow,
+  rarityFigure,
   textHeadline,
   tier,
   topBars,
@@ -42,6 +42,8 @@ type Chapter = (
 const MAX_CREW_ROWS = 6;
 
 const MAX_BONUS_ROWS = 2;
+
+const MIN_CAUGHT_EVERY = 2;
 
 const spokenTo =
   (t: TFunction, audience: WrappedAudience): Say =>
@@ -73,7 +75,7 @@ const lootsChapter: Chapter = ({ loots }, t, say) => {
       lead: say("wrapped.story.loots.lead"),
       headline: countHeadline(loots.total),
       unit: t("wrapped.story.loots.unit", { count: loots.total }),
-      sub: rarityLine(loots, t),
+      figure: rarityFigure(loots, t),
       roast: t(
         tier(
           loots.legends,
@@ -126,7 +128,22 @@ const legendsChapter: Chapter = ({ loots }, t, say) => {
   const rank = loots.legendRank;
   const place = loots.organizationLegendRank;
 
+  const caughtEvery = Math.round(
+    loots.legends / Math.max(loots.legendsCaught, 1),
+  );
+
   return [
+    loots.lootlogLegends > loots.legends && {
+      kind: "number",
+      id: "lootlogLegends",
+      chapter: "legends",
+      label: t("wrapped.story.lootlogLegends.label"),
+      tone: "ember",
+      lead: t("wrapped.story.lootlogLegends.lead"),
+      headline: countHeadline(loots.lootlogLegends),
+      unit: t("wrapped.story.legends.unit", { count: loots.lootlogLegends }),
+      sub: say("wrapped.story.lootlogLegends.sub"),
+    },
     {
       kind: "number",
       id: "legends",
@@ -138,9 +155,15 @@ const legendsChapter: Chapter = ({ loots }, t, say) => {
       unit: t("wrapped.story.legends.unit", { count: loots.legends }),
       sub:
         loots.legendsCaught > 0
-          ? say("wrapped.story.legends.caught", {
-              caught: formatWrappedCount(loots.legendsCaught),
-            })
+          ? say(
+              caughtEvery >= MIN_CAUGHT_EVERY
+                ? "wrapped.story.legends.caughtEvery"
+                : "wrapped.story.legends.caught",
+              {
+                caught: formatWrappedCount(loots.legendsCaught),
+                every: caughtEvery,
+              },
+            )
           : undefined,
     },
     rank && {
@@ -216,6 +239,10 @@ const unluckyChapter: Chapter = ({ kills, loots, year }, t) => {
       art: npc.icon ? { kind: "npc", icon: npc.icon } : null,
       companion: null,
       facts: compact([
+        {
+          label: t("wrapped.story.unlucky.lootlog"),
+          value: t("wrapped.count.legends", { count: npc.lootlogLegends }),
+        },
         loots.longestDrought && {
           label: t("wrapped.story.unlucky.drought"),
           value: t("wrapped.count.days", { count: loots.longestDrought.days }),
@@ -236,77 +263,6 @@ const unluckyChapter: Chapter = ({ kills, loots, year }, t) => {
           "wrapped.story.unlucky.roastLight",
         ),
       ),
-    },
-  ];
-};
-
-const killRecords = ({ kills }: WrappedStats, t: TFunction): WrappedFact[] =>
-  compact([
-    kills.recordDay && recordDayRow(kills.recordDay, t),
-    kills.recordHour && {
-      label: t("wrapped.story.killRecords.recordHour"),
-      value: formatWrappedCount(kills.recordHour.kills),
-    },
-    kills.longestMarathonHours > 0 && {
-      label: t("wrapped.story.killRecords.marathon"),
-      value: t("wrapped.count.hours", { count: kills.longestMarathonHours }),
-    },
-    kills.longestDayStreak > 1 && {
-      label: t("wrapped.story.killRecords.dayStreak"),
-      value: t("wrapped.count.days", { count: kills.longestDayStreak }),
-    },
-    kills.distinctNpcs > 0 && {
-      label: t("wrapped.story.killRecords.distinct"),
-      value: formatWrappedCount(kills.distinctNpcs),
-    },
-  ]);
-
-const killsChapter: Chapter = (stats, t, say) => {
-  const { kills } = stats;
-
-  if (kills.total === 0) return [];
-
-  const records = killRecords(stats, t);
-
-  return [
-    {
-      kind: "number",
-      id: "kills",
-      chapter: "kills",
-      label: t("wrapped.story.kills.label"),
-      tone: "blood",
-      lead: leadSince(t, "wrapped.story.kills", kills.trackedSince, stats.year),
-      headline: countHeadline(kills.total),
-      unit: t("wrapped.story.kills.unit", { count: kills.total }),
-      figure: {
-        kind: "bars",
-        bars: topBars(
-          kills.byType.map((entry) => ({
-            label: t(`npcType.${entry.type}`),
-            value: entry.kills,
-          })),
-        ),
-      },
-      roast: t(
-        tier(
-          kills.total,
-          [
-            [10_000, "wrapped.story.kills.roastHeavy"],
-            [1500, "wrapped.story.kills.roastMedium"],
-          ],
-          "wrapped.story.kills.roastLight",
-        ),
-      ),
-    },
-    records.length > 1 && {
-      kind: "list",
-      id: "killRecords",
-      chapter: "kills",
-      label: say("wrapped.story.killRecords.title"),
-      tone: "blood",
-      title: say("wrapped.story.killRecords.title"),
-      isRanked: false,
-      rows: records,
     },
   ];
 };
@@ -377,7 +333,7 @@ const onlineChapter: Chapter = ({ online, year }, t) => {
   ];
 };
 
-const peopleChapter: Chapter = ({ people }, t, say) => {
+const peopleChapter: Chapter = ({ people, character }, t, say) => {
   if (people.distinct === 0) return [];
 
   const crew = people.crew
@@ -426,7 +382,9 @@ const peopleChapter: Chapter = ({ people }, t, say) => {
           }),
       ]).join(" "),
       art: duo.icon ? { kind: "outfit", icon: duo.icon } : null,
-      companion: null,
+      companion: character?.icon
+        ? { kind: "outfit", icon: character.icon }
+        : null,
       facts: [],
     },
     crew.length > 2 && {

@@ -38,6 +38,7 @@ import { lootRarityCondition } from "#src/loots/loot-record-facts";
 import { inIntArray } from "#src/shared/sql-array";
 import {
   bucketsInYear,
+  currentCharacterName,
   sumOfKills,
   type LootSelection,
   type WrappedDatabase,
@@ -129,24 +130,32 @@ export const buildWrappedSocialiteQuery = (
 ) => {
   const mate = alias(lootPlayer, "mate");
   const matePlayer = alias(player, "mate_player");
+
+  const appearances = database.$with("appearances").as(
+    database
+      .select({
+        lootId: lootPlayer.lootId,
+        accountId: player.accountId,
+        name: currentCharacterName.as("current_name"),
+      })
+      .from(lootPlayer)
+      .innerJoin(player, eq(player.id, lootPlayer.playerSnapshotId))
+      .where(selected(lootPlayer.lootId)),
+  );
+
   const teammates = countDistinct(matePlayer.accountId);
 
   return database
+    .with(appearances)
     .select({
-      name: sql<string>`mode() within group (order by ${player.name})`,
+      name: sql<string>`mode() within group (order by ${appearances.name})`,
       teammates,
     })
-    .from(lootPlayer)
-    .innerJoin(player, eq(player.id, lootPlayer.playerSnapshotId))
-    .innerJoin(mate, eq(mate.lootId, lootPlayer.lootId))
+    .from(appearances)
+    .innerJoin(mate, eq(mate.lootId, appearances.lootId))
     .innerJoin(matePlayer, eq(matePlayer.id, mate.playerSnapshotId))
-    .where(
-      and(
-        selected(lootPlayer.lootId),
-        ne(matePlayer.accountId, player.accountId),
-      ),
-    )
-    .groupBy(player.accountId)
+    .where(ne(matePlayer.accountId, appearances.accountId))
+    .groupBy(appearances.accountId)
     .orderBy(desc(teammates))
     .limit(1);
 };

@@ -18,12 +18,14 @@ import { QueryBuilder } from "drizzle-orm/pg-core";
 import {
   itemSnapshotTable as item,
   lootItemTable as lootItem,
+  lootNpcTable as lootNpc,
   lootSubmissionTable as submission,
   lootTable as loot,
+  npcSnapshotTable as npc,
   organizationLootRecordTable as record,
 } from "#src/database/drizzle/loot.schema";
 import { memberTable as member } from "#src/database/drizzle/organization.schema";
-import { legend } from "#src/loots/query/loot-stats-query";
+import { legend, strongestNpcRank } from "#src/loots/query/loot-stats-query";
 import { inIntArray } from "#src/shared/sql-array";
 import {
   onPlayedWorld,
@@ -56,6 +58,39 @@ export const buildLegendItemDropsQuery = (
     .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
     .where(and(lootsOfYear(range)(lootItem.lootId), legend))
     .groupBy(item.itemId);
+
+export const buildLegendNpcDropsQuery = (
+  database: WrappedDatabase,
+  range: WrappedYearRange,
+) => {
+  const legendLoots = database.$with("legend_loots").as(
+    database
+      .selectDistinct({ lootId: lootItem.lootId })
+      .from(lootItem)
+      .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
+      .where(and(lootsOfYear(range)(lootItem.lootId), legend)),
+  );
+
+  const rankedNpcs = database.$with("ranked_npcs").as(
+    database
+      .select({
+        name: sql<string>`${npc.name}`.as("npc_name"),
+        rank: strongestNpcRank(lootNpc.lootId),
+      })
+      .from(lootNpc)
+      .innerJoin(npc, eq(npc.id, lootNpc.npcSnapshotId))
+      .where(
+        sql`${lootNpc.lootId} in (select ${legendLoots.lootId} from ${legendLoots})`,
+      ),
+  );
+
+  return database
+    .with(legendLoots, rankedNpcs)
+    .select({ name: rankedNpcs.name, drops: count() })
+    .from(rankedNpcs)
+    .where(eq(rankedNpcs.rank, 1))
+    .groupBy(rankedNpcs.name);
+};
 
 export const buildLegendItemNamesQuery = (
   database: WrappedDatabase,

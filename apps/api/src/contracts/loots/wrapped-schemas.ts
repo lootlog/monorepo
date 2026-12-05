@@ -102,6 +102,7 @@ const WrappedLoots = Schema.Struct({
   ),
   rarestLegends: Schema.Array(UserRarestLegend),
   legendRank: Schema.NullOr(Schema.Struct({ players: Count, ahead: Count })),
+  lootlogLegends: Count,
   organizationLegendRank: Schema.NullOr(
     Schema.Struct({
       organization: Schema.String,
@@ -145,6 +146,16 @@ const WrappedKills = Schema.Struct({
       name: Schema.String,
       icon: NullableString,
       world: Schema.String,
+      kills: Count,
+      lootlogLegends: Count,
+    }),
+  ),
+  topNpcs: Schema.Array(
+    Schema.Struct({
+      world: Schema.String,
+      name: Schema.String,
+      type: NpcTypeSchema,
+      icon: NullableString,
       kills: Count,
     }),
   ),

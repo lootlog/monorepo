@@ -4,10 +4,11 @@ import type { TFunction } from "i18next";
 import { formatDuration } from "@/utils/date/format-duration";
 import {
   formatDayMonth,
-  formatHour,
+  formatHourSpan,
   formatIsoWeekday,
   formatMonth,
   formatMonthGenitive,
+  formatMonthInitial,
   formatWeekdayOfDate,
   localDateOfInstant,
   partialYearStartMonth,
@@ -42,9 +43,24 @@ export type WrappedListRow = WrappedFact & { art?: WrappedArt };
 
 export type WrappedBar = { label: string; value: number };
 
+type WrappedMonthBar = {
+  month: number;
+  label: string;
+  share: number;
+  isPeak: boolean;
+};
+
+type WrappedRarityCell = {
+  rarity: "UNIQUE" | "HEROIC" | "LEGENDARY";
+  label: string;
+  value: number;
+};
+
 export type WrappedFigure =
   | { kind: "bars"; bars: WrappedBar[] }
   | { kind: "hours"; hours: number[] }
+  | { kind: "months"; months: WrappedMonthBar[] }
+  | { kind: "rarity"; cells: WrappedRarityCell[] }
   | { kind: "crowd" };
 
 export type WrappedHeadline = { text: string; count: number | null };
@@ -164,15 +180,45 @@ export const leadSince = (
     : t(`${screen}.leadSince`, { month: formatMonthGenitive(month) });
 };
 
-export const rarityLine = (
+export const rarityFigure = (
   loots: { unique: number; heroic: number; legends: number },
   t: TFunction,
-) =>
-  t("wrapped.story.loots.sub", {
-    unique: formatWrappedCount(loots.unique),
-    heroic: formatWrappedCount(loots.heroic),
-    legends: formatWrappedCount(loots.legends),
-  });
+): WrappedFigure => ({
+  kind: "rarity",
+  cells: [
+    {
+      rarity: "UNIQUE",
+      label: t("wrapped.story.loots.unique"),
+      value: loots.unique,
+    },
+    {
+      rarity: "HEROIC",
+      label: t("wrapped.story.loots.heroic"),
+      value: loots.heroic,
+    },
+    {
+      rarity: "LEGENDARY",
+      label: t("wrapped.story.loots.legends"),
+      value: loots.legends,
+    },
+  ],
+});
+
+export const monthsFigure = (
+  months: ReadonlyArray<{ month: number; kills: number }>,
+): WrappedFigure => {
+  const busiest = Math.max(...months.map(({ kills }) => kills), 1);
+
+  return {
+    kind: "months",
+    months: months.map(({ month, kills }) => ({
+      month,
+      label: formatMonthInitial(month),
+      share: kills / busiest,
+      isPeak: kills === busiest,
+    })),
+  };
+};
 
 const bestDayLoots = (day: BestDay, t: TFunction) => {
   const legends = t("wrapped.count.legends", { count: day.legends });
@@ -216,7 +262,7 @@ export const luckRows = (loots: LuckLoots, t: TFunction): WrappedListRow[] =>
     },
     loots.luckyHour && {
       label: t("wrapped.story.luck.luckyHour"),
-      value: formatHour(loots.luckyHour.hour),
+      value: formatHourSpan(loots.luckyHour.hour),
     },
     loots.luckyWeekday && {
       label: t("wrapped.story.luck.luckyWeekday"),

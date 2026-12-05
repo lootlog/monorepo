@@ -28,6 +28,28 @@ export type RarestLegend = {
 
 const droppedAt = (legend: LegendRow) => Date.parse(legend.droppedAt);
 
+const ownerKey = (legend: LegendRow) =>
+  `${legend.world}:${legend.ownerCharacterId}`;
+
+export const withCurrentOwnerNames = (
+  legends: readonly LegendRow[],
+): LegendRow[] => {
+  const current = new Map(
+    legends
+      .filter((legend) => legend.ownerCharacterId !== null)
+      .toSorted((left, right) => droppedAt(left) - droppedAt(right))
+      .map((legend) => [ownerKey(legend), legend.ownerName]),
+  );
+
+  return legends.map((legend) => ({
+    ...legend,
+    ownerName:
+      legend.ownerCharacterId === null
+        ? legend.ownerName
+        : (current.get(ownerKey(legend)) ?? legend.ownerName),
+  }));
+};
+
 export const mainLegendLanguage = (
   legends: readonly LegendRow[],
 ): GameVersion | null => {

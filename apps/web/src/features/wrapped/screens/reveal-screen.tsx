@@ -1,6 +1,7 @@
-import { artUrl, WrappedArt } from "../wrapped-art";
+import { artUrl } from "../wrapped-art";
 import { WrappedEmphasis } from "../wrapped-emphasis";
 import type { RevealScreen as Reveal } from "../wrapped-screen";
+import { RevealScene } from "./reveal-scene";
 
 export const RevealScreen = ({ screen }: { screen: Reveal }) => (
   <div className={screen.isBest ? "reveal best" : "reveal"}>
@@ -18,10 +19,9 @@ export const RevealScreen = ({ screen }: { screen: Reveal }) => (
           {screen.rank}
         </span>
       )}
-      {screen.companion && (
-        <WrappedArt art={screen.companion} className="companion" />
+      {screen.art && (
+        <RevealScene art={screen.art} companion={screen.companion} />
       )}
-      {screen.art && <WrappedArt art={screen.art} className="hero" />}
     </div>
     <div className="copy">
       <p className="place">{screen.place}</p>

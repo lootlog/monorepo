@@ -102,6 +102,7 @@ describe("toPublicWrapped", () => {
         topTaker: { name: "Zabierajacy Legendy", legends: 3 },
         rarestLegends: [],
         legendRank: { players: 900, ahead: 12 },
+        lootlogLegends: 0,
         organizationLegendRank: {
           organization: "Tajna Organizacja",
           members: 40,
@@ -125,6 +126,7 @@ describe("toPublicWrapped", () => {
         longestMarathonHours: 3,
         longestDayStreak: 5,
         unluckiestNpc: null,
+        topNpcs: [],
         characters: [
           {
             world: "tempest",

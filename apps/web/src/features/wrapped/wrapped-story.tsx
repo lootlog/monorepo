@@ -3,6 +3,7 @@ import { clamp } from "es-toolkit";
 import { useState, type MouseEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useEventListener } from "usehooks-ts";
+import { WrappedBackdrop, type BackdropScene } from "./wrapped-backdrop";
 import { WrappedProgress } from "./wrapped-progress";
 import {
   SCREEN_SECONDS,
@@ -16,38 +17,34 @@ const BACK_ZONE = 0.3;
 
 type Shift = "chapter" | "step" | "count";
 
-type Turn =
-  | "none"
-  | "iris"
-  | "sweep"
-  | "drop"
-  | "slash"
-  | "depth"
-  | "push"
-  | "doors"
-  | "bloom";
-
-const CHAPTER_TURN: Record<WrappedChapter, Turn> = {
-  intro: "iris",
-  loots: "iris",
-  legends: "sweep",
-  unlucky: "drop",
-  kills: "slash",
-  roster: "doors",
-  online: "depth",
-  people: "push",
-  pvp: "doors",
-  awards: "push",
-  standing: "depth",
-  finale: "iris",
+const CHAPTER_SCENE: Record<WrappedChapter, BackdropScene> = {
+  intro: "arcs",
+  loots: "corners",
+  legends: "tide",
+  unlucky: "halo",
+  kills: "corners",
+  roster: "arcs",
+  online: "tide",
+  people: "corners",
+  pvp: "tide",
+  awards: "arcs",
+  standing: "halo",
+  finale: "arcs",
 };
+
+const SCREEN_DEPTH = {
+  statement: "full",
+  number: "full",
+  reveal: "dim",
+  list: "quiet",
+  title: "quiet",
+} as const satisfies Record<WrappedScreen["kind"], string>;
 
 type Story = {
   position: number;
   leaving: number | null;
   direction: "forward" | "back";
   shift: Shift;
-  turn: Turn;
 };
 
 const shiftBetween = (from: WrappedScreen, to: WrappedScreen): Shift => {
@@ -79,7 +76,6 @@ export const WrappedStory = ({
     leaving: null,
     direction: "forward",
     shift: "chapter",
-    turn: "iris",
   });
 
   const [isHeld, setIsHeld] = useState(false);
@@ -105,15 +101,11 @@ export const WrappedStory = ({
 
       if (to === from || !origin || !target) return current;
 
-      const shift = shiftBetween(origin, target);
-      const stepTurn = target.kind === "title" ? "bloom" : "none";
-
       return {
         position: to,
         leaving: reducedMotion ? null : from,
         direction: to > from ? "forward" : "back",
-        shift,
-        turn: shift === "chapter" ? CHAPTER_TURN[target.chapter] : stepTurn,
+        shift: shiftBetween(origin, target),
       };
     });
   };
@@ -156,6 +148,12 @@ export const WrappedStory = ({
           data-dir={story.direction}
           onClick={handleStageClick}
         >
+          <WrappedBackdrop
+            scene={CHAPTER_SCENE[screen.chapter]}
+            isFlipped={index % 2 === 1}
+            depth={SCREEN_DEPTH[screen.kind]}
+            flareKey={screen.kind === "title" ? screen.id : screen.chapter}
+          />
           <WrappedProgress
             key={`progress:${screen.id}`}
             current={index}
@@ -205,7 +203,6 @@ export const WrappedStory = ({
               data-tone={shown.tone}
               data-phase={phase}
               data-shift={story.shift}
-              data-turn={story.turn}
               inert={phase === "out"}
               onAnimationEnd={(event) => {
                 if (phase === "out" && event.target === event.currentTarget) {

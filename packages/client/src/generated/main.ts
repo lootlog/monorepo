@@ -2230,6 +2230,11 @@ export type PublicWrappedResponseDtoOutputLoots = {
   rarestLegends: PublicWrappedResponseDtoOutputLootsRarestLegendsItem[];
   /** @nullable */
   legendRank: PublicWrappedResponseDtoOutputLootsLegendRank;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  lootlogLegends: number;
   /** @nullable */
   organizationLegendRank: PublicWrappedResponseDtoOutputLootsOrganizationLegendRank;
 };
@@ -2368,7 +2373,41 @@ export type PublicWrappedResponseDtoOutputKillsUnluckiestNpc = {
      * @maximum 9007199254740991
      */
   kills: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  lootlogLegends: number;
 } | null;
+
+export type PublicWrappedResponseDtoOutputKillsTopNpcsItemType = typeof PublicWrappedResponseDtoOutputKillsTopNpcsItemType[keyof typeof PublicWrappedResponseDtoOutputKillsTopNpcsItemType];
+
+
+export const PublicWrappedResponseDtoOutputKillsTopNpcsItemType = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export type PublicWrappedResponseDtoOutputKillsTopNpcsItem = {
+  world: string;
+  name: string;
+  type: PublicWrappedResponseDtoOutputKillsTopNpcsItemType;
+  /** @nullable */
+  icon: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+};
 
 export type PublicWrappedResponseDtoOutputKillsCharactersItem = {
   world: string;
@@ -2417,6 +2456,7 @@ export type PublicWrappedResponseDtoOutputKills = {
   longestDayStreak: number;
   /** @nullable */
   unluckiestNpc: PublicWrappedResponseDtoOutputKillsUnluckiestNpc;
+  topNpcs: PublicWrappedResponseDtoOutputKillsTopNpcsItem[];
   characters: PublicWrappedResponseDtoOutputKillsCharactersItem[];
 };
 
@@ -10828,6 +10868,11 @@ export type UserWrappedResponseDtoOutputLoots = {
   rarestLegends: UserWrappedResponseDtoOutputLootsRarestLegendsItem[];
   /** @nullable */
   legendRank: UserWrappedResponseDtoOutputLootsLegendRank;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  lootlogLegends: number;
   /** @nullable */
   organizationLegendRank: UserWrappedResponseDtoOutputLootsOrganizationLegendRank;
 };
@@ -10966,7 +11011,41 @@ export type UserWrappedResponseDtoOutputKillsUnluckiestNpc = {
      * @maximum 9007199254740991
      */
   kills: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  lootlogLegends: number;
 } | null;
+
+export type UserWrappedResponseDtoOutputKillsTopNpcsItemType = typeof UserWrappedResponseDtoOutputKillsTopNpcsItemType[keyof typeof UserWrappedResponseDtoOutputKillsTopNpcsItemType];
+
+
+export const UserWrappedResponseDtoOutputKillsTopNpcsItemType = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export type UserWrappedResponseDtoOutputKillsTopNpcsItem = {
+  world: string;
+  name: string;
+  type: UserWrappedResponseDtoOutputKillsTopNpcsItemType;
+  /** @nullable */
+  icon: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+};
 
 export type UserWrappedResponseDtoOutputKillsCharactersItem = {
   world: string;
@@ -11016,6 +11095,7 @@ export type UserWrappedResponseDtoOutputKills = {
   longestDayStreak: number;
   /** @nullable */
   unluckiestNpc: UserWrappedResponseDtoOutputKillsUnluckiestNpc;
+  topNpcs: UserWrappedResponseDtoOutputKillsTopNpcsItem[];
   characters: UserWrappedResponseDtoOutputKillsCharactersItem[];
 };
 

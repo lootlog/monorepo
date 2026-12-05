@@ -17,6 +17,8 @@ const MAX_NAMED_WORLDS = 4;
 
 const LISTED_FROM_CHARACTERS = 3;
 
+const LISTED_FROM_WORLDS = 3;
+
 const base = { chapter: "roster", tone: "night" } as const;
 
 export const rosterChapter = (
@@ -112,7 +114,7 @@ export const rosterChapter = (
       })),
       footer: t("wrapped.story.rosterList.footer"),
     },
-    isOnManyWorlds && {
+    worlds.length >= LISTED_FROM_WORLDS && {
       ...base,
       kind: "list",
       id: "worlds",

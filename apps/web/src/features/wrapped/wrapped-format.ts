@@ -56,7 +56,18 @@ export const formatMonthGenitive = (month: number) =>
     (part) => part.type === "month",
   )?.value ?? formatMonth(month);
 
-export const formatHour = (hour: number) => `${hour}:00`;
+const MONTH_NARROW = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
+  month: "narrow",
+  timeZone: "UTC",
+});
+
+export const formatMonthInitial = (month: number) =>
+  MONTH_NARROW.format(middleOfMonth(month)).toLocaleUpperCase(PRODUCT_LOCALE);
+
+const formatHour = (hour: number) => `${hour}:00`;
+
+export const formatHourSpan = (hour: number) =>
+  `${formatHour(hour)}–${formatHour((hour + 1) % 24)}`;
 
 export const formatTime = (instant: string) => TIME.format(new Date(instant));
 

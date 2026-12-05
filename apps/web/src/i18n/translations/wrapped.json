@@ -160,23 +160,25 @@
   },
   "story": {
     "intro": {
-      "text": "{{name}}, to był Twój rok.",
-      "text_public": "{{name}} i rok {{year}}.",
+      "text": "<b>{{name}}</b>, to był Twój rok.",
+      "text_public": "<b>{{name}}</b> i rok {{year}}.",
       "anonymous": "Gracz Lootloga",
       "sub": "Prawa strona ekranu prowadzi dalej, lewa cofa."
     },
     "loots": {
       "label": "Łupy",
-      "lead": "W tym roku w Twoich walkach wypadło",
-      "lead_public": "W tym roku w walkach tej postaci wypadło",
-      "unit_one": "łup",
-      "unit_few": "łupy",
-      "unit_many": "łupów",
-      "unit_other": "łupu",
-      "sub": "Unikaty: <b>{{unique}}</b>. Heroiki: <b>{{heroic}}</b>. Legendy: <b>{{legends}}</b>.",
+      "lead": "W tym roku łup wypadł Ci",
+      "lead_public": "W tym roku łup wypadł tej postaci",
+      "unit_one": "raz",
+      "unit_few": "razy",
+      "unit_many": "razy",
+      "unit_other": "raza",
       "roastMany": "Tyle legend, że ekipa prosi, żeby już nie wrzucać screenów.",
       "roastSome": "Legendy są. Każdą da się jeszcze wymienić z nazwy.",
-      "roastNone": "Zero legend. Unikatów za to nikt nie odbierze."
+      "roastNone": "Zero legend. Unikatów za to nikt nie odbierze.",
+      "unique": "Unikaty",
+      "heroic": "Heroiki",
+      "legends": "Legendy"
     },
     "bestDay": {
       "label": "Najlepszy dzień",
@@ -202,6 +204,12 @@
       "bestMonth": "Najlepszy miesiąc",
       "luckyMap": "Szczęśliwa mapa"
     },
+    "lootlogLegends": {
+      "label": "Legendy w całym Lootlogu",
+      "lead": "We wszystkich Lootlogach wypadło w tym roku",
+      "sub": "Teraz Twoja kolej.",
+      "sub_public": "A teraz ta postać."
+    },
     "legends": {
       "label": "Legendy",
       "lead": "Przed oczami przeszło Ci",
@@ -211,7 +219,9 @@
       "unit_many": "legend",
       "unit_other": "legendy",
       "caught": "Do Twojego plecaka trafiło: <b>{{caught}}</b>.",
-      "caught_public": "Do plecaka trafiło: <b>{{caught}}</b>."
+      "caught_public": "Do plecaka trafiło: <b>{{caught}}</b>.",
+      "caughtEvery": "Do Twojego plecaka trafiło <b>{{caught}}</b>, czyli mniej więcej co <b>{{every}}.</b>",
+      "caughtEvery_public": "Do plecaka trafiło <b>{{caught}}</b>, czyli mniej więcej co <b>{{every}}.</b>"
     },
     "legendRank": {
       "label": "Na tle wszystkich graczy",
@@ -270,6 +280,7 @@
       "line_few": "<b>{{kills}}</b> bicia bez ani jednej legendy.",
       "line_many": "<b>{{kills}}</b> bić bez ani jednej legendy.",
       "line_other": "<b>{{kills}}</b> bicia bez ani jednej legendy.",
+      "lootlog": "Innym wypadło z niego",
       "drought": "Najdłuższa susza",
       "toOthers": "Legendy zgarnięte przez innych",
       "topTaker": "Najczęściej zgarnia",
@@ -287,13 +298,35 @@
       "unit_other": "bicia",
       "roastHeavy": "Gdzieś jest potwór, który straszy tym nickiem swoje dzieci.",
       "roastMedium": "Uczciwa robota. Ktoś te mapy musi czyścić.",
-      "roastLight": "Potwory mogły spać spokojnie. Przynajmniej większość."
+      "roastLight": "Potwory mogły spać spokojnie. Przynajmniej większość.",
+      "count_one": "{{kills}} bicie",
+      "count_few": "{{kills}} bicia",
+      "count_many": "{{kills}} bić",
+      "count_other": "{{kills}} bicia"
+    },
+    "topNpc": {
+      "place": "Twój potwór roku",
+      "place_public": "Potwór roku",
+      "line_one": "<b>{{kills}}</b> bicie, czyli <b>{{share}}%</b> wszystkich.",
+      "line_few": "<b>{{kills}}</b> bicia, czyli <b>{{share}}%</b> wszystkich.",
+      "line_many": "<b>{{kills}}</b> bić, czyli <b>{{share}}%</b> wszystkich.",
+      "line_other": "<b>{{kills}}</b> bicia, czyli <b>{{share}}%</b> wszystkich.",
+      "type": "Rodzaj",
+      "roast": "Zna Cię lepiej niż połowa ekipy."
+    },
+    "topNpcs": {
+      "title": "Twoje najczęściej bite potwory",
+      "title_public": "Najczęściej bite potwory",
+      "footer": "Liczba obok to bicia w tym roku."
+    },
+    "killMonths": {
+      "lead": "Najmocniejszy miesiąc"
     },
     "killRecords": {
       "title": "Twoje rekordy bicia",
       "title_public": "Rekordy bicia",
       "recordDay": "Rekordowy dzień, {{date}}",
-      "recordHour": "Rekordowa godzina",
+      "recordHour": "Rekordowa godzina, {{date}} od {{time}}",
       "marathon": "Najdłuższy maraton",
       "dayStreak": "Dni z rzędu",
       "distinct": "Różne potwory"
@@ -455,10 +488,10 @@
     "story": {
       "intro": {
         "lead": "Wrapped Lootloga {{year}}",
-        "text": "{{name}}, to był Wasz rok."
+        "text": "<b>{{name}}</b>, to był Wasz rok."
       },
       "loots": {
-        "lead": "W tym roku do Waszego Lootloga wpadło",
+        "lead": "W tym roku łup wpadł do Waszego Lootloga",
         "roastMany": "Tyle legend, że kanał z łupami przewija się sam.",
         "roastSome": "Legendy są. Każdą da się jeszcze wymienić z nazwy.",
         "roastNone": "Zero legend w całym Lootlogu. Przynajmniej nikt nikomu nie zazdrości."

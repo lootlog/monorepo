@@ -22,6 +22,7 @@ const legend = (overrides: Partial<LegendRow>): LegendRow => ({
   npcIcon: null,
   npcType: null,
   ownerAccountId: null,
+  ownerCharacterId: null,
   ownerName: null,
   solo: false,
   ...overrides,
@@ -91,15 +92,32 @@ describe("summarizeKillHours", () => {
 });
 
 describe("summarizeKillNpcs", () => {
-  it("names the most killed NPC that gave no legend on that world", () => {
-    const npc = (world: string, name: string, kills: number) => ({
-      world,
-      name,
-      type: "ELITE2" as const,
-      icon: null,
-      kills,
-    });
+  const npc = (world: string, name: string, kills: number) => ({
+    world,
+    name,
+    type: "ELITE2" as const,
+    icon: null,
+    kills,
+  });
 
+  it("never calls a player unlucky on an Elite III, which events hand to nearly everyone", () => {
+    const summary = summarizeKillNpcs(
+      [
+        { ...npc("tempest", "Eventowa", 900), type: "ELITE3" },
+        npc("tempest", "Orlica", 100),
+      ],
+      [],
+      [
+        { name: "Eventowa", drops: 400 },
+        { name: "Orlica", drops: 12 },
+      ],
+    );
+
+    expect(summary.unluckiestNpc?.name).toBe("Orlica");
+    expect(summary.topNpcs[0]?.name).toBe("Eventowa");
+  });
+
+  it("names the most killed NPC that gave no legend on that world", () => {
     const summary = summarizeKillNpcs(
       [
         npc("tempest", "Renegat", 900),
@@ -107,14 +125,34 @@ describe("summarizeKillNpcs", () => {
         npc("tempest", "Orlica", 100),
       ],
       [{ world: "tempest", npcName: "Renegat" }],
+      [
+        { name: "Renegat", drops: 40 },
+        { name: "Orlica", drops: 12 },
+      ],
     );
 
-    expect(summary.unluckiestNpc).toMatchObject({
+    expect(summary.unluckiestNpc).toEqual({
       world: "nerthus",
       name: "Renegat",
+      icon: null,
       kills: 400,
+      lootlogLegends: 40,
     });
     expect(summary.distinctNpcs).toBe(2);
+    expect(summary.topNpcs.map(({ kills }) => kills)).toEqual([900, 400, 100]);
+  });
+
+  it("skips an NPC that hardly ever gives a legend to anyone", () => {
+    const summary = summarizeKillNpcs(
+      [npc("tempest", "Marlloth", 900), npc("tempest", "Orlica", 100)],
+      [],
+      [
+        { name: "Marlloth", drops: 1 },
+        { name: "Orlica", drops: 12 },
+      ],
+    );
+
+    expect(summary.unluckiestNpc).toMatchObject({ name: "Orlica" });
   });
 });
 
@@ -152,21 +190,32 @@ describe("summarizeLootHours", () => {
 });
 
 describe("summarizeRoster", () => {
-  const character = (name: string, world: string, loots: number) => ({
+  const character = (
+    name: string,
+    world: string,
+    loots: number,
+    characterId = 1,
+  ) => ({
+    characterId,
     name,
     icon: null,
     world,
     loots,
   });
 
-  it("credits a caught legend to the character of the same name on the same world only", () => {
+  it("credits a caught legend to the same character on the same world, whatever it was called then", () => {
     const roster = summarizeRoster(
-      [character("Mira", "luvia", 5), character("Mira", "gordion", 90)],
+      [character("Mira", "luvia", 5, 4), character("Mira", "gordion", 90, 4)],
       [],
       [
-        legend({ lootId: 1, world: "luvia", ownerName: "Mira" }),
-        legend({ lootId: 2, world: "luvia", ownerName: "Mira" }),
-        legend({ lootId: 3, world: "gordion", ownerName: null }),
+        legend({ lootId: 1, world: "luvia", ownerCharacterId: 4 }),
+        legend({
+          lootId: 2,
+          world: "luvia",
+          ownerCharacterId: 4,
+          ownerName: "Mira przed zmianą",
+        }),
+        legend({ lootId: 3, world: "gordion" }),
       ],
     );
 

@@ -9,7 +9,7 @@ import {
   countHeadline,
   leadSince,
   luckRows,
-  rarityLine,
+  rarityFigure,
   recordDayRow,
   textHeadline,
   tier,
@@ -58,7 +58,7 @@ const lootsChapter: Chapter = ({ loots }, t) => {
       lead: t("wrapped.guild.story.loots.lead"),
       headline: countHeadline(loots.total),
       unit: t("wrapped.story.loots.unit", { count: loots.total }),
-      sub: rarityLine(loots, t),
+      figure: rarityFigure(loots, t),
       roast: t(
         tier(
           loots.legends,

@@ -1,6 +1,6 @@
 import { countBy, groupBy, sumBy } from "es-toolkit";
 import type { GameVersion } from "@lootlog/schema/game-version";
-import type { NpcTypeEnum } from "@lootlog/schema/npc-type";
+import { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { comparePolish } from "@lootlog/domain/locale";
 import type { UserWrappedResponse } from "#src/contracts/loots/wrapped-schemas";
 import { DAY_MS, HOUR_MS, toStatsDate } from "#src/kills/kill-stats-period";
@@ -28,6 +28,7 @@ export type LegendRow = {
   readonly npcIcon: string | null;
   readonly npcType: NpcTypeEnum | null;
   readonly ownerAccountId: number | null;
+  readonly ownerCharacterId: number | null;
   readonly ownerName: string | null;
   readonly solo: boolean;
 };
@@ -41,6 +42,7 @@ export type KillNpc = {
 };
 
 export type OwnCharacterRow = {
+  readonly characterId: number;
   readonly name: string;
   readonly icon: string | null;
   readonly world: string;
@@ -63,21 +65,29 @@ export const summarizeRoster = (
   caught: readonly LegendRow[],
 ) => {
   const played = characters.toSorted((left, right) => right.loots - left.loots);
+  const leastPlayed = played.at(-1);
 
   const caughtBy = countBy(
-    caught.filter((legend) => legend.ownerName !== null),
-    (legend) => `${legend.world}:${legend.ownerName}`,
+    caught.filter((legend) => legend.ownerCharacterId !== null),
+    (legend) => `${legend.world}:${legend.ownerCharacterId}`,
   );
 
   return {
     characterCount: played.length,
-    characters: played.slice(0, ROSTER_CHARACTERS).map((character) => ({
-      ...character,
-      legendsCaught: caughtBy[`${character.world}:${character.name}`] ?? 0,
-    })),
+    characters: played
+      .slice(0, ROSTER_CHARACTERS)
+      .map(({ characterId, ...character }) => ({
+        ...character,
+        legendsCaught: caughtBy[`${character.world}:${characterId}`] ?? 0,
+      })),
     forgotten:
-      played.length >= FORGOTTEN_AMONG_CHARACTERS
-        ? (played.at(-1) ?? null)
+      leastPlayed && played.length >= FORGOTTEN_AMONG_CHARACTERS
+        ? {
+            name: leastPlayed.name,
+            icon: leastPlayed.icon,
+            world: leastPlayed.world,
+            loots: leastPlayed.loots,
+          }
         : null,
     worlds: worlds.toSorted((left, right) => right.loots - left.loots),
   };
@@ -371,18 +381,36 @@ export const summarizeKillHours = (rows: readonly KillHour[]) => {
   } satisfies Partial<UserWrappedResponse["kills"]>;
 };
 
+const TOP_NPCS = 5;
+
+const LEGEND_SOURCE_DROPS = 5;
+
+export type LegendNpcDrops = {
+  readonly name: string;
+  readonly drops: number;
+};
+
 export const summarizeKillNpcs = (
   npcs: readonly KillNpc[],
   legends: readonly Pick<LegendRow, "world" | "npcName">[],
+  legendNpcs: readonly LegendNpcDrops[],
 ) => {
   const rewarded = new Set(
     legends.map((legend) => `${legend.world}:${legend.npcName}`),
   );
 
-  const unluckiest = npcs
-    .filter((npc) => !rewarded.has(`${npc.world}:${npc.name}`))
-    .toSorted((left, right) => right.kills - left.kills)
-    .at(0);
+  const lootlogLegends = new Map(
+    legendNpcs.map((entry) => [entry.name, entry.drops]),
+  );
+
+  const byKills = npcs.toSorted((left, right) => right.kills - left.kills);
+
+  const unluckiest = byKills.find(
+    (npc) =>
+      npc.type !== NpcTypeEnum.ELITE3 &&
+      !rewarded.has(`${npc.world}:${npc.name}`) &&
+      (lootlogLegends.get(npc.name) ?? 0) >= LEGEND_SOURCE_DROPS,
+  );
 
   return {
     byType: Object.values(groupBy(npcs, (npc) => npc.type))
@@ -393,12 +421,14 @@ export const summarizeKillNpcs = (
       )
       .toSorted((left, right) => right.kills - left.kills),
     distinctNpcs: new Set(npcs.map((npc) => npc.name)).size,
+    topNpcs: byKills.slice(0, TOP_NPCS),
     unluckiestNpc: unluckiest
       ? {
           name: unluckiest.name,
           icon: unluckiest.icon,
           world: unluckiest.world,
           kills: unluckiest.kills,
+          lootlogLegends: lootlogLegends.get(unluckiest.name) ?? 0,
         }
       : null,
   } satisfies Partial<UserWrappedResponse["kills"]>;

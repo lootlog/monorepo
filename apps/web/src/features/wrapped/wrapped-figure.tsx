@@ -1,4 +1,5 @@
 import { formatWrappedCount } from "@lootlog/schema/wrapped-headline";
+import { LOOT_RARITY_COLORS } from "@lootlog/ui/lib/item-rarity-colors";
 import { cssVariables } from "./css-variables";
 import type { WrappedFigure as Figure } from "./wrapped-screen";
 
@@ -29,6 +30,39 @@ export const WrappedFigure = ({ figure }: { figure: Figure }) => {
           ))}
         </p>
       </div>
+    );
+  }
+
+  if (figure.kind === "months") {
+    return (
+      <div className="months" aria-hidden="true">
+        {figure.months.map((month) => (
+          <div
+            key={month.month}
+            data-peak={month.isPeak}
+            style={share(month.share)}
+          >
+            <i />
+            <span>{month.label}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (figure.kind === "rarity") {
+    return (
+      <dl className="rarity">
+        {figure.cells.map((cell) => (
+          <div
+            key={cell.rarity}
+            style={cssVariables({ "--tint": LOOT_RARITY_COLORS[cell.rarity] })}
+          >
+            <dt>{cell.label}</dt>
+            <dd>{formatWrappedCount(cell.value)}</dd>
+          </div>
+        ))}
+      </dl>
     );
   }
 

@@ -23,6 +23,7 @@ const legend = (
   npcIcon: null,
   npcType: null,
   ownerAccountId,
+  ownerCharacterId: null,
   ownerName: null,
   solo,
 });

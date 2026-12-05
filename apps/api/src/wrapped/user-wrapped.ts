@@ -7,6 +7,7 @@ import {
   type WrappedYearRange,
 } from "@lootlog/schema/wrapped";
 import { DateTime, Effect } from "effect";
+import { sumBy } from "es-toolkit";
 import type { UserWrappedPayload } from "#src/contracts/loots/wrapped-schemas";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
@@ -45,7 +46,10 @@ import {
   type LegendRow,
 } from "./user-wrapped-stats.js";
 import { readWrappedLegends } from "./wrapped-legend-names.js";
-import type { WrappedLegendTotals } from "./wrapped-legend-totals.js";
+import {
+  NO_LEGEND_TOTALS,
+  type WrappedLegendTotals,
+} from "./wrapped-legend-totals.js";
 import {
   buildLegendsPerPlayerQuery,
   buildSelectedLootIdsQuery,
@@ -328,9 +332,9 @@ export const makeUserWrappedCompute = (
 
     const [totals, organizationLegendRank] = yield* Effect.all(
       [
-        loots.legends.length
+        loots.legends.length || killNpcs.length
           ? legendTotals(year)
-          : Effect.succeed({ items: [], players: [] }),
+          : Effect.succeed(NO_LEGEND_TOTALS),
         readOrganizationLegendRank({
           scopes,
           discordId,
@@ -372,13 +376,15 @@ export const makeUserWrappedCompute = (
 
     const payload: UserWrappedPayload = {
       year,
-      character: mainCharacter?.name
-        ? {
-            name: mainCharacter.name,
-            icon: mainCharacter.icon,
-            world: mainCharacter.world,
-          }
-        : (ownCharacter ?? null),
+      character:
+        ownCharacter ??
+        (mainCharacter?.name
+          ? {
+              name: mainCharacter.name,
+              icon: mainCharacter.icon,
+              world: mainCharacter.world,
+            }
+          : null),
       loots: {
         ...summarizeLootHours(loots.hours),
         ...legendSummary,
@@ -386,12 +392,13 @@ export const makeUserWrappedCompute = (
         legendRank: totals.players.length
           ? rankByLegends(totals.players, legendSummary.legends)
           : null,
+        lootlogLegends: sumBy(totals.items, (entry) => entry.drops),
         organizationLegendRank,
       },
       roster,
       kills: {
         ...summarizeKillHours(killHours),
-        ...summarizeKillNpcs(killNpcs, loots.legends),
+        ...summarizeKillNpcs(killNpcs, loots.legends, totals.npcs),
         characters: characterKills,
       },
       people: summarizeTeammates(loots.teammates),
