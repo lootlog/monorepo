@@ -160,7 +160,7 @@
   },
   "story": {
     "intro": {
-      "text": "<b>{{name}}</b>, to był Twój rok.",
+      "text": "<b>{{name}}</b>, mamy na Ciebie papiery.",
       "text_public": "<b>{{name}}</b> i rok {{year}}.",
       "anonymous": "Gracz Lootloga",
       "sub": "Prawa strona ekranu prowadzi dalej, lewa cofa."
@@ -511,7 +511,7 @@
     "story": {
       "intro": {
         "lead": "Wrapped Lootloga {{year}}",
-        "text": "<b>{{name}}</b>, to był Wasz rok."
+        "text": "<b>{{name}}</b>, mamy na Was papiery."
       },
       "loots": {
         "lead": "W tym roku łup wpadł do Waszego Lootloga",
