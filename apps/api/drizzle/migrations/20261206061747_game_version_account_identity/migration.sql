@@ -1,4 +1,5 @@
 DROP INDEX "UserMargonemAccount_accountId_verifiedAt_idx";--> statement-breakpoint
+DELETE FROM "UserMargonemAccount" WHERE "verifiedAt" >= '2026-12-06 06:19:00';--> statement-breakpoint
 ALTER TABLE "CharacterAura" ADD COLUMN "gameVersion" "GameVersion" DEFAULT 'pl'::"GameVersion";--> statement-breakpoint
 ALTER TABLE "UserMargonemAccount" ADD COLUMN "gameVersion" "GameVersion" DEFAULT 'pl'::"GameVersion";--> statement-breakpoint
 ALTER TABLE "UserMargonemAccount" DROP CONSTRAINT "UserMargonemAccount_pkey";--> statement-breakpoint
