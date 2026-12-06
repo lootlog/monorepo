@@ -43,7 +43,10 @@ export class CharacterAurasGroup extends HttpApiGroup.make(
     {
       payload: UpdateOwnCharacterAuraRequest,
       success: OwnCharacterAuraResponse,
-      error: HttpErrorResponse.pipe(HttpApiSchema.status(403)),
+      error: [
+        HttpErrorResponse.pipe(HttpApiSchema.status(403)),
+        HttpErrorResponse.pipe(HttpApiSchema.status(409)),
+      ],
     },
   )
     .middleware(BearerSecurityMiddleware)
@@ -51,6 +54,6 @@ export class CharacterAurasGroup extends HttpApiGroup.make(
     .annotate(OpenApi.Summary, "Update own character aura")
     .annotate(
       OpenApi.Description,
-      "Choose the aura one Margonem character of the authenticated user wears, or remove it with null; fails with 403 when choosing one without access to auras, a personal aura not granted to the user, or for a character on an account the user did not prove to play",
+      "Choose the aura the Margonem character the authenticated user plays wears, or remove it with null; fails with 403 when choosing one without access to auras or a personal aura not granted to the user, and with 409 when another user's aura is shown on that character",
     ),
 ) {}

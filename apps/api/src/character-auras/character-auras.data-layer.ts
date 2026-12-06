@@ -14,7 +14,6 @@ import { ignorePublicationFailure } from "#src/shared/best-effort-publication";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import {
   characterAuraTable,
-  userMargonemAccountTable,
   userPersonalCharacterAuraGrantTable,
 } from "#src/database/drizzle/user.schema";
 import { userEntitlementTable } from "#src/database/drizzle/plan.schema";
@@ -24,9 +23,9 @@ import {
   userEntitlements,
 } from "#src/plans/entitlements";
 import type { CharacterAurasResponse } from "#src/contracts/character-auras/schemas";
-import { currentMargonemAccountPlayers } from "#src/users/margonem-accounts";
 import {
   CharacterAuraAccessDenied,
+  CharacterAuraTaken,
   type CharacterAuraCharacter,
   CharacterAurasData,
   CharacterAurasOperationError,
@@ -39,6 +38,8 @@ const operationError = (cause: unknown) =>
 
 const accessDenied = () =>
   Effect.fail(new CharacterAuraAccessDenied({ status: 403 }));
+
+const taken = () => Effect.fail(new CharacterAuraTaken({ status: 409 }));
 
 const byCharacter = (
   left: CharacterAuraCharacter,
@@ -101,19 +102,8 @@ export const makeCharacterAurasData = (
       (millis) => new Date(millis),
     );
 
-    const shownAuras = (where?: SQL) => {
-      const players = currentMargonemAccountPlayers(
-        database,
-        inArray(
-          userMargonemAccountTable.accountId,
-          database
-            .select({ accountId: characterAuraTable.accountId })
-            .from(characterAuraTable)
-            .where(where),
-        ),
-      );
-
-      return Effect.zip(
+    const shownAuras = (where?: SQL) =>
+      Effect.zip(
         now,
         database
           .select({
@@ -126,14 +116,6 @@ export const makeCharacterAurasData = (
             entitlement: userEntitlementTable,
           })
           .from(characterAuraTable)
-          .innerJoin(
-            players,
-            and(
-              eq(players.gameVersion, characterAuraTable.gameVersion),
-              eq(players.accountId, characterAuraTable.accountId),
-              eq(players.userId, characterAuraTable.userId),
-            ),
-          )
           .leftJoin(
             userEntitlementTable,
             eq(userEntitlementTable.userId, characterAuraTable.userId),
@@ -187,12 +169,11 @@ export const makeCharacterAurasData = (
                   : !isAdminCharacterAuraId(auraId) &&
                     userEntitlements(entitlement ?? undefined, at)
                       .characterAuras))
-                ? [{ gameVersion, gameAccountId, characterId, auraId }]
+                ? [{ gameVersion, gameAccountId, characterId, userId, auraId }]
                 : [],
           ),
         ),
       );
-    };
 
     const isCharacter = ({
       gameVersion,
@@ -244,23 +225,6 @@ export const makeCharacterAurasData = (
             )
             .limit(1)
             .pipe(Effect.map((rows) => rows.length > 0));
-
-    const playsAccount = (
-      userId: string,
-      { gameVersion, gameAccountId }: CharacterAuraCharacter,
-    ) =>
-      database
-        .select({ userId: userMargonemAccountTable.userId })
-        .from(userMargonemAccountTable)
-        .where(
-          and(
-            eq(userMargonemAccountTable.userId, userId),
-            eq(userMargonemAccountTable.gameVersion, gameVersion),
-            eq(userMargonemAccountTable.accountId, gameAccountId),
-          ),
-        )
-        .limit(1)
-        .pipe(Effect.map((rows) => rows.length > 0));
 
     const holders = cache.holders(
       Effect.all({
@@ -369,7 +333,16 @@ export const makeCharacterAurasData = (
       getAuras: cache.list(
         Effect.suspend(() => shownAuras()).pipe(
           Effect.mapBoth({
-            onSuccess: (auras) => ({ auras }),
+            onSuccess: (shown) => ({
+              auras: shown.map(
+                ({ gameVersion, gameAccountId, characterId, auraId }) => ({
+                  gameVersion,
+                  gameAccountId,
+                  characterId,
+                  auraId,
+                }),
+              ),
+            }),
             onFailure: operationError,
           }),
         ),
@@ -397,21 +370,24 @@ export const makeCharacterAurasData = (
             return yield* getOwnAura(userId);
           }
 
-          const allowed = yield* Effect.all([
+          const [allowed, [shown]] = yield* Effect.all([
             isAdminCharacterAuraId(auraId)
               ? Effect.succeed(admins.has(userId))
               : isPersonalCharacterAuraId(auraId)
                 ? holdsPersonalAura(userId, auraId)
                 : canChange(userId),
-            playsAccount(userId, character),
-          ]).pipe(
-            Effect.mapBoth({
-              onSuccess: ([access, plays]) => access && plays,
-              onFailure: operationError,
-            }),
-          );
+            shownAuras(isCharacter(character)),
+          ]).pipe(Effect.mapError(operationError));
 
           if (!allowed) return yield* accessDenied();
+
+          const heldByAnother =
+            shown !== undefined &&
+            shown.userId !== userId &&
+            !admins.has(userId);
+
+          if (heldByAnother) return yield* taken();
+
           const updatedAt = yield* now;
 
           yield* database

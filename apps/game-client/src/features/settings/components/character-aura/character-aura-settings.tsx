@@ -99,8 +99,8 @@ export const CharacterAuraSettings = () => {
     })),
   ];
 
-  const accountUnverified =
-    isApiError(mutation.error) && mutation.error.status === 403;
+  const characterTaken =
+    isApiError(mutation.error) && mutation.error.status === 409;
 
   const value: AuraChoice | null = own
     ? ((mutation.isPending ? mutation.variables?.auraId : heroAura) ?? NO_AURA)
@@ -127,12 +127,12 @@ export const CharacterAuraSettings = () => {
             });
           }}
         />
-        {accountUnverified ? (
+        {characterTaken ? (
           <p
             role="status"
             className="ll:m-0 ll:px-2 ll:text-xs ll:leading-4 ll:text-destructive"
           >
-            {t("settings.characterAura.accountUnverified")}
+            {t("settings.characterAura.characterTaken")}
           </p>
         ) : null}
       </SettingsSection>
