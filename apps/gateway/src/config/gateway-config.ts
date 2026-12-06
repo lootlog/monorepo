@@ -12,6 +12,7 @@ import {
 import { GatewayRpcGroup } from "@lootlog/rpc/gateway";
 import { rpcPortConfig } from "@lootlog/rpc/server";
 import { Config, Context, Effect, Layer, Redacted, Schema } from "effect";
+import { GameVersion } from "@lootlog/schema/game-version";
 
 import {
   ChromeExtensionOrigin,
@@ -25,7 +26,7 @@ export interface GatewayConfiguration extends BaseServiceConfiguration {
     readonly api: RpcUpstream;
     readonly auth: RpcUpstream;
   };
-  readonly margonemSigningKeyUrl: string;
+  readonly margonemSigningKeyUrls: Readonly<Record<GameVersion, string>>;
   readonly rabbitmqUri: Redacted.Redacted<string>;
   readonly activityEventSignatureSecret: Redacted.Redacted<string>;
   readonly redis: {
@@ -46,6 +47,12 @@ const splitOrigins = (value: string): ReadonlySet<string> =>
       .filter((origin) => origin.length > 0),
   );
 
+const signingKeyUrlConfig = (name: string, defaultUrl: string) =>
+  Config.URL(name).pipe(
+    Config.withDefault(new URL(defaultUrl)),
+    Config.map((url) => url.toString()),
+  );
+
 export const loadGatewayConfiguration = Effect.gen(function* () {
   const base = yield* baseServiceConfig("gateway");
 
@@ -57,11 +64,16 @@ export const loadGatewayConfiguration = Effect.gen(function* () {
       api: yield* rpcUpstreamConfig("gateway", "api"),
       auth: yield* rpcUpstreamConfig("gateway", "auth"),
     },
-    margonemSigningKeyUrl: (yield* Config.URL("MARGONEM_SIGNING_KEY_URL").pipe(
-      Config.withDefault(
-        new URL("https://staticinfo.margonem.pl/.well-known/signing-key.pem"),
+    margonemSigningKeyUrls: {
+      [GameVersion.PL]: yield* signingKeyUrlConfig(
+        "MARGONEM_SIGNING_KEY_URL",
+        "https://staticinfo.margonem.pl/.well-known/signing-key.pem",
       ),
-    )).toString(),
+      [GameVersion.EN]: yield* signingKeyUrlConfig(
+        "MARGONEM_COM_SIGNING_KEY_URL",
+        "https://staticinfo.margonem.com/.well-known/signing-key.pem",
+      ),
+    },
     rabbitmqUri: yield* Config.Redacted("RABBITMQ_URI"),
     activityEventSignatureSecret: yield* Config.Redacted(
       "ACTIVITY_EVENT_SIGNATURE_SECRET",

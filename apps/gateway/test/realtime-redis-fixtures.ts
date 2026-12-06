@@ -23,7 +23,10 @@ export const makeConfiguration = (keyPrefix = uniquePrefix()) =>
     serviceName: "gateway",
     serviceNamespace: "test",
     rpc: testRpcConfiguration,
-    margonemSigningKeyUrl: "http://localhost/key",
+    margonemSigningKeyUrls: {
+      pl: "http://localhost/key",
+      en: "http://localhost/key",
+    },
     rabbitmqUri: Redacted.make("unused"),
     activityEventSignatureSecret: Redacted.make("test"),
     websocketPath: "/ws",

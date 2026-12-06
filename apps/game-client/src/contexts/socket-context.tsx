@@ -214,6 +214,7 @@ export const SocketProvider = ({
             prof: hero.profession,
             characterId,
             accountId,
+            gameVersion: game.gameVersion ?? undefined,
             clan: hero.clan
               ? {
                   id: hero.clan.id,

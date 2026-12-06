@@ -2,6 +2,7 @@ import { AccessPolicySnapshot, AccessPolicyChange } from "./access-policy.js";
 import { UserFeedItem } from "../feed.js";
 import { BingoRealtimeUpdateSchema } from "@lootlog/schema/bingo";
 import { CharacterAurasChangedSchema } from "@lootlog/schema/character-aura";
+import { GameVersionSchema } from "@lootlog/schema/game-version";
 import { NonNegativeInt } from "@lootlog/schema/primitives";
 import {
   PartyGatheringClientUpdateSchema,
@@ -237,6 +238,7 @@ const SessionJoinCommand = command(
   Schema.Struct({
     world: Schema.optional(Schema.NonEmptyString),
     character: Schema.optional(PresenceCharacter),
+    gameVersion: Schema.optional(GameVersionSchema),
     margonemAccountProof: Schema.optional(Schema.Unknown),
     features: Schema.optional(Schema.Array(Schema.NonEmptyString)),
   }),

@@ -1,5 +1,6 @@
 import { isObjectRecord } from "@lootlog/schema/records";
-import { MARGONEM_ACCOUNT_VALIDATE_URL } from "@/config/api";
+import type { GameVersion } from "@lootlog/schema/game-version";
+import { MARGONEM_ACCOUNT_VALIDATE_URLS } from "@/config/api";
 
 export type MargonemAccountProof = {
   userId: string;
@@ -29,6 +30,7 @@ type RequestMargonemAccountProofOptions = {
   accountId: string;
   characterId: string;
   clanId?: number;
+  gameVersion: GameVersion;
   fetchFn?: typeof fetch;
   signal?: AbortSignal;
 };
@@ -67,6 +69,7 @@ export async function requestMargonemAccountProof({
   accountId,
   characterId,
   clanId,
+  gameVersion,
   fetchFn = fetch,
   signal,
 }: RequestMargonemAccountProofOptions): Promise<MargonemAccountProof> {
@@ -77,7 +80,7 @@ export async function requestMargonemAccountProof({
     clanId,
   });
 
-  const response = await fetchFn(MARGONEM_ACCOUNT_VALIDATE_URL, {
+  const response = await fetchFn(MARGONEM_ACCOUNT_VALIDATE_URLS[gameVersion], {
     method: "POST",
     signal,
     credentials: "include",

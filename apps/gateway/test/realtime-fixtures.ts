@@ -27,7 +27,7 @@ export const benchmarkConfig = {
   serviceName: "gateway",
   serviceNamespace: "benchmark",
   rpc: testRpcConfiguration,
-  margonemSigningKeyUrl: "http://localhost",
+  margonemSigningKeyUrls: { pl: "http://localhost", en: "http://localhost" },
   rabbitmqUri: Redacted.make("unused"),
   activityEventSignatureSecret: Redacted.make("unused"),
   redis: { url: Redacted.make("unused"), keyPrefix: "benchmark" },

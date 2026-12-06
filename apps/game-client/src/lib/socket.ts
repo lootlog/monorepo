@@ -1,3 +1,4 @@
+import { GameVersion } from "@lootlog/schema/game-version";
 import type { AirTagMapThreatEvent } from "@lootlog/schema/air-tag";
 import { difference } from "es-toolkit";
 import type {
@@ -65,6 +66,7 @@ export interface GameSessionJoinData {
   readonly prof: string;
   readonly characterId: string;
   readonly accountId: string;
+  readonly gameVersion?: GameVersion;
   readonly clan?: {
     readonly id: number;
     readonly name: string;
@@ -373,6 +375,7 @@ export class AppSocket {
       accountId: data.accountId,
       characterId: data.characterId,
       clanId: data.clan?.id,
+      gameVersion: data.gameVersion ?? GameVersion.PL,
       signal: AbortSignal.any([signal, proofController.signal]),
     })
       .catch(() => undefined)
@@ -392,6 +395,7 @@ export class AppSocket {
         prof: data.prof,
         clan: data.clan,
       },
+      gameVersion: data.gameVersion,
       margonemAccountProof,
       features: [
         CHARACTER_AURAS_FEATURE,

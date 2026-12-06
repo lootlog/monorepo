@@ -6,7 +6,10 @@ import { Effect, Fiber } from "effect";
 import { makeMargonemProofVerifier } from "./margonem-proof.js";
 
 const config = {
-  margonemSigningKeyUrl: "https://margonem.example/signing-key.pem",
+  margonemSigningKeyUrls: {
+    pl: "https://margonem.example/signing-key.pem",
+    en: "https://margonem-com.example/signing-key.pem",
+  },
 };
 
 const proofOptions = () => {
@@ -24,6 +27,7 @@ const proofOptions = () => {
     accountId,
     characterId,
     socketId,
+    gameVersion: "pl" as const,
     proof: {
       userId: accountId,
       characterId,
@@ -213,6 +217,49 @@ describe("Margonem proof verifier", () => {
         }
       }).pipe(Effect.provide(TestClock.layer())),
     );
+  });
+
+  test("verifies each game version against its own signing key", async () => {
+    const plPair = generateKeyPairSync("rsa", { modulusLength: 2048 });
+    const enPair = generateKeyPairSync("rsa", { modulusLength: 2048 });
+
+    const get = mock((url: string) =>
+      Effect.succeed(
+        new Response(
+          (url === config.margonemSigningKeyUrls.en ? enPair : plPair).publicKey
+            .export({ type: "spki", format: "pem" })
+            .toString(),
+        ),
+      ),
+    );
+
+    const verifier = makeMargonemProofVerifier(
+      config,
+      httpClientFromResponses(get),
+    );
+
+    const options = proofOptions();
+
+    const signedBy = (key: typeof enPair.privateKey) => ({
+      ...options,
+      proof: {
+        ...options.proof,
+        signatureBase64: sign(
+          "sha256",
+          Buffer.from(options.proof.validatedString),
+          key,
+        ).toString("base64"),
+      },
+    });
+
+    await expect(
+      Effect.runPromise(
+        verifier.verify({ ...signedBy(enPair.privateKey), gameVersion: "en" }),
+      ),
+    ).resolves.toEqual({ valid: true });
+    await expect(
+      Effect.runPromise(verifier.verify(signedBy(enPair.privateKey))),
+    ).resolves.toEqual({ valid: false, reason: "invalid proof signature" });
   });
 
   test("accepts signing-key rotation after the forced refresh window, including a failed refresh", async () => {

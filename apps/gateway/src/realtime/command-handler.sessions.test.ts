@@ -50,6 +50,41 @@ describe("CommandHandler session lifecycle", () => {
     );
   });
 
+  test("verifies the account proof for the game version the client joins from", async () => {
+    const gameVersions: string[] = [];
+
+    const { send } = makeCommandHandler({
+      verifier: {
+        verify: ({ gameVersion }) => {
+          gameVersions.push(gameVersion);
+
+          return Effect.succeed({ valid: true });
+        },
+      },
+    });
+
+    const character = {
+      world: "cronus",
+      name: "Hero",
+      lvl: 100,
+      icon: "hero.gif",
+      characterId: "10",
+      accountId: "20",
+      prof: "w",
+    };
+
+    await send(newSocket({ platform: "game" }).socket, {
+      type: "session.join",
+      data: { world: "cronus", character, gameVersion: "en" },
+    });
+    await send(newSocket({ platform: "game" }).socket, {
+      type: "session.join",
+      data: { world: "alpha", character: { ...character, world: "alpha" } },
+    });
+
+    expect(gameVersions).toEqual(["en", "pl"]);
+  });
+
   test("a re-join whose permission read fails keeps the joined character and confidence", async () => {
     let guildsUnavailable = false;
 
