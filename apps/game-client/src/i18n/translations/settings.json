@@ -140,6 +140,7 @@
     "title": "Aura postaci",
     "description": "Pikselowa aura wokół tej postaci i jej dymka. Każda postać ma własną aurę, więc Twoje pozostałe postacie i konta jej nie pokazują. Widzą ją wszyscy gracze z Lootlogiem.",
     "none": "Brak",
+    "accountUnverified": "Nie udało się potwierdzić, że to Twoje konto Margonem. Zaloguj się do gry na swoim koncie głównym (nie jako gość ani na subkoncie) z włączonym Lootlogiem i spróbuj ponownie.",
     "auras": {
       "divine": "Boski blask",
       "hellfire": "Piekielny ogień",

@@ -19,7 +19,7 @@ import { queryClient } from "@/lib/query-client";
 import { useGlobalStore } from "@/store/global.store";
 import { useWindowsStore } from "@/store/windows.store";
 import { markSettingsImportDone } from "@/lib/settings-persistence/settings-import";
-import { MARGONEM_ACCOUNT_VALIDATE_URL } from "@/config/api";
+import { MARGONEM_ACCOUNT_VALIDATE_URLS } from "@/config/api";
 import { SocketProvider } from "@/contexts/socket-context";
 import { realtimeAccessPolicyObservers } from "@/composition/feature-observers";
 
@@ -147,7 +147,7 @@ it("starts an initialized character with one bootstrap request, without repeatin
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const request = new Request(input, init);
 
-    if (request.url !== MARGONEM_ACCOUNT_VALIDATE_URL)
+    if (request.url !== MARGONEM_ACCOUNT_VALIDATE_URLS.pl)
       throw new Error(`Unexpected external request: ${request.url}`);
     proofRequests.push(request.url);
     const token = new URLSearchParams(await request.text()).get("token");

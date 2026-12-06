@@ -10,6 +10,7 @@ import {
 } from "@lootlog/protocol/realtime";
 import type { MargonemAccountVerifiedV1 } from "@lootlog/protocol/rabbit/events";
 import { Clock, Effect } from "effect";
+import { GameVersion } from "@lootlog/schema/game-version";
 import type { MargonemProofVerifier } from "#src/auth/margonem-proof";
 import type { GuildStore } from "#src/guilds/guild-store";
 import type { ActivityPublisher } from "#src/rabbit/activity-publisher";
@@ -104,12 +105,15 @@ export const joinSession = (
     let announceVerified: Effect.Effect<void> = Effect.void;
 
     if (data.character) {
+      const gameVersion = data.gameVersion ?? GameVersion.PL;
+
       const verification = yield* proofVerifier.verify({
         proof: data.margonemAccountProof,
         socketId: socket.data.connectionId,
         accountId: data.character.accountId,
         characterId: data.character.characterId,
         clanId: data.character.clan?.id,
+        gameVersion,
       });
 
       if (verification.valid) {

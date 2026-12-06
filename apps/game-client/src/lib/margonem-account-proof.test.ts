@@ -1,4 +1,4 @@
-import { MARGONEM_ACCOUNT_VALIDATE_URL } from "@/config/api";
+import { MARGONEM_ACCOUNT_VALIDATE_URLS } from "@/config/api";
 import {
   createMargonemAccountProofToken,
   requestMargonemAccountProof,
@@ -69,6 +69,7 @@ describe("margonem-account-proof", () => {
         accountId: "20",
         characterId: "10",
         clanId: 15191,
+        gameVersion: "en",
         fetchFn,
       }),
     ).resolves.toEqual({
@@ -85,7 +86,7 @@ describe("margonem-account-proof", () => {
       signatureBase64: "signature",
     });
 
-    expect(fetchFn).toHaveBeenCalledWith(MARGONEM_ACCOUNT_VALIDATE_URL, {
+    expect(fetchFn).toHaveBeenCalledWith(MARGONEM_ACCOUNT_VALIDATE_URLS.en, {
       method: "POST",
       credentials: "include",
       headers: {
@@ -122,6 +123,7 @@ describe("margonem-account-proof", () => {
         accountId: "20",
         characterId: "10",
         clanId: 15191,
+        gameVersion: "en",
         fetchFn,
       }),
     ).rejects.toThrow("Margonem account proof does not match current account");
@@ -148,6 +150,7 @@ describe("margonem-account-proof", () => {
         accountId: "20",
         characterId: "10",
         clanId: 15191,
+        gameVersion: "en",
         fetchFn,
       }),
     ).rejects.toThrow("Margonem account proof does not match current account");

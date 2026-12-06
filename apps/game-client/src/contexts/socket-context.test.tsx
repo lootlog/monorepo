@@ -74,6 +74,7 @@ describe("SocketProvider", () => {
     expect(command.data).toEqual({
       world: "alpha",
       character: expectedJoinData,
+      gameVersion: "pl",
       features: ["character-auras", "hero-sighting-capabilities", "bingo"],
     });
     expect(command.data).not.toHaveProperty("location");

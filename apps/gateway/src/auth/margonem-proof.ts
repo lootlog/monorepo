@@ -9,6 +9,7 @@ import {
   GatewayConfig,
 } from "#src/config/gateway-config";
 import { HttpClient } from "effect/http";
+import { GameVersion } from "@lootlog/schema/game-version";
 
 const FORCED_REFRESH_INTERVAL_MS = 60_000;
 
@@ -54,6 +55,7 @@ interface ProofVerificationOptions {
   readonly accountId: string;
   readonly characterId: string;
   readonly clanId?: number;
+  readonly gameVersion: GameVersion;
 }
 
 class MargonemSigningKeyFailure extends TaggedErrorClass<
@@ -134,10 +136,10 @@ const checkOwnerSession = (proof: typeof Proof.Type): ProofVerification => {
   return { valid: true };
 };
 
-export const makeMargonemProofVerifier = (
-  config: Pick<GatewayConfiguration, "margonemSigningKeyUrl">,
+const makeSigningKeySource = (
+  signingKeyUrl: string,
   httpClient: HttpClientValue,
-): MargonemProofVerifier => {
+) => {
   let cachedKey: { readonly pem: string; readonly expiresAt: number } | null =
     null;
 
@@ -152,7 +154,7 @@ export const makeMargonemProofVerifier = (
   const fetchKey = Effect.fn("MargonemProofVerifier_fetchKey")(function* () {
     const now = yield* Clock.currentTimeMillis;
 
-    const response = yield* httpClient.get(config.margonemSigningKeyUrl).pipe(
+    const response = yield* httpClient.get(signingKeyUrl).pipe(
       Effect.timeout("10 seconds"),
       Effect.mapError(
         (error) =>
@@ -222,11 +224,33 @@ export const makeMargonemProofVerifier = (
     );
   });
 
+  return getKey;
+};
+
+export const makeMargonemProofVerifier = (
+  config: Pick<GatewayConfiguration, "margonemSigningKeyUrls">,
+  httpClient: HttpClientValue,
+): MargonemProofVerifier => {
+  const signingKeys = {
+    [GameVersion.PL]: makeSigningKeySource(
+      config.margonemSigningKeyUrls[GameVersion.PL],
+      httpClient,
+    ),
+    [GameVersion.EN]: makeSigningKeySource(
+      config.margonemSigningKeyUrls[GameVersion.EN],
+      httpClient,
+    ),
+  };
+
   const verifyCryptographicSignature = Effect.fn(
     "MargonemProofVerifier_verifySignature",
-  )(function* (value: string, signatureBase64: string) {
+  )(function* (
+    gameVersion: GameVersion,
+    value: string,
+    signatureBase64: string,
+  ) {
     for (const [retryCount, forceRefresh] of [false, true].entries()) {
-      const key = yield* getKey(forceRefresh).pipe(
+      const key = yield* signingKeys[gameVersion](forceRefresh).pipe(
         Effect.withSpan("MargonemProofVerifier_getKey.attempt", {
           attributes: { adapter: "margonem-signing-key", retryCount },
         }),
@@ -312,6 +336,7 @@ export const makeMargonemProofVerifier = (
     }
 
     return yield* verifyCryptographicSignature(
+      options.gameVersion,
       proof.validatedString,
       proof.signatureBase64,
     );
