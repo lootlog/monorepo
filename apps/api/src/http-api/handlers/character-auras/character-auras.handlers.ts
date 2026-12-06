@@ -44,6 +44,7 @@ const toHttpResponse = <A, R>(
 ) =>
   Effect.catchTags(effect, {
     CharacterAuraAccessDenied: statusCodeResponse,
+    CharacterAuraTaken: statusCodeResponse,
     CharacterAurasOperationError: (error) => Effect.die(error.cause),
   });
 

@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it } from "bun:test";
 import { Effect } from "effect";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import { makeUserAccountDeletion } from "#src/users/user-account-deletion.data-layer";
-import { recordMargonemAccountVerification } from "#src/users/margonem-accounts";
 import type {
   CharacterAuraId,
   CharacterAurasChanged,
@@ -82,28 +81,9 @@ const setup = async (
         : Effect.sync(() => void announced.push(change)),
   };
 
-  const verify = (
-    userId: string,
-    accountId: string,
-    minute = 0,
-    gameVersion: GameVersion = "pl",
-  ) =>
-    boundary.run(
-      recordMargonemAccountVerification(boundary.database, {
-        version: 1,
-        userId,
-        accountId,
-        characterId: `${accountId}-character`,
-        world: gameVersion === "pl" ? "tempest" : "cronus",
-        gameVersion,
-        verifiedAt: new Date(Date.UTC(2026, 10, 2, 10, minute)).toISOString(),
-      }),
-    );
-
   return {
     announced,
     boundary,
-    verify,
     events,
     run: <A, E>(
       operation: (data: ReturnType<typeof withGrants>) => Effect.Effect<A, E>,
@@ -138,9 +118,7 @@ const shown = <A extends CharacterAuraId | null>(
 
 describe("character auras", () => {
   it("refuses an aura to a User without access but lets them remove one", async () => {
-    const { run, verify } = await setup(["admin"]);
-
-    await verify("player", "101");
+    const { run } = await setup(["admin"]);
 
     const refused = await run((data) =>
       Effect.flip(data.updateOwnAura("player", character("101"), "frost")),
@@ -161,15 +139,13 @@ describe("character auras", () => {
   });
 
   it("follows the admins as they change, without a restart", async () => {
-    const { boundary, events, verify } = await setup([]);
+    const { boundary, events } = await setup([]);
     let admins: ReadonlyArray<string> = ["former"];
 
     const holders = {
       has: (userId: string) => admins.includes(userId),
       ids: () => admins,
     };
-
-    await verify("admin", "101");
 
     const listed = await boundary.run(
       Effect.flatMap(makeCharacterAurasData(holders, events), (data) =>
@@ -188,8 +164,6 @@ describe("character auras", () => {
   it("shows an aura only on the character it was chosen for, and only while its User has access", async () => {
     const admin = await setup(["admin"]);
 
-    await admin.verify("admin", "101");
-    await admin.verify("admin", "202");
     await admin.run((data) =>
       Effect.all([
         data.updateOwnAura("admin", character("101"), "frost"),
@@ -217,8 +191,6 @@ describe("character auras", () => {
   it("keeps admin auras to admins, even for granted Users", async () => {
     const admin = await setup(["admin"]);
 
-    await admin.verify("player", "101");
-    await admin.verify("admin", "202");
     await admin.run((data) =>
       Effect.all([
         data.grantAuras("admin", "player"),
@@ -250,69 +222,56 @@ describe("character auras", () => {
     expect(dropped).toEqual({ auras: [] });
   });
 
-  it("shows a shared account's characters with the auras of the User who proved it last, whatever order the proofs arrive in", async () => {
-    const { run, verify } = await setup(["first", "second"]);
+  it("keeps a character's aura to the User who chose it while it shows", async () => {
+    const { run } = await setup(["admin"]);
 
-    await verify("first", "101", 0);
-    await verify("second", "101", 0);
     await run((data) =>
-      Effect.gen(function* () {
-        yield* data.updateOwnAura("first", character("101"), "hellfire");
-        yield* data.updateOwnAura("second", character("101", 2), "sakura");
-      }),
+      Effect.all([
+        data.grantAuras("admin", "first"),
+        data.grantAuras("admin", "second"),
+      ]),
     );
-    await verify("second", "101", 5);
-    await verify("first", "101", 1);
-    await verify("second", "101", 2);
+    await run((data) =>
+      data.updateOwnAura("first", character("101"), "hellfire"),
+    );
+
+    const refused = await run((data) =>
+      Effect.flip(data.updateOwnAura("second", character("101"), "frost")),
+    );
+
+    expect(refused._tag).toBe("CharacterAuraTaken");
+
+    await run((data) =>
+      data.updateOwnAura("second", character("101", 2), "sakura"),
+    );
 
     expect(await run((data) => data.getAuras)).toEqual({
-      auras: [shown("101", "sakura", 2)],
+      auras: [shown("101", "hellfire"), shown("101", "sakura", 2)],
     });
 
+    await run((data) => data.revokeAuras("first"));
     await run((data) =>
       data.updateOwnAura("second", character("101"), "frost"),
     );
 
-    expect(await run((data) => data.getAuras)).toEqual({
-      auras: [shown("101", "frost"), shown("101", "sakura", 2)],
-    });
     expect((await run((data) => data.getOwnAura("first"))).auras).toEqual([]);
 
-    await run((data) =>
-      Effect.all([
-        data.updateOwnAura("second", character("101"), null),
-        data.updateOwnAura("second", character("101", 2), null),
-      ]),
-    );
+    await run((data) => data.updateOwnAura("admin", character("101"), "void"));
 
-    expect(await run((data) => data.getAuras)).toEqual({ auras: [] });
-  });
-
-  it("refuses an aura for a character on an account its User did not prove to play", async () => {
-    const { run, verify } = await setup(["admin"]);
-
-    await verify("victim", "101");
-
-    const refused = await run((data) =>
-      Effect.flip(data.updateOwnAura("admin", character("101"), "frost")),
-    );
-
-    expect(refused._tag).toBe("CharacterAuraAccessDenied");
-    expect(await run((data) => data.getAuras)).toEqual({ auras: [] });
+    expect(await run((data) => data.getAuras)).toEqual({
+      auras: [shown("101", "void"), shown("101", "sakura", 2)],
+    });
   });
 
   it("keeps a margonem.pl and a margonem.com account with the same number apart", async () => {
-    const { run, verify } = await setup(["pl-player", "en-player"]);
+    const { run } = await setup(["admin"]);
 
-    await verify("pl-player", "101", 0, "pl");
-    await verify("en-player", "101", 5, "en");
-
-    const refused = await run((data) =>
-      Effect.flip(
-        data.updateOwnAura("en-player", character("101", 1, "pl"), "frost"),
-      ),
+    await run((data) =>
+      Effect.all([
+        data.grantAuras("admin", "pl-player"),
+        data.grantAuras("admin", "en-player"),
+      ]),
     );
-
     await run((data) =>
       Effect.all([
         data.updateOwnAura("pl-player", character("101", 1, "pl"), "hellfire"),
@@ -322,7 +281,6 @@ describe("character auras", () => {
 
     const { auras } = await run((data) => data.getAuras);
 
-    expect(refused._tag).toBe("CharacterAuraAccessDenied");
     expect(auras).toHaveLength(2);
     expect(auras).toContainEqual({
       ...character("101", 1, "pl"),
@@ -335,10 +293,8 @@ describe("character auras", () => {
   });
 
   it("grants auras to a User, hides the auras they chose on revoking, and shows them again on regranting", async () => {
-    const { run, verify } = await setup(["admin"]);
+    const { run } = await setup(["admin"]);
 
-    await verify("player", "101");
-    await verify("admin", "202");
     await run((data) => data.updateOwnAura("admin", character("202"), "void"));
 
     const playerGrants = () => run((data) => data.getGrants("player"));
@@ -418,10 +374,8 @@ describe("character auras", () => {
   });
 
   it("keeps a personal aura to the User it was granted to, whatever else they may choose", async () => {
-    const { announced, run, verify } = await setup(["admin"]);
+    const { announced, run } = await setup(["admin"]);
 
-    await verify("granted", "101");
-    await verify("holder", "202");
     await run((data) =>
       Effect.all([
         data.grantAuras("admin", "granted"),
@@ -473,10 +427,7 @@ describe("character auras", () => {
   });
 
   it("serves stored reads until a write changes who shows which aura", async () => {
-    const { boundary, events, verify } = await setup(["admin"]);
-
-    await verify("admin", "202");
-    await verify("player", "101");
+    const { boundary, events } = await setup(["admin"]);
 
     let list: CharacterAurasResponse | undefined;
     let holders: CharacterAuraHolders | undefined;
@@ -549,10 +500,7 @@ describe("character auras", () => {
   });
 
   it("tells Game clients what each changed character shows now", async () => {
-    const { announced, run, verify } = await setup(["admin"]);
-
-    await verify("admin", "101");
-    await verify("player", "303");
+    const { announced, run } = await setup(["admin"]);
 
     await run((data) =>
       Effect.gen(function* () {
@@ -577,20 +525,9 @@ describe("character auras", () => {
     ]);
   });
 
-  it("announces no aura for a character whose account another User plays now", async () => {
-    const { announced, run, verify } = await setup(["first", "second"]);
-
-    await verify("first", "101", 0);
-    await verify("second", "101", 1);
-    await run((data) => data.updateOwnAura("first", character("101"), "frost"));
-
-    expect(announced).toEqual([{ auras: [shown("101", null)] }]);
-  });
-
   it("keeps a chosen aura when the broker cannot announce it", async () => {
-    const { run, verify } = await setup(["admin"], { brokerDown: true });
+    const { run } = await setup(["admin"], { brokerDown: true });
 
-    await verify("admin", "101");
     await run((data) => data.updateOwnAura("admin", character("101"), "frost"));
 
     expect(await run((data) => data.getAuras)).toEqual({
@@ -599,9 +536,8 @@ describe("character auras", () => {
   });
 
   it("shows general auras only while a premium plan lasts and announces once when it ends", async () => {
-    const { announced, boundary, run, verify } = await setup([]);
+    const { announced, boundary, run } = await setup([]);
 
-    await verify("player", "101");
     await boundary.run(
       entitle(boundary, "player", {
         grant: {
@@ -642,11 +578,8 @@ describe("character auras", () => {
   });
 
   it("removes the auras and their accounts with the Lootlog account", async () => {
-    const { boundary, run, verify } = await setup(["admin", "other"]);
+    const { boundary, run } = await setup(["admin", "other"]);
 
-    await verify("admin", "101");
-    await verify("other", "202");
-    await verify("granted", "303");
     await run((data) =>
       Effect.gen(function* () {
         yield* data.updateOwnAura("admin", character("101"), "void");
