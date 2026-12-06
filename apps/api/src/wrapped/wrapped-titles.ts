@@ -58,15 +58,19 @@ export const makeWrappedTitles = (
     );
 
     const rows = yield* database
-      .select({ gameAccountId: players.accountId, title: titles.title })
+      .select({
+        gameVersion: players.gameVersion,
+        gameAccountId: players.accountId,
+        title: titles.title,
+      })
       .from(players)
       .innerJoin(titles, eq(titles.userId, players.userId));
 
     const response: WrappedTitlesResponse = {
-      titles: rows.flatMap(({ gameAccountId, title }) =>
+      titles: rows.flatMap(({ gameVersion, gameAccountId, title }) =>
         Option.match(decodeWrappedTitle(title), {
           onNone: () => [],
-          onSome: (known) => [{ gameAccountId, title: known }],
+          onSome: (known) => [{ gameVersion, gameAccountId, title: known }],
         }),
       ),
     };

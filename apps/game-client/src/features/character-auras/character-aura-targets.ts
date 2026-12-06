@@ -3,25 +3,29 @@ import type {
   OwnCharacterAuraResponseDto,
 } from "@lootlog/client/main";
 import type { CharacterAuraId } from "@lootlog/schema/character-aura";
+import type { GameVersion } from "@lootlog/schema/game-version";
 import type { RuntimeOther } from "@/lib/margonem-runtime/runtime.types";
 import { HERO_AURA_KEY } from "./character-aura-renderer";
 
 export type AuraCharacter = { accountId: string; characterId: string };
+
+export type HeroAuraCharacter = AuraCharacter & { gameVersion: GameVersion };
 
 export const characterAuraKey = ({ accountId, characterId }: AuraCharacter) =>
   `${accountId}:${characterId}`;
 
 export function ownAuraOf(
   own: OwnCharacterAuraResponseDto | undefined,
-  character: AuraCharacter | undefined,
+  character: HeroAuraCharacter | undefined,
 ): CharacterAuraId | null {
   if (!own || !character) return null;
-  const key = characterAuraKey(character);
 
   return (
     own.auras.find(
-      ({ gameAccountId, characterId }) =>
-        characterAuraKey({ accountId: gameAccountId, characterId }) === key,
+      ({ gameVersion, gameAccountId, characterId }) =>
+        gameVersion === character.gameVersion &&
+        gameAccountId === character.accountId &&
+        characterId === character.characterId,
     )?.auraId ?? null
   );
 }
@@ -38,15 +42,21 @@ export function resolveCharacterAuraTargets({
   othersById,
 }: {
   listed: readonly CharacterAuraResponseDto[];
-  hero: AuraCharacter | undefined;
+  hero: HeroAuraCharacter | undefined;
   heroAura: CharacterAuraId | null;
   othersById: Readonly<Record<string, RuntimeOther>>;
 }): CharacterAuraTargets {
   const byKey = new Map(
-    listed.map(({ gameAccountId, characterId, auraId }) => [
-      characterAuraKey({ accountId: gameAccountId, characterId }),
-      auraId,
-    ]),
+    listed.flatMap(({ gameVersion, gameAccountId, characterId, auraId }) =>
+      gameVersion === hero?.gameVersion
+        ? [
+            [
+              characterAuraKey({ accountId: gameAccountId, characterId }),
+              auraId,
+            ],
+          ]
+        : [],
+    ),
   );
 
   if (hero) {

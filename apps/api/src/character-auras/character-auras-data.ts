@@ -1,5 +1,6 @@
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import { Context, Effect, Schema } from "effect";
+import type { GameVersion } from "@lootlog/schema/game-version";
 import type {
   CharacterAuraGrantHolders,
   CharacterAuraGrants,
@@ -22,6 +23,7 @@ export class CharacterAurasOperationError extends TaggedErrorClass<
 >()("CharacterAurasOperationError", { cause: Schema.Defect() }) {}
 
 export interface CharacterAuraCharacter {
+  readonly gameVersion: GameVersion;
   readonly gameAccountId: string;
   readonly characterId: string;
 }

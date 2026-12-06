@@ -1,3 +1,4 @@
+import { GameVersionSchema } from "@lootlog/schema/game-version";
 import { WRAPPED_TITLES } from "@lootlog/domain/wrapped";
 import {
   Count,
@@ -260,7 +261,11 @@ export type WrappedTitlesResponse = typeof WrappedTitlesResponse.Type;
 
 export const WrappedTitlesResponse = Schema.Struct({
   titles: Schema.Array(
-    Schema.Struct({ gameAccountId: Schema.String, title: WrappedTitle }),
+    Schema.Struct({
+      gameVersion: GameVersionSchema,
+      gameAccountId: Schema.String,
+      title: WrappedTitle,
+    }),
   ),
 }).annotate({ identifier: "WrappedTitlesResponseDto_Output" });
 

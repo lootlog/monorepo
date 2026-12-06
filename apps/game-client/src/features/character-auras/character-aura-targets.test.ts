@@ -16,12 +16,25 @@ const other = (characterId: string, accountId: string): RuntimeOther => ({
   profession: "w",
 });
 
-const hero = { accountId: "1", characterId: "10" };
+const hero = { accountId: "1", characterId: "10", gameVersion: "pl" as const };
 
 describe("resolveCharacterAuraTargets", () => {
-  it("draws an aura only on the listed character, not on others of its account", () => {
+  it("draws an aura only on the listed character of this game version, not on others of its account", () => {
     const { byCharacter } = resolveCharacterAuraTargets({
-      listed: [{ gameAccountId: "7", characterId: "a", auraId: "frost" }],
+      listed: [
+        {
+          gameVersion: "pl",
+          gameAccountId: "7",
+          characterId: "a",
+          auraId: "frost",
+        },
+        {
+          gameVersion: "en",
+          gameAccountId: "7",
+          characterId: "b",
+          auraId: "void",
+        },
+      ],
       hero,
       heroAura: null,
       othersById: {
@@ -36,7 +49,12 @@ describe("resolveCharacterAuraTargets", () => {
 
   it("follows the hero's own choice before the list catches up", () => {
     const listed: CharacterAuraResponseDto[] = [
-      { gameAccountId: "1", characterId: "10", auraId: "frost" },
+      {
+        gameVersion: "pl",
+        gameAccountId: "1",
+        characterId: "10",
+        auraId: "frost",
+      },
     ];
 
     const removed = resolveCharacterAuraTargets({

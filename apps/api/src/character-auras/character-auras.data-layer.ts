@@ -9,6 +9,7 @@ import {
   PERSONAL_CHARACTER_AURA_IDS,
   type CharacterAurasChanged,
 } from "@lootlog/schema/character-aura";
+import { GameVersionSchema } from "@lootlog/schema/game-version";
 import { ignorePublicationFailure } from "#src/shared/best-effort-publication";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import {
@@ -43,6 +44,7 @@ const byCharacter = (
   left: CharacterAuraCharacter,
   right: CharacterAuraCharacter,
 ) =>
+  left.gameVersion.localeCompare(right.gameVersion) ||
   left.gameAccountId.localeCompare(right.gameAccountId) ||
   left.characterId.localeCompare(right.characterId);
 
@@ -56,6 +58,7 @@ export const CharacterAuraHolders = Schema.Struct({
   auras: Schema.Array(
     Schema.Struct({
       userId: Schema.String,
+      gameVersion: GameVersionSchema,
       gameAccountId: Schema.String,
       characterId: Schema.String,
       auraId: Schema.String,
@@ -114,6 +117,7 @@ export const makeCharacterAurasData = (
         now,
         database
           .select({
+            gameVersion: characterAuraTable.gameVersion,
             gameAccountId: characterAuraTable.accountId,
             characterId: characterAuraTable.characterId,
             userId: characterAuraTable.userId,
@@ -125,6 +129,7 @@ export const makeCharacterAurasData = (
           .innerJoin(
             players,
             and(
+              eq(players.gameVersion, characterAuraTable.gameVersion),
               eq(players.accountId, characterAuraTable.accountId),
               eq(players.userId, characterAuraTable.userId),
             ),
@@ -159,6 +164,7 @@ export const makeCharacterAurasData = (
             ),
           )
           .orderBy(
+            asc(characterAuraTable.gameVersion),
             asc(characterAuraTable.accountId),
             asc(characterAuraTable.characterId),
           ),
@@ -166,6 +172,7 @@ export const makeCharacterAurasData = (
         Effect.map(([at, rows]) =>
           rows.flatMap(
             ({
+              gameVersion,
               gameAccountId,
               characterId,
               userId,
@@ -180,7 +187,7 @@ export const makeCharacterAurasData = (
                   : !isAdminCharacterAuraId(auraId) &&
                     userEntitlements(entitlement ?? undefined, at)
                       .characterAuras))
-                ? [{ gameAccountId, characterId, auraId }]
+                ? [{ gameVersion, gameAccountId, characterId, auraId }]
                 : [],
           ),
         ),
@@ -188,10 +195,12 @@ export const makeCharacterAurasData = (
     };
 
     const isCharacter = ({
+      gameVersion,
       gameAccountId,
       characterId,
     }: CharacterAuraCharacter) =>
       and(
+        eq(characterAuraTable.gameVersion, gameVersion),
         eq(characterAuraTable.accountId, gameAccountId),
         eq(characterAuraTable.characterId, characterId),
       );
@@ -236,13 +245,17 @@ export const makeCharacterAurasData = (
             .limit(1)
             .pipe(Effect.map((rows) => rows.length > 0));
 
-    const playsAccount = (userId: string, gameAccountId: string) =>
+    const playsAccount = (
+      userId: string,
+      { gameVersion, gameAccountId }: CharacterAuraCharacter,
+    ) =>
       database
         .select({ userId: userMargonemAccountTable.userId })
         .from(userMargonemAccountTable)
         .where(
           and(
             eq(userMargonemAccountTable.userId, userId),
+            eq(userMargonemAccountTable.gameVersion, gameVersion),
             eq(userMargonemAccountTable.accountId, gameAccountId),
           ),
         )
@@ -254,6 +267,7 @@ export const makeCharacterAurasData = (
         auras: database
           .select({
             userId: characterAuraTable.userId,
+            gameVersion: characterAuraTable.gameVersion,
             gameAccountId: characterAuraTable.accountId,
             characterId: characterAuraTable.characterId,
             auraId: characterAuraTable.auraId,
@@ -276,16 +290,20 @@ export const makeCharacterAurasData = (
         const shown = yield* shownAuras(or(...characters.map(isCharacter)));
 
         yield* events.publishChanged({
-          auras: characters.map(({ gameAccountId, characterId }) => ({
-            gameAccountId,
-            characterId,
-            auraId:
-              shown.find(
-                (aura) =>
-                  aura.gameAccountId === gameAccountId &&
-                  aura.characterId === characterId,
-              )?.auraId ?? null,
-          })),
+          auras: characters.map(
+            ({ gameVersion, gameAccountId, characterId }) => ({
+              gameVersion,
+              gameAccountId,
+              characterId,
+              auraId:
+                shown.find(
+                  (aura) =>
+                    aura.gameVersion === gameVersion &&
+                    aura.gameAccountId === gameAccountId &&
+                    aura.characterId === characterId,
+                )?.auraId ?? null,
+            }),
+          ),
         });
       }).pipe(ignorePublicationFailure);
 
@@ -311,9 +329,15 @@ export const makeCharacterAurasData = (
         return {
           auras: auras
             .flatMap(
-              ({ userId: holder, gameAccountId, characterId, auraId }) =>
+              ({
+                userId: holder,
+                gameVersion,
+                gameAccountId,
+                characterId,
+                auraId,
+              }) =>
                 holder === userId && isCharacterAuraId(auraId) && wears(auraId)
-                  ? [{ gameAccountId, characterId, auraId }]
+                  ? [{ gameVersion, gameAccountId, characterId, auraId }]
                   : [],
             )
             .toSorted(byCharacter),
@@ -329,6 +353,7 @@ export const makeCharacterAurasData = (
       Effect.gen(function* () {
         const characters = yield* database
           .select({
+            gameVersion: characterAuraTable.gameVersion,
             gameAccountId: characterAuraTable.accountId,
             characterId: characterAuraTable.characterId,
           })
@@ -378,7 +403,7 @@ export const makeCharacterAurasData = (
               : isPersonalCharacterAuraId(auraId)
                 ? holdsPersonalAura(userId, auraId)
                 : canChange(userId),
-            playsAccount(userId, character.gameAccountId),
+            playsAccount(userId, character),
           ]).pipe(
             Effect.mapBoth({
               onSuccess: ([access, plays]) => access && plays,
@@ -392,6 +417,7 @@ export const makeCharacterAurasData = (
           yield* database
             .insert(characterAuraTable)
             .values({
+              gameVersion: character.gameVersion,
               accountId: character.gameAccountId,
               characterId: character.characterId,
               userId,
@@ -400,6 +426,7 @@ export const makeCharacterAurasData = (
             })
             .onConflictDoUpdate({
               target: [
+                characterAuraTable.gameVersion,
                 characterAuraTable.accountId,
                 characterAuraTable.characterId,
               ],

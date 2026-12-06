@@ -16268,6 +16268,11 @@ components:
     CharacterAuraResponseDto:
       type: object
       properties:
+        gameVersion:
+          type: string
+          enum:
+            - en
+            - pl
         gameAccountId:
           type: string
         characterId:
@@ -16327,6 +16332,7 @@ components:
             - twineyes
             - tulipwind
       required:
+        - gameVersion
         - gameAccountId
         - characterId
         - auraId
@@ -16334,6 +16340,11 @@ components:
     UpdateOwnCharacterAuraDto:
       type: object
       properties:
+        gameVersion:
+          type: string
+          enum:
+            - en
+            - pl
         gameAccountId:
           type: string
         characterId:
@@ -29674,6 +29685,11 @@ components:
           items:
             type: object
             properties:
+              gameVersion:
+                type: string
+                enum:
+                  - en
+                  - pl
               gameAccountId:
                 type: string
               title:
@@ -29749,6 +29765,7 @@ components:
                   - collector
                   - wanderer
             required:
+              - gameVersion
               - gameAccountId
               - title
             additionalProperties: false

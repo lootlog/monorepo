@@ -125,6 +125,7 @@ export const joinSession = (
           accountId: data.character.accountId,
           characterId: data.character.characterId,
           world: data.character.world,
+          gameVersion,
           verifiedAt: new Date(yield* Clock.currentTimeMillis).toISOString(),
         }).pipe(
           Effect.timeout("5 seconds"),
