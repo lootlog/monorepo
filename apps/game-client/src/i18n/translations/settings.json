@@ -140,7 +140,6 @@
     "title": "Aura postaci",
     "description": "Pikselowa aura wokół tej postaci i jej dymka. Każda postać ma własną aurę, więc Twoje pozostałe postacie i konta jej nie pokazują. Widzą ją wszyscy gracze z Lootlogiem.",
     "none": "Brak",
-    "characterTaken": "Ta postać nosi już aurę wybraną przez innego gracza Lootloga.",
     "auras": {
       "divine": "Boski blask",
       "hellfire": "Piekielny ogień",

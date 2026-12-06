@@ -42897,7 +42897,7 @@ export const getCharacterAurasControllerUpdateOwnAuraUrl = () => {
 }
 
 /**
- * Choose the aura the Margonem character the authenticated user plays wears, or remove it with null; fails with 403 when choosing one without access to auras or a personal aura not granted to the user, and with 409 when another user's aura is shown on that character
+ * Choose the aura the Margonem character the authenticated user plays wears, replacing any aura chosen for it before, or remove their own with null; fails with 403 when choosing one without access to auras or a personal aura not granted to the user
  * @summary Update own character aura
  */
 export const characterAurasControllerUpdateOwnAura = async (updateOwnCharacterAuraDto: UpdateOwnCharacterAuraDto, options?: Parameters<typeof mainFetch>[1]): Promise<OwnCharacterAuraResponseDto> => {

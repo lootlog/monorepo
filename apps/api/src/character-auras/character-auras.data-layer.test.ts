@@ -222,7 +222,7 @@ describe("character auras", () => {
     expect(dropped).toEqual({ auras: [] });
   });
 
-  it("keeps a character's aura to the User who chose it while it shows", async () => {
+  it("shows the aura chosen last for a character, whichever User chose it", async () => {
     const { run } = await setup(["admin"]);
 
     await run((data) =>
@@ -232,34 +232,21 @@ describe("character auras", () => {
       ]),
     );
     await run((data) =>
-      data.updateOwnAura("first", character("101"), "hellfire"),
-    );
-
-    const refused = await run((data) =>
-      Effect.flip(data.updateOwnAura("second", character("101"), "frost")),
-    );
-
-    expect(refused._tag).toBe("CharacterAuraTaken");
-
-    await run((data) =>
-      data.updateOwnAura("second", character("101", 2), "sakura"),
+      Effect.gen(function* () {
+        yield* data.updateOwnAura("first", character("101"), "hellfire");
+        yield* data.updateOwnAura("second", character("101"), "frost");
+      }),
     );
 
     expect(await run((data) => data.getAuras)).toEqual({
-      auras: [shown("101", "hellfire"), shown("101", "sakura", 2)],
+      auras: [shown("101", "frost")],
     });
-
-    await run((data) => data.revokeAuras("first"));
-    await run((data) =>
-      data.updateOwnAura("second", character("101"), "frost"),
-    );
-
     expect((await run((data) => data.getOwnAura("first"))).auras).toEqual([]);
 
-    await run((data) => data.updateOwnAura("admin", character("101"), "void"));
+    await run((data) => data.updateOwnAura("first", character("101"), null));
 
     expect(await run((data) => data.getAuras)).toEqual({
-      auras: [shown("101", "void"), shown("101", "sakura", 2)],
+      auras: [shown("101", "frost")],
     });
   });
 

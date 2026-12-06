@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { isApiError } from "@lootlog/client/transport";
 import {
   characterAurasControllerUpdateOwnAura,
   getCharacterAurasControllerGetAurasQueryKey,
@@ -99,9 +98,6 @@ export const CharacterAuraSettings = () => {
     })),
   ];
 
-  const characterTaken =
-    isApiError(mutation.error) && mutation.error.status === 409;
-
   const value: AuraChoice | null = own
     ? ((mutation.isPending ? mutation.variables?.auraId : heroAura) ?? NO_AURA)
     : null;
@@ -127,14 +123,6 @@ export const CharacterAuraSettings = () => {
             });
           }}
         />
-        {characterTaken ? (
-          <p
-            role="status"
-            className="ll:m-0 ll:px-2 ll:text-xs ll:leading-4 ll:text-destructive"
-          >
-            {t("settings.characterAura.characterTaken")}
-          </p>
-        ) : null}
       </SettingsSection>
     </SettingsTabLayout>
   );
