@@ -202,7 +202,7 @@ const WRAPPED_TITLE_RULES = {
   sponsor: [
     "badLuck",
     ({ loots }) =>
-      loots.legends >= 40 && share(loots.legendsToOthers, loots.legends) >= 0.9,
+      loots.legends >= 30 && share(loots.legendsToOthers, loots.legends) >= 0.7,
   ],
   balanced: [
     "pvp",
@@ -269,6 +269,10 @@ const WRAPPED_TITLE_RULES = {
   ],
   nineLives: ["pvp", ({ pvp }) => bonusCount(pvp, "lastheal") >= 1500],
   oneLegend: ["luck", ({ loots }) => loots.legends === 1],
+  collector: ["loot", ({ loots }) => loots.total >= 10_000],
+  heroicWardrobe: ["loot", ({ loots }) => loots.heroic >= 15_000],
+  legendMagnet: ["luck", ({ loots }) => loots.legendsCaught >= 80],
+  dayOfGlory: ["luck", ({ loots }) => (loots.bestDay?.legends ?? 0) >= 10],
   weekendShift: ["online", ({ online }) => weekendShare(online) >= 0.6],
   nightmare: ["pvp", ({ pvp }) => (pvp?.favouriteVictim?.wins ?? 0) >= 80],
   favouriteTarget: ["pvp", ({ pvp }) => (pvp?.nemesis?.losses ?? 0) >= 70],
@@ -308,7 +312,6 @@ const WRAPPED_TITLE_RULES = {
     },
   ],
   harvester: ["grind", ({ kills }) => kills.total >= 14_000],
-  heroicWardrobe: ["loot", ({ loots }) => loots.heroic >= 15_000],
   titanTerror: ["grind", (stats) => killsOfType(stats, "TITAN") >= 200],
   secondJob: [
     "online",
@@ -326,9 +329,7 @@ const WRAPPED_TITLE_RULES = {
     ({ kills }) => (kills.unluckiestNpc?.kills ?? 0) >= 900,
   ],
   colossusBane: ["grind", (stats) => killsOfType(stats, "COLOSSUS") >= 1100],
-  dayOfGlory: ["luck", ({ loots }) => (loots.bestDay?.legends ?? 0) >= 10],
   heroShadow: ["grind", (stats) => killsOfType(stats, "HERO") >= 380],
-  legendMagnet: ["luck", ({ loots }) => loots.legendsCaught >= 45],
   passingThrough: [
     "free",
     ({ loots, kills }) => loots.total < 30 && kills.total < 100,
@@ -351,7 +352,6 @@ const WRAPPED_TITLE_RULES = {
   likeClockwork: ["grind", ({ kills }) => kills.longestDayStreak >= 30],
   oneMoreRound: ["grind", ({ kills }) => kills.longestMarathonHours >= 13],
   everyParty: ["people", ({ people }) => people.distinct >= 300],
-  collector: ["loot", ({ loots }) => loots.total >= 800],
   wanderer: ["free", () => true],
 } as const satisfies Record<string, TitleRule>;
 
