@@ -1,0 +1,208 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d0042cc8-3383-4f2f-9ca7-97ad289abc3a",
+  "prevIds": ["f2960bd6-1e9d-4382-894b-c5992f53bd64"],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "UserMargonemAccount",
+        "UserMargonemAccount_accountId_verifiedAt_idx"
+      ],
+      "writes": [
+        "s|idx|public.UserMargonemAccount_accountId_verifiedAt_idx",
+        "n|idx|public.UserMargonemAccount_accountId_verifiedAt_idx",
+        "e|idx|public.UserMargonemAccount_accountId_verifiedAt_idx",
+        "n|rel|public.UserMargonemAccount_accountId_verifiedAt_idx"
+      ],
+      "reads": [
+        "e|tbl|public.UserMargonemAccount",
+        "n|sch|public",
+        "e|col|public.UserMargonemAccount.accountId",
+        "e|col|public.UserMargonemAccount.verifiedAt"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "CharacterAura", "gameVersion"],
+      "writes": [
+        "s|col|public.CharacterAura.gameVersion",
+        "n|col|public.CharacterAura.gameVersion",
+        "e|col|public.CharacterAura.gameVersion"
+      ],
+      "reads": [
+        "n|tbl|public.CharacterAura",
+        "n|sch|public",
+        "n|enum|public.GameVersion"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserMargonemAccount",
+        "gameVersion"
+      ],
+      "writes": [
+        "s|col|public.UserMargonemAccount.gameVersion",
+        "n|col|public.UserMargonemAccount.gameVersion",
+        "e|col|public.UserMargonemAccount.gameVersion"
+      ],
+      "reads": [
+        "n|tbl|public.UserMargonemAccount",
+        "n|sch|public",
+        "n|enum|public.GameVersion"
+      ]
+    },
+    {
+      "statementType": "alter_pk",
+      "statementTarget": ["table", "public", "UserMargonemAccount"],
+      "writes": ["s|pk|public.UserMargonemAccount"],
+      "reads": [
+        "n|tbl|public.UserMargonemAccount",
+        "n|sch|public",
+        "n|col|public.UserMargonemAccount.userId",
+        "n|col|public.UserMargonemAccount.gameVersion",
+        "n|col|public.UserMargonemAccount.accountId"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.UserMargonemAccount.accountId.userId"
+      ],
+      "sqlHash": "d3f574e8ec771c89"
+    },
+    {
+      "statementType": "alter_pk",
+      "statementTarget": ["table", "public", "CharacterAura"],
+      "writes": ["s|pk|public.CharacterAura"],
+      "reads": [
+        "n|tbl|public.CharacterAura",
+        "n|sch|public",
+        "n|col|public.CharacterAura.gameVersion",
+        "n|col|public.CharacterAura.accountId",
+        "n|col|public.CharacterAura.characterId"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.CharacterAura.accountId.characterId"
+      ],
+      "sqlHash": "88e2347fc5798b20"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "UserMargonemAccount",
+        "UserMargonemAccount_gameVersion_accountId_verifiedAt_idx"
+      ],
+      "writes": [
+        "s|idx|public.UserMargonemAccount_gameVersion_accountId_verifiedAt_idx",
+        "n|idx|public.UserMargonemAccount_gameVersion_accountId_verifiedAt_idx",
+        "e|idx|public.UserMargonemAccount_gameVersion_accountId_verifiedAt_idx",
+        "n|rel|public.UserMargonemAccount_gameVersion_accountId_verifiedAt_idx"
+      ],
+      "reads": [
+        "n|tbl|public.UserMargonemAccount",
+        "n|sch|public",
+        "n|col|public.UserMargonemAccount.gameVersion",
+        "n|col|public.UserMargonemAccount.accountId",
+        "n|col|public.UserMargonemAccount.verifiedAt"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "CharacterAura",
+        "name": "gameVersion",
+        "type": "GameVersion",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'pl'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserMargonemAccount",
+        "name": "gameVersion",
+        "type": "GameVersion",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'pl'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserMargonemAccount",
+        "name": "UserMargonemAccount_gameVersion_accountId_verifiedAt_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "gameVersion",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "accountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "verifiedAt",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"UserMargonemAccount_accountId_verifiedAt_idx\"]"
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"UserMargonemAccount\",\"UserMargonemAccount_pkey\"]",
+      "set": {
+        "columns": ["userId", "gameVersion", "accountId"]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"CharacterAura\",\"CharacterAura_pkey\"]",
+      "set": {
+        "columns": ["gameVersion", "accountId", "characterId"]
+      }
+    }
+  ]
+}

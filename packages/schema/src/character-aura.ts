@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { GameVersionSchema } from "./game-version.js";
 
 export const CHARACTER_AURA_IDS = [
   "divine",
@@ -120,6 +121,7 @@ export type MapAuraMode = (typeof MAP_AURA_MODES)[number];
 export const CharacterAurasChangedSchema = Schema.Struct({
   auras: Schema.Array(
     Schema.Struct({
+      gameVersion: Schema.optional(GameVersionSchema),
       gameAccountId: Schema.NonEmptyString,
       characterId: Schema.NonEmptyString,
       auraId: Schema.NullOr(Schema.NonEmptyString),

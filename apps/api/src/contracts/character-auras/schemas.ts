@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { GameVersionSchema } from "@lootlog/schema/game-version";
 import {
   CharacterAuraIdSchema,
   PersonalCharacterAuraIdSchema,
@@ -7,6 +8,7 @@ import {
 const MargonemId = Schema.String.check(Schema.isPattern(/^[1-9]\d{0,19}$/));
 
 const CharacterAuraResponse = Schema.Struct({
+  gameVersion: GameVersionSchema,
   gameAccountId: Schema.String,
   characterId: Schema.String,
   auraId: CharacterAuraIdSchema,
@@ -22,6 +24,7 @@ export const OwnCharacterAuraResponse = Schema.Struct({
 export type OwnCharacterAuraResponse = typeof OwnCharacterAuraResponse.Type;
 
 export const UpdateOwnCharacterAuraRequest = Schema.Struct({
+  gameVersion: Schema.optionalKey(GameVersionSchema),
   gameAccountId: MargonemId,
   characterId: MargonemId,
   auraId: Schema.NullOr(CharacterAuraIdSchema),

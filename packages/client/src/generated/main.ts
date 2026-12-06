@@ -853,6 +853,14 @@ export const OwnCharacterAuraResponseDtoPersonalAuraIdsItem = {
   tulipwind: 'tulipwind',
 } as const;
 
+export type CharacterAuraResponseDtoGameVersion = typeof CharacterAuraResponseDtoGameVersion[keyof typeof CharacterAuraResponseDtoGameVersion];
+
+
+export const CharacterAuraResponseDtoGameVersion = {
+  en: 'en',
+  pl: 'pl',
+} as const;
+
 export type CharacterAuraResponseDtoAuraId = typeof CharacterAuraResponseDtoAuraId[keyof typeof CharacterAuraResponseDtoAuraId];
 
 
@@ -911,6 +919,7 @@ export const CharacterAuraResponseDtoAuraId = {
 } as const;
 
 export interface CharacterAuraResponseDto {
+  gameVersion: CharacterAuraResponseDtoGameVersion;
   gameAccountId: string;
   characterId: string;
   auraId: CharacterAuraResponseDtoAuraId;
@@ -922,6 +931,14 @@ export interface OwnCharacterAuraResponseDto {
   personalAuraIds: OwnCharacterAuraResponseDtoPersonalAuraIdsItem[];
   canGrant: boolean;
 }
+
+export type UpdateOwnCharacterAuraDtoGameVersion = typeof UpdateOwnCharacterAuraDtoGameVersion[keyof typeof UpdateOwnCharacterAuraDtoGameVersion];
+
+
+export const UpdateOwnCharacterAuraDtoGameVersion = {
+  en: 'en',
+  pl: 'pl',
+} as const;
 
 /**
  * @nullable
@@ -984,6 +1001,7 @@ export const UpdateOwnCharacterAuraDtoAuraId = {
 } as const;
 
 export interface UpdateOwnCharacterAuraDto {
+  gameVersion?: UpdateOwnCharacterAuraDtoGameVersion;
   gameAccountId: string;
   characterId: string;
   /** @nullable */
@@ -10392,6 +10410,14 @@ export interface GuildWrappedResponseDtoOutput {
   computedAt: string;
 }
 
+export type WrappedTitlesResponseDtoOutputTitlesItemGameVersion = typeof WrappedTitlesResponseDtoOutputTitlesItemGameVersion[keyof typeof WrappedTitlesResponseDtoOutputTitlesItemGameVersion];
+
+
+export const WrappedTitlesResponseDtoOutputTitlesItemGameVersion = {
+  en: 'en',
+  pl: 'pl',
+} as const;
+
 export type WrappedTitlesResponseDtoOutputTitlesItemTitle = typeof WrappedTitlesResponseDtoOutputTitlesItemTitle[keyof typeof WrappedTitlesResponseDtoOutputTitlesItemTitle];
 
 
@@ -10468,6 +10494,7 @@ export const WrappedTitlesResponseDtoOutputTitlesItemTitle = {
 } as const;
 
 export type WrappedTitlesResponseDtoOutputTitlesItem = {
+  gameVersion: WrappedTitlesResponseDtoOutputTitlesItemGameVersion;
   gameAccountId: string;
   title: WrappedTitlesResponseDtoOutputTitlesItemTitle;
 };

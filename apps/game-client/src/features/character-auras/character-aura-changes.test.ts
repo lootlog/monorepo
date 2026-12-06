@@ -4,8 +4,18 @@ import { applyCharacterAuraChanges } from "./character-aura-changes";
 
 const list: CharacterAurasResponseDto = {
   auras: [
-    { gameAccountId: "101", characterId: "1", auraId: "frost" },
-    { gameAccountId: "202", characterId: "2", auraId: "void" },
+    {
+      gameVersion: "pl",
+      gameAccountId: "101",
+      characterId: "1",
+      auraId: "frost",
+    },
+    {
+      gameVersion: "pl",
+      gameAccountId: "202",
+      characterId: "2",
+      auraId: "void",
+    },
   ],
 };
 
@@ -21,8 +31,18 @@ describe("applyCharacterAuraChanges", () => {
       }),
     ).toEqual({
       auras: [
-        { gameAccountId: "202", characterId: "2", auraId: "tide" },
-        { gameAccountId: "202", characterId: "3", auraId: "sakura" },
+        {
+          gameVersion: "pl",
+          gameAccountId: "202",
+          characterId: "2",
+          auraId: "tide",
+        },
+        {
+          gameVersion: "pl",
+          gameAccountId: "202",
+          characterId: "3",
+          auraId: "sakura",
+        },
       ],
     });
   });
@@ -39,7 +59,14 @@ describe("applyCharacterAuraChanges", () => {
         ],
       }),
     ).toEqual({
-      auras: [{ gameAccountId: "202", characterId: "2", auraId: "void" }],
+      auras: [
+        {
+          gameVersion: "pl",
+          gameAccountId: "202",
+          characterId: "2",
+          auraId: "void",
+        },
+      ],
     });
   });
 

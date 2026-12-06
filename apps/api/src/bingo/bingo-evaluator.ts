@@ -346,8 +346,12 @@ export const makeBingoEvaluator = (
               ),
             ),
           database
-            .select({ accountId: playerSnapshotTable.accountId })
+            .select({
+              gameVersion: lootTable.gameVersion,
+              accountId: playerSnapshotTable.accountId,
+            })
             .from(lootPlayerTable)
+            .innerJoin(lootTable, eq(lootTable.id, lootPlayerTable.lootId))
             .innerJoin(
               playerSnapshotTable,
               eq(playerSnapshotTable.id, lootPlayerTable.playerSnapshotId),
@@ -361,8 +365,10 @@ export const makeBingoEvaluator = (
         ...new Set(lootPlayers.map((player) => String(player.accountId))),
       ];
 
+      const gameVersion = lootPlayers[0]?.gameVersion;
+
       const verifiedMembers =
-        accountIds.length > 0
+        gameVersion && accountIds.length > 0
           ? yield* database
               .select({
                 guildId: memberTable.guildId,
@@ -378,7 +384,12 @@ export const makeBingoEvaluator = (
                   eq(memberTable.active, true),
                 ),
               )
-              .where(inArray(userMargonemAccountTable.accountId, accountIds))
+              .where(
+                and(
+                  eq(userMargonemAccountTable.gameVersion, gameVersion),
+                  inArray(userMargonemAccountTable.accountId, accountIds),
+                ),
+              )
           : [];
 
       const membersByGuild = new Map<

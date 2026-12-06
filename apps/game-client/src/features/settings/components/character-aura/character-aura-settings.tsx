@@ -16,7 +16,11 @@ import type { SettingsChoiceOption } from "@/features/settings/components/shared
 import { SettingsChoiceCards } from "@/features/settings/components/shared/settings-choice-cards";
 import { SettingsSection } from "@/features/settings/components/shared/settings-section";
 import { SettingsTabLayout } from "@/features/settings/components/shared/settings-tab-layout";
-import { ownAuraOf } from "@/features/character-auras/character-aura-targets";
+import {
+  type HeroAuraCharacter,
+  ownAuraOf,
+} from "@/features/character-auras/character-aura-targets";
+import { GameVersion } from "@lootlog/schema/game-version";
 import { useOwnCharacterAura } from "@/features/character-auras/hooks/use-own-character-aura";
 import { reportSettingsSave } from "@/lib/settings-persistence/settings-save-status.store";
 import { useGameStore } from "@/store/game.store";
@@ -32,8 +36,13 @@ export const CharacterAuraSettings = () => {
   const accountId = useGameStore((state) => state.game?.hero.accountId);
   const characterId = useGameStore((state) => state.game?.hero.characterId);
 
+  const gameVersion =
+    useGameStore((state) => state.game?.gameVersion) ?? GameVersion.PL;
+
   const hero =
-    accountId && characterId ? { accountId, characterId } : undefined;
+    accountId && characterId
+      ? { accountId, characterId, gameVersion }
+      : undefined;
 
   const heroAura = ownAuraOf(own, hero);
 
@@ -42,10 +51,11 @@ export const CharacterAuraSettings = () => {
       character,
       auraId,
     }: {
-      character: { accountId: string; characterId: string };
+      character: HeroAuraCharacter;
       auraId: CharacterAuraId | null;
     }) =>
       characterAurasControllerUpdateOwnAura({
+        gameVersion: character.gameVersion,
         gameAccountId: character.accountId,
         characterId: character.characterId,
         auraId,

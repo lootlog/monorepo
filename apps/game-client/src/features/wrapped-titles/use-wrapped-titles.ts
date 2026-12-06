@@ -3,6 +3,7 @@ import {
   type WrappedTitlesResponseDtoOutput,
 } from "@lootlog/client/main";
 import type { WrappedTitle } from "@lootlog/domain/wrapped";
+import { GameVersion } from "@lootlog/schema/game-version";
 import type { RuntimeOther } from "@/lib/margonem-runtime/runtime.types";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -27,10 +28,17 @@ type TitleByAccountId = ReadonlyMap<string, WrappedTitle>;
 
 const NO_ACCOUNT_TITLES: TitleByAccountId = new Map();
 
-const titleByAccountIdOf = ({
-  titles,
-}: WrappedTitlesResponseDtoOutput): TitleByAccountId =>
-  new Map(titles.map(({ gameAccountId, title }) => [gameAccountId, title]));
+const titleByAccountIdOf = (
+  { titles }: WrappedTitlesResponseDtoOutput,
+  gameVersion: GameVersion,
+): TitleByAccountId =>
+  new Map(
+    titles.flatMap((entry) =>
+      entry.gameVersion === gameVersion
+        ? [[entry.gameAccountId, entry.title]]
+        : [],
+    ),
+  );
 
 const refreshIntervalOf = (
   response: WrappedTitlesResponseDtoOutput | undefined,
@@ -69,13 +77,16 @@ export const useWrappedTitles = () => {
 
   const heroCharacterId = useGameStore((state) => state.game?.hero.characterId);
 
+  const gameVersion =
+    useGameStore((state) => state.game?.gameVersion) ?? GameVersion.PL;
+
   const { data: titleByAccountId = NO_ACCOUNT_TITLES } =
     useLootsControllerGetWrappedTitles({
       query: {
         enabled: shown && (canvas || legacyTips !== null),
         refetchInterval: (query) => refreshIntervalOf(query.state.data),
         refetchOnWindowFocus: false,
-        select: titleByAccountIdOf,
+        select: (response) => titleByAccountIdOf(response, gameVersion),
         staleTime: TITLES_REFRESH_INTERVAL_MS,
       },
     });

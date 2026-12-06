@@ -14,6 +14,7 @@ import { writeUserEntitlement } from "#src/plans/entitlements";
 import { makeUserPlans } from "#src/plans/user-plans";
 import type { UserOverrides } from "@lootlog/schema/plans";
 import { eq } from "drizzle-orm";
+import type { GameVersion } from "@lootlog/schema/game-version";
 import {
   makeCharacterAurasData,
   type CharacterAuraHolders,
@@ -81,14 +82,20 @@ const setup = async (
         : Effect.sync(() => void announced.push(change)),
   };
 
-  const verify = (userId: string, accountId: string, minute = 0) =>
+  const verify = (
+    userId: string,
+    accountId: string,
+    minute = 0,
+    gameVersion: GameVersion = "pl",
+  ) =>
     boundary.run(
       recordMargonemAccountVerification(boundary.database, {
         version: 1,
         userId,
         accountId,
         characterId: `${accountId}-character`,
-        world: "tempest",
+        world: gameVersion === "pl" ? "tempest" : "cronus",
+        gameVersion,
         verifiedAt: new Date(Date.UTC(2026, 10, 2, 10, minute)).toISOString(),
       }),
     );
@@ -110,7 +117,12 @@ const setup = async (
   };
 };
 
-const character = (gameAccountId: string, index = 1) => ({
+const character = (
+  gameAccountId: string,
+  index = 1,
+  gameVersion: GameVersion = "pl",
+) => ({
+  gameVersion,
   gameAccountId,
   characterId: `${gameAccountId}0${index}`,
 });
@@ -287,6 +299,39 @@ describe("character auras", () => {
 
     expect(refused._tag).toBe("CharacterAuraAccessDenied");
     expect(await run((data) => data.getAuras)).toEqual({ auras: [] });
+  });
+
+  it("keeps a margonem.pl and a margonem.com account with the same number apart", async () => {
+    const { run, verify } = await setup(["pl-player", "en-player"]);
+
+    await verify("pl-player", "101", 0, "pl");
+    await verify("en-player", "101", 5, "en");
+
+    const refused = await run((data) =>
+      Effect.flip(
+        data.updateOwnAura("en-player", character("101", 1, "pl"), "frost"),
+      ),
+    );
+
+    await run((data) =>
+      Effect.all([
+        data.updateOwnAura("pl-player", character("101", 1, "pl"), "hellfire"),
+        data.updateOwnAura("en-player", character("101", 1, "en"), "frost"),
+      ]),
+    );
+
+    const { auras } = await run((data) => data.getAuras);
+
+    expect(refused._tag).toBe("CharacterAuraAccessDenied");
+    expect(auras).toHaveLength(2);
+    expect(auras).toContainEqual({
+      ...character("101", 1, "pl"),
+      auraId: "hellfire",
+    });
+    expect(auras).toContainEqual({
+      ...character("101", 1, "en"),
+      auraId: "frost",
+    });
   });
 
   it("grants auras to a User, hides the auras they chose on revoking, and shows them again on regranting", async () => {

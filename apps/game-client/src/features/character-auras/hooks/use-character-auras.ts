@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { GameVersion } from "@lootlog/schema/game-version";
 import { useEffect, useRef } from "react";
 import {
   characterAurasControllerGetAuras,
@@ -49,9 +50,12 @@ export const useCharacterAuras = () => {
 
   const heroCharacterId = useGameStore((state) => state.game?.hero.characterId);
 
+  const gameVersion =
+    useGameStore((state) => state.game?.gameVersion) ?? GameVersion.PL;
+
   const hero =
     heroAccountId && heroCharacterId
-      ? { accountId: heroAccountId, characterId: heroCharacterId }
+      ? { accountId: heroAccountId, characterId: heroCharacterId, gameVersion }
       : undefined;
 
   const heroKey = hero && characterAuraKey(hero);
@@ -84,14 +88,24 @@ export const useCharacterAuras = () => {
         (current) => applyCharacterAuraChanges(current, change),
       );
 
-      const current = useGameStore.getState().game?.hero;
+      const game = useGameStore.getState().game;
+
+      const current = game
+        ? { ...game.hero, gameVersion: game.gameVersion ?? GameVersion.PL }
+        : undefined;
+
       const ownKey = getCharacterAurasControllerGetOwnAuraQueryKey();
 
       const own = queryClient.getQueryData<OwnCharacterAuraResponseDto>(ownKey);
 
       const heroChange = change.auras.find(
-        ({ gameAccountId, characterId }) =>
-          gameAccountId === current?.accountId &&
+        ({
+          gameVersion: changed = GameVersion.PL,
+          gameAccountId,
+          characterId,
+        }) =>
+          changed === current?.gameVersion &&
+          gameAccountId === current.accountId &&
           characterId === current.characterId,
       );
 

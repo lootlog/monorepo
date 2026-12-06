@@ -6,6 +6,7 @@ import {
 import { statusCodeResponse } from "#src/shared/http/handler-response";
 
 import { Context, Effect } from "effect";
+import { GameVersion } from "@lootlog/schema/game-version";
 import { HttpApiBuilder } from "effect/http-api";
 
 import { LootlogApi } from "../../lootlog-api.js";
@@ -63,6 +64,7 @@ export const CharacterAurasHandlers = HttpApiBuilder.group(
             data.updateOwnAura(
               userId,
               {
+                gameVersion: payload.gameVersion ?? GameVersion.PL,
                 gameAccountId: payload.gameAccountId,
                 characterId: payload.characterId,
               },

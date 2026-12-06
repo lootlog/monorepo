@@ -12,6 +12,7 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { gameVersionEnum } from "./loot.schema.js";
 
 export const settingsScopeTypeEnum = pgEnum("SettingsScopeType", [
   "USER",
@@ -68,6 +69,7 @@ export const userSettingsTable = pgTable(
 export const characterAuraTable = pgTable(
   "CharacterAura",
   {
+    gameVersion: gameVersionEnum("gameVersion").default("pl").notNull(),
     accountId: text("accountId").notNull(),
     characterId: text("characterId").notNull(),
     userId: text("userId").notNull(),
@@ -76,7 +78,7 @@ export const characterAuraTable = pgTable(
   },
   (table) => [
     primaryKey({
-      columns: [table.accountId, table.characterId],
+      columns: [table.gameVersion, table.accountId, table.characterId],
       name: "CharacterAura_pkey",
     }),
     index("CharacterAura_userId_idx").on(table.userId),
@@ -109,6 +111,7 @@ export const userMargonemAccountTable = pgTable(
   "UserMargonemAccount",
   {
     userId: text("userId").notNull(),
+    gameVersion: gameVersionEnum("gameVersion").default("pl").notNull(),
     accountId: text("accountId").notNull(),
     verifiedAt: timestamp("verifiedAt", {
       mode: "date",
@@ -117,10 +120,11 @@ export const userMargonemAccountTable = pgTable(
   },
   (table) => [
     primaryKey({
-      columns: [table.userId, table.accountId],
+      columns: [table.userId, table.gameVersion, table.accountId],
       name: "UserMargonemAccount_pkey",
     }),
-    index("UserMargonemAccount_accountId_verifiedAt_idx").on(
+    index("UserMargonemAccount_gameVersion_accountId_verifiedAt_idx").on(
+      table.gameVersion,
       table.accountId,
       table.verifiedAt.desc(),
     ),

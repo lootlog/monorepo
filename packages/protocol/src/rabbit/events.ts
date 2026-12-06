@@ -1,3 +1,4 @@
+import { GameVersionSchema } from "@lootlog/schema/game-version";
 import {
   BingoMilestoneNotificationEventSchema,
   BingoRealtimeUpdateSchema,
@@ -60,6 +61,7 @@ export const MargonemAccountVerifiedV1 = Schema.Struct({
   accountId: Schema.NonEmptyString,
   characterId: Schema.NonEmptyString,
   world: Schema.NonEmptyString,
+  gameVersion: Schema.optional(GameVersionSchema),
   verifiedAt: DateTimeWithOffsetString,
 });
 
