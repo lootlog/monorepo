@@ -86,14 +86,24 @@ describe("pickWrappedTitle", () => {
       loots: {
         ...steadyYear.loots,
         total: 2000,
-        legends: 50,
-        legendsCaught: 0,
-        legendsToOthers: 48,
+        legends: 36,
+        legendsCaught: 4,
+        legendsToOthers: 26,
       },
       kills: { ...steadyYear.kills, total: 6000 },
     };
 
     expect(pickWrappedTitle(everyLegendToOthers)).toBe("sponsor");
+  });
+
+  it("gives a huge haul its own title instead of a broad grind title", () => {
+    expect(
+      pickWrappedTitle({
+        ...steadyYear,
+        loots: { ...steadyYear.loots, total: 12_000 },
+        kills: { ...steadyYear.kills, total: 6000 },
+      }),
+    ).toBe("collector");
   });
 
   it("tells a dominant fighter from one who mostly loses", () => {

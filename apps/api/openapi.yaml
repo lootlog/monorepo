@@ -18477,6 +18477,10 @@ components:
             - shieldWall
             - nineLives
             - oneLegend
+            - collector
+            - heroicWardrobe
+            - legendMagnet
+            - dayOfGlory
             - weekendShift
             - nightmare
             - favouriteTarget
@@ -18495,7 +18499,6 @@ components:
             - volunteer
             - strawFire
             - harvester
-            - heroicWardrobe
             - titanTerror
             - secondJob
             - seasonalHunter
@@ -18504,9 +18507,7 @@ components:
             - noWitnesses
             - sisyphus
             - colossusBane
-            - dayOfGlory
             - heroShadow
-            - legendMagnet
             - passingThrough
             - onHolidays
             - slowLearner
@@ -18520,7 +18521,6 @@ components:
             - likeClockwork
             - oneMoreRound
             - everyParty
-            - collector
             - wanderer
         style:
           nullable: true
@@ -29719,6 +29719,10 @@ components:
                   - shieldWall
                   - nineLives
                   - oneLegend
+                  - collector
+                  - heroicWardrobe
+                  - legendMagnet
+                  - dayOfGlory
                   - weekendShift
                   - nightmare
                   - favouriteTarget
@@ -29737,7 +29741,6 @@ components:
                   - volunteer
                   - strawFire
                   - harvester
-                  - heroicWardrobe
                   - titanTerror
                   - secondJob
                   - seasonalHunter
@@ -29746,9 +29749,7 @@ components:
                   - noWitnesses
                   - sisyphus
                   - colossusBane
-                  - dayOfGlory
                   - heroShadow
-                  - legendMagnet
                   - passingThrough
                   - onHolidays
                   - slowLearner
@@ -29762,7 +29763,6 @@ components:
                   - likeClockwork
                   - oneMoreRound
                   - everyParty
-                  - collector
                   - wanderer
             required:
               - gameVersion
@@ -30626,6 +30626,10 @@ components:
             - shieldWall
             - nineLives
             - oneLegend
+            - collector
+            - heroicWardrobe
+            - legendMagnet
+            - dayOfGlory
             - weekendShift
             - nightmare
             - favouriteTarget
@@ -30644,7 +30648,6 @@ components:
             - volunteer
             - strawFire
             - harvester
-            - heroicWardrobe
             - titanTerror
             - secondJob
             - seasonalHunter
@@ -30653,9 +30656,7 @@ components:
             - noWitnesses
             - sisyphus
             - colossusBane
-            - dayOfGlory
             - heroShadow
-            - legendMagnet
             - passingThrough
             - onHolidays
             - slowLearner
@@ -30669,7 +30670,6 @@ components:
             - likeClockwork
             - oneMoreRound
             - everyParty
-            - collector
             - wanderer
         titleShownInGame:
           type: boolean
