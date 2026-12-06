@@ -25,7 +25,6 @@ import {
 import type { CharacterAurasResponse } from "#src/contracts/character-auras/schemas";
 import {
   CharacterAuraAccessDenied,
-  CharacterAuraTaken,
   type CharacterAuraCharacter,
   CharacterAurasData,
   CharacterAurasOperationError,
@@ -38,8 +37,6 @@ const operationError = (cause: unknown) =>
 
 const accessDenied = () =>
   Effect.fail(new CharacterAuraAccessDenied({ status: 403 }));
-
-const taken = () => Effect.fail(new CharacterAuraTaken({ status: 409 }));
 
 const byCharacter = (
   left: CharacterAuraCharacter,
@@ -169,7 +166,7 @@ export const makeCharacterAurasData = (
                   : !isAdminCharacterAuraId(auraId) &&
                     userEntitlements(entitlement ?? undefined, at)
                       .characterAuras))
-                ? [{ gameVersion, gameAccountId, characterId, userId, auraId }]
+                ? [{ gameVersion, gameAccountId, characterId, auraId }]
                 : [],
           ),
         ),
@@ -333,16 +330,7 @@ export const makeCharacterAurasData = (
       getAuras: cache.list(
         Effect.suspend(() => shownAuras()).pipe(
           Effect.mapBoth({
-            onSuccess: (shown) => ({
-              auras: shown.map(
-                ({ gameVersion, gameAccountId, characterId, auraId }) => ({
-                  gameVersion,
-                  gameAccountId,
-                  characterId,
-                  auraId,
-                }),
-              ),
-            }),
+            onSuccess: (auras) => ({ auras }),
             onFailure: operationError,
           }),
         ),
@@ -370,23 +358,15 @@ export const makeCharacterAurasData = (
             return yield* getOwnAura(userId);
           }
 
-          const [allowed, [shown]] = yield* Effect.all([
+          const allowed = yield* (
             isAdminCharacterAuraId(auraId)
               ? Effect.succeed(admins.has(userId))
               : isPersonalCharacterAuraId(auraId)
                 ? holdsPersonalAura(userId, auraId)
-                : canChange(userId),
-            shownAuras(isCharacter(character)),
-          ]).pipe(Effect.mapError(operationError));
+                : canChange(userId)
+          ).pipe(Effect.mapError(operationError));
 
           if (!allowed) return yield* accessDenied();
-
-          const heldByAnother =
-            shown !== undefined &&
-            shown.userId !== userId &&
-            !admins.has(userId);
-
-          if (heldByAnother) return yield* taken();
 
           const updatedAt = yield* now;
 

@@ -17,11 +17,6 @@ export class CharacterAuraAccessDenied extends TaggedErrorClass<
   { readonly brand: unique symbol }
 >()("CharacterAuraAccessDenied", { status: Schema.Literal(403) }) {}
 
-export class CharacterAuraTaken extends TaggedErrorClass<
-  CharacterAuraTaken,
-  { readonly brand: unique symbol }
->()("CharacterAuraTaken", { status: Schema.Literal(409) }) {}
-
 export class CharacterAurasOperationError extends TaggedErrorClass<
   CharacterAurasOperationError,
   { readonly brand: unique symbol }
@@ -35,7 +30,6 @@ export interface CharacterAuraCharacter {
 
 export type CharacterAurasFailure =
   | CharacterAuraAccessDenied
-  | CharacterAuraTaken
   | CharacterAurasOperationError;
 
 type Operation<A> = Effect.Effect<A, CharacterAurasFailure>;
