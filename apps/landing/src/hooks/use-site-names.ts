@@ -9,6 +9,7 @@ export const useSiteNames = (): PortalSiteLabels => {
     docs: t("landing.sites.docs"),
     wiki: t("landing.sites.wiki"),
     developer: t("landing.sites.developer"),
+    status: t("landing.sites.status"),
     github: t("landing.sites.github"),
     discord: t("landing.sites.discord"),
   };

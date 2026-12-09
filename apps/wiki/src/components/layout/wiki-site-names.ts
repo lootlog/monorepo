@@ -6,6 +6,7 @@ export const wikiSiteNames: PortalSiteLabels = {
   docs: t("sites.docs"),
   wiki: t("sites.wiki"),
   developer: t("sites.developer"),
+  status: t("sites.status"),
   github: t("sites.github"),
   discord: t("sites.discord"),
 };

@@ -64,6 +64,7 @@ const messages = {
     docs: "Dokumentacja",
     wiki: "Wiki",
     developer: "Dla programistów",
+    status: "Status usług",
     github: "GitHub",
     discord: "Discord",
   },

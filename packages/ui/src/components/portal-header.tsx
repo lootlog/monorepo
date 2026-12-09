@@ -26,8 +26,8 @@ type PortalHeaderProps = {
   home: ReactElement;
   links?: readonly PortalHeaderLink[];
   navigation?: ReactNode;
-  search: ReactNode;
-  compactSearch: ReactNode;
+  search?: ReactNode;
+  compactSearch?: ReactNode;
   status?: ReactNode;
   actions?: ReactNode;
   labels: {
@@ -51,15 +51,19 @@ export function PortalHeader({
   labels,
 }: PortalHeaderProps) {
   const [open, setOpen] = useState(false);
+  const hasNavigation = Boolean(navigation) || links.length > 0;
+  const hasDrawerContent = links.length > 0 || Boolean(status);
 
   return (
     <header className="portal-header fixed inset-x-0 top-0 z-40 flex items-center gap-2 border-b border-sidebar-border bg-sidebar/80 opaque:bg-sidebar opaque:backdrop-blur-none px-4 backdrop-blur-lg backdrop-saturate-150 md:gap-4 md:px-6">
       <SkipLink target="portal-content">{labels.skipToContent}</SkipLink>
       <PortalBrand home={home} title={title} section={section} />
-      <span
-        aria-hidden="true"
-        className="mx-1 h-5 w-px shrink-0 bg-sidebar-border"
-      />
+      {hasNavigation && (
+        <span
+          aria-hidden="true"
+          className="mx-1 h-5 w-px shrink-0 bg-sidebar-border"
+        />
+      )}
       {navigation ? (
         <div className="hidden lg:block">{navigation}</div>
       ) : (
@@ -82,48 +86,50 @@ export function PortalHeader({
           </HorizontalMenu>
         )
       )}
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger
-          render=<Button variant="ghost" size="sm" className="lg:hidden" />
-        >
-          {labels.menu}
-        </SheetTrigger>
-        <SheetContent
-          side="left"
-          className="gap-6 p-6"
-          closeLabel={labels.closeNavigation}
-        >
-          <SheetHeader className="p-0">
-            <SheetTitle>{title}</SheetTitle>
-            <SheetDescription className="sr-only">
-              {labels.navigation}
-            </SheetDescription>
-          </SheetHeader>
-          {links.length > 0 && (
-            <nav aria-label={labels.navigation}>
-              <ul className="flex flex-col gap-1">
-                {links.map((link) => (
-                  <li key={link.id}>
-                    <PortalNavLink
-                      variant="menu"
-                      active={link.active}
-                      render={link.render}
-                      onClick={() => setOpen(false)}
-                    >
-                      {link.label}
-                    </PortalNavLink>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
-          {status && <div className="mt-auto self-start">{status}</div>}
-        </SheetContent>
-      </Sheet>
+      {hasDrawerContent && (
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetTrigger
+            render=<Button variant="ghost" size="sm" className="lg:hidden" />
+          >
+            {labels.menu}
+          </SheetTrigger>
+          <SheetContent
+            side="left"
+            className="gap-6 p-6"
+            closeLabel={labels.closeNavigation}
+          >
+            <SheetHeader className="p-0">
+              <SheetTitle>{title}</SheetTitle>
+              <SheetDescription className="sr-only">
+                {labels.navigation}
+              </SheetDescription>
+            </SheetHeader>
+            {links.length > 0 && (
+              <nav aria-label={labels.navigation}>
+                <ul className="flex flex-col gap-1">
+                  {links.map((link) => (
+                    <li key={link.id}>
+                      <PortalNavLink
+                        variant="menu"
+                        active={link.active}
+                        render={link.render}
+                        onClick={() => setOpen(false)}
+                      >
+                        {link.label}
+                      </PortalNavLink>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+            {status && <div className="mt-auto self-start">{status}</div>}
+          </SheetContent>
+        </Sheet>
+      )}
       <div className="ml-auto flex items-center gap-2 md:gap-3">
-        <div className="hidden lg:contents">{search}</div>
+        {search && <div className="hidden lg:contents">{search}</div>}
         {status && <div className="hidden lg:contents">{status}</div>}
-        <div className="lg:hidden">{compactSearch}</div>
+        {compactSearch && <div className="lg:hidden">{compactSearch}</div>}
         {actions}
       </div>
     </header>
