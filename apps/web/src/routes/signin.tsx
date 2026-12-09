@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { InfrastructureStatusBanner } from "@/components/common/infrastructure-status-banner";
 import { SignIn } from "@/features/signin/signin";
 import { signinRedirectPath } from "@/features/signin/signin-redirect-path";
 import { sessionQueryOptions } from "@/hooks/auth/use-session-query";
@@ -16,11 +17,20 @@ const decodeSigninSearch = Schema.decodeUnknownSync(
   }),
 );
 
+function SignInPage() {
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <InfrastructureStatusBanner />
+      <SignIn />
+    </div>
+  );
+}
+
 export const Route = createFileRoute("/signin")({
   staticData: {
     navigation: ({ t }) => ({ label: t("common.documentTitle.signin") }),
   },
-  component: SignIn,
+  component: SignInPage,
   pendingComponent: SigninPageSkeleton,
   validateSearch: decodeSigninSearch,
   beforeLoad: async ({ context, search, preload, abortController }) => {

@@ -3,6 +3,7 @@ export const PUBLIC_SITE_ORIGINS = {
   docs: "https://docs.lootlog.pl",
   developer: "https://developer.lootlog.pl",
   wiki: "https://wiki.lootlog.pl",
+  status: "https://status.lootlog.pl",
 } as const;
 
 export const COMMUNITY_LINKS = {

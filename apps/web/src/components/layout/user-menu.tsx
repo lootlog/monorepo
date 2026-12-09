@@ -5,7 +5,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@lootlog/ui/components/dropdown-menu";
-import { Blocks, BookOpen, ChevronUp, LogOut } from "lucide-react";
+import { Activity, Blocks, BookOpen, ChevronUp, LogOut } from "lucide-react";
 import { Spinner } from "@lootlog/ui/components/spinner";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { useSidebar } from "@lootlog/ui/components/sidebar";
@@ -170,6 +170,20 @@ export const UserMenu = () => {
           >
             <BookOpen />
             {t("layout.userMenu.wiki")}
+            <span className="sr-only">{t("ui.externalLink.newTab")}</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            render={
+              <a
+                href={PUBLIC_SITE_ORIGINS.status}
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            }
+            className="rounded-lg px-2.5 py-2"
+          >
+            <Activity />
+            {t("layout.userMenu.status")}
             <span className="sr-only">{t("ui.externalLink.newTab")}</span>
           </DropdownMenuItem>
         </div>

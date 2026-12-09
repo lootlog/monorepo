@@ -1,9 +1,11 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   HeadContent,
   Outlet,
   Scripts,
   createRootRoute,
 } from "@tanstack/react-router";
+import { useState } from "react";
 import "@/i18n/config";
 import { SiteNotFound } from "@/components/site-not-found";
 import landingTranslations from "@/i18n/translations/landing.json";
@@ -38,13 +40,27 @@ export const Route = createRootRoute({
 });
 
 function RootDocument() {
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            retry: false,
+            refetchOnWindowFocus: false,
+          },
+        },
+      }),
+  );
+
   return (
     <html lang="pl" className="dark" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body className="bg-background font-sans text-foreground antialiased">
-        <Outlet />
+        <QueryClientProvider client={queryClient}>
+          <Outlet />
+        </QueryClientProvider>
         <Scripts />
       </body>
     </html>

@@ -205,5 +205,21 @@
       "project": "lootlog-wiki"
     },
     "order": 10
+  },
+  {
+    "id": "status",
+    "package": "@lootlog/status",
+    "directory": "apps/status",
+    "kind": "worker",
+    "artifactPath": "apps/status/dist/client",
+    "configPath": "apps/status/wrangler.jsonc",
+    "development": {
+      "project": "lootlog-status-dev",
+      "environment": "develop"
+    },
+    "production": {
+      "project": "lootlog-status"
+    },
+    "order": 10
   }
 ]

@@ -1,0 +1,38 @@
+{
+  "name": "@lootlog/status",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "bun check",
+    "lint": "oxlint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@lootlog/domain": "workspace:*",
+    "@lootlog/ui": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "i18next": "^26.4.4",
+    "lucide-react": "^1.56.0",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-i18next": "^17.0.16"
+  },
+  "devDependencies": {
+    "@lootlog/typescript-config": "workspace:*",
+    "@tailwindcss/vite": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "oxc-transform-react": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "wrangler": "^4.150.0"
+  }
+}
