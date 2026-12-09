@@ -166,8 +166,7 @@
     "support": "Wesprzyj",
     "legalNotice": "Grafiki wykorzystane na stronie są własnością Garmory sp. z\u00a0o.o.",
     "copyright": "© {{year}} Lootlog · open source",
-    "blog": "Poradniki",
-    "status": "Status usług"
+    "blog": "Poradniki"
   },
   "policyLayout": {
     "backToHome": "Powrót do strony głównej",
@@ -214,6 +213,7 @@
     "docs": "Dokumentacja",
     "wiki": "Wiki",
     "developer": "Dla programistów",
+    "status": "Status usług",
     "github": "GitHub",
     "discord": "Discord"
   },

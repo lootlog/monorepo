@@ -1,4 +1,14 @@
+import { BarChart3, Clock } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { EmptyState } from "@lootlog/ui/components/empty-state";
+import { SectionCard } from "@lootlog/ui/components/section-card";
+import { SectionCardContent } from "@lootlog/ui/components/section-card-content";
+import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@lootlog/ui/components/tooltip";
 import {
   calculateUptimePercentage,
   type OverallStatus,
@@ -6,10 +16,14 @@ import {
 } from "@lootlog/domain/infrastructure-status";
 
 const BUCKET_BAR_CLASSES: Record<OverallStatus, string> = {
-  operational: "bg-emerald-400/85 hover:bg-emerald-400",
-  degraded: "bg-amber-400/85 hover:bg-amber-400",
-  partial_outage: "bg-amber-500/90 hover:bg-amber-500",
-  major_outage: "bg-destructive/90 hover:bg-destructive",
+  operational:
+    "bg-signal-ready/80 hover:bg-signal-ready focus-visible:bg-signal-ready",
+  degraded:
+    "bg-signal-timer/80 hover:bg-signal-timer focus-visible:bg-signal-timer",
+  partial_outage:
+    "bg-signal-timer/90 hover:bg-signal-timer focus-visible:bg-signal-timer",
+  major_outage:
+    "bg-signal-alert/85 hover:bg-signal-alert focus-visible:bg-signal-alert",
 };
 
 const hourFormatter = new Intl.DateTimeFormat("pl-PL", {
@@ -28,62 +42,98 @@ export function StatusUptimeBar({
   const uptimePercentage = calculateUptimePercentage(history);
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-base font-bold text-foreground">
-          {t("status.history.title")}
-        </h2>
-        <span className="font-mono text-sm font-semibold tabular-nums text-muted-foreground">
-          {uptimePercentage !== null
-            ? t("status.history.uptime", {
-                percentage: uptimePercentage.toFixed(2),
-              })
-            : t("status.history.noData")}
-        </span>
-      </div>
+    <section id="uptime" aria-labelledby="uptime-heading">
+      <SectionCard>
+        <SectionCardHeader
+          id="uptime-heading"
+          icon={BarChart3}
+          title={t("status.history.title")}
+          className="px-4 sm:px-5"
+          actions={
+            uptimePercentage !== null ? (
+              <span className="font-mono text-xs font-semibold whitespace-nowrap tabular-nums text-text-supporting">
+                {t("status.history.uptime", {
+                  percentage: uptimePercentage.toFixed(2),
+                })}
+              </span>
+            ) : null
+          }
+        />
 
-      {history.length > 0 ? (
-        <>
-          <div
-            role="list"
-            aria-label={t("status.history.title")}
-            className="mt-4 flex h-10 items-stretch gap-1"
-          >
-            {history.map((bucket) => {
-              const formattedHour = hourFormatter.format(new Date(bucket.hour));
+        {history.length > 0 ? (
+          <SectionCardContent className="p-4 sm:p-5">
+            <div
+              role="list"
+              aria-label={t("status.history.title")}
+              className="flex h-10 items-stretch gap-1"
+            >
+              {history.map((bucket) => {
+                const formattedHour = hourFormatter.format(
+                  new Date(bucket.hour),
+                );
 
-              const statusTitle = t(
-                `status.overall.${bucket.worstStatus}.title`,
-              );
+                const statusTitle = t(
+                  `status.overall.${bucket.worstStatus}.title`,
+                );
 
-              const label = t("status.history.bucketLabel", {
-                hour: formattedHour,
-                status: statusTitle,
-                ok: bucket.operationalChecks,
-                total: bucket.checks,
-              });
+                const label = t("status.history.bucketLabel", {
+                  hour: formattedHour,
+                  status: statusTitle,
+                  ok: bucket.operationalChecks,
+                  total: bucket.checks,
+                });
 
-              return (
-                <div
-                  key={bucket.hour}
-                  role="listitem"
-                  title={label}
-                  aria-label={label}
-                  className={`flex-1 rounded-sm transition-colors ${BUCKET_BAR_CLASSES[bucket.worstStatus]}`}
-                />
-              );
-            })}
-          </div>
-          <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
-            <span>{t("status.history.older")}</span>
-            <span>{t("status.history.now")}</span>
-          </div>
-        </>
-      ) : (
-        <p className="mt-3 text-sm text-muted-foreground">
-          {t("status.history.noData")}
-        </p>
-      )}
+                return (
+                  <div
+                    key={bucket.hour}
+                    role="listitem"
+                    className="flex flex-1"
+                  >
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <button
+                            type="button"
+                            aria-label={label}
+                            className={`h-full w-full rounded-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card ${BUCKET_BAR_CLASSES[bucket.worstStatus]}`}
+                          />
+                        }
+                      />
+                      <TooltipContent side="bottom" sideOffset={8}>
+                        <div className="flex flex-col gap-0.5 text-left">
+                          <span className="font-mono text-2xs tabular-nums text-muted-foreground">
+                            {formattedHour}
+                          </span>
+                          <span className="font-medium text-foreground">
+                            {statusTitle}
+                          </span>
+                          <span className="font-mono text-2xs tabular-nums text-muted-foreground">
+                            {t("status.history.bucketChecks", {
+                              ok: bucket.operationalChecks,
+                              total: bucket.checks,
+                            })}
+                          </span>
+                        </div>
+                      </TooltipContent>
+                    </Tooltip>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-2.5 flex items-center justify-between text-xs text-muted-foreground">
+              <span>{t("status.history.older")}</span>
+              <span>{t("status.history.now")}</span>
+            </div>
+          </SectionCardContent>
+        ) : (
+          <EmptyState
+            compact
+            icon={Clock}
+            title={t("status.history.noDataTitle")}
+            description={t("status.history.noData")}
+          />
+        )}
+      </SectionCard>
     </section>
   );
 }

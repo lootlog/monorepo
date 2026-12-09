@@ -9,6 +9,7 @@ export const PORTAL_SITES = [
   { id: "docs", href: docsPageUrl("index"), thirdParty: false },
   { id: "wiki", href: PUBLIC_SITE_ORIGINS.wiki, thirdParty: false },
   { id: "developer", href: PUBLIC_SITE_ORIGINS.developer, thirdParty: false },
+  { id: "status", href: PUBLIC_SITE_ORIGINS.status, thirdParty: false },
   { id: "github", href: COMMUNITY_LINKS.github, thirdParty: true },
   { id: "discord", href: COMMUNITY_LINKS.discord, thirdParty: true },
 ] as const;
