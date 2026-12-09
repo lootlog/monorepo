@@ -81,3 +81,7 @@ apps/battlelog/src/battles/analytics/battle-analytics-read.service.ts size-limit
 # The admin panel has no i18n files; this module is its one copy namespace,
 # every operator-facing text in one place, so it stays whole
 apps/admin/src/lib/messages.ts size-limit-exempt
+
+# The production release workflow declares every deployable target's
+# workflow_dispatch input and promotion steps in one GitHub Actions file
+.github/workflows/release.yml size-limit-exempt

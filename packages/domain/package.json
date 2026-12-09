@@ -17,6 +17,7 @@
     "./event-map-assignment": "./src/event-map-assignment.ts",
     "./event-hero-visibility": "./src/event-hero-visibility.ts",
     "./hero-sightings": "./src/hero-sightings.ts",
+    "./infrastructure-status": "./src/infrastructure-status.ts",
     "./catalog-slug": "./src/catalog-slug.ts",
     "./public-sites": "./src/public-sites.ts",
     "./wiki-links": "./src/wiki-links.ts",

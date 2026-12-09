@@ -53,7 +53,8 @@
     "offline": "Brak połączenia",
     "offlineDescription": "Widoczne dane mogą być nieaktualne.",
     "installAddon": "Zainstaluj dodatek do gry",
-    "wiki": "Wiki Margonem"
+    "wiki": "Wiki Margonem",
+    "status": "Status usług"
   },
   "whatsNew": {
     "title": "Co nowego",
@@ -101,6 +102,11 @@
     "description": "Lootlog jest darmowy i\u00a0open source. Każda kawa pomaga utrzymać serwery i\u00a0rozwijać nowe funkcje.",
     "open": "Postaw kawę",
     "dismiss": "Ukryj ogłoszenie"
+  },
+  "statusBanner": {
+    "majorOutage": "Serwer Lootloga obecnie nie odpowiada — część lub całość funkcji jest niedostępna.",
+    "partialOutage": "Występują problemy z częścią usług Lootloga.",
+    "checkStatus": "Sprawdź status"
   },
   "breadcrumbs": {
     "statistics": "Analityka",

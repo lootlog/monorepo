@@ -458,6 +458,33 @@
         "yaml": "catalog:",
       },
     },
+    "apps/status": {
+      "name": "@lootlog/status",
+      "version": "0.1.0",
+      "dependencies": {
+        "@lootlog/domain": "workspace:*",
+        "@lootlog/ui": "workspace:*",
+        "@tanstack/react-query": "catalog:",
+        "i18next": "^26.4.4",
+        "lucide-react": "^1.56.0",
+        "react": "catalog:",
+        "react-dom": "catalog:",
+        "react-i18next": "^17.0.16",
+      },
+      "devDependencies": {
+        "@lootlog/typescript-config": "workspace:*",
+        "@tailwindcss/vite": "catalog:",
+        "@types/react": "catalog:",
+        "@types/react-dom": "catalog:",
+        "@vitejs/plugin-react": "catalog:",
+        "oxc-transform-react": "catalog:",
+        "tailwindcss": "catalog:",
+        "typescript": "catalog:",
+        "vite": "catalog:",
+        "vitest": "catalog:",
+        "wrangler": "^4.150.0",
+      },
+    },
     "apps/traffic-splitter": {
       "name": "@lootlog/traffic-splitter",
       "version": "0.0.1",
@@ -1706,6 +1733,8 @@
     "@lootlog/sdk": ["@lootlog/sdk@workspace:packages/sdk"],
 
     "@lootlog/search": ["@lootlog/search@workspace:apps/search"],
+
+    "@lootlog/status": ["@lootlog/status@workspace:apps/status"],
 
     "@lootlog/traffic-splitter": ["@lootlog/traffic-splitter@workspace:apps/traffic-splitter"],
 

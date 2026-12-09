@@ -1,0 +1,72 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lootlog-status",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-08-28",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
+  "routes": [
+    {
+      "pattern": "status.lootlog.pl",
+      "custom_domain": true,
+    },
+  ],
+  "triggers": {
+    "crons": ["*/2 * * * *"],
+  },
+  "kv_namespaces": [
+    {
+      "binding": "STATUS_KV",
+      "id": "780623ae19a64dc6864c8396cdd28812",
+    },
+  ],
+  "vars": {
+    "API_ORIGIN": "https://api.lootlog.pl",
+    "AUTH_ORIGIN": "https://auth.lootlog.pl",
+    "GATEWAY_ORIGIN": "https://gateway.lootlog.pl",
+    "BATTLELOG_ORIGIN": "https://battlelog.lootlog.pl",
+    "ACTIVITY_ORIGIN": "https://activity.lootlog.pl",
+    "CATALOG_ORIGIN": "https://catalog.lootlog.pl",
+    "SEARCH_ORIGIN": "https://search.lootlog.pl",
+    "STATUS_PUBLIC_URL": "https://status.lootlog.pl",
+  },
+  "env": {
+    "develop": {
+      "name": "lootlog-status-dev",
+      "workers_dev": true,
+      "routes": [
+        {
+          "pattern": "dev-status.lootlog.pl",
+          "custom_domain": true,
+        },
+      ],
+      "triggers": {
+        "crons": ["*/15 * * * *"],
+      },
+      "kv_namespaces": [
+        {
+          "binding": "STATUS_KV",
+          "id": "022a5a4c07c44aa3acabdba8316a598c",
+        },
+      ],
+      "vars": {
+        "API_ORIGIN": "https://dev-api.lootlog.pl",
+        "AUTH_ORIGIN": "https://dev-auth.lootlog.pl",
+        "GATEWAY_ORIGIN": "https://dev-gateway.lootlog.pl",
+        "BATTLELOG_ORIGIN": "https://dev-battlelog.lootlog.pl",
+        "ACTIVITY_ORIGIN": "https://dev-activity.lootlog.pl",
+        "CATALOG_ORIGIN": "https://dev-catalog.lootlog.pl",
+        "SEARCH_ORIGIN": "https://dev-search.lootlog.pl",
+        "STATUS_PUBLIC_URL": "https://dev-status.lootlog.pl",
+      },
+    },
+  },
+  "observability": {
+    "enabled": true,
+  },
+}

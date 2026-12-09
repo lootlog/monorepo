@@ -13,6 +13,7 @@ import { Spinner } from "@lootlog/ui/components/spinner";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import {
+  Activity,
   Blocks,
   BookOpen,
   ChevronRight,
@@ -215,6 +216,22 @@ export const UserMenuSheet = () => {
           >
             <BookOpen aria-hidden="true" />
             {t("layout.userMenu.wiki")}
+            <span className="sr-only">{t("ui.externalLink.newTab")}</span>
+          </Button>
+          <Button
+            variant="ghost"
+            nativeButton={false}
+            render={
+              <a
+                href={PUBLIC_SITE_ORIGINS.status}
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            }
+            className={ROW_CLASS}
+          >
+            <Activity aria-hidden="true" />
+            {t("layout.userMenu.status")}
             <span className="sr-only">{t("ui.externalLink.newTab")}</span>
           </Button>
         </div>

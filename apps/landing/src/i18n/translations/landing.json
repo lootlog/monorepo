@@ -166,7 +166,8 @@
     "support": "Wesprzyj",
     "legalNotice": "Grafiki wykorzystane na stronie są własnością Garmory sp. z\u00a0o.o.",
     "copyright": "© {{year}} Lootlog · open source",
-    "blog": "Poradniki"
+    "blog": "Poradniki",
+    "status": "Status usług"
   },
   "policyLayout": {
     "backToHome": "Powrót do strony głównej",
@@ -221,5 +222,12 @@
     "description": "Sprawdź adres albo wróć na stronę główną Lootloga.",
     "home": "Strona główna",
     "blog": "Poradniki"
+  },
+  "status": {
+    "banner": {
+      "majorOutage": "Serwer Lootloga obecnie nie odpowiada — część lub całość funkcji jest niedostępna.",
+      "partialOutage": "Występują problemy z częścią usług Lootloga.",
+      "checkStatus": "Sprawdź status"
+    }
   }
 }

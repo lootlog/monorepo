@@ -25,6 +25,15 @@ export function LandingFooter() {
             render: <Link to="/blog" />,
           },
           {
+            id: "status",
+            label: t("landing.footer.status"),
+            render: (
+              <PortalSiteLink
+                site={{ href: links.status, thirdParty: false }}
+              />
+            ),
+          },
+          {
             id: "support",
             label: t("landing.footer.support"),
             render: (

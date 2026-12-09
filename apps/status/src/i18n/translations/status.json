@@ -1,0 +1,107 @@
+{
+  "skipToContent": "Przejdź do treści",
+  "header": {
+    "brand": "Lootlog",
+    "badge": "Status",
+    "openLootlog": "Otwórz Lootloga",
+    "discord": "Discord"
+  },
+  "footer": {
+    "copyright": "© {{year}} Lootlog · open source",
+    "home": "Strona główna",
+    "docs": "Dokumentacja",
+    "discord": "Discord",
+    "github": "GitHub"
+  },
+  "heading": "Status infrastruktury",
+  "subtitle": "Automatyczny monitoring działający niezależnie od serwera Lootloga. Sprawdzamy dostępność usług co 2 minuty.",
+  "refresh": "Odśwież",
+  "refreshing": "Sprawdzanie…",
+  "lastChecked": "Ostatnie sprawdzenie: {{time}}",
+  "staleWarning": "Dane mogą być nieaktualne — ostatni pomiar jest starszy niż 10 minut.",
+  "loadErrorTitle": "Nie udało się pobrać aktualnego statusu",
+  "loadErrorDescription": "Spróbuj odświeżyć stronę za chwilę lub sprawdź komunikaty na Discordzie Lootloga.",
+  "discordUpdates": "Komunikaty na Discordzie",
+  "overall": {
+    "operational": {
+      "title": "Wszystkie systemy działają poprawnie",
+      "description": "Serwer i wszystkie monitorowane usługi Lootloga odpowiadają prawidłowo."
+    },
+    "degraded": {
+      "title": "Spowolnione działanie usług",
+      "description": "Wszystkie usługi odpowiadają, ale czas reakcji serwera jest obecnie podwyższony."
+    },
+    "partial_outage": {
+      "title": "Częściowa awaria usług Lootloga",
+      "description": "Część usług nie odpowiada prawidłowo. Niektóre funkcje mogą być chwilowo niedostępne."
+    },
+    "major_outage": {
+      "title": "Serwer Lootloga nie odpowiada",
+      "description": "Główna infrastruktura jest obecnie niedostępna. Pracujemy nad przywróceniem działania."
+    }
+  },
+  "activeIncident": {
+    "badge": "Aktywny incydent",
+    "serverUnreachable": "Serwer infrastruktury nie odpowiada na zapytania z zewnątrz.",
+    "serviceError": "Wybrane usługi zgłaszają błędy podczas kontroli zdrowia.",
+    "startedAt": "Rozpoczęto: {{time}}"
+  },
+  "servicesSection": {
+    "title": "Monitorowane usługi",
+    "latency": "{{ms}} ms",
+    "noLatency": "—"
+  },
+  "serviceStatus": {
+    "operational": "Działa",
+    "degraded": "Wolniej",
+    "outage": "Awaria"
+  },
+  "services": {
+    "api": {
+      "name": "API główne",
+      "description": "Timery, łupy, organizacje i ustawienia klanowe"
+    },
+    "auth": {
+      "name": "Autoryzacja",
+      "description": "Logowanie przez Discorda i sesje użytkowników"
+    },
+    "gateway": {
+      "name": "Połączenie na żywo (Gateway)",
+      "description": "Synchronizacja timerów, czatu i zdarzeń w czasie rzeczywistym"
+    },
+    "battlelog": {
+      "name": "Dziennik walk",
+      "description": "Zapisywanie i przeglądanie historii walk PvP"
+    },
+    "activity": {
+      "name": "Aktywność",
+      "description": "Dziennik aktywności i historia zdarzeń w klanie"
+    },
+    "catalog": {
+      "name": "Katalog gry",
+      "description": "Dane o przedmiotach, potworach i wiki Margonem"
+    },
+    "search": {
+      "name": "Wyszukiwarka",
+      "description": "Indeksowanie i szybkie wyszukiwanie przedmiotów oraz NPC"
+    }
+  },
+  "history": {
+    "title": "Dostępność z ostatnich 48 godzin",
+    "uptime": "{{percentage}}% dostępności",
+    "noData": "Zbieranie danych o dostępności…",
+    "older": "48 godz. temu",
+    "now": "Teraz",
+    "bucketLabel": "{{hour}} — {{status}} ({{ok}}/{{total}} sprawdzeń OK)"
+  },
+  "incidents": {
+    "title": "Ostatnie incydenty",
+    "empty": "Brak zarejestrowanych incydentów w ostatnim czasie.",
+    "ongoing": "W trakcie",
+    "resolved": "Rozwiązano",
+    "serverUnreachable": "Brak odpowiedzi serwera",
+    "serviceError": "Błąd usług",
+    "startedAt": "Start: {{time}}",
+    "resolvedAt": "Koniec: {{time}}"
+  }
+}

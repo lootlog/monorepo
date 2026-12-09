@@ -13,6 +13,7 @@ import { SidebarProvider } from "@lootlog/ui/components/sidebar";
 import { Outlet, useMatches } from "@tanstack/react-router";
 import { usePresentedPathname } from "@/lib/router/use-presented-location";
 import { GlobalModals } from "@/components/common/global-modals";
+import { InfrastructureStatusBanner } from "@/components/common/infrastructure-status-banner";
 import { getRouteErrorStatus } from "@/lib/router/route-errors";
 
 export const AppLayout = ({ announcement }: { announcement: ReactNode }) => {
@@ -67,6 +68,7 @@ export const AppLayout = ({ announcement }: { announcement: ReactNode }) => {
       className="flex min-h-dvh w-full flex-col bg-background text-foreground md:h-dvh md:overflow-hidden"
       data-design-system="signal-v2"
     >
+      <InfrastructureStatusBanner />
       {announcement}
       <SidebarProvider
         open
