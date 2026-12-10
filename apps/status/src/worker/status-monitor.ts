@@ -2,6 +2,7 @@ import {
   deriveOverallStatus,
   isOutageStatus,
   parseInfrastructureStatusJson,
+  parseServiceStatusSnapshotsJson,
   pickWorseOverallStatus,
   type IncidentCause,
   type InfrastructureStatusPayload,
@@ -21,6 +22,24 @@ interface StatusAssetsFetcher {
   fetch(request: Request): Promise<Response>;
 }
 
+interface StatusProbeStub {
+  fetch(request: Request): Promise<Response>;
+}
+
+type StatusProbeLocationHint = "weur" | "eeur";
+
+interface StatusProbeId {
+  toString(): string;
+}
+
+export interface StatusProbeNamespace {
+  idFromName(name: string): StatusProbeId;
+  get(
+    id: StatusProbeId,
+    options: { locationHint: StatusProbeLocationHint },
+  ): StatusProbeStub;
+}
+
 export interface StatusWorkerEnvironment {
   API_ORIGIN: string;
   AUTH_ORIGIN?: string;
@@ -31,6 +50,7 @@ export interface StatusWorkerEnvironment {
   SEARCH_ORIGIN?: string;
   STATUS_KV?: StatusKVNamespace;
   ASSETS?: StatusAssetsFetcher;
+  STATUS_PROBE?: StatusProbeNamespace;
   DISCORD_STATUS_WEBHOOK_URL?: string;
   STATUS_PUBLIC_URL?: string;
 }
@@ -41,6 +61,10 @@ export type StatusFetch = (
 ) => Promise<Response>;
 
 const STATUS_KV_KEY = "status:snapshot";
+
+const STATUS_PROBE_NAME = "players-region";
+
+const STATUS_PROBE_LOCATION_HINT: StatusProbeLocationHint = "eeur";
 
 const MAX_HISTORY_HOURS = 48;
 
@@ -196,6 +220,71 @@ async function probeService(
   await options.sleep(options.retryDelayMs);
 
   return probeOnce(target, options.fetchFn, options.timeoutMs, options.now);
+}
+
+function resolveStatusCheckOptions(
+  options: StatusCheckOptions,
+): Required<StatusCheckOptions> {
+  return {
+    fetchFn: options.fetchFn ?? fetch,
+    now: options.now ?? (() => new Date()),
+    timeoutMs: options.timeoutMs ?? DEFAULT_PROBE_TIMEOUT_MS,
+    retryDelayMs: options.retryDelayMs ?? DEFAULT_RETRY_DELAY_MS,
+    sleep: options.sleep ?? defaultSleep,
+  };
+}
+
+export function probeAllServices(
+  environment: StatusWorkerEnvironment,
+  options: StatusCheckOptions = {},
+): Promise<ServiceStatusSnapshot[]> {
+  const resolvedOptions = resolveStatusCheckOptions(options);
+
+  return Promise.all(
+    getServiceTargets(environment).map((target) =>
+      probeService(target, resolvedOptions),
+    ),
+  );
+}
+
+async function probeFromPlayersRegion(
+  probeNamespace: StatusProbeNamespace,
+): Promise<readonly ServiceStatusSnapshot[]> {
+  const stub = probeNamespace.get(
+    probeNamespace.idFromName(STATUS_PROBE_NAME),
+    { locationHint: STATUS_PROBE_LOCATION_HINT },
+  );
+
+  const response = await stub.fetch(new Request("https://status-probe/"));
+
+  if (!response.ok) {
+    throw new Error(`Status probe responded with ${response.status}`);
+  }
+
+  const services = parseServiceStatusSnapshotsJson(await response.text());
+
+  if (!services) {
+    throw new Error("Status probe returned an invalid payload");
+  }
+
+  return services;
+}
+
+async function collectServiceSnapshots(
+  environment: StatusWorkerEnvironment,
+  options: StatusCheckOptions,
+): Promise<readonly ServiceStatusSnapshot[]> {
+  if (!environment.STATUS_PROBE) {
+    return probeAllServices(environment, options);
+  }
+
+  try {
+    return await probeFromPlayersRegion(environment.STATUS_PROBE);
+  } catch (error) {
+    console.error("Regional status probe failed, probing locally", error);
+
+    return probeAllServices(environment, options);
+  }
 }
 
 function toHourKey(date: Date): string {
@@ -444,19 +533,9 @@ export async function runStatusCheck(
   environment: StatusWorkerEnvironment,
   options: StatusCheckOptions = {},
 ): Promise<InfrastructureStatusPayload> {
-  const resolvedOptions: Required<StatusCheckOptions> = {
-    fetchFn: options.fetchFn ?? fetch,
-    now: options.now ?? (() => new Date()),
-    timeoutMs: options.timeoutMs ?? DEFAULT_PROBE_TIMEOUT_MS,
-    retryDelayMs: options.retryDelayMs ?? DEFAULT_RETRY_DELAY_MS,
-    sleep: options.sleep ?? defaultSleep,
-  };
+  const resolvedOptions = resolveStatusCheckOptions(options);
 
-  const targets = getServiceTargets(environment);
-
-  const services = await Promise.all(
-    targets.map((target) => probeService(target, resolvedOptions)),
-  );
+  const services = await collectServiceSnapshots(environment, resolvedOptions);
 
   const now = resolvedOptions.now();
   const nowIso = now.toISOString();

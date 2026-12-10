@@ -19,6 +19,10 @@
   "triggers": {
     "crons": ["*/2 * * * *"],
   },
+  "durable_objects": {
+    "bindings": [{ "name": "STATUS_PROBE", "class_name": "StatusProbe" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["StatusProbe"] }],
   "kv_namespaces": [
     {
       "binding": "STATUS_KV",
@@ -48,6 +52,10 @@
       "triggers": {
         "crons": ["*/15 * * * *"],
       },
+      "durable_objects": {
+        "bindings": [{ "name": "STATUS_PROBE", "class_name": "StatusProbe" }],
+      },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["StatusProbe"] }],
       "kv_namespaces": [
         {
           "binding": "STATUS_KV",
