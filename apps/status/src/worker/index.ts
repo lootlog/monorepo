@@ -1,6 +1,7 @@
 import { INFRASTRUCTURE_STATUS_API_PATH } from "@lootlog/domain/infrastructure-status";
 import {
   handleStatusApiRequest,
+  probeAllServices,
   runStatusCheck,
   type StatusCheckOptions,
   type StatusWorkerEnvironment,
@@ -39,6 +40,22 @@ export function handleStatusWorkerRequest(
   }
 
   return Promise.resolve(new Response("Not Found", { status: 404 }));
+}
+
+interface StatusProbeState {
+  readonly id: { toString(): string };
+}
+
+export class StatusProbe {
+  readonly #environment: StatusWorkerEnvironment;
+
+  constructor(_state: StatusProbeState, environment: StatusWorkerEnvironment) {
+    this.#environment = environment;
+  }
+
+  async fetch(): Promise<Response> {
+    return Response.json(await probeAllServices(this.#environment));
+  }
 }
 
 export default {

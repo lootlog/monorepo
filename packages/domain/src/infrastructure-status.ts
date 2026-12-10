@@ -127,6 +127,20 @@ export function parseInfrastructureStatusJson(
   }
 }
 
+const decodeServiceSnapshots = Schema.decodeUnknownOption(
+  Schema.Array(ServiceStatusSnapshotSchema),
+);
+
+export function parseServiceStatusSnapshotsJson(
+  rawJson: string,
+): readonly ServiceStatusSnapshot[] | null {
+  try {
+    return Option.getOrNull(decodeServiceSnapshots(JSON.parse(rawJson)));
+  } catch {
+    return null;
+  }
+}
+
 const OVERALL_STATUS_RANK: Record<OverallStatus, number> = {
   operational: 0,
   degraded: 1,

@@ -6,6 +6,7 @@ import {
   runStatusCheck,
   type StatusFetch,
   type StatusKVNamespace,
+  type StatusProbeNamespace,
   type StatusWorkerEnvironment,
 } from "./status-monitor";
 
@@ -232,5 +233,53 @@ describe("status worker monitor", () => {
 
     expect(payload?.overall).toBe("operational");
     expect(payload?.services).toHaveLength(7);
+  });
+
+  it("probes from the players' region and falls back to local probing when it fails", async () => {
+    const regionalSnapshot = {
+      id: "api",
+      status: "operational",
+      latencyMs: 42,
+      httpStatus: 200,
+      errorCode: null,
+      checkedAt: "2026-12-09T18:00:00.000Z",
+    } as const;
+
+    const probeFetch = vi.fn(async () => Response.json([regionalSnapshot]));
+
+    const probeGet = vi.fn(() => ({ fetch: probeFetch }));
+
+    const statusProbe: StatusProbeNamespace = {
+      idFromName: (name) => name,
+      get: probeGet,
+    };
+
+    const localFetch = vi.fn<StatusFetch>(
+      async () => new Response("ok", { status: 200 }),
+    );
+
+    const env = createEnvironment({ STATUS_PROBE: statusProbe });
+
+    const regional = await runStatusCheck(env, {
+      fetchFn: localFetch,
+      retryDelayMs: 0,
+    });
+
+    expect(regional.services).toEqual([regionalSnapshot]);
+    expect(probeGet).toHaveBeenCalledWith(expect.anything(), {
+      locationHint: "eeur",
+    });
+    expect(localFetch).not.toHaveBeenCalled();
+
+    probeFetch.mockResolvedValueOnce(new Response(null, { status: 500 }));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const fallback = await runStatusCheck(env, {
+      fetchFn: localFetch,
+      retryDelayMs: 0,
+    });
+
+    expect(fallback.services).toHaveLength(7);
+    expect(localFetch).toHaveBeenCalledTimes(7);
   });
 });
