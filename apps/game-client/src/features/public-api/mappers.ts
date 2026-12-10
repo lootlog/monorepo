@@ -7,7 +7,10 @@ import type {
   PlayerPresence,
   PlayerPresenceResponse,
 } from "@/lib/online-players-presence";
-import type { UserCurrentGuildResponseDtoOutput } from "@lootlog/client/main";
+import type {
+  MemberSummaryResponseDtoOutput,
+  UserCurrentGuildResponseDtoOutput,
+} from "@lootlog/client/main";
 import type { AirTagTarget } from "@lootlog/schema/air-tag";
 import type {
   PublicAirTag,
@@ -35,6 +38,7 @@ export const mapAirTags = (targets: readonly AirTagTarget[]): PublicAirTag[] =>
 
 const toPublicOnlinePlayer = (
   presence: PlayerPresence,
+  member: MemberSummaryResponseDtoOutput | undefined,
 ): PublicOnlinePlayer | undefined => {
   const { player } = presence;
 
@@ -51,16 +55,22 @@ const toPublicOnlinePlayer = (
     mapName: presence.mapName,
     isAfk: presence.isAfk,
     margonemAccountVerified: presence.margonemAccountVerified,
+    ...(member && { member: { name: member.name } }),
     updatedAt: presence.updatedAt,
   };
 };
 
 export const mapOnlinePlayers = (
   players: PlayerPresenceResponse,
+  membersByDiscordId?: Readonly<Record<string, MemberSummaryResponseDtoOutput>>,
 ): PublicOnlinePlayers =>
-  Object.values(players)
-    .flat()
-    .flatMap((presence) => toPublicOnlinePlayer(presence) ?? [])
+  Object.entries(players)
+    .flatMap(([discordId, presences]) =>
+      presences.flatMap(
+        (presence) =>
+          toPublicOnlinePlayer(presence, membersByDiscordId?.[discordId]) ?? [],
+      ),
+    )
     .toSorted(
       (left, right) =>
         comparePolish(left.name, right.name) || left.lvl - right.lvl,
