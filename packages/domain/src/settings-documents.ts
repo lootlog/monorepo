@@ -324,6 +324,7 @@ export const SETTINGS_CATALOG = {
     ],
     fields: {
       hiddenNpcTypes: field<NpcTypeEnum[]>([], userScopes, isNpcTypeArray),
+      showOrganizationAnnouncements: field(true, userScopes, isBoolean),
     },
   },
   timers: {

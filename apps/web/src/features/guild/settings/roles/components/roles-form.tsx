@@ -103,7 +103,7 @@ export const RolesForm: FC<RolesFormProps> = ({ role }) => {
           }
 
           toast.success(t("settings.roles.updateSuccess"));
-          form.reset(toRolesFormValues(response));
+          form.reset(toRolesFormValues(response), { keepDirtyValues: false });
         },
         onError: () => {
           toast.error(t("settings.roles.updateError"));
@@ -216,7 +216,7 @@ export const RolesForm: FC<RolesFormProps> = ({ role }) => {
         <UnsavedChangesBar
           isDirty={form.formState.isDirty}
           isSubmitting={isPending}
-          onReset={() => form.reset()}
+          onReset={() => form.reset(undefined, { keepDirtyValues: false })}
         />
       </form>
     </Form>

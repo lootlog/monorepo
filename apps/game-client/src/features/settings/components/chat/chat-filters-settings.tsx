@@ -7,11 +7,16 @@ import {
   CHAT_NPC_TYPES,
   useHiddenNpcTypes,
 } from "@/features/chat/hooks/use-hidden-npc-types";
+import { useSettingField } from "@/lib/settings-persistence/use-setting-field";
 import { useTranslation } from "react-i18next";
 
 export const ChatFiltersSettings = () => {
   const { t } = useTranslation();
   const { hiddenNpcTypes, ready, setNpcTypeVisible } = useHiddenNpcTypes();
+
+  const showAnnouncements = useSettingField(
+    "chat.showOrganizationAnnouncements",
+  );
 
   return (
     <SettingsTabLayout>
@@ -43,6 +48,26 @@ export const ChatFiltersSettings = () => {
             </SettingsRow>
           );
         })}
+      </SettingsSection>
+      <SettingsSection
+        controlId="chat-organization-announcements"
+        title={t("settings.chatFilters.organizationAnnouncements.title")}
+        description={t(
+          "settings.chatFilters.organizationAnnouncements.description",
+        )}
+      >
+        <SettingsRow
+          htmlFor="chat-organization-announcements-toggle"
+          settingKeys={["chat.showOrganizationAnnouncements"]}
+          label={t("settings.chatFilters.organizationAnnouncements.label")}
+        >
+          <Switch
+            id="chat-organization-announcements-toggle"
+            checked={showAnnouncements.value}
+            disabled={!showAnnouncements.ready}
+            onCheckedChange={(checked) => showAnnouncements.setValue(checked)}
+          />
+        </SettingsRow>
       </SettingsSection>
     </SettingsTabLayout>
   );

@@ -129,11 +129,14 @@ export const useNotificationTargetForm = ({
 
   const handleDialogOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) {
-      form.reset({
-        externalId: "",
-        displayName: target?.displayName ?? "",
-        active: target?.active ?? true,
-      });
+      form.reset(
+        {
+          externalId: "",
+          displayName: target?.displayName ?? "",
+          active: target?.active ?? true,
+        },
+        { keepDirtyValues: false },
+      );
     }
 
     onOpenChange(nextOpen);

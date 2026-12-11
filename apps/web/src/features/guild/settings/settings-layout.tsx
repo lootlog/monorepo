@@ -44,6 +44,11 @@ export const SettingsLayout = () => {
                   label: t("settings.guildNavigation.reservations"),
                   href: routes.reservationsSettings(guildId),
                 },
+                {
+                  id: "announcement",
+                  label: t("settings.guildNavigation.announcement"),
+                  href: routes.announcement(guildId),
+                },
               ]
             : []),
           {

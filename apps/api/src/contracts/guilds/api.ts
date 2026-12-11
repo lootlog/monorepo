@@ -8,8 +8,10 @@ import {
 import { BearerSecurityMiddleware } from "#src/contracts/api-shared";
 import { OrganizationSummary } from "#src/contracts/shared";
 import {
+  OrganizationAnnouncementResponse,
   OrganizationPath,
   DiscordGuildSyncStateResponse,
+  UpdateOrganizationAnnouncementRequest,
   OrganizationCapabilitiesResponse,
   ManageableOrganizationsResponse,
   OrganizationWorldsResponse,
@@ -112,4 +114,41 @@ export class GuildsGroup extends HttpApiGroup.make("guilds").add(
     .middleware(BearerSecurityMiddleware)
     .annotate(OpenApi.Identifier, "GuildsController_refreshGuildDiscordSync")
     .annotate(OpenApi.Summary, "Refresh guild Discord sync"),
+  HttpApiEndpoint.get(
+    "GuildsControllerGetGuildAnnouncement",
+    "/guilds/:guildId/announcement",
+    {
+      params: OrganizationPath,
+      success: OrganizationAnnouncementResponse,
+      error: [401, 403, 404].map((status) =>
+        HttpErrorResponse.pipe(HttpApiSchema.status(status)),
+      ),
+    },
+  )
+    .middleware(BearerSecurityMiddleware)
+    .annotate(OpenApi.Identifier, "GuildsController_getGuildAnnouncement")
+    .annotate(OpenApi.Summary, "Get the organization announcement")
+    .annotate(
+      OpenApi.Description,
+      "Returns the announcement the organization's administrators show to its members in game, or null when none is set.",
+    ),
+  HttpApiEndpoint.put(
+    "GuildsControllerUpdateGuildAnnouncement",
+    "/guilds/:guildId/announcement",
+    {
+      params: OrganizationPath,
+      payload: UpdateOrganizationAnnouncementRequest,
+      success: OrganizationAnnouncementResponse,
+      error: [400, 401, 403, 404].map((status) =>
+        HttpErrorResponse.pipe(HttpApiSchema.status(status)),
+      ),
+    },
+  )
+    .middleware(BearerSecurityMiddleware)
+    .annotate(OpenApi.Identifier, "GuildsController_updateGuildAnnouncement")
+    .annotate(OpenApi.Summary, "Set or clear the organization announcement")
+    .annotate(
+      OpenApi.Description,
+      "Replaces the organization announcement; a null text removes it. Requires the administrator capability.",
+    ),
 ) {}

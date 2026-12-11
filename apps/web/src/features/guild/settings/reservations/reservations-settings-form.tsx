@@ -81,7 +81,7 @@ export const ReservationsSettingsForm = ({
           }
 
           toast.success(t("settings.reservations.toasts.updateSuccess"));
-          form.reset(values);
+          form.reset(values, { keepDirtyValues: false });
         },
         onError: (error) => {
           toast.error(
@@ -272,7 +272,7 @@ export const ReservationsSettingsForm = ({
         <UnsavedChangesBar
           isDirty={form.formState.isDirty}
           isSubmitting={isPending}
-          onReset={() => form.reset()}
+          onReset={() => form.reset(undefined, { keepDirtyValues: false })}
         />
       </form>
     </Form>

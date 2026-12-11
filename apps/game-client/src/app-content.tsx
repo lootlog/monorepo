@@ -13,6 +13,7 @@ import { Bingo } from "@/features/bingo/bingo";
 import { LootSplitWindow } from "@/features/loot-split/loot-split-window";
 import { useLootSplitSync } from "@/features/loot-split/use-loot-split-sync";
 import { useGlobalChatSync } from "@/features/global-chat/hooks/use-global-chat-sync";
+import { useOrganizationAnnouncementChatLine } from "@/features/organization-announcements/use-organization-announcement-chat-line";
 import { CreatePartyGathering } from "@/features/party-finder/create-party-gathering";
 import { BattlePingMarkers } from "@/features/pings/battle-ping-markers";
 import { BattlePingWindow } from "@/features/pings/battle-ping-window";
@@ -75,6 +76,7 @@ export const AppContent = () => {
   usePartyReadyRoomExpiry();
   usePartyReadyRoomObserver();
   useGlobalChatSync();
+  useOrganizationAnnouncementChatLine();
 
   const gameInitialized = useGlobalStore((state) =>
     Boolean(state.gameState.gameInitialized),

@@ -13084,6 +13084,29 @@ export interface UpdateRolePermissionsDto {
   lvlRangeTo: number;
 }
 
+export interface OrganizationAnnouncementDto {
+  /**
+     * @minLength 1
+     * @maxLength 500
+     * @pattern ^\S[\s\S]*\S$|^\S$|^$
+     */
+  text: string;
+  enabled: boolean;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  updatedAt: string;
+}
+
+export type OrganizationAnnouncementResponseDto = OrganizationAnnouncementDto | null;
+
+export interface UpdateOrganizationAnnouncementDto {
+  /**
+     * @maxLength 500
+     * @pattern ^\S[\s\S]*\S$|^\S$|^$
+     */
+  text: string;
+  enabled: boolean;
+}
+
 export type DiscordGuildSyncStateResponseDtoStatus = typeof DiscordGuildSyncStateResponseDtoStatus[keyof typeof DiscordGuildSyncStateResponseDtoStatus];
 
 
@@ -13736,6 +13759,11 @@ export type GameClientBootstrapResponseDtoOutputGuildTimerDocuments = {
  */
 export type GameClientBootstrapResponseDtoOutputGuildPermissions = {[key: string]: ('OWNER' | 'ADMIN' | 'LOOTLOG_MANAGE' | 'LOOTLOG_ACCESS' | 'LOOTLOG_LOOTS_READ' | 'LOOTLOG_LOOTS_WRITE' | 'LOOTLOG_LOOTS_ARCHIVE' | 'LOOTLOG_LOOTS_DRAW' | 'LOOTLOG_LOOTS_TITANS_READ' | 'LOOTLOG_LOOTS_HEROES_READ' | 'LOOTLOG_TIMERS_READ' | 'LOOTLOG_TIMERS_WRITE' | 'LOOTLOG_TIMERS_RESET' | 'LOOTLOG_TIMERS_DELETE' | 'LOOTLOG_TIMERS_TITANS_READ' | 'LOOTLOG_TIMERS_HEROES_READ' | 'LOOTLOG_HERO_SIGHTINGS_READ' | 'LOOTLOG_HERO_SIGHTINGS_WRITE' | 'LOOTLOG_RESERVATIONS_READ' | 'LOOTLOG_RESERVATIONS_WRITE' | 'LOOTLOG_ONLINE_PLAYERS_READ' | 'LOOTLOG_PRESENCE_LOCATION_READ' | 'LOOTLOG_CHAT_READ' | 'LOOTLOG_CHAT_WRITE' | 'LOOTLOG_CHAT_TITANS_READ' | 'LOOTLOG_CHAT_HEROES_READ' | 'LOOTLOG_NOTIFICATIONS_READ' | 'LOOTLOG_NOTIFICATIONS_SEND' | 'LOOTLOG_NOTIFICATIONS_TITANS_READ' | 'LOOTLOG_NOTIFICATIONS_HEROES_READ' | 'LOOTLOG_EVENTS_MANAGE' | 'LOOTLOG_EVENTS_READ' | 'LOOTLOG_EVENTS_WRITE' | 'LOOTLOG_DOCS_READ' | 'LOOTLOG_DOCS_WRITE')[]} | null;
 
+/**
+ * @nullable
+ */
+export type GameClientBootstrapResponseDtoOutputOrganizationAnnouncements = {[key: string]: OrganizationAnnouncementResponseDto | null} | null;
+
 export type GameClientBootstrapResponseDtoOutputCharacterAuraPersonalAuraIdsItem = typeof GameClientBootstrapResponseDtoOutputCharacterAuraPersonalAuraIdsItem[keyof typeof GameClientBootstrapResponseDtoOutputCharacterAuraPersonalAuraIdsItem];
 
 
@@ -13795,6 +13823,8 @@ export interface GameClientBootstrapResponseDtoOutput {
   guildTimerDocuments: GameClientBootstrapResponseDtoOutputGuildTimerDocuments;
   /** @nullable */
   guildPermissions: GameClientBootstrapResponseDtoOutputGuildPermissions;
+  /** @nullable */
+  organizationAnnouncements: GameClientBootstrapResponseDtoOutputOrganizationAnnouncements;
   /** @nullable */
   characterAura: GameClientBootstrapResponseDtoOutputCharacterAura;
   /** @nullable */
@@ -14637,6 +14667,12 @@ export type GuildsControllerGetGuildDiscordSyncStatusPathParameters = {
  guildId: string,
  }
 export type GuildsControllerRefreshGuildDiscordSyncPathParameters = {
+ guildId: string,
+ }
+export type GuildsControllerGetGuildAnnouncementPathParameters = {
+ guildId: string,
+ }
+export type GuildsControllerUpdateGuildAnnouncementPathParameters = {
  guildId: string,
  }
 export type RolesControllerGetGuildRolesPathParameters = {
@@ -19582,6 +19618,240 @@ export const useGuildsControllerRefreshGuildDiscordSync = <TError = ErrorType<Re
         TContext
       > => {
       return useMutation(getGuildsControllerRefreshGuildDiscordSyncMutationOptions(options), queryClient);
+    }
+
+export const getGuildsControllerGetGuildAnnouncementUrl = ({ guildId }: GuildsControllerGetGuildAnnouncementPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/announcement`
+}
+
+/**
+ * Returns the announcement the organization's administrators show to its members in game, or null when none is set.
+ * @summary Get the organization announcement
+ */
+export const guildsControllerGetGuildAnnouncement = async ({ guildId }: GuildsControllerGetGuildAnnouncementPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<OrganizationAnnouncementResponseDto | null> => {
+
+  return mainFetch<OrganizationAnnouncementResponseDto | null>(getGuildsControllerGetGuildAnnouncementUrl({ guildId }),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGuildsControllerGetGuildAnnouncementQueryKey = ({ guildId }: GuildsControllerGetGuildAnnouncementPathParameters,) => {
+    return [
+    `/guilds/${guildId}/announcement`
+    ] as const;
+    }
+
+
+export const getGuildsControllerGetGuildAnnouncementQueryOptions = <TData = Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>({ guildId }: GuildsControllerGetGuildAnnouncementPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGuildsControllerGetGuildAnnouncementQueryKey({ guildId });
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>> = ({ signal }) => guildsControllerGetGuildAnnouncement({ guildId }, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GuildsControllerGetGuildAnnouncementQueryResult = NonNullable<Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>>
+export type GuildsControllerGetGuildAnnouncementQueryError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>
+
+
+export function useGuildsControllerGetGuildAnnouncement<TData = Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
+ pathParams: GuildsControllerGetGuildAnnouncementPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>,
+          TError,
+          Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGuildsControllerGetGuildAnnouncement<TData = Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
+ pathParams: GuildsControllerGetGuildAnnouncementPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>,
+          TError,
+          Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGuildsControllerGetGuildAnnouncement<TData = Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
+ pathParams: GuildsControllerGetGuildAnnouncementPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the organization announcement
+ */
+
+export function useGuildsControllerGetGuildAnnouncement<TData = Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
+ { guildId }: GuildsControllerGetGuildAnnouncementPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGuildsControllerGetGuildAnnouncementQueryOptions({ guildId },options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Get the organization announcement
+ */
+export const prefetchGuildsControllerGetGuildAnnouncementQuery = async <TData = Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
+ queryClient: QueryClient, { guildId }: GuildsControllerGetGuildAnnouncementPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGuildsControllerGetGuildAnnouncementQueryOptions({ guildId },options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useGuildsControllerGetGuildAnnouncement} query
+ */
+export const invalidateGuildsControllerGetGuildAnnouncement = async (
+ queryClient: QueryClient, { guildId }: GuildsControllerGetGuildAnnouncementPathParameters, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getGuildsControllerGetGuildAnnouncementQueryKey({ guildId }) }, options);
+
+  return queryClient;
+}
+
+/**
+ * @summary Get the organization announcement
+ */
+export const useSetGuildsControllerGetGuildAnnouncementQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId }: GuildsControllerGetGuildAnnouncementPathParameters,updater: Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>> | undefined | ((old: Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>> | undefined) => Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>>({ exact: $exactMatch, queryKey: getGuildsControllerGetGuildAnnouncementQueryKey({ guildId }) }, updater);
+  };
+}
+
+/**
+ * @summary Get the organization announcement
+ */
+export const useGetGuildsControllerGetGuildAnnouncementQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId }: GuildsControllerGetGuildAnnouncementPathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof guildsControllerGetGuildAnnouncement>>>(getGuildsControllerGetGuildAnnouncementQueryKey({ guildId }));
+}
+
+
+
+export const getGuildsControllerUpdateGuildAnnouncementUrl = ({ guildId }: GuildsControllerUpdateGuildAnnouncementPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/announcement`
+}
+
+/**
+ * Replaces the organization announcement; a null text removes it. Requires the administrator capability.
+ * @summary Set or clear the organization announcement
+ */
+export const guildsControllerUpdateGuildAnnouncement = async ({ guildId }: GuildsControllerUpdateGuildAnnouncementPathParameters,
+    updateOrganizationAnnouncementDto: UpdateOrganizationAnnouncementDto, options?: Parameters<typeof mainFetch>[1]): Promise<OrganizationAnnouncementResponseDto | null> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return mainFetch<OrganizationAnnouncementResponseDto | null>(getGuildsControllerUpdateGuildAnnouncementUrl({ guildId }),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(updateOrganizationAnnouncementDto)
+  }
+);}
+
+
+
+
+
+export const getGuildsControllerUpdateGuildAnnouncementMutationKey = () => ['guildsControllerUpdateGuildAnnouncement'] as const;
+
+export const getGuildsControllerUpdateGuildAnnouncementMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof guildsControllerUpdateGuildAnnouncement>>, TError,GuildsControllerUpdateGuildAnnouncementMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof guildsControllerUpdateGuildAnnouncement>>, TError,GuildsControllerUpdateGuildAnnouncementMutationVariables, TContext> => {
+
+const mutationKey = getGuildsControllerUpdateGuildAnnouncementMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof guildsControllerUpdateGuildAnnouncement>>, GuildsControllerUpdateGuildAnnouncementMutationVariables> = (props) => {
+          const {pathParams,data} = props ?? {};
+
+          return  guildsControllerUpdateGuildAnnouncement(pathParams,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GuildsControllerUpdateGuildAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof guildsControllerUpdateGuildAnnouncement>>>
+    export type GuildsControllerUpdateGuildAnnouncementMutationBody = BodyType<UpdateOrganizationAnnouncementDto>
+    export type GuildsControllerUpdateGuildAnnouncementMutationError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
+    export type GuildsControllerUpdateGuildAnnouncementMutationVariables = {pathParams: GuildsControllerUpdateGuildAnnouncementPathParameters;data: BodyType<UpdateOrganizationAnnouncementDto>}
+
+    /**
+ * @summary Set or clear the organization announcement
+ */
+export const useGuildsControllerUpdateGuildAnnouncement = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof guildsControllerUpdateGuildAnnouncement>>, TError,GuildsControllerUpdateGuildAnnouncementMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof guildsControllerUpdateGuildAnnouncement>>,
+        TError,
+        GuildsControllerUpdateGuildAnnouncementMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGuildsControllerUpdateGuildAnnouncementMutationOptions(options), queryClient);
     }
 
 export const getRolesControllerGetGuildRolesUrl = ({ guildId }: RolesControllerGetGuildRolesPathParameters,) => {

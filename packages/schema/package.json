@@ -16,6 +16,7 @@
     "./bingo": "./src/bingo.ts",
     "./chat": "./src/chat.ts",
     "./chat-appearance": "./src/chat-appearance.ts",
+    "./organization-announcement": "./src/organization-announcement.ts",
     "./discord": "./src/discord.ts",
     "./game-version": "./src/game-version.ts",
     "./hero-sightings": "./src/hero-sightings.ts",

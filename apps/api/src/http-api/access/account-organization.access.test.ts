@@ -19,6 +19,7 @@ import {
 } from "../handlers/guilds/guilds.handlers.js";
 import { AccountOrganizationData } from "#src/guilds/account-organization-data";
 import { GuildConfigurationData } from "#src/guilds/guild-configuration-data";
+import { OrganizationAnnouncementData } from "#src/guilds/organization-announcement-data";
 import {
   getCurrentUserPreferences,
   updateCurrentUserPreferences,
@@ -129,6 +130,19 @@ const makeGuildConfigurationData = (
     ...overrides,
   });
 
+const unexpectedAnnouncementRead = () =>
+  Effect.die(new Error("announcement data read without access"));
+
+const makeAnnouncementData = (
+  overrides: Partial<OrganizationAnnouncementData["Service"]> = {},
+) =>
+  OrganizationAnnouncementData.of({
+    get: unexpectedAnnouncementRead,
+    getMany: unexpectedAnnouncementRead,
+    set: unexpectedAnnouncementRead,
+    ...overrides,
+  });
+
 const makeAuthorization = (
   overrides: Partial<AccountOrganizationAuthorization["Service"]> = {},
 ) =>
@@ -146,6 +160,7 @@ const provideServices = (
   authorization: AccountOrganizationAuthorization["Service"],
   data: AccountOrganizationData["Service"],
   guildConfiguration: GuildConfigurationData["Service"] = makeGuildConfigurationData(),
+  announcements: OrganizationAnnouncementData["Service"] = makeAnnouncementData(),
 ) =>
   Layer.mergeAll(
     Layer.succeed(ForwardAuthIdentity, {
@@ -155,6 +170,7 @@ const provideServices = (
     Layer.succeed(AccountOrganizationAuthorization, authorization),
     Layer.succeed(AccountOrganizationData, data),
     Layer.succeed(GuildConfigurationData, guildConfiguration),
+    Layer.succeed(OrganizationAnnouncementData, announcements),
   );
 
 describe("Users and Guilds HttpApi handlers", () => {
@@ -259,6 +275,15 @@ describe("Users and Guilds HttpApi handlers", () => {
             params: { guildId: "guild-forbidden" },
             responseMode: "response-only",
           }),
+          client.guilds.GuildsControllerGetGuildAnnouncement({
+            params: { guildId: "guild-forbidden" },
+            responseMode: "response-only",
+          }),
+          client.guilds.GuildsControllerUpdateGuildAnnouncement({
+            params: { guildId: "guild-forbidden" },
+            payload: { text: "Ogłoszenie", enabled: true },
+            responseMode: "response-only",
+          }),
         ]);
       }),
     ).pipe(Effect.provide([services, httpApiTestServices]));
@@ -267,6 +292,8 @@ describe("Users and Guilds HttpApi handlers", () => {
     const responses = await Effect.runPromise(runnableResponsesEffect);
 
     expect(responses.map(({ status }) => status)).toEqual([
+      denied.status,
+      denied.status,
       denied.status,
       denied.status,
     ]);
@@ -401,6 +428,101 @@ describe("Users and Guilds HttpApi handlers", () => {
     ]);
     expect(updateCalls).toEqual(["guild-a"]);
     expect(Schema.is(OrganizationSummary)(response)).toBe(true);
+  });
+
+  it("writes the announcement of the canonical Organization as an administrator and reads it with Lootlog access", async () => {
+    const authorizationCalls: Array<{
+      guildId: string;
+      anyOf: ReadonlyArray<string>;
+    }> = [];
+
+    const writes: Array<{
+      guildId: string;
+      text: string;
+      enabled: boolean;
+      userId: string;
+    }> = [];
+
+    const announcement = {
+      text: "Zbiórka o 20:00",
+      enabled: true,
+      updatedAt: "2026-12-11T08:00:00.000Z",
+    };
+
+    const services = provideServices(
+      makeAuthorization({
+        requireGuild: (options) => {
+          authorizationCalls.push(options);
+
+          return Effect.succeed({
+            guildId: "guild-a",
+            permissions: [Capability.ADMIN],
+          });
+        },
+      }),
+      makeData(),
+      makeGuildConfigurationData(),
+      makeAnnouncementData({
+        get: () => Effect.succeed(announcement),
+        set: (options) => {
+          writes.push(options);
+
+          return Effect.succeed(options.text ? announcement : null);
+        },
+      }),
+    );
+
+    const bearer = BearerSecurityMiddleware.of({
+      bearer: (httpEffect) =>
+        Effect.provideService(httpEffect, ForwardAuthIdentity, identity),
+    });
+
+    const responses = await Effect.runPromise(
+      Effect.scoped(
+        Effect.gen(function* () {
+          const client = yield* HttpApiTest.groups(LootlogApi, ["guilds"]).pipe(
+            Effect.provide(
+              GuildsHandlers.pipe(HttpRouter.provideRequest(services)),
+            ),
+            Effect.provideService(BearerSecurityMiddleware, bearer),
+            Effect.provide([
+              apiKeyEndpointPolicyLayer("main"),
+              SchemaErrorResponseLive,
+            ]),
+          );
+
+          return yield* Effect.all([
+            client.guilds.GuildsControllerUpdateGuildAnnouncement({
+              params: { guildId: "guild-alias" },
+              payload: { text: announcement.text, enabled: true },
+            }),
+            client.guilds.GuildsControllerUpdateGuildAnnouncement({
+              params: { guildId: "guild-alias" },
+              payload: { text: "", enabled: false },
+            }),
+            client.guilds.GuildsControllerGetGuildAnnouncement({
+              params: { guildId: "guild-alias" },
+            }),
+          ]);
+        }),
+      ).pipe(Effect.provide([services, httpApiTestServices])),
+    );
+
+    expect(responses).toEqual([announcement, null, announcement]);
+    expect(authorizationCalls).toEqual([
+      { guildId: "guild-alias", anyOf: AccessRequirement.ADMINISTER },
+      { guildId: "guild-alias", anyOf: AccessRequirement.ADMINISTER },
+      { guildId: "guild-alias", anyOf: [Capability.LOOTLOG_ACCESS] },
+    ]);
+    expect(writes).toEqual([
+      {
+        guildId: "guild-a",
+        text: announcement.text,
+        enabled: true,
+        userId: identity.userId,
+      },
+      { guildId: "guild-a", text: "", enabled: false, userId: identity.userId },
+    ]);
   });
 
   it("fails closed on forbidden guild access before mutation", async () => {

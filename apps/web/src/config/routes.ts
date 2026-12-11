@@ -89,6 +89,7 @@ const ROUTES = {
       mapTemplates: (guildId: string) => `/${guildId}/settings/map-templates`,
       reservationsSettings: (guildId: string) =>
         `/${guildId}/settings/reservations`,
+      announcement: (guildId: string) => `/${guildId}/settings/announcement`,
       members: (guildId: string) => `/${guildId}/settings/members`,
       member: (guildId: string, memberId: string) =>
         `/${guildId}/settings/members/${memberId}`,

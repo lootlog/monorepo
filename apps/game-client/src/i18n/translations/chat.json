@@ -186,5 +186,9 @@
     "unread": "Nieprzeczytane wiadomości",
     "attention": "Wzmianki i odpowiedzi do Ciebie",
     "latest": "Najnowsze wiadomości"
+  },
+  "organizationAnnouncements": {
+    "label": "Ogłoszenia organizacji",
+    "chatLine": "Lootlog · ogłoszenie {{guild}}: {{text}}"
   }
 }

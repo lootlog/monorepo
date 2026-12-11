@@ -81,7 +81,7 @@ export const NpcsForm: FC<NpcsFormProps> = ({ npc }) => {
           }
 
           toast.success(t("settings.npcs.updateSuccess"));
-          form.reset(values);
+          form.reset(values, { keepDirtyValues: false });
         },
         onError: () => {
           toast.error(t("settings.npcs.updateError"));
@@ -141,7 +141,7 @@ export const NpcsForm: FC<NpcsFormProps> = ({ npc }) => {
         <UnsavedChangesBar
           isDirty={form.formState.isDirty}
           isSubmitting={isPending}
-          onReset={() => form.reset()}
+          onReset={() => form.reset(undefined, { keepDirtyValues: false })}
         />
       </form>
     </Form>

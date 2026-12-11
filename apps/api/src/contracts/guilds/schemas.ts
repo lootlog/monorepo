@@ -12,6 +12,10 @@ import {
 } from "@lootlog/schema/http-scalars";
 import { RESERVATION_TIME_GRANULARITY_OPTIONS } from "@lootlog/domain/reservations";
 import { NpcTypeSchema } from "@lootlog/schema/npc-type";
+import {
+  ORGANIZATION_ANNOUNCEMENT_MAX_LENGTH,
+  OrganizationAnnouncementText,
+} from "@lootlog/schema/organization-announcement";
 import { ErrorKey } from "#src/guilds/error-key";
 
 const OrganizationPermissionsResponse = Schema.Struct({
@@ -155,3 +159,35 @@ export type OrganizationCapabilitiesResponse =
   typeof OrganizationCapabilitiesResponse.Type;
 
 export const OrganizationCapabilitiesResponse = Schema.Array(CapabilitySchema);
+
+export type OrganizationAnnouncement = typeof OrganizationAnnouncement.Type;
+
+export const OrganizationAnnouncement = Schema.Struct({
+  text: OrganizationAnnouncementText,
+  enabled: Schema.Boolean,
+  updatedAt: DateTimeString,
+}).annotate({ identifier: "OrganizationAnnouncementDto" });
+
+export type OrganizationAnnouncementResponse =
+  typeof OrganizationAnnouncementResponse.Type;
+
+export const OrganizationAnnouncementResponse = Schema.NullOr(
+  OrganizationAnnouncement,
+).annotate({ identifier: "OrganizationAnnouncementResponseDto" });
+
+export type UpdateOrganizationAnnouncementRequest =
+  typeof UpdateOrganizationAnnouncementRequest.Type;
+
+export const UpdateOrganizationAnnouncementRequest = Schema.Struct({
+  text: Schema.String.check(
+    Schema.isTrimmed(),
+    Schema.isMaxLength(ORGANIZATION_ANNOUNCEMENT_MAX_LENGTH),
+  ),
+  enabled: Schema.Boolean,
+})
+  .check(
+    Schema.makeFilter(({ text, enabled }) => !enabled || text.length > 0, {
+      message: "An enabled announcement needs text",
+    }),
+  )
+  .annotate({ identifier: "UpdateOrganizationAnnouncementDto" });
