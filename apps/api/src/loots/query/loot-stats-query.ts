@@ -502,15 +502,10 @@ export const buildUserLootStatsQueries = (
 ) => {
   const selected = (lootId: SQLWrapper) => inIntArray(lootId, options.lootIds);
 
-  const caught =
-    or(
-      options.soloLootIds.length
-        ? inIntArray(lootItem.lootId, options.soloLootIds)
-        : undefined,
-      options.sharedItems.length
-        ? sql`(${lootItem.lootId}, ${lootItem.hid}) IN (SELECT * FROM unnest(${intArray(options.sharedItems.map((shared) => shared.lootId))}, ${sql.param(options.sharedItems.map((shared) => shared.hid))}::text[]))`
-        : undefined,
-    ) ?? sql`false`;
+  const caught = or(
+    inIntArray(lootItem.lootId, options.soloLootIds),
+    sql`(${lootItem.lootId}, ${lootItem.hid}) IN (SELECT * FROM unnest(${intArray(options.sharedItems.map((shared) => shared.lootId))}, ${sql.param(options.sharedItems.map((shared) => shared.hid))}::text[]))`,
+  );
 
   const overview = database
     .select({
