@@ -205,7 +205,7 @@ a load that finishes after invalidation cannot repopulate the current generation
 Generation keys are retained so expiry cannot make an older generation current.
 Wrapped retains its existing cache behavior.
 
-Battlelog uses `battle-cache:v2` result keys and a random generation per User.
+Battlelog uses `battle-cache:v4` result keys and a random generation per User.
 Analytics, character lists, and world lists share that generation. Results expire
 after five minutes; generation keys remain. A missing generation is initialized
 atomically with a new random value, including after Redis eviction.
@@ -221,7 +221,7 @@ For each affected service, deploy or roll back in this order:
 3. Admit traffic to the target revision. Reuse its immutable service image;
    do not rebuild during rollback.
 
-The new result prefixes are `read-cache:v1:` for API and `battle-cache:v2:` for
+The new result prefixes are `read-cache:v1:` for API and `battle-cache:v4:` for
 Battlelog. Legacy API result prefixes are `timer:list:`, `loots:list:`,
 `loot-stats:`, `kill-stats:`, and `event-read:v2:`. Legacy Battlelog result prefixes are
 `analytics:`, `statistics:`, `battle-characters:`, and `battle-worlds:`. Include
@@ -229,6 +229,6 @@ the configured Redis service prefix when selecting keys. Keep generation keys,
 locks, and unrelated state; never flush the shared Redis database.
 
 No HTTP schema, generated-client, or database migration is needed. Before
-deployment, run `apps/api/test/read-cache.integration.test.ts` and Battlelog's
+deployment, run `apps/api/test/read-cache-*.integration.test.ts` and Battlelog's
 `bun run test:integration` to verify scope isolation, concurrent cache misses,
 and invalidation during a pending database read.

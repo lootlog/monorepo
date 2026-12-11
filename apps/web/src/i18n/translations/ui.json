@@ -76,10 +76,7 @@
     "inputPlaceholder": "Wpisz nazwę wojownika...",
     "searching": "Wyszukiwanie...",
     "typeAtLeastTwoCharacters": "Wpisz przynajmniej 2 znaki",
-    "empty": "Nie znaleziono",
-    "selectedCount_one": "{{count}} wybrany",
-    "selectedCount_few": "{{count}} wybrane",
-    "selectedCount_many": "{{count}} wybranych"
+    "empty": "Nie znaleziono"
   },
   "levelRange": {
     "label": "Zakres poziomów",

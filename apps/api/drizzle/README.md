@@ -646,7 +646,7 @@ observation reuses its revision. Names are stored as the client sent them and
 are never translated.
 
 Margonem item stats also carry per-instance values. `ITEM_INSTANCE_STAT_KEYS`
-in `packages/database/src/item-stat.ts` lists them: `created`, `gold`,
+in `packages/domain/src/item-stat.ts` lists them: `created`, `gold`,
 `amount`, and `opis`. `splitItemStat` removes them from the revision, so they
 never create one, and the API stores them on the looted item as
 `LootItem.instanceStat`. Loot lists, details, the activity feed, and chat

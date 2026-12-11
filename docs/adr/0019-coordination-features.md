@@ -68,7 +68,7 @@ on phones.
 
 ### Global chat
 
-- **`makeRefreshingGlobalChatAdmins`** (`apps/api/src/global-chat/global-chat-admins.ts`): admins are the configured User ids plus holders of the `global-chat-admin` platform role, re-read every minute; while the auth service is unreachable the last answer stands.
+- **`GlobalChatAdminDirectory`** (`apps/api/src/runtime/features/platform-role-directories.ts`): admins are exactly the holders of the `global-chat-admin` platform role, re-read every minute by `makeRefreshingRoleHolders` (`apps/api/src/platform-roles/role-holders.ts`); while the auth service is unreachable the last answer stands.
 - **`KNOWN_WORLDS_TTL`** (`apps/api/src/global-chat/global-chat.data-layer.ts`): the world list is derived from Organizations' timers and cached for an hour, because Margonem refuses requests from the API's addresses.
 - **`StoredGlobalChatMessageJson`** (`apps/api/src/global-chat/global-chat.data-layer.ts`): the sender's User id is stored only to mark own messages, show admins and let an admin mute the author, and is stripped from what readers receive.
 - **`useGlobalChat`** and **`useGlobalChatSync`** (`apps/game-client/src/features/global-chat/hooks/`): history is held only while a window is open, while a session-long follower counts arrivals for the quick access button. `useGlobalChatChannel` loads the world list only for the open window, so starting the game costs no request.

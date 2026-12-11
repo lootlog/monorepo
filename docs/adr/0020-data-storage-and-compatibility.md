@@ -37,7 +37,7 @@ without inventing values.
 - **`takeKeysetPage`** (`apps/api/src/shared/keyset-page.ts`): list endpoints page by keyset over a unique key (sort column plus row id). The opaque cursor carries the filters it was issued for, so replaying it with other filters is rejected instead of skipping or repeating rows.
 - **`makeDeleteTimer`** (`apps/api/src/timers/timer-delete.data-layer.ts`): deleting an already deleted timer returns early, because every update rewrites the Timer indexes and adds a redundant history entry.
 - **`makeTimerHistory`** (`apps/api/src/timers/timer-history.data-layer.ts`): history orders by `id::bigint` descending, which keeps insertion order without letting the planner scan other Organizations through the primary key.
-- **Member sync rollback test** (`apps/api/src/members/member-sync.operations.test.ts`): the test adds a constraint with raw `ALTER TABLE` through `database.execute`, because Drizzle has no DDL builder and a real constraint is the only way to reject one write through the real transaction boundary.
+- **Member sync rollback test** (`apps/api/src/members/member-sync.operations.delivery.test.ts`): the test adds a constraint with raw `ALTER TABLE` through `database.execute`, because Drizzle has no DDL builder and a real constraint is the only way to reject one write through the real transaction boundary.
 
 ### Read caching and coalescing
 

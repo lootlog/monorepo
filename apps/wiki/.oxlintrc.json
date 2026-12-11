@@ -14,20 +14,7 @@
       }
     },
     {
-      "files": ["src/routes/-search-route.utils.ts"],
-      "rules": {
-        "anti-slop/no-runtime-typeof": [
-          "error",
-          {
-            "allowInTypeGuards": true,
-            "boundaryFunctions": ["validateNpcsRouteSearch"]
-          }
-        ]
-      }
-    },
-    {
       "files": [
-        "src/routes/-use-basic-search-form.ts",
         "src/routes/items.tsx",
         "src/components/equipment/equipment-set-provider.tsx"
       ],

@@ -153,13 +153,9 @@
     "fallbackTitle": "Plansza Bingo",
     "emptyCell": "Puste pole",
     "clickToConfigure": "Kliknij, aby skonfigurować",
-    "completedBy": "Zaliczyło: {{count}}",
-    "lockedBy": "Zajęte: {{name}}",
-    "firstBy": "Pierwszy: {{name}}",
     "progress": "{{current}}/{{target}}",
     "completed": "Zaliczone",
     "streak": "Seria: {{current}}/{{target}}",
-    "unconfiguredHint": "Plansza nie ma jeszcze skonfigurowanych pól.",
     "coord": "W{{row}} · K{{col}}"
   },
   "leaderboard": {

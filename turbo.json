@@ -157,9 +157,6 @@
       "cache": false,
       "interactive": true
     },
-    "maintenance:audit-actions": {
-      "cache": false
-    },
     "deploy": {
       "dependsOn": ["build"],
       "cache": false
