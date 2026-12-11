@@ -1,6 +1,7 @@
 {
   "window": {
-    "title": "Online"
+    "title": "Online",
+    "titleWithCount": "Online ({{count}})"
   },
   "search": {
     "placeholder": "Szukaj…"

@@ -6,9 +6,9 @@ import { OnlinePlayersAccountListEntry } from "@/features/online-players/compone
 import { OnlinePlayersFilters } from "@/features/online-players/components/online-players-filters";
 import { OnlinePlayersListEntry } from "@/features/online-players/components/online-players-list-entry";
 import { usePlayersPresence } from "@/features/online-players/hooks/use-players-presence";
+import { useOnlinePlayersScope } from "@/features/online-players/hooks/use-online-players-scope";
 import type { OnlinePlayersViewMode } from "@/features/online-players/online-players.types";
 import { useOnlinePlayersStore } from "@/features/online-players/online-players.store";
-import { useSettingsStore } from "@/store/settings.store";
 import { useGuildMembersSummary } from "@/hooks/api/guild-members-summary-query";
 import { useMemberInvalidation } from "@/hooks/api/use-member-invalidation";
 import { mapGuildMembersByUserId } from "@/lib/api/generated-helpers";
@@ -21,7 +21,6 @@ import {
   getFilteredMemberEntries,
   type ProfessionFilterValue,
 } from "@/features/online-players/online-players-list.helpers";
-import { useShallow } from "zustand/react/shallow";
 import { AsyncContent } from "@/components/async-content";
 import { ConnectionStatusStrip } from "@/components/connection-status-strip";
 import { toolbarStripClassName } from "@/components/ui/toolbar-strip";
@@ -112,24 +111,7 @@ export const OnlinePlayersList: FC<OnlinePlayersListProps> = ({
 }) => {
   const { t } = useTranslation("onlinePlayers");
 
-  const characterId = useGameStore(
-    (state) => state.game?.hero.characterId ?? "",
-  );
-
-  const defaultWorld = useGameStore((state) => state.game?.world ?? "unknown");
-
-  const { allowWorldSelection, guildIdByCharId, worldByGuildId } =
-    useSettingsStore(
-      useShallow((state) => ({
-        allowWorldSelection: state.allowWorldSelection,
-        guildIdByCharId: state.guildIdByCharId,
-        worldByGuildId: state.worldByGuildId,
-      })),
-    );
-
-  const guildId = guildIdByCharId[characterId];
-  const world = guildId ? worldByGuildId[guildId] : undefined;
-  const viewedWorld = world ?? defaultWorld;
+  const { allowWorldSelection, guildId, viewedWorld } = useOnlinePlayersScope();
 
   const filterScope = useGameStore((state) =>
     getCharacterFilterScopeKey(state.game, viewedWorld),
