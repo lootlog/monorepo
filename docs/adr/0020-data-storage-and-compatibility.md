@@ -28,7 +28,6 @@ without inventing values.
 - **`statsTimeZone`** (`apps/api/src/kills/kill-stats-period.ts`): the statistics time zone is inlined with `sql.raw` as a literal, because GROUP BY repeats the selected expression and PostgreSQL matches the two by text; bound parameters would make them differ.
 - **`buildMonsterFights`** (`apps/api/src/loots/monster-fights.ts`): CTE columns stay table columns wherever possible, because Drizzle names an aliased expression without its CTE and the later joins become ambiguous.
 - **`lootTimelineDate`** (`apps/api/src/loots/query/loot-stats-query.ts`): timeline points are native timestamps (the UTC instant for hours, Warsaw local midnight written in UTC for days and weeks), because both PostgreSQL drivers decode native timestamps and a column codec would add a costly text cast.
-- **`buildUserCaughtItemsQueries`** (`apps/api/src/loots/query/loot-stats-query.ts`): empty id arrays are omitted from `= ANY($1::int[])` conditions instead of being bound, because the driver cannot type an empty array parameter.
 
 ### Query planning
 
