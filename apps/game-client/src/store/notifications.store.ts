@@ -1,6 +1,7 @@
 import type { NotificationSent } from "@lootlog/protocol/realtime/organization-events";
 import type { PartyGatheringCharacterBase } from "@/types/party-gathering";
 import { getHeroTrackerGroupKeySuffix } from "@/utils/notifications-and-detector/hero-tracker-notification";
+import { getTimerNpcId } from "@lootlog/domain/npc-identity";
 import { create } from "zustand";
 
 export type NotificationWithServers = NotificationSent & {
@@ -42,6 +43,14 @@ export type StoredNotification = (
   receivedAtMs: number;
   recentReportIds: string[];
   reportCountByGuildId: Record<string, number>;
+  killedAtMs?: number;
+};
+
+export type NotificationNpcKill = {
+  guildId: string;
+  world: string;
+  npcId: number;
+  killedAtMs: number;
 };
 
 export type NotificationAutoHideState = {
@@ -84,6 +93,7 @@ interface NotificationsState {
     npcIds: readonly number[],
     world?: string,
   ) => void;
+  markNpcKilled: (kill: NotificationNpcKill) => void;
   pauseNotificationAutoHide: (
     listKey: string,
     derivedCountdown?: NotificationAutoHideCountdown,
@@ -142,6 +152,18 @@ const getSupersededHeroTrackerNotifications = (
     ),
   );
 };
+
+const isKilledBy = (
+  notification: StoredNotification,
+  kill: NotificationNpcKill,
+) =>
+  notification.killedAtMs === undefined &&
+  "npc" in notification &&
+  notification.npc !== undefined &&
+  notification.world === kill.world &&
+  notification.servers.includes(kill.guildId) &&
+  getTimerNpcId(notification.npc) === kill.npcId &&
+  Date.parse(notification.createdAt) <= kill.killedAtMs;
 
 const upsertNotificationBatch = (
   currentNotifications: readonly StoredNotification[],
@@ -204,10 +226,17 @@ const upsertNotificationBatch = (
 
     const isNewReport = reportRowIndex === undefined;
 
+    const { killedAtMs, ...existingRow } = existingNotification;
+
+    const isReportedAliveAfterKill =
+      isNewReport &&
+      killedAtMs !== undefined &&
+      Date.parse(notification.createdAt) > killedAtMs;
+
     const storedNotification: StoredNotification = {
-      ...(existingNotification.notificationId === notification.notificationId
-        ? { ...existingNotification, ...notification }
-        : existingNotification),
+      ...(existingRow.notificationId === notification.notificationId
+        ? { ...existingRow, ...notification }
+        : existingRow),
       listKey: existingNotification.listKey,
       receivedAtMs,
       recentReportIds: isNewReport
@@ -227,6 +256,10 @@ const upsertNotificationBatch = (
         : existingNotification.reportCountByGuildId,
       servers: getMergedServers(existingNotification, notification),
     };
+
+    if (killedAtMs !== undefined && !isReportedAliveAfterKill) {
+      storedNotification.killedAtMs = killedAtMs;
+    }
 
     rows[rowIndex] = storedNotification;
     indexRow(storedNotification, rowIndex);
@@ -435,6 +468,20 @@ export const useNotificationsStore = create<NotificationsState>()(
           notifications,
           notificationAutoHideByListKey,
         };
+      }),
+    markNpcKilled: (kill) =>
+      set((state) => {
+        let markedAnyNotification = false;
+
+        const notifications = state.notifications.map((notification) => {
+          if (!isKilledBy(notification, kill)) return notification;
+
+          markedAnyNotification = true;
+
+          return { ...notification, killedAtMs: kill.killedAtMs };
+        });
+
+        return markedAnyNotification ? { notifications } : state;
       }),
     pauseNotificationAutoHide: (listKey, derivedCountdown) =>
       set((state) => {

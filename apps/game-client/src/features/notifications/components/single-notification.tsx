@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { MOTION_DURATION_MS, MOTION_EASING } from "@/lib/motion";
 import { CharacterTile } from "@/components/character-tile";
 import { ListRow } from "@/components/list-row";
@@ -21,7 +22,7 @@ import {
   getNotificationColors,
 } from "@/utils/notifications-and-detector/background";
 import { format } from "@/utils/local-date";
-import { Swords, XIcon } from "lucide-react";
+import { Skull, Swords, XIcon } from "lucide-react";
 import {
   type FocusEvent,
   memo,
@@ -103,6 +104,10 @@ const renderLeadingVisual = (
     return (
       <NpcTile
         npc={{ icon: notification.npc.icon, nick: notification.npc.name }}
+        className={cn(
+          "ll:transition-[filter,opacity] ll:duration-700",
+          notification.killedAtMs !== undefined && "ll:opacity-60 ll:grayscale",
+        )}
       />
     );
   }
@@ -193,11 +198,19 @@ const resolveNotificationActionState = (
   const minLevel = isPartyGathering ? (notification.minLvl ?? 1) : 1;
   const maxLevel = isPartyGathering ? (notification.maxLvl ?? 500) : 500;
 
+  const isKilled = notification.killedAtMs !== undefined;
+
   return {
+    isKilled,
     isPartyGathering,
     meetsLevelReq: heroLevel >= minLevel && heroLevel <= maxLevel,
+    showGoingAction:
+      Boolean(regularNotification?.npc) &&
+      !regularNotification?.isGatheringParty &&
+      !isKilled,
     showJoinAction:
-      isPartyGathering || Boolean(regularNotification?.isGatheringParty),
+      !isKilled &&
+      (isPartyGathering || Boolean(regularNotification?.isGatheringParty)),
   };
 };
 
@@ -249,8 +262,13 @@ export const SingleNotification = memo(function SingleNotification({
 
   const heroLvl = useGameStore((state) => state.game?.hero.level ?? 0);
 
-  const { isPartyGathering, meetsLevelReq, showJoinAction } =
-    resolveNotificationActionState(notification, heroLvl);
+  const {
+    isKilled,
+    isPartyGathering,
+    meetsLevelReq,
+    showGoingAction,
+    showJoinAction,
+  } = resolveNotificationActionState(notification, heroLvl);
 
   const handleRemoveNotification = () =>
     onRemoveNotification(notification.notificationId);
@@ -381,6 +399,13 @@ export const SingleNotification = memo(function SingleNotification({
             strength={arrivalStrength}
           />
         ) : null}
+        {animationEffectsEnabled && notification.killedAtMs !== undefined ? (
+          <ListRowArrival
+            key={`killed-${notification.killedAtMs}`}
+            accent="var(--destructive)"
+            strength={1}
+          />
+        ) : null}
         {renderLeadingVisual(notification, avatarUrl)}
         <div className="ll:relative ll:flex ll:min-w-0 ll:flex-1 ll:flex-col ll:leading-tight">
           <div className="ll:flex ll:items-baseline ll:gap-1 ll:overflow-hidden">
@@ -397,9 +422,18 @@ export const SingleNotification = memo(function SingleNotification({
           {renderNotificationContent({ notification, meetsLevelReq })}
         </div>
         <div className="ll:relative ll:flex ll:shrink-0 ll:items-center">
-          {isRegularNotification(notification) &&
-          notification.npc &&
-          !notification.isGatheringParty ? (
+          {isKilled ? (
+            <span
+              className={cn(
+                "ll:mr-1 ll:flex ll:items-center ll:gap-0.5 ll:text-xs ll:font-semibold ll:text-red-400",
+                animationEffectsEnabled && "ll-pop-in",
+              )}
+            >
+              <Skull aria-hidden className="ll:size-3" />
+              {t("content.killed")}
+            </span>
+          ) : null}
+          {showGoingAction && isRegularNotification(notification) ? (
             <NotificationGoingButton notification={notification} />
           ) : null}
           {showJoinAction ? (
