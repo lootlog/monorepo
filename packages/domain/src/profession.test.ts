@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import {
+  formatCharacterLabel,
   formatLevel,
   getProfByShortname,
   getShortnameByProf,
@@ -28,5 +29,14 @@ describe("Margonem professions", () => {
     expect(formatLevel(300, "BLADE_DANCER")).toBe("300b");
     expect(formatLevel(300, "b")).toBe("300b");
     expect(formatLevel(300, null)).toBe("300");
+  });
+});
+
+describe("formatCharacterLabel", () => {
+  it("adds the level and profession when the level is known", () => {
+    expect(formatCharacterLabel({ name: "Kaz", lvl: 120, prof: "w" })).toBe(
+      "Kaz (120w)",
+    );
+    expect(formatCharacterLabel({ name: "Kaz", lvl: null })).toBe("Kaz");
   });
 });

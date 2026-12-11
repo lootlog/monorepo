@@ -1,4 +1,5 @@
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
+import { canPerformTimerAction } from "@lootlog/domain/npc-permissions";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { useState, type FC } from "react";
 import { useQueries } from "@tanstack/react-query";
@@ -15,7 +16,6 @@ import {
 } from "@lootlog/client/main";
 
 import type { TimerWithTimeLeft } from "@/features/timers/utils/timers-utils";
-import { REQUIRED_DELETE_PERMISSIONS } from "@/features/timers/constants/required-delete-permissions";
 import { TimerActionConfirmation } from "@/features/timers/components/timer-action-confirmation";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
@@ -62,7 +62,7 @@ export const DeleteTimerPopover: FC<DeleteTimerPopoverProps> = ({
       capabilities: permissionsQueries[index]?.data ?? [],
     });
 
-    const canDelete = accessPolicy.allowsAny(REQUIRED_DELETE_PERMISSIONS);
+    const canDelete = canPerformTimerAction(accessPolicy, "delete");
     const entry = guildEntries.find((e) => e.guildId === guildId);
 
     if (!canDelete || !entry?.timerKey) return [];

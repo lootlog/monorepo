@@ -390,8 +390,8 @@ const timersAccess = guildAccess(
 const timersAuthorization = Effect.map(OrganizationContextLookup, (lookup) =>
   TimersAuthorization.of({
     identity: requestScopedIdentity,
-    requireGuild: ({ guildId, capability }) =>
-      timersAccess(lookup, guildId, { allOf: [capability] }),
+    requireGuild: ({ guildId, anyOf }) =>
+      timersAccess(lookup, guildId, { anyOf }),
   }),
 );
 

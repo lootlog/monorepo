@@ -1,4 +1,4 @@
-import { formatLevel } from "@lootlog/domain/profession";
+import { formatCharacterLabel, formatLevel } from "@lootlog/domain/profession";
 import { uniqBy } from "es-toolkit";
 import type { Timer } from "@/api/timers.api";
 import type { GuildMember } from "@/types/guild-member";
@@ -8,15 +8,6 @@ export const getLevelSuffix = (npc: Timer["npc"]) => {
 
   return ` (${formatLevel(npc.lvl, npc.prof)})`;
 };
-
-export const getActorCharacterLabel = (character: {
-  name: string;
-  lvl: number | null;
-  prof?: string | null;
-}) =>
-  character.lvl === null
-    ? character.name
-    : `${character.name} (${formatLevel(character.lvl, character.prof)})`;
 
 export const getTimerMembers = (timer: Timer): GuildMember[] => {
   if (timer.members && timer.members.length > 0) return timer.members;
@@ -40,7 +31,7 @@ export const getMembersWithGuilds = (
     const actorCharacter = actorCharactersByMemberId[String(member.id)];
 
     const characterLabel = actorCharacter
-      ? getActorCharacterLabel(actorCharacter)
+      ? formatCharacterLabel(actorCharacter)
       : undefined;
 
     const memberLabel = guildName

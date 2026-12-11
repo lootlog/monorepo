@@ -1,0 +1,65 @@
+import { useQueries } from "@tanstack/react-query";
+import {
+  getTimersControllerGetRecentTimerHistoryQueryOptions,
+  getTimersControllerGetTimerHistoryQueryOptions,
+  type TimerResponseDto,
+} from "@lootlog/client/main";
+import { useGuildWorldScope } from "@/hooks/context/use-guild-world-scope";
+
+export const TIMER_HISTORY_LIMIT = 20;
+
+export type TimerHistoryTarget =
+  | { kind: "timer"; timer: TimerResponseDto }
+  | { kind: "recent" };
+
+const QUERY_OPTIONS = { staleTime: 15_000 };
+
+export const useTimerHistory = (
+  target: TimerHistoryTarget | null,
+  open: boolean,
+) => {
+  const { guildId, worlds, hasWorldsError, refetchWorlds } = useGuildWorldScope(
+    {
+      enabled: open,
+    },
+  );
+
+  const queryGuildId = guildId ?? "";
+  const enabled = open && Boolean(guildId);
+
+  const queries =
+    target?.kind === "timer"
+      ? [
+          getTimersControllerGetTimerHistoryQueryOptions(
+            { guildId: queryGuildId, timerIdentifier: target.timer.timerKey },
+            { world: target.timer.world, limit: TIMER_HISTORY_LIMIT },
+            { query: { ...QUERY_OPTIONS, enabled } },
+          ),
+        ]
+      : (worlds ?? []).map((world) =>
+          getTimersControllerGetRecentTimerHistoryQueryOptions(
+            { guildId: queryGuildId, world, limit: TIMER_HISTORY_LIMIT },
+            { query: { ...QUERY_OPTIONS, enabled } },
+          ),
+        );
+
+  return useQueries({
+    queries,
+    combine: (results) => ({
+      history: results
+        .flatMap((result) => result.data ?? [])
+        .sort((first, second) => second.id - first.id)
+        .slice(0, TIMER_HISTORY_LIMIT),
+      isPending:
+        (worlds === undefined && !hasWorldsError) ||
+        results.some((result) => result.isPending),
+      isError: hasWorldsError || results.some((result) => result.isError),
+      isFetching: results.some((result) => result.isFetching),
+      refetch: () =>
+        Promise.all([
+          ...(hasWorldsError ? [refetchWorlds()] : []),
+          ...results.map((result) => result.refetch()),
+        ]),
+    }),
+  });
+};

@@ -390,10 +390,10 @@ describe("Timers HttpApi handlers", () => {
     expect(dataCalled).toBe(false);
   });
 
-  it("uses the legacy capability matrix and canonical guild scope for critical mutations", async () => {
+  it("authorizes critical mutations with the shared timer action capabilities in the canonical guild scope", async () => {
     const authorizationCalls: Array<{
       guildId: string;
-      capability: string;
+      anyOf: readonly string[];
     }> = [];
 
     const mutationCalls: Array<unknown> = [];
@@ -471,10 +471,13 @@ describe("Timers HttpApi handlers", () => {
     );
 
     expect(authorizationCalls).toEqual([
-      { guildId: guild.id, capability: Capability.LOOTLOG_TIMERS_RESET },
-      { guildId: guild.id, capability: Capability.LOOTLOG_MANAGE },
-      { guildId: guild.id, capability: Capability.LOOTLOG_TIMERS_WRITE },
-      { guildId: guild.id, capability: Capability.LOOTLOG_TIMERS_WRITE },
+      { guildId: guild.id, anyOf: [Capability.LOOTLOG_TIMERS_RESET] },
+      {
+        guildId: guild.id,
+        anyOf: [Capability.LOOTLOG_TIMERS_DELETE, Capability.LOOTLOG_MANAGE],
+      },
+      { guildId: guild.id, anyOf: [Capability.LOOTLOG_TIMERS_WRITE] },
+      { guildId: guild.id, anyOf: [Capability.LOOTLOG_TIMERS_WRITE] },
     ]);
     expect(mutationCalls).toEqual([
       ["reset", "discord-a", guild.id, storedTimer.timerKey, resetPayload],

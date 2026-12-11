@@ -204,19 +204,32 @@ ostatnie timery zostają widoczne z ostrzeżeniem, że mogą być nieaktualne.
   title="Lootlog · Timery"
 />
 
+Timery zmienisz też na stronie, bez wchodzenia do gry:
+
+- **Dodaj timer** na pasku filtrów otwiera ręczne dodawanie. Wpisz nazwę
+  potwora i wybierz go z podpowiedzi, a poziom, typ i czas odrodzenia
+  uzupełnią się same. Zamiast czasu możesz podać **Własne daty odrodzenia**.
+  Przy **Wszystkie światy** wybierasz świat w formularzu.
+- Przycisk **⋯** na kafelku timera ma **Zresetuj timer**, **Historię** i
+  **Usuń timer**. Reset i usunięcie wymagają potwierdzenia.
+- **Historia** na pasku filtrów pokazuje 20 ostatnich zmian timerów, także
+  usuniętych, z przyciskami **Przywróć** i **Cofnij reset**.
+
+Zmiany ze strony od razu widać w grze i odwrotnie.
+
 Chcesz przypomnienie przed respawnem na Discordzie? Ustaw regułę
 **Przypomnienie przed spawnem** ([Discord](/docs/discord#reguły-powiadomień)).
 
 ## Uprawnienia
 
-| Działanie                | Uprawnienie                  |
-| ------------------------ | ---------------------------- |
-| Odczyt timerów           | `LOOTLOG_TIMERS_READ`        |
-| Timery tytanów           | `LOOTLOG_TIMERS_TITANS_READ` |
-| Timery herosów           | `LOOTLOG_TIMERS_HEROES_READ` |
-| Dodawanie i przywracanie | `LOOTLOG_TIMERS_WRITE`       |
-| Resetowanie              | `LOOTLOG_TIMERS_RESET`       |
-| Usuwanie                 | `LOOTLOG_TIMERS_DELETE`      |
+| Działanie                | Uprawnienie                                  |
+| ------------------------ | -------------------------------------------- |
+| Odczyt timerów           | `LOOTLOG_TIMERS_READ`                        |
+| Timery tytanów           | `LOOTLOG_TIMERS_TITANS_READ`                 |
+| Timery herosów           | `LOOTLOG_TIMERS_HEROES_READ`                 |
+| Dodawanie i przywracanie | `LOOTLOG_TIMERS_WRITE`                       |
+| Resetowanie              | `LOOTLOG_TIMERS_RESET`                       |
+| Usuwanie                 | `LOOTLOG_TIMERS_DELETE` lub `LOOTLOG_MANAGE` |
 
 Każda zmiana timera wymaga też dostępu do typu i poziomu potwora. Więcej w
 [Rolach i uprawnieniach](/docs/permissions).

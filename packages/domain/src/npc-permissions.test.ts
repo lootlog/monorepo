@@ -1,6 +1,8 @@
 import { describe, expect, it } from "bun:test";
 import { Capability } from "@lootlog/schema/permissions";
+import { createAccessPolicy } from "./access-policy.js";
 import {
+  canPerformTimerAction,
   canReadHeroSighting,
   canViewNpcTimer,
   type NpcPermissionData,
@@ -90,5 +92,30 @@ describe("hero sighting permissions", () => {
 
     expect(canReadHeroSighting(roles, 150)).toBe(true);
     expect(canReadHeroSighting(roles, 250)).toBe(false);
+  });
+});
+
+describe("timer action permissions", () => {
+  const policy = (...capabilities: Capability[]) =>
+    createAccessPolicy({ capabilities });
+
+  it("lets the timer delete permission or lootlog managers delete timers", () => {
+    expect(
+      canPerformTimerAction(policy(Capability.LOOTLOG_TIMERS_DELETE), "delete"),
+    ).toBe(true);
+    expect(
+      canPerformTimerAction(policy(Capability.LOOTLOG_MANAGE), "delete"),
+    ).toBe(true);
+    expect(
+      canPerformTimerAction(policy(Capability.LOOTLOG_TIMERS_RESET), "delete"),
+    ).toBe(false);
+  });
+
+  it("resets timers only with the reset permission", () => {
+    expect(
+      canPerformTimerAction(policy(Capability.LOOTLOG_MANAGE), "reset"),
+    ).toBe(false);
+    expect(canPerformTimerAction(policy(Capability.ADMIN), "reset")).toBe(true);
+    expect(canPerformTimerAction(undefined, "reset")).toBe(false);
   });
 });

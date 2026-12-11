@@ -1,5 +1,5 @@
 import { SECTION_LABEL_CLASS_NAME } from "@/components/section-label";
-import { getActorCharacterLabel } from "@/features/timers/utils/timer-helpers";
+import { formatCharacterLabel } from "@lootlog/domain/profession";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   Tooltip,
@@ -185,7 +185,7 @@ export const TimerHistoryListEntry: FC<TimerHistoryListEntryProps> = ({
                     {t("history.details.character")}
                   </div>
                   <div className="ll:truncate ll:text-[11px] ll:text-popover-foreground">
-                    {getActorCharacterLabel(entry.actorCharacter)}
+                    {formatCharacterLabel(entry.actorCharacter)}
                   </div>
                 </div>
               )}

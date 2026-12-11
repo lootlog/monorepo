@@ -12,7 +12,7 @@ import { useTimersStore } from "@/store/timers.store";
 import { getFixedT } from "@/i18n/get-fixed-t";
 import { useShallow } from "zustand/react/shallow";
 import { getTimerResetScopes } from "../utils/get-timer-reset-scopes";
-import { invalidateTimerHistory } from "../utils/invalidate-timer-history";
+import { invalidateTimerHistory } from "@lootlog/client/timer-history";
 
 export const useTimerActions = (
   timer: TimerWithTimeLeft,
