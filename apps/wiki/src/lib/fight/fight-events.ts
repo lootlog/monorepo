@@ -21,6 +21,7 @@ type FighterOutcome = {
   readonly damageDealt: number;
   readonly healed: number;
   readonly skillUses: ReadonlyMap<string, number>;
+  readonly ruleUses: ReadonlyMap<number, number>;
 };
 
 export type DamageOverTimeKind =

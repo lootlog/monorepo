@@ -15,6 +15,7 @@ import {
   NORMAL_ATTACK,
   STEP_FORWARD,
 } from "@lootlog/domain/battle-mastery";
+import type { BattleTactics } from "@lootlog/domain/battle-tactics";
 import { sumSkillBonuses } from "@/lib/skills/skill-stats";
 import {
   skillPlanLevel,
@@ -38,6 +39,8 @@ import {
   type ActiveSkill,
   type ComboGain,
   type MasteryQueue,
+  type TacticStep,
+  type Tactics,
 } from "./fight-skills";
 
 export type FighterItem = { item: { type: string | null; stat: string } };
@@ -50,6 +53,7 @@ export type FighterProfile = {
   extra: Record<string, number>;
   ignoredActives: string[];
   mastery: MasteryQueue;
+  tactics: Tactics;
   comboGain: ComboGain;
   legendary: LegendaryBonuses;
   energyDrain: ResourceDrain;
@@ -401,17 +405,35 @@ const passiveEffects = (
   };
 };
 
+const tacticStep = (
+  action: number,
+  actives: readonly ActiveSkill[],
+): TacticStep | null => {
+  if (action === NORMAL_ATTACK) return "attack";
+
+  if (action === STEP_FORWARD) return "step";
+
+  return actives.find((active) => active.id === action) ?? null;
+};
+
 const masteryQueue = (
   { actions, repeat }: BattleMastery,
   actives: readonly ActiveSkill[],
 ): MasteryQueue => ({
   repeat,
-  steps: actions.map((action) => {
-    if (action === NORMAL_ATTACK) return "attack";
+  steps: actions.map((action) => tacticStep(action, actives)),
+});
 
-    if (action === STEP_FORWARD) return "step";
+const compiledTactics = (
+  { rules, fallback }: BattleTactics,
+  actives: readonly ActiveSkill[],
+): Tactics => ({
+  fallback,
+  actives,
+  rules: rules.flatMap(({ action, groups }, source) => {
+    const step = tacticStep(action, actives);
 
-    return actives.find((active) => active.id === action) ?? null;
+    return step ? [{ step, groups, source }] : [];
   }),
 });
 
@@ -423,6 +445,7 @@ export const fighterProfile = ({
   ranks,
   weapons,
   mastery,
+  tactics,
 }: {
   profession: Profession;
   level: number;
@@ -431,6 +454,7 @@ export const fighterProfile = ({
   ranks: SkillRanks;
   weapons: ReadonlySet<SkillWeapon>;
   mastery: BattleMastery;
+  tactics: BattleTactics;
 }): FighterProfile => {
   const bonuses = sumSkillBonuses(tree, ranks, level, weapons);
   const learned = learnedSkillEffects(tree, ranks, level, weapons);
@@ -478,6 +502,7 @@ export const fighterProfile = ({
     extra,
     ignoredActives: learned.ignoredActives,
     mastery: masteryQueue(mastery, learned.actives),
+    tactics: compiledTactics(tactics, learned.actives),
     comboGain: learned.comboGain,
     legendary: legendaryBonuses(items, stats, level),
     energyDrain: resourceDrain(items, RESOURCE_DRAINS.energy),
@@ -577,6 +602,7 @@ export const toCombatant = (
     critSlow: extraOf("critslow_per"),
     comboGain: profile.comboGain,
     mastery: profile.mastery,
+    tactics: profile.tactics,
     legendary: profile.legendary,
     passives: profile.passives,
   };

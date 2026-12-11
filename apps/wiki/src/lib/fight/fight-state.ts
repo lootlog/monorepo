@@ -2,6 +2,7 @@ import {
   hasBuff,
   type ComboGain,
   type MasteryQueue,
+  type Tactics,
   type SkillUserState,
 } from "./fight-skills";
 
@@ -187,6 +188,7 @@ export type Combatant = {
   readonly critSlow: number;
   readonly comboGain: ComboGain;
   readonly mastery: MasteryQueue;
+  readonly tactics: Tactics;
   readonly legendary: LegendaryBonuses;
   readonly passives: PassiveEffects;
 };
@@ -217,6 +219,7 @@ type FrostSlow = {
 export type SkillDamageOverTime = "fire" | "light" | "absolute";
 
 export type FighterState = SkillUserState & {
+  ruleUses: Map<number, number>;
   index: number;
   team: number;
   combatant: Combatant;
@@ -311,6 +314,33 @@ export const createState = (
   damageDealt: 0,
   healed: 0,
   skillUses: new Map(),
+  ruleUses: new Map(),
+});
+
+const copied = <Value extends object>(value: Value | null) =>
+  value && { ...value };
+
+export const cloneFighterState = (state: FighterState): FighterState => ({
+  ...state,
+  resistanceLost: { ...state.resistanceLost },
+  healUses: new Map(state.healUses),
+  cooldowns: new Map(state.cooldowns),
+  buffs: state.buffs.map((buff) => ({ ...buff })),
+  poison: copied(state.poison),
+  wound: copied(state.wound),
+  injure: copied(state.injure),
+  critWound: copied(state.critWound),
+  anguish: copied(state.anguish),
+  enemyHealingCut: copied(state.enemyHealingCut),
+  skillDots: new Map(
+    [...state.skillDots].map(([kind, dot]) => [kind, { ...dot }]),
+  ),
+  frostSlow: copied(state.frostSlow),
+  armorProtectionShownTo: new Set(state.armorProtectionShownTo),
+  slowBySource: new Map(state.slowBySource),
+  lightAttacks: new Map(state.lightAttacks),
+  skillUses: new Map(state.skillUses),
+  ruleUses: new Map(state.ruleUses),
 });
 
 export const MELEE: ReadonlySet<Profession> = new Set(["w", "p", "b"]);

@@ -66,6 +66,7 @@
     "./color": "./src/color.ts",
     "./custom-theme": "./src/custom-theme.ts",
     "./battle-mastery": "./src/battle-mastery.ts",
+    "./battle-tactics": "./src/battle-tactics.ts",
     "./equipment-set": "./src/equipment-set.ts",
     "./equipment-slots": "./src/equipment-slots.ts",
     "./worn-equipment": "./src/worn-equipment.ts"

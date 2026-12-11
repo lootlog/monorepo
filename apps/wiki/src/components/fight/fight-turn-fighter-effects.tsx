@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { t } from "@/i18n/messages";
 import type { FighterSnapshot } from "@/lib/fight/fight-snapshot";
-import { ATTACK_SPEED_BUFF_KEYS } from "@/lib/fight/fight-simulator";
+import { ATTACK_SPEED_BUFF_KEYS } from "@/lib/fight/fight-attack-speed";
 import { FightAttackSpeedInfo } from "./fight-attack-speed-info";
 import {
   buffLabel,

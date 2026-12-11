@@ -13,6 +13,7 @@ import {
 } from "@lootlog/domain/equipment-set";
 import { findEquipmentSlot } from "@lootlog/domain/equipment-slots";
 import { EMPTY_BATTLE_MASTERY } from "@lootlog/domain/battle-mastery";
+import { EMPTY_BATTLE_TACTICS } from "@lootlog/domain/battle-tactics";
 import { useSetCatalogItems } from "@/hooks/use-worn-items";
 
 type EquipmentSetEditorProps = {
@@ -67,6 +68,7 @@ export function EquipmentSetEditor({
                   ...character,
                   skills: {},
                   mastery: EMPTY_BATTLE_MASTERY,
+                  tactics: EMPTY_BATTLE_TACTICS,
                 },
           ),
         setSkillRank: (skillId, rank) =>
@@ -76,6 +78,11 @@ export function EquipmentSetEditor({
           update((current) => ({
             ...current,
             mastery: change(current.mastery),
+          })),
+        changeTactics: (change) =>
+          update((current) => ({
+            ...current,
+            tactics: change(current.tactics),
           })),
       }}
     >

@@ -3,6 +3,7 @@ import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
 import type { BattleMastery } from "@lootlog/domain/battle-mastery";
+import type { BattleTactics } from "@lootlog/domain/battle-tactics";
 import type { ItemUpgrade } from "@lootlog/domain/item-upgrade";
 
 export type EquipEvent = {
@@ -22,6 +23,7 @@ type EquipmentSetContextValue = {
   setSkillRank: (skillId: number, rank: number) => void;
   resetSkills: () => void;
   changeMastery: (change: (mastery: BattleMastery) => BattleMastery) => void;
+  changeTactics: (change: (tactics: BattleTactics) => BattleTactics) => void;
 };
 
 export const EquipmentSetContext =

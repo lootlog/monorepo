@@ -1,4 +1,8 @@
-import { clearDamageOverTime, weakeningFactor } from "./fight-hit-effects";
+import {
+  clearDamageOverTime,
+  unavoidableWeakeningFactor,
+  weakeningFactor,
+} from "./fight-hit-effects";
 import { destroyResource, NO_DRAIN, type Drained } from "./fight-defence";
 import {
   addBuff,
@@ -276,7 +280,7 @@ const strikeTarget = ({ caster, target, plan, skill }: Cast) => {
     : Math.floor(
         plan.effect("dmg-target_absolute") *
           flatDamageFactor(caster) *
-          weakeningFactor(caster, target),
+          unavoidableWeakeningFactor(caster, target),
       );
 
   if (flatDamage > 0) {

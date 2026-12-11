@@ -30,22 +30,30 @@ export const removeMasteryAction = (
   actions: mastery.actions.filter((_, position) => position !== index),
 });
 
+export const movedEntries = <Entry>(
+  entries: readonly Entry[],
+  from: number,
+  to: number,
+): readonly Entry[] | null => {
+  const moved = entries[from];
+
+  if (moved === undefined || to < 0 || to >= entries.length) return null;
+
+  const result = entries.filter((_, index) => index !== from);
+
+  result.splice(to, 0, moved);
+
+  return result;
+};
+
 export const moveMasteryAction = (
   mastery: BattleMastery,
   from: number,
   to: number,
 ): BattleMastery => {
-  const moved = mastery.actions[from];
+  const actions = movedEntries(mastery.actions, from, to);
 
-  if (moved === undefined || to < 0 || to >= mastery.actions.length) {
-    return mastery;
-  }
-
-  const actions = mastery.actions.filter((_, index) => index !== from);
-
-  actions.splice(to, 0, moved);
-
-  return { ...mastery, actions };
+  return actions ? { ...mastery, actions } : mastery;
 };
 
 const MASTERY_PART = /^mb(r?)((?:a|s|\d{1,5})(?:\.(?:a|s|\d{1,5})){0,19})?$/;

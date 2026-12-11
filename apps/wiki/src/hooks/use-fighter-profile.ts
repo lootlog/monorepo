@@ -21,6 +21,7 @@ export const useFighterProfile = (set: EquipmentSet) => {
       ranks: set.skills,
       weapons: wornSkillWeapons(wornItems),
       mastery: set.mastery,
+      tactics: set.tactics,
     }),
     wornItems,
     isLoaded: isLoaded && !isPending,

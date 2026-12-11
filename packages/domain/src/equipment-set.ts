@@ -5,6 +5,15 @@ import {
   encodeBattleMastery,
 } from "./battle-mastery.js";
 import {
+  type BattleTactics,
+  decodeTacticRule,
+  EMPTY_BATTLE_TACTICS,
+  encodeBattleTactics,
+  isAiFallbackPart,
+  TACTIC_RULE_LIMIT,
+  type TacticRule,
+} from "./battle-tactics.js";
+import {
   EQUIPMENT_SLOTS,
   type EquipmentSlotId,
   findEquipmentSlot,
@@ -32,6 +41,7 @@ export type EquipmentSet = {
   upgrades: Partial<Record<EquipmentSlotId, ItemUpgrade>>;
   skills: SkillRanks;
   mastery: BattleMastery;
+  tactics: BattleTactics;
 };
 
 export const EMPTY_EQUIPMENT_SET: EquipmentSet = {
@@ -41,6 +51,7 @@ export const EMPTY_EQUIPMENT_SET: EquipmentSet = {
   upgrades: {},
   skills: {},
   mastery: EMPTY_BATTLE_MASTERY,
+  tactics: EMPTY_BATTLE_TACTICS,
 };
 
 const without = <Key extends PropertyKey, Value>(
@@ -166,6 +177,7 @@ export const encodeEquipmentSet = (set: EquipmentSet) =>
       .filter(([, rank = 0]) => rank > 0)
       .map(([id, rank]) => `${id}x${rank}`),
     ...encodeBattleMastery(set.mastery),
+    ...encodeBattleTactics(set.tactics),
   ].join("_");
 
 export const decodeEquipmentSet = (value: string): EquipmentSet => {
@@ -178,8 +190,22 @@ export const decodeEquipmentSet = (value: string): EquipmentSet => {
   const upgrades: EquipmentSet["upgrades"] = {};
   const skills: SkillRanks = {};
   let mastery = EMPTY_BATTLE_MASTERY;
+  const rules: TacticRule[] = [];
+  let aiFallback = false;
 
   for (const part of parts) {
+    if (isAiFallbackPart(part)) {
+      aiFallback = true;
+      continue;
+    }
+
+    const rule = decodeTacticRule(part);
+
+    if (rule) {
+      if (rules.length < TACTIC_RULE_LIMIT) rules.push(rule);
+      continue;
+    }
+
     const decodedMastery = decodeBattleMastery(part);
 
     if (decodedMastery) {
@@ -213,5 +239,6 @@ export const decodeEquipmentSet = (value: string): EquipmentSet => {
     upgrades,
     skills,
     mastery,
+    tactics: { rules, fallback: aiFallback ? "ai" : "queue" },
   };
 };

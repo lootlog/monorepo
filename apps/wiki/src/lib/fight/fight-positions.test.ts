@@ -4,7 +4,7 @@ import { simulateFight } from "./fight-simulator";
 import type { FightEvent } from "./fight-events";
 import type { Combatant } from "./fight-state";
 import type { ActiveSkill, MasteryQueue } from "./fight-skills";
-import { seededRandom } from "./fight-summary";
+import { seededRandom } from "./fight-random";
 import { fighter } from "./fight.fixtures";
 
 describe("positions", () => {

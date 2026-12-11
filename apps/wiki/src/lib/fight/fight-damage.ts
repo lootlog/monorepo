@@ -34,6 +34,8 @@ const LIGHT_RAMP_PER_ATTACK = 0.025;
 
 const LIGHT_RAMP_MAX = 0.5;
 
+const UNCOUNTED_LIGHT_ATTACKS = 1;
+
 export type Hit = {
   attacker: FighterState;
   defender: FighterState;
@@ -104,7 +106,12 @@ const critMagicValue = ({ attacker, defender }: Hit, element: number) =>
 export const lightRamp = (attacker: FighterState, defender: FighterState) =>
   Math.min(
     LIGHT_RAMP_MAX,
-    LIGHT_RAMP_PER_ATTACK * (attacker.lightAttacks.get(defender.index) ?? 0),
+    LIGHT_RAMP_PER_ATTACK *
+      Math.max(
+        0,
+        (attacker.lightAttacks.get(defender.index) ?? 0) -
+          UNCOUNTED_LIGHT_ATTACKS,
+      ),
   );
 
 export const magicStrength = (hit: Hit) => {
