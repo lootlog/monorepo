@@ -15,11 +15,11 @@
   "dependencies": {
     "@effect/platform-bun": "catalog:",
     "@lootlog/protocol": "workspace:*",
-    "amqplib": "^2.2.0",
+    "amqplib": "^2.4.3",
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.67.3",
+    "@effect/tsgo": "0.76.0",
     "@lootlog/typescript-config": "workspace:*",
     "@types/bun": "catalog:",
     "@types/node": "catalog:",

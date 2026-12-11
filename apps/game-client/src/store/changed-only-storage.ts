@@ -18,7 +18,7 @@ export function createChangedOnlyStorage<State>(
     getItem: (name) => {
       const stored = storage.getItem(name);
 
-      return stored instanceof Promise
+      return stored !== null && "then" in stored
         ? stored.then(remember)
         : remember(stored);
     },

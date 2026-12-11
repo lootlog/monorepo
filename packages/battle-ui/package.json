@@ -18,11 +18,11 @@
     "@lootlog/battle-processor": "workspace:*",
     "@lootlog/domain": "workspace:*",
     "@lootlog/ui": "workspace:*",
-    "@tanstack/react-virtual": "^3.14.18",
+    "@tanstack/react-virtual": "^3.14.32",
     "cn": "catalog:",
-    "i18next": "^26.4.4",
-    "lucide-react": "^1.56.0",
-    "react-i18next": "^17.0.16"
+    "i18next": "^26.7.2",
+    "lucide-react": "^1.89.0",
+    "react-i18next": "^17.1.13"
   },
   "devDependencies": {
     "@lootlog/typescript-config": "workspace:*",
@@ -38,7 +38,7 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

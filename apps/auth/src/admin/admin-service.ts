@@ -164,10 +164,7 @@ export class AdminService extends Context.Service<
           });
         });
 
-      const countActiveSessions = (
-        userIds: ReadonlyArray<string>,
-        now: Date,
-      ) =>
+      const countActiveSessions = (userIds: ReadonlyArray<string>, now: Date) =>
         userIds.length === 0
           ? Effect.succeed(new Map<string, number>())
           : query(

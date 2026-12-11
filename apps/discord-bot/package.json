@@ -27,11 +27,11 @@
     "@lootlog/protocol": "workspace:*",
     "@lootlog/rpc": "workspace:*",
     "@lootlog/schema": "workspace:*",
-    "discord.js": "^14.27.0",
+    "discord.js": "^14.28.1",
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.67.3",
+    "@effect/tsgo": "0.76.0",
     "@lootlog/typescript-config": "workspace:*",
     "@types/bun": "catalog:",
     "@types/node": "catalog:",

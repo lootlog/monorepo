@@ -168,11 +168,7 @@ export const makeDeleteTimer = (
     );
   });
 
-  return (
-    access: TimersGuildAccess,
-    timerIdentifier: string,
-    world?: string,
-  ) =>
+  return (access: TimersGuildAccess, timerIdentifier: string, world?: string) =>
     world
       ? operation(access, timerIdentifier, world).pipe(
           Effect.mapError(toTimersDataFailure),

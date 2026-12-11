@@ -28,7 +28,7 @@
     "test:integration": "bun test .integration."
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1150.0",
+    "@aws-sdk/client-s3": "^3.1186.0",
     "@effect/platform-bun": "catalog:",
     "@effect/sql-pg": "catalog:",
     "@lootlog/battle-processor": "workspace:*",
@@ -38,23 +38,23 @@
     "@lootlog/protocol": "workspace:*",
     "@lootlog/rpc": "workspace:*",
     "@lootlog/schema": "workspace:*",
-    "bullmq": "^6.3.14",
+    "bullmq": "^6.7.13",
     "drizzle-orm": "catalog:",
     "effect": "catalog:",
     "es-toolkit": "catalog:",
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@effect/sql-pglite": "4.1.2",
-    "@effect/tsgo": "0.67.3",
-    "@electric-sql/pglite": "^0.5.9",
+    "@effect/sql-pglite": "4.2.1",
+    "@effect/tsgo": "0.76.0",
+    "@electric-sql/pglite": "^0.5.17",
     "@lootlog/typescript-config": "workspace:*",
-    "@testcontainers/postgresql": "^12.2.1",
+    "@testcontainers/postgresql": "^12.2.2",
     "@types/bun": "catalog:",
     "@types/node": "catalog:",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "catalog:",
-    "testcontainers": "^12.2.1",
+    "testcontainers": "^12.2.2",
     "typescript": "catalog:",
     "yaml": "catalog:"
   }

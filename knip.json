@@ -7,24 +7,20 @@
       "ignoreDependencies": ["wrangler"]
     },
     "apps/activity": {
-      "entry": ["src/main.ts!"],
       "project": ["src/**/*.ts!"]
     },
     "apps/api": {
-      "entry": ["src/main.ts!"],
       "project": ["src/**/*.ts!", "test/**/*.ts"],
       "ignoreDependencies": ["@fontsource/*"]
     },
     "apps/auth": {
-      "entry": ["src/main.ts!"],
       "project": ["src/**/*.ts!", "scripts/**/*.ts"]
     },
     "apps/battlelog": {
-      "entry": ["src/main.ts!"],
       "project": ["src/**/*.ts!", "test/**/*.ts"]
     },
     "apps/catalog": {
-      "entry": ["src/main.ts!", "prototypes/*/server.ts"],
+      "entry": ["prototypes/*/server.ts"],
       "project": ["src/**/*.ts!", "test/**/*.ts", "prototypes/**/*.ts"]
     },
     "apps/admin": {
@@ -34,7 +30,6 @@
       "project": ["src/**/*.{ts,tsx,css,mdx}!", "*.{ts,mts,js,mjs}"]
     },
     "apps/discord-bot": {
-      "entry": ["src/main.ts!"],
       "project": ["src/**/*.ts!", "test/**/*.ts"]
     },
     "apps/docs": {
@@ -63,7 +58,6 @@
       "vite": false
     },
     "apps/gateway": {
-      "entry": ["src/main.ts!"],
       "project": ["src/**/*.ts!", "test/**/*.ts"]
     },
     "apps/landing": {
@@ -74,7 +68,6 @@
       ]
     },
     "apps/search": {
-      "entry": ["src/main.ts!"],
       "project": ["src/**/*.ts!", "test/**/*.ts"]
     },
     "apps/traffic-splitter": {
@@ -163,5 +156,5 @@
     "husky",
     "tailwindcss"
   ],
-  "ignoreBinaries": ["check"]
+  "ignoreBinaries": ["jq"]
 }

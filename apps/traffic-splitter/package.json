@@ -20,6 +20,6 @@
     "@lootlog/typescript-config": "workspace:*",
     "typescript": "catalog:",
     "vitest": "catalog:",
-    "wrangler": "^4.150.0"
+    "wrangler": "^4.171.1"
   }
 }

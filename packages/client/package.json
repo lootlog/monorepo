@@ -34,23 +34,23 @@
     "@lootlog/domain": "workspace:*",
     "@lootlog/protocol": "workspace:*",
     "@lootlog/schema": "workspace:*",
-    "better-auth": "1.7.16"
+    "better-auth": "1.7.30"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.67.3",
+    "@effect/tsgo": "0.76.0",
     "@lootlog/typescript-config": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "@types/bun": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "effect": "catalog:",
-    "orval": "^8.42.0",
+    "orval": "^8.52.0",
     "react": "catalog:",
     "typescript": "catalog:"
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.104.1",
-    "react": "^19.3.0"
+    "react": "^19.3.1"
   },
   "peerDependenciesMeta": {
     "@tanstack/react-query": {

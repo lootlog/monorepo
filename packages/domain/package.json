@@ -82,7 +82,7 @@
     "es-toolkit": "catalog:"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.67.3",
+    "@effect/tsgo": "0.76.0",
     "@lootlog/typescript-config": "workspace:*",
     "@types/bun": "catalog:",
     "typescript": "catalog:"

@@ -390,26 +390,22 @@ export type ActivitiesControllerFindByGuildPathParameters = {
  guildId: string,
  }
 export type ActivitiesControllerFindByGuildParams = {
-type?: ActivitiesControllerFindByGuildTypeItem[];
-source?: ActivitiesControllerFindByGuildSourceItem[];
-userId?: string;
-playerName?: string;
-clanName?: string;
-world?: string;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
- */
-startDate?: string;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
- */
-endDate?: string;
-cursor?: string;
-/**
- * @minimum 1
- * @maximum 100
- */
-limit?: number;
+  type?: ActivitiesControllerFindByGuildTypeItem[];
+  source?: ActivitiesControllerFindByGuildSourceItem[];
+  userId?: string;
+  playerName?: string;
+  clanName?: string;
+  world?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  startDate?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  endDate?: string;
+  cursor?: string;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
 };
 
 export type ActivitiesControllerFindByGuildTypeItem = typeof ActivitiesControllerFindByGuildTypeItem[keyof typeof ActivitiesControllerFindByGuildTypeItem];
@@ -432,45 +428,39 @@ export type ActivitiesControllerSuggestActorNamesPathParameters = {
  guildId: string,
  }
 export type ActivitiesControllerSuggestActorNamesParams = {
-/**
- * @maxLength 50
- */
-search?: string;
-/**
- * @minimum 1
- * @maximum 50
- */
-limit?: number;
+  /** @maxLength 50 */
+  search?: string;
+  /**
+   * @minimum 1
+   * @maximum 50
+   */
+  limit?: number;
 };
 
 export type ActivitiesControllerSuggestWorldsPathParameters = {
  guildId: string,
  }
 export type ActivitiesControllerSuggestWorldsParams = {
-/**
- * @maxLength 50
- */
-search?: string;
-/**
- * @minimum 1
- * @maximum 50
- */
-limit?: number;
+  /** @maxLength 50 */
+  search?: string;
+  /**
+   * @minimum 1
+   * @maximum 50
+   */
+  limit?: number;
 };
 
 export type ActivitiesControllerSuggestClanNamesPathParameters = {
  guildId: string,
  }
 export type ActivitiesControllerSuggestClanNamesParams = {
-/**
- * @maxLength 50
- */
-search?: string;
-/**
- * @minimum 1
- * @maximum 50
- */
-limit?: number;
+  /** @maxLength 50 */
+  search?: string;
+  /**
+   * @minimum 1
+   * @maximum 50
+   */
+  limit?: number;
 };
 
 export type ActivitiesControllerGetMemberActivityStatsPathParameters = {
@@ -485,12 +475,10 @@ export type ActivitiesControllerDeleteActivityPathParameters = {
     id: string,
  }
 export type UsersActivityControllerGetOnlineParams = {
-from: string;
-to: string;
-/**
- * @minLength 1
- */
-world?: string;
+  from: string;
+  to: string;
+  /** @minLength 1 */
+  world?: string;
 };
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -568,6 +556,10 @@ export type HealthzControllerCheckQueryResult = NonNullable<Awaited<ReturnType<t
 export type HealthzControllerCheckQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
+/**
+ * Check that the Activity process and HTTP event loop respond without checking dependencies
+ * @summary Liveness check
+ */
 export function useHealthzControllerCheck<TData = Awaited<ReturnType<typeof healthzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerCheck>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -578,6 +570,10 @@ export function useHealthzControllerCheck<TData = Awaited<ReturnType<typeof heal
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Check that the Activity process and HTTP event loop respond without checking dependencies
+ * @summary Liveness check
+ */
 export function useHealthzControllerCheck<TData = Awaited<ReturnType<typeof healthzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerCheck>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -588,14 +584,18 @@ export function useHealthzControllerCheck<TData = Awaited<ReturnType<typeof heal
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Check that the Activity process and HTTP event loop respond without checking dependencies
+ * @summary Liveness check
+ */
 export function useHealthzControllerCheck<TData = Awaited<ReturnType<typeof healthzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Check that the Activity process and HTTP event loop respond without checking dependencies
  * @summary Liveness check
  */
-
 export function useHealthzControllerCheck<TData = Awaited<ReturnType<typeof healthzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
@@ -609,6 +609,7 @@ export function useHealthzControllerCheck<TData = Awaited<ReturnType<typeof heal
 }
 
 /**
+ * Check that the Activity process and HTTP event loop respond without checking dependencies
  * @summary Liveness check
  */
 export const prefetchHealthzControllerCheckQuery = async <TData = Awaited<ReturnType<typeof healthzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
@@ -636,6 +637,7 @@ export const invalidateHealthzControllerCheck = async (
 }
 
 /**
+ * Check that the Activity process and HTTP event loop respond without checking dependencies
  * @summary Liveness check
  */
 export const useSetHealthzControllerCheckQueryData = () => {
@@ -646,6 +648,7 @@ export const useSetHealthzControllerCheckQueryData = () => {
 }
 
 /**
+ * Check that the Activity process and HTTP event loop respond without checking dependencies
  * @summary Liveness check
  */
 export const useGetHealthzControllerCheckQueryData = () => {
@@ -712,6 +715,10 @@ export type ReadyzControllerCheckQueryResult = NonNullable<Awaited<ReturnType<ty
 export type ReadyzControllerCheckQueryError = ErrorType<RequestValidationError | HttpErrorResponse | ReadyzControllerCheck503>
 
 
+/**
+ * Check the Activity service's direct PostgreSQL dependency with a three-second timeout; no other service health endpoints are called
+ * @summary Readiness check
+ */
 export function useReadyzControllerCheck<TData = Awaited<ReturnType<typeof readyzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReadyzControllerCheck503>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof readyzControllerCheck>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -722,6 +729,10 @@ export function useReadyzControllerCheck<TData = Awaited<ReturnType<typeof ready
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Check the Activity service's direct PostgreSQL dependency with a three-second timeout; no other service health endpoints are called
+ * @summary Readiness check
+ */
 export function useReadyzControllerCheck<TData = Awaited<ReturnType<typeof readyzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReadyzControllerCheck503>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readyzControllerCheck>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -732,14 +743,18 @@ export function useReadyzControllerCheck<TData = Awaited<ReturnType<typeof ready
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Check the Activity service's direct PostgreSQL dependency with a three-second timeout; no other service health endpoints are called
+ * @summary Readiness check
+ */
 export function useReadyzControllerCheck<TData = Awaited<ReturnType<typeof readyzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReadyzControllerCheck503>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readyzControllerCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Check the Activity service's direct PostgreSQL dependency with a three-second timeout; no other service health endpoints are called
  * @summary Readiness check
  */
-
 export function useReadyzControllerCheck<TData = Awaited<ReturnType<typeof readyzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReadyzControllerCheck503>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readyzControllerCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
@@ -753,6 +768,7 @@ export function useReadyzControllerCheck<TData = Awaited<ReturnType<typeof ready
 }
 
 /**
+ * Check the Activity service's direct PostgreSQL dependency with a three-second timeout; no other service health endpoints are called
  * @summary Readiness check
  */
 export const prefetchReadyzControllerCheckQuery = async <TData = Awaited<ReturnType<typeof readyzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReadyzControllerCheck503>>(
@@ -780,6 +796,7 @@ export const invalidateReadyzControllerCheck = async (
 }
 
 /**
+ * Check the Activity service's direct PostgreSQL dependency with a three-second timeout; no other service health endpoints are called
  * @summary Readiness check
  */
 export const useSetReadyzControllerCheckQueryData = () => {
@@ -790,6 +807,7 @@ export const useSetReadyzControllerCheckQueryData = () => {
 }
 
 /**
+ * Check the Activity service's direct PostgreSQL dependency with a three-second timeout; no other service health endpoints are called
  * @summary Readiness check
  */
 export const useGetReadyzControllerCheckQueryData = () => {
@@ -874,6 +892,7 @@ export type ActivitiesControllerFindByGuildQueryResult = NonNullable<Awaited<Ret
 export type ActivitiesControllerFindByGuildQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
+/** @summary List a guild's activities */
 export function useActivitiesControllerFindByGuild<TData = Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: ActivitiesControllerFindByGuildPathParameters,
     params: undefined |  ActivitiesControllerFindByGuildParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError, TData>> & Pick<
@@ -885,6 +904,7 @@ export function useActivitiesControllerFindByGuild<TData = Awaited<ReturnType<ty
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List a guild's activities */
 export function useActivitiesControllerFindByGuild<TData = Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: ActivitiesControllerFindByGuildPathParameters,
     params?: ActivitiesControllerFindByGuildParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError, TData>> & Pick<
@@ -896,15 +916,13 @@ export function useActivitiesControllerFindByGuild<TData = Awaited<ReturnType<ty
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List a guild's activities */
 export function useActivitiesControllerFindByGuild<TData = Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: ActivitiesControllerFindByGuildPathParameters,
     params?: ActivitiesControllerFindByGuildParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary List a guild's activities
- */
-
+/** @summary List a guild's activities */
 export function useActivitiesControllerFindByGuild<TData = Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  { guildId }: ActivitiesControllerFindByGuildPathParameters,
     params?: ActivitiesControllerFindByGuildParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
@@ -918,9 +936,7 @@ export function useActivitiesControllerFindByGuild<TData = Awaited<ReturnType<ty
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-/**
- * @summary List a guild's activities
- */
+/** @summary List a guild's activities */
 export const prefetchActivitiesControllerFindByGuildQuery = async <TData = Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  queryClient: QueryClient, { guildId }: ActivitiesControllerFindByGuildPathParameters,
     params?: ActivitiesControllerFindByGuildParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
@@ -947,9 +963,7 @@ export const invalidateActivitiesControllerFindByGuild = async (
   return queryClient;
 }
 
-/**
- * @summary List a guild's activities
- */
+/** @summary List a guild's activities */
 export const useSetActivitiesControllerFindByGuildQueryData = () => {
   const queryClient = useQueryClient();
   return ({ guildId }: ActivitiesControllerFindByGuildPathParameters,
@@ -958,9 +972,7 @@ export const useSetActivitiesControllerFindByGuildQueryData = () => {
   };
 }
 
-/**
- * @summary List a guild's activities
- */
+/** @summary List a guild's activities */
 export const useGetActivitiesControllerFindByGuildQueryData = () => {
   const queryClient = useQueryClient();
   return ({ guildId }: ActivitiesControllerFindByGuildPathParameters,
@@ -1036,6 +1048,7 @@ export type ActivitiesControllerSuggestActorNamesQueryResult = NonNullable<Await
 export type ActivitiesControllerSuggestActorNamesQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
+/** @summary Get actor name suggestions for a guild */
 export function useActivitiesControllerSuggestActorNames<TData = Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: ActivitiesControllerSuggestActorNamesPathParameters,
     params: undefined |  ActivitiesControllerSuggestActorNamesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError, TData>> & Pick<
@@ -1047,6 +1060,7 @@ export function useActivitiesControllerSuggestActorNames<TData = Awaited<ReturnT
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get actor name suggestions for a guild */
 export function useActivitiesControllerSuggestActorNames<TData = Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: ActivitiesControllerSuggestActorNamesPathParameters,
     params?: ActivitiesControllerSuggestActorNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError, TData>> & Pick<
@@ -1058,15 +1072,13 @@ export function useActivitiesControllerSuggestActorNames<TData = Awaited<ReturnT
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get actor name suggestions for a guild */
 export function useActivitiesControllerSuggestActorNames<TData = Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: ActivitiesControllerSuggestActorNamesPathParameters,
     params?: ActivitiesControllerSuggestActorNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get actor name suggestions for a guild
- */
-
+/** @summary Get actor name suggestions for a guild */
 export function useActivitiesControllerSuggestActorNames<TData = Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  { guildId }: ActivitiesControllerSuggestActorNamesPathParameters,
     params?: ActivitiesControllerSuggestActorNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
@@ -1080,9 +1092,7 @@ export function useActivitiesControllerSuggestActorNames<TData = Awaited<ReturnT
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-/**
- * @summary Get actor name suggestions for a guild
- */
+/** @summary Get actor name suggestions for a guild */
 export const prefetchActivitiesControllerSuggestActorNamesQuery = async <TData = Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  queryClient: QueryClient, { guildId }: ActivitiesControllerSuggestActorNamesPathParameters,
     params?: ActivitiesControllerSuggestActorNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
@@ -1109,9 +1119,7 @@ export const invalidateActivitiesControllerSuggestActorNames = async (
   return queryClient;
 }
 
-/**
- * @summary Get actor name suggestions for a guild
- */
+/** @summary Get actor name suggestions for a guild */
 export const useSetActivitiesControllerSuggestActorNamesQueryData = () => {
   const queryClient = useQueryClient();
   return ({ guildId }: ActivitiesControllerSuggestActorNamesPathParameters,
@@ -1120,9 +1128,7 @@ export const useSetActivitiesControllerSuggestActorNamesQueryData = () => {
   };
 }
 
-/**
- * @summary Get actor name suggestions for a guild
- */
+/** @summary Get actor name suggestions for a guild */
 export const useGetActivitiesControllerSuggestActorNamesQueryData = () => {
   const queryClient = useQueryClient();
   return ({ guildId }: ActivitiesControllerSuggestActorNamesPathParameters,
@@ -1198,6 +1204,7 @@ export type ActivitiesControllerSuggestWorldsQueryResult = NonNullable<Awaited<R
 export type ActivitiesControllerSuggestWorldsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
+/** @summary Get world suggestions for a guild */
 export function useActivitiesControllerSuggestWorlds<TData = Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: ActivitiesControllerSuggestWorldsPathParameters,
     params: undefined |  ActivitiesControllerSuggestWorldsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError, TData>> & Pick<
@@ -1209,6 +1216,7 @@ export function useActivitiesControllerSuggestWorlds<TData = Awaited<ReturnType<
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get world suggestions for a guild */
 export function useActivitiesControllerSuggestWorlds<TData = Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: ActivitiesControllerSuggestWorldsPathParameters,
     params?: ActivitiesControllerSuggestWorldsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError, TData>> & Pick<
@@ -1220,15 +1228,13 @@ export function useActivitiesControllerSuggestWorlds<TData = Awaited<ReturnType<
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get world suggestions for a guild */
 export function useActivitiesControllerSuggestWorlds<TData = Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: ActivitiesControllerSuggestWorldsPathParameters,
     params?: ActivitiesControllerSuggestWorldsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get world suggestions for a guild
- */
-
+/** @summary Get world suggestions for a guild */
 export function useActivitiesControllerSuggestWorlds<TData = Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  { guildId }: ActivitiesControllerSuggestWorldsPathParameters,
     params?: ActivitiesControllerSuggestWorldsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
@@ -1242,9 +1248,7 @@ export function useActivitiesControllerSuggestWorlds<TData = Awaited<ReturnType<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-/**
- * @summary Get world suggestions for a guild
- */
+/** @summary Get world suggestions for a guild */
 export const prefetchActivitiesControllerSuggestWorldsQuery = async <TData = Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  queryClient: QueryClient, { guildId }: ActivitiesControllerSuggestWorldsPathParameters,
     params?: ActivitiesControllerSuggestWorldsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
@@ -1271,9 +1275,7 @@ export const invalidateActivitiesControllerSuggestWorlds = async (
   return queryClient;
 }
 
-/**
- * @summary Get world suggestions for a guild
- */
+/** @summary Get world suggestions for a guild */
 export const useSetActivitiesControllerSuggestWorldsQueryData = () => {
   const queryClient = useQueryClient();
   return ({ guildId }: ActivitiesControllerSuggestWorldsPathParameters,
@@ -1282,9 +1284,7 @@ export const useSetActivitiesControllerSuggestWorldsQueryData = () => {
   };
 }
 
-/**
- * @summary Get world suggestions for a guild
- */
+/** @summary Get world suggestions for a guild */
 export const useGetActivitiesControllerSuggestWorldsQueryData = () => {
   const queryClient = useQueryClient();
   return ({ guildId }: ActivitiesControllerSuggestWorldsPathParameters,
@@ -1360,6 +1360,7 @@ export type ActivitiesControllerSuggestClanNamesQueryResult = NonNullable<Awaite
 export type ActivitiesControllerSuggestClanNamesQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
+/** @summary Get clan name suggestions for a guild */
 export function useActivitiesControllerSuggestClanNames<TData = Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: ActivitiesControllerSuggestClanNamesPathParameters,
     params: undefined |  ActivitiesControllerSuggestClanNamesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError, TData>> & Pick<
@@ -1371,6 +1372,7 @@ export function useActivitiesControllerSuggestClanNames<TData = Awaited<ReturnTy
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get clan name suggestions for a guild */
 export function useActivitiesControllerSuggestClanNames<TData = Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: ActivitiesControllerSuggestClanNamesPathParameters,
     params?: ActivitiesControllerSuggestClanNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError, TData>> & Pick<
@@ -1382,15 +1384,13 @@ export function useActivitiesControllerSuggestClanNames<TData = Awaited<ReturnTy
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get clan name suggestions for a guild */
 export function useActivitiesControllerSuggestClanNames<TData = Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: ActivitiesControllerSuggestClanNamesPathParameters,
     params?: ActivitiesControllerSuggestClanNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get clan name suggestions for a guild
- */
-
+/** @summary Get clan name suggestions for a guild */
 export function useActivitiesControllerSuggestClanNames<TData = Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  { guildId }: ActivitiesControllerSuggestClanNamesPathParameters,
     params?: ActivitiesControllerSuggestClanNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
@@ -1404,9 +1404,7 @@ export function useActivitiesControllerSuggestClanNames<TData = Awaited<ReturnTy
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-/**
- * @summary Get clan name suggestions for a guild
- */
+/** @summary Get clan name suggestions for a guild */
 export const prefetchActivitiesControllerSuggestClanNamesQuery = async <TData = Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  queryClient: QueryClient, { guildId }: ActivitiesControllerSuggestClanNamesPathParameters,
     params?: ActivitiesControllerSuggestClanNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
@@ -1433,9 +1431,7 @@ export const invalidateActivitiesControllerSuggestClanNames = async (
   return queryClient;
 }
 
-/**
- * @summary Get clan name suggestions for a guild
- */
+/** @summary Get clan name suggestions for a guild */
 export const useSetActivitiesControllerSuggestClanNamesQueryData = () => {
   const queryClient = useQueryClient();
   return ({ guildId }: ActivitiesControllerSuggestClanNamesPathParameters,
@@ -1444,9 +1440,7 @@ export const useSetActivitiesControllerSuggestClanNamesQueryData = () => {
   };
 }
 
-/**
- * @summary Get clan name suggestions for a guild
- */
+/** @summary Get clan name suggestions for a guild */
 export const useGetActivitiesControllerSuggestClanNamesQueryData = () => {
   const queryClient = useQueryClient();
   return ({ guildId }: ActivitiesControllerSuggestClanNamesPathParameters,
@@ -1511,6 +1505,7 @@ export type ActivitiesControllerGetMemberActivityStatsQueryResult = NonNullable<
 export type ActivitiesControllerGetMemberActivityStatsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
+/** @summary Get activity stats for guild members by source */
 export function useActivitiesControllerGetMemberActivityStats<TData = Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: ActivitiesControllerGetMemberActivityStatsPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1521,6 +1516,7 @@ export function useActivitiesControllerGetMemberActivityStats<TData = Awaited<Re
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get activity stats for guild members by source */
 export function useActivitiesControllerGetMemberActivityStats<TData = Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: ActivitiesControllerGetMemberActivityStatsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1531,14 +1527,12 @@ export function useActivitiesControllerGetMemberActivityStats<TData = Awaited<Re
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get activity stats for guild members by source */
 export function useActivitiesControllerGetMemberActivityStats<TData = Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: ActivitiesControllerGetMemberActivityStatsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get activity stats for guild members by source
- */
-
+/** @summary Get activity stats for guild members by source */
 export function useActivitiesControllerGetMemberActivityStats<TData = Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  { guildId }: ActivitiesControllerGetMemberActivityStatsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
@@ -1551,9 +1545,7 @@ export function useActivitiesControllerGetMemberActivityStats<TData = Awaited<Re
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-/**
- * @summary Get activity stats for guild members by source
- */
+/** @summary Get activity stats for guild members by source */
 export const prefetchActivitiesControllerGetMemberActivityStatsQuery = async <TData = Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  queryClient: QueryClient, { guildId }: ActivitiesControllerGetMemberActivityStatsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 
@@ -1578,9 +1570,7 @@ export const invalidateActivitiesControllerGetMemberActivityStats = async (
   return queryClient;
 }
 
-/**
- * @summary Get activity stats for guild members by source
- */
+/** @summary Get activity stats for guild members by source */
 export const useSetActivitiesControllerGetMemberActivityStatsQueryData = () => {
   const queryClient = useQueryClient();
   return ({ guildId }: ActivitiesControllerGetMemberActivityStatsPathParameters,updater: Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>> | undefined | ((old: Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>> | undefined) => Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>> | undefined), $exactMatch: boolean = true) => {
@@ -1588,9 +1578,7 @@ export const useSetActivitiesControllerGetMemberActivityStatsQueryData = () => {
   };
 }
 
-/**
- * @summary Get activity stats for guild members by source
- */
+/** @summary Get activity stats for guild members by source */
 export const useGetActivitiesControllerGetMemberActivityStatsQueryData = () => {
   const queryClient = useQueryClient();
   return ({ guildId }: ActivitiesControllerGetMemberActivityStatsPathParameters,) =>
@@ -1654,6 +1642,7 @@ export type ActivitiesControllerFindOneQueryResult = NonNullable<Awaited<ReturnT
 export type ActivitiesControllerFindOneQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
+/** @summary Get an activity */
 export function useActivitiesControllerFindOne<TData = Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: ActivitiesControllerFindOnePathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1664,6 +1653,7 @@ export function useActivitiesControllerFindOne<TData = Awaited<ReturnType<typeof
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get an activity */
 export function useActivitiesControllerFindOne<TData = Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: ActivitiesControllerFindOnePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1674,14 +1664,12 @@ export function useActivitiesControllerFindOne<TData = Awaited<ReturnType<typeof
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get an activity */
 export function useActivitiesControllerFindOne<TData = Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: ActivitiesControllerFindOnePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get an activity
- */
-
+/** @summary Get an activity */
 export function useActivitiesControllerFindOne<TData = Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  { guildId, id }: ActivitiesControllerFindOnePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
@@ -1694,9 +1682,7 @@ export function useActivitiesControllerFindOne<TData = Awaited<ReturnType<typeof
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-/**
- * @summary Get an activity
- */
+/** @summary Get an activity */
 export const prefetchActivitiesControllerFindOneQuery = async <TData = Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  queryClient: QueryClient, { guildId, id }: ActivitiesControllerFindOnePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 
@@ -1721,9 +1707,7 @@ export const invalidateActivitiesControllerFindOne = async (
   return queryClient;
 }
 
-/**
- * @summary Get an activity
- */
+/** @summary Get an activity */
 export const useSetActivitiesControllerFindOneQueryData = () => {
   const queryClient = useQueryClient();
   return ({ guildId, id }: ActivitiesControllerFindOnePathParameters,updater: Awaited<ReturnType<typeof activitiesControllerFindOne>> | undefined | ((old: Awaited<ReturnType<typeof activitiesControllerFindOne>> | undefined) => Awaited<ReturnType<typeof activitiesControllerFindOne>> | undefined), $exactMatch: boolean = true) => {
@@ -1731,9 +1715,7 @@ export const useSetActivitiesControllerFindOneQueryData = () => {
   };
 }
 
-/**
- * @summary Get an activity
- */
+/** @summary Get an activity */
 export const useGetActivitiesControllerFindOneQueryData = () => {
   const queryClient = useQueryClient();
   return ({ guildId, id }: ActivitiesControllerFindOnePathParameters,) =>
@@ -1802,9 +1784,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ActivitiesControllerDeleteActivityMutationError = ErrorType<RequestValidationError | HttpErrorResponse>
     export type ActivitiesControllerDeleteActivityMutationVariables = {pathParams: ActivitiesControllerDeleteActivityPathParameters}
 
-    /**
- * @summary Delete an activity
- */
+    /** @summary Delete an activity */
 export const useActivitiesControllerDeleteActivity = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activitiesControllerDeleteActivity>>, TError,ActivitiesControllerDeleteActivityMutationVariables, TContext>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1879,6 +1859,10 @@ export type UsersActivityControllerGetOnlineQueryResult = NonNullable<Awaited<Re
 export type UsersActivityControllerGetOnlineQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
+/**
+ * An inclusive range of at most 365 Warsaw calendar dates. Only the latest 365 days of confirmed online intervals are retained.
+ * @summary Get the signed-in user's confirmed game online time by Warsaw calendar day
+ */
 export function useUsersActivityControllerGetOnline<TData = Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: UsersActivityControllerGetOnlineParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1889,6 +1873,10 @@ export function useUsersActivityControllerGetOnline<TData = Awaited<ReturnType<t
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * An inclusive range of at most 365 Warsaw calendar dates. Only the latest 365 days of confirmed online intervals are retained.
+ * @summary Get the signed-in user's confirmed game online time by Warsaw calendar day
+ */
 export function useUsersActivityControllerGetOnline<TData = Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: UsersActivityControllerGetOnlineParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1899,14 +1887,18 @@ export function useUsersActivityControllerGetOnline<TData = Awaited<ReturnType<t
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * An inclusive range of at most 365 Warsaw calendar dates. Only the latest 365 days of confirmed online intervals are retained.
+ * @summary Get the signed-in user's confirmed game online time by Warsaw calendar day
+ */
 export function useUsersActivityControllerGetOnline<TData = Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: UsersActivityControllerGetOnlineParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * An inclusive range of at most 365 Warsaw calendar dates. Only the latest 365 days of confirmed online intervals are retained.
  * @summary Get the signed-in user's confirmed game online time by Warsaw calendar day
  */
-
 export function useUsersActivityControllerGetOnline<TData = Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: UsersActivityControllerGetOnlineParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
@@ -1920,6 +1912,7 @@ export function useUsersActivityControllerGetOnline<TData = Awaited<ReturnType<t
 }
 
 /**
+ * An inclusive range of at most 365 Warsaw calendar dates. Only the latest 365 days of confirmed online intervals are retained.
  * @summary Get the signed-in user's confirmed game online time by Warsaw calendar day
  */
 export const prefetchUsersActivityControllerGetOnlineQuery = async <TData = Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
@@ -1947,6 +1940,7 @@ export const invalidateUsersActivityControllerGetOnline = async (
 }
 
 /**
+ * An inclusive range of at most 365 Warsaw calendar dates. Only the latest 365 days of confirmed online intervals are retained.
  * @summary Get the signed-in user's confirmed game online time by Warsaw calendar day
  */
 export const useSetUsersActivityControllerGetOnlineQueryData = () => {
@@ -1957,6 +1951,7 @@ export const useSetUsersActivityControllerGetOnlineQueryData = () => {
 }
 
 /**
+ * An inclusive range of at most 365 Warsaw calendar dates. Only the latest 365 days of confirmed online intervals are retained.
  * @summary Get the signed-in user's confirmed game online time by Warsaw calendar day
  */
 export const useGetUsersActivityControllerGetOnlineQueryData = () => {

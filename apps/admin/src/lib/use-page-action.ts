@@ -46,8 +46,8 @@ export function usePageAction<
     }
   };
 
-  const attempt = async (action: Action): Promise<boolean> => {
-    if (inFlight.current) return false;
+  const attempt = (action: Action): Promise<boolean> => {
+    if (inFlight.current) return Promise.resolve(false);
 
     inFlight.current = true;
     setPending(action);

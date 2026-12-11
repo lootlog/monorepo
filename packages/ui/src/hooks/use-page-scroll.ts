@@ -77,6 +77,7 @@ type ScrollerBoundOption =
   | "observeElementOffset"
   | "scrollToFn"
   | "scrollMargin"
+  | "initialOffset"
   | "onChange"
   | "measureElement";
 

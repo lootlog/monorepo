@@ -71,9 +71,9 @@ export interface PlayerHitDtoOutput {
 }
 
 export type PlayersControllerGetPlayersParams = {
-limit?: number;
-search?: string | string[];
-world?: string;
+  limit?: number;
+  search?: string | string[];
+  world?: string;
 };
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -150,6 +150,7 @@ export type HealthzControllerHealthCheckQueryResult = NonNullable<Awaited<Return
 export type HealthzControllerHealthCheckQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
+/** @summary Health check */
 export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -160,6 +161,7 @@ export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeo
       >, request?: SecondParameter<typeof searchFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Health check */
 export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -170,14 +172,12 @@ export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeo
       >, request?: SecondParameter<typeof searchFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Health check */
 export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Health check
- */
-
+/** @summary Health check */
 export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
  , queryClient?: QueryClient
@@ -190,9 +190,7 @@ export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeo
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-/**
- * @summary Health check
- */
+/** @summary Health check */
 export const prefetchHealthzControllerHealthCheckQuery = async <TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
 
@@ -217,9 +215,7 @@ export const invalidateHealthzControllerHealthCheck = async (
   return queryClient;
 }
 
-/**
- * @summary Health check
- */
+/** @summary Health check */
 export const useSetHealthzControllerHealthCheckQueryData = () => {
   const queryClient = useQueryClient();
   return (updater: Awaited<ReturnType<typeof healthzControllerHealthCheck>> | undefined | ((old: Awaited<ReturnType<typeof healthzControllerHealthCheck>> | undefined) => Awaited<ReturnType<typeof healthzControllerHealthCheck>> | undefined), $exactMatch: boolean = true) => {
@@ -227,9 +223,7 @@ export const useSetHealthzControllerHealthCheckQueryData = () => {
   };
 }
 
-/**
- * @summary Health check
- */
+/** @summary Health check */
 export const useGetHealthzControllerHealthCheckQueryData = () => {
   const queryClient = useQueryClient();
   return () =>
@@ -308,6 +302,7 @@ export type PlayersControllerGetPlayersQueryResult = NonNullable<Awaited<ReturnT
 export type PlayersControllerGetPlayersQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
+/** @summary Search players by name */
 export function usePlayersControllerGetPlayers<TData = Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: undefined |  PlayersControllerGetPlayersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -318,6 +313,7 @@ export function usePlayersControllerGetPlayers<TData = Awaited<ReturnType<typeof
       >, request?: SecondParameter<typeof searchFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Search players by name */
 export function usePlayersControllerGetPlayers<TData = Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: PlayersControllerGetPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -328,14 +324,12 @@ export function usePlayersControllerGetPlayers<TData = Awaited<ReturnType<typeof
       >, request?: SecondParameter<typeof searchFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Search players by name */
 export function usePlayersControllerGetPlayers<TData = Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: PlayersControllerGetPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Search players by name
- */
-
+/** @summary Search players by name */
 export function usePlayersControllerGetPlayers<TData = Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: PlayersControllerGetPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
  , queryClient?: QueryClient
@@ -348,9 +342,7 @@ export function usePlayersControllerGetPlayers<TData = Awaited<ReturnType<typeof
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-/**
- * @summary Search players by name
- */
+/** @summary Search players by name */
 export const prefetchPlayersControllerGetPlayersQuery = async <TData = Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  queryClient: QueryClient, params?: PlayersControllerGetPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
 
@@ -375,9 +367,7 @@ export const invalidatePlayersControllerGetPlayers = async (
   return queryClient;
 }
 
-/**
- * @summary Search players by name
- */
+/** @summary Search players by name */
 export const useSetPlayersControllerGetPlayersQueryData = () => {
   const queryClient = useQueryClient();
   return (params: PlayersControllerGetPlayersParams | undefined,updater: Awaited<ReturnType<typeof playersControllerGetPlayers>> | undefined | ((old: Awaited<ReturnType<typeof playersControllerGetPlayers>> | undefined) => Awaited<ReturnType<typeof playersControllerGetPlayers>> | undefined), $exactMatch: boolean = true) => {
@@ -385,9 +375,7 @@ export const useSetPlayersControllerGetPlayersQueryData = () => {
   };
 }
 
-/**
- * @summary Search players by name
- */
+/** @summary Search players by name */
 export const useGetPlayersControllerGetPlayersQueryData = () => {
   const queryClient = useQueryClient();
   return (params?: PlayersControllerGetPlayersParams,) =>
