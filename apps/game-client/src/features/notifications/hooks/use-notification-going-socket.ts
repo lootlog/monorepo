@@ -12,9 +12,24 @@ import {
   selectNotificationGoing,
   useNotificationGoingStore,
 } from "@/store/notification-going.store";
-import { getNpcWorldKey } from "@/store/notifications.store";
+import {
+  getNpcWorldKey,
+  useNotificationsStore,
+} from "@/store/notifications.store";
+import type { TimerUpdated } from "@lootlog/protocol/realtime/organization-events";
 
 const isGoingUpdate = Schema.is(NotificationGoingUpdateSchema);
+
+const markKilledNpc = (timer: TimerUpdated) => {
+  if (timer.wasReset || timer.deletedAt !== null) return;
+
+  useNotificationsStore.getState().markNpcKilled({
+    guildId: timer.guildId,
+    world: timer.world,
+    npcId: timer.npcId,
+    killedAtMs: Date.parse(timer.updatedAt),
+  });
+};
 
 export const useNotificationGoingSocket = () => {
   const { socket, connected, joined } = useSocket();
@@ -74,9 +89,11 @@ export const useNotificationGoingSocket = () => {
     const onUpdate = (update: NotificationGoingUpdate) => handleUpdate(update);
 
     socket.on("notification.going", onUpdate);
+    socket.on("timer.created", markKilledNpc);
 
     return () => {
       socket.off("notification.going", onUpdate);
+      socket.off("timer.created", markKilledNpc);
     };
   }, [connected, joined, socket]);
 };
