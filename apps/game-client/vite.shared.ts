@@ -1,122 +1,11 @@
-import { loadEnv, type Plugin, type UserConfig } from "vite";
+import { loadEnv, type UserConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import gameClientPackage from "./package.json" with { type: "json" };
 
-const BROWSER_TARGETS = ["chrome111", "edge111", "firefox128", "safari16.4"];
-
-const COLOR_MIX_SUPPORTS = "@supports (color:color-mix(in lab, red, red)){";
-
-const SINGLE_RULE = /^([^{};]+)\{([^{}]*)\}$/;
-
-const PRECEDING_RULE = /([^{};]+)\{([^{}]*)\}$/;
-
-const splitSelectorList = (list: string) => {
-  const selectors: string[] = [];
-  let depth = 0;
-  let start = 0;
-
-  for (let index = 0; index < list.length; index++) {
-    const char = list[index];
-
-    if (char === "\\") index++;
-    else if (char === "(") depth++;
-    else if (char === ")") depth--;
-    else if (char === "," && depth === 0) {
-      selectors.push(list.slice(start, index));
-      start = index + 1;
-    }
-  }
-
-  return [...selectors, list.slice(start)];
-};
-
-const parseDeclarations = (body: string) =>
-  body
-    .split(";")
-    .filter(Boolean)
-    .map((declaration) => {
-      const colon = declaration.indexOf(":");
-
-      return {
-        property: declaration.slice(0, colon),
-        important: declaration.endsWith("!important"),
-      };
-    });
-
-const stripColorMixFallbacks = (css: string): string => {
-  let head = "";
-  let cursor = 0;
-
-  for (
-    let start = css.indexOf(COLOR_MIX_SUPPORTS);
-    start !== -1;
-    start = css.indexOf(COLOR_MIX_SUPPORTS, cursor)
-  ) {
-    const bodyStart = start + COLOR_MIX_SUPPORTS.length;
-    const bodyEnd = css.indexOf("}", bodyStart) + 1;
-
-    if (bodyEnd === 0) break;
-
-    const inner = SINGLE_RULE.exec(css.slice(bodyStart, bodyEnd));
-
-    head += css.slice(cursor, start);
-    cursor = bodyEnd + 1;
-
-    if (!inner || css[bodyEnd] !== "}") {
-      head += css.slice(start, cursor);
-      continue;
-    }
-
-    const [, selector = "", body = ""] = inner;
-    const preceding = PRECEDING_RULE.exec(head);
-    const [, precedingSelector = "", precedingBody = ""] = preceding ?? [];
-
-    if (preceding && !/["']|url\(/.test(precedingBody + body)) {
-      const selectors = splitSelectorList(precedingSelector);
-
-      const redeclared = new Map(
-        parseDeclarations(body).map(({ property, important }) => [
-          property,
-          important,
-        ]),
-      );
-
-      const overridden = parseDeclarations(precedingBody).every(
-        ({ property, important }) =>
-          redeclared.has(property) && (redeclared.get(property) || !important),
-      );
-
-      if (overridden && selectors.includes(selector)) {
-        const remaining = selectors.filter((item) => item !== selector);
-
-        head =
-          head.slice(0, preceding.index) +
-          (remaining.length > 0
-            ? `${remaining.join(",")}{${precedingBody}}`
-            : "");
-      }
-    }
-
-    head += `${selector}{${body}}`;
-  }
-
-  return head + css.slice(cursor);
-};
-
-const stripColorMixFallbacksPlugin = (): Plugin => ({
-  name: "lootlog:strip-color-mix-fallbacks",
-  apply: "build",
-  transform: {
-    filter: { id: /\.css(?:\?|$)/ },
-    handler: (code) =>
-      code.includes(COLOR_MIX_SUPPORTS)
-        ? { code: stripColorMixFallbacks(code), map: null }
-        : undefined,
-  },
-});
+const BROWSER_TARGETS = ["chrome109", "edge109", "firefox128", "safari16.4"];
 
 const checkedOutCommitSha = () => {
   try {
@@ -184,10 +73,6 @@ export function gameClientViteConfig(mode: string): UserConfig {
       target: BROWSER_TARGETS,
       cssTarget: BROWSER_TARGETS,
     },
-    plugins: [
-      react({ compiler: true }),
-      tailwindcss(),
-      stripColorMixFallbacksPlugin(),
-    ],
+    plugins: [react({ compiler: true }), tailwindcss()],
   };
 }

@@ -1,3 +1,4 @@
+import "@/polyfills";
 import "@/boot-start";
 import React from "react";
 import ReactDOM from "react-dom/client";

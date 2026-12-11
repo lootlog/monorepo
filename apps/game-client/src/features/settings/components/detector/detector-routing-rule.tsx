@@ -69,7 +69,7 @@ export const DetectorRoutingRule: FC<DetectorRoutingRuleProps> = ({
   return (
     <article
       aria-label={label}
-      className="ll:flex ll:flex-col ll:overflow-hidden ll:rounded-sm ll:bg-black/25 ll:shadow-[inset_0_0_0_1px_var(--color-border)] ll:transition-shadow ll:duration-200 ll:focus-within:shadow-[inset_0_0_0_1px_var(--color-ring)]"
+      className="ll:flex ll:flex-col ll:overflow-hidden ll:rounded-sm ll:bg-black/25 ll:inset-ring ll:inset-ring-border ll:transition-shadow ll:duration-200 ll:focus-within:inset-ring-ring"
     >
       <header className="ll:flex ll:min-h-8 ll:items-center ll:gap-2 ll:bg-white/[0.03] ll:ps-2 ll:pe-1 ll:py-1">
         <span
@@ -85,7 +85,7 @@ export const DetectorRoutingRule: FC<DetectorRoutingRuleProps> = ({
             placeholder={t("settings.detector.routing.ruleNamePlaceholder", {
               index,
             })}
-            className="ll:w-full ll:px-1 ll:text-[13px] ll:font-semibold ll:focus-visible:shadow-[inset_0_0_0_1px_var(--color-ring)]"
+            className="ll:w-full ll:px-1 ll:text-[13px] ll:font-semibold ll:focus-visible:inset-ring ll:focus-visible:inset-ring-ring"
             value={name}
             onCommit={onNameCommit}
           />
