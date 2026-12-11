@@ -2,8 +2,8 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "51481e96-ced0-416a-87f0-95ed3fd1a9be",
-  "prevIds": ["d0042cc8-3383-4f2f-9ca7-97ad289abc3a"],
+  "id": "832f0fa1-d64d-4867-9fc7-d6a6a440182c",
+  "prevIds": ["e8fe9721-50e1-47b0-b188-2bf6f3123c5b"],
   "footprints": [
     {
       "statementType": "create_table",
