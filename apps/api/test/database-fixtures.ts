@@ -1,6 +1,11 @@
 import { PgliteClient } from "@effect/sql-pglite";
 import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
-import { makeWithDefaults } from "drizzle-orm/effect-pglite";
+import { refineCodecs } from "drizzle-orm/codecs";
+import {
+  effectPgliteCodecs,
+  makeWithDefaults,
+} from "drizzle-orm/effect-pglite";
+import { textToDateWithTz } from "drizzle-orm/pg-core";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import { Effect, ManagedRuntime } from "effect";
 import { fileURLToPath } from "node:url";
@@ -8,6 +13,13 @@ import {
   ApiDatabase,
   type ApiDatabaseValue,
 } from "../src/database/drizzle/database.js";
+
+const timestampOid = 1114;
+
+const pgliteCodecs = refineCodecs(effectPgliteCodecs, {
+  timestamp: { normalize: undefined },
+  enum: { normalizeArray: undefined },
+});
 
 let migratedDatabase: Promise<Blob> | undefined;
 
@@ -39,11 +51,17 @@ export const createDatabaseBoundary = async () => {
   const loadDataDir = await (migratedDatabase ??= createMigratedDatabase());
 
   const runtime = ManagedRuntime.make(
-    PgliteClient.layer({ extensions: { pg_trgm }, loadDataDir }),
+    PgliteClient.layer({
+      extensions: { pg_trgm },
+      loadDataDir,
+      parsers: { [timestampOid]: textToDateWithTz },
+    }),
   );
 
   try {
-    const pgliteDatabase = await runtime.runPromise(makeWithDefaults());
+    const pgliteDatabase = await runtime.runPromise(
+      makeWithDefaults({ codecs: pgliteCodecs }),
+    );
 
     const database: ApiDatabaseValue & Pick<typeof pgliteDatabase, "$client"> =
       // SAFETY: PGlite stands in for @effect/sql-pg. Their raw `execute`

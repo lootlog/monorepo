@@ -20,12 +20,12 @@
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "^1.170.1",
-    "framer-motion": "^14.14.0",
-    "i18next": "^26.7.2",
+    "framer-motion": "^15.0.1",
+    "i18next": "^27.2.11",
     "lucide-react": "^1.89.0",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-i18next": "^17.1.13"
+    "react-i18next": "^18.0.3"
   },
   "devDependencies": {
     "@lootlog/typescript-config": "workspace:*",

@@ -1,4 +1,4 @@
-import { makePostgresLayer } from "@lootlog/database";
+import { makePostgresLayer, postgresCodecs } from "@lootlog/database";
 import { makeWithDefaults } from "drizzle-orm/effect-postgres";
 import { Context, Effect, Layer } from "effect";
 import { databaseUrlConfig } from "#src/config/api.config";
@@ -12,7 +12,10 @@ export class ApiDatabase extends Context.Service<
   ApiDatabase,
   ApiDatabaseValue
 >()("@lootlog/api/ApiDatabase") {
-  static readonly layer = Layer.effect(ApiDatabase, makeWithDefaults());
+  static readonly layer = Layer.effect(
+    ApiDatabase,
+    makeWithDefaults({ codecs: postgresCodecs }),
+  );
 }
 
 const PgClientLive = Layer.unwrap(
