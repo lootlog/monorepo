@@ -7,7 +7,7 @@ type LootRejectionReason =
   | "LOOT_NOT_ACCEPTED_BY_CONFIG"
   | "MISSING_MEMBER";
 
-type LootAcceptanceConfig = {
+export type LootAcceptanceConfig = {
   readonly npcs: ReadonlyArray<{
     readonly npcType: NpcType;
     readonly allowedRarities: readonly ItemRarity[];
@@ -36,22 +36,26 @@ export type LootAcceptance<TMember> = {
   }>;
 };
 
+export const collectsLootRarity = (
+  config: LootAcceptanceConfig,
+  npcType: NpcType,
+  rarity: ItemRarity,
+): boolean =>
+  config.npcs.some(
+    (npc) => npc.npcType === npcType && npc.allowedRarities.includes(rarity),
+  );
+
 const isAcceptedByConfig = (
   config: LootAcceptanceConfig,
   loot: NonNullable<LootAcceptanceInput<unknown>["loot"]>,
-) => {
-  const npcConfig = config.npcs.find((npc) => npc.npcType === loot.npcType);
-
-  return (
-    npcConfig !== undefined &&
-    loot
-      .rarities()
-      .some(
-        (rarity) =>
-          rarity !== undefined && npcConfig.allowedRarities.includes(rarity),
-      )
-  );
-};
+) =>
+  loot
+    .rarities()
+    .some(
+      (rarity) =>
+        rarity !== undefined &&
+        collectsLootRarity(config, loot.npcType, rarity),
+    );
 
 const getRejectionReason = (
   organizationId: string,

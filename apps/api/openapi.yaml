@@ -15122,7 +15122,6 @@ components:
                             - UNIQUE
                             - HEROIC
                             - LEGENDARY
-                            - UPGRADED
                       npcTypes:
                         type: array
                         items:
@@ -15549,6 +15548,41 @@ components:
               - summary
               - occurredAt
             additionalProperties: false
+        lootCollection:
+          nullable: true
+          type: array
+          items:
+            type: object
+            properties:
+              npcConfigId:
+                type: number
+              npcType:
+                type: string
+                enum:
+                  - COMMON
+                  - ELITE
+                  - ELITE2
+                  - ELITE3
+                  - HERO
+                  - EVENT_HERO
+                  - COLOSSUS
+                  - TITAN
+                  - HERO_TRACKER
+                  - NPC
+              allowedRarities:
+                type: array
+                items:
+                  type: string
+                  enum:
+                    - UNIQUE
+                    - HEROIC
+                    - LEGENDARY
+                    - UPGRADED
+            required:
+              - npcConfigId
+              - npcType
+              - allowedRarities
+            additionalProperties: false
       required:
         - board
         - viewerMemberId
@@ -15556,6 +15590,7 @@ components:
         - memberProgress
         - leaderboard
         - recentActivity
+        - lootCollection
       additionalProperties: false
     BingoBoardSummaryResponseDto:
       type: object
@@ -15718,7 +15753,6 @@ components:
                             - UNIQUE
                             - HEROIC
                             - LEGENDARY
-                            - UPGRADED
                       npcTypes:
                         type: array
                         items:
@@ -16053,7 +16087,6 @@ components:
                             - UNIQUE
                             - HEROIC
                             - LEGENDARY
-                            - UPGRADED
                       npcTypes:
                         type: array
                         items:

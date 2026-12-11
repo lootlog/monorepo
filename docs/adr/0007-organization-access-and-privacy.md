@@ -77,7 +77,7 @@ player lists, link previews) and must carry no identifiers.
 - **`usePresencePublicationScope`** (`apps/game-client/src/hooks/use-presence-publication-scope.ts`): A character publishes presence only to the Lootlogs it catches for, and the gateway shows it only those Lootlogs' presence, so nobody watches presence incognito.
 - **`setPresenceOrganizations`** (`apps/game-client/src/lib/socket.ts`): Presence is published only once the character's catching Lootlogs are known; while unknown nothing is published, so another character's scope never leaks.
 - **`canReadPresence`** (`apps/game-client/src/lib/online-players-presence.ts`): The client relies on the listed `LOOTLOG_ONLINE_PLAYERS_READ` permission alone, because the gateway already lists owner and administrator permissions and withholds presence where the character does not publish.
-- **`PublicOnlinePlayer`** (`packages/game-client-api/src/index.ts`): The public online-players list carries no User, session, or account identifiers.
+- **`PublicOnlinePlayer`** (`packages/game-client-api/src/index.ts`): The add-on online-players list carries no User, session, or account identifiers, but names the Organization member playing each character, so add-ons can show who plays an unfamiliar character. That name links one member's characters to each other inside the Organization; it is the name the online list already shows the same User, Margonem's rules do not punish on outside evidence, and an add-on cannot act on the link beyond showing it.
 
 ### Web app presentation gates
 

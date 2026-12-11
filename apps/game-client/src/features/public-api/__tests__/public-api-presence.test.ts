@@ -181,6 +181,28 @@ describe("Public API presence over the realtime transport", () => {
       players: [expect.objectContaining({ member: { name: "Discord User" } })],
     });
   });
+  it("denies presence revoked while the Organization members load", async () => {
+    await harness.receive(permissionEvent(policy(fullPermissions)));
+    const members = Promise.withResolvers<[]>();
+    void harness.queryClient.prefetchQuery({
+      queryKey: membersKey,
+      queryFn: () => members.promise,
+    });
+    const result = getApi().getOnlinePlayers(scope);
+    const source = getPlayersPresenceSource(getSocket(), "guild-1", "alpha");
+    await vi.waitFor(() =>
+      expect(source.getSnapshot()).toMatchObject({
+        hasLoaded: true,
+        refreshing: false,
+      }),
+    );
+    await harness.receive(permissionEvent(policy([])));
+    members.resolve([]);
+    await expect(result).resolves.toEqual({
+      status: "forbidden",
+      code: "ONLINE_PLAYERS_ACCESS_DENIED",
+    });
+  });
   it("waits for the complete first snapshot before publishing buffered live changes", async () => {
     const pending =
       Promise.withResolvers<ReturnType<typeof createPresenceSnapshot>>();

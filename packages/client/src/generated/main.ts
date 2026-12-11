@@ -94,7 +94,7 @@ export type BingoBoardDetailResponseDtoTilesItemCondition = {
      * @maximum 100000
      */
   targetCount: number;
-  rarities: ('UNIQUE' | 'HEROIC' | 'LEGENDARY' | 'UPGRADED')[];
+  rarities: ('UNIQUE' | 'HEROIC' | 'LEGENDARY')[];
   npcTypes: ('COMMON' | 'ELITE' | 'ELITE2' | 'ELITE3' | 'HERO' | 'EVENT_HERO' | 'COLOSSUS' | 'TITAN' | 'HERO_TRACKER' | 'NPC')[];
   /**
      * @maxLength 120
@@ -340,6 +340,38 @@ export type BingoBoardDetailResponseDtoRecentActivityItem = {
   occurredAt: string;
 };
 
+export type BingoBoardDetailResponseDtoLootCollectionItemNpcType = typeof BingoBoardDetailResponseDtoLootCollectionItemNpcType[keyof typeof BingoBoardDetailResponseDtoLootCollectionItemNpcType];
+
+
+export const BingoBoardDetailResponseDtoLootCollectionItemNpcType = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export type BingoBoardDetailResponseDtoLootCollectionItemAllowedRaritiesItem = typeof BingoBoardDetailResponseDtoLootCollectionItemAllowedRaritiesItem[keyof typeof BingoBoardDetailResponseDtoLootCollectionItemAllowedRaritiesItem];
+
+
+export const BingoBoardDetailResponseDtoLootCollectionItemAllowedRaritiesItem = {
+  UNIQUE: 'UNIQUE',
+  HEROIC: 'HEROIC',
+  LEGENDARY: 'LEGENDARY',
+  UPGRADED: 'UPGRADED',
+} as const;
+
+export type BingoBoardDetailResponseDtoLootCollectionItem = {
+  npcConfigId: number;
+  npcType: BingoBoardDetailResponseDtoLootCollectionItemNpcType;
+  allowedRarities: BingoBoardDetailResponseDtoLootCollectionItemAllowedRaritiesItem[];
+};
+
 export type BingoBoardSummaryResponseDtoMode = typeof BingoBoardSummaryResponseDtoMode[keyof typeof BingoBoardSummaryResponseDtoMode];
 
 
@@ -404,6 +436,8 @@ export interface BingoBoardDetailResponseDto {
   memberProgress: BingoBoardDetailResponseDtoMemberProgressItem[];
   leaderboard: BingoBoardDetailResponseDtoLeaderboardItem[];
   recentActivity: BingoBoardDetailResponseDtoRecentActivityItem[];
+  /** @nullable */
+  lootCollection: BingoBoardDetailResponseDtoLootCollectionItem[] | null;
 }
 
 export interface UpdateBingoTileProgressDto {
@@ -432,7 +466,7 @@ export type ReplaceBingoTilesDtoTilesItemCondition = {
      * @maximum 100000
      */
   targetCount: number;
-  rarities: ('UNIQUE' | 'HEROIC' | 'LEGENDARY' | 'UPGRADED')[];
+  rarities: ('UNIQUE' | 'HEROIC' | 'LEGENDARY')[];
   npcTypes: ('COMMON' | 'ELITE' | 'ELITE2' | 'ELITE3' | 'HERO' | 'EVENT_HERO' | 'COLOSSUS' | 'TITAN' | 'HERO_TRACKER' | 'NPC')[];
   /**
      * @maxLength 120
@@ -652,7 +686,7 @@ export type CreateBingoBoardDtoTilesItemCondition = {
      * @maximum 100000
      */
   targetCount: number;
-  rarities: ('UNIQUE' | 'HEROIC' | 'LEGENDARY' | 'UPGRADED')[];
+  rarities: ('UNIQUE' | 'HEROIC' | 'LEGENDARY')[];
   npcTypes: ('COMMON' | 'ELITE' | 'ELITE2' | 'ELITE3' | 'HERO' | 'EVENT_HERO' | 'COLOSSUS' | 'TITAN' | 'HERO_TRACKER' | 'NPC')[];
   /**
      * @maxLength 120

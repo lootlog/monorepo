@@ -91,12 +91,13 @@ export class PublicOnlinePlayersController {
     const release = scope.source.retain();
 
     try {
-      const [snapshot] = await Promise.all([
+      await Promise.all([
         scope.source.refresh(),
         this.queryClient.prefetchQuery(
           getGuildMembersSummaryQueryOptions({ guildId }),
         ),
       ]);
+      const snapshot = scope.source.getSnapshot();
 
       if (snapshot.error) throw snapshot.error;
       const result = resultFromSnapshot(snapshot, this.membersOf(guildId));

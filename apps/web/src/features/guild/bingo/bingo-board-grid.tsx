@@ -1,10 +1,12 @@
 import {
   bingoCoordKey,
   bingoGridCoords,
+  findBingoLootCollectionGaps,
   findBingoCompletedLineCoordKeys,
   indexBingoTilesByCoord,
 } from "@lootlog/domain/bingo";
 import type {
+  BingoBoardDetailResponseDtoLootCollectionItem,
   BingoBoardDetailResponseDtoMemberProgressItem,
   BingoBoardDetailResponseDtoTilesItem,
   BingoBoardSummaryResponseDtoMode,
@@ -30,6 +32,7 @@ type BingoBoardGridProps = {
     string,
     BingoBoardDetailResponseDtoMemberProgressItem
   >;
+  readonly lootCollection?: ReadonlyArray<BingoBoardDetailResponseDtoLootCollectionItem> | null;
   readonly editable?: boolean;
   readonly selectedCoord?: {
     readonly row: number;
@@ -49,6 +52,7 @@ export const BingoBoardGrid = ({
   pointsPerTile,
   selectedMemberId,
   progressByTileId,
+  lootCollection = null,
   editable = false,
   selectedCoord = null,
   onSelectCell,
@@ -89,6 +93,13 @@ export const BingoBoardGrid = ({
               selectedCoord?.row === row && selectedCoord?.col === col
             }
             isInCompletedLine={coordsInCompletedLine.has(key)}
+            hasLootCollectionGap={
+              lootCollection !== null &&
+              tile?.condition.kind === "LOOT" &&
+              findBingoLootCollectionGaps(tile.condition, {
+                npcs: lootCollection,
+              }).length > 0
+            }
             onSelectCell={onSelectCell}
           />
         );

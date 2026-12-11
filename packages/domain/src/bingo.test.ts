@@ -13,6 +13,7 @@ import {
   computeCompletedBingoLines,
   evaluateBattleCondition,
   findBingoCompletedLineCoordKeys,
+  findBingoLootCollectionGaps,
   findMatchingLootItems,
   matchesHeroSightingCondition,
   matchesKillCondition,
@@ -104,6 +105,54 @@ describe("clan bingo domain", () => {
         rarity: ItemRarityEnum.LEGENDARY,
         npcName: "Królowa Śniegu",
       },
+    ]);
+  });
+
+  it("reports loot rarities the organization does not collect for the tile's monsters", () => {
+    const config = {
+      npcs: [
+        {
+          npcType: NpcTypeEnum.ELITE2,
+          allowedRarities: [ItemRarityEnum.LEGENDARY, ItemRarityEnum.HEROIC],
+        },
+        {
+          npcType: NpcTypeEnum.HERO,
+          allowedRarities: [
+            ItemRarityEnum.LEGENDARY,
+            ItemRarityEnum.HEROIC,
+            ItemRarityEnum.UNIQUE,
+          ],
+        },
+      ],
+    };
+
+    expect(
+      findBingoLootCollectionGaps(
+        { rarities: [ItemRarityEnum.UNIQUE], npcTypes: [NpcTypeEnum.ELITE2] },
+        config,
+      ),
+    ).toEqual([
+      { npcType: NpcTypeEnum.ELITE2, rarities: [ItemRarityEnum.UNIQUE] },
+    ]);
+
+    expect(
+      findBingoLootCollectionGaps(
+        { rarities: [], npcTypes: [NpcTypeEnum.HERO] },
+        config,
+      ),
+    ).toEqual([]);
+
+    expect(
+      findBingoLootCollectionGaps(
+        { rarities: [ItemRarityEnum.LEGENDARY], npcTypes: [] },
+        config,
+      ).map(({ npcType }) => npcType),
+    ).toEqual([
+      NpcTypeEnum.ELITE,
+      NpcTypeEnum.ELITE3,
+      NpcTypeEnum.EVENT_HERO,
+      NpcTypeEnum.COLOSSUS,
+      NpcTypeEnum.TITAN,
     ]);
   });
 
