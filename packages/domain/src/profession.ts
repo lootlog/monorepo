@@ -39,3 +39,12 @@ export const formatLevel = (
 
   return `${level}${shortname}`;
 };
+
+export const formatCharacterLabel = (character: {
+  readonly name: string;
+  readonly lvl: number | null;
+  readonly prof?: string | null;
+}): string =>
+  character.lvl === null
+    ? character.name
+    : `${character.name} (${formatLevel(character.lvl, character.prof)})`;

@@ -7,7 +7,7 @@ import { NpcSearchTile } from "@/components/tiles/npc-search-tile";
 import { cn } from "cn";
 import { upperFirst } from "es-toolkit";
 import { Globe, User } from "lucide-react";
-import { useEffect, useId, useState, type FC } from "react";
+import { useEffect, useId, useState, type FC, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type {
   HeroSightingResponseDto,
@@ -42,6 +42,7 @@ type SingleTimerProps = {
   removeTimerAfterMs: number;
   showWorld?: boolean;
   heroSighting?: HeroSightingResponseDto;
+  actions?: ReactNode;
 };
 
 export const SingleTimer: FC<SingleTimerProps> = ({
@@ -51,6 +52,7 @@ export const SingleTimer: FC<SingleTimerProps> = ({
   removeTimerAfterMs,
   showWorld = false,
   heroSighting,
+  actions,
 }) => {
   const { t } = useTranslation();
   const [now, setNow] = useState(Date.now);
@@ -163,6 +165,7 @@ export const SingleTimer: FC<SingleTimerProps> = ({
           phase={phase}
           countdownMode={countdownMode}
         />
+        {actions}
       </div>
     </div>
   );

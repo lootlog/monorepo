@@ -167,27 +167,28 @@ const messages = {
     open: "Importuj z Margonem",
     title: "Import postaci z Margonem",
     description:
-      "Wklej link do profilu konta z margonem.pl. Margonem odświeża ekwipunek na profilu raz dziennie, około 5:25, więc może się różnić od obecnego. Umiejętności i mistrzostwo walki nie są importowane.",
-    linkLabel: "Link do profilu",
-    linkPlaceholder: "https://www.margonem.pl/profile/view,…",
-    load: "Wczytaj postacie",
-    pick: "Wybierz postać",
-    character: "{{level}} lvl · {{profession}} · {{world}}",
+      "Otwórz swój profil na margonem.pl, kliknij postać i skopiuj adres strony. Margonem odświeża ekwipunek na profilu raz dziennie, około 5:25, więc może się różnić od obecnego. Umiejętności i mistrzostwo walki nie są importowane.",
+    linkLabel: "Link do postaci z profilu",
+    linkPlaceholder: "https://www.margonem.pl/profile/view,…#char_…",
+    levelLabel: "Poziom postaci",
+    load: "Importuj",
     invalidLink:
       "To nie jest link do profilu Margonem. Skopiuj adres strony profilu z margonem.pl.",
-    profileFailed: "Nie udało się wczytać profilu. Spróbuj ponownie.",
-    noCharacters: "Ten profil nie ma postaci.",
-    characterMissing:
-      "Na profilu nie ma już postaci z linku. Wybierz postać z listy.",
+    noCharacterInLink:
+      "Link nie wskazuje postaci. Kliknij postać na profilu i skopiuj adres jeszcze raz.",
     equipmentFailed:
-      "Nie udało się pobrać ekwipunku tej postaci. Spróbuj ponownie.",
+      "Nie udało się pobrać ekwipunku tej postaci. Sprawdź link i spróbuj ponownie.",
     catalogFailed:
       "Ekwipunek pobrany, ale katalog wiki nie odpowiada, więc nie da się dopasować przedmiotów. Spróbuj ponownie za chwilę.",
     saveFailed: "Nie udało się zapisać postaci. Spróbuj ponownie.",
-    loaded: "Wczytano postać {{nick}}, przedmioty: {{worn}}/{{total}}.",
+    characterName: "Postać #{{id}} ({{world}})",
+    loaded: "Wczytano postać {{name}}, przedmioty: {{worn}}/{{total}}.",
     saved:
-      "Zapisano postać {{nick}} jako nową, przedmioty: {{worn}}/{{total}}.",
+      "Zapisano postać {{name}} jako nową, przedmioty: {{worn}}/{{total}}.",
     skipped: "Pominięte przedmioty spoza katalogu wiki: {{count}}.",
+    professionMissing:
+      "Z ekwipunku nie da się ustalić profesji. Ustaw ją w zestawie.",
+    levelMissing: "Nie podano poziomu. Ustaw go w zestawie.",
     close: "Zamknij",
   },
   savedSets: {

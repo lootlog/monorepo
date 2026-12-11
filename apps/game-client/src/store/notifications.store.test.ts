@@ -803,4 +803,87 @@ describe("notifications.store", () => {
       durationMs: 5000,
     });
   });
+
+  it("marks a reported npc killed only for the organization, world and report time of the kill", () => {
+    const kill = {
+      guildId: "guild-1",
+      world: "luvia",
+      npcId: 500,
+      killedAtMs: Date.parse("2026-04-17T10:05:00.000Z"),
+    };
+
+    const npcReport = (
+      notificationId: string,
+      overrides?: Partial<NotificationWithServers>,
+    ) =>
+      createNotification({
+        notificationId,
+        message: undefined,
+        npc: createNpc(500),
+        ...overrides,
+      });
+
+    useNotificationsStore.getState().presentNotifications(
+      [
+        npcReport("killed"),
+        npcReport("other-organization", {
+          guildId: "guild-2",
+          servers: ["guild-2"],
+          world: "tempest",
+        }),
+        npcReport("other-npc", { npc: createNpc(501) }),
+        npcReport("after-kill", {
+          world: "narwhals",
+          createdAt: "2026-04-17T10:06:00.000Z",
+        }),
+      ].map((notification) => ({ notification })),
+    );
+
+    useNotificationsStore.getState().markNpcKilled(kill);
+    useNotificationsStore
+      .getState()
+      .markNpcKilled({ ...kill, world: "tempest" });
+    useNotificationsStore
+      .getState()
+      .markNpcKilled({ ...kill, world: "narwhals" });
+
+    const killedIds = useNotificationsStore
+      .getState()
+      .notifications.filter(({ killedAtMs }) => killedAtMs !== undefined)
+      .map(({ notificationId }) => notificationId);
+
+    expect(killedIds).toEqual(["killed"]);
+  });
+
+  it("clears the kill mark when the npc is reported again after the kill", () => {
+    const presentNpcReport = (notificationId: string, createdAt: string) =>
+      useNotificationsStore.getState().presentNotifications([
+        {
+          notification: createNotification({
+            notificationId,
+            createdAt,
+            message: undefined,
+            npc: createNpc(500),
+          }),
+        },
+      ]);
+
+    presentNpcReport("report-1", "2026-04-17T10:00:00.000Z");
+    useNotificationsStore.getState().markNpcKilled({
+      guildId: "guild-1",
+      world: "luvia",
+      npcId: 500,
+      killedAtMs: Date.parse("2026-04-17T10:05:00.000Z"),
+    });
+
+    presentNpcReport("report-before-kill", "2026-04-17T10:04:00.000Z");
+    expect(useNotificationsStore.getState().notifications[0]?.killedAtMs).toBe(
+      Date.parse("2026-04-17T10:05:00.000Z"),
+    );
+
+    presentNpcReport("report-after-kill", "2026-04-17T10:30:00.000Z");
+    expect(
+      useNotificationsStore.getState().notifications[0]?.killedAtMs,
+    ).toBeUndefined();
+  });
 });

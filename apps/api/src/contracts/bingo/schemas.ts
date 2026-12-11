@@ -12,6 +12,8 @@ import {
   FiniteNumber,
   NonEmptyString,
 } from "@lootlog/schema/http-scalars";
+import { ItemRaritySchema } from "@lootlog/schema/item-rarity";
+import { NpcTypeSchema } from "@lootlog/schema/npc-type";
 import * as Schema from "effect/Schema";
 import * as SchemaTransformation from "effect/SchemaTransformation";
 
@@ -176,6 +178,14 @@ export const BingoBoardListResponse = Schema.Struct({
 
 export type BingoBoardListResponse = typeof BingoBoardListResponse.Type;
 
+export const BingoLootCollectionEntry = Schema.Struct({
+  npcConfigId: FiniteNumber,
+  npcType: NpcTypeSchema,
+  allowedRarities: Schema.Array(ItemRaritySchema),
+});
+
+export type BingoLootCollectionEntry = typeof BingoLootCollectionEntry.Type;
+
 export const BingoBoardDetailResponse = Schema.Struct({
   board: BingoBoardSummaryResponse,
   viewerMemberId: FiniteNumber,
@@ -183,6 +193,7 @@ export const BingoBoardDetailResponse = Schema.Struct({
   memberProgress: Schema.Array(BingoTileProgressEntry),
   leaderboard: Schema.Array(BingoLeaderboardEntry),
   recentActivity: Schema.Array(BingoActivityEntry),
+  lootCollection: Schema.NullOr(Schema.Array(BingoLootCollectionEntry)),
 }).annotate({ identifier: "BingoBoardDetailResponseDto" });
 
 export type BingoBoardDetailResponse = typeof BingoBoardDetailResponse.Type;

@@ -2,215 +2,29 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Schema } from "effect";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-import type { CreateManualTimerOptions } from "@/api/timers.api";
 import { useCreateManualTimer } from "@/hooks/api/use-create-manual-timer";
-import { parseDurationToSeconds } from "@/features/timers/helpers/add-timer-form-helpers";
 import { useDebounce } from "@lootlog/ui/hooks/use-debounce";
 import { useSuggestionList } from "@/hooks/ui/use-suggestion-list";
 import {
-  DEFAULT_RESPAWN_RANDOMNESS,
-  spawnWindowFromRespawn,
-} from "@lootlog/domain/timers";
+  buildManualTimerRequest,
+  MANUAL_TIMER_NPC_TYPES,
+  manualTimerDurationsFromRespawn,
+  resolveManualTimerNpcType,
+  validateManualTimerForm,
+} from "@lootlog/domain/manual-timers";
 import {
-  CreateManualTimerDtoType,
-  type CreateManualTimerDto,
   type SearchTimersNpcResponseDtoOutput,
   useTimersControllerSearchNpcsWithTimerData,
 } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 
-const SECONDS_IN_HOUR = 3600;
-
-const SECONDS_IN_MINUTE = 60;
-
-export const MAX_NPC_NAME_LENGTH = 50;
-
-export const MIN_NPC_LEVEL = 1;
-
-export const MAX_NPC_LEVEL = 500;
-
 export const EMPTY_NPC_TYPE_VALUE = "none";
-
-export const MANUAL_TIMER_NPC_TYPES = [
-  CreateManualTimerDtoType.ELITE2,
-  CreateManualTimerDtoType.ELITE3,
-  CreateManualTimerDtoType.HERO,
-  CreateManualTimerDtoType.EVENT_HERO,
-  CreateManualTimerDtoType.TITAN,
-] as const satisfies readonly NonNullable<CreateManualTimerDto["type"]>[];
-
-export const resolveManualTimerNpcType = (value: string) =>
-  MANUAL_TIMER_NPC_TYPES.find((npcType) => npcType === value) ?? "";
 
 type TimerFormTranslation = (
   key: string,
   options?: { min?: number; max?: number },
 ) => string;
-
-type TimerFormValidationData = {
-  endDate?: string;
-  lvl?: string;
-  maxDuration?: string;
-  minDuration?: string;
-  name: string;
-  startDate?: string;
-};
-
-type TimerFormIssues = Array<Schema.FilterIssue>;
-
-const hasText = (value?: string): value is string =>
-  value !== undefined && value.length > 0;
-
-const addValidationIssue = (
-  issues: TimerFormIssues,
-  message: string,
-  path: keyof TimerFormValidationData,
-) => {
-  issues.push({ path: [path], issue: message });
-};
-
-const validateTimerName = (
-  { name }: TimerFormValidationData,
-  issues: TimerFormIssues,
-  t: TimerFormTranslation,
-) => {
-  if (name.length < 1) {
-    addValidationIssue(issues, t("addForm.validation.nameRequired"), "name");
-  } else if (name.length > MAX_NPC_NAME_LENGTH) {
-    addValidationIssue(
-      issues,
-      t("addForm.validation.nameMax", { max: MAX_NPC_NAME_LENGTH }),
-      "name",
-    );
-  }
-};
-
-const validateTimerLevel = (
-  data: TimerFormValidationData,
-  issues: TimerFormIssues,
-  t: TimerFormTranslation,
-) => {
-  if (!hasText(data.lvl)) {
-    return;
-  }
-
-  const level = Number(data.lvl);
-
-  if (
-    Number.isInteger(level) &&
-    level >= MIN_NPC_LEVEL &&
-    level <= MAX_NPC_LEVEL
-  ) {
-    return;
-  }
-
-  addValidationIssue(
-    issues,
-    t("addForm.validation.lvlRange", {
-      min: MIN_NPC_LEVEL,
-      max: MAX_NPC_LEVEL,
-    }),
-    "lvl",
-  );
-};
-
-const validateTimerDurations = (
-  data: TimerFormValidationData,
-  issues: TimerFormIssues,
-  t: TimerFormTranslation,
-) => {
-  const { minDuration, maxDuration } = data;
-
-  if (!hasText(minDuration)) {
-    addValidationIssue(
-      issues,
-      t("addForm.validation.minDurationRequired"),
-      "minDuration",
-    );
-  } else if (parseDurationToSeconds(minDuration) <= 0) {
-    addValidationIssue(
-      issues,
-      t("addForm.validation.durationGreaterThanZero"),
-      "minDuration",
-    );
-  }
-
-  if (!hasText(maxDuration)) {
-    addValidationIssue(
-      issues,
-      t("addForm.validation.maxDurationRequired"),
-      "maxDuration",
-    );
-
-    return;
-  }
-
-  const maxSeconds = parseDurationToSeconds(maxDuration);
-
-  if (maxSeconds <= 0) {
-    addValidationIssue(
-      issues,
-      t("addForm.validation.durationGreaterThanZero"),
-      "maxDuration",
-    );
-  }
-
-  if (
-    hasText(minDuration) &&
-    maxSeconds < parseDurationToSeconds(minDuration)
-  ) {
-    addValidationIssue(
-      issues,
-      t("addForm.validation.maxDurationMin"),
-      "maxDuration",
-    );
-  }
-};
-
-const validateTimerDates = (
-  data: TimerFormValidationData,
-  issues: TimerFormIssues,
-  t: TimerFormTranslation,
-) => {
-  const { startDate, endDate } = data;
-
-  if (!hasText(startDate)) {
-    addValidationIssue(
-      issues,
-      t("addForm.validation.startDateRequired"),
-      "startDate",
-    );
-  }
-
-  if (!hasText(endDate)) {
-    addValidationIssue(
-      issues,
-      t("addForm.validation.endDateRequired"),
-      "endDate",
-    );
-  }
-
-  if (
-    hasText(startDate) &&
-    hasText(endDate) &&
-    new Date(endDate) <= new Date(startDate)
-  ) {
-    addValidationIssue(
-      issues,
-      t("addForm.validation.endDateAfterStart"),
-      "endDate",
-    );
-  }
-};
-
-const formatSecondsToHHMMSS = (seconds: number): string => {
-  const h = Math.floor(seconds / SECONDS_IN_HOUR);
-  const m = Math.floor((seconds % SECONDS_IN_HOUR) / SECONDS_IN_MINUTE);
-  const s = seconds % SECONDS_IN_MINUTE;
-
-  return `${h}h ${m}m ${s}s`;
-};
 
 const FormSchema = Schema.Struct({
   name: Schema.String,
@@ -222,46 +36,17 @@ const FormSchema = Schema.Struct({
   endDate: Schema.optional(Schema.String),
 });
 
-const validateTimerForm = (
-  data: TimerFormValidationData,
-  t: TimerFormTranslation,
-): TimerFormIssues => {
-  const issues: TimerFormIssues = [];
-  const hasMinDuration = hasText(data.minDuration);
-  const hasMaxDuration = hasText(data.maxDuration);
-  const hasStartDate = hasText(data.startDate);
-  const hasEndDate = hasText(data.endDate);
-  const usingDurations = hasMinDuration || hasMaxDuration;
-  const usingDates = hasStartDate || hasEndDate;
-
-  validateTimerName(data, issues, t);
-  validateTimerLevel(data, issues, t);
-
-  if (!usingDurations && !usingDates) {
-    addValidationIssue(
-      issues,
-      t("addForm.validation.provideRespawnOrDates"),
-      "minDuration",
-    );
-
-    return issues;
-  }
-
-  if (usingDurations) {
-    validateTimerDurations(data, issues, t);
-  }
-
-  if (usingDates) {
-    validateTimerDates(data, issues, t);
-  }
-
-  return issues;
-};
-
 const createFormResolver = (t: TimerFormTranslation) =>
   standardSchemaResolver(
     Schema.toStandardSchemaV1(
-      FormSchema.check(Schema.makeFilter((data) => validateTimerForm(data, t))),
+      FormSchema.check(
+        Schema.makeFilter((data) =>
+          validateManualTimerForm(data).map(({ field, code, params }) => ({
+            path: [field],
+            issue: t(`addForm.validation.${code}`, params),
+          })),
+        ),
+      ),
     ),
   );
 
@@ -361,18 +146,11 @@ export function useAddTimerForm({
   });
 
   const handleNpcSelect = (npc: SearchTimersNpcResponseDtoOutput) => {
-    const { minOffsetMs, maxOffsetMs } = spawnWindowFromRespawn({
-      respBaseSeconds: npc.latestRespBaseSeconds ?? 0,
-      respawnRandomness:
-        npc.latestRespawnRandomness ?? DEFAULT_RESPAWN_RANDOMNESS,
-    });
-
-    const minSeconds = Math.max(Math.round(minOffsetMs / 1000), 0);
-    const maxSeconds = Math.round(maxOffsetMs / 1000);
+    const { minDuration, maxDuration } = manualTimerDurationsFromRespawn(npc);
 
     setValue("name", npc.name);
-    setValue("minDuration", formatSecondsToHHMMSS(minSeconds));
-    setValue("maxDuration", formatSecondsToHHMMSS(maxSeconds));
+    setValue("minDuration", minDuration);
+    setValue("maxDuration", maxDuration);
     setValue("lvl", String(npc.lvl));
     setValue("type", resolveManualTimerNpcType(npc.type));
     selectedNpcRef.current = npc;
@@ -398,31 +176,17 @@ export function useAddTimerForm({
   const onSubmit = (data: FormValues) => {
     if (!world || !selectedGuildId) return;
 
-    const timerData: CreateManualTimerOptions = {
-      name: data.name,
+    const timerData = {
+      ...buildManualTimerRequest(data, {
+        useDates: customDatesEnabled,
+        prof:
+          selectedNpcRef.current?.name === data.name
+            ? selectedNpcRef.current.prof
+            : undefined,
+      }),
       world,
       guildIds: [selectedGuildId],
     };
-
-    if (data.lvl && data.lvl.length > 0) {
-      timerData.lvl = Number(data.lvl);
-    }
-
-    if (data.type) {
-      timerData.type = data.type;
-    }
-
-    if (selectedNpcRef.current?.name === data.name) {
-      timerData.prof = selectedNpcRef.current.prof;
-    }
-
-    if (customDatesEnabled && data.startDate && data.endDate) {
-      timerData.customMinSpawnTime = new Date(data.startDate);
-      timerData.customMaxSpawnTime = new Date(data.endDate);
-    } else if (data.minDuration && data.maxDuration) {
-      timerData.minSeconds = parseDurationToSeconds(data.minDuration);
-      timerData.maxSeconds = parseDurationToSeconds(data.maxDuration);
-    }
 
     const reportFailure = () =>
       showRuntimeMessage(t("messages.createFailed", { name: data.name }));

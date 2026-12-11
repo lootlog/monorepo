@@ -1,3 +1,6 @@
+import { QueryObserver, type QueryClient } from "@tanstack/react-query";
+import { getGuildMembersSummaryQueryOptions } from "@/hooks/api/guild-members-summary-query";
+import { mapGuildMembersByUserId } from "@/lib/api/generated-helpers";
 import {
   getPlayersPresenceSource,
   type PlayersPresenceSource,
@@ -26,13 +29,14 @@ const requireNonEmptyString = (value: unknown, name: string): string => {
 
 const resultFromSnapshot = (
   snapshot: PlayersPresenceSnapshot,
+  membersByUserId: ReturnType<typeof mapGuildMembersByUserId>,
 ): PublicOnlinePlayersResult => {
   if (snapshot.accessState === "forbidden")
     return { status: "forbidden", code: "ONLINE_PLAYERS_ACCESS_DENIED" };
 
   return {
     status: "success",
-    players: mapOnlinePlayers(snapshot.onlinePlayers),
+    players: mapOnlinePlayers(snapshot.onlinePlayers, membersByUserId),
   };
 };
 
@@ -40,14 +44,25 @@ export class PublicOnlinePlayersController {
   private readonly scopes = new Map<string, TrackedScope>();
   private active = false;
   private readonly socket: typeof getSocket;
+  private readonly queryClient: QueryClient;
   private readonly publish: (event: PublicOnlinePlayersChangedEvent) => void;
 
   constructor(dependencies: {
     getSocket?: typeof getSocket;
+    queryClient: QueryClient;
     publish: (event: PublicOnlinePlayersChangedEvent) => void;
   }) {
     this.socket = dependencies.getSocket ?? getSocket;
+    this.queryClient = dependencies.queryClient;
     this.publish = dependencies.publish;
+  }
+
+  private membersOf(guildId: string) {
+    return mapGuildMembersByUserId(
+      this.queryClient.getQueryData(
+        getGuildMembersSummaryQueryOptions({ guildId }).queryKey,
+      ),
+    );
   }
 
   async getOnlinePlayers(options: {
@@ -76,10 +91,16 @@ export class PublicOnlinePlayersController {
     const release = scope.source.retain();
 
     try {
-      const snapshot = await scope.source.refresh();
+      await Promise.all([
+        scope.source.refresh(),
+        this.queryClient.prefetchQuery(
+          getGuildMembersSummaryQueryOptions({ guildId }),
+        ),
+      ]);
+      const snapshot = scope.source.getSnapshot();
 
       if (snapshot.error) throw snapshot.error;
-      const result = resultFromSnapshot(snapshot);
+      const result = resultFromSnapshot(snapshot, this.membersOf(guildId));
       scope.resultJson = JSON.stringify(result);
 
       return result;
@@ -111,13 +132,11 @@ export class PublicOnlinePlayersController {
   }
 
   private subscribeScope(scope: TrackedScope): void {
-    scope.unsubscribe = scope.source.subscribeChanges((presence) => {
-      const snapshot = presence
-        ? scope.source.getCurrentSnapshot()
-        : scope.source.getSnapshot();
+    const { guildId } = scope.source;
 
+    const publishSnapshot = (snapshot: PlayersPresenceSnapshot) => {
       if (!snapshot.hasLoaded || snapshot.refreshing || snapshot.error) return;
-      const result = resultFromSnapshot(snapshot);
+      const result = resultFromSnapshot(snapshot, this.membersOf(guildId));
       const resultJson = JSON.stringify(result);
 
       if (resultJson === scope.resultJson) return;
@@ -127,7 +146,26 @@ export class PublicOnlinePlayersController {
         world: scope.source.world,
         ...result,
       });
-    });
+    };
+
+    const unsubscribePresence = scope.source.subscribeChanges((presence) =>
+      publishSnapshot(
+        presence
+          ? scope.source.getCurrentSnapshot()
+          : scope.source.getSnapshot(),
+      ),
+    );
+
+    const unsubscribeMemberNames = new QueryObserver(
+      this.queryClient,
+      getGuildMembersSummaryQueryOptions({ guildId }),
+    ).subscribe(() => publishSnapshot(scope.source.getSnapshot()));
+
+    scope.unsubscribe = () => {
+      unsubscribePresence();
+      unsubscribeMemberNames();
+    };
+
     void scope.source.refresh();
   }
 }

@@ -6,9 +6,9 @@ import {
 } from "@lootlog/client/catalog";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { catalogItemsParams } from "@/hooks/use-catalog-items-by-id";
+import { t } from "@/i18n/messages";
 import {
   characterEquipmentUrl,
-  ProfileCharacters,
   WornItems,
   importedEquipmentSet,
   type ProfileCharacter,
@@ -17,7 +17,7 @@ import {
 export class CatalogUnavailableError extends Error {}
 
 export type MargonemImport = {
-  character: ProfileCharacter;
+  name: string;
   set: EquipmentSet;
   skipped: number;
 };
@@ -36,19 +36,19 @@ const fetchJson = async <Body extends Schema.Decoder<unknown>>(
   );
 };
 
-const fetchProfileCharacters = (accountId: number) =>
-  fetchJson(`/api/margonem-characters/${accountId}`, ProfileCharacters);
-
-export const useProfileCharacters = () =>
-  useMutation({ mutationFn: fetchProfileCharacters });
+type MargonemImportRequest = {
+  character: ProfileCharacter;
+  level: number | null;
+};
 
 export const useMargonemCharacterImport = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (
-      character: ProfileCharacter,
-    ): Promise<MargonemImport> => {
+    mutationFn: async ({
+      character,
+      level,
+    }: MargonemImportRequest): Promise<MargonemImport> => {
       const items = Object.values(
         await fetchJson(characterEquipmentUrl(character), WornItems),
       );
@@ -79,8 +79,8 @@ export const useMargonemCharacterImport = () => {
       );
 
       return {
-        character,
-        set: importedEquipmentSet(character, worn, (tpl) => levels.get(tpl)),
+        name: t("margonemImport.characterName", character),
+        set: importedEquipmentSet(level, worn, (tpl) => levels.get(tpl)),
         skipped: items.length - worn.length,
       };
     },

@@ -1,4 +1,5 @@
 import type { AccessPolicy } from "@lootlog/domain/access-policy";
+import { canPerformTimerAction } from "@lootlog/domain/npc-permissions";
 import { canResetTimerNpc } from "@lootlog/domain/timers";
 import { openContextMenuOnKeyDown } from "@/components/ui/context-menu";
 import { TooltipTrigger } from "@/components/ui/tooltip";
@@ -20,8 +21,6 @@ import {
 import { useSharedContextMenuTarget } from "@/components/common/shared-context-menu-registry";
 import { useTimerTooltipHandle } from "./timer-tooltip-context";
 import { TimerLiveTile } from "./timer-live-tile";
-import { REQUIRED_DELETE_PERMISSIONS } from "../constants/required-delete-permissions";
-import { REQUIRED_RESET_PERMISSIONS } from "@/features/timers/constants/required-reset-permissions";
 import { useShallow } from "zustand/react/shallow";
 import { TimerMapPlayersAdornment } from "./timer-map-players-adornment";
 import {
@@ -67,12 +66,10 @@ export const SingleTimer: FC<SingleTimerProps> = ({
     })),
   );
 
-  const canDelete =
-    accessPolicy?.allowsAny(REQUIRED_DELETE_PERMISSIONS) ?? false;
+  const canDelete = canPerformTimerAction(accessPolicy, "delete");
 
   const canReset =
-    canResetTimerNpc(timer.npc) &&
-    (accessPolicy?.allowsAny(REQUIRED_RESET_PERMISSIONS) ?? false);
+    canResetTimerNpc(timer.npc) && canPerformTimerAction(accessPolicy, "reset");
 
   const {
     isPinned,

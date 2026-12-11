@@ -4,6 +4,7 @@
   },
   "content": {
     "gatheringParty": "Organizuje zbiórkę",
+    "killed": "Zbity",
     "levelRange": "Poziom: {{min}}–{{max}}"
   },
   "actions": {

@@ -3,6 +3,7 @@ import {
   type BingoTilePreset,
 } from "@lootlog/domain/bingo";
 import type {
+  BingoBoardDetailResponseDtoLootCollectionItem,
   BingoBoardDetailResponseDtoTilesItemCondition,
   ReplaceBingoTilesDtoTilesItem,
 } from "@lootlog/client/main";
@@ -21,12 +22,16 @@ import { SlidersHorizontal, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { BingoConditionFields } from "./bingo-condition-fields";
+import { BingoLootCollectionWarning } from "./bingo-loot-collection-warning";
 import {
   BINGO_CONDITION_KINDS,
   BINGO_CONDITION_KIND_ORDER,
 } from "./bingo-condition-kinds";
 
 type BingoTileEditorDialogProps = {
+  readonly guildId: string;
+  readonly boardId: string;
+  readonly lootCollection: ReadonlyArray<BingoBoardDetailResponseDtoLootCollectionItem> | null;
   readonly open: boolean;
   readonly row: number;
   readonly col: number;
@@ -37,6 +42,9 @@ type BingoTileEditorDialogProps = {
 };
 
 export const BingoTileEditorDialog = ({
+  guildId,
+  boardId,
+  lootCollection,
   open,
   row,
   col,
@@ -205,6 +213,15 @@ export const BingoTileEditorDialog = ({
               condition={condition}
               onChange={setCondition}
             />
+
+            {lootCollection ? (
+              <BingoLootCollectionWarning
+                guildId={guildId}
+                boardId={boardId}
+                condition={condition}
+                lootCollection={lootCollection}
+              />
+            ) : null}
           </div>
 
           <DialogFooter className="flex items-center justify-between border-t border-border/60 px-5 py-3">

@@ -385,6 +385,7 @@ export const BingoEditForm = ({
                 pointsPerTile={toPoints(pointsPerTile)}
                 selectedMemberId={0}
                 progressByTileId={new Map()}
+                lootCollection={data.lootCollection}
                 editable
                 selectedCoord={editingCell}
                 onSelectCell={(row, col) => setEditingCell({ row, col })}
@@ -406,6 +407,9 @@ export const BingoEditForm = ({
       {editingCell ? (
         <BingoTileEditorDialog
           key={`${editingCell.row}:${editingCell.col}`}
+          guildId={guildId}
+          boardId={boardId}
+          lootCollection={data.lootCollection}
           open
           row={editingCell.row}
           col={editingCell.col}

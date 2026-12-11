@@ -5,7 +5,10 @@ import { useTimerExpiry } from "./use-timer-expiry";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { EmptyMedia } from "@lootlog/ui/components/empty";
 import { groupBy, sortBy } from "es-toolkit";
-import { AlertCircle, Clock3, SearchX } from "lucide-react";
+import { AlertCircle, Clock3, History, Plus, SearchX } from "lucide-react";
+import { Button } from "@lootlog/ui/components/button";
+import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
+import { canPerformTimerAction } from "@lootlog/domain/npc-permissions";
 import { useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import * as m from "framer-motion/m";
@@ -33,6 +36,7 @@ import {
   getTimerPhase,
   getTimerSortTimeLeft,
   getTimerTimeLeft,
+  canResetTimerNpc,
 } from "@lootlog/domain/timers";
 import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
 import { useGuildTimers } from "./use-guild-timers";
@@ -47,6 +51,10 @@ import { RetryButton } from "@/components/common/retry-button";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { ResultsSurface } from "@/components/common/results-surface";
+import { TimerActionsMenu } from "./timer-actions-menu";
+import { TimerAddDialog } from "./timer-add-dialog";
+import { TimerHistoryDialog } from "./timer-history-dialog";
+import type { TimerHistoryTarget } from "./use-timer-history";
 
 const getTimerListState = <Timer extends { npc?: { name: string } | null }>(
   timers: Timer[] | undefined,
@@ -101,8 +109,28 @@ export const Timers = () => {
     enabled: canViewHeroSightings(accessPolicy),
   });
 
+  const canWrite = canPerformTimerAction(accessPolicy, "write");
+  const canReset = canPerformTimerAction(accessPolicy, "reset");
+  const canDelete = canPerformTimerAction(accessPolicy, "delete");
   const [search, setSearch] = useState("");
   const [selectedGroups, setSelectedGroups] = useState<string[]>([]);
+  const [isAdding, setIsAdding] = useState(false);
+
+  const [historyTarget, setHistoryTarget] = useState<TimerHistoryTarget | null>(
+    null,
+  );
+
+  const addButton = (size?: "sm") => (
+    <Button
+      type="button"
+      size={size}
+      className="shrink-0"
+      onClick={() => setIsAdding(true)}
+      icon=<Plus className="size-4" />
+    >
+      {t("timers.add.open")}
+    </Button>
+  );
 
   const { viewMode, setViewMode, canChooseViewMode } = useViewMode(
     TIMERS_VIEW_MODE_KEY,
@@ -111,6 +139,7 @@ export const Timers = () => {
   );
 
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
 
   const { filtered, hasFilteredTimers, showsNoSearchResults } =
     getTimerListState(listedTimers, search);
@@ -203,6 +232,7 @@ export const Timers = () => {
               }
               title={t("timers.empty")}
               description={t("timers.emptyDescription")}
+              action={canWrite ? addButton() : undefined}
             />
           )}
         </div>
@@ -238,6 +268,16 @@ export const Timers = () => {
                     removeTimerAfterMs={removeTimerAfterMs}
                     showWorld={world === null}
                     heroSighting={findTimerHeroSighting(sightings, timer)}
+                    actions={
+                      <TimerActionsMenu
+                        timer={timer}
+                        canReset={canReset && canResetTimerNpc(timer.npc ?? {})}
+                        canDelete={canDelete}
+                        onOpenHistory={(target) =>
+                          setHistoryTarget({ kind: "timer", timer: target })
+                        }
+                      />
+                    }
                   />
                 </m.div>
               ))}
@@ -262,18 +302,32 @@ export const Timers = () => {
             />
           }
           filters={
-            <TimersFilters
-              groups={Object.entries(groups).map(([key, groupTimers]) => ({
-                key,
-                label: groupLabel(key),
-                count: groupTimers.length,
-              }))}
-              selectedGroups={activeGroups}
-              onSelectedGroupsChange={setSelectedGroups}
-              viewMode={viewMode}
-              onViewModeChange={setViewMode}
-              canChooseViewMode={canChooseViewMode}
-            />
+            <>
+              <TimersFilters
+                groups={Object.entries(groups).map(([key, groupTimers]) => ({
+                  key,
+                  label: groupLabel(key),
+                  count: groupTimers.length,
+                }))}
+                selectedGroups={activeGroups}
+                onSelectedGroupsChange={setSelectedGroups}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
+                canChooseViewMode={canChooseViewMode}
+              />
+              <Button
+                type="button"
+                size={isMobile ? "icon-sm" : "sm"}
+                variant="outline"
+                className="shrink-0"
+                aria-label={isMobile ? t("timers.history.open") : undefined}
+                onClick={() => setHistoryTarget({ kind: "recent" })}
+                icon=<History className="size-4" />
+              >
+                {isMobile ? undefined : t("timers.history.open")}
+              </Button>
+              {canWrite && addButton("sm")}
+            </>
           }
           filtersLabel={t("timers.filterLabel")}
           chips={groupChips}
@@ -290,6 +344,13 @@ export const Timers = () => {
           {renderContent()}
         </ResultsSurface>
       </ScrollArea>
+      <TimerHistoryDialog
+        target={historyTarget}
+        onClose={() => setHistoryTarget(null)}
+      />
+      {canWrite && (
+        <TimerAddDialog open={isAdding} onOpenChange={setIsAdding} />
+      )}
     </div>
   );
 };
