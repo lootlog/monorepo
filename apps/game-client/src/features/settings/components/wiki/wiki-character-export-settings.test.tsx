@@ -112,6 +112,7 @@ describe("WikiCharacterExportSettings", () => {
       upgrades: {},
       skills: { 15: 10, 90: 5 },
       mastery: { actions: [89, -1], repeat: true },
+      tactics: { rules: [], fallback: "queue" },
     });
   });
 
