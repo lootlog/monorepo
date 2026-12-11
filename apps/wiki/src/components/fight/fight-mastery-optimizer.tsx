@@ -40,17 +40,16 @@ export function FightMasteryOptimizer({
 
   if (run?.appliedTo === "pending" && run.inputs !== inputs) {
     setRun({ ...run, appliedTo: inputs });
+  } else if (
+    run &&
+    run.appliedTo !== "pending" &&
+    (run.appliedTo ?? run.inputs) !== inputs
+  ) {
+    setRun(null);
   }
 
   const isApplied = run !== null && run.appliedTo !== null;
-
-  const isCurrent =
-    run !== null &&
-    (run.appliedTo === null || run.appliedTo === "pending"
-      ? run.inputs === inputs
-      : run.appliedTo === inputs);
-
-  const proposal = isCurrent ? run.proposal : null;
+  const proposal = run?.proposal ?? null;
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- abandons the running optimizer loop when its fight inputs change or the page unmounts
   useEffect(() => () => running.current?.abort(), [inputs]);
