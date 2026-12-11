@@ -1,6 +1,7 @@
 import { loadEnv, type Plugin, type UserConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 import gameClientPackage from "./package.json" with { type: "json" };
 
@@ -117,17 +118,25 @@ const stripColorMixFallbacksPlugin = (): Plugin => ({
   },
 });
 
+const checkedOutCommitSha = () => {
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], {
+      cwd: import.meta.dirname,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return "";
+  }
+};
+
 export function gameClientViteConfig(mode: string): UserConfig {
   const env = loadEnv(mode, import.meta.dirname, "");
 
   const useFastLocalMinifier =
     env.FAST_BUILD === "1" || process.env.FAST_BUILD === "1";
 
-  const commitSha =
-    env.VITE_COMMIT_SHA ||
-    env.WORKERS_CI_COMMIT_SHA ||
-    process.env.WORKERS_CI_COMMIT_SHA ||
-    "";
+  const commitSha = env.VITE_COMMIT_SHA || checkedOutCommitSha();
 
   const runtimeVersion =
     env.VITE_GAME_CLIENT_VERSION ||

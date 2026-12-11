@@ -68,6 +68,6 @@ To reproduce the extension in an empty directory:
 1. Extract the source archive at that directory's root.
 2. Install Bun 1.4.4, then run `bun install --frozen-lockfile`.
 3. Review the public endpoint profile in `apps/game-client/extension/build-profile.ts`.
-4. Run `bun run --cwd apps/game-client build:extension:production` or `bun run --cwd apps/game-client build:extension:production:firefox`.
+4. Run `bun run --cwd apps/game-client build:extension:production` or `bun run --cwd apps/game-client build:extension:production:firefox`. The archive has no Git history, so set `VITE_COMMIT_SHA` to the submitted commit for the build details to show it.
 
 Record the actual public build inputs, version, commit identifier, and build timestamp alongside a submission. Confirm the service routes against the deployed environment before producing a release archive. Store approval and signing remain separate from local packaging.
