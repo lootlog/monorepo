@@ -129,6 +129,7 @@ jobs:
                 VITE_LOOTLOG_APP_URL
               )
               echo "VITE_GATEWAY_SOCKET_PATH=/ws" >> "$GITHUB_ENV"
+              echo "VITE_COMMIT_SHA=$GITHUB_SHA" >> "$GITHUB_ENV"
               ;;
             *)
               echo "::error::Unsupported Cloudflare Pages package: $PACKAGE"

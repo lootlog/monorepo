@@ -313,6 +313,7 @@ jobs:
                 export VITE_GATEWAY_URL="$GAME_CLIENT_VITE_GATEWAY_URL"
                 export VITE_GATEWAY_SOCKET_PATH="$GAME_CLIENT_VITE_GATEWAY_SOCKET_PATH"
                 export VITE_LOOTLOG_APP_URL="$GAME_CLIENT_VITE_LOOTLOG_APP_URL"
+                export VITE_COMMIT_SHA="$SOURCE_SHA"
                 ;;
             esac
             bunx turbo run build --filter="$package_name"
