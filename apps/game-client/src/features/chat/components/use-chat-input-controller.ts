@@ -1,8 +1,10 @@
 import { useChatSendError } from "@/features/chat/hooks/use-chat-send-error";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 import type { InputVariant } from "@/components/ui/input";
-import { createAccessPolicy } from "@lootlog/domain/access-policy";
-import { Capability } from "@lootlog/schema/permissions";
+import {
+  AccessRequirement,
+  createAccessPolicy,
+} from "@lootlog/domain/access-policy";
 import type { MessageType } from "@/api/chat.api";
 import {
   applyChatMentionSuggestion,
@@ -67,8 +69,6 @@ export type ChatComposerOptions = ChatInputProps & {
   onEscape?: () => void;
   onSubmitted?: () => void;
 };
-
-const REQUIRED_CLEAR_CHAT_PERMISSIONS = [Capability.OWNER, Capability.ADMIN];
 
 export function useChatInputController({
   variant = "default",
@@ -196,7 +196,7 @@ export function useChatInputController({
     capabilities: guildPermissionsQuery.data ?? [],
   });
 
-  const canClearChat = accessPolicy.allowsAny(REQUIRED_CLEAR_CHAT_PERMISSIONS);
+  const canClearChat = accessPolicy.allowsAny(AccessRequirement.ADMINISTER);
 
   const commandSuggestions = getCommandSuggestions(tCommand, {
     includeClearChatCommand: canClearChat,

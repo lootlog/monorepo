@@ -127,6 +127,7 @@ it.each(["self", "manager"] as const)(
               status="UNASSIGNED"
               style={STATUS_STYLES.UNASSIGNED}
               canManage={false}
+              canJoin
               assignmentDisabled={!detail.assignmentAllowed}
               assignmentEnabledAt={detail.assignmentEnabledAt}
               onSelfAssignClick={detail.handleSelfAssignClick}

@@ -22,7 +22,7 @@ import {
 import { ROUTES } from "@/config/routes";
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { useGuildId } from "@/hooks/context/use-guild-id";
-import { useIsOwner } from "@/hooks/context/use-is-owner";
+import { canManageGuild } from "@/lib/guild-permissions";
 import { useGateway } from "@/hooks/utils/use-gateway";
 import { getReservationErrorMessage } from "../get-reservation-error-message";
 import { reservationSpotsQueryOptions } from "../reservations-api";
@@ -64,7 +64,6 @@ export function ReservationsSchedule() {
   const { t } = useTranslation();
   const guildId = useGuildId() ?? "";
   const { containerRef, isCompact } = useCompactScheduleLayout();
-  const isOwner = useIsOwner();
   const { data: accessPolicy } = useGuildPermissions();
   const { socket } = useGateway();
   const queryClient = useQueryClient();
@@ -120,12 +119,10 @@ export function ReservationsSchedule() {
   const selectedReservation =
     reservations.find(({ id }) => id === selectedReservationId) ?? null;
 
-  const canManageReservationSettings =
-    isOwner ||
-    Boolean(
-      accessPolicy?.allows(Capability.OWNER) ||
-      accessPolicy?.allows(Capability.ADMIN),
-    );
+  const canManageReservationSettings = canManageGuild(accessPolicy);
+
+  const canReserve =
+    accessPolicy?.allows(Capability.LOOTLOG_RESERVATIONS_WRITE) ?? false;
 
   const cancelMutation = useDeleteReservation({
     mutation: {
@@ -234,6 +231,12 @@ export function ReservationsSchedule() {
   };
 
   const openSelectedRange = (range: ReservationRange) => {
+    if (!canReserve) {
+      toast.info(t("reservations.schedule.readOnly"));
+
+      return;
+    }
+
     if (!isReservationStartSelectable(range.startsAt)) return;
     setCreateRange(range);
   };
@@ -249,6 +252,7 @@ export function ReservationsSchedule() {
           : undefined
       }
       canManageReservationSettings={canManageReservationSettings}
+      canReserve={canReserve}
       isFindingNearestFreeSlot={isFindingNearestFreeSlot}
       onPrevious={() =>
         setDate((current) => addDays(current, isCompact ? -1 : -7))

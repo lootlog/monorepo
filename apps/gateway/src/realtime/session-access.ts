@@ -3,10 +3,11 @@ import {
   diffAccessPolicies,
 } from "@lootlog/protocol/realtime/access-policy";
 import {
+  CAPABILITY_FEATURES,
   REALTIME_SERVER_CLOSE_CODES,
   type ServerEvent,
 } from "@lootlog/protocol/realtime";
-import { Capability } from "@lootlog/schema/permissions";
+import type { Capability } from "@lootlog/schema/permissions";
 import { Effect } from "effect";
 import { getScopeKey } from "#src/realtime/realtime-audiences";
 import type { RealtimeHub } from "#src/realtime/realtime-hub";
@@ -33,10 +34,16 @@ export const scopedGuilds = (
     : guilds;
 };
 
-const HERO_SIGHTING_CAPABILITIES: ReadonlySet<Capability> = new Set([
-  Capability.LOOTLOG_HERO_SIGHTINGS_READ,
-  Capability.LOOTLOG_HERO_SIGHTINGS_WRITE,
-]);
+const declaresFeatureFor = (
+  session: PermissionViewer,
+  capability: Capability,
+): boolean => {
+  const feature = CAPABILITY_FEATURES.get(capability);
+
+  return (
+    feature === undefined || (session.features?.includes(feature) ?? false)
+  );
+};
 
 export const sessionAccessPolicy = (session: PermissionViewer) => {
   const organizations = createAccessPolicySnapshot(
@@ -46,8 +53,7 @@ export const sessionAccessPolicy = (session: PermissionViewer) => {
     const hidden = (capability: Capability) =>
       (PRESENCE_PERMISSIONS.has(capability) &&
         !publishesPresenceTo(session, organization.organizationId)) ||
-      (HERO_SIGHTING_CAPABILITIES.has(capability) &&
-        session.heroSightingCapabilities !== true);
+      !declaresFeatureFor(session, capability);
 
     return {
       ...organization,

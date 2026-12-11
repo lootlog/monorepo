@@ -1,8 +1,7 @@
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
-import { canPerformTimerAction } from "@lootlog/domain/npc-permissions";
-import { createAccessPolicy } from "@lootlog/domain/access-policy";
+import { TIMER_ACTION_CAPABILITIES } from "@lootlog/domain/npc-permissions";
+import { useGuildsAllowing } from "@/hooks/api/use-guilds-allowing";
 import { useState, type FC } from "react";
-import { useQueries } from "@tanstack/react-query";
 import {
   Popover,
   preservePopoverOnMenuPress,
@@ -10,11 +9,6 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ContextMenuItem } from "@/components/ui/context-menu";
-import {
-  getGuildsControllerGetGuildPermissionsQueryKey,
-  guildsControllerGetGuildPermissions,
-} from "@lootlog/client/main";
-
 import type { TimerWithTimeLeft } from "@/features/timers/utils/timers-utils";
 import { TimerActionConfirmation } from "@/features/timers/components/timer-action-confirmation";
 import { Button } from "@/components/ui/button";
@@ -45,36 +39,19 @@ export const DeleteTimerPopover: FC<DeleteTimerPopoverProps> = ({
     new Set(guildEntries.map((entry) => entry.guildId)),
   );
 
-  const permissionsQueries = useQueries({
-    queries: uniqueGuildIds.map((guildId) => ({
-      queryKey: getGuildsControllerGetGuildPermissionsQueryKey({ guildId }),
-      queryFn: () => guildsControllerGetGuildPermissions({ guildId }),
-      staleTime: 5 * 60 * 1000,
-    })),
-  });
-
-  const permissionsLoading = permissionsQueries.some(
-    (query) => query.isPending,
+  const deleteAccess = useGuildsAllowing(
+    uniqueGuildIds,
+    TIMER_ACTION_CAPABILITIES.delete,
   );
 
-  const guildsWithPermissions = uniqueGuildIds.flatMap((guildId, index) => {
-    const accessPolicy = createAccessPolicy({
-      capabilities: permissionsQueries[index]?.data ?? [],
-    });
+  const permissionsLoading = deleteAccess.pending.size > 0;
 
-    const canDelete = canPerformTimerAction(accessPolicy, "delete");
+  const guildsWithPermissions = uniqueGuildIds.flatMap((guildId) => {
     const entry = guildEntries.find((e) => e.guildId === guildId);
 
-    if (!canDelete || !entry?.timerKey) return [];
+    if (!deleteAccess.allowed.has(guildId) || !entry?.timerKey) return [];
 
-    return [
-      {
-        guildId,
-        timerKey: entry?.timerKey ?? "",
-        accessPolicy,
-        canDelete,
-      },
-    ];
+    return [{ guildId, timerKey: entry.timerKey }];
   });
 
   if (permissionsLoading) {

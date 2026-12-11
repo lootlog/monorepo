@@ -1,4 +1,5 @@
-import { useHeroSightingWriteAccess } from "@/features/hero-sightings/hooks/use-hero-sighting-write-access";
+import { useGuildsAllowing } from "@/hooks/api/use-guilds-allowing";
+import { Capability } from "@lootlog/schema/permissions";
 import { useCurrentCharacterCatchingGuildIds } from "@/hooks/api/use-lootlog-characters-config";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 
@@ -9,7 +10,12 @@ type AddHeroSightingTarget = {
 
 export const useAddHeroSightingTargets = () => {
   const catchingGuildIds = useCurrentCharacterCatchingGuildIds();
-  const writableGuildIds = useHeroSightingWriteAccess(catchingGuildIds ?? []);
+
+  const { allowed: writableGuildIds } = useGuildsAllowing(
+    catchingGuildIds ?? [],
+    [Capability.LOOTLOG_HERO_SIGHTINGS_WRITE],
+  );
+
   const { orderedGuilds } = useLootlogGuilds();
 
   const targets: AddHeroSightingTarget[] = (catchingGuildIds ?? [])

@@ -129,7 +129,7 @@ export class RecordsAuthorization extends Context.Service<
     >;
     readonly requireGuild: (options: {
       readonly guildId: string;
-      readonly capability: PermissionValue;
+      readonly anyOf: ReadonlyArray<PermissionValue>;
     }) => Effect.Effect<
       AuthorizedGuildCaller,
       RecordsAccessDenied | RecordsNotFound | ReauthenticationRequired,
@@ -293,7 +293,7 @@ export const requireCaller = Effect.flatMap(
 
 export const requireGuild = (
   guildId: string | undefined,
-  capability: PermissionValue,
+  anyOf: ReadonlyArray<PermissionValue>,
 ) => {
   if (typeof guildId !== "string") {
     return Effect.fail(
@@ -305,7 +305,7 @@ export const requireGuild = (
   }
 
   return Effect.flatMap(RecordsAuthorization, (authorization) =>
-    authorization.requireGuild({ guildId, capability }),
+    authorization.requireGuild({ guildId, anyOf }),
   );
 };
 

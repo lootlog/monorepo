@@ -27,7 +27,7 @@ import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import type { Loot } from "@/lib/loots/loot-types";
-import { useCanManageLoots } from "@/features/guild/loots-list/use-can-manage-loots";
+import { useLootPermissions } from "@/features/guild/loots-list/use-loot-permissions";
 import { useLootsControllerFetchLootById } from "@lootlog/client/main";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { LoadingSlot } from "@/components/common/loading-slot";
@@ -58,7 +58,8 @@ const NotFoundState: FC = () => {
 
 type LootDetailsContentProps = {
   loot: Loot;
-  canManageLoots: boolean;
+  canArchive: boolean;
+  canDraw: boolean;
   Title: TitleComponent;
   closeButton?: ReactNode;
   onDeleted: () => void;
@@ -67,7 +68,8 @@ type LootDetailsContentProps = {
 
 const LootDetailsContent: FC<LootDetailsContentProps> = ({
   loot,
-  canManageLoots,
+  canArchive,
+  canDraw,
   Title,
   closeButton,
   onDeleted,
@@ -110,7 +112,7 @@ const LootDetailsContent: FC<LootDetailsContentProps> = ({
           </div>
           <div className="flex shrink-0 items-center gap-1">
             <LootLikeButton loot={loot} appearance="button" />
-            {canManageLoots && (
+            {canArchive && (
               <LootDetailsActions loot={loot} onDeleted={onDeleted} />
             )}
             {closeButton}
@@ -120,7 +122,7 @@ const LootDetailsContent: FC<LootDetailsContentProps> = ({
       <div className="min-h-0 flex-1 overflow-y-auto">
         <LootDetailsRoster
           loot={loot}
-          canManageLoots={canManageLoots}
+          canDraw={canDraw}
           onShowPlayerLoots={onShowPlayerLoots}
         />
         <LootCommentsSection
@@ -143,7 +145,7 @@ export const LootDetailsDialog: FC<LootDetailsDialogProps> = ({
   const { selectedLootId, closeLootDetails, isOpen } = useSelectedLoot();
   const cachedLoot = useLootFromCache(selectedLootId);
   const guildId = useGuildId();
-  const canManageLoots = useCanManageLoots();
+  const { canArchive, canDraw } = useLootPermissions();
   const isMobile = useIsMobile();
   const navigate = useNavigate();
 
@@ -185,7 +187,8 @@ export const LootDetailsDialog: FC<LootDetailsDialogProps> = ({
       return (
         <LootDetailsContent
           loot={loot}
-          canManageLoots={canManageLoots}
+          canArchive={canArchive}
+          canDraw={canDraw}
           Title={Title}
           closeButton={closeButton}
           onDeleted={closeLootDetails}

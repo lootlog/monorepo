@@ -2,7 +2,6 @@ import { diffAccessPolicies } from "@lootlog/protocol/realtime/access-policy";
 import {
   BINGO_FEATURE,
   CHARACTER_AURAS_FEATURE,
-  HERO_SIGHTING_CAPABILITIES_FEATURE,
   KILL_STATS_FEATURE,
   type ClientCommand,
   type CommandSuccess,
@@ -202,8 +201,7 @@ export const joinSession = (
     socket.data.killStats =
       data.features?.includes(KILL_STATS_FEATURE) === true;
     socket.data.bingo = data.features?.includes(BINGO_FEATURE) === true;
-    socket.data.heroSightingCapabilities =
-      data.features?.includes(HERO_SIGHTING_CAPABILITIES_FEATURE) === true;
+    socket.data.features = data.features ?? [];
     socket.data.joined = true;
     const scopes = defaultScopes(socket.data);
     yield* Effect.try({

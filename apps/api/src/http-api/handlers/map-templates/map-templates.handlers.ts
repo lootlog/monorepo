@@ -15,6 +15,7 @@ import { Context, Effect, Schema } from "effect";
 
 import { HttpApiBuilder } from "effect/http-api";
 
+import { AccessRequirement } from "@lootlog/domain/access-policy";
 import {
   Capability,
   type Capability as PermissionValue,
@@ -39,7 +40,7 @@ export class MapTemplatesAuthorization extends Context.Service<
   {
     readonly requireCapability: (options: {
       readonly guildId: string;
-      readonly capability: PermissionValue;
+      readonly anyOf: ReadonlyArray<PermissionValue>;
     }) => Effect.Effect<
       { readonly guildId: string },
       MapTemplatesAccessDenied | ReauthenticationRequired,
@@ -55,15 +56,15 @@ const decodeStoredTemplate = (template: StoredMapTemplate) =>
     Effect.mapError((cause) => new MapTemplatesPersistenceError({ cause })),
   );
 
-const authorize = (guildId: string, capability: PermissionValue) =>
+const authorize = (guildId: string, anyOf: ReadonlyArray<PermissionValue>) =>
   Effect.flatMap(MapTemplatesAuthorization, (authorization) =>
-    authorization.requireCapability({ guildId, capability }),
+    authorization.requireCapability({ guildId, anyOf }),
   );
 
 const getMapTemplates = Effect.fn("getMapTemplates")(function* (
   guildId: string,
 ) {
-  const access = yield* authorize(guildId, Capability.LOOTLOG_ACCESS);
+  const access = yield* authorize(guildId, [Capability.LOOTLOG_ACCESS]);
 
   const templates = yield* Effect.flatMap(MapTemplatesData, (data) =>
     data.findMany(access.guildId),
@@ -76,7 +77,7 @@ export const createMapTemplate = Effect.fn("createMapTemplate")(function* (
   guildId: string,
   payload: CreateMapTemplate,
 ) {
-  const access = yield* authorize(guildId, Capability.LOOTLOG_MANAGE);
+  const access = yield* authorize(guildId, AccessRequirement.ADMINISTER);
 
   const template = yield* Effect.flatMap(MapTemplatesData, (data) =>
     data.create(access.guildId, payload),
@@ -90,7 +91,7 @@ export const updateMapTemplate = Effect.fn("updateMapTemplate")(function* (
   templateId: string,
   payload: CreateMapTemplate,
 ) {
-  const access = yield* authorize(guildId, Capability.LOOTLOG_MANAGE);
+  const access = yield* authorize(guildId, AccessRequirement.ADMINISTER);
 
   const template = yield* Effect.flatMap(MapTemplatesData, (data) =>
     data.update(access.guildId, templateId, payload),
@@ -110,7 +111,7 @@ const deleteMapTemplate = Effect.fn("deleteMapTemplate")(function* (
   guildId: string,
   templateId: string,
 ) {
-  const access = yield* authorize(guildId, Capability.LOOTLOG_MANAGE);
+  const access = yield* authorize(guildId, AccessRequirement.ADMINISTER);
 
   const deleted = yield* Effect.flatMap(MapTemplatesData, (data) =>
     data.delete(access.guildId, templateId),

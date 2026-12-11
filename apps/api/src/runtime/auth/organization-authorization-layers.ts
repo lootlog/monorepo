@@ -330,8 +330,8 @@ const recordsAccess = guildAccess(
 const recordsAuthorization = Effect.map(OrganizationContextLookup, (lookup) =>
   RecordsAuthorization.of({
     requireCaller: requestScopedIdentity,
-    requireGuild: ({ guildId, capability }) =>
-      recordsAccess(lookup, guildId, { allOf: [capability] }),
+    requireGuild: ({ guildId, anyOf }) =>
+      recordsAccess(lookup, guildId, { anyOf }),
   }),
 );
 
@@ -361,8 +361,8 @@ const mapTemplatesAuthorization = Effect.map(
   OrganizationContextLookup,
   (lookup) =>
     MapTemplatesAuthorization.of({
-      requireCapability: ({ guildId, capability }) =>
-        mapTemplatesAccess(lookup, guildId, { allOf: [capability] }),
+      requireCapability: ({ guildId, anyOf }) =>
+        mapTemplatesAccess(lookup, guildId, { anyOf }),
     }),
 );
 

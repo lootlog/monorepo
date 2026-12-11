@@ -1,3 +1,4 @@
+import { canManageGuild } from "@/lib/guild-permissions";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { FilterOptionCount } from "@/components/common/filter-option-count";
@@ -27,7 +28,6 @@ import {
   useMembersControllerGetGuildMembers,
   useRolesControllerGetGuildRoles,
 } from "@lootlog/client/main";
-import { Capability } from "@lootlog/schema/permissions";
 import { startTransition, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SettingsListError } from "@/components/common/settings-list-error";
@@ -89,10 +89,7 @@ export const MembersSettingsContent = () => {
   const guildRolePositionById = buildGuildRolePositionById(guildRoles);
   const scrollsDocument = usePageScrollsDocument();
 
-  const canManageMembers = Boolean(
-    accessPolicy?.allows(Capability.ADMIN) ||
-    accessPolicy?.allows(Capability.OWNER),
-  );
+  const canManageMembers = canManageGuild(accessPolicy);
 
   const searchedMembers = members?.filter((member) =>
     memberMatchesSearch({ member, search: searchValue }),

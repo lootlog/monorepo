@@ -10,9 +10,7 @@ type Topic = RealtimeLogicalTopic;
 type Scope = SubscriptionScope;
 
 export type PermissionViewer = Pick<SessionData, "discordId" | "guilds"> &
-  Partial<
-    Pick<SessionData, "platform" | "presence" | "heroSightingCapabilities">
-  >;
+  Partial<Pick<SessionData, "platform" | "presence" | "features">>;
 
 export const PRESENCE_PERMISSIONS: ReadonlySet<Capability> = new Set([
   Capability.LOOTLOG_ONLINE_PLAYERS_READ,

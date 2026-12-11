@@ -35,6 +35,7 @@ interface MapCardProps {
   status: MapStatus;
   style: (typeof STATUS_STYLES)[MapStatus];
   canManage: boolean;
+  canJoin: boolean;
   currentMemberId?: number;
   presenceData?: Map<string, PlayerPresence[]>;
   actionsDisabled?: boolean;
@@ -53,6 +54,7 @@ export const MapCard = ({
   status,
   style,
   canManage,
+  canJoin,
   currentMemberId,
   presenceData,
   actionsDisabled,
@@ -124,7 +126,8 @@ export const MapCard = ({
   }
 
   const handleRowDoubleClick = (event: MouseEvent<HTMLDivElement>) => {
-    if (!isAssignmentEnabled || pendingAction || actionsDisabled) return;
+    if (!canJoin || !isAssignmentEnabled || pendingAction || actionsDisabled)
+      return;
 
     const target = event.target;
 
@@ -302,50 +305,51 @@ export const MapCard = ({
             </Tooltip>
           )}
 
-          {isAssignedToMe ? (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    variant="outline"
-                    size="icon-sm"
-                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                    loading={pendingAction === "unassign"}
-                    disabled={isActionDisabled}
-                    icon={
-                      isAssignmentConfirmed ? (
-                        <SuccessCheckIcon />
-                      ) : (
-                        <X className="size-4" />
-                      )
-                    }
-                    onClick={() => void runAssignment("unassign")}
-                    aria-label={t("events.maps.unassignSelf")}
-                  />
-                }
-              />
-              <TooltipContent>{t("events.maps.unassignSelf")}</TooltipContent>
-            </Tooltip>
-          ) : (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <span className="inline-flex">
+          {canJoin &&
+            (isAssignedToMe ? (
+              <Tooltip>
+                <TooltipTrigger
+                  render={
                     <Button
                       variant="outline"
                       size="icon-sm"
-                      loading={pendingAction === "assign"}
-                      icon=<UserPlus className="size-4" />
-                      onClick={() => void runAssignment("assign")}
-                      disabled={isAssignDisabled}
-                      aria-label={t("events.maps.assignSelf")}
+                      className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      loading={pendingAction === "unassign"}
+                      disabled={isActionDisabled}
+                      icon={
+                        isAssignmentConfirmed ? (
+                          <SuccessCheckIcon />
+                        ) : (
+                          <X className="size-4" />
+                        )
+                      }
+                      onClick={() => void runAssignment("unassign")}
+                      aria-label={t("events.maps.unassignSelf")}
                     />
-                  </span>
-                }
-              />
-              <TooltipContent>{assignmentTooltipContent}</TooltipContent>
-            </Tooltip>
-          )}
+                  }
+                />
+                <TooltipContent>{t("events.maps.unassignSelf")}</TooltipContent>
+              </Tooltip>
+            ) : (
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <span className="inline-flex">
+                      <Button
+                        variant="outline"
+                        size="icon-sm"
+                        loading={pendingAction === "assign"}
+                        icon=<UserPlus className="size-4" />
+                        onClick={() => void runAssignment("assign")}
+                        disabled={isAssignDisabled}
+                        aria-label={t("events.maps.assignSelf")}
+                      />
+                    </span>
+                  }
+                />
+                <TooltipContent>{assignmentTooltipContent}</TooltipContent>
+              </Tooltip>
+            ))}
         </div>
       </div>
 

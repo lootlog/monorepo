@@ -10,7 +10,7 @@ import { ChatMessageList } from "./components/chat-message-list";
 import { ChatWindowActions } from "./components/chat-window-actions";
 import { ChatGatheringBar } from "./components/chat-gathering-bar";
 import { useChatGuildData } from "./hooks/use-chat-guild-data";
-import { getGuildNamesById } from "@/lib/api/generated-helpers";
+import { getGuildIds, getGuildNamesById } from "@/lib/api/generated-helpers";
 import {
   type ChatMessageResponseDtoOutput as ChatMessageType,
   type MemberSummaryResponseDtoOutput as GuildMember,
@@ -41,6 +41,8 @@ import { useHiddenNpcTypes } from "@/features/chat/hooks/use-hidden-npc-types";
 import { AsyncContent } from "@/components/async-content";
 import { ChatConnectionStatus } from "./components/chat-connection-status";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
+import { useGuildsAllowing } from "@/hooks/api/use-guilds-allowing";
+import { Capability } from "@lootlog/schema/permissions";
 import { NoLootlogEmptyState } from "@/components/no-lootlog-empty-state";
 import {
   getChatUnreadSummary,
@@ -122,6 +124,17 @@ const resolveChatAsyncState = ({
   };
 };
 
+const withoutGuilds = <Guild extends { readonly id: string }>(
+  guilds: Guild[],
+  joinedGuildIds: string,
+): Guild[] => {
+  if (!joinedGuildIds) return guilds;
+
+  const hidden = new Set(joinedGuildIds.split("\n"));
+
+  return guilds.filter(({ id }) => !hidden.has(id));
+};
+
 const resolveChatGuildTargets = (
   selectedGuildId: string,
   visibleGuilds:
@@ -178,8 +191,16 @@ export const ChatView = ({
     refetch: refetchGuilds,
   } = guildsQuery;
 
+  const chatAccess = useGuildsAllowing(getGuildIds(resolvedVisibleGuilds), [
+    Capability.LOOTLOG_CHAT_READ,
+  ]);
+
+  const unreadableGuildIds = getGuildIds(resolvedVisibleGuilds)
+    .filter((id) => !chatAccess.allowed.has(id) && !chatAccess.pending.has(id))
+    .join("\n");
+
   const visibleGuilds = areVisibleGuildsResolved
-    ? resolvedVisibleGuilds
+    ? withoutGuilds(resolvedVisibleGuilds, unreadableGuildIds)
     : undefined;
 
   const { effectiveSelectedGuildId, resolvedComposeGuildId } =

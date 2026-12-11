@@ -1,7 +1,7 @@
 import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import { describe, expect, it } from "bun:test";
 import { Effect, Layer, Schema } from "effect";
-import { Capability } from "@lootlog/schema/permissions";
+import { AccessRequirement } from "@lootlog/domain/access-policy";
 import {
   MapTemplateResponseSchema,
   type CreateMapTemplate,
@@ -58,10 +58,10 @@ const provideTestServices = (
   );
 
 describe("Map Templates HttpApi handlers", () => {
-  it("creates a template with the generated success contract and manage capability", async () => {
+  it("creates a template with the generated success contract and administrator access", async () => {
     const authorizationCalls: Array<{
       guildId: string;
-      capability: string;
+      anyOf: ReadonlyArray<string>;
     }> = [];
 
     const createCalls: Array<{
@@ -89,7 +89,7 @@ describe("Map Templates HttpApi handlers", () => {
     );
 
     expect(authorizationCalls).toEqual([
-      { guildId: "guild-a", capability: Capability.LOOTLOG_MANAGE },
+      { guildId: "guild-a", anyOf: AccessRequirement.ADMINISTER },
     ]);
     expect(createCalls).toEqual([{ guildId: "guild-a", payload }]);
     expect(response).toEqual(storedTemplate);
@@ -107,7 +107,7 @@ describe("Map Templates HttpApi handlers", () => {
   it("fails closed before data access when the caller is forbidden", async () => {
     const denied = new MapTemplatesAccessDenied({
       status: 403,
-      code: "LOOTLOG_MANAGE_REQUIRED",
+      code: "FORBIDDEN",
     });
 
     let createCalled = false;

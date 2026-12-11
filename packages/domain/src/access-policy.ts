@@ -81,6 +81,13 @@ export function capabilitiesGrantingAny(
 export const AccessRequirement = {
   ADMINISTER: [Capability.ADMIN],
   MODERATE: [Capability.ADMIN, Capability.LOOTLOG_MANAGE],
+  READ_EVENTS: [
+    Capability.LOOTLOG_EVENTS_READ,
+    Capability.LOOTLOG_EVENTS_MANAGE,
+    Capability.LOOTLOG_MANAGE,
+  ],
+  MANAGE_EVENTS: [Capability.LOOTLOG_EVENTS_MANAGE, Capability.LOOTLOG_MANAGE],
+  DRAW_LOOTS: [Capability.LOOTLOG_LOOTS_DRAW, Capability.LOOTLOG_LOOTS_ARCHIVE],
 } as const satisfies Record<string, readonly Capability[]>;
 
 export function memberCapabilities(member: {

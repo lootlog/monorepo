@@ -471,7 +471,10 @@ describe("Timers HttpApi handlers", () => {
     );
 
     expect(authorizationCalls).toEqual([
-      { guildId: guild.id, anyOf: [Capability.LOOTLOG_TIMERS_RESET] },
+      {
+        guildId: guild.id,
+        anyOf: [Capability.LOOTLOG_TIMERS_RESET, Capability.LOOTLOG_MANAGE],
+      },
       {
         guildId: guild.id,
         anyOf: [Capability.LOOTLOG_TIMERS_DELETE, Capability.LOOTLOG_MANAGE],

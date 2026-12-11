@@ -38,11 +38,13 @@ const createMap = (assignedToCurrentMember: boolean): EventMap => ({
 const renderMapCard = ({
   assignedToCurrentMember = false,
   assignmentDisabled = false,
+  canJoin = true,
   onSelfAssignClick = vi.fn(),
   onSelfUnassignClick = vi.fn(),
 }: {
   assignedToCurrentMember?: boolean;
   assignmentDisabled?: boolean;
+  canJoin?: boolean;
   onSelfAssignClick?: (mapId: string) => void;
   onSelfUnassignClick?: (mapId: string) => void;
 } = {}) => {
@@ -58,6 +60,7 @@ const renderMapCard = ({
         ]
       }
       canManage={false}
+      canJoin={canJoin}
       currentMemberId={8112}
       presenceData={new Map()}
       assignmentDisabled={assignmentDisabled}
@@ -101,6 +104,18 @@ describe("MapCard interactions", () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
+  });
+
+  it("offers no self-assignment to a member who cannot join events", () => {
+    const onSelfAssignClick = vi.fn();
+    renderMapCard({ canJoin: false, onSelfAssignClick });
+
+    fireEvent.doubleClick(screen.getByText("Sala Mroźnych Szeptów"));
+
+    expect(
+      screen.queryByRole("button", { name: "events.maps.assignSelf" }),
+    ).toBeNull();
+    expect(onSelfAssignClick).not.toHaveBeenCalled();
   });
 
   it("assigns the current member by double-clicking the map row", () => {

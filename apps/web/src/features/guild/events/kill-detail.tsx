@@ -1,6 +1,6 @@
+import { canManageGuild } from "@/lib/guild-permissions";
 import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { Capability } from "@lootlog/schema/permissions";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { useIsViewer } from "@/hooks/auth/use-is-viewer";
@@ -28,9 +28,7 @@ export const KillDetail = () => {
   const isViewer = useIsViewer();
   const { data: accessPolicy } = useGuildPermissions();
 
-  const canEditPoints =
-    Boolean(accessPolicy?.allows(Capability.OWNER)) ||
-    Boolean(accessPolicy?.allows(Capability.ADMIN));
+  const canEditPoints = canManageGuild(accessPolicy);
 
   const queryGuildId = guildId ?? "";
   const queryEventId = eventId ?? "";

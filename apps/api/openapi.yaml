@@ -1407,6 +1407,7 @@ paths:
                     - LOOTLOG_LOOTS_READ
                     - LOOTLOG_LOOTS_WRITE
                     - LOOTLOG_LOOTS_ARCHIVE
+                    - LOOTLOG_LOOTS_DRAW
                     - LOOTLOG_LOOTS_TITANS_READ
                     - LOOTLOG_LOOTS_HEROES_READ
                     - LOOTLOG_TIMERS_READ
@@ -1419,7 +1420,6 @@ paths:
                     - LOOTLOG_HERO_SIGHTINGS_WRITE
                     - LOOTLOG_RESERVATIONS_READ
                     - LOOTLOG_RESERVATIONS_WRITE
-                    - LOOTLOG_MEMBERS_READ
                     - LOOTLOG_ONLINE_PLAYERS_READ
                     - LOOTLOG_PRESENCE_LOCATION_READ
                     - LOOTLOG_CHAT_READ
@@ -32316,6 +32316,7 @@ components:
                         - LOOTLOG_LOOTS_READ
                         - LOOTLOG_LOOTS_WRITE
                         - LOOTLOG_LOOTS_ARCHIVE
+                        - LOOTLOG_LOOTS_DRAW
                         - LOOTLOG_LOOTS_TITANS_READ
                         - LOOTLOG_LOOTS_HEROES_READ
                         - LOOTLOG_TIMERS_READ
@@ -32328,7 +32329,6 @@ components:
                         - LOOTLOG_HERO_SIGHTINGS_WRITE
                         - LOOTLOG_RESERVATIONS_READ
                         - LOOTLOG_RESERVATIONS_WRITE
-                        - LOOTLOG_MEMBERS_READ
                         - LOOTLOG_ONLINE_PLAYERS_READ
                         - LOOTLOG_PRESENCE_LOCATION_READ
                         - LOOTLOG_CHAT_READ
@@ -32652,6 +32652,7 @@ components:
                         - LOOTLOG_LOOTS_READ
                         - LOOTLOG_LOOTS_WRITE
                         - LOOTLOG_LOOTS_ARCHIVE
+                        - LOOTLOG_LOOTS_DRAW
                         - LOOTLOG_LOOTS_TITANS_READ
                         - LOOTLOG_LOOTS_HEROES_READ
                         - LOOTLOG_TIMERS_READ
@@ -32664,7 +32665,6 @@ components:
                         - LOOTLOG_HERO_SIGHTINGS_WRITE
                         - LOOTLOG_RESERVATIONS_READ
                         - LOOTLOG_RESERVATIONS_WRITE
-                        - LOOTLOG_MEMBERS_READ
                         - LOOTLOG_ONLINE_PLAYERS_READ
                         - LOOTLOG_PRESENCE_LOCATION_READ
                         - LOOTLOG_CHAT_READ
@@ -33090,6 +33090,7 @@ components:
               - LOOTLOG_LOOTS_READ
               - LOOTLOG_LOOTS_WRITE
               - LOOTLOG_LOOTS_ARCHIVE
+              - LOOTLOG_LOOTS_DRAW
               - LOOTLOG_LOOTS_TITANS_READ
               - LOOTLOG_LOOTS_HEROES_READ
               - LOOTLOG_TIMERS_READ
@@ -33102,7 +33103,6 @@ components:
               - LOOTLOG_HERO_SIGHTINGS_WRITE
               - LOOTLOG_RESERVATIONS_READ
               - LOOTLOG_RESERVATIONS_WRITE
-              - LOOTLOG_MEMBERS_READ
               - LOOTLOG_ONLINE_PLAYERS_READ
               - LOOTLOG_PRESENCE_LOCATION_READ
               - LOOTLOG_CHAT_READ
@@ -33146,6 +33146,7 @@ components:
               - LOOTLOG_LOOTS_READ
               - LOOTLOG_LOOTS_WRITE
               - LOOTLOG_LOOTS_ARCHIVE
+              - LOOTLOG_LOOTS_DRAW
               - LOOTLOG_LOOTS_TITANS_READ
               - LOOTLOG_LOOTS_HEROES_READ
               - LOOTLOG_TIMERS_READ
@@ -33158,7 +33159,6 @@ components:
               - LOOTLOG_HERO_SIGHTINGS_WRITE
               - LOOTLOG_RESERVATIONS_READ
               - LOOTLOG_RESERVATIONS_WRITE
-              - LOOTLOG_MEMBERS_READ
               - LOOTLOG_ONLINE_PLAYERS_READ
               - LOOTLOG_PRESENCE_LOCATION_READ
               - LOOTLOG_CHAT_READ
@@ -33607,6 +33607,7 @@ components:
                     - LOOTLOG_LOOTS_READ
                     - LOOTLOG_LOOTS_WRITE
                     - LOOTLOG_LOOTS_ARCHIVE
+                    - LOOTLOG_LOOTS_DRAW
                     - LOOTLOG_LOOTS_TITANS_READ
                     - LOOTLOG_LOOTS_HEROES_READ
                     - LOOTLOG_TIMERS_READ
@@ -33619,7 +33620,6 @@ components:
                     - LOOTLOG_HERO_SIGHTINGS_WRITE
                     - LOOTLOG_RESERVATIONS_READ
                     - LOOTLOG_RESERVATIONS_WRITE
-                    - LOOTLOG_MEMBERS_READ
                     - LOOTLOG_ONLINE_PLAYERS_READ
                     - LOOTLOG_PRESENCE_LOCATION_READ
                     - LOOTLOG_CHAT_READ
@@ -33801,6 +33801,7 @@ components:
                     - LOOTLOG_LOOTS_READ
                     - LOOTLOG_LOOTS_WRITE
                     - LOOTLOG_LOOTS_ARCHIVE
+                    - LOOTLOG_LOOTS_DRAW
                     - LOOTLOG_LOOTS_TITANS_READ
                     - LOOTLOG_LOOTS_HEROES_READ
                     - LOOTLOG_TIMERS_READ
@@ -33813,7 +33814,6 @@ components:
                     - LOOTLOG_HERO_SIGHTINGS_WRITE
                     - LOOTLOG_RESERVATIONS_READ
                     - LOOTLOG_RESERVATIONS_WRITE
-                    - LOOTLOG_MEMBERS_READ
                     - LOOTLOG_ONLINE_PLAYERS_READ
                     - LOOTLOG_PRESENCE_LOCATION_READ
                     - LOOTLOG_CHAT_READ
@@ -34153,6 +34153,7 @@ components:
                 - LOOTLOG_LOOTS_READ
                 - LOOTLOG_LOOTS_WRITE
                 - LOOTLOG_LOOTS_ARCHIVE
+                - LOOTLOG_LOOTS_DRAW
                 - LOOTLOG_LOOTS_TITANS_READ
                 - LOOTLOG_LOOTS_HEROES_READ
                 - LOOTLOG_TIMERS_READ
@@ -34165,7 +34166,6 @@ components:
                 - LOOTLOG_HERO_SIGHTINGS_WRITE
                 - LOOTLOG_RESERVATIONS_READ
                 - LOOTLOG_RESERVATIONS_WRITE
-                - LOOTLOG_MEMBERS_READ
                 - LOOTLOG_ONLINE_PLAYERS_READ
                 - LOOTLOG_PRESENCE_LOCATION_READ
                 - LOOTLOG_CHAT_READ

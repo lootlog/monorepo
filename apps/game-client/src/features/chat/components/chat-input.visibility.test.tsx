@@ -4,7 +4,8 @@ import { act } from "react";
 import { expect, it } from "vitest";
 import { useChatStore } from "@/store/chat.store";
 import { MessageType } from "@/api/chat.api";
-import { render } from "./chat-input.fixtures";
+import { Capability } from "@lootlog/schema/permissions";
+import { chatInputFixture, render } from "./chat-input.fixtures";
 import { ChatComposeArea } from "./chat-compose-area";
 import { ChatWindowActions } from "./chat-window-actions";
 
@@ -36,4 +37,12 @@ it("hides the compose field from the window header until the player replies", as
   );
 
   expect(await screen.findByRole("textbox")).toBeInTheDocument();
+});
+
+it("offers no compose field to a member who can only read the chat", () => {
+  chatInputFixture.guildPermissions = [Capability.LOOTLOG_CHAT_READ];
+
+  render(<ChatComposeArea guildId="guild-1" ownGathering={null} />);
+
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
 });

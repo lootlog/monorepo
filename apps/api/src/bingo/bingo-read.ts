@@ -41,12 +41,6 @@ import type { BingoBoardRow, BingoTileRow } from "./bingo-progress-writer.js";
 
 const RECENT_ACTIVITY_LIMIT = 40;
 
-export const MANAGE_BINGO_CAPABILITIES = [
-  Capability.ADMIN,
-  Capability.LOOTLOG_MANAGE,
-  Capability.LOOTLOG_EVENTS_MANAGE,
-] as const;
-
 export type BingoViewer = {
   readonly discordId: string;
   readonly permissions: ReadonlyArray<Capability>;
@@ -480,7 +474,7 @@ export const getBingoBoardDetail = Effect.fn("bingo.getBoard")(function* (
 
   const canManageBoard = createAccessPolicy({
     capabilities: bingoViewer.permissions,
-  }).allowsAny(MANAGE_BINGO_CAPABILITIES);
+  }).allowsAny(AccessRequirement.MANAGE_EVENTS);
 
   const [tiles, progressRows, activityRows, lootCollection] = yield* Effect.all(
     [

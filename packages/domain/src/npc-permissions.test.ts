@@ -111,9 +111,12 @@ describe("timer action permissions", () => {
     ).toBe(false);
   });
 
-  it("resets timers only with the reset permission", () => {
+  it("lets the timer reset permission or lootlog managers reset timers", () => {
     expect(
       canPerformTimerAction(policy(Capability.LOOTLOG_MANAGE), "reset"),
+    ).toBe(true);
+    expect(
+      canPerformTimerAction(policy(Capability.LOOTLOG_TIMERS_DELETE), "reset"),
     ).toBe(false);
     expect(canPerformTimerAction(policy(Capability.ADMIN), "reset")).toBe(true);
     expect(canPerformTimerAction(undefined, "reset")).toBe(false);

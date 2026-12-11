@@ -42,7 +42,7 @@ Nową rolę tworzysz na Discordzie, nie w Lootlogu.
 | ---------------- | ------------------- | ---------------------------------------------------------------------------------------------------- |
 | `OWNER`          | Właściciel          | Właściciel serwera Discord. Pełny dostęp, bez ograniczeń poziomów i typów.                           |
 | `ADMIN`          | Administrator       | Role z uprawnieniem Administrator na Discordzie. Ustawienia, powiadomienia, logi, role i członkowie. |
-| `LOOTLOG_MANAGE` | Moderator           | Zmiana i usuwanie rezerwacji innych, usuwanie wiadomości na czacie.                                  |
+| `LOOTLOG_MANAGE` | Moderator           | Rezerwacje innych, czat, reset i usuwanie timerów, eventy i bingo, wysyłanie powiadomień.            |
 | `LOOTLOG_ACCESS` | Dostęp do aplikacji | Podstawowy dostęp do Lootloga.                                                                       |
 
 Tylko właściciel serwera może w Lootlogu dać roli uprawnienie administratora
@@ -60,19 +60,23 @@ timerów i powiadomień o herosach obejmują też tropicieli herosów.
 
 ### Łupy
 
-| Uprawnienie                 | Nazwa w panelu       | Zakres                                    |
-| --------------------------- | -------------------- | ----------------------------------------- |
-| `LOOTLOG_LOOTS_READ`        | Przeglądanie łupów   | Lista łupów, statystyki, wyniki losowań   |
-| `LOOTLOG_LOOTS_WRITE`       | Zapisywanie łupów    | Dodawanie łupów i zmiana przydziału       |
-| `LOOTLOG_LOOTS_ARCHIVE`     | Archiwizowanie łupów | Usuwanie łupów, losowanie i unieważnianie |
-| `LOOTLOG_LOOTS_TITANS_READ` | Łupy z tytanów       | Łupy z tytanów                            |
-| `LOOTLOG_LOOTS_HEROES_READ` | Łupy z herosów       | Łupy z herosów                            |
+| Uprawnienie                 | Nazwa w panelu       | Zakres                                              |
+| --------------------------- | -------------------- | --------------------------------------------------- |
+| `LOOTLOG_LOOTS_READ`        | Przeglądanie łupów   | Lista łupów, statystyki, wyniki losowań, komentarze |
+| `LOOTLOG_LOOTS_WRITE`       | Zapisywanie łupów    | Dodawanie łupów i zmiana przydziału                 |
+| `LOOTLOG_LOOTS_ARCHIVE`     | Archiwizowanie łupów | Usuwanie łupów, losowanie i unieważnianie           |
+| `LOOTLOG_LOOTS_DRAW`        | Losowanie łupów      | Losowanie i unieważnianie wyników                   |
+| `LOOTLOG_LOOTS_TITANS_READ` | Łupy z tytanów       | Łupy z tytanów                                      |
+| `LOOTLOG_LOOTS_HEROES_READ` | Łupy z herosów       | Łupy z herosów                                      |
 
 Zakres poziomów jest sprawdzany według poziomu potwora zapisanego przy
 konkretnym łupie. Jeśli potwór miał przy jednym łupie poziom 183, a przy
 kolejnym 210, rola z limitem 190 zobaczy tylko pierwszy. Statystyki bić i
 wpisy o biciach w aktywności pokazują tylko potwory, których łupy rola może
 zobaczyć.
+
+Kto widzi łup, może go komentować. Losowanie prowadzi rola z **Losowanie
+łupów** albo **Archiwizowanie łupów**.
 
 Zmiana przydziału łupu wymaga dostępu do tego łupu w każdym Lootlogu, który
 go zapisał, bo przydział jest wspólny.
@@ -83,7 +87,7 @@ go zapisał, bo przydział jest wspólny.
 | ---------------------------- | -------------------- | ------------------------------------------- |
 | `LOOTLOG_TIMERS_READ`        | Przeglądanie timerów | Odczyt timerów                              |
 | `LOOTLOG_TIMERS_WRITE`       | Zapisywanie timerów  | Ręczne timery, przywracanie                 |
-| `LOOTLOG_TIMERS_RESET`       | Resetowanie timerów  | Reset timera                                |
+| `LOOTLOG_TIMERS_RESET`       | Resetowanie timerów  | Reset timera (także z `LOOTLOG_MANAGE`)     |
 | `LOOTLOG_TIMERS_DELETE`      | Usuwanie timerów     | Usunięcie timera (także z `LOOTLOG_MANAGE`) |
 | `LOOTLOG_TIMERS_TITANS_READ` | Timery tytanów       | Timery tytanów                              |
 | `LOOTLOG_TIMERS_HEROES_READ` | Timery herosów       | Timery herosów                              |
@@ -104,7 +108,7 @@ wykryć. Role, które przed wprowadzeniem tych uprawnień miały **Timery
 herosów** albo **Zapisywanie timerów**, dostały odpowiednio przeglądanie albo
 zgłaszanie wykrytych herosów.
 
-### Rezerwacje, dokumenty i członkowie
+### Rezerwacje, dokumenty i gracze online
 
 | Uprawnienie                      | Nazwa w panelu                     | Zakres                        |
 | -------------------------------- | ---------------------------------- | ----------------------------- |
@@ -112,7 +116,6 @@ zgłaszanie wykrytych herosów.
 | `LOOTLOG_RESERVATIONS_WRITE`     | Tworzenie rezerwacji               | Tworzenie i zmiana własnych   |
 | `LOOTLOG_DOCS_READ`              | Przeglądanie dokumentów            | Odczyt dokumentów             |
 | `LOOTLOG_DOCS_WRITE`             | Edycja dokumentów                  | Tworzenie i zmiana dokumentów |
-| `LOOTLOG_MEMBERS_READ`           | Przeglądanie członków              | Lista członków                |
 | `LOOTLOG_ONLINE_PLAYERS_READ`    | Przeglądanie graczy online         | Kto jest w grze               |
 | `LOOTLOG_PRESENCE_LOCATION_READ` | Przeglądanie lokacji graczy online | Mapy i pozycje graczy online  |
 
@@ -148,6 +151,8 @@ Reguły powiadomień na Discordzie ustawiają administratorzy, zobacz
 | `LOOTLOG_EVENTS_READ`   | Przeglądanie eventów    | Eventy, mapy i rankingi                      |
 | `LOOTLOG_EVENTS_WRITE`  | Uczestnictwo w eventach | Przypisywanie siebie do map                  |
 | `LOOTLOG_EVENTS_MANAGE` | Zarządzanie eventami    | Tworzenie eventów i zarządzanie uczestnikami |
+
+Szablony map eventów zmienia administrator w ustawieniach Lootloga.
 
 ## Zmiana uprawnień podczas gry
 

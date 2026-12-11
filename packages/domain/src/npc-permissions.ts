@@ -36,7 +36,7 @@ export const canManageOwnPartyGathering = (
 
 export const TIMER_ACTION_CAPABILITIES = {
   write: [Capability.LOOTLOG_TIMERS_WRITE],
-  reset: [Capability.LOOTLOG_TIMERS_RESET],
+  reset: [Capability.LOOTLOG_TIMERS_RESET, Capability.LOOTLOG_MANAGE],
   delete: [Capability.LOOTLOG_TIMERS_DELETE, Capability.LOOTLOG_MANAGE],
 } as const satisfies Record<string, readonly Capability[]>;
 

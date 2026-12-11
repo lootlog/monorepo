@@ -46,6 +46,7 @@ export const PERMISSION_CATEGORIES: PermissionCategory[] = [
       Capability.LOOTLOG_LOOTS_READ,
       Capability.LOOTLOG_LOOTS_WRITE,
       Capability.LOOTLOG_LOOTS_ARCHIVE,
+      Capability.LOOTLOG_LOOTS_DRAW,
       Capability.LOOTLOG_LOOTS_TITANS_READ,
       Capability.LOOTLOG_LOOTS_HEROES_READ,
     ],
@@ -97,7 +98,6 @@ export const PERMISSION_CATEGORIES: PermissionCategory[] = [
     color: "text-cyan-500",
     bgColor: "bg-cyan-500/20",
     permissions: [
-      Capability.LOOTLOG_MEMBERS_READ,
       Capability.LOOTLOG_ONLINE_PLAYERS_READ,
       Capability.LOOTLOG_PRESENCE_LOCATION_READ,
     ],

@@ -1,3 +1,5 @@
+import { useGuildAccessPolicy } from "@/hooks/api/use-guild-permissions";
+import { canJoinEvent } from "../../utils/event-access";
 import { EventParticipationConfirmationDialogContent } from "./event-participation-confirmation-dialog-content";
 
 interface EventParticipationConfirmationDialogProps {
@@ -9,7 +11,9 @@ export const EventParticipationConfirmationDialog = ({
   guildId,
   eventId,
 }: EventParticipationConfirmationDialogProps) => {
-  if (!guildId || !eventId) {
+  const { data: accessPolicy } = useGuildAccessPolicy(guildId ?? "");
+
+  if (!guildId || !eventId || !canJoinEvent(accessPolicy)) {
     return null;
   }
 

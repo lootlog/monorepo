@@ -118,6 +118,7 @@
       "title": "Nie udało się wczytać kalendarza.",
       "description": "Spróbuj ponownie za chwilę. Twoje istniejące rezerwacje są bezpieczne."
     },
+    "readOnly": "Nie masz uprawnień do tworzenia rezerwacji w tym Lootlogu.",
     "nearestFreeSlot": {
       "unavailable": "Nie znaleziono wolnego terminu w dozwolonym okresie.",
       "error": "Nie udało się sprawdzić wolnych terminów. Spróbuj ponownie."

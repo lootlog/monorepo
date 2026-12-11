@@ -2,12 +2,9 @@ import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useGuildsControllerGetGuildPermissions } from "@lootlog/client/main";
 
-export const useGuildPermissions = () => {
-  const guildId = useGuildId();
-  const queryGuildId = guildId ?? "";
-
-  return useGuildsControllerGetGuildPermissions(
-    { guildId: queryGuildId },
+export const useGuildAccessPolicy = (guildId: string) =>
+  useGuildsControllerGetGuildPermissions(
+    { guildId },
     {
       query: {
         select: (capabilities) => createAccessPolicy({ capabilities }),
@@ -15,4 +12,6 @@ export const useGuildPermissions = () => {
       },
     },
   );
-};
+
+export const useGuildPermissions = () =>
+  useGuildAccessPolicy(useGuildId() ?? "");
