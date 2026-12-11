@@ -1,7 +1,8 @@
 import { BattleProcessor } from "@lootlog/battle-processor/battle-processor";
 import { describe, expect, test } from "vitest";
 import { fightBattleLog } from "./fight-battle-log";
-import { attackTime, simulateFight } from "./fight-simulator";
+import { attackTime } from "./fight-attack-speed";
+import { simulateFight } from "./fight-simulator";
 import { strike } from "./fight-strike";
 import type { FightEvent } from "./fight-events";
 import { snapshotFighter, type FighterSnapshot } from "./fight-snapshot";
@@ -17,12 +18,16 @@ import {
   addBuff,
   endSkillTurn,
   NO_SKILL,
+  NO_TACTICS,
   type ActiveSkill,
   type MasteryQueue,
+  type Tactics,
 } from "./fight-skills";
-import { seededRandom, simulateFights } from "./fight-summary";
+import { seededRandom } from "./fight-random";
+import { simulateFights } from "./fight-summary";
 import { activeSkill, fighterProfile, toCombatant } from "./fighter-profile";
 import { SKILL_TREE as WARRIOR_SKILLS } from "@/lib/skills/trees/w";
+import { EMPTY_BATTLE_TACTICS } from "@lootlog/domain/battle-tactics";
 
 const RUNS = { runs: 20, seed: 7 };
 
@@ -174,14 +179,18 @@ describe("battle mastery", () => {
     effects: new Map([["adddmg_physical-perw", { value: 0, turns: 1 }]]),
   });
 
-  const actionsOf = (queue: MasteryQueue, turns: number) => {
+  const actionsOf = (
+    queue: MasteryQueue,
+    turns: number,
+    tactics: Tactics = NO_TACTICS,
+  ) => {
     const events: FightEvent[] = [];
-    const tough = { hp: 10_000_000, physical: { min: 1, max: 1 } };
+    const tough = { hp: 10_000_000, physical: { min: 1000, max: 1000 } };
 
     simulateFight(
       {
         teams: [
-          [fighter({ ...tough, mastery: queue })],
+          [fighter({ ...tough, mastery: queue, tactics })],
           [fighter({ ...tough, attackSpeed: 1 })],
         ],
       },
@@ -229,6 +238,123 @@ describe("battle mastery", () => {
     expect(
       actionsOf({ steps: [slam, null, slam, "attack"], repeat: true }, 5),
     ).toEqual(["uderzenie", "atak", "atak", "uderzenie", "atak"]);
+  });
+
+  test("takes the first rule that holds and falls back to the queue otherwise", () => {
+    expect(
+      actionsOf({ steps: [swing], repeat: true }, 4, {
+        ...NO_TACTICS,
+        rules: [
+          {
+            step: slam,
+            groups: [[{ kind: "ownTurn", atMost: 2 }]],
+            source: 0,
+          },
+        ],
+      }),
+    ).toEqual(["uderzenie", "cios", "cios", "cios"]);
+  });
+
+  test("takes a rule when any of its alternatives holds and counts its uses", () => {
+    const tactics: Tactics = {
+      ...NO_TACTICS,
+      rules: [
+        {
+          step: slam,
+          groups: [
+            [{ kind: "enemyPoisoned", active: true }],
+            [{ kind: "ownTurn", atMost: 2 }],
+          ],
+          source: 3,
+        },
+      ],
+    };
+
+    expect(actionsOf({ steps: [swing], repeat: true }, 3, tactics)).toEqual([
+      "uderzenie",
+      "cios",
+      "cios",
+    ]);
+
+    const tough = { hp: 10_000_000, physical: { min: 1000, max: 1000 } };
+
+    const result = simulateFight(
+      {
+        teams: [
+          [
+            fighter({
+              ...tough,
+              mastery: { steps: [swing], repeat: true },
+              tactics,
+            }),
+          ],
+          [fighter({ ...tough, attackSpeed: 1 })],
+        ],
+      },
+      seededRandom(3),
+      () => {},
+    );
+
+    expect([...(result.fighters[0]?.ruleUses ?? [])]).toEqual([[3, 1]]);
+  });
+
+  const crush = {
+    ...skill(3, "miażdżenie", 0),
+    effects: new Map([["adddmg_physical-perw", { value: 300, turns: 1 }]]),
+  };
+
+  test("lets the AI strike with the skill that hits hardest", () => {
+    expect(
+      actionsOf({ steps: [], repeat: true }, 3, {
+        rules: [],
+        fallback: "ai",
+        actives: [swing, crush],
+      }),
+    ).toEqual(["miażdżenie", "miażdżenie", "miażdżenie"]);
+  });
+
+  test("lets the AI renew its own buff only once it has worn off", () => {
+    const haste: ActiveSkill = {
+      ...skill(4, "przyspieszenie", 0),
+      selfCast: true,
+      attacks: false,
+      effects: new Map([["sa_per", { value: 20, turns: 2 }]]),
+    };
+
+    const events: FightEvent[] = [];
+    const tough = { hp: 10_000_000, physical: { min: 1000, max: 1000 } };
+
+    simulateFight(
+      {
+        teams: [
+          [
+            fighter({
+              ...tough,
+              tactics: { rules: [], fallback: "ai", actives: [crush, haste] },
+            }),
+          ],
+          [fighter({ ...tough, attackSpeed: 1 })],
+        ],
+      },
+      seededRandom(3),
+      (event) => {
+        events.push(event);
+      },
+    );
+
+    expect(
+      events
+        .filter((event) => event.actor === 0 && event.kind === "skill")
+        .slice(0, 6)
+        .map((event) => (event.kind === "skill" ? event.skill.name : "")),
+    ).toEqual([
+      "przyspieszenie",
+      "miażdżenie",
+      "miażdżenie",
+      "przyspieszenie",
+      "miażdżenie",
+      "miażdżenie",
+    ]);
   });
 
   test("only attacks with an empty queue", () => {
@@ -997,6 +1123,7 @@ describe("skill effects", () => {
         ranks: { 20: 10, 120: 10 },
         weapons: new Set(["2h"]),
         mastery: { actions: [], repeat: false },
+        tactics: EMPTY_BATTLE_TACTICS,
       }),
       "wojownik",
     );
@@ -1018,6 +1145,7 @@ describe("skill effects", () => {
         ranks: {},
         weapons: new Set(),
         mastery: { actions: [], repeat: false },
+        tactics: EMPTY_BATTLE_TACTICS,
       });
 
     const anguish = (stat: string) =>

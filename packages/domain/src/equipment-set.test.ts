@@ -33,6 +33,45 @@ describe("equipment set link", () => {
       },
       skills: { 41: 10, 168: 3 },
       mastery: { actions: [-2, 41, -1, 168, 41], repeat: true },
+      tactics: {
+        rules: [
+          {
+            action: 168,
+            groups: [
+              [
+                { kind: "ownHp" as const, below: true, percent: 50 },
+                { kind: "enemyHp" as const, below: false, percent: 80 },
+                { kind: "combo" as const, atLeast: 3 },
+              ],
+              [
+                { kind: "mana" as const, atLeast: 120 },
+                { kind: "energy" as const, atLeast: 40 },
+              ],
+              [{ kind: "skillBuff" as const, active: false }],
+            ],
+          },
+          {
+            action: -1,
+            groups: [
+              [
+                { kind: "skillDebuff" as const, active: true },
+                { kind: "enemyPoisoned" as const, active: false },
+                { kind: "ownDamageOverTime" as const, active: true },
+                { kind: "enemyInMelee" as const, active: false },
+                { kind: "enemyAbsorb" as const, active: true },
+                { kind: "ownTurn" as const, atMost: 1200 },
+              ],
+            ],
+          },
+          {
+            action: -2,
+            groups: [
+              [{ kind: "enemyProfession" as const, profession: "m" as const }],
+            ],
+          },
+        ],
+        fallback: "ai" as const,
+      },
     };
 
     expect(decodeEquipmentSet(encodeEquipmentSet(set))).toEqual(set);
@@ -41,7 +80,7 @@ describe("equipment set link", () => {
   it("keeps the readable parts of a mangled link", () => {
     expect(
       decodeEquipmentSet(
-        "x999_h12u9_zz_q5_b7u3ds_g4u5xyz_n3-nothing_168x4_7x0_9xx_mbx1_mb1..2",
+        "x999_h12u9_zz_q5_b7u3ds_g4u5xyz_n3-nothing_168x4_7x0_9xx_mbx1_mb1..2_mc41-hx5-c2.zz_mca-zz_mcz",
       ),
     ).toEqual({
       profession: null,
@@ -50,6 +89,10 @@ describe("equipment set link", () => {
       upgrades: { boots: { level: 3 }, gloves: { level: 5 } },
       skills: { 168: 4 },
       mastery: { actions: [], repeat: false },
+      tactics: {
+        rules: [{ action: 41, groups: [[{ kind: "combo", atLeast: 2 }]] }],
+        fallback: "queue",
+      },
     });
   });
 });

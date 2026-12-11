@@ -9,11 +9,8 @@ import {
   type FightTurn,
   type RecordedEvent,
 } from "./fight-turns";
-import {
-  createFightTally,
-  seededRandom,
-  type FightSummary,
-} from "./fight-summary";
+import { seededRandom } from "./fight-random";
+import { createFightTally, type FightSummary } from "./fight-summary";
 import { toCombatant, type FighterProfile } from "./fighter-profile";
 
 export const SIMULATION_RUN_OPTIONS = [
@@ -39,7 +36,12 @@ export type Fighters = {
   levelAdvantage: boolean;
 };
 
-const setupOf = ({ mine, opponent, names, levelAdvantage }: Fighters) => ({
+export const setupOf = ({
+  mine,
+  opponent,
+  names,
+  levelAdvantage,
+}: Fighters) => ({
   teams: [
     [toCombatant(mine, names.mine)],
     [toCombatant(opponent, names.opponent)],
@@ -47,7 +49,7 @@ const setupOf = ({ mine, opponent, names, levelAdvantage }: Fighters) => ({
   levelAdvantage,
 });
 
-const nextTask = () =>
+export const nextTask = () =>
   new Promise<void>((resolve) => {
     setTimeout(resolve, 0);
   });

@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { fighter, NO_DAMAGE } from "./fight.fixtures";
 import { simulateFight } from "./fight-simulator";
-import { seededRandom, simulateFights } from "./fight-summary";
+import { seededRandom } from "./fight-random";
+import { simulateFights } from "./fight-summary";
 
 describe("simulateFights", () => {
   test("splits the damage each fighter takes by source into the life they lose", () => {

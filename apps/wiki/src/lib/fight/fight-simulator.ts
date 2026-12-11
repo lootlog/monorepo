@@ -12,16 +12,26 @@ import {
   endSkillTurn,
   NO_SKILL,
   paySkill,
+  stepPlan,
   takeAction,
   tickCooldowns,
   type ActionPlan,
   type ActiveSkill,
+  type Reach,
+  type TacticStep,
 } from "./fight-skills";
+import { seededRandom } from "./fight-random";
+import { attackTime } from "./fight-attack-speed";
+import {
+  matchingRule,
+  situationalStep,
+  type TacticView,
+} from "./fight-tactics";
 import {
   canStepForward,
   clamp,
+  cloneFighterState,
   createState,
-  isBelow,
   withAllyHealth,
   type PassiveEffects,
   healBy,
@@ -34,8 +44,8 @@ import {
 import { tickDamageOverTime } from "./fight-damage-over-time";
 import { strikeChances } from "./fight-chances";
 import {
+  unavoidableWeakeningFactor,
   weaponlessUnavoidableFactor,
-  weakeningFactor,
 } from "./fight-hit-effects";
 import { strike, type Strike } from "./fight-strike";
 
@@ -43,109 +53,9 @@ type EventSink = (event: FightEvent) => void;
 
 const MOVES_PER_PLAYER = 75;
 
-const SLOW_FLOOR_FACTOR = 3;
-
 const FAST_ARROW_TIME_FACTOR = 0.25;
 
 const HEAL_DECAY = 0.05;
-
-const strongestEnemySlow = (state: FighterState) => {
-  let strongest = 0;
-  let source: number | null = null;
-
-  for (const [index, value] of state.slowBySource) {
-    if (value > strongest) {
-      strongest = value;
-      source = index;
-    }
-  }
-
-  return { value: strongest, source };
-};
-
-const SPEED_BUFF_KEYS = ["sa_per", "sa2_per", "aura-sa_per", "critsa"] as const;
-
-const SLOW_BUFF_KEYS = ["allslow_per", "lightshield_slow"] as const;
-
-export const ATTACK_SPEED_BUFF_KEYS: ReadonlySet<string> = new Set([
-  ...SPEED_BUFF_KEYS,
-  ...SLOW_BUFF_KEYS,
-]);
-
-export type AttackSpeedParts = {
-  readonly base: number;
-  readonly speedBonusPercent: number;
-  readonly adrenalinePercent: number;
-  readonly skillSlowPercent: number;
-  readonly critSlowPercent: number;
-  readonly slowResistance: number;
-  readonly poisonSlow: number;
-  readonly frostSlow: number;
-  readonly weaponSlow: number;
-  readonly enemySlow: number;
-  readonly enemySlowSource: number | null;
-  readonly floored: boolean;
-  readonly attackTime: number;
-};
-
-export const attackSpeedParts = (state: FighterState): AttackSpeedParts => {
-  const { attackSpeed, slowReduction, passives } = state.combatant;
-
-  const speedBonusPercent = buffTotal(state, ...SPEED_BUFF_KEYS);
-
-  const adrenalinePercent = isBelow(state, passives.adrenalinSpeed)
-    ? passives.adrenalinSpeed.value
-    : 0;
-
-  const skillSlowPercent = buffTotal(state, ...SLOW_BUFF_KEYS);
-
-  const critSlowPercent = state.critSlowTurns > 0 ? state.critSlowValue : 0;
-
-  const additive =
-    (speedBonusPercent + adrenalinePercent - skillSlowPercent) / 100 -
-    critSlowPercent / 100;
-
-  const reduction = clamp(slowReduction, 0, 100) / 100;
-
-  const poisonSlow = state.poison ? state.poison.slow * (1 - reduction) : 0;
-
-  const frostSlow = state.frostSlow
-    ? state.frostSlow.slow *
-      (1 +
-        (state.frostSlow.boostTurnsLeft > 0 ? state.frostSlow.boost : 0) -
-        reduction)
-    : 0;
-
-  const weaponSlow =
-    state.poison?.source === state.frostSlow?.source
-      ? Math.max(poisonSlow, frostSlow)
-      : poisonSlow + frostSlow;
-
-  const strongest = strongestEnemySlow(state);
-  const enemySlow = strongest.value * (1 - reduction);
-  const modified = attackSpeed * (1 + additive) - weaponSlow - enemySlow;
-  const floor = SLOW_FLOOR_FACTOR / attackSpeed;
-  const time = 1 / Math.max(modified, 1e-9);
-
-  return {
-    base: attackSpeed,
-    speedBonusPercent,
-    adrenalinePercent,
-    skillSlowPercent,
-    critSlowPercent,
-    slowResistance: reduction * 100,
-    poisonSlow,
-    frostSlow,
-    weaponSlow,
-    enemySlow,
-    enemySlowSource: strongest.source,
-    floored: time > floor,
-    attackTime: Math.min(time, floor),
-  };
-};
-
-export const attackTime = (state: FighterState) =>
-  attackSpeedParts(state).attackTime;
 
 const LAST_HEAL_THRESHOLD = 0.18;
 
@@ -423,7 +333,7 @@ const comboDamageTo = (
         ((plan.effect("combo_dmg_hpp-target") * plan.comboSpent) / 100) *
           target.combatant.hp *
           weaponlessUnavoidableFactor(actor) *
-          weakeningFactor(actor, target),
+          unavoidableWeakeningFactor(actor, target),
       )
     : 0;
 
@@ -624,13 +534,13 @@ const skillRange =
     return skill.attacks ? reaches(actor, enemy) : true;
   };
 
-const act = (turn: Turn) => {
-  const plan = takeAction(turn.actor, {
-    reachesEnemy: reachesEnemy(turn.actor, turn.enemies),
-    meleeContact: meleeEnemies(turn).length > 0,
-    canStep: canStepForward(turn.actor),
-  });
+const reachOf = (turn: Turn): Reach => ({
+  reachesEnemy: reachesEnemy(turn.actor, turn.enemies),
+  meleeContact: meleeEnemies(turn).length > 0,
+  canStep: canStepForward(turn.actor),
+});
 
+const perform = (turn: Turn, plan: ActionPlan | "step") => {
   if (plan === "step") return stepForward(turn);
 
   const skillTarget =
@@ -654,6 +564,42 @@ const act = (turn: Turn) => {
       : 1;
 
   return skillFactor * attackFactor;
+};
+
+const act = (turn: Turn) => {
+  const reach = reachOf(turn);
+
+  const view: TacticView = {
+    actor: turn.actor,
+    enemy: pickTarget(
+      turn.actor,
+      turn.enemies,
+      "lowestLevel",
+      () => 0,
+      () => true,
+    ),
+    reach,
+  };
+
+  const rule = matchingRule(view);
+
+  if (rule) {
+    turn.actor.ruleUses.set(
+      rule.source,
+      (turn.actor.ruleUses.get(rule.source) ?? 0) + 1,
+    );
+  }
+
+  const step =
+    rule?.step ??
+    (turn.actor.combatant.tactics.fallback === "ai"
+      ? situationalStep(view, hardestHit(turn))
+      : null);
+
+  return perform(
+    turn,
+    step === null ? takeAction(turn.actor, reach) : stepPlan(turn.actor, step),
+  );
 };
 
 const teammates = (
@@ -689,16 +635,147 @@ export const createFightStates = (setup: FightSetup): FighterState[] => {
   return states;
 };
 
+type Play = {
+  readonly states: readonly FighterState[];
+  readonly alliesOf: readonly (readonly FighterState[])[];
+  readonly enemiesOf: readonly (readonly FighterState[])[];
+  readonly targeting: Targeting;
+  readonly random: () => number;
+  readonly openTurn: (() => EventSink) | undefined;
+  readonly inspect: boolean;
+};
+
+const playOf = (
+  states: readonly FighterState[],
+  options: Omit<Play, "states" | "alliesOf" | "enemiesOf">,
+): Play => ({
+  ...options,
+  states,
+  alliesOf: teammates(states, true),
+  enemiesOf: teammates(states, false),
+});
+
+const turnOf = (play: Play, actor: FighterState): Turn => ({
+  actor,
+  states: play.states,
+  allies: play.alliesOf[actor.index] ?? [],
+  enemies: play.enemiesOf[actor.index] ?? [],
+  targeting: play.targeting,
+  random: play.random,
+  record: play.openTurn?.(),
+  openTurn: play.openTurn,
+  inspect: play.inspect,
+  hpOf: () => play.states.map((state) => state.hp),
+});
+
+const closeTurn = (actor: FighterState, timeFactor: number) => {
+  actor.clock += attackTime(actor) * timeFactor;
+  actor.moves += 1;
+  tickCooldowns(actor);
+  endTurn(actor);
+};
+
+const playTurn = (play: Play, actor: FighterState) => {
+  const turn = turnOf(play, actor);
+
+  startTurn(turn);
+
+  if (!actor.alive) return false;
+
+  const stunned = actor.stunned;
+  const lost = stunned || actor.cursed;
+  const reduction = stunned ? stunReduction(actor) : 0;
+
+  if (stunned) actor.stunned = false;
+  else actor.cursed = false;
+
+  if (lost) {
+    turn.record?.({
+      kind: "lostTurn",
+      actor: actor.index,
+      stunReduction: Math.round(100 * reduction),
+    });
+  }
+
+  closeTurn(actor, lost ? 1 - reduction : act(turn));
+
+  return true;
+};
+
+const playMoves = (play: Play, limit: number) => {
+  let moves = 0;
+
+  while (moves < limit && livingTeams(play.states).size > 1) {
+    const actor = nextActor(play.states);
+
+    if (actor === null) break;
+
+    if (playTurn(play, actor)) moves += 1;
+  }
+
+  return moves;
+};
+
+const HIT_SAMPLES = 3;
+
+const SEED_RANGE = 2 ** 32;
+
+const enemyHealth = (states: readonly FighterState[], team: number) =>
+  states.reduce(
+    (total, state) => (state.team === team ? total : total + state.hp),
+    0,
+  );
+
+const damageOf = (turn: Turn, step: TacticStep, seed: number) => {
+  const states = turn.states.map(cloneFighterState);
+
+  const play = playOf(states, {
+    targeting: turn.targeting,
+    random: seededRandom(seed),
+    openTurn: undefined,
+    inspect: false,
+  });
+
+  const actor = states[turn.actor.index];
+
+  if (!actor) return 0;
+
+  const before = enemyHealth(states, actor.team);
+
+  perform(turnOf(play, actor), stepPlan(actor, step));
+
+  return before - enemyHealth(states, actor.team);
+};
+
+const hardestHit =
+  (turn: Turn) =>
+  (steps: readonly TacticStep[]): TacticStep | null => {
+    if (steps.length < 2) return steps[0] ?? null;
+
+    const seeds = Array.from({ length: HIT_SAMPLES }, () =>
+      Math.floor(turn.random() * SEED_RANGE),
+    );
+
+    return steps.reduce<{ step: TacticStep | null; damage: number }>(
+      (best, step) => {
+        const damage = seeds.reduce(
+          (total, seed) => total + damageOf(turn, step, seed),
+          0,
+        );
+
+        return damage > best.damage ? { step, damage } : best;
+      },
+      { step: null, damage: -Infinity },
+    ).step;
+  };
+
 export const simulateFight = (
   setup: FightSetup,
   random: () => number,
   record?: FightRecorder,
   inspect = false,
 ): FightResult => {
-  const targeting = setup.targeting ?? "lowestLevel";
   const states = createFightStates(setup);
-  const enemiesOf = teammates(states, false);
-  const alliesOf = teammates(states, true);
 
   let turns = 0;
 
@@ -712,55 +789,15 @@ export const simulateFight = (
       return (event: FightEvent) => record(event, states, number);
     });
 
-  const hpOf = () => states.map((state) => state.hp);
-  const maxMoves = MOVES_PER_PLAYER * states.length;
-  let moves = 0;
-
-  while (moves < maxMoves && livingTeams(states).size > 1) {
-    const actor = nextActor(states);
-
-    if (actor === null) break;
-
-    const turn: Turn = {
-      actor,
-      states,
-      allies: alliesOf[actor.index] ?? [],
-      enemies: enemiesOf[actor.index] ?? [],
-      targeting,
+  const moves = playMoves(
+    playOf(states, {
+      targeting: setup.targeting ?? "lowestLevel",
       random,
-      record: openTurn?.(),
       openTurn,
       inspect,
-      hpOf,
-    };
-
-    startTurn(turn);
-
-    if (!actor.alive) continue;
-
-    const stunned = actor.stunned;
-    const lost = stunned || actor.cursed;
-    const reduction = stunned ? stunReduction(actor) : 0;
-
-    if (stunned) actor.stunned = false;
-    else actor.cursed = false;
-
-    if (lost) {
-      turn.record?.({
-        kind: "lostTurn",
-        actor: actor.index,
-        stunReduction: Math.round(100 * reduction),
-      });
-    }
-
-    const timeFactor = lost ? 1 - reduction : act(turn);
-
-    actor.clock += attackTime(actor) * timeFactor;
-    actor.moves += 1;
-    moves += 1;
-    tickCooldowns(actor);
-    endTurn(actor);
-  }
+    }),
+    MOVES_PER_PLAYER * states.length,
+  );
 
   const alive = livingTeams(states);
 
@@ -776,6 +813,7 @@ export const simulateFight = (
       damageDealt: state.damageDealt,
       healed: state.healed,
       skillUses: state.skillUses,
+      ruleUses: state.ruleUses,
     })),
   };
 };

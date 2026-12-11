@@ -9,7 +9,7 @@ import {
   type Combatant,
   type PassiveEffects,
 } from "./fight-state";
-import { seededRandom } from "./fight-summary";
+import { seededRandom } from "./fight-random";
 import { NO_SKILL } from "./fight-skills";
 import { strike } from "./fight-strike";
 import { fighter, NO_DAMAGE } from "./fight.fixtures";

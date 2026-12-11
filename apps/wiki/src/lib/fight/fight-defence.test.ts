@@ -9,14 +9,17 @@ import {
   type Combatant,
 } from "./fight-state";
 import { tickDamageOverTime } from "./fight-damage-over-time";
-import { weakeningFactor } from "./fight-hit-effects";
+import {
+  unavoidableWeakeningFactor,
+  weakeningFactor,
+} from "./fight-hit-effects";
 import {
   addBuff,
   NO_SKILL,
   type ActionPlan,
   type ActiveSkill,
 } from "./fight-skills";
-import { seededRandom } from "./fight-summary";
+import { seededRandom } from "./fight-random";
 import { fighter, NO_DAMAGE } from "./fight.fixtures";
 
 describe("damage and defence", () => {
@@ -508,6 +511,25 @@ describe("damage and defence", () => {
     expect(weakeningFactor(attacker, defender)).toBeCloseTo(0.8);
   });
 
+  test("weakens unavoidable damage only by poison weakening and the target's damage reduction, not by attack weakenings", () => {
+    const attacker = createState(fighter({}), 0, 0);
+    const defender = createState(fighter({ damageTakenBonus: -10 }), 1, 1);
+
+    attacker.poison = {
+      damage: 100,
+      slow: 0,
+      turnsLeft: 5,
+      source: 1,
+      boosted: false,
+    };
+    addBuff(attacker, "poison_lowdmg_per", 5, Infinity, 1);
+    addBuff(attacker, "lowdmg_enemy", 20, 1, 1);
+    addBuff(attacker, "combo_lowdmg_enemy", 20, 1, 1);
+    addBuff(attacker, "alllowdmg", 5, 5, 1);
+
+    expect(unavoidableWeakeningFactor(attacker, defender)).toBeCloseTo(0.85);
+  });
+
   test("enrages a defender immune to damage after a critical hit", () => {
     const attacker = createState(
       fighter({ critChance: 100, physical: { min: 1000, max: 1000 } }),
@@ -523,7 +545,7 @@ describe("damage and defence", () => {
     expect(defender.buffs.some((buff) => buff.key === "rage")).toBe(true);
   });
 
-  test("raises the lightning stacks of a cumulating skill before its own strike", () => {
+  test("counts a cumulating skill before its own strike but leaves the first lightning stack unused", () => {
     const attacker = createState(
       fighter({
         profession: "m",
@@ -546,7 +568,7 @@ describe("damage and defence", () => {
 
     expect(
       strike(attacker, defender, shock, seededRandom(5)).strength.light,
-    ).toBe(1050);
+    ).toBe(1025);
   });
 
   test("never parries the auxiliary weapon after the main weapon is evaded", () => {

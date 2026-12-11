@@ -3,7 +3,7 @@ import {
   NO_PASSIVE_EFFECTS,
   type Combatant,
 } from "./fight-state";
-import { NO_MASTERY } from "./fight-skills";
+import { NO_MASTERY, NO_TACTICS } from "./fight-skills";
 
 export const NO_DAMAGE = { min: 0, max: 0 };
 
@@ -87,6 +87,7 @@ export const fighter = (overrides: Partial<Combatant>): Combatant => ({
   critSlow: 0,
   comboGain: { crit: 0, pierce: 0, wound: 0, block: 0 },
   mastery: NO_MASTERY,
+  tactics: NO_TACTICS,
   legendary: NO_LEGENDARY_BONUSES,
   passives: NO_PASSIVE_EFFECTS,
   ...overrides,

@@ -1,4 +1,4 @@
-import { Footprints, type LucideIcon, Sword, Trash2 } from "lucide-react";
+import { type LucideIcon, Trash2 } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@lootlog/ui/components/button";
 import { Checkbox } from "@lootlog/ui/components/checkbox";
@@ -10,16 +10,18 @@ import { t } from "@/i18n/messages";
 import {
   BATTLE_MASTERY_SLOTS,
   moveMasteryAction,
-  NORMAL_ATTACK,
   queueMasteryAction,
   removeMasteryAction,
-  STEP_FORWARD,
 } from "@lootlog/domain/battle-mastery";
 import {
   type SkillDefinition,
   skillState,
   type SkillWeapon,
 } from "@/lib/skills/skill-tree";
+import {
+  BASIC_MASTERY_ACTIONS,
+  basicMasteryAction,
+} from "./basic-mastery-actions";
 import { MasterySlot } from "./mastery-slot";
 import { SkillIcon } from "./skill-icon";
 
@@ -35,15 +37,6 @@ type DescribedAction = {
   note?: string;
 };
 
-const DEFAULT_ACTIONS = [
-  { action: NORMAL_ATTACK, name: "skills.mastery.normalAttack", icon: Sword },
-  {
-    action: STEP_FORWARD,
-    name: "skills.mastery.stepForward",
-    icon: Footprints,
-  },
-] as const;
-
 export function SetBattleMastery({ tree, weapons }: SetBattleMasteryProps) {
   const { set, changeMastery } = useEquipmentSet();
   const [dragged, setDragged] = useState<number | null>(null);
@@ -58,9 +51,7 @@ export function SetBattleMastery({ tree, weapons }: SetBattleMasteryProps) {
   );
 
   const describe = (action: number): DescribedAction => {
-    const base = DEFAULT_ACTIONS.find(
-      (candidate) => candidate.action === action,
-    );
+    const base = basicMasteryAction(action);
 
     if (base) return { name: t(base.name), icon: base.icon };
 
@@ -122,7 +113,7 @@ export function SetBattleMastery({ tree, weapons }: SetBattleMasteryProps) {
           <span className="text-xs text-muted-foreground">
             {t("skills.mastery.available")}
           </span>
-          {DEFAULT_ACTIONS.map(({ action, name, icon: Icon }) => (
+          {BASIC_MASTERY_ACTIONS.map(({ action, name, icon: Icon }) => (
             <Button
               key={action}
               type="button"

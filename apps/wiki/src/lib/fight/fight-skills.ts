@@ -1,3 +1,8 @@
+import type {
+  TacticConditionGroup,
+  TacticFallback,
+} from "@lootlog/domain/battle-tactics";
+
 type ActiveEffect = { readonly value: number; readonly turns: number };
 
 export type ActiveSkill = {
@@ -30,7 +35,9 @@ type Buff = {
   fresh: boolean;
 };
 
-type MasteryStep = ActiveSkill | "attack" | "step" | null;
+export type TacticStep = ActiveSkill | "attack" | "step";
+
+type MasteryStep = TacticStep | null;
 
 export type MasteryQueue = {
   readonly steps: readonly MasteryStep[];
@@ -38,6 +45,24 @@ export type MasteryQueue = {
 };
 
 export const NO_MASTERY: MasteryQueue = { steps: [], repeat: false };
+
+export type TacticRuleStep = {
+  readonly step: TacticStep;
+  readonly groups: readonly TacticConditionGroup[];
+  readonly source: number;
+};
+
+export type Tactics = {
+  readonly rules: readonly TacticRuleStep[];
+  readonly fallback: TacticFallback;
+  readonly actives: readonly ActiveSkill[];
+};
+
+export const NO_TACTICS: Tactics = {
+  rules: [],
+  fallback: "queue",
+  actives: [],
+};
 
 export type SkillUserState = {
   index: number;
@@ -181,7 +206,8 @@ export const isSimulatedActive = (skill: ActiveSkill) =>
     (key) => SIMULATED_ACTIVE_EFFECTS.has(key) && !TIMING_ONLY_EFFECTS.has(key),
   );
 
-const isComboFinisher = (skill: ActiveSkill) => skill.effects.has("combo-max");
+export const isComboFinisher = (skill: ActiveSkill) =>
+  skill.effects.has("combo-max");
 
 const DECAY_PER_TURN: ReadonlyMap<string, number> = new Map([
   ["sunshield_per", SUNSHIELD_DECAY_PER_TURN],
@@ -281,7 +307,7 @@ export type Reach = {
   readonly canStep: boolean;
 };
 
-type StepAvailability = "take" | "approach" | "skip";
+export type StepAvailability = "take" | "approach" | "skip";
 
 const inRange = (
   step: ActiveSkill | "attack",
@@ -294,7 +320,7 @@ const inRange = (
   return step.selfCast || !step.attacks || reachesEnemy;
 };
 
-const availabilityOf = (
+export const availabilityOf = (
   state: SkillUserState,
   step: NonNullable<MasteryStep>,
   reach: Reach,
@@ -306,6 +332,15 @@ const availabilityOf = (
   if (inRange(step, reach)) return "take";
 
   return reach.canStep ? "approach" : "skip";
+};
+
+export const stepPlan = (
+  state: SkillUserState,
+  step: TacticStep,
+): ActionPlan | "step" => {
+  if (step === "attack") return NO_SKILL;
+
+  return step === "step" ? step : planFor(state, step);
 };
 
 export const takeAction = (
@@ -329,9 +364,7 @@ export const takeAction = (
 
     state.masteryCursor = repeat ? (index + 1) % steps.length : index + 1;
 
-    if (step === "attack") return NO_SKILL;
-
-    return step === "step" ? step : planFor(state, step);
+    return stepPlan(state, step);
   }
 
   return reach.reachesEnemy || !reach.canStep ? NO_SKILL : "step";

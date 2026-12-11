@@ -13,6 +13,7 @@ import {
 import { FightFighters } from "@/components/fight/fight-fighters";
 import { FightHighlights } from "@/components/fight/fight-highlights";
 import { FightList } from "@/components/fight/fight-list";
+import { FightMasteryOptimizer } from "@/components/fight/fight-mastery-optimizer";
 import { FightOutcome } from "@/components/fight/fight-outcome";
 import { FightReplay } from "@/components/fight/fight-replay";
 import { FightResults } from "@/components/fight/fight-results";
@@ -44,6 +45,8 @@ import {
   type Fighters,
 } from "@/lib/fight/fight-run";
 import type { FightSummary } from "@/lib/fight/fight-summary";
+import { TacticUsageContext } from "@/contexts/tactic-usage-context";
+import type { BattleTactics } from "@lootlog/domain/battle-tactics";
 
 export const Route = createFileRoute("/fight")({
   component: FightRoute,
@@ -65,6 +68,7 @@ type FightTab = "analysis" | "mine" | "opponent";
 type SimulatedFight = {
   fighters: Fighters;
   sets: string;
+  tactics: { mine: BattleTactics; opponent: BattleTactics };
   summary: FightSummary;
 };
 
@@ -172,7 +176,12 @@ function FightRoute() {
 
     if (!summary) return;
 
-    const next = { fighters, sets, summary };
+    const next = {
+      fighters,
+      sets,
+      tactics: { mine: mySet.tactics, opponent: opponentSet.tactics },
+      summary,
+    };
 
     setSimulated(next);
     setView(DEFAULT_FIGHT_LIST_VIEW);
@@ -207,12 +216,23 @@ function FightRoute() {
     t("fightPage.limits"),
   ];
 
+  const usageOf = (side: "mine" | "opponent", team: number) =>
+    simulated
+      ? {
+          tactics: simulated.tactics[side],
+          uses: simulated.summary.fighters[team]?.averageRuleUses ?? new Map(),
+        }
+      : null;
+
   const fightersCard = (
-    <FightFighters
-      opponentSet={opponentSet}
-      updateOpponent={updateOpponent}
-      onEdit={setTab}
-    />
+    <>
+      <FightFighters
+        opponentSet={opponentSet}
+        updateOpponent={updateOpponent}
+        onEdit={setTab}
+      />
+      <FightMasteryOptimizer fighters={fighters} inputs={sets} />
+    </>
   );
 
   const characterStats = (
@@ -303,12 +323,16 @@ function FightRoute() {
         )}
       </TabsContent>
       <TabsContent value="mine" className="pt-4">
-        <FightSide />
+        <TacticUsageContext value={usageOf("mine", 0)}>
+          <FightSide />
+        </TacticUsageContext>
       </TabsContent>
       <TabsContent value="opponent" className="pt-4">
         <EquipmentSetEditor set={opponentSet} update={updateOpponent}>
           <SetItemPickerProvider>
-            <FightSide />
+            <TacticUsageContext value={usageOf("opponent", 1)}>
+              <FightSide />
+            </TacticUsageContext>
           </SetItemPickerProvider>
         </EquipmentSetEditor>
       </TabsContent>

@@ -3,7 +3,7 @@ import {
   elementResistance,
   resistanceReduction,
 } from "./fight-defence";
-import { type AttackSpeedParts, attackSpeedParts } from "./fight-simulator";
+import { type AttackSpeedParts, attackSpeedParts } from "./fight-attack-speed";
 import { buffTotal } from "./fight-skills";
 import { MAX_RESISTANCE } from "@/lib/character-stats";
 import { clamp, type FighterState } from "./fight-state";

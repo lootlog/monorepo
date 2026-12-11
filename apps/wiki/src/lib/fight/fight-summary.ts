@@ -5,6 +5,7 @@ import type {
   FightResult,
   FightSetup,
 } from "./fight-events";
+import { fightSeed, seededRandom } from "./fight-random";
 import { withAllyHealth } from "./fight-state";
 
 type DamageSource = "strike" | "skill" | "overTime";
@@ -32,6 +33,7 @@ export type FighterSummary = {
   readonly averageTaken: DamageBySource;
   readonly averageHealed: number;
   readonly skillUsesPerMove: ReadonlyMap<string, number>;
+  readonly averageRuleUses: ReadonlyMap<number, number>;
 };
 
 export type FightLengthBucket = {
@@ -76,21 +78,6 @@ export type FightSummary = {
 const MAX_LENGTH_BUCKETS = 20;
 
 const CONFIDENCE_Z = 1.96;
-
-export const seededRandom = (seed: number) => {
-  let state = seed >>> 0;
-
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
-    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
-
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
-  };
-};
-
-const fightSeed = (seed: number, run: number) =>
-  (seed + Math.imul(run, 0x9e3779b9)) >>> 0;
 
 const quantile = (sorted: readonly number[], share: number) =>
   sorted[Math.floor(share * (sorted.length - 1))] ?? 0;
@@ -185,6 +172,7 @@ export const createFightTally = (setup: FightSetup, seed: number) => {
       taken: { strike: 0, skill: 0, overTime: 0 },
       healed: 0,
       skillUses: new Map<string, number>(),
+      ruleUses: new Map<number, number>(),
     })),
   );
 
@@ -310,6 +298,10 @@ export const createFightTally = (setup: FightSetup, seed: number) => {
       for (const [name, uses] of outcome.skillUses) {
         totals.skillUses.set(name, (totals.skillUses.get(name) ?? 0) + uses);
       }
+
+      for (const [rule, uses] of outcome.ruleUses) {
+        totals.ruleUses.set(rule, (totals.ruleUses.get(rule) ?? 0) + uses);
+      }
     });
 
     hp = [...maxHp];
@@ -375,6 +367,9 @@ export const createFightTally = (setup: FightSetup, seed: number) => {
             name,
             rate(uses, totals.moves),
           ]),
+        ),
+        averageRuleUses: new Map(
+          [...totals.ruleUses].map(([rule, uses]) => [rule, per(uses)]),
         ),
       })),
     };

@@ -155,6 +155,11 @@ export const weakeningFactor = (
   return Math.max(0, 1 - (lowered + buffTotal(attacker, "alllowdmg")) / 100);
 };
 
+export const unavoidableWeakeningFactor = (
+  attacker: FighterState,
+  defender: FighterState,
+) => Math.max(0, 1 - pooledWeakening(attacker, defender) / 100);
+
 export const NO_HIT_EFFECTS = {
   curse: false,
   glare: false,
@@ -254,7 +259,7 @@ export const reflectFrom = (
     done *
       (REFLECT_MIN + random() * REFLECT_SPREAD) *
       (sources > 1 ? 1 + SECOND_REFLECT_SHARE : 1) *
-      weakeningFactor(defender, attacker) *
+      unavoidableWeakeningFactor(defender, attacker) *
       weaponlessUnavoidableFactor(defender),
   );
 
