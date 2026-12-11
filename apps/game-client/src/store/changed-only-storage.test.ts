@@ -36,4 +36,13 @@ describe("changed-only storage", () => {
     ).toEqual({ kept: "changed" });
     localStorage.removeItem(STORAGE_KEY);
   });
+
+  it("hydrates with defaults when storage holds a non-object JSON value", () => {
+    localStorage.setItem(STORAGE_KEY, "42");
+    const store = createPersistedStore();
+
+    expect(store.persist.hasHydrated()).toBe(true);
+    expect(store.getState().kept).toBe("initial");
+    localStorage.removeItem(STORAGE_KEY);
+  });
 });

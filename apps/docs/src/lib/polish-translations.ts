@@ -53,6 +53,7 @@ export const polishTranslations = {
   "Search(search dialog)": "Szukaj w dokumentacji",
   "Search(search trigger)": "Szukaj",
   "Show Sidebar(sidebar)": "Pokaż nawigację",
+  "Skip to Content(skip link)": "Przejdź do artykułu",
   "Table of Contents(inline table of contents)": "Spis treści",
   "Toggle Menu(home layout header)(aria-label)": "Przełącz menu",
   displayName: "Polski",
