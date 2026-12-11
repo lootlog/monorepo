@@ -17,6 +17,7 @@ import type { AccountLootlogConfigResponse } from "#src/contracts/user-lootlog-c
 import { UserLootlogConfigIdentity } from "../user-lootlog-config/user-lootlog-config.handlers.js";
 import { CharacterAurasData } from "#src/character-auras/character-auras-data";
 import { CharacterAurasIdentity } from "../character-auras/character-auras.handlers.js";
+import { OrganizationAnnouncementData } from "#src/guilds/organization-announcement-data";
 import { getGameClientBootstrap } from "./game-client-bootstrap.operations.js";
 
 const identity = { userId: "user-a", discordId: "discord-a" };
@@ -58,12 +59,20 @@ type StartupReads = {
   readonly accessibleGuilds?: Effect.Effect<(typeof accessibleGuild)[], Error>;
   readonly lootlogConfig?: Effect.Effect<AccountLootlogConfigResponse, Error>;
   readonly guildPreferenceQueries?: unknown[];
+  readonly announcementQueries?: ReadonlyArray<string>[];
+};
+
+const announcement = {
+  text: "Zbiórka na Tytana o 20:00",
+  enabled: true,
+  updatedAt: "2026-12-11T08:00:00.000Z",
 };
 
 const run = ({
   accessibleGuilds = Effect.succeed([accessibleGuild]),
   lootlogConfig = Effect.succeed({}),
   guildPreferenceQueries = [],
+  announcementQueries = [],
 }: StartupReads = {}) =>
   Effect.runPromise(
     getGameClientBootstrap({ gameAccountId: "202", characterId: "7" }).pipe(
@@ -137,6 +146,20 @@ const run = ({
           }),
         ),
         Layer.succeed(
+          OrganizationAnnouncementData,
+          OrganizationAnnouncementData.of({
+            get: notReadAtStartup,
+            getMany: (guildIds) => {
+              announcementQueries.push(guildIds);
+
+              return Effect.succeed(
+                Object.fromEntries(guildIds.map((id) => [id, announcement])),
+              );
+            },
+            set: notReadAtStartup,
+          }),
+        ),
+        Layer.succeed(
           CharacterAurasIdentity,
           CharacterAurasIdentity.of({
             userId: Effect.succeed(identity.userId),
@@ -186,6 +209,17 @@ describe("getGameClientBootstrap", () => {
     });
   });
 
+  it("reads the announcements of exactly the accessible guilds", async () => {
+    const announcementQueries: ReadonlyArray<string>[] = [];
+
+    const response = await run({ announcementQueries });
+
+    expect(announcementQueries).toEqual([["guild-a"]]);
+    expect(response.organizationAnnouncements).toEqual({
+      "guild-a": announcement,
+    });
+  });
+
   it("reports a failed part as unavailable instead of empty or failing the rest", async () => {
     const response = await run({ lootlogConfig: failure("database down") });
 
@@ -206,6 +240,7 @@ describe("getGameClientBootstrap", () => {
     expect(response.accessibleGuilds).toBeNull();
     expect(response.guildTimerDocuments).toBeNull();
     expect(response.guildPermissions).toBeNull();
+    expect(response.organizationAnnouncements).toBeNull();
     expect(guildPreferenceQueries).toEqual([]);
   });
 });

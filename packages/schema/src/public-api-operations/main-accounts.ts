@@ -225,6 +225,22 @@ export const MAIN_ACCOUNT_OPERATIONS = [
   {
     service: "main",
     method: "GET",
+    path: "/guilds/{guildId}/announcement",
+    operationId: "GuildsController_getGuildAnnouncement",
+    access: "read",
+    data: "organization",
+  },
+  {
+    service: "main",
+    method: "PUT",
+    path: "/guilds/{guildId}/announcement",
+    operationId: "GuildsController_updateGuildAnnouncement",
+    access: "write",
+    data: "organization",
+  },
+  {
+    service: "main",
+    method: "GET",
     path: "/internal/guilds/user-permissions",
     operationId: "GuildsInternalController_getUserPermissions",
     access: "session-only",

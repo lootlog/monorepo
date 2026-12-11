@@ -8,7 +8,10 @@ import {
   getCurrentUserAccessibleGuilds,
   getCurrentUserPreferences,
 } from "./users.handlers.js";
-import { guildPermissions as getGuildPermissions } from "../guilds/guilds.handlers.js";
+import {
+  getGuildAnnouncements,
+  guildPermissions as getGuildPermissions,
+} from "../guilds/guilds.handlers.js";
 import {
   getGuildPreferences,
   getPreferences,
@@ -53,6 +56,7 @@ export const getGameClientBootstrap = Effect.fn("getGameClientBootstrap")(
           accessibleGuilds,
           guildTimerDocuments: null,
           guildPermissions: null,
+          organizationAnnouncements: null,
         };
 
       const guildIds: ReadonlyArray<string> = accessibleGuilds.map(
@@ -85,11 +89,25 @@ export const getGameClientBootstrap = Effect.fn("getGameClientBootstrap")(
               guildIds: guildIds.join(","),
             }).pipe(orUnavailable("guildTimerDocuments"));
 
-      return { accessibleGuilds, guildTimerDocuments, guildPermissions };
+      const organizationAnnouncements = yield* getGuildAnnouncements(
+        guildIds,
+      ).pipe(orUnavailable("organizationAnnouncements"));
+
+      return {
+        accessibleGuilds,
+        guildTimerDocuments,
+        guildPermissions,
+        organizationAnnouncements,
+      };
     });
 
     const [
-      { accessibleGuilds, guildTimerDocuments, guildPermissions },
+      {
+        accessibleGuilds,
+        guildTimerDocuments,
+        guildPermissions,
+        organizationAnnouncements,
+      },
       userPreferences,
       lootlogConfig,
       settingsDocuments,
@@ -116,6 +134,7 @@ export const getGameClientBootstrap = Effect.fn("getGameClientBootstrap")(
       settingsDocuments,
       guildTimerDocuments,
       guildPermissions,
+      organizationAnnouncements,
       characterAura,
       characterAuras,
     };

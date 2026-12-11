@@ -478,6 +478,11 @@
     "npcMessages": {
       "title": "Wiadomości NPC w czacie",
       "description": "Wyłączony typ NPC znika z czatu i nie wywołuje powiadomień o wzmiankach. Typ ukryjesz też prawym przyciskiem myszy na jego wiadomości."
+    },
+    "organizationAnnouncements": {
+      "title": "Ogłoszenia organizacji",
+      "description": "Ogłoszenie ustawione przez administratorów organizacji pojawia się po wejściu do gry jako linijka na czacie Margonem i jest przypięte u góry czatu Lootloga.",
+      "label": "Pokazuj ogłoszenia organizacji"
     }
   },
   "saveStatus": {

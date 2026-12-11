@@ -9,8 +9,10 @@ import {
   OrganizationCapabilitiesResponse,
   ManageableOrganizationsResponse,
   OrganizationWorldsResponse,
+  type UpdateOrganizationAnnouncementRequest,
   type UpdateOrganizationConfigRequest,
 } from "#src/contracts/guilds/schemas";
+import { OrganizationAnnouncementData } from "#src/guilds/organization-announcement-data";
 import { OrganizationSummary } from "#src/contracts/shared";
 import {
   decode,
@@ -115,6 +117,46 @@ const guildDiscordSync = Effect.fn("guildDiscordSync")(function* (
   return yield* decode(DiscordGuildSyncStateSchema, encoded);
 });
 
+const announcementData = <A>(
+  operation: (
+    service: OrganizationAnnouncementData["Service"],
+  ) => Effect.Effect<A, AccountOrganizationOperationError>,
+) => Effect.flatMap(OrganizationAnnouncementData, operation);
+
+export const getGuildAnnouncements = (guildIds: ReadonlyArray<string>) =>
+  announcementData((service) => service.getMany(guildIds));
+
+const guildAnnouncement = Effect.fn("guildAnnouncement")(function* (
+  guildId: string,
+) {
+  const authorized = yield* authorizeGuild(guildId, [
+    Capability.LOOTLOG_ACCESS,
+  ]);
+
+  return yield* announcementData((service) => service.get(authorized.guildId));
+});
+
+const updateGuildAnnouncement = Effect.fn("updateGuildAnnouncement")(function* (
+  guildId: string,
+  payload: UpdateOrganizationAnnouncementRequest,
+) {
+  const authorized = yield* authorizeGuild(
+    guildId,
+    AccessRequirement.ADMINISTER,
+  );
+
+  const current = yield* identity;
+
+  return yield* announcementData((service) =>
+    service.set({
+      guildId: authorized.guildId,
+      text: payload.text,
+      enabled: payload.enabled,
+      userId: current.userId,
+    }),
+  );
+});
+
 export const GuildsHandlers = HttpApiBuilder.group(
   LootlogApi,
   "guilds",
@@ -152,5 +194,15 @@ export const GuildsHandlers = HttpApiBuilder.group(
         toAccountOrganizationHttpResponse(
           guildDiscordSync(params.guildId, true),
         ),
+      )
+      .handle("GuildsControllerGetGuildAnnouncement", ({ params }) =>
+        toAccountOrganizationHttpResponse(guildAnnouncement(params.guildId)),
+      )
+      .handle(
+        "GuildsControllerUpdateGuildAnnouncement",
+        ({ params, payload }) =>
+          toAccountOrganizationHttpResponse(
+            updateGuildAnnouncement(params.guildId, payload),
+          ),
       ),
 );

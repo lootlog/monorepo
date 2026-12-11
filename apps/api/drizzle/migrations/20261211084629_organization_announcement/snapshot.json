@@ -1,0 +1,169 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "51481e96-ced0-416a-87f0-95ed3fd1a9be",
+  "prevIds": ["d0042cc8-3383-4f2f-9ca7-97ad289abc3a"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "OrganizationAnnouncement"],
+      "writes": [
+        "s|tbl|public.OrganizationAnnouncement",
+        "n|tbl|public.OrganizationAnnouncement",
+        "e|tbl|public.OrganizationAnnouncement",
+        "n|rel|public.OrganizationAnnouncement",
+        "n|type|public.OrganizationAnnouncement",
+        "n|rel|public.OrganizationAnnouncement_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "OrganizationAnnouncement"],
+      "writes": [
+        "s|fk|public.OrganizationAnnouncement.OrganizationAnnouncement_guildId_fkey",
+        "n|fk|public.OrganizationAnnouncement.OrganizationAnnouncement_guildId_fkey",
+        "e|fk|public.OrganizationAnnouncement.OrganizationAnnouncement_guildId_fkey",
+        "n|con|public.OrganizationAnnouncement.OrganizationAnnouncement_guildId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.OrganizationAnnouncement",
+        "n|sch|public",
+        "n|tbl|public.Guild",
+        "n|sch|public",
+        "n|col|public.OrganizationAnnouncement.guildId",
+        "n|col|public.Guild.id",
+        "e|uniqueness|public.Guild.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "OrganizationAnnouncement",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "OrganizationAnnouncement",
+        "name": "guildId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "OrganizationAnnouncement",
+        "name": "text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "OrganizationAnnouncement",
+        "name": "enabled",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "OrganizationAnnouncement",
+        "name": "updatedByUserId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "OrganizationAnnouncement",
+        "name": "updatedAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "OrganizationAnnouncement",
+        "name": "OrganizationAnnouncement_guildId_fkey",
+        "nameExplicit": true,
+        "columns": ["guildId"],
+        "schemaTo": "public",
+        "tableTo": "Guild",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "OrganizationAnnouncement",
+        "name": "OrganizationAnnouncement_pkey",
+        "columns": ["guildId"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "OrganizationAnnouncement",
+        "name": "OrganizationAnnouncement_text_length_check",
+        "value": "char_length(\"text\") BETWEEN 1 AND 500",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

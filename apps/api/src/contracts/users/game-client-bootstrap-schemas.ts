@@ -8,7 +8,10 @@ import {
   CharacterAurasResponse,
   OwnCharacterAuraResponse,
 } from "#src/contracts/character-auras/schemas";
-import { OrganizationCapabilitiesResponse } from "#src/contracts/guilds/schemas";
+import {
+  OrganizationAnnouncementResponse,
+  OrganizationCapabilitiesResponse,
+} from "#src/contracts/guilds/schemas";
 import {
   CurrentOrganizationsResponse,
   UserPreferencesResponse,
@@ -38,6 +41,9 @@ export const GameClientBootstrapResponse = Schema.Struct({
   ),
   guildPermissions: Schema.NullOr(
     Schema.Record(Schema.String, OrganizationCapabilitiesResponse),
+  ),
+  organizationAnnouncements: Schema.NullOr(
+    Schema.Record(Schema.String, OrganizationAnnouncementResponse),
   ),
   characterAura: Schema.NullOr(Schema.Struct(OwnCharacterAuraResponse.fields)),
   characterAuras: Schema.NullOr(Schema.Struct(CharacterAurasResponse.fields)),

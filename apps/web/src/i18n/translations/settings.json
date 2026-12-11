@@ -37,6 +37,7 @@
     "npcs": "Potwory i NPC",
     "mapTemplates": "Szablony map",
     "reservations": "Rezerwacje",
+    "announcement": "Ogłoszenie",
     "members": "Członkowie",
     "info": "Informacje"
   },
@@ -129,6 +130,25 @@
     "noRarities": "Brak rzadkości",
     "updateSuccess": "Zaktualizowano ustawienia potwora",
     "updateError": "Nie udało się zaktualizować ustawień potwora"
+  },
+  "announcement": {
+    "title": "Ogłoszenie dla członków",
+    "description": "Krótka wiadomość, którą członkowie organizacji zobaczą po wejściu do gry: jako linijkę na czacie Margonem i przypiętą u góry czatu Lootloga. Każdy członek może ukryć ogłoszenia u siebie w ustawieniach Lootloga w grze.",
+    "toggleLabel": "Pokazuj ogłoszenie członkom",
+    "toggleDescription": "Po wyłączeniu treść zostaje zapisana, ale członkowie jej nie zobaczą.",
+    "label": "Treść ogłoszenia",
+    "placeholder": "Np. W sobotę o 20:00 zbiórka na Tytana, szczegóły na Discordzie.",
+    "hint": "Tylko zwykły tekst w jednym akapicie: bez pogrubień, kursywy, linków i nowych linii. Znaczniki takie jak [b] czy <b> pojawią się w grze dosłownie.",
+    "textRequired": "Wpisz treść, aby włączyć ogłoszenie.",
+    "previewLabel": "Podgląd na czacie Margonem",
+    "previewLine": "Lootlog · ogłoszenie {{guild}}: {{text}}",
+    "previewEmpty": "Wpisz treść, aby zobaczyć podgląd.",
+    "previewNotice": "Na czacie Lootloga to samo ogłoszenie jest przypięte u góry, z nazwą Lootloga na początku.",
+    "updatedAt": "Ostatnia zmiana: {{date}}",
+    "toasts": {
+      "saved": "Zapisano ogłoszenie",
+      "error": "Nie udało się zapisać ogłoszenia"
+    }
   },
   "reservations": {
     "toasts": {

@@ -278,6 +278,14 @@ export const CORE_SETTINGS_DOMAINS = [
             ],
             settingKeys: ["chat.hiddenNpcTypes"],
           },
+          {
+            id: "chat-organization-announcements",
+            labelKey: "settings.chatFilters.organizationAnnouncements.title",
+            descriptionKey:
+              "settings.chatFilters.organizationAnnouncements.description",
+            aliases: ["ogłoszenie", "motd", "wiadomość dnia", "organizacja"],
+            settingKeys: ["chat.showOrganizationAnnouncements"],
+          },
         ],
       },
     ],

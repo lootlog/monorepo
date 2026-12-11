@@ -6,6 +6,7 @@ import {
 import {
   getCharacterAurasControllerGetAurasQueryKey,
   getCharacterAurasControllerGetOwnAuraQueryKey,
+  getGuildsControllerGetGuildAnnouncementQueryKey,
   getGuildsControllerGetGuildPermissionsQueryKey,
   getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey,
   getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
@@ -33,6 +34,9 @@ type BootstrapPartData = {
   accessibleGuilds: NonNullable<BootstrapResponse["accessibleGuilds"]>;
   guildTimerDocuments: GuildSettingsDocuments;
   guildPermissions: NonNullable<BootstrapResponse["guildPermissions"]>[string];
+  organizationAnnouncements: NonNullable<
+    BootstrapResponse["organizationAnnouncements"]
+  >[string];
   userPreferences: NonNullable<BootstrapResponse["userPreferences"]>;
   lootlogConfig: NonNullable<BootstrapResponse["lootlogConfig"]>;
   characterAura: NonNullable<BootstrapResponse["characterAura"]>;
@@ -50,6 +54,7 @@ const createBootstrapParts = (): BootstrapParts => ({
   accessibleGuilds: new Map(),
   guildTimerDocuments: new Map(),
   guildPermissions: new Map(),
+  organizationAnnouncements: new Map(),
   userPreferences: new Map(),
   lootlogConfig: new Map(),
   characterAura: new Map(),
@@ -157,6 +162,16 @@ const load = async (queryClient: QueryClient, signal: AbortSignal) => {
         "guildPermissions",
         getGuildsControllerGetGuildPermissionsQueryKey({ guildId }),
         capabilities,
+      );
+
+  if (response.organizationAnnouncements)
+    for (const [guildId, announcement] of Object.entries(
+      response.organizationAnnouncements,
+    ))
+      seed(
+        "organizationAnnouncements",
+        getGuildsControllerGetGuildAnnouncementQueryKey({ guildId }),
+        announcement,
       );
 
   if (response.userPreferences)

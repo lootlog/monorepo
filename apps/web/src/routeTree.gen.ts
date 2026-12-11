@@ -50,6 +50,7 @@ import { Route as AuthenticatedGuildIdNotificationsHistoryRouteImport } from './
 import { Route as AuthenticatedGuildIdReservationsIndexRouteImport } from './routes/_authenticated/$guildId/reservations/index'
 import { Route as AuthenticatedGuildIdReservationsReservationIdRouteImport } from './routes/_authenticated/$guildId/reservations/$reservationId'
 import { Route as AuthenticatedGuildIdSettingsIndexRouteImport } from './routes/_authenticated/$guildId/settings/index'
+import { Route as AuthenticatedGuildIdSettingsAnnouncementRouteImport } from './routes/_authenticated/$guildId/settings/announcement'
 import { Route as AuthenticatedGuildIdSettingsInfoRouteImport } from './routes/_authenticated/$guildId/settings/info'
 import { Route as AuthenticatedGuildIdSettingsMapTemplatesRouteImport } from './routes/_authenticated/$guildId/settings/map-templates'
 import { Route as AuthenticatedGuildIdSettingsMembersRouteImport } from './routes/_authenticated/$guildId/settings/members'
@@ -334,6 +335,12 @@ const AuthenticatedGuildIdSettingsIndexRoute =
   AuthenticatedGuildIdSettingsIndexRouteImport.update({
     id: '/',
     path: '/',
+    getParentRoute: () => AuthenticatedGuildIdSettingsRoute,
+  } as any)
+const AuthenticatedGuildIdSettingsAnnouncementRoute =
+  AuthenticatedGuildIdSettingsAnnouncementRouteImport.update({
+    id: '/announcement',
+    path: '/announcement',
     getParentRoute: () => AuthenticatedGuildIdSettingsRoute,
   } as any)
 const AuthenticatedGuildIdSettingsInfoRoute =
@@ -677,6 +684,7 @@ export interface FileRoutesByFullPath {
   '/$guildId/notifications/create': typeof AuthenticatedGuildIdNotificationsCreateRoute
   '/$guildId/notifications/history': typeof AuthenticatedGuildIdNotificationsHistoryRoute
   '/$guildId/reservations/$reservationId': typeof AuthenticatedGuildIdReservationsReservationIdRoute
+  '/$guildId/settings/announcement': typeof AuthenticatedGuildIdSettingsAnnouncementRoute
   '/$guildId/settings/info': typeof AuthenticatedGuildIdSettingsInfoRoute
   '/$guildId/settings/map-templates': typeof AuthenticatedGuildIdSettingsMapTemplatesRoute
   '/$guildId/settings/members': typeof AuthenticatedGuildIdSettingsMembersRoute
@@ -760,6 +768,7 @@ export interface FileRoutesByTo {
   '/$guildId/notifications/create': typeof AuthenticatedGuildIdNotificationsCreateRoute
   '/$guildId/notifications/history': typeof AuthenticatedGuildIdNotificationsHistoryRoute
   '/$guildId/reservations/$reservationId': typeof AuthenticatedGuildIdReservationsReservationIdRoute
+  '/$guildId/settings/announcement': typeof AuthenticatedGuildIdSettingsAnnouncementRoute
   '/$guildId/settings/info': typeof AuthenticatedGuildIdSettingsInfoRoute
   '/$guildId/settings/map-templates': typeof AuthenticatedGuildIdSettingsMapTemplatesRoute
   '/$guildId/settings/members': typeof AuthenticatedGuildIdSettingsMembersRoute
@@ -852,6 +861,7 @@ export interface FileRoutesById {
   '/_authenticated/$guildId/notifications/create': typeof AuthenticatedGuildIdNotificationsCreateRoute
   '/_authenticated/$guildId/notifications/history': typeof AuthenticatedGuildIdNotificationsHistoryRoute
   '/_authenticated/$guildId/reservations/$reservationId': typeof AuthenticatedGuildIdReservationsReservationIdRoute
+  '/_authenticated/$guildId/settings/announcement': typeof AuthenticatedGuildIdSettingsAnnouncementRoute
   '/_authenticated/$guildId/settings/info': typeof AuthenticatedGuildIdSettingsInfoRoute
   '/_authenticated/$guildId/settings/map-templates': typeof AuthenticatedGuildIdSettingsMapTemplatesRoute
   '/_authenticated/$guildId/settings/members': typeof AuthenticatedGuildIdSettingsMembersRoute
@@ -947,6 +957,7 @@ export interface FileRouteTypes {
     | '/$guildId/notifications/create'
     | '/$guildId/notifications/history'
     | '/$guildId/reservations/$reservationId'
+    | '/$guildId/settings/announcement'
     | '/$guildId/settings/info'
     | '/$guildId/settings/map-templates'
     | '/$guildId/settings/members'
@@ -1030,6 +1041,7 @@ export interface FileRouteTypes {
     | '/$guildId/notifications/create'
     | '/$guildId/notifications/history'
     | '/$guildId/reservations/$reservationId'
+    | '/$guildId/settings/announcement'
     | '/$guildId/settings/info'
     | '/$guildId/settings/map-templates'
     | '/$guildId/settings/members'
@@ -1121,6 +1133,7 @@ export interface FileRouteTypes {
     | '/_authenticated/$guildId/notifications/create'
     | '/_authenticated/$guildId/notifications/history'
     | '/_authenticated/$guildId/reservations/$reservationId'
+    | '/_authenticated/$guildId/settings/announcement'
     | '/_authenticated/$guildId/settings/info'
     | '/_authenticated/$guildId/settings/map-templates'
     | '/_authenticated/$guildId/settings/members'
@@ -1473,6 +1486,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/$guildId/settings/'
       preLoaderRoute: typeof AuthenticatedGuildIdSettingsIndexRouteImport
+      parentRoute: typeof AuthenticatedGuildIdSettingsRoute
+    }
+    '/_authenticated/$guildId/settings/announcement': {
+      id: '/_authenticated/$guildId/settings/announcement'
+      path: '/announcement'
+      fullPath: '/$guildId/settings/announcement'
+      preLoaderRoute: typeof AuthenticatedGuildIdSettingsAnnouncementRouteImport
       parentRoute: typeof AuthenticatedGuildIdSettingsRoute
     }
     '/_authenticated/$guildId/settings/info': {
@@ -1890,6 +1910,7 @@ const AuthenticatedGuildIdReservationsRouteWithChildren =
   )
 
 interface AuthenticatedGuildIdSettingsRouteChildren {
+  AuthenticatedGuildIdSettingsAnnouncementRoute: typeof AuthenticatedGuildIdSettingsAnnouncementRoute
   AuthenticatedGuildIdSettingsInfoRoute: typeof AuthenticatedGuildIdSettingsInfoRoute
   AuthenticatedGuildIdSettingsMapTemplatesRoute: typeof AuthenticatedGuildIdSettingsMapTemplatesRoute
   AuthenticatedGuildIdSettingsMembersRoute: typeof AuthenticatedGuildIdSettingsMembersRoute
@@ -1904,6 +1925,8 @@ interface AuthenticatedGuildIdSettingsRouteChildren {
 
 const AuthenticatedGuildIdSettingsRouteChildren: AuthenticatedGuildIdSettingsRouteChildren =
   {
+    AuthenticatedGuildIdSettingsAnnouncementRoute:
+      AuthenticatedGuildIdSettingsAnnouncementRoute,
     AuthenticatedGuildIdSettingsInfoRoute:
       AuthenticatedGuildIdSettingsInfoRoute,
     AuthenticatedGuildIdSettingsMapTemplatesRoute:

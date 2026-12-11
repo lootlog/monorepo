@@ -320,3 +320,13 @@ it("draws the legends of a monster type once its tile is checked", async () => {
     lootDrawExcludedNpcTypes: ["EVENT_HERO", "TITAN", "ELITE2"],
   });
 });
+
+it("restores the saved values when the unsaved changes are reset", async () => {
+  const { textbox } = await renderForm(vi.fn(), "saved-name");
+
+  fireEvent.change(textbox, { target: { value: "draft-name" } });
+  fireEvent.click(await screen.findByRole("button", { name: "common.reset" }));
+
+  await waitFor(() => expect(textbox.value).toBe("saved-name"));
+  expect(screen.queryByRole("button", { name: "common.reset" })).toBeNull();
+});

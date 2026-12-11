@@ -25,6 +25,7 @@ import {
 import { Layer } from "effect";
 import { ApiDatabaseLive } from "#src/database/drizzle/database";
 import { DocsData } from "#src/docs/docs-data";
+import { OrganizationAnnouncementData } from "#src/guilds/organization-announcement-data";
 import { LootlogConfigData } from "#src/lootlog-config/lootlog-config-data";
 import { MapTemplatesData } from "#src/map-templates/map-templates-data";
 import { SettingsData } from "#src/settings-documents/settings-data";
@@ -77,6 +78,7 @@ const coreDataLayers = Layer.mergeAll(
   LootlogConfigData.layerDatabase,
   SettingsData.layerDatabase,
   DocsData.layerDatabase,
+  OrganizationAnnouncementData.layerDatabase,
   publicSystemData,
   internalGuildsData,
   messagingData,

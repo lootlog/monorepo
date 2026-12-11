@@ -109,6 +109,7 @@
     "lootsList": "Lista łupów",
     "timers": "Timery",
     "reservations": "Rezerwacje",
+    "announcement": "Ogłoszenie",
     "docs": "Dokumenty",
     "docFallback": "Dokument #{{id}}",
     "activityLogs": "Logi aktywności",

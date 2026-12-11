@@ -1583,6 +1583,127 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
       summary: Refresh guild Discord sync
+  /guilds/{guildId}/announcement:
+    get:
+      tags:
+        - guilds
+      operationId: GuildsController_getGuildAnnouncement
+      parameters:
+        - name: guildId
+          in: path
+          schema:
+            type: string
+          required: true
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: OrganizationAnnouncementResponseDto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganizationAnnouncementResponseDto"
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: HttpErrorResponse | ReauthenticationRequired
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: Returns the announcement the organization's administrators show to its members in game, or null when none is set.
+      summary: Get the organization announcement
+    put:
+      tags:
+        - guilds
+      operationId: GuildsController_updateGuildAnnouncement
+      parameters:
+        - name: guildId
+          in: path
+          schema:
+            type: string
+          required: true
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: OrganizationAnnouncementResponseDto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganizationAnnouncementResponseDto"
+        "400":
+          description: HttpErrorResponse | RequestValidationError
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: HttpErrorResponse | ReauthenticationRequired
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: Replaces the organization announcement; a null text removes it. Requires the administrator capability.
+      summary: Set or clear the organization announcement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateOrganizationAnnouncementDto"
+        required: true
   /guilds/{guildId}/roles:
     get:
       tags:
@@ -33154,6 +33275,41 @@ components:
         - lvlRangeFrom
         - lvlRangeTo
       additionalProperties: false
+    OrganizationAnnouncementResponseDto:
+      nullable: true
+      $ref: "#/components/schemas/OrganizationAnnouncementDto"
+    OrganizationAnnouncementDto:
+      type: object
+      properties:
+        text:
+          type: string
+          pattern: ^\S[\s\S]*\S$|^\S$|^$
+          minLength: 1
+          maxLength: 500
+        enabled:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+      required:
+        - text
+        - enabled
+        - updatedAt
+      additionalProperties: false
+    UpdateOrganizationAnnouncementDto:
+      type: object
+      properties:
+        text:
+          type: string
+          pattern: ^\S[\s\S]*\S$|^\S$|^$
+          maxLength: 500
+        enabled:
+          type: boolean
+      required:
+        - text
+        - enabled
+      additionalProperties: false
     DiscordGuildSyncStateResponseDto:
       type: object
       properties:
@@ -34148,6 +34304,11 @@ components:
                 - LOOTLOG_EVENTS_WRITE
                 - LOOTLOG_DOCS_READ
                 - LOOTLOG_DOCS_WRITE
+        organizationAnnouncements:
+          nullable: true
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/OrganizationAnnouncementResponseDto"
         characterAura:
           nullable: true
           type: object
@@ -34199,6 +34360,7 @@ components:
         - settingsDocuments
         - guildTimerDocuments
         - guildPermissions
+        - organizationAnnouncements
         - characterAura
         - characterAuras
       additionalProperties: false

@@ -97,11 +97,14 @@ export const GeneralForm = () => {
             to: "/$guildId/settings",
             params: { guildId: data.vanityUrl ?? data.id },
           });
-          form.reset({
-            vanityUrl: data.vanityUrl ?? "",
-            publicStatsCardEnabled: data.publicStatsCardEnabled,
-            lootDrawExcludedNpcTypes: data.lootDrawExcludedNpcTypes,
-          });
+          form.reset(
+            {
+              vanityUrl: data.vanityUrl ?? "",
+              publicStatsCardEnabled: data.publicStatsCardEnabled,
+              lootDrawExcludedNpcTypes: data.lootDrawExcludedNpcTypes,
+            },
+            { keepDirtyValues: false },
+          );
         },
         onError: (error) => {
           toast.error(
@@ -155,7 +158,7 @@ export const GeneralForm = () => {
         <UnsavedChangesBar
           isDirty={form.formState.isDirty}
           isSubmitting={isPending}
-          onReset={() => form.reset()}
+          onReset={() => form.reset(undefined, { keepDirtyValues: false })}
         />
       </form>
     </Form>

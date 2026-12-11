@@ -802,6 +802,29 @@ export interface UpdateGuildConfigDto {
   lootDrawExcludedNpcTypes?: UpdateGuildConfigDtoLootDrawExcludedNpcTypesItem[];
 }
 
+export interface OrganizationAnnouncementDto {
+  /**
+     * @minLength 1
+     * @maxLength 500
+     * @pattern ^\S[\s\S]*\S$|^\S$|^$
+     */
+  text: string;
+  enabled: boolean;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  updatedAt: string;
+}
+
+export type OrganizationAnnouncementResponseDto = OrganizationAnnouncementDto | null;
+
+export interface UpdateOrganizationAnnouncementDto {
+  /**
+     * @maxLength 500
+     * @pattern ^\S[\s\S]*\S$|^\S$|^$
+     */
+  text: string;
+  enabled: boolean;
+}
+
 export type RoleResponseDtoOutputPermissionsItem = typeof RoleResponseDtoOutputPermissionsItem[keyof typeof RoleResponseDtoOutputPermissionsItem];
 
 
@@ -8946,6 +8969,12 @@ export const GuildsControllerGetGuildPermissions200Item = {
   LOOTLOG_DOCS_WRITE: 'LOOTLOG_DOCS_WRITE',
 } as const;
 
+export type GuildsControllerGetGuildAnnouncementPathParameters = {
+ guildId: string,
+ }
+export type GuildsControllerUpdateGuildAnnouncementPathParameters = {
+ guildId: string,
+ }
 export type RolesControllerGetGuildRolesPathParameters = {
  guildId: string,
  }
@@ -10577,6 +10606,71 @@ export const guildsControllerGetGuildPermissions = async ({ guildId }: GuildsCon
     method: 'GET'
 
 
+  }
+);}
+
+
+
+export const getGuildsControllerGetGuildAnnouncementUrl = ({ guildId }: GuildsControllerGetGuildAnnouncementPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/announcement`
+}
+
+/**
+ * Returns the announcement the organization's administrators show to its members in game, or null when none is set.
+ * @summary Get the organization announcement
+ */
+export const guildsControllerGetGuildAnnouncement = async ({ guildId }: GuildsControllerGetGuildAnnouncementPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<OrganizationAnnouncementResponseDto | null> => {
+
+  return mainFetch<OrganizationAnnouncementResponseDto | null>(getGuildsControllerGetGuildAnnouncementUrl({ guildId }),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getGuildsControllerUpdateGuildAnnouncementUrl = ({ guildId }: GuildsControllerUpdateGuildAnnouncementPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/announcement`
+}
+
+/**
+ * Replaces the organization announcement; a null text removes it. Requires the administrator capability.
+ * @summary Set or clear the organization announcement
+ */
+export const guildsControllerUpdateGuildAnnouncement = async ({ guildId }: GuildsControllerUpdateGuildAnnouncementPathParameters,
+    updateOrganizationAnnouncementDto: UpdateOrganizationAnnouncementDto, options?: Parameters<typeof mainFetch>[1]): Promise<OrganizationAnnouncementResponseDto | null> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return mainFetch<OrganizationAnnouncementResponseDto | null>(getGuildsControllerUpdateGuildAnnouncementUrl({ guildId }),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(updateOrganizationAnnouncementDto)
   }
 );}
 

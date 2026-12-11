@@ -65,4 +65,33 @@ describe("ChatFiltersSettings", () => {
       );
     });
   });
+
+  it("stores the organization announcements toggle for the Discord account, not the game account", async () => {
+    const user = userEvent.setup();
+    render(
+      <QueryClientProvider client={harness.queryClient}>
+        <ChatFiltersSettings />
+      </QueryClientProvider>,
+    );
+
+    await user.click(
+      screen.getByRole("switch", { name: "Pokazuj ogłoszenia organizacji" }),
+    );
+
+    await waitFor(() => {
+      expect(patchRequest.mock.calls[0]?.[1]?.body).toBe(
+        JSON.stringify({
+          operations: [
+            {
+              domain: "chat",
+              scope: { type: "USER", id: "user-1" },
+              set: { showOrganizationAnnouncements: false },
+              unset: [],
+            },
+          ],
+          context: {},
+        }),
+      );
+    });
+  });
 });

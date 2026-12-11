@@ -9,6 +9,7 @@ import { ChatComposeArea } from "./components/chat-compose-area";
 import { ChatMessageList } from "./components/chat-message-list";
 import { ChatWindowActions } from "./components/chat-window-actions";
 import { ChatGatheringBar } from "./components/chat-gathering-bar";
+import { OrganizationAnnouncementsBanner } from "@/features/organization-announcements/organization-announcements-banner";
 import { useChatGuildData } from "./hooks/use-chat-guild-data";
 import { getGuildNamesById } from "@/lib/api/generated-helpers";
 import {
@@ -371,6 +372,9 @@ export const ChatView = ({
               unread={unread}
             />
           )}
+          <OrganizationAnnouncementsBanner
+            selectedGuildId={effectiveSelectedGuildId}
+          />
           <div className="ll:relative ll:shrink-0 ll:z-10">{gatheringBar}</div>
           <ChatConnectionStatus
             status={{
