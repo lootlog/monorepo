@@ -275,6 +275,7 @@ export const BingoDetailPage = ({
                     pointsPerTile={board.pointsPerTile}
                     selectedMemberId={activeMemberId}
                     progressByTileId={progressByTileId}
+                    lootCollection={data.lootCollection}
                     onSelectCell={handleSelectCell}
                   />
                 </div>

@@ -7,7 +7,14 @@ import type {
 import { Badge } from "@lootlog/ui/components/badge";
 import { cn } from "cn";
 import type { TFunction } from "i18next";
-import { CheckCircle2, Crown, Flame, Lock, Plus } from "lucide-react";
+import {
+  CheckCircle2,
+  Crown,
+  Flame,
+  Lock,
+  Plus,
+  TriangleAlert,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { BINGO_CONDITION_KINDS } from "./bingo-condition-kinds";
 import { formatBingoConditionSummary } from "./bingo-condition-summary";
@@ -23,6 +30,7 @@ type BingoBoardCellProps = {
   readonly editable: boolean;
   readonly isSelected: boolean;
   readonly isInCompletedLine: boolean;
+  readonly hasLootCollectionGap: boolean;
   readonly onSelectCell?: (
     row: number,
     col: number,
@@ -112,6 +120,7 @@ export const BingoBoardCell = ({
   editable,
   isSelected,
   isInCompletedLine,
+  hasLootCollectionGap,
   onSelectCell,
 }: BingoBoardCellProps) => {
   const { t } = useTranslation();
@@ -172,6 +181,17 @@ export const BingoBoardCell = ({
           <span>{t(`bingo.conditionKind.${tile.conditionKind}`)}</span>
         </span>
         <div className="flex items-center gap-1">
+          {hasLootCollectionGap ? (
+            <span
+              className="inline-flex text-signal-timer"
+              title={t("bingo.lootCollection.cellWarning")}
+            >
+              <TriangleAlert aria-hidden className="size-3.5" />
+              <span className="sr-only">
+                {t("bingo.lootCollection.cellWarning")}
+              </span>
+            </span>
+          ) : null}
           {view.isCompletedBySelected ? (
             <CheckCircle2 className="size-4 text-emerald-500" />
           ) : view.isLockedByOther ? (

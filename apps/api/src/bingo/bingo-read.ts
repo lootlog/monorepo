@@ -7,7 +7,7 @@ import { calculateMemberBingoScore } from "@lootlog/domain/bingo";
 import { canViewLoot } from "@lootlog/domain/loot-visibility";
 import { canReadNpcFeatureSource } from "@lootlog/domain/npc-permissions";
 import { BingoTileConditionKind } from "@lootlog/schema/bingo";
-import type { Capability } from "@lootlog/schema/permissions";
+import { Capability } from "@lootlog/schema/permissions";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import type {
   BingoActivityEntry,
@@ -15,6 +15,7 @@ import type {
   BingoBoardListResponse,
   BingoBoardSummaryResponse,
   BingoLeaderboardEntry,
+  BingoLootCollectionEntry,
   BingoMemberSummary,
   BingoTileProgressEntry,
   BingoTileResponse,
@@ -26,6 +27,7 @@ import {
   bingoTileProgressTable,
   bingoTileTable,
 } from "#src/database/drizzle/bingo.schema";
+import { lootlogConfigNpcTable } from "#src/database/drizzle/loot.schema";
 import {
   memberTable,
   memberToRoleTable,
@@ -38,6 +40,12 @@ import { groupBy } from "es-toolkit";
 import type { BingoBoardRow, BingoTileRow } from "./bingo-progress-writer.js";
 
 const RECENT_ACTIVITY_LIMIT = 40;
+
+export const MANAGE_BINGO_CAPABILITIES = [
+  Capability.ADMIN,
+  Capability.LOOTLOG_MANAGE,
+  Capability.LOOTLOG_EVENTS_MANAGE,
+] as const;
 
 export type BingoViewer = {
   readonly discordId: string;
@@ -189,6 +197,7 @@ const buildBoardDetailData = (options: {
     typeof bingoProgressEventTable.$inferSelect
   >;
   readonly members: ReadonlyArray<MemberRow>;
+  readonly lootCollection: ReadonlyArray<BingoLootCollectionEntry> | null;
 }): BingoBoardDetailResponse => {
   const { board, viewer, tiles, progressRows, activityRows, members } = options;
   const memberById = new Map(members.map((member) => [member.id, member]));
@@ -309,6 +318,7 @@ const buildBoardDetailData = (options: {
     memberProgress: progressRows.map(toProgressEntry),
     leaderboard,
     recentActivity,
+    lootCollection: options.lootCollection,
   };
 };
 
@@ -468,7 +478,11 @@ export const getBingoBoardDetail = Effect.fn("bingo.getBoard")(function* (
       )
     : [];
 
-  const [tiles, progressRows, activityRows] = yield* Effect.all(
+  const canManageBoard = createAccessPolicy({
+    capabilities: bingoViewer.permissions,
+  }).allowsAny(MANAGE_BINGO_CAPABILITIES);
+
+  const [tiles, progressRows, activityRows, lootCollection] = yield* Effect.all(
     [
       query(
         "bingo.getBoard.tiles",
@@ -494,8 +508,22 @@ export const getBingoBoardDetail = Effect.fn("bingo.getBoard")(function* (
           .orderBy(desc(bingoProgressEventTable.createdAt))
           .limit(RECENT_ACTIVITY_LIMIT),
       ),
+      canManageBoard
+        ? query(
+            "bingo.getBoard.lootCollection",
+            database
+              .select({
+                npcConfigId: lootlogConfigNpcTable.id,
+                npcType: lootlogConfigNpcTable.npcType,
+                allowedRarities: lootlogConfigNpcTable.allowedRarities,
+              })
+              .from(lootlogConfigNpcTable)
+              .where(eq(lootlogConfigNpcTable.lootlogConfigId, guildId))
+              .orderBy(asc(lootlogConfigNpcTable.id)),
+          )
+        : Effect.succeed(null),
     ],
-    { concurrency: 3 },
+    { concurrency: 4 },
   );
 
   const memberIds = new Set<number>();
@@ -541,5 +569,6 @@ export const getBingoBoardDetail = Effect.fn("bingo.getBoard")(function* (
     progressRows,
     activityRows: visibleActivityRows,
     members,
+    lootCollection,
   });
 });

@@ -1,4 +1,6 @@
 import {
+  BINGO_LOOT_RARITIES,
+  BINGO_NPC_TYPES,
   BingoBattleMetric,
   BingoBoardMode,
   BingoTileConditionKind,
@@ -7,10 +9,15 @@ import {
   type BingoKillCondition,
   type BingoLineId,
   type BingoLootCondition,
+  type BingoLootRarity,
   type BingoTileCondition,
 } from "@lootlog/schema/bingo";
 import { ItemRarityEnum } from "@lootlog/schema/item-rarity";
 import { NpcTypeEnum } from "@lootlog/schema/npc-type";
+import {
+  collectsLootRarity,
+  type LootAcceptanceConfig,
+} from "./loot-acceptance.js";
 import { normalizeSearchText } from "./text-fold.js";
 
 export type BingoGridCoord = {
@@ -190,7 +197,7 @@ export const findMatchingLootItems = (
   return input.items.flatMap((item) => {
     if (
       condition.rarities.length > 0 &&
-      (item.rarity === null || !condition.rarities.includes(item.rarity))
+      !condition.rarities.some((rarity) => rarity === item.rarity)
     ) {
       return [];
     }
@@ -207,6 +214,30 @@ export const findMatchingLootItems = (
         npcName: primaryNpcName,
       },
     ];
+  });
+};
+
+export type BingoLootCollectionGap = {
+  readonly npcType: NpcTypeEnum;
+  readonly rarities: readonly BingoLootRarity[];
+};
+
+export const findBingoLootCollectionGaps = (
+  condition: Pick<BingoLootCondition, "npcTypes" | "rarities">,
+  config: LootAcceptanceConfig,
+): BingoLootCollectionGap[] => {
+  const npcTypes =
+    condition.npcTypes.length > 0 ? condition.npcTypes : BINGO_NPC_TYPES;
+
+  const rarities =
+    condition.rarities.length > 0 ? condition.rarities : BINGO_LOOT_RARITIES;
+
+  return npcTypes.flatMap((npcType) => {
+    const uncollected = rarities.filter(
+      (rarity) => !collectsLootRarity(config, npcType, rarity),
+    );
+
+    return uncollected.length > 0 ? [{ npcType, rarities: uncollected }] : [];
   });
 };
 
