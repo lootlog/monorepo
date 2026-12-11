@@ -132,6 +132,16 @@
     "matchmakingOnly": "Tylko Otchłań (matchmaking)",
     "excludeFlee": "Nie zaliczaj ucieczek (i przerywaj serię przy ucieczce)"
   },
+  "lootCollection": {
+    "title": "Ten Lootlog nie zbiera części tych łupów",
+    "gap": "{{npcType}}: {{rarities}}",
+    "explanation": "Taki przedmiot zaliczy się do pola tylko wtedy, gdy wypadnie w tym samym biciu co rzadkość, którą zbieracie z tego potwora.",
+    "enable": "Włącz zbieranie",
+    "askAdmin": "Administrator Lootloga może włączyć zbieranie tych rzadkości w ustawieniach potworów.",
+    "enableSuccess": "Włączono zbieranie brakujących rzadkości",
+    "enableError": "Nie udało się włączyć zbierania rzadkości",
+    "cellWarning": "Lootlog nie zbiera części łupów z tego pola"
+  },
   "manualDialog": {
     "title": "Ręczna aktualizacja postępu",
     "description": "Zaktualizuj postęp lub zalicz/cofnij pole dla wybranego członka organizacji.",

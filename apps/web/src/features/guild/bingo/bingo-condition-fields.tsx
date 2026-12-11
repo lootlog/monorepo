@@ -1,29 +1,16 @@
 import type { BingoBoardDetailResponseDtoTilesItemCondition } from "@lootlog/client/main";
-import { ItemRarityEnum } from "@lootlog/schema/item-rarity";
-import { NpcTypeEnum } from "@lootlog/schema/npc-type";
+import {
+  BINGO_LOOT_RARITIES,
+  BINGO_NPC_TYPES,
+  type BingoLootRarity,
+} from "@lootlog/schema/bingo";
+import type { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { Button } from "@lootlog/ui/components/button";
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import { Switch } from "@lootlog/ui/components/switch";
 import { xor } from "es-toolkit";
 import { useTranslation } from "react-i18next";
-
-const RARITY_OPTIONS: readonly ItemRarityEnum[] = [
-  ItemRarityEnum.UNIQUE,
-  ItemRarityEnum.HEROIC,
-  ItemRarityEnum.LEGENDARY,
-  ItemRarityEnum.UPGRADED,
-];
-
-const NPC_TYPE_OPTIONS: readonly NpcTypeEnum[] = [
-  NpcTypeEnum.ELITE,
-  NpcTypeEnum.ELITE2,
-  NpcTypeEnum.ELITE3,
-  NpcTypeEnum.HERO,
-  NpcTypeEnum.EVENT_HERO,
-  NpcTypeEnum.COLOSSUS,
-  NpcTypeEnum.TITAN,
-];
 
 const parseLevel = (raw: string): number | null => {
   const trimmed = raw.trim();
@@ -53,7 +40,7 @@ export const BingoConditionFields = ({
   if (condition.kind === "MANUAL") return null;
 
   if (condition.kind === "LOOT") {
-    const toggleRarity = (rarity: ItemRarityEnum) =>
+    const toggleRarity = (rarity: BingoLootRarity) =>
       onChange({ ...condition, rarities: xor(condition.rarities, [rarity]) });
 
     const toggleNpcType = (npcType: NpcTypeEnum) =>
@@ -64,7 +51,7 @@ export const BingoConditionFields = ({
         <div className="space-y-2">
           <Label>{t("bingo.tileEditor.rarities")}</Label>
           <div className="flex flex-wrap gap-1.5">
-            {RARITY_OPTIONS.map((rarity) => (
+            {BINGO_LOOT_RARITIES.map((rarity) => (
               <Button
                 key={rarity}
                 type="button"
@@ -83,7 +70,7 @@ export const BingoConditionFields = ({
         <div className="space-y-2">
           <Label>{t("bingo.tileEditor.npcTypes")}</Label>
           <div className="flex flex-wrap gap-1.5">
-            {NPC_TYPE_OPTIONS.map((npcType) => (
+            {BINGO_NPC_TYPES.map((npcType) => (
               <Button
                 key={npcType}
                 type="button"
@@ -173,7 +160,7 @@ export const BingoConditionFields = ({
         <div className="space-y-2">
           <Label>{t("bingo.tileEditor.npcTypes")}</Label>
           <div className="flex flex-wrap gap-1.5">
-            {NPC_TYPE_OPTIONS.map((npcType) => (
+            {BINGO_NPC_TYPES.map((npcType) => (
               <Button
                 key={npcType}
                 type="button"

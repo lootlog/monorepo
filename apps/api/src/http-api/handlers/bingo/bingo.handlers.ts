@@ -9,7 +9,10 @@ import {
   BingoMutationResponse,
 } from "#src/contracts/bingo/schemas";
 import { OrganizationWorkspaceOperationError } from "#src/guilds/organization-workspace-access";
-import type { BingoViewer } from "#src/bingo/bingo-read";
+import {
+  MANAGE_BINGO_CAPABILITIES,
+  type BingoViewer,
+} from "#src/bingo/bingo-read";
 import {
   type OrganizationWorkspaceGuildAccess,
   decode,
@@ -20,13 +23,7 @@ import { LootlogApi } from "../../lootlog-api.js";
 
 const READ_BINGO_REQUIREMENT = [Capability.LOOTLOG_ACCESS] as const;
 
-const MANAGE_BINGO_REQUIREMENT = {
-  anyOf: [
-    Capability.ADMIN,
-    Capability.LOOTLOG_MANAGE,
-    Capability.LOOTLOG_EVENTS_MANAGE,
-  ],
-} as const;
+const MANAGE_BINGO_REQUIREMENT = { anyOf: MANAGE_BINGO_CAPABILITIES } as const;
 
 const toBingoViewer = (
   access: OrganizationWorkspaceGuildAccess,

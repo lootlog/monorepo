@@ -3,6 +3,7 @@ import {
   BingoBoardStatus,
   BingoTileConditionKind,
 } from "@lootlog/schema/bingo";
+import { ItemRarityEnum } from "@lootlog/schema/item-rarity";
 import { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { Capability } from "@lootlog/schema/permissions";
 import { eq, sql } from "drizzle-orm";
@@ -13,7 +14,12 @@ import { makeBingoService } from "#src/bingo/bingo.service";
 import {
   bingoBoardTable,
   bingoTileProgressTable,
+  bingoTileTable,
 } from "#src/database/drizzle/bingo.schema";
+import {
+  lootlogConfigNpcTable,
+  lootlogConfigTable,
+} from "#src/database/drizzle/loot.schema";
 import {
   guildTable,
   memberTable,
@@ -581,6 +587,188 @@ describe("bingo hero spotting", () => {
       );
 
       expect(rows).toEqual([{ memberId: finderId, currentCount: 1 }]);
+    } finally {
+      await boundary.dispose();
+    }
+  });
+});
+
+describe("bingo loot collection", () => {
+  const seedBoard = async (
+    boundary: Awaited<ReturnType<typeof createDatabaseBoundary>>,
+    guildId: string,
+  ) => {
+    const database = boundary.database;
+    const now = new Date("2026-12-11T12:00:00.000Z");
+
+    await boundary.run(
+      database.insert(guildTable).values({
+        id: guildId,
+        name: "ATC",
+        ownerId: VIEWER.discordId,
+        updatedAt: now,
+      }),
+    );
+
+    await boundary.run(
+      database.insert(memberTable).values({
+        userId: VIEWER.discordId,
+        guildId,
+        name: "Player",
+        lastDiscordSyncAt: now,
+        updatedAt: now,
+      }),
+    );
+
+    const service = makeBingoService(database, NOOP_PUBLISHER);
+
+    const created = await boundary.run(
+      service.createBoard(guildId, VIEWER, {
+        name: "Loot",
+        size: 3,
+        populateStarterTiles: false,
+        tiles: [
+          {
+            row: 0,
+            col: 0,
+            title: "Unikaty z E2",
+            condition: {
+              kind: BingoTileConditionKind.LOOT,
+              targetCount: 10,
+              rarities: [ItemRarityEnum.UNIQUE],
+              npcTypes: [NpcTypeEnum.ELITE2],
+            },
+          },
+          {
+            row: 0,
+            col: 1,
+            title: "Heroiki",
+            condition: {
+              kind: BingoTileConditionKind.LOOT,
+              targetCount: 3,
+              rarities: [ItemRarityEnum.HEROIC],
+              npcTypes: [],
+            },
+          },
+        ],
+      }),
+    );
+
+    return { service, board: created.board, now };
+  };
+
+  it("returns the organization's loot collection only to viewers who manage the board", async () => {
+    const boundary = await createDatabaseBoundary();
+
+    try {
+      const { service, board, now } = await seedBoard(boundary, "guild-loot");
+
+      await boundary.run(
+        boundary.database
+          .insert(lootlogConfigTable)
+          .values({ id: "guild-loot", updatedAt: now }),
+      );
+
+      await boundary.run(
+        boundary.database.insert(lootlogConfigNpcTable).values({
+          lootlogConfigId: "guild-loot",
+          npcType: NpcTypeEnum.ELITE2,
+          allowedRarities: [ItemRarityEnum.LEGENDARY, ItemRarityEnum.HEROIC],
+          updatedAt: now,
+        }),
+      );
+
+      const managed = await boundary.run(
+        service.getBoard("guild-loot", board.id, VIEWER),
+      );
+
+      expect(
+        managed.lootCollection?.map(({ npcType, allowedRarities }) => ({
+          npcType,
+          allowedRarities,
+        })),
+      ).toEqual([
+        {
+          npcType: NpcTypeEnum.ELITE2,
+          allowedRarities: [ItemRarityEnum.LEGENDARY, ItemRarityEnum.HEROIC],
+        },
+      ]);
+
+      const member = await boundary.run(
+        service.getBoard("guild-loot", board.id, {
+          discordId: VIEWER.discordId,
+          permissions: [Capability.LOOTLOG_ACCESS],
+        }),
+      );
+
+      expect(member.lootCollection).toBeNull();
+    } finally {
+      await boundary.dispose();
+    }
+  });
+
+  it("drops the upgraded rarity from loot tiles in the migration", async () => {
+    const boundary = await createDatabaseBoundary();
+
+    try {
+      const database = boundary.database;
+      const { board } = await seedBoard(boundary, "guild-upgraded");
+
+      await boundary.run(
+        database.execute(sql`
+          UPDATE "BingoTile"
+          SET "condition" = jsonb_set(
+            "condition",
+            '{rarities}',
+            CASE "col"
+              WHEN 0 THEN '["UNIQUE", "UPGRADED"]'::jsonb
+              ELSE '["UPGRADED"]'::jsonb
+            END
+          )
+          WHERE "boardId" = ${board.id}
+        `),
+      );
+
+      const migrationSql = await Bun.file(
+        new URL(
+          "../../drizzle/migrations/20261211083651_drop_bingo_upgraded_rarity/migration.sql",
+          import.meta.url,
+        ),
+      ).text();
+
+      for (const statement of migrationSql.split("--> statement-breakpoint")) {
+        await boundary.run(database.execute(sql.raw(statement)));
+      }
+
+      const rows = await boundary.run(
+        database
+          .select({
+            col: bingoTileTable.col,
+            conditionKind: bingoTileTable.conditionKind,
+            condition: bingoTileTable.condition,
+          })
+          .from(bingoTileTable)
+          .where(eq(bingoTileTable.boardId, board.id))
+          .orderBy(bingoTileTable.col),
+      );
+
+      expect(rows).toEqual([
+        {
+          col: 0,
+          conditionKind: BingoTileConditionKind.LOOT,
+          condition: {
+            kind: BingoTileConditionKind.LOOT,
+            targetCount: 10,
+            rarities: [ItemRarityEnum.UNIQUE],
+            npcTypes: [NpcTypeEnum.ELITE2],
+          },
+        },
+        {
+          col: 1,
+          conditionKind: BingoTileConditionKind.MANUAL,
+          condition: { kind: BingoTileConditionKind.MANUAL, targetCount: 3 },
+        },
+      ]);
     } finally {
       await boundary.dispose();
     }

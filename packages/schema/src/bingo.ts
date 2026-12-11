@@ -1,6 +1,24 @@
 import { Schema } from "effect";
-import { ItemRaritySchema } from "./item-rarity.js";
-import { NpcTypeSchema } from "./npc-type.js";
+import { ItemRarityEnum } from "./item-rarity.js";
+import { NpcTypeEnum, NpcTypeSchema } from "./npc-type.js";
+
+export const BINGO_LOOT_RARITIES = [
+  ItemRarityEnum.UNIQUE,
+  ItemRarityEnum.HEROIC,
+  ItemRarityEnum.LEGENDARY,
+] as const;
+
+export type BingoLootRarity = (typeof BINGO_LOOT_RARITIES)[number];
+
+export const BINGO_NPC_TYPES = [
+  NpcTypeEnum.ELITE,
+  NpcTypeEnum.ELITE2,
+  NpcTypeEnum.ELITE3,
+  NpcTypeEnum.HERO,
+  NpcTypeEnum.EVENT_HERO,
+  NpcTypeEnum.COLOSSUS,
+  NpcTypeEnum.TITAN,
+] as const;
 
 export const BINGO_MIN_BOARD_SIZE = 3;
 
@@ -90,7 +108,7 @@ const OptionalPattern = Schema.optionalKey(
 const BingoLootConditionSchema = Schema.Struct({
   kind: Schema.Literal(BingoTileConditionKind.LOOT),
   targetCount: PositiveTargetCount,
-  rarities: Schema.mutable(Schema.Array(ItemRaritySchema)),
+  rarities: Schema.mutable(Schema.Array(Schema.Literals(BINGO_LOOT_RARITIES))),
   npcTypes: Schema.mutable(Schema.Array(NpcTypeSchema)),
   npcNamePattern: OptionalPattern,
   itemNamePattern: OptionalPattern,
