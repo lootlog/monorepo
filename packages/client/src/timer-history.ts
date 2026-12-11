@@ -1,7 +1,7 @@
 import {
   getTimersControllerGetRecentTimerHistoryQueryKey,
   getTimersControllerGetTimerHistoryQueryKey,
-} from "@lootlog/client/main";
+} from "./generated/main";
 import type { TimerIdentity } from "@lootlog/domain/timers";
 import type { QueryClient } from "@tanstack/react-query";
 

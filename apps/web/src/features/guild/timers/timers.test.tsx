@@ -7,6 +7,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -22,6 +23,7 @@ import {
   type TimerResponseDto,
 } from "@lootlog/client/main";
 import type { UpdateTimerSettingsPayload } from "@lootlog/schema/timer-settings";
+import { Capability } from "@lootlog/schema/permissions";
 import { Storage as MemoryStorage } from "happy-dom";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
@@ -69,6 +71,13 @@ async function mount(
   world: string | null = "tempest",
   timerSettings: UpdateTimerSettingsPayload = {},
   worldsResponse: () => Response = () => Response.json(["tempest", "pandora"]),
+  {
+    capabilities = [],
+    handle,
+  }: {
+    capabilities?: Capability[];
+    handle?: (url: URL, init?: RequestInit) => Response | undefined;
+  } = {},
 ) {
   const client = new QueryClient({
     defaultOptions: {
@@ -81,12 +90,16 @@ async function mount(
     configureApiClients({
       main: {
         baseUrl: "https://api.test",
-        fetch: async (input) => {
+        fetch: async (input, init) => {
           const url = new URL(String(input));
+          const handled = handle?.(url, init);
+
+          if (handled) return handled;
 
           if (url.pathname.endsWith("/timers")) return fetchTimers(url);
 
-          if (url.pathname.endsWith("/permissions")) return Response.json([]);
+          if (url.pathname.endsWith("/permissions"))
+            return Response.json(capabilities);
 
           if (url.pathname.endsWith("/preferences")) {
             return Response.json({
@@ -340,4 +353,152 @@ it("offers a retry when the Organization's worlds cannot be read for all worlds"
   );
   expect(await screen.findByText("Original NPC")).toBeTruthy();
   expect(worlds).toHaveBeenCalledTimes(2);
+});
+
+const openTimerActions = async () =>
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Akcje timera Original NPC" }),
+  );
+
+it("lets the timer delete permission delete a timer without offering a reset", async () => {
+  const requests: string[] = [];
+
+  await mount(
+    () => Promise.resolve(Response.json([timer])),
+    "tempest",
+    {},
+    undefined,
+    {
+      capabilities: [
+        Capability.LOOTLOG_TIMERS_READ,
+        Capability.LOOTLOG_TIMERS_DELETE,
+      ],
+      handle: (url, init) => {
+        if (init?.method !== "DELETE") return undefined;
+        requests.push(`${url.pathname}${url.search}`);
+
+        return new Response(null, { status: 200 });
+      },
+    },
+  );
+
+  await openTimerActions();
+  expect(screen.queryByRole("menuitem", { name: "Zresetuj timer" })).toBeNull();
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Usuń timer" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Usuń" }));
+
+  await waitFor(() => expect(screen.queryByText("Original NPC")).toBeNull());
+  expect(requests).toEqual(["/guilds/one/timers/npc:1?world=tempest"]);
+});
+
+it("offers neither reset nor delete without the timer permissions", async () => {
+  await mount(() => Promise.resolve(Response.json([timer])));
+
+  await openTimerActions();
+  await screen.findByRole("menuitem", { name: "Historia" });
+  expect(screen.queryByRole("menuitem", { name: "Zresetuj timer" })).toBeNull();
+  expect(screen.queryByRole("menuitem", { name: "Usuń timer" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Dodaj timer" })).toBeNull();
+});
+
+it("adds a manual timer in the current world and lists it", async () => {
+  let payload: unknown;
+
+  const created: TimerResponseDto = {
+    ...timer,
+    timerKey: "manual:boss",
+    npc: { ...timer.npc, name: "Ręczny boss", type: "HERO" },
+  };
+
+  await mount(
+    () => Promise.resolve(Response.json([timer])),
+    "tempest",
+    {},
+    undefined,
+    {
+      capabilities: [Capability.LOOTLOG_TIMERS_WRITE],
+      handle: (url, init) => {
+        if (!url.pathname.endsWith("/timers/manual")) return undefined;
+        payload = JSON.parse(String(init?.body));
+
+        return Response.json(created, { status: 201 });
+      },
+    },
+  );
+
+  fireEvent.click(await screen.findByRole("button", { name: "Dodaj timer" }));
+  const dialog = await screen.findByRole("dialog");
+
+  fireEvent.change(within(dialog).getByRole("combobox", { name: "Potwór" }), {
+    target: { value: "Ręczny boss" },
+  });
+  fireEvent.change(within(dialog).getByLabelText("Minimalny czas"), {
+    target: { value: "1h" },
+  });
+  fireEvent.change(within(dialog).getByLabelText("Maksymalny czas"), {
+    target: { value: "1h 30m" },
+  });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Dodaj timer" }));
+
+  await screen.findByText("Ręczny boss");
+  expect(payload).toEqual({
+    name: "Ręczny boss",
+    minSeconds: 3600,
+    maxSeconds: 5400,
+    world: "tempest",
+  });
+});
+
+it("restores a deleted timer from the timer history", async () => {
+  let restored = false;
+
+  await mount(
+    () => Promise.resolve(Response.json([])),
+    "tempest",
+    {},
+    undefined,
+    {
+      capabilities: [Capability.LOOTLOG_TIMERS_WRITE],
+      handle: (url) => {
+        if (url.pathname === "/timers/history")
+          return Response.json([
+            {
+              id: 7,
+              guildId: "one",
+              guildName: "One",
+              world: "tempest",
+              timerKey: timer.timerKey,
+              npcId: 1,
+              npc: timer.npc,
+              action: "DELETE",
+              member: {
+                id: 3,
+                userId: "user-3",
+                guildId: "one",
+                type: "USER",
+                name: "Kaz",
+                active: true,
+                roles: [],
+              },
+              minSpawnTime: timer.minSpawnTime,
+              maxSpawnTime: timer.maxSpawnTime,
+              canRestore: true,
+              createdAt: "2026-09-18T00:00:00.000Z",
+            },
+          ]);
+
+        if (url.pathname !== "/guilds/one/timers/history/7/restore")
+          return undefined;
+        restored = true;
+
+        return Response.json(timer, { status: 201 });
+      },
+    },
+  );
+
+  fireEvent.click(await screen.findByRole("button", { name: "Historia" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Przywróć" }));
+
+  await waitFor(() => expect(restored).toBe(true));
+  await screen.findByText("Original NPC");
 });

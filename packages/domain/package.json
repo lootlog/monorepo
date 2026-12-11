@@ -38,6 +38,7 @@
     "./loot-acceptance": "./src/loot-acceptance.ts",
     "./loot-draw": "./src/loot-draw.ts",
     "./loot-rolls": "./src/loot-rolls.ts",
+    "./manual-timers": "./src/manual-timers.ts",
     "./margonem-cdn": "./src/margonem-cdn.ts",
     "./margonem-worlds": "./src/margonem-worlds.ts",
     "./loot-visibility": "./src/loot-visibility.ts",

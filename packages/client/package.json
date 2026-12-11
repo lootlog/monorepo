@@ -20,6 +20,7 @@
     "./realtime/event-listeners": "./src/realtime/event-listeners.ts",
     "./scripts/generation": "./scripts/generation.ts",
     "./search": "./src/generated/search.ts",
+    "./timer-history": "./src/timer-history.ts",
     "./transport": "./src/transport.ts"
   },
   "scripts": {

@@ -2,6 +2,7 @@ import { NpcTypeSchema } from "@lootlog/schema/npc-type";
 import { getNpcTypeRoutingTier } from "@lootlog/schema/npc-routing";
 import { Capability } from "@lootlog/schema/permissions";
 import { Schema } from "effect";
+import type { AccessPolicy } from "./access-policy.js";
 
 export type NpcPermissionData = {
   lvl: number;
@@ -32,6 +33,20 @@ export const canManageOwnPartyGathering = (
       role.permissions.includes(permission),
     ),
   );
+
+export const TIMER_ACTION_CAPABILITIES = {
+  write: [Capability.LOOTLOG_TIMERS_WRITE],
+  reset: [Capability.LOOTLOG_TIMERS_RESET],
+  delete: [Capability.LOOTLOG_TIMERS_DELETE, Capability.LOOTLOG_MANAGE],
+} as const satisfies Record<string, readonly Capability[]>;
+
+export type TimerAction = keyof typeof TIMER_ACTION_CAPABILITIES;
+
+export const canPerformTimerAction = (
+  accessPolicy: AccessPolicy | undefined,
+  action: TimerAction,
+): boolean =>
+  accessPolicy?.allowsAny(TIMER_ACTION_CAPABILITIES[action]) ?? false;
 
 export const NPC_FEATURE_PERMISSIONS = {
   timers: {
