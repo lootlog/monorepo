@@ -110,6 +110,7 @@ const NO_PASSIVE_TRIGGERS: PassiveTriggers = {
 type Landed = {
   readonly crit: boolean;
   readonly landed: boolean;
+  readonly parried: boolean;
   readonly mainTaken: number;
   readonly dealt: number;
   readonly pierced: boolean;
@@ -142,7 +143,7 @@ const onCrit = (
   attacker: FighterState,
   defender: FighterState,
   random: () => number,
-  { landed, dealt, pierced, armorDestroyed }: Landed,
+  { landed, parried, dealt, pierced, armorDestroyed }: Landed,
 ) => {
   const p = attacker.combatant.passives;
   const critWound = landed && dealt > 0 && chance(random, p.critWoundChance);
@@ -169,7 +170,7 @@ const onCrit = (
 
   defender.armorLost += critPierce;
 
-  const distracted = landed && chance(random, p.distractChance);
+  const distracted = (landed || parried) && chance(random, p.distractChance);
 
   if (distracted) defender.cursed = true;
 

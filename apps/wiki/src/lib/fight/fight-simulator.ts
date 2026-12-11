@@ -596,6 +596,12 @@ const attack = (
     });
 
     if (hit.countered) counterAttack(turn, target, actor);
+
+    if (hit.glare && index < attacks - 1) {
+      actor.cursed = false;
+      record?.({ kind: "lostTurn", actor: actor.index, stunReduction: 0 });
+      break;
+    }
   }
 
   return fastArrow ? FAST_ARROW_TIME_FACTOR : 1;

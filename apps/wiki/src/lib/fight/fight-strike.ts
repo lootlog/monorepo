@@ -686,6 +686,7 @@ export const strike = (
   const triggers = passiveTriggers(attacker, defender, random, {
     crit: anyCrit,
     landed: !missed,
+    parried,
     mainTaken: unshielded.physical,
     dealt: unshieldedDealt,
     pierced: main.pierced,
