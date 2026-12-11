@@ -1,6 +1,9 @@
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
 import { OnlinePlayersActions } from "@/features/online-players/components/online-players-actions";
 import { OnlinePlayersList } from "@/features/online-players/components/online-players-list";
+import { useOnlinePlayersScope } from "@/features/online-players/hooks/use-online-players-scope";
+import { usePlayersPresence } from "@/features/online-players/hooks/use-players-presence";
+import { countOnlinePlayers } from "@/features/online-players/online-players-list.helpers";
 import { useOnlinePlayersStore } from "@/features/online-players/online-players.store";
 import { useWindowOpen } from "@/hooks/ui/use-window-open";
 import { useWindowsStore } from "@/store/windows.store";
@@ -18,6 +21,16 @@ export const OnlinePlayers = () => {
     (state) => state.toggleFiltersVisible,
   );
 
+  const { guildId, viewedWorld } = useOnlinePlayersScope();
+  const presence = usePlayersPresence(open ? guildId : undefined, viewedWorld);
+
+  const title =
+    presence.hasLoaded && presence.accessState === "allowed"
+      ? t("window.titleWithCount", {
+          count: countOnlinePlayers(presence.onlinePlayers),
+        })
+      : t("window.title");
+
   const toggleViewMode = () => {
     setViewMode(viewMode === "members" ? "accounts" : "members");
   };
@@ -26,7 +39,7 @@ export const OnlinePlayers = () => {
     <DraggableWindow
       isOpen={open}
       id="online-players"
-      title={t("window.title")}
+      title={title}
       onClose={() => setOpen("online-players", false)}
       variant="default"
       contentClassName="ll:-mx-1 ll:-mb-1"

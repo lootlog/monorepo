@@ -214,3 +214,12 @@ export const getFilteredAccountEntries = (
     comparePlayerPresencesByLevel(firstEntry.presence, secondEntry.presence),
   );
 };
+
+export const countOnlinePlayers = (
+  onlinePlayers: Record<string, PlayerPresence[]>,
+): number =>
+  Object.values(onlinePlayers).reduce(
+    (count, presences) =>
+      count + presences.filter((presence) => presence.player).length,
+    0,
+  );
