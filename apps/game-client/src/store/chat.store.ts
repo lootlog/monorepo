@@ -35,6 +35,8 @@ interface ChatState {
   setChatFilter: (filter: ChatFilter) => void;
   filtersVisible: boolean;
   toggleFiltersVisible: () => void;
+  inputVisible: boolean;
+  toggleInputVisible: () => void;
   defaultComposeMode: ChatDefaultComposeMode;
   setDefaultComposeMode: (mode: ChatDefaultComposeMode) => void;
   draftsByGuild: Record<string, string>;
@@ -63,6 +65,10 @@ export const useChatStore = create<ChatState>()(
           filtersVisible: !state.filtersVisible,
           chatFilter: state.filtersVisible ? "all" : state.chatFilter,
         }));
+      },
+      inputVisible: true,
+      toggleInputVisible: () => {
+        set((state) => ({ inputVisible: !state.inputVisible }));
       },
       defaultComposeMode: "message",
       setDefaultComposeMode: (mode) => set({ defaultComposeMode: mode }),
@@ -95,6 +101,7 @@ export const useChatStore = create<ChatState>()(
             ...state.replyDraftsByGuild,
             [replyDraft.guildId]: replyDraft,
           },
+          inputVisible: true,
           focusRequest: {
             guildId: replyDraft.guildId,
             sequence: (state.focusRequest?.sequence ?? 0) + 1,
@@ -114,6 +121,7 @@ export const useChatStore = create<ChatState>()(
         commandGuildId: state.commandGuildId,
         chatFilter: state.chatFilter,
         filtersVisible: state.filtersVisible,
+        inputVisible: state.inputVisible,
         defaultComposeMode: state.defaultComposeMode,
       }),
       storage: createChangedOnlyStorage(createJSONStorage(() => localStorage)),

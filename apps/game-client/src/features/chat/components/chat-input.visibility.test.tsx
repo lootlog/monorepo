@@ -1,0 +1,39 @@
+import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { act } from "react";
+import { expect, it } from "vitest";
+import { useChatStore } from "@/store/chat.store";
+import { MessageType } from "@/api/chat.api";
+import { render } from "./chat-input.fixtures";
+import { ChatComposeArea } from "./chat-compose-area";
+import { ChatWindowActions } from "./chat-window-actions";
+
+it("hides the compose field from the window header until the player replies", async () => {
+  const user = userEvent.setup();
+
+  render(
+    <>
+      <ChatWindowActions />
+      <ChatComposeArea guildId="guild-1" ownGathering={null} />
+    </>,
+  );
+
+  await user.click(screen.getByRole("button", { name: "Ukryj pole pisania" }));
+
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Pokaż pole pisania" }),
+  ).toHaveAttribute("aria-pressed", "false");
+
+  act(() =>
+    useChatStore.getState().setReplyDraft({
+      guildId: "guild-1",
+      messageId: "message-1",
+      senderNick: "Raider",
+      message: "hydra",
+      type: MessageType.NORMAL,
+    }),
+  );
+
+  expect(await screen.findByRole("textbox")).toBeInTheDocument();
+});
