@@ -17,18 +17,30 @@ import { formatShare } from "./fight-stat-rows";
 
 type FightMasteryOptimizerProps = {
   fighters: Fighters | null;
+  inputs: string;
+};
+
+type OptimizerRun = {
+  readonly inputs: string;
+  readonly proposal: MasteryProposal | null;
+  readonly isApplied: boolean;
 };
 
 const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
 
 export function FightMasteryOptimizer({
   fighters,
+  inputs,
 }: FightMasteryOptimizerProps) {
   const { changeMastery, changeTactics } = useEquipmentSet();
   const titleId = useId();
   const [progress, setProgress] = useState<number | null>(null);
-  const [proposal, setProposal] = useState<MasteryProposal | null>(null);
-  const [isApplied, setApplied] = useState(false);
+  const [run, setRun] = useState<OptimizerRun | null>(null);
+  const isApplied = run?.isApplied ?? false;
+
+  const proposal =
+    run && (isApplied || run.inputs === inputs) ? run.proposal : null;
+
   const running = useRef<AbortController | null>(null);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- stops the running optimizer loop when the page unmounts
@@ -51,9 +63,10 @@ export function FightMasteryOptimizer({
     running.current?.abort();
     const controller = new AbortController();
     running.current = controller;
-    setProposal(null);
-    setApplied(false);
+    setRun(null);
     setProgress(0);
+
+    const startedWith = inputs;
 
     const found = await optimizeMastery(fighters, {
       seed: randomSeed(),
@@ -66,13 +79,15 @@ export function FightMasteryOptimizer({
       setProgress(null);
     }
 
-    setProposal(found);
+    setRun({ inputs: startedWith, proposal: found, isApplied: false });
   };
 
   const apply = (found: MasteryProposal) => {
+    if (run?.inputs !== inputs) return;
+
     changeMastery(() => found.mastery);
     changeTactics(() => found.tactics);
-    setApplied(true);
+    setRun({ ...run, isApplied: true });
   };
 
   const isBetter = proposal?.improves ?? false;

@@ -35,6 +35,11 @@ export const RULE_TONE = "bg-primary/15 text-primary ring-primary/30";
 const takesCondition = (item: TacticDragItem) =>
   item.kind === "condition" || item.kind === "paletteCondition";
 
+const takesConditionInto =
+  (rule: number, isFull: boolean) => (item: TacticDragItem) =>
+    takesCondition(item) &&
+    (!isFull || (item.kind === "condition" && item.at.rule === rule));
+
 export type TacticRuleHandlers = {
   readonly select: () => void;
   readonly setAction: (action: number) => void;
@@ -77,7 +82,8 @@ export function TacticRuleBlock({
   const position = index + 1;
   const groups = rule.groups.length > 0 ? rule.groups : [[]];
   const isDragged = drag?.item.kind === "rule" && drag.item.index === index;
-  const isTakingCondition = drag !== null && takesCondition(drag.item);
+  const acceptsCondition = takesConditionInto(index, isFull);
+  const isTakingCondition = drag !== null && acceptsCondition(drag.item);
   const usageText = usage === null ? null : formatDecimal(usage);
 
   return (
@@ -225,7 +231,7 @@ export function TacticRuleBlock({
                   kind: "condition",
                   target: { rule: index, group, index: conditions.length },
                 }}
-                accepts={takesCondition}
+                accepts={acceptsCondition}
                 className="flex min-h-11 flex-1 flex-wrap items-center gap-1.5 rounded-lg border border-dashed border-border/70 bg-background/40 p-1.5 motion-safe:transition"
                 readyClassName="border-primary/40"
                 hoverClassName="border-primary bg-primary/10"
@@ -280,13 +286,13 @@ export function TacticRuleBlock({
             </div>
           </div>
         ))}
-        {rule.groups.length > 0 && !isFull ? (
+        {rule.groups.length > 0 && (!isFull || isTakingCondition) ? (
           <TacticDropZone
             target={{
               kind: "condition",
               target: { rule: index, group: "new" },
             }}
-            accepts={takesCondition}
+            accepts={acceptsCondition}
             className="flex sm:ml-9"
             readyClassName="min-h-10 items-center justify-center rounded-lg border border-dashed border-signal-timer/50 bg-signal-timer/5 text-xs text-signal-timer"
             hoverClassName="bg-signal-timer/15"

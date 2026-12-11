@@ -231,7 +231,7 @@ function FightRoute() {
         updateOpponent={updateOpponent}
         onEdit={setTab}
       />
-      <FightMasteryOptimizer fighters={fighters} />
+      <FightMasteryOptimizer fighters={fighters} inputs={sets} />
     </>
   );
 

@@ -202,7 +202,7 @@ const decodeCondition = (code: string): TacticCondition | null => {
       : null;
   }
 
-  if (head === TURN_CODE && /^\d{1,3}$/.test(rest)) {
+  if (head === TURN_CODE && /^\d{1,4}$/.test(rest)) {
     return { kind: "ownTurn", atMost: clampTo(Number(rest), MAX_AMOUNT) };
   }
 
@@ -259,9 +259,13 @@ export const decodeTacticRule = (part: string): TacticRule | null => {
     }
   }
 
+  const readable = groups.filter((group) => group.length > 0);
+
+  if (groups.length > 0 && readable.length === 0) return null;
+
   return {
     action: CODED_ACTIONS.get(code) ?? Number(code),
-    groups: groups.filter((group) => group.length > 0),
+    groups: readable,
   };
 };
 

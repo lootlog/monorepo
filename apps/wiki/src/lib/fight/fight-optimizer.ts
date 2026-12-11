@@ -7,6 +7,7 @@ import {
 import type {
   BattleTactics,
   TacticCondition,
+  TacticFallback,
 } from "@lootlog/domain/battle-tactics";
 import { fightSeed, seededRandom } from "./fight-random";
 import { nextTask, setupOf, type Fighters } from "./fight-run";
@@ -27,6 +28,7 @@ type Candidate = {
   readonly queue: readonly TacticStep[];
   readonly repeat: boolean;
   readonly rules: readonly TacticRuleStep[];
+  readonly fallback: TacticFallback;
 };
 
 const SEARCH_RUNS = 200;
@@ -57,11 +59,11 @@ const actionOf = (step: TacticStep) => {
 
 const withCandidate = (
   profile: FighterProfile,
-  { queue, repeat, rules }: Candidate,
+  { queue, repeat, rules, fallback }: Candidate,
 ): FighterProfile => ({
   ...profile,
   mastery: { steps: queue, repeat },
-  tactics: { ...profile.tactics, rules, fallback: "queue" },
+  tactics: { ...profile.tactics, rules, fallback },
 });
 
 const scoreOf = async (
@@ -256,10 +258,12 @@ export const optimizeMastery = async (
     queue: profile.mastery.steps.filter((step) => step !== null),
     repeat: profile.mastery.repeat,
     rules: profile.tactics.rules,
+    fallback: profile.tactics.fallback,
   };
 
   let best: Candidate = {
     ...current,
+    fallback: "queue",
     queue: startingQueue(profile, pool),
     repeat: true,
   };
@@ -320,7 +324,7 @@ export const optimizeMastery = async (
         action: actionOf(step),
         groups,
       })),
-      fallback: profile.tactics.fallback,
+      fallback: best.fallback,
     },
     winRate: confirmed.winRate,
     currentWinRate: baseline.winRate,

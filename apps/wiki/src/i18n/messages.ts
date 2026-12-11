@@ -298,7 +298,7 @@ const messages = {
     optimizer: {
       title: "Optymalizator Mistrzostwa walk",
       description:
-        "Sprawdza różne kolejki Mistrzostwa walk i progi twoich reguł przeciw obecnemu przeciwnikowi i proponuje tę z najwyższym odsetkiem wygranych. Tryb AI jest przy tym wyłączony.",
+        "Sprawdza różne kolejki Mistrzostwa walk i progi twoich reguł przeciw obecnemu przeciwnikowi i proponuje tę z najwyższym odsetkiem wygranych. Szuka bez trybu AI, więc zastosowanie propozycji ustawia kolejkę MW jako tryb zastępczy, a wynik porównuje z obecnym ustawieniem.",
       start: "Znajdź lepszą kolejkę",
       progress: "Postęp optymalizacji",
       result:
@@ -728,7 +728,7 @@ const messages = {
         "Przeciągaj klocki z palety, między regułami i z powrotem na paletę, żeby je usunąć. Kliknij warunek, żeby go zmienić.",
       start:
         "Na początku każdej tury postać sprawdza reguły od góry i wykonuje pierwszą pasującą.",
-      empty: "Plan jest pusty. Postać gra według kolejki Mistrzostwa walk.",
+      empty: "Plan jest pusty. Postać korzysta z wybranego trybu zastępczego.",
       emptyHint: "Przeciągnij tutaj akcję albo gotowy klocek z palety.",
       dropHere: "Upuść tutaj",
       dropToRemove: "Upuść tutaj, żeby usunąć",

@@ -1,6 +1,8 @@
 import {
   createContext,
   use,
+  useEffect,
+  useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
@@ -82,9 +84,9 @@ const swallowNextClick = () => {
   );
 };
 
-const scrollerOf = (element: Element) => {
+const scrollerAt = (x: number, y: number) => {
   for (
-    let current = element.parentElement;
+    let current = document.elementFromPoint(x, y);
     current;
     current = current.parentElement
   ) {
@@ -112,15 +114,21 @@ const dropTargetAt = (x: number, y: number): TacticDropTarget | null => {
 };
 
 export function TacticDndProvider({
+  snapshot,
   accepts,
   onDrop,
   children,
 }: {
+  snapshot: string;
   accepts: (item: TacticDragItem, target: TacticDropTarget) => boolean;
   onDrop: (item: TacticDragItem, target: TacticDropTarget) => void;
   children: ReactNode;
 }) {
   const [drag, setDrag] = useState<TacticDrag | null>(null);
+  const abort = useRef<(() => void) | null>(null);
+
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- abandons a pointer drag that started against an older tactics snapshot
+  useEffect(() => abort.current?.(), [snapshot]);
 
   const begin = (
     event: ReactPointerEvent,
@@ -131,7 +139,7 @@ export function TacticDndProvider({
 
     const startX = event.clientX;
     const startY = event.clientY;
-    const scroller = scrollerOf(event.currentTarget);
+    const { pointerId } = event;
     const isTouch = event.pointerType !== "mouse";
     let armed = !isTouch;
     let active = false;
@@ -163,6 +171,8 @@ export function TacticDndProvider({
       : undefined;
 
     const move = (moved: PointerEvent) => {
+      if (moved.pointerId !== pointerId) return;
+
       const distance = Math.hypot(
         moved.clientX - startX,
         moved.clientY - startY,
@@ -179,16 +189,20 @@ export function TacticDndProvider({
       active = true;
       moved.preventDefault();
 
-      if (moved.clientY < EDGE) scroller?.scrollBy(0, -EDGE_SPEED);
+      if (moved.clientY < EDGE) {
+        scrollerAt(moved.clientX, moved.clientY)?.scrollBy(0, -EDGE_SPEED);
+      }
 
       if (moved.clientY > globalThis.innerHeight - EDGE) {
-        scroller?.scrollBy(0, EDGE_SPEED);
+        scrollerAt(moved.clientX, moved.clientY)?.scrollBy(0, EDGE_SPEED);
       }
 
       show(moved.clientX, moved.clientY);
     };
 
     const finish = (ended: PointerEvent, isCancelled: boolean) => {
+      if (ended.pointerId !== pointerId) return;
+
       cleanUp();
 
       if (!active) return;
@@ -208,6 +222,7 @@ export function TacticDndProvider({
     const cancel = (ended: PointerEvent) => finish(ended, true);
 
     const cleanUp = () => {
+      abort.current = null;
       globalThis.clearTimeout(hold);
       globalThis.removeEventListener("pointermove", move);
       globalThis.removeEventListener("pointerup", up);
@@ -215,6 +230,12 @@ export function TacticDndProvider({
       globalThis.removeEventListener("touchmove", blockScroll);
       globalThis.removeEventListener("contextmenu", blockMenu);
       document.body.style.removeProperty("user-select");
+    };
+
+    abort.current?.();
+    abort.current = () => {
+      cleanUp();
+      setDrag(null);
     };
 
     document.body.style.setProperty("user-select", "none");

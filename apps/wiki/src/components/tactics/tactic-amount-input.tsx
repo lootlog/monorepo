@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Input } from "@lootlog/ui/components/input";
 
 type TacticAmountInputProps = {
@@ -13,6 +14,8 @@ export function TacticAmountInput({
   label,
   onChange,
 }: TacticAmountInputProps) {
+  const [draft, setDraft] = useState<string | null>(null);
+
   return (
     <Input
       type="number"
@@ -20,15 +23,20 @@ export function TacticAmountInput({
       inputMode="numeric"
       min={0}
       max={max}
-      value={value}
+      value={draft ?? value}
       aria-label={label}
       className="w-20 tabular-nums"
       onChange={(event) => {
-        const next = Number(event.target.value);
+        const text = event.target.value;
+        const next = Number(text);
 
-        if (Number.isFinite(next))
+        setDraft(text);
+
+        if (text !== "" && Number.isFinite(next)) {
           onChange(Math.min(max, Math.max(0, Math.round(next))));
+        }
       }}
+      onBlur={() => setDraft(null)}
     />
   );
 }

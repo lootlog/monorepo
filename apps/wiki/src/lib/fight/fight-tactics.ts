@@ -40,6 +40,21 @@ const hasBuffFrom = (
     (buff) => buff.source === source.index && keys.has(buff.key),
   );
 
+const FROST_BOOST = "slowfreeze_per";
+
+const isSlowed = (enemy: FighterState) =>
+  (enemy.frostSlow?.boostTurnsLeft ?? 0) > 0;
+
+const hasFrostBoostFrom = (
+  enemy: FighterState | null,
+  source: FighterState,
+  keys: ReadonlySet<string>,
+) =>
+  keys.has(FROST_BOOST) &&
+  enemy !== null &&
+  enemy.frostSlow?.source === source.index &&
+  isSlowed(enemy);
+
 const hasDamageOverTime = (state: FighterState) =>
   state.poison !== null ||
   state.wound !== null ||
@@ -56,8 +71,14 @@ const flagHolds = (
   switch (kind) {
     case "skillBuff":
       return hasBuffFrom(actor, actor, skillKeys(step));
-    case "skillDebuff":
-      return hasBuffFrom(enemy, actor, skillKeys(step));
+    case "skillDebuff": {
+      const keys = skillKeys(step);
+
+      return (
+        hasBuffFrom(enemy, actor, keys) || hasFrostBoostFrom(enemy, actor, keys)
+      );
+    }
+
     case "enemyPoisoned":
       return enemy !== null && enemy.poison !== null;
     case "ownDamageOverTime":
@@ -154,8 +175,6 @@ const lastingKeysOf = (skill: ActiveSkill, keys: ReadonlySet<string>) =>
     ),
   );
 
-const FROST_BOOST = "slowfreeze_per";
-
 export const fullComboOf = (skill: ActiveSkill) =>
   skill.effects.get("combo-max")?.value ?? null;
 
@@ -163,9 +182,6 @@ const hasFullCombo = (actor: FighterState, skill: ActiveSkill) =>
   actor.comboPoints >= (fullComboOf(skill) ?? Infinity);
 
 const buildsCombo = (skill: ActiveSkill) => skill.effects.has("combo-skill");
-
-const isSlowed = (enemy: FighterState) =>
-  (enemy.frostSlow?.boostTurnsLeft ?? 0) > 0;
 
 const isRunningLow = (actor: FighterState, resource: ActiveSkill["resource"]) =>
   resource === "energy"
@@ -176,6 +192,8 @@ const urgencyOf = (
   skill: ActiveSkill,
   { actor, enemy }: TacticView,
 ): number | null => {
+  if (isComboFinisher(skill) && actor.comboPoints === 0) return null;
+
   if (hpPercent(actor) < LOW_HEALTH_PERCENT && hasAny(skill, HEAL_KEYS))
     return 0;
 

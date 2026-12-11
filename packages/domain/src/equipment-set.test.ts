@@ -59,7 +59,7 @@ describe("equipment set link", () => {
                 { kind: "ownDamageOverTime" as const, active: true },
                 { kind: "enemyInMelee" as const, active: false },
                 { kind: "enemyAbsorb" as const, active: true },
-                { kind: "ownTurn" as const, atMost: 2 },
+                { kind: "ownTurn" as const, atMost: 1200 },
               ],
             ],
           },
@@ -80,7 +80,7 @@ describe("equipment set link", () => {
   it("keeps the readable parts of a mangled link", () => {
     expect(
       decodeEquipmentSet(
-        "x999_h12u9_zz_q5_b7u3ds_g4u5xyz_n3-nothing_168x4_7x0_9xx_mbx1_mb1..2_mc41-hx5-c2.zz_mcz",
+        "x999_h12u9_zz_q5_b7u3ds_g4u5xyz_n3-nothing_168x4_7x0_9xx_mbx1_mb1..2_mc41-hx5-c2.zz_mca-zz_mcz",
       ),
     ).toEqual({
       profession: null,

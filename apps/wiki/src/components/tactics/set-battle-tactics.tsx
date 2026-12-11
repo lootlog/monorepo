@@ -26,6 +26,7 @@ import {
   type TacticFallback,
   type TacticRule,
 } from "@lootlog/domain/battle-tactics";
+import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { useTacticUsage } from "@/contexts/tactic-usage-context";
 import { useFighterProfile } from "@/hooks/use-fighter-profile";
@@ -58,11 +59,16 @@ const ACCEPTED_TARGETS: Record<
   rule: ["gap", "trash"],
 };
 
-const accepts = (item: TacticDragItem, target: TacticDropTarget) =>
-  ACCEPTED_TARGETS[item.kind].includes(target.kind);
-
 const conditionCount = (rule: TacticRule | undefined) =>
   rule?.groups.reduce((total, group) => total + group.length, 0) ?? 0;
+
+const acceptsIn =
+  (rules: readonly TacticRule[]) =>
+  (item: TacticDragItem, target: TacticDropTarget) =>
+    ACCEPTED_TARGETS[item.kind].includes(target.kind) &&
+    (target.kind !== "condition" ||
+      (item.kind === "condition" && item.at.rule === target.target.rule) ||
+      conditionCount(rules[target.target.rule]) < TACTIC_CONDITION_LIMIT);
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -80,7 +86,13 @@ export function SetBattleTactics() {
   const titleId = useId();
   const fallbackId = useId();
   const [selected, setSelected] = useState<number | null>(null);
-  const [past, setPast] = useState<readonly BattleTactics[]>([]);
+
+  const [history, setHistory] = useState<{
+    readonly profession: EquipmentSet["profession"];
+    readonly past: readonly BattleTactics[];
+  }>({ profession: set.profession, past: [] });
+
+  const past = history.profession === set.profession ? history.past : [];
 
   const tactics = set.tactics;
   const { rules, fallback } = tactics;
@@ -106,7 +118,10 @@ export function SetBattleTactics() {
 
     if (next === tactics) return;
 
-    setPast([...past.slice(-HISTORY_LIMIT), tactics]);
+    setHistory({
+      profession: set.profession,
+      past: [...past.slice(-HISTORY_LIMIT), tactics],
+    });
     changeTactics(() => next);
   };
 
@@ -115,7 +130,7 @@ export function SetBattleTactics() {
 
     if (!previous) return;
 
-    setPast(past.slice(0, -1));
+    setHistory({ profession: set.profession, past: past.slice(0, -1) });
     changeTactics(() => previous);
   };
 
@@ -207,7 +222,11 @@ export function SetBattleTactics() {
   };
 
   return (
-    <TacticDndProvider accepts={accepts} onDrop={drop}>
+    <TacticDndProvider
+      snapshot={encodeBattleTactics(tactics).join("_")}
+      accepts={acceptsIn(rules)}
+      onDrop={drop}
+    >
       <SectionCard
         aria-labelledby={titleId}
         className="grid items-start overflow-clip md:grid-cols-[18rem_minmax(0,1fr)]"
