@@ -78,7 +78,7 @@ export const SettingsNumberField: FC<SettingsNumberFieldProps> = ({
       className={cn(
         "ll:items-center",
         variant === "cell"
-          ? "ll:relative ll:flex ll:h-full ll:w-full ll:min-w-14 ll:gap-0 ll:transition-colors ll:hover:bg-white/5 ll:focus-within:shadow-[inset_0_0_0_1px_var(--color-ring)]"
+          ? "ll:relative ll:flex ll:h-full ll:w-full ll:min-w-14 ll:gap-0 ll:transition-colors ll:hover:bg-white/5 ll:focus-within:inset-ring ll:focus-within:inset-ring-ring"
           : "ll:inline-flex ll:gap-1",
         className,
       )}

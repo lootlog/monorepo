@@ -94,7 +94,7 @@ export const ServerOrderList: FC<ServerOrderListProps> = ({
                 className={cn(
                   "ll:w-full ll:pl-8",
                   isDragging &&
-                    "ll:shadow-[0_4px_16px_rgba(0,0,0,0.45),inset_0_0_0_1px_var(--color-primary)]",
+                    "ll:shadow-[0_4px_16px_rgba(0,0,0,0.45)] ll:inset-ring ll:inset-ring-primary",
                 )}
               />
             </div>

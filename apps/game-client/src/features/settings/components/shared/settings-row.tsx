@@ -64,7 +64,7 @@ export const SettingsRow: FC<SettingsRowProps> = ({
       ref={ref}
       {...dataAttributes}
       className={cn(
-        "ll:flex ll:min-h-6 ll:rounded-sm ll:px-2 ll:py-1.5 ll:transition-[background-color,box-shadow] ll:duration-500 ll:hover:bg-white/5 ll:hover:duration-150 ll:data-[settings-highlighted]:duration-150 ll:data-[settings-highlighted]:bg-primary/15 ll:data-[settings-highlighted]:shadow-[inset_0_0_0_1px_var(--color-primary)]",
+        "ll:flex ll:min-h-6 ll:rounded-sm ll:px-2 ll:py-1.5 ll:transition-[background-color,box-shadow] ll:duration-500 ll:hover:bg-white/5 ll:hover:duration-150 ll:data-[settings-highlighted]:duration-150 ll:data-[settings-highlighted]:bg-primary/15 ll:data-[settings-highlighted]:inset-ring ll:data-[settings-highlighted]:inset-ring-primary",
         stacked
           ? "ll:flex-col ll:items-stretch ll:gap-1.5"
           : "ll:items-center ll:justify-between ll:gap-4",

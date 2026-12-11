@@ -1,4 +1,4 @@
-@import "tailwindcss/theme.css" prefix(ll);
+@import "tailwindcss/theme.css" prefix(ll) theme(inline);
 @import "tailwindcss/utilities.css" prefix(ll);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -110,35 +110,43 @@
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-warning: var(--warning);
-  --color-success: var(--success);
-  --color-link: var(--link);
-  --color-separator: var(--separator);
-  --color-unread: var(--unread);
-  --color-game-heading: var(--game-heading);
-  --color-separator-subtle: var(--separator-subtle);
-  --color-gathering: var(--gathering);
-  --color-gathering-joined: var(--gathering-joined);
-  --color-gathering-muted-foreground: var(--gathering-muted-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-selected: var(--selected);
+  --spacing: 4px;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --color-background: oklch(0.145 0 0);
+  --color-foreground: oklch(0.985 0 0);
+  --color-card: oklch(0.205 0 0);
+  --color-card-foreground: oklch(0.985 0 0);
+  --color-popover: oklch(0.205 0 0);
+  --color-popover-foreground: oklch(0.985 0 0);
+  --color-primary: oklch(0.922 0 0);
+  --color-primary-foreground: oklch(0.205 0 0);
+  --color-secondary: oklch(0.269 0 0);
+  --color-secondary-foreground: oklch(0.985 0 0);
+  --color-muted: oklch(0.269 0 0);
+  --color-muted-foreground: oklch(0.708 0 0);
+  --color-accent: oklch(0.269 0 0);
+  --color-accent-foreground: oklch(0.985 0 0);
+  --color-destructive: oklch(0.704 0.191 22.216);
+  --color-warning: oklch(0.879 0.169 91.605);
+  --color-success: oklch(0.792 0.209 151.711);
+  --color-link: oklch(0.809 0.105 251.813);
+  --color-separator: oklch(0.707 0.022 261.325 / 40%);
+  --color-unread: oklch(0.577 0.245 27.325);
+  --color-game-heading: #f5f5dc;
+  --color-separator-subtle: oklch(0.707 0.022 261.325 / 20%);
+  --color-gathering: rgb(40 16 63 / 92%);
+  --color-gathering-joined: #183524;
+  --color-gathering-muted-foreground: #b7adbe;
+  --color-border: oklch(1 0 0 / 10%);
+  --color-input: oklch(1 0 0 / 15%);
+  --color-ring: oklch(0.556 0 0);
+  /* Marks the active item of a picker, tab strip or similar selection. */
+  --color-selected: oklch(0.707 0.165 254.624);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -151,49 +159,44 @@
 /*
  * The dark neutral shadcn palette (https://ui.shadcn.com/docs/theming), scoped
  * to the Lootlog roots instead of :root. Lootlog always renders dark inside the
- * game. Spacing and radius are pinned in px so the primitives keep the shadcn
- * sizes regardless of the game's <html> font-size.
+ * game. Spacing and text sizes (in the theme above) and radius are pinned in px
+ * so the primitives keep the shadcn sizes regardless of the game's <html>
+ * font-size.
  */
 #lootlog-root,
 .ll-theme-boundary {
-  --ll-spacing: 4px;
-  --ll-text-xs: 12px;
-  --ll-text-sm: 14px;
-  --ll-text-base: 16px;
-  --ll-text-lg: 18px;
-  --ll-text-xl: 20px;
-  --ll-text-2xl: 24px;
   --radius: 10px;
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --warning: oklch(0.879 0.169 91.605);
-  --success: oklch(0.792 0.209 151.711);
-  --link: oklch(0.809 0.105 251.813);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --unread: oklch(0.577 0.245 27.325);
-  --game-heading: #f5f5dc;
-  --separator: oklch(0.707 0.022 261.325 / 40%);
-  --separator-subtle: oklch(0.707 0.022 261.325 / 20%);
-  --gathering: rgb(40 16 63 / 92%);
-  --gathering-joined: #183524;
-  --gathering-muted-foreground: #b7adbe;
-  /* Marks the active item of a picker, tab strip or similar selection. */
-  --selected: oklch(0.707 0.165 254.624);
+  --background: --theme(--color-background inline);
+  --foreground: --theme(--color-foreground inline);
+  --card: --theme(--color-card inline);
+  --card-foreground: --theme(--color-card-foreground inline);
+  --popover: --theme(--color-popover inline);
+  --popover-foreground: --theme(--color-popover-foreground inline);
+  --primary: --theme(--color-primary inline);
+  --primary-foreground: --theme(--color-primary-foreground inline);
+  --secondary: --theme(--color-secondary inline);
+  --secondary-foreground: --theme(--color-secondary-foreground inline);
+  --muted: --theme(--color-muted inline);
+  --muted-foreground: --theme(--color-muted-foreground inline);
+  --accent: --theme(--color-accent inline);
+  --accent-foreground: --theme(--color-accent-foreground inline);
+  --destructive: --theme(--color-destructive inline);
+  --warning: --theme(--color-warning inline);
+  --success: --theme(--color-success inline);
+  --link: --theme(--color-link inline);
+  --border: --theme(--color-border inline);
+  --input: --theme(--color-input inline);
+  --ring: --theme(--color-ring inline);
+  --unread: --theme(--color-unread inline);
+  --game-heading: --theme(--color-game-heading inline);
+  --separator: --theme(--color-separator inline);
+  --separator-subtle: --theme(--color-separator-subtle inline);
+  --gathering: --theme(--color-gathering inline);
+  --gathering-joined: --theme(--color-gathering-joined inline);
+  --gathering-muted-foreground: --theme(
+    --color-gathering-muted-foreground inline
+  );
+  --selected: --theme(--color-selected inline);
 }
 
 #lootlog-root,
@@ -422,12 +425,10 @@
 @keyframes ll-keybind-breathe {
   0%,
   100% {
-    box-shadow: 0 0 0 0
-      color-mix(in oklab, var(--color-primary) 45%, transparent);
+    box-shadow: 0 0 0 0 --alpha(--theme(--color-primary inline) / 45%);
   }
   50% {
-    box-shadow: 0 0 0 3px
-      color-mix(in oklab, var(--color-primary) 45%, transparent);
+    box-shadow: 0 0 0 3px --alpha(--theme(--color-primary inline) / 45%);
   }
 }
 

@@ -2,7 +2,15 @@
   "extends": "@lootlog/typescript-config/vite.json",
   "compilerOptions": {
     "target": "ESNext",
-    "lib": ["DOM", "DOM.Iterable", "ESNext"],
+    "lib": [
+      "DOM",
+      "DOM.Iterable",
+      "ES2022",
+      "ES2023.Array",
+      "ES2023.Collection",
+      "ES2024.Promise",
+      "ES2024.Object"
+    ],
     "declaration": false,
     "declarationMap": false,
     "paths": {
