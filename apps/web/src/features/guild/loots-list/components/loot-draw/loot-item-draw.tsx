@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { Dices, Trophy } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { useCanManageLoots } from "@/features/guild/loots-list/use-can-manage-loots";
+import { useLootPermissions } from "@/features/guild/loots-list/use-loot-permissions";
 import type { Item, Loot } from "@/lib/loots/loot-types";
 import { LootDrawDialog } from "./loot-draw-dialog";
 import { useLootDrawRules } from "./use-loot-draw-rules";
@@ -18,7 +18,7 @@ export const LootItemDraw = ({
 }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const canVoid = useCanManageLoots();
+  const { canDraw: canVoid } = useLootPermissions();
   const { canDraw, showsDraw } = useLootDrawRules();
 
   const winner = loot.standingDraws.find(

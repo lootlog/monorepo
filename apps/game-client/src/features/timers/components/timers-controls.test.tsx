@@ -181,6 +181,7 @@ describe("timers controls", () => {
           world="luvia"
           isGrouping={underBag}
           addTimerOpen={underBag}
+          canAddTimer
           onAddTimer={onAddTimer}
         />
       </QueryClientProvider>

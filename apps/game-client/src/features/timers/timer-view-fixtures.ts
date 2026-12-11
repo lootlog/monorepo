@@ -1,3 +1,4 @@
+import { Capability } from "@lootlog/schema/permissions";
 import {
   getGuildsControllerGetGuildPermissionsQueryKey,
   getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
@@ -38,7 +39,7 @@ export const createTimerViewFixture = (timers: Timer[] = []) => {
   );
   fixture.queryClient.setQueryData(
     getGuildsControllerGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
-    [],
+    [Capability.LOOTLOG_TIMERS_WRITE],
   );
   const gameColumn = document.createElement("div");
   gameColumn.className = "right-column";

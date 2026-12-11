@@ -311,7 +311,7 @@ describe("source visibility at delivery", () => {
       },
     } as const;
 
-    const member = reader([role([Capability.LOOTLOG_MEMBERS_READ])]);
+    const member = reader([role([Capability.LOOTLOG_MANAGE])]);
     expect(canSubscribe(member, scope)).toBe(false);
     expect(canReadSourceEvent(member, event)).toBe(false);
 

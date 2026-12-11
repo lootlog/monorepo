@@ -48,7 +48,7 @@ export interface SessionData extends AuthenticatedIdentity {
   characterAuras?: boolean;
   killStats?: boolean;
   bingo?: boolean;
-  heroSightingCapabilities?: boolean;
+  features?: readonly string[];
   confidence: typeof PresenceConfidence.Type;
   presence?: BasicPresence & {
     readonly location?: {

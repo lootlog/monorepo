@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { configureApiClients } from "@lootlog/client/transport";
+import { Capability } from "@lootlog/schema/permissions";
 import {
+  getGuildsControllerGetGuildPermissionsQueryKey,
   getListPendingParticipationConfirmationsQueryKey,
   type PendingParticipationConfirmationsResponseDto,
 } from "@lootlog/client/main";
@@ -47,6 +49,10 @@ const queryKey = getListPendingParticipationConfirmationsQueryKey({
 
 function render(element: ReactElement) {
   queryClient.setQueryData(queryKey, mocks.data);
+  queryClient.setQueryData(
+    getGuildsControllerGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
+    [Capability.LOOTLOG_EVENTS_WRITE],
+  );
 
   return renderElement(
     <QueryClientProvider client={queryClient}>{element}</QueryClientProvider>,

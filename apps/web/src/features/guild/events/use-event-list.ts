@@ -1,3 +1,4 @@
+import { canManageGuild } from "@/lib/guild-permissions";
 import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
 import { useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
@@ -12,7 +13,6 @@ import {
   useListEvents,
   type EventListItemResponseDto,
 } from "@lootlog/client/main";
-import { Capability } from "@lootlog/schema/permissions";
 
 import type { Event } from "@/lib/api/event-types";
 
@@ -96,9 +96,7 @@ export const useEventList = () => {
     },
   );
 
-  const canDeleteEvent =
-    accessPolicy?.allows(Capability.ADMIN) ||
-    accessPolicy?.allows(Capability.OWNER);
+  const canDeleteEvent = canManageGuild(accessPolicy);
 
   const normalizedSearch = searchValue.trim().toLocaleLowerCase();
 

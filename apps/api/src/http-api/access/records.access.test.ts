@@ -234,7 +234,7 @@ describe("Kills and Loots HttpApi handlers", () => {
   it("requires loot read permission before any Organization data access", async () => {
     const authorizationCalls: Array<{
       guildId: string;
-      capability: string;
+      anyOf: ReadonlyArray<string>;
     }> = [];
 
     const denied = new RecordsAccessDenied({
@@ -271,7 +271,7 @@ describe("Kills and Loots HttpApi handlers", () => {
 
     expect(error).toBe(denied);
     expect(authorizationCalls).toEqual([
-      { guildId: "guild-a", capability: Capability.LOOTLOG_LOOTS_READ },
+      { guildId: "guild-a", anyOf: [Capability.LOOTLOG_LOOTS_READ] },
     ]);
     expect(dataAccessed).toBe(false);
   });
@@ -335,7 +335,7 @@ describe("Kills and Loots HttpApi handlers", () => {
     expect(error).toMatchObject({ status: 404, code: "LOOT_NOT_FOUND" });
   });
 
-  it("checks write permission before creating a comment", async () => {
+  it("lets any loot reader comment on a loot", async () => {
     const payload = {
       content: "gg",
     } satisfies CreateLootCommentRequest;
@@ -356,7 +356,7 @@ describe("Kills and Loots HttpApi handlers", () => {
       updatedAt: "2026-09-01T00:00:00.000Z",
     } satisfies LootCommentResponse;
 
-    const authorizationCalls: string[] = [];
+    const authorizationCalls: Array<ReadonlyArray<string>> = [];
 
     const result = await Effect.runPromise(
       createComment("guild-a", 42, payload).pipe(
@@ -364,7 +364,7 @@ describe("Kills and Loots HttpApi handlers", () => {
           services(
             makeAuthorization({
               requireGuild: (options) => {
-                authorizationCalls.push(options.capability);
+                authorizationCalls.push(options.anyOf);
 
                 return Effect.succeed(guildCaller);
               },
@@ -376,17 +376,17 @@ describe("Kills and Loots HttpApi handlers", () => {
     );
 
     expect(result).toBe(created);
-    expect(authorizationCalls).toEqual([Capability.LOOTLOG_LOOTS_WRITE]);
+    expect(authorizationCalls).toEqual([[Capability.LOOTLOG_LOOTS_READ]]);
   });
 
   const readOnlyAuthorization = () =>
     makeAuthorization({
       requireGuild: (options) =>
-        options.capability === Capability.LOOTLOG_LOOTS_ARCHIVE
-          ? Effect.fail(
+        options.anyOf.includes(Capability.LOOTLOG_LOOTS_READ)
+          ? Effect.succeed(guildCaller)
+          : Effect.fail(
               new RecordsAccessDenied({ status: 403, code: "FORBIDDEN" }),
-            )
-          : Effect.succeed(guildCaller),
+            ),
     });
 
   const drawEntrants = [
@@ -412,7 +412,7 @@ describe("Kills and Loots HttpApi handlers", () => {
     },
   ] satisfies LootDrawResponse["entrants"];
 
-  it("keeps a member who cannot manage loots from drawing an item", async () => {
+  it("keeps a member who cannot draw loots from drawing an item", async () => {
     const error = await Effect.runPromise(
       createLootDraw("guild-a", 42, {
         itemHid: "hid",
@@ -427,7 +427,7 @@ describe("Kills and Loots HttpApi handlers", () => {
     expect(error).toBeInstanceOf(RecordsAccessDenied);
   });
 
-  it("keeps a member who cannot manage loots from voiding a draw", async () => {
+  it("keeps a member who cannot draw loots from voiding a draw", async () => {
     const error = await Effect.runPromise(
       voidLootDraw("guild-a", 42, 7, { reason: "Wróg" }).pipe(
         Effect.flip,

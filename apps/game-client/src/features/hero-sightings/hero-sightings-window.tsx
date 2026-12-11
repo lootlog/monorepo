@@ -10,7 +10,8 @@ import { HeroDetectionNotice } from "@/features/hero-sightings/components/hero-d
 import { HeroSightingsList } from "@/features/hero-sightings/components/hero-sightings-list";
 import { useHeroSightingMemberColors } from "@/features/hero-sightings/hooks/use-hero-sighting-member-colors";
 import { useHeroSightingRows } from "@/features/hero-sightings/hooks/use-hero-sighting-rows";
-import { useHeroSightingWriteAccess } from "@/features/hero-sightings/hooks/use-hero-sighting-write-access";
+import { useGuildsAllowing } from "@/hooks/api/use-guilds-allowing";
+import { Capability } from "@lootlog/schema/permissions";
 import { useTimersWorld } from "@/features/timers/hooks/use-timers-world";
 import { useSession } from "@/hooks/auth/use-session";
 import { useNoticePresence } from "@/hooks/ui/use-notice-presence";
@@ -53,7 +54,10 @@ export const HeroSightingsWindow = ({ isOpen }: HeroSightingsWindowProps) => {
     ]),
   ];
 
-  const writableGuildIds = useHeroSightingWriteAccess(relevantGuildIds);
+  const { allowed: writableGuildIds } = useGuildsAllowing(relevantGuildIds, [
+    Capability.LOOTLOG_HERO_SIGHTINGS_WRITE,
+  ]);
+
   const memberColors = useHeroSightingMemberColors(relevantGuildIds);
 
   return (

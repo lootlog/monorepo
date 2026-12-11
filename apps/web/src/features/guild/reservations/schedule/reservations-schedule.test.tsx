@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { Capability } from "@lootlog/schema/permissions";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
 import { sessionQueryOptions } from "@/hooks/auth/use-session-query";
 import {
@@ -150,6 +151,12 @@ const renderSchedule = async (
 
       if (url.pathname.endsWith("/reservation-spots"))
         return Response.json([{ id: "driady", name: "Driady" }]);
+
+      if (url.pathname === `/guilds/${routeGuildId}/permissions`)
+        return Response.json([
+          Capability.LOOTLOG_RESERVATIONS_READ,
+          Capability.LOOTLOG_RESERVATIONS_WRITE,
+        ]);
 
       return Response.json([]);
     },

@@ -75,7 +75,12 @@ describe("SocketProvider", () => {
       world: "alpha",
       character: expectedJoinData,
       gameVersion: "pl",
-      features: ["character-auras", "hero-sighting-capabilities", "bingo"],
+      features: [
+        "character-auras",
+        "hero-sighting-capabilities",
+        "loot-draw-capability",
+        "bingo",
+      ],
     });
     expect(command.data).not.toHaveProperty("location");
     const requestId = command.requestId;

@@ -9,7 +9,8 @@ import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useTranslation } from "react-i18next";
 import { guildDocsListQueryOptions } from "./docs-api";
-import { canManageGuildDocs, canWriteGuildDocs } from "@/lib/docs-permissions";
+import { canWriteGuildDocs } from "@/lib/docs-permissions";
+import { canManageGuild } from "@/lib/guild-permissions";
 import { useGuildDocTrash } from "./use-guild-doc-trash";
 import { normalizeSearchText } from "@lootlog/domain/text-fold";
 
@@ -59,7 +60,7 @@ export const useGuildDocsList = () => {
 
   const canCreate = canWriteGuildDocs(accessPolicy) && limit.canCreate;
   const canWrite = canWriteGuildDocs(accessPolicy);
-  const canManage = canManageGuildDocs(accessPolicy);
+  const canManage = canManageGuild(accessPolicy);
   const hasDocuments = documents.length > 0;
   const hasFilteredDocuments = filteredDocuments.length > 0;
 

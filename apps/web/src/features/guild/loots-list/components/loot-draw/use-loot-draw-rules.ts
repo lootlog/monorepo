@@ -1,6 +1,6 @@
 import { isLootDrawItem } from "@lootlog/domain/loot-draw";
 import { useGuildsControllerGetGuildById } from "@lootlog/client/main";
-import { useCanManageLoots } from "@/features/guild/loots-list/use-can-manage-loots";
+import { useLootPermissions } from "@/features/guild/loots-list/use-loot-permissions";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import type { Item, Loot } from "@/lib/loots/loot-types";
 
@@ -11,14 +11,14 @@ export const useLootDrawRules = () => {
     guildId: guildId ?? "",
   });
 
-  const canManage = useCanManageLoots();
+  const { canDraw: canDrawLoots } = useLootPermissions();
 
   const drawsItem = (loot: Loot, item: Item) =>
     guild !== undefined &&
     isLootDrawItem(loot, item, guild.lootDrawExcludedNpcTypes);
 
   const canDraw = (loot: Loot, item: Item) =>
-    canManage && drawsItem(loot, item);
+    canDrawLoots && drawsItem(loot, item);
 
   const showsDraw = (loot: Loot, item: Item) =>
     canDraw(loot, item) ||

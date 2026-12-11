@@ -4,6 +4,7 @@
   },
   "actions": {
     "noMatchingGuilds": "Żaden Lootlog nie pasuje do poziomu tego potwora.",
+    "noSendPermission": "Nie masz uprawnień do wysyłania powiadomień w Lootlogach pasujących do tego potwora.",
     "openSettingsAria": "Otwórz ustawienia wykrywacza",
     "messageSent": "Wysłano",
     "message": "Komunikat",

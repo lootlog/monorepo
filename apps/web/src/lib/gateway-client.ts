@@ -10,6 +10,7 @@ import {
 import {
   BINGO_FEATURE,
   HERO_SIGHTING_CAPABILITIES_FEATURE,
+  LOOT_DRAW_CAPABILITY_FEATURE,
   KILL_STATS_FEATURE,
   type ServerEventPayload,
 } from "@lootlog/protocol/realtime";
@@ -194,6 +195,7 @@ export class GatewayClient {
         features: [
           KILL_STATS_FEATURE,
           HERO_SIGHTING_CAPABILITIES_FEATURE,
+          LOOT_DRAW_CAPABILITY_FEATURE,
           BINGO_FEATURE,
         ],
       })

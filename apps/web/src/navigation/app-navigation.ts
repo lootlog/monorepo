@@ -1,7 +1,10 @@
 import { Capability } from "@lootlog/schema/permissions";
 import { maxBy } from "es-toolkit";
 import type { TOptions } from "i18next";
-import type { AccessPolicy } from "@lootlog/domain/access-policy";
+import {
+  AccessRequirement,
+  type AccessPolicy,
+} from "@lootlog/domain/access-policy";
 import i18n from "@/i18n/config";
 import { ROUTES } from "@/config/routes";
 import type { Battle } from "@/lib/api/battlelog-types";
@@ -167,10 +170,7 @@ function buildUserSidebarRegistry(): RegistryItem[] {
 }
 
 export const canViewEvents = (accessPolicy: AccessPolicy | undefined) =>
-  accessPolicy?.allowsAny([
-    Capability.LOOTLOG_EVENTS_READ,
-    Capability.LOOTLOG_EVENTS_MANAGE,
-  ]) ?? false;
+  accessPolicy?.allowsAny(AccessRequirement.READ_EVENTS) ?? false;
 
 function buildOrganizationSidebarRegistry(
   organizationId: string,

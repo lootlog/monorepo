@@ -29,6 +29,7 @@ type TimersActionsProps = {
   world?: string;
   isGrouping: boolean;
   addTimerOpen: boolean;
+  canAddTimer: boolean;
   onAddTimer: () => void;
 };
 
@@ -55,6 +56,7 @@ export const TimersActions: FC<TimersActionsProps> = ({
   world,
   isGrouping,
   addTimerOpen,
+  canAddTimer,
   onAddTimer,
 }) => {
   const { t } = useTranslation("timers");
@@ -125,13 +127,15 @@ export const TimersActions: FC<TimersActionsProps> = ({
       {!isGrouping && guildId && world && (
         <GlobalTimerHistoryPopover guildId={guildId} world={world} />
       )}
-      <IconButton
-        label={t("toolbar.addTimer")}
-        active={addTimerOpen}
-        onClick={onAddTimer}
-      >
-        <Plus size={ICON_SIZE} aria-hidden="true" />
-      </IconButton>
+      {canAddTimer && (
+        <IconButton
+          label={t("toolbar.addTimer")}
+          active={addTimerOpen}
+          onClick={onAddTimer}
+        >
+          <Plus size={ICON_SIZE} aria-hidden="true" />
+        </IconButton>
+      )}
     </>
   );
 };

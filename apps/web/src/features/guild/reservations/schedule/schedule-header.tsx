@@ -50,6 +50,7 @@ type ScheduleHeaderProps = {
   settings: ReservationSettings;
   settingsHref?: string;
   canManageReservationSettings: boolean;
+  canReserve: boolean;
   isFindingNearestFreeSlot: boolean;
   onPrevious: () => void;
   onNext: () => void;
@@ -104,6 +105,7 @@ export function ScheduleHeader({
   settings,
   settingsHref,
   canManageReservationSettings,
+  canReserve,
   isFindingNearestFreeSlot,
   onPrevious,
   onNext,
@@ -154,14 +156,16 @@ export function ScheduleHeader({
       >
         <TopBarItemGroup>
           {todayButton}
-          <ScheduleIconButton
-            label={t("reservations.schedule.header.findNearestSlot")}
-            size="icon"
-            loading={isFindingNearestFreeSlot}
-            onClick={onFindNearestFreeSlot}
-          >
-            <WandSparkles />
-          </ScheduleIconButton>
+          {canReserve && (
+            <ScheduleIconButton
+              label={t("reservations.schedule.header.findNearestSlot")}
+              size="icon"
+              loading={isFindingNearestFreeSlot}
+              onClick={onFindNearestFreeSlot}
+            >
+              <WandSparkles />
+            </ScheduleIconButton>
+          )}
           {canManageReservationSettings ? (
             <DropdownMenu>
               <DropdownMenuTrigger
@@ -200,15 +204,17 @@ export function ScheduleHeader({
             </ScheduleIconButton>
           )}
         </TopBarItemGroup>
-        <Button
-          type="button"
-          size={isMobile ? "icon-lg" : "icon"}
-          className="rounded-full"
-          onClick={onAddReservation}
-          aria-label={t("reservations.schedule.header.addReservation")}
-        >
-          <Plus />
-        </Button>
+        {canReserve && (
+          <Button
+            type="button"
+            size={isMobile ? "icon-lg" : "icon"}
+            className="rounded-full"
+            onClick={onAddReservation}
+            aria-label={t("reservations.schedule.header.addReservation")}
+          >
+            <Plus />
+          </Button>
+        )}
       </div>
     </HeaderSlotPortal>
   );
@@ -239,40 +245,44 @@ export function ScheduleHeader({
           <Settings />
         </ScheduleIconButton>
       )}
-      <div aria-hidden="true" className="mx-1.5 h-5 w-px bg-border" />
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              loading={isFindingNearestFreeSlot}
-              icon=<WandSparkles />
-              aria-label={t("reservations.schedule.header.findNearestSlot")}
-              onClick={onFindNearestFreeSlot}
-            />
-          }
-        >
-          <span className="max-xl:sr-only">
-            {t("reservations.schedule.header.findNearestSlot")}
-          </span>
-        </TooltipTrigger>
-        <TooltipContent side="bottom" className="xl:hidden">
-          {t("reservations.schedule.header.findNearestSlot")}
-        </TooltipContent>
-      </Tooltip>
-      <Button
-        type="button"
-        size="sm"
-        onClick={onAddReservation}
-        aria-label={t("reservations.schedule.header.addReservation")}
-      >
-        <Plus />
-        <span className="hidden sm:inline">
-          {t("reservations.schedule.header.addReservation")}
-        </span>
-      </Button>
+      {canReserve && (
+        <>
+          <div aria-hidden="true" className="mx-1.5 h-5 w-px bg-border" />
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  loading={isFindingNearestFreeSlot}
+                  icon=<WandSparkles />
+                  aria-label={t("reservations.schedule.header.findNearestSlot")}
+                  onClick={onFindNearestFreeSlot}
+                />
+              }
+            >
+              <span className="max-xl:sr-only">
+                {t("reservations.schedule.header.findNearestSlot")}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="xl:hidden">
+              {t("reservations.schedule.header.findNearestSlot")}
+            </TooltipContent>
+          </Tooltip>
+          <Button
+            type="button"
+            size="sm"
+            onClick={onAddReservation}
+            aria-label={t("reservations.schedule.header.addReservation")}
+          >
+            <Plus />
+            <span className="hidden sm:inline">
+              {t("reservations.schedule.header.addReservation")}
+            </span>
+          </Button>
+        </>
+      )}
     </div>
   );
 

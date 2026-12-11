@@ -64,8 +64,8 @@ export class EventsAuthorization extends Context.Service<
 >()("@lootlog/api/http-api/events/authorization") {}
 
 const read = {
-  capabilities: [Capability.LOOTLOG_EVENTS_READ],
-  mode: "all",
+  capabilities: AccessRequirement.READ_EVENTS,
+  mode: "any",
 } as const;
 
 const write = {
@@ -74,8 +74,8 @@ const write = {
 } as const;
 
 const manage = {
-  capabilities: [Capability.LOOTLOG_EVENTS_MANAGE],
-  mode: "all",
+  capabilities: AccessRequirement.MANAGE_EVENTS,
+  mode: "any",
 } as const;
 
 const administer = {

@@ -35,11 +35,13 @@ afterEach(() => {
 
 const renderHeader = async ({
   canManageReservationSettings = true,
+  canReserve = true,
   date = new Date(2026, 7, 26),
   isCompact,
   isFindingNearestFreeSlot = false,
 }: {
   canManageReservationSettings?: boolean;
+  canReserve?: boolean;
   date?: Date;
   isCompact: boolean;
   isFindingNearestFreeSlot?: boolean;
@@ -58,6 +60,7 @@ const renderHeader = async ({
         settings={DEFAULT_RESERVATION_SETTINGS}
         settingsHref="/guild/settings/reservations"
         canManageReservationSettings={canManageReservationSettings}
+        canReserve={canReserve}
         isFindingNearestFreeSlot={isFindingNearestFreeSlot}
         onPrevious={vi.fn<() => void>()}
         onNext={vi.fn<() => void>()}
@@ -132,6 +135,17 @@ describe("ScheduleHeader", () => {
         "/guild/settings/reservations",
       ),
     );
+  });
+
+  it("offers no way to create a reservation to a member who cannot reserve", async () => {
+    await renderHeader({ isCompact: false, canReserve: false });
+
+    expect(
+      screen.queryByRole("button", { name: "Dodaj rezerwację" }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Znajdź najbliższy wolny termin" }),
+    ).toBeNull();
   });
 
   it("shows the rules directly to members who cannot manage the settings", async () => {

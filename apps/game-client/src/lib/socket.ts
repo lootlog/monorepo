@@ -10,6 +10,7 @@ import {
   BINGO_FEATURE,
   CHARACTER_AURAS_FEATURE,
   HERO_SIGHTING_CAPABILITIES_FEATURE,
+  LOOT_DRAW_CAPABILITY_FEATURE,
   type CommandSuccess,
   type ServerEventPayload,
   type SessionJoined,
@@ -400,6 +401,7 @@ export class AppSocket {
       features: [
         CHARACTER_AURAS_FEATURE,
         HERO_SIGHTING_CAPABILITIES_FEATURE,
+        LOOT_DRAW_CAPABILITY_FEATURE,
         BINGO_FEATURE,
       ],
     });

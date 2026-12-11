@@ -1,3 +1,4 @@
+import { canManageGuild } from "@/lib/guild-permissions";
 import { getRankingSelection } from "./components/ranking/event-ranking-selection";
 import { EventLoadError } from "./components/event-load-error";
 import { EventRankingSkeleton } from "./event-ranking-skeleton";
@@ -6,7 +7,6 @@ import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { useTranslation } from "react-i18next";
 import { useParams } from "@tanstack/react-router";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
-import { Capability } from "@lootlog/schema/permissions";
 import { EventRankingTable } from "./components/ranking/event-ranking-table";
 import { HeroTabs } from "./components/shared/hero-tabs";
 import { EventHeader } from "./components/header/event-header";
@@ -28,9 +28,7 @@ export const EventRankingPage = () => {
 
   const { data: currentMember } = useCurrentMember(guildId);
 
-  const canEditPoints =
-    accessPolicy?.allows(Capability.OWNER) ||
-    accessPolicy?.allows(Capability.ADMIN);
+  const canEditPoints = canManageGuild(accessPolicy);
 
   const {
     data: event,

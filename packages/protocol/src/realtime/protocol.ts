@@ -4,6 +4,7 @@ import { BingoRealtimeUpdateSchema } from "@lootlog/schema/bingo";
 import { CharacterAurasChangedSchema } from "@lootlog/schema/character-aura";
 import { GameVersionSchema } from "@lootlog/schema/game-version";
 import { NonNegativeInt } from "@lootlog/schema/primitives";
+import { Capability } from "@lootlog/schema/permissions";
 import {
   PartyGatheringClientUpdateSchema,
   type PartyReadyRoomClientUpdate,
@@ -251,6 +252,14 @@ export const KILL_STATS_FEATURE = "kill-stats";
 export const BINGO_FEATURE = "bingo";
 
 export const HERO_SIGHTING_CAPABILITIES_FEATURE = "hero-sighting-capabilities";
+
+export const LOOT_DRAW_CAPABILITY_FEATURE = "loot-draw-capability";
+
+export const CAPABILITY_FEATURES: ReadonlyMap<Capability, string> = new Map([
+  [Capability.LOOTLOG_HERO_SIGHTINGS_READ, HERO_SIGHTING_CAPABILITIES_FEATURE],
+  [Capability.LOOTLOG_HERO_SIGHTINGS_WRITE, HERO_SIGHTING_CAPABILITIES_FEATURE],
+  [Capability.LOOTLOG_LOOTS_DRAW, LOOT_DRAW_CAPABILITY_FEATURE],
+]);
 
 const HeartbeatCommand = command(
   "presence.heartbeat",

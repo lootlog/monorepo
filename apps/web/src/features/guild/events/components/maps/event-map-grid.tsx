@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { MapPin, ChevronRight } from "lucide-react";
 import { useState } from "react";
-import { Capability } from "@lootlog/schema/permissions";
+import { canJoinEvent, canManageEvent } from "../../utils/event-access";
 import { cn } from "cn";
 import type { EventMap, EventMapLocation } from "@/lib/api/event-types";
 import type { PlayerPresence } from "@/lib/gateway-client";
@@ -37,6 +37,7 @@ interface LocationSectionProps {
   title: string;
   maps: EventMap[];
   canManage: boolean;
+  canJoin: boolean;
   currentMemberId?: number;
   presenceData?: Map<string, PlayerPresence[]>;
   actionsDisabled?: boolean;
@@ -57,6 +58,7 @@ const LocationSection = ({
   title,
   maps,
   canManage,
+  canJoin,
   currentMemberId,
   presenceData,
   actionsDisabled,
@@ -151,6 +153,7 @@ const LocationSection = ({
               status={status}
               style={style}
               canManage={canManage}
+              canJoin={canJoin}
               currentMemberId={currentMemberId}
               presenceData={presenceData}
               actionsDisabled={actionsDisabled}
@@ -189,10 +192,8 @@ export const EventMapGrid = ({
   const { t } = useTranslation();
   const { data: accessPolicy } = useGuildPermissions();
 
-  const canManage =
-    accessPolicy?.allows(Capability.LOOTLOG_MANAGE) ||
-    accessPolicy?.allows(Capability.ADMIN) ||
-    accessPolicy?.allows(Capability.OWNER);
+  const canManage = canManageEvent(accessPolicy);
+  const canJoin = canJoinEvent(accessPolicy);
 
   const totalMaps =
     locations.reduce((sum, location) => sum + location.maps.length, 0) +
@@ -221,7 +222,8 @@ export const EventMapGrid = ({
               map={map}
               status={status}
               style={style}
-              canManage={canManage ?? false}
+              canManage={canManage}
+              canJoin={canJoin}
               currentMemberId={currentMemberId}
               presenceData={presenceData}
               actionsDisabled={actionsDisabled}
@@ -247,7 +249,8 @@ export const EventMapGrid = ({
           key={location.id}
           title={location.name}
           maps={location.maps}
-          canManage={canManage ?? false}
+          canManage={canManage}
+          canJoin={canJoin}
           currentMemberId={currentMemberId}
           presenceData={presenceData}
           actionsDisabled={actionsDisabled}
@@ -266,7 +269,8 @@ export const EventMapGrid = ({
         <LocationSection
           title={t("events.locations.noLocation")}
           maps={maps}
-          canManage={canManage ?? false}
+          canManage={canManage}
+          canJoin={canJoin}
           currentMemberId={currentMemberId}
           presenceData={presenceData}
           actionsDisabled={actionsDisabled}

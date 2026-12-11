@@ -10,7 +10,7 @@ import {
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { invalidateGuildDocsQueries } from "./docs-api";
-import { canManageGuildDocs } from "@/lib/docs-permissions";
+import { canManageGuild } from "@/lib/guild-permissions";
 
 export const useGuildDocTrash = () => {
   const { t } = useTranslation();
@@ -19,7 +19,7 @@ export const useGuildDocTrash = () => {
   const { data: accessPolicy } = useGuildPermissions();
   const deleteDocument = useDocsControllerDeleteDocument();
   const restoreDocument = useDocsControllerRestoreDocument();
-  const canUndo = canManageGuildDocs(accessPolicy);
+  const canUndo = canManageGuild(accessPolicy);
 
   const restore = async (docId: string) => {
     try {

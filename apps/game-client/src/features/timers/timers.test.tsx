@@ -10,7 +10,11 @@ import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { configureApiClients } from "@lootlog/client/transport";
-import { getGuildsControllerGetWorldsByGuildIdQueryKey } from "@lootlog/client/main";
+import {
+  getGuildsControllerGetGuildPermissionsQueryKey,
+  getGuildsControllerGetWorldsByGuildIdQueryKey,
+} from "@lootlog/client/main";
+import { Capability } from "@lootlog/schema/permissions";
 import { queryKeys } from "@/lib/query-keys";
 import { getCharacterFilterKey } from "@/lib/character-filter-scope";
 import {
@@ -156,6 +160,19 @@ it("closes the add timer overlay with Escape and keeps the window open", async (
     screen.queryByRole("dialog", { name: /Dodaj timer/ }),
   ).not.toBeInTheDocument();
   expect(useWindowsStore.getState().timers.open).toBe(true);
+});
+
+it("offers no manual timer to a member who cannot write timers", () => {
+  mountTimers((fixture) =>
+    fixture.queryClient.setQueryData(
+      getGuildsControllerGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
+      [Capability.LOOTLOG_TIMERS_READ],
+    ),
+  );
+  expect(screen.getByText(/\[H\] Tanroth/)).toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Dodaj timer" }),
+  ).not.toBeInTheDocument();
 });
 
 it("recovers from empty filters without erasing the user's saved hidden timers", async () => {

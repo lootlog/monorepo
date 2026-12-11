@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { Capability } from "@lootlog/schema/permissions";
+import { Schema } from "effect";
 import {
+  AccessPolicySnapshot,
   canReadPolicyNpc,
   createAccessPolicySnapshot,
   diffAccessPolicies,
@@ -22,6 +24,38 @@ const snapshot = (guilds: ReturnType<typeof guild>[], viewer = "member") =>
   createAccessPolicySnapshot(guilds, viewer);
 
 describe("realtime effective access policy", () => {
+  test("a client keeps the capabilities it knows when the gateway names one it does not", () => {
+    const decoded = Schema.decodeUnknownSync(AccessPolicySnapshot)({
+      version: "v",
+      organizations: [
+        {
+          organizationId: "one",
+          owner: false,
+          permissions: [Capability.LOOTLOG_TIMERS_READ, "LOOTLOG_FUTURE"],
+          grants: [
+            {
+              permission: Capability.LOOTLOG_TIMERS_READ,
+              ranges: [{ from: 0, to: 500 }],
+            },
+            { permission: "LOOTLOG_FUTURE", ranges: [{ from: 0, to: 500 }] },
+          ],
+        },
+      ],
+    });
+
+    expect(decoded.organizations[0]).toEqual({
+      organizationId: "one",
+      owner: false,
+      permissions: [Capability.LOOTLOG_TIMERS_READ],
+      grants: [
+        {
+          permission: Capability.LOOTLOG_TIMERS_READ,
+          ranges: [{ from: 0, to: 500 }],
+        },
+      ],
+    });
+  });
+
   test("duplicate and overlapping grants, role and organization ordering do not change access", () => {
     const a = guild([role([Capability.LOOTLOG_TIMERS_READ], 0, 500)]);
     const b = guild([role([Capability.LOOTLOG_CHAT_READ])], "two");

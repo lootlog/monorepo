@@ -15,11 +15,11 @@ import { LootRecipientRow } from "./loot-recipient-row";
 
 export const LootDetailsRoster = ({
   loot,
-  canManageLoots,
+  canDraw,
   onShowPlayerLoots,
 }: {
   loot: Loot;
-  canManageLoots: boolean;
+  canDraw: boolean;
   onShowPlayerLoots?: (playerName: string) => void;
 }) => {
   const { t } = useTranslation();
@@ -48,11 +48,7 @@ export const LootDetailsRoster = ({
               watchContext={watchContext}
               onShowLoots={showLootsFor(player.name)}
               renderItemAction={(item) => (
-                <LootDrawButton
-                  loot={loot}
-                  item={item}
-                  canVoid={canManageLoots}
-                />
+                <LootDrawButton loot={loot} item={item} canVoid={canDraw} />
               )}
             />
           ))}
@@ -84,7 +80,7 @@ export const LootDetailsRoster = ({
                     <LootDrawButton
                       loot={loot}
                       item={entry.item}
-                      canVoid={canManageLoots}
+                      canVoid={canDraw}
                     />
                   }
                 />

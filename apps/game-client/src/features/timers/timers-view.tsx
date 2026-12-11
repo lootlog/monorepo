@@ -15,6 +15,7 @@ import { useMobileMode } from "@/hooks/ui/use-mobile-mode";
 import { DEFAULT_TIMERS_FILTERS, useTimersStore } from "@/store/timers.store";
 import { GLOBAL_TIMER_SETTINGS_KEY } from "@/store/timer-settings-sync";
 import { useWindowsStore } from "@/store/windows.store";
+import { useAddTimerAccess } from "@/features/timers/hooks/use-add-timer-access";
 
 const EMPTY_TIMERS: Timer[] = [];
 
@@ -35,6 +36,11 @@ export const TimersView = ({ isOpen, isUnderBag }: TimersViewProps) => {
 
   const setOpen = useWindowsStore((state) => state.setOpen);
   const [addTimerOpen, setAddTimerOpen] = useState(false);
+
+  const { canAddTimer, addTimerShown } = useAddTimerAccess(
+    guildId,
+    addTimerOpen,
+  );
 
   const {
     hiddenTimers,
@@ -130,7 +136,7 @@ export const TimersView = ({ isOpen, isUnderBag }: TimersViewProps) => {
     setAddTimerOpen((open) => !open);
   };
 
-  const addTimerOverlay = addTimerOpen ? (
+  const addTimerOverlay = addTimerShown ? (
     <AddTimerPanel
       guildId={guildId}
       world={desiredWorld}
@@ -165,7 +171,8 @@ export const TimersView = ({ isOpen, isUnderBag }: TimersViewProps) => {
       guildId={guildId}
       world={desiredWorld}
       isGrouping={generalConfig.timersGrouping}
-      addTimerOpen={addTimerOpen}
+      addTimerOpen={addTimerShown}
+      canAddTimer={canAddTimer}
       onAddTimer={handleAddTimer}
     />
   );

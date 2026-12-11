@@ -22,10 +22,11 @@ export const decodePublishedFrame = (
   value: Schema.Json | undefined,
   frameSchema: string | undefined,
   local: ReturnType<typeof prepareRealtimeFrame> | undefined,
-) =>
+): Result.Result<RealtimeFrame, Error> | undefined =>
   local !== undefined
     ? local.frame
-      ? Result.succeed(local.frame)
+      ? // SAFETY: this replica encoded the frame from a decoded value, so it holds only known capabilities.
+        Result.succeed(local.frame as RealtimeFrame)
       : tryParseEncodedRealtimeFrame(local.text)
     : value === undefined
       ? undefined

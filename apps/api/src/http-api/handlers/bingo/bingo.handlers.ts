@@ -1,4 +1,5 @@
 import { Capability } from "@lootlog/schema/permissions";
+import { AccessRequirement } from "@lootlog/domain/access-policy";
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { BingoData } from "#src/bingo/bingo-data";
@@ -21,11 +22,7 @@ import { LootlogApi } from "../../lootlog-api.js";
 const READ_BINGO_REQUIREMENT = [Capability.LOOTLOG_ACCESS] as const;
 
 const MANAGE_BINGO_REQUIREMENT = {
-  anyOf: [
-    Capability.ADMIN,
-    Capability.LOOTLOG_MANAGE,
-    Capability.LOOTLOG_EVENTS_MANAGE,
-  ],
+  anyOf: AccessRequirement.MANAGE_EVENTS,
 } as const;
 
 const toBingoViewer = (

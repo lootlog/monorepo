@@ -1,3 +1,4 @@
+import { canManageGuild } from "@/lib/guild-permissions";
 import { OrganizationPresenceStatus } from "@/components/common/organization-presence-status";
 import { useMemberActivity } from "@/features/guild/settings/members/use-member-activity";
 import { MetaItem } from "@/components/common/meta-item";
@@ -9,7 +10,6 @@ import { RefreshCw, UserRoundX } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { Capability } from "@lootlog/schema/permissions";
 import { getMemberColor } from "@/utils/get-member-color";
 import { MemberIdentity } from "@/components/common/member-identity";
 import { getDiscordAvatarUrl } from "@lootlog/domain/discord-avatar";
@@ -66,10 +66,7 @@ export const MemberSettingsDetailPageContent = () => {
   const [updatedMember, setUpdatedMember] = useState<GuildMember | null>(null);
   const member = updatedMember ?? queryMember;
 
-  const canManageMembers = Boolean(
-    accessPolicy?.allows(Capability.ADMIN) ||
-    accessPolicy?.allows(Capability.OWNER),
-  );
+  const canManageMembers = canManageGuild(accessPolicy);
 
   const [previousMemberId, setPreviousMemberId] = useState(memberId);
 

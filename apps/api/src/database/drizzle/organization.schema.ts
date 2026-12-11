@@ -48,7 +48,6 @@ export const permissionEnum = pgEnum("Permission", [
   "LOOTLOG_TIMERS_HEROES_READ",
   "LOOTLOG_RESERVATIONS_READ",
   "LOOTLOG_RESERVATIONS_WRITE",
-  "LOOTLOG_MEMBERS_READ",
   "LOOTLOG_CHAT_READ",
   "LOOTLOG_CHAT_WRITE",
   "LOOTLOG_CHAT_TITANS_READ",
@@ -67,6 +66,7 @@ export const permissionEnum = pgEnum("Permission", [
   "LOOTLOG_PRESENCE_LOCATION_READ",
   "LOOTLOG_HERO_SIGHTINGS_READ",
   "LOOTLOG_HERO_SIGHTINGS_WRITE",
+  "LOOTLOG_LOOTS_DRAW",
 ]);
 
 export const memberTypeEnum = pgEnum("MemberType", [

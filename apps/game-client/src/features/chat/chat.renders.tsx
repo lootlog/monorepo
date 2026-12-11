@@ -1,3 +1,4 @@
+import { Capability } from "@lootlog/schema/permissions";
 import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import {
@@ -47,7 +48,7 @@ it("chat transcript receives one message on a full history", async () => {
   );
   harness.queryClient.setQueryData(
     getGuildsControllerGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
-    [],
+    [Capability.LOOTLOG_CHAT_READ, Capability.LOOTLOG_CHAT_WRITE],
   );
   harness.queryClient.setQueryData(
     getMembersControllerGetMeQueryKey({ guildId: "guild-1" }),

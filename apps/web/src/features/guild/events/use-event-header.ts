@@ -1,3 +1,4 @@
+import { canManageGuild } from "@/lib/guild-permissions";
 import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
 import {
   type EventOverviewResponseDto,
@@ -10,7 +11,6 @@ import {
   normalizeEventScoringMode,
   normalizeEventScoringRules,
 } from "@lootlog/domain/scoring";
-import { Capability } from "@lootlog/schema/permissions";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
@@ -179,10 +179,7 @@ export const useEventHeader = () => {
     updateEvent,
     deleteEvent,
     canManage: canManageEvent(accessPolicy),
-    canDeleteEvent: Boolean(
-      accessPolicy?.allows(Capability.ADMIN) ||
-      accessPolicy?.allows(Capability.OWNER),
-    ),
+    canDeleteEvent: canManageGuild(accessPolicy),
     endDialogOpen,
     setEndDialogOpen,
     resumeDialogOpen,

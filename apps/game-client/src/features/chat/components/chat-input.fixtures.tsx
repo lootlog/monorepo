@@ -1,5 +1,5 @@
 import { fireEvent, render as renderUi, screen } from "@testing-library/react";
-import type { Capability } from "@lootlog/schema/permissions";
+import { Capability } from "@lootlog/schema/permissions";
 import { afterEach, beforeEach, vi } from "vitest";
 import {
   type ChatMessageResponseDtoOutput,
@@ -82,7 +82,10 @@ export const chatInputFixture: ChatInputFixture = {
   guildMembers: createGuildMembers(),
   guildRoles: [createRaidTeamRole()],
   currentMember: createCurrentMember(),
-  guildPermissions: [],
+  guildPermissions: [
+    Capability.LOOTLOG_CHAT_READ,
+    Capability.LOOTLOG_CHAT_WRITE,
+  ],
 };
 
 let restoreApi: () => void;
@@ -215,5 +218,8 @@ beforeEach(() => {
   chatInputFixture.guildMembers = createGuildMembers();
   chatInputFixture.guildRoles = [createRaidTeamRole()];
   chatInputFixture.currentMember = createCurrentMember();
-  chatInputFixture.guildPermissions = [];
+  chatInputFixture.guildPermissions = [
+    Capability.LOOTLOG_CHAT_READ,
+    Capability.LOOTLOG_CHAT_WRITE,
+  ];
 });

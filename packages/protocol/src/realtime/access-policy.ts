@@ -1,7 +1,7 @@
 import { getNpcTypeRoutingTier } from "@lootlog/schema/npc-routing";
 import { NpcTypeSchema } from "@lootlog/schema/npc-type";
 import { Capability, CapabilitySchema } from "@lootlog/schema/permissions";
-import { Schema } from "effect";
+import { Schema, SchemaGetter } from "effect";
 
 const LevelRange = Schema.Struct({ from: Schema.Int, to: Schema.Int });
 
@@ -20,16 +20,45 @@ const AccessPolicyArea = Schema.Literals(AREAS);
 
 type AccessPolicyArea = typeof AccessPolicyArea.Type;
 
+const isCapability = Schema.is(CapabilitySchema);
+
+const KnownCapabilities = Schema.Array(Schema.String).pipe(
+  Schema.decodeTo(Schema.Array(CapabilitySchema), {
+    decode: SchemaGetter.transform((permissions) =>
+      permissions.filter(isCapability),
+    ),
+    encode: SchemaGetter.transform((permissions) => permissions),
+  }),
+);
+
+const CapabilityGrant = Schema.Struct({
+  permission: CapabilitySchema,
+  ranges: Schema.Array(LevelRange),
+});
+
+type CapabilityGrant = typeof CapabilityGrant.Type;
+
+const KnownCapabilityGrants = Schema.Array(
+  Schema.Struct({
+    permission: Schema.String,
+    ranges: Schema.Array(LevelRange),
+  }),
+).pipe(
+  Schema.decodeTo(Schema.Array(CapabilityGrant), {
+    decode: SchemaGetter.transform((grants) =>
+      grants.filter((grant): grant is CapabilityGrant =>
+        isCapability(grant.permission),
+      ),
+    ),
+    encode: SchemaGetter.transform((grants) => grants),
+  }),
+);
+
 export const OrganizationAccessPolicy = Schema.Struct({
   organizationId: Schema.NonEmptyString,
   owner: Schema.Boolean,
-  permissions: Schema.Array(CapabilitySchema),
-  grants: Schema.Array(
-    Schema.Struct({
-      permission: CapabilitySchema,
-      ranges: Schema.Array(LevelRange),
-    }),
-  ),
+  permissions: KnownCapabilities,
+  grants: KnownCapabilityGrants,
 });
 
 export type OrganizationAccessPolicy = typeof OrganizationAccessPolicy.Type;

@@ -26,6 +26,8 @@ import {
   resolveNpcNotificationRouting,
 } from "@/utils/notifications-and-detector/npc-notification";
 import { useSelectedLootlogGuildId } from "@/hooks/use-selected-lootlog-guild";
+import { useGuildsAllowing } from "@/hooks/api/use-guilds-allowing";
+import { NOTIFICATION_SEND_PERMISSIONS } from "@lootlog/domain/npc-permissions";
 import type { useWindowsStore } from "@/store/windows.store";
 import { selectOwnedReadyRoom } from "@/features/party-finder/ready-room-cache";
 import { readReadyRoomCache } from "@/features/party-finder/hooks/use-ready-rooms";
@@ -82,10 +84,20 @@ export const NpcListItem = ({
   const npcType = getNpcType(NpcType, { ...npc, name: npc.nick });
   const settingsByNpcType = getDetectorNpcSettings(detectorSettings, npcType);
 
-  const { guildIds: resolvedGuildIds, world } = resolveNpcNotificationRouting({
+  const { guildIds: routedGuildIds, world } = resolveNpcNotificationRouting({
     routingRules: detectorSettings.routingRules,
     npcLevel: npc.lvl,
   });
+
+  const sendAccess = useGuildsAllowing(
+    routedGuildIds,
+    NOTIFICATION_SEND_PERMISSIONS,
+  );
+
+  const resolvedGuildIds = routedGuildIds.filter(
+    (guildId) =>
+      sendAccess.allowed.has(guildId) || sendAccess.pending.has(guildId),
+  );
 
   const gatheringGuildId = resolveNpcGatheringGuildId(
     resolvedGuildIds,
@@ -184,10 +196,19 @@ export const NpcListItem = ({
         </div>
       </div>
       <div className="ll:relative ll:flex ll:shrink-0 ll:items-center">
-        {resolvedGuildIds.length === 0 && (
+        {routedGuildIds.length === 0 && (
           <IconButton
             label={t("actions.openSettingsAria")}
             tooltip={t("actions.noMatchingGuilds")}
+            onClick={handleOpenDetectorSettings}
+          >
+            <AlertTriangle aria-hidden className="ll:stroke-yellow-500" />
+          </IconButton>
+        )}
+        {routedGuildIds.length > 0 && resolvedGuildIds.length === 0 && (
+          <IconButton
+            label={t("actions.openSettingsAria")}
+            tooltip={t("actions.noSendPermission")}
             onClick={handleOpenDetectorSettings}
           >
             <AlertTriangle aria-hidden className="ll:stroke-yellow-500" />
