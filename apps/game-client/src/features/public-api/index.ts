@@ -23,6 +23,7 @@ export function bootstrapPublicApi(queryClient: QueryClient): () => void {
   const emitter = new Emitter<ApiEventMap>();
 
   const onlinePlayersController = new PublicOnlinePlayersController({
+    queryClient,
     publish: (event) => emitter.emit("online-players:changed", event),
   });
 

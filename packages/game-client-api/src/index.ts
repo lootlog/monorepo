@@ -84,6 +84,9 @@ export type PublicOnlinePlayer = {
   mapName?: string;
   isAfk: boolean;
   margonemAccountVerified?: boolean;
+  member?: {
+    name: string;
+  };
   updatedAt?: number;
 };
 

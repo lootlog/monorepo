@@ -10,6 +10,7 @@ import type { ApiEventMap } from "@lootlog/game-client-api";
 import { useGlobalStore } from "@/store/global.store";
 import { getSocket } from "@/lib/socket";
 import { getPlayersPresenceSource } from "@/lib/players-presence-source";
+import { getGuildMembersSummaryQueryOptions } from "@/hooks/api/guild-members-summary-query";
 import {
   createOnlinePlayersTest,
   createOnlinePresence,
@@ -17,6 +18,10 @@ import {
 } from "@/test/online-players-fixtures";
 
 const scope = { guildId: "guild-1", world: "alpha" };
+
+const membersKey = getGuildMembersSummaryQueryOptions({
+  guildId: "guild-1",
+}).queryKey;
 
 const policy = (permissions: Capability[]) =>
   createAccessPolicySnapshot(
@@ -154,6 +159,27 @@ describe("Public API presence over the realtime transport", () => {
       updatedAt: Date.parse("2026-09-01T00:00:00.000Z"),
     });
     expect(harness.fetchPresence).toHaveBeenCalledWith("guild-1", "alpha");
+  });
+  it("names the Organization member playing each character", async () => {
+    harness.queryClient.setQueryData(membersKey, [
+      { id: 1, userId: "discord-1", name: "Discord User" },
+    ]);
+    const result = await getApi().getOnlinePlayers(scope);
+
+    if (result.status !== "success") throw new Error("Expected success");
+    expect(result.players[0]?.member).toStrictEqual({ name: "Discord User" });
+  });
+  it("publishes member names once the Organization members load", async () => {
+    const { received } = await prime();
+    harness.queryClient.setQueryData(membersKey, [
+      { id: 1, userId: "discord-1", name: "Discord User" },
+    ]);
+    await vi.waitFor(() => expect(received).toHaveBeenCalledOnce());
+    expect(received).toHaveBeenCalledWith({
+      ...scope,
+      status: "success",
+      players: [expect.objectContaining({ member: { name: "Discord User" } })],
+    });
   });
   it("waits for the complete first snapshot before publishing buffered live changes", async () => {
     const pending =

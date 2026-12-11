@@ -3,6 +3,15 @@ title: Contract changelog
 description: Every change to the HTTP, realtime and game client contracts, by the date it reached production.
 ---
 
+## 2026-12-10 — Who plays each online character
+
+`PublicOnlinePlayer` in `window.lootlogGameClientApi` adds an optional
+`member: { name }`: the Organization member playing the character, as the
+game client's own online list shows them. It carries no identifier and is
+missing until the Organization's members are loaded; an
+`online-players:changed` event follows when they are. The change is additive:
+`apiVersion` stays `2`.
+
 ## 2026-12-01 — Air tags in the game client API
 
 `window.lootlogGameClientApi` adds `getAirTags()` and the `air-tags:changed`

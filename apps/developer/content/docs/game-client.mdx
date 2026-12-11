@@ -244,7 +244,7 @@ Timer timestamps are date strings; `updatedAt` may be `null`. Parse spawn times 
 
 ### Player presence
 
-`PublicOnlinePlayers` is a `PublicOnlinePlayer[]`: one entry per online character, sorted by name. Entries carry no user, session, or account identifier.
+`PublicOnlinePlayers` is a `PublicOnlinePlayer[]`: one entry per online character, sorted by name. Entries carry no user, session, or account identifier; `member` gives only the member's name in the Organization.
 
 | Field                           | Type and meaning                                                                              |
 | ------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -254,6 +254,7 @@ Timer timestamps are date strings; `updatedAt` may be `null`. Parse spawn times 
 | `clan`                          | Optional Margonem clan with `id`, `name`, and `rank`; separate from the Lootlog Organization. |
 | `location`, `mapName`           | Optional; present only when the player's access policy allows location reads.                 |
 | `margonemAccountVerified`       | Optional boolean; account verification is not write authorization.                            |
+| `member`                        | Optional `{ name }`: the Organization member playing the character, once members are loaded.  |
 | `updatedAt`                     | Optional number, unlike timer date strings.                                                   |
 
 ### Air tags
