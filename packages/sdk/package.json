@@ -66,18 +66,18 @@
     "test:package": "bun scripts/check-package.ts"
   },
   "dependencies": {
-    "effect": "4.1.2"
+    "effect": "4.2.1"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.67.3",
+    "@effect/tsgo": "0.76.0",
     "@lootlog/client": "workspace:*",
     "@lootlog/protocol": "workspace:*",
     "@lootlog/schema": "workspace:*",
     "@lootlog/typescript-config": "workspace:*",
     "@types/bun": "catalog:",
     "@types/node": "catalog:",
-    "orval": "^8.42.0",
-    "tsdown": "^0.23.1",
+    "orval": "^8.52.0",
+    "tsdown": "^0.23.8",
     "typescript": "catalog:",
     "yaml": "catalog:"
   }

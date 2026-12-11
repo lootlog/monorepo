@@ -280,48 +280,38 @@ export interface CatalogIndexResponseDtoOutput {
 }
 
 export type CatalogControllerGetItemsParams = {
-search?: string;
-/**
- * Only entries of this game edition.
- */
-gameVersion?: CatalogControllerGetItemsGameVersion;
-/**
- * @items.minimum -9007199254740991
- * @items.maximum 9007199254740991
- */
-ids?: number[];
-rarities?: string[];
-types?: string[];
-/**
- * Items of any of these categories: `equipment` for wearable gear, `crafting` for equipment-slot items meant only as crafting ingredients, and `other` for non-equippable items such as keys, bags and consumables.
- */
-categories?: CatalogControllerGetItemsCategoriesItem[];
-professions?: string[];
-minLevel?: number;
-maxLevel?: number;
-statKeys?: string[];
-excludedStatKeys?: string[];
-legendaryBonuses?: string[];
-dropSourceTypes?: string[];
-/**
- * Items of the event with this slug: its name and year, such as `wakacje-2026`.
- */
-event?: string;
-/**
- * Items that drop from the NPC with this catalog key.
- */
-droppedBy?: string;
-/**
- * Items a character on a world opened on this day (`YYYY-MM-DD`) can get: every item of no event, and event items of an edition that ended after it. Events end in the morning and worlds open later in the day, so an edition ending on the opening day is left out. An event without a year comes back, so its items stay.
- * @pattern ^\d{4}-\d{2}-\d{2}$
- */
-availableSince?: string;
-/**
- * `id:desc` lists the items Margonem added most recently first. `changedOn:desc` lists first the items the game changed most recently, by the day their latest revision was first looted; items without a change follow. `attackSpeed:desc` lists first the items that add the most attack speed to a character with at least 100 agility: their own attack speed plus 0.002 for each point of agility or all attributes. `upgradedAttackSpeed:desc` ranks the same attack speed with each item upgraded to +5 and given the +5 bonus that adds the most of it: attack speed on weapons, agility or all attributes on other pieces.
- */
-sort?: CatalogControllerGetItemsSort;
-limit?: number;
-offset?: number;
+  search?: string;
+  /** Only entries of this game edition. */
+  gameVersion?: CatalogControllerGetItemsGameVersion;
+  /**
+   * @items.minimum -9007199254740991
+   * @items.maximum 9007199254740991
+   */
+  ids?: number[];
+  rarities?: string[];
+  types?: string[];
+  /** Items of any of these categories: `equipment` for wearable gear, `crafting` for equipment-slot items meant only as crafting ingredients, and `other` for non-equippable items such as keys, bags and consumables. */
+  categories?: CatalogControllerGetItemsCategoriesItem[];
+  professions?: string[];
+  minLevel?: number;
+  maxLevel?: number;
+  statKeys?: string[];
+  excludedStatKeys?: string[];
+  legendaryBonuses?: string[];
+  dropSourceTypes?: string[];
+  /** Items of the event with this slug: its name and year, such as `wakacje-2026`. */
+  event?: string;
+  /** Items that drop from the NPC with this catalog key. */
+  droppedBy?: string;
+  /**
+   * Items a character on a world opened on this day (`YYYY-MM-DD`) can get: every item of no event, and event items of an edition that ended after it. Events end in the morning and worlds open later in the day, so an edition ending on the opening day is left out. An event without a year comes back, so its items stay.
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  availableSince?: string;
+  /** `id:desc` lists the items Margonem added most recently first. `changedOn:desc` lists first the items the game changed most recently, by the day their latest revision was first looted; items without a change follow. `attackSpeed:desc` lists first the items that add the most attack speed to a character with at least 100 agility: their own attack speed plus 0.002 for each point of agility or all attributes. `upgradedAttackSpeed:desc` ranks the same attack speed with each item upgraded to +5 and given the +5 bonus that adds the most of it: attack speed on weapons, agility or all attributes on other pieces. */
+  sort?: CatalogControllerGetItemsSort;
+  limit?: number;
+  offset?: number;
 };
 
 export type CatalogControllerGetItemsGameVersion = typeof CatalogControllerGetItemsGameVersion[keyof typeof CatalogControllerGetItemsGameVersion];
@@ -357,32 +347,28 @@ export const CatalogControllerGetItemsSort = {
 } as const;
 
 export type CatalogControllerGetNpcsParams = {
-search?: string;
-/**
- * Only entries of this game edition.
- */
-gameVersion?: CatalogControllerGetNpcsGameVersion;
-/**
- * @items.minimum -9007199254740991
- * @items.maximum 9007199254740991
- */
-ids?: number[];
-keys?: string[];
-types?: string[];
-bossOrigins?: string[];
-minLevel?: number;
-maxLevel?: number;
-/**
- * NPCs Lootlog saw for the first time in this month (`YYYY-MM`, UTC), as `CatalogNpcDto_Output.firstSeenOn`.
- * @pattern ^\d{4}-(?:0[1-9]|1[0-2])$
- */
-firstSeenMonth?: string;
-/**
- * The order of the NPCs, `lvl:desc` by default; NPCs of one level follow by name. `firstSeenOn:desc` lists first the NPCs Lootlog saw for the first time most recently; NPCs without a first sighting follow. A `search` still ranks by how well a name matches before it.
- */
-sort?: CatalogControllerGetNpcsSort;
-limit?: number;
-offset?: number;
+  search?: string;
+  /** Only entries of this game edition. */
+  gameVersion?: CatalogControllerGetNpcsGameVersion;
+  /**
+   * @items.minimum -9007199254740991
+   * @items.maximum 9007199254740991
+   */
+  ids?: number[];
+  keys?: string[];
+  types?: string[];
+  bossOrigins?: string[];
+  minLevel?: number;
+  maxLevel?: number;
+  /**
+   * NPCs Lootlog saw for the first time in this month (`YYYY-MM`, UTC), as `CatalogNpcDto_Output.firstSeenOn`.
+   * @pattern ^\d{4}-(?:0[1-9]|1[0-2])$
+   */
+  firstSeenMonth?: string;
+  /** The order of the NPCs, `lvl:desc` by default; NPCs of one level follow by name. `firstSeenOn:desc` lists first the NPCs Lootlog saw for the first time most recently; NPCs without a first sighting follow. A `search` still ranks by how well a name matches before it. */
+  sort?: CatalogControllerGetNpcsSort;
+  limit?: number;
+  offset?: number;
 };
 
 export type CatalogControllerGetNpcsGameVersion = typeof CatalogControllerGetNpcsGameVersion[keyof typeof CatalogControllerGetNpcsGameVersion];
@@ -405,10 +391,8 @@ export const CatalogControllerGetNpcsSort = {
 } as const;
 
 export type CatalogControllerGetEventsParams = {
-/**
- * Only entries of this game edition.
- */
-gameVersion?: CatalogControllerGetEventsGameVersion;
+  /** Only entries of this game edition. */
+  gameVersion?: CatalogControllerGetEventsGameVersion;
 };
 
 export type CatalogControllerGetEventsGameVersion = typeof CatalogControllerGetEventsGameVersion[keyof typeof CatalogControllerGetEventsGameVersion];
@@ -420,10 +404,8 @@ export const CatalogControllerGetEventsGameVersion = {
 } as const;
 
 export type CatalogControllerGetIndexParams = {
-/**
- * Only entries of this game edition.
- */
-gameVersion?: CatalogControllerGetIndexGameVersion;
+  /** Only entries of this game edition. */
+  gameVersion?: CatalogControllerGetIndexGameVersion;
 };
 
 export type CatalogControllerGetIndexGameVersion = typeof CatalogControllerGetIndexGameVersion[keyof typeof CatalogControllerGetIndexGameVersion];

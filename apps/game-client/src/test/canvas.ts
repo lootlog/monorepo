@@ -2,7 +2,7 @@ import {
   createCanvas,
   Image,
   type Canvas,
-  type ImageData as SkiaImageData,
+  ImageData as SkiaImageData,
 } from "@napi-rs/canvas";
 import { vi } from "vitest";
 
@@ -10,14 +10,10 @@ const isCanvasDimension = (value: number | ImageData): value is number =>
   typeof value === "number";
 
 const toBrowserImageData = (imageData: SkiaImageData): ImageData => {
-  const browserImageData = Object.assign(imageData, {
-    colorSpace: "srgb" as const,
-  });
-
-  if (!hasArrayBufferData(browserImageData))
+  if (!hasArrayBufferData(imageData))
     throw new Error("Skia image data is not backed by an ArrayBuffer");
 
-  return browserImageData;
+  return imageData;
 };
 
 const hasArrayBufferData = <TImageData extends { data: Uint8ClampedArray }>(
@@ -68,6 +64,7 @@ export const installTestCanvas = () => {
     const createImageData = native.createImageData.bind(native);
     const getImageData = native.getImageData.bind(native);
     const getTransform = native.getTransform.bind(native);
+    const putImageData = native.putImageData.bind(native);
 
     const browserImage = (source: CanvasImageSource) => {
       if (source instanceof HTMLCanvasElement) return getCanvas(source);
@@ -117,6 +114,21 @@ export const installTestCanvas = () => {
         throw new Error("Browser focus painting is unavailable in Skia tests");
       },
       drawImage: drawBrowserImage,
+      putImageData: (
+        imageData: ImageData,
+        dx: number,
+        dy: number,
+        ...dirty: [] | [number, number, number, number]
+      ) => {
+        const skiaImageData = new SkiaImageData(
+          imageData.data,
+          imageData.width,
+          imageData.height,
+        );
+
+        if (dirty.length === 4) putImageData(skiaImageData, dx, dy, ...dirty);
+        else putImageData(skiaImageData, dx, dy);
+      },
       createPattern: (source: CanvasImageSource, repetition: string | null) => {
         if (
           repetition !== null &&
@@ -130,6 +142,11 @@ export const installTestCanvas = () => {
         return createPattern(browserImage(source), repetition);
       },
     };
+
+    Object.defineProperty(native, "canvas", {
+      configurable: true,
+      writable: true,
+    });
 
     const context: CanvasRenderingContext2D = Object.assign<
       Omit<typeof native, keyof typeof browserOverrides>,

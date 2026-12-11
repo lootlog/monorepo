@@ -8896,14 +8896,14 @@ export type MembersControllerGetGuildMembersPathParameters = {
  guildId: string,
  }
 export type MembersControllerGetGuildMembersParams = {
-includeInactive?: boolean;
+  includeInactive?: boolean;
 };
 
 export type MembersControllerGetGuildMemberReferencesPathParameters = {
  guildId: string,
  }
 export type MembersControllerGetGuildMemberReferencesParams = {
-includeInactive?: boolean;
+  includeInactive?: boolean;
 };
 
 export type MembersControllerGetGuildMembersSummaryPathParameters = {
@@ -8983,68 +8983,66 @@ export type RolesControllerUpdateGuildRolePathParameters = {
     roleId: string,
  }
 export type TimersControllerGetAllTimersParams = {
-/**
- * @minLength 1
- * @maxLength 64
- */
-world?: string;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world?: string;
 };
 
 export type TimersControllerGetRecentTimerHistoryParams = {
-guildId: string;
-/**
- * @minLength 1
- * @maxLength 64
- */
-world: string;
-/**
- * @minimum 1
- * @maximum 100
- */
-limit?: number;
+  guildId: string;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world: string;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
 };
 
 export type TimersControllerGetTimersPathParameters = {
  guildId: string,
  }
 export type TimersControllerGetTimersParams = {
-/**
- * @minLength 1
- * @maxLength 64
- */
-world?: string;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world?: string;
 };
 
 export type TimersControllerSearchNpcsWithTimerDataPathParameters = {
  guildId: string,
  }
 export type TimersControllerSearchNpcsWithTimerDataParams = {
-/**
- * @maxLength 100
- */
-search?: string;
-/**
- * @minLength 1
- * @maxLength 64
- */
-world?: string;
-/**
- * Return timers whose runtime NPC id is in this list.
- * @items.minimum 1
- * @items.maximum 2147483647
- */
-npcIds?: number[];
-/**
- * Return timers observed with a template id in this list.
- * @items.minimum 1
- * @items.maximum 9007199254740991
- */
-templateIds?: number[];
-/**
- * @minimum 1
- * @maximum 100
- */
-limit?: number;
+  /** @maxLength 100 */
+  search?: string;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world?: string;
+  /**
+   * Return timers whose runtime NPC id is in this list.
+   * @items.minimum 1
+   * @items.maximum 2147483647
+   */
+  npcIds?: number[];
+  /**
+   * Return timers observed with a template id in this list.
+   * @items.minimum 1
+   * @items.maximum 9007199254740991
+   */
+  templateIds?: number[];
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
 };
 
 export type TimersControllerResetTimerPathParameters = {
@@ -9056,11 +9054,11 @@ export type TimersControllerDeleteTimerPathParameters = {
     timerIdentifier: string,
  }
 export type TimersControllerDeleteTimerParams = {
-/**
- * @minLength 1
- * @maxLength 64
- */
-world?: string;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world?: string;
 };
 
 export type TimersControllerGetTimerHistoryPathParameters = {
@@ -9068,16 +9066,16 @@ export type TimersControllerGetTimerHistoryPathParameters = {
     timerIdentifier: string,
  }
 export type TimersControllerGetTimerHistoryParams = {
-/**
- * @minLength 1
- * @maxLength 64
- */
-world: string;
-/**
- * @minimum 1
- * @maximum 100
- */
-limit?: number;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world: string;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
 };
 
 export type TimersControllerRestoreTimerFromHistoryPathParameters = {
@@ -9097,70 +9095,64 @@ export type LootsControllerFetchLootsByGuildIdPathParameters = {
  guildId: string,
  }
 export type LootsControllerFetchLootsByGuildIdParams = {
-/**
- * @minimum 1
- * @maximum 100
- */
-limit?: number;
-/**
- * @minLength 1
- * @maxLength 512
- */
-cursor?: string;
-npcs?: string[];
-players?: string[];
-rarities?: LootsControllerFetchLootsByGuildIdRaritiesItem[];
-professions?: string[];
-npcTypes?: LootsControllerFetchLootsByGuildIdNpcTypesItem[];
-/**
- * @minLength 1
- * @maxLength 64
- */
-world?: string;
-/**
- * @minimum 0
- * @maximum 500
- */
-npcLevelMin?: number;
-/**
- * @minimum 0
- * @maximum 500
- */
-npcLevelMax?: number;
-/**
- * @minimum 0
- * @maximum 500
- */
-itemLevelMin?: number;
-/**
- * @minimum 0
- * @maximum 500
- */
-itemLevelMax?: number;
-/**
- * @minimum 0
- * @maximum 500
- */
-playerLevelMin?: number;
-/**
- * @minimum 0
- * @maximum 500
- */
-playerLevelMax?: number;
-/**
- * @maxLength 100
- */
-search?: string;
-hid?: string;
-itemNames?: string[];
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
- */
-createdAtMin?: string;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
- */
-createdAtMax?: string;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /**
+   * @minLength 1
+   * @maxLength 512
+   */
+  cursor?: string;
+  npcs?: string[];
+  players?: string[];
+  rarities?: LootsControllerFetchLootsByGuildIdRaritiesItem[];
+  professions?: string[];
+  npcTypes?: LootsControllerFetchLootsByGuildIdNpcTypesItem[];
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world?: string;
+  /**
+   * @minimum 0
+   * @maximum 500
+   */
+  npcLevelMin?: number;
+  /**
+   * @minimum 0
+   * @maximum 500
+   */
+  npcLevelMax?: number;
+  /**
+   * @minimum 0
+   * @maximum 500
+   */
+  itemLevelMin?: number;
+  /**
+   * @minimum 0
+   * @maximum 500
+   */
+  itemLevelMax?: number;
+  /**
+   * @minimum 0
+   * @maximum 500
+   */
+  playerLevelMin?: number;
+  /**
+   * @minimum 0
+   * @maximum 500
+   */
+  playerLevelMax?: number;
+  /** @maxLength 100 */
+  search?: string;
+  hid?: string;
+  itemNames?: string[];
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  createdAtMin?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  createdAtMax?: string;
 };
 
 export type LootsControllerFetchLootsByGuildIdRaritiesItem = typeof LootsControllerFetchLootsByGuildIdRaritiesItem[keyof typeof LootsControllerFetchLootsByGuildIdRaritiesItem];
@@ -9193,14 +9185,14 @@ export type LootsControllerGetLootStatsPathParameters = {
  guildId: string,
  }
 export type LootsControllerGetLootStatsParams = {
-period?: LootsControllerGetLootStatsPeriod;
-/**
- * @minLength 1
- * @maxLength 64
- */
-world?: string;
-npcTypes?: LootsControllerGetLootStatsNpcTypesItem[];
-excludeColossus?: boolean;
+  period?: LootsControllerGetLootStatsPeriod;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world?: string;
+  npcTypes?: LootsControllerGetLootStatsNpcTypesItem[];
+  excludeColossus?: boolean;
 };
 
 export type LootsControllerGetLootStatsPeriod = typeof LootsControllerGetLootStatsPeriod[keyof typeof LootsControllerGetLootStatsPeriod];
@@ -9237,15 +9229,13 @@ export type LootsControllerResolveLootItemByHidPathParameters = {
  guildId: string,
  }
 export type LootsControllerResolveLootItemByHidParams = {
-/**
- * @minLength 1
- */
-hid: string;
-/**
- * @minLength 1
- * @maxLength 64
- */
-world?: string;
+  /** @minLength 1 */
+  hid: string;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world?: string;
 };
 
 export type LootsControllerFetchLootByIdPathParameters = {
@@ -9295,14 +9285,10 @@ export type ListSpotReservationsPathParameters = {
     spotId: string,
  }
 export type ListSpotReservationsParams = {
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
- */
-from: string;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
- */
-to: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  from: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  to: string;
 };
 
 export type CreateReservationPathParameters = {
@@ -9322,7 +9308,7 @@ export type UnpinReservationSpotPathParameters = {
     spotId: string,
  }
 export type ListMyReservationsParams = {
-status?: ListMyReservationsStatus;
+  status?: ListMyReservationsStatus;
 };
 
 export type ListMyReservationsStatus = typeof ListMyReservationsStatus[keyof typeof ListMyReservationsStatus];
@@ -9451,12 +9437,12 @@ export type ListEventsPathParameters = {
  guildId: string,
  }
 export type ListEventsParams = {
-/**
- * @minLength 1
- * @maxLength 64
- */
-world?: string;
-activeOnly?: boolean;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world?: string;
+  activeOnly?: boolean;
 };
 
 export type CreateEventPathParameters = {
@@ -9497,11 +9483,11 @@ export type EventsAssignmentControllerUnassignMemberPathParameters = {
     mapId: string,
  }
 export type EventsAssignmentControllerUnassignMemberParams = {
-/**
- * @minimum 1
- * @maximum 2147483647
- */
-memberId?: number;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  memberId?: number;
 };
 
 export type EventsAssignmentControllerSelfAssignMemberPathParameters = {
@@ -9599,11 +9585,11 @@ export type ListEventHeroTimersPathParameters = {
     eventId: string,
  }
 export type ListEventHeroTimersParams = {
-/**
- * @minLength 1
- * @maxLength 64
- */
-world: string;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world: string;
 };
 
 export type EventsRankingControllerGetEventHeroStatsPathParameters = {
@@ -9615,26 +9601,24 @@ export type ListEventKillHistoryPathParameters = {
     eventId: string,
  }
 export type ListEventKillHistoryParams = {
-/**
- * @minimum 1
- * @maximum 100
- */
-limit?: number;
-/**
- * Opaque continuation token returned by this endpoint. Keep the Organization, event and filters unchanged.
- * @minLength 1
- * @maxLength 512
- */
-cursor?: string;
-/**
- * @minLength 1
- */
-heroId?: string;
-/**
- * @minimum 1
- * @maximum 2147483647
- */
-memberId?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /**
+   * Opaque continuation token returned by this endpoint. Keep the Organization, event and filters unchanged.
+   * @minLength 1
+   * @maxLength 512
+   */
+  cursor?: string;
+  /** @minLength 1 */
+  heroId?: string;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  memberId?: number;
 };
 
 export type EventsRankingControllerGetKillDetailPathParameters = {
@@ -9724,23 +9708,23 @@ export type KillsControllerGetGuildKillStatsPathParameters = {
  guildId: string,
  }
 export type KillsControllerGetGuildKillStatsParams = {
-npcTypes?: KillsControllerGetGuildKillStatsNpcTypesItem[];
-/**
- * @minimum 0
- * @maximum 500
- */
-npcLevelMin?: number;
-/**
- * @minimum 0
- * @maximum 500
- */
-npcLevelMax?: number;
-/**
- * @minLength 1
- * @maxLength 64
- */
-world?: string;
-period?: KillsControllerGetGuildKillStatsPeriod;
+  npcTypes?: KillsControllerGetGuildKillStatsNpcTypesItem[];
+  /**
+   * @minimum 0
+   * @maximum 500
+   */
+  npcLevelMin?: number;
+  /**
+   * @minimum 0
+   * @maximum 500
+   */
+  npcLevelMax?: number;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world?: string;
+  period?: KillsControllerGetGuildKillStatsPeriod;
 };
 
 export type KillsControllerGetGuildKillStatsNpcTypesItem = typeof KillsControllerGetGuildKillStatsNpcTypesItem[keyof typeof KillsControllerGetGuildKillStatsNpcTypesItem];
@@ -9774,19 +9758,19 @@ export const KillsControllerGetGuildKillStatsPeriod = {
 } as const;
 
 export type KillsControllerGetUserKillStatsParams = {
-npcTypes?: KillsControllerGetUserKillStatsNpcTypesItem[];
-npcType?: NpcType;
-/**
- * @minLength 1
- * @maxLength 64
- */
-world?: string;
-/**
- * @minimum 1
- * @maximum 100
- */
-topNpcsLimit?: number;
-period?: KillsControllerGetUserKillStatsPeriod;
+  npcTypes?: KillsControllerGetUserKillStatsNpcTypesItem[];
+  npcType?: NpcType;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world?: string;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  topNpcsLimit?: number;
+  period?: KillsControllerGetUserKillStatsPeriod;
 };
 
 export type KillsControllerGetUserKillStatsNpcTypesItem = typeof KillsControllerGetUserKillStatsNpcTypesItem[keyof typeof KillsControllerGetUserKillStatsNpcTypesItem];
@@ -9820,18 +9804,18 @@ export const KillsControllerGetUserKillStatsPeriod = {
 } as const;
 
 export type KillsControllerGetUserKillAnalyticsParams = {
-days?: KillsControllerGetUserKillAnalyticsDays;
-/**
- * @minLength 1
- * @maxLength 64
- */
-world?: string;
-npcType?: NpcType;
-/**
- * @minLength 1
- * @maxLength 100
- */
-characterId?: string;
+  days?: KillsControllerGetUserKillAnalyticsDays;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world?: string;
+  npcType?: NpcType;
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
+  characterId?: string;
 };
 
 export type KillsControllerGetUserKillAnalyticsDays = typeof KillsControllerGetUserKillAnalyticsDays[keyof typeof KillsControllerGetUserKillAnalyticsDays];
@@ -9845,52 +9829,50 @@ export const KillsControllerGetUserKillAnalyticsDays = {
 } as const;
 
 export type KillsControllerGetUserKillActivityParams = {
-/**
- * @minLength 1
- * @maxLength 64
- */
-world?: string;
-/**
- * @minLength 1
- * @maxLength 100
- */
-characterId?: string;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world?: string;
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
+  characterId?: string;
 };
 
 export type KillsControllerGetUserNpcKillsParams = {
-npcTypes?: KillsControllerGetUserNpcKillsNpcTypesItem[];
-/**
- * @minLength 1
- * @maxLength 64
- */
-world?: string;
-/**
- * @maxLength 100
- */
-search?: string;
-/**
- * @minLength 1
- * @maxLength 512
- */
-cursor?: string;
-/**
- * @minimum 1
- * @maximum 100
- */
-limit?: number;
-sortOrder?: KillsControllerGetUserNpcKillsSortOrder;
-sortBy?: KillsControllerGetUserNpcKillsSortBy;
-/**
- * @minimum 0
- * @maximum 500
- */
-npcLevelMin?: number;
-/**
- * @minimum 0
- * @maximum 500
- */
-npcLevelMax?: number;
-period?: KillsControllerGetUserNpcKillsPeriod;
+  npcTypes?: KillsControllerGetUserNpcKillsNpcTypesItem[];
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world?: string;
+  /** @maxLength 100 */
+  search?: string;
+  /**
+   * @minLength 1
+   * @maxLength 512
+   */
+  cursor?: string;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  sortOrder?: KillsControllerGetUserNpcKillsSortOrder;
+  sortBy?: KillsControllerGetUserNpcKillsSortBy;
+  /**
+   * @minimum 0
+   * @maximum 500
+   */
+  npcLevelMin?: number;
+  /**
+   * @minimum 0
+   * @maximum 500
+   */
+  npcLevelMax?: number;
+  period?: KillsControllerGetUserNpcKillsPeriod;
 };
 
 export type KillsControllerGetUserNpcKillsNpcTypesItem = typeof KillsControllerGetUserNpcKillsNpcTypesItem[keyof typeof KillsControllerGetUserNpcKillsNpcTypesItem];
@@ -9943,32 +9925,30 @@ export type KillsControllerGetGuildTopNpcsPathParameters = {
  guildId: string,
  }
 export type KillsControllerGetGuildTopNpcsParams = {
-/**
- * @minimum 1
- * @maximum 100
- */
-limit?: number;
-npcType?: NpcType;
-/**
- * @minLength 1
- * @maxLength 64
- */
-world?: string;
-/**
- * @maxLength 100
- */
-search?: string;
-/**
- * @minimum 0
- * @maximum 500
- */
-npcLevelMin?: number;
-/**
- * @minimum 0
- * @maximum 500
- */
-npcLevelMax?: number;
-period?: KillsControllerGetGuildTopNpcsPeriod;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  npcType?: NpcType;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world?: string;
+  /** @maxLength 100 */
+  search?: string;
+  /**
+   * @minimum 0
+   * @maximum 500
+   */
+  npcLevelMin?: number;
+  /**
+   * @minimum 0
+   * @maximum 500
+   */
+  npcLevelMax?: number;
+  period?: KillsControllerGetGuildTopNpcsPeriod;
 };
 
 export type KillsControllerGetGuildTopNpcsPeriod = typeof KillsControllerGetGuildTopNpcsPeriod[keyof typeof KillsControllerGetGuildTopNpcsPeriod];
@@ -9989,12 +9969,12 @@ export type KillsControllerGetGuildTopKillersByTypePathParameters = {
  guildId: string,
  }
 export type KillsControllerGetGuildTopKillersByTypeParams = {
-/**
- * @minimum 1
- * @maximum 100
- */
-limit?: number;
-period?: KillsControllerGetGuildTopKillersByTypePeriod;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  period?: KillsControllerGetGuildTopKillersByTypePeriod;
 };
 
 export type KillsControllerGetGuildTopKillersByTypePeriod = typeof KillsControllerGetGuildTopKillersByTypePeriod[keyof typeof KillsControllerGetGuildTopKillersByTypePeriod];
@@ -10016,17 +9996,17 @@ export type KillsControllerGetNpcKillersPathParameters = {
     npcId: string,
  }
 export type KillsControllerGetNpcKillersParams = {
-/**
- * @minimum 1
- * @maximum 100
- */
-limit?: number;
-/**
- * @minLength 1
- * @maxLength 64
- */
-world?: string;
-period?: KillsControllerGetNpcKillersPeriod;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world?: string;
+  period?: KillsControllerGetNpcKillersPeriod;
 };
 
 export type KillsControllerGetNpcKillersPeriod = typeof KillsControllerGetNpcKillersPeriod[keyof typeof KillsControllerGetNpcKillersPeriod];
@@ -10048,37 +10028,35 @@ export type KillsControllerGetMemberKillsPathParameters = {
     memberId: string,
  }
 export type KillsControllerGetMemberKillsParams = {
-/**
- * @minimum 0
- * @maximum 500
- */
-npcLevelMin?: number;
-/**
- * @minimum 0
- * @maximum 500
- */
-npcLevelMax?: number;
-/**
- * @minLength 1
- * @maxLength 64
- */
-world?: string;
-npcTypes?: KillsControllerGetMemberKillsNpcTypesItem[];
-/**
- * @maxLength 100
- */
-search?: string;
-/**
- * @minimum 1
- * @maximum 100
- */
-limit?: number;
-/**
- * @minLength 1
- * @maxLength 512
- */
-cursor?: string;
-period?: KillsControllerGetMemberKillsPeriod;
+  /**
+   * @minimum 0
+   * @maximum 500
+   */
+  npcLevelMin?: number;
+  /**
+   * @minimum 0
+   * @maximum 500
+   */
+  npcLevelMax?: number;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world?: string;
+  npcTypes?: KillsControllerGetMemberKillsNpcTypesItem[];
+  /** @maxLength 100 */
+  search?: string;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /**
+   * @minLength 1
+   * @maxLength 512
+   */
+  cursor?: string;
+  period?: KillsControllerGetMemberKillsPeriod;
 };
 
 export type KillsControllerGetMemberKillsNpcTypesItem = typeof KillsControllerGetMemberKillsNpcTypesItem[keyof typeof KillsControllerGetMemberKillsNpcTypesItem];
@@ -10152,6 +10130,32 @@ export type DocsControllerPurgeDocumentPathParameters = {
  guildId: string,
     docId: string,
  }
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export const getUsersControllerGetUserFeedUrl = () => {
 
 
@@ -10213,26 +10217,10 @@ export const getUsersControllerUpdateUserPreferencesUrl = () => {
  */
 export const usersControllerUpdateUserPreferences = async (updateUserPreferencesDto: UpdateUserPreferencesDto, options?: Parameters<typeof mainFetch>[1]): Promise<UserPreferencesResponseDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<UserPreferencesResponseDtoOutput>(getUsersControllerUpdateUserPreferencesUrl(),
+  return mainFetch<UserPreferencesResponseDtoOutput>(getUsersControllerUpdateUserPreferencesUrl(),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateUserPreferencesDto)
+    ...jsonRequestOptions('PATCH', updateUserPreferencesDto, options?.headers)
   }
 );}
 
@@ -10537,26 +10525,10 @@ export const getGuildsControllerUpdateGuildConfigUrl = ({ guildId }: GuildsContr
 export const guildsControllerUpdateGuildConfig = async ({ guildId }: GuildsControllerUpdateGuildConfigPathParameters,
     updateGuildConfigDto: UpdateGuildConfigDto, options?: Parameters<typeof mainFetch>[1]): Promise<GuildResponseDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<GuildResponseDtoOutput>(getGuildsControllerUpdateGuildConfigUrl({ guildId }),
+  return mainFetch<GuildResponseDtoOutput>(getGuildsControllerUpdateGuildConfigUrl({ guildId }),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateGuildConfigDto)
+    ...jsonRequestOptions('PATCH', updateGuildConfigDto, options?.headers)
   }
 );}
 
@@ -10651,26 +10623,10 @@ export const getGuildsControllerUpdateGuildAnnouncementUrl = ({ guildId }: Guild
 export const guildsControllerUpdateGuildAnnouncement = async ({ guildId }: GuildsControllerUpdateGuildAnnouncementPathParameters,
     updateOrganizationAnnouncementDto: UpdateOrganizationAnnouncementDto, options?: Parameters<typeof mainFetch>[1]): Promise<OrganizationAnnouncementResponseDto | null> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<OrganizationAnnouncementResponseDto | null>(getGuildsControllerUpdateGuildAnnouncementUrl({ guildId }),
+  return mainFetch<OrganizationAnnouncementResponseDto | null>(getGuildsControllerUpdateGuildAnnouncementUrl({ guildId }),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateOrganizationAnnouncementDto)
+    ...jsonRequestOptions('PUT', updateOrganizationAnnouncementDto, options?.headers)
   }
 );}
 
@@ -10714,26 +10670,10 @@ export const getRolesControllerUpdateGuildRoleUrl = ({ guildId, roleId }: RolesC
 export const rolesControllerUpdateGuildRole = async ({ guildId, roleId }: RolesControllerUpdateGuildRolePathParameters,
     updateRolePermissionsDto: UpdateRolePermissionsDto, options?: Parameters<typeof mainFetch>[1]): Promise<RoleResponseDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<RoleResponseDtoOutput>(getRolesControllerUpdateGuildRoleUrl({ guildId, roleId }),
+  return mainFetch<RoleResponseDtoOutput>(getRolesControllerUpdateGuildRoleUrl({ guildId, roleId }),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateRolePermissionsDto)
+    ...jsonRequestOptions('PATCH', updateRolePermissionsDto, options?.headers)
   }
 );}
 
@@ -10891,26 +10831,10 @@ export const getTimersControllerCreateAutoTimerUrl = () => {
  */
 export const timersControllerCreateAutoTimer = async (createTimerFromGameClientDto: CreateTimerFromGameClientDto, options?: Parameters<typeof mainFetch>[1]): Promise<CreateAutoTimerResponseDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<CreateAutoTimerResponseDtoOutput>(getTimersControllerCreateAutoTimerUrl(),
+  return mainFetch<CreateAutoTimerResponseDtoOutput>(getTimersControllerCreateAutoTimerUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createTimerFromGameClientDto)
+    ...jsonRequestOptions('POST', createTimerFromGameClientDto, options?.headers)
   }
 );}
 
@@ -10930,26 +10854,10 @@ export const getTimersControllerResetTimerUrl = ({ guildId, timerIdentifier }: T
 export const timersControllerResetTimer = async ({ guildId, timerIdentifier }: TimersControllerResetTimerPathParameters,
     resetTimerDto: ResetTimerDto, options?: Parameters<typeof mainFetch>[1]): Promise<TimerResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<TimerResponseDto>(getTimersControllerResetTimerUrl({ guildId, timerIdentifier }),
+  return mainFetch<TimerResponseDto>(getTimersControllerResetTimerUrl({ guildId, timerIdentifier }),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(resetTimerDto)
+    ...jsonRequestOptions('PATCH', resetTimerDto, options?.headers)
   }
 );}
 
@@ -11060,26 +10968,10 @@ export const getTimersControllerCreateManualTimerUrl = ({ guildId }: TimersContr
 export const timersControllerCreateManualTimer = async ({ guildId }: TimersControllerCreateManualTimerPathParameters,
     createManualTimerDto: CreateManualTimerDto, options?: Parameters<typeof mainFetch>[1]): Promise<TimerResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<TimerResponseDto>(getTimersControllerCreateManualTimerUrl({ guildId }),
+  return mainFetch<TimerResponseDto>(getTimersControllerCreateManualTimerUrl({ guildId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createManualTimerDto)
+    ...jsonRequestOptions('POST', createManualTimerDto, options?.headers)
   }
 );}
 
@@ -11123,26 +11015,10 @@ export const getUserLootlogConfigControllerCreateOrUpdateLootlogCharacterConfigU
 export const userLootlogConfigControllerCreateOrUpdateLootlogCharacterConfig = async ({ accountId }: UserLootlogConfigControllerCreateOrUpdateLootlogCharacterConfigPathParameters,
     createOrUpdateLootlogCharacterConfigDto: CreateOrUpdateLootlogCharacterConfigDto, options?: Parameters<typeof mainFetch>[1]): Promise<UserLootlogConfigResponseDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<UserLootlogConfigResponseDtoOutput>(getUserLootlogConfigControllerCreateOrUpdateLootlogCharacterConfigUrl({ accountId }),
+  return mainFetch<UserLootlogConfigResponseDtoOutput>(getUserLootlogConfigControllerCreateOrUpdateLootlogCharacterConfigUrl({ accountId }),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createOrUpdateLootlogCharacterConfigDto)
+    ...jsonRequestOptions('PUT', createOrUpdateLootlogCharacterConfigDto, options?.headers)
   }
 );}
 
@@ -11162,26 +11038,10 @@ export const getUserLootlogConfigControllerGetPlayersCatchingGuildsUrl = () => {
  */
 export const userLootlogConfigControllerGetPlayersCatchingGuilds = async (userLootlogPlayersCatchingGuildsRequestDto: UserLootlogPlayersCatchingGuildsRequestDto, options?: Parameters<typeof mainFetch>[1]): Promise<UserLootlogPlayersCatchingGuildsResponseDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<UserLootlogPlayersCatchingGuildsResponseDtoOutput>(getUserLootlogConfigControllerGetPlayersCatchingGuildsUrl(),
+  return mainFetch<UserLootlogPlayersCatchingGuildsResponseDtoOutput>(getUserLootlogConfigControllerGetPlayersCatchingGuildsUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(userLootlogPlayersCatchingGuildsRequestDto)
+    ...jsonRequestOptions('POST', userLootlogPlayersCatchingGuildsRequestDto, options?.headers)
   }
 );}
 
@@ -11366,26 +11226,10 @@ export const getLootsControllerCreateLootUrl = () => {
  */
 export const lootsControllerCreateLoot = async (createLootDto: CreateLootDto, options?: Parameters<typeof mainFetch>[1]): Promise<CreateLootResponseDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<CreateLootResponseDtoOutput>(getLootsControllerCreateLootUrl(),
+  return mainFetch<CreateLootResponseDtoOutput>(getLootsControllerCreateLootUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createLootDto)
+    ...jsonRequestOptions('POST', createLootDto, options?.headers)
   }
 );}
 
@@ -11429,26 +11273,10 @@ export const getLootsControllerCreateCommentUrl = ({ guildId, lootId }: LootsCon
 export const lootsControllerCreateComment = async ({ guildId, lootId }: LootsControllerCreateCommentPathParameters,
     createCommentDto: CreateCommentDto, options?: Parameters<typeof mainFetch>[1]): Promise<LootCommentResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<LootCommentResponseDto>(getLootsControllerCreateCommentUrl({ guildId, lootId }),
+  return mainFetch<LootCommentResponseDto>(getLootsControllerCreateCommentUrl({ guildId, lootId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createCommentDto)
+    ...jsonRequestOptions('POST', createCommentDto, options?.headers)
   }
 );}
 
@@ -11468,26 +11296,10 @@ export const getLootsControllerUpdateLootUrl = ({ id }: LootsControllerUpdateLoo
 export const lootsControllerUpdateLoot = async ({ id }: LootsControllerUpdateLootPathParameters,
     updateLootDto: UpdateLootDto, options?: Parameters<typeof mainFetch>[1]): Promise<LootShareResponseDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<LootShareResponseDtoOutput>(getLootsControllerUpdateLootUrl({ id }),
+  return mainFetch<LootShareResponseDtoOutput>(getLootsControllerUpdateLootUrl({ id }),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateLootDto)
+    ...jsonRequestOptions('PATCH', updateLootDto, options?.headers)
   }
 );}
 
@@ -11532,26 +11344,10 @@ export const getLootlogConfigControllerUpdateNpcUrl = ({ guildId, npcId }: Lootl
 export const lootlogConfigControllerUpdateNpc = async ({ guildId, npcId }: LootlogConfigControllerUpdateNpcPathParameters,
     updateLootlogConfigNpcDto: UpdateLootlogConfigNpcDto, options?: Parameters<typeof mainFetch>[1]): Promise<LootlogConfigNpcResponseDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<LootlogConfigNpcResponseDtoOutput>(getLootlogConfigControllerUpdateNpcUrl({ guildId, npcId }),
+  return mainFetch<LootlogConfigNpcResponseDtoOutput>(getLootlogConfigControllerUpdateNpcUrl({ guildId, npcId }),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateLootlogConfigNpcDto)
+    ...jsonRequestOptions('PUT', updateLootlogConfigNpcDto, options?.headers)
   }
 );}
 
@@ -11595,26 +11391,10 @@ export const getChatControllerSendChatMessageUrl = ({ guildId }: ChatControllerS
 export const chatControllerSendChatMessage = async ({ guildId }: ChatControllerSendChatMessagePathParameters,
     sendMessageDto: SendMessageDto, options?: Parameters<typeof mainFetch>[1]): Promise<ChatMessageResponseDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<ChatMessageResponseDtoOutput>(getChatControllerSendChatMessageUrl({ guildId }),
+  return mainFetch<ChatMessageResponseDtoOutput>(getChatControllerSendChatMessageUrl({ guildId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(sendMessageDto)
+    ...jsonRequestOptions('POST', sendMessageDto, options?.headers)
   }
 );}
 
@@ -11739,26 +11519,10 @@ export const getCreateReservationUrl = ({ guildId, spotId }: CreateReservationPa
 export const createReservation = async ({ guildId, spotId }: CreateReservationPathParameters,
     createReservationDto: CreateReservationDto, options?: Parameters<typeof mainFetch>[1]): Promise<ReservationResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<ReservationResponseDto>(getCreateReservationUrl({ guildId, spotId }),
+  return mainFetch<ReservationResponseDto>(getCreateReservationUrl({ guildId, spotId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createReservationDto)
+    ...jsonRequestOptions('POST', createReservationDto, options?.headers)
   }
 );}
 
@@ -11905,26 +11669,10 @@ export const getUpdateMyReservationUrl = ({ reservationId }: UpdateMyReservation
 export const updateMyReservation = async ({ reservationId }: UpdateMyReservationPathParameters,
     updateReservationDto: UpdateReservationDto, options?: Parameters<typeof mainFetch>[1]): Promise<ReservationResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<ReservationResponseDto>(getUpdateMyReservationUrl({ reservationId }),
+  return mainFetch<ReservationResponseDto>(getUpdateMyReservationUrl({ reservationId }),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateReservationDto)
+    ...jsonRequestOptions('PATCH', updateReservationDto, options?.headers)
   }
 );}
 
@@ -12064,26 +11812,10 @@ export const getAcceptReservationShareInvitationUrl = ({ token }: AcceptReservat
 export const acceptReservationShareInvitation = async ({ token }: AcceptReservationShareInvitationPathParameters,
     acceptReservationShareInvitationDto: AcceptReservationShareInvitationDto, options?: Parameters<typeof mainFetch>[1]): Promise<AcceptReservationShareInvitationResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<AcceptReservationShareInvitationResponseDto>(getAcceptReservationShareInvitationUrl({ token }),
+  return mainFetch<AcceptReservationShareInvitationResponseDto>(getAcceptReservationShareInvitationUrl({ token }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(acceptReservationShareInvitationDto)
+    ...jsonRequestOptions('POST', acceptReservationShareInvitationDto, options?.headers)
   }
 );}
 
@@ -12127,26 +11859,10 @@ export const getNotificationsGuildControllerCreateGuildTargetUrl = ({ guildId }:
 export const notificationsGuildControllerCreateGuildTarget = async ({ guildId }: NotificationsGuildControllerCreateGuildTargetPathParameters,
     createNotificationTargetDto: CreateNotificationTargetDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationTargetResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<NotificationTargetResponseDto>(getNotificationsGuildControllerCreateGuildTargetUrl({ guildId }),
+  return mainFetch<NotificationTargetResponseDto>(getNotificationsGuildControllerCreateGuildTargetUrl({ guildId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createNotificationTargetDto)
+    ...jsonRequestOptions('POST', createNotificationTargetDto, options?.headers)
   }
 );}
 
@@ -12215,26 +11931,10 @@ export const getNotificationsGuildControllerUpdateGuildTargetUrl = ({ guildId, t
 export const notificationsGuildControllerUpdateGuildTarget = async ({ guildId, targetId }: NotificationsGuildControllerUpdateGuildTargetPathParameters,
     updateNotificationTargetDto: UpdateNotificationTargetDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationTargetResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<NotificationTargetResponseDto>(getNotificationsGuildControllerUpdateGuildTargetUrl({ guildId, targetId }),
+  return mainFetch<NotificationTargetResponseDto>(getNotificationsGuildControllerUpdateGuildTargetUrl({ guildId, targetId }),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateNotificationTargetDto)
+    ...jsonRequestOptions('PATCH', updateNotificationTargetDto, options?.headers)
   }
 );}
 
@@ -12278,26 +11978,10 @@ export const getNotificationsGuildControllerCreateGuildRuleUrl = ({ guildId }: N
 export const notificationsGuildControllerCreateGuildRule = async ({ guildId }: NotificationsGuildControllerCreateGuildRulePathParameters,
     createNotificationRuleDto: CreateNotificationRuleDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationRuleResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<NotificationRuleResponseDto>(getNotificationsGuildControllerCreateGuildRuleUrl({ guildId }),
+  return mainFetch<NotificationRuleResponseDto>(getNotificationsGuildControllerCreateGuildRuleUrl({ guildId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createNotificationRuleDto)
+    ...jsonRequestOptions('POST', createNotificationRuleDto, options?.headers)
   }
 );}
 
@@ -12341,26 +12025,10 @@ export const getNotificationsGuildControllerUpdateGuildRuleUrl = ({ guildId, rul
 export const notificationsGuildControllerUpdateGuildRule = async ({ guildId, ruleId }: NotificationsGuildControllerUpdateGuildRulePathParameters,
     updateNotificationRuleDto: UpdateNotificationRuleDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationRuleResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<NotificationRuleResponseDto>(getNotificationsGuildControllerUpdateGuildRuleUrl({ guildId, ruleId }),
+  return mainFetch<NotificationRuleResponseDto>(getNotificationsGuildControllerUpdateGuildRuleUrl({ guildId, ruleId }),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateNotificationRuleDto)
+    ...jsonRequestOptions('PATCH', updateNotificationRuleDto, options?.headers)
   }
 );}
 
@@ -12502,26 +12170,10 @@ export const getNotificationsUserControllerCreateUserTargetUrl = () => {
  */
 export const notificationsUserControllerCreateUserTarget = async (createNotificationTargetDto: CreateNotificationTargetDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationTargetResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<NotificationTargetResponseDto>(getNotificationsUserControllerCreateUserTargetUrl(),
+  return mainFetch<NotificationTargetResponseDto>(getNotificationsUserControllerCreateUserTargetUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createNotificationTargetDto)
+    ...jsonRequestOptions('POST', createNotificationTargetDto, options?.headers)
   }
 );}
 
@@ -12565,26 +12217,10 @@ export const getNotificationsUserControllerUpdateUserTargetUrl = ({ targetId }: 
 export const notificationsUserControllerUpdateUserTarget = async ({ targetId }: NotificationsUserControllerUpdateUserTargetPathParameters,
     updateNotificationTargetDto: UpdateNotificationTargetDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationTargetResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<NotificationTargetResponseDto>(getNotificationsUserControllerUpdateUserTargetUrl({ targetId }),
+  return mainFetch<NotificationTargetResponseDto>(getNotificationsUserControllerUpdateUserTargetUrl({ targetId }),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateNotificationTargetDto)
+    ...jsonRequestOptions('PATCH', updateNotificationTargetDto, options?.headers)
   }
 );}
 
@@ -12651,26 +12287,10 @@ export const getNotificationsUserControllerCreateUserRuleUrl = () => {
  */
 export const notificationsUserControllerCreateUserRule = async (createNotificationRuleDto: CreateNotificationRuleDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationRuleResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<NotificationRuleResponseDto>(getNotificationsUserControllerCreateUserRuleUrl(),
+  return mainFetch<NotificationRuleResponseDto>(getNotificationsUserControllerCreateUserRuleUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createNotificationRuleDto)
+    ...jsonRequestOptions('POST', createNotificationRuleDto, options?.headers)
   }
 );}
 
@@ -12714,26 +12334,10 @@ export const getNotificationsUserControllerUpdateUserRuleUrl = ({ ruleId }: Noti
 export const notificationsUserControllerUpdateUserRule = async ({ ruleId }: NotificationsUserControllerUpdateUserRulePathParameters,
     updateNotificationRuleDto: UpdateNotificationRuleDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationRuleResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<NotificationRuleResponseDto>(getNotificationsUserControllerUpdateUserRuleUrl({ ruleId }),
+  return mainFetch<NotificationRuleResponseDto>(getNotificationsUserControllerUpdateUserRuleUrl({ ruleId }),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateNotificationRuleDto)
+    ...jsonRequestOptions('PATCH', updateNotificationRuleDto, options?.headers)
   }
 );}
 
@@ -12801,26 +12405,10 @@ export const getNotificationsUserControllerCreateWatchedItemUrl = () => {
  */
 export const notificationsUserControllerCreateWatchedItem = async (createWatchedItemDto: CreateWatchedItemDto, options?: Parameters<typeof mainFetch>[1]): Promise<WatchedItemResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<WatchedItemResponseDto>(getNotificationsUserControllerCreateWatchedItemUrl(),
+  return mainFetch<WatchedItemResponseDto>(getNotificationsUserControllerCreateWatchedItemUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createWatchedItemDto)
+    ...jsonRequestOptions('POST', createWatchedItemDto, options?.headers)
   }
 );}
 
@@ -12840,26 +12428,10 @@ export const getNotificationsUserControllerQuickAddWatchedItemUrl = () => {
  */
 export const notificationsUserControllerQuickAddWatchedItem = async (createWatchedItemQuickAddDto: CreateWatchedItemQuickAddDto, options?: Parameters<typeof mainFetch>[1]): Promise<WatchedItemResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<WatchedItemResponseDto>(getNotificationsUserControllerQuickAddWatchedItemUrl(),
+  return mainFetch<WatchedItemResponseDto>(getNotificationsUserControllerQuickAddWatchedItemUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createWatchedItemQuickAddDto)
+    ...jsonRequestOptions('POST', createWatchedItemQuickAddDto, options?.headers)
   }
 );}
 
@@ -12902,26 +12474,10 @@ export const getMessagingControllerSendNotificationUrl = () => {
  */
 export const messagingControllerSendNotification = async (createNotificationDto: CreateNotificationDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationResponseDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<NotificationResponseDtoOutput>(getMessagingControllerSendNotificationUrl(),
+  return mainFetch<NotificationResponseDtoOutput>(getMessagingControllerSendNotificationUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createNotificationDto)
+    ...jsonRequestOptions('POST', createNotificationDto, options?.headers)
   }
 );}
 
@@ -12942,26 +12498,10 @@ export const getMessagingControllerVolunteerUrl = ({ notificationId }: Messaging
 export const messagingControllerVolunteer = async ({ notificationId }: MessagingControllerVolunteerPathParameters,
     createVolunteerDto: CreateVolunteerDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<void>(getMessagingControllerVolunteerUrl({ notificationId }),
+  return mainFetch<void>(getMessagingControllerVolunteerUrl({ notificationId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createVolunteerDto)
+    ...jsonRequestOptions('POST', createVolunteerDto, options?.headers)
   }
 );}
 
@@ -13001,26 +12541,10 @@ export const getPartyReadyRoomControllerCreateUrl = () => {
  */
 export const partyReadyRoomControllerCreate = async (createPartyGatheringDto: CreatePartyGatheringDto, options?: Parameters<typeof mainFetch>[1]): Promise<PartyReadyRoomProjectionDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<PartyReadyRoomProjectionDtoOutput>(getPartyReadyRoomControllerCreateUrl(),
+  return mainFetch<PartyReadyRoomProjectionDtoOutput>(getPartyReadyRoomControllerCreateUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createPartyGatheringDto)
+    ...jsonRequestOptions('POST', createPartyGatheringDto, options?.headers)
   }
 );}
 
@@ -13058,26 +12582,10 @@ export const getPartyReadyRoomControllerApplyUrl = ({ notificationId }: PartyRea
 export const partyReadyRoomControllerApply = async ({ notificationId }: PartyReadyRoomControllerApplyPathParameters,
     partyReadyRoomApplicationDto: PartyReadyRoomApplicationDto, options?: Parameters<typeof mainFetch>[1]): Promise<PartyReadyRoomProjectionDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<PartyReadyRoomProjectionDtoOutput>(getPartyReadyRoomControllerApplyUrl({ notificationId }),
+  return mainFetch<PartyReadyRoomProjectionDtoOutput>(getPartyReadyRoomControllerApplyUrl({ notificationId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(partyReadyRoomApplicationDto)
+    ...jsonRequestOptions('POST', partyReadyRoomApplicationDto, options?.headers)
   }
 );}
 
@@ -13094,26 +12602,10 @@ export const getPartyReadyRoomControllerWithdrawUrl = ({ notificationId }: Party
 export const partyReadyRoomControllerWithdraw = async ({ notificationId }: PartyReadyRoomControllerWithdrawPathParameters,
     partyReadyRoomParticipantIdentityDto: PartyReadyRoomParticipantIdentityDto, options?: Parameters<typeof mainFetch>[1]): Promise<PartyReadyRoomClientUpdateDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<PartyReadyRoomClientUpdateDtoOutput>(getPartyReadyRoomControllerWithdrawUrl({ notificationId }),
+  return mainFetch<PartyReadyRoomClientUpdateDtoOutput>(getPartyReadyRoomControllerWithdrawUrl({ notificationId }),
   {
     ...options,
-    method: 'DELETE',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(partyReadyRoomParticipantIdentityDto)
+    ...jsonRequestOptions('DELETE', partyReadyRoomParticipantIdentityDto, options?.headers)
   }
 );}
 
@@ -13130,26 +12622,10 @@ export const getPartyReadyRoomControllerRemoveUrl = ({ notificationId }: PartyRe
 export const partyReadyRoomControllerRemove = async ({ notificationId }: PartyReadyRoomControllerRemovePathParameters,
     partyReadyRoomParticipantActionDto: PartyReadyRoomParticipantActionDto, options?: Parameters<typeof mainFetch>[1]): Promise<PartyReadyRoomClientUpdateDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<PartyReadyRoomClientUpdateDtoOutput>(getPartyReadyRoomControllerRemoveUrl({ notificationId }),
+  return mainFetch<PartyReadyRoomClientUpdateDtoOutput>(getPartyReadyRoomControllerRemoveUrl({ notificationId }),
   {
     ...options,
-    method: 'DELETE',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(partyReadyRoomParticipantActionDto)
+    ...jsonRequestOptions('DELETE', partyReadyRoomParticipantActionDto, options?.headers)
   }
 );}
 
@@ -13166,26 +12642,10 @@ export const getPartyReadyRoomControllerResolveInvitationTargetsUrl = ({ notific
 export const partyReadyRoomControllerResolveInvitationTargets = async ({ notificationId }: PartyReadyRoomControllerResolveInvitationTargetsPathParameters,
     partyReadyRoomResolveInvitationTargetsDto: PartyReadyRoomResolveInvitationTargetsDto, options?: Parameters<typeof mainFetch>[1]): Promise<PartyReadyRoomInvitationTargetsDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<PartyReadyRoomInvitationTargetsDtoOutput>(getPartyReadyRoomControllerResolveInvitationTargetsUrl({ notificationId }),
+  return mainFetch<PartyReadyRoomInvitationTargetsDtoOutput>(getPartyReadyRoomControllerResolveInvitationTargetsUrl({ notificationId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(partyReadyRoomResolveInvitationTargetsDto)
+    ...jsonRequestOptions('POST', partyReadyRoomResolveInvitationTargetsDto, options?.headers)
   }
 );}
 
@@ -13202,26 +12662,10 @@ export const getPartyReadyRoomControllerObservePartyUrl = ({ notificationId }: P
 export const partyReadyRoomControllerObserveParty = async ({ notificationId }: PartyReadyRoomControllerObservePartyPathParameters,
     partyReadyRoomObservationDto: PartyReadyRoomObservationDto, options?: Parameters<typeof mainFetch>[1]): Promise<PartyReadyRoomProjectionDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<PartyReadyRoomProjectionDtoOutput>(getPartyReadyRoomControllerObservePartyUrl({ notificationId }),
+  return mainFetch<PartyReadyRoomProjectionDtoOutput>(getPartyReadyRoomControllerObservePartyUrl({ notificationId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(partyReadyRoomObservationDto)
+    ...jsonRequestOptions('POST', partyReadyRoomObservationDto, options?.headers)
   }
 );}
 
@@ -13238,26 +12682,10 @@ export const getPartyReadyRoomControllerCancelUrl = ({ notificationId }: PartyRe
 export const partyReadyRoomControllerCancel = async ({ notificationId }: PartyReadyRoomControllerCancelPathParameters,
     partyReadyRoomExpectedRevisionDto: PartyReadyRoomExpectedRevisionDto, options?: Parameters<typeof mainFetch>[1]): Promise<PartyReadyRoomClientUpdateDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<PartyReadyRoomClientUpdateDtoOutput>(getPartyReadyRoomControllerCancelUrl({ notificationId }),
+  return mainFetch<PartyReadyRoomClientUpdateDtoOutput>(getPartyReadyRoomControllerCancelUrl({ notificationId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(partyReadyRoomExpectedRevisionDto)
+    ...jsonRequestOptions('POST', partyReadyRoomExpectedRevisionDto, options?.headers)
   }
 );}
 
@@ -13310,26 +12738,10 @@ export const getCreateEventUrl = ({ guildId }: CreateEventPathParameters,) => {
 export const createEvent = async ({ guildId }: CreateEventPathParameters,
     createEventDto: CreateEventDto, options?: Parameters<typeof mainFetch>[1]): Promise<EventMutationResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<EventMutationResponseDto>(getCreateEventUrl({ guildId }),
+  return mainFetch<EventMutationResponseDto>(getCreateEventUrl({ guildId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createEventDto)
+    ...jsonRequestOptions('POST', createEventDto, options?.headers)
   }
 );}
 
@@ -13398,26 +12810,10 @@ export const getUpdateEventUrl = ({ guildId, eventId }: UpdateEventPathParameter
 export const updateEvent = async ({ guildId, eventId }: UpdateEventPathParameters,
     updateEventDto: UpdateEventDto, options?: Parameters<typeof mainFetch>[1]): Promise<EventMutationResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<EventMutationResponseDto>(getUpdateEventUrl({ guildId, eventId }),
+  return mainFetch<EventMutationResponseDto>(getUpdateEventUrl({ guildId, eventId }),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateEventDto)
+    ...jsonRequestOptions('PATCH', updateEventDto, options?.headers)
   }
 );}
 
@@ -13512,26 +12908,10 @@ export const getEventsAssignmentControllerAssignMemberUrl = ({ guildId, eventId,
 export const eventsAssignmentControllerAssignMember = async ({ guildId, eventId, mapId }: EventsAssignmentControllerAssignMemberPathParameters,
     assignMemberDto: AssignMemberDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<void>(getEventsAssignmentControllerAssignMemberUrl({ guildId, eventId, mapId }),
+  return mainFetch<void>(getEventsAssignmentControllerAssignMemberUrl({ guildId, eventId, mapId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(assignMemberDto)
+    ...jsonRequestOptions('POST', assignMemberDto, options?.headers)
   }
 );}
 
@@ -13634,26 +13014,10 @@ export const getEventsAssignmentControllerAddHeroUrl = ({ guildId, eventId }: Ev
 export const eventsAssignmentControllerAddHero = async ({ guildId, eventId }: EventsAssignmentControllerAddHeroPathParameters,
     createHeroDto: CreateHeroDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<void>(getEventsAssignmentControllerAddHeroUrl({ guildId, eventId }),
+  return mainFetch<void>(getEventsAssignmentControllerAddHeroUrl({ guildId, eventId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createHeroDto)
+    ...jsonRequestOptions('POST', createHeroDto, options?.headers)
   }
 );}
 
@@ -13699,26 +13063,10 @@ export const getEventsAssignmentControllerUpdateHeroUrl = ({ guildId, eventId, h
 export const eventsAssignmentControllerUpdateHero = async ({ guildId, eventId, heroId }: EventsAssignmentControllerUpdateHeroPathParameters,
     updateHeroDto: UpdateHeroDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<void>(getEventsAssignmentControllerUpdateHeroUrl({ guildId, eventId, heroId }),
+  return mainFetch<void>(getEventsAssignmentControllerUpdateHeroUrl({ guildId, eventId, heroId }),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateHeroDto)
+    ...jsonRequestOptions('PATCH', updateHeroDto, options?.headers)
   }
 );}
 
@@ -13738,26 +13086,10 @@ export const getEventsAssignmentControllerAddMapUrl = ({ guildId, eventId, heroI
 export const eventsAssignmentControllerAddMap = async ({ guildId, eventId, heroId }: EventsAssignmentControllerAddMapPathParameters,
     createMapDto: CreateMapDto, options?: Parameters<typeof mainFetch>[1]): Promise<EventMapResponseDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<EventMapResponseDtoOutput>(getEventsAssignmentControllerAddMapUrl({ guildId, eventId, heroId }),
+  return mainFetch<EventMapResponseDtoOutput>(getEventsAssignmentControllerAddMapUrl({ guildId, eventId, heroId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createMapDto)
+    ...jsonRequestOptions('POST', createMapDto, options?.headers)
   }
 );}
 
@@ -13827,26 +13159,10 @@ export const getEventsAssignmentControllerCreateLocationUrl = ({ guildId, eventI
 export const eventsAssignmentControllerCreateLocation = async ({ guildId, eventId, heroId }: EventsAssignmentControllerCreateLocationPathParameters,
     createLocationDto: CreateLocationDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<void>(getEventsAssignmentControllerCreateLocationUrl({ guildId, eventId, heroId }),
+  return mainFetch<void>(getEventsAssignmentControllerCreateLocationUrl({ guildId, eventId, heroId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createLocationDto)
+    ...jsonRequestOptions('POST', createLocationDto, options?.headers)
   }
 );}
 
@@ -13891,26 +13207,10 @@ export const getEventsAssignmentControllerUpdateLocationUrl = ({ guildId, eventI
 export const eventsAssignmentControllerUpdateLocation = async ({ guildId, eventId, heroId, locationId }: EventsAssignmentControllerUpdateLocationPathParameters,
     updateLocationDto: UpdateLocationDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<void>(getEventsAssignmentControllerUpdateLocationUrl({ guildId, eventId, heroId, locationId }),
+  return mainFetch<void>(getEventsAssignmentControllerUpdateLocationUrl({ guildId, eventId, heroId, locationId }),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateLocationDto)
+    ...jsonRequestOptions('PATCH', updateLocationDto, options?.headers)
   }
 );}
 
@@ -13930,26 +13230,10 @@ export const getEventsAssignmentControllerReorderLocationsUrl = ({ guildId, even
 export const eventsAssignmentControllerReorderLocations = async ({ guildId, eventId, heroId }: EventsAssignmentControllerReorderLocationsPathParameters,
     reorderLocationsDto: ReorderLocationsDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<void>(getEventsAssignmentControllerReorderLocationsUrl({ guildId, eventId, heroId }),
+  return mainFetch<void>(getEventsAssignmentControllerReorderLocationsUrl({ guildId, eventId, heroId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(reorderLocationsDto)
+    ...jsonRequestOptions('POST', reorderLocationsDto, options?.headers)
   }
 );}
 
@@ -13970,26 +13254,10 @@ export const getEventsAssignmentControllerAssignMapToLocationUrl = ({ guildId, e
 export const eventsAssignmentControllerAssignMapToLocation = async ({ guildId, eventId, heroId, mapId }: EventsAssignmentControllerAssignMapToLocationPathParameters,
     assignMapLocationDto: AssignMapLocationDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<void>(getEventsAssignmentControllerAssignMapToLocationUrl({ guildId, eventId, heroId, mapId }),
+  return mainFetch<void>(getEventsAssignmentControllerAssignMapToLocationUrl({ guildId, eventId, heroId, mapId }),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(assignMapLocationDto)
+    ...jsonRequestOptions('PATCH', assignMapLocationDto, options?.headers)
   }
 );}
 
@@ -14034,26 +13302,10 @@ export const getAcknowledgeExpiredParticipationConfirmationsUrl = ({ guildId, ev
 export const acknowledgeExpiredParticipationConfirmations = async ({ guildId, eventId }: AcknowledgeExpiredParticipationConfirmationsPathParameters,
     acknowledgeExpiredParticipationConfirmationsDto: AcknowledgeExpiredParticipationConfirmationsDto, options?: Parameters<typeof mainFetch>[1]): Promise<AcknowledgeExpiredParticipationConfirmationsResponseDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<AcknowledgeExpiredParticipationConfirmationsResponseDtoOutput>(getAcknowledgeExpiredParticipationConfirmationsUrl({ guildId, eventId }),
+  return mainFetch<AcknowledgeExpiredParticipationConfirmationsResponseDtoOutput>(getAcknowledgeExpiredParticipationConfirmationsUrl({ guildId, eventId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(acknowledgeExpiredParticipationConfirmationsDto)
+    ...jsonRequestOptions('POST', acknowledgeExpiredParticipationConfirmationsDto, options?.headers)
   }
 );}
 
@@ -14123,26 +13375,10 @@ export const getUpdateRankingPointsUrl = ({ guildId, eventId, rankingId }: Updat
 export const updateRankingPoints = async ({ guildId, eventId, rankingId }: UpdateRankingPointsPathParameters,
     updateRankingPointsDto: UpdateRankingPointsDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<void>(getUpdateRankingPointsUrl({ guildId, eventId, rankingId }),
+  return mainFetch<void>(getUpdateRankingPointsUrl({ guildId, eventId, rankingId }),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateRankingPointsDto)
+    ...jsonRequestOptions('PATCH', updateRankingPointsDto, options?.headers)
   }
 );}
 
@@ -14279,26 +13515,10 @@ export const getEventsRankingControllerUpdateKillPointUrl = ({ guildId, eventId,
 export const eventsRankingControllerUpdateKillPoint = async ({ guildId, eventId, killId, killPointId }: EventsRankingControllerUpdateKillPointPathParameters,
     updateKillPointDto: UpdateKillPointDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<void>(getEventsRankingControllerUpdateKillPointUrl({ guildId, eventId, killId, killPointId }),
+  return mainFetch<void>(getEventsRankingControllerUpdateKillPointUrl({ guildId, eventId, killId, killPointId }),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateKillPointDto)
+    ...jsonRequestOptions('PATCH', updateKillPointDto, options?.headers)
   }
 );}
 
@@ -14493,26 +13713,10 @@ export const getEventsMonitoringControllerCloseRespawnWindowUrl = ({ guildId, ev
 export const eventsMonitoringControllerCloseRespawnWindow = async ({ guildId, eventId, heroId }: EventsMonitoringControllerCloseRespawnWindowPathParameters,
     closeRespawnWindowDto: CloseRespawnWindowDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<void>(getEventsMonitoringControllerCloseRespawnWindowUrl({ guildId, eventId, heroId }),
+  return mainFetch<void>(getEventsMonitoringControllerCloseRespawnWindowUrl({ guildId, eventId, heroId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(closeRespawnWindowDto)
+    ...jsonRequestOptions('POST', closeRespawnWindowDto, options?.headers)
   }
 );}
 
@@ -14533,26 +13737,10 @@ export const getEventsMonitoringControllerOpenRespawnWindowUrl = ({ guildId, eve
 export const eventsMonitoringControllerOpenRespawnWindow = async ({ guildId, eventId, heroId }: EventsMonitoringControllerOpenRespawnWindowPathParameters,
     openRespawnWindowDto: OpenRespawnWindowDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<void>(getEventsMonitoringControllerOpenRespawnWindowUrl({ guildId, eventId, heroId }),
+  return mainFetch<void>(getEventsMonitoringControllerOpenRespawnWindowUrl({ guildId, eventId, heroId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(openRespawnWindowDto)
+    ...jsonRequestOptions('POST', openRespawnWindowDto, options?.headers)
   }
 );}
 
@@ -14693,26 +13881,10 @@ export const getMapTemplatesControllerCreateTemplateUrl = ({ guildId }: MapTempl
 export const mapTemplatesControllerCreateTemplate = async ({ guildId }: MapTemplatesControllerCreateTemplatePathParameters,
     createMapTemplateDto: CreateMapTemplateDto, options?: Parameters<typeof mainFetch>[1]): Promise<MapTemplateResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<MapTemplateResponseDto>(getMapTemplatesControllerCreateTemplateUrl({ guildId }),
+  return mainFetch<MapTemplateResponseDto>(getMapTemplatesControllerCreateTemplateUrl({ guildId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createMapTemplateDto)
+    ...jsonRequestOptions('POST', createMapTemplateDto, options?.headers)
   }
 );}
 
@@ -14732,26 +13904,10 @@ export const getMapTemplatesControllerUpdateTemplateUrl = ({ guildId, templateId
 export const mapTemplatesControllerUpdateTemplate = async ({ guildId, templateId }: MapTemplatesControllerUpdateTemplatePathParameters,
     createMapTemplateDto: CreateMapTemplateDto, options?: Parameters<typeof mainFetch>[1]): Promise<MapTemplateResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<MapTemplateResponseDto>(getMapTemplatesControllerUpdateTemplateUrl({ guildId, templateId }),
+  return mainFetch<MapTemplateResponseDto>(getMapTemplatesControllerUpdateTemplateUrl({ guildId, templateId }),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createMapTemplateDto)
+    ...jsonRequestOptions('PUT', createMapTemplateDto, options?.headers)
   }
 );}
 
@@ -14795,26 +13951,10 @@ export const getKillsControllerCreateKillUrl = () => {
  */
 export const killsControllerCreateKill = async (createKillDto: CreateKillDto, options?: Parameters<typeof mainFetch>[1]): Promise<CreateKillResponseDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<CreateKillResponseDtoOutput>(getKillsControllerCreateKillUrl(),
+  return mainFetch<CreateKillResponseDtoOutput>(getKillsControllerCreateKillUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createKillDto)
+    ...jsonRequestOptions('POST', createKillDto, options?.headers)
   }
 );}
 
@@ -15213,26 +14353,10 @@ export const getDocsControllerCreateDocumentUrl = ({ guildId }: DocsControllerCr
 export const docsControllerCreateDocument = async ({ guildId }: DocsControllerCreateDocumentPathParameters,
     createGuildDocumentDto: CreateGuildDocumentDto, options?: Parameters<typeof mainFetch>[1]): Promise<GuildDocumentResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<GuildDocumentResponseDto>(getDocsControllerCreateDocumentUrl({ guildId }),
+  return mainFetch<GuildDocumentResponseDto>(getDocsControllerCreateDocumentUrl({ guildId }),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createGuildDocumentDto)
+    ...jsonRequestOptions('POST', createGuildDocumentDto, options?.headers)
   }
 );}
 
@@ -15351,26 +14475,10 @@ export const getDocsControllerUpdateDocumentUrl = ({ guildId, docId }: DocsContr
 export const docsControllerUpdateDocument = async ({ guildId, docId }: DocsControllerUpdateDocumentPathParameters,
     updateGuildDocumentDto: UpdateGuildDocumentDto, options?: Parameters<typeof mainFetch>[1]): Promise<GuildDocumentResponseDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return mainFetch<GuildDocumentResponseDto>(getDocsControllerUpdateDocumentUrl({ guildId, docId }),
+  return mainFetch<GuildDocumentResponseDto>(getDocsControllerUpdateDocumentUrl({ guildId, docId }),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateGuildDocumentDto)
+    ...jsonRequestOptions('PUT', updateGuildDocumentDto, options?.headers)
   }
 );}
 

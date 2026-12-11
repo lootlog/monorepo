@@ -43,11 +43,11 @@
     "es-toolkit": "catalog:"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.67.3",
+    "@effect/tsgo": "0.76.0",
     "@lootlog/typescript-config": "workspace:*",
     "@types/bun": "catalog:",
     "@types/node": "catalog:",
-    "testcontainers": "^12.2.1",
+    "testcontainers": "^12.2.2",
     "typescript": "catalog:",
     "yaml": "catalog:"
   }

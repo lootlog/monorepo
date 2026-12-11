@@ -23,10 +23,10 @@
     "@lootlog/protocol": "workspace:*",
     "effect": "catalog:",
     "es-toolkit": "catalog:",
-    "meilisearch": "^0.62.0"
+    "meilisearch": "^0.63.0"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.67.3",
+    "@effect/tsgo": "0.76.0",
     "@lootlog/typescript-config": "workspace:*",
     "@types/bun": "catalog:",
     "typescript": "catalog:"

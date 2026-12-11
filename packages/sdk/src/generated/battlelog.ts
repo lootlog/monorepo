@@ -1555,41 +1555,37 @@ export interface PublicBattleResponseDtoOutput {
 }
 
 export type BattlesControllerGetDashboardBattlesParams = {
-cursor?: string;
-/**
- * @minimum 1
- * @maximum 100
- */
-size?: number;
-sortOrder?: BattlesControllerGetDashboardBattlesSortOrder;
-includeTotal?: boolean;
-world?: string;
-type?: BattlesControllerGetDashboardBattlesTypeItem[];
-userId?: string;
-public?: boolean;
-characterId?: string[];
-search?: string;
-result?: BattlesControllerGetDashboardBattlesResultItem[];
-ph?: boolean;
-matchmaking?: boolean;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-startDate?: string;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-endDate?: string;
-/**
- * @minimum 1
- * @maximum 1000
- */
-minLevel?: number;
-/**
- * @minimum 1
- * @maximum 1000
- */
-maxLevel?: number;
+  cursor?: string;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: number;
+  sortOrder?: BattlesControllerGetDashboardBattlesSortOrder;
+  includeTotal?: boolean;
+  world?: string;
+  type?: BattlesControllerGetDashboardBattlesTypeItem[];
+  userId?: string;
+  public?: boolean;
+  characterId?: string[];
+  search?: string;
+  result?: BattlesControllerGetDashboardBattlesResultItem[];
+  ph?: boolean;
+  matchmaking?: boolean;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  startDate?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  endDate?: string;
+  /**
+   * @minimum 1
+   * @maximum 1000
+   */
+  minLevel?: number;
+  /**
+   * @minimum 1
+   * @maximum 1000
+   */
+  maxLevel?: number;
 };
 
 export type BattlesControllerGetDashboardBattlesSortOrder = typeof BattlesControllerGetDashboardBattlesSortOrder[keyof typeof BattlesControllerGetDashboardBattlesSortOrder];
@@ -1618,29 +1614,25 @@ export const BattlesControllerGetDashboardBattlesResultItem = {
 } as const;
 
 export type BattlesControllerGetBattleAnalyticsParams = {
-characterId?: string;
-world?: string;
-period?: BattlesControllerGetBattleAnalyticsPeriod;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-minLevel?: number;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-maxLevel?: number;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-startDate?: string;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-endDate?: string;
-ph?: boolean;
-matchmaking?: boolean;
+  characterId?: string;
+  world?: string;
+  period?: BattlesControllerGetBattleAnalyticsPeriod;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  minLevel?: number;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  maxLevel?: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  startDate?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  endDate?: string;
+  ph?: boolean;
+  matchmaking?: boolean;
 };
 
 export type BattlesControllerGetBattleAnalyticsPeriod = typeof BattlesControllerGetBattleAnalyticsPeriod[keyof typeof BattlesControllerGetBattleAnalyticsPeriod];
@@ -1657,49 +1649,45 @@ export const BattlesControllerGetBattleAnalyticsPeriod = {
 } as const;
 
 export type BattlesControllerGetAbyssSeasonsParams = {
-characterId: string;
-world?: string;
+  characterId: string;
+  world?: string;
 };
 
 export type BattlesControllerGetCombatProfileParams = {
-characterId?: string;
-world?: string;
-period?: BattlesControllerGetCombatProfilePeriod;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-minLevel?: number;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-maxLevel?: number;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-startDate?: string;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-endDate?: string;
-cursor?: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-size?: number;
-sortBy?: BattlesControllerGetCombatProfileSortBy;
-sortOrder?: BattlesControllerGetCombatProfileSortOrder;
-includeTotal?: boolean;
-search?: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-minBattles?: number;
-ph?: boolean;
-matchmaking?: boolean;
+  characterId?: string;
+  world?: string;
+  period?: BattlesControllerGetCombatProfilePeriod;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  minLevel?: number;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  maxLevel?: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  startDate?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  endDate?: string;
+  cursor?: string;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  size?: number;
+  sortBy?: BattlesControllerGetCombatProfileSortBy;
+  sortOrder?: BattlesControllerGetCombatProfileSortOrder;
+  includeTotal?: boolean;
+  search?: string;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  minBattles?: number;
+  ph?: boolean;
+  matchmaking?: boolean;
 };
 
 export type BattlesControllerGetCombatProfilePeriod = typeof BattlesControllerGetCombatProfilePeriod[keyof typeof BattlesControllerGetCombatProfilePeriod];
@@ -1738,44 +1726,40 @@ export const BattlesControllerGetCombatProfileSortOrder = {
 } as const;
 
 export type BattlesControllerGetProfessionWinRateParams = {
-characterId?: string;
-world?: string;
-period?: BattlesControllerGetProfessionWinRatePeriod;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-minLevel?: number;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-maxLevel?: number;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-startDate?: string;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-endDate?: string;
-cursor?: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-size?: number;
-sortBy?: BattlesControllerGetProfessionWinRateSortBy;
-sortOrder?: BattlesControllerGetProfessionWinRateSortOrder;
-includeTotal?: boolean;
-search?: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-minBattles?: number;
-ph?: boolean;
-matchmaking?: boolean;
+  characterId?: string;
+  world?: string;
+  period?: BattlesControllerGetProfessionWinRatePeriod;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  minLevel?: number;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  maxLevel?: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  startDate?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  endDate?: string;
+  cursor?: string;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  size?: number;
+  sortBy?: BattlesControllerGetProfessionWinRateSortBy;
+  sortOrder?: BattlesControllerGetProfessionWinRateSortOrder;
+  includeTotal?: boolean;
+  search?: string;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  minBattles?: number;
+  ph?: boolean;
+  matchmaking?: boolean;
 };
 
 export type BattlesControllerGetProfessionWinRatePeriod = typeof BattlesControllerGetProfessionWinRatePeriod[keyof typeof BattlesControllerGetProfessionWinRatePeriod];
@@ -1814,44 +1798,40 @@ export const BattlesControllerGetProfessionWinRateSortOrder = {
 } as const;
 
 export type BattlesControllerGetHeadToHeadParams = {
-characterId?: string;
-world?: string;
-period?: BattlesControllerGetHeadToHeadPeriod;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-minLevel?: number;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-maxLevel?: number;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-startDate?: string;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-endDate?: string;
-cursor?: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-size?: number;
-sortBy?: BattlesControllerGetHeadToHeadSortBy;
-sortOrder?: BattlesControllerGetHeadToHeadSortOrder;
-includeTotal?: boolean;
-search?: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-minBattles?: number;
-ph?: boolean;
-matchmaking?: boolean;
+  characterId?: string;
+  world?: string;
+  period?: BattlesControllerGetHeadToHeadPeriod;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  minLevel?: number;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  maxLevel?: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  startDate?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  endDate?: string;
+  cursor?: string;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  size?: number;
+  sortBy?: BattlesControllerGetHeadToHeadSortBy;
+  sortOrder?: BattlesControllerGetHeadToHeadSortOrder;
+  includeTotal?: boolean;
+  search?: string;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  minBattles?: number;
+  ph?: boolean;
+  matchmaking?: boolean;
 };
 
 export type BattlesControllerGetHeadToHeadPeriod = typeof BattlesControllerGetHeadToHeadPeriod[keyof typeof BattlesControllerGetHeadToHeadPeriod];
@@ -1890,44 +1870,40 @@ export const BattlesControllerGetHeadToHeadSortOrder = {
 } as const;
 
 export type BattlesControllerGetCurrentStreakParams = {
-characterId?: string;
-world?: string;
-period?: BattlesControllerGetCurrentStreakPeriod;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-minLevel?: number;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-maxLevel?: number;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-startDate?: string;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-endDate?: string;
-cursor?: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-size?: number;
-sortBy?: BattlesControllerGetCurrentStreakSortBy;
-sortOrder?: BattlesControllerGetCurrentStreakSortOrder;
-includeTotal?: boolean;
-search?: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-minBattles?: number;
-ph?: boolean;
-matchmaking?: boolean;
+  characterId?: string;
+  world?: string;
+  period?: BattlesControllerGetCurrentStreakPeriod;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  minLevel?: number;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  maxLevel?: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  startDate?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  endDate?: string;
+  cursor?: string;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  size?: number;
+  sortBy?: BattlesControllerGetCurrentStreakSortBy;
+  sortOrder?: BattlesControllerGetCurrentStreakSortOrder;
+  includeTotal?: boolean;
+  search?: string;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  minBattles?: number;
+  ph?: boolean;
+  matchmaking?: boolean;
 };
 
 export type BattlesControllerGetCurrentStreakPeriod = typeof BattlesControllerGetCurrentStreakPeriod[keyof typeof BattlesControllerGetCurrentStreakPeriod];
@@ -1966,44 +1942,40 @@ export const BattlesControllerGetCurrentStreakSortOrder = {
 } as const;
 
 export type BattlesControllerGetBattleDurationParams = {
-characterId?: string;
-world?: string;
-period?: BattlesControllerGetBattleDurationPeriod;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-minLevel?: number;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-maxLevel?: number;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-startDate?: string;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-endDate?: string;
-cursor?: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-size?: number;
-sortBy?: BattlesControllerGetBattleDurationSortBy;
-sortOrder?: BattlesControllerGetBattleDurationSortOrder;
-includeTotal?: boolean;
-search?: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-minBattles?: number;
-ph?: boolean;
-matchmaking?: boolean;
+  characterId?: string;
+  world?: string;
+  period?: BattlesControllerGetBattleDurationPeriod;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  minLevel?: number;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  maxLevel?: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  startDate?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  endDate?: string;
+  cursor?: string;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  size?: number;
+  sortBy?: BattlesControllerGetBattleDurationSortBy;
+  sortOrder?: BattlesControllerGetBattleDurationSortOrder;
+  includeTotal?: boolean;
+  search?: string;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  minBattles?: number;
+  ph?: boolean;
+  matchmaking?: boolean;
 };
 
 export type BattlesControllerGetBattleDurationPeriod = typeof BattlesControllerGetBattleDurationPeriod[keyof typeof BattlesControllerGetBattleDurationPeriod];
@@ -2042,44 +2014,40 @@ export const BattlesControllerGetBattleDurationSortOrder = {
 } as const;
 
 export type BattlesControllerGetPhGrowthParams = {
-characterId?: string;
-world?: string;
-period?: BattlesControllerGetPhGrowthPeriod;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-minLevel?: number;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-maxLevel?: number;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-startDate?: string;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-endDate?: string;
-cursor?: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-size?: number;
-sortBy?: BattlesControllerGetPhGrowthSortBy;
-sortOrder?: BattlesControllerGetPhGrowthSortOrder;
-includeTotal?: boolean;
-search?: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-minBattles?: number;
-ph?: boolean;
-matchmaking?: boolean;
+  characterId?: string;
+  world?: string;
+  period?: BattlesControllerGetPhGrowthPeriod;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  minLevel?: number;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  maxLevel?: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  startDate?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  endDate?: string;
+  cursor?: string;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  size?: number;
+  sortBy?: BattlesControllerGetPhGrowthSortBy;
+  sortOrder?: BattlesControllerGetPhGrowthSortOrder;
+  includeTotal?: boolean;
+  search?: string;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  minBattles?: number;
+  ph?: boolean;
+  matchmaking?: boolean;
 };
 
 export type BattlesControllerGetPhGrowthPeriod = typeof BattlesControllerGetPhGrowthPeriod[keyof typeof BattlesControllerGetPhGrowthPeriod];
@@ -2118,44 +2086,40 @@ export const BattlesControllerGetPhGrowthSortOrder = {
 } as const;
 
 export type BattlesControllerGetRatingGrowthParams = {
-characterId?: string;
-world?: string;
-period?: BattlesControllerGetRatingGrowthPeriod;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-minLevel?: number;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-maxLevel?: number;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-startDate?: string;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-endDate?: string;
-cursor?: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-size?: number;
-sortBy?: BattlesControllerGetRatingGrowthSortBy;
-sortOrder?: BattlesControllerGetRatingGrowthSortOrder;
-includeTotal?: boolean;
-search?: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-minBattles?: number;
-ph?: boolean;
-matchmaking?: boolean;
+  characterId?: string;
+  world?: string;
+  period?: BattlesControllerGetRatingGrowthPeriod;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  minLevel?: number;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  maxLevel?: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  startDate?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  endDate?: string;
+  cursor?: string;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  size?: number;
+  sortBy?: BattlesControllerGetRatingGrowthSortBy;
+  sortOrder?: BattlesControllerGetRatingGrowthSortOrder;
+  includeTotal?: boolean;
+  search?: string;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  minBattles?: number;
+  ph?: boolean;
+  matchmaking?: boolean;
 };
 
 export type BattlesControllerGetRatingGrowthPeriod = typeof BattlesControllerGetRatingGrowthPeriod[keyof typeof BattlesControllerGetRatingGrowthPeriod];
@@ -2194,44 +2158,40 @@ export const BattlesControllerGetRatingGrowthSortOrder = {
 } as const;
 
 export type BattlesControllerGetRatingDeltaByOpponentParams = {
-characterId?: string;
-world?: string;
-period?: BattlesControllerGetRatingDeltaByOpponentPeriod;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-minLevel?: number;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-maxLevel?: number;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-startDate?: string;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-endDate?: string;
-cursor?: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-size?: number;
-sortBy?: BattlesControllerGetRatingDeltaByOpponentSortBy;
-sortOrder?: BattlesControllerGetRatingDeltaByOpponentSortOrder;
-includeTotal?: boolean;
-search?: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-minBattles?: number;
-ph?: boolean;
-matchmaking?: boolean;
+  characterId?: string;
+  world?: string;
+  period?: BattlesControllerGetRatingDeltaByOpponentPeriod;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  minLevel?: number;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  maxLevel?: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  startDate?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  endDate?: string;
+  cursor?: string;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  size?: number;
+  sortBy?: BattlesControllerGetRatingDeltaByOpponentSortBy;
+  sortOrder?: BattlesControllerGetRatingDeltaByOpponentSortOrder;
+  includeTotal?: boolean;
+  search?: string;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  minBattles?: number;
+  ph?: boolean;
+  matchmaking?: boolean;
 };
 
 export type BattlesControllerGetRatingDeltaByOpponentPeriod = typeof BattlesControllerGetRatingDeltaByOpponentPeriod[keyof typeof BattlesControllerGetRatingDeltaByOpponentPeriod];
@@ -2270,46 +2230,42 @@ export const BattlesControllerGetRatingDeltaByOpponentSortOrder = {
 } as const;
 
 export type BattlesControllerGetPlayerVsPlayerBattlesParams = {
-characterId?: string;
-world?: string;
-period?: BattlesControllerGetPlayerVsPlayerBattlesPeriod;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-minLevel?: number;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-maxLevel?: number;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-startDate?: string;
-/**
- * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
- */
-endDate?: string;
-cursor?: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-size?: number;
-sortBy?: BattlesControllerGetPlayerVsPlayerBattlesSortBy;
-sortOrder?: BattlesControllerGetPlayerVsPlayerBattlesSortOrder;
-includeTotal?: boolean;
-search?: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-minBattles?: number;
-ph?: boolean;
-matchmaking?: boolean;
-opponentId: string;
-excludeBattleId?: string;
+  characterId?: string;
+  world?: string;
+  period?: BattlesControllerGetPlayerVsPlayerBattlesPeriod;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  minLevel?: number;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  maxLevel?: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  startDate?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  endDate?: string;
+  cursor?: string;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  size?: number;
+  sortBy?: BattlesControllerGetPlayerVsPlayerBattlesSortBy;
+  sortOrder?: BattlesControllerGetPlayerVsPlayerBattlesSortOrder;
+  includeTotal?: boolean;
+  search?: string;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  minBattles?: number;
+  ph?: boolean;
+  matchmaking?: boolean;
+  opponentId: string;
+  excludeBattleId?: string;
 };
 
 export type BattlesControllerGetPlayerVsPlayerBattlesPeriod = typeof BattlesControllerGetPlayerVsPlayerBattlesPeriod[keyof typeof BattlesControllerGetPlayerVsPlayerBattlesPeriod];
@@ -2348,7 +2304,7 @@ export const BattlesControllerGetPlayerVsPlayerBattlesSortOrder = {
 } as const;
 
 export type BattlesControllerSearchWarriorsParams = {
-q: string;
+  q: string;
 };
 
 export type BattlesControllerGetBattleTimelinePathParameters = {
@@ -2375,6 +2331,32 @@ export type PublicBattlesControllerGetPublicBattleRawPathParameters = {
 export type PublicBattlesControllerGetPublicBattleTimelinePathParameters = {
  battleId: string,
  }
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export const getBattlesControllerCreateBattleUrl = () => {
 
 
@@ -2388,26 +2370,10 @@ export const getBattlesControllerCreateBattleUrl = () => {
  */
 export const battlesControllerCreateBattle = async (createBattleDto: CreateBattleDto, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleCreatedResponseDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return battlelogFetch<BattleCreatedResponseDtoOutput>(getBattlesControllerCreateBattleUrl(),
+  return battlelogFetch<BattleCreatedResponseDtoOutput>(getBattlesControllerCreateBattleUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createBattleDto)
+    ...jsonRequestOptions('POST', createBattleDto, options?.headers)
   }
 );}
 
@@ -2910,26 +2876,10 @@ export const getBattlesControllerUpdateBattleUrl = ({ battleId }: BattlesControl
 export const battlesControllerUpdateBattle = async ({ battleId }: BattlesControllerUpdateBattlePathParameters,
     updateBattleDto: UpdateBattleDto, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleResponseDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return battlelogFetch<BattleResponseDtoOutput>(getBattlesControllerUpdateBattleUrl({ battleId }),
+  return battlelogFetch<BattleResponseDtoOutput>(getBattlesControllerUpdateBattleUrl({ battleId }),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateBattleDto)
+    ...jsonRequestOptions('PATCH', updateBattleDto, options?.headers)
   }
 );}
 

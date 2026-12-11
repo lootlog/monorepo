@@ -1077,48 +1077,38 @@ export interface CatalogItemsResponseDtoOutput {
 }
 
 export type CatalogControllerGetItemsParams = {
-search?: string;
-/**
- * Only entries of this game edition.
- */
-gameVersion?: CatalogControllerGetItemsGameVersion;
-/**
- * @items.minimum -9007199254740991
- * @items.maximum 9007199254740991
- */
-ids?: number[];
-rarities?: string[];
-types?: string[];
-/**
- * Items of any of these categories: `equipment` for wearable gear, `crafting` for equipment-slot items meant only as crafting ingredients, and `other` for non-equippable items such as keys, bags and consumables.
- */
-categories?: CatalogControllerGetItemsCategoriesItem[];
-professions?: string[];
-minLevel?: number;
-maxLevel?: number;
-statKeys?: string[];
-excludedStatKeys?: string[];
-legendaryBonuses?: string[];
-dropSourceTypes?: string[];
-/**
- * Items of the event with this slug: its name and year, such as `wakacje-2026`.
- */
-event?: string;
-/**
- * Items that drop from the NPC with this catalog key.
- */
-droppedBy?: string;
-/**
- * Items a character on a world opened on this day (`YYYY-MM-DD`) can get: every item of no event, and event items of an edition that ended after it. Events end in the morning and worlds open later in the day, so an edition ending on the opening day is left out. An event without a year comes back, so its items stay.
- * @pattern ^\d{4}-\d{2}-\d{2}$
- */
-availableSince?: string;
-/**
- * `id:desc` lists the items Margonem added most recently first. `changedOn:desc` lists first the items the game changed most recently, by the day their latest revision was first looted; items without a change follow. `attackSpeed:desc` lists first the items that add the most attack speed to a character with at least 100 agility: their own attack speed plus 0.002 for each point of agility or all attributes. `upgradedAttackSpeed:desc` ranks the same attack speed with each item upgraded to +5 and given the +5 bonus that adds the most of it: attack speed on weapons, agility or all attributes on other pieces.
- */
-sort?: CatalogControllerGetItemsSort;
-limit?: number;
-offset?: number;
+  search?: string;
+  /** Only entries of this game edition. */
+  gameVersion?: CatalogControllerGetItemsGameVersion;
+  /**
+   * @items.minimum -9007199254740991
+   * @items.maximum 9007199254740991
+   */
+  ids?: number[];
+  rarities?: string[];
+  types?: string[];
+  /** Items of any of these categories: `equipment` for wearable gear, `crafting` for equipment-slot items meant only as crafting ingredients, and `other` for non-equippable items such as keys, bags and consumables. */
+  categories?: CatalogControllerGetItemsCategoriesItem[];
+  professions?: string[];
+  minLevel?: number;
+  maxLevel?: number;
+  statKeys?: string[];
+  excludedStatKeys?: string[];
+  legendaryBonuses?: string[];
+  dropSourceTypes?: string[];
+  /** Items of the event with this slug: its name and year, such as `wakacje-2026`. */
+  event?: string;
+  /** Items that drop from the NPC with this catalog key. */
+  droppedBy?: string;
+  /**
+   * Items a character on a world opened on this day (`YYYY-MM-DD`) can get: every item of no event, and event items of an edition that ended after it. Events end in the morning and worlds open later in the day, so an edition ending on the opening day is left out. An event without a year comes back, so its items stay.
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  availableSince?: string;
+  /** `id:desc` lists the items Margonem added most recently first. `changedOn:desc` lists first the items the game changed most recently, by the day their latest revision was first looted; items without a change follow. `attackSpeed:desc` lists first the items that add the most attack speed to a character with at least 100 agility: their own attack speed plus 0.002 for each point of agility or all attributes. `upgradedAttackSpeed:desc` ranks the same attack speed with each item upgraded to +5 and given the +5 bonus that adds the most of it: attack speed on weapons, agility or all attributes on other pieces. */
+  sort?: CatalogControllerGetItemsSort;
+  limit?: number;
+  offset?: number;
 };
 
 export type CatalogControllerGetItemsGameVersion = typeof CatalogControllerGetItemsGameVersion[keyof typeof CatalogControllerGetItemsGameVersion];
@@ -1154,32 +1144,28 @@ export const CatalogControllerGetItemsSort = {
 } as const;
 
 export type CatalogControllerGetNpcsParams = {
-search?: string;
-/**
- * Only entries of this game edition.
- */
-gameVersion?: CatalogControllerGetNpcsGameVersion;
-/**
- * @items.minimum -9007199254740991
- * @items.maximum 9007199254740991
- */
-ids?: number[];
-keys?: string[];
-types?: string[];
-bossOrigins?: string[];
-minLevel?: number;
-maxLevel?: number;
-/**
- * NPCs Lootlog saw for the first time in this month (`YYYY-MM`, UTC), as `CatalogNpcDto_Output.firstSeenOn`.
- * @pattern ^\d{4}-(?:0[1-9]|1[0-2])$
- */
-firstSeenMonth?: string;
-/**
- * The order of the NPCs, `lvl:desc` by default; NPCs of one level follow by name. `firstSeenOn:desc` lists first the NPCs Lootlog saw for the first time most recently; NPCs without a first sighting follow. A `search` still ranks by how well a name matches before it.
- */
-sort?: CatalogControllerGetNpcsSort;
-limit?: number;
-offset?: number;
+  search?: string;
+  /** Only entries of this game edition. */
+  gameVersion?: CatalogControllerGetNpcsGameVersion;
+  /**
+   * @items.minimum -9007199254740991
+   * @items.maximum 9007199254740991
+   */
+  ids?: number[];
+  keys?: string[];
+  types?: string[];
+  bossOrigins?: string[];
+  minLevel?: number;
+  maxLevel?: number;
+  /**
+   * NPCs Lootlog saw for the first time in this month (`YYYY-MM`, UTC), as `CatalogNpcDto_Output.firstSeenOn`.
+   * @pattern ^\d{4}-(?:0[1-9]|1[0-2])$
+   */
+  firstSeenMonth?: string;
+  /** The order of the NPCs, `lvl:desc` by default; NPCs of one level follow by name. `firstSeenOn:desc` lists first the NPCs Lootlog saw for the first time most recently; NPCs without a first sighting follow. A `search` still ranks by how well a name matches before it. */
+  sort?: CatalogControllerGetNpcsSort;
+  limit?: number;
+  offset?: number;
 };
 
 export type CatalogControllerGetNpcsGameVersion = typeof CatalogControllerGetNpcsGameVersion[keyof typeof CatalogControllerGetNpcsGameVersion];
@@ -1202,10 +1188,8 @@ export const CatalogControllerGetNpcsSort = {
 } as const;
 
 export type CatalogControllerGetEventsParams = {
-/**
- * Only entries of this game edition.
- */
-gameVersion?: CatalogControllerGetEventsGameVersion;
+  /** Only entries of this game edition. */
+  gameVersion?: CatalogControllerGetEventsGameVersion;
 };
 
 export type CatalogControllerGetEventsGameVersion = typeof CatalogControllerGetEventsGameVersion[keyof typeof CatalogControllerGetEventsGameVersion];
@@ -1217,10 +1201,8 @@ export const CatalogControllerGetEventsGameVersion = {
 } as const;
 
 export type CatalogControllerGetIndexParams = {
-/**
- * Only entries of this game edition.
- */
-gameVersion?: CatalogControllerGetIndexGameVersion;
+  /** Only entries of this game edition. */
+  gameVersion?: CatalogControllerGetIndexGameVersion;
 };
 
 export type CatalogControllerGetIndexGameVersion = typeof CatalogControllerGetIndexGameVersion[keyof typeof CatalogControllerGetIndexGameVersion];
@@ -1232,20 +1214,18 @@ export const CatalogControllerGetIndexGameVersion = {
 } as const;
 
 export type CatalogReportsControllerListParams = {
-/**
- * `OPEN` until a moderator reviews it; `RESOLVED` when the report was right, `REJECTED` when it was not. A moderator may open a reviewed report again.
- */
-status?: CatalogReportsControllerListStatus;
-/**
- * @minimum 1
- * @maximum 100
- */
-limit?: number;
-/**
- * @minimum 0
- * @maximum 9007199254740991
- */
-offset?: number;
+  /** `OPEN` until a moderator reviews it; `RESOLVED` when the report was right, `REJECTED` when it was not. A moderator may open a reviewed report again. */
+  status?: CatalogReportsControllerListStatus;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  offset?: number;
 };
 
 export type CatalogReportsControllerListStatus = typeof CatalogReportsControllerListStatus[keyof typeof CatalogReportsControllerListStatus];
@@ -1258,13 +1238,13 @@ export const CatalogReportsControllerListStatus = {
 } as const;
 
 export type CatalogReportsControllerGetOwnParams = {
-subjectType: CatalogReportsControllerGetOwnSubjectType;
-gameVersion: CatalogReportsControllerGetOwnGameVersion;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-subjectId: number;
+  subjectType: CatalogReportsControllerGetOwnSubjectType;
+  gameVersion: CatalogReportsControllerGetOwnGameVersion;
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  subjectId: number;
 };
 
 export type CatalogReportsControllerGetOwnSubjectType = typeof CatalogReportsControllerGetOwnSubjectType[keyof typeof CatalogReportsControllerGetOwnSubjectType];
@@ -1288,6 +1268,26 @@ export type CatalogReportsControllerWithdrawPathParameters = {
  }
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -1360,6 +1360,7 @@ export type HealthzControllerHealthCheckQueryResult = NonNullable<Awaited<Return
 export type HealthzControllerHealthCheckQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
+/** @summary Health check */
 export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1370,6 +1371,7 @@ export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeo
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Health check */
 export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1380,14 +1382,12 @@ export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeo
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Health check */
 export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Health check
- */
-
+/** @summary Health check */
 export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
@@ -1400,9 +1400,7 @@ export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeo
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-/**
- * @summary Health check
- */
+/** @summary Health check */
 export const prefetchHealthzControllerHealthCheckQuery = async <TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 
@@ -1427,9 +1425,7 @@ export const invalidateHealthzControllerHealthCheck = async (
   return queryClient;
 }
 
-/**
- * @summary Health check
- */
+/** @summary Health check */
 export const useSetHealthzControllerHealthCheckQueryData = () => {
   const queryClient = useQueryClient();
   return (updater: Awaited<ReturnType<typeof healthzControllerHealthCheck>> | undefined | ((old: Awaited<ReturnType<typeof healthzControllerHealthCheck>> | undefined) => Awaited<ReturnType<typeof healthzControllerHealthCheck>> | undefined), $exactMatch: boolean = true) => {
@@ -1437,9 +1433,7 @@ export const useSetHealthzControllerHealthCheckQueryData = () => {
   };
 }
 
-/**
- * @summary Health check
- */
+/** @summary Health check */
 export const useGetHealthzControllerHealthCheckQueryData = () => {
   const queryClient = useQueryClient();
   return () =>
@@ -1518,6 +1512,7 @@ export type CatalogControllerGetItemsQueryResult = NonNullable<Awaited<ReturnTyp
 export type CatalogControllerGetItemsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
+/** @summary List items in the public catalog */
 export function useCatalogControllerGetItems<TData = Awaited<ReturnType<typeof catalogControllerGetItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: undefined |  CatalogControllerGetItemsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetItems>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1528,6 +1523,7 @@ export function useCatalogControllerGetItems<TData = Awaited<ReturnType<typeof c
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List items in the public catalog */
 export function useCatalogControllerGetItems<TData = Awaited<ReturnType<typeof catalogControllerGetItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: CatalogControllerGetItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetItems>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1538,14 +1534,12 @@ export function useCatalogControllerGetItems<TData = Awaited<ReturnType<typeof c
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List items in the public catalog */
 export function useCatalogControllerGetItems<TData = Awaited<ReturnType<typeof catalogControllerGetItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: CatalogControllerGetItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetItems>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary List items in the public catalog
- */
-
+/** @summary List items in the public catalog */
 export function useCatalogControllerGetItems<TData = Awaited<ReturnType<typeof catalogControllerGetItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: CatalogControllerGetItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetItems>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
@@ -1558,9 +1552,7 @@ export function useCatalogControllerGetItems<TData = Awaited<ReturnType<typeof c
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-/**
- * @summary List items in the public catalog
- */
+/** @summary List items in the public catalog */
 export const prefetchCatalogControllerGetItemsQuery = async <TData = Awaited<ReturnType<typeof catalogControllerGetItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  queryClient: QueryClient, params?: CatalogControllerGetItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetItems>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 
@@ -1585,9 +1577,7 @@ export const invalidateCatalogControllerGetItems = async (
   return queryClient;
 }
 
-/**
- * @summary List items in the public catalog
- */
+/** @summary List items in the public catalog */
 export const useSetCatalogControllerGetItemsQueryData = () => {
   const queryClient = useQueryClient();
   return (params: CatalogControllerGetItemsParams | undefined,updater: Awaited<ReturnType<typeof catalogControllerGetItems>> | undefined | ((old: Awaited<ReturnType<typeof catalogControllerGetItems>> | undefined) => Awaited<ReturnType<typeof catalogControllerGetItems>> | undefined), $exactMatch: boolean = true) => {
@@ -1595,9 +1585,7 @@ export const useSetCatalogControllerGetItemsQueryData = () => {
   };
 }
 
-/**
- * @summary List items in the public catalog
- */
+/** @summary List items in the public catalog */
 export const useGetCatalogControllerGetItemsQueryData = () => {
   const queryClient = useQueryClient();
   return (params?: CatalogControllerGetItemsParams,) =>
@@ -1676,6 +1664,7 @@ export type CatalogControllerGetNpcsQueryResult = NonNullable<Awaited<ReturnType
 export type CatalogControllerGetNpcsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
+/** @summary List NPCs in the public catalog */
 export function useCatalogControllerGetNpcs<TData = Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: undefined |  CatalogControllerGetNpcsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1686,6 +1675,7 @@ export function useCatalogControllerGetNpcs<TData = Awaited<ReturnType<typeof ca
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List NPCs in the public catalog */
 export function useCatalogControllerGetNpcs<TData = Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: CatalogControllerGetNpcsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1696,14 +1686,12 @@ export function useCatalogControllerGetNpcs<TData = Awaited<ReturnType<typeof ca
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List NPCs in the public catalog */
 export function useCatalogControllerGetNpcs<TData = Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: CatalogControllerGetNpcsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary List NPCs in the public catalog
- */
-
+/** @summary List NPCs in the public catalog */
 export function useCatalogControllerGetNpcs<TData = Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: CatalogControllerGetNpcsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
@@ -1716,9 +1704,7 @@ export function useCatalogControllerGetNpcs<TData = Awaited<ReturnType<typeof ca
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-/**
- * @summary List NPCs in the public catalog
- */
+/** @summary List NPCs in the public catalog */
 export const prefetchCatalogControllerGetNpcsQuery = async <TData = Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  queryClient: QueryClient, params?: CatalogControllerGetNpcsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 
@@ -1743,9 +1729,7 @@ export const invalidateCatalogControllerGetNpcs = async (
   return queryClient;
 }
 
-/**
- * @summary List NPCs in the public catalog
- */
+/** @summary List NPCs in the public catalog */
 export const useSetCatalogControllerGetNpcsQueryData = () => {
   const queryClient = useQueryClient();
   return (params: CatalogControllerGetNpcsParams | undefined,updater: Awaited<ReturnType<typeof catalogControllerGetNpcs>> | undefined | ((old: Awaited<ReturnType<typeof catalogControllerGetNpcs>> | undefined) => Awaited<ReturnType<typeof catalogControllerGetNpcs>> | undefined), $exactMatch: boolean = true) => {
@@ -1753,9 +1737,7 @@ export const useSetCatalogControllerGetNpcsQueryData = () => {
   };
 }
 
-/**
- * @summary List NPCs in the public catalog
- */
+/** @summary List NPCs in the public catalog */
 export const useGetCatalogControllerGetNpcsQueryData = () => {
   const queryClient = useQueryClient();
   return (params?: CatalogControllerGetNpcsParams,) =>
@@ -1826,6 +1808,7 @@ export type CatalogControllerGetEventsQueryResult = NonNullable<Awaited<ReturnTy
 export type CatalogControllerGetEventsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
+/** @summary List events in the public catalog */
 export function useCatalogControllerGetEvents<TData = Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: undefined |  CatalogControllerGetEventsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1836,6 +1819,7 @@ export function useCatalogControllerGetEvents<TData = Awaited<ReturnType<typeof 
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List events in the public catalog */
 export function useCatalogControllerGetEvents<TData = Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: CatalogControllerGetEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1846,14 +1830,12 @@ export function useCatalogControllerGetEvents<TData = Awaited<ReturnType<typeof 
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List events in the public catalog */
 export function useCatalogControllerGetEvents<TData = Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: CatalogControllerGetEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary List events in the public catalog
- */
-
+/** @summary List events in the public catalog */
 export function useCatalogControllerGetEvents<TData = Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: CatalogControllerGetEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
@@ -1866,9 +1848,7 @@ export function useCatalogControllerGetEvents<TData = Awaited<ReturnType<typeof 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-/**
- * @summary List events in the public catalog
- */
+/** @summary List events in the public catalog */
 export const prefetchCatalogControllerGetEventsQuery = async <TData = Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  queryClient: QueryClient, params?: CatalogControllerGetEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 
@@ -1893,9 +1873,7 @@ export const invalidateCatalogControllerGetEvents = async (
   return queryClient;
 }
 
-/**
- * @summary List events in the public catalog
- */
+/** @summary List events in the public catalog */
 export const useSetCatalogControllerGetEventsQueryData = () => {
   const queryClient = useQueryClient();
   return (params: CatalogControllerGetEventsParams | undefined,updater: Awaited<ReturnType<typeof catalogControllerGetEvents>> | undefined | ((old: Awaited<ReturnType<typeof catalogControllerGetEvents>> | undefined) => Awaited<ReturnType<typeof catalogControllerGetEvents>> | undefined), $exactMatch: boolean = true) => {
@@ -1903,9 +1881,7 @@ export const useSetCatalogControllerGetEventsQueryData = () => {
   };
 }
 
-/**
- * @summary List events in the public catalog
- */
+/** @summary List events in the public catalog */
 export const useGetCatalogControllerGetEventsQueryData = () => {
   const queryClient = useQueryClient();
   return (params?: CatalogControllerGetEventsParams,) =>
@@ -1976,6 +1952,7 @@ export type CatalogControllerGetIndexQueryResult = NonNullable<Awaited<ReturnTyp
 export type CatalogControllerGetIndexQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
+/** @summary List every item and NPC in the public catalog */
 export function useCatalogControllerGetIndex<TData = Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: undefined |  CatalogControllerGetIndexParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1986,6 +1963,7 @@ export function useCatalogControllerGetIndex<TData = Awaited<ReturnType<typeof c
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List every item and NPC in the public catalog */
 export function useCatalogControllerGetIndex<TData = Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: CatalogControllerGetIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1996,14 +1974,12 @@ export function useCatalogControllerGetIndex<TData = Awaited<ReturnType<typeof c
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List every item and NPC in the public catalog */
 export function useCatalogControllerGetIndex<TData = Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: CatalogControllerGetIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary List every item and NPC in the public catalog
- */
-
+/** @summary List every item and NPC in the public catalog */
 export function useCatalogControllerGetIndex<TData = Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: CatalogControllerGetIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
@@ -2016,9 +1992,7 @@ export function useCatalogControllerGetIndex<TData = Awaited<ReturnType<typeof c
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-/**
- * @summary List every item and NPC in the public catalog
- */
+/** @summary List every item and NPC in the public catalog */
 export const prefetchCatalogControllerGetIndexQuery = async <TData = Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  queryClient: QueryClient, params?: CatalogControllerGetIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 
@@ -2043,9 +2017,7 @@ export const invalidateCatalogControllerGetIndex = async (
   return queryClient;
 }
 
-/**
- * @summary List every item and NPC in the public catalog
- */
+/** @summary List every item and NPC in the public catalog */
 export const useSetCatalogControllerGetIndexQueryData = () => {
   const queryClient = useQueryClient();
   return (params: CatalogControllerGetIndexParams | undefined,updater: Awaited<ReturnType<typeof catalogControllerGetIndex>> | undefined | ((old: Awaited<ReturnType<typeof catalogControllerGetIndex>> | undefined) => Awaited<ReturnType<typeof catalogControllerGetIndex>> | undefined), $exactMatch: boolean = true) => {
@@ -2053,9 +2025,7 @@ export const useSetCatalogControllerGetIndexQueryData = () => {
   };
 }
 
-/**
- * @summary List every item and NPC in the public catalog
- */
+/** @summary List every item and NPC in the public catalog */
 export const useGetCatalogControllerGetIndexQueryData = () => {
   const queryClient = useQueryClient();
   return (params?: CatalogControllerGetIndexParams,) =>
@@ -2078,25 +2048,11 @@ export const getCatalogReportsControllerCreateUrl = () => {
  */
 export const catalogReportsControllerCreate = async (createCatalogReportRequest: CreateCatalogReportRequest, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogReportDtoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return catalogFetch<CatalogReportDtoOutput>(getCatalogReportsControllerCreateUrl(),
+  return catalogFetch<CatalogReportDtoOutput>(getCatalogReportsControllerCreateUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createCatalogReportRequest)
   }
 );}
@@ -2140,6 +2096,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CatalogReportsControllerCreateMutationVariables = {data: BodyType<CreateCatalogReportRequest>}
 
     /**
+ * Report that a catalog page shows something wrong. A User keeps one open report per page: reporting it again replaces the reason and comment.
  * @summary Report a catalog page
  */
 export const useCatalogReportsControllerCreate = <TError = ErrorType<HttpErrorResponse | RequestValidationError>,
@@ -2216,6 +2173,10 @@ export type CatalogReportsControllerListQueryResult = NonNullable<Awaited<Return
 export type CatalogReportsControllerListQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
+/**
+ * List the pages with reports of one status and their reports; catalog moderators only.
+ * @summary List reported catalog pages
+ */
 export function useCatalogReportsControllerList<TData = Awaited<ReturnType<typeof catalogReportsControllerList>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: undefined |  CatalogReportsControllerListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -2226,6 +2187,10 @@ export function useCatalogReportsControllerList<TData = Awaited<ReturnType<typeo
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * List the pages with reports of one status and their reports; catalog moderators only.
+ * @summary List reported catalog pages
+ */
 export function useCatalogReportsControllerList<TData = Awaited<ReturnType<typeof catalogReportsControllerList>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: CatalogReportsControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -2236,14 +2201,18 @@ export function useCatalogReportsControllerList<TData = Awaited<ReturnType<typeo
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * List the pages with reports of one status and their reports; catalog moderators only.
+ * @summary List reported catalog pages
+ */
 export function useCatalogReportsControllerList<TData = Awaited<ReturnType<typeof catalogReportsControllerList>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: CatalogReportsControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerList>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * List the pages with reports of one status and their reports; catalog moderators only.
  * @summary List reported catalog pages
  */
-
 export function useCatalogReportsControllerList<TData = Awaited<ReturnType<typeof catalogReportsControllerList>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: CatalogReportsControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerList>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
@@ -2257,6 +2226,7 @@ export function useCatalogReportsControllerList<TData = Awaited<ReturnType<typeo
 }
 
 /**
+ * List the pages with reports of one status and their reports; catalog moderators only.
  * @summary List reported catalog pages
  */
 export const prefetchCatalogReportsControllerListQuery = async <TData = Awaited<ReturnType<typeof catalogReportsControllerList>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
@@ -2284,6 +2254,7 @@ export const invalidateCatalogReportsControllerList = async (
 }
 
 /**
+ * List the pages with reports of one status and their reports; catalog moderators only.
  * @summary List reported catalog pages
  */
 export const useSetCatalogReportsControllerListQueryData = () => {
@@ -2294,6 +2265,7 @@ export const useSetCatalogReportsControllerListQueryData = () => {
 }
 
 /**
+ * List the pages with reports of one status and their reports; catalog moderators only.
  * @summary List reported catalog pages
  */
 export const useGetCatalogReportsControllerListQueryData = () => {
@@ -2366,6 +2338,7 @@ export type CatalogReportsControllerGetOwnQueryResult = NonNullable<Awaited<Retu
 export type CatalogReportsControllerGetOwnQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
+/** @summary Get your open report about a catalog page */
 export function useCatalogReportsControllerGetOwn<TData = Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: CatalogReportsControllerGetOwnParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -2376,6 +2349,7 @@ export function useCatalogReportsControllerGetOwn<TData = Awaited<ReturnType<typ
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get your open report about a catalog page */
 export function useCatalogReportsControllerGetOwn<TData = Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: CatalogReportsControllerGetOwnParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -2386,14 +2360,12 @@ export function useCatalogReportsControllerGetOwn<TData = Awaited<ReturnType<typ
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get your open report about a catalog page */
 export function useCatalogReportsControllerGetOwn<TData = Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: CatalogReportsControllerGetOwnParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get your open report about a catalog page
- */
-
+/** @summary Get your open report about a catalog page */
 export function useCatalogReportsControllerGetOwn<TData = Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: CatalogReportsControllerGetOwnParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
@@ -2406,9 +2378,7 @@ export function useCatalogReportsControllerGetOwn<TData = Awaited<ReturnType<typ
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-/**
- * @summary Get your open report about a catalog page
- */
+/** @summary Get your open report about a catalog page */
 export const prefetchCatalogReportsControllerGetOwnQuery = async <TData = Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  queryClient: QueryClient, params: CatalogReportsControllerGetOwnParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 
@@ -2433,9 +2403,7 @@ export const invalidateCatalogReportsControllerGetOwn = async (
   return queryClient;
 }
 
-/**
- * @summary Get your open report about a catalog page
- */
+/** @summary Get your open report about a catalog page */
 export const useSetCatalogReportsControllerGetOwnQueryData = () => {
   const queryClient = useQueryClient();
   return (params: CatalogReportsControllerGetOwnParams | undefined,updater: Awaited<ReturnType<typeof catalogReportsControllerGetOwn>> | undefined | ((old: Awaited<ReturnType<typeof catalogReportsControllerGetOwn>> | undefined) => Awaited<ReturnType<typeof catalogReportsControllerGetOwn>> | undefined), $exactMatch: boolean = true) => {
@@ -2443,9 +2411,7 @@ export const useSetCatalogReportsControllerGetOwnQueryData = () => {
   };
 }
 
-/**
- * @summary Get your open report about a catalog page
- */
+/** @summary Get your open report about a catalog page */
 export const useGetCatalogReportsControllerGetOwnQueryData = () => {
   const queryClient = useQueryClient();
   return (params: CatalogReportsControllerGetOwnParams,) =>
@@ -2516,6 +2482,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CatalogReportsControllerWithdrawMutationVariables = {pathParams: CatalogReportsControllerWithdrawPathParameters}
 
     /**
+ * Remove the caller's own report while no moderator has reviewed it.
  * @summary Withdraw your open report
  */
 export const useCatalogReportsControllerWithdraw = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
@@ -2584,6 +2551,7 @@ export type CatalogReportsControllerGetViewerQueryResult = NonNullable<Awaited<R
 export type CatalogReportsControllerGetViewerQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
+/** @summary Get what the caller may do with reports */
 export function useCatalogReportsControllerGetViewer<TData = Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -2594,6 +2562,7 @@ export function useCatalogReportsControllerGetViewer<TData = Awaited<ReturnType<
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get what the caller may do with reports */
 export function useCatalogReportsControllerGetViewer<TData = Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -2604,14 +2573,12 @@ export function useCatalogReportsControllerGetViewer<TData = Awaited<ReturnType<
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get what the caller may do with reports */
 export function useCatalogReportsControllerGetViewer<TData = Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get what the caller may do with reports
- */
-
+/** @summary Get what the caller may do with reports */
 export function useCatalogReportsControllerGetViewer<TData = Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
@@ -2624,9 +2591,7 @@ export function useCatalogReportsControllerGetViewer<TData = Awaited<ReturnType<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-/**
- * @summary Get what the caller may do with reports
- */
+/** @summary Get what the caller may do with reports */
 export const prefetchCatalogReportsControllerGetViewerQuery = async <TData = Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 
@@ -2651,9 +2616,7 @@ export const invalidateCatalogReportsControllerGetViewer = async (
   return queryClient;
 }
 
-/**
- * @summary Get what the caller may do with reports
- */
+/** @summary Get what the caller may do with reports */
 export const useSetCatalogReportsControllerGetViewerQueryData = () => {
   const queryClient = useQueryClient();
   return (updater: Awaited<ReturnType<typeof catalogReportsControllerGetViewer>> | undefined | ((old: Awaited<ReturnType<typeof catalogReportsControllerGetViewer>> | undefined) => Awaited<ReturnType<typeof catalogReportsControllerGetViewer>> | undefined), $exactMatch: boolean = true) => {
@@ -2661,9 +2624,7 @@ export const useSetCatalogReportsControllerGetViewerQueryData = () => {
   };
 }
 
-/**
- * @summary Get what the caller may do with reports
- */
+/** @summary Get what the caller may do with reports */
 export const useGetCatalogReportsControllerGetViewerQueryData = () => {
   const queryClient = useQueryClient();
   return () =>
@@ -2686,25 +2647,11 @@ export const getCatalogReportsControllerReviewUrl = () => {
  */
 export const catalogReportsControllerReview = async (reviewCatalogReportsRequest: ReviewCatalogReportsRequest, options?: Parameters<typeof catalogFetch>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return catalogFetch<void>(getCatalogReportsControllerReviewUrl(),
+  return catalogFetch<void>(getCatalogReportsControllerReviewUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(reviewCatalogReportsRequest)
   }
 );}
@@ -2748,6 +2695,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CatalogReportsControllerReviewMutationVariables = {data: BodyType<ReviewCatalogReportsRequest>}
 
     /**
+ * Set the status of reports, resolving, rejecting or opening them again; catalog moderators only. Opening a report again conflicts when its reporter has opened another about the same page since.
  * @summary Review catalog reports
  */
 export const useCatalogReportsControllerReview = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
@@ -2775,25 +2723,11 @@ export const getCatalogFactsControllerPreviewUrl = () => {
  */
 export const catalogFactsControllerPreview = async (catalogFactSubmissionRequest: CatalogFactSubmissionRequest, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogFactPreviewResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return catalogFetch<CatalogFactPreviewResponse>(getCatalogFactsControllerPreviewUrl(),
+  return catalogFetch<CatalogFactPreviewResponse>(getCatalogFactsControllerPreviewUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(catalogFactSubmissionRequest)
   }
 );}
@@ -2837,6 +2771,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CatalogFactsControllerPreviewMutationVariables = {data: BodyType<CatalogFactSubmissionRequest>}
 
     /**
+ * Show which submitted facts are new, already known, or change what the catalog shows, without saving them; catalog moderators only.
  * @summary Compare game facts with the catalog
  */
 export const useCatalogFactsControllerPreview = <TError = ErrorType<HttpErrorResponse | RequestValidationError>,
@@ -2864,25 +2799,11 @@ export const getCatalogFactsControllerSubmitUrl = () => {
  */
 export const catalogFactsControllerSubmit = async (catalogFactSubmissionRequest: CatalogFactSubmissionRequest, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogFactSubmissionResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return catalogFetch<CatalogFactSubmissionResponse>(getCatalogFactsControllerSubmitUrl(),
+  return catalogFetch<CatalogFactSubmissionResponse>(getCatalogFactsControllerSubmitUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(catalogFactSubmissionRequest)
   }
 );}
@@ -2926,6 +2847,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CatalogFactsControllerSubmitMutationVariables = {data: BodyType<CatalogFactSubmissionRequest>}
 
     /**
+ * Save facts read from a recording; catalog moderators only. A recording already imported with the same extractor version changes nothing.
  * @summary Save game facts
  */
 export const useCatalogFactsControllerSubmit = <TError = ErrorType<HttpErrorResponse | RequestValidationError>,

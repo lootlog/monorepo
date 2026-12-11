@@ -53,9 +53,9 @@ export interface HttpErrorResponse {
 }
 
 export type PlayersControllerGetPlayersParams = {
-limit?: number;
-search?: string | string[];
-world?: string;
+  limit?: number;
+  search?: string | string[];
+  world?: string;
 };
 
 export const getPlayersControllerGetPlayersUrl = (params?: PlayersControllerGetPlayersParams,) => {

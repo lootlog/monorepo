@@ -47,10 +47,14 @@ export const polishTranslations = {
   "Open Search(search trigger)(aria-label)": "Otwórz wyszukiwanie",
   "Open Sidebar(sidebar)(aria-label)": "Otwórz nawigację",
   "Previous Page(pagination)": "Poprzednia strona",
+  "Search failed(search dialog)": "Wyszukiwanie nie powiodło się",
+  "Search failed, showing results for {query}(search dialog)":
+    "Wyszukiwanie nie powiodło się, pokazujemy wyniki dla {query}",
   "Search(search dialog)": "Szukaj w dokumentacji",
   "Search(search trigger)": "Szukaj",
   "Show Sidebar(sidebar)": "Pokaż nawigację",
+  "Skip to Content(skip link)": "Przejdź do artykułu",
   "Table of Contents(inline table of contents)": "Spis treści",
-  "Toggle Menu(mobile menu)(aria-label)": "Przełącz menu",
+  "Toggle Menu(home layout header)(aria-label)": "Przełącz menu",
   displayName: "Polski",
 } satisfies Partial<Translations>;
