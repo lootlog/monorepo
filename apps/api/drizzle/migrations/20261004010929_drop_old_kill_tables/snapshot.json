@@ -1,6 +1,6 @@
 {
   "type": "diff",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "077f0788-4336-456e-8d69-e77cf7c643f1",
   "prevIds": ["5d772a66-4fd0-4456-9fa5-0f6e23a59261"],

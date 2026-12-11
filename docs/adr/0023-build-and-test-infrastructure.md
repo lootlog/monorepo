@@ -59,6 +59,7 @@ never touch a developer's real databases.
 
 - **`bun.infrastructure-guard.ts`** (`apps/api/test/bun.infrastructure-guard.ts`): `apps/api/bunfig.toml` preloads it first, and it points every infrastructure address at an unresolvable host, because Bun loads `.env` into every `bun test` run and a suite without the e2e preload would truncate and flush the developer's real Postgres and Redis.
 - **`createDatabaseBoundary`** (`apps/api/test/database-fixtures.ts`): the PGlite database is created with `pg_trgm`, because loot search migrations install it and PGlite offers only the extensions the client was created with.
+- **`createDatabaseBoundary`** (`apps/api/test/database-fixtures.ts`): PGlite parses `timestamp` values as UTC with Drizzle's `textToDateWithTz`, because it otherwise reads them in the process time zone, while API `timestamp` columns hold UTC. Drizzle's codecs keep enum arrays as PGlite returns them after `refreshArrayTypes`, as in production.
 - **`createMigratedDatabase`** (`apps/api/test/database-fixtures.ts`): migrations run through PGlite `exec` (the simple protocol), because the baseline migration contains multiple statements without Drizzle breakpoints.
 - **`createDatabaseBoundary`** (`apps/api/test/database-fixtures.ts`): boundaries share only an immutable, private migrated image; live databases, transactions and disposal stay independent per boundary, even when acquired concurrently.
 

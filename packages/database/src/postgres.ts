@@ -1,5 +1,7 @@
-import { PgClient } from "@effect/sql-pg";
-import { Context, Effect, Layer, Metric, Schedule } from "effect";
+import { PgClient, PgTypes } from "@effect/sql-pg";
+import { refineCodecs } from "drizzle-orm/codecs";
+import { effectPgCodecs } from "drizzle-orm/effect-postgres";
+import { Context, Effect, Layer, Metric, Result, Schedule } from "effect";
 import { Reactivity } from "effect/reactivity";
 import { SqlClient } from "effect/sql";
 import { ConnectionError, SqlError } from "effect/sql/SqlError";
@@ -38,16 +40,35 @@ const recordPoolStats = (client: PgClient.PgClient) =>
     yield* Metric.update(connectionMax, stats.max);
   });
 
+const utf8Encoder = new TextEncoder();
+
+const utf8Decoder = new TextDecoder();
+
+const enumLabelCodec: PgTypes.Codec<string> = {
+  encode: (label) => Result.succeed(utf8Encoder.encode(label)),
+  decode: (bytes) => Result.succeed(utf8Decoder.decode(bytes)),
+};
+
+export const postgresCodecs = refineCodecs(effectPgCodecs, {
+  enum: { normalizeArray: undefined },
+});
+
 export const makePostgresLayer = (options: PgClient.PgPoolConfig) =>
   Layer.effectContext(
     Effect.gen(function* () {
+      const types = PgTypes.makeRegistry();
+
       const client = yield* PgClient.make({
         keepAlive: "30 seconds",
         acquireTimeout: "10 seconds",
         ...options,
+        types,
       });
 
-      yield* client`SELECT 1`.pipe(
+      const enumTypes = yield* client<{
+        readonly oid: number;
+        readonly typarray: number;
+      }>`SELECT oid::int4 AS oid, typarray::int4 AS typarray FROM pg_type WHERE typtype = 'e'`.pipe(
         Effect.timeoutOrElse({
           duration: options.connectTimeout ?? "5 seconds",
           orElse: () =>
@@ -62,6 +83,10 @@ export const makePostgresLayer = (options: PgClient.PgPoolConfig) =>
             ),
         }),
       );
+
+      for (const { oid, typarray } of enumTypes) {
+        types.register(oid, enumLabelCodec, { arrayOid: typarray });
+      }
 
       yield* recordPoolStats(client).pipe(
         Effect.repeat(Schedule.spaced("10 seconds")),

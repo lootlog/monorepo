@@ -17,3 +17,25 @@ index bbfe3f4e32b215c356b3dbeceac0e726855c3163..9506bf57874113fa55c9b3395a651f8a
      }
      /**
       * Schedules the finish of the animation.
+diff --git a/lib/event/EventTarget.js b/lib/event/EventTarget.js
+index 9cc1177d66cd7d2387b96e80b472eb4446b09372..335caf2cf9941ef2d32b6750e6be5d1e6dd5587e 100644
+--- a/lib/event/EventTarget.js
++++ b/lib/event/EventTarget.js
+@@ -295,7 +295,7 @@ export default class EventTarget {
+                         browserSettings?.errorCapture === BrowserErrorCaptureEnum.tryAndCatch) {
+                         let result;
+                         try {
+-                            result = eventListener(event);
++                            result = eventListener.call(this, event);
+                         }
+                         catch (error) {
+                             window[PropertySymbol.dispatchError](error);
+@@ -305,7 +305,7 @@ export default class EventTarget {
+                         }
+                     }
+                     else {
+-                        eventListener(event);
++                        eventListener.call(this, event);
+                     }
+                 }
+             }

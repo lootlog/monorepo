@@ -1,6 +1,6 @@
 {
   "type": "diff",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "9721c69e-f4d2-47b0-ae95-de31825be87e",
   "prevIds": ["ec882bec-506a-46f7-b428-0eca74fa34e1"],
@@ -220,7 +220,6 @@
         "where": null,
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },

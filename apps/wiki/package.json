@@ -35,11 +35,11 @@
     "cn": "catalog:",
     "effect": "catalog:",
     "es-toolkit": "catalog:",
-    "i18next": "^26.7.2",
+    "i18next": "^27.2.11",
     "lucide-react": "^1.89.0",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-i18next": "^17.1.13",
+    "react-i18next": "^18.0.3",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

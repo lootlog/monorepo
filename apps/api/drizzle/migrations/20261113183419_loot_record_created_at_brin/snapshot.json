@@ -1,6 +1,6 @@
 {
   "type": "diff",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "29df924b-6d0e-4670-a230-f23a0f4c8aba",
   "prevIds": ["48d5a4ff-8c3a-4c6a-be9d-abc8e47114a5"],
@@ -47,7 +47,6 @@
         "where": null,
         "with": "pages_per_range=16, autosummarize=on",
         "method": "brin",
-        "concurrently": false,
         "entityType": "indexes"
       }
     }
