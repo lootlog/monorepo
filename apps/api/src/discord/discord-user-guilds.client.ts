@@ -24,7 +24,6 @@ import {
   getCompleteUserGuildsCacheKey,
   getCompleteUserGuildsLockKey,
   getCompleteUserGuildsRequestKey,
-  getLegacyUserGuildsCacheKeys,
   getUserGuildsCacheKey,
   getUserGuildsLockKey,
   isApiGuildArray,
@@ -533,12 +532,8 @@ export const makeDiscordUserGuildsClient = (dependencies: {
         return yield* toCompleteUserGuildsResult(entry);
       }),
     clearUserGuildIdsCache: ({ userId, discordId }) =>
-      Effect.all(
-        [
-          redis.del(getUserGuildsCacheKey({ userId, discordId })),
-          ...getLegacyUserGuildsCacheKeys(userId).map((key) => redis.del(key)),
-        ],
-        { concurrency: "unbounded", discard: true },
-      ),
+      redis
+        .del(getUserGuildsCacheKey({ userId, discordId }))
+        .pipe(Effect.asVoid),
   };
 };

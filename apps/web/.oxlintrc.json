@@ -59,13 +59,6 @@
       }
     },
     {
-      // The fake socket asserts transport encoding when the test calls send.
-      "files": ["src/lib/gateway-connection.test.ts"],
-      "rules": {
-        "vitest/no-standalone-expect": "off"
-      }
-    },
-    {
       "files": [
         // Table-driven cases intentionally assert different UI variants.
         "src/features/guild/events/components/stats/multipliers-card.test.tsx",

@@ -46,17 +46,6 @@
       }
     },
     {
-      "files": ["handlers/internal/internal.handlers.ts"],
-      "rules": {
-        "anti-slop/no-unknown-parameters": [
-          "error",
-          {
-            "boundaryFunctions": ["decode"]
-          }
-        ]
-      }
-    },
-    {
       "files": ["handlers/members/members.handlers.ts"],
       "rules": {
         "anti-slop/no-unknown-parameters": [

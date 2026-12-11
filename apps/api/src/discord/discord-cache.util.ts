@@ -18,13 +18,6 @@ export function getUserGuildsCacheKey(identity: DiscordIdentity): string {
   return `user:${identity.userId}:discord:${identity.discordId}:guilds:v2:data`;
 }
 
-export function getLegacyUserGuildsCacheKeys(userId: string): string[] {
-  return [
-    `user:${userId}:discord-guilds:v2:data`,
-    `user:${userId}:discord-guilds:data`,
-  ];
-}
-
 export function getUserGuildsLockKey(identity: DiscordIdentity): string {
   return `user:${identity.userId}:discord:${identity.discordId}:guilds:lock`;
 }

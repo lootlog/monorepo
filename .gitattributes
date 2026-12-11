@@ -10,7 +10,6 @@ packages/sdk/openapi/*.json linguist-generated=true
 **/drizzle/**/snapshot.json linguist-generated=true
 
 # Third-party files copied into the repository
-.agents/skills/agent-browser/** linguist-vendored=true
 .agents/skills/better-auth-best-practices/** linguist-vendored=true
 .agents/skills/codebase-design/** linguist-vendored=true
 .agents/skills/install-anti-slop/** linguist-vendored=true
@@ -26,6 +25,7 @@ apps/web/public/lottie/** linguist-vendored=true
 docs/** size-limit-exempt
 apps/docs/content/** size-limit-exempt
 apps/developer/content/** size-limit-exempt
+apps/*/drizzle/README.md size-limit-exempt
 
 # Test files may hold every scenario of one behaviour, so the staged file size
 # limit skips them

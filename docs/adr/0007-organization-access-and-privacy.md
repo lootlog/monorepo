@@ -120,7 +120,7 @@ player lists, link previews) and must carry no identifiers.
 - **`splitWritablePath`** (`packages/domain/src/settings-paths.ts`): Client patch paths with `__proto__`, `constructor`, or `prototype` segments are rejected before any write, because they could reach `Object.prototype` through `setPath`.
 - **`rejectProtoKey`** (`packages/protocol/src/realtime/codec.ts`): `parseRealtimeJson` rejects any `__proto__` key, because receivers that copy keys by assignment would turn it into a prototype.
 - **`SearchText`** (`packages/schema/src/http-scalars.ts`): Search text is matched only through a LIKE pattern built by the API's `containsPattern`, which escapes `%`, `_`, and `\`.
-- **`readTranslationText`** (`apps/web/src/components/battle/utils/battle-log-visible-text.ts`): Translation markup is stripped before entities in interpolated player names are decoded, so the battle log's visible text is always plain text.
+- **`battleMessageText`** (`packages/battle-ui/src/lib/battle-message.ts`): A battle message is built as lines of text spans and rendered as React text nodes, so translations and interpolated player names are never interpreted as HTML, and the battle log's visible text is those spans joined as plain text.
 - **`GuildDocLinkOpenPlugin`** (`apps/web/src/features/guild/docs/editor/guild-doc-link-open-plugin.tsx`): Read-only document links open in a new tab without `window.opener`, because link targets and `rel` come from stored documents any docs writer controls.
 - **`LootDrawHistory`** (`apps/web/src/features/guild/loots-list/components/loot-draw/loot-draw-history.tsx`): The Member-written void reason is passed as a `Trans` child instead of interpolated into translated markup, so it is never parsed as markup.
 

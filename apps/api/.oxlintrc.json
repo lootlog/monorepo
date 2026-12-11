@@ -8,24 +8,6 @@
       }
     },
     {
-      "files": ["src/shared/application-logger.ts"],
-      "rules": {
-        "anti-slop/no-unknown-parameters": [
-          "error",
-          {
-            "boundaryFunctions": [
-              "log",
-              "info",
-              "warn",
-              "error",
-              "debug",
-              "verbose"
-            ]
-          }
-        ]
-      }
-    },
-    {
       "files": ["src/shared/schema/encode-response.ts"],
       "rules": {
         "anti-slop/no-unknown-parameters": [
@@ -142,93 +124,6 @@
           "error",
           {
             "boundaryTypes": ["StoredGamePreferences"]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["src/shared/http/http-errors.ts"],
-      "rules": {
-        "anti-slop/no-runtime-typeof": [
-          "error",
-          {
-            "allowInTypeGuards": true,
-            "boundaryFunctions": ["errorMessage"]
-          }
-        ],
-        "anti-slop/no-unknown-parameters": [
-          "error",
-          {
-            "boundaryFunctions": ["applicationErrorStatusOrUndefined"]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["src/timer-settings/timer-settings.service.ts"],
-      "rules": {
-        "anti-slop/no-unknown-parameters": [
-          "error",
-          {
-            "boundaryFunctions": [
-              "asRecord",
-              "asJsonValue",
-              "asJsonObject",
-              "asStringArray"
-            ]
-          }
-        ],
-        "anti-slop/no-runtime-typeof": [
-          "error",
-          {
-            "allowInTypeGuards": true,
-            "boundaryFunctions": [
-              "asRecord",
-              "asJsonValue",
-              "asJsonObject",
-              "asStringArray"
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["src/sound-settings/sound-settings.service.ts"],
-      "rules": {
-        "anti-slop/no-unknown-parameters": [
-          "error",
-          {
-            "boundaryFunctions": ["getVolume", "mergeSoundConfigMap"]
-          }
-        ],
-        "anti-slop/no-runtime-typeof": [
-          "error",
-          {
-            "allowInTypeGuards": true,
-            "boundaryFunctions": ["getVolume", "mergeSoundConfigMap"]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["src/settings-documents/settings-resolver.ts"],
-      "rules": {
-        "anti-slop/no-unsafe-dictionary-type": [
-          "error",
-          {
-            "boundaryTypes": ["JsonRecord"]
-          }
-        ],
-        "anti-slop/no-unknown-parameters": [
-          "error",
-          {
-            "boundaryFunctions": ["setPath"]
-          }
-        ],
-        "anti-slop/no-unknown-returns": [
-          "error",
-          {
-            "boundaryFunctions": ["getPath"]
           }
         ]
       }
