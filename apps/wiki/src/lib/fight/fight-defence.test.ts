@@ -431,6 +431,47 @@ describe("damage and defence", () => {
     expect(hits.map((hit) => hit.countered).slice(0, 2)).toEqual([false, true]);
   });
 
+  test("loses the remaining attacks of the turn, not the next turn, when the defender's glare lands mid-turn", () => {
+    const doubleShot: ActiveSkill = {
+      id: 97,
+      name: "Podwójny strzał",
+      resource: "energy",
+      cost: 0,
+      cooldown: 0,
+      selfCast: false,
+      melee: false,
+      attacks: true,
+      logged: [],
+      effects: new Map([["add_attacks", { value: 1, turns: 1 }]]),
+    };
+
+    const events = eventsOf(
+      {
+        physical: { min: 1, max: 1 },
+        mastery: { steps: [doubleShot], repeat: true },
+      },
+      { legendary: { ...NO_LEGENDARY_BONUSES, glare: 100 } },
+    );
+
+    expect(
+      events
+        .filter(
+          (event) =>
+            event.actor === 0 &&
+            (event.kind === "strike" || event.kind === "lostTurn"),
+        )
+        .slice(0, 6)
+        .map((event) => event.kind),
+    ).toEqual([
+      "strike",
+      "lostTurn",
+      "strike",
+      "lostTurn",
+      "strike",
+      "lostTurn",
+    ]);
+  });
+
   test("ticks injure and critwound at their applied value, cut only by wound resistance", () => {
     const defender = createState(
       fighter({ hp: 100_000, damageTakenBonus: -10, resistWound: 30 }),

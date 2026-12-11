@@ -131,6 +131,30 @@ describe("passive skill effects", () => {
     expect(offhandParried.every((hit) => hit.damage.offhand === 0)).toBe(true);
   });
 
+  test("distracts on a parried critical hit but not on an evaded one", () => {
+    const distracting = withPassives(
+      { distractChance: 100 },
+      { profession: "w", critChance: 100 },
+    );
+
+    const parried = fightOf(distracting, { parryChance: 100 }).events;
+    const parriedHits = strikesBy(parried, 0).filter((hit) => hit.parried);
+
+    expect(parriedHits.length).toBeGreaterThan(0);
+    expect(parriedHits.every((hit) => hit.triggers.distracted)).toBe(true);
+    expect(
+      parried.some((event) => event.kind === "lostTurn" && event.actor === 1),
+    ).toBe(true);
+
+    const evadedHits = strikesBy(
+      fightOf(distracting, { evadePoints: 100_000 }).events,
+      0,
+    ).filter((hit) => hit.evaded);
+
+    expect(evadedHits.length).toBeGreaterThan(0);
+    expect(evadedHits.some((hit) => hit.triggers.distracted)).toBe(false);
+  });
+
   test("keeps the third attack out of absorption and under armor even on a pierce", () => {
     const [hit] = strikesBy(
       fightOf(
