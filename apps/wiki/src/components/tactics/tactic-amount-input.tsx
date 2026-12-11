@@ -16,6 +16,16 @@ export function TacticAmountInput({
 }: TacticAmountInputProps) {
   const [draft, setDraft] = useState<string | null>(null);
 
+  const commit = () => {
+    const next = Number(draft);
+
+    setDraft(null);
+
+    if (draft !== null && draft !== "" && Number.isFinite(next)) {
+      onChange(Math.min(max, Math.max(0, Math.round(next))));
+    }
+  };
+
   return (
     <Input
       type="number"
@@ -26,17 +36,13 @@ export function TacticAmountInput({
       value={draft ?? value}
       aria-label={label}
       className="w-20 tabular-nums"
-      onChange={(event) => {
-        const text = event.target.value;
-        const next = Number(text);
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={commit}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") commit();
 
-        setDraft(text);
-
-        if (text !== "" && Number.isFinite(next)) {
-          onChange(Math.min(max, Math.max(0, Math.round(next))));
-        }
+        if (event.key === "Escape") setDraft(null);
       }}
-      onBlur={() => setDraft(null)}
     />
   );
 }

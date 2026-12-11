@@ -23,7 +23,7 @@ type FightMasteryOptimizerProps = {
 type OptimizerRun = {
   readonly inputs: string;
   readonly proposal: MasteryProposal | null;
-  readonly isApplied: boolean;
+  readonly appliedTo: "pending" | string | null;
 };
 
 const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
@@ -36,15 +36,24 @@ export function FightMasteryOptimizer({
   const titleId = useId();
   const [progress, setProgress] = useState<number | null>(null);
   const [run, setRun] = useState<OptimizerRun | null>(null);
-  const isApplied = run?.isApplied ?? false;
-
-  const proposal =
-    run && (isApplied || run.inputs === inputs) ? run.proposal : null;
-
   const running = useRef<AbortController | null>(null);
 
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- stops the running optimizer loop when the page unmounts
-  useEffect(() => () => running.current?.abort(), []);
+  if (run?.appliedTo === "pending" && run.inputs !== inputs) {
+    setRun({ ...run, appliedTo: inputs });
+  }
+
+  const isApplied = run !== null && run.appliedTo !== null;
+
+  const isCurrent =
+    run !== null &&
+    (run.appliedTo === null || run.appliedTo === "pending"
+      ? run.inputs === inputs
+      : run.appliedTo === inputs);
+
+  const proposal = isCurrent ? run.proposal : null;
+
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- abandons the running optimizer loop when its fight inputs change or the page unmounts
+  useEffect(() => () => running.current?.abort(), [inputs]);
 
   const nameOf = (action: number) => {
     const basic = basicMasteryAction(action);
@@ -79,15 +88,17 @@ export function FightMasteryOptimizer({
       setProgress(null);
     }
 
-    setRun({ inputs: startedWith, proposal: found, isApplied: false });
+    if (controller.signal.aborted) return;
+
+    setRun({ inputs: startedWith, proposal: found, appliedTo: null });
   };
 
   const apply = (found: MasteryProposal) => {
-    if (run?.inputs !== inputs) return;
+    if (run?.inputs !== inputs || run.appliedTo !== null) return;
 
     changeMastery(() => found.mastery);
     changeTactics(() => found.tactics);
-    setRun({ ...run, isApplied: true });
+    setRun({ ...run, appliedTo: "pending" });
   };
 
   const isBetter = proposal?.improves ?? false;
