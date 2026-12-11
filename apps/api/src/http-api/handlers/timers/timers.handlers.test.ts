@@ -1,10 +1,7 @@
 import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import { describe, expect, it } from "bun:test";
 import { Effect, Exit, Layer, Schema } from "effect";
-import {
-  AccessRequirement,
-  createAccessPolicy,
-} from "@lootlog/domain/access-policy";
+import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import type { Guild, Role } from "#src/timers/timers.types";
 import {
@@ -393,10 +390,10 @@ describe("Timers HttpApi handlers", () => {
     expect(dataCalled).toBe(false);
   });
 
-  it("uses the shared timer requirements and canonical guild scope for critical mutations", async () => {
+  it("authorizes critical mutations with the shared timer action capabilities in the canonical guild scope", async () => {
     const authorizationCalls: Array<{
       guildId: string;
-      anyOf: ReadonlyArray<string>;
+      anyOf: readonly string[];
     }> = [];
 
     const mutationCalls: Array<unknown> = [];
@@ -474,8 +471,14 @@ describe("Timers HttpApi handlers", () => {
     );
 
     expect(authorizationCalls).toEqual([
-      { guildId: guild.id, anyOf: AccessRequirement.RESET_TIMERS },
-      { guildId: guild.id, anyOf: AccessRequirement.DELETE_TIMERS },
+      {
+        guildId: guild.id,
+        anyOf: [Capability.LOOTLOG_TIMERS_RESET, Capability.LOOTLOG_MANAGE],
+      },
+      {
+        guildId: guild.id,
+        anyOf: [Capability.LOOTLOG_TIMERS_DELETE, Capability.LOOTLOG_MANAGE],
+      },
       { guildId: guild.id, anyOf: [Capability.LOOTLOG_TIMERS_WRITE] },
       { guildId: guild.id, anyOf: [Capability.LOOTLOG_TIMERS_WRITE] },
     ]);

@@ -81,8 +81,6 @@ export function capabilitiesGrantingAny(
 export const AccessRequirement = {
   ADMINISTER: [Capability.ADMIN],
   MODERATE: [Capability.ADMIN, Capability.LOOTLOG_MANAGE],
-  RESET_TIMERS: [Capability.LOOTLOG_TIMERS_RESET, Capability.LOOTLOG_MANAGE],
-  DELETE_TIMERS: [Capability.LOOTLOG_TIMERS_DELETE, Capability.LOOTLOG_MANAGE],
   READ_EVENTS: [
     Capability.LOOTLOG_EVENTS_READ,
     Capability.LOOTLOG_EVENTS_MANAGE,

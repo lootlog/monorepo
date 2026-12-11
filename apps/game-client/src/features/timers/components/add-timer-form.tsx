@@ -22,14 +22,16 @@ import {
 } from "@/components/ui/form-field";
 import {
   useAddTimerForm,
-  MAX_NPC_NAME_LENGTH,
-  MIN_NPC_LEVEL,
-  MAX_NPC_LEVEL,
   EMPTY_NPC_TYPE_VALUE,
-  MANUAL_TIMER_NPC_TYPES,
-  resolveManualTimerNpcType,
   type AddTimerFormProps,
 } from "./use-add-timer-form";
+import {
+  MANUAL_TIMER_MAX_LEVEL,
+  MANUAL_TIMER_MIN_LEVEL,
+  MANUAL_TIMER_NAME_MAX_LENGTH,
+  MANUAL_TIMER_NPC_TYPES,
+  resolveManualTimerNpcType,
+} from "@lootlog/domain/manual-timers";
 
 const getFieldErrorMessage = (error?: { message?: string }) => error?.message;
 
@@ -153,7 +155,7 @@ export function AddTimerForm(props: AddTimerFormProps) {
               id="name"
               autoComplete="off"
               placeholder={t("addForm.namePlaceholder")}
-              maxLength={MAX_NPC_NAME_LENGTH}
+              maxLength={MANUAL_TIMER_NAME_MAX_LENGTH}
               {...nameField}
               onChange={(event) => {
                 selectedNpcRef.current = null;
@@ -171,8 +173,8 @@ export function AddTimerForm(props: AddTimerFormProps) {
               <Input
                 id="lvl"
                 type="number"
-                min={MIN_NPC_LEVEL}
-                max={MAX_NPC_LEVEL}
+                min={MANUAL_TIMER_MIN_LEVEL}
+                max={MANUAL_TIMER_MAX_LEVEL}
                 step={1}
                 autoComplete="off"
                 inputMode="numeric"

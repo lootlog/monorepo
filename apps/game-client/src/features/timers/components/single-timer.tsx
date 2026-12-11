@@ -1,7 +1,5 @@
-import {
-  AccessRequirement,
-  type AccessPolicy,
-} from "@lootlog/domain/access-policy";
+import type { AccessPolicy } from "@lootlog/domain/access-policy";
+import { canPerformTimerAction } from "@lootlog/domain/npc-permissions";
 import { canResetTimerNpc } from "@lootlog/domain/timers";
 import { openContextMenuOnKeyDown } from "@/components/ui/context-menu";
 import { TooltipTrigger } from "@/components/ui/tooltip";
@@ -68,12 +66,10 @@ export const SingleTimer: FC<SingleTimerProps> = ({
     })),
   );
 
-  const canDelete =
-    accessPolicy?.allowsAny(AccessRequirement.DELETE_TIMERS) ?? false;
+  const canDelete = canPerformTimerAction(accessPolicy, "delete");
 
   const canReset =
-    canResetTimerNpc(timer.npc) &&
-    (accessPolicy?.allowsAny(AccessRequirement.RESET_TIMERS) ?? false);
+    canResetTimerNpc(timer.npc) && canPerformTimerAction(accessPolicy, "reset");
 
   const {
     isPinned,

@@ -8,15 +8,11 @@ import {
   CatalogUnavailableError,
   type MargonemImport,
   useMargonemCharacterImport,
-  useProfileCharacters,
 } from "@/hooks/use-margonem-import";
 import { t } from "@/i18n/messages";
-import {
-  parseMargonemProfileLink,
-  type ProfileCharacter,
-} from "@/lib/margonem-profile";
-import { MargonemCharacterList } from "./margonem-character-list";
+import { parseMargonemProfileLink } from "@/lib/margonem-profile";
 import { ErrorNotice } from "@lootlog/ui/components/error-notice";
+import { LevelInput } from "./level-input";
 
 export type MargonemImportAction = "load" | "save";
 
@@ -28,9 +24,7 @@ type MargonemImportPanelProps = {
 
 type Problem =
   | "invalidLink"
-  | "profileFailed"
-  | "noCharacters"
-  | "characterMissing"
+  | "noCharacterInLink"
   | "equipmentFailed"
   | "catalogFailed"
   | "saveFailed";
@@ -41,46 +35,18 @@ export function MargonemImportPanel({
   onClose,
 }: MargonemImportPanelProps) {
   const linkId = useId();
+  const levelId = useId();
   const [link, setLink] = useState("");
-  const [characters, setCharacters] = useState<readonly ProfileCharacter[]>([]);
+  const [level, setLevel] = useState<number | undefined>();
   const [problem, setProblem] = useState<Problem | null>(null);
   const [done, setDone] = useState<MargonemImport | null>(null);
   const [saving, setSaving] = useState(false);
-  const profile = useProfileCharacters();
   const importer = useMargonemCharacterImport();
-
-  const choose = (character: ProfileCharacter) => {
-    setProblem(null);
-
-    importer.mutate(character, {
-      onError: (error) =>
-        setProblem(
-          error instanceof CatalogUnavailableError
-            ? "catalogFailed"
-            : "equipmentFailed",
-        ),
-      onSuccess: async (imported) => {
-        setSaving(true);
-
-        const saved = await Promise.resolve(onImport(imported)).then(
-          () => true,
-          () => false,
-        );
-
-        setSaving(false);
-
-        if (saved) setDone(imported);
-        else setProblem("saveFailed");
-      },
-    });
-  };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const parsed = parseMargonemProfileLink(link);
-
-    setCharacters([]);
 
     if (!parsed) {
       setProblem("invalidLink");
@@ -88,30 +54,38 @@ export function MargonemImportPanel({
       return;
     }
 
+    if (parsed.kind === "account") {
+      setProblem("noCharacterInLink");
+
+      return;
+    }
+
     setProblem(null);
 
-    profile.mutate(parsed.accountId, {
-      onError: () => setProblem("profileFailed"),
-      onSuccess: (found) => {
-        if (found.length === 0) {
-          setProblem("noCharacters");
+    importer.mutate(
+      { character: parsed.character, level: level ?? null },
+      {
+        onError: (error) =>
+          setProblem(
+            error instanceof CatalogUnavailableError
+              ? "catalogFailed"
+              : "equipmentFailed",
+          ),
+        onSuccess: async (imported) => {
+          setSaving(true);
 
-          return;
-        }
+          const saved = await Promise.resolve(onImport(imported)).then(
+            () => true,
+            () => false,
+          );
 
-        const linked = found.find(({ id }) => id === parsed.characterId);
+          setSaving(false);
 
-        if (linked) {
-          choose(linked);
-
-          return;
-        }
-
-        if (parsed.characterId !== null) setProblem("characterMissing");
-
-        setCharacters(found);
+          if (saved) setDone(imported);
+          else setProblem("saveFailed");
+        },
       },
-    });
+    );
   };
 
   if (done) {
@@ -119,7 +93,7 @@ export function MargonemImportPanel({
       <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pt-2 pb-4">
         <p role="status" className="text-sm">
           {t(`margonemImport.${action === "save" ? "saved" : "loaded"}`, {
-            nick: done.character.nick,
+            name: done.name,
             worn: Object.keys(done.set.items).length,
             total: EQUIPMENT_SLOTS.length,
           })}
@@ -129,6 +103,16 @@ export function MargonemImportPanel({
             {t("margonemImport.skipped", { count: done.skipped })}
           </p>
         ) : null}
+        {done.set.profession === null ? (
+          <p className="text-sm text-muted-foreground">
+            {t("margonemImport.professionMissing")}
+          </p>
+        ) : null}
+        {done.set.level === null ? (
+          <p className="text-sm text-muted-foreground">
+            {t("margonemImport.levelMissing")}
+          </p>
+        ) : null}
         <Button type="button" className="self-end" onClick={onClose}>
           {t("margonemImport.close")}
         </Button>
@@ -136,24 +120,34 @@ export function MargonemImportPanel({
     );
   }
 
-  const busy = profile.isPending || importer.isPending || saving;
+  const busy = importer.isPending || saving;
 
   return (
     <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pt-2 pb-4">
-      <form className="flex flex-col gap-2" onSubmit={submit}>
-        <Label htmlFor={linkId}>{t("margonemImport.linkLabel")}</Label>
-        <div className="flex gap-2">
+      <form className="flex flex-col gap-3" onSubmit={submit}>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={linkId}>{t("margonemImport.linkLabel")}</Label>
           <Input
             id={linkId}
             type="url"
             inputMode="url"
             value={link}
             placeholder={t("margonemImport.linkPlaceholder")}
-            aria-invalid={problem === "invalidLink" || undefined}
+            aria-invalid={
+              problem === "invalidLink" ||
+              problem === "noCharacterInLink" ||
+              undefined
+            }
             onChange={(event) => setLink(event.target.value)}
           />
+        </div>
+        <div className="flex items-end gap-2">
+          <div className="flex flex-1 flex-col gap-2">
+            <Label htmlFor={levelId}>{t("margonemImport.levelLabel")}</Label>
+            <LevelInput id={levelId} value={level} onChange={setLevel} />
+          </div>
           <Button type="submit" disabled={link.trim() === "" || busy}>
-            <ButtonLoadingContent loading={busy && characters.length === 0}>
+            <ButtonLoadingContent loading={busy}>
               {t("margonemImport.load")}
             </ButtonLoadingContent>
           </Button>
@@ -161,14 +155,6 @@ export function MargonemImportPanel({
       </form>
       {problem ? (
         <ErrorNotice>{t(`margonemImport.${problem}`)}</ErrorNotice>
-      ) : null}
-      {characters.length > 0 ? (
-        <MargonemCharacterList
-          characters={characters}
-          pending={importer.isPending || saving ? importer.variables : null}
-          disabled={busy}
-          onChoose={choose}
-        />
       ) : null}
     </div>
   );

@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import type { Timer } from "@/api/timers.api";
 import { queryKeys } from "@/lib/query-keys";
-import { invalidateTimerHistory } from "@/features/timers/utils/invalidate-timer-history";
+import { invalidateTimerHistory } from "@lootlog/client/timer-history";
 import {
   upsertTimerInCollection,
   removeTimerFromCollection,

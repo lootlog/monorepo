@@ -25,11 +25,11 @@ import {
   decodeCreateAutoTimerResponse,
 } from "#src/timers/timer-response.schema";
 
-import { AccessRequirement } from "@lootlog/domain/access-policy";
 import {
   Capability,
   type Capability as PermissionValue,
 } from "@lootlog/schema/permissions";
+import { TIMER_ACTION_CAPABILITIES } from "@lootlog/domain/npc-permissions";
 
 import { LootlogApi } from "../../lootlog-api.js";
 import type {
@@ -63,7 +63,7 @@ export class TimersAuthorization extends Context.Service<
     >;
     readonly requireGuild: (options: {
       readonly guildId: string;
-      readonly anyOf: ReadonlyArray<PermissionValue>;
+      readonly anyOf: readonly PermissionValue[];
     }) => Effect.Effect<
       TimersGuildAccess,
       TimersAccessDenied | TimersNotFound | ReauthenticationRequired,
@@ -77,7 +77,9 @@ const identity = Effect.flatMap(
   (service) => service.identity,
 );
 
-const requireGuild = (guildId: string, anyOf: ReadonlyArray<PermissionValue>) =>
+const TIMERS_READ = [Capability.LOOTLOG_TIMERS_READ];
+
+const requireGuild = (guildId: string, anyOf: readonly PermissionValue[]) =>
   Effect.flatMap(TimersAuthorization, (service) =>
     service.requireGuild({ guildId, anyOf }),
   );
@@ -118,9 +120,7 @@ export const getAllTimers = Effect.fn("getAllTimers")(function* (
 
 export const getRecentTimerHistory = Effect.fn("getRecentTimerHistory")(
   function* (guildId: string, world: string, limit?: number) {
-    const access = yield* requireGuild(guildId, [
-      Capability.LOOTLOG_TIMERS_READ,
-    ]);
+    const access = yield* requireGuild(guildId, TIMERS_READ);
 
     const value = yield* data((service) =>
       service.getRecentHistory(access, world, limit),
@@ -134,7 +134,7 @@ export const getGuildTimers = Effect.fn("getGuildTimers")(function* (
   guildId: string,
   world?: string,
 ) {
-  const access = yield* requireGuild(guildId, [Capability.LOOTLOG_TIMERS_READ]);
+  const access = yield* requireGuild(guildId, TIMERS_READ);
   const value = yield* data((service) => service.getGuildTimers(access, world));
 
   return yield* mapResponseError(decodeTimersResponse(value));
@@ -144,7 +144,7 @@ const getGuildHeroTimers = Effect.fn("getGuildHeroTimers")(function* (
   guildId: string,
   world: string,
 ) {
-  const access = yield* requireGuild(guildId, [Capability.LOOTLOG_TIMERS_READ]);
+  const access = yield* requireGuild(guildId, TIMERS_READ);
 
   const value = yield* data((service) =>
     service.getGuildHeroTimers(access, world),
@@ -157,7 +157,7 @@ export const searchTimerNpcs = Effect.fn("searchTimerNpcs")(function* (
   guildId: string,
   query: TimerNpcSearchQuery,
 ) {
-  const access = yield* requireGuild(guildId, [Capability.LOOTLOG_TIMERS_READ]);
+  const access = yield* requireGuild(guildId, TIMERS_READ);
   const value = yield* data((service) => service.searchNpcs(access, query));
 
   return yield* mapResponseError(decodeTimerNpcSearchResponse(value));
@@ -177,7 +177,7 @@ export const resetGuildTimer = Effect.fn("resetGuildTimer")(function* (
   timerIdentifier: string,
   payload: ResetTimerRequest,
 ) {
-  const access = yield* requireGuild(guildId, AccessRequirement.RESET_TIMERS);
+  const access = yield* requireGuild(guildId, TIMER_ACTION_CAPABILITIES.reset);
 
   const value = yield* data((service) =>
     service.reset(access, timerIdentifier, payload),
@@ -191,7 +191,7 @@ export const deleteGuildTimer = Effect.fn("deleteGuildTimer")(function* (
   timerIdentifier: string,
   world?: string,
 ) {
-  const access = yield* requireGuild(guildId, AccessRequirement.DELETE_TIMERS);
+  const access = yield* requireGuild(guildId, TIMER_ACTION_CAPABILITIES.delete);
   yield* data((service) => service.delete(access, timerIdentifier, world));
 });
 
@@ -202,9 +202,7 @@ export const getGuildTimerHistory = Effect.fn("getGuildTimerHistory")(
     timerIdentifier: string,
     limit?: number,
   ) {
-    const access = yield* requireGuild(guildId, [
-      Capability.LOOTLOG_TIMERS_READ,
-    ]);
+    const access = yield* requireGuild(guildId, TIMERS_READ);
 
     const value = yield* data((service) =>
       service.getHistory(access, world, timerIdentifier, limit),
@@ -218,9 +216,7 @@ export const restoreGuildTimer = Effect.fn("restoreGuildTimer")(function* (
   guildId: string,
   historyEntryId: number,
 ) {
-  const access = yield* requireGuild(guildId, [
-    Capability.LOOTLOG_TIMERS_WRITE,
-  ]);
+  const access = yield* requireGuild(guildId, TIMER_ACTION_CAPABILITIES.write);
 
   const value = yield* data((service) =>
     service.restore(access, historyEntryId),
@@ -231,9 +227,10 @@ export const restoreGuildTimer = Effect.fn("restoreGuildTimer")(function* (
 
 export const createManualGuildTimer = Effect.fn("createManualGuildTimer")(
   function* (guildId: string, payload: CreateManualTimerRequest) {
-    const access = yield* requireGuild(guildId, [
-      Capability.LOOTLOG_TIMERS_WRITE,
-    ]);
+    const access = yield* requireGuild(
+      guildId,
+      TIMER_ACTION_CAPABILITIES.write,
+    );
 
     const value = yield* data((service) =>
       service.createManual(access, payload),

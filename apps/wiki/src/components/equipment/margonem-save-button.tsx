@@ -13,9 +13,9 @@ export function MargonemSaveButton() {
     <MargonemImportButton
       action="save"
       disabled={limit !== undefined && sets.length >= limit}
-      onImport={async ({ character, set }) => {
+      onImport={async ({ name, set }) => {
         await create.mutateAsync({
-          data: { name: character.nick, code: encodeEquipmentSet(set) },
+          data: { name, code: encodeEquipmentSet(set) },
         });
       }}
     />

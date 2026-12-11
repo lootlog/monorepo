@@ -6,7 +6,7 @@ import {
 } from "@/utils/date/parse-timestamp-to-date";
 import { HeroSightingClaimButton } from "./hero-sighting-claim-button";
 import { HeroSightingClaims } from "./hero-sighting-claims";
-import { HeroSightingMember } from "./hero-sighting-member";
+import { MemberWithCharacter } from "@/components/common/member-with-character";
 import { getHeroSightingStatus } from "./hero-sighting-status";
 import { HeroSightingStatusIcon } from "./hero-sighting-status-icon";
 import { HeroSightingStatusLabel } from "./hero-sighting-status-label";
@@ -75,8 +75,12 @@ export const HeroSightingHistoryEntry = ({
               )}
             </dt>
             <dd>
-              <HeroSightingMember
-                member={sighting.detectedBy}
+              <MemberWithCharacter
+                member={{
+                  memberId: sighting.detectedBy.memberId,
+                  name: sighting.detectedBy.displayName,
+                  avatarUrl: sighting.detectedBy.avatarUrl,
+                }}
                 character={sighting.detectorCharacter}
               />
             </dd>
@@ -87,7 +91,13 @@ export const HeroSightingHistoryEntry = ({
                 {t("heroSightings.history.lastSeenBy")}
               </dt>
               <dd>
-                <HeroSightingMember member={sighting.lastSeenBy} />
+                <MemberWithCharacter
+                  member={{
+                    memberId: sighting.lastSeenBy.memberId,
+                    name: sighting.lastSeenBy.displayName,
+                    avatarUrl: sighting.lastSeenBy.avatarUrl,
+                  }}
+                />
               </dd>
             </div>
           )}

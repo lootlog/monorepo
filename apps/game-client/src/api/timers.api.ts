@@ -1,4 +1,5 @@
 import { zip } from "es-toolkit";
+import type { ManualTimerRequest } from "@lootlog/domain/manual-timers";
 import {
   timersControllerCreateManualTimer,
   timersControllerCreateAutoTimer,
@@ -93,17 +94,9 @@ export function createAutoTimer(
   });
 }
 
-export type CreateManualTimerOptions = {
-  name: string;
-  minSeconds?: number;
-  maxSeconds?: number;
-  lvl?: number;
-  prof?: string;
-  type?: CreateManualTimerDto["type"];
+export type CreateManualTimerOptions = ManualTimerRequest & {
   world: string;
   guildIds: string[];
-  customMinSpawnTime?: Date;
-  customMaxSpawnTime?: Date;
   actorCharacter?: ReturnType<typeof buildCurrentTimerActorCharacterPayload>;
 };
 
@@ -139,32 +132,10 @@ export async function createManualTimer({
   const results = await Promise.allSettled(
     guildIds.map(async (guildId) => {
       const payload: CreateManualTimerDto = {
-        name: rest.name,
-        ...(rest.minSeconds !== undefined && {
-          minSeconds: rest.minSeconds,
-        }),
-        ...(rest.maxSeconds !== undefined && {
-          maxSeconds: rest.maxSeconds,
-        }),
-        ...(rest.lvl !== undefined && {
-          lvl: rest.lvl,
-        }),
-        ...(rest.prof !== undefined && {
-          prof: rest.prof,
-        }),
-        ...(rest.type !== undefined && {
-          type: rest.type,
-        }),
+        ...rest,
         actorCharacter:
           rest.actorCharacter ??
           buildCurrentTimerActorCharacterPayload(rest.world),
-        world: rest.world,
-        ...(rest.customMinSpawnTime && {
-          customMinSpawnTime: rest.customMinSpawnTime.toISOString(),
-        }),
-        ...(rest.customMaxSpawnTime && {
-          customMaxSpawnTime: rest.customMaxSpawnTime.toISOString(),
-        }),
       };
 
       await runLoggedRequest({

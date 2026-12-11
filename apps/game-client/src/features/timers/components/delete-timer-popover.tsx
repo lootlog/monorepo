@@ -1,5 +1,5 @@
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
-import { AccessRequirement } from "@lootlog/domain/access-policy";
+import { TIMER_ACTION_CAPABILITIES } from "@lootlog/domain/npc-permissions";
 import { useGuildsAllowing } from "@/hooks/api/use-guilds-allowing";
 import { useState, type FC } from "react";
 import {
@@ -41,7 +41,7 @@ export const DeleteTimerPopover: FC<DeleteTimerPopoverProps> = ({
 
   const deleteAccess = useGuildsAllowing(
     uniqueGuildIds,
-    AccessRequirement.DELETE_TIMERS,
+    TIMER_ACTION_CAPABILITIES.delete,
   );
 
   const permissionsLoading = deleteAccess.pending.size > 0;
