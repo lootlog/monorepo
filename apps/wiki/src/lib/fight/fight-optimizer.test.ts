@@ -7,7 +7,7 @@ import {
 } from "@lootlog/domain/equipment-set";
 import { SKILL_TREE as WARRIOR_SKILLS } from "@/lib/skills/trees/w";
 import { optimizeMastery } from "./fight-optimizer";
-import { countFights, fightScore, type Fighters } from "./fight-run";
+import { countFights, type Fighters } from "./fight-run";
 import { setFighterProfile } from "./fighter-profile";
 
 const warrior = (level: number): EquipmentSet => ({
@@ -40,13 +40,14 @@ const FIGHTERS: Fighters = {
 };
 
 describe("mastery optimizer", () => {
-  it("proposes tactic rules that survive being saved with the set", async () => {
+  it("builds tactic rules that survive being saved with the set", async () => {
     const proposal = await optimizeMastery(FIGHTERS, {
       seed: 3,
-      score: (fighters, runs, seed) =>
-        Promise.resolve(
-          fightScore([countFights(fighters, seed, 0, runs)], runs),
-        ),
+      score: ({ mine }) => {
+        const score = mine.tactics.rules.length;
+
+        return Promise.resolve({ winRate: 0, margin: score, score });
+      },
       onProgress: () => {},
     });
 
