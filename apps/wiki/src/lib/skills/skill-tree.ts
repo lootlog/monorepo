@@ -110,11 +110,9 @@ export const wornSkillWeapons = (
 
   const has = (weapon: SkillWeapon, isMet: boolean) => (isMet ? [weapon] : []);
 
-  const wornStats = new Set(
-    [...wornItems.values()].flatMap(({ item }) =>
-      parseItemStatEntries(item.stat).flatMap(({ key, value }) =>
-        value === "0" ? [] : [key],
-      ),
+  const weaponStats = new Set(
+    parseItemStatEntries(wornItems.get("weapon")?.item.stat ?? "").flatMap(
+      ({ key, value }) => (value === "0" ? [] : [key]),
     ),
   );
 
@@ -139,11 +137,11 @@ export const wornSkillWeapons = (
     ...has("orb", secondaryType === "ORB_WEAPON"),
     ...has("sh", shield),
     ...has("h", secondaryType === "HELP_WEAPON"),
-    ...has("fire", wornStats.has("fire")),
-    ...has("frost", wornStats.has("frost")),
-    ...has("light", wornStats.has("light")),
-    ...has("poison", wornStats.has("poison")),
-    ...has("wound", wornStats.has("wound")),
+    ...has("fire", weaponStats.has("fire")),
+    ...has("frost", weaponStats.has("frost")),
+    ...has("light", weaponStats.has("light")),
+    ...has("poison", weaponStats.has("poison")),
+    ...has("wound", weaponStats.has("wound")),
   ]);
 };
 
