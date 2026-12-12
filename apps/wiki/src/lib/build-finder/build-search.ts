@@ -421,7 +421,15 @@ export const findBuild = async (
     start: Scored,
     sets: readonly EquipmentSet[],
     kind: BuildKind,
-  ) => better(start, await scored(sets, kind));
+    isStartIncomplete = false,
+  ) => {
+    const rivals = await scored(sets, kind);
+    const [first, ...rest] = rivals;
+
+    return isStartIncomplete && first
+      ? better(first, rest)
+      : better(start, rivals);
+  };
 
   const craft = async (start: Scored, slotId: BuildSlotId) => {
     const reforged = await bestOf(
@@ -434,12 +442,14 @@ export const findBuild = async (
       reforged,
       bonusChoices(reforged.set, slotId),
       "craftedBuilds",
+      reforged.set.upgrades[slotId]?.bonus === undefined,
     );
 
     return bestOf(
       upgraded,
       symbolChoices(upgraded.set, slotId),
       "craftedBuilds",
+      upgraded.set.upgrades[slotId]?.symbol === undefined,
     );
   };
 
@@ -497,12 +507,11 @@ export const findBuild = async (
         ),
       ];
 
-      best = better(
-        best,
-        await Promise.all(
-          contenders.map((contender) => craft(contender, slotId)),
-        ),
+      const [crafted, ...others] = await Promise.all(
+        contenders.map((contender) => craft(contender, slotId)),
       );
+
+      best = crafted ? better(crafted, others) : best;
 
       report("equipment", (slotIndex + 1) / slots.length);
     }
