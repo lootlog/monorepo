@@ -353,15 +353,13 @@ export const findBuild = async (
       symbol: set.upgrades[slotId]?.symbol,
     });
 
-    if (
-      !next ||
-      slotId !== "weapon" ||
-      set.items.secondary === next.items.secondary
-    ) {
+    if (!next || slotId !== "weapon" || next.items.secondary !== undefined) {
       return next;
     }
 
-    if (locked.has("secondary")) return null;
+    if (locked.has("secondary")) {
+      return set.items.secondary === undefined ? next : null;
+    }
 
     const secondary = pool
       .get("secondary")
@@ -497,7 +495,12 @@ export const findBuild = async (
         rivalsOf(base, tried).map((rival) => improveSkills(rival, () => {})),
       );
 
-      best = better(best, [...tried, ...respecced]);
+      const [first, ...rest] = tried;
+
+      best = better(
+        base.items[slotId] === undefined && first ? better(first, rest) : best,
+        respecced,
+      );
 
       const contenders = [
         best,

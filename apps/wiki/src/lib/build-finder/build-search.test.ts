@@ -23,11 +23,12 @@ const item = (
   type: string,
   stat: string,
   lvl = 50,
+  professions = "w",
 ): CatalogItemDtoOutput => ({
   id,
   name: `item ${id}`,
   icon: "",
-  stat: `${stat};lvl=${lvl};reqp=w`,
+  stat: `${stat};lvl=${lvl};reqp=${professions}`,
   lvl,
   rarity: "unique",
   type,
@@ -63,6 +64,10 @@ const BLESSING = item(9, "BLESS", "hp=20");
 
 const STRONG_BLESSING = item(10, "BLESS", "hp=90000");
 
+const BOW = item(11, "DISTANCE_WEAPON", "dmg=90000,90000", 50, "h");
+
+const QUIVER = item(12, "QUIVER", "hp=10", 50, "h");
+
 const EQUAL_GREATSWORD = item(7, "TWO_HAND_WEAPON", "dmg=200,240");
 
 const ITEMS = [
@@ -76,6 +81,8 @@ const ITEMS = [
   SOCKETED_SWORD,
   BLESSING,
   STRONG_BLESSING,
+  BOW,
+  QUIVER,
 ];
 
 const healthSkill = (
@@ -135,11 +142,16 @@ const search = (
   {
     tree = [],
     signal = new AbortController().signal,
-  }: { tree?: readonly SkillDefinition[]; signal?: AbortSignal } = {},
+    against = set,
+  }: {
+    tree?: readonly SkillDefinition[];
+    signal?: AbortSignal;
+    against?: EquipmentSet;
+  } = {},
 ) => {
   const opponent = setFighterProfile(
-    set,
-    wornItemsOf({ set, itemsById, symbols: undefined }),
+    against,
+    wornItemsOf({ set: against, itemsById, symbols: undefined }),
     tree,
   );
 
@@ -308,6 +320,29 @@ describe("build search", () => {
 
     expect(proposal?.set.items.weapon).toBe(SHARP_SWORD.id);
     expect(proposal?.set.items.blessing).toBe(BLESSING.id);
+  });
+
+  it("arms a bare hunter who dies before reaching an archer", async () => {
+    const hunter = (items: EquipmentSet["items"]): EquipmentSet => ({
+      ...warrior(items),
+      profession: "h",
+    });
+
+    const proposal = await search(
+      hunter({}),
+      [
+        ["weapon", [BOW]],
+        ["secondary", [QUIVER]],
+      ],
+      EQUIPMENT_ONLY,
+      { against: hunter({ weapon: BOW.id, secondary: QUIVER.id }) },
+    );
+
+    expect(proposal?.set.items).toEqual({
+      weapon: BOW.id,
+      secondary: QUIVER.id,
+    });
+    expect(proposal?.improves).toBe(true);
   });
 
   it("skips items above the character's level", async () => {
