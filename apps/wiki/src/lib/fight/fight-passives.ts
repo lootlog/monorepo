@@ -1,5 +1,6 @@
 import { armorAgainst, armorReduced } from "./fight-defence";
 import { chance } from "./fight-hit-effects";
+import type { Rolls } from "./fight-random";
 import { addBuff } from "./fight-skills";
 import {
   clamp,
@@ -37,24 +38,27 @@ export const arrowBlockChance = (
 export const arrowBlocks = (
   attacker: FighterState,
   defender: FighterState,
-  random: () => number,
-) => chance(random, arrowBlockChance(attacker, defender));
+  rolls: Rolls,
+) => chance(rolls, "arrowBlock", arrowBlockChance(attacker, defender));
 
 export const NO_THIRD_ATTACK = { strength: 0, taken: 0 };
 
 export const thirdAttack = (
   attacker: FighterState,
   defender: FighterState,
-  random: () => number,
+  rolls: Rolls,
   scale: number,
 ) => {
   const a = attacker.combatant;
 
-  if (a.offhand.max <= 0 || !chance(random, a.passives.thirdAttackChance)) {
+  if (
+    a.offhand.max <= 0 ||
+    !chance(rolls, "thirdAttack", a.passives.thirdAttackChance)
+  ) {
     return NO_THIRD_ATTACK;
   }
 
-  const strength = roll(random, a.physical) * scale;
+  const strength = roll(rolls, "third", a.physical) * scale;
 
   return {
     strength,
@@ -142,24 +146,30 @@ const lingering = (damage: number, source: FighterState) => ({
 const onCrit = (
   attacker: FighterState,
   defender: FighterState,
-  random: () => number,
+  rolls: Rolls,
   { landed, parried, dealt, pierced, armorDestroyed }: Landed,
 ) => {
   const p = attacker.combatant.passives;
-  const critWound = landed && dealt > 0 && chance(random, p.critWoundChance);
+
+  const critWound =
+    landed && dealt > 0 && chance(rolls, "critWound", p.critWoundChance);
 
   if (critWound) {
     defender.critWound = lingering(CRIT_WOUND_SHARE * dealt, attacker);
   }
 
-  const critSpeed = chance(random, p.critSpeed.bound) ? p.critSpeed.value : 0;
+  const critSpeed = chance(rolls, "critSpeed", p.critSpeed.bound)
+    ? p.critSpeed.value
+    : 0;
 
   if (critSpeed > 0) {
     addBuff(attacker, "critsa", critSpeed, CRIT_SPEED_TURNS, attacker.index);
   }
 
   const critPoison =
-    landed && chance(random, p.critPoison.bound) ? p.critPoison.value : 0;
+    landed && chance(rolls, "critPoison", p.critPoison.bound)
+      ? p.critPoison.value
+      : 0;
 
   if (critPoison > 0) defender.healCut = critPoison;
 
@@ -170,7 +180,8 @@ const onCrit = (
 
   defender.armorLost += critPierce;
 
-  const distracted = (landed || parried) && chance(random, p.distractChance);
+  const distracted =
+    (landed || parried) && chance(rolls, "distract", p.distractChance);
 
   if (distracted) defender.cursed = true;
 
@@ -196,19 +207,19 @@ const onCrit = (
 export const passiveTriggers = (
   attacker: FighterState,
   defender: FighterState,
-  random: () => number,
+  rolls: Rolls,
   landed: Landed,
 ): PassiveTriggers => {
   const injured =
     landed.landed &&
     landed.mainTaken > 0 &&
-    chance(random, attacker.combatant.passives.injureChance);
+    chance(rolls, "injure", attacker.combatant.passives.injureChance);
 
   const injure = injured ? Math.floor(INJURE_SHARE * landed.mainTaken) : 0;
 
   if (injure > 0) defender.injure = lingering(injure, attacker);
 
   return landed.crit
-    ? { ...onCrit(attacker, defender, random, landed), injure }
+    ? { ...onCrit(attacker, defender, rolls, landed), injure }
     : { ...NO_PASSIVE_TRIGGERS, injure };
 };

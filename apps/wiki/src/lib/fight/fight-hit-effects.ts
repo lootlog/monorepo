@@ -1,3 +1,4 @@
+import type { RollKind, Rolls } from "./fight-random";
 import { addBuff, buffTotal, hasBuff, type ActionPlan } from "./fight-skills";
 import {
   healBy,
@@ -8,8 +9,8 @@ import {
   type FighterState,
 } from "./fight-state";
 
-export const chance = (random: () => number, percent: number) =>
-  percent > 0 && random() < percent / 100;
+export const chance = (rolls: Rolls, kind: RollKind, percent: number) =>
+  percent > 0 && rolls(kind) < percent / 100;
 
 const DOT_TURNS = 5;
 
@@ -66,13 +67,15 @@ const hasLingeringEffects = (defender: FighterState) =>
 export const onHitEffects = (
   attacker: FighterState,
   defender: FighterState,
-  random: () => number,
+  rolls: Rolls,
 ) => {
   const a = attacker.combatant.legendary;
   const d = defender.combatant.legendary;
-  const curse = chance(random, a.curse);
-  const glare = chance(random, d.glare);
-  const anguish = a.anguish.damage > 0 && chance(random, a.anguish.chance);
+  const curse = chance(rolls, "curse", a.curse);
+  const glare = chance(rolls, "glare", d.glare);
+
+  const anguish =
+    a.anguish.damage > 0 && chance(rolls, "anguish", a.anguish.chance);
 
   if (curse) defender.cursed = true;
 
@@ -89,10 +92,10 @@ export const onHitEffects = (
   return { curse, glare, anguish };
 };
 
-export const cleanseOnHit = (defender: FighterState, random: () => number) => {
+export const cleanseOnHit = (defender: FighterState, rolls: Rolls) => {
   const cleansed =
     hasLingeringEffects(defender) &&
-    chance(random, defender.combatant.legendary.cleanse);
+    chance(rolls, "cleanse", defender.combatant.legendary.cleanse);
 
   if (cleansed) cleanse(defender);
 
@@ -217,11 +220,11 @@ export const debuffOnHit = (
 export const stunOnHit = (
   defender: FighterState,
   plan: ActionPlan,
-  random: () => number,
+  rolls: Rolls,
   hit: { readonly damaging: boolean; readonly frost: boolean },
 ) => {
-  const stun = hit.damaging && chance(random, plan.effect("stun"));
-  const freeze = hit.frost && chance(random, plan.effect("freeze"));
+  const stun = hit.damaging && chance(rolls, "stun", plan.effect("stun"));
+  const freeze = hit.frost && chance(rolls, "freeze", plan.effect("freeze"));
 
   if (stun || freeze) defender.stunned = true;
 
@@ -234,7 +237,7 @@ export const reflectFrom = (
   attacker: FighterState,
   defender: FighterState,
   done: number,
-  random: () => number,
+  rolls: Rolls,
 ) => {
   const [strongest = 0, second = 0] = defender.buffs
     .filter((buff) => buff.key === "lightshield_per")
@@ -257,7 +260,7 @@ export const reflectFrom = (
 
   const reflected = Math.round(
     done *
-      (REFLECT_MIN + random() * REFLECT_SPREAD) *
+      (REFLECT_MIN + rolls("reflect") * REFLECT_SPREAD) *
       (sources > 1 ? 1 + SECOND_REFLECT_SHARE : 1) *
       unavoidableWeakeningFactor(defender, attacker) *
       weaponlessUnavoidableFactor(defender),
@@ -326,7 +329,7 @@ const applyWound = (
   attacker: FighterState,
   defender: FighterState,
   plan: ActionPlan,
-  random: () => number,
+  rolls: Rolls,
   landed: WeaponsLanded,
   poisonApplied: boolean,
 ) => {
@@ -336,12 +339,13 @@ const applyWound = (
     wound.chance +
     (defender.wound === null ? plan.effect("active_wound_per") : 0);
 
-  const main = landed.main && wound.damage > 0 && chance(random, mainChance);
+  const main =
+    landed.main && wound.damage > 0 && chance(rolls, "wound", mainChance);
 
   const offhand =
     landed.offhand &&
     offhandWound.damage > 0 &&
-    chance(random, offhandWound.chance);
+    chance(rolls, "offhandWound", offhandWound.chance);
 
   const damage =
     (main ? wound.damage : 0) + (offhand ? offhandWound.damage : 0);
@@ -379,12 +383,12 @@ export const applyWeaponDamageOverTime = (
   attacker: FighterState,
   defender: FighterState,
   plan: ActionPlan,
-  random: () => number,
+  rolls: Rolls,
   landed: WeaponsLanded,
 ) => {
   const poisonApplied = applyPoison(attacker, defender, plan, landed);
 
-  return applyWound(attacker, defender, plan, random, landed, poisonApplied);
+  return applyWound(attacker, defender, plan, rolls, landed, poisonApplied);
 };
 
 const RAGE_3TURNS_TURNS = 3;
@@ -399,8 +403,9 @@ export const parryChance = (attacker: FighterState, defender: FighterState) =>
 export const parries = (
   attacker: FighterState,
   defender: FighterState,
-  random: () => number,
-) => chance(random, parryChance(attacker, defender));
+  rolls: Rolls,
+  kind: RollKind,
+) => chance(rolls, kind, parryChance(attacker, defender));
 
 const CRIT_RAGE_HEALTH = 25;
 
@@ -431,7 +436,7 @@ const isTauntedAwayFrom = (defender: FighterState, attacker: FighterState) =>
 export const counters = (
   defender: FighterState,
   attacker: FighterState,
-  random: () => number,
+  rolls: Rolls,
   crit: boolean,
   parried: boolean,
 ) => {
@@ -446,7 +451,8 @@ export const counters = (
   const { counterChance, parryCounterChance } = defender.combatant;
 
   return chance(
-    random,
+    rolls,
+    "counter",
     (crit ? counterChance : 0) + (parried ? parryCounterChance : 0),
   );
 };

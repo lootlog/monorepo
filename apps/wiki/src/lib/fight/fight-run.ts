@@ -10,7 +10,7 @@ import {
   type FightTurn,
   type RecordedEvent,
 } from "./fight-turns";
-import { fightSeed, seededRandom } from "./fight-random";
+import { fightSeed } from "./fight-random";
 import { createFightTally, type FightSummary } from "./fight-summary";
 import { toCombatant, type FighterProfile } from "./fighter-profile";
 
@@ -89,7 +89,7 @@ export const countFights = (
   let squares = 0;
 
   for (let run = from; run < to; run += 1) {
-    const result = simulateFight(setup, seededRandom(fightSeed(seed, run)));
+    const result = simulateFight(setup, fightSeed(seed, run));
     const won = result.winner === MY_TEAM ? 1 : 0;
 
     const lead = result.fighters.reduce(
@@ -132,7 +132,7 @@ export const sampleFight = (fighters: Fighters, seed: number): FightSample => {
 
   const result = simulateFight(
     setup,
-    seededRandom(seed),
+    seed,
     (event, states, turn) => {
       recorded.push({ event, turn, after: states.map(snapshotFighter) });
     },

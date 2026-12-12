@@ -31,7 +31,7 @@ const fightOf = (mine: Partial<Combatant>, theirs: Partial<Combatant>) => {
 
   const events: FightEvent[] = [];
 
-  const result = simulateFight(setup, seededRandom(5), (event) => {
+  const result = simulateFight(setup, 5, (event) => {
     events.push(event);
   });
 

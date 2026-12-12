@@ -4,7 +4,6 @@ import { simulateFight } from "./fight-simulator";
 import type { FightEvent } from "./fight-events";
 import type { Combatant } from "./fight-state";
 import type { ActiveSkill, MasteryQueue } from "./fight-skills";
-import { seededRandom } from "./fight-random";
 import { fighter } from "./fight.fixtures";
 
 describe("positions", () => {
@@ -23,7 +22,7 @@ describe("positions", () => {
           [fighter({ ...tough, attackSpeed: 1, ...theirs })],
         ],
       },
-      seededRandom(3),
+      3,
       (event) => {
         events.push(event);
       },
@@ -165,7 +164,7 @@ describe("positions", () => {
 
     const events: FightEvent[] = [];
 
-    const result = simulateFight(setup, seededRandom(3), (event) => {
+    const result = simulateFight(setup, 3, (event) => {
       events.push(event);
     });
 

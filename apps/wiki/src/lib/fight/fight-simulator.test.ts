@@ -93,6 +93,44 @@ describe("simulateFights", () => {
     expect(summary.fighters[0]?.evadedRate).toBeGreaterThan(0.45);
   });
 
+  test("keeps every other roll when a fighter gains a roll of a new kind", () => {
+    const rollsOf = (attacker: Partial<Combatant>) => {
+      const strikes: unknown[] = [];
+
+      simulateFight(
+        {
+          teams: [
+            [
+              fighter({
+                physical: { min: 1000, max: 2000 },
+                critChance: 50,
+                ...attacker,
+              }),
+            ],
+            [fighter({ physical: NO_DAMAGE, hp: 60_000, evadePoints: 150 })],
+          ],
+        },
+        7,
+        (event) => {
+          if (event.kind === "strike" && event.actor === 0) {
+            strikes.push([event.crit, event.evaded, event.strength.physical]);
+          }
+        },
+      );
+
+      return strikes;
+    };
+
+    const plain = rollsOf({});
+
+    const blessed = rollsOf({
+      legendary: { ...NO_LEGENDARY_BONUSES, holytouch: 50 },
+    });
+
+    expect(plain.length).toBeGreaterThan(20);
+    expect(blessed).toEqual(plain);
+  });
+
   test("logs an evaded strike with its strength and no damage taken", () => {
     const setup = {
       teams: [
@@ -105,7 +143,7 @@ describe("simulateFights", () => {
 
     const result = simulateFight(
       setup,
-      seededRandom(5),
+      5,
       (event) => {
         events.push(event);
       },
@@ -194,7 +232,7 @@ describe("battle mastery", () => {
           [fighter({ ...tough, attackSpeed: 1 })],
         ],
       },
-      seededRandom(3),
+      3,
       (event) => {
         events.push(event);
       },
@@ -291,7 +329,7 @@ describe("battle mastery", () => {
           [fighter({ ...tough, attackSpeed: 1 })],
         ],
       },
-      seededRandom(3),
+      3,
       () => {},
     );
 
@@ -336,7 +374,7 @@ describe("battle mastery", () => {
           [fighter({ ...tough, attackSpeed: 1 })],
         ],
       },
-      seededRandom(3),
+      3,
       (event) => {
         events.push(event);
       },
@@ -393,7 +431,7 @@ describe("battle mastery", () => {
       ],
     };
 
-    const result = simulateFight(setup, seededRandom(3), (event) => {
+    const result = simulateFight(setup, 3, (event) => {
       events.push(event);
     });
 
@@ -459,7 +497,7 @@ describe("skill effects", () => {
           [fighter({ ...tough, attackSpeed: 1, ...theirs })],
         ],
       },
-      seededRandom(5),
+      5,
       (event) => {
         events.push(event);
       },
@@ -828,7 +866,7 @@ describe("skill effects", () => {
           ],
           levelAdvantage: false,
         },
-        seededRandom(5),
+        5,
         (event) => {
           events.push(event);
         },
@@ -1006,7 +1044,7 @@ describe("skill effects", () => {
           ],
           levelAdvantage: false,
         },
-        seededRandom(5),
+        5,
         (event) => {
           events.push(event);
         },
@@ -1046,7 +1084,7 @@ describe("skill effects", () => {
           ],
         ],
       },
-      seededRandom(5),
+      5,
       (event) => {
         events.push(event);
       },
@@ -1082,7 +1120,7 @@ describe("skill effects", () => {
             [fighter({ hp: 10_000_000, counterChance: 100 })],
           ],
         },
-        seededRandom(5),
+        5,
       ).fighters[1]?.moves ?? 0;
 
     expect(defenderMoves(50)).toBe(defenderMoves(0));
@@ -1204,7 +1242,7 @@ describe("fightBattleLog", () => {
 
     const result = simulateFight(
       setup,
-      seededRandom(3),
+      3,
       (event) => {
         events.push(event);
       },
@@ -1246,7 +1284,7 @@ describe("fightBattleLog", () => {
 
     const result = simulateFight(
       setup,
-      seededRandom(5),
+      5,
       (event) => {
         events.push(event);
       },
@@ -1307,7 +1345,7 @@ describe("fightBattleLog", () => {
 
     const recorded: RecordedEvent[] = [];
 
-    const result = simulateFight(setup, seededRandom(1), (event, _, turn) => {
+    const result = simulateFight(setup, 1, (event, _, turn) => {
       recorded.push({ event, turn, after: [] });
     });
 
@@ -1360,7 +1398,7 @@ describe("fightBattleLog", () => {
     const steps: { event: FightEvent; caster: FighterSnapshot | undefined }[] =
       [];
 
-    simulateFight(setup, seededRandom(1), (event, states) => {
+    simulateFight(setup, 1, (event, states) => {
       steps.push({ event, caster: states[0] && snapshotFighter(states[0]) });
     });
 
@@ -1389,7 +1427,7 @@ describe("fightBattleLog", () => {
 
     const events: FightEvent[] = [];
 
-    const result = simulateFight(setup, seededRandom(3), (event) => {
+    const result = simulateFight(setup, 3, (event) => {
       events.push(event);
     });
 
@@ -1438,7 +1476,7 @@ describe("fightBattleLog", () => {
 
     const events: FightEvent[] = [];
 
-    const result = simulateFight(setup, seededRandom(3), (event) => {
+    const result = simulateFight(setup, 3, (event) => {
       events.push(event);
     });
 
@@ -1491,7 +1529,7 @@ describe("fightBattleLog", () => {
 
     const events: FightEvent[] = [];
 
-    const result = simulateFight(setup, seededRandom(3), (event) => {
+    const result = simulateFight(setup, 3, (event) => {
       events.push(event);
     });
 
@@ -1590,7 +1628,7 @@ describe("fightBattleLog", () => {
 
     const events: FightEvent[] = [];
 
-    const result = simulateFight(setup, seededRandom(11), (event) => {
+    const result = simulateFight(setup, 11, (event) => {
       events.push(event);
     });
 

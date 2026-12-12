@@ -18,6 +18,7 @@ import {
   vampire,
 } from "./fight-hit-effects";
 import { rollCrit } from "./fight-crit";
+import type { Rolls } from "./fight-random";
 import { takenDamageBonus, unavoidableDamage } from "./fight-unavoidable";
 import {
   critValueBonus,
@@ -162,7 +163,7 @@ const cutEnemyHealing = (attacker: FighterState, defender: FighterState) => {
 };
 
 const weaponWounds = (
-  { attacker, defender, plan, random }: Hit,
+  { attacker, defender, plan, rolls }: Hit,
   landed: { readonly main: boolean; readonly offhand: boolean },
 ) => {
   if (!landed.main && !landed.offhand) return NO_WEAPON_WOUNDS;
@@ -171,7 +172,7 @@ const weaponWounds = (
     attacker,
     defender,
     plan,
-    random,
+    rolls,
     landed,
   );
 
@@ -221,18 +222,20 @@ const slowWithFrost = (
 };
 
 const mainWeaponHit = (hit: Hit) => {
-  const { attacker, defender, plan, random } = hit;
+  const { attacker, defender, plan, rolls } = hit;
   const a = attacker.combatant;
   const d = defender.combatant;
 
   const blocked =
-    random() <
+    rolls("block") <
     blockChance(defender, attacker, plan.effect("active_decblock_per"));
 
-  const pierceRolled = random() < pierceChance(attacker) / 100;
+  const pierceRolled = rolls("pierce") < pierceChance(attacker) / 100;
 
   const pierceBlocked =
-    pierceRolled && !defender.stunned && random() < d.pierceBlock / 100;
+    pierceRolled &&
+    !defender.stunned &&
+    rolls("pierceBlock") < d.pierceBlock / 100;
 
   const pierced = pierceRolled && !blocked && !pierceBlocked;
   const blockFactor = blocked ? 1 - BLOCK_REDUCTION : 1;
@@ -331,7 +334,7 @@ const missedHit = (hit: Hit) => {
   return {
     ...MISSED,
     rolled: physical.rolled,
-    pierceShown: hit.random() < pierceChance(hit.attacker) / 100,
+    pierceShown: hit.rolls("pierce") < pierceChance(hit.attacker) / 100,
     strength: {
       physical: Math.round(physical.strength),
       fire: Math.round(magic.fire),
@@ -374,12 +377,15 @@ const NO_OFFHAND = {
 };
 
 const offhandHit = (hit: Hit, mainMissed: boolean) => {
-  const { attacker, defender, random } = hit;
+  const { attacker, defender, rolls } = hit;
   const a = attacker.combatant;
 
   if (a.offhand.max <= 0) return NO_OFFHAND;
 
-  const crit = rollCrit(attacker, defender, random, a.offhandCritChance);
+  const crit = rollCrit(attacker, defender, a.offhandCritChance, rolls, {
+    crit: "offhandCrit",
+    veryCrit: "offhandVeryCrit",
+  });
 
   const critFactor =
     crit.strength > 0
@@ -391,9 +397,10 @@ const offhandHit = (hit: Hit, mainMissed: boolean) => {
         100
       : 1;
 
-  const strength = roll(random, a.offhand) * critFactor * hit.scale;
+  const strength = roll(rolls, "offhand", a.offhand) * critFactor * hit.scale;
 
-  const parried = !mainMissed && parries(attacker, defender, random);
+  const parried =
+    !mainMissed && parries(attacker, defender, rolls, "offhandParry");
 
   return {
     crit: crit.crit,
@@ -417,8 +424,12 @@ const gainCritCombo = (
       ((crit ? 1 : 0) + (offhandCrit ? 1 : 0)),
   );
 
-const rollHolyTouch = (attacker: FighterState, random: () => number) => {
-  const holyTouch = chance(random, attacker.combatant.legendary.holytouch);
+const rollHolyTouch = (attacker: FighterState, rolls: Rolls) => {
+  const holyTouch = chance(
+    rolls,
+    "holyTouch",
+    attacker.combatant.legendary.holytouch,
+  );
 
   if (holyTouch) attacker.holyTouchTurns = HOLY_TOUCH_TURNS;
 
@@ -439,7 +450,7 @@ const land = (
   attacker: FighterState,
   defender: FighterState,
   plan: ActionPlan,
-  random: () => number,
+  rolls: Rolls,
   { crit, landed, dealt, defended, extra, blocked, frost }: Landing,
 ) => {
   const critSlow = crit ? attacker.combatant.critSlow : 0;
@@ -453,7 +464,7 @@ const land = (
 
   const stunned =
     landed && !blocked
-      ? stunOnHit(defender, plan, random, { damaging: defended > 0, frost })
+      ? stunOnHit(defender, plan, rolls, { damaging: defended > 0, frost })
       : NO_STUN;
 
   const energyBurned = landed ? debuffOnHit(attacker, defender, plan) : 0;
@@ -473,32 +484,39 @@ const NOT_LANDED = {
 const afterLanding = (
   attacker: FighterState,
   defender: FighterState,
-  random: () => number,
+  rolls: Rolls,
 ) => ({
   renewed: renewAbsorb(attacker),
   energyDrained: drain(
     attacker,
     "energy",
     defender.combatant.energyDrain,
-    random,
+    rolls,
+    "energyDrain",
   ),
-  manaDrained: drain(attacker, "mana", defender.combatant.manaDrain, random),
+  manaDrained: drain(
+    attacker,
+    "mana",
+    defender.combatant.manaDrain,
+    rolls,
+    "manaDrain",
+  ),
 });
 
 const rollMisses = (
   attacker: FighterState,
   defender: FighterState,
   plan: ActionPlan,
-  random: () => number,
+  rolls: Rolls,
 ) => {
   const evaded =
-    random() <
+    rolls("evade") <
     evadeChance(defender, attacker, plan.effect("active_decevade_per"));
 
-  const parried = !evaded && parries(attacker, defender, random);
+  const parried = !evaded && parries(attacker, defender, rolls, "parry");
 
   const arrowBlocked =
-    !evaded && !parried && arrowBlocks(attacker, defender, random);
+    !evaded && !parried && arrowBlocks(attacker, defender, rolls);
 
   return {
     evaded,
@@ -581,7 +599,7 @@ export const strike = (
   attacker: FighterState,
   defender: FighterState,
   plan: ActionPlan,
-  random: () => number,
+  rolls: Rolls,
   others: readonly FighterState[] = [],
   counterable = true,
 ): Strike => {
@@ -591,22 +609,23 @@ export const strike = (
   const { crit, veryCrit, strength } = rollCrit(
     attacker,
     defender,
-    random,
     a.critChance,
+    rolls,
+    { crit: "crit", veryCrit: "veryCrit" },
   );
 
   const { evaded, parried, arrowBlocked, missed } = rollMisses(
     attacker,
     defender,
     plan,
-    random,
+    rolls,
   );
 
-  const holyTouch = rollHolyTouch(attacker, random);
+  const holyTouch = rollHolyTouch(attacker, rolls);
 
   const effects = missed
     ? NO_HIT_EFFECTS
-    : onHitEffects(attacker, defender, random);
+    : onHitEffects(attacker, defender, rolls);
 
   const lostBefore = defender.armorLost;
   const brokenBefore = isArmorBroken(defender);
@@ -621,7 +640,7 @@ export const strike = (
     scale,
     vulture,
     rage,
-    random,
+    rolls,
   };
 
   const main = missed ? missedHit(hit) : mainWeaponHit(hit);
@@ -629,7 +648,7 @@ export const strike = (
 
   const third = arrowBlocked
     ? NO_THIRD_ATTACK
-    : thirdAttack(attacker, defender, random, scale);
+    : thirdAttack(attacker, defender, rolls, scale);
 
   const wounds = weaponWounds(hit, {
     main: main.damaging,
@@ -668,7 +687,7 @@ export const strike = (
     attacker,
     defender,
     plan,
-    random,
+    rolls,
     {
       crit: anyCrit,
       landed: !missed,
@@ -680,10 +699,10 @@ export const strike = (
     },
   );
 
-  const landed = missed ? NOT_LANDED : afterLanding(attacker, defender, random);
+  const landed = missed ? NOT_LANDED : afterLanding(attacker, defender, rolls);
   const armorDestroyed = brokenBefore ? 0 : main.armorDestruction;
 
-  const triggers = passiveTriggers(attacker, defender, random, {
+  const triggers = passiveTriggers(attacker, defender, rolls, {
     crit: anyCrit,
     landed: !missed,
     parried,
@@ -693,12 +712,12 @@ export const strike = (
     armorDestroyed,
   });
 
-  const cleansed = !missed && cleanseOnHit(defender, random);
+  const cleansed = !missed && cleanseOnHit(defender, rolls);
 
-  const reflected = reflectFrom(attacker, defender, done, random);
+  const reflected = reflectFrom(attacker, defender, done, rolls);
   const vamp = vampire(attacker, unshieldedDealt);
-  const swung = swingsAround(attacker, defender, random);
-  const swings = swung ? swingAt(attacker, others, random) : [];
+  const swung = swingsAround(attacker, defender, rolls);
+  const swings = swung ? swingAt(attacker, others, rolls) : [];
 
   const shown = showOnce(attacker, defender, {
     facade,
@@ -722,7 +741,7 @@ export const strike = (
     parried: anyParried,
     arrowBlocked,
     countered:
-      counterable && counters(defender, attacker, random, anyCrit, anyParried),
+      counterable && counters(defender, attacker, rolls, anyCrit, anyParried),
     blocked: main.blocked,
     pierced: main.pierced,
     pierceShown: main.pierceShown,

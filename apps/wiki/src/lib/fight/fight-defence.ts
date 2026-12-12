@@ -1,5 +1,6 @@
 import { MAX_RESISTANCE } from "@/lib/character-stats";
 import { chance } from "./fight-hit-effects";
+import type { RollKind, Rolls } from "./fight-random";
 import { buffTotal } from "./fight-skills";
 import {
   clamp,
@@ -315,9 +316,12 @@ export const drain = (
   attacker: FighterState,
   pool: "energy" | "mana",
   { chance: percent, amount }: ResourceDrain,
-  random: () => number,
+  rolls: Rolls,
+  kind: RollKind,
 ): Drained =>
-  chance(random, percent) ? destroyResource(attacker, pool, amount) : NO_DRAIN;
+  chance(rolls, kind, percent)
+    ? destroyResource(attacker, pool, amount)
+    : NO_DRAIN;
 
 export const absorbFrom = (
   damage: number,
