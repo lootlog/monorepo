@@ -18,6 +18,8 @@ export function BuildSearchFacts({ run }: BuildSearchFactsProps) {
       "craftedBuilds",
       "skillBuilds",
       "tacticVariants",
+      "rematches",
+      "droppedChanges",
       "simulations",
     ] as const
   ).filter((id) => facts[id] > 0);

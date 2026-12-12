@@ -46,7 +46,7 @@ describe("mastery optimizer", () => {
       score: ({ mine }) => {
         const score = mine.tactics.rules.length;
 
-        return Promise.resolve({ winRate: 0, margin: score, score });
+        return Promise.resolve({ winRate: 0, margin: score, score, error: 1 });
       },
       onProgress: () => {},
     });

@@ -25,6 +25,7 @@ import {
   runBuildSearch,
 } from "@/lib/build-finder/build-run";
 import { STORED_OPPONENT } from "@/lib/fight/fight-opponent";
+import { textSeed } from "@/lib/fight/fight-random";
 import { wikiPageHead } from "@/lib/link-preview";
 
 export const Route = createFileRoute("/build-finder")({
@@ -104,7 +105,12 @@ function BuildFinderRoute() {
         tree,
       },
       settings,
-      { queryClient, signal: controller.signal, onProgress: setProgress },
+      {
+        queryClient,
+        signal: controller.signal,
+        seed: textSeed(inputs),
+        onProgress: setProgress,
+      },
     );
 
     if (running.current === controller) {

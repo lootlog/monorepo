@@ -299,6 +299,7 @@ const messages = {
       equipment: "Dobieram ekwipunek…",
       skills: "Dobieram umiejętności…",
       mastery: "Układam kolejkę i reguły Mistrzostwa walk…",
+      review: "Sprawdzam, które zmiany coś dają…",
       confirm: "Sprawdzam wynik na nowych walkach…",
     },
     noScope: "Zaznacz przynajmniej jedną rzecz do dobrania.",
@@ -319,6 +320,8 @@ const messages = {
       craftedBuilds: "Warianty przekucia, bonusu za +5 i symbolu",
       skillBuilds: "Sprawdzone rozkłady umiejętności",
       tacticVariants: "Sprawdzone kolejki i zestawy reguł",
+      rematches: "Dogrywki bliskich wyników",
+      droppedChanges: "Zmiany odrzucone, bo nic nie dawały",
       simulations: "Rozegrane walki",
       time: "Czas szukania",
       timeValue:

@@ -12,7 +12,7 @@ import {
   type TacticFallback,
 } from "@lootlog/domain/battle-tactics";
 import { seededRandom } from "./fight-random";
-import type { Fighters } from "./fight-run";
+import { type Fighters, isClearlyAhead } from "./fight-run";
 import type { FightScorer } from "./fight-scorer";
 import type { TacticRuleStep, TacticStep } from "./fight-skills";
 import type { FighterProfile } from "./fighter-profile";
@@ -407,7 +407,7 @@ export const optimizeMastery = async (
     winRate: confirmed.winRate,
     currentWinRate: baseline.winRate,
     improves: confirmed.winRate - baseline.winRate >= MEANINGFUL_GAIN,
-    isBetter: confirmed.score > baseline.score,
+    isBetter: isClearlyAhead(confirmed, baseline),
     runs: CONFIRM_RUNS,
     variants: seen.size,
     simulations: seen.size * SEARCH_RUNS + 2 * CONFIRM_RUNS,

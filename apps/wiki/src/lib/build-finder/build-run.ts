@@ -3,7 +3,6 @@ import { getCatalogControllerGetItemsQueryOptions } from "@lootlog/client/catalo
 import { socketItemsQuery } from "@/hooks/use-socket-items";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { MAX_UPGRADE_LEVEL } from "@lootlog/domain/item-upgrade";
-import { randomSeed } from "@/lib/fight/fight-random";
 import { startFightScorer } from "@/lib/fight/fight-scorer";
 import {
   BUILD_SLOTS,
@@ -62,6 +61,7 @@ export const runBuildSearch = async (
   context: {
     readonly queryClient: QueryClient;
     readonly signal: AbortSignal;
+    readonly seed: number;
     readonly onProgress: (progress: BuildRunProgress) => void;
   },
 ): Promise<BuildRun | "aborted" | "failed"> => {
@@ -98,7 +98,7 @@ export const runBuildSearch = async (
     { ...input, pool, symbols, levelAdvantage: settings.levelAdvantage },
     {
       ...settings,
-      seed: randomSeed(),
+      seed: context.seed,
       score: scorer.score,
       onProgress: context.onProgress,
     },

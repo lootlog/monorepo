@@ -4,7 +4,6 @@ import {
   type EquipmentSet,
   encodeEquipmentSet,
   equipItem,
-  rankSkill,
   unequipSlot,
   upgradeSlot,
 } from "@lootlog/domain/equipment-set";
@@ -22,7 +21,11 @@ import {
 } from "@lootlog/domain/item-upgrade";
 import { type SetItems, wornItemsOf } from "@/hooks/use-worn-items";
 import { optimizeMastery } from "@/lib/fight/fight-optimizer";
-import type { FightScore, Fighters } from "@/lib/fight/fight-run";
+import {
+  type FightScore,
+  type Fighters,
+  scoreLead,
+} from "@/lib/fight/fight-run";
 import type { FightScorer } from "@/lib/fight/fight-scorer";
 import {
   type FighterProfile,
@@ -30,13 +33,23 @@ import {
 } from "@/lib/fight/fighter-profile";
 import {
   type SkillDefinition,
-  skillRankRange,
-  skillState,
   wornSkillWeapons,
 } from "@/lib/skills/skill-tree";
 import { BUILD_SLOTS, type BuildPool, type BuildSlotId } from "./build-pool";
+import { filled, highest, type Scored, settle } from "./build-duel";
+import { reviewBuild } from "./build-review";
+import {
+  type SkillMove,
+  skillMoves,
+  withoutDeadSkills,
+} from "./build-skill-moves";
 
-type BuildSearchPhase = "equipment" | "skills" | "mastery" | "confirm";
+type BuildSearchPhase =
+  | "equipment"
+  | "skills"
+  | "mastery"
+  | "review"
+  | "confirm";
 
 export type BuildSearchOptions = {
   readonly equipment: boolean;
@@ -75,6 +88,8 @@ type BuildSearchFacts = {
   readonly craftedBuilds: number;
   readonly skillBuilds: number;
   readonly tacticVariants: number;
+  readonly rematches: number;
+  readonly droppedChanges: number;
   readonly simulations: number;
 };
 
@@ -86,10 +101,6 @@ export type BuildSearchProgress = {
 };
 
 type BuildKind = "itemBuilds" | "craftedBuilds" | "skillBuilds";
-
-type Scored = { readonly set: EquipmentSet; readonly score: FightScore };
-
-type SkillMove = { readonly skillId: number; readonly set: EquipmentSet };
 
 export const BUILD_RUN_OPTIONS = [100, 200, 500, 1000] as const;
 
@@ -118,6 +129,8 @@ const SKILL_ROUNDS = 4;
 const SWAP_DROPS = 3;
 
 const CRAFTED_CONTENDERS = 2;
+
+const NEUTRAL_LEAD = -0.5;
 
 const SCREEN_SHARE = 0.25;
 
@@ -158,6 +171,8 @@ export const findBuild = async (
   const wornOf = (set: EquipmentSet) =>
     wornItemsOf({ set, itemsById, symbols: input.symbols });
 
+  const skillContext = { tree, wornOf };
+
   const fightersOf = (set: EquipmentSet): Fighters | null => {
     const mine = setFighterProfile(set, wornOf(set), tree);
 
@@ -177,6 +192,7 @@ export const findBuild = async (
       ...(options.skills ? (["skills"] as const) : []),
     ]).flat(),
     ...(options.mastery ? (["mastery"] as const) : []),
+    "review" as const,
     "confirm" as const,
   ];
 
@@ -188,6 +204,8 @@ export const findBuild = async (
     craftedBuilds: 0,
     skillBuilds: 0,
     tacticVariants: 0,
+    rematches: 0,
+    droppedChanges: 0,
     simulations: 0,
   };
 
@@ -310,11 +328,22 @@ export const findBuild = async (
     );
   };
 
-  const better = (start: Scored, rivals: readonly Scored[]) =>
-    rivals.reduce(
-      (best, rival) => (rival.score.score > best.score.score ? rival : best),
-      start,
-    );
+  const duel = (holder: Scored, challenger: Scored, kind: BuildKind) =>
+    settle(holder, challenger, options.runs, (set, runs) => {
+      facts.rematches += 0.5;
+
+      return scoreOf(set, kind, runs);
+    });
+
+  const decide = (
+    holder: Scored,
+    rivals: readonly Scored[],
+    kind: BuildKind,
+  ) => {
+    const [first, ...rest] = rivals;
+
+    return first ? duel(holder, highest(first, rest), kind) : holder;
+  };
 
   const equipped = (
     set: EquipmentSet,
@@ -422,11 +451,10 @@ export const findBuild = async (
     isStartIncomplete = false,
   ) => {
     const rivals = await scored(sets, kind);
-    const [first, ...rest] = rivals;
 
-    return isStartIncomplete && first
-      ? better(first, rest)
-      : better(start, rivals);
+    return isStartIncomplete
+      ? filled(start, rivals)
+      : decide(start, rivals, kind);
   };
 
   const craft = async (start: Scored, slotId: BuildSlotId) => {
@@ -461,7 +489,7 @@ export const findBuild = async (
     return options.skills
       ? Object.values(
           groupBy(others, ({ set }) => skillWeaponsOf(set)),
-        ).flatMap(([first, ...rest]) => (first ? [better(first, rest)] : []))
+        ).flatMap(([first, ...rest]) => (first ? [highest(first, rest)] : []))
       : [];
   };
 
@@ -497,10 +525,12 @@ export const findBuild = async (
 
       const [first, ...rest] = tried;
 
-      best = better(
-        base.items[slotId] === undefined && first ? better(first, rest) : best,
-        respecced,
-      );
+      const worn =
+        base.items[slotId] === undefined && first
+          ? highest(first, rest)
+          : await decide(best, tried, "itemBuilds");
+
+      best = await decide(worn, respecced, "skillBuilds");
 
       const contenders = [
         best,
@@ -514,7 +544,7 @@ export const findBuild = async (
         contenders.map((contender) => craft(contender, slotId)),
       );
 
-      best = crafted ? better(crafted, others) : best;
+      best = crafted ? await decide(crafted, others, "craftedBuilds") : best;
 
       report("equipment", (slotIndex + 1) / slots.length);
     }
@@ -522,31 +552,6 @@ export const findBuild = async (
     finish("equipment");
 
     return best;
-  };
-
-  const skillMoves = (
-    set: EquipmentSet,
-    direction: "raise" | "drop",
-  ): SkillMove[] => {
-    const weapons = wornSkillWeapons(wornOf(set));
-
-    return tree.flatMap((skill) => {
-      const { rank, inactive } = skillState(
-        skill,
-        set.skills,
-        set.level,
-        weapons,
-      );
-
-      if (direction === "raise" && inactive) return [];
-
-      const range = skillRankRange(tree, skill, set.skills, set.level);
-      const target = direction === "raise" ? range.max : range.min;
-
-      return target === rank
-        ? []
-        : [{ skillId: skill.id, set: rankSkill(set, skill.id, target) }];
-    });
   };
 
   const scoredMoves = async (moves: readonly SkillMove[]) => {
@@ -573,18 +578,20 @@ export const findBuild = async (
     while (spent) {
       spent = false;
 
-      const raises = await scoredMoves(skillMoves(best.set, "raise"));
+      const raises = await scoredMoves(
+        skillMoves(skillContext, best.set, "raise"),
+      );
 
       for (const raise of raises) {
-        if (raise.score.score < best.score.score) break;
+        if (scoreLead(raise.score, best.score) < NEUTRAL_LEAD) break;
 
-        const set = skillMoves(best.set, "raise").find(
+        const set = skillMoves(skillContext, best.set, "raise").find(
           (move) => move.skillId === raise.skillId,
         )?.set;
 
         const score = set ? await scoreOf(set, "skillBuilds") : null;
 
-        if (set && score && score.score >= best.score.score) {
+        if (set && score && scoreLead(score, best.score) >= NEUTRAL_LEAD) {
           best = { set, score };
           spent = true;
         }
@@ -595,12 +602,14 @@ export const findBuild = async (
   };
 
   const swapSkills = async (start: Scored) => {
-    const drops = await scoredMoves(skillMoves(start.set, "drop"));
+    const drops = await scoredMoves(
+      skillMoves(skillContext, start.set, "drop"),
+    );
 
     const sets = drops
       .slice(0, SWAP_DROPS)
       .flatMap((drop) =>
-        skillMoves(drop.set, "raise").flatMap((move) =>
+        skillMoves(skillContext, drop.set, "raise").flatMap((move) =>
           move.skillId === drop.skillId ? [] : [move.set],
         ),
       );
@@ -608,33 +617,11 @@ export const findBuild = async (
     return bestOf(start, sets, "skillBuilds");
   };
 
-  const withoutDeadSkills = (start: EquipmentSet) => {
-    let set = start;
-    let dropped = true;
-
-    while (dropped) {
-      const weapons = wornSkillWeapons(wornOf(set));
-
-      const dead = skillMoves(set, "drop").find(({ skillId }) =>
-        tree.some(
-          (skill) =>
-            skill.id === skillId &&
-            skillState(skill, set.skills, set.level, weapons).inactive,
-        ),
-      );
-
-      dropped = dead !== undefined;
-      set = dead?.set ?? set;
-    }
-
-    return set;
-  };
-
   const improveSkills = async (
     start: Scored,
     onRound: (share: number) => void,
   ) => {
-    const set = withoutDeadSkills(start.set);
+    const set = withoutDeadSkills(skillContext, start.set);
 
     let best =
       set === start.set
@@ -725,7 +712,19 @@ export const findBuild = async (
       if (best.set === before) break;
     }
 
-    const found = options.mastery ? await tuneMastery(best.set) : best.set;
+    const tuned = options.mastery ? await tuneMastery(best.set) : best.set;
+
+    const reviewed = await reviewBuild(worn, tuned, {
+      ...skillContext,
+      locked,
+      score: (set) => simulate(set, CONFIRM_RUNS, seed + 2),
+      onStep: (share) => report("review", share),
+    });
+
+    const found = reviewed.set;
+
+    facts.droppedChanges = reviewed.dropped;
+    finish("review");
 
     report("confirm", 0);
 

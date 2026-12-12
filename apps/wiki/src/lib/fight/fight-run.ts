@@ -54,13 +54,26 @@ const MY_TEAM = 0;
 
 const HP_TIEBREAK_WEIGHT = 0.01;
 
+const MIN_SCORE_SPREAD = 1e-9;
+
 export type FightScore = {
   readonly winRate: number;
   readonly margin: number;
   readonly score: number;
+  readonly error: number;
 };
 
-export type FightCount = { readonly wins: number; readonly margin: number };
+export const scoreLead = (score: FightScore, over: FightScore) =>
+  (score.score - over.score) / Math.hypot(score.error, over.error);
+
+export const isClearlyAhead = (score: FightScore, over: FightScore) =>
+  scoreLead(score, over) > 1;
+
+export type FightCount = {
+  readonly wins: number;
+  readonly margin: number;
+  readonly squares: number;
+};
 
 export const countFights = (
   fighters: Fighters,
@@ -73,22 +86,26 @@ export const countFights = (
 
   let wins = 0;
   let margin = 0;
+  let squares = 0;
 
   for (let run = from; run < to; run += 1) {
     const result = simulateFight(setup, seededRandom(fightSeed(seed, run)));
+    const won = result.winner === MY_TEAM ? 1 : 0;
 
-    if (result.winner === MY_TEAM) wins += 1;
-
-    margin += result.fighters.reduce(
+    const lead = result.fighters.reduce(
       (total, fighter, index) =>
         total +
         (fighter.team === MY_TEAM ? 1 : -1) *
           (fighter.hpLeft / (startingHp[index] ?? 1)),
       0,
     );
+
+    wins += won;
+    margin += lead;
+    squares += (won + HP_TIEBREAK_WEIGHT * lead) ** 2;
   }
 
-  return { wins, margin };
+  return { wins, margin, squares };
 };
 
 export const fightScore = (
@@ -98,10 +115,14 @@ export const fightScore = (
   const wins = sumBy(counts, (count) => count.wins);
   const margin = sumBy(counts, (count) => count.margin);
 
+  const score = (wins + HP_TIEBREAK_WEIGHT * margin) / runs;
+  const spread = sumBy(counts, (count) => count.squares) / runs - score ** 2;
+
   return {
     winRate: wins / runs,
     margin: margin / runs,
-    score: (wins + HP_TIEBREAK_WEIGHT * margin) / runs,
+    score,
+    error: Math.sqrt(Math.max(spread, MIN_SCORE_SPREAD) / runs),
   };
 };
 
