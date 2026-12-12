@@ -37,22 +37,26 @@ const item = (
   elasticLevel: false,
 });
 
-const SWORD = item(1, "ONE_HAND_WEAPON", "dmg=200,240");
+const SWORD = item(1, "ONE_HAND_WEAPON", "dmg=1600,1920");
 
-const SHARP_SWORD = item(2, "ONE_HAND_WEAPON", "dmg=900,1000");
+const SHARP_SWORD = item(2, "ONE_HAND_WEAPON", "dmg=7200,8000");
 
 const SHIELD = item(3, "SHIELD", "ac=50");
 
-const GREATSWORD = item(4, "TWO_HAND_WEAPON", "dmg=1500,1700");
+const GREATSWORD = item(4, "TWO_HAND_WEAPON", "dmg=12000,13600");
 
-const FUTURE_SWORD = item(5, "ONE_HAND_WEAPON", "dmg=5000,6000", 90);
+const FUTURE_SWORD = item(5, "ONE_HAND_WEAPON", "dmg=40000,48000", 90);
 
-const REFORGEABLE_SWORD = item(6, "ONE_HAND_WEAPON", "dmg=200,240;lvlupgs=20");
+const REFORGEABLE_SWORD = item(
+  6,
+  "ONE_HAND_WEAPON",
+  "dmg=1600,1920;lvlupgs=20",
+);
 
 const SOCKETED_SWORD = item(
   8,
   "ONE_HAND_WEAPON",
-  "dmg=200,240;socket_content=0",
+  "dmg=7200,8000;socket_content=0",
 );
 
 const SYMBOLS = ["verycrit", "curse"].map((bonus, index) => ({
@@ -68,7 +72,7 @@ const BOW = item(11, "DISTANCE_WEAPON", "dmg=90000,90000", 50, "h");
 
 const QUIVER = item(12, "QUIVER", "hp=10", 50, "h");
 
-const EQUAL_GREATSWORD = item(7, "TWO_HAND_WEAPON", "dmg=200,240");
+const EQUAL_GREATSWORD = item(7, "TWO_HAND_WEAPON", "dmg=1600,1920");
 
 const ITEMS = [
   SWORD,
@@ -284,7 +288,11 @@ describe("build search", () => {
 
   it("keeps the strongest of many pool items after screening them on fewer fights", async () => {
     const weak = Array.from({ length: 12 }, (_, index) =>
-      item(200 + index, "ONE_HAND_WEAPON", `dmg=${200 + index},${240 + index}`),
+      item(
+        200 + index,
+        "ONE_HAND_WEAPON",
+        `dmg=${1600 + index},${1920 + index}`,
+      ),
     );
 
     const proposal = await search(
