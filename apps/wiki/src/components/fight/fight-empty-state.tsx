@@ -1,9 +1,8 @@
 import { Swords } from "lucide-react";
 import { Button } from "@lootlog/ui/components/button";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
+import type { FightBlocker } from "@/hooks/use-fighter-profile";
 import { t } from "@/i18n/messages";
-
-export type FightBlocker = "missingProfession" | "itemsLoading" | "itemsFailed";
 
 export function FightEmptyState({
   blocker,

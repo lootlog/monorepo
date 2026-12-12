@@ -7,42 +7,43 @@ import {
 } from "@lootlog/ui/components/select";
 import { formatNumber } from "@lootlog/domain/locale";
 import { t } from "@/i18n/messages";
-import { SIMULATION_RUN_OPTIONS } from "@/lib/fight/fight-run";
 
-const RUN_OPTIONS = SIMULATION_RUN_OPTIONS.map((runs) => ({
-  value: String(runs),
-  label: t("fightPage.runsOption", { runs: formatNumber(runs) }),
-}));
-
-type FightRunsSelectProps = {
-  value: number;
-  onChange: (runs: number) => void;
+type FightRunsSelectProps<Runs extends number> = {
+  options: readonly Runs[];
+  value: Runs;
+  onChange: (runs: Runs) => void;
   disabled: boolean;
+  label?: string;
 };
 
-export function FightRunsSelect({
+export function FightRunsSelect<Runs extends number>({
+  options,
   value,
   onChange,
   disabled,
-}: FightRunsSelectProps) {
+  label = t("fightPage.runsLabel"),
+}: FightRunsSelectProps<Runs>) {
+  const items = options.map((runs) => ({
+    value: String(runs),
+    label: t("fightPage.runsOption", { runs: formatNumber(runs) }),
+  }));
+
   return (
     <Select
       value={String(value)}
       onValueChange={(next) => {
-        const runs = SIMULATION_RUN_OPTIONS.find(
-          (option) => String(option) === next,
-        );
+        const runs = options.find((option) => String(option) === next);
 
-        if (runs) onChange(runs);
+        if (runs !== undefined) onChange(runs);
       }}
-      items={RUN_OPTIONS}
+      items={items}
       disabled={disabled}
     >
-      <SelectTrigger size="sm" aria-label={t("fightPage.runsLabel")}>
+      <SelectTrigger size="sm" aria-label={label}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent className="min-w-fit">
-        {RUN_OPTIONS.map((option) => (
+        {items.map((option) => (
           <SelectItem
             key={option.value}
             value={option.value}

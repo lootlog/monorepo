@@ -9,7 +9,12 @@ import {
   wornLegendaryBonusItems,
 } from "@/lib/calculators";
 import { characterStats, type CharacterStats } from "@/lib/character-stats";
-import type { Profession, SkillRanks } from "@lootlog/domain/equipment-set";
+import type {
+  EquipmentSet,
+  Profession,
+  SkillRanks,
+} from "@lootlog/domain/equipment-set";
+import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
 import {
   type BattleMastery,
   NORMAL_ATTACK,
@@ -18,12 +23,14 @@ import {
 import type { BattleTactics } from "@lootlog/domain/battle-tactics";
 import { sumSkillBonuses } from "@/lib/skills/skill-stats";
 import {
+  SKILL_LEVEL_CAP,
   skillPlanLevel,
   skillRankStats,
   skillState,
   skillValueAt,
   type SkillDefinition,
   type SkillWeapon,
+  wornSkillWeapons,
 } from "@/lib/skills/skill-tree";
 import {
   NO_LEGENDARY_BONUSES,
@@ -510,6 +517,24 @@ export const fighterProfile = ({
     passives: passiveEffects(bonuses, learned.bounds),
   };
 };
+
+export const setFighterProfile = (
+  set: EquipmentSet,
+  wornItems: ReadonlyMap<EquipmentSlotId, FighterItem>,
+  tree: readonly SkillDefinition[],
+): FighterProfile | null =>
+  set.profession === null
+    ? null
+    : fighterProfile({
+        profession: set.profession,
+        level: set.level ?? SKILL_LEVEL_CAP,
+        items: [...wornItems.values()],
+        tree,
+        ranks: set.skills,
+        weapons: wornSkillWeapons(wornItems),
+        mastery: set.mastery,
+        tactics: set.tactics,
+      });
 
 export const toCombatant = (
   profile: FighterProfile,

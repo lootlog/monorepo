@@ -6,10 +6,7 @@ import { EquipmentSetEditor } from "@/components/equipment/equipment-set-editor"
 import { SetItemPickerProvider } from "@/components/equipment/set-item-picker-provider";
 import { FightAnalysis } from "@/components/fight/fight-analysis";
 import { FightCharacterStats } from "@/components/fight/fight-character-stats";
-import {
-  type FightBlocker,
-  FightEmptyState,
-} from "@/components/fight/fight-empty-state";
+import { FightEmptyState } from "@/components/fight/fight-empty-state";
 import { FightFighters } from "@/components/fight/fight-fighters";
 import { FightHighlights } from "@/components/fight/fight-highlights";
 import { FightList } from "@/components/fight/fight-list";
@@ -21,7 +18,7 @@ import { FightSetup } from "@/components/fight/fight-setup";
 import { FightSide } from "@/components/fight/fight-side";
 import { FightToolbar } from "@/components/fight/fight-toolbar";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
-import { useFighterProfile } from "@/hooks/use-fighter-profile";
+import { fightBlocker, useFighterProfile } from "@/hooks/use-fighter-profile";
 import { useSharedStoredState } from "@/hooks/use-shared-stored-state";
 import { t } from "@/i18n/messages";
 import { wikiPageHead } from "@/lib/link-preview";
@@ -44,6 +41,7 @@ import {
   type FightSample,
   type Fighters,
 } from "@/lib/fight/fight-run";
+import { randomSeed } from "@/lib/fight/fight-random";
 import type { FightSummary } from "@/lib/fight/fight-summary";
 import { TacticUsageContext } from "@/contexts/tactic-usage-context";
 import type { BattleTactics } from "@lootlog/domain/battle-tactics";
@@ -82,8 +80,6 @@ const replayOf = (simulated: SimulatedFight, index: number): Replay | null => {
     : null;
 };
 
-const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
-
 const isFightTab = (value: unknown): value is FightTab =>
   value === "analysis" || value === "mine" || value === "opponent";
 
@@ -99,19 +95,6 @@ const useFightTab = () => {
     });
 
   return [tab, setTab] as const;
-};
-
-type FighterReadiness = ReturnType<typeof useFighterProfile>;
-
-const fightBlocker = (
-  mine: FighterReadiness,
-  opponent: FighterReadiness,
-): FightBlocker | null => {
-  if (!mine.profile || !opponent.profile) return "missingProfession";
-
-  if (mine.isLoaded && opponent.isLoaded) return null;
-
-  return mine.isError || opponent.isError ? "itemsFailed" : "itemsLoading";
 };
 
 function FightRoute() {

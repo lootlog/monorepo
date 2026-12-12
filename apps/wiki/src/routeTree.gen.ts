@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BuildFinderRouteImport } from './routes/build-finder'
 import { Route as CalculatorsRouteImport } from './routes/calculators'
 import { Route as CharactersRouteImport } from './routes/characters'
 import { Route as CompareRouteImport } from './routes/compare'
@@ -32,6 +33,11 @@ import { Route as ApiCatalogSplatRouteImport } from './routes/api.catalog.$'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BuildFinderRoute = BuildFinderRouteImport.update({
+  id: '/build-finder',
+  path: '/build-finder',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CalculatorsRoute = CalculatorsRouteImport.update({
@@ -127,6 +133,7 @@ const ApiCatalogSplatRoute = ApiCatalogSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/build-finder': typeof BuildFinderRoute
   '/calculators': typeof CalculatorsRoute
   '/characters': typeof CharactersRoute
   '/compare': typeof CompareRoute
@@ -148,6 +155,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/build-finder': typeof BuildFinderRoute
   '/calculators': typeof CalculatorsRoute
   '/characters': typeof CharactersRoute
   '/compare': typeof CompareRoute
@@ -170,6 +178,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/build-finder': typeof BuildFinderRoute
   '/calculators': typeof CalculatorsRoute
   '/characters': typeof CharactersRoute
   '/compare': typeof CompareRoute
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/build-finder'
     | '/calculators'
     | '/characters'
     | '/compare'
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/build-finder'
     | '/calculators'
     | '/characters'
     | '/compare'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/build-finder'
     | '/calculators'
     | '/characters'
     | '/compare'
@@ -257,6 +269,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BuildFinderRoute: typeof BuildFinderRoute
   CalculatorsRoute: typeof CalculatorsRoute
   CharactersRoute: typeof CharactersRoute
   CompareRoute: typeof CompareRoute
@@ -284,6 +297,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/build-finder': {
+      id: '/build-finder'
+      path: '/build-finder'
+      fullPath: '/build-finder'
+      preLoaderRoute: typeof BuildFinderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/calculators': {
@@ -417,6 +437,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BuildFinderRoute: BuildFinderRoute,
   CalculatorsRoute: CalculatorsRoute,
   CharactersRoute: CharactersRoute,
   CompareRoute: CompareRoute,

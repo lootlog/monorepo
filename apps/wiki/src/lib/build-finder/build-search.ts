@@ -1,0 +1,766 @@
+import { groupBy, orderBy, pick, uniq, uniqBy } from "es-toolkit";
+import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import {
+  type EquipmentSet,
+  encodeEquipmentSet,
+  equipItem,
+  unequipSlot,
+  upgradeSlot,
+} from "@lootlog/domain/equipment-set";
+import { itemForCharacter } from "@lootlog/domain/elastic-level";
+import { handsFit } from "@lootlog/domain/equipment-slots";
+import { socketOptions } from "@lootlog/domain/item-socket";
+import {
+  type ItemUpgrade,
+  itemReforges,
+  isUpgradable,
+  MAX_UPGRADE_LEVEL,
+  NO_UPGRADE,
+  upgradeBonusOptions,
+  type UpgradeLevel,
+} from "@lootlog/domain/item-upgrade";
+import { type SetItems, wornItemsOf } from "@/hooks/use-worn-items";
+import { optimizeMastery } from "@/lib/fight/fight-optimizer";
+import {
+  type FightScore,
+  type Fighters,
+  scoreLead,
+} from "@/lib/fight/fight-run";
+import type { FightScorer } from "@/lib/fight/fight-scorer";
+import {
+  type FighterProfile,
+  setFighterProfile,
+} from "@/lib/fight/fighter-profile";
+import {
+  type SkillDefinition,
+  wornSkillWeapons,
+} from "@/lib/skills/skill-tree";
+import { BUILD_SLOTS, type BuildPool, type BuildSlotId } from "./build-pool";
+import { filled, highest, type Scored, settle } from "./build-duel";
+import { reviewBuild } from "./build-review";
+import {
+  type SkillMove,
+  skillMoves,
+  withoutDeadSkills,
+} from "./build-skill-moves";
+
+type BuildSearchPhase =
+  | "equipment"
+  | "skills"
+  | "mastery"
+  | "review"
+  | "confirm";
+
+export type BuildSearchOptions = {
+  readonly equipment: boolean;
+  readonly skills: boolean;
+  readonly mastery: boolean;
+  readonly lockedSlots: readonly BuildSlotId[];
+  readonly withoutBlessings: boolean;
+  readonly upgrade: UpgradeLevel;
+  readonly runs: number;
+};
+
+export type BuildSearchInput = {
+  readonly set: EquipmentSet;
+  readonly opponent: FighterProfile;
+  readonly names: Fighters["names"];
+  readonly levelAdvantage: boolean;
+  readonly pool: BuildPool;
+  readonly itemsById: SetItems["itemsById"];
+  readonly symbols: SetItems["symbols"];
+  readonly tree: readonly SkillDefinition[];
+};
+
+export type BuildProposal = {
+  readonly set: EquipmentSet;
+  readonly proposed: FightScore;
+  readonly current: FightScore;
+  readonly improves: boolean;
+  readonly runs: number;
+  readonly facts: BuildSearchFacts;
+};
+
+type BuildSearchFacts = {
+  readonly unwearableItems: number;
+  readonly catalogItems: number;
+  readonly itemBuilds: number;
+  readonly craftedBuilds: number;
+  readonly skillBuilds: number;
+  readonly tacticVariants: number;
+  readonly rematches: number;
+  readonly droppedChanges: number;
+  readonly simulations: number;
+};
+
+export type BuildSearchProgress = {
+  readonly phase: BuildSearchPhase;
+  readonly share: number;
+  readonly variants: number;
+  readonly simulations: number;
+};
+
+type BuildKind = "itemBuilds" | "craftedBuilds" | "skillBuilds";
+
+export const BUILD_RUN_OPTIONS = [100, 200, 500, 1000] as const;
+
+export const DEFAULT_BUILD_RUNS = 200;
+
+const CONFIRM_RUNS = 2000;
+
+const MEANINGFUL_GAIN = 0.01;
+
+const MEANINGFUL_MARGIN_GAIN = 0.02;
+
+const improves = (proposed: FightScore, current: FightScore) => {
+  const gain = proposed.winRate - current.winRate;
+
+  return (
+    gain >= MEANINGFUL_GAIN ||
+    (gain > -MEANINGFUL_GAIN &&
+      proposed.margin - current.margin >= MEANINGFUL_MARGIN_GAIN)
+  );
+};
+
+const SEARCH_ROUNDS = 2;
+
+const SKILL_ROUNDS = 4;
+
+const SWAP_DROPS = 3;
+
+const CRAFTED_CONTENDERS = 2;
+
+const NEUTRAL_LEAD = -0.5;
+
+const SCREEN_SHARE = 0.25;
+
+const MIN_SCREEN_RUNS = 50;
+
+const MIN_SCREENED_SETS = 8;
+
+const SURVIVOR_SHARE = 0.25;
+
+const MIN_SURVIVORS = 3;
+
+class SearchAborted extends Error {}
+
+export const findBuild = async (
+  input: BuildSearchInput,
+  options: BuildSearchOptions & {
+    readonly seed: number;
+    readonly score: FightScorer;
+    readonly onProgress: (progress: BuildSearchProgress) => void;
+  },
+): Promise<BuildProposal | null> => {
+  const { tree, pool } = input;
+  const { seed } = options;
+
+  const locked = new Set<BuildSlotId>([
+    ...options.lockedSlots,
+    ...(options.withoutBlessings ? (["blessing"] as const) : []),
+  ]);
+
+  const itemsById = new Map([
+    ...input.itemsById,
+    ...[...pool.values()].flat().map((item) => [item.id, item] as const),
+  ]);
+
+  const typeOf = (itemId: number | undefined) =>
+    itemId === undefined ? undefined : itemsById.get(itemId)?.type;
+
+  const wornOf = (set: EquipmentSet) =>
+    wornItemsOf({ set, itemsById, symbols: input.symbols });
+
+  const skillContext = { tree, wornOf };
+
+  const fightersOf = (set: EquipmentSet): Fighters | null => {
+    const mine = setFighterProfile(set, wornOf(set), tree);
+
+    return mine
+      ? {
+          mine,
+          opponent: input.opponent,
+          names: input.names,
+          levelAdvantage: input.levelAdvantage,
+        }
+      : null;
+  };
+
+  const stages = [
+    ...Array.from({ length: SEARCH_ROUNDS }, () => [
+      ...(options.equipment ? (["equipment"] as const) : []),
+      ...(options.skills ? (["skills"] as const) : []),
+    ]).flat(),
+    ...(options.mastery ? (["mastery"] as const) : []),
+    "review" as const,
+    "confirm" as const,
+  ];
+
+  const facts = {
+    unwearableItems: 0,
+    catalogItems: new Set([...pool.values()].flat().map((item) => item.id))
+      .size,
+    itemBuilds: 0,
+    craftedBuilds: 0,
+    skillBuilds: 0,
+    tacticVariants: 0,
+    rematches: 0,
+    droppedChanges: 0,
+    simulations: 0,
+  };
+
+  let stage = 0;
+  let shown = { phase: stages[0] ?? "confirm", share: 0 };
+
+  const emit = () =>
+    options.onProgress({
+      ...shown,
+      variants:
+        facts.itemBuilds +
+        facts.craftedBuilds +
+        facts.skillBuilds +
+        facts.tacticVariants,
+      simulations: facts.simulations,
+    });
+
+  const report = (phase: BuildSearchPhase, share: number) => {
+    stage = Math.max(stage, stages.indexOf(phase, stage));
+    shown = { phase, share: (stage + Math.min(1, share)) / stages.length };
+    emit();
+  };
+
+  const finish = (phase: BuildSearchPhase) => {
+    report(phase, 1);
+    stage += 1;
+  };
+
+  const simulate = async (set: EquipmentSet, runs: number, runSeed: number) => {
+    const fighters = fightersOf(set);
+
+    const score = fighters
+      ? await options.score(fighters, runs, runSeed)
+      : null;
+
+    if (!score) throw new SearchAborted();
+
+    facts.simulations += runs;
+    emit();
+
+    return score;
+  };
+
+  const scores = new Map<string, Promise<FightScore>>();
+  const counted = new Set<string>();
+
+  const scoreOf = (
+    set: EquipmentSet,
+    kind: BuildKind,
+    runs: number = options.runs,
+  ) => {
+    const build = encodeEquipmentSet(set);
+    const key = `${runs}|${build}`;
+    const known = scores.get(key);
+
+    if (known) return known;
+
+    const score = simulate(set, runs, seed);
+
+    if (!counted.has(build)) facts[kind] += 1;
+
+    counted.add(build);
+    scores.set(key, score);
+
+    return score;
+  };
+
+  const screenRuns = Math.max(
+    MIN_SCREEN_RUNS,
+    Math.ceil(options.runs * SCREEN_SHARE),
+  );
+
+  const screened = async (
+    sets: readonly EquipmentSet[],
+    kind: BuildKind,
+    onScored: () => void,
+    groupOf: (set: EquipmentSet) => string,
+  ) => {
+    if (sets.length < MIN_SCREENED_SETS || screenRuns * 2 > options.runs) {
+      return sets;
+    }
+
+    const glimpsed = await Promise.all(
+      sets.map(async (set) => {
+        const score = await scoreOf(set, kind, screenRuns);
+
+        onScored();
+
+        return { set, score };
+      }),
+    );
+
+    const ranked = orderBy(glimpsed, [({ score }) => score.score], ["desc"]);
+
+    return uniq([
+      ...ranked.slice(
+        0,
+        Math.max(MIN_SURVIVORS, Math.ceil(sets.length * SURVIVOR_SHARE)),
+      ),
+      ...uniqBy(ranked, ({ set }) => groupOf(set)),
+    ]).map(({ set }) => set);
+  };
+
+  const scored = async (
+    sets: readonly EquipmentSet[],
+    kind: BuildKind,
+    onScored: () => void = () => {},
+    groupOf: (set: EquipmentSet) => string = () => "",
+  ): Promise<Scored[]> => {
+    const survivors = await screened(sets, kind, onScored, groupOf);
+
+    return Promise.all(
+      survivors.map(async (set) => {
+        const score = await scoreOf(set, kind);
+
+        if (survivors === sets) onScored();
+
+        return { set, score };
+      }),
+    );
+  };
+
+  const duel = (holder: Scored, challenger: Scored, kind: BuildKind) =>
+    settle(holder, challenger, options.runs, (set, runs) => {
+      facts.rematches += 0.5;
+
+      return scoreOf(set, kind, runs);
+    });
+
+  const decide = (
+    holder: Scored,
+    rivals: readonly Scored[],
+    kind: BuildKind,
+  ) => {
+    const [first, ...rest] = rivals;
+
+    return first ? duel(holder, highest(first, rest), kind) : holder;
+  };
+
+  const equipped = (
+    set: EquipmentSet,
+    slotId: BuildSlotId,
+    item: CatalogItemDtoOutput,
+    upgrade: ItemUpgrade,
+  ) => {
+    const reforges = itemReforges(itemForCharacter(item, set.level));
+
+    for (let reforge = reforges; reforge >= 0; reforge -= 1) {
+      const next = equipItem(set, item, { ...upgrade, reforge }, typeOf);
+
+      if (wornOf(next).get(slotId)?.issues.length === 0) return next;
+    }
+
+    return null;
+  };
+
+  const withItem = (
+    set: EquipmentSet,
+    slotId: BuildSlotId,
+    item: CatalogItemDtoOutput,
+  ) => {
+    if (
+      slotId === "secondary" &&
+      !handsFit(typeOf(set.items.weapon), item.type)
+    ) {
+      return null;
+    }
+
+    const next = equipped(set, slotId, item, {
+      level: isUpgradable(itemForCharacter(item, set.level))
+        ? options.upgrade
+        : 0,
+      bonus: set.upgrades[slotId]?.bonus,
+      symbol: set.upgrades[slotId]?.symbol,
+    });
+
+    if (!next || slotId !== "weapon" || next.items.secondary !== undefined) {
+      return next;
+    }
+
+    if (locked.has("secondary")) {
+      return set.items.secondary === undefined ? next : null;
+    }
+
+    const secondary = pool
+      .get("secondary")
+      ?.find((candidate) => handsFit(item.type, candidate.type));
+
+    return (
+      (secondary &&
+        equipped(next, "secondary", secondary, {
+          level: isUpgradable(itemForCharacter(secondary, set.level))
+            ? options.upgrade
+            : 0,
+        })) ??
+      next
+    );
+  };
+
+  const reforgedChoices = (set: EquipmentSet, slotId: BuildSlotId) => {
+    const item = itemsById.get(set.items[slotId] ?? Number.NaN);
+
+    const reforged =
+      item && equipped(set, slotId, item, set.upgrades[slotId] ?? NO_UPGRADE);
+
+    return reforged ? [reforged] : [];
+  };
+
+  const bonusChoices = (set: EquipmentSet, slotId: BuildSlotId) => {
+    const item = itemsById.get(set.items[slotId] ?? Number.NaN);
+    const upgrade = set.upgrades[slotId];
+
+    return item && upgrade?.level === MAX_UPGRADE_LEVEL
+      ? upgradeBonusOptions(itemForCharacter(item, set.level)).map(({ key }) =>
+          upgradeSlot(set, slotId, { ...upgrade, bonus: key }),
+        )
+      : [];
+  };
+
+  const symbolChoices = (set: EquipmentSet, slotId: BuildSlotId) => {
+    const item = itemsById.get(set.items[slotId] ?? Number.NaN);
+
+    return item
+      ? socketOptions(
+          itemForCharacter(item, set.level),
+          input.symbols ?? [],
+        ).map(({ bonus }) =>
+          upgradeSlot(set, slotId, {
+            ...(set.upgrades[slotId] ?? NO_UPGRADE),
+            symbol: bonus,
+          }),
+        )
+      : [];
+  };
+
+  const skillWeaponsOf = (set: EquipmentSet) =>
+    [...wornSkillWeapons(wornOf(set))].sort().join();
+
+  const bestOf = async (
+    start: Scored,
+    sets: readonly EquipmentSet[],
+    kind: BuildKind,
+    isStartIncomplete = false,
+  ) => {
+    const rivals = await scored(sets, kind);
+
+    return isStartIncomplete
+      ? filled(start, rivals)
+      : decide(start, rivals, kind);
+  };
+
+  const craft = async (start: Scored, slotId: BuildSlotId) => {
+    const reforged = await bestOf(
+      start,
+      reforgedChoices(start.set, slotId),
+      "craftedBuilds",
+    );
+
+    const upgraded = await bestOf(
+      reforged,
+      bonusChoices(reforged.set, slotId),
+      "craftedBuilds",
+      reforged.set.upgrades[slotId]?.bonus === undefined,
+    );
+
+    return bestOf(
+      upgraded,
+      symbolChoices(upgraded.set, slotId),
+      "craftedBuilds",
+      upgraded.set.upgrades[slotId]?.symbol === undefined,
+    );
+  };
+
+  const rivalsOf = (base: EquipmentSet, tried: readonly Scored[]) => {
+    const skillWeapons = skillWeaponsOf(base);
+
+    const others = tried.filter(
+      ({ set }) => skillWeaponsOf(set) !== skillWeapons,
+    );
+
+    return options.skills
+      ? Object.values(
+          groupBy(others, ({ set }) => skillWeaponsOf(set)),
+        ).flatMap(([first, ...rest]) => (first ? [highest(first, rest)] : []))
+      : [];
+  };
+
+  const searchEquipment = async (start: Scored) => {
+    const slots = BUILD_SLOTS.filter(
+      (slotId) => !locked.has(slotId) && (pool.get(slotId)?.length ?? 0) > 0,
+    );
+
+    let best = start;
+
+    for (const [slotIndex, slotId] of slots.entries()) {
+      const base = best.set;
+
+      const sets = (pool.get(slotId) ?? []).flatMap(
+        (item) => withItem(base, slotId, item) ?? [],
+      );
+
+      let done = 0;
+
+      const tried = await scored(
+        sets,
+        "itemBuilds",
+        () => {
+          done += 1;
+          report("equipment", (slotIndex + done / sets.length) / slots.length);
+        },
+        options.skills ? skillWeaponsOf : undefined,
+      );
+
+      const respecced = await Promise.all(
+        rivalsOf(base, tried).map((rival) => improveSkills(rival, () => {})),
+      );
+
+      const [first, ...rest] = tried;
+
+      const worn =
+        base.items[slotId] === undefined && first
+          ? highest(first, rest)
+          : await decide(best, tried, "itemBuilds");
+
+      best = await decide(worn, respecced, "skillBuilds");
+
+      const contenders = [
+        best,
+        ...orderBy(tried, [({ score }) => score.score], ["desc"]).slice(
+          0,
+          CRAFTED_CONTENDERS,
+        ),
+      ];
+
+      const [crafted, ...others] = await Promise.all(
+        contenders.map((contender) => craft(contender, slotId)),
+      );
+
+      best = crafted ? await decide(crafted, others, "craftedBuilds") : best;
+
+      report("equipment", (slotIndex + 1) / slots.length);
+    }
+
+    finish("equipment");
+
+    return best;
+  };
+
+  const scoredMoves = async (moves: readonly SkillMove[]) => {
+    const scores = await scored(
+      moves.map(({ set }) => set),
+      "skillBuilds",
+    );
+
+    return orderBy(
+      scores.flatMap(({ set, score }) => {
+        const move = moves.find((candidate) => candidate.set === set);
+
+        return move ? [{ ...move, score }] : [];
+      }),
+      [(move) => move.score.score],
+      ["desc"],
+    );
+  };
+
+  const spendPoints = async (start: Scored) => {
+    let best = start;
+    let spent = true;
+
+    while (spent) {
+      spent = false;
+
+      const raises = await scoredMoves(
+        skillMoves(skillContext, best.set, "raise"),
+      );
+
+      for (const raise of raises) {
+        if (scoreLead(raise.score, best.score) < NEUTRAL_LEAD) break;
+
+        const set = skillMoves(skillContext, best.set, "raise").find(
+          (move) => move.skillId === raise.skillId,
+        )?.set;
+
+        const score = set ? await scoreOf(set, "skillBuilds") : null;
+
+        if (set && score && scoreLead(score, best.score) >= NEUTRAL_LEAD) {
+          best = { set, score };
+          spent = true;
+        }
+      }
+    }
+
+    return best;
+  };
+
+  const swapSkills = async (start: Scored) => {
+    const drops = await scoredMoves(
+      skillMoves(skillContext, start.set, "drop"),
+    );
+
+    const sets = drops
+      .slice(0, SWAP_DROPS)
+      .flatMap((drop) =>
+        skillMoves(skillContext, drop.set, "raise").flatMap((move) =>
+          move.skillId === drop.skillId ? [] : [move.set],
+        ),
+      );
+
+    return bestOf(start, sets, "skillBuilds");
+  };
+
+  const improveSkills = async (
+    start: Scored,
+    onRound: (share: number) => void,
+  ) => {
+    const set = withoutDeadSkills(skillContext, start.set);
+
+    let best =
+      set === start.set
+        ? start
+        : { set, score: await scoreOf(set, "skillBuilds") };
+
+    for (let round = 0; round < SKILL_ROUNDS; round += 1) {
+      const before = best.score.score;
+
+      best = await spendPoints(best);
+      onRound((round + 0.5) / SKILL_ROUNDS);
+      best = await swapSkills(best);
+      onRound((round + 1) / SKILL_ROUNDS);
+
+      if (best.score.score <= before) break;
+    }
+
+    return best;
+  };
+
+  const searchSkills = async (start: Scored) => {
+    const best = await improveSkills(start, (share) => report("skills", share));
+
+    finish("skills");
+
+    return best;
+  };
+
+  const tuneMastery = async (set: EquipmentSet) => {
+    const fighters = fightersOf(set);
+
+    const proposal = fighters
+      ? await optimizeMastery(fighters, {
+          seed,
+          score: options.score,
+          onProgress: (share) => report("mastery", share),
+        })
+      : null;
+
+    if (!proposal) throw new SearchAborted();
+
+    facts.simulations += proposal.simulations;
+    facts.tacticVariants += proposal.variants;
+    finish("mastery");
+
+    return proposal.isBetter
+      ? { ...set, mastery: proposal.mastery, tactics: proposal.tactics }
+      : set;
+  };
+
+  const wearable = (set: EquipmentSet) =>
+    options.equipment
+      ? BUILD_SLOTS.reduce(
+          (kept, slotId) =>
+            locked.has(slotId) || !wornOf(kept).get(slotId)?.issues.length
+              ? kept
+              : unequipSlot(kept, slotId),
+          set,
+        )
+      : set;
+
+  const search = async () => {
+    const bare = options.withoutBlessings
+      ? unequipSlot(input.set, "blessing")
+      : input.set;
+
+    const worn = wearable(bare);
+
+    facts.unwearableItems =
+      Object.keys(bare.items).length - Object.keys(worn.items).length;
+
+    const start: EquipmentSet = options.skills
+      ? { ...worn, tactics: { ...worn.tactics, fallback: "ai" } }
+      : worn;
+
+    let best: Scored = {
+      set: start,
+      score: await scoreOf(start, "itemBuilds"),
+    };
+
+    for (let round = 0; round < SEARCH_ROUNDS; round += 1) {
+      const before = best.set;
+
+      if (options.equipment) best = await searchEquipment(best);
+
+      if (options.skills) best = await searchSkills(best);
+
+      if (best.set === before) break;
+    }
+
+    const tuned = options.mastery ? await tuneMastery(best.set) : best.set;
+
+    const reviewed = await reviewBuild(worn, tuned, {
+      ...skillContext,
+      locked,
+      score: (set) => simulate(set, CONFIRM_RUNS, seed + 2),
+      onStep: (share) => report("review", share),
+    });
+
+    const found = reviewed.set;
+
+    facts.droppedChanges = reviewed.dropped;
+    finish("review");
+
+    report("confirm", 0);
+
+    const confirmSeed = seed + 1;
+
+    const isUnchanged = encodeEquipmentSet(found) === encodeEquipmentSet(worn);
+
+    const [current, proposed] = await Promise.all([
+      simulate(worn, CONFIRM_RUNS, confirmSeed),
+      isUnchanged ? null : simulate(found, CONFIRM_RUNS, confirmSeed),
+    ]);
+
+    report("confirm", 1);
+
+    const kept = options.withoutBlessings ? (["blessing"] as const) : [];
+
+    return {
+      set: {
+        ...found,
+        items: { ...found.items, ...pick(input.set.items, kept) },
+        upgrades: { ...found.upgrades, ...pick(input.set.upgrades, kept) },
+      },
+      proposed: proposed ?? current,
+      current,
+      improves:
+        facts.unwearableItems > 0 || improves(proposed ?? current, current),
+      runs: CONFIRM_RUNS,
+      facts,
+    };
+  };
+
+  try {
+    return await search();
+  } catch (error) {
+    if (error instanceof SearchAborted) return null;
+
+    throw error;
+  }
+};

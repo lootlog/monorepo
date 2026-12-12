@@ -140,6 +140,22 @@ describe("worn skill weapons", () => {
 
     expect([...weapons].sort()).toEqual(["2h", "bs", "sw"]);
   });
+
+  it("meet a damage requirement with the main weapon, not with the arrows", () => {
+    const hunter = (bow: string, quiver: string) =>
+      wornSkillWeapons(
+        new Map<EquipmentSlotId, { item: { type: string; stat: string } }>([
+          ["weapon", { item: { type: "DISTANCE_WEAPON", stat: bow } }],
+          ["secondary", { item: { type: "QUIVER", stat: quiver } }],
+        ]),
+      );
+
+    expect([...hunter("wound=25,2188", "poison=134,572")].sort()).toEqual([
+      "dis",
+      "wound",
+    ]);
+    expect([...hunter("poison=134,572", "")].sort()).toEqual(["dis", "poison"]);
+  });
 });
 
 describe("skill effect lines", () => {
