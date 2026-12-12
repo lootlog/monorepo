@@ -14,7 +14,7 @@ import { TACTIC_CONDITION_CATEGORIES } from "./tactic-condition-categories";
 import { useTacticDnd } from "./tactic-dnd";
 import { TacticDropZone } from "./tactic-drop-zone";
 import { RULE_TONE } from "./tactic-rule-block";
-import type { ResolvedTacticTemplate } from "./tactic-templates";
+import type { ResolvedTacticTemplate } from "@/lib/fight/tactic-templates";
 
 const PALETTE_TABS = ["actions", "conditions", "templates"] as const;
 

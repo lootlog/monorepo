@@ -11,8 +11,12 @@ import {
   optimizeMastery,
   type MasteryProposal,
 } from "@/lib/fight/fight-optimizer";
+import { randomSeed } from "@/lib/fight/fight-random";
+import { startFightScorer } from "@/lib/fight/fight-scorer";
 import type { Fighters } from "@/lib/fight/fight-run";
-import { basicMasteryAction } from "@/components/skills/basic-mastery-actions";
+import { masteryActionName } from "@/components/skills/basic-mastery-actions";
+import { MasteryQueueList } from "@/components/skills/mastery-queue-list";
+import { TacticRuleList } from "@/components/tactics/tactic-rule-list";
 import { formatShare } from "./fight-stat-rows";
 
 type FightMasteryOptimizerProps = {
@@ -25,8 +29,6 @@ type OptimizerRun = {
   readonly proposal: MasteryProposal | null;
   readonly appliedTo: "pending" | string | null;
 };
-
-const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
 
 export function FightMasteryOptimizer({
   fighters,
@@ -54,17 +56,6 @@ export function FightMasteryOptimizer({
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- abandons the running optimizer loop when its fight inputs change or the page unmounts
   useEffect(() => () => running.current?.abort(), [inputs]);
 
-  const nameOf = (action: number) => {
-    const basic = basicMasteryAction(action);
-
-    if (basic) return t(basic.name);
-
-    return (
-      fighters?.mine.tactics.actives.find((skill) => skill.id === action)
-        ?.name ?? t("skills.mastery.unknown")
-    );
-  };
-
   const optimize = async () => {
     if (!fighters) return;
 
@@ -76,11 +67,15 @@ export function FightMasteryOptimizer({
 
     const startedWith = inputs;
 
+    const scorer = startFightScorer(controller.signal);
+
     const found = await optimizeMastery(fighters, {
       seed: randomSeed(),
-      signal: controller.signal,
+      score: scorer.score,
       onProgress: setProgress,
-    });
+    })
+      .catch(() => null)
+      .finally(scorer.close);
 
     if (running.current === controller) {
       running.current = null;
@@ -101,6 +96,9 @@ export function FightMasteryOptimizer({
   };
 
   const isBetter = proposal?.improves ?? false;
+
+  const skillName = (skillId: number) =>
+    fighters?.mine.tactics.actives.find((skill) => skill.id === skillId)?.name;
 
   return (
     <SectionCard aria-labelledby={titleId}>
@@ -156,19 +154,23 @@ export function FightMasteryOptimizer({
             </p>
             {isBetter ? (
               <>
-                <ol
-                  aria-label={t("fightPage.optimizer.proposedQueue")}
-                  className="flex flex-wrap gap-1 text-xs"
-                >
-                  {proposal.mastery.actions.map((action, index) => (
-                    <li
-                      key={`${index}-${action}`}
-                      className="rounded-md border border-border px-1.5 py-0.5 tabular-nums"
-                    >
-                      {index + 1}. {nameOf(action)}
-                    </li>
-                  ))}
-                </ol>
+                {proposal.tactics.rules.length > 0 ? (
+                  <TacticRuleList
+                    label={t("fightPage.optimizer.proposedRules")}
+                    rules={proposal.tactics.rules}
+                    actionName={(action) =>
+                      masteryActionName(action, skillName)
+                    }
+                  />
+                ) : null}
+                <MasteryQueueList
+                  label={t("fightPage.optimizer.proposedQueue")}
+                  actions={proposal.mastery.actions}
+                  skillName={skillName}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {t(`buildFinder.fallback.${proposal.tactics.fallback}`)}
+                </p>
                 {isApplied ? (
                   <p className="text-xs text-muted-foreground">
                     {t("fightPage.optimizer.applied")}

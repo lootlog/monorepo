@@ -25,11 +25,13 @@ export function UpgradeSelect({
   onChange,
   label = t("upgrade.label"),
   compact = false,
+  disabled = false,
 }: {
   value: UpgradeLevel;
   onChange: (value: UpgradeLevel) => void;
   label?: string;
   compact?: boolean;
+  disabled?: boolean;
 }) {
   const id = useId();
 
@@ -46,6 +48,7 @@ export function UpgradeSelect({
           if (isUpgradeLevel(level)) onChange(level);
         }}
         items={UPGRADE_OPTIONS}
+        disabled={disabled}
       >
         <SelectTrigger
           id={id}

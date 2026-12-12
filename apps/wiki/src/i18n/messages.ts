@@ -44,6 +44,7 @@ const messages = {
     itemCreator: "Kreator przedmiotów",
     set: "Mój zestaw",
     fight: "Symulator walki",
+    buildFinder: "Build finder",
     breadcrumbs: "Ścieżka strony",
     menu: "Menu",
     closeMenu: "Zamknij menu",
@@ -271,6 +272,76 @@ const messages = {
     statSourceSkills: "Ekwipunek + umiejętności",
     statSourceCharacter: "Cała postać",
   },
+  buildFinder: {
+    title: "Build finder",
+    description:
+      "Dobiera ekwipunek, umiejętności oraz kolejkę i reguły Mistrzostwa walk pod konkretnego przeciwnika. Każdy wariant rozgrywa serię symulowanych walk, a zostaje ten z najwyższym odsetkiem wygranych.",
+    optionsTitle: "Ustawienia szukania",
+    optionsDescription:
+      "Szukanie startuje z twojego zestawu i zmienia tylko to, co zaznaczysz.",
+    scope: "Co dobrać",
+    equipment: "Ekwipunek",
+    skills: "Umiejętności",
+    mastery: "Mistrzostwo walk",
+    simulation: "Symulacje",
+    runsLabel: "Liczba walk na wariant",
+    excludedSources: "Pomiń przedmioty",
+    withoutEvents: "Bez przedmiotów eventowych",
+    rarities: "Rzadkość przedmiotów",
+    raritiesHint: "Bez wyboru szukam wśród wszystkich rzadkości.",
+    lockedSlots: "Nie zmieniaj slotów",
+    withoutBlessings: "Walki bez błogosławieństw",
+    upgrade: "Ulepszenie nowych przedmiotów",
+    start: "Znajdź build",
+    progress: "Postęp szukania",
+    phases: {
+      pool: "Wczytuję przedmioty z katalogu…",
+      equipment: "Dobieram ekwipunek…",
+      skills: "Dobieram umiejętności…",
+      mastery: "Układam kolejkę i reguły Mistrzostwa walk…",
+      confirm: "Sprawdzam wynik na nowych walkach…",
+    },
+    noScope: "Zaznacz przynajmniej jedną rzecz do dobrania.",
+    limits:
+      "W każdym slocie sprawdzam przedmioty o najwyższym poziomie, najpierw na krótkiej serii walk, a najlepsze na pełnej, i dobieram im przekucie, bonus za +5 oraz symbol, a przy doborze umiejętności postać walczy w trybie AI.",
+    resultTitle: "Proponowany build",
+    noBetter: "Nie znalazłem buildu wyraźnie lepszego od obecnego.",
+    outcomes: {
+      winRate: "Wygrane walki",
+      margin: "Przewaga punktów życia na koniec walki",
+    },
+    liveCounts: "{{variants}} wariantów, {{simulations}} walk",
+    tacticRules: "Reguły inteligentnego Mistrzostwa walk",
+    facts: {
+      title: "Jak szukałem",
+      catalogItems: "Przedmioty z katalogu wzięte pod uwagę",
+      itemBuilds: "Sprawdzone zestawy ekwipunku",
+      craftedBuilds: "Warianty przekucia, bonusu za +5 i symbolu",
+      skillBuilds: "Sprawdzone rozkłady umiejętności",
+      tacticVariants: "Sprawdzone kolejki i zestawy reguł",
+      simulations: "Rozegrane walki",
+      time: "Czas szukania",
+      timeValue:
+        "{{seconds}} s, {{perSecond}} walk na sekundę na {{workers}} wątkach",
+      confirmed:
+        "Wynik pochodzi z {{runs}} nowych walk, których szukanie wcześniej nie widziało.",
+      unwearable:
+        "Zdjąłem przedmioty, których ta postać nie może nosić ({{count}}), i wynik „przed” liczę już bez nich.",
+    },
+    itemChanges: "Ekwipunek",
+    skillChanges: "Umiejętności",
+    masteryChanges: "Mistrzostwo walk",
+    emptySlot: "pusty slot",
+    replacedBy: "zmienia się na",
+    skillRank: "{{name}}: {{from}} → {{to}}",
+    fallback: {
+      queue: "Tryb zastępczy: kolejka Mistrzostwa walk.",
+      ai: "Tryb zastępczy: AI.",
+    },
+    apply: "Zastosuj build",
+    applied: "Zastosowano w twoim zestawie.",
+    openFight: "Otwórz symulator walki",
+  },
   fightPage: {
     title: "Symulator walki",
     description:
@@ -298,7 +369,7 @@ const messages = {
     optimizer: {
       title: "Optymalizator Mistrzostwa walk",
       description:
-        "Sprawdza różne kolejki Mistrzostwa walk i progi twoich reguł przeciw obecnemu przeciwnikowi i proponuje tę z najwyższym odsetkiem wygranych. Szuka bez trybu AI, więc zastosowanie propozycji ustawia kolejkę MW jako tryb zastępczy, a wynik porównuje z obecnym ustawieniem.",
+        "Sprawdza różne kolejki Mistrzostwa walk przeciw obecnemu przeciwnikowi, dokłada, usuwa i przestawia reguły inteligentnego Mistrzostwa walk, dostraja ich progi i wybiera tryb zastępczy. Proponuje ustawienie z najwyższym odsetkiem wygranych i porównuje je z obecnym.",
       start: "Znajdź lepszą kolejkę",
       progress: "Postęp optymalizacji",
       result:
@@ -306,6 +377,7 @@ const messages = {
       noBetter:
         "Nie znalazłem kolejki wyraźnie lepszej od obecnej ({{current}} wygranych na {{runs}} walkach).",
       proposedQueue: "Proponowana kolejka",
+      proposedRules: "Proponowane reguły",
       apply: "Zastosuj",
       applied: "Zastosowano. Zasymuluj ponownie, żeby zobaczyć pełne wyniki.",
     },
@@ -736,6 +808,7 @@ const messages = {
       dropCondition: "Zawsze, gdy się da. Upuść tu warunek.",
       use: "Użyj",
       when: "Gdy",
+      always: "zawsze, gdy się da",
       and: "i",
       or: "Lub",
       addOr: "lub…",
@@ -1660,6 +1733,8 @@ const messages = {
       "Złóż własny przedmiot z bonusów i sprawdź go w zestawie oraz symulatorze walki. Zostaje tylko w tej przeglądarce.",
     fightDescription:
       "Ustaw swoją postać i przeciwnika, a potem sprawdź szanse w szybkiej walce i jej przebieg tura po turze.",
+    buildFinderDescription:
+      "Dobierz ekwipunek, umiejętności i kolejkę Mistrzostwa walk pod wybranego przeciwnika na podstawie symulowanych walk.",
     open: "Otwórz",
     about: {
       title: "O wiki",

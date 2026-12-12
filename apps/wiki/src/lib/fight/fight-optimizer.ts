@@ -4,16 +4,19 @@ import {
   NORMAL_ATTACK,
   STEP_FORWARD,
 } from "@lootlog/domain/battle-mastery";
-import type {
-  BattleTactics,
-  TacticCondition,
-  TacticFallback,
+import { uniqBy } from "es-toolkit";
+import {
+  type BattleTactics,
+  TACTIC_RULE_LIMIT,
+  type TacticCondition,
+  type TacticFallback,
 } from "@lootlog/domain/battle-tactics";
-import { fightSeed, seededRandom } from "./fight-random";
-import { nextTask, setupOf, type Fighters } from "./fight-run";
-import { simulateFight } from "./fight-simulator";
+import { seededRandom } from "./fight-random";
+import type { Fighters } from "./fight-run";
+import type { FightScorer } from "./fight-scorer";
 import type { TacticRuleStep, TacticStep } from "./fight-skills";
 import type { FighterProfile } from "./fighter-profile";
+import { tacticTemplatesFor } from "./tactic-templates";
 
 export type MasteryProposal = {
   readonly mastery: BattleMastery;
@@ -21,7 +24,10 @@ export type MasteryProposal = {
   readonly winRate: number;
   readonly currentWinRate: number;
   readonly improves: boolean;
+  readonly isBetter: boolean;
   readonly runs: number;
+  readonly variants: number;
+  readonly simulations: number;
 };
 
 type Candidate = {
@@ -31,25 +37,45 @@ type Candidate = {
   readonly fallback: TacticFallback;
 };
 
+const TACTIC_FALLBACKS: readonly TacticFallback[] = ["queue", "ai"];
+
 const SEARCH_RUNS = 200;
 
 const CONFIRM_RUNS = 2000;
 
-const SEARCH_CANDIDATES = 120;
+const GENERATIONS = 24;
+
+const GENERATION_SIZE = 8;
+
+const RULE_MOVE_SHARE = 0.45;
+
+const DOUBLE_MOVE_SHARE = 0.3;
 
 const MEANINGFUL_GAIN = 0.01;
-
-const SLICE_MS = 12;
-
-const MY_TEAM = 0;
-
-const HP_TIEBREAK_WEIGHT = 0.01;
 
 const PERCENT_STEP = 10;
 
 const COMBO_STEP = 1;
 
 const RESOURCE_STEP = 20;
+
+const RULE_CONDITIONS: readonly TacticCondition[] = [
+  { kind: "ownHp", below: true, percent: 50 },
+  { kind: "ownHp", below: false, percent: 70 },
+  { kind: "enemyHp", below: true, percent: 30 },
+  { kind: "enemyHp", below: false, percent: 50 },
+  { kind: "combo", atLeast: 3 },
+  { kind: "mana", atLeast: 60 },
+  { kind: "energy", atLeast: 60 },
+  { kind: "ownTurn", atMost: 1 },
+  { kind: "skillBuff", active: false },
+  { kind: "skillDebuff", active: false },
+  { kind: "enemyPoisoned", active: false },
+  { kind: "ownDamageOverTime", active: true },
+  { kind: "enemyInMelee", active: true },
+  { kind: "enemyInMelee", active: false },
+  { kind: "enemyAbsorb", active: true },
+];
 
 const actionOf = (step: TacticStep) => {
   if (step === "attack") return NORMAL_ATTACK;
@@ -65,50 +91,6 @@ const withCandidate = (
   mastery: { steps: queue, repeat },
   tactics: { ...profile.tactics, rules, fallback },
 });
-
-const scoreOf = async (
-  fighters: Fighters,
-  candidate: Candidate,
-  runs: number,
-  seed: number,
-  signal: AbortSignal,
-) => {
-  const setup = setupOf({
-    ...fighters,
-    mine: withCandidate(fighters.mine, candidate),
-  });
-
-  let wins = 0;
-  let margin = 0;
-  let sliceEnd = performance.now() + SLICE_MS;
-
-  for (let run = 0; run < runs; run += 1) {
-    const result = simulateFight(setup, seededRandom(fightSeed(seed, run)));
-
-    if (result.winner === MY_TEAM) wins += 1;
-
-    margin += result.fighters.reduce(
-      (total, fighter, index) =>
-        total +
-        (fighter.team === MY_TEAM ? 1 : -1) *
-          (fighter.hpLeft / (setup.teams.flat()[index]?.hp ?? 1)),
-      0,
-    );
-
-    if (performance.now() > sliceEnd) {
-      await nextTask();
-
-      if (signal.aborted) return null;
-
-      sliceEnd = performance.now() + SLICE_MS;
-    }
-  }
-
-  return {
-    winRate: wins / runs,
-    score: (wins + HP_TIEBREAK_WEIGHT * margin) / runs,
-  };
-};
 
 const pick = <Entry>(entries: readonly Entry[], random: () => number) =>
   entries[Math.floor(random() * entries.length)];
@@ -151,7 +133,10 @@ const nudged = (
 const isTunable = (condition: TacticCondition) =>
   nudged(condition, 1) !== condition;
 
-const mutateRules = (
+const randomIndex = (length: number, random: () => number) =>
+  Math.floor(random() * length);
+
+const nudgedRules = (
   rules: readonly TacticRuleStep[],
   random: () => number,
 ): readonly TacticRuleStep[] | null => {
@@ -187,6 +172,79 @@ const mutateRules = (
   );
 };
 
+type RuleDraft = Omit<TacticRuleStep, "source">;
+
+const without = (rules: readonly RuleDraft[], at: number) =>
+  rules.filter((_, index) => index !== at);
+
+const inserted = (rules: readonly RuleDraft[], at: number, rule: RuleDraft) => [
+  ...rules.slice(0, at),
+  rule,
+  ...rules.slice(at),
+];
+
+const renumbered = (rules: readonly RuleDraft[]) =>
+  rules.map((rule, source) => ({ ...rule, source }));
+
+const ruleKey = ({ step, groups }: RuleDraft) =>
+  JSON.stringify([actionOf(step), groups]);
+
+const addedRule = (
+  rules: readonly TacticRuleStep[],
+  pool: readonly TacticStep[],
+  templates: readonly RuleDraft[],
+  random: () => number,
+) => {
+  const step = pick(pool, random);
+  const condition = pick(RULE_CONDITIONS, random);
+  const known = new Set(rules.map(ruleKey));
+
+  const rule =
+    random() < 0.5
+      ? pick(
+          templates.filter((template) => !known.has(ruleKey(template))),
+          random,
+        )
+      : step && condition && { step, groups: [[condition]] };
+
+  if (!rule || known.has(ruleKey(rule)) || rules.length >= TACTIC_RULE_LIMIT) {
+    return null;
+  }
+
+  return renumbered(
+    inserted(rules, randomIndex(rules.length + 1, random), rule),
+  );
+};
+
+const movedRule = (rules: readonly TacticRuleStep[], random: () => number) => {
+  const from = randomIndex(rules.length, random);
+  const to = randomIndex(rules.length, random);
+  const rule = rules[from];
+
+  return rule && from !== to
+    ? renumbered(inserted(without(rules, from), to, rule))
+    : null;
+};
+
+const mutateRules = (
+  rules: readonly TacticRuleStep[],
+  pool: readonly TacticStep[],
+  templates: readonly RuleDraft[],
+  random: () => number,
+) => {
+  const roll = random();
+
+  if (roll < 0.4) return addedRule(rules, pool, templates, random);
+
+  if (roll < 0.6) return nudgedRules(rules, random);
+
+  if (roll < 0.8) return movedRule(rules, random);
+
+  return rules.length > 0
+    ? renumbered(without(rules, randomIndex(rules.length, random)))
+    : null;
+};
+
 const mutateQueue = (
   queue: readonly TacticStep[],
   pool: readonly TacticStep[],
@@ -214,16 +272,25 @@ const mutateQueue = (
   return next;
 };
 
-const mutate = (
-  candidate: Candidate,
-  pool: readonly TacticStep[],
-  random: () => number,
-): Candidate => {
-  const rules = random() < 0.25 ? mutateRules(candidate.rules, random) : null;
+type Moves = {
+  readonly pool: readonly TacticStep[];
+  readonly templates: readonly RuleDraft[];
+  readonly random: () => number;
+};
 
-  return rules
+const mutate = (candidate: Candidate, moves: Moves): Candidate => {
+  const { pool, templates, random } = moves;
+
+  const rules =
+    random() < RULE_MOVE_SHARE
+      ? mutateRules(candidate.rules, pool, templates, random)
+      : null;
+
+  const next = rules
     ? { ...candidate, rules }
     : { ...candidate, queue: mutateQueue(candidate.queue, pool, random) };
+
+  return random() < DOUBLE_MOVE_SHARE ? mutate(next, moves) : next;
 };
 
 const startingQueue = (
@@ -235,24 +302,40 @@ const startingQueue = (
   return current.length > 0 ? current : pool;
 };
 
-const sameCandidate = (left: Candidate, right: Candidate) =>
-  JSON.stringify(left.queue.map(actionOf)) ===
-    JSON.stringify(right.queue.map(actionOf)) &&
-  JSON.stringify(left.rules.map((rule) => rule.groups)) ===
-    JSON.stringify(right.rules.map((rule) => rule.groups));
+const candidateKey = ({ queue, rules, fallback }: Candidate) =>
+  JSON.stringify([queue.map(actionOf), rules.map(ruleKey), fallback]);
 
 export const optimizeMastery = async (
   fighters: Fighters,
   options: {
     readonly seed: number;
-    readonly signal: AbortSignal;
+    readonly score: FightScorer;
     readonly onProgress: (share: number) => void;
   },
 ): Promise<MasteryProposal | null> => {
-  const { signal, seed } = options;
+  const { seed } = options;
   const profile = fighters.mine;
   const pool: readonly TacticStep[] = ["attack", ...profile.tactics.actives];
   const random = seededRandom(seed);
+
+  const moves: Moves = {
+    pool,
+    random,
+    templates: tacticTemplatesFor(profile.tactics.actives).flatMap(
+      ({ rule: { action, groups } }) => {
+        const step = pool.find((entry) => actionOf(entry) === action);
+
+        return step ? [{ step, groups }] : [];
+      },
+    ),
+  };
+
+  const scoreOf = (candidate: Candidate, runs: number, runSeed: number) =>
+    options.score(
+      { ...fighters, mine: withCandidate(fighters.mine, candidate) },
+      runs,
+      runSeed,
+    );
 
   const current: Candidate = {
     queue: profile.mastery.steps.filter((step) => step !== null),
@@ -261,57 +344,52 @@ export const optimizeMastery = async (
     fallback: profile.tactics.fallback,
   };
 
-  let best: Candidate = {
+  const start: Candidate = {
     ...current,
-    fallback: "queue",
     queue: startingQueue(profile, pool),
     repeat: true,
   };
 
-  let bestScore = await scoreOf(fighters, best, SEARCH_RUNS, seed, signal);
+  const seen = new Set<string>();
+  let best = start;
+  let bestScore = Number.NEGATIVE_INFINITY;
 
-  if (!bestScore) return null;
+  for (let generation = 0; generation <= GENERATIONS; generation += 1) {
+    const tried =
+      generation === 0
+        ? TACTIC_FALLBACKS.map((fallback) => ({ ...start, fallback }))
+        : Array.from({ length: GENERATION_SIZE }, () => mutate(best, moves));
 
-  for (let tried = 0; tried < SEARCH_CANDIDATES; tried += 1) {
-    const candidate = mutate(best, pool, random);
+    const fresh = uniqBy(tried, candidateKey).filter(
+      (candidate) => !seen.has(candidateKey(candidate)),
+    );
 
-    if (!sameCandidate(candidate, best)) {
-      const score = await scoreOf(
-        fighters,
-        candidate,
-        SEARCH_RUNS,
-        seed,
-        signal,
-      );
+    for (const candidate of fresh) seen.add(candidateKey(candidate));
+
+    const scores = await Promise.all(
+      fresh.map((candidate) => scoreOf(candidate, SEARCH_RUNS, seed)),
+    );
+
+    for (const [index, candidate] of fresh.entries()) {
+      const score = scores[index];
 
       if (!score) return null;
 
-      if (score.score > bestScore.score) {
+      if (score.score > bestScore) {
         best = candidate;
-        bestScore = score;
+        bestScore = score.score;
       }
     }
 
-    options.onProgress((tried + 1) / (SEARCH_CANDIDATES + 2));
+    options.onProgress((generation + 1) / (GENERATIONS + 2));
   }
 
   const confirmSeed = seed + 1;
 
-  const confirmed = await scoreOf(
-    fighters,
-    best,
-    CONFIRM_RUNS,
-    confirmSeed,
-    signal,
-  );
-
-  const baseline = await scoreOf(
-    fighters,
-    current,
-    CONFIRM_RUNS,
-    confirmSeed,
-    signal,
-  );
+  const [confirmed, baseline] = await Promise.all([
+    scoreOf(best, CONFIRM_RUNS, confirmSeed),
+    scoreOf(current, CONFIRM_RUNS, confirmSeed),
+  ]);
 
   if (!confirmed || !baseline) return null;
 
@@ -329,6 +407,9 @@ export const optimizeMastery = async (
     winRate: confirmed.winRate,
     currentWinRate: baseline.winRate,
     improves: confirmed.winRate - baseline.winRate >= MEANINGFUL_GAIN,
+    isBetter: confirmed.score > baseline.score,
     runs: CONFIRM_RUNS,
+    variants: seen.size,
+    simulations: seen.size * SEARCH_RUNS + 2 * CONFIRM_RUNS,
   };
 };

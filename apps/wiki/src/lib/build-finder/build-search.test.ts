@@ -1,0 +1,352 @@
+import { describe, expect, it } from "vitest";
+import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import {
+  EMPTY_EQUIPMENT_SET,
+  type EquipmentSet,
+} from "@lootlog/domain/equipment-set";
+import { wornItemsOf } from "@/hooks/use-worn-items";
+import { countFights, fightScore } from "@/lib/fight/fight-run";
+import { setFighterProfile } from "@/lib/fight/fighter-profile";
+import {
+  type SkillDefinition,
+  skillPointsAt,
+  spentSkillPoints,
+} from "@/lib/skills/skill-tree";
+import { SKILL_TREE as WARRIOR_SKILLS } from "@/lib/skills/trees/w";
+import type { BuildSlotId } from "./build-pool";
+import { type BuildSearchOptions, findBuild } from "./build-search";
+
+const LEVEL = 60;
+
+const item = (
+  id: number,
+  type: string,
+  stat: string,
+  lvl = 50,
+): CatalogItemDtoOutput => ({
+  id,
+  name: `item ${id}`,
+  icon: "",
+  stat: `${stat};lvl=${lvl};reqp=w`,
+  lvl,
+  rarity: "unique",
+  type,
+  droppedBy: [],
+  revisions: [],
+  elasticLevel: false,
+});
+
+const SWORD = item(1, "ONE_HAND_WEAPON", "dmg=200,240");
+
+const SHARP_SWORD = item(2, "ONE_HAND_WEAPON", "dmg=900,1000");
+
+const SHIELD = item(3, "SHIELD", "ac=50");
+
+const GREATSWORD = item(4, "TWO_HAND_WEAPON", "dmg=1500,1700");
+
+const FUTURE_SWORD = item(5, "ONE_HAND_WEAPON", "dmg=5000,6000", 90);
+
+const REFORGEABLE_SWORD = item(6, "ONE_HAND_WEAPON", "dmg=200,240;lvlupgs=20");
+
+const SOCKETED_SWORD = item(
+  8,
+  "ONE_HAND_WEAPON",
+  "dmg=200,240;socket_content=0",
+);
+
+const SYMBOLS = ["verycrit", "curse"].map((bonus, index) => ({
+  id: 100 + index,
+  stat: `legbon=${bonus},1;target_class=1;target_min_lvl=20;target_max_lvl=100`,
+}));
+
+const BLESSING = item(9, "BLESS", "hp=20");
+
+const STRONG_BLESSING = item(10, "BLESS", "hp=90000");
+
+const EQUAL_GREATSWORD = item(7, "TWO_HAND_WEAPON", "dmg=200,240");
+
+const ITEMS = [
+  SWORD,
+  SHARP_SWORD,
+  SHIELD,
+  GREATSWORD,
+  FUTURE_SWORD,
+  REFORGEABLE_SWORD,
+  EQUAL_GREATSWORD,
+  SOCKETED_SWORD,
+  BLESSING,
+  STRONG_BLESSING,
+];
+
+const healthSkill = (
+  id: number,
+  weapon: "1h" | "2h",
+  perRank: number,
+): SkillDefinition => ({
+  id,
+  name: `skill ${id}`,
+  description: "",
+  level: 25,
+  maxRank: 10,
+  active: false,
+  row: 0,
+  column: id,
+  element: "support",
+  icon: [0, 0],
+  weapons: [weapon],
+  ranks: Array.from(
+    { length: 10 },
+    (_, rank) => `hp=${perRank * (rank + 1)}*lvl`,
+  ),
+});
+
+const ONE_HANDED_HEALTH = healthSkill(1, "1h", 3);
+
+const TWO_HANDED_HEALTH = healthSkill(2, "2h", 30);
+
+const itemsById = new Map(ITEMS.map((entry) => [entry.id, entry]));
+
+const warrior = (items: EquipmentSet["items"]): EquipmentSet => ({
+  ...EMPTY_EQUIPMENT_SET,
+  profession: "w",
+  level: LEVEL,
+  items,
+});
+
+const EQUIPMENT_ONLY: BuildSearchOptions = {
+  equipment: true,
+  skills: false,
+  mastery: false,
+  lockedSlots: [],
+  withoutBlessings: false,
+  upgrade: 0,
+  runs: 60,
+};
+
+type Pool = readonly (readonly [
+  BuildSlotId,
+  readonly CatalogItemDtoOutput[],
+])[];
+
+const search = (
+  set: EquipmentSet,
+  pool: Pool,
+  options: BuildSearchOptions,
+  {
+    tree = [],
+    signal = new AbortController().signal,
+  }: { tree?: readonly SkillDefinition[]; signal?: AbortSignal } = {},
+) => {
+  const opponent = setFighterProfile(
+    set,
+    wornItemsOf({ set, itemsById, symbols: undefined }),
+    tree,
+  );
+
+  if (!opponent) throw new Error("The opponent needs a profession.");
+
+  return findBuild(
+    {
+      set,
+      opponent,
+      names: { mine: "mine", opponent: "opponent" },
+      levelAdvantage: true,
+      pool: new Map(pool),
+      itemsById,
+      symbols: SYMBOLS,
+      tree,
+    },
+    {
+      ...options,
+      seed: 7,
+      score: (fighters, runs, seed) =>
+        Promise.resolve(
+          signal.aborted
+            ? null
+            : fightScore([countFights(fighters, seed, 0, runs)], runs),
+        ),
+      onProgress: () => {},
+    },
+  );
+};
+
+describe("build search", () => {
+  it("proposes the pool item that wins more fights against the opponent", async () => {
+    const proposal = await search(
+      warrior({ weapon: SWORD.id }),
+      [["weapon", [SWORD, SHARP_SWORD]]],
+      EQUIPMENT_ONLY,
+    );
+
+    expect(proposal?.set.items.weapon).toBe(SHARP_SWORD.id);
+    expect(proposal?.improves).toBe(true);
+    expect(proposal?.proposed.winRate).toBeGreaterThan(
+      proposal?.current.winRate ?? 1,
+    );
+  });
+
+  it("picks the +5 bonus of an item it upgrades to the maximum", async () => {
+    const proposal = await search(
+      warrior({ weapon: SWORD.id }),
+      [["weapon", [SHARP_SWORD]]],
+      { ...EQUIPMENT_ONLY, upgrade: 5 },
+    );
+
+    expect(proposal?.set.items.weapon).toBe(SHARP_SWORD.id);
+    expect(proposal?.set.upgrades.weapon?.bonus).toBeDefined();
+  });
+
+  it("reforges an item as far as the character's level allows", async () => {
+    const proposal = await search(
+      warrior({ weapon: SWORD.id }),
+      [["weapon", [REFORGEABLE_SWORD]]],
+      EQUIPMENT_ONLY,
+    );
+
+    expect(proposal?.set.items.weapon).toBe(REFORGEABLE_SWORD.id);
+    expect(proposal?.set.upgrades.weapon?.reforge).toBe(LEVEL - 50);
+  });
+
+  it("puts a symbol into the socket of an item it picks", async () => {
+    const proposal = await search(
+      warrior({ weapon: SWORD.id }),
+      [["weapon", [SOCKETED_SWORD]]],
+      EQUIPMENT_ONLY,
+    );
+
+    expect(proposal?.set.items.weapon).toBe(SOCKETED_SWORD.id);
+    expect(proposal?.set.upgrades.weapon?.symbol).toBeDefined();
+  });
+
+  it("judges a weapon of another kind with the skills that fit it", async () => {
+    const proposal = await search(
+      {
+        ...warrior({ weapon: SWORD.id }),
+        skills: { [ONE_HANDED_HEALTH.id]: 10 },
+      },
+      [["weapon", [EQUAL_GREATSWORD]]],
+      { ...EQUIPMENT_ONLY, skills: true },
+      { tree: [ONE_HANDED_HEALTH, TWO_HANDED_HEALTH] },
+    );
+
+    expect(proposal?.set.items.weapon).toBe(EQUAL_GREATSWORD.id);
+    expect(proposal?.set.skills).toEqual({ [TWO_HANDED_HEALTH.id]: 10 });
+  });
+
+  it("keeps a locked slot even when the pool holds a stronger item", async () => {
+    const proposal = await search(
+      warrior({ weapon: SWORD.id }),
+      [["weapon", [SHARP_SWORD]]],
+      { ...EQUIPMENT_ONLY, lockedSlots: ["weapon"] },
+    );
+
+    expect(proposal?.set.items.weapon).toBe(SWORD.id);
+    expect(proposal?.improves).toBe(false);
+  });
+
+  it("does not take a two-handed weapon that would drop a locked shield", async () => {
+    const set = warrior({ weapon: SWORD.id, secondary: SHIELD.id });
+    const pool: Pool = [["weapon", [GREATSWORD]]];
+
+    const locked = await search(set, pool, {
+      ...EQUIPMENT_ONLY,
+      lockedSlots: ["secondary"],
+    });
+
+    const free = await search(set, pool, EQUIPMENT_ONLY);
+
+    expect(locked?.set.items).toEqual(set.items);
+    expect(free?.set.items).toEqual({ weapon: GREATSWORD.id });
+  });
+
+  it("takes off an item the character's profession cannot wear", async () => {
+    const proposal = await search(
+      { ...warrior({ weapon: SHARP_SWORD.id }), profession: "m" },
+      [],
+      EQUIPMENT_ONLY,
+    );
+
+    expect(proposal?.set.items.weapon).toBeUndefined();
+    expect(proposal?.improves).toBe(true);
+  });
+
+  it("keeps the strongest of many pool items after screening them on fewer fights", async () => {
+    const weak = Array.from({ length: 12 }, (_, index) =>
+      item(200 + index, "ONE_HAND_WEAPON", `dmg=${200 + index},${240 + index}`),
+    );
+
+    const proposal = await search(
+      warrior({ weapon: SWORD.id }),
+      [["weapon", [...weak, SHARP_SWORD]]],
+      { ...EQUIPMENT_ONLY, runs: 200 },
+    );
+
+    expect(proposal?.set.items.weapon).toBe(SHARP_SWORD.id);
+    expect(proposal?.facts.simulations).toBeLessThan(14 * 200 + 2 * 2000);
+  });
+
+  it("picks the blessing that wins more fights", async () => {
+    const proposal = await search(
+      warrior({ weapon: SWORD.id, blessing: BLESSING.id }),
+      [["blessing", [STRONG_BLESSING]]],
+      EQUIPMENT_ONLY,
+    );
+
+    expect(proposal?.set.items.blessing).toBe(STRONG_BLESSING.id);
+    expect(proposal?.set.upgrades.blessing).toBeUndefined();
+  });
+
+  it("leaves the worn blessing alone when fights run without blessings", async () => {
+    const proposal = await search(
+      warrior({ weapon: SWORD.id, blessing: BLESSING.id }),
+      [
+        ["weapon", [SHARP_SWORD]],
+        ["blessing", [STRONG_BLESSING]],
+      ],
+      { ...EQUIPMENT_ONLY, withoutBlessings: true },
+    );
+
+    expect(proposal?.set.items.weapon).toBe(SHARP_SWORD.id);
+    expect(proposal?.set.items.blessing).toBe(BLESSING.id);
+  });
+
+  it("skips items above the character's level", async () => {
+    const proposal = await search(
+      warrior({ weapon: SWORD.id }),
+      [["weapon", [FUTURE_SWORD]]],
+      EQUIPMENT_ONLY,
+    );
+
+    expect(proposal?.set.items.weapon).toBe(SWORD.id);
+  });
+
+  it("spends skill points on a learnable plan that beats the unskilled mirror", async () => {
+    const proposal = await search(
+      warrior({ weapon: SWORD.id, secondary: SHIELD.id }),
+      [],
+      { ...EQUIPMENT_ONLY, equipment: false, skills: true },
+      { tree: WARRIOR_SKILLS },
+    );
+
+    const spent = spentSkillPoints(WARRIOR_SKILLS, proposal?.set.skills ?? {});
+
+    expect(proposal?.improves).toBe(true);
+    expect(spent).toBeGreaterThan(0);
+    expect(spent).toBeLessThanOrEqual(skillPointsAt(LEVEL));
+  });
+
+  it("stops without a proposal once the search is aborted", async () => {
+    const controller = new AbortController();
+
+    controller.abort();
+
+    const proposal = await search(
+      warrior({ weapon: SWORD.id }),
+      [["weapon", [SHARP_SWORD]]],
+      { ...EQUIPMENT_ONLY, runs: 100_000 },
+      { signal: controller.signal },
+    );
+
+    expect(proposal).toBeNull();
+  });
+});

@@ -5,6 +5,7 @@ import { Progress } from "@lootlog/ui/components/progress";
 import { TabsList, TabsTrigger } from "@lootlog/ui/components/tabs";
 import { LabeledSwitch } from "@lootlog/ui/components/labeled-switch";
 import { t } from "@/i18n/messages";
+import { SIMULATION_RUN_OPTIONS } from "@/lib/fight/fight-run";
 import { FightRunsSelect } from "./fight-runs-select";
 
 type FightToolbarProps = {
@@ -59,6 +60,7 @@ export function FightToolbar({
           />
         ) : null}
         <FightRunsSelect
+          options={SIMULATION_RUN_OPTIONS}
           value={runs}
           onChange={onRunsChange}
           disabled={isRunning}

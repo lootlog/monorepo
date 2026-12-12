@@ -12,3 +12,6 @@ export const seededRandom = (seed: number) => {
 
 export const fightSeed = (seed: number, run: number) =>
   (seed + Math.imul(run, 0x9e3779b9)) >>> 0;
+
+export const randomSeed = () =>
+  crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;

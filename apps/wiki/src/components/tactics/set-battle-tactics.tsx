@@ -42,7 +42,7 @@ import { TacticDragOverlay } from "./tactic-drag-overlay";
 import { TacticGap } from "./tactic-gap";
 import { TacticPalette } from "./tactic-palette";
 import { TacticRuleBlock } from "./tactic-rule-block";
-import { tacticTemplatesFor } from "./tactic-templates";
+import { tacticTemplatesFor } from "@/lib/fight/tactic-templates";
 
 const FALLBACKS: readonly TacticFallback[] = ["queue", "ai"];
 

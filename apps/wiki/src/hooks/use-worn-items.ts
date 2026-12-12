@@ -32,6 +32,12 @@ export type WornItem = {
 export const useSetCatalogItems = (set: EquipmentSet) =>
   useCatalogItemsById(Object.values(set.items));
 
+export type SetItems = {
+  set: EquipmentSet;
+  itemsById: ReadonlyMap<number, CatalogItemDtoOutput>;
+  symbols: Parameters<typeof keepFittingSymbol>[2];
+};
+
 const useSetItems = (set: EquipmentSet) => {
   const hasSymbol = Object.values(set.upgrades).some(
     (upgrade) => upgrade?.symbol !== undefined,
@@ -43,7 +49,7 @@ const useSetItems = (set: EquipmentSet) => {
 };
 
 const wornIn = (
-  { set, itemsById, symbols }: ReturnType<typeof useSetItems>,
+  { set, itemsById, symbols }: SetItems,
   slotId: EquipmentSlotId,
 ): WornItem | undefined => {
   const itemId: EquipmentSet["items"][EquipmentSlotId] = set.items[slotId];
@@ -77,7 +83,7 @@ const wornIn = (
   };
 };
 
-const wornItemsOf = (setItems: ReturnType<typeof useSetItems>) =>
+export const wornItemsOf = (setItems: SetItems) =>
   new Map(
     EQUIPMENT_SLOTS.flatMap(({ id }) => {
       const worn = wornIn(setItems, id);

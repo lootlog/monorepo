@@ -5,6 +5,7 @@ import {
   Calculator,
   CalendarDays,
   Gem,
+  Hammer,
   House,
   Package,
   Scale,
@@ -85,6 +86,13 @@ export const WIKI_NAVIGATION = [
     group: "tools",
     descriptionKey: "home.fightDescription",
     icon: Swords,
+  },
+  {
+    link: linkOptions({ to: "/build-finder" }),
+    labelKey: "navigation.buildFinder",
+    group: "tools",
+    descriptionKey: "home.buildFinderDescription",
+    icon: Hammer,
   },
   {
     link: linkOptions({ to: "/compare" }),

@@ -1,3 +1,4 @@
+import { sumBy } from "es-toolkit";
 import { BattleProcessor } from "@lootlog/battle-processor/battle-processor";
 import type { Battle, RawBattle } from "@lootlog/battle-ui/lib/battle-types";
 import { SIMULATED_CHARACTER_ID, fightBattleLog } from "./fight-battle-log";
@@ -9,7 +10,7 @@ import {
   type FightTurn,
   type RecordedEvent,
 } from "./fight-turns";
-import { seededRandom } from "./fight-random";
+import { fightSeed, seededRandom } from "./fight-random";
 import { createFightTally, type FightSummary } from "./fight-summary";
 import { toCombatant, type FighterProfile } from "./fighter-profile";
 
@@ -36,12 +37,7 @@ export type Fighters = {
   levelAdvantage: boolean;
 };
 
-export const setupOf = ({
-  mine,
-  opponent,
-  names,
-  levelAdvantage,
-}: Fighters) => ({
+const setupOf = ({ mine, opponent, names, levelAdvantage }: Fighters) => ({
   teams: [
     [toCombatant(mine, names.mine)],
     [toCombatant(opponent, names.opponent)],
@@ -49,10 +45,65 @@ export const setupOf = ({
   levelAdvantage,
 });
 
-export const nextTask = () =>
+const nextTask = () =>
   new Promise<void>((resolve) => {
     setTimeout(resolve, 0);
   });
+
+const MY_TEAM = 0;
+
+const HP_TIEBREAK_WEIGHT = 0.01;
+
+export type FightScore = {
+  readonly winRate: number;
+  readonly margin: number;
+  readonly score: number;
+};
+
+export type FightCount = { readonly wins: number; readonly margin: number };
+
+export const countFights = (
+  fighters: Fighters,
+  seed: number,
+  from: number,
+  to: number,
+): FightCount => {
+  const setup = setupOf(fighters);
+  const startingHp = setup.teams.flat().map((combatant) => combatant.hp);
+
+  let wins = 0;
+  let margin = 0;
+
+  for (let run = from; run < to; run += 1) {
+    const result = simulateFight(setup, seededRandom(fightSeed(seed, run)));
+
+    if (result.winner === MY_TEAM) wins += 1;
+
+    margin += result.fighters.reduce(
+      (total, fighter, index) =>
+        total +
+        (fighter.team === MY_TEAM ? 1 : -1) *
+          (fighter.hpLeft / (startingHp[index] ?? 1)),
+      0,
+    );
+  }
+
+  return { wins, margin };
+};
+
+export const fightScore = (
+  counts: readonly FightCount[],
+  runs: number,
+): FightScore => {
+  const wins = sumBy(counts, (count) => count.wins);
+  const margin = sumBy(counts, (count) => count.margin);
+
+  return {
+    winRate: wins / runs,
+    margin: margin / runs,
+    score: (wins + HP_TIEBREAK_WEIGHT * margin) / runs,
+  };
+};
 
 export const sampleFight = (fighters: Fighters, seed: number): FightSample => {
   const setup = setupOf(fighters);
