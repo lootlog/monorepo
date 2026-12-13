@@ -110,9 +110,14 @@ export const wornSkillWeapons = (
 
   const has = (weapon: SkillWeapon, isMet: boolean) => (isMet ? [weapon] : []);
 
+  const damageSlots: readonly EquipmentSlotId[] =
+    secondaryType === "HELP_WEAPON" ? ["weapon", "secondary"] : ["weapon"];
+
   const weaponStats = new Set(
-    parseItemStatEntries(wornItems.get("weapon")?.item.stat ?? "").flatMap(
-      ({ key, value }) => (value === "0" ? [] : [key]),
+    damageSlots.flatMap((slotId) =>
+      parseItemStatEntries(wornItems.get(slotId)?.item.stat ?? "").flatMap(
+        ({ key, value }) => (value === "0" ? [] : [key]),
+      ),
     ),
   );
 
