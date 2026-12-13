@@ -14,6 +14,7 @@ import {
   type TacticRuleStep,
   type TacticStep,
 } from "./fight-skills";
+import { restoredBy } from "./fight-cast";
 import { inMeleeContact, type FighterState } from "./fight-state";
 
 export type TacticView = {
@@ -202,6 +203,29 @@ const isRunningLow = (actor: FighterState, resource: ActiveSkill["resource"]) =>
     ? actor.energy < LOW_RESOURCE_SHARE * actor.combatant.energy
     : actor.mana < LOW_RESOURCE_SHARE * actor.combatant.mana;
 
+const unlocksSkill = (actor: FighterState, restoring: ActiveSkill) => {
+  const restored = restoredBy(
+    actor,
+    restoring,
+    isComboFinisher(restoring)
+      ? Math.min(
+          actor.comboPoints,
+          restoring.effects.get("combo-max")?.value ?? 0,
+        )
+      : 0,
+  );
+
+  return actor.combatant.tactics.actives.some((skill: ActiveSkill) => {
+    const held = skill.resource === "energy" ? actor.energy : actor.mana;
+
+    return (
+      skill !== restoring &&
+      skill.cost > held &&
+      skill.cost <= held + restored[skill.resource]
+    );
+  });
+};
+
 const occasionOf = (
   skill: ActiveSkill,
   { actor, enemy }: TacticView,
@@ -215,7 +239,8 @@ const occasionOf = (
     (["energy", "mana"] as const).some(
       (resource) =>
         isRunningLow(actor, resource) && hasAny(skill, RESTORE_KEYS[resource]),
-    )
+    ) &&
+    unlocksSkill(actor, skill)
   ) {
     return 2;
   }

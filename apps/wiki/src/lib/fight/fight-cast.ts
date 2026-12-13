@@ -67,18 +67,35 @@ const restoredShare = (share: number, uses: number, decay: number) =>
 const restore = (pool: number, current: number, share: number) =>
   Math.min(pool, current + share * pool) - current;
 
-const restoreResources = ({ caster, plan }: Cast) => {
+export const restoredBy = (
+  caster: FighterState,
+  skill: ActiveSkill,
+  comboSpent: number,
+) => {
   const { energy, mana } = caster.combatant;
   const decay = Math.max(0, 1 - RESTORE_DECAY * caster.energyRestores);
-  const energyShare = plan.effect("energyrestore_per") / 100;
-  const manaShare = plan.effect("manarestore_per") / 100;
+  const shareOf = (key: string) => (skill.effects.get(key)?.value ?? 0) / 100;
 
-  const energyShares =
-    (plan.effect("combo_energyrestore_per") * plan.comboSpent) / 100 +
-    energyShare * decay;
+  return {
+    energy: restore(
+      energy,
+      caster.energy,
+      shareOf("combo_energyrestore_per") * comboSpent +
+        shareOf("energyrestore_per") * decay,
+    ),
+    mana: restore(mana, caster.mana, shareOf("manarestore_per") * decay),
+  };
+};
 
-  const energyRestored = restore(energy, caster.energy, energyShares);
-  const manaRestored = restore(mana, caster.mana, manaShare * decay);
+const restoreResources = ({ caster, plan, skill }: Cast) => {
+  const energyShare = plan.effect("energyrestore_per");
+  const manaShare = plan.effect("manarestore_per");
+
+  const { energy: energyRestored, mana: manaRestored } = restoredBy(
+    caster,
+    skill,
+    plan.comboSpent,
+  );
 
   caster.energy += energyRestored;
   caster.mana += manaRestored;

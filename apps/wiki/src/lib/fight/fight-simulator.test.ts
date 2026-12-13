@@ -380,6 +380,42 @@ describe("battle mastery", () => {
     ]);
   });
 
+  test("keeps the AI from restoring energy that buys it no skill", () => {
+    const costly = { ...crush, cost: 40 };
+
+    const breather: ActiveSkill = {
+      ...skill(6, "oddech", 0),
+      selfCast: true,
+      attacks: false,
+      effects: new Map([["energyrestore_per", { value: 10, turns: 1 }]]),
+    };
+
+    const tough = { hp: 10_000_000, physical: { min: 1000, max: 1000 } };
+
+    const result = simulateFight(
+      {
+        teams: [
+          [
+            fighter({
+              ...tough,
+              tactics: {
+                rules: [],
+                fallback: "ai",
+                actives: [costly, breather],
+              },
+            }),
+          ],
+          [fighter(tough)],
+        ],
+      },
+      3,
+    );
+
+    expect([...(result.fighters[0]?.skillUses.keys() ?? [])]).toEqual([
+      costly.name,
+    ]);
+  });
+
   test("lets the AI renew its own buff only once it has worn off", () => {
     const haste: ActiveSkill = {
       ...skill(4, "przyspieszenie", 0),

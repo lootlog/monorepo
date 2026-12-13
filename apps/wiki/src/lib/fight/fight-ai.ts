@@ -3,18 +3,25 @@ import { fightSeed } from "./fight-random";
 import { fightOnce } from "./fight-simulator";
 import { isSituationalCast } from "./fight-tactics";
 
-const TRIAL_FIGHTS = 12;
+type TrialBatch = { readonly seed: number; readonly fights: number };
 
-const TRIAL_SEED = 0x51ed270b;
+const SCREENING: TrialBatch = { seed: 0x51ed270b, fights: 12 };
 
-const MIN_IDLE_GAIN = 0.02;
+const CONFIRMATION: TrialBatch = { seed: 0x2f6b9d43, fights: 24 };
+
+const MIN_TRIAL_GAIN = 0.04;
 
 const NEVER_IDLE: ReadonlySet<number> = new Set();
 
-const withIdle = (
-  setup: FightSetup,
-  idle: readonly ReadonlySet<number>[],
-): FightSetup => ({
+type IdleCasts = readonly ReadonlySet<number>[];
+
+type Held = {
+  readonly idle: IdleCasts;
+  readonly value: number;
+  readonly confirmed: number | null;
+};
+
+const withIdle = (setup: FightSetup, idle: IdleCasts): FightSetup => ({
   ...setup,
   teams: setup.teams.map((team, teamIndex) => {
     const first = setup.teams.slice(0, teamIndex).flat().length;
@@ -42,51 +49,74 @@ export const healthLead = (
     0,
   );
 
-const settledIdle = (setup: FightSetup): readonly ReadonlySet<number>[] => {
+const trialValue = (
+  result: FightResult,
+  team: number,
+  startingHp: readonly number[],
+) =>
+  healthLead(result, team, startingHp) +
+  (result.winner === null ? 0 : result.winner === team ? 1 : -1);
+
+const settledIdle = (setup: FightSetup): IdleCasts => {
   const combatants = setup.teams.flat();
   const teamOf = setup.teams.flatMap((team, index) => team.map(() => index));
   const startingHp = combatants.map(({ hp }) => hp);
+  const initial = combatants.map(({ tactics }) => tactics.idle ?? NEVER_IDLE);
 
-  const leadWith = (idle: readonly ReadonlySet<number>[], team: number) => {
+  const valueOf = (idle: IdleCasts, team: number, batch: TrialBatch) => {
     const trial = withIdle(setup, idle);
 
     return (
-      Array.from({ length: TRIAL_FIGHTS }, (_, run) =>
-        healthLead(
-          fightOnce(trial, fightSeed(TRIAL_SEED, run)),
+      Array.from({ length: batch.fights }, (_, run) =>
+        trialValue(
+          fightOnce(trial, fightSeed(batch.seed, run)),
           team,
           startingHp,
         ),
-      ).reduce((total, lead) => total + lead, 0) / TRIAL_FIGHTS
+      ).reduce((total, value) => total + value, 0) / batch.fights
     );
   };
 
-  return combatants.reduce<readonly ReadonlySet<number>[]>(
-    (settled, { tactics }, fighter) => {
-      const situational =
-        tactics.idle || tactics.fallback !== "ai"
-          ? []
-          : tactics.actives.filter(isSituationalCast);
+  return combatants.map(({ tactics }, fighter) => {
+    const situational =
+      tactics.idle || tactics.fallback !== "ai"
+        ? []
+        : tactics.actives.filter(isSituationalCast);
 
-      if (situational.length === 0) return settled;
+    const own = initial[fighter] ?? NEVER_IDLE;
 
-      const team = teamOf[fighter] ?? 0;
+    if (situational.length === 0) return own;
 
-      return situational.reduce(
-        (best, { id }) => {
-          const idle = best.idle.map((ids, index) =>
+    const team = teamOf[fighter] ?? 0;
+
+    return (
+      situational.reduce<Held>(
+        (held, { id }) => {
+          const idle = held.idle.map((ids, index) =>
             index === fighter ? new Set(ids).add(id) : ids,
           );
 
-          const lead = leadWith(idle, team);
+          const value = valueOf(idle, team, SCREENING);
 
-          return lead - best.lead > MIN_IDLE_GAIN ? { idle, lead } : best;
+          if (value - held.value <= MIN_TRIAL_GAIN) return held;
+
+          const confirmed =
+            held.confirmed ?? valueOf(held.idle, team, CONFIRMATION);
+
+          const rechecked = valueOf(idle, team, CONFIRMATION);
+
+          return rechecked - confirmed > MIN_TRIAL_GAIN
+            ? { idle, value, confirmed: rechecked }
+            : { idle: held.idle, value: held.value, confirmed };
         },
-        { idle: settled, lead: leadWith(settled, team) },
-      ).idle;
-    },
-    combatants.map(({ tactics }) => tactics.idle ?? NEVER_IDLE),
-  );
+        {
+          idle: initial,
+          value: valueOf(initial, team, SCREENING),
+          confirmed: null,
+        },
+      ).idle[fighter] ?? own
+    );
+  });
 };
 
 const settledSetups = new WeakMap<FightSetup, FightSetup>();
