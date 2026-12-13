@@ -18,6 +18,8 @@ const SCREENING: TrialBatch = { seed: 0x51ed270b, fights: 12 };
 
 const CONFIRMATION: TrialBatch = { seed: 0x2f6b9d43, fights: 48 };
 
+const CONFIRMATION_BATCHES = 4;
+
 const MIN_TRIAL_GAIN = 0.04;
 
 const CONFIDENCE = 2;
@@ -41,7 +43,7 @@ type Tried = { readonly policies: Policies; readonly gain: number };
 type Held = {
   readonly policies: Policies;
   readonly screened: readonly number[];
-  readonly confirmed: readonly number[] | null;
+  readonly confirmed: readonly number[];
 };
 
 const withPolicies = (setup: FightSetup, policies: Policies): FightSetup => ({
@@ -120,10 +122,12 @@ const meanOf = (values: readonly number[]) =>
 const gainOver = (values: readonly number[], baseline: readonly number[]) =>
   meanOf(values.map((value, fight) => value - (baseline[fight] ?? 0)));
 
-const isClearGain = (
+type Verdict = "kept" | "dropped" | "unclear";
+
+const verdictOn = (
   values: readonly number[],
   baseline: readonly number[],
-) => {
+): Verdict => {
   const gains = values.map((value, fight) => value - (baseline[fight] ?? 0));
   const gain = meanOf(gains);
 
@@ -131,7 +135,9 @@ const isClearGain = (
     meanOf(gains.map((each) => (each - gain) ** 2)) / gains.length,
   );
 
-  return gain > Math.max(MIN_TRIAL_GAIN, CONFIDENCE * error);
+  if (gain <= MIN_TRIAL_GAIN) return "dropped";
+
+  return gain > CONFIDENCE * error ? "kept" : "unclear";
 };
 
 export const healthLead = (
@@ -164,16 +170,61 @@ const settledPolicies = (setup: FightSetup): Policies => {
     ({ tactics }) => tactics.policy ?? DEFAULT_AI_POLICY,
   );
 
-  const valuesOf = (policies: Policies, team: number, batch: TrialBatch) => {
+  const valuesOf = (
+    policies: Policies,
+    team: number,
+    batch: TrialBatch,
+    played = 0,
+  ) => {
     const trial = withPolicies(setup, policies);
 
     return Array.from({ length: batch.fights }, (_, run) =>
       trialValue(
-        fightOnce(trial, fightSeed(batch.seed, run)),
+        fightOnce(trial, fightSeed(batch.seed, played + run)),
         team,
         startingHp,
       ),
     );
+  };
+
+  const confirmedOver = (
+    held: Held,
+    policies: Policies,
+    team: number,
+    rechecked: readonly number[] = [],
+  ): Held => {
+    const longer = [
+      ...rechecked,
+      ...valuesOf(policies, team, CONFIRMATION, rechecked.length),
+    ];
+
+    const confirmed =
+      held.confirmed.length >= longer.length
+        ? held.confirmed
+        : [
+            ...held.confirmed,
+            ...valuesOf(
+              held.policies,
+              team,
+              CONFIRMATION,
+              held.confirmed.length,
+            ),
+          ];
+
+    const verdict = verdictOn(longer, confirmed);
+
+    if (verdict === "kept") {
+      return {
+        policies,
+        screened: valuesOf(policies, team, SCREENING),
+        confirmed: longer,
+      };
+    }
+
+    return verdict === "dropped" ||
+      longer.length >= CONFIRMATION_BATCHES * CONFIRMATION.fights
+      ? { ...held, confirmed }
+      : confirmedOver({ ...held, confirmed }, policies, team, longer);
   };
 
   const responseOf =
@@ -198,27 +249,14 @@ const settledPolicies = (setup: FightSetup): Policies => {
           return gain > (leading?.gain ?? 0) ? { policies, gain } : leading;
         }, null);
 
-        if (!best) return held;
-
-        const confirmed =
-          held.confirmed ?? valuesOf(held.policies, team, CONFIRMATION);
-
-        const rechecked = valuesOf(best.policies, team, CONFIRMATION);
-
-        return isClearGain(rechecked, confirmed)
-          ? {
-              policies: best.policies,
-              screened: valuesOf(best.policies, team, SCREENING),
-              confirmed: rechecked,
-            }
-          : { policies: held.policies, screened: held.screened, confirmed };
+        return best ? confirmedOver(held, best.policies, team) : held;
       };
 
       return (
         changesOf(tactics.actives).reduce(tried, {
           policies: current,
           screened: valuesOf(current, team, SCREENING),
-          confirmed: null,
+          confirmed: [],
         }).policies[fighter] ?? own
       );
     };
