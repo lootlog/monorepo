@@ -100,6 +100,7 @@ export const runBuildSearch = async (
       ...settings,
       seed: context.seed,
       score: scorer.score,
+      settle: scorer.settle,
       onProgress: context.onProgress,
     },
   )

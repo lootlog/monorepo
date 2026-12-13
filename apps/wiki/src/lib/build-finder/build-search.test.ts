@@ -6,7 +6,7 @@ import {
   upgradeSlot,
 } from "@lootlog/domain/equipment-set";
 import { wornItemsOf } from "@/hooks/use-worn-items";
-import { countFights, fightScore } from "@/lib/fight/fight-run";
+import { countFights, fightScore, withSettledAi } from "@/lib/fight/fight-run";
 import { setFighterProfile } from "@/lib/fight/fighter-profile";
 import {
   type SkillDefinition,
@@ -179,6 +179,7 @@ const search = (
     {
       ...options,
       seed: 7,
+      settle: (fighters) => Promise.resolve(withSettledAi(fighters)),
       score: (fighters, runs, seed) =>
         Promise.resolve(
           signal.aborted

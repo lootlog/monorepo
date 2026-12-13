@@ -27,7 +27,7 @@ import {
   type Fighters,
   scoreLead,
 } from "@/lib/fight/fight-run";
-import type { FightScorer } from "@/lib/fight/fight-scorer";
+import type { FightScorer, FightSettler } from "@/lib/fight/fight-scorer";
 import {
   type FighterProfile,
   setFighterProfile,
@@ -137,6 +137,7 @@ export const findBuild = async (
   options: BuildSearchOptions & {
     readonly seed: number;
     readonly score: FightScorer;
+    readonly settle: FightSettler;
     readonly onProgress: (progress: BuildSearchProgress) => void;
   },
 ): Promise<BuildProposal | null> => {
@@ -652,6 +653,7 @@ export const findBuild = async (
       ? await optimizeMastery(fighters, {
           seed,
           score: options.score,
+          settle: options.settle,
           onProgress: (share) => report("mastery", share),
         })
       : null;
@@ -679,7 +681,9 @@ export const findBuild = async (
       : set;
 
   const settled = async (set: EquipmentSet): Promise<Scored> => {
-    sparring.settle(set);
+    if (!(await sparring.settle(set, options.settle)))
+      throw new SearchAborted();
+
     scores.clear();
 
     const score = await scoreOf(set, "itemBuilds");

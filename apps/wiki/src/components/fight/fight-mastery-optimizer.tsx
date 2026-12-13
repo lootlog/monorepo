@@ -72,6 +72,7 @@ export function FightMasteryOptimizer({
     const found = await optimizeMastery(fighters, {
       seed: randomSeed(),
       score: scorer.score,
+      settle: scorer.settle,
       onProgress: setProgress,
     })
       .catch(() => null)

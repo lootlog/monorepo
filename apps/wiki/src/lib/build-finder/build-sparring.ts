@@ -2,12 +2,9 @@ import {
   type EquipmentSet,
   encodeEquipmentSet,
 } from "@lootlog/domain/equipment-set";
+import type { FightSettler } from "@/lib/fight/fight-scorer";
 import type { AiPolicy } from "@/lib/fight/fight-skills";
-import {
-  type FightScore,
-  type Fighters,
-  withSettledAi,
-} from "@/lib/fight/fight-run";
+import type { FightScore, Fighters } from "@/lib/fight/fight-run";
 
 export type BuildVerdict = {
   readonly current: FightScore;
@@ -76,17 +73,21 @@ export const sparringOf = (plainFightersOf: FightersOf) => {
       : fighters;
   };
 
-  const settle = (set: EquipmentSet) => {
+  const settle = async (set: EquipmentSet, settled: FightSettler) => {
     const fighters = toughFightersOf(set);
 
-    if (!fighters) return;
+    if (!fighters) return true;
 
-    const { mine, opponent } = withSettledAi(fighters);
+    const learned = await settled(fighters);
+
+    if (!learned) return false;
 
     policies = {
-      mine: mine.tactics.policy,
-      opponent: opponent.tactics.policy,
+      mine: learned.mine.tactics.policy,
+      opponent: learned.opponent.tactics.policy,
     };
+
+    return true;
   };
 
   const toughen = () => {

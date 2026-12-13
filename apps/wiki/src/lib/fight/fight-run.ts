@@ -85,6 +85,11 @@ const setupOf = ({
   levelAdvantage,
 });
 
+export const learnsAi = ({ mine, opponent }: Fighters) =>
+  [mine, opponent].some(
+    ({ tactics }) => tactics.fallback === "ai" && !tactics.policy,
+  );
+
 export const withSettledAi = (fighters: Fighters): Fighters => {
   const [mine, opponent] = settleAi(setupOf(fighters)).teams.flat();
 

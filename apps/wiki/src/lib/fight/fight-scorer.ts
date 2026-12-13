@@ -1,11 +1,15 @@
 import {
-  type FightCount,
   type Fighters,
   type FightScore,
   fightScore,
-  withSettledAi,
+  learnsAi,
 } from "./fight-run";
-import type { FightCountJob } from "./fight-score.worker";
+import type {
+  FightCountJob,
+  FightJob,
+  FightJobResult,
+  FightSettleJob,
+} from "./fight-score.worker";
 
 export type FightScorer = (
   fighters: Fighters,
@@ -13,13 +17,15 @@ export type FightScorer = (
   seed: number,
 ) => Promise<FightScore | null>;
 
+export type FightSettler = (fighters: Fighters) => Promise<Fighters | null>;
+
 const FIGHT_CHUNK_RUNS = 250;
 
 const MAX_WORKERS = 8;
 
 type Pending = {
-  readonly job: FightCountJob;
-  readonly resolve: (count: FightCount | null) => void;
+  readonly job: FightJob;
+  readonly resolve: (result: FightJobResult | null) => void;
   readonly reject: (error: Error) => void;
 };
 
@@ -70,8 +76,8 @@ export const startFightScorer = (signal: AbortSignal) => {
 
         worker.addEventListener(
           "message",
-          ({ data }: MessageEvent<{ id: number; count: FightCount }>) => {
-            working.get(data.id)?.resolve(data.count);
+          ({ data }: MessageEvent<FightJobResult>) => {
+            working.get(data.id)?.resolve(data);
             working.delete(data.id);
             idle.push(worker);
             dispatch();
@@ -101,8 +107,8 @@ export const startFightScorer = (signal: AbortSignal) => {
     settleAll(({ resolve }) => resolve(null));
   });
 
-  const count = (job: Omit<FightCountJob, "id">) =>
-    new Promise<FightCount | null>((resolve, reject) => {
+  const run = (job: Omit<FightCountJob, "id"> | Omit<FightSettleJob, "id">) =>
+    new Promise<FightJobResult | null>((resolve, reject) => {
       if (isClosed) {
         resolve(null);
 
@@ -114,8 +120,24 @@ export const startFightScorer = (signal: AbortSignal) => {
       dispatch();
     });
 
+  const count = async (job: Omit<FightCountJob, "id" | "kind">) => {
+    const result = await run({ ...job, kind: "count" });
+
+    return result?.kind === "count" ? result.count : null;
+  };
+
+  const settle: FightSettler = async (fighters) => {
+    if (!learnsAi(fighters)) return fighters;
+
+    const result = await run({ kind: "settle", fighters });
+
+    return result?.kind === "settle" ? result.fighters : null;
+  };
+
   const score: FightScorer = async (unsettled, runs, seed) => {
-    const fighters = withSettledAi(unsettled);
+    const fighters = await settle(unsettled);
+
+    if (!fighters) return null;
 
     const counts = await Promise.all(
       fightChunks(runs).map((chunk) => count({ fighters, seed, ...chunk })),
@@ -126,5 +148,5 @@ export const startFightScorer = (signal: AbortSignal) => {
     return counted.length === counts.length ? fightScore(counted, runs) : null;
   };
 
-  return { score, workers: workers.length, close };
+  return { score, settle, workers: workers.length, close };
 };
