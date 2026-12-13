@@ -3,6 +3,7 @@ import {
   type Fighters,
   type FightScore,
   fightScore,
+  withSettledAi,
 } from "./fight-run";
 import type { FightCountJob } from "./fight-score.worker";
 
@@ -113,7 +114,9 @@ export const startFightScorer = (signal: AbortSignal) => {
       dispatch();
     });
 
-  const score: FightScorer = async (fighters, runs, seed) => {
+  const score: FightScorer = async (unsettled, runs, seed) => {
+    const fighters = withSettledAi(unsettled);
+
     const counts = await Promise.all(
       fightChunks(runs).map((chunk) => count({ fighters, seed, ...chunk })),
     );

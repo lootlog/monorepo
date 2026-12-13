@@ -56,6 +56,7 @@ export type Tactics = {
   readonly rules: readonly TacticRuleStep[];
   readonly fallback: TacticFallback;
   readonly actives: readonly ActiveSkill[];
+  readonly idle?: ReadonlySet<number>;
 };
 
 export const NO_TACTICS: Tactics = {

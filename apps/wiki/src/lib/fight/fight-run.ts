@@ -2,7 +2,8 @@ import { sumBy } from "es-toolkit";
 import { BattleProcessor } from "@lootlog/battle-processor/battle-processor";
 import type { Battle, RawBattle } from "@lootlog/battle-ui/lib/battle-types";
 import { SIMULATED_CHARACTER_ID, fightBattleLog } from "./fight-battle-log";
-import { createFightStates, simulateFight } from "./fight-simulator";
+import { healthLead, settleAi, simulateFight } from "./fight-ai";
+import { createFightStates } from "./fight-simulator";
 import type { FightResult } from "./fight-events";
 import { snapshotFighter } from "./fight-snapshot";
 import {
@@ -44,6 +45,22 @@ const setupOf = ({ mine, opponent, names, levelAdvantage }: Fighters) => ({
   ],
   levelAdvantage,
 });
+
+export const withSettledAi = (fighters: Fighters): Fighters => {
+  const [mine, opponent] = settleAi(setupOf(fighters)).teams.flat();
+
+  return {
+    ...fighters,
+    mine: {
+      ...fighters.mine,
+      tactics: { ...fighters.mine.tactics, idle: mine?.tactics.idle },
+    },
+    opponent: {
+      ...fighters.opponent,
+      tactics: { ...fighters.opponent.tactics, idle: opponent?.tactics.idle },
+    },
+  };
+};
 
 const nextTask = () =>
   new Promise<void>((resolve) => {
@@ -109,13 +126,7 @@ export const countFights = (
     const result = simulateFight(setup, fightSeed(seed, run));
     const won = result.winner === MY_TEAM ? 1 : 0;
 
-    const lead = result.fighters.reduce(
-      (total, fighter, index) =>
-        total +
-        (fighter.team === MY_TEAM ? 1 : -1) *
-          (fighter.hpLeft / (startingHp[index] ?? 1)),
-      0,
-    );
+    const lead = healthLead(result, MY_TEAM, startingHp);
 
     wins += won;
     margin += lead;

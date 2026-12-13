@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { fighter, NO_DAMAGE } from "./fight.fixtures";
-import { simulateFight } from "./fight-simulator";
+import { simulateFight } from "./fight-ai";
 import { simulateFights } from "./fight-summary";
 
 describe("simulateFights", () => {

@@ -21,6 +21,7 @@ import {
 } from "@lootlog/domain/item-upgrade";
 import { type SetItems, wornItemsOf } from "@/hooks/use-worn-items";
 import { optimizeMastery } from "@/lib/fight/fight-optimizer";
+import { sparringOf } from "./build-sparring";
 import {
   type FightScore,
   type Fighters,
@@ -173,7 +174,7 @@ export const findBuild = async (
 
   const skillContext = { tree, wornOf };
 
-  const fightersOf = (set: EquipmentSet): Fighters | null => {
+  const sparring = sparringOf((set) => {
     const mine = setFighterProfile(set, wornOf(set), tree);
 
     return mine
@@ -184,7 +185,9 @@ export const findBuild = async (
           levelAdvantage: input.levelAdvantage,
         }
       : null;
-  };
+  });
+
+  const { fightersOf } = sparring;
 
   const stages = [
     ...Array.from({ length: SEARCH_ROUNDS }, () => [
@@ -683,6 +686,13 @@ export const findBuild = async (
         )
       : set;
 
+  const settled = async (set: EquipmentSet): Promise<Scored> => {
+    sparring.settle(set);
+    scores.clear();
+
+    return { set, score: await scoreOf(set, "itemBuilds") };
+  };
+
   const search = async () => {
     const bare = options.withoutBlessings
       ? unequipSlot(input.set, "blessing")
@@ -697,10 +707,7 @@ export const findBuild = async (
       ? { ...worn, tactics: { ...worn.tactics, fallback: "ai" } }
       : worn;
 
-    let best: Scored = {
-      set: start,
-      score: await scoreOf(start, "itemBuilds"),
-    };
+    let best = await settled(start);
 
     for (let round = 0; round < SEARCH_ROUNDS; round += 1) {
       const before = best.set;
@@ -710,6 +717,8 @@ export const findBuild = async (
       if (options.skills) best = await searchSkills(best);
 
       if (best.set === before) break;
+
+      best = await settled(best.set);
     }
 
     const tuned = options.mastery ? await tuneMastery(best.set) : best.set;
@@ -727,6 +736,8 @@ export const findBuild = async (
     finish("review");
 
     report("confirm", 0);
+
+    sparring.release();
 
     const confirmSeed = seed + 1;
 

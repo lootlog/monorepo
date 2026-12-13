@@ -12,7 +12,7 @@ import {
   type TacticFallback,
 } from "@lootlog/domain/battle-tactics";
 import { seededRandom } from "./fight-random";
-import { type Fighters, isClearlyAhead } from "./fight-run";
+import { type Fighters, isClearlyAhead, withSettledAi } from "./fight-run";
 import type { FightScorer } from "./fight-scorer";
 import type { TacticRuleStep, TacticStep } from "./fight-skills";
 import type { FighterProfile } from "./fighter-profile";
@@ -322,7 +322,7 @@ const candidateKey = ({ queue, rules, fallback }: Candidate) =>
   JSON.stringify([queue.map(actionOf), rules.map(ruleKey), fallback]);
 
 export const optimizeMastery = async (
-  fighters: Fighters,
+  unsettled: Fighters,
   options: {
     readonly seed: number;
     readonly score: FightScorer;
@@ -330,6 +330,7 @@ export const optimizeMastery = async (
   },
 ): Promise<MasteryProposal | null> => {
   const { seed } = options;
+  const fighters = withSettledAi(unsettled);
   const profile = fighters.mine;
   const pool: readonly TacticStep[] = ["attack", ...profile.tactics.actives];
   const random = seededRandom(seed);

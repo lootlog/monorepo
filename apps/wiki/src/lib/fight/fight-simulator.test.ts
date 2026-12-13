@@ -2,7 +2,7 @@ import { BattleProcessor } from "@lootlog/battle-processor/battle-processor";
 import { describe, expect, test } from "vitest";
 import { fightBattleLog } from "./fight-battle-log";
 import { attackTime } from "./fight-attack-speed";
-import { simulateFight } from "./fight-simulator";
+import { simulateFight } from "./fight-ai";
 import { strike } from "./fight-strike";
 import type { FightEvent } from "./fight-events";
 import { snapshotFighter, type FighterSnapshot } from "./fight-snapshot";
@@ -349,6 +349,35 @@ describe("battle mastery", () => {
         actives: [swing, crush],
       }),
     ).toEqual(["miażdżenie", "miażdżenie", "miażdżenie"]);
+  });
+
+  test("keeps the AI from casting a skill that does not help it win", () => {
+    const taunt: ActiveSkill = {
+      ...skill(5, "okrzyk", 0),
+      attacks: false,
+      effects: new Map([["shout", { value: 1, turns: 2 }]]),
+    };
+
+    const duelist = { hp: 30_000, physical: { min: 1000, max: 1000 } };
+
+    const result = simulateFight(
+      {
+        teams: [
+          [
+            fighter({
+              ...duelist,
+              tactics: { rules: [], fallback: "ai", actives: [crush, taunt] },
+            }),
+          ],
+          [fighter(duelist)],
+        ],
+      },
+      3,
+    );
+
+    expect([...(result.fighters[0]?.skillUses.keys() ?? [])]).toEqual([
+      crush.name,
+    ]);
   });
 
   test("lets the AI renew its own buff only once it has worn off", () => {

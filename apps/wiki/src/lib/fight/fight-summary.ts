@@ -1,4 +1,4 @@
-import { simulateFight } from "./fight-simulator";
+import { simulateFight } from "./fight-ai";
 import type {
   FightEvent,
   FightRecorder,

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { fightBattleLog } from "./fight-battle-log";
-import { simulateFight } from "./fight-simulator";
+import { simulateFight } from "./fight-ai";
 import type { FightEvent } from "./fight-events";
 import type { Combatant } from "./fight-state";
 import type { ActiveSkill, MasteryQueue } from "./fight-skills";

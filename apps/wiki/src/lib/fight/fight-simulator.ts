@@ -784,7 +784,7 @@ const hardestHit =
     ).step;
   };
 
-export const simulateFight = (
+export const fightOnce = (
   setup: FightSetup,
   seed: number,
   record?: FightRecorder,
