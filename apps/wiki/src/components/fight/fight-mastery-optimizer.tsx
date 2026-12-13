@@ -9,6 +9,7 @@ import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { t } from "@/i18n/messages";
 import {
   optimizeMastery,
+  TACTIC_FALLBACKS,
   type MasteryProposal,
 } from "@/lib/fight/fight-optimizer";
 import { randomSeed } from "@/lib/fight/fight-random";
@@ -72,6 +73,7 @@ export function FightMasteryOptimizer({
 
     const found = await optimizeMastery(fighters, {
       seed: randomSeed(),
+      fallbacks: TACTIC_FALLBACKS,
       score: scorer.score,
       settle: scorer.settle,
       onProgress: setProgress,

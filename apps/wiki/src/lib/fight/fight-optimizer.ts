@@ -37,7 +37,7 @@ type Candidate = {
   readonly fallback: TacticFallback;
 };
 
-const TACTIC_FALLBACKS: readonly TacticFallback[] = ["queue", "ai"];
+export const TACTIC_FALLBACKS: readonly TacticFallback[] = ["queue", "ai"];
 
 const SEARCH_RUNS = 200;
 
@@ -325,6 +325,7 @@ export const optimizeMastery = async (
   unsettled: Fighters,
   options: {
     readonly seed: number;
+    readonly fallbacks: readonly TacticFallback[];
     readonly score: FightScorer;
     readonly settle: FightSettler;
     readonly onProgress: (share: number) => void;
@@ -371,6 +372,16 @@ export const optimizeMastery = async (
     repeat: true,
   };
 
+  const templated: Candidate = {
+    ...start,
+    rules: renumbered(
+      uniqBy([...start.rules, ...moves.templates], ruleKey).slice(
+        0,
+        TACTIC_RULE_LIMIT,
+      ),
+    ),
+  };
+
   const seen = new Set<string>();
   let best = start;
   let bestScore = Number.NEGATIVE_INFINITY;
@@ -378,7 +389,10 @@ export const optimizeMastery = async (
   for (let generation = 0; generation <= GENERATIONS; generation += 1) {
     const tried =
       generation === 0
-        ? TACTIC_FALLBACKS.map((fallback) => ({ ...start, fallback }))
+        ? options.fallbacks.flatMap((fallback) => [
+            { ...start, fallback },
+            { ...templated, fallback },
+          ])
         : Array.from({ length: GENERATION_SIZE }, () => mutate(best, moves));
 
     const fresh = uniqBy(tried, candidateKey).filter(

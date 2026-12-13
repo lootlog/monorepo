@@ -418,6 +418,19 @@ describe("build search", () => {
     expect(spent).toBeLessThanOrEqual(skillPointsAt(LEVEL));
   });
 
+  it("hands back a queue and rules the player can follow instead of the ai fallback", async () => {
+    const proposal = await search(
+      warrior({ weapon: STEADY_SWORD.id, secondary: SHIELD.id }),
+      [],
+      { ...EQUIPMENT_ONLY, equipment: false, skills: true, mastery: true },
+      { tree: WARRIOR_SKILLS },
+    );
+
+    expect(proposal?.set.tactics.fallback).toBe("queue");
+    expect(proposal?.set.mastery.actions.length).toBeGreaterThan(0);
+    expect(proposal?.improves).toBe(true);
+  });
+
   it("stops without a proposal once the search is aborted", async () => {
     const controller = new AbortController();
 

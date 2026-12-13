@@ -132,6 +132,11 @@ const MIN_SURVIVORS = 3;
 
 class SearchAborted extends Error {}
 
+const withQueueFallback = (set: EquipmentSet): EquipmentSet => ({
+  ...set,
+  tactics: { ...set.tactics, fallback: "queue" },
+});
+
 export const findBuild = async (
   input: BuildSearchInput,
   options: BuildSearchOptions & {
@@ -646,12 +651,14 @@ export const findBuild = async (
     return best;
   };
 
-  const tuneMastery = async (set: EquipmentSet) => {
+  const tuneMastery = async (found: EquipmentSet) => {
+    const set = withQueueFallback(found);
     const fighters = fightersOf(set);
 
     const proposal = fighters
       ? await optimizeMastery(fighters, {
           seed,
+          fallbacks: ["queue"],
           score: options.score,
           settle: options.settle,
           onProgress: (share) => report("mastery", share),
@@ -728,7 +735,9 @@ export const findBuild = async (
 
     const tuned = options.mastery ? await tuneMastery(best.set) : best.set;
 
-    const reviewed = await reviewBuild(worn, tuned, {
+    const playable = options.mastery ? withQueueFallback(worn) : worn;
+
+    const reviewed = await reviewBuild(playable, tuned, {
       ...skillContext,
       locked,
       score: (set) => simulate(set, CONFIRM_RUNS, seed + 2),

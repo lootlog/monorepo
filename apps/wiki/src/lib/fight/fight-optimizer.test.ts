@@ -6,7 +6,7 @@ import {
   encodeEquipmentSet,
 } from "@lootlog/domain/equipment-set";
 import { SKILL_TREE as WARRIOR_SKILLS } from "@/lib/skills/trees/w";
-import { optimizeMastery } from "./fight-optimizer";
+import { optimizeMastery, TACTIC_FALLBACKS } from "./fight-optimizer";
 import {
   countFights,
   type Fighters,
@@ -52,6 +52,7 @@ describe("mastery optimizer", () => {
     const proposal = await optimizeMastery(FIGHTERS, {
       settle: (fighters) => Promise.resolve(withSettledAi(fighters)),
       seed: 3,
+      fallbacks: TACTIC_FALLBACKS,
       score: ({ mine }) => {
         const score = mine.tactics.rules.length;
 
@@ -84,6 +85,7 @@ describe("mastery optimizer", () => {
       const proposal = await optimizeMastery(FIGHTERS, {
         settle: (fighters) => Promise.resolve(withSettledAi(fighters)),
         seed,
+        fallbacks: TACTIC_FALLBACKS,
         score: ({ mine }) => {
           const score = mine.tactics.rules.length;
 
