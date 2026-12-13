@@ -141,14 +141,29 @@ describe("worn skill weapons", () => {
     expect([...weapons].sort()).toEqual(["2h", "bs", "sw"]);
   });
 
+  const armed = (
+    [weaponType, weaponStat]: readonly [string, string],
+    [secondaryType, secondaryStat]: readonly [string, string],
+  ) =>
+    wornSkillWeapons(
+      new Map<EquipmentSlotId, { item: { type: string; stat: string } }>([
+        ["weapon", { item: { type: weaponType, stat: weaponStat } }],
+        ["secondary", { item: { type: secondaryType, stat: secondaryStat } }],
+      ]),
+    );
+
+  it("meet a damage requirement with the auxiliary weapon as well", () => {
+    const weapons = armed(
+      ["ONE_HAND_WEAPON", "wound=25,2188"],
+      ["HELP_WEAPON", "poison=134,572"],
+    );
+
+    expect([...weapons].sort()).toEqual(["1h", "h", "poison", "sw", "wound"]);
+  });
+
   it("meet a damage requirement with the main weapon, not with the arrows", () => {
     const hunter = (bow: string, quiver: string) =>
-      wornSkillWeapons(
-        new Map<EquipmentSlotId, { item: { type: string; stat: string } }>([
-          ["weapon", { item: { type: "DISTANCE_WEAPON", stat: bow } }],
-          ["secondary", { item: { type: "QUIVER", stat: quiver } }],
-        ]),
-      );
+      armed(["DISTANCE_WEAPON", bow], ["QUIVER", quiver]);
 
     expect([...hunter("wound=25,2188", "poison=134,572")].sort()).toEqual([
       "dis",

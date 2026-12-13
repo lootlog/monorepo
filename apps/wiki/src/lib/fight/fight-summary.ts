@@ -1,11 +1,11 @@
-import { simulateFight } from "./fight-simulator";
+import { simulateFight } from "./fight-ai";
 import type {
   FightEvent,
   FightRecorder,
   FightResult,
   FightSetup,
 } from "./fight-events";
-import { fightSeed, seededRandom } from "./fight-random";
+import { fightSeed } from "./fight-random";
 import { withAllyHealth } from "./fight-state";
 
 type DamageSource = "strike" | "skill" | "overTime";
@@ -378,10 +378,7 @@ export const createFightTally = (setup: FightSetup, seed: number) => {
   const simulateNext = () => {
     const fightSeedValue = fightSeed(seed, outcomes.length);
 
-    add(
-      simulateFight(setup, seededRandom(fightSeedValue), record),
-      fightSeedValue,
-    );
+    add(simulateFight(setup, fightSeedValue, record), fightSeedValue);
   };
 
   return { simulateNext, summary };

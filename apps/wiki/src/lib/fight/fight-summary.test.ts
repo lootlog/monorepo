@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { fighter, NO_DAMAGE } from "./fight.fixtures";
-import { simulateFight } from "./fight-simulator";
-import { seededRandom } from "./fight-random";
+import { simulateFight } from "./fight-ai";
 import { simulateFights } from "./fight-summary";
 
 describe("simulateFights", () => {
@@ -43,7 +42,7 @@ describe("simulateFights", () => {
     const { fights } = simulateFights(setup, { runs: 30, seed: 11 });
 
     for (const fight of fights) {
-      const replay = simulateFight(setup, seededRandom(fight.seed), () => {});
+      const replay = simulateFight(setup, fight.seed, () => {});
 
       expect({
         winner: replay.winner,

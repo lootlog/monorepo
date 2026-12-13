@@ -2,7 +2,9 @@ import { sumBy } from "es-toolkit";
 import { BattleProcessor } from "@lootlog/battle-processor/battle-processor";
 import type { Battle, RawBattle } from "@lootlog/battle-ui/lib/battle-types";
 import { SIMULATED_CHARACTER_ID, fightBattleLog } from "./fight-battle-log";
-import { createFightStates, simulateFight } from "./fight-simulator";
+import { healthLead, settleAi, simulateFight } from "./fight-ai";
+import { createFightStates } from "./fight-simulator";
+import type { Combatant, DamageRange } from "./fight-state";
 import type { FightResult } from "./fight-events";
 import { snapshotFighter } from "./fight-snapshot";
 import {
@@ -10,7 +12,7 @@ import {
   type FightTurn,
   type RecordedEvent,
 } from "./fight-turns";
-import { fightSeed, seededRandom } from "./fight-random";
+import { fightSeed } from "./fight-random";
 import { createFightTally, type FightSummary } from "./fight-summary";
 import { toCombatant, type FighterProfile } from "./fighter-profile";
 
@@ -35,15 +37,77 @@ export type Fighters = {
   opponent: FighterProfile;
   names: { mine: string; opponent: string };
   levelAdvantage: boolean;
+  opponentBoost?: number;
 };
 
-const setupOf = ({ mine, opponent, names, levelAdvantage }: Fighters) => ({
+const scaled = ({ min, max }: DamageRange, factor: number): DamageRange => ({
+  min: min * factor,
+  max: max * factor,
+});
+
+const strengthened = (combatant: Combatant, factor: number): Combatant =>
+  factor === 1
+    ? combatant
+    : {
+        ...combatant,
+        hp: Math.round(combatant.hp * factor),
+        physical: scaled(combatant.physical, factor),
+        offhand: scaled(combatant.offhand, factor),
+        fire: scaled(combatant.fire, factor),
+        frost: scaled(combatant.frost, factor),
+        light: scaled(combatant.light, factor),
+        poison: {
+          ...combatant.poison,
+          damage: combatant.poison.damage * factor,
+        },
+        wound: { ...combatant.wound, damage: combatant.wound.damage * factor },
+        offhandPoison: {
+          ...combatant.offhandPoison,
+          damage: combatant.offhandPoison.damage * factor,
+        },
+        offhandWound: {
+          ...combatant.offhandWound,
+          damage: combatant.offhandWound.damage * factor,
+        },
+      };
+
+const setupOf = ({
+  mine,
+  opponent,
+  names,
+  levelAdvantage,
+  opponentBoost = 1,
+}: Fighters) => ({
   teams: [
     [toCombatant(mine, names.mine)],
-    [toCombatant(opponent, names.opponent)],
+    [strengthened(toCombatant(opponent, names.opponent), opponentBoost)],
   ],
   levelAdvantage,
 });
+
+export const learnsAi = ({ mine, opponent }: Fighters) =>
+  [mine, opponent].some(
+    ({ tactics }) => tactics.fallback === "ai" && !tactics.policy,
+  );
+
+export const withSettledAi = (fighters: Fighters): Fighters => {
+  const [mine, opponent] = settleAi(setupOf(fighters)).teams.flat();
+
+  return {
+    ...fighters,
+    mine: {
+      ...fighters.mine,
+      tactics: { ...fighters.mine.tactics, policy: mine?.tactics.policy },
+    },
+    opponent: {
+      ...fighters.opponent,
+      tactics: {
+        ...fighters.opponent.tactics,
+        policy: opponent?.tactics.policy,
+      },
+    },
+  };
+};
 
 const nextTask = () =>
   new Promise<void>((resolve) => {
@@ -60,11 +124,27 @@ export type FightScore = {
   readonly winRate: number;
   readonly margin: number;
   readonly score: number;
-  readonly error: number;
+  readonly outcomes: Float32Array;
 };
 
-export const scoreLead = (score: FightScore, over: FightScore) =>
-  (score.score - over.score) / Math.hypot(score.error, over.error);
+export const scoreLead = (score: FightScore, over: FightScore) => {
+  const runs = Math.min(score.outcomes.length, over.outcomes.length);
+
+  let total = 0;
+  let squares = 0;
+
+  for (let run = 0; run < runs; run += 1) {
+    const gain = (score.outcomes[run] ?? 0) - (over.outcomes[run] ?? 0);
+
+    total += gain;
+    squares += gain ** 2;
+  }
+
+  const gain = total / runs;
+  const spread = squares / runs - gain ** 2;
+
+  return gain / Math.sqrt(Math.max(spread, MIN_SCORE_SPREAD) / runs);
+};
 
 export const isClearlyAhead = (score: FightScore, over: FightScore) =>
   scoreLead(score, over) > 1;
@@ -72,7 +152,7 @@ export const isClearlyAhead = (score: FightScore, over: FightScore) =>
 export type FightCount = {
   readonly wins: number;
   readonly margin: number;
-  readonly squares: number;
+  readonly outcomes: Float32Array;
 };
 
 export const countFights = (
@@ -84,28 +164,23 @@ export const countFights = (
   const setup = setupOf(fighters);
   const startingHp = setup.teams.flat().map((combatant) => combatant.hp);
 
+  const outcomes = new Float32Array(to - from);
+
   let wins = 0;
   let margin = 0;
-  let squares = 0;
 
   for (let run = from; run < to; run += 1) {
-    const result = simulateFight(setup, seededRandom(fightSeed(seed, run)));
+    const result = simulateFight(setup, fightSeed(seed, run));
     const won = result.winner === MY_TEAM ? 1 : 0;
 
-    const lead = result.fighters.reduce(
-      (total, fighter, index) =>
-        total +
-        (fighter.team === MY_TEAM ? 1 : -1) *
-          (fighter.hpLeft / (startingHp[index] ?? 1)),
-      0,
-    );
+    const lead = healthLead(result, MY_TEAM, startingHp);
 
     wins += won;
     margin += lead;
-    squares += (won + HP_TIEBREAK_WEIGHT * lead) ** 2;
+    outcomes[run - from] = won + HP_TIEBREAK_WEIGHT * lead;
   }
 
-  return { wins, margin, squares };
+  return { wins, margin, outcomes };
 };
 
 export const fightScore = (
@@ -115,14 +190,20 @@ export const fightScore = (
   const wins = sumBy(counts, (count) => count.wins);
   const margin = sumBy(counts, (count) => count.margin);
 
-  const score = (wins + HP_TIEBREAK_WEIGHT * margin) / runs;
-  const spread = sumBy(counts, (count) => count.squares) / runs - score ** 2;
+  const outcomes = new Float32Array(runs);
+
+  let filled = 0;
+
+  for (const count of counts) {
+    outcomes.set(count.outcomes, filled);
+    filled += count.outcomes.length;
+  }
 
   return {
     winRate: wins / runs,
     margin: margin / runs,
-    score,
-    error: Math.sqrt(Math.max(spread, MIN_SCORE_SPREAD) / runs),
+    score: (wins + HP_TIEBREAK_WEIGHT * margin) / runs,
+    outcomes,
   };
 };
 
@@ -132,7 +213,7 @@ export const sampleFight = (fighters: Fighters, seed: number): FightSample => {
 
   const result = simulateFight(
     setup,
-    seededRandom(seed),
+    seed,
     (event, states, turn) => {
       recorded.push({ event, turn, after: states.map(snapshotFighter) });
     },

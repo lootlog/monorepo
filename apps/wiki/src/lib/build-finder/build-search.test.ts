@@ -3,9 +3,10 @@ import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import {
   EMPTY_EQUIPMENT_SET,
   type EquipmentSet,
+  upgradeSlot,
 } from "@lootlog/domain/equipment-set";
 import { wornItemsOf } from "@/hooks/use-worn-items";
-import { countFights, fightScore } from "@/lib/fight/fight-run";
+import { countFights, fightScore, withSettledAi } from "@/lib/fight/fight-run";
 import { setFighterProfile } from "@/lib/fight/fighter-profile";
 import {
   type SkillDefinition,
@@ -178,6 +179,7 @@ const search = (
     {
       ...options,
       seed: 7,
+      settle: (fighters) => Promise.resolve(withSettledAi(fighters)),
       score: (fighters, runs, seed) =>
         Promise.resolve(
           signal.aborted
@@ -204,6 +206,22 @@ describe("build search", () => {
     );
   });
 
+  it("tells builds apart on a strengthened opponent once the worn one nearly always wins", async () => {
+    const proposal = await search(
+      warrior({ weapon: STEADY_SWORD.id }),
+      [["weapon", [STEADY_SWORD, SHARP_SWORD]]],
+      EQUIPMENT_ONLY,
+      { against: warrior({ weapon: SWORD.id }) },
+    );
+
+    expect(proposal?.current.winRate).toBeGreaterThan(0.9);
+    expect(proposal?.set.items.weapon).toBe(SHARP_SWORD.id);
+    expect(proposal?.sparring?.boost).toBeGreaterThan(1);
+    expect(proposal?.sparring?.proposed.winRate).toBeGreaterThan(
+      proposal?.sparring?.current.winRate ?? 1,
+    );
+  });
+
   it("picks the +5 bonus of an item it upgrades to the maximum", async () => {
     const proposal = await search(
       warrior({ weapon: SWORD.id }),
@@ -213,6 +231,26 @@ describe("build search", () => {
 
     expect(proposal?.set.items.weapon).toBe(SHARP_SWORD.id);
     expect(proposal?.set.upgrades.weapon?.bonus).toBeDefined();
+  });
+
+  it("fills a missing +5 bonus and an empty socket that change no fight", async () => {
+    const proposal = await search(
+      upgradeSlot(warrior({ weapon: SOCKETED_SWORD.id }), "weapon", {
+        level: 5,
+      }),
+      [["weapon", [SOCKETED_SWORD]]],
+      { ...EQUIPMENT_ONLY, upgrade: 5 },
+      {
+        against: {
+          ...warrior({ weapon: BOW.id, secondary: QUIVER.id }),
+          profession: "h",
+        },
+      },
+    );
+
+    expect(proposal?.proposed.winRate).toBe(0);
+    expect(proposal?.set.upgrades.weapon?.bonus).toBeDefined();
+    expect(proposal?.set.upgrades.weapon?.symbol).toBeDefined();
   });
 
   it("reforges an item as far as the character's level allows", async () => {

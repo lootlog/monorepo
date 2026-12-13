@@ -13,7 +13,7 @@ import {
 } from "@lootlog/domain/battle-tactics";
 import { seededRandom } from "./fight-random";
 import { type Fighters, isClearlyAhead } from "./fight-run";
-import type { FightScorer } from "./fight-scorer";
+import type { FightScorer, FightSettler } from "./fight-scorer";
 import type { TacticRuleStep, TacticStep } from "./fight-skills";
 import type { FighterProfile } from "./fighter-profile";
 import { tacticTemplatesFor } from "./tactic-templates";
@@ -196,7 +196,23 @@ const addedRule = (
   random: () => number,
 ) => {
   const step = pick(pool, random);
-  const condition = pick(RULE_CONDITIONS, random);
+
+  const spent = new Set(
+    (step === "attack" || step === "step" || step === undefined
+      ? pool
+      : [step]
+    ).flatMap((entry) =>
+      entry === "attack" || entry === "step" ? [] : [entry.resource],
+    ),
+  );
+
+  const condition = pick(
+    RULE_CONDITIONS.filter(
+      ({ kind }) => (kind !== "mana" && kind !== "energy") || spent.has(kind),
+    ),
+    random,
+  );
+
   const known = new Set(rules.map(ruleKey));
 
   const rule =
@@ -306,14 +322,19 @@ const candidateKey = ({ queue, rules, fallback }: Candidate) =>
   JSON.stringify([queue.map(actionOf), rules.map(ruleKey), fallback]);
 
 export const optimizeMastery = async (
-  fighters: Fighters,
+  unsettled: Fighters,
   options: {
     readonly seed: number;
     readonly score: FightScorer;
+    readonly settle: FightSettler;
     readonly onProgress: (share: number) => void;
   },
 ): Promise<MasteryProposal | null> => {
   const { seed } = options;
+  const fighters = await options.settle(unsettled);
+
+  if (!fighters) return null;
+
   const profile = fighters.mine;
   const pool: readonly TacticStep[] = ["attack", ...profile.tactics.actives];
   const random = seededRandom(seed);

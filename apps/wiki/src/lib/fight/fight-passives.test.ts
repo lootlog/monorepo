@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { fightBattleLog } from "./fight-battle-log";
-import { simulateFight } from "./fight-simulator";
+import { simulateFight } from "./fight-ai";
 import type { FightEvent } from "./fight-events";
 import { armorReduced, evadeChance } from "./fight-defence";
 import {
@@ -31,7 +31,7 @@ const fightOf = (mine: Partial<Combatant>, theirs: Partial<Combatant>) => {
 
   const events: FightEvent[] = [];
 
-  const result = simulateFight(setup, seededRandom(5), (event) => {
+  const result = simulateFight(setup, 5, (event) => {
     events.push(event);
   });
 

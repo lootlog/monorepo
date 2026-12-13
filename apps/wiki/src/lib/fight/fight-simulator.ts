@@ -20,9 +20,15 @@ import {
   type Reach,
   type TacticStep,
 } from "./fight-skills";
-import { seededRandom } from "./fight-random";
+import {
+  fightLuck,
+  type FightLuck,
+  streamLuck,
+  type TurnRolls,
+} from "./fight-random";
 import { attackTime } from "./fight-attack-speed";
 import {
+  strikeWeight,
   matchingRule,
   situationalStep,
   type TacticView,
@@ -61,7 +67,7 @@ const LAST_HEAL_THRESHOLD = 0.18;
 
 const HOLY_TOUCH_HEAL = 0.06;
 
-const tryLastHeal = (state: FighterState, random: () => number) => {
+const tryLastHeal = (state: FighterState, luck: FightLuck) => {
   const range = state.combatant.legendary.lastheal;
 
   if (
@@ -77,31 +83,34 @@ const tryLastHeal = (state: FighterState, random: () => number) => {
 
   const share =
     Math.round(range.min) +
-    Math.floor(random() * (Math.round(range.max) - Math.round(range.min) + 1));
+    Math.floor(
+      luck.once("lastHeal", state.index) *
+        (Math.round(range.max) - Math.round(range.min) + 1),
+    );
 
   return healBy(state, (share / 100) * state.combatant.hp - state.hp);
 };
 
 const lastHealsOf = (
   states: readonly FighterState[],
-  random: () => number,
+  luck: FightLuck,
   hits: readonly { readonly target: number }[],
 ) =>
   hits.map(({ target }) => {
     const state = states[target];
 
-    return state ? tryLastHeal(state, random) : 0;
+    return state ? tryLastHeal(state, luck) : 0;
   });
 
 const lastHealsAfter = (
-  { states, random }: Turn,
+  { states, luck }: Turn,
   attacker: FighterState,
   defender: FighterState,
   hit: Strike,
 ) => ({
-  lastHeal: tryLastHeal(defender, random),
-  reflectLastHeal: hit.reflected > 0 ? tryLastHeal(attacker, random) : 0,
-  swingLastHeals: lastHealsOf(states, random, hit.swings),
+  lastHeal: tryLastHeal(defender, luck),
+  reflectLastHeal: hit.reflected > 0 ? tryLastHeal(attacker, luck) : 0,
+  swingLastHeals: lastHealsOf(states, luck, hit.swings),
 });
 
 const teamTotal = (
@@ -160,7 +169,7 @@ const pickTarget = (
   actor: FighterState,
   enemies: readonly FighterState[],
   targeting: Targeting,
-  random: () => number,
+  rolled: () => number,
   inRange: (enemy: FighterState) => boolean = (enemy) => reaches(actor, enemy),
 ) => {
   const alive = enemies.filter((enemy) => enemy.alive);
@@ -176,7 +185,7 @@ const pickTarget = (
   if (reachable.length === 0) return null;
 
   if (targeting === "random")
-    return reachable[Math.floor(random() * reachable.length)] ?? null;
+    return reachable[Math.floor(rolled() * reachable.length)] ?? null;
 
   return reachable.reduce((target, enemy) =>
     enemy.combatant.level <= target.combatant.level ? enemy : target,
@@ -235,7 +244,8 @@ type Turn = {
   allies: readonly FighterState[];
   enemies: readonly FighterState[];
   targeting: Targeting;
-  random: () => number;
+  luck: FightLuck;
+  rolls: TurnRolls;
   record: EventSink | undefined;
   openTurn: (() => EventSink) | undefined;
   inspect: boolean;
@@ -261,7 +271,7 @@ const nextActor = (states: readonly FighterState[]) => {
 };
 
 const startTurn = (turn: Turn) => {
-  const { actor, allies, enemies, random, record, hpOf } = turn;
+  const { actor, allies, enemies, luck, record, hpOf } = turn;
   const healCut = actor.healCut;
   const healed = applyHealing(actor, allies, enemies);
 
@@ -308,7 +318,7 @@ const startTurn = (turn: Turn) => {
   const lastHeal = ticks.reduce((healed, tick) => {
     takeDamage(actor, tick.damage);
 
-    return healed + tryLastHeal(actor, random);
+    return healed + tryLastHeal(actor, luck);
   }, 0);
 
   if (record && (ticks.length > 0 || lastHeal > 0)) {
@@ -338,7 +348,7 @@ const comboDamageTo = (
     : 0;
 
 const castSkill = (
-  { actor, allies, enemies, states, random, record, hpOf }: Turn,
+  { actor, allies, enemies, states, luck, rolls, record, hpOf }: Turn,
   skill: ActiveSkill,
   plan: ActionPlan,
   enemy: FighterState | null,
@@ -352,7 +362,7 @@ const castSkill = (
     enemies,
     skill,
     plan,
-    random,
+    rolls: rolls.turn,
   });
 
   const target = enemy ?? actor;
@@ -366,7 +376,7 @@ const castSkill = (
   actor.damageDealt += comboDamage;
 
   const lastHeal =
-    comboDamage + outcome.flatDamage > 0 ? tryLastHeal(target, random) : 0;
+    comboDamage + outcome.flatDamage > 0 ? tryLastHeal(target, luck) : 0;
 
   record?.({
     kind: "skill",
@@ -377,7 +387,7 @@ const castSkill = (
     comboSpent: plan.comboSpent,
     comboDamage,
     lastHeal,
-    swingLastHeals: lastHealsOf(states, random, outcome.swings),
+    swingLastHeals: lastHealsOf(states, luck, outcome.swings),
     hp: hpOf(),
   });
 
@@ -392,6 +402,7 @@ const forcedTurnOf = (turn: Turn, actor: FighterState): Turn => {
   return {
     ...turn,
     actor,
+    rolls: turn.luck.turn(actor.index, true),
     allies: sameTeam ? turn.allies : turn.enemies,
     enemies: sameTeam ? turn.enemies : turn.allies,
     record: turn.openTurn?.(),
@@ -404,7 +415,7 @@ const takeForcedTurn = (
   defender: FighterState,
 ): Strike | null => {
   const forcedTurn = forcedTurnOf(turn, attacker);
-  const { random, record, hpOf } = forcedTurn;
+  const { rolls, record, hpOf } = forcedTurn;
 
   startTurn(forcedTurn);
 
@@ -427,7 +438,7 @@ const takeForcedTurn = (
     ? strikeChances(attacker, defender, NO_SKILL)
     : null;
 
-  const hit = strike(attacker, defender, NO_SKILL, random);
+  const hit = strike(attacker, defender, NO_SKILL, rolls.strike(0));
   const lastHeals = lastHealsAfter(forcedTurn, attacker, defender, hit);
 
   record?.({
@@ -470,14 +481,18 @@ const attack = (
   plan: ActionPlan,
   skillTarget: FighterState | null,
 ) => {
-  const { actor, enemies, targeting, random, record, hpOf } = turn;
+  const { actor, enemies, targeting, rolls, record, hpOf } = turn;
   const attacks = 1 + plan.effect("add_attacks");
-  const fastArrow = random() < actor.combatant.fastArrowChance / 100;
+
+  const fastArrow =
+    rolls.turn("fastArrow") < actor.combatant.fastArrowChance / 100;
 
   for (let index = 0; index < attacks; index += 1) {
     const target = skillTarget?.alive
       ? skillTarget
-      : pickTarget(actor, enemies, targeting, random);
+      : pickTarget(actor, enemies, targeting, () =>
+          rolls.turn("target", index),
+        );
 
     if (target === null || !actor.alive) break;
 
@@ -487,7 +502,7 @@ const attack = (
       actor,
       target,
       plan,
-      random,
+      rolls.strike(index),
       enemies.filter((enemy) => enemy !== target),
       index === attacks - 1,
     );
@@ -640,7 +655,7 @@ type Play = {
   readonly alliesOf: readonly (readonly FighterState[])[];
   readonly enemiesOf: readonly (readonly FighterState[])[];
   readonly targeting: Targeting;
-  readonly random: () => number;
+  readonly luck: FightLuck;
   readonly openTurn: (() => EventSink) | undefined;
   readonly inspect: boolean;
 };
@@ -661,7 +676,8 @@ const turnOf = (play: Play, actor: FighterState): Turn => ({
   allies: play.alliesOf[actor.index] ?? [],
   enemies: play.enemiesOf[actor.index] ?? [],
   targeting: play.targeting,
-  random: play.random,
+  luck: play.luck,
+  rolls: play.luck.turn(actor.index, false),
   record: play.openTurn?.(),
   openTurn: play.openTurn,
   inspect: play.inspect,
@@ -731,7 +747,7 @@ const damageOf = (turn: Turn, step: TacticStep, seed: number) => {
 
   const play = playOf(states, {
     targeting: turn.targeting,
-    random: seededRandom(seed),
+    luck: streamLuck(seed),
     openTurn: undefined,
     inspect: false,
   });
@@ -752,16 +768,15 @@ const hardestHit =
   (steps: readonly TacticStep[]): TacticStep | null => {
     if (steps.length < 2) return steps[0] ?? null;
 
-    const seeds = Array.from({ length: HIT_SAMPLES }, () =>
-      Math.floor(turn.random() * SEED_RANGE),
+    const seeds = Array.from({ length: HIT_SAMPLES }, (_, sample) =>
+      Math.floor(turn.rolls.turn("lookahead", sample) * SEED_RANGE),
     );
 
     return steps.reduce<{ step: TacticStep | null; damage: number }>(
       (best, step) => {
-        const damage = seeds.reduce(
-          (total, seed) => total + damageOf(turn, step, seed),
-          0,
-        );
+        const damage =
+          seeds.reduce((total, seed) => total + damageOf(turn, step, seed), 0) *
+          strikeWeight(turn.actor, step);
 
         return damage > best.damage ? { step, damage } : best;
       },
@@ -769,9 +784,9 @@ const hardestHit =
     ).step;
   };
 
-export const simulateFight = (
+export const fightOnce = (
   setup: FightSetup,
-  random: () => number,
+  seed: number,
   record?: FightRecorder,
   inspect = false,
 ): FightResult => {
@@ -792,7 +807,7 @@ export const simulateFight = (
   const moves = playMoves(
     playOf(states, {
       targeting: setup.targeting ?? "lowestLevel",
-      random,
+      luck: fightLuck(seed),
       openTurn,
       inspect,
     }),

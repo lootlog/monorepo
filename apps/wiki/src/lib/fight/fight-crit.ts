@@ -1,5 +1,6 @@
 import { LEVEL_CAP_FOR_CHANCES } from "./fight-defence";
 import { chance } from "./fight-hit-effects";
+import type { RollKind, Rolls } from "./fight-random";
 import { buffTotal } from "./fight-skills";
 import { isBelow, type FighterState } from "./fight-state";
 
@@ -78,12 +79,13 @@ export const critChances = (
 export const rollCrit = (
   attacker: FighterState,
   defender: FighterState,
-  random: () => number,
   ownChance: number,
+  rolls: Rolls,
+  kinds: { readonly crit: RollKind; readonly veryCrit: RollKind },
 ) => {
   const chances = critChances(attacker, defender, ownChance);
-  const veryCrit = chance(random, chances.veryCrit);
-  const crit = veryCrit || random() < chances.crit / 100;
+  const veryCrit = chance(rolls, kinds.veryCrit, chances.veryCrit);
+  const crit = veryCrit || rolls(kinds.crit) < chances.crit / 100;
 
   return {
     crit,

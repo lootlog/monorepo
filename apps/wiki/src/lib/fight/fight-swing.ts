@@ -1,5 +1,6 @@
 import { armorAgainst, armorReduced } from "./fight-defence";
 import { chance, weakeningFactor } from "./fight-hit-effects";
+import type { Rolls } from "./fight-random";
 import {
   isImmune,
   MELEE,
@@ -17,22 +18,24 @@ export type SwingHit = { readonly target: number; readonly damage: number };
 export const swingAt = (
   attacker: FighterState,
   others: readonly FighterState[],
-  random: () => number,
+  rolls: Rolls,
 ) => {
   const a = attacker.combatant;
 
   const targets = randomPick(
     others.filter((other) => other.alive && reaches(attacker, other)),
     SWING_TARGETS,
-    random,
+    rolls,
+    "swingTarget",
   );
 
-  return targets.map((other) => {
+  return targets.map((other, index) => {
     const damage = isImmune(other)
       ? 0
       : Math.round(
           armorReduced(
-            roll(random, a.physical) * weakeningFactor(attacker, other),
+            roll(rolls, "swingDamage", a.physical, index) *
+              weakeningFactor(attacker, other),
             armorAgainst(other, attacker),
           ),
         );
@@ -47,8 +50,8 @@ export const swingAt = (
 export const swingsAround = (
   attacker: FighterState,
   defender: FighterState,
-  random: () => number,
+  rolls: Rolls,
 ) =>
   defender.alive &&
   MELEE.has(attacker.combatant.profession) &&
-  chance(random, attacker.combatant.swingChance);
+  chance(rolls, "swing", attacker.combatant.swingChance);

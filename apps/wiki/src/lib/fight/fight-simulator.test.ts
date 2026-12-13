@@ -2,7 +2,8 @@ import { BattleProcessor } from "@lootlog/battle-processor/battle-processor";
 import { describe, expect, test } from "vitest";
 import { fightBattleLog } from "./fight-battle-log";
 import { attackTime } from "./fight-attack-speed";
-import { simulateFight } from "./fight-simulator";
+import { simulateFight } from "./fight-ai";
+import { DEFAULT_AI_POLICY } from "./fight-tactics";
 import { strike } from "./fight-strike";
 import type { FightEvent } from "./fight-events";
 import { snapshotFighter, type FighterSnapshot } from "./fight-snapshot";
@@ -93,6 +94,44 @@ describe("simulateFights", () => {
     expect(summary.fighters[0]?.evadedRate).toBeGreaterThan(0.45);
   });
 
+  test("keeps every other roll when a fighter gains a roll of a new kind", () => {
+    const rollsOf = (attacker: Partial<Combatant>) => {
+      const strikes: unknown[] = [];
+
+      simulateFight(
+        {
+          teams: [
+            [
+              fighter({
+                physical: { min: 1000, max: 2000 },
+                critChance: 50,
+                ...attacker,
+              }),
+            ],
+            [fighter({ physical: NO_DAMAGE, hp: 60_000, evadePoints: 150 })],
+          ],
+        },
+        7,
+        (event) => {
+          if (event.kind === "strike" && event.actor === 0) {
+            strikes.push([event.crit, event.evaded, event.strength.physical]);
+          }
+        },
+      );
+
+      return strikes;
+    };
+
+    const plain = rollsOf({});
+
+    const blessed = rollsOf({
+      legendary: { ...NO_LEGENDARY_BONUSES, holytouch: 50 },
+    });
+
+    expect(plain.length).toBeGreaterThan(20);
+    expect(blessed).toEqual(plain);
+  });
+
   test("logs an evaded strike with its strength and no damage taken", () => {
     const setup = {
       teams: [
@@ -105,7 +144,7 @@ describe("simulateFights", () => {
 
     const result = simulateFight(
       setup,
-      seededRandom(5),
+      5,
       (event) => {
         events.push(event);
       },
@@ -194,7 +233,7 @@ describe("battle mastery", () => {
           [fighter({ ...tough, attackSpeed: 1 })],
         ],
       },
-      seededRandom(3),
+      3,
       (event) => {
         events.push(event);
       },
@@ -291,7 +330,7 @@ describe("battle mastery", () => {
           [fighter({ ...tough, attackSpeed: 1 })],
         ],
       },
-      seededRandom(3),
+      3,
       () => {},
     );
 
@@ -311,6 +350,225 @@ describe("battle mastery", () => {
         actives: [swing, crush],
       }),
     ).toEqual(["miażdżenie", "miażdżenie", "miażdżenie"]);
+  });
+
+  test("keeps the AI from casting a skill that does not help it win", () => {
+    const taunt: ActiveSkill = {
+      ...skill(5, "okrzyk", 0),
+      attacks: false,
+      effects: new Map([["shout", { value: 1, turns: 2 }]]),
+    };
+
+    const duelist = { hp: 30_000, physical: { min: 1000, max: 1000 } };
+
+    const result = simulateFight(
+      {
+        teams: [
+          [
+            fighter({
+              ...duelist,
+              tactics: { rules: [], fallback: "ai", actives: [crush, taunt] },
+            }),
+          ],
+          [fighter(duelist)],
+        ],
+      },
+      3,
+    );
+
+    expect([...(result.fighters[0]?.skillUses.keys() ?? [])]).toEqual([
+      crush.name,
+    ]);
+  });
+
+  test("has the AI cast a damaging skill that is not an attack", () => {
+    const dart: ActiveSkill = {
+      ...skill(7, "grot", 0),
+      attacks: false,
+      effects: new Map([["dmg-target_absolute", { value: 50_000, turns: 1 }]]),
+    };
+
+    const duelist = { hp: 300_000, physical: { min: 1000, max: 1000 } };
+
+    const result = simulateFight(
+      {
+        teams: [
+          [
+            fighter({
+              ...duelist,
+              tactics: { rules: [], fallback: "ai", actives: [dart] },
+            }),
+          ],
+          [fighter(duelist)],
+        ],
+      },
+      3,
+    );
+
+    expect([...(result.fighters[0]?.skillUses.keys() ?? [])]).toEqual([
+      dart.name,
+    ]);
+  });
+
+  const winnerWith = (actives: ActiveSkill[], opponent: Partial<Combatant>) =>
+    simulateFight(
+      {
+        teams: [
+          [
+            fighter({
+              hp: 30_000,
+              physical: { min: 1000, max: 1000 },
+              tactics: { rules: [], fallback: "ai", actives },
+            }),
+          ],
+          [fighter(opponent)],
+        ],
+      },
+      3,
+    ).winner;
+
+  test("has the AI prefer the strike that wins the fight to the one that hits hardest", () => {
+    const daze: ActiveSkill = {
+      ...skill(8, "ogłuszenie", 0),
+      effects: new Map([["stun", { value: 100, turns: 1 }]]),
+    };
+
+    expect(
+      winnerWith([crush, daze], {
+        hp: 20_000,
+        physical: { min: 10_000, max: 10_000 },
+      }),
+    ).toBe(0);
+  });
+
+  test("has the AI finish a combo early when waiting for a full one loses the fight", () => {
+    const jab: ActiveSkill = {
+      ...skill(9, "dźgnięcie", 0),
+      effects: new Map([["combo-skill", { value: 1, turns: 1 }]]),
+    };
+
+    const finisher: ActiveSkill = {
+      ...skill(10, "dobicie", 0),
+      effects: new Map([
+        ["adddmg_physical-perw", { value: 900, turns: 1 }],
+        ["combo-max", { value: 5, turns: 1 }],
+      ]),
+    };
+
+    expect(
+      winnerWith([jab, finisher], {
+        hp: 40_000,
+        physical: { min: 3000, max: 3000 },
+      }),
+    ).toBe(0);
+  });
+
+  test("has the AI heal at the health its settled rules name", () => {
+    const mend: ActiveSkill = {
+      ...skill(11, "opatrunek", 0),
+      selfCast: true,
+      attacks: false,
+      effects: new Map([["heal_per", { value: 10, turns: 1 }]]),
+    };
+
+    const healsWhenUnder = (healBelow: number) =>
+      simulateFight(
+        {
+          teams: [
+            [
+              fighter({
+                hp: 100_000,
+                physical: { min: 1000, max: 1000 },
+                tactics: {
+                  rules: [],
+                  fallback: "ai",
+                  actives: [mend],
+                  policy: { ...DEFAULT_AI_POLICY, healBelow },
+                },
+              }),
+            ],
+            [fighter({ hp: 20_000, physical: { min: 1000, max: 1000 } })],
+          ],
+        },
+        3,
+      ).fighters[0]?.skillUses.has(mend.name);
+
+    expect([healsWhenUnder(50), healsWhenUnder(95)]).toEqual([false, true]);
+  });
+
+  test("has the AI restore energy at the share its settled rules name", () => {
+    const costly = { ...crush, cost: 30 };
+
+    const breather: ActiveSkill = {
+      ...skill(12, "oddech", 0),
+      selfCast: true,
+      attacks: false,
+      effects: new Map([["energyrestore_per", { value: 50, turns: 1 }]]),
+    };
+
+    const tough = { hp: 10_000_000, physical: { min: 1000, max: 1000 } };
+
+    const restoresWhenUnder = (restoreBelow: number) =>
+      simulateFight(
+        {
+          teams: [
+            [
+              fighter({
+                ...tough,
+                tactics: {
+                  rules: [],
+                  fallback: "ai",
+                  actives: [costly, breather],
+                  policy: { ...DEFAULT_AI_POLICY, restoreBelow },
+                },
+              }),
+            ],
+            [fighter(tough)],
+          ],
+        },
+        3,
+      ).fighters[0]?.skillUses.has(breather.name);
+
+    expect([restoresWhenUnder(30), restoresWhenUnder(60)]).toEqual([
+      false,
+      true,
+    ]);
+  });
+
+  test("keeps the AI from restoring energy that buys it no skill", () => {
+    const costly = { ...crush, cost: 40 };
+
+    const breather: ActiveSkill = {
+      ...skill(6, "oddech", 0),
+      selfCast: true,
+      attacks: false,
+      effects: new Map([["energyrestore_per", { value: 10, turns: 1 }]]),
+    };
+
+    const tough = { hp: 10_000_000, physical: { min: 1000, max: 1000 } };
+
+    const result = simulateFight(
+      {
+        teams: [
+          [
+            fighter({
+              ...tough,
+              tactics: {
+                rules: [],
+                fallback: "ai",
+                actives: [costly, breather],
+              },
+            }),
+          ],
+          [fighter(tough)],
+        ],
+      },
+      3,
+    );
+
+    expect([...(result.fighters[0]?.skillUses.keys() ?? [])]).toEqual([
+      costly.name,
+    ]);
   });
 
   test("lets the AI renew its own buff only once it has worn off", () => {
@@ -336,7 +594,7 @@ describe("battle mastery", () => {
           [fighter({ ...tough, attackSpeed: 1 })],
         ],
       },
-      seededRandom(3),
+      3,
       (event) => {
         events.push(event);
       },
@@ -393,7 +651,7 @@ describe("battle mastery", () => {
       ],
     };
 
-    const result = simulateFight(setup, seededRandom(3), (event) => {
+    const result = simulateFight(setup, 3, (event) => {
       events.push(event);
     });
 
@@ -459,7 +717,7 @@ describe("skill effects", () => {
           [fighter({ ...tough, attackSpeed: 1, ...theirs })],
         ],
       },
-      seededRandom(5),
+      5,
       (event) => {
         events.push(event);
       },
@@ -828,7 +1086,7 @@ describe("skill effects", () => {
           ],
           levelAdvantage: false,
         },
-        seededRandom(5),
+        5,
         (event) => {
           events.push(event);
         },
@@ -1006,7 +1264,7 @@ describe("skill effects", () => {
           ],
           levelAdvantage: false,
         },
-        seededRandom(5),
+        5,
         (event) => {
           events.push(event);
         },
@@ -1046,7 +1304,7 @@ describe("skill effects", () => {
           ],
         ],
       },
-      seededRandom(5),
+      5,
       (event) => {
         events.push(event);
       },
@@ -1082,7 +1340,7 @@ describe("skill effects", () => {
             [fighter({ hp: 10_000_000, counterChance: 100 })],
           ],
         },
-        seededRandom(5),
+        5,
       ).fighters[1]?.moves ?? 0;
 
     expect(defenderMoves(50)).toBe(defenderMoves(0));
@@ -1204,7 +1462,7 @@ describe("fightBattleLog", () => {
 
     const result = simulateFight(
       setup,
-      seededRandom(3),
+      3,
       (event) => {
         events.push(event);
       },
@@ -1246,7 +1504,7 @@ describe("fightBattleLog", () => {
 
     const result = simulateFight(
       setup,
-      seededRandom(5),
+      5,
       (event) => {
         events.push(event);
       },
@@ -1307,7 +1565,7 @@ describe("fightBattleLog", () => {
 
     const recorded: RecordedEvent[] = [];
 
-    const result = simulateFight(setup, seededRandom(1), (event, _, turn) => {
+    const result = simulateFight(setup, 1, (event, _, turn) => {
       recorded.push({ event, turn, after: [] });
     });
 
@@ -1360,7 +1618,7 @@ describe("fightBattleLog", () => {
     const steps: { event: FightEvent; caster: FighterSnapshot | undefined }[] =
       [];
 
-    simulateFight(setup, seededRandom(1), (event, states) => {
+    simulateFight(setup, 1, (event, states) => {
       steps.push({ event, caster: states[0] && snapshotFighter(states[0]) });
     });
 
@@ -1389,7 +1647,7 @@ describe("fightBattleLog", () => {
 
     const events: FightEvent[] = [];
 
-    const result = simulateFight(setup, seededRandom(3), (event) => {
+    const result = simulateFight(setup, 3, (event) => {
       events.push(event);
     });
 
@@ -1438,7 +1696,7 @@ describe("fightBattleLog", () => {
 
     const events: FightEvent[] = [];
 
-    const result = simulateFight(setup, seededRandom(3), (event) => {
+    const result = simulateFight(setup, 3, (event) => {
       events.push(event);
     });
 
@@ -1491,7 +1749,7 @@ describe("fightBattleLog", () => {
 
     const events: FightEvent[] = [];
 
-    const result = simulateFight(setup, seededRandom(3), (event) => {
+    const result = simulateFight(setup, 3, (event) => {
       events.push(event);
     });
 
@@ -1590,7 +1848,7 @@ describe("fightBattleLog", () => {
 
     const events: FightEvent[] = [];
 
-    const result = simulateFight(setup, seededRandom(11), (event) => {
+    const result = simulateFight(setup, 11, (event) => {
       events.push(event);
     });
 

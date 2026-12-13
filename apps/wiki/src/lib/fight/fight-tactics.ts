@@ -10,10 +10,12 @@ import {
   TARGET_DEBUFFS,
   TEAM_BUFF_CASTER_SHARE,
   type ActiveSkill,
+  type AiPolicy,
   type Reach,
   type TacticRuleStep,
   type TacticStep,
 } from "./fight-skills";
+import { restoredBy } from "./fight-cast";
 import { inMeleeContact, type FighterState } from "./fight-state";
 
 export type TacticView = {
@@ -134,9 +136,21 @@ export const matchingRule = (view: TacticView): TacticRuleStep | null =>
         )),
   ) ?? null;
 
-const LOW_HEALTH_PERCENT = 50;
+export const DEFAULT_AI_POLICY: AiPolicy = {
+  idle: new Set(),
+  weights: new Map(),
+  finishAt: new Map(),
+  healBelow: 50,
+  restoreBelow: 30,
+};
 
-const LOW_RESOURCE_SHARE = 0.3;
+const policyOf = (actor: FighterState) =>
+  actor.combatant.tactics.policy ?? DEFAULT_AI_POLICY;
+
+export const strikeWeight = (actor: FighterState, step: TacticStep) =>
+  step === "attack" || step === "step"
+    ? 1
+    : (policyOf(actor).weights.get(step.id) ?? 1);
 
 const HEAL_KEYS: ReadonlySet<string> = new Set([
   "heal_per",
@@ -157,6 +171,8 @@ const BUFF_KEYS: ReadonlySet<string> = new Set([
   ...TEAM_BUFF_CASTER_SHARE.keys(),
 ]);
 
+const FROST_BOOST_KEYS: ReadonlySet<string> = new Set([FROST_BOOST]);
+
 const DEBUFF_KEYS: ReadonlySet<string> = new Set([
   ...TARGET_DEBUFFS,
   ...ENEMY_TEAM_DEBUFFS,
@@ -175,59 +191,126 @@ const lastingKeysOf = (skill: ActiveSkill, keys: ReadonlySet<string>) =>
     ),
   );
 
+const keepsUp = (skill: ActiveSkill, keys: ReadonlySet<string>) =>
+  lastingKeysOf(skill, keys).size > 0;
+
+export const healsItself = (skill: ActiveSkill) => hasAny(skill, HEAL_KEYS);
+
+export const restoresItself = (skill: ActiveSkill) =>
+  hasAny(skill, RESTORE_KEYS.energy) || hasAny(skill, RESTORE_KEYS.mana);
+
+export const isSituationalCast = (skill: ActiveSkill) =>
+  hasAny(skill, HEAL_KEYS) ||
+  hasAny(skill, CLEANSE_KEYS) ||
+  hasAny(skill, RESTORE_KEYS.energy) ||
+  hasAny(skill, RESTORE_KEYS.mana) ||
+  keepsUp(skill, BUFF_KEYS) ||
+  keepsUp(skill, DEBUFF_KEYS) ||
+  keepsUp(skill, FROST_BOOST_KEYS);
+
+export const isStrikeSkill = (skill: ActiveSkill) =>
+  !isComboFinisher(skill) && (skill.attacks || !isSituationalCast(skill));
+
 export const fullComboOf = (skill: ActiveSkill) =>
   skill.effects.get("combo-max")?.value ?? null;
 
-const hasFullCombo = (actor: FighterState, skill: ActiveSkill) =>
-  actor.comboPoints >= (fullComboOf(skill) ?? Infinity);
+const hasComboToFinish = (
+  actor: FighterState,
+  skill: ActiveSkill,
+  settings: AiPolicy,
+) =>
+  actor.comboPoints >=
+  (settings.finishAt.get(skill.id) ?? fullComboOf(skill) ?? Infinity);
 
 const buildsCombo = (skill: ActiveSkill) => skill.effects.has("combo-skill");
 
-const isRunningLow = (actor: FighterState, resource: ActiveSkill["resource"]) =>
+const isRunningLow = (
+  actor: FighterState,
+  resource: ActiveSkill["resource"],
+  belowPercent: number,
+) =>
   resource === "energy"
-    ? actor.energy < LOW_RESOURCE_SHARE * actor.combatant.energy
-    : actor.mana < LOW_RESOURCE_SHARE * actor.combatant.mana;
+    ? 100 * actor.energy < belowPercent * actor.combatant.energy
+    : 100 * actor.mana < belowPercent * actor.combatant.mana;
 
-const urgencyOf = (
+const unlocksSkill = (actor: FighterState, restoring: ActiveSkill) => {
+  const restored = restoredBy(
+    actor,
+    restoring,
+    isComboFinisher(restoring)
+      ? Math.min(
+          actor.comboPoints,
+          restoring.effects.get("combo-max")?.value ?? 0,
+        )
+      : 0,
+  );
+
+  return actor.combatant.tactics.actives.some((skill: ActiveSkill) => {
+    const held = skill.resource === "energy" ? actor.energy : actor.mana;
+
+    return (
+      skill !== restoring &&
+      skill.cost > held &&
+      skill.cost <= held + restored[skill.resource]
+    );
+  });
+};
+
+const occasionOf = (
   skill: ActiveSkill,
   { actor, enemy }: TacticView,
+  settings: AiPolicy,
 ): number | null => {
-  if (isComboFinisher(skill) && actor.comboPoints === 0) return null;
-
-  if (hpPercent(actor) < LOW_HEALTH_PERCENT && hasAny(skill, HEAL_KEYS))
+  if (hpPercent(actor) < settings.healBelow && hasAny(skill, HEAL_KEYS))
     return 0;
-
-  if (isComboFinisher(skill) && !hasFullCombo(actor, skill)) return null;
 
   if (hasDamageOverTime(actor) && hasAny(skill, CLEANSE_KEYS)) return 1;
 
   if (
     (["energy", "mana"] as const).some(
       (resource) =>
-        isRunningLow(actor, resource) && hasAny(skill, RESTORE_KEYS[resource]),
-    )
+        isRunningLow(actor, resource, settings.restoreBelow) &&
+        hasAny(skill, RESTORE_KEYS[resource]),
+    ) &&
+    unlocksSkill(actor, skill)
   ) {
     return 2;
   }
 
-  const buffs = lastingKeysOf(skill, BUFF_KEYS);
-
-  if (buffs.size > 0 && !hasBuffFrom(actor, actor, buffs)) return 3;
-
-  const debuffs = lastingKeysOf(skill, DEBUFF_KEYS);
-
-  if (enemy !== null && debuffs.size > 0 && !hasBuffFrom(enemy, actor, debuffs))
-    return 4;
+  if (
+    keepsUp(skill, BUFF_KEYS) &&
+    !hasBuffFrom(actor, actor, lastingKeysOf(skill, BUFF_KEYS))
+  )
+    return 3;
 
   if (
     enemy !== null &&
-    lastingKeysOf(skill, new Set([FROST_BOOST])).size > 0 &&
-    !isSlowed(enemy)
-  ) {
+    keepsUp(skill, DEBUFF_KEYS) &&
+    !hasBuffFrom(enemy, actor, lastingKeysOf(skill, DEBUFF_KEYS))
+  )
     return 4;
-  }
 
-  return isComboFinisher(skill) ? 5 : null;
+  return enemy !== null && keepsUp(skill, FROST_BOOST_KEYS) && !isSlowed(enemy)
+    ? 4
+    : null;
+};
+
+const urgencyOf = (skill: ActiveSkill, view: TacticView): number | null => {
+  const { actor } = view;
+  const settings = policyOf(actor);
+  const finisher = isComboFinisher(skill);
+
+  if (finisher && actor.comboPoints === 0) return null;
+
+  const occasion = settings.idle.has(skill.id)
+    ? null
+    : occasionOf(skill, view, settings);
+
+  if (occasion === 0) return 0;
+
+  if (finisher && !hasComboToFinish(actor, skill, settings)) return null;
+
+  return occasion ?? (finisher ? 5 : null);
 };
 
 export type TacticRole = "heal" | "finisher" | "buff" | "debuff" | "strike";
@@ -239,12 +322,9 @@ export const hasTacticRole = (skill: ActiveSkill, role: TacticRole) => {
     case "finisher":
       return isComboFinisher(skill);
     case "buff":
-      return lastingKeysOf(skill, BUFF_KEYS).size > 0;
+      return keepsUp(skill, BUFF_KEYS);
     case "debuff":
-      return (
-        lastingKeysOf(skill, DEBUFF_KEYS).size > 0 ||
-        lastingKeysOf(skill, new Set([FROST_BOOST])).size > 0
-      );
+      return keepsUp(skill, DEBUFF_KEYS) || keepsUp(skill, FROST_BOOST_KEYS);
     case "strike":
       return skill.attacks && !isComboFinisher(skill);
   }
@@ -289,10 +369,7 @@ export const situationalStep = (
   if (urgent) return urgent;
 
   const strikes = candidates.filter(
-    (step) =>
-      step === "attack" ||
-      step === "step" ||
-      (step.attacks && !isComboFinisher(step)),
+    (step) => step === "attack" || step === "step" || isStrikeSkill(step),
   );
 
   const builders = strikes.filter(

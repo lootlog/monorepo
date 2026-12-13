@@ -52,10 +52,19 @@ export type TacticRuleStep = {
   readonly source: number;
 };
 
+export type AiPolicy = {
+  readonly idle: ReadonlySet<number>;
+  readonly weights: ReadonlyMap<number, number>;
+  readonly finishAt: ReadonlyMap<number, number>;
+  readonly healBelow: number;
+  readonly restoreBelow: number;
+};
+
 export type Tactics = {
   readonly rules: readonly TacticRuleStep[];
   readonly fallback: TacticFallback;
   readonly actives: readonly ActiveSkill[];
+  readonly policy?: AiPolicy;
 };
 
 export const NO_TACTICS: Tactics = {

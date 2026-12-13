@@ -4,6 +4,7 @@ import {
   weakeningFactor,
 } from "./fight-hit-effects";
 import { destroyResource, NO_DRAIN, type Drained } from "./fight-defence";
+import type { Rolls } from "./fight-random";
 import {
   addBuff,
   buffTotal,
@@ -55,7 +56,7 @@ type Cast = {
   enemies: readonly FighterState[];
   skill: ActiveSkill;
   plan: ActionPlan;
-  random: () => number;
+  rolls: Rolls;
 };
 
 const SWING_TARGETS = 3;
@@ -66,18 +67,35 @@ const restoredShare = (share: number, uses: number, decay: number) =>
 const restore = (pool: number, current: number, share: number) =>
   Math.min(pool, current + share * pool) - current;
 
-const restoreResources = ({ caster, plan }: Cast) => {
+export const restoredBy = (
+  caster: FighterState,
+  skill: ActiveSkill,
+  comboSpent: number,
+) => {
   const { energy, mana } = caster.combatant;
   const decay = Math.max(0, 1 - RESTORE_DECAY * caster.energyRestores);
-  const energyShare = plan.effect("energyrestore_per") / 100;
-  const manaShare = plan.effect("manarestore_per") / 100;
+  const shareOf = (key: string) => (skill.effects.get(key)?.value ?? 0) / 100;
 
-  const energyShares =
-    (plan.effect("combo_energyrestore_per") * plan.comboSpent) / 100 +
-    energyShare * decay;
+  return {
+    energy: restore(
+      energy,
+      caster.energy,
+      shareOf("combo_energyrestore_per") * comboSpent +
+        shareOf("energyrestore_per") * decay,
+    ),
+    mana: restore(mana, caster.mana, shareOf("manarestore_per") * decay),
+  };
+};
 
-  const energyRestored = restore(energy, caster.energy, energyShares);
-  const manaRestored = restore(mana, caster.mana, manaShare * decay);
+const restoreResources = ({ caster, plan, skill }: Cast) => {
+  const energyShare = plan.effect("energyrestore_per");
+  const manaShare = plan.effect("manarestore_per");
+
+  const { energy: energyRestored, mana: manaRestored } = restoredBy(
+    caster,
+    skill,
+    plan.comboSpent,
+  );
 
   caster.energy += energyRestored;
   caster.mana += manaRestored;
@@ -154,12 +172,15 @@ const ARMOR_BONUS = "achpp_per";
 
 const TAUNT = "shout";
 
-const tauntedBy = ({ target, enemies, plan, random }: Cast) => {
+const tauntedBy = ({ target, enemies, plan, rolls }: Cast) => {
   if (target === null) return [];
 
   const others = enemies.filter((enemy) => enemy.alive && enemy !== target);
 
-  return [target, ...randomPick(others, plan.effect(TAUNT), random)];
+  return [
+    target,
+    ...randomPick(others, plan.effect(TAUNT), rolls, "tauntTarget"),
+  ];
 };
 
 const FLOORED_CASTER_TEAM_BUFFS: ReadonlySet<string> = new Set(["aura-resall"]);
@@ -291,7 +312,7 @@ const strikeTarget = ({ caster, target, plan, skill }: Cast) => {
   return { flatDamage, manaStolen, manaDestroyed, energyDestroyed };
 };
 
-const swingAround = ({ caster, target, enemies, plan, random }: Cast) => {
+const swingAround = ({ caster, target, enemies, plan, rolls }: Cast) => {
   const share = plan.effect("dmg-swing_absolute-perw") / 100;
 
   if (share <= 0) return [];
@@ -299,7 +320,8 @@ const swingAround = ({ caster, target, enemies, plan, random }: Cast) => {
   const { physical } = caster.combatant;
 
   const rolled =
-    physical.min + Math.floor(random() * (physical.max - physical.min + 1));
+    physical.min +
+    Math.floor(rolls("swingDamage") * (physical.max - physical.min + 1));
 
   const damage = rolled * share;
 
@@ -307,16 +329,18 @@ const swingAround = ({ caster, target, enemies, plan, random }: Cast) => {
     (enemy) => enemy.alive && enemy !== target && reaches(caster, enemy),
   );
 
-  return randomPick(candidates, SWING_TARGETS, random).map((enemy) => {
-    const dealt = isImmune(enemy)
-      ? 0
-      : Math.round(damage * weakeningFactor(caster, enemy));
+  return randomPick(candidates, SWING_TARGETS, rolls, "swingTarget").map(
+    (enemy) => {
+      const dealt = isImmune(enemy)
+        ? 0
+        : Math.round(damage * weakeningFactor(caster, enemy));
 
-    takeDamage(enemy, dealt);
-    caster.damageDealt += dealt;
+      takeDamage(enemy, dealt);
+      caster.damageDealt += dealt;
 
-    return { target: enemy.index, damage: dealt };
-  });
+      return { target: enemy.index, damage: dealt };
+    },
+  );
 };
 
 export const applyCast = (cast: Cast): CastOutcome => {

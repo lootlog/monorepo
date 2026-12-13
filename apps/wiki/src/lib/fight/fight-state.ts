@@ -1,3 +1,4 @@
+import type { RollKind, Rolls } from "./fight-random";
 import {
   hasBuff,
   type ComboGain,
@@ -385,24 +386,33 @@ export const withAllyHealth = (
 export const randomPick = <Item>(
   items: readonly Item[],
   count: number,
-  random: () => number,
+  rolls: Rolls,
+  kind: RollKind,
 ) => {
   const candidates = [...items];
   const picked: Item[] = [];
 
   while (picked.length < count && candidates.length > 0) {
     picked.push(
-      ...candidates.splice(Math.floor(random() * candidates.length), 1),
+      ...candidates.splice(
+        Math.floor(rolls(kind, picked.length) * candidates.length),
+        1,
+      ),
     );
   }
 
   return picked;
 };
 
-export const roll = (random: () => number, range: DamageRange) =>
+export const roll = (
+  rolls: Rolls,
+  kind: RollKind,
+  range: DamageRange,
+  nth = 0,
+) =>
   range.max <= range.min
     ? range.min
-    : range.min + Math.floor(random() * (range.max - range.min + 1));
+    : range.min + Math.floor(rolls(kind, nth) * (range.max - range.min + 1));
 
 export const healthShare = (state: FighterState) =>
   (100 * state.hp) / state.combatant.hp;

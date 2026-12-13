@@ -1,21 +1,21 @@
 import { uniq } from "es-toolkit";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
-import {
-  type FightScore,
-  isClearlyAhead,
-  scoreLead,
-} from "@/lib/fight/fight-run";
+import { type FightScore, scoreLead } from "@/lib/fight/fight-run";
 
 export type Scored = {
   readonly set: EquipmentSet;
   readonly score: FightScore;
 };
 
-const DUEL_GROWTH = [3, 9];
+const DUEL_GROWTH = [4, 20];
 
-const MAX_DUEL_RUNS = 2000;
+const MAX_DUEL_RUNS = 4000;
 
-const SETTLED_LEAD = 2;
+const TRAILING_LEAD = 0.5;
+
+const SETTLED_LEAD = 3;
+
+const WINNING_LEAD = 2;
 
 export const highest = (start: Scored, rivals: readonly Scored[]) =>
   rivals.reduce(
@@ -49,7 +49,8 @@ export const settle = async (
   for (const [round, runs] of duelRuns.entries()) {
     const lead = scoreLead(rival.score, kept.score);
 
-    if (lead <= 0 || (round > 0 && lead >= SETTLED_LEAD)) break;
+    if (round === 0 ? lead <= 0 : lead <= TRAILING_LEAD || lead >= SETTLED_LEAD)
+      break;
 
     const [keptScore, rivalScore] = await Promise.all([
       rescore(kept.set, runs),
@@ -60,5 +61,5 @@ export const settle = async (
     rival = { set: rival.set, score: rivalScore };
   }
 
-  return isClearlyAhead(rival.score, kept.score) ? rival : kept;
+  return scoreLead(rival.score, kept.score) >= WINNING_LEAD ? rival : kept;
 };

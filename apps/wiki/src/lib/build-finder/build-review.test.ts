@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import {
+  EMPTY_EQUIPMENT_SET,
+  type EquipmentSet,
+} from "@lootlog/domain/equipment-set";
+import { wornItemsOf } from "@/hooks/use-worn-items";
+import { reviewBuild } from "./build-review";
+
+const item = (id: number, type: string): CatalogItemDtoOutput => ({
+  id,
+  name: `item ${id}`,
+  icon: "",
+  stat: "lvl=50;reqp=w",
+  lvl: 50,
+  rarity: "unique",
+  type,
+  droppedBy: [],
+  revisions: [],
+  elasticLevel: false,
+});
+
+const SWORD = item(1, "ONE_HAND_WEAPON");
+
+const OTHER_SWORD = item(2, "ONE_HAND_WEAPON");
+
+const ARMOR = item(3, "ARMOR");
+
+const BETTER_ARMOR = item(4, "ARMOR");
+
+const itemsById = new Map(
+  [SWORD, OTHER_SWORD, ARMOR, BETTER_ARMOR].map((entry) => [entry.id, entry]),
+);
+
+const warrior = (items: EquipmentSet["items"]): EquipmentSet => ({
+  ...EMPTY_EQUIPMENT_SET,
+  profession: "w",
+  level: 60,
+  items,
+});
+
+const FIGHTS = 40;
+
+const winning = (wins: number) => ({
+  winRate: wins / FIGHTS,
+  margin: 0,
+  score: wins / FIGHTS,
+  outcomes: Float32Array.from({ length: FIGHTS }, (_, fight) =>
+    fight < wins ? 1 : 0,
+  ),
+});
+
+describe("final review of a found build", () => {
+  it("takes back a change that wins no more fights and keeps one that does", async () => {
+    const worn = warrior({ weapon: SWORD.id, armor: ARMOR.id });
+
+    const reviewed = await reviewBuild(
+      worn,
+      warrior({ weapon: OTHER_SWORD.id, armor: BETTER_ARMOR.id }),
+      {
+        tree: [],
+        wornOf: (set) => wornItemsOf({ set, itemsById, symbols: undefined }),
+        locked: new Set(),
+        score: (set) =>
+          Promise.resolve(
+            winning(set.items.armor === BETTER_ARMOR.id ? 30 : 10),
+          ),
+        onStep: () => {},
+      },
+    );
+
+    expect(reviewed.set.items).toEqual({
+      weapon: SWORD.id,
+      armor: BETTER_ARMOR.id,
+    });
+    expect(reviewed.dropped).toBe(1);
+  });
+});

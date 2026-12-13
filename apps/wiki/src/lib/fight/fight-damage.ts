@@ -10,6 +10,7 @@ import {
   resistanceReduction,
 } from "./fight-defence";
 import { isDistance } from "./fight-passives";
+import type { Rolls } from "./fight-random";
 import { buffTotal, type ActionPlan } from "./fight-skills";
 import {
   MELEE,
@@ -44,7 +45,7 @@ export type Hit = {
   scale: number;
   vulture: number;
   rage: number;
-  random: () => number;
+  rolls: Rolls;
 };
 
 export const critValueBonus = (
@@ -85,9 +86,9 @@ export const physicalAuraBonus = (attacker: FighterState) =>
   buffTotal(attacker, "aura-adddmg2_per-meele_physical");
 
 export const physicalStrength = (hit: Hit) => {
-  const { attacker, plan, crit, scale, vulture, rage, random } = hit;
+  const { attacker, plan, crit, scale, vulture, rage, rolls } = hit;
   const added = plan.effect("adddmg_physical-perw") / 100 + rage;
-  const rolled = roll(random, attacker.combatant.physical);
+  const rolled = roll(rolls, "physical", attacker.combatant.physical);
 
   return {
     rolled,
@@ -115,7 +116,7 @@ export const lightRamp = (attacker: FighterState, defender: FighterState) =>
   );
 
 export const magicStrength = (hit: Hit) => {
-  const { attacker, defender, plan, crit, scale, random } = hit;
+  const { attacker, defender, plan, crit, scale, rolls } = hit;
   const a = attacker.combatant;
 
   const ramp = lightRamp(attacker, defender);
@@ -125,16 +126,17 @@ export const magicStrength = (hit: Hit) => {
       ? (crit * critMagicValue(hit, a.critMagicBonus[element])) / 100 + added
       : 1 + added;
 
-  const rolled = (range: DamageRange, factor: number) =>
-    range.max <= 0 ? 0 : roll(random, range) * factor * scale;
+  const rolled = (element: Element, range: DamageRange, factor: number) =>
+    range.max <= 0 ? 0 : roll(rolls, element, range) * factor * scale;
 
   return {
     fire: rolled(
+      "fire",
       a.fire,
       multiplier("fire", plan.effect("adddmg_fire-perw") / 100),
     ),
-    frost: rolled(a.frost, multiplier("frost", 0)),
-    light: rolled(a.light, (1 + ramp) * multiplier("light", 0)),
+    frost: rolled("frost", a.frost, multiplier("frost", 0)),
+    light: rolled("light", a.light, (1 + ramp) * multiplier("light", 0)),
   };
 };
 

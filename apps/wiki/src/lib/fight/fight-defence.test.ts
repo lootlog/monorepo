@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { fightBattleLog } from "./fight-battle-log";
-import { simulateFight } from "./fight-simulator";
+import { simulateFight } from "./fight-ai";
 import type { FightEvent } from "./fight-events";
 import { strike } from "./fight-strike";
 import {
@@ -34,7 +34,7 @@ describe("damage and defence", () => {
           [fighter({ ...tough, attackSpeed: 1, ...theirs })],
         ],
       },
-      seededRandom(5),
+      5,
       (event) => {
         events.push(event);
       },
@@ -184,7 +184,7 @@ describe("damage and defence", () => {
         ],
         levelAdvantage: false,
       },
-      seededRandom(5),
+      5,
       (event) => {
         if (event.kind === "strike" && event.actor === 0) hits.push(event.crit);
       },
@@ -220,7 +220,7 @@ describe("damage and defence", () => {
 
       const events: FightEvent[] = [];
 
-      const result = simulateFight(setup, seededRandom(5), (event) => {
+      const result = simulateFight(setup, 5, (event) => {
         events.push(event);
       });
 
