@@ -3,6 +3,7 @@ import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import {
   EMPTY_EQUIPMENT_SET,
   type EquipmentSet,
+  upgradeSlot,
 } from "@lootlog/domain/equipment-set";
 import { wornItemsOf } from "@/hooks/use-worn-items";
 import { countFights, fightScore } from "@/lib/fight/fight-run";
@@ -213,6 +214,26 @@ describe("build search", () => {
 
     expect(proposal?.set.items.weapon).toBe(SHARP_SWORD.id);
     expect(proposal?.set.upgrades.weapon?.bonus).toBeDefined();
+  });
+
+  it("fills a missing +5 bonus and an empty socket that change no fight", async () => {
+    const proposal = await search(
+      upgradeSlot(warrior({ weapon: SOCKETED_SWORD.id }), "weapon", {
+        level: 5,
+      }),
+      [["weapon", [SOCKETED_SWORD]]],
+      { ...EQUIPMENT_ONLY, upgrade: 5 },
+      {
+        against: {
+          ...warrior({ weapon: BOW.id, secondary: QUIVER.id }),
+          profession: "h",
+        },
+      },
+    );
+
+    expect(proposal?.proposed.winRate).toBe(0);
+    expect(proposal?.set.upgrades.weapon?.bonus).toBeDefined();
+    expect(proposal?.set.upgrades.weapon?.symbol).toBeDefined();
   });
 
   it("reforges an item as far as the character's level allows", async () => {
