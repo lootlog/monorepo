@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   decodeEquipmentSet,
   EMPTY_EQUIPMENT_SET,
@@ -7,7 +7,15 @@ import {
 } from "@lootlog/domain/equipment-set";
 import { SKILL_TREE as WARRIOR_SKILLS } from "@/lib/skills/trees/w";
 import { optimizeMastery } from "./fight-optimizer";
-import { countFights, type Fighters, withSettledAi } from "./fight-run";
+import {
+  countFights,
+  type Fighters,
+  learnsAi,
+  runFight,
+  withSettledAi,
+} from "./fight-run";
+import type { FightJob, FightJobResult } from "./fight-score.worker";
+import { startFightScorer } from "./fight-scorer";
 import { setFighterProfile } from "./fighter-profile";
 
 const warrior = (level: number): EquipmentSet => ({
@@ -113,5 +121,124 @@ describe("mastery optimizer", () => {
     expect(countFights(structuredClone(FIGHTERS), 5, 0, 50)).toEqual(
       countFights(FIGHTERS, 5, 0, 50),
     );
+  });
+});
+
+const withAi = (fighters: Fighters): Fighters => ({
+  ...fighters,
+  mine: {
+    ...fighters.mine,
+    tactics: { ...fighters.mine.tactics, fallback: "ai" },
+  },
+});
+
+describe("fight page run", () => {
+  const run = (settle: (fighters: Fighters) => Promise<Fighters | null>) =>
+    runFight(withAi(FIGHTERS), {
+      runs: 20,
+      seed: 5,
+      signal: new AbortController().signal,
+      settle,
+      onProgress: () => {},
+    });
+
+  it("fights and replays with the rules its settler learned", async () => {
+    const settled = withSettledAi(withAi(FIGHTERS));
+    const fought = await run(() => Promise.resolve(settled));
+
+    expect(fought && learnsAi(fought.fighters)).toBe(false);
+    expect(fought?.summary.winRate[0]).toBe(
+      countFights(settled, 5, 0, 20).wins / 20,
+    );
+  });
+
+  it("plays no fight when learning was cancelled", async () => {
+    expect(await run(() => Promise.resolve(null))).toBeNull();
+  });
+});
+
+describe("fight scorer", () => {
+  class SettlingWorker {
+    static readonly started: SettlingWorker[] = [];
+
+    private reply: (event: { data: FightJobResult }) => void = () => {};
+    private job: FightJob | null = null;
+
+    constructor() {
+      SettlingWorker.started.push(this);
+    }
+
+    addEventListener(
+      type: string,
+      listener: (event: { data: FightJobResult }) => void,
+    ) {
+      if (type === "message") this.reply = listener;
+    }
+
+    postMessage(job: FightJob) {
+      this.job = job;
+    }
+
+    terminate() {
+      this.job = null;
+    }
+
+    finish() {
+      if (this.job?.kind === "settle") {
+        this.reply({
+          data: {
+            kind: "settle",
+            id: this.job.id,
+            fighters: this.job.fighters,
+          },
+        });
+      }
+    }
+  }
+
+  const start = () => {
+    SettlingWorker.started.length = 0;
+    vi.stubGlobal("Worker", SettlingWorker);
+
+    const controller = new AbortController();
+    const learning: boolean[] = [];
+
+    const scorer = startFightScorer(controller.signal, (isLearning) =>
+      learning.push(isLearning),
+    );
+
+    return { controller, learning, scorer };
+  };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("reports learning only while a fighter on the ai fallback settles", async () => {
+    const { learning, scorer } = start();
+
+    await scorer.settle(FIGHTERS);
+
+    expect(learning).toEqual([]);
+
+    const settling = scorer.settle(withAi(FIGHTERS));
+
+    expect(learning).toEqual([true]);
+
+    SettlingWorker.started[0]?.finish();
+    await settling;
+
+    expect(learning).toEqual([true, false]);
+  });
+
+  it("stops reporting learning the moment the run is cancelled", async () => {
+    const { controller, learning, scorer } = start();
+    const settling = scorer.settle(withAi(FIGHTERS));
+
+    controller.abort();
+
+    expect(learning).toEqual([true, false]);
+    expect(await settling).toBeNull();
+    expect(learning).toEqual([true, false]);
   });
 });

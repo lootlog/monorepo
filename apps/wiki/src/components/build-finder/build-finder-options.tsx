@@ -166,7 +166,9 @@ export function BuildFinderOptions({
                 aria-live="polite"
                 className="text-xs text-muted-foreground"
               >
-                {t(`buildFinder.phases.${progress.phase}`)}
+                {progress.isLearning
+                  ? t("fightPage.learning")
+                  : t(`buildFinder.phases.${progress.phase}`)}
               </span>
               <Progress
                 value={Math.round(progress.share * 100)}

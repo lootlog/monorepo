@@ -361,6 +361,7 @@ const messages = {
     simulate: "Symuluj",
     cancel: "Przerwij",
     progress: "Postęp symulacji",
+    learning: "AI uczy się przeciwnika…",
     runsLabel: "Liczba walk",
     runsOption: "{{runs}} walk",
     levelAdvantage: "Przewaga poziomowa",

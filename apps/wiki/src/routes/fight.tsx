@@ -42,6 +42,7 @@ import {
   type Fighters,
 } from "@/lib/fight/fight-run";
 import { randomSeed } from "@/lib/fight/fight-random";
+import { startFightScorer } from "@/lib/fight/fight-scorer";
 import type { FightSummary } from "@/lib/fight/fight-summary";
 import { TacticUsageContext } from "@/contexts/tactic-usage-context";
 import type { BattleTactics } from "@lootlog/domain/battle-tactics";
@@ -106,6 +107,7 @@ function FightRoute() {
   const [runs, setRuns] = useState(DEFAULT_SIMULATION_RUNS);
   const [levelAdvantage, setLevelAdvantage] = useState(true);
   const [progress, setProgress] = useState<number | null>(null);
+  const [isLearning, setIsLearning] = useState(false);
   const [simulated, setSimulated] = useState<SimulatedFight | null>(null);
   const [view, setView] = useState<FightListView>(DEFAULT_FIGHT_LIST_VIEW);
   const [replay, setReplay] = useState<Replay | null>(null);
@@ -145,25 +147,29 @@ function FightRoute() {
     setTab("analysis");
     setProgress(0);
 
-    const summary = await runFight(fighters, {
+    const scorer = startFightScorer(controller.signal, setIsLearning);
+
+    const fought = await runFight(fighters, {
       runs,
       seed: randomSeed(),
       signal: controller.signal,
+      settle: scorer.settle,
       onProgress: setProgress,
-    });
+    })
+      .catch(() => null)
+      .finally(scorer.close);
 
     if (running.current === controller) {
       running.current = null;
       setProgress(null);
     }
 
-    if (!summary) return;
+    if (!fought) return;
 
     const next = {
-      fighters,
+      ...fought,
       sets,
       tactics: { mine: mySet.tactics, opponent: opponentSet.tactics },
-      summary,
     };
 
     setSimulated(next);
@@ -237,6 +243,7 @@ function FightRoute() {
         levelAdvantage={levelAdvantage}
         onLevelAdvantageChange={setLevelAdvantage}
         progress={progress}
+        isLearning={isLearning}
         canSimulate={fighters !== null}
         onSimulate={simulate}
         onCancel={() => running.current?.abort()}
