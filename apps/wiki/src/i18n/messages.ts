@@ -304,7 +304,7 @@ const messages = {
     },
     noScope: "Zaznacz przynajmniej jedną rzecz do dobrania.",
     limits:
-      "W każdym slocie sprawdzam przedmioty o najwyższym poziomie, najpierw na krótkiej serii walk, a najlepsze na pełnej, i dobieram im przekucie, bonus za +5 oraz symbol, jeśli przedmiot ma gniazdo, a przy doborze umiejętności postać walczy w trybie AI.",
+      "W każdym slocie sprawdzam przedmioty o najwyższym poziomie, najpierw na krótkiej serii walk, a najlepsze na pełnej, i dobieram im przekucie, bonus za +5 oraz symbol, jeśli przedmiot ma gniazdo, a przy doborze umiejętności postać walczy w trybie AI. Mistrzostwo walk układam zawsze jako kolejkę i reguły, które da się wyklikać samemu, bez trybu AI.",
     resultTitle: "Proponowany build",
     noBetter: "Nie znalazłem buildu wyraźnie lepszego od obecnego.",
     outcomes: {
