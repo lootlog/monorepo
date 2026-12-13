@@ -35,7 +35,10 @@ const fightChunks = (runs: number) =>
     to: Math.min(runs, (chunk + 1) * FIGHT_CHUNK_RUNS),
   }));
 
-export const startFightScorer = (signal: AbortSignal) => {
+export const startFightScorer = (
+  signal: AbortSignal,
+  onLearning: (isLearning: boolean) => void,
+) => {
   const size = Math.min(
     MAX_WORKERS,
     Math.max(1, navigator.hardwareConcurrency - 1),
@@ -44,7 +47,9 @@ export const startFightScorer = (signal: AbortSignal) => {
   const waiting: Pending[] = [];
   const working = new Map<number, Pending>();
   const idle: Worker[] = [];
+  const workers: Worker[] = [];
   let nextId = 0;
+  let learning = 0;
   let isClosed = signal.aborted;
 
   const settleAll = (settle: (pending: Pending) => void) => {
@@ -54,52 +59,65 @@ export const startFightScorer = (signal: AbortSignal) => {
     waiting.length = 0;
   };
 
-  const dispatch = () => {
-    while (idle.length > 0 && waiting.length > 0) {
-      const pending = waiting.shift();
-      const worker = idle.pop();
+  const hire = () => {
+    if (workers.length >= size) return null;
 
-      if (pending && worker) {
+    const worker = new Worker(
+      new URL("./fight-score.worker.ts", import.meta.url),
+      { type: "module" },
+    );
+
+    worker.addEventListener(
+      "message",
+      ({ data }: MessageEvent<FightJobResult>) => {
+        working.get(data.id)?.resolve(data);
+        working.delete(data.id);
+        idle.push(worker);
+        dispatch();
+      },
+    );
+
+    worker.addEventListener("error", (event) => {
+      close();
+      settleAll(({ reject }) =>
+        reject(new Error(event.message || "A fight worker failed.")),
+      );
+    });
+
+    workers.push(worker);
+
+    return worker;
+  };
+
+  const dispatch = () => {
+    while (waiting.length > 0) {
+      const worker = idle.pop() ?? hire();
+
+      if (!worker) return;
+
+      const pending = waiting.shift();
+
+      if (pending) {
         working.set(pending.job.id, pending);
         worker.postMessage(pending.job);
       }
     }
   };
 
-  const workers = isClosed
-    ? []
-    : Array.from({ length: size }, () => {
-        const worker = new Worker(
-          new URL("./fight-score.worker.ts", import.meta.url),
-          { type: "module" },
-        );
-
-        worker.addEventListener(
-          "message",
-          ({ data }: MessageEvent<FightJobResult>) => {
-            working.get(data.id)?.resolve(data);
-            working.delete(data.id);
-            idle.push(worker);
-            dispatch();
-          },
-        );
-
-        worker.addEventListener("error", (event) => {
-          close();
-          settleAll(({ reject }) =>
-            reject(new Error(event.message || "A fight worker failed.")),
-          );
-        });
-
-        idle.push(worker);
-
-        return worker;
-      });
-
   const close = () => {
+    if (!isClosed && learning > 0) onLearning(false);
+
     isClosed = true;
 
     for (const worker of workers) worker.terminate();
+  };
+
+  const learn = (change: 1 | -1) => {
+    const wasLearning = learning > 0;
+
+    learning += change;
+
+    if (!isClosed && wasLearning !== learning > 0) onLearning(learning > 0);
   };
 
   signal.addEventListener("abort", () => {
@@ -129,7 +147,11 @@ export const startFightScorer = (signal: AbortSignal) => {
   const settle: FightSettler = async (fighters) => {
     if (!learnsAi(fighters)) return fighters;
 
-    const result = await run({ kind: "settle", fighters });
+    learn(1);
+
+    const result = await run({ kind: "settle", fighters }).finally(() =>
+      learn(-1),
+    );
 
     return result?.kind === "settle" ? result.fighters : null;
   };
@@ -148,5 +170,5 @@ export const startFightScorer = (signal: AbortSignal) => {
     return counted.length === counts.length ? fightScore(counted, runs) : null;
   };
 
-  return { score, settle, workers: workers.length, close };
+  return { score, settle, workers: size, close };
 };

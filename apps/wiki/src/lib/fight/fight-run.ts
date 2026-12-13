@@ -6,6 +6,7 @@ import { healthLead, settleAi, simulateFight } from "./fight-ai";
 import { createFightStates } from "./fight-simulator";
 import type { Combatant, DamageRange } from "./fight-state";
 import type { FightResult } from "./fight-events";
+import type { FightSettler } from "./fight-scorer";
 import { snapshotFighter } from "./fight-snapshot";
 import {
   groupFightTurns,
@@ -244,14 +245,19 @@ export const sampleFight = (fighters: Fighters, seed: number): FightSample => {
 };
 
 export const runFight = async (
-  fighters: Fighters,
+  unsettled: Fighters,
   options: {
     readonly runs: number;
     readonly seed: number;
     readonly signal: AbortSignal;
+    readonly settle: FightSettler;
     readonly onProgress: (share: number) => void;
   },
-): Promise<FightSummary | null> => {
+): Promise<{ fighters: Fighters; summary: FightSummary } | null> => {
+  const fighters = await options.settle(unsettled);
+
+  if (!fighters || options.signal.aborted) return null;
+
   const setup = setupOf(fighters);
   const tally = createFightTally(setup, options.seed);
   let done = 0;
@@ -270,5 +276,5 @@ export const runFight = async (
     if (options.signal.aborted) return null;
   }
 
-  return tally.summary();
+  return { fighters, summary: tally.summary() };
 };

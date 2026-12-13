@@ -36,7 +36,7 @@ export const DEFAULT_BUILD_SETTINGS: BuildSettings = {
   levelAdvantage: true,
 };
 
-export type BuildRunProgress =
+type BuildStageProgress =
   | BuildSearchProgress
   | {
       readonly phase: "pool";
@@ -44,6 +44,10 @@ export type BuildRunProgress =
       readonly variants: 0;
       readonly simulations: 0;
     };
+
+export type BuildRunProgress = BuildStageProgress & {
+  readonly isLearning: boolean;
+};
 
 export type BuildRun = {
   readonly from: EquipmentSet;
@@ -65,7 +69,20 @@ export const runBuildSearch = async (
     readonly onProgress: (progress: BuildRunProgress) => void;
   },
 ): Promise<BuildRun | "aborted" | "failed"> => {
-  context.onProgress({ phase: "pool", share: 0, variants: 0, simulations: 0 });
+  let shown: BuildRunProgress = {
+    phase: "pool",
+    share: 0,
+    variants: 0,
+    simulations: 0,
+    isLearning: false,
+  };
+
+  const show = (progress: BuildRunProgress) => {
+    shown = progress;
+    context.onProgress(progress);
+  };
+
+  show(shown);
 
   const pool = settings.equipment
     ? await loadBuildPool(
@@ -91,7 +108,10 @@ export const runBuildSearch = async (
 
   if (!pool || !symbols) return "failed";
 
-  const scorer = startFightScorer(context.signal);
+  const scorer = startFightScorer(context.signal, (isLearning) =>
+    show({ ...shown, isLearning }),
+  );
+
   const startedAt = performance.now();
 
   const proposal = await findBuild(
@@ -101,7 +121,8 @@ export const runBuildSearch = async (
       seed: context.seed,
       score: scorer.score,
       settle: scorer.settle,
-      onProgress: context.onProgress,
+      onProgress: (progress) =>
+        show({ ...progress, isLearning: shown.isLearning }),
     },
   )
     .catch(() => "failed" as const)

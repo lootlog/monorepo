@@ -14,6 +14,7 @@ type FightToolbarProps = {
   levelAdvantage: boolean;
   onLevelAdvantageChange: (levelAdvantage: boolean) => void;
   progress: number | null;
+  isLearning: boolean;
   canSimulate: boolean;
   onSimulate: () => void;
   onCancel: () => void;
@@ -26,6 +27,7 @@ export function FightToolbar({
   levelAdvantage,
   onLevelAdvantageChange,
   progress,
+  isLearning,
   canSimulate,
   onSimulate,
   onCancel,
@@ -52,6 +54,11 @@ export function FightToolbar({
           disabled={isRunning}
         />
         {share}
+        {isLearning ? (
+          <span aria-live="polite" className="text-xs text-muted-foreground">
+            {t("fightPage.learning")}
+          </span>
+        ) : null}
         {isRunning ? (
           <Progress
             value={Math.round(progress * 100)}

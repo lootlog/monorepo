@@ -37,6 +37,7 @@ export function FightMasteryOptimizer({
   const { changeMastery, changeTactics } = useEquipmentSet();
   const titleId = useId();
   const [progress, setProgress] = useState<number | null>(null);
+  const [isLearning, setIsLearning] = useState(false);
   const [run, setRun] = useState<OptimizerRun | null>(null);
   const running = useRef<AbortController | null>(null);
 
@@ -67,7 +68,7 @@ export function FightMasteryOptimizer({
 
     const startedWith = inputs;
 
-    const scorer = startFightScorer(controller.signal);
+    const scorer = startFightScorer(controller.signal, setIsLearning);
 
     const found = await optimizeMastery(fighters, {
       seed: randomSeed(),
@@ -123,11 +124,20 @@ export function FightMasteryOptimizer({
           </Button>
         ) : (
           <div className="flex items-center gap-2">
-            <Progress
-              value={Math.round(progress * 100)}
-              aria-label={t("fightPage.optimizer.progress")}
-              className="flex-1"
-            />
+            <div className="flex flex-1 flex-col gap-1.5">
+              {isLearning ? (
+                <span
+                  aria-live="polite"
+                  className="text-xs text-muted-foreground"
+                >
+                  {t("fightPage.learning")}
+                </span>
+              ) : null}
+              <Progress
+                value={Math.round(progress * 100)}
+                aria-label={t("fightPage.optimizer.progress")}
+              />
+            </div>
             <Button
               type="button"
               size="sm"
