@@ -196,7 +196,23 @@ const addedRule = (
   random: () => number,
 ) => {
   const step = pick(pool, random);
-  const condition = pick(RULE_CONDITIONS, random);
+
+  const spent = new Set(
+    (step === "attack" || step === "step" || step === undefined
+      ? pool
+      : [step]
+    ).flatMap((entry) =>
+      entry === "attack" || entry === "step" ? [] : [entry.resource],
+    ),
+  );
+
+  const condition = pick(
+    RULE_CONDITIONS.filter(
+      ({ kind }) => (kind !== "mana" && kind !== "energy") || spent.has(kind),
+    ),
+    random,
+  );
+
   const known = new Set(rules.map(ruleKey));
 
   const rule =
