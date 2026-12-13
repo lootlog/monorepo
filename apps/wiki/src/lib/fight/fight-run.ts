@@ -60,11 +60,27 @@ export type FightScore = {
   readonly winRate: number;
   readonly margin: number;
   readonly score: number;
-  readonly error: number;
+  readonly outcomes: Float32Array;
 };
 
-export const scoreLead = (score: FightScore, over: FightScore) =>
-  (score.score - over.score) / Math.hypot(score.error, over.error);
+export const scoreLead = (score: FightScore, over: FightScore) => {
+  const runs = Math.min(score.outcomes.length, over.outcomes.length);
+
+  let total = 0;
+  let squares = 0;
+
+  for (let run = 0; run < runs; run += 1) {
+    const gain = (score.outcomes[run] ?? 0) - (over.outcomes[run] ?? 0);
+
+    total += gain;
+    squares += gain ** 2;
+  }
+
+  const gain = total / runs;
+  const spread = squares / runs - gain ** 2;
+
+  return gain / Math.sqrt(Math.max(spread, MIN_SCORE_SPREAD) / runs);
+};
 
 export const isClearlyAhead = (score: FightScore, over: FightScore) =>
   scoreLead(score, over) > 1;
@@ -72,7 +88,7 @@ export const isClearlyAhead = (score: FightScore, over: FightScore) =>
 export type FightCount = {
   readonly wins: number;
   readonly margin: number;
-  readonly squares: number;
+  readonly outcomes: Float32Array;
 };
 
 export const countFights = (
@@ -84,9 +100,10 @@ export const countFights = (
   const setup = setupOf(fighters);
   const startingHp = setup.teams.flat().map((combatant) => combatant.hp);
 
+  const outcomes = new Float32Array(to - from);
+
   let wins = 0;
   let margin = 0;
-  let squares = 0;
 
   for (let run = from; run < to; run += 1) {
     const result = simulateFight(setup, fightSeed(seed, run));
@@ -102,10 +119,10 @@ export const countFights = (
 
     wins += won;
     margin += lead;
-    squares += (won + HP_TIEBREAK_WEIGHT * lead) ** 2;
+    outcomes[run - from] = won + HP_TIEBREAK_WEIGHT * lead;
   }
 
-  return { wins, margin, squares };
+  return { wins, margin, outcomes };
 };
 
 export const fightScore = (
@@ -115,14 +132,20 @@ export const fightScore = (
   const wins = sumBy(counts, (count) => count.wins);
   const margin = sumBy(counts, (count) => count.margin);
 
-  const score = (wins + HP_TIEBREAK_WEIGHT * margin) / runs;
-  const spread = sumBy(counts, (count) => count.squares) / runs - score ** 2;
+  const outcomes = new Float32Array(runs);
+
+  let filled = 0;
+
+  for (const count of counts) {
+    outcomes.set(count.outcomes, filled);
+    filled += count.outcomes.length;
+  }
 
   return {
     winRate: wins / runs,
     margin: margin / runs,
-    score,
-    error: Math.sqrt(Math.max(spread, MIN_SCORE_SPREAD) / runs),
+    score: (wins + HP_TIEBREAK_WEIGHT * margin) / runs,
+    outcomes,
   };
 };
 
