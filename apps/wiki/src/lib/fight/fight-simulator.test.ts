@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import { fightBattleLog } from "./fight-battle-log";
 import { attackTime } from "./fight-attack-speed";
 import { simulateFight } from "./fight-ai";
+import { DEFAULT_AI_POLICY } from "./fight-tactics";
 import { strike } from "./fight-strike";
 import type { FightEvent } from "./fight-events";
 import { snapshotFighter, type FighterSnapshot } from "./fight-snapshot";
@@ -460,6 +461,78 @@ describe("battle mastery", () => {
         physical: { min: 3000, max: 3000 },
       }),
     ).toBe(0);
+  });
+
+  test("has the AI heal at the health its settled rules name", () => {
+    const mend: ActiveSkill = {
+      ...skill(11, "opatrunek", 0),
+      selfCast: true,
+      attacks: false,
+      effects: new Map([["heal_per", { value: 10, turns: 1 }]]),
+    };
+
+    const healsWhenUnder = (healBelow: number) =>
+      simulateFight(
+        {
+          teams: [
+            [
+              fighter({
+                hp: 100_000,
+                physical: { min: 1000, max: 1000 },
+                tactics: {
+                  rules: [],
+                  fallback: "ai",
+                  actives: [mend],
+                  policy: { ...DEFAULT_AI_POLICY, healBelow },
+                },
+              }),
+            ],
+            [fighter({ hp: 20_000, physical: { min: 1000, max: 1000 } })],
+          ],
+        },
+        3,
+      ).fighters[0]?.skillUses.has(mend.name);
+
+    expect([healsWhenUnder(50), healsWhenUnder(95)]).toEqual([false, true]);
+  });
+
+  test("has the AI restore energy at the share its settled rules name", () => {
+    const costly = { ...crush, cost: 30 };
+
+    const breather: ActiveSkill = {
+      ...skill(12, "oddech", 0),
+      selfCast: true,
+      attacks: false,
+      effects: new Map([["energyrestore_per", { value: 50, turns: 1 }]]),
+    };
+
+    const tough = { hp: 10_000_000, physical: { min: 1000, max: 1000 } };
+
+    const restoresWhenUnder = (restoreBelow: number) =>
+      simulateFight(
+        {
+          teams: [
+            [
+              fighter({
+                ...tough,
+                tactics: {
+                  rules: [],
+                  fallback: "ai",
+                  actives: [costly, breather],
+                  policy: { ...DEFAULT_AI_POLICY, restoreBelow },
+                },
+              }),
+            ],
+            [fighter(tough)],
+          ],
+        },
+        3,
+      ).fighters[0]?.skillUses.has(breather.name);
+
+    expect([restoresWhenUnder(30), restoresWhenUnder(60)]).toEqual([
+      false,
+      true,
+    ]);
   });
 
   test("keeps the AI from restoring energy that buys it no skill", () => {

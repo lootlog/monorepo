@@ -57,6 +57,7 @@ export type AiPolicy = {
   readonly weights: ReadonlyMap<number, number>;
   readonly finishAt: ReadonlyMap<number, number>;
   readonly healBelow: number;
+  readonly restoreBelow: number;
 };
 
 export type Tactics = {

@@ -141,6 +141,7 @@ export const DEFAULT_AI_POLICY: AiPolicy = {
   weights: new Map(),
   finishAt: new Map(),
   healBelow: 50,
+  restoreBelow: 30,
 };
 
 const policyOf = (actor: FighterState) =>
@@ -150,8 +151,6 @@ export const strikeWeight = (actor: FighterState, step: TacticStep) =>
   step === "attack" || step === "step"
     ? 1
     : (policyOf(actor).weights.get(step.id) ?? 1);
-
-const LOW_RESOURCE_SHARE = 0.3;
 
 const HEAL_KEYS: ReadonlySet<string> = new Set([
   "heal_per",
@@ -197,6 +196,9 @@ const keepsUp = (skill: ActiveSkill, keys: ReadonlySet<string>) =>
 
 export const healsItself = (skill: ActiveSkill) => hasAny(skill, HEAL_KEYS);
 
+export const restoresItself = (skill: ActiveSkill) =>
+  hasAny(skill, RESTORE_KEYS.energy) || hasAny(skill, RESTORE_KEYS.mana);
+
 export const isSituationalCast = (skill: ActiveSkill) =>
   hasAny(skill, HEAL_KEYS) ||
   hasAny(skill, CLEANSE_KEYS) ||
@@ -212,16 +214,24 @@ export const isStrikeSkill = (skill: ActiveSkill) =>
 export const fullComboOf = (skill: ActiveSkill) =>
   skill.effects.get("combo-max")?.value ?? null;
 
-const hasComboToFinish = (actor: FighterState, skill: ActiveSkill) =>
+const hasComboToFinish = (
+  actor: FighterState,
+  skill: ActiveSkill,
+  settings: AiPolicy,
+) =>
   actor.comboPoints >=
-  (policyOf(actor).finishAt.get(skill.id) ?? fullComboOf(skill) ?? Infinity);
+  (settings.finishAt.get(skill.id) ?? fullComboOf(skill) ?? Infinity);
 
 const buildsCombo = (skill: ActiveSkill) => skill.effects.has("combo-skill");
 
-const isRunningLow = (actor: FighterState, resource: ActiveSkill["resource"]) =>
+const isRunningLow = (
+  actor: FighterState,
+  resource: ActiveSkill["resource"],
+  belowPercent: number,
+) =>
   resource === "energy"
-    ? actor.energy < LOW_RESOURCE_SHARE * actor.combatant.energy
-    : actor.mana < LOW_RESOURCE_SHARE * actor.combatant.mana;
+    ? 100 * actor.energy < belowPercent * actor.combatant.energy
+    : 100 * actor.mana < belowPercent * actor.combatant.mana;
 
 const unlocksSkill = (actor: FighterState, restoring: ActiveSkill) => {
   const restored = restoredBy(
@@ -249,8 +259,9 @@ const unlocksSkill = (actor: FighterState, restoring: ActiveSkill) => {
 const occasionOf = (
   skill: ActiveSkill,
   { actor, enemy }: TacticView,
+  settings: AiPolicy,
 ): number | null => {
-  if (hpPercent(actor) < policyOf(actor).healBelow && hasAny(skill, HEAL_KEYS))
+  if (hpPercent(actor) < settings.healBelow && hasAny(skill, HEAL_KEYS))
     return 0;
 
   if (hasDamageOverTime(actor) && hasAny(skill, CLEANSE_KEYS)) return 1;
@@ -258,7 +269,8 @@ const occasionOf = (
   if (
     (["energy", "mana"] as const).some(
       (resource) =>
-        isRunningLow(actor, resource) && hasAny(skill, RESTORE_KEYS[resource]),
+        isRunningLow(actor, resource, settings.restoreBelow) &&
+        hasAny(skill, RESTORE_KEYS[resource]),
     ) &&
     unlocksSkill(actor, skill)
   ) {
@@ -285,17 +297,18 @@ const occasionOf = (
 
 const urgencyOf = (skill: ActiveSkill, view: TacticView): number | null => {
   const { actor } = view;
+  const settings = policyOf(actor);
   const finisher = isComboFinisher(skill);
 
   if (finisher && actor.comboPoints === 0) return null;
 
-  const occasion = policyOf(actor).idle.has(skill.id)
+  const occasion = settings.idle.has(skill.id)
     ? null
-    : occasionOf(skill, view);
+    : occasionOf(skill, view, settings);
 
   if (occasion === 0) return 0;
 
-  if (finisher && !hasComboToFinish(actor, skill)) return null;
+  if (finisher && !hasComboToFinish(actor, skill, settings)) return null;
 
   return occasion ?? (finisher ? 5 : null);
 };

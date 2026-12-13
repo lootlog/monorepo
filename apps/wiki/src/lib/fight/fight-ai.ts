@@ -1,5 +1,6 @@
 import type { FightRecorder, FightResult, FightSetup } from "./fight-events";
 import { fightSeed } from "./fight-random";
+import type { Combatant } from "./fight-state";
 import { fightOnce } from "./fight-simulator";
 import type { ActiveSkill, AiPolicy } from "./fight-skills";
 import {
@@ -8,6 +9,7 @@ import {
   healsItself,
   isSituationalCast,
   isStrikeSkill,
+  restoresItself,
 } from "./fight-tactics";
 
 type TrialBatch = { readonly seed: number; readonly fights: number };
@@ -24,11 +26,15 @@ const STRIKE_WEIGHTS = [2, 5];
 
 const HEAL_THRESHOLDS = [30, 70];
 
+const RESTORE_THRESHOLDS = [10, 60];
+
 const EARLY_FINISHES = [1, 2];
 
 type Policies = readonly AiPolicy[];
 
 type Change = (policy: AiPolicy) => AiPolicy;
+
+const RESPONSE_ROUNDS = 2;
 
 type Tried = { readonly policies: Policies; readonly gain: number };
 
@@ -55,20 +61,20 @@ const withPolicies = (setup: FightSetup, policies: Policies): FightSetup => ({
 
 const idling =
   (skillId: number): Change =>
-  (policy) => ({ ...policy, idle: new Set(policy.idle).add(skillId) });
+  (settings) => ({ ...settings, idle: new Set(settings.idle).add(skillId) });
 
 const preferring =
   (skillId: number, weight: number): Change =>
-  (policy) => ({
-    ...policy,
-    weights: new Map(policy.weights).set(skillId, weight),
+  (settings) => ({
+    ...settings,
+    weights: new Map(settings.weights).set(skillId, weight),
   });
 
 const finishingAt =
   (skillId: number, comboPoints: number): Change =>
-  (policy) => ({
-    ...policy,
-    finishAt: new Map(policy.finishAt).set(skillId, comboPoints),
+  (settings) => ({
+    ...settings,
+    finishAt: new Map(settings.finishAt).set(skillId, comboPoints),
   });
 
 const earlyFinishesOf = (skill: ActiveSkill): Change[][] => {
@@ -91,9 +97,17 @@ const changesOf = (actives: readonly ActiveSkill[]): Change[][] => [
   ]),
   ...(actives.some(healsItself)
     ? [
-        HEAL_THRESHOLDS.map((healBelow): Change => (policy) => ({
-          ...policy,
+        HEAL_THRESHOLDS.map((healBelow): Change => (settings) => ({
+          ...settings,
           healBelow,
+        })),
+      ]
+    : []),
+  ...(actives.some(restoresItself)
+    ? [
+        RESTORE_THRESHOLDS.map((restoreBelow): Change => (settings) => ({
+          ...settings,
+          restoreBelow,
         })),
       ]
     : []),
@@ -162,58 +176,57 @@ const settledPolicies = (setup: FightSetup): Policies => {
     );
   };
 
-  return combatants.map(({ tactics }, fighter) => {
-    const own = initial[fighter] ?? DEFAULT_AI_POLICY;
-    const team = teamOf[fighter] ?? 0;
+  const responseOf =
+    (current: Policies) =>
+    ({ tactics }: Combatant, fighter: number): AiPolicy => {
+      const own = current[fighter] ?? DEFAULT_AI_POLICY;
+      const team = teamOf[fighter] ?? 0;
 
-    const changes =
-      tactics.policy || tactics.fallback !== "ai"
-        ? []
-        : changesOf(tactics.actives);
+      if (tactics.policy || tactics.fallback !== "ai") return own;
 
-    if (changes.length === 0) return own;
+      const tried = (held: Held, options: readonly Change[]): Held => {
+        const best = options.reduce<Tried | null>((leading, change) => {
+          const policies = held.policies.map((policy, index) =>
+            index === fighter ? change(policy) : policy,
+          );
 
-    return (
-      changes.reduce<Held>(
-        (held, options) => {
-          const best = options.reduce<Tried | null>((leading, change) => {
-            const policies = held.policies.map((policy, index) =>
-              index === fighter ? change(policy) : policy,
-            );
+          const gain = gainOver(
+            valuesOf(policies, team, SCREENING),
+            held.screened,
+          );
 
-            const gain = gainOver(
-              valuesOf(policies, team, SCREENING),
-              held.screened,
-            );
+          return gain > (leading?.gain ?? 0) ? { policies, gain } : leading;
+        }, null);
 
-            return gain > Math.max(MIN_TRIAL_GAIN, leading?.gain ?? 0)
-              ? { policies, gain }
-              : leading;
-          }, null);
+        if (!best) return held;
 
-          if (!best) return held;
+        const confirmed =
+          held.confirmed ?? valuesOf(held.policies, team, CONFIRMATION);
 
-          const confirmed =
-            held.confirmed ?? valuesOf(held.policies, team, CONFIRMATION);
+        const rechecked = valuesOf(best.policies, team, CONFIRMATION);
 
-          const rechecked = valuesOf(best.policies, team, CONFIRMATION);
+        return isClearGain(rechecked, confirmed)
+          ? {
+              policies: best.policies,
+              screened: valuesOf(best.policies, team, SCREENING),
+              confirmed: rechecked,
+            }
+          : { policies: held.policies, screened: held.screened, confirmed };
+      };
 
-          return isClearGain(rechecked, confirmed)
-            ? {
-                policies: best.policies,
-                screened: valuesOf(best.policies, team, SCREENING),
-                confirmed: rechecked,
-              }
-            : { policies: held.policies, screened: held.screened, confirmed };
-        },
-        {
-          policies: initial,
-          screened: valuesOf(initial, team, SCREENING),
+      return (
+        changesOf(tactics.actives).reduce(tried, {
+          policies: current,
+          screened: valuesOf(current, team, SCREENING),
           confirmed: null,
-        },
-      ).policies[fighter] ?? own
-    );
-  });
+        }).policies[fighter] ?? own
+      );
+    };
+
+  return Array.from({ length: RESPONSE_ROUNDS }).reduce<Policies>(
+    (current) => combatants.map(responseOf(current)),
+    initial,
+  );
 };
 
 const settledSetups = new WeakMap<FightSetup, FightSetup>();
