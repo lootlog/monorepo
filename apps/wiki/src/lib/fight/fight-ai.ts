@@ -1,6 +1,6 @@
+import { isEqual } from "es-toolkit";
 import type { FightRecorder, FightResult, FightSetup } from "./fight-events";
 import { fightSeed } from "./fight-random";
-import type { Combatant } from "./fight-state";
 import { fightOnce } from "./fight-simulator";
 import type { ActiveSkill, AiPolicy } from "./fight-skills";
 import {
@@ -38,13 +38,22 @@ type Change = (policy: AiPolicy) => AiPolicy;
 
 const RESPONSE_ROUNDS = 2;
 
-type Tried = { readonly policies: Policies; readonly gain: number };
+type Tried = { readonly change: Change; readonly gain: number };
 
 type Held = {
   readonly policies: Policies;
   readonly screened: readonly number[];
   readonly confirmed: readonly number[];
 };
+
+const changedAt = (
+  policies: Policies,
+  seats: readonly number[],
+  change: Change,
+): Policies =>
+  policies.map((policy, index) =>
+    seats.includes(index) ? change(policy) : policy,
+  );
 
 const withPolicies = (setup: FightSetup, policies: Policies): FightSetup => ({
   ...setup,
@@ -172,30 +181,37 @@ const settledPolicies = (setup: FightSetup): Policies => {
 
   const valuesOf = (
     policies: Policies,
-    team: number,
+    seats: readonly number[],
+    change: Change | null,
     batch: TrialBatch,
     played = 0,
-  ) => {
-    const trial = withPolicies(setup, policies);
+  ) =>
+    seats.flatMap((seat) => {
+      const trial = withPolicies(
+        setup,
+        change ? changedAt(policies, [seat], change) : policies,
+      );
 
-    return Array.from({ length: batch.fights }, (_, run) =>
-      trialValue(
-        fightOnce(trial, fightSeed(batch.seed, played + run)),
-        team,
-        startingHp,
-      ),
-    );
-  };
+      return Array.from({ length: batch.fights }, (_, run) =>
+        trialValue(
+          fightOnce(trial, fightSeed(batch.seed, played + run)),
+          teamOf[seat] ?? 0,
+          startingHp,
+        ),
+      );
+    });
 
   const confirmedOver = (
     held: Held,
-    policies: Policies,
-    team: number,
+    seats: readonly number[],
+    change: Change,
     rechecked: readonly number[] = [],
   ): Held => {
+    const played = rechecked.length / seats.length;
+
     const longer = [
       ...rechecked,
-      ...valuesOf(policies, team, CONFIRMATION, rechecked.length),
+      ...valuesOf(held.policies, seats, change, CONFIRMATION, played),
     ];
 
     const confirmed =
@@ -203,66 +219,74 @@ const settledPolicies = (setup: FightSetup): Policies => {
         ? held.confirmed
         : [
             ...held.confirmed,
-            ...valuesOf(
-              held.policies,
-              team,
-              CONFIRMATION,
-              held.confirmed.length,
-            ),
+            ...valuesOf(held.policies, seats, null, CONFIRMATION, played),
           ];
 
     const verdict = verdictOn(longer, confirmed);
 
     if (verdict === "kept") {
+      const policies = changedAt(held.policies, seats, change);
+
       return {
         policies,
-        screened: valuesOf(policies, team, SCREENING),
-        confirmed: longer,
+        screened: valuesOf(policies, seats, null, SCREENING),
+        confirmed: [],
       };
     }
 
     return verdict === "dropped" ||
-      longer.length >= CONFIRMATION_BATCHES * CONFIRMATION.fights
+      longer.length >= CONFIRMATION_BATCHES * CONFIRMATION.fights * seats.length
       ? { ...held, confirmed }
-      : confirmedOver({ ...held, confirmed }, policies, team, longer);
+      : confirmedOver({ ...held, confirmed }, seats, change, longer);
   };
 
-  const responseOf =
-    (current: Policies) =>
-    ({ tactics }: Combatant, fighter: number): AiPolicy => {
-      const own = current[fighter] ?? DEFAULT_AI_POLICY;
-      const team = teamOf[fighter] ?? 0;
+  const learned = (current: Policies, seats: readonly number[]): Policies => {
+    const tried = (held: Held, options: readonly Change[]): Held => {
+      const best = options.reduce<Tried | null>((leading, change) => {
+        const gain = gainOver(
+          valuesOf(held.policies, seats, change, SCREENING),
+          held.screened,
+        );
 
-      if (tactics.policy || tactics.fallback !== "ai") return own;
+        return gain > (leading?.gain ?? 0) ? { change, gain } : leading;
+      }, null);
 
-      const tried = (held: Held, options: readonly Change[]): Held => {
-        const best = options.reduce<Tried | null>((leading, change) => {
-          const policies = held.policies.map((policy, index) =>
-            index === fighter ? change(policy) : policy,
-          );
-
-          const gain = gainOver(
-            valuesOf(policies, team, SCREENING),
-            held.screened,
-          );
-
-          return gain > (leading?.gain ?? 0) ? { policies, gain } : leading;
-        }, null);
-
-        return best ? confirmedOver(held, best.policies, team) : held;
-      };
-
-      return (
-        changesOf(tactics.actives).reduce(tried, {
-          policies: current,
-          screened: valuesOf(current, team, SCREENING),
-          confirmed: [],
-        }).policies[fighter] ?? own
-      );
+      return best ? confirmedOver(held, seats, best.change) : held;
     };
 
+    return changesOf(combatants[seats[0] ?? 0]?.tactics.actives ?? []).reduce(
+      tried,
+      {
+        policies: current,
+        screened: valuesOf(current, seats, null, SCREENING),
+        confirmed: [],
+      },
+    ).policies;
+  };
+
+  const learners = combatants.flatMap(({ tactics }, fighter) =>
+    tactics.policy || tactics.fallback !== "ai" ? [] : [fighter],
+  );
+
+  const [first, second] = combatants;
+
+  const twins =
+    learners.length === 2 &&
+    combatants.length === 2 &&
+    first !== undefined &&
+    second !== undefined &&
+    isEqual({ ...first, name: "" }, { ...second, name: "" });
+
   return Array.from({ length: RESPONSE_ROUNDS }).reduce<Policies>(
-    (current) => combatants.map(responseOf(current)),
+    (current) =>
+      twins
+        ? learned(current, learners)
+        : current.map(
+            (policy, fighter) =>
+              (learners.includes(fighter)
+                ? learned(current, [fighter])[fighter]
+                : policy) ?? policy,
+          ),
     initial,
   );
 };
