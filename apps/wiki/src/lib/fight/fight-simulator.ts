@@ -28,6 +28,7 @@ import {
 } from "./fight-random";
 import { attackTime } from "./fight-attack-speed";
 import {
+  strikeWeight,
   matchingRule,
   situationalStep,
   type TacticView,
@@ -773,10 +774,9 @@ const hardestHit =
 
     return steps.reduce<{ step: TacticStep | null; damage: number }>(
       (best, step) => {
-        const damage = seeds.reduce(
-          (total, seed) => total + damageOf(turn, step, seed),
-          0,
-        );
+        const damage =
+          seeds.reduce((total, seed) => total + damageOf(turn, step, seed), 0) *
+          strikeWeight(turn.actor, step);
 
         return damage > best.damage ? { step, damage } : best;
       },

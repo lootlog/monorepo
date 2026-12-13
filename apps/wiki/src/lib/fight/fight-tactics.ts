@@ -10,6 +10,7 @@ import {
   TARGET_DEBUFFS,
   TEAM_BUFF_CASTER_SHARE,
   type ActiveSkill,
+  type AiPolicy,
   type Reach,
   type TacticRuleStep,
   type TacticStep,
@@ -135,7 +136,20 @@ export const matchingRule = (view: TacticView): TacticRuleStep | null =>
         )),
   ) ?? null;
 
-const LOW_HEALTH_PERCENT = 50;
+export const DEFAULT_AI_POLICY: AiPolicy = {
+  idle: new Set(),
+  weights: new Map(),
+  finishAt: new Map(),
+  healBelow: 50,
+};
+
+const policyOf = (actor: FighterState) =>
+  actor.combatant.tactics.policy ?? DEFAULT_AI_POLICY;
+
+export const strikeWeight = (actor: FighterState, step: TacticStep) =>
+  step === "attack" || step === "step"
+    ? 1
+    : (policyOf(actor).weights.get(step.id) ?? 1);
 
 const LOW_RESOURCE_SHARE = 0.3;
 
@@ -181,6 +195,8 @@ const lastingKeysOf = (skill: ActiveSkill, keys: ReadonlySet<string>) =>
 const keepsUp = (skill: ActiveSkill, keys: ReadonlySet<string>) =>
   lastingKeysOf(skill, keys).size > 0;
 
+export const healsItself = (skill: ActiveSkill) => hasAny(skill, HEAL_KEYS);
+
 export const isSituationalCast = (skill: ActiveSkill) =>
   hasAny(skill, HEAL_KEYS) ||
   hasAny(skill, CLEANSE_KEYS) ||
@@ -190,11 +206,15 @@ export const isSituationalCast = (skill: ActiveSkill) =>
   keepsUp(skill, DEBUFF_KEYS) ||
   keepsUp(skill, FROST_BOOST_KEYS);
 
+export const isStrikeSkill = (skill: ActiveSkill) =>
+  !isComboFinisher(skill) && (skill.attacks || !isSituationalCast(skill));
+
 export const fullComboOf = (skill: ActiveSkill) =>
   skill.effects.get("combo-max")?.value ?? null;
 
-const hasFullCombo = (actor: FighterState, skill: ActiveSkill) =>
-  actor.comboPoints >= (fullComboOf(skill) ?? Infinity);
+const hasComboToFinish = (actor: FighterState, skill: ActiveSkill) =>
+  actor.comboPoints >=
+  (policyOf(actor).finishAt.get(skill.id) ?? fullComboOf(skill) ?? Infinity);
 
 const buildsCombo = (skill: ActiveSkill) => skill.effects.has("combo-skill");
 
@@ -230,7 +250,7 @@ const occasionOf = (
   skill: ActiveSkill,
   { actor, enemy }: TacticView,
 ): number | null => {
-  if (hpPercent(actor) < LOW_HEALTH_PERCENT && hasAny(skill, HEAL_KEYS))
+  if (hpPercent(actor) < policyOf(actor).healBelow && hasAny(skill, HEAL_KEYS))
     return 0;
 
   if (hasDamageOverTime(actor) && hasAny(skill, CLEANSE_KEYS)) return 1;
@@ -269,13 +289,13 @@ const urgencyOf = (skill: ActiveSkill, view: TacticView): number | null => {
 
   if (finisher && actor.comboPoints === 0) return null;
 
-  const occasion = actor.combatant.tactics.idle?.has(skill.id)
+  const occasion = policyOf(actor).idle.has(skill.id)
     ? null
     : occasionOf(skill, view);
 
   if (occasion === 0) return 0;
 
-  if (finisher && !hasFullCombo(actor, skill)) return null;
+  if (finisher && !hasComboToFinish(actor, skill)) return null;
 
   return occasion ?? (finisher ? 5 : null);
 };
@@ -336,10 +356,7 @@ export const situationalStep = (
   if (urgent) return urgent;
 
   const strikes = candidates.filter(
-    (step) =>
-      step === "attack" ||
-      step === "step" ||
-      (step.attacks && !isComboFinisher(step)),
+    (step) => step === "attack" || step === "step" || isStrikeSkill(step),
   );
 
   const builders = strikes.filter(

@@ -92,11 +92,14 @@ export const withSettledAi = (fighters: Fighters): Fighters => {
     ...fighters,
     mine: {
       ...fighters.mine,
-      tactics: { ...fighters.mine.tactics, idle: mine?.tactics.idle },
+      tactics: { ...fighters.mine.tactics, policy: mine?.tactics.policy },
     },
     opponent: {
       ...fighters.opponent,
-      tactics: { ...fighters.opponent.tactics, idle: opponent?.tactics.idle },
+      tactics: {
+        ...fighters.opponent.tactics,
+        policy: opponent?.tactics.policy,
+      },
     },
   };
 };

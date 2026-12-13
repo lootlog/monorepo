@@ -380,6 +380,88 @@ describe("battle mastery", () => {
     ]);
   });
 
+  test("has the AI cast a damaging skill that is not an attack", () => {
+    const dart: ActiveSkill = {
+      ...skill(7, "grot", 0),
+      attacks: false,
+      effects: new Map([["dmg-target_absolute", { value: 50_000, turns: 1 }]]),
+    };
+
+    const duelist = { hp: 300_000, physical: { min: 1000, max: 1000 } };
+
+    const result = simulateFight(
+      {
+        teams: [
+          [
+            fighter({
+              ...duelist,
+              tactics: { rules: [], fallback: "ai", actives: [dart] },
+            }),
+          ],
+          [fighter(duelist)],
+        ],
+      },
+      3,
+    );
+
+    expect([...(result.fighters[0]?.skillUses.keys() ?? [])]).toEqual([
+      dart.name,
+    ]);
+  });
+
+  const winnerWith = (actives: ActiveSkill[], opponent: Partial<Combatant>) =>
+    simulateFight(
+      {
+        teams: [
+          [
+            fighter({
+              hp: 30_000,
+              physical: { min: 1000, max: 1000 },
+              tactics: { rules: [], fallback: "ai", actives },
+            }),
+          ],
+          [fighter(opponent)],
+        ],
+      },
+      3,
+    ).winner;
+
+  test("has the AI prefer the strike that wins the fight to the one that hits hardest", () => {
+    const daze: ActiveSkill = {
+      ...skill(8, "ogłuszenie", 0),
+      effects: new Map([["stun", { value: 100, turns: 1 }]]),
+    };
+
+    expect(
+      winnerWith([crush, daze], {
+        hp: 20_000,
+        physical: { min: 10_000, max: 10_000 },
+      }),
+    ).toBe(0);
+  });
+
+  test("has the AI finish a combo early when waiting for a full one loses the fight", () => {
+    const jab: ActiveSkill = {
+      ...skill(9, "dźgnięcie", 0),
+      effects: new Map([["combo-skill", { value: 1, turns: 1 }]]),
+    };
+
+    const finisher: ActiveSkill = {
+      ...skill(10, "dobicie", 0),
+      effects: new Map([
+        ["adddmg_physical-perw", { value: 900, turns: 1 }],
+        ["combo-max", { value: 5, turns: 1 }],
+      ]),
+    };
+
+    expect(
+      winnerWith([jab, finisher], {
+        hp: 40_000,
+        physical: { min: 3000, max: 3000 },
+      }),
+    ).toBe(0);
+  });
+
   test("keeps the AI from restoring energy that buys it no skill", () => {
     const costly = { ...crush, cost: 40 };
 

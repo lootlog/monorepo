@@ -2,6 +2,7 @@ import {
   type EquipmentSet,
   encodeEquipmentSet,
 } from "@lootlog/domain/equipment-set";
+import type { AiPolicy } from "@/lib/fight/fight-skills";
 import {
   type FightScore,
   type Fighters,
@@ -35,9 +36,9 @@ const improves = (proposed: FightScore, current: FightScore) => {
   );
 };
 
-type IdleCasts = {
-  readonly mine: ReadonlySet<number> | undefined;
-  readonly opponent: ReadonlySet<number> | undefined;
+type Policies = {
+  readonly mine: AiPolicy | undefined;
+  readonly opponent: AiPolicy | undefined;
 };
 
 const BOOST_STEP = 1.2;
@@ -45,7 +46,7 @@ const BOOST_STEP = 1.2;
 const MAX_BOOST = BOOST_STEP ** 12;
 
 export const sparringOf = (plainFightersOf: FightersOf) => {
-  let idle: IdleCasts | null = null;
+  let policies: Policies | null = null;
   let boost = 1;
 
   const toughFightersOf = (set: EquipmentSet): Fighters | null => {
@@ -57,18 +58,18 @@ export const sparringOf = (plainFightersOf: FightersOf) => {
   const fightersOf = (set: EquipmentSet): Fighters | null => {
     const fighters = toughFightersOf(set);
 
-    return fighters && idle
+    return fighters && policies
       ? {
           ...fighters,
           mine: {
             ...fighters.mine,
-            tactics: { ...fighters.mine.tactics, idle: idle.mine },
+            tactics: { ...fighters.mine.tactics, policy: policies.mine },
           },
           opponent: {
             ...fighters.opponent,
             tactics: {
               ...fighters.opponent.tactics,
-              idle: idle.opponent,
+              policy: policies.opponent,
             },
           },
         }
@@ -82,7 +83,10 @@ export const sparringOf = (plainFightersOf: FightersOf) => {
 
     const { mine, opponent } = withSettledAi(fighters);
 
-    idle = { mine: mine.tactics.idle, opponent: opponent.tactics.idle };
+    policies = {
+      mine: mine.tactics.policy,
+      opponent: opponent.tactics.policy,
+    };
   };
 
   const toughen = () => {
