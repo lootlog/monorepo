@@ -310,7 +310,10 @@ const messages = {
     outcomes: {
       winRate: "Wygrane walki",
       margin: "Przewaga punktów życia na koniec walki",
+      sparring: "Wygrane walki ze wzmocnionym przeciwnikiem",
     },
+    sparringNote:
+      "Ten przeciwnik jest za słaby, żeby odróżnić dobre buildy, więc porównywałem je też w walkach z jego wersją o {{boost}} razy większym życiu i obrażeniach.",
     liveCounts: "{{variants}} wariantów, {{simulations}} walk",
     tacticRules: "Reguły inteligentnego Mistrzostwa walk",
     facts: {

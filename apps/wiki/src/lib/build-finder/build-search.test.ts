@@ -205,6 +205,22 @@ describe("build search", () => {
     );
   });
 
+  it("tells builds apart on a strengthened opponent once the worn one nearly always wins", async () => {
+    const proposal = await search(
+      warrior({ weapon: STEADY_SWORD.id }),
+      [["weapon", [STEADY_SWORD, SHARP_SWORD]]],
+      EQUIPMENT_ONLY,
+      { against: warrior({ weapon: SWORD.id }) },
+    );
+
+    expect(proposal?.current.winRate).toBeGreaterThan(0.9);
+    expect(proposal?.set.items.weapon).toBe(SHARP_SWORD.id);
+    expect(proposal?.sparring?.boost).toBeGreaterThan(1);
+    expect(proposal?.sparring?.proposed.winRate).toBeGreaterThan(
+      proposal?.sparring?.current.winRate ?? 1,
+    );
+  });
+
   it("picks the +5 bonus of an item it upgrades to the maximum", async () => {
     const proposal = await search(
       warrior({ weapon: SWORD.id }),

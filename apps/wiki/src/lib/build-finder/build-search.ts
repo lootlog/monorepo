@@ -21,7 +21,7 @@ import {
 } from "@lootlog/domain/item-upgrade";
 import { type SetItems, wornItemsOf } from "@/hooks/use-worn-items";
 import { optimizeMastery } from "@/lib/fight/fight-optimizer";
-import { sparringOf } from "./build-sparring";
+import { type BuildVerdict, sparringOf } from "./build-sparring";
 import {
   type FightScore,
   type Fighters,
@@ -73,11 +73,8 @@ export type BuildSearchInput = {
   readonly tree: readonly SkillDefinition[];
 };
 
-export type BuildProposal = {
+export type BuildProposal = BuildVerdict & {
   readonly set: EquipmentSet;
-  readonly proposed: FightScore;
-  readonly current: FightScore;
-  readonly improves: boolean;
   readonly runs: number;
   readonly facts: BuildSearchFacts;
 };
@@ -109,21 +106,11 @@ export const DEFAULT_BUILD_RUNS = 200;
 
 const CONFIRM_RUNS = 2000;
 
-const MEANINGFUL_GAIN = 0.01;
-
-const MEANINGFUL_MARGIN_GAIN = 0.02;
-
-const improves = (proposed: FightScore, current: FightScore) => {
-  const gain = proposed.winRate - current.winRate;
-
-  return (
-    gain >= MEANINGFUL_GAIN ||
-    (gain > -MEANINGFUL_GAIN &&
-      proposed.margin - current.margin >= MEANINGFUL_MARGIN_GAIN)
-  );
-};
-
 const SEARCH_ROUNDS = 2;
+
+const SATURATED_WIN_RATE = 0.8;
+
+const EXTRA_ROUNDS = 1;
 
 const SKILL_ROUNDS = 4;
 
@@ -190,7 +177,7 @@ export const findBuild = async (
   const { fightersOf } = sparring;
 
   const stages = [
-    ...Array.from({ length: SEARCH_ROUNDS }, () => [
+    ...Array.from({ length: SEARCH_ROUNDS + EXTRA_ROUNDS }, () => [
       ...(options.equipment ? (["equipment"] as const) : []),
       ...(options.skills ? (["skills"] as const) : []),
     ]).flat(),
@@ -237,8 +224,13 @@ export const findBuild = async (
     stage += 1;
   };
 
-  const simulate = async (set: EquipmentSet, runs: number, runSeed: number) => {
-    const fighters = fightersOf(set);
+  const simulate = async (
+    set: EquipmentSet,
+    runs: number,
+    runSeed: number,
+    against: (set: EquipmentSet) => Fighters | null = fightersOf,
+  ) => {
+    const fighters = against(set);
 
     const score = fighters
       ? await options.score(fighters, runs, runSeed)
@@ -690,7 +682,11 @@ export const findBuild = async (
     sparring.settle(set);
     scores.clear();
 
-    return { set, score: await scoreOf(set, "itemBuilds") };
+    const score = await scoreOf(set, "itemBuilds");
+
+    return score.winRate > SATURATED_WIN_RATE && sparring.toughen()
+      ? settled(set)
+      : { set, score };
   };
 
   const search = async () => {
@@ -709,8 +705,11 @@ export const findBuild = async (
 
     let best = await settled(start);
 
-    for (let round = 0; round < SEARCH_ROUNDS; round += 1) {
+    let rounds = SEARCH_ROUNDS;
+
+    for (let round = 0; round < rounds; round += 1) {
       const before = best.set;
+      const boost = sparring.boost();
 
       if (options.equipment) best = await searchEquipment(best);
 
@@ -719,6 +718,8 @@ export const findBuild = async (
       if (best.set === before) break;
 
       best = await settled(best.set);
+
+      if (round === 0 && sparring.boost() > boost) rounds += EXTRA_ROUNDS;
     }
 
     const tuned = options.mastery ? await tuneMastery(best.set) : best.set;
@@ -737,16 +738,9 @@ export const findBuild = async (
 
     report("confirm", 0);
 
-    sparring.release();
-
-    const confirmSeed = seed + 1;
-
-    const isUnchanged = encodeEquipmentSet(found) === encodeEquipmentSet(worn);
-
-    const [current, proposed] = await Promise.all([
-      simulate(worn, CONFIRM_RUNS, confirmSeed),
-      isUnchanged ? null : simulate(found, CONFIRM_RUNS, confirmSeed),
-    ]);
+    const verdict = await sparring.confirm(worn, found, (set, against) =>
+      simulate(set, CONFIRM_RUNS, seed + 1, against),
+    );
 
     report("confirm", 1);
 
@@ -758,10 +752,8 @@ export const findBuild = async (
         items: { ...found.items, ...pick(input.set.items, kept) },
         upgrades: { ...found.upgrades, ...pick(input.set.upgrades, kept) },
       },
-      proposed: proposed ?? current,
-      current,
-      improves:
-        facts.unwearableItems > 0 || improves(proposed ?? current, current),
+      ...verdict,
+      improves: facts.unwearableItems > 0 || verdict.improves,
       runs: CONFIRM_RUNS,
       facts,
     };

@@ -4,6 +4,7 @@ import type { Battle, RawBattle } from "@lootlog/battle-ui/lib/battle-types";
 import { SIMULATED_CHARACTER_ID, fightBattleLog } from "./fight-battle-log";
 import { healthLead, settleAi, simulateFight } from "./fight-ai";
 import { createFightStates } from "./fight-simulator";
+import type { Combatant, DamageRange } from "./fight-state";
 import type { FightResult } from "./fight-events";
 import { snapshotFighter } from "./fight-snapshot";
 import {
@@ -36,12 +37,50 @@ export type Fighters = {
   opponent: FighterProfile;
   names: { mine: string; opponent: string };
   levelAdvantage: boolean;
+  opponentBoost?: number;
 };
 
-const setupOf = ({ mine, opponent, names, levelAdvantage }: Fighters) => ({
+const scaled = ({ min, max }: DamageRange, factor: number): DamageRange => ({
+  min: min * factor,
+  max: max * factor,
+});
+
+const strengthened = (combatant: Combatant, factor: number): Combatant =>
+  factor === 1
+    ? combatant
+    : {
+        ...combatant,
+        hp: Math.round(combatant.hp * factor),
+        physical: scaled(combatant.physical, factor),
+        offhand: scaled(combatant.offhand, factor),
+        fire: scaled(combatant.fire, factor),
+        frost: scaled(combatant.frost, factor),
+        light: scaled(combatant.light, factor),
+        poison: {
+          ...combatant.poison,
+          damage: combatant.poison.damage * factor,
+        },
+        wound: { ...combatant.wound, damage: combatant.wound.damage * factor },
+        offhandPoison: {
+          ...combatant.offhandPoison,
+          damage: combatant.offhandPoison.damage * factor,
+        },
+        offhandWound: {
+          ...combatant.offhandWound,
+          damage: combatant.offhandWound.damage * factor,
+        },
+      };
+
+const setupOf = ({
+  mine,
+  opponent,
+  names,
+  levelAdvantage,
+  opponentBoost = 1,
+}: Fighters) => ({
   teams: [
     [toCombatant(mine, names.mine)],
-    [toCombatant(opponent, names.opponent)],
+    [strengthened(toCombatant(opponent, names.opponent), opponentBoost)],
   ],
   levelAdvantage,
 });

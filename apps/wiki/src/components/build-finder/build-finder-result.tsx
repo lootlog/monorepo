@@ -119,7 +119,31 @@ export function BuildFinderResult({
               isBetter={after > before}
             />
           ))}
+          {proposal.sparring ? (
+            <BuildOutcomeRow
+              label={t("buildFinder.outcomes.sparring")}
+              before={formatShare(proposal.sparring.current.winRate)}
+              after={
+                proposal.improves
+                  ? formatShare(proposal.sparring.proposed.winRate)
+                  : null
+              }
+              isBetter={
+                proposal.sparring.proposed.winRate >
+                proposal.sparring.current.winRate
+              }
+            />
+          ) : null}
         </dl>
+        {proposal.sparring ? (
+          <p className="text-xs text-pretty text-muted-foreground">
+            {t("buildFinder.sparringNote", {
+              boost: proposal.sparring.boost.toLocaleString("pl-PL", {
+                maximumFractionDigits: 1,
+              }),
+            })}
+          </p>
+        ) : null}
         {proposal.improves ? (
           <>
             {itemChanges.length > 0 ? (

@@ -1,18 +1,61 @@
-import type { EquipmentSet } from "@lootlog/domain/equipment-set";
-import { type Fighters, withSettledAi } from "@/lib/fight/fight-run";
+import {
+  type EquipmentSet,
+  encodeEquipmentSet,
+} from "@lootlog/domain/equipment-set";
+import {
+  type FightScore,
+  type Fighters,
+  withSettledAi,
+} from "@/lib/fight/fight-run";
+
+export type BuildVerdict = {
+  readonly current: FightScore;
+  readonly proposed: FightScore;
+  readonly sparring: {
+    readonly boost: number;
+    readonly current: FightScore;
+    readonly proposed: FightScore;
+  } | null;
+  readonly improves: boolean;
+};
+
+type FightersOf = (set: EquipmentSet) => Fighters | null;
+
+const MEANINGFUL_GAIN = 0.01;
+
+const MEANINGFUL_MARGIN_GAIN = 0.02;
+
+const improves = (proposed: FightScore, current: FightScore) => {
+  const gain = proposed.winRate - current.winRate;
+
+  return (
+    gain >= MEANINGFUL_GAIN ||
+    (gain > -MEANINGFUL_GAIN &&
+      proposed.margin - current.margin >= MEANINGFUL_MARGIN_GAIN)
+  );
+};
 
 type IdleCasts = {
   readonly mine: ReadonlySet<number> | undefined;
   readonly opponent: ReadonlySet<number> | undefined;
 };
 
-export const sparringOf = (
-  unsettledFightersOf: (set: EquipmentSet) => Fighters | null,
-) => {
+const BOOST_STEP = 1.2;
+
+const MAX_BOOST = BOOST_STEP ** 12;
+
+export const sparringOf = (plainFightersOf: FightersOf) => {
   let idle: IdleCasts | null = null;
+  let boost = 1;
+
+  const toughFightersOf = (set: EquipmentSet): Fighters | null => {
+    const fighters = plainFightersOf(set);
+
+    return fighters && { ...fighters, opponentBoost: boost };
+  };
 
   const fightersOf = (set: EquipmentSet): Fighters | null => {
-    const fighters = unsettledFightersOf(set);
+    const fighters = toughFightersOf(set);
 
     return fighters && idle
       ? {
@@ -23,14 +66,17 @@ export const sparringOf = (
           },
           opponent: {
             ...fighters.opponent,
-            tactics: { ...fighters.opponent.tactics, idle: idle.opponent },
+            tactics: {
+              ...fighters.opponent.tactics,
+              idle: idle.opponent,
+            },
           },
         }
       : fighters;
   };
 
   const settle = (set: EquipmentSet) => {
-    const fighters = unsettledFightersOf(set);
+    const fighters = toughFightersOf(set);
 
     if (!fighters) return;
 
@@ -39,9 +85,41 @@ export const sparringOf = (
     idle = { mine: mine.tactics.idle, opponent: opponent.tactics.idle };
   };
 
-  const release = () => {
-    idle = null;
+  const toughen = () => {
+    if (boost >= MAX_BOOST) return false;
+
+    boost *= BOOST_STEP;
+
+    return true;
   };
 
-  return { fightersOf, settle, release };
+  const confirm = async (
+    worn: EquipmentSet,
+    found: EquipmentSet,
+    score: (set: EquipmentSet, against: FightersOf) => Promise<FightScore>,
+  ): Promise<BuildVerdict> => {
+    const isUnchanged = encodeEquipmentSet(found) === encodeEquipmentSet(worn);
+
+    const confirmed = async (against: FightersOf) => {
+      const [current, proposed] = await Promise.all([
+        score(worn, against),
+        isUnchanged ? null : score(found, against),
+      ]);
+
+      return { current, proposed: proposed ?? current };
+    };
+
+    const plain = await confirmed(plainFightersOf);
+    const tough = boost > 1 ? await confirmed(toughFightersOf) : null;
+
+    return {
+      ...plain,
+      sparring: tough && { boost, ...tough },
+      improves:
+        improves(plain.proposed, plain.current) ||
+        (tough !== null && improves(tough.proposed, tough.current)),
+    };
+  };
+
+  return { fightersOf, settle, toughen, boost: () => boost, confirm };
 };
