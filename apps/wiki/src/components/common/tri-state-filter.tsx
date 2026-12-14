@@ -10,6 +10,8 @@ type TriStateFilterProps<Hidden extends string, Only extends string> = {
   note?: string;
 };
 
+const ANY = "any";
+
 export const FILTER_ROW_CLASS =
   "grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5";
 
@@ -24,12 +26,12 @@ export function TriStateFilter<Hidden extends string, Only extends string>({
   const isLocked = note !== undefined;
 
   const selected = isLocked
-    ? ""
+    ? ANY
     : value === hidden
       ? hidden
       : value === only
         ? only
-        : "";
+        : ANY;
 
   return (
     <div className={FILTER_ROW_CLASS}>
@@ -38,9 +40,9 @@ export function TriStateFilter<Hidden extends string, Only extends string>({
         size="sm"
         label={label}
         value={selected}
-        onValueChange={onChange}
+        onValueChange={(next) => onChange(next === ANY ? "" : next)}
         options={[
-          { value: "", label: t("filters.triState.any") },
+          { value: ANY, label: t("filters.triState.any") },
           {
             value: hidden,
             label: t("filters.triState.hide"),
