@@ -1,5 +1,6 @@
 import { FILTER_PILL_CLASS } from "@lootlog/ui/lib/filter-pill";
 import { toggleVariants } from "@lootlog/ui/lib/toggle-variants";
+import { EquipmentGrid } from "@/components/equipment/equipment-grid";
 import { EquipmentSlotIcon } from "@/components/equipment/equipment-slot-icon";
 import { useId } from "react";
 import {
@@ -160,12 +161,14 @@ export function ItemsFilterPanel({
           onClear={() => onChange({ slot: "" })}
           defaultOpen
         >
-          <div className="grid grid-cols-5 gap-1.5">
-            {EQUIPMENT_SLOTS.map((slot) => {
+          <EquipmentGrid
+            size="sm"
+            className="mx-auto"
+            renderSlot={(slot) => {
               const isSelected = search.slot === slot.id;
 
               return (
-                <Hint key={slot.id} label={t(`slots.${slot.id}`)}>
+                <Hint label={t(`slots.${slot.id}`)}>
                   <button
                     type="button"
                     aria-pressed={isSelected}
@@ -174,15 +177,15 @@ export function ItemsFilterPanel({
                     className={cn(
                       toggleVariants({ variant: "outline" }),
                       FILTER_PILL_CLASS,
-                      "w-full p-0 aria-pressed:text-primary",
+                      "size-full p-0 aria-pressed:text-primary",
                     )}
                   >
-                    <EquipmentSlotIcon slot={slot.id} className="size-4.5" />
+                    <EquipmentSlotIcon slot={slot.id} className="size-5" />
                   </button>
                 </Hint>
               );
-            })}
-          </div>
+            }}
+          />
         </FilterSection>
       )}
 
