@@ -26,6 +26,7 @@ export type ItemsSearch = {
   maxLevel: number | undefined;
   stats: string;
   events: string;
+  retired: string;
   world: string;
   bonuses: string;
   bosses: string;
@@ -152,6 +153,7 @@ export function validateItemsSearch(search: {
   maxLevel?: unknown;
   stats?: unknown;
   events?: unknown;
+  retired?: unknown;
   world?: unknown;
   bonuses?: unknown;
   bosses?: unknown;
@@ -175,6 +177,7 @@ export function validateItemsSearch(search: {
     maxLevel: readLevel(String(search.maxLevel ?? "")),
     stats: readKnownList(String(search.stats ?? ""), STAT_OPTIONS),
     events: isEventOption(search.events) ? search.events : "",
+    retired: isEventOption(search.retired) ? search.retired : "",
     world:
       typeof search.world === "string" && findMargonemWorld(search.world)
         ? search.world
@@ -209,11 +212,9 @@ export const toCatalogParams = (
     rarities: splitList(search.rarities),
     minLevel: search.minLevel,
     maxLevel: search.maxLevel,
-    statKeys: [
-      ...splitList(search.stats),
-      ...(search.events === "only" ? (["etiquette"] as const) : []),
-    ],
-    excludedStatKeys: search.events === "exclude" ? ["etiquette"] : [],
+    statKeys: splitList(search.stats),
+    eventItems: isEventOption(search.events) ? search.events : undefined,
+    retiredItems: isEventOption(search.retired) ? search.retired : undefined,
     availableSince: findMargonemWorld(search.world)?.openedOn,
     legendaryBonuses: splitList(search.bonuses),
     dropSourceTypes: splitList(search.bosses),

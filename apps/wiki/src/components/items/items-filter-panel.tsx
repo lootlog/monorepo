@@ -312,6 +312,26 @@ export function ItemsFilterPanel({
       </FilterSection>
 
       <FilterSection
+        title={t("filters.retired")}
+        count={search.retired ? 1 : 0}
+        onClear={() => onChange({ retired: "" })}
+      >
+        <div className={TILE_GRID}>
+          {EVENT_OPTIONS.map((value) => (
+            <FilterTile
+              key={value}
+              label={t(`filters.retiredOptions.${value}`)}
+              pressed={search.retired === value}
+              onPressedChange={(pressed) =>
+                onChange({ retired: pressed ? value : "" })
+              }
+              centered
+            />
+          ))}
+        </div>
+      </FilterSection>
+
+      <FilterSection
         title={t("filters.bonuses")}
         count={bonuses.count}
         onClear={bonuses.clear}

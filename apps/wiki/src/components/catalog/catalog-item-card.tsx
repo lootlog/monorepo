@@ -21,6 +21,7 @@ import { ItemGrip } from "./item-grip";
 import { ItemLegendaryBonus } from "./item-legendary-bonus";
 import { ItemNameLink } from "./item-name-link";
 import { ItemProfessions } from "./item-professions";
+import { ItemRetired } from "./item-retired";
 import { ItemSource } from "./item-source";
 import { monsterIdentity } from "@/lib/group-items-by-monster";
 
@@ -63,7 +64,8 @@ export function CatalogItemCard({
           <ItemProfessions stat={shown.stat} />
           <ItemGrip type={item.type} />
           <ItemDamageTypes stat={shown.stat} />
-          <ItemEvent stat={shown.stat} />
+          <ItemEvent stat={shown.stat} isEvent={item.event} />
+          <ItemRetired isRetired={item.retired} />
           <ItemLegendaryBonus stat={shown.stat} />
         </div>
         {showSource ? <ItemSource item={item} /> : null}

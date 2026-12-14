@@ -5,6 +5,7 @@ import {
   type EquipmentSet,
 } from "@lootlog/domain/equipment-set";
 import { wornItemsOf } from "@/hooks/use-worn-items";
+import type { SkillDefinition } from "@/lib/skills/skill-tree";
 import { reviewBuild } from "./build-review";
 
 const item = (id: number, type: string): CatalogItemDtoOutput => ({
@@ -18,6 +19,8 @@ const item = (id: number, type: string): CatalogItemDtoOutput => ({
   droppedBy: [],
   revisions: [],
   elasticLevel: false,
+  event: false,
+  retired: false,
 });
 
 const SWORD = item(1, "ONE_HAND_WEAPON");
@@ -38,6 +41,21 @@ const warrior = (items: EquipmentSet["items"]): EquipmentSet => ({
   level: 60,
   items,
 });
+
+const TOUGHNESS: SkillDefinition = {
+  id: 1,
+  name: "toughness",
+  description: "",
+  level: 25,
+  maxRank: 10,
+  active: false,
+  row: 0,
+  column: 0,
+  element: "support",
+  icon: [0, 0],
+  weapons: [],
+  ranks: Array.from({ length: 10 }, (_, rank) => `hp=${rank + 1}*lvl`),
+};
 
 const FIGHTS = 40;
 
@@ -74,5 +92,20 @@ describe("final review of a found build", () => {
       armor: BETTER_ARMOR.id,
     });
     expect(reviewed.dropped).toBe(1);
+  });
+
+  it("keeps the found skills when the starting layout left points unspent", async () => {
+    const worn = warrior({ weapon: SWORD.id });
+    const found = { ...worn, skills: { [TOUGHNESS.id]: 10 } };
+
+    const reviewed = await reviewBuild(worn, found, {
+      tree: [TOUGHNESS],
+      wornOf: (set) => wornItemsOf({ set, itemsById, symbols: undefined }),
+      locked: new Set(),
+      score: () => Promise.resolve(winning(FIGHTS)),
+      onStep: () => {},
+    });
+
+    expect(reviewed.set.skills).toEqual(found.skills);
   });
 });

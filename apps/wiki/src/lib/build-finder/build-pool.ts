@@ -1,4 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
+import { orderBy } from "es-toolkit";
 import {
   type CatalogControllerGetItemsParams,
   type CatalogItemDtoOutput,
@@ -7,6 +8,11 @@ import {
 import { itemForCharacter } from "@lootlog/domain/elastic-level";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
+import {
+  DisplayItemRarity,
+  itemRarityRank,
+  resolveItemRarity,
+} from "@lootlog/domain/item-rarity";
 import { parseItemStatEntries } from "@lootlog/domain/item-stat";
 import { reforgeItem } from "@lootlog/domain/item-upgrade";
 import { toCatalogParams } from "@/lib/items-search";
@@ -28,31 +34,72 @@ export type BuildSlotId = (typeof BUILD_SLOTS)[number];
 
 export type BuildItemFilters = {
   readonly withoutEvents: boolean;
+  readonly withoutRetired: boolean;
   readonly excludedSources: readonly string[];
   readonly rarities: readonly string[];
 };
 
 const CATALOG_PAGE = 96;
 
-const POOL_SIZE = 24;
+const UNRANKED_POOL_SIZE = 24;
+
+const RARITY_SHARES = [
+  [DisplayItemRarity.LEGENDARY, 12],
+  [DisplayItemRarity.HEROIC, 14],
+  [DisplayItemRarity.UPGRADED, 4],
+  [DisplayItemRarity.UNIQUE, 8],
+] as const;
+
+const POOL_LEVEL_FLOOR = 0.75;
 
 const LEVELLESS_SLOTS: ReadonlySet<BuildSlotId> = new Set(["blessing"]);
+
+type PoolTier = {
+  readonly rarities: readonly string[];
+  readonly minLevel: number | undefined;
+};
+
+const ANY_RARITY: PoolTier = { rarities: [], minLevel: undefined };
+
+const poolTiers = (
+  level: number | null,
+  slotId: BuildSlotId,
+  filters: BuildItemFilters,
+): PoolTier[] =>
+  LEVELLESS_SLOTS.has(slotId)
+    ? [ANY_RARITY]
+    : RARITY_SHARES.flatMap(([rarity]) =>
+        filters.rarities.length === 0 || filters.rarities.includes(rarity)
+          ? [
+              {
+                rarities: [rarity],
+                minLevel:
+                  level === null
+                    ? undefined
+                    : Math.floor(level * POOL_LEVEL_FLOOR),
+              },
+            ]
+          : [],
+      );
 
 const buildPoolParams = (
   character: Pick<EquipmentSet, "profession" | "level">,
   slotId: BuildSlotId,
   filters: BuildItemFilters,
+  tier: PoolTier,
 ): CatalogControllerGetItemsParams => ({
   ...toCatalogParams({
     ...EMPTY_ITEMS_SEARCH,
     scope: "equipment",
     slot: slotId,
     professions: character.profession ?? "",
+    minLevel: tier.minLevel,
     maxLevel: LEVELLESS_SLOTS.has(slotId)
       ? undefined
       : (character.level ?? undefined),
-    rarities: LEVELLESS_SLOTS.has(slotId) ? "" : filters.rarities.join(","),
+    rarities: tier.rarities.join(","),
     events: filters.withoutEvents ? "exclude" : "",
+    retired: filters.withoutRetired ? "exclude" : "",
     sort: "lvl:desc",
   }),
   limit: CATALOG_PAGE,
@@ -126,27 +173,90 @@ export const withoutDominated = (
   );
 };
 
+const RARITY_SHARE: ReadonlyMap<string, number> = new Map(RARITY_SHARES);
+
+const sharedByRarity = (items: readonly CatalogItemDtoOutput[]) => {
+  const taken = new Map<string, number>();
+
+  return items.filter((item) => {
+    const rarity = resolveItemRarity(item.rarity);
+    const rank = taken.get(rarity) ?? 0;
+
+    taken.set(rarity, rank + 1);
+
+    return rank < (RARITY_SHARE.get(rarity) ?? 0);
+  });
+};
+
 const buildPool = (
   hits: readonly CatalogItemDtoOutput[],
   { excludedSources }: BuildItemFilters,
   slotId: BuildSlotId,
   level: number | null,
-) =>
-  withoutDominated(
-    hits.filter(
-      (item) =>
-        !item.droppedBy.some(
-          (source) =>
-            source.type !== null && excludedSources.includes(source.type),
-        ),
+) => {
+  const allowed = withoutDominated(
+    orderBy(
+      hits.filter(
+        (item) =>
+          !item.droppedBy.some(
+            (source) =>
+              source.type !== null && excludedSources.includes(source.type),
+          ),
+      ),
+      [(item) => item.lvl, (item) => itemRarityRank(item.rarity)],
+      ["desc", "asc"],
     ),
     level,
-  ).slice(0, LEVELLESS_SLOTS.has(slotId) ? CATALOG_PAGE : POOL_SIZE);
+  );
+
+  if (LEVELLESS_SLOTS.has(slotId)) return allowed.slice(0, CATALOG_PAGE);
+
+  const shared = sharedByRarity(allowed);
+
+  return shared.length > 0 ? shared : allowed.slice(0, UNRANKED_POOL_SIZE);
+};
 
 export type BuildPool = ReadonlyMap<
   BuildSlotId,
   readonly CatalogItemDtoOutput[]
 >;
+
+const loadTier = async (
+  queryClient: QueryClient,
+  character: Pick<EquipmentSet, "profession" | "level">,
+  slotId: BuildSlotId,
+  filters: BuildItemFilters,
+  tier: PoolTier,
+) => {
+  const { hits } = await queryClient.fetchQuery(
+    getCatalogControllerGetItemsQueryOptions(
+      buildPoolParams(character, slotId, filters, tier),
+    ),
+  );
+
+  return hits;
+};
+
+const loadSlotHits = async (
+  queryClient: QueryClient,
+  character: Pick<EquipmentSet, "profession" | "level">,
+  slotId: BuildSlotId,
+  filters: BuildItemFilters,
+) => {
+  const tiers = poolTiers(character.level, slotId, filters);
+
+  const ranked = (
+    await Promise.all(
+      tiers.map((tier) =>
+        loadTier(queryClient, character, slotId, filters, tier),
+      ),
+    )
+  ).flat();
+
+  return ranked.length > 0 || filters.rarities.length > 0
+    ? ranked
+    : loadTier(queryClient, character, slotId, filters, ANY_RARITY);
+};
 
 export const loadBuildPool = async (
   queryClient: QueryClient,
@@ -156,17 +266,17 @@ export const loadBuildPool = async (
 ): Promise<BuildPool> =>
   new Map(
     await Promise.all(
-      slots.map(async (slotId) => {
-        const { hits } = await queryClient.fetchQuery(
-          getCatalogControllerGetItemsQueryOptions(
-            buildPoolParams(character, slotId, filters),
-          ),
-        );
-
-        return [
-          slotId,
-          buildPool(hits, filters, slotId, character.level),
-        ] as const;
-      }),
+      slots.map(
+        async (slotId) =>
+          [
+            slotId,
+            buildPool(
+              await loadSlotHits(queryClient, character, slotId, filters),
+              filters,
+              slotId,
+              character.level,
+            ),
+          ] as const,
+      ),
     ),
   );

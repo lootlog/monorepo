@@ -252,7 +252,7 @@ type Turn = {
   hpOf: () => number[];
 };
 
-const nextActor = (states: readonly FighterState[]) => {
+const nextActor = (states: readonly FighterState[], starter: number) => {
   let actor: FighterState | null = null;
   let actorPredicted = Infinity;
 
@@ -261,7 +261,12 @@ const nextActor = (states: readonly FighterState[]) => {
 
     const predicted = state.clock + nextTurnTime(state);
 
-    if (predicted < actorPredicted) {
+    const winsTie =
+      predicted === actorPredicted &&
+      state.team === starter &&
+      actor?.team !== starter;
+
+    if (predicted < actorPredicted || winsTie) {
       actor = state;
       actorPredicted = predicted;
     }
@@ -718,11 +723,11 @@ const playTurn = (play: Play, actor: FighterState) => {
   return true;
 };
 
-const playMoves = (play: Play, limit: number) => {
+const playMoves = (play: Play, limit: number, starter: number) => {
   let moves = 0;
 
   while (moves < limit && livingTeams(play.states).size > 1) {
-    const actor = nextActor(play.states);
+    const actor = nextActor(play.states, starter);
 
     if (actor === null) break;
 
@@ -804,14 +809,22 @@ export const fightOnce = (
       return (event: FightEvent) => record(event, states, number);
     });
 
+  const luck = fightLuck(seed);
+
+  const starter =
+    setup.starter === "random"
+      ? Math.floor(luck.once("starter", 0) * setup.teams.length)
+      : (setup.starter ?? 0);
+
   const moves = playMoves(
     playOf(states, {
       targeting: setup.targeting ?? "lowestLevel",
-      luck: fightLuck(seed),
+      luck,
       openTurn,
       inspect,
     }),
     MOVES_PER_PLAYER * states.length,
+    starter,
   );
 
   const alive = livingTeams(states);

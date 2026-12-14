@@ -352,6 +352,24 @@ describe("battle mastery", () => {
     ).toEqual(["miażdżenie", "miażdżenie", "miażdżenie"]);
   });
 
+  test("gives the first turn of an even fight to the side that started it", () => {
+    const firstActor = (starter: number) => {
+      const actors: number[] = [];
+
+      simulateFight(
+        { teams: [[fighter({})], [fighter({})]], starter },
+        3,
+        (event) => {
+          if (event.kind === "strike") actors.push(event.actor);
+        },
+      );
+
+      return actors[0];
+    };
+
+    expect([firstActor(0), firstActor(1)]).toEqual([0, 1]);
+  });
+
   test("keeps the AI from casting a skill that does not help it win", () => {
     const taunt: ActiveSkill = {
       ...skill(5, "okrzyk", 0),

@@ -2,6 +2,7 @@ import { isEqual } from "es-toolkit";
 import type { FightRecorder, FightResult, FightSetup } from "./fight-events";
 import { fightSeed } from "./fight-random";
 import { fightOnce } from "./fight-simulator";
+import { withAllyHealth } from "./fight-state";
 import type { ActiveSkill, AiPolicy } from "./fight-skills";
 import {
   DEFAULT_AI_POLICY,
@@ -149,6 +150,11 @@ const verdictOn = (
   return gain > CONFIDENCE * error ? "kept" : "unclear";
 };
 
+export const startingHealth = ({ teams }: FightSetup) =>
+  withAllyHealth(teams)
+    .flat()
+    .map(({ hp }) => hp);
+
 export const healthLead = (
   { fighters }: FightResult,
   team: number,
@@ -173,7 +179,7 @@ const trialValue = (
 const settledPolicies = (setup: FightSetup): Policies => {
   const combatants = setup.teams.flat();
   const teamOf = setup.teams.flatMap((team, index) => team.map(() => index));
-  const startingHp = combatants.map(({ hp }) => hp);
+  const startingHp = startingHealth(setup);
 
   const initial = combatants.map(
     ({ tactics }) => tactics.policy ?? DEFAULT_AI_POLICY,

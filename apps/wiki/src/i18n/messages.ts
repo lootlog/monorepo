@@ -277,8 +277,32 @@ const messages = {
     description:
       "Dobiera ekwipunek, umiejętności oraz kolejkę i reguły Mistrzostwa walk pod konkretnego przeciwnika. Każdy wariant rozgrywa serię symulowanych walk, a zostaje ten z najwyższym odsetkiem wygranych.",
     optionsTitle: "Ustawienia szukania",
-    optionsDescription:
-      "Szukanie startuje z twojego zestawu i zmienia tylko to, co zaznaczysz.",
+    optionsDescription: {
+      mine: "Szukanie startuje z twojego zestawu i zmienia tylko to, co zaznaczysz.",
+      opponent:
+        "Szukanie startuje z zestawu przeciwnika i zmienia tylko to, co zaznaczysz.",
+    },
+    side: {
+      title: "Dla kogo szukam",
+      mine: "Twoja postać",
+      opponent: "Przeciwnik",
+      hint: {
+        mine: "Dobieram twój build tak, żeby jak najczęściej wygrywał z ustawionym przeciwnikiem.",
+        opponent:
+          "Dobieram build przeciwnika tak, żeby jak najczęściej wygrywał z twoją postacią. Przy przeciwniku wczytanym z profilu Margonem zostaw sam dobór umiejętności i Mistrzostwa walk, a dostanie sensowny rozkład bez klikania.",
+      },
+    },
+    rival: {
+      title: "Przeciwko komu",
+      opponent: "Przeciwnik z symulatora",
+      references: "Buildy wzorcowe",
+      hint: {
+        opponent: "Dobieram build pod jednego, ustawionego przeciwnika.",
+        references:
+          "Szukam jednego buildu na wszystkie profesje: walczy ze wzorcowym buildem każdej profesji z {{level}} poziomu, a potem sprawdzam, które przedmioty warto podmieniać pod konkretną profesję. Buildy wzorcowe policzył ten dobieracz, każda profesja szukała buildu przeciw pozostałym. Nie pochodzą od graczy.",
+        none: "Nie mam buildów wzorcowych dla tego poziomu postaci.",
+      },
+    },
     scope: "Co dobrać",
     equipment: "Ekwipunek",
     skills: "Umiejętności",
@@ -287,8 +311,10 @@ const messages = {
     runsLabel: "Liczba walk na wariant",
     excludedSources: "Pomiń przedmioty",
     withoutEvents: "Bez przedmiotów eventowych",
+    withoutRetired: "Bez przedmiotów wycofanych",
     rarities: "Rzadkość przedmiotów",
-    raritiesHint: "Bez wyboru szukam wśród wszystkich rzadkości.",
+    raritiesHint:
+      "Bez wyboru biorę przedmioty każdej z tych rzadkości. Zwykłe przedmioty pomijam.",
     lockedSlots: "Nie zmieniaj slotów",
     withoutBlessings: "Walki bez błogosławieństw",
     upgrade: "Ulepszenie nowych przedmiotów",
@@ -301,19 +327,45 @@ const messages = {
       mastery: "Układam kolejkę i reguły Mistrzostwa walk…",
       review: "Sprawdzam, które zmiany coś dają…",
       confirm: "Sprawdzam wynik na nowych walkach…",
+      substitutes: "Dobieram zamienniki pod profesje…",
     },
     noScope: "Zaznacz przynajmniej jedną rzecz do dobrania.",
     limits:
-      "W każdym slocie sprawdzam przedmioty o najwyższym poziomie, najpierw na krótkiej serii walk, a najlepsze na pełnej, i dobieram im przekucie, bonus za +5 oraz symbol, jeśli przedmiot ma gniazdo, a przy doborze umiejętności postać walczy w trybie AI. Mistrzostwo walk układam zawsze jako kolejkę i reguły, które da się wyklikać samemu, bez trybu AI.",
-    resultTitle: "Proponowany build",
+      "W każdym slocie sprawdzam przedmioty o najwyższym poziomie z każdej rzadkości, od legendarnych po unikatowe, najpierw na krótkiej serii walk, a najlepsze na pełnej, i dobieram im przekucie, bonus za +5 oraz symbol, jeśli przedmiot ma gniazdo, a przy doborze umiejętności postać walczy w trybie AI. Mistrzostwo walk układam zawsze jako kolejkę i reguły, które da się wyklikać samemu, bez trybu AI.",
+    resultTitle: {
+      mine: "Proponowany build",
+      opponent: "Proponowany build przeciwnika",
+    },
     noBetter: "Nie znalazłem buildu wyraźnie lepszego od obecnego.",
     outcomes: {
-      winRate: "Wygrane walki",
-      margin: "Przewaga punktów życia na koniec walki",
-      sparring: "Wygrane walki ze wzmocnionym przeciwnikiem",
+      mine: {
+        winRate: "Wygrane walki",
+        margin: "Przewaga punktów życia na koniec walki",
+        sparring: "Wygrane walki ze wzmocnionym przeciwnikiem",
+      },
+      opponent: {
+        winRate: "Wygrane walki przeciwnika",
+        margin: "Przewaga punktów życia przeciwnika na koniec walki",
+        sparring: "Wygrane walki przeciwnika ze wzmocnioną twoją postacią",
+      },
     },
-    sparringNote:
-      "Ten przeciwnik jest za słaby, żeby odróżnić dobre buildy, więc porównywałem je też w walkach z jego wersją o {{boost}} razy większym życiu i obrażeniach.",
+    sparringNote: {
+      mine: "Ten przeciwnik jest za słaby, żeby odróżnić dobre buildy, więc porównywałem je też w walkach z jego wersją o {{boost}} razy większym życiu i obrażeniach.",
+      opponent:
+        "Twoja postać jest za słaba, żeby odróżnić dobre buildy przeciwnika, więc porównywałem je też w walkach z jej wersją o {{boost}} razy większym życiu i obrażeniach.",
+    },
+    universalNote:
+      "Wynik to średnia z walk ze wzorcowymi buildami wszystkich profesji z {{level}} poziomu.",
+    matchups: {
+      title: "Wynik na każdą profesję",
+      opponent: "{{profession}} ({{level}} lvl)",
+      withSubstitutes: "z zamiennikami {{share}}",
+    },
+    substitutes: {
+      title: "Zamienniki pod profesje",
+      none: "Żadna podmiana przedmiotu nie dała pewnego zysku z konkretną profesją.",
+      gain: "{{profession}}: {{from}} → {{to}}",
+    },
     liveCounts: "{{variants}} wariantów, {{simulations}} walk",
     tacticRules: "Reguły inteligentnego Mistrzostwa walk",
     facts: {
@@ -345,7 +397,10 @@ const messages = {
       ai: "Tryb zastępczy: AI.",
     },
     apply: "Zastosuj build",
-    applied: "Zastosowano w twoim zestawie.",
+    applied: {
+      mine: "Zastosowano w twoim zestawie.",
+      opponent: "Zastosowano w zestawie przeciwnika.",
+    },
     openFight: "Otwórz symulator walki",
   },
   fightPage: {
@@ -365,6 +420,13 @@ const messages = {
     runsLabel: "Liczba walk",
     runsOption: "{{runs}} walk",
     levelAdvantage: "Przewaga poziomowa",
+    referenceBuild: "Build wzorcowy",
+    starter: {
+      label: "Kto atakuje pierwszy",
+      random: "Atakuje losowa strona",
+      mine: "Atakujesz ty",
+      opponent: "Atakuje przeciwnik",
+    },
     missingProfession: "Wybierz profesję obu postaci, żeby zasymulować walkę.",
     itemsLoading: "Wczytuję przedmioty obu postaci…",
     itemsFailed:
@@ -391,6 +453,7 @@ const messages = {
     fightersTitle: "Uczestnicy",
     characterStatsTitle: "Statystyki postaci",
     editSet: "Zestaw do walki",
+    findBuild: "Dobierz build",
     outcomeTitle: "Wynik symulacji",
     winRateDetail:
       "wygranych · ±{{margin}} (95% ufności) przy {{runs}} walkach",
@@ -1089,6 +1152,9 @@ const messages = {
     level: "Poziom",
     inGame: "Tak wygląda w grze",
     events: "Event",
+    factAvailability: "Dostępność",
+    factEvent: "Przedmiot eventowy",
+    factRetired: "Wycofany z gry",
     facts: "Powiązania przedmiotu",
     factProfessions: "Więcej dla profesji",
     factBonus: "Więcej z bonusem",
@@ -1774,6 +1840,8 @@ const messages = {
       t: "T",
     },
     eventItem: "Przedmiot eventowy: {{event}}",
+    eventItemUnnamed: "Przedmiot eventowy",
+    retiredItem: "Przedmiot wycofany z gry",
     gripShort: {
       ONE_HAND_WEAPON: "1H",
       ONE_AND_HALF_HAND_WEAPON: "1,5H",
@@ -1922,6 +1990,11 @@ const messages = {
     eventOptions: {
       exclude: "Bez eventowych",
       only: "Tylko eventowe",
+    },
+    retired: "Wycofane",
+    retiredOptions: {
+      exclude: "Bez wycofanych",
+      only: "Tylko wycofane",
     },
     source: "Przedmioty z kreatora",
     sourceOptions: {

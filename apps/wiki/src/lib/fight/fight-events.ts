@@ -10,6 +10,7 @@ export type FightSetup = {
   readonly teams: readonly (readonly Combatant[])[];
   readonly targeting?: Targeting;
   readonly levelAdvantage?: boolean;
+  readonly starter?: number | "random";
 };
 
 type FighterOutcome = {

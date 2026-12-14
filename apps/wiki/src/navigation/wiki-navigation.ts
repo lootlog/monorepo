@@ -36,6 +36,7 @@ export const EMPTY_ITEMS_SEARCH: ItemsSearch = {
   maxLevel: undefined,
   stats: "",
   events: "",
+  retired: "",
   world: "",
   bonuses: "",
   bosses: "",

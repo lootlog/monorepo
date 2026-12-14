@@ -30,6 +30,7 @@ export function FightFighters({
         <FightFighter
           name={t("fightPage.myName")}
           nameClassName={BATTLE_TEXT_COLORS.team.friendly}
+          side="mine"
           onEdit={() => onEdit("mine")}
         />
         <Separator className="@3xl:hidden" />
@@ -38,6 +39,7 @@ export function FightFighters({
             <FightFighter
               name={t("fightPage.opponentName")}
               nameClassName={BATTLE_TEXT_COLORS.team.enemy}
+              side="opponent"
               onEdit={() => onEdit("opponent")}
             />
           </SetItemPickerProvider>

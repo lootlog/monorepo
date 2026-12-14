@@ -213,6 +213,8 @@ export const toCatalogItem = ({
   droppedBy: [],
   revisions: [],
   elasticLevel: false,
+  event: false,
+  retired: false,
 });
 
 export const testItemCatalogItem = (stored: TestItem) =>

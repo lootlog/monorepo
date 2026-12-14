@@ -32,6 +32,8 @@ const item = (
   droppedBy,
   revisions: [],
   elasticLevel: false,
+  event: false,
+  retired: false,
 });
 
 const npc: CatalogNpcDtoOutput = {

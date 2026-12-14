@@ -24,6 +24,7 @@ import { optimizeMastery } from "@/lib/fight/fight-optimizer";
 import { type BuildVerdict, sparringOf } from "./build-sparring";
 import {
   type FightScore,
+  type FightStarter,
   type Fighters,
   scoreLead,
 } from "@/lib/fight/fight-run";
@@ -67,6 +68,7 @@ export type BuildSearchInput = {
   readonly opponent: FighterProfile;
   readonly names: Fighters["names"];
   readonly levelAdvantage: boolean;
+  readonly starter: FightStarter;
   readonly pool: BuildPool;
   readonly itemsById: SetItems["itemsById"];
   readonly symbols: SetItems["symbols"];
@@ -176,6 +178,7 @@ export const findBuild = async (
           opponent: input.opponent,
           names: input.names,
           levelAdvantage: input.levelAdvantage,
+          starter: input.starter,
         }
       : null;
   });

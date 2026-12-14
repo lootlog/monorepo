@@ -88,3 +88,7 @@ apps/admin/src/lib/messages.ts size-limit-exempt
 
 # The item classification is one data table of item ids, so it stays whole
 apps/catalog/src/items/item-classification.json size-limit-exempt
+
+# The build search is one hill-climbing routine whose phases share state, so
+# it stays whole
+apps/wiki/src/lib/build-finder/build-search.ts size-limit-exempt

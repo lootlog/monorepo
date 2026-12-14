@@ -36,6 +36,8 @@ const item = (
   droppedBy: [],
   revisions: [],
   elasticLevel: false,
+  event: false,
+  retired: false,
 });
 
 const SWORD = item(1, "ONE_HAND_WEAPON", "dmg=1600,1920");
@@ -171,6 +173,7 @@ const search = (
       opponent,
       names: { mine: "mine", opponent: "opponent" },
       levelAdvantage: true,
+      starter: "mine",
       pool: new Map(pool),
       itemsById,
       symbols: SYMBOLS,

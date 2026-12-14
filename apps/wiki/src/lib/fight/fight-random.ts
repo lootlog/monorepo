@@ -71,6 +71,7 @@ const ROLL_KINDS = [
   "tauntTarget",
   "lookahead",
   "lastHeal",
+  "starter",
 ] as const;
 
 export type RollKind = (typeof ROLL_KINDS)[number];

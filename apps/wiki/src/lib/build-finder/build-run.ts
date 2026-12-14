@@ -3,13 +3,25 @@ import { getCatalogControllerGetItemsQueryOptions } from "@lootlog/client/catalo
 import { socketItemsQuery } from "@/hooks/use-socket-items";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { MAX_UPGRADE_LEVEL } from "@lootlog/domain/item-upgrade";
+import {
+  DEFAULT_FIGHT_STARTER,
+  type FightStarter,
+} from "@/lib/fight/fight-run";
 import { startFightScorer } from "@/lib/fight/fight-scorer";
+import { setFighterProfile } from "@/lib/fight/fighter-profile";
+import { wornItemsOf } from "@/hooks/use-worn-items";
 import {
   BUILD_SLOTS,
   type BuildItemFilters,
   type BuildPool,
   loadBuildPool,
 } from "./build-pool";
+import { rosterScorer } from "./build-roster";
+import {
+  type BuildMatchup,
+  findMatchups,
+  type RosterOpponent,
+} from "./build-substitutes";
 import {
   type BuildProposal,
   type BuildSearchInput,
@@ -20,13 +32,17 @@ import {
 } from "./build-search";
 
 export type BuildSettings = BuildItemFilters &
-  BuildSearchOptions & { readonly levelAdvantage: boolean };
+  BuildSearchOptions & {
+    readonly levelAdvantage: boolean;
+    readonly starter: FightStarter;
+  };
 
 export const DEFAULT_BUILD_SETTINGS: BuildSettings = {
   equipment: true,
   skills: true,
   mastery: true,
   withoutEvents: false,
+  withoutRetired: true,
   excludedSources: [],
   rarities: [],
   upgrade: MAX_UPGRADE_LEVEL,
@@ -34,16 +50,14 @@ export const DEFAULT_BUILD_SETTINGS: BuildSettings = {
   withoutBlessings: false,
   runs: DEFAULT_BUILD_RUNS,
   levelAdvantage: true,
+  starter: DEFAULT_FIGHT_STARTER,
 };
 
 type BuildStageProgress =
   | BuildSearchProgress
-  | {
-      readonly phase: "pool";
-      readonly share: 0;
-      readonly variants: 0;
-      readonly simulations: 0;
-    };
+  | (Omit<BuildSearchProgress, "phase"> & {
+      readonly phase: "pool" | "substitutes";
+    });
 
 export type BuildRunProgress = BuildStageProgress & {
   readonly isLearning: boolean;
@@ -52,6 +66,7 @@ export type BuildRunProgress = BuildStageProgress & {
 export type BuildRun = {
   readonly from: EquipmentSet;
   readonly proposal: BuildProposal;
+  readonly matchups: readonly BuildMatchup[];
   readonly workers: number;
   readonly seconds: number;
   readonly itemsById: BuildSearchInput["itemsById"];
@@ -59,8 +74,13 @@ export type BuildRun = {
 
 const NO_POOL: BuildPool = new Map();
 
+const SUBSTITUTE_SEED = 3;
+
 export const runBuildSearch = async (
-  input: Omit<BuildSearchInput, "pool" | "levelAdvantage" | "symbols">,
+  input: Omit<
+    BuildSearchInput,
+    "pool" | "levelAdvantage" | "starter" | "symbols"
+  > & { readonly roster: readonly RosterOpponent[] },
   settings: BuildSettings,
   context: {
     readonly queryClient: QueryClient;
@@ -114,32 +134,92 @@ export const runBuildSearch = async (
 
   const startedAt = performance.now();
 
-  const proposal = await findBuild(
-    { ...input, pool, symbols, levelAdvantage: settings.levelAdvantage },
-    {
+  const fight = {
+    levelAdvantage: settings.levelAdvantage,
+    starter: settings.starter,
+  };
+
+  const itemsById = new Map([
+    ...input.itemsById,
+    ...[...pool.values()].flat().map((item) => [item.id, item] as const),
+  ]);
+
+  const search = { ...input, pool, symbols, ...fight };
+
+  const found = async (): Promise<Omit<
+    BuildRun,
+    "workers" | "seconds"
+  > | null> => {
+    const proposal = await findBuild(search, {
       ...settings,
       seed: context.seed,
-      score: scorer.score,
-      settle: scorer.settle,
+      ...(input.roster.length > 0
+        ? rosterScorer(
+            input.roster.map(({ profile }) => profile),
+            scorer,
+          )
+        : scorer),
       onProgress: (progress) =>
         show({ ...progress, isLearning: shown.isLearning }),
-    },
-  )
+    });
+
+    if (!proposal) return null;
+
+    const matchups = await findMatchups(
+      input.roster,
+      { worn: input.set, found: proposal.set },
+      {
+        score: (set, opponent, runs) => {
+          const mine = setFighterProfile(
+            set,
+            wornItemsOf({ set, itemsById, symbols }),
+            input.tree,
+          );
+
+          return mine
+            ? scorer.score(
+                { mine, opponent, names: input.names, ...fight },
+                runs,
+                context.seed + SUBSTITUTE_SEED,
+              )
+            : Promise.resolve(null);
+        },
+        tailor: async (opponent) => {
+          const tailored =
+            settings.equipment && proposal.improves
+              ? await findBuild(
+                  { ...search, set: proposal.set, itemsById, opponent },
+                  {
+                    ...settings,
+                    skills: false,
+                    mastery: false,
+                    seed: context.seed,
+                    ...scorer,
+                    onProgress: () => {},
+                  },
+                )
+              : null;
+
+          return tailored?.improves ? tailored.set : null;
+        },
+        onStep: (share) => show({ ...shown, phase: "substitutes", share }),
+      },
+    );
+
+    return matchups && { from: input.set, proposal, matchups, itemsById };
+  };
+
+  const run = await found()
     .catch(() => "failed" as const)
     .finally(scorer.close);
 
-  if (proposal === "failed") return proposal;
+  if (run === "failed") return run;
 
-  return proposal
+  return run
     ? {
-        from: input.set,
-        proposal,
+        ...run,
         workers: scorer.workers,
         seconds: (performance.now() - startedAt) / 1000,
-        itemsById: new Map([
-          ...input.itemsById,
-          ...[...pool.values()].flat().map((item) => [item.id, item] as const),
-        ]),
       }
     : "aborted";
 };

@@ -75,3 +75,27 @@ describe("items search scope", () => {
     });
   });
 });
+
+describe("items search availability", () => {
+  it("asks the catalog for event and retired items by classification, since old event items carry no event stat", () => {
+    const params = toCatalogParams(
+      validateItemsSearch({ events: "exclude", retired: "only" }),
+    );
+
+    expect(params).toMatchObject({
+      eventItems: "exclude",
+      retiredItems: "only",
+      statKeys: [],
+    });
+    expect(params).not.toHaveProperty("excludedStatKeys");
+  });
+
+  it("asks for every item when the link names no known choice", () => {
+    const params = toCatalogParams(
+      validateItemsSearch({ events: "bogus", retired: "bogus" }),
+    );
+
+    expect(params.eventItems).toBeUndefined();
+    expect(params.retiredItems).toBeUndefined();
+  });
+});
