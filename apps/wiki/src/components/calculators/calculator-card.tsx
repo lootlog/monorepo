@@ -36,7 +36,7 @@ export function CalculatorCard({
   return (
     <Card variant="flat" className="gap-0 py-0">
       <section aria-labelledby={`${id}-title`} className="flex flex-col">
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border p-5">
+        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border py-5">
           <div className="flex min-w-0 flex-col gap-1.5">
             <h2
               id={`${id}-title`}
@@ -71,13 +71,18 @@ export function CalculatorCard({
         </header>
 
         <div className="grid lg:grid-cols-[minmax(0,1fr)_18rem]">
-          <div className="flex min-w-0 flex-col gap-4 p-5">{children}</div>
-          <div className="border-t border-border bg-background/40 p-5 lg:border-t-0 lg:border-l">
+          <div className="flex min-w-0 flex-col gap-4 py-5 lg:pr-5">
+            {children}
+          </div>
+          <div className="border-t border-border py-5 lg:border-t-0 lg:border-l lg:pl-5">
             {results}
           </div>
         </div>
 
-        <CardFooterDisclosure title={t("calculators.howItWorks")}>
+        <CardFooterDisclosure
+          title={t("calculators.howItWorks")}
+          className="-mx-1 px-0"
+        >
           <p className="text-pretty">{formula}</p>
           {source === "official" && sourceUrl ? (
             <TextLink

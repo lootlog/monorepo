@@ -49,7 +49,7 @@ export function BuildSubstitutes({
         return substitute ? (
           <div
             key={swaps}
-            className="flex flex-col gap-2 rounded-md border border-border p-2.5"
+            className="flex flex-col gap-2 border-t border-border/60 pt-2.5"
           >
             <p className="text-xs text-pretty">
               {group

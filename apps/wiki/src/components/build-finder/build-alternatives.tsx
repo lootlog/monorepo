@@ -23,12 +23,9 @@ export function BuildAlternatives({
   itemsById,
 }: BuildAlternativesProps) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col divide-y divide-border/60 border-y border-border/60">
       {alternatives.map(({ availability, set, winRate }) => (
-        <div
-          key={availability}
-          className="flex flex-col gap-2 rounded-md border border-border p-3"
-        >
+        <div key={availability} className="flex flex-col gap-2 py-3">
           <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <span className="text-sm font-medium">
               {t(`buildFinder.alternatives.${availability}`)}

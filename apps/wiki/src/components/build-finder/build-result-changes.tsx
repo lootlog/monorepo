@@ -63,7 +63,7 @@ export function BuildResultChanges({ run, tree }: BuildResultChangesProps) {
       <div className="flex flex-col gap-5 p-4">
         {itemChanges.length > 0 ? (
           <div className="grid items-start gap-5 @4xl:grid-cols-[auto_minmax(0,1fr)]">
-            <div className="flex flex-wrap justify-center gap-x-8 gap-y-4 rounded-lg bg-muted/30 p-4">
+            <div className="flex flex-wrap justify-center gap-x-8 gap-y-4">
               <BuildDoll
                 set={from}
                 label={t("buildFinder.before")}
