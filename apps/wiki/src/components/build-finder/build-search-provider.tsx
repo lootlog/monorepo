@@ -6,11 +6,13 @@ import {
   type BuildSearchTask,
   runningSearch,
 } from "@/contexts/build-search-context";
+import type { BuildSettings } from "@/lib/build-finder/build-run";
 
 const KEPT_RESULTS = 10;
 
 export function BuildSearchProvider({ children }: { children: ReactNode }) {
   const [entries, setEntries] = useState<readonly BuildSearchEntry[]>([]);
+  const [settings, changeSettings] = useState<BuildSettings | null>(null);
   const running = useRef<AbortController | null>(null);
   const nextId = useRef(1);
   const isRunning = runningSearch(entries) !== undefined;
@@ -41,7 +43,7 @@ export function BuildSearchProvider({ children }: { children: ReactNode }) {
     );
 
   const start = (job: BuildSearchJob, task: BuildSearchTask) => {
-    if (running.current) return;
+    if (running.current) return null;
 
     const controller = new AbortController();
     const id = nextId.current;
@@ -81,12 +83,16 @@ export function BuildSearchProvider({ children }: { children: ReactNode }) {
               : { ...entry, status: "done", run: found, isApplied: false },
         );
       });
+
+    return id;
   };
 
   return (
     <BuildSearchContext
       value={{
         entries,
+        settings,
+        changeSettings,
         start,
         cancel: () => running.current?.abort(),
         markApplied: (id, isApplied) =>

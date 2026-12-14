@@ -6,8 +6,6 @@ type BuildSearchFactsProps = {
   run: BuildRun;
 };
 
-const TITLE_ID = "build-finder-facts";
-
 export function BuildSearchFacts({ run }: BuildSearchFactsProps) {
   const { facts, runs } = run.proposal;
 
@@ -25,10 +23,7 @@ export function BuildSearchFacts({ run }: BuildSearchFactsProps) {
   ).filter((id) => facts[id] > 0);
 
   return (
-    <section aria-labelledby={TITLE_ID} className="flex flex-col gap-2">
-      <h3 id={TITLE_ID} className="text-xs font-medium text-muted-foreground">
-        {t("buildFinder.facts.title")}
-      </h3>
+    <div className="flex flex-col gap-2">
       <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 text-xs tabular-nums @xl:grid-cols-[auto_1fr]">
         {counts.map((id) => (
           <div key={id} className="contents">
@@ -64,6 +59,6 @@ export function BuildSearchFacts({ run }: BuildSearchFactsProps) {
       <p className="text-xs text-pretty text-muted-foreground">
         {t("buildFinder.facts.confirmed", { runs: formatNumber(runs) })}
       </p>
-    </section>
+    </div>
   );
 }

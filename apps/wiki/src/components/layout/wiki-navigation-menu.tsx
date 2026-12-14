@@ -18,6 +18,7 @@ import {
   EMPTY_ITEMS_SEARCH,
   WIKI_NAVIGATION,
 } from "@/navigation/wiki-navigation";
+import { BetaBadge } from "@/components/common/beta-badge";
 import { WikiNavigationCount } from "./wiki-navigation-count";
 import { WikiNavigationMenuLink } from "./wiki-navigation-menu-link";
 
@@ -54,6 +55,8 @@ export function WikiNavigationMenu({ activeSection }: WikiNavigationMenuProps) {
         badge={
           section.link.to === "/compare" ? (
             <WikiNavigationCount count={comparison.items.length} />
+          ) : section.link.to === "/build-finder" ? (
+            <BetaBadge />
           ) : undefined
         }
         active={section === activeSection}

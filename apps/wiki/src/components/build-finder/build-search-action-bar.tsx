@@ -1,15 +1,16 @@
-import { Sparkles, Square } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ChartNoAxesColumnIncreasing, Sparkles } from "lucide-react";
 import { formatNumber } from "@lootlog/domain/locale";
 import { Button } from "@lootlog/ui/components/button";
-import { ConfirmDialog } from "@lootlog/ui/components/confirm-dialog";
 import { Progress } from "@lootlog/ui/components/progress";
+import type { BuildSearchEntry } from "@/contexts/build-search-context";
 import { t } from "@/i18n/messages";
-import type { BuildRunProgress } from "@/lib/build-finder/build-run";
+import { BuildSearchCancelButton } from "./build-search-cancel-button";
+import { buildSearchPhaseText } from "./build-search-phase-text";
 
 type BuildSearchActionBarProps = {
   summary: string;
-  progress: BuildRunProgress | null;
-  isRunning: boolean;
+  running: Extract<BuildSearchEntry, { status: "running" }> | undefined;
   notice: string | null;
   onStart: () => void;
   onCancel: () => void;
@@ -17,23 +18,20 @@ type BuildSearchActionBarProps = {
 
 export function BuildSearchActionBar({
   summary,
-  progress,
-  isRunning,
+  running,
   notice,
   onStart,
   onCancel,
 }: BuildSearchActionBarProps) {
+  const progress = running?.progress ?? null;
+
   return (
     <div className="sticky bottom-(--wiki-dock-height,0px) z-10 flex flex-wrap items-center gap-3 rounded-b-xl border-t border-border/70 bg-card px-4 py-3">
-      {isRunning ? (
+      {running ? (
         <>
           <div className="flex min-w-48 flex-1 flex-col gap-1.5">
             <span aria-live="polite" className="text-xs text-muted-foreground">
-              {progress === null
-                ? t("buildFinder.phases.pool")
-                : progress.isLearning
-                  ? t("fightPage.learning")
-                  : t(`buildFinder.phases.${progress.phase}`)}
+              {buildSearchPhaseText(progress)}
             </span>
             <Progress
               value={Math.round((progress?.share ?? 0) * 100)}
@@ -48,19 +46,17 @@ export function BuildSearchActionBar({
               </span>
             ) : null}
           </div>
-          <ConfirmDialog
-            trigger={
-              <Button type="button" size="sm" variant="outline">
-                <Square aria-hidden="true" />
-                {t("fightPage.cancel")}
-              </Button>
+          <Button
+            size="sm"
+            nativeButton={false}
+            render={
+              <Link to="/build-finder/results" search={{ run: running.id }} />
             }
-            title={t("buildFinder.cancelConfirm.title")}
-            description={t("buildFinder.cancelConfirm.description")}
-            confirmButtonLabel={t("buildFinder.cancelConfirm.confirm")}
-            cancelButtonLabel={t("buildFinder.cancelConfirm.keep")}
-            onConfirm={onCancel}
-          />
+          >
+            <ChartNoAxesColumnIncreasing aria-hidden="true" />
+            {t("buildFinder.results.showProgress")}
+          </Button>
+          <BuildSearchCancelButton onCancel={onCancel} />
         </>
       ) : (
         <>

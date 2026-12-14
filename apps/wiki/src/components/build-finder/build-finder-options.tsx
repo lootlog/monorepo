@@ -9,11 +9,11 @@ import { t } from "@/i18n/messages";
 import {
   BUILD_RIVALS,
   type BuildRival,
-  type BuildRunProgress,
   type BuildSettings,
 } from "@/lib/build-finder/build-run";
 import { BUILD_RUN_OPTIONS } from "@/lib/build-finder/build-search";
-import type { FightSide } from "@/lib/fight/fight-run";
+import type { BuildSearchEntry } from "@/contexts/build-search-context";
+import { type FightSide, RIVAL_SIDE } from "@/lib/fight/fight-run";
 import { BuildItemOptions } from "./build-item-options";
 import { BuildPresets } from "./build-presets";
 import { BuildSearchActionBar } from "./build-search-action-bar";
@@ -23,8 +23,6 @@ import { SettingRow } from "@/components/common/setting-row";
 import { SwitchRow } from "@/components/common/switch-row";
 
 const BUILD_SIDES = ["mine", "opponent"] as const satisfies FightSide[];
-
-const RIVAL_SIDE = { mine: "opponent", opponent: "mine" } as const;
 
 const TITLE_ID = "build-finder-options";
 
@@ -40,8 +38,7 @@ type BuildFinderOptionsProps = {
   modes: Record<FightSide, string>;
   settings: BuildSettings;
   onChange: (settings: BuildSettings) => void;
-  progress: BuildRunProgress | null;
-  isRunning: boolean;
+  running: Extract<BuildSearchEntry, { status: "running" }> | undefined;
   blocker: string | null;
   onStart: () => void;
   onCancel: () => void;
@@ -57,12 +54,12 @@ export function BuildFinderOptions({
   modes,
   settings,
   onChange,
-  progress,
-  isRunning,
+  running,
   blocker,
   onStart,
   onCancel,
 }: BuildFinderOptionsProps) {
+  const isRunning = running !== undefined;
   const sideId = useId();
   const rivalId = useId();
   const runsId = useId();
@@ -232,8 +229,7 @@ export function BuildFinderOptions({
       </SettingGroup>
       <BuildSearchActionBar
         summary={buildSearchSummary(side, rival, settings, level)}
-        progress={progress}
-        isRunning={isRunning}
+        running={running}
         notice={notice}
         onStart={onStart}
         onCancel={onCancel}

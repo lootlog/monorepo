@@ -1,0 +1,48 @@
+import { formatNumber } from "@lootlog/domain/locale";
+import type { BuildSearchEntry } from "@/contexts/build-search-context";
+import { t } from "@/i18n/messages";
+import {
+  BUILD_SEARCH_SIDE_NAMES,
+  buildSearchMatchup,
+  buildSearchStartTime,
+} from "./build-search-matchup";
+
+type BuildSearchTileDetailsProps = {
+  entry: BuildSearchEntry;
+};
+
+const SCOPE = ["equipment", "skills", "mastery"] as const;
+
+export function BuildSearchTileDetails({ entry }: BuildSearchTileDetailsProps) {
+  const matchup = buildSearchMatchup(entry);
+
+  const scope = SCOPE.flatMap((part) =>
+    entry.settings[part] ? [t(`buildFinder.summary.scopeParts.${part}`)] : [],
+  ).join(", ");
+
+  return (
+    <>
+      <span className="flex min-w-0 items-baseline gap-1.5 text-sm">
+        <span className="shrink-0 rounded-sm bg-muted px-1 text-[0.6875rem] font-medium text-muted-foreground uppercase">
+          {t(BUILD_SEARCH_SIDE_NAMES[entry.side])}
+        </span>
+        <span className="truncate">
+          <span className="font-medium">{matchup.searched}</span>
+          <span className="text-muted-foreground">
+            {` ${t("buildFinder.tile.versus")} `}
+          </span>
+          {matchup.rival}
+        </span>
+      </span>
+      <span className="line-clamp-2 text-xs text-muted-foreground first-letter:uppercase">
+        {[
+          scope,
+          t("buildFinder.tile.runs", {
+            runs: formatNumber(entry.settings.runs),
+          }),
+          buildSearchStartTime(entry.startedAt),
+        ].join(" · ")}
+      </span>
+    </>
+  );
+}

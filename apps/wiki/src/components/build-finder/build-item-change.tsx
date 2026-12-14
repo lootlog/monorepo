@@ -1,9 +1,18 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CornerDownRight } from "lucide-react";
+import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import {
+  type ItemUpgrade,
+  NO_UPGRADE,
+  upgradeItemStat,
+} from "@lootlog/domain/item-upgrade";
+import { resolveItemRarity } from "@lootlog/domain/item-rarity";
+import { ItemTile } from "@lootlog/ui/components/item-tile";
 import { ItemNameLink } from "@/components/catalog/item-name-link";
 import { EquipmentSlotIcon } from "@/components/equipment/equipment-slot-icon";
 import { t } from "@/i18n/messages";
 import type { BuildItemSide } from "@/lib/build-finder/build-item-side";
 import type { BuildSlotId } from "@/lib/build-finder/build-pool";
+import { ITEM_TILE_LABELS } from "@/lib/item-options";
 import { upgradeBonusName } from "@/lib/upgrade-bonus-text";
 
 type BuildItemChangeProps = {
@@ -12,28 +21,51 @@ type BuildItemChangeProps = {
   to: BuildItemSide;
 };
 
-const side = ({ item, upgrade }: BuildItemSide) =>
+const tileItem = (item: CatalogItemDtoOutput, upgrade: ItemUpgrade) => ({
+  icon: item.icon,
+  name: item.name,
+  rarity: resolveItemRarity(item.rarity),
+  stat: upgradeItemStat(item, { ...upgrade, reforge: 0 }),
+  type: item.type,
+});
+
+const side = ({ item, upgrade }: BuildItemSide, compared?: BuildItemSide) =>
   item ? (
-    <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
-      <ItemNameLink item={item} upgrade={upgrade} highlight="" />
-      {upgrade && upgrade.level > 0 ? (
-        <span className="shrink-0 text-xs font-semibold text-signal-ready tabular-nums">
-          {t("upgrade.level", { level: upgrade.level })}
+    <span className="flex min-w-0 items-center gap-2">
+      <ItemTile
+        item={tileItem(item, upgrade ?? NO_UPGRADE)}
+        comparison={
+          compared?.item
+            ? {
+                item: tileItem(compared.item, compared.upgrade ?? NO_UPGRADE),
+                label: t("buildFinder.comparedWith"),
+                lostLabel: t("buildFinder.lostStats"),
+              }
+            : undefined
+        }
+        labels={ITEM_TILE_LABELS}
+      />
+      <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
+        <ItemNameLink item={item} upgrade={upgrade} highlight="" />
+        {upgrade && upgrade.level > 0 ? (
+          <span className="shrink-0 text-xs font-semibold text-signal-ready tabular-nums">
+            {t("upgrade.level", { level: upgrade.level })}
+          </span>
+        ) : null}
+        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+          {t("common.levelShort", { level: item.lvl })}
         </span>
-      ) : null}
-      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-        {t("common.levelShort", { level: item.lvl })}
+        {upgrade?.symbol ? (
+          <span className="shrink-0 text-xs text-muted-foreground">
+            {t(`legendaryBonus.${upgrade.symbol}`)}
+          </span>
+        ) : null}
+        {upgrade?.bonus ? (
+          <span className="shrink-0 text-xs text-muted-foreground">
+            {upgradeBonusName(upgrade.bonus)}
+          </span>
+        ) : null}
       </span>
-      {upgrade?.symbol ? (
-        <span className="shrink-0 text-xs text-muted-foreground">
-          {t(`legendaryBonus.${upgrade.symbol}`)}
-        </span>
-      ) : null}
-      {upgrade?.bonus ? (
-        <span className="shrink-0 text-xs text-muted-foreground">
-          {upgradeBonusName(upgrade.bonus)}
-        </span>
-      ) : null}
     </span>
   ) : (
     <span className="text-xs text-muted-foreground">
@@ -45,7 +77,7 @@ export function BuildItemChange({ slotId, from, to }: BuildItemChangeProps) {
   const label = t(`slots.${slotId}`);
 
   return (
-    <li className="grid grid-cols-[1rem_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1 text-[0.8125rem] @xl:grid-cols-[1rem_minmax(0,1fr)_1rem_minmax(0,1fr)]">
+    <li className="grid grid-cols-[1rem_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1.5 border-b border-border/50 py-2 text-[0.8125rem] last:border-b-0 @xl:grid-cols-[1rem_minmax(0,1fr)_1rem_minmax(0,1fr)]">
       <span role="img" aria-label={label} title={label}>
         <EquipmentSlotIcon
           slot={slotId}
@@ -53,11 +85,11 @@ export function BuildItemChange({ slotId, from, to }: BuildItemChangeProps) {
         />
       </span>
       <span className="min-w-0 opacity-70">{side(from)}</span>
-      <ArrowRight
-        aria-label={t("buildFinder.replacedBy")}
-        className="size-4 text-muted-foreground"
-      />
-      <span className="min-w-0">{side(to)}</span>
+      <span role="img" aria-label={t("buildFinder.replacedBy")}>
+        <CornerDownRight className="size-4 text-muted-foreground @xl:hidden" />
+        <ArrowRight className="hidden size-4 text-muted-foreground @xl:block" />
+      </span>
+      <span className="min-w-0">{side(to, from)}</span>
     </li>
   );
 }

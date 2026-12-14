@@ -6,6 +6,7 @@ import { t } from "@/i18n/messages";
 import { buildItemSide } from "@/lib/build-finder/build-item-side";
 import type { BuildMatchup } from "@/lib/build-finder/build-substitutes";
 import { BuildItemChange } from "./build-item-change";
+import { BuildItemChangeList } from "./build-item-change-list";
 
 type BuildSubstitutesProps = {
   base: EquipmentSet;
@@ -63,7 +64,10 @@ export function BuildSubstitutes({
                 )
                 .join(" · ")}
             </p>
-            <ul className="flex flex-col gap-2">
+            <BuildItemChangeList
+              fromLabel={t("buildFinder.changeColumns.proposed")}
+              toLabel={t("buildFinder.changeColumns.substitute")}
+            >
               {substitute.slots.map((slotId) => (
                 <BuildItemChange
                   key={slotId}
@@ -72,7 +76,7 @@ export function BuildSubstitutes({
                   to={buildItemSide(substitute.set, slotId, itemsById)}
                 />
               ))}
-            </ul>
+            </BuildItemChangeList>
           </div>
         ) : null;
       })}

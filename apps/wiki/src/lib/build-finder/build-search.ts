@@ -60,7 +60,7 @@ import {
   withoutDeadSkills,
 } from "./build-skill-moves";
 
-type BuildSearchPhase =
+export type BuildSearchPhase =
   | "equipment"
   | "skills"
   | "mastery"
@@ -148,8 +148,9 @@ type BuildSearchFacts = {
   readonly simulations: number;
 };
 
-export type BuildSearchProgress = {
+type BuildSearchProgress = {
   readonly phase: BuildSearchPhase;
+  readonly stage: number;
   readonly share: number;
   readonly variants: number;
   readonly simulations: number;
@@ -203,6 +204,19 @@ const withFallback = (
   },
 });
 
+export const buildSearchStages = (
+  options: Pick<BuildSearchOptions, "equipment" | "skills" | "mastery">,
+): BuildSearchPhase[] => [
+  ...Array.from({ length: SEARCH_ROUNDS + EXTRA_ROUNDS }, () => [
+    ...(options.equipment ? (["equipment"] as const) : []),
+    ...(options.skills ? (["skills"] as const) : []),
+  ]).flat(),
+  ...(options.mastery ? (["mastery"] as const) : []),
+  "review",
+  "confirm",
+  ...(options.equipment ? (["availability"] as const) : []),
+];
+
 export const findBuild = async (
   input: BuildSearchInput,
   options: BuildSearchOptions & {
@@ -252,16 +266,7 @@ export const findBuild = async (
 
   const { fightersOf } = sparring;
 
-  const stages = [
-    ...Array.from({ length: SEARCH_ROUNDS + EXTRA_ROUNDS }, () => [
-      ...(options.equipment ? (["equipment"] as const) : []),
-      ...(options.skills ? (["skills"] as const) : []),
-    ]).flat(),
-    ...(options.mastery ? (["mastery"] as const) : []),
-    "review" as const,
-    "confirm" as const,
-    ...(options.equipment ? (["availability"] as const) : []),
-  ];
+  const stages = buildSearchStages(options);
 
   const facts = {
     unwearableItems: 0,
@@ -278,7 +283,7 @@ export const findBuild = async (
   };
 
   let stage = 0;
-  let shown = { phase: stages[0] ?? "confirm", share: 0 };
+  let shown = { phase: stages[0] ?? "confirm", stage, share: 0 };
 
   const emit = () =>
     options.onProgress({
@@ -293,7 +298,11 @@ export const findBuild = async (
 
   const report = (phase: BuildSearchPhase, share: number) => {
     stage = Math.max(stage, stages.indexOf(phase, stage));
-    shown = { phase, share: (stage + Math.min(1, share)) / stages.length };
+    shown = {
+      phase,
+      stage,
+      share: (stage + Math.min(1, share)) / stages.length,
+    };
     emit();
   };
 
@@ -986,7 +995,7 @@ export const findBuild = async (
 
     const alternatives = options.equipment ? await alternativesTo(found) : [];
 
-    finish("availability");
+    if (options.equipment) finish("availability");
 
     const kept = options.withoutBlessings ? (["blessing"] as const) : [];
 

@@ -28,7 +28,8 @@ import {
   type BuildProposal,
   type BuildSearchInput,
   type BuildSearchOptions,
-  type BuildSearchProgress,
+  type BuildSearchPhase,
+  buildSearchStages,
   DEFAULT_BUILD_RUNS,
   findBuild,
 } from "./build-search";
@@ -65,13 +66,15 @@ export const DEFAULT_BUILD_SETTINGS: BuildSettings = {
   starter: DEFAULT_FIGHT_STARTER,
 };
 
-type BuildStageProgress =
-  | BuildSearchProgress
-  | (Omit<BuildSearchProgress, "phase"> & {
-      readonly phase: "pool" | "substitutes";
-    });
+export type BuildRunPhase = "pool" | BuildSearchPhase | "substitutes";
 
-export type BuildRunProgress = BuildStageProgress & {
+export type BuildRunProgress = {
+  readonly phase: BuildRunPhase;
+  readonly stages: readonly BuildRunPhase[];
+  readonly stage: number;
+  readonly share: number;
+  readonly variants: number;
+  readonly simulations: number;
   readonly isLearning: boolean;
 };
 
@@ -101,8 +104,18 @@ export const runBuildSearch = async (
     readonly onProgress: (progress: BuildRunProgress) => void;
   },
 ): Promise<BuildRun | "aborted" | "failed"> => {
+  const searchStages = buildSearchStages(settings);
+
+  const stages: readonly BuildRunPhase[] = [
+    "pool",
+    ...searchStages,
+    ...(input.roster.length > 0 ? (["substitutes"] as const) : []),
+  ];
+
   let shown: BuildRunProgress = {
     phase: "pool",
+    stages,
+    stage: 0,
     share: 0,
     variants: 0,
     simulations: 0,
@@ -176,7 +189,12 @@ export const runBuildSearch = async (
           )
         : scorer),
       onProgress: (progress) =>
-        show({ ...progress, isLearning: shown.isLearning }),
+        show({
+          ...shown,
+          ...progress,
+          stage: 1 + progress.stage,
+          share: (1 + progress.share * searchStages.length) / stages.length,
+        }),
     });
 
     if (!proposal) return null;
@@ -219,7 +237,13 @@ export const runBuildSearch = async (
 
           return tailored?.improves ? tailored.set : null;
         },
-        onStep: (share) => show({ ...shown, phase: "substitutes", share }),
+        onStep: (share) =>
+          show({
+            ...shown,
+            phase: "substitutes",
+            stage: stages.length - 1,
+            share: (stages.length - 1 + share) / stages.length,
+          }),
       },
     );
 

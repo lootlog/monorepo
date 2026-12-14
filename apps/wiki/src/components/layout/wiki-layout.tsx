@@ -10,6 +10,7 @@ const PAGES_WITHOUT_DOCK = new Set([
   "/set",
   "/fight",
   "/build-finder",
+  "/build-finder/results",
   "/item-creator",
 ]);
 
@@ -18,6 +19,7 @@ const FULL_WIDTH_PAGES = new Set([
   "/npcs",
   "/fight",
   "/build-finder",
+  "/build-finder/results",
   "/item-creator",
 ]);
 
