@@ -77,7 +77,7 @@ function BuildResultsRoute() {
       <h1 className="sr-only">{t("buildFinder.results.title")}</h1>
       <FightToolbar current="buildResults" />
       {selected ? (
-        <div className="grid items-start gap-3 pt-3 lg:grid-cols-[19rem_minmax(0,1fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 pt-3 lg:grid-cols-[19rem_minmax(0,1fr)]">
           <div className="lg:sticky lg:top-28">
             <BuildSearchList
               entries={entries}
