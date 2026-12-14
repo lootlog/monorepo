@@ -51,7 +51,7 @@ export function NpcsFilterPanel({ search, onChange }: NpcsFilterPanelProps) {
         onClear={() => onChange({ types: "" })}
         defaultOpen
       >
-        <div className="flex flex-col gap-1.5">
+        <div className="grid grid-cols-2 gap-1.5">
           {NPC_TYPE_OPTIONS.map((option) => (
             <FilterTile
               key={option}
