@@ -5,7 +5,9 @@ description: Create a project-local verification skill for one app that drives a
 
 # Create a verification skill
 
-Create `.agents/skills/verify-<app>/` for one application at a time.
+Create `.agents/skills/verify-<app>/` for one application at a time, and link
+it from `.claude/skills/verify-<app>` the way the other repository skills are
+linked, so Claude Code sessions load it.
 
 ## Interview the repository
 

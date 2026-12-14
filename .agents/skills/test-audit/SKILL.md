@@ -144,10 +144,11 @@ Keep discovery read-only and report evidence before editing. For broad scope,
 run parallel discovery lanes as read-only subagents:
 
 - Game client (`apps/game-client`);
-- Web app and public surfaces (`apps/web`, `apps/landing`, `apps/docs`,
-  `apps/wiki`, `apps/developer`);
+- Web app, operator panel, and public surfaces (`apps/web`, `apps/admin`,
+  `apps/landing`, `apps/docs`, `apps/wiki`, `apps/developer`, `apps/status`);
 - backend services (`apps/api`, `apps/auth`, `apps/gateway`, `apps/battlelog`,
-  `apps/activity`, `apps/search`, `apps/discord-bot`);
+  `apps/activity`, `apps/search`, `apps/catalog`, `apps/discord-bot`,
+  `apps/traffic-splitter`);
 - shared packages, scripts, and tooling (`packages/`, `scripts/`, `tools/`);
 - a cross-cutting pattern sweep.
 

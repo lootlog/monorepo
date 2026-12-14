@@ -92,8 +92,8 @@ These defaults define the work contract for every agent:
 
 ## Working in this repository
 
-This is the repository's only `AGENTS.md` and applies to every workspace. Apply
-repository material in this order after the operating defaults above:
+This file applies to every workspace. Apply repository material in this order
+after the operating defaults above:
 
 1. this file;
 2. repository skills in `.agents/skills`;
@@ -155,7 +155,8 @@ Margonem runtime
 The main code areas are:
 
 - `apps/game-client` and `apps/web` provide the primary product surfaces.
-  `apps/landing`, `apps/docs`, and `apps/wiki` provide public surfaces.
+  `apps/landing`, `apps/docs`, `apps/wiki`, and `apps/status` provide public
+  surfaces.
   `apps/developer` provides API key management, integration guides, and API
   reference for developers.
 - `apps/admin` is the operator panel for platform roles, bans, and sessions.
@@ -267,6 +268,10 @@ Before calling a change complete, account for every applicable item:
   with each ancestor as a single id or class, never a multi-argument `:is()`
   or `:where()`. Restart the dev server after removing utility classes:
   Tailwind keeps stale candidates in dev mode.
+- Put per-package work in package scripts that the root runs through
+  `turbo run`. Root scripts for repository-wide tooling, such as
+  `check:changed`, `lint:ratchet`, `render-metrics`, `knip`, and
+  `repos:fetch`, run directly and are not turbo tasks.
 - Add a deployable service only when its scaling, failure, data, security, or
   release boundary justifies independent deployment.
 - Build database queries with Drizzle's query builder, including CTEs, joins,
