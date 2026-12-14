@@ -12,38 +12,60 @@ const scored = (level: number, winRate: number): Scored => ({
   },
 });
 
+const fought = (level: number, wins: (run: number) => boolean) => {
+  const scoreOf = (runs: number) => {
+    const outcomes = Float32Array.from({ length: runs }, (_, run) =>
+      wins(run) ? 1 : 0,
+    );
+
+    const winRate = outcomes.reduce((sum, won) => sum + won, 0) / runs;
+
+    return { winRate, margin: 0, score: winRate, outcomes };
+  };
+
+  return { set: { ...EMPTY_EQUIPMENT_SET, level }, scoreOf };
+};
+
+const unscored = () => Promise.reject(new Error("No rematch expected."));
+
 describe("filling an empty bonus or socket", () => {
-  it("skips a choice that leaves every fight as it was", () => {
+  it("skips a choice that leaves every fight as it was", async () => {
     const empty = scored(1, 0.5);
     const unusedStat = scored(2, 0.5);
     const unluckyStat = scored(3, 0.48);
 
-    expect(filled(empty, [unusedStat, unluckyStat])).toBe(unluckyStat);
+    expect(await filled(empty, [unusedStat, unluckyStat], 1, unscored)).toBe(
+      unluckyStat,
+    );
   });
 
-  it("still fills the slot when no choice changes a fight", () => {
+  it("still fills the slot when no choice changes a fight", async () => {
     const empty = scored(1, 0.5);
     const unusedStat = scored(2, 0.5);
 
-    expect(filled(empty, [unusedStat, scored(3, 0.5)])).toBe(unusedStat);
+    expect(await filled(empty, [unusedStat, scored(3, 0.5)], 1, unscored)).toBe(
+      unusedStat,
+    );
+  });
+
+  it("takes the choice that leads after rematches, not the luckier one on the search fights", async () => {
+    const lucky = fought(2, (run) => run % 2 === 0 || run < 10);
+    const better = fought(3, (run) => run % 2 === 0 || run % 50 === 1);
+    const choices = [lucky, better];
+
+    const winner = await filled(
+      scored(1, 0.4),
+      choices.map(({ set, scoreOf }) => ({ set, score: scoreOf(200) })),
+      200,
+      async (set, runs) =>
+        (choices.find((choice) => choice.set === set) ?? lucky).scoreOf(runs),
+    );
+
+    expect(winner.set).toBe(better.set);
   });
 });
 
 describe("settling a close choice", () => {
-  const fought = (level: number, wins: (run: number) => boolean) => {
-    const scoreOf = (runs: number) => {
-      const outcomes = Float32Array.from({ length: runs }, (_, run) =>
-        wins(run) ? 1 : 0,
-      );
-
-      const winRate = outcomes.reduce((sum, won) => sum + won, 0) / runs;
-
-      return { winRate, margin: 0, score: winRate, outcomes };
-    };
-
-    return { set: { ...EMPTY_EQUIPMENT_SET, level }, scoreOf };
-  };
-
   it("takes a challenger that turns a few of the same fights into wins", async () => {
     const holder = fought(1, (run) => run % 2 === 0);
     const challenger = fought(2, (run) => run % 2 === 0 || run % 50 === 1);

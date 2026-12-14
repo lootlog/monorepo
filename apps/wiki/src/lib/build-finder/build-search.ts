@@ -45,7 +45,7 @@ import {
   isSkippedItem,
   type SlotItemFilters,
 } from "./build-pool";
-import { filled, highest, type Scored, settle } from "./build-duel";
+import { filled, highest, playoff, type Scored, settle } from "./build-duel";
 import { reviewBuild } from "./build-review";
 import {
   type SkillMove,
@@ -305,7 +305,11 @@ export const findBuild = async (
     onScored: () => void,
     groupOf: (set: EquipmentSet) => string,
   ) => {
-    if (sets.length < MIN_SCREENED_SETS || screenRuns * 2 > options.runs) {
+    if (
+      kind === "craftedBuilds" ||
+      sets.length < MIN_SCREENED_SETS ||
+      screenRuns * 2 > options.runs
+    ) {
       return sets;
     }
 
@@ -349,12 +353,14 @@ export const findBuild = async (
     );
   };
 
-  const duel = (holder: Scored, challenger: Scored, kind: BuildKind) =>
-    settle(holder, challenger, options.runs, (set, runs) => {
-      facts.rematches += 0.5;
+  const rematchOf = (kind: BuildKind) => (set: EquipmentSet, runs: number) => {
+    facts.rematches += 0.5;
 
-      return scoreOf(set, kind, runs);
-    });
+    return scoreOf(set, kind, runs);
+  };
+
+  const duel = (holder: Scored, challenger: Scored, kind: BuildKind) =>
+    settle(holder, challenger, options.runs, rematchOf(kind));
 
   const decide = (
     holder: Scored,
@@ -474,7 +480,7 @@ export const findBuild = async (
     const rivals = await scored(sets, kind);
 
     return isStartIncomplete
-      ? filled(start, rivals)
+      ? filled(start, rivals, options.runs, rematchOf(kind))
       : decide(start, rivals, kind);
   };
 
@@ -548,7 +554,7 @@ export const findBuild = async (
 
       const worn =
         base.items[slotId] === undefined && first
-          ? highest(first, rest)
+          ? await playoff(first, rest, options.runs, rematchOf("itemBuilds"))
           : await decide(best, tried, "itemBuilds");
 
       best = await decide(worn, respecced, "skillBuilds");
@@ -789,7 +795,7 @@ export const findBuild = async (
 
     report("confirm", 0);
 
-    const verdict = await sparring.confirm(worn, found, (set, against) =>
+    const verdict = await sparring.confirm(wearing, found, (set, against) =>
       simulate(set, CONFIRM_RUNS, seed + 1, against),
     );
 

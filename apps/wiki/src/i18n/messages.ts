@@ -478,7 +478,7 @@ const messages = {
       unwearable:
         "Zdjąłem przedmioty, których ta postać nie może nosić ({{count}}), i wynik „przed” liczę już bez nich.",
       skipped:
-        "Zdjąłem przedmioty, które wykluczyłeś w ustawieniach ({{count}}), i wynik „przed” liczę już bez nich.",
+        "Wymieniłem przedmioty, które wykluczyłeś w ustawieniach ({{count}}). Wynik „przed” to twój obecny build razem z nimi, więc nowy build może wypaść gorzej.",
     },
     itemChanges: "Ekwipunek",
     skillChanges: "Umiejętności",
