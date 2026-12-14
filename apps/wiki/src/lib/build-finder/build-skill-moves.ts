@@ -17,10 +17,26 @@ export type SkillMove = {
   readonly set: EquipmentSet;
 };
 
+export type SkillStride = "whole" | "point";
+
+const strideTarget = (
+  rank: number,
+  { min, max }: { readonly min: number; readonly max: number },
+  direction: "raise" | "drop",
+  stride: SkillStride,
+) => {
+  if (stride === "whole") return direction === "raise" ? max : min;
+
+  return direction === "raise"
+    ? Math.min(max, rank + 1)
+    : Math.max(min, rank - 1);
+};
+
 export const skillMoves = (
   { tree, wornOf }: SkillContext,
   set: EquipmentSet,
   direction: "raise" | "drop",
+  stride: SkillStride = "whole",
 ): SkillMove[] => {
   const weapons = wornSkillWeapons(wornOf(set));
 
@@ -34,8 +50,12 @@ export const skillMoves = (
 
     if (direction === "raise" && inactive) return [];
 
-    const range = skillRankRange(tree, skill, set.skills, set.level);
-    const target = direction === "raise" ? range.max : range.min;
+    const target = strideTarget(
+      rank,
+      skillRankRange(tree, skill, set.skills, set.level),
+      direction,
+      stride,
+    );
 
     return target === rank
       ? []

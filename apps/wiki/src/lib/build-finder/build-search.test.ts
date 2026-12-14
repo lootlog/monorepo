@@ -528,6 +528,35 @@ describe("build search", () => {
     expect(spent).toBeLessThanOrEqual(skillPointsAt(LEVEL));
   });
 
+  it("moves a single point from a rank that adds nothing to a skill whose first rank pays off", async () => {
+    const plateau = {
+      ...healthSkill(3, "1h", 3),
+      weapons: [],
+      ranks: Array.from(
+        { length: 10 },
+        (_, rank) => `hp=${3 * Math.min(rank + 1, 9)}*lvl`,
+      ),
+    };
+
+    const firstRank = {
+      ...healthSkill(4, "1h", 0),
+      weapons: [],
+      ranks: Array.from({ length: 10 }, () => "hp=20*lvl"),
+    };
+
+    const proposal = await search(
+      { ...warrior({}), level: 34, skills: { [plateau.id]: 10 } },
+      [],
+      { ...EQUIPMENT_ONLY, equipment: false, skills: true },
+      { tree: [plateau, firstRank] },
+    );
+
+    expect(proposal?.set.skills).toEqual({
+      [plateau.id]: 9,
+      [firstRank.id]: 1,
+    });
+  });
+
   it("hands back a queue and rules the player can follow instead of the ai fallback", async () => {
     const proposal = await search(
       warrior({ weapon: STEADY_SWORD.id, secondary: SHIELD.id }),
