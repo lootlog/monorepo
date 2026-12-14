@@ -166,11 +166,14 @@ export const Route = createFileRoute("/items/$itemSlug")({
       symbol: String(search.symbol ?? ""),
     });
 
-    const validated = itemPageSearch(upgrade ?? NO_UPGRADE);
-
-    if (isCharacterLevel(characterLevel)) validated.level = characterLevel;
-
-    return validated;
+    return {
+      reforge: undefined,
+      upgrade: undefined,
+      bonus: undefined,
+      symbol: undefined,
+      ...itemPageSearch(upgrade ?? NO_UPGRADE),
+      level: isCharacterLevel(characterLevel) ? characterLevel : undefined,
+    };
   },
 });
 

@@ -24,19 +24,18 @@ function FightRoute() {
     <div className="flex flex-col pb-10 2xl:pb-0">
       <FightToolbar>
         <FightSimulationControls
-          runs={simulation.runs}
-          onRunsChange={simulation.setRuns}
-          levelAdvantage={simulation.levelAdvantage}
-          onLevelAdvantageChange={simulation.setLevelAdvantage}
-          starter={simulation.starter}
-          onStarterChange={simulation.setStarter}
+          conditions={simulation.conditions}
+          onConditionsChange={simulation.changeConditions}
           progress={simulation.progress}
           isLearning={simulation.isLearning}
           canSimulate={simulation.fighters !== null}
           onSimulate={simulation.simulate}
           onCancel={simulation.cancel}
           share={
-            <ShareLinkButton path="/simulator" params={simulation.sharedSets} />
+            <ShareLinkButton
+              path={simulation.sharePath}
+              params={simulation.sharedSets}
+            />
           }
         />
       </FightToolbar>

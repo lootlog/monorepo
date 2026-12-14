@@ -5,9 +5,9 @@ describe("calculator link", () => {
   it("opens the calculator a link from before the English names points to", () => {
     expect(readCalculatorId("odwiazanie")).toBe("unbind");
     expect(readCalculatorId("#odwiazanie")).toBeUndefined();
-    expect(validateCalculatorSearch({ calculator: "unik-i-blok" })).toEqual({
-      calculator: "defence",
-    });
+    expect(
+      validateCalculatorSearch({ calculator: "unik-i-blok" }),
+    ).toMatchObject({ calculator: "defence" });
   });
 
   it("fills a calculator from the link and drops what it cannot use", () => {
@@ -19,6 +19,12 @@ describe("calculator link", () => {
         upgrade: "0",
         rarity: "UPGRADED",
       }),
-    ).toEqual({ calculator: "legendary-bonus", bonus: "verycrit", level: 210 });
+    ).toStrictEqual({
+      calculator: "legendary-bonus",
+      bonus: "verycrit",
+      level: 210,
+      upgrade: undefined,
+      rarity: undefined,
+    });
   });
 });

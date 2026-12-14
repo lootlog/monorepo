@@ -161,26 +161,20 @@ export const validateCalculatorPrefill = (search: {
 }): CalculatorPrefill => {
   const level = Number(search.level);
   const upgrade = Number(search.upgrade);
-  const validated: CalculatorPrefill = {};
 
-  if (isCalculableBonus(search.bonus)) validated.bonus = search.bonus;
-
-  if (isCharacterLevel(level)) validated.level = level;
-
-  if (isUpgradeLevel(upgrade) && upgrade > 0) validated.upgrade = upgrade;
-
-  if (isUnbindRarity(search.rarity)) validated.rarity = search.rarity;
-
-  return validated;
+  return {
+    bonus: isCalculableBonus(search.bonus) ? search.bonus : undefined,
+    level: isCharacterLevel(level) ? level : undefined,
+    upgrade: isUpgradeLevel(upgrade) && upgrade > 0 ? upgrade : undefined,
+    rarity: isUnbindRarity(search.rarity) ? search.rarity : undefined,
+  };
 };
 
 export const validateCalculatorSearch = (
   search: Parameters<typeof validateCalculatorPrefill>[0] & {
     calculator?: unknown;
   },
-): CalculatorSearch => {
-  const calculator = readCalculatorId(String(search.calculator ?? ""));
-  const prefill = validateCalculatorPrefill(search);
-
-  return calculator ? { ...prefill, calculator } : prefill;
-};
+): CalculatorSearch => ({
+  ...validateCalculatorPrefill(search),
+  calculator: readCalculatorId(String(search.calculator ?? "")),
+});

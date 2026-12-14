@@ -4,12 +4,9 @@ import type {
   FightBlocker,
   FighterReadiness,
 } from "@/hooks/use-fighter-profile";
+import type { FightConditionValues } from "@/lib/fight/fight-conditions";
 import type { FightListView } from "@/lib/fight/fight-list";
-import type {
-  FightSample,
-  FightStarter,
-  Fighters,
-} from "@/lib/fight/fight-run";
+import type { FightSample, Fighters } from "@/lib/fight/fight-run";
 import type { FightSummary } from "@/lib/fight/fight-summary";
 
 export type SimulatedFight = {
@@ -31,12 +28,9 @@ type FightSimulation = {
   readonly blocker: FightBlocker | null;
   readonly inputs: string;
   readonly sharedSets: Readonly<Record<string, string>>;
-  readonly runs: number;
-  readonly setRuns: (runs: number) => void;
-  readonly levelAdvantage: boolean;
-  readonly setLevelAdvantage: (levelAdvantage: boolean) => void;
-  readonly starter: FightStarter;
-  readonly setStarter: (starter: FightStarter) => void;
+  readonly sharePath: string;
+  readonly conditions: FightConditionValues;
+  readonly changeConditions: (change: Partial<FightConditionValues>) => void;
   readonly progress: number | null;
   readonly isLearning: boolean;
   readonly simulated: SimulatedFight | null;

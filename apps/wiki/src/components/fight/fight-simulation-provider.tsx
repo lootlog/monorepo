@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   encodeEquipmentSet,
@@ -21,11 +21,10 @@ import {
   type FightListView,
 } from "@/lib/fight/fight-list";
 import {
-  DEFAULT_FIGHT_STARTER,
-  DEFAULT_SIMULATION_RUNS,
-  runFight,
-  sampleFight,
-} from "@/lib/fight/fight-run";
+  DEFAULT_FIGHT_CONDITIONS,
+  type FightConditionValues,
+} from "@/lib/fight/fight-conditions";
+import { runFight, sampleFight } from "@/lib/fight/fight-run";
 import { randomSeed } from "@/lib/fight/fight-random";
 import { startFightScorer } from "@/lib/fight/fight-scorer";
 
@@ -42,13 +41,12 @@ const replayOf = (
 
 export function FightSimulationProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
+  const router = useRouter();
+  const search = useSearch({ from: "/simulator" });
   const { set: mySet } = useEquipmentSet();
   const [opponentSet, updateOpponent] = useSharedStoredState(STORED_OPPONENT);
   const mine = useFighterProfile(mySet);
   const opponent = useFighterProfile(opponentSet);
-  const [runs, setRuns] = useState(DEFAULT_SIMULATION_RUNS);
-  const [levelAdvantage, setLevelAdvantage] = useState(true);
-  const [starter, setStarter] = useState(DEFAULT_FIGHT_STARTER);
   const [progress, setProgress] = useState<number | null>(null);
   const [isLearning, setIsLearning] = useState(false);
   const [simulated, setSimulated] = useState<SimulatedFight | null>(null);
@@ -56,10 +54,26 @@ export function FightSimulationProvider({ children }: { children: ReactNode }) {
   const [replay, setReplay] = useState<FightReplay | null>(null);
   const running = useRef<AbortController | null>(null);
 
+  const conditions = { ...DEFAULT_FIGHT_CONDITIONS, ...search };
+  const { runs, levelAdvantage, starter } = conditions;
+
   const sharedSets = {
     [EQUIPMENT_SET_PARAM]: encodeEquipmentSet(mySet),
     [OPPONENT_SET_PARAM]: encodeEquipmentSet(opponentSet),
   };
+
+  const sharePath = router.buildLocation({
+    to: "/simulator",
+    search: conditions,
+  }).href;
+
+  const changeConditions = (change: Partial<FightConditionValues>) =>
+    void navigate({
+      to: ".",
+      search: (current) => ({ ...current, ...change }),
+      replace: true,
+      resetScroll: false,
+    });
 
   const inputs = [...Object.values(sharedSets), levelAdvantage, starter].join(
     "|",
@@ -137,12 +151,9 @@ export function FightSimulationProvider({ children }: { children: ReactNode }) {
           blocker,
           inputs,
           sharedSets,
-          runs,
-          setRuns,
-          levelAdvantage,
-          setLevelAdvantage,
-          starter,
-          setStarter,
+          sharePath,
+          conditions,
+          changeConditions,
           progress,
           isLearning,
           simulated,

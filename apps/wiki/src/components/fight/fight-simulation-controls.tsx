@@ -3,16 +3,12 @@ import { Square, Swords } from "lucide-react";
 import { Button } from "@lootlog/ui/components/button";
 import { Progress } from "@lootlog/ui/components/progress";
 import { t } from "@/i18n/messages";
-import type { FightStarter } from "@/lib/fight/fight-run";
+import type { FightConditionValues } from "@/lib/fight/fight-conditions";
 import { FightConditions } from "./fight-conditions";
 
 type FightSimulationControlsProps = {
-  runs: number;
-  onRunsChange: (runs: number) => void;
-  levelAdvantage: boolean;
-  onLevelAdvantageChange: (levelAdvantage: boolean) => void;
-  starter: FightStarter;
-  onStarterChange: (starter: FightStarter) => void;
+  conditions: FightConditionValues;
+  onConditionsChange: (change: Partial<FightConditionValues>) => void;
   progress: number | null;
   isLearning: boolean;
   canSimulate: boolean;
@@ -22,12 +18,8 @@ type FightSimulationControlsProps = {
 };
 
 export function FightSimulationControls({
-  runs,
-  onRunsChange,
-  levelAdvantage,
-  onLevelAdvantageChange,
-  starter,
-  onStarterChange,
+  conditions,
+  onConditionsChange,
   progress,
   isLearning,
   canSimulate,
@@ -40,12 +32,8 @@ export function FightSimulationControls({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <FightConditions
-        runs={runs}
-        onRunsChange={onRunsChange}
-        levelAdvantage={levelAdvantage}
-        onLevelAdvantageChange={onLevelAdvantageChange}
-        starter={starter}
-        onStarterChange={onStarterChange}
+        conditions={conditions}
+        onChange={onConditionsChange}
         disabled={isRunning}
       />
       {share}

@@ -50,15 +50,13 @@ export const Route = createFileRoute("/simulator/build-finder/")({
       description: t("buildFinder.description"),
       noindex: true,
     }),
-  validateSearch: (search: { for?: unknown; against?: unknown }) => {
-    const valid: BuildFinderSearch = {};
-
-    if (search.for === "opponent") valid.for = search.for;
-
-    if (search.against === "references") valid.against = search.against;
-
-    return valid;
-  },
+  validateSearch: (search: {
+    for?: unknown;
+    against?: unknown;
+  }): BuildFinderSearch => ({
+    for: search.for === "opponent" ? search.for : undefined,
+    against: search.against === "references" ? search.against : undefined,
+  }),
 });
 
 const SIDE_NAMES = {

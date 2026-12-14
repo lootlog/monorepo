@@ -14,14 +14,14 @@ const decodeBaseItemId = Schema.decodeUnknownOption(
   Schema.NumberFromString.check(Schema.isInt(), Schema.isGreaterThan(0)),
 );
 
+type ItemCreatorSearch = { base?: number };
+
 export const Route = createFileRoute("/item-creator/")({
   component: NewItemRoute,
   staticData: { wikiLayout: WORKBENCH_LAYOUT },
-  validateSearch: (search: { base?: unknown }): { base?: number } =>
-    Option.match(decodeBaseItemId(String(search.base ?? "")), {
-      onNone: () => ({}),
-      onSome: (base) => ({ base }),
-    }),
+  validateSearch: (search: { base?: unknown }): ItemCreatorSearch => ({
+    base: Option.getOrUndefined(decodeBaseItemId(String(search.base ?? ""))),
+  }),
   head: () =>
     wikiPageHead({
       path: "/item-creator",
