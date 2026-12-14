@@ -1,3 +1,6 @@
+import { FILTER_PILL_CLASS } from "@lootlog/ui/lib/filter-pill";
+import { toggleVariants } from "@lootlog/ui/lib/toggle-variants";
+import { cn } from "cn";
 import { createFileRoute, linkOptions, notFound } from "@tanstack/react-router";
 import { orderBy } from "es-toolkit";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
@@ -120,23 +123,28 @@ function EventRoute() {
         )}
         {items ? (
           <nav aria-label={t("catalog.eventMonsters")}>
-            <ul className="flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none]">
+            <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
               {monsters.flatMap(({ monster }) =>
                 monster
                   ? [
-                      <li key={monster.key} className="w-28 shrink-0">
+                      <li
+                        key={monster.key}
+                        className="max-sm:shrink-0 sm:min-w-0"
+                      >
                         <a
                           href={`#event-monster-${monster.key}`}
-                          className="group/monster flex flex-col gap-1.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className={cn(
+                            toggleVariants({ variant: "outline", size: "sm" }),
+                            FILTER_PILL_CLASS,
+                            "h-9 max-w-full gap-2 pr-3 pl-1",
+                          )}
                         >
                           <NpcPortrait
                             icon={monster.icon}
-                            size="md"
-                            className="w-28 transition-[border-color] duration-150 group-hover/monster:border-primary/50 motion-reduce:transition-none"
+                            size="xs"
+                            className="size-7 border-0 bg-none"
                           />
-                          <span className="truncate text-xs font-medium text-foreground group-hover/monster:underline">
-                            {monster.name}
-                          </span>
+                          <span className="truncate">{monster.name}</span>
                         </a>
                       </li>,
                     ]

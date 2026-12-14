@@ -33,7 +33,7 @@ export const Route = createFileRoute("/")({
 
 function HomeRoute() {
   return (
-    <div className="flex flex-col gap-24 pb-6">
+    <div className="flex flex-col gap-16 pb-6">
       <HomeHero />
 
       <HomeSection
