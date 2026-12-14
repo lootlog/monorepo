@@ -450,7 +450,7 @@ const messages = {
     retiredItemsHint: "Takie, których nie da się już zdobyć w grze.",
     rarities: "Rzadkość przedmiotów",
     raritiesHint:
-      "Bez wyboru biorę każdą z tych rzadkości. Zwykłe przedmioty pomijam.",
+      "Bez wyboru biorę każdą z tych rzadkości. Zwykłe przedmioty pomijam. Po wyborze wymieniam też noszone przedmioty innej rzadkości, oprócz błogosławieństwa i zablokowanych slotów.",
     upgradeHint: "Do tego poziomu ulepszam przedmioty, które dobiorę.",
     withoutBlessings: "Walki bez błogosławieństw",
     upgrade: "Ulepszenie nowych przedmiotów",

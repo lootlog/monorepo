@@ -64,10 +64,16 @@ export type BuildItemRules = {
   readonly slots: Partial<Record<BuildSlotId, SlotItemOverrides>>;
 };
 
+export const LEVELLESS_SLOTS: ReadonlySet<BuildSlotId> = new Set(["blessing"]);
+
 export const slotItemFilters = (
   rules: BuildItemRules,
   slotId: BuildSlotId,
-): BuildItemFilters => ({ ...rules.all, ...rules.slots[slotId] });
+): BuildItemFilters => ({
+  ...rules.all,
+  ...rules.slots[slotId],
+  ...(LEVELLESS_SLOTS.has(slotId) && { rarities: [] }),
+});
 
 export type SlotItemFilters = (slotId: BuildSlotId) => BuildItemFilters;
 
@@ -122,8 +128,6 @@ const RARITY_SHARES = [
 ] as const;
 
 const POOL_LEVEL_FLOOR = 0.75;
-
-export const LEVELLESS_SLOTS: ReadonlySet<BuildSlotId> = new Set(["blessing"]);
 
 type PoolTier = {
   readonly rarities: readonly string[];
@@ -265,6 +269,8 @@ export const isSkippedItem = (
 ) =>
   (filters.withoutEvents && item.event) ||
   (filters.withoutRetired && item.retired) ||
+  (filters.rarities.length > 0 &&
+    !filters.rarities.includes(resolveItemRarity(item.rarity))) ||
   item.droppedBy.some(
     (source) =>
       source.type !== null && filters.excludedSources.includes(source.type),

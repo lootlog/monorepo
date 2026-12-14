@@ -67,6 +67,11 @@ const EVENT_SWORD = {
   event: true,
 };
 
+const HEROIC_SWORD = {
+  ...item(16, "ONE_HAND_WEAPON", "dmg=3200,3800"),
+  rarity: "HEROIC",
+};
+
 const TITAN_SWORD = {
   ...item(15, "ONE_HAND_WEAPON", "dmg=7200,8000"),
   droppedBy: [
@@ -119,6 +124,7 @@ const ITEMS = [
   QUIVER,
   STEADY_SWORD,
   EVENT_SWORD,
+  HEROIC_SWORD,
   TITAN_SWORD,
 ];
 
@@ -398,6 +404,20 @@ describe("build search", () => {
     expect(free?.proposed.winRate).toBeLessThan(free?.current.winRate ?? 0);
     expect(locked?.set.items.weapon).toBe(EVENT_SWORD.id);
     expect(allowedInWeapon?.set.items.weapon).toBe(EVENT_SWORD.id);
+  });
+
+  it("replaces a worn item of a rarity left out of the chosen rarities", async () => {
+    const proposal = await search(
+      warrior({ weapon: SHARP_SWORD.id }),
+      [["weapon", [HEROIC_SWORD]]],
+      {
+        ...EQUIPMENT_ONLY,
+        itemFilters: () => ({ ...NO_FILTERS, rarities: ["HEROIC"] }),
+      },
+    );
+
+    expect(proposal?.set.items.weapon).toBe(HEROIC_SWORD.id);
+    expect(proposal?.improves).toBe(true);
   });
 
   it("offers the best build without an item only a titan drops", async () => {
