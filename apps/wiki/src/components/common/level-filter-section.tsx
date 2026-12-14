@@ -1,16 +1,8 @@
 import { LevelRangeInputs } from "@lootlog/ui/components/level-range-inputs";
 import { FilterTile } from "@/components/filter-tile";
 import { t } from "@/i18n/messages";
+import type { LevelPreset } from "@/lib/level-brackets";
 import { FilterSection } from "./filter-section";
-
-const LEVEL_BRACKETS = [
-  { min: 1, max: 49 },
-  { min: 50, max: 99 },
-  { min: 100, max: 149 },
-  { min: 150, max: 199 },
-  { min: 200, max: 249 },
-  { min: 250, max: undefined },
-] as const;
 
 type LevelRange = {
   minLevel: number | undefined;
@@ -18,12 +10,16 @@ type LevelRange = {
 };
 
 type LevelFilterSectionProps = LevelRange & {
+  presets: readonly LevelPreset[];
+  presetsLabel?: string;
   onChange: (change: Partial<LevelRange>) => void;
 };
 
 export function LevelFilterSection({
   minLevel,
   maxLevel,
+  presets,
+  presetsLabel,
   onChange,
 }: LevelFilterSectionProps) {
   const setLevel = (min: number | undefined, max: number | undefined) =>
@@ -37,18 +33,24 @@ export function LevelFilterSection({
       defaultOpen
     >
       <div className="flex flex-col gap-2">
-        <div className="grid grid-cols-3 gap-1.5">
-          {LEVEL_BRACKETS.map(({ min, max }) => {
+        {presetsLabel ? (
+          <span className="text-xs text-muted-foreground">{presetsLabel}</span>
+        ) : null}
+        <div
+          className={
+            presets.length > 6
+              ? "grid grid-cols-4 gap-1.5"
+              : "grid grid-cols-3 gap-1.5"
+          }
+        >
+          {presets.map(({ label, hint, min, max }) => {
             const isPressed = minLevel === min && maxLevel === max;
 
             return (
               <FilterTile
-                key={min}
-                label={
-                  max === undefined
-                    ? t("filters.levelFrom", { min })
-                    : t("filters.levelBracket", { min, max })
-                }
+                key={label}
+                label={label}
+                hint={hint}
                 pressed={isPressed}
                 onPressedChange={(pressed) =>
                   pressed ? setLevel(min, max) : setLevel(undefined, undefined)

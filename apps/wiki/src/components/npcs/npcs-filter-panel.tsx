@@ -1,5 +1,6 @@
 import { FilterSection } from "@/components/common/filter-section";
 import { LevelFilterSection } from "@/components/common/level-filter-section";
+import { evenLevelPresets } from "@/lib/level-brackets";
 import { FilterTile } from "@/components/filter-tile";
 import { t } from "@/i18n/messages";
 import {
@@ -95,6 +96,11 @@ export function NpcsFilterPanel({ search, onChange }: NpcsFilterPanelProps) {
       </FilterSection>
 
       <LevelFilterSection
+        presets={evenLevelPresets(({ min, max }) =>
+          max === undefined
+            ? t("filters.levelFrom", { min })
+            : t("filters.levelBracket", { min, max }),
+        )}
         minLevel={search.minLevel}
         maxLevel={search.maxLevel}
         onChange={onChange}

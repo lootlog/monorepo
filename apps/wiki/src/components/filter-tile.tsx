@@ -13,6 +13,7 @@ type FilterTileProps = {
   icon?: ReactNode;
   className?: string;
   lockedLabel?: string;
+  hint?: string;
   centered?: boolean;
 };
 
@@ -23,6 +24,7 @@ export function FilterTile({
   icon,
   className,
   lockedLabel,
+  hint,
   centered = false,
 }: FilterTileProps) {
   const isLocked = lockedLabel !== undefined;
@@ -31,6 +33,7 @@ export function FilterTile({
     <button
       type="button"
       aria-pressed={pressed}
+      aria-label={hint}
       disabled={isLocked}
       onClick={() => onPressedChange(!pressed)}
       className={cn(
@@ -62,6 +65,8 @@ export function FilterTile({
       ) : null}
     </button>
   );
+
+  if (hint && !isLocked) return <Hint label={hint}>{tile}</Hint>;
 
   if (!isLocked) return tile;
 

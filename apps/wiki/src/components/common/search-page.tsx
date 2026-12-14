@@ -47,7 +47,7 @@ export function SearchPage({
 
   return (
     <div className="-mx-4 grid items-start md:-mx-6 md:grid-cols-[minmax(0,1fr)_auto]">
-      <div className="min-w-0">
+      <div className="@container/results min-w-0">
         <h1 className="sr-only">{title}</h1>
         <FilterToolbar
           ariaLabel={title}
@@ -92,7 +92,7 @@ export function SearchPage({
             listLabel={t("search.listView")}
             gridLabel={t("search.gridView")}
             size="sm"
-            className="max-md:hidden"
+            className="@max-[44rem]/results:hidden"
           />
           <FiltersSheet count={filterCount}>{filters}</FiltersSheet>
         </FilterToolbar>

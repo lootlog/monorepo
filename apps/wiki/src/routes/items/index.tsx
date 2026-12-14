@@ -1,3 +1,4 @@
+import { findItemLevelWindow } from "@/lib/level-brackets";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { BROWSER_LAYOUT } from "@/components/layout/wiki-layout-options";
 import { UserRound } from "lucide-react";
@@ -57,6 +58,14 @@ type ActiveFilter = {
   clear: Partial<ItemsSearch>;
 };
 
+const levelChipLabel = ({ minLevel, maxLevel }: ItemsSearch) => {
+  const window = findItemLevelWindow(minLevel, maxLevel);
+
+  return window
+    ? t("filters.levelWindowChip", { level: window.level })
+    : t("filters.levelChip", { min: minLevel ?? 1, max: maxLevel ?? "∞" });
+};
+
 const activeFilters = (search: ItemsSearch): ActiveFilter[] => [
   ...(search.slot
     ? [{ key: "slot", label: t(`slots.${search.slot}`), clear: { slot: "" } }]
@@ -65,10 +74,7 @@ const activeFilters = (search: ItemsSearch): ActiveFilter[] => [
     ? [
         {
           key: "level",
-          label: t("filters.levelChip", {
-            min: search.minLevel ?? 1,
-            max: search.maxLevel ?? "∞",
-          }),
+          label: levelChipLabel(search),
           clear: { minLevel: undefined, maxLevel: undefined },
         },
       ]

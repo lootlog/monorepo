@@ -37,6 +37,7 @@ import {
 } from "@lootlog/domain/margonem-worlds";
 import { FilterSection } from "@/components/common/filter-section";
 import { LevelFilterSection } from "@/components/common/level-filter-section";
+import { itemLevelPresets } from "@/lib/level-brackets";
 import { FilterTile } from "@/components/filter-tile";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 import { Hint } from "@/components/common/hint";
@@ -208,6 +209,10 @@ export function ItemsFilterPanel({
       )}
 
       <LevelFilterSection
+        presets={itemLevelPresets(({ level, min }) =>
+          t("filters.levelWindow", { level, min }),
+        )}
+        presetsLabel={t("filters.levelWindows")}
         minLevel={search.minLevel}
         maxLevel={search.maxLevel}
         onChange={onChange}
