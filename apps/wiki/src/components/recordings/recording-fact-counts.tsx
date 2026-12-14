@@ -16,9 +16,9 @@ export function RecordingFactCounts({ counts }: { counts: FactCounts }) {
       id="recording-counts"
       title={t("moderation.recordings.countsTitle")}
     >
-      <ul className="grid gap-2 sm:hidden">
+      <ul className="flex flex-col divide-y divide-border/60 border-y border-border/60 sm:hidden">
         {counts.map(({ kind, counts: byStatus }) => (
-          <li key={kind} className="flex flex-col gap-2 rounded-xl border p-3">
+          <li key={kind} className="flex flex-col gap-2 py-3">
             <span className="text-sm font-medium">
               {t(`moderation.recordings.kinds.${kind}`)}
             </span>
@@ -40,7 +40,7 @@ export function RecordingFactCounts({ counts }: { counts: FactCounts }) {
           </li>
         ))}
       </ul>
-      <div className="hidden rounded-xl border sm:block">
+      <div className="hidden border-y border-border/60 sm:block">
         <Table>
           <TableHeader>
             <TableRow>

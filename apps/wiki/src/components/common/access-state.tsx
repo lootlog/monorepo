@@ -1,15 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import { KeyRound, LogIn, ShieldAlert } from "lucide-react";
-import { useDiscordSignIn } from "@lootlog/client/auth-session";
+import { KeyRound, ShieldAlert } from "lucide-react";
 import { Button } from "@lootlog/ui/components/button";
-import { ButtonLoadingContent } from "@lootlog/ui/components/button-loading-content";
 import { PageState } from "@lootlog/ui/components/page-state";
-import { useWikiContext } from "@/contexts/wiki-context";
 import {
   CENTERED_PAGE_STATE_CLASS,
   CenteredPageState,
 } from "./centered-page-state";
 import { t } from "@/i18n/messages";
+import { SignInButton } from "./sign-in-button";
 
 type AccessStateProps = {
   isSignedIn: boolean;
@@ -22,9 +20,6 @@ export function AccessState({
   signedOutDescription,
   forbiddenDescription,
 }: AccessStateProps) {
-  const { config, authClient } = useWikiContext();
-  const signIn = useDiscordSignIn(authClient);
-
   if (isSignedIn) {
     return (
       <CenteredPageState>
@@ -48,25 +43,9 @@ export function AccessState({
         className={CENTERED_PAGE_STATE_CLASS}
         icon={<KeyRound />}
         title={t("status.signInTitle")}
-        description={
-          signIn.hasError ? t("userMenu.signInFailed") : signedOutDescription
-        }
+        description={signedOutDescription}
       >
-        <Button
-          type="button"
-          disabled={signIn.isPending}
-          onClick={() =>
-            void signIn.signIn({
-              callbackURL: window.location.href,
-              webOrigin: config.webAppUrl,
-            })
-          }
-        >
-          <ButtonLoadingContent loading={signIn.isPending}>
-            <LogIn aria-hidden="true" />
-            {t("userMenu.signIn")}
-          </ButtonLoadingContent>
-        </Button>
+        <SignInButton />
       </PageState>
     </CenteredPageState>
   );

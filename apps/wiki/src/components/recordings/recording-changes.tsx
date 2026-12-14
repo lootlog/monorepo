@@ -26,12 +26,9 @@ export function RecordingChanges({ preview, facts }: RecordingChangesProps) {
       title={t("moderation.recordings.changesTitle")}
       description={t("moderation.recordings.changesDescription")}
     >
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col divide-y divide-border/60 border-y border-border/60">
         {changed.map(({ entry, incoming, changes }) => (
-          <li
-            key={entry.factIndex}
-            className="flex flex-col gap-2 rounded-xl border bg-card p-4"
-          >
+          <li key={entry.factIndex} className="flex flex-col gap-2 py-3">
             <p className="text-sm font-semibold">
               {factName(incoming) ?? ""}{" "}
               <span className="font-normal text-muted-foreground">
