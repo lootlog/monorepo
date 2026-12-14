@@ -41,7 +41,7 @@ export function ItemComparisonTable({ items }: ItemComparisonTableProps) {
   const columns = looted.length;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border/50 bg-card">
+    <div className="overflow-hidden border-y border-border/40">
       <Table className="table-fixed">
         <caption className="sr-only">{t("comparison.statsTitle")}</caption>
         <colgroup>

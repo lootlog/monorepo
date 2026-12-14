@@ -51,7 +51,11 @@ export function BuildResultChanges({ run, tree }: BuildResultChangesProps) {
     return null;
 
   return (
-    <SectionCard aria-labelledby={TITLE_ID} className="@container">
+    <SectionCard
+      variant="flat"
+      aria-labelledby={TITLE_ID}
+      className="@container"
+    >
       <SectionCardHeader
         id={TITLE_ID}
         title={t("buildFinder.results.changes")}

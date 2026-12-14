@@ -79,7 +79,7 @@ export function NpcResults({ params, query, filters }: NpcResultsProps) {
                 ))
               : Array.from({ length: 12 }, (_, index) => (
                   <li key={index}>
-                    <Skeleton className="h-20 rounded-md" />
+                    <Skeleton className="my-1.5 h-14 rounded-md" />
                   </li>
                 ))}
           </ul>

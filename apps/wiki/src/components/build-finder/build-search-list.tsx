@@ -16,7 +16,7 @@ export function BuildSearchList() {
   const dismiss = useBuildSearchStore((state) => state.dismiss);
 
   return (
-    <SectionCard aria-labelledby={TITLE_ID} className="min-w-0">
+    <SectionCard variant="flat" aria-labelledby={TITLE_ID} className="min-w-0">
       <SectionCardHeader
         id={TITLE_ID}
         title={t("buildFinder.history.title")}

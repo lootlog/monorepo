@@ -42,7 +42,10 @@ export function BuildFinderResult({
       />
       {proposal.improves ? <BuildResultChanges run={run} tree={tree} /> : null}
       {reference ? (
-        <SectionCard aria-label={t("buildFinder.matchups.title")}>
+        <SectionCard
+          variant="flat"
+          aria-label={t("buildFinder.matchups.title")}
+        >
           <SectionCardHeader
             title={t("buildFinder.matchups.title")}
             description={t("buildFinder.universalNote", {
@@ -66,7 +69,10 @@ export function BuildFinderResult({
         </SectionCard>
       ) : null}
       {proposal.alternatives.length > 0 ? (
-        <SectionCard aria-label={t("buildFinder.alternatives.title")}>
+        <SectionCard
+          variant="flat"
+          aria-label={t("buildFinder.alternatives.title")}
+        >
           <SectionCardHeader
             title={t("buildFinder.alternatives.title")}
             description={t("buildFinder.alternatives.hint")}
@@ -85,7 +91,7 @@ export function BuildFinderResult({
           </div>
         </SectionCard>
       ) : null}
-      <SectionCard aria-label={t("buildFinder.facts.title")}>
+      <SectionCard variant="flat" aria-label={t("buildFinder.facts.title")}>
         <SectionCardHeader title={t("buildFinder.facts.title")} />
         <div className="@container p-4">
           <BuildSearchFacts run={run} />

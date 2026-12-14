@@ -132,7 +132,10 @@ export function SetSkills() {
             </p>
           ) : null}
           <div className="grid items-start gap-3 @5xl/skills:grid-cols-[minmax(0,1fr)_24rem]">
-            <SectionCard className="@container/tree divide-y divide-border/60">
+            <SectionCard
+              variant="flat"
+              className="@container/tree divide-y divide-border/60"
+            >
               {SKILL_TIER_LEVELS.map((tierLevel) => {
                 const requiredPoints = tierPointsRequired(tierLevel);
 

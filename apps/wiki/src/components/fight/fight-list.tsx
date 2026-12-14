@@ -101,6 +101,7 @@ export function FightList({
 
   return (
     <SectionCard
+      variant="flat"
       aria-labelledby="fight-list"
       className="flex h-full min-h-0 flex-col"
     >

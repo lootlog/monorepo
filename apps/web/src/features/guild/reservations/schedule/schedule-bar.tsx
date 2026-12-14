@@ -5,7 +5,7 @@ import {
 import { cn } from "cn";
 import type { ReactNode } from "react";
 import { SCHEDULE_BAR_HEIGHT } from "./constants";
-import { observeTopBarGlass } from "@/components/layout/observe-top-bar-glass";
+import { observeTopBarGlass } from "@lootlog/ui/lib/observe-top-bar-glass";
 
 type ScheduleBarProps = {
   isCompact: boolean;

@@ -37,6 +37,7 @@ export function FightResults({
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(19rem,1fr))] gap-3">
       <SectionCard
+        variant="flat"
         aria-labelledby="fight-hp-curve"
         className="col-span-full min-[94rem]:col-span-2"
       >
@@ -50,7 +51,7 @@ export function FightResults({
           <FightHpCurve moves={summary.hpAfterMove} />
         </SectionCardContent>
       </SectionCard>
-      <SectionCard aria-labelledby="fight-lengths">
+      <SectionCard variant="flat" aria-labelledby="fight-lengths">
         <SectionCardHeader
           id="fight-lengths"
           title={t("fightPage.lengthTitle")}
@@ -64,7 +65,7 @@ export function FightResults({
           />
         </SectionCardContent>
       </SectionCard>
-      <SectionCard aria-labelledby="fight-winner-hp">
+      <SectionCard variant="flat" aria-labelledby="fight-winner-hp">
         <SectionCardHeader
           id="fight-winner-hp"
           title={t("fightPage.winnerHpTitle")}
@@ -84,7 +85,11 @@ export function FightResults({
             return rows.length === 0
               ? []
               : [
-                  <SectionCard key={section} aria-labelledby={headingId}>
+                  <SectionCard
+                    variant="flat"
+                    key={section}
+                    aria-labelledby={headingId}
+                  >
                     <SectionCardHeader
                       id={headingId}
                       title={t(`fightPage.statSections.${section}`)}

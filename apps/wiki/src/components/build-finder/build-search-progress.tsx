@@ -31,6 +31,7 @@ export function BuildSearchProgress({
 
   return (
     <SectionCard
+      variant="flat"
       aria-labelledby={TITLE_ID}
       className="relative overflow-hidden"
     >

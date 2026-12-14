@@ -12,7 +12,7 @@ export function FiltersAside({ count, children }: FiltersAsideProps) {
   return (
     <aside
       aria-label={t("filters.title")}
-      className="sticky top-14 hidden h-[calc(100dvh-3.5rem-var(--wiki-dock-height,0rem))] flex-col border-r border-sidebar-border md:-ml-6 md:flex"
+      className="sticky top-(--page-sticky-top) hidden h-[calc(100dvh-var(--page-sticky-top)-var(--wiki-dock-height,0rem))] flex-col border-l border-sidebar-border md:flex"
     >
       <FiltersHeader count={count} />
       <ScrollArea orientation="vertical" className="min-h-0 flex-1">

@@ -26,7 +26,6 @@ import {
 } from "@/lib/npcs-search";
 import { EMPTY_NPCS_SEARCH } from "@/navigation/wiki-navigation";
 import { SearchPage } from "@/components/common/search-page";
-import { SearchQueryField } from "@/components/common/search-query-field";
 import { SortSelect } from "@/components/common/sort-select";
 
 type ActiveFilter = {
@@ -117,23 +116,21 @@ function NpcsRoute() {
   return (
     <SearchPage
       title={t("npcs.title")}
+      query={{
+        value: query,
+        onChange: setQuery,
+        label: t("search.queryLabel"),
+        placeholder: t("npcs.queryPlaceholder"),
+      }}
       filterCount={filters.length}
       filters={panel}
       toolbar={
-        <>
-          <SearchQueryField
-            value={query}
-            onChange={setQuery}
-            label={t("search.queryLabel")}
-            placeholder={t("npcs.queryPlaceholder")}
-          />
-          <SortSelect
-            value={effectiveNpcSort(search)}
-            options={NPC_SORT_OPTIONS}
-            labelOf={(sort) => t(`npcs.sortOptions.${sort}`)}
-            onChange={(sort) => change({ sort })}
-          />
-        </>
+        <SortSelect
+          value={effectiveNpcSort(search)}
+          options={NPC_SORT_OPTIONS}
+          labelOf={(sort) => t(`npcs.sortOptions.${sort}`)}
+          onChange={(sort) => change({ sort })}
+        />
       }
     >
       <NpcResults

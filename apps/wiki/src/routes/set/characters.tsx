@@ -41,7 +41,7 @@ function CharactersRoute() {
       ) : session ? (
         <SavedCharactersList />
       ) : (
-        <Card className="max-w-lg">
+        <Card variant="flat" className="max-w-lg">
           <SignInPrompt
             reason={t("savedSets.signInRequired")}
             className="px-5 pb-0"

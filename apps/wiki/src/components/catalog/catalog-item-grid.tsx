@@ -49,8 +49,8 @@ export function CatalogItemGrid({
           <Skeleton
             key={index}
             className={cn(
-              "rounded-md",
-              showSource === false ? "h-14" : "h-[4.75rem]",
+              "my-1.5 rounded-md",
+              showSource === false ? "h-12" : "h-16",
             )}
           />
         ))}

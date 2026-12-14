@@ -72,7 +72,11 @@ export function BuildFinderOptions({
     t(fighter === "mine" ? "fightPage.myName" : "fightPage.opponentName");
 
   return (
-    <SectionCard aria-labelledby={TITLE_ID} className="@container">
+    <SectionCard
+      variant="flat"
+      aria-labelledby={TITLE_ID}
+      className="@container"
+    >
       <SectionCardHeader
         id={TITLE_ID}
         title={t("buildFinder.optionsTitle")}

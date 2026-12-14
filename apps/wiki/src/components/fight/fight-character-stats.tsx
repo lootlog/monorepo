@@ -48,7 +48,7 @@ export function FightCharacterStats({
   if (!mine || !opponent) return null;
 
   return (
-    <SectionCard aria-labelledby={headingId}>
+    <SectionCard variant="flat" aria-labelledby={headingId}>
       <SectionCardHeader
         id={headingId}
         title={t("fightPage.characterStatsTitle")}

@@ -34,7 +34,7 @@ export function ItemUpgradePreview({
   if (reforges === 0 && !isUpgradable(reforged)) return null;
 
   return (
-    <SectionCard aria-labelledby={`${id}-title`}>
+    <SectionCard variant="flat" aria-labelledby={`${id}-title`}>
       <SectionCardHeader
         id={`${id}-title`}
         title={t("itemCreator.upgradePreview")}

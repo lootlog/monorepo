@@ -38,7 +38,7 @@ export function NewItemsCard({
   const shownCount = itemCount > slots ? slots - 1 : itemCount;
 
   return (
-    <Card className="h-full gap-0 py-0">
+    <Card variant="flat" className="h-full gap-0 py-0">
       <article className="flex h-full flex-col">
         <Link
           {...link}

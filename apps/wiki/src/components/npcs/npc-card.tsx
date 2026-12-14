@@ -12,6 +12,7 @@ import { npcPageParams } from "@/lib/catalog-links";
 import { npcLevel } from "@/lib/npc-summary";
 import { npcKindColorStyle, npcKindLabel, npcKindOf } from "@/lib/npc-types";
 import { Hint } from "@/components/common/hint";
+import { ITEM_ROW_CLASS, ITEM_ROW_HOVER_CLASS } from "@/lib/item-list-layout";
 
 type NpcCardProps = {
   npc: CatalogNpcDtoOutput;
@@ -27,7 +28,7 @@ export function NpcCard({ npc, highlight = "" }: NpcCardProps) {
   return (
     <article
       style={color}
-      className="relative flex h-full min-w-0 items-center gap-2.5 rounded-md border border-border/50 bg-card px-2.5 py-2 transition-colors duration-150 hover:border-border hover:bg-accent/30 motion-reduce:transition-none"
+      className={cn("relative", ITEM_ROW_CLASS, ITEM_ROW_HOVER_CLASS)}
     >
       <NpcPortrait key={npc.icon} icon={npc.icon} size="sm" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -35,7 +36,7 @@ export function NpcCard({ npc, highlight = "" }: NpcCardProps) {
           to="/npcs/$npcSlug"
           params={npcPageParams(npc)}
           className={cn(
-            "flex min-w-0 text-sm/tight font-semibold outline-none after:absolute after:inset-0 after:rounded-md hover:underline focus-visible:underline focus-visible:after:ring-2 focus-visible:after:ring-ring",
+            "flex min-w-0 text-sm/tight font-semibold outline-none after:absolute after:inset-0 hover:underline focus-visible:underline focus-visible:after:ring-2 focus-visible:after:ring-ring",
             color ? NPC_TYPE_TEXT_CLASS : "text-foreground",
           )}
         >

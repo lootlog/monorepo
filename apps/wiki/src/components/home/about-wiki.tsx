@@ -9,7 +9,7 @@ const FACTS = [
 
 export function AboutWiki() {
   return (
-    <ul className="grid divide-border rounded-xl border border-border/50 bg-card max-md:divide-y md:grid-cols-3 md:divide-x">
+    <ul className="grid divide-border/40 border-y border-border/40 max-md:divide-y md:grid-cols-3 md:divide-x">
       {FACTS.map(({ key, icon: Icon }) => (
         <li key={key} className="flex flex-col gap-2 p-5 md:p-6">
           <Icon aria-hidden="true" className="mb-1 size-5 text-primary" />

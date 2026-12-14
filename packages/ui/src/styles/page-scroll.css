@@ -1,3 +1,5 @@
+@import "./glass-bar.css";
+
 /*
  * Below `md` the document scrolls every page, so mobile browsers can collapse
  * their toolbars and offer pull-to-refresh. From `md` up the app shell has a
@@ -169,43 +171,6 @@
   .app-content-frame > main:has([data-under-top-bar]) [data-top-bar-inset] {
     padding-top: 3.5rem;
   }
-}
-
-/*
- * The top bar and every bar pinned under it (page tabs, filter bars, list
- * toolbars, band and table headers) share one glass, so content scrolling
- * under the stack blurs evenly instead of stopping at an opaque bar. Each
- * bar keeps its own tint through `--glass-bar-tint`. Phones use a clearer,
- * softer glass, as their floating controls do.
- * `:root` lifts the rule over the wallpaper cover of `[data-list-tile]`.
- */
-:root {
-  --glass-bar-cover: 80%;
-  --glass-bar-blur: 16px;
-}
-
-@media (width < 48rem) {
-  :root {
-    --glass-bar-cover: 70%;
-    --glass-bar-blur: 24px;
-  }
-}
-
-/* More contrast or less transparency asked by the system: solid bars. */
-@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
-  :root {
-    --glass-bar-cover: 100%;
-    --glass-bar-blur: 0px;
-  }
-}
-
-:root .glass-bar {
-  background-color: color-mix(
-    in oklab,
-    var(--glass-bar-tint, var(--background)) var(--glass-bar-cover),
-    transparent
-  );
-  backdrop-filter: blur(var(--glass-bar-blur)) saturate(1.5);
 }
 
 /*

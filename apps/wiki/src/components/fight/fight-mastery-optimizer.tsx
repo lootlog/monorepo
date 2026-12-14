@@ -106,7 +106,7 @@ export function FightMasteryOptimizer({
     fighters?.mine.tactics.actives.find((skill) => skill.id === skillId)?.name;
 
   return (
-    <SectionCard aria-labelledby={titleId}>
+    <SectionCard variant="flat" aria-labelledby={titleId}>
       <SectionCardHeader
         id={titleId}
         title={t("fightPage.optimizer.title")}

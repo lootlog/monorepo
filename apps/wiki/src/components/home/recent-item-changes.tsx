@@ -24,7 +24,7 @@ export function RecentItemChanges() {
     return (
       <div className={ITEM_LIST_CLASS} aria-busy="true">
         {Array.from({ length: ITEMS_SHOWN }, (_, index) => (
-          <Skeleton key={index} className="h-14 rounded-md" />
+          <Skeleton key={index} className="my-1.5 h-12 rounded-md" />
         ))}
       </div>
     );

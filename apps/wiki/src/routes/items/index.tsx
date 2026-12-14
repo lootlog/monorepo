@@ -37,7 +37,6 @@ import { wikiPageHead } from "@/lib/link-preview";
 import { findMargonemWorld } from "@lootlog/domain/margonem-worlds";
 import { EMPTY_ITEMS_SEARCH } from "@/navigation/wiki-navigation";
 import { SearchPage } from "@/components/common/search-page";
-import { SearchQueryField } from "@/components/common/search-query-field";
 import { SortSelect } from "@/components/common/sort-select";
 import { Hint } from "@/components/common/hint";
 
@@ -224,16 +223,16 @@ function ItemsRoute() {
   return (
     <SearchPage
       title={t("items.title")}
+      query={{
+        value: query,
+        onChange: setQuery,
+        label: t("search.queryLabel"),
+        placeholder: t("search.queryPlaceholder"),
+      }}
       filterCount={filters.length}
       filters={panel}
       toolbar={
         <>
-          <SearchQueryField
-            value={query}
-            onChange={setQuery}
-            label={t("search.queryLabel")}
-            placeholder={t("search.queryPlaceholder")}
-          />
           <SortSelect
             value={effectiveSort(search)}
             options={SORT_OPTIONS}

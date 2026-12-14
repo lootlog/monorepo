@@ -34,7 +34,7 @@ export function CalculatorCard({
   const SourceIcon = source === "official" ? BookCheck : CircleHelp;
 
   return (
-    <Card className="gap-0 py-0">
+    <Card variant="flat" className="gap-0 py-0">
       <section aria-labelledby={`${id}-title`} className="flex flex-col">
         <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border p-5">
           <div className="flex min-w-0 flex-col gap-1.5">
