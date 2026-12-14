@@ -10,6 +10,7 @@ import {
 } from "@lootlog/domain/equipment-set";
 import { MargonemImportButton } from "./margonem-import-button";
 import { SavedSetsButton } from "./saved-sets-button";
+import { Hint } from "@/components/common/hint";
 
 export function EquipmentSetActions({
   compact = false,
@@ -48,18 +49,19 @@ export function EquipmentSetActions({
         params={{ [EQUIPMENT_SET_PARAM]: encodeEquipmentSet(set) }}
         compact={compact}
       />
-      <Button
-        type="button"
-        variant={compact ? "ghost" : "outline"}
-        size={compact ? "icon-sm" : "sm"}
-        aria-label={compact ? t("equipment.clear") : undefined}
-        title={compact ? t("equipment.clear") : undefined}
-        disabled={isEmpty}
-        onClick={clear}
-      >
-        <Trash2 aria-hidden="true" />
-        {compact ? null : t("equipment.clear")}
-      </Button>
+      <Hint label={compact ? t("equipment.clear") : undefined}>
+        <Button
+          type="button"
+          variant={compact ? "ghost" : "outline"}
+          size={compact ? "icon-sm" : "sm"}
+          aria-label={compact ? t("equipment.clear") : undefined}
+          disabled={isEmpty}
+          onClick={clear}
+        >
+          <Trash2 aria-hidden="true" />
+          {compact ? null : t("equipment.clear")}
+        </Button>
+      </Hint>
     </>
   );
 }

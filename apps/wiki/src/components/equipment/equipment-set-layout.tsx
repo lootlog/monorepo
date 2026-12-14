@@ -19,7 +19,7 @@ export function EquipmentSetLayout({
       className={cn(
         "grid items-start",
         sections
-          ? "gap-3 xl:grid-cols-[23rem_minmax(0,1fr)]"
+          ? "gap-3 xl:grid-cols-[20rem_minmax(0,1fr)]"
           : "gap-6 lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-8",
       )}
     >

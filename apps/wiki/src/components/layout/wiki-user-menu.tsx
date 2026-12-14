@@ -28,6 +28,7 @@ import { useDiscordSignIn, useLogout } from "@lootlog/client/auth-session";
 import { useSession } from "@/hooks/use-session";
 import { useSignedInCatalogRequest } from "@/hooks/use-signed-in-catalog-request";
 import { t } from "@/i18n/messages";
+import { Hint } from "@/components/common/hint";
 
 export function WikiUserMenu() {
   const { config, authClient } = useWikiContext();
@@ -47,23 +48,24 @@ export function WikiUserMenu() {
 
   if (!session) {
     return (
-      <Button
-        size="sm"
-        variant="outline"
-        className="shrink-0"
-        loading={signIn.isPending}
-        icon={<LogIn aria-hidden="true" />}
-        aria-label={t("userMenu.signIn")}
-        title={signIn.hasError ? t("userMenu.signInFailed") : undefined}
-        onClick={() =>
-          void signIn.signIn({
-            callbackURL: window.location.href,
-            webOrigin: config.webAppUrl,
-          })
-        }
-      >
-        <span className="max-sm:hidden">{t("userMenu.signInShort")}</span>
-      </Button>
+      <Hint label={signIn.hasError ? t("userMenu.signInFailed") : undefined}>
+        <Button
+          size="sm"
+          variant="outline"
+          className="shrink-0"
+          loading={signIn.isPending}
+          icon={<LogIn aria-hidden="true" />}
+          aria-label={t("userMenu.signIn")}
+          onClick={() =>
+            void signIn.signIn({
+              callbackURL: window.location.href,
+              webOrigin: config.webAppUrl,
+            })
+          }
+        >
+          <span className="max-sm:hidden">{t("userMenu.signInShort")}</span>
+        </Button>
+      </Hint>
     );
   }
 

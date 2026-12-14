@@ -22,6 +22,7 @@ import {
 import { EMPTY_ITEMS_SEARCH } from "@/navigation/wiki-navigation";
 import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 import { WikiPage } from "@/components/layout/wiki-page";
+import { Hint } from "@/components/common/hint";
 
 export const Route = createFileRoute("/compare")({
   component: CompareRoute,
@@ -60,16 +61,17 @@ function CompareRoute() {
                   [ITEM_COMPARISON_PARAM]: encodeItemComparison(items),
                 }}
               />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t("comparison.clear")}
-                title={t("comparison.clear")}
-                onClick={clear}
-              >
-                <Trash2 aria-hidden="true" />
-              </Button>
+              <Hint label={t("comparison.clear")}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t("comparison.clear")}
+                  onClick={clear}
+                >
+                  <Trash2 aria-hidden="true" />
+                </Button>
+              </Hint>
             </>
           ) : null
         }

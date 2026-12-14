@@ -7,7 +7,11 @@ import { t } from "@/i18n/messages";
 import { useFightOpponent } from "@/contexts/fight-opponent-context";
 import { FightFighter } from "./fight-fighter";
 
-export function FightFighters() {
+type FightFightersProps = {
+  status?: string;
+};
+
+export function FightFighters({ status }: FightFightersProps) {
   const opponent = useFightOpponent();
 
   return (
@@ -15,6 +19,16 @@ export function FightFighters() {
       <SectionCardHeader
         id="fight-fighters"
         title={t("fightPage.fightersTitle")}
+        actions={
+          status ? (
+            <p
+              aria-live="polite"
+              className="text-xs text-pretty text-muted-foreground min-[100rem]:hidden"
+            >
+              {status}
+            </p>
+          ) : null
+        }
       />
       <SectionCardContent className="grid gap-4 @3xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] @3xl:gap-6">
         <FightFighter

@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
-import { Square, Swords } from "lucide-react";
-import { Button } from "@lootlog/ui/components/button";
 import { Progress } from "@lootlog/ui/components/progress";
 import { t } from "@/i18n/messages";
 import type { FightConditionValues } from "@/lib/fight/fight-conditions";
 import { FightConditions } from "./fight-conditions";
+import { FightSimulateButton } from "./fight-simulate-button";
 
 type FightSimulationControlsProps = {
   conditions: FightConditionValues;
@@ -30,7 +29,7 @@ export function FightSimulationControls({
   const isRunning = progress !== null;
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 xl:flex-nowrap">
       <FightConditions
         conditions={conditions}
         onChange={onConditionsChange}
@@ -50,27 +49,13 @@ export function FightSimulationControls({
             className="w-24"
           />
         ) : null}
-        {isRunning ? (
-          <Button
-            size="sm"
-            variant="outline"
-            className="max-sm:flex-1"
-            onClick={onCancel}
-          >
-            <Square aria-hidden="true" />
-            {t("fightPage.cancel")}
-          </Button>
-        ) : (
-          <Button
-            size="sm"
-            className="max-sm:flex-1"
-            onClick={onSimulate}
-            disabled={!canSimulate}
-          >
-            <Swords aria-hidden="true" />
-            {t("fightPage.simulate")}
-          </Button>
-        )}
+        <FightSimulateButton
+          isRunning={isRunning}
+          canSimulate={canSimulate}
+          onSimulate={onSimulate}
+          onCancel={onCancel}
+          className="max-sm:flex-1"
+        />
       </div>
     </div>
   );

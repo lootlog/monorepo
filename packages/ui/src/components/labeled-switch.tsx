@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { Label } from "./label";
 import { Switch } from "./switch";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
 type LabeledSwitchProps = {
   label: string;
@@ -19,8 +20,8 @@ export function LabeledSwitch({
 }: LabeledSwitchProps) {
   const id = useId();
 
-  return (
-    <div className="flex items-center gap-2" title={description}>
+  const field = (
+    <div className="flex items-center gap-2">
       <Switch
         id={id}
         checked={checked}
@@ -37,5 +38,14 @@ export function LabeledSwitch({
         </span>
       ) : null}
     </div>
+  );
+
+  if (!description) return field;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger render={field} />
+      <TooltipContent className="max-w-64">{description}</TooltipContent>
+    </Tooltip>
   );
 }

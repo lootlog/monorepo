@@ -18,6 +18,7 @@ import {
   type ItemUpgrade,
   reforgeItem,
 } from "@lootlog/domain/item-upgrade";
+import { Hint } from "@/components/common/hint";
 
 type ComparedItemHeaderProps = {
   item: CatalogItemDtoOutput;
@@ -36,29 +37,31 @@ export function ComparedItemHeader({ item, upgrade }: ComparedItemHeaderProps) {
         <CatalogItemTile item={item} upgrade={upgrade} />
         <div className="flex gap-1">
           <EquipButton item={item} upgrade={upgrade} compact />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t("comparison.remove", { name: item.name })}
-            title={t("comparison.remove", { name: item.name })}
-            onClick={() => remove(item.id)}
-          >
-            <X aria-hidden="true" />
-          </Button>
+          <Hint label={t("comparison.remove", { name: item.name })}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("comparison.remove", { name: item.name })}
+              onClick={() => remove(item.id)}
+            >
+              <X aria-hidden="true" />
+            </Button>
+          </Hint>
         </div>
       </div>
       <div className="flex min-w-0 flex-col gap-0.5">
-        <Link
-          {...itemPageLink(item, upgrade)}
-          title={item.name}
-          className={cn(
-            "line-clamp-2 text-sm font-semibold [overflow-wrap:anywhere] outline-none hover:underline focus-visible:underline",
-            LOOT_RARITY_TEXT_CLASS[rarity],
-          )}
-        >
-          {item.name}
-        </Link>
+        <Hint label={item.name}>
+          <Link
+            {...itemPageLink(item, upgrade)}
+            className={cn(
+              "line-clamp-2 text-sm font-semibold [overflow-wrap:anywhere] outline-none hover:underline focus-visible:underline",
+              LOOT_RARITY_TEXT_CLASS[rarity],
+            )}
+          >
+            {item.name}
+          </Link>
+        </Hint>
         <span className="text-xs font-normal text-muted-foreground tabular-nums">
           {t("common.levelShort", { level: reforged.lvl })}
         </span>

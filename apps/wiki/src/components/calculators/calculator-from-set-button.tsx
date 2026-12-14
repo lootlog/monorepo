@@ -1,6 +1,7 @@
 import { Shirt } from "lucide-react";
 import { Button } from "@lootlog/ui/components/button";
 import { t } from "@/i18n/messages";
+import { Hint } from "@/components/common/hint";
 
 export function CalculatorFromSetButton({
   onClick,
@@ -10,16 +11,17 @@ export function CalculatorFromSetButton({
   disabled: boolean;
 }) {
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      icon={<Shirt />}
-      title={t("calculators.fromSetDescription")}
-      disabled={disabled}
-      onClick={onClick}
-    >
-      {t("calculators.fromSet")}
-    </Button>
+    <Hint label={t("calculators.fromSetDescription")}>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        icon={<Shirt />}
+        disabled={disabled}
+        onClick={onClick}
+      >
+        {t("calculators.fromSet")}
+      </Button>
+    </Hint>
   );
 }

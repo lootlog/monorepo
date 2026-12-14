@@ -6,6 +6,7 @@ import { cn } from "cn";
 import { t } from "@/i18n/messages";
 import type { FormulaSource } from "@/lib/calculators";
 import { Card } from "@lootlog/ui/components/card";
+import { Hint } from "@/components/common/hint";
 
 type CalculatorCardProps = {
   id: string;
@@ -46,22 +47,25 @@ export function CalculatorCard({
             <p className="text-sm text-pretty text-muted-foreground">
               {description}
             </p>
-            <p
-              className={cn(
-                "mt-1 flex w-fit items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium",
-                source === "official"
-                  ? "bg-signal-ready/10 text-signal-ready"
-                  : "bg-signal-timer/10 text-signal-timer",
-              )}
-              title={
+            <Hint
+              label={
                 source === "community"
                   ? t("calculators.communityDescription")
                   : undefined
               }
             >
-              <SourceIcon aria-hidden="true" className="size-3.5 shrink-0" />
-              {t(`calculators.${source}`)}
-            </p>
+              <p
+                className={cn(
+                  "mt-1 flex w-fit items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium",
+                  source === "official"
+                    ? "bg-signal-ready/10 text-signal-ready"
+                    : "bg-signal-timer/10 text-signal-timer",
+                )}
+              >
+                <SourceIcon aria-hidden="true" className="size-3.5 shrink-0" />
+                {t(`calculators.${source}`)}
+              </p>
+            </Hint>
           </div>
           {actions}
         </header>

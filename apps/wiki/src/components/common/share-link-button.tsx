@@ -4,6 +4,7 @@ import { CopyStateIcon } from "@lootlog/ui/components/copy-state-icon";
 import { useClipboardCopy } from "@lootlog/ui/hooks/use-clipboard-copy";
 import { cn } from "cn";
 import { t } from "@/i18n/messages";
+import { Hint } from "@/components/common/hint";
 
 type ShareLinkButtonProps = {
   path: string;
@@ -38,18 +39,19 @@ export function ShareLinkButton({
         : t("share.share");
 
   return (
-    <Button
-      type="button"
-      variant={compact ? "ghost" : "outline"}
-      size={compact ? "icon-sm" : "sm"}
-      className={cn(className)}
-      title={compact ? label : undefined}
-      onClick={() => void share()}
-    >
-      <CopyStateIcon state={state} idleIcon={<Link2 aria-hidden="true" />} />
-      <span aria-live="polite" className={cn(compact && "sr-only")}>
-        {label}
-      </span>
-    </Button>
+    <Hint label={compact ? label : undefined}>
+      <Button
+        type="button"
+        variant={compact ? "ghost" : "outline"}
+        size={compact ? "icon-sm" : "sm"}
+        className={cn(className)}
+        onClick={() => void share()}
+      >
+        <CopyStateIcon state={state} idleIcon={<Link2 aria-hidden="true" />} />
+        <span aria-live="polite" className={cn(compact && "sr-only")}>
+          {label}
+        </span>
+      </Button>
+    </Hint>
   );
 }

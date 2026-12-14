@@ -37,6 +37,7 @@ import { FilterSection } from "@/components/common/filter-section";
 import { LevelFilterSection } from "@/components/common/level-filter-section";
 import { FilterTile } from "@/components/filter-tile";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
+import { Hint } from "@/components/common/hint";
 
 type ItemsFilterPanelProps = {
   search: ItemsSearch;
@@ -161,21 +162,22 @@ export function ItemsFilterPanel({
                 const isSelected = search.slot === slot.id;
 
                 return (
-                  <button
-                    type="button"
-                    aria-pressed={isSelected}
-                    aria-label={t(`slots.${slot.id}`)}
-                    title={t(`slots.${slot.id}`)}
-                    onClick={() => selectSlot(slot.id, isSelected)}
-                    className={cn(
-                      "flex size-full items-center justify-center rounded-lg border outline-none transition-[color,background-color,border-color,box-shadow,scale] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring active:scale-95 motion-reduce:transition-none",
-                      isSelected
-                        ? "border-primary bg-primary/15 text-primary shadow-[0_0_14px_color-mix(in_oklab,var(--primary)_35%,transparent)]"
-                        : "border-border/70 bg-card/80 text-muted-foreground hover:border-primary/50 hover:text-primary",
-                    )}
-                  >
-                    <EquipmentSlotIcon slot={slot.id} className="size-5" />
-                  </button>
+                  <Hint label={t(`slots.${slot.id}`)}>
+                    <button
+                      type="button"
+                      aria-pressed={isSelected}
+                      aria-label={t(`slots.${slot.id}`)}
+                      onClick={() => selectSlot(slot.id, isSelected)}
+                      className={cn(
+                        "flex size-full items-center justify-center rounded-lg border outline-none transition-[color,background-color,border-color,box-shadow,scale] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring active:scale-95 motion-reduce:transition-none",
+                        isSelected
+                          ? "border-primary bg-primary/15 text-primary shadow-[0_0_14px_color-mix(in_oklab,var(--primary)_35%,transparent)]"
+                          : "border-border/70 bg-card/80 text-muted-foreground hover:border-primary/50 hover:text-primary",
+                      )}
+                    >
+                      <EquipmentSlotIcon slot={slot.id} className="size-5" />
+                    </button>
+                  </Hint>
                 );
               }}
             />

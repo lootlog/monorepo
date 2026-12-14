@@ -9,6 +9,7 @@ import { CatalogItemTile } from "@/components/catalog/catalog-item-tile";
 import { CompareButton } from "@/components/comparison/compare-button";
 import { type TestItem, testItemCatalogItem } from "@/lib/test-items";
 import { TestItemMenu } from "./test-item-menu";
+import { Hint } from "@/components/common/hint";
 
 type TestItemRowProps = {
   item: TestItem;
@@ -36,26 +37,27 @@ export function TestItemRow({
       <span className="shrink-0 py-1.5 pl-1">
         <CatalogItemTile item={catalogItem} />
       </span>
-      <Link
-        to="/item-creator/items/$itemId"
-        params={{ itemId: item.id }}
-        aria-current={isEdited ? "page" : undefined}
-        title={t("itemCreator.edit", { name: item.name })}
-        className="flex min-w-0 flex-1 flex-col gap-0.5 self-stretch justify-center rounded-md px-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <span
-          className={cn(
-            "truncate text-sm font-medium",
-            ITEM_RARITY_STYLES[rarity].label,
-          )}
+      <Hint label={t("itemCreator.edit", { name: item.name })}>
+        <Link
+          to="/item-creator/items/$itemId"
+          params={{ itemId: item.id }}
+          aria-current={isEdited ? "page" : undefined}
+          className="flex min-w-0 flex-1 flex-col gap-0.5 self-stretch justify-center rounded-md px-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          {item.name}
-        </span>
-        <span className="truncate text-xs text-muted-foreground">
-          {t("common.levelShort", { level: item.item.level })} ·{" "}
-          {ITEM_TILE_LABELS.type[item.item.type] ?? item.item.type}
-        </span>
-      </Link>
+          <span
+            className={cn(
+              "truncate text-sm font-medium",
+              ITEM_RARITY_STYLES[rarity].label,
+            )}
+          >
+            {item.name}
+          </span>
+          <span className="truncate text-xs text-muted-foreground">
+            {t("common.levelShort", { level: item.item.level })} ·{" "}
+            {ITEM_TILE_LABELS.type[item.item.type] ?? item.item.type}
+          </span>
+        </Link>
+      </Hint>
       <CompareButton item={catalogItem} compact />
       <TestItemMenu item={item} equip={equip} onRemoved={onRemoved} />
     </li>

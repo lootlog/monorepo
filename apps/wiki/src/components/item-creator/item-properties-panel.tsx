@@ -35,6 +35,7 @@ import {
   testItemIcon,
 } from "@/lib/test-items";
 import { ItemPropertySelect } from "./item-property-select";
+import { Hint } from "@/components/common/hint";
 
 const TYPE_OPTIONS = CREATED_ITEM_TYPES.map((type) => ({
   value: type,
@@ -185,15 +186,18 @@ export function ItemPropertiesPanel({
             }
           >
             {PROFESSION_ORDER.map((profession) => (
-              <ToggleGroupItem
+              <Hint
                 key={profession}
-                value={profession}
-                aria-label={t(`filters.professions.${profession}`)}
-                title={t(`filters.professions.${profession}`)}
-                className="flex-1 uppercase"
+                label={t(`filters.professions.${profession}`)}
               >
-                {profession}
-              </ToggleGroupItem>
+                <ToggleGroupItem
+                  value={profession}
+                  aria-label={t(`filters.professions.${profession}`)}
+                  className="flex-1 uppercase"
+                >
+                  {profession}
+                </ToggleGroupItem>
+              </Hint>
             ))}
           </ToggleGroup>
         </div>

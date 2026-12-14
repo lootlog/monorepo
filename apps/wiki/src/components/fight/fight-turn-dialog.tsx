@@ -24,6 +24,7 @@ import { FightTurnDamage } from "./fight-turn-damage";
 import { FightTurnFighterEffects } from "./fight-turn-fighter-effects";
 import { FightTurnState } from "./fight-turn-state";
 import { RULED_OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
+import { Hint } from "@/components/common/hint";
 
 const TEAM_CLASSES = [
   BATTLE_TEXT_COLORS.team.friendly,
@@ -99,18 +100,19 @@ export function FightTurnDialog({
                     onPrevious={onPrevious}
                     onNext={onNext}
                   />
-                  <DialogClose
-                    render={
-                      <Button
-                        size="icon-xs"
-                        variant="ghost"
-                        aria-label={t("fightPage.turn.close")}
-                        title={t("fightPage.turn.close")}
-                      />
-                    }
-                  >
-                    <X aria-hidden="true" />
-                  </DialogClose>
+                  <Hint label={t("fightPage.turn.close")}>
+                    <DialogClose
+                      render={
+                        <Button
+                          size="icon-xs"
+                          variant="ghost"
+                          aria-label={t("fightPage.turn.close")}
+                        />
+                      }
+                    >
+                      <X aria-hidden="true" />
+                    </DialogClose>
+                  </Hint>
                 </>
               }
             />

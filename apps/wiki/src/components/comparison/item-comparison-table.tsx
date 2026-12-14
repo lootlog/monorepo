@@ -20,6 +20,7 @@ import {
   upgradeItemStat,
 } from "@lootlog/domain/item-upgrade";
 import { ComparedItemHeader } from "./compared-item-header";
+import { Hint } from "@/components/common/hint";
 
 type ItemComparisonTableProps = {
   items: ReadonlyArray<{ item: CatalogItemDtoOutput; upgrade: ItemUpgrade }>;
@@ -84,13 +85,14 @@ export function ItemComparisonTable({ items }: ItemComparisonTableProps) {
                 </TableHead>
               </TableRow>
               <TableRow>
-                <TableHead
-                  scope="row"
-                  title={label}
-                  className="h-auto px-3 py-2 align-top text-sm font-normal whitespace-normal text-muted-foreground max-sm:hidden"
-                >
-                  <span className="line-clamp-2">{label}</span>
-                </TableHead>
+                <Hint label={label}>
+                  <TableHead
+                    scope="row"
+                    className="h-auto px-3 py-2 align-top text-sm font-normal whitespace-normal text-muted-foreground max-sm:hidden"
+                  >
+                    <span className="line-clamp-2">{label}</span>
+                  </TableHead>
+                </Hint>
                 {row.values.map((value, index) => {
                   const isBest = row.best[index] ?? false;
 

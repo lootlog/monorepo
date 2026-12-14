@@ -11,6 +11,7 @@ import { formatCatalogDay, formatCatalogDayShort } from "@/lib/catalog-days";
 import { npcPageParams } from "@/lib/catalog-links";
 import { npcLevel } from "@/lib/npc-summary";
 import { npcKindColorStyle, npcKindLabel, npcKindOf } from "@/lib/npc-types";
+import { Hint } from "@/components/common/hint";
 
 type NpcCardProps = {
   npc: CatalogNpcDtoOutput;
@@ -57,13 +58,14 @@ export function NpcCard({ npc, highlight = "" }: NpcCardProps) {
               </>
             ) : null}
             {npc.firstSeenOn ? (
-              <span
-                title={`${t("npc.firstSeenOn")}: ${formatCatalogDay(npc.firstSeenOn)}`}
-                className="ml-auto flex shrink-0 items-center gap-1 tabular-nums"
+              <Hint
+                label={`${t("npc.firstSeenOn")}: ${formatCatalogDay(npc.firstSeenOn)}`}
               >
-                <CalendarPlus aria-hidden="true" className="size-3" />
-                {formatCatalogDayShort(npc.firstSeenOn)}
-              </span>
+                <span className="ml-auto flex shrink-0 items-center gap-1 tabular-nums">
+                  <CalendarPlus aria-hidden="true" className="size-3" />
+                  {formatCatalogDayShort(npc.firstSeenOn)}
+                </span>
+              </Hint>
             ) : null}
           </span>
         ) : null}

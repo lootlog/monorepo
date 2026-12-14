@@ -5,6 +5,7 @@ import { Button } from "@lootlog/ui/components/button";
 import { Input } from "@lootlog/ui/components/input";
 import { cn } from "cn";
 import { t } from "@/i18n/messages";
+import { Hint } from "@/components/common/hint";
 
 type ItemBonusRowProps = {
   bonus: BonusKey;
@@ -61,26 +62,27 @@ export function ItemBonusRow({
         >
           <Minus aria-hidden="true" />
         </Button>
-        <Input
-          id={id}
-          size="sm"
-          type="number"
-          inputMode="numeric"
-          step={1}
-          value={String(amount)}
-          title={t("itemCreator.range", { min, max })}
-          aria-invalid={isOutOfRange}
-          className={cn(
-            "w-12 px-1 text-center tabular-nums",
-            amount > 0 && "font-semibold text-signal-ready",
-            amount < 0 && "font-semibold text-destructive",
-          )}
-          onChange={(event) => {
-            const next = Math.trunc(Number(event.target.value));
+        <Hint label={t("itemCreator.range", { min, max })}>
+          <Input
+            id={id}
+            size="sm"
+            type="number"
+            inputMode="numeric"
+            step={1}
+            value={String(amount)}
+            aria-invalid={isOutOfRange}
+            className={cn(
+              "w-12 px-1 text-center tabular-nums",
+              amount > 0 && "font-semibold text-signal-ready",
+              amount < 0 && "font-semibold text-destructive",
+            )}
+            onChange={(event) => {
+              const next = Math.trunc(Number(event.target.value));
 
-            onChange(Number.isFinite(next) ? next : 0);
-          }}
-        />
+              onChange(Number.isFinite(next) ? next : 0);
+            }}
+          />
+        </Hint>
         <Button
           type="button"
           variant="outline"

@@ -14,6 +14,7 @@ import type { BuildItemSide } from "@/lib/build-finder/build-item-side";
 import type { BuildSlotId } from "@/lib/build-finder/build-pool";
 import { ITEM_TILE_LABELS } from "@/lib/item-options";
 import { upgradeBonusName } from "@/lib/upgrade-bonus-text";
+import { Hint } from "@/components/common/hint";
 
 type BuildItemChangeProps = {
   slotId: BuildSlotId;
@@ -78,12 +79,14 @@ export function BuildItemChange({ slotId, from, to }: BuildItemChangeProps) {
 
   return (
     <li className="grid grid-cols-[1rem_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1.5 border-b border-border/50 py-2 text-[0.8125rem] last:border-b-0 @xl:grid-cols-[1rem_minmax(0,1fr)_1rem_minmax(0,1fr)]">
-      <span role="img" aria-label={label} title={label}>
-        <EquipmentSlotIcon
-          slot={slotId}
-          className="size-4 text-muted-foreground"
-        />
-      </span>
+      <Hint label={label}>
+        <span role="img" aria-label={label}>
+          <EquipmentSlotIcon
+            slot={slotId}
+            className="size-4 text-muted-foreground"
+          />
+        </span>
+      </Hint>
       <span className="min-w-0 opacity-70">{side(from)}</span>
       <span role="img" aria-label={t("buildFinder.replacedBy")}>
         <CornerDownRight className="size-4 text-muted-foreground @xl:hidden" />
