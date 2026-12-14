@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Swords, Undo2 } from "lucide-react";
 import { encodeBattleMastery } from "@lootlog/domain/battle-mastery";
 import { encodeBattleTactics } from "@lootlog/domain/battle-tactics";
-import { isSameUpgrade, NO_UPGRADE } from "@lootlog/domain/item-upgrade";
+import { formatNumber } from "@lootlog/domain/locale";
 import { Button } from "@lootlog/ui/components/button";
 import { formatShare } from "@/components/fight/fight-stat-rows";
 import { masteryActionName } from "@/components/skills/basic-mastery-actions";
@@ -10,11 +10,13 @@ import { MasteryQueueList } from "@/components/skills/mastery-queue-list";
 import { TacticRuleList } from "@/components/tactics/tactic-rule-list";
 import { t } from "@/i18n/messages";
 import { buildItemSide } from "@/lib/build-finder/build-item-side";
-import { BUILD_SLOTS } from "@/lib/build-finder/build-pool";
+import { type BuildSlotId, changedSlots } from "@/lib/build-finder/build-pool";
 import type { BuildRun } from "@/lib/build-finder/build-run";
 import type { BuildMatchup } from "@/lib/build-finder/build-substitutes";
-import type { FightSide } from "@/lib/fight/fight-run";
+import { type FightSide, scoreLead } from "@/lib/fight/fight-run";
+import { CONFIDENCE_Z, winRateMargin } from "@/lib/fight/fight-summary";
 import type { SkillDefinition } from "@/lib/skills/skill-tree";
+import { BuildAlternatives } from "./build-alternatives";
 import { BuildDoll } from "./build-doll";
 import { BuildItemChange } from "./build-item-change";
 import { BuildMatchups } from "./build-matchups";
@@ -47,17 +49,10 @@ export function BuildFinderResult({
   const [reference] = matchups;
   const to = proposal.set;
 
-  const sideOf = (set: typeof from, slotId: (typeof BUILD_SLOTS)[number]) =>
+  const sideOf = (set: typeof from, slotId: BuildSlotId) =>
     buildItemSide(set, slotId, itemsById);
 
-  const itemChanges = BUILD_SLOTS.filter(
-    (slotId) =>
-      from.items[slotId] !== to.items[slotId] ||
-      !isSameUpgrade(
-        from.upgrades[slotId] ?? NO_UPGRADE,
-        to.upgrades[slotId] ?? NO_UPGRADE,
-      ),
-  );
+  const itemChanges = changedSlots(from, to);
 
   const skillChanges = tree.flatMap((skill) => {
     const before = from.skills[skill.id] ?? 0;
@@ -124,6 +119,21 @@ export function BuildFinderResult({
           />
         ) : null}
       </dl>
+      <p className="text-xs text-pretty text-muted-foreground">
+        {t("buildFinder.outcomeMargin", {
+          margin: formatShare(
+            winRateMargin(
+              Math.max(proposal.current.winRate, proposal.proposed.winRate),
+              proposal.runs,
+            ),
+          ),
+          runs: formatNumber(proposal.runs),
+        })}
+        {proposal.improves &&
+        Math.abs(scoreLead(proposal.proposed, proposal.current)) < CONFIDENCE_Z
+          ? ` ${t("buildFinder.outcomeWithinNoise")}`
+          : null}
+      </p>
       {reference ? (
         <>
           <p className="text-xs text-pretty text-muted-foreground">
@@ -258,6 +268,13 @@ export function BuildFinderResult({
             )}
           </div>
         </>
+      ) : null}
+      {proposal.alternatives.length > 0 ? (
+        <BuildAlternatives
+          base={to}
+          alternatives={proposal.alternatives}
+          itemsById={itemsById}
+        />
       ) : null}
       <BuildSearchFacts run={run} />
     </section>

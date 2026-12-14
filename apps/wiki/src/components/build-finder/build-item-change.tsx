@@ -14,7 +14,7 @@ type BuildItemChangeProps = {
 
 const side = ({ item, upgrade }: BuildItemSide) =>
   item ? (
-    <span className="flex min-w-0 items-center gap-1.5">
+    <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
       <ItemNameLink item={item} upgrade={upgrade} highlight="" />
       {upgrade && upgrade.level > 0 ? (
         <span className="shrink-0 text-xs font-semibold text-signal-ready tabular-nums">

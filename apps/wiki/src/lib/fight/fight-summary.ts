@@ -77,7 +77,10 @@ export type FightSummary = {
 
 const MAX_LENGTH_BUCKETS = 20;
 
-const CONFIDENCE_Z = 1.96;
+export const CONFIDENCE_Z = 1.96;
+
+export const winRateMargin = (share: number, runs: number) =>
+  CONFIDENCE_Z * Math.sqrt((share * (1 - share)) / Math.max(1, runs));
 
 const quantile = (sorted: readonly number[], share: number) =>
   sorted[Math.floor(share * (sorted.length - 1))] ?? 0;
@@ -321,11 +324,7 @@ export const createFightTally = (setup: FightSetup, seed: number) => {
       runs: outcomes.length,
       fights: outcomes,
       winRate: wins.map(per),
-      winRateMargin: wins.map((count) => {
-        const share = per(count);
-
-        return CONFIDENCE_Z * Math.sqrt((share * (1 - share)) / runs);
-      }),
+      winRateMargin: wins.map((count) => winRateMargin(per(count), runs)),
       drawRate: per(draws),
       averageMoves: per(sortedMoves.reduce((total, moves) => total + moves, 0)),
       moves: {
