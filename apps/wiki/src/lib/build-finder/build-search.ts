@@ -56,6 +56,7 @@ import {
 } from "./build-combinations";
 import {
   type SkillMove,
+  type SkillStride,
   skillMoves,
   withoutDeadSkills,
 } from "./build-skill-moves";
@@ -178,7 +179,7 @@ const EXTRA_ROUNDS = 1;
 
 const SKILL_ROUNDS = 4;
 
-const SWAP_DROPS = 3;
+const SWAP_DROPS: Record<SkillStride, number> = { whole: 3, point: 1 };
 
 const CRAFTED_CONTENDERS = 2;
 
@@ -787,15 +788,15 @@ export const findBuild = async (
     return best;
   };
 
-  const swapSkills = async (start: Scored) => {
+  const swapSkills = async (start: Scored, stride: SkillStride) => {
     const drops = await scoredMoves(
-      skillMoves(skillContext, start.set, "drop"),
+      skillMoves(skillContext, start.set, "drop", stride),
     );
 
     const sets = drops
-      .slice(0, SWAP_DROPS)
+      .slice(0, SWAP_DROPS[stride])
       .flatMap((drop) =>
-        skillMoves(skillContext, drop.set, "raise").flatMap((move) =>
+        skillMoves(skillContext, drop.set, "raise", stride).flatMap((move) =>
           move.skillId === drop.skillId ? [] : [move.set],
         ),
       );
@@ -818,8 +819,10 @@ export const findBuild = async (
       const before = best.score.score;
 
       best = await spendPoints(best);
-      onRound((round + 0.5) / SKILL_ROUNDS);
-      best = await swapSkills(best);
+      onRound((round + 1 / 3) / SKILL_ROUNDS);
+      best = await swapSkills(best, "whole");
+      onRound((round + 2 / 3) / SKILL_ROUNDS);
+      best = await swapSkills(best, "point");
       onRound((round + 1) / SKILL_ROUNDS);
 
       if (best.score.score <= before) break;
