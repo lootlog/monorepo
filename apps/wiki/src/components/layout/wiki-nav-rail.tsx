@@ -10,6 +10,7 @@ import {
   WIKI_NAVIGATION_GROUPS,
 } from "@/navigation/wiki-navigation";
 import { WikiNavigationCount } from "./wiki-navigation-count";
+import { WikiRailUserMenu } from "./wiki-rail-user-menu";
 
 export function WikiNavRail() {
   const { pathname } = useLocation();
@@ -51,6 +52,7 @@ export function WikiNavRail() {
           })}
         </NavRailGroup>
       ))}
+      <WikiRailUserMenu />
     </NavRail>
   );
 }

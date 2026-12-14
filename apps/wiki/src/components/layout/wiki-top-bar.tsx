@@ -31,7 +31,9 @@ export function WikiTopBar() {
         <div className="lg:hidden">
           <WikiHeaderSearch variant="icon" />
         </div>
-        <WikiUserMenu />
+        <div className="md:hidden">
+          <WikiUserMenu />
+        </div>
       </div>
     </header>
   );

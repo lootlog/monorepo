@@ -42,7 +42,7 @@ export function WikiHeaderSearch({ variant }: { variant: "field" | "icon" }) {
           size="sm"
           onClick={() => setOpen(true)}
           aria-keyshortcuts="Control+K Meta+K"
-          className="portal-header-search h-8 w-56 justify-start font-normal lg:w-64"
+          className="portal-header-search h-8 w-80 justify-start font-normal xl:w-96"
         >
           <Search aria-hidden="true" />
           <span className="min-w-0 flex-1 truncate text-left">
