@@ -356,7 +356,7 @@ describe("build search", () => {
     expect(proposal?.improves).toBe(true);
   });
 
-  it("takes off a worn event item unless its slot is locked or allows event items", async () => {
+  it("takes off a worn event item unless its slot is locked or allows event items, and compares with the set as worn", async () => {
     const set = warrior({ weapon: EVENT_SWORD.id });
 
     const free = await search(set, [], {
@@ -378,6 +378,7 @@ describe("build search", () => {
 
     expect(free?.set.items.weapon).toBeUndefined();
     expect(free?.improves).toBe(true);
+    expect(free?.proposed.winRate).toBeLessThan(free?.current.winRate ?? 0);
     expect(locked?.set.items.weapon).toBe(EVENT_SWORD.id);
     expect(allowedInWeapon?.set.items.weapon).toBe(EVENT_SWORD.id);
   });
