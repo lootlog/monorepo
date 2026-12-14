@@ -35,7 +35,7 @@ export function ItemReferencesList({
             <h3 className="text-xs text-muted-foreground">
               {t("savedSets.title")}
             </h3>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-x-8 border-t border-border/40">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] border-t border-border/40">
               {sets.map((saved) => (
                 <li key={saved.id} className={ITEM_ROW_CLASS}>
                   <span className="flex min-w-0 flex-col gap-0.5">
@@ -59,7 +59,7 @@ export function ItemReferencesList({
             <h3 className="text-xs text-muted-foreground">
               {t("item.referencesTestItems")}
             </h3>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-x-8 border-t border-border/40">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] border-t border-border/40">
               {testItems.map((testItem) => (
                 <li key={testItem.id} className={ITEM_ROW_CLASS}>
                   <CatalogItemTile item={testItemCatalogItem(testItem)} />

@@ -4,7 +4,12 @@ import {
   InlineSearchField,
 } from "@lootlog/ui/components/inline-search-field";
 import { FilterToolbar } from "@lootlog/ui/components/filter-toolbar";
+import { ViewModeToggle } from "@lootlog/ui/components/view-mode-toggle";
 import { t } from "@/i18n/messages";
+import {
+  setItemListViewMode,
+  useItemListViewMode,
+} from "@/lib/item-list-layout";
 import { FiltersAside } from "./filters-aside";
 import { FiltersSheet } from "./filters-sheet";
 
@@ -30,8 +35,10 @@ export function SearchPage({
   toolbar,
   children,
 }: SearchPageProps) {
+  const viewMode = useItemListViewMode();
+
   return (
-    <div className="-mx-4 grid items-start md:-mx-6 md:grid-cols-[minmax(0,1fr)_17rem]">
+    <div className="-mx-4 grid items-start md:-mx-6 md:grid-cols-[minmax(0,1fr)_auto]">
       <div className="min-w-0">
         <h1 className="sr-only">{title}</h1>
         <FilterToolbar
@@ -53,11 +60,17 @@ export function SearchPage({
           }
         >
           {toolbar}
+          <ViewModeToggle
+            value={viewMode}
+            onChange={setItemListViewMode}
+            listLabel={t("search.listView")}
+            gridLabel={t("search.gridView")}
+            size="sm"
+            className="max-md:hidden"
+          />
           <FiltersSheet count={filterCount}>{filters}</FiltersSheet>
         </FilterToolbar>
-        <div className="flex min-w-0 flex-col gap-4 px-4 py-6 md:px-6">
-          {children}
-        </div>
+        <div className="flex min-w-0 flex-col gap-4 py-6">{children}</div>
       </div>
       <FiltersAside count={filterCount}>{filters}</FiltersAside>
     </div>

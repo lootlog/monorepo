@@ -16,7 +16,7 @@ import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
 import { useRef } from "react";
 import { LootDirectSearchNotice } from "./loot-direct-search-notice";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
-import { AnimatedToggleGroup } from "@/components/ui/animated-toggle-group";
+import { AnimatedToggleGroup } from "@lootlog/ui/components/animated-toggle-group";
 import {
   ArrowRight,
   CircleAlert,

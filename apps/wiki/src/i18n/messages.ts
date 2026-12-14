@@ -2213,6 +2213,8 @@ const messages = {
     resultsCapped: "Wyniki: ponad {{count}}",
     showNext: "Pokaż kolejne {{count}}",
     shown: "Pokazano {{shown}} z {{total}}",
+    listView: "Widok listy",
+    gridView: "Widok siatki",
   },
   common: {
     levelShort: "{{level}} lvl",
@@ -2229,6 +2231,8 @@ const messages = {
     clear: "Wyczyść",
     clearSection: "Wyczyść: {{section}}",
     showResults: "Pokaż wyniki",
+    expand: "Pokaż filtry",
+    collapse: "Zwiń filtry",
     activeCount: "Aktywne filtry: {{count}}",
     bosses: "Wypada z",
     bonuses: "Bonus legendarny",

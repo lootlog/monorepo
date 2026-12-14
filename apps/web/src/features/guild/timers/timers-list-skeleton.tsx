@@ -1,4 +1,4 @@
-import type { ViewMode } from "@/hooks/use-view-mode";
+import type { ViewMode } from "@lootlog/ui/components/view-mode-toggle";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { cn } from "cn";
 import { getTimerCellClassName, getTimerGroupClassName } from "./timers-layout";

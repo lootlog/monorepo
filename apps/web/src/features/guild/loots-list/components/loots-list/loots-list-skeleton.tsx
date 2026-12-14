@@ -1,4 +1,4 @@
-import type { ViewMode } from "@/hooks/use-view-mode";
+import type { ViewMode } from "@lootlog/ui/components/view-mode-toggle";
 import { cn } from "cn";
 import {
   LOOTS_GRID_CELL_CLASS,

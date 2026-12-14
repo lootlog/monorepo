@@ -1,6 +1,5 @@
 import { useLocalStorage, useMediaQuery } from "usehooks-ts";
-
-export type ViewMode = "list" | "grid";
+import type { ViewMode } from "@lootlog/ui/components/view-mode-toggle";
 
 const ALWAYS = "all";
 

@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { cn } from "cn";
+import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
 
 type SearchResultsSectionProps = {
   id: string;
@@ -15,7 +17,12 @@ export function SearchResultsSection({
 }: SearchResultsSectionProps) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
-      <div className="flex min-h-7 flex-wrap items-center gap-x-3 gap-y-1.5">
+      <div
+        className={cn(
+          "flex min-h-7 flex-wrap items-center gap-x-3 gap-y-1.5",
+          LIST_TILE_INSET_CLASS,
+        )}
+      >
         <h2
           id={id}
           aria-live="polite"

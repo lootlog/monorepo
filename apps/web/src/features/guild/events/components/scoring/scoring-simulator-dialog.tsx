@@ -6,7 +6,7 @@ import { ScoringSimulatorTimelineEditor } from "./scoring-simulator-timeline-edi
 import { ScoringSimulatorTimelineResults } from "./scoring-simulator-timeline-results";
 import { useTranslation } from "react-i18next";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
-import { AnimatedToggleGroup } from "@/components/ui/animated-toggle-group";
+import { AnimatedToggleGroup } from "@lootlog/ui/components/animated-toggle-group";
 import { Dialog, DialogContent } from "@lootlog/ui/components/dialog";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import type { EventScoringRules } from "@lootlog/domain/scoring";

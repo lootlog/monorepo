@@ -10,7 +10,11 @@ import {
   RESULTS_PAGE_SIZE,
 } from "@/lib/catalog-page-queries";
 import { CATALOG_MAX_HITS } from "@/lib/catalog-pages";
-import { ITEM_LIST_CLASS } from "@/lib/item-list-layout";
+import {
+  ITEM_ROW_SKELETON_CLASS,
+  useItemListClass,
+} from "@/lib/item-list-layout";
+import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
 import type { NpcSearchParams } from "@/lib/npcs-search";
 import { NpcCard } from "./npc-card";
 import { formatNumber } from "@lootlog/domain/locale";
@@ -24,6 +28,8 @@ type NpcResultsProps = {
 };
 
 export function NpcResults({ params, query, filters }: NpcResultsProps) {
+  const listClass = useItemListClass();
+
   const {
     data,
     isError,
@@ -52,15 +58,21 @@ export function NpcResults({ params, query, filters }: NpcResultsProps) {
       filters={filters}
     >
       {isError ? (
-        <ErrorNotice>{t("catalog.loadError")}</ErrorNotice>
+        <ErrorNotice className={LIST_TILE_INSET_CLASS}>
+          {t("catalog.loadError")}
+        </ErrorNotice>
       ) : npcs?.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("search.noResults")}</p>
+        <p
+          className={cn("text-sm text-muted-foreground", LIST_TILE_INSET_CLASS)}
+        >
+          {t("search.noResults")}
+        </p>
       ) : (
         <TooltipProvider delay={100}>
           <ul
             aria-busy={!npcs || isPlaceholderData || undefined}
             className={cn(
-              ITEM_LIST_CLASS,
+              listClass,
               "transition-opacity duration-200 motion-reduce:transition-none",
               isPlaceholderData && "opacity-60",
             )}
@@ -79,7 +91,7 @@ export function NpcResults({ params, query, filters }: NpcResultsProps) {
                 ))
               : Array.from({ length: 12 }, (_, index) => (
                   <li key={index}>
-                    <Skeleton className="my-1.5 h-14 rounded-md" />
+                    <Skeleton className={cn(ITEM_ROW_SKELETON_CLASS, "h-14")} />
                   </li>
                 ))}
           </ul>

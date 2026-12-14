@@ -1,6 +1,7 @@
 import { Grid2X2, List } from "lucide-react";
-import type { ViewMode } from "@/hooks/use-view-mode";
-import { AnimatedToggleGroup } from "@/components/ui/animated-toggle-group";
+import { AnimatedToggleGroup } from "@lootlog/ui/components/animated-toggle-group";
+
+export type ViewMode = "list" | "grid";
 
 type ViewModeToggleProps = {
   value: ViewMode;

@@ -1,9 +1,13 @@
+import { cn } from "cn";
 import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { CatalogItemTile } from "@/components/catalog/catalog-item-tile";
 import { ItemNameLink } from "@/components/catalog/item-name-link";
 import { t } from "@/i18n/messages";
-import { ITEM_ROW_CLASS } from "@/lib/item-list-layout";
+import {
+  ITEM_ROW_CLASS,
+  ITEM_ROW_SKELETON_CLASS,
+} from "@/lib/item-list-layout";
 
 export function ItemLinkGrid({
   items,
@@ -11,7 +15,7 @@ export function ItemLinkGrid({
   items: readonly CatalogItemDtoOutput[] | undefined;
 }) {
   return (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(13rem,100%),1fr))] gap-x-8 border-t border-border/40">
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(13rem,100%),1fr))] border-t border-border/40">
       {items
         ? items.map((item) => (
             <li key={item.id} className={ITEM_ROW_CLASS}>
@@ -26,7 +30,7 @@ export function ItemLinkGrid({
           ))
         : Array.from({ length: 6 }, (_, index) => (
             <li key={index}>
-              <Skeleton className="my-1.5 h-10 rounded-md" />
+              <Skeleton className={cn(ITEM_ROW_SKELETON_CLASS, "h-10")} />
             </li>
           ))}
     </ul>

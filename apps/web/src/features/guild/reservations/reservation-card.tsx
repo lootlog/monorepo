@@ -14,7 +14,7 @@ import {
 import { MemberIdentity } from "@/components/common/member-identity";
 import { MetaItem } from "@/components/common/meta-item";
 import { NpcSearchTile } from "@/components/tiles/npc-search-tile";
-import type { ViewMode } from "@/hooks/use-view-mode";
+import type { ViewMode } from "@lootlog/ui/components/view-mode-toggle";
 import {
   getReservationCellClassName,
   RESERVATION_LIST_ROW_CLASS,

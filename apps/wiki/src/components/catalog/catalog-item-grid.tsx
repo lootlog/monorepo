@@ -6,7 +6,11 @@ import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { TooltipProvider } from "@lootlog/ui/components/tooltip";
 import { cn } from "cn";
 import { t } from "@/i18n/messages";
-import { ITEM_LIST_CLASS } from "@/lib/item-list-layout";
+import {
+  ITEM_ROW_SKELETON_CLASS,
+  useItemListClass,
+} from "@/lib/item-list-layout";
+import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
 import { CatalogItemCard } from "./catalog-item-card";
 import type { AttackSpeedRanking } from "./item-attack-speed";
 import { ErrorNotice } from "@lootlog/ui/components/error-notice";
@@ -38,18 +42,24 @@ export function CatalogItemGrid({
   isStale = false,
   appendedFrom,
 }: CatalogItemGridProps) {
+  const listClass = useItemListClass();
+
   if (isError) {
-    return <ErrorNotice>{t("catalog.loadError")}</ErrorNotice>;
+    return (
+      <ErrorNotice className={LIST_TILE_INSET_CLASS}>
+        {t("catalog.loadError")}
+      </ErrorNotice>
+    );
   }
 
   if (!items) {
     return (
-      <div className={ITEM_LIST_CLASS} aria-busy="true">
+      <div className={listClass} aria-busy="true">
         {Array.from({ length: placeholders }, (_, index) => (
           <Skeleton
             key={index}
             className={cn(
-              "my-1.5 rounded-md",
+              ITEM_ROW_SKELETON_CLASS,
               showSource === false ? "h-12" : "h-16",
             )}
           />
@@ -59,7 +69,11 @@ export function CatalogItemGrid({
   }
 
   if (items.length === 0) {
-    return <p className="text-sm text-muted-foreground">{emptyLabel}</p>;
+    return (
+      <p className={cn("text-sm text-muted-foreground", LIST_TILE_INSET_CLASS)}>
+        {emptyLabel}
+      </p>
+    );
   }
 
   return (
@@ -67,7 +81,7 @@ export function CatalogItemGrid({
       <ul
         aria-busy={isStale || undefined}
         className={cn(
-          ITEM_LIST_CLASS,
+          listClass,
           "transition-opacity duration-200 motion-reduce:transition-none",
           isStale && "opacity-60",
         )}

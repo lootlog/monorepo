@@ -3,10 +3,7 @@ import { BROWSER_LAYOUT } from "@/components/layout/wiki-layout-options";
 import { UserRound } from "lucide-react";
 import { startTransition } from "react";
 import { Button } from "@lootlog/ui/components/button";
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@lootlog/ui/components/toggle-group";
+import { Tabs, TabsList, TabsTrigger } from "@lootlog/ui/components/tabs";
 import { ActiveFilterChips } from "@/components/common/active-filter-chips";
 import { CreatorItemResults } from "@/components/items/creator-item-results";
 import { ItemResults } from "@/components/items/item-results";
@@ -233,6 +230,33 @@ function ItemsRoute() {
       filters={panel}
       toolbar={
         <>
+          <Tabs
+            value={currentScopeTab}
+            onValueChange={(pressed) => {
+              const next = ITEM_SCOPE_TABS.find((value) => value === pressed);
+
+              if (!next) return;
+
+              if (next === "equipment") {
+                change({
+                  scope: search.query.trim() ? "equipment" : "",
+                  types: "",
+                });
+              } else if (next === "other") {
+                change({ scope: "other", slot: "" });
+              } else {
+                change({ scope: search.query.trim() ? "" : "all" });
+              }
+            }}
+          >
+            <TabsList size="sm" aria-label={t("filters.scope")}>
+              {ITEM_SCOPE_TABS.map((value) => (
+                <TabsTrigger key={value} value={value}>
+                  {t(`filters.scopeOptions.${value}`)}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
           <SortSelect
             value={effectiveSort(search)}
             options={SORT_OPTIONS}
@@ -244,7 +268,7 @@ function ItemsRoute() {
               <Button
                 type="button"
                 variant={isForCharacter ? "secondary" : "outline"}
-                size="lg"
+                size="sm"
                 aria-pressed={isForCharacter}
                 onClick={() => {
                   if (isForCharacter) {
@@ -273,36 +297,6 @@ function ItemsRoute() {
         </>
       }
     >
-      <ToggleGroup
-        aria-label={t("filters.scope")}
-        variant="outline"
-        size="sm"
-        spacing={1.5}
-        className="flex-wrap"
-        value={[currentScopeTab]}
-        onValueChange={([pressed]) => {
-          const next = ITEM_SCOPE_TABS.find((value) => value === pressed);
-
-          if (!next) return;
-
-          if (next === "equipment") {
-            change({
-              scope: search.query.trim() ? "equipment" : "",
-              types: "",
-            });
-          } else if (next === "other") {
-            change({ scope: "other", slot: "" });
-          } else {
-            change({ scope: search.query.trim() ? "" : "all" });
-          }
-        }}
-      >
-        {ITEM_SCOPE_TABS.map((value) => (
-          <ToggleGroupItem key={value} value={value}>
-            {t(`filters.scopeOptions.${value}`)}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
       {search.source === "creator" ? (
         <CreatorItemResults
           items={creatorItems}

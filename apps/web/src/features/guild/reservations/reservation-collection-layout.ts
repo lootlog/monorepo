@@ -3,7 +3,7 @@ import {
   LIST_TILE_GRID_CLASS,
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
-import type { ViewMode } from "@/hooks/use-view-mode";
+import type { ViewMode } from "@lootlog/ui/components/view-mode-toggle";
 import { cn } from "cn";
 
 export const RESERVATIONS_VIEW_MODE_KEY = "reservations-view-mode";
