@@ -1,17 +1,11 @@
 import { keepPreviousData } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, Search } from "lucide-react";
+import { cn } from "cn";
 import { useState } from "react";
 import {
   type CatalogItemDtoOutput,
   useCatalogControllerGetItems,
 } from "@lootlog/client/catalog";
-import { Button } from "@lootlog/ui/components/button";
 import { CommandDialog, CommandList } from "@lootlog/ui/components/command";
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@lootlog/ui/components/toggle-group";
 import { useDebounce } from "@lootlog/ui/hooks/use-debounce";
 import { ItemPickerInput } from "@/components/common/item-picker-input";
 import { ItemPickerNoResults } from "@/components/common/item-picker-no-results";
@@ -30,8 +24,14 @@ import {
   fittingSecondaryTypes,
   slotTypes,
 } from "@lootlog/domain/equipment-slots";
-import { RARITY_OPTIONS } from "@/lib/item-options";
-import { type ItemsSearch, toCatalogParams } from "@/lib/items-search";
+import {
+  type ItemsSearch,
+  splitList,
+  toCatalogParams,
+} from "@/lib/items-search";
+import type { SetPickerFilters } from "@/lib/set-picker-filters";
+import { SetItemPickerFilters } from "./set-item-picker-filters";
+import { SetItemPickerToolbar } from "./set-item-picker-toolbar";
 import { EMPTY_ITEMS_SEARCH } from "@/navigation/wiki-navigation";
 import { ItemPickerGroup } from "@/components/common/item-picker-group";
 
@@ -53,21 +53,50 @@ const describeCharacter = (
   return parts.length > 0 ? parts.join(" · ") : t("setPicker.anyCharacter");
 };
 
+const slotSearch = ({
+  slotId,
+  fittingTypes,
+  query,
+  profession,
+  level,
+  filters,
+}: {
+  slotId: EquipmentSlotId;
+  fittingTypes: readonly string[] | undefined;
+  query: string;
+  profession: EquipmentSet["profession"];
+  level: number | null;
+  filters: SetPickerFilters;
+}): ItemsSearch => ({
+  ...EMPTY_ITEMS_SEARCH,
+  query,
+  scope: "equipment",
+  slot: fittingTypes ? "" : slotId,
+  types: fittingTypes?.join(",") ?? "",
+  professions: profession ?? "",
+  ...filters,
+  maxLevel: filters.maxLevel ?? level ?? undefined,
+});
+
 type SetItemPickerProps = {
   slotId: EquipmentSlotId;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  filters: SetPickerFilters;
+  onFiltersChange: (filters: SetPickerFilters) => void;
 };
 
 export function SetItemPicker({
   slotId,
   open,
   onOpenChange,
+  filters,
+  onFiltersChange,
 }: SetItemPickerProps) {
   const { set, equip } = useEquipmentSet();
   const wornItems = useWornItems();
   const [query, setQuery] = useState("");
-  const [rarities, setRarities] = useState<string[]>([]);
+  const [hasFiltersOpen, setHasFiltersOpen] = useState(false);
   const debouncedQuery = useDebounce(query.trim(), 150);
 
   const slotLabel = t(`slots.${slotId}`);
@@ -82,16 +111,16 @@ export function SetItemPicker({
         )
       : undefined;
 
-  const search: ItemsSearch = {
-    ...EMPTY_ITEMS_SEARCH,
+  const characterLevel = scalesToLevel ? null : set.level;
+
+  const search = slotSearch({
+    slotId,
+    fittingTypes,
     query: debouncedQuery,
-    scope: "equipment",
-    slot: fittingTypes ? "" : slotId,
-    types: fittingTypes?.join(",") ?? "",
-    professions: set.profession ?? "",
-    maxLevel: scalesToLevel ? undefined : (set.level ?? undefined),
-    rarities: rarities.join(","),
-  };
+    profession: set.profession,
+    level: characterLevel,
+    filters,
+  });
 
   const { data, isPending, isError, isFetching, isPlaceholderData } =
     useCatalogControllerGetItems(
@@ -104,11 +133,11 @@ export function SetItemPicker({
 
   const testHits = useFittingTestItems({
     types: fittingTypes ?? slotTypes(slotId),
-    rarities,
+    rarities: splitList(filters.rarities),
     query: debouncedQuery,
     character: {
       profession: set.profession,
-      level: scalesToLevel ? null : set.level,
+      level: characterLevel,
     },
   });
 
@@ -133,8 +162,6 @@ export function SetItemPicker({
     ? selectedValue
     : (rowValues[0] ?? "");
 
-  const character = describeCharacter(set, scalesToLevel);
-
   return (
     <CommandDialog
       shouldFilter={false}
@@ -144,7 +171,10 @@ export function SetItemPicker({
       onValueChange={setSelectedValue}
       title={t("setPicker.title", { slot: slotLabel })}
       description={t("setPicker.description")}
-      className={ITEM_PICKER_DIALOG_CLASS}
+      className={cn(
+        ITEM_PICKER_DIALOG_CLASS,
+        hasFiltersOpen && "md:max-w-[860px]",
+      )}
     >
       <ItemPickerInput
         value={query}
@@ -152,70 +182,50 @@ export function SetItemPicker({
         placeholder={t("setPicker.placeholder", { slot: slotLabel })}
         isRefreshing={isFetching && !isPending}
       />
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-3.5 py-2">
-        <ToggleGroup
-          aria-label={t("filters.rarity")}
-          multiple
-          variant="outline"
-          size="sm"
-          spacing={1.5}
-          className="flex-wrap"
-          value={rarities}
-          onValueChange={setRarities}
+      <SetItemPickerToolbar
+        filters={filters}
+        onFiltersChange={onFiltersChange}
+        hasFiltersOpen={hasFiltersOpen}
+        onFiltersOpenChange={setHasFiltersOpen}
+        character={describeCharacter(set, scalesToLevel)}
+      />
+      <div className="flex min-h-0">
+        {hasFiltersOpen ? (
+          <SetItemPickerFilters
+            search={search}
+            filters={filters}
+            onFiltersChange={onFiltersChange}
+            onClose={() => setHasFiltersOpen(false)}
+          />
+        ) : null}
+        <CommandList
+          className={cn(
+            ITEM_PICKER_LIST_CLASS,
+            "min-w-0 flex-1",
+            hasFiltersOpen && "max-md:hidden",
+          )}
         >
-          {RARITY_OPTIONS.map((rarity) => (
-            <ToggleGroupItem key={rarity} value={rarity}>
-              {t(`itemRarity.${rarity}`)}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-        <p className="ml-auto text-xs text-muted-foreground">{character}</p>
-      </div>
-      <CommandList className={ITEM_PICKER_LIST_CLASS}>
-        <ItemPickerGroup
-          heading={t("setPicker.testItems")}
-          items={testHits}
-          query={debouncedQuery}
-          wornId={wornId}
-          disabled={isStale}
-          onPick={pick}
-        />
-        <ItemPickerState isError={isError} isPending={isPending}>
           <ItemPickerGroup
-            heading={catalogHeading}
-            items={hits}
+            heading={t("setPicker.testItems")}
+            items={testHits}
             query={debouncedQuery}
             wornId={wornId}
             disabled={isStale}
             onPick={pick}
-          >
-            {hits.length === 0 ? <ItemPickerNoResults /> : null}
-          </ItemPickerGroup>
-        </ItemPickerState>
-      </CommandList>
-      <div className="border-t border-border p-1.5">
-        <Button
-          variant="ghost"
-          size="sm"
-          nativeButton={false}
-          className="w-full justify-start text-muted-foreground"
-          render={
-            <Link
-              to="/items"
-              search={search}
-              onClick={() => onOpenChange(false)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") event.stopPropagation();
-              }}
-            />
-          }
-        >
-          <Search aria-hidden="true" />
-          <span className="min-w-0 flex-1 truncate text-left">
-            {t("setPicker.allFilters")}
-          </span>
-          <ArrowRight aria-hidden="true" />
-        </Button>
+          />
+          <ItemPickerState isError={isError} isPending={isPending}>
+            <ItemPickerGroup
+              heading={catalogHeading}
+              items={hits}
+              query={debouncedQuery}
+              wornId={wornId}
+              disabled={isStale}
+              onPick={pick}
+            >
+              {hits.length === 0 ? <ItemPickerNoResults /> : null}
+            </ItemPickerGroup>
+          </ItemPickerState>
+        </CommandList>
       </div>
     </CommandDialog>
   );

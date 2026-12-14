@@ -12,15 +12,10 @@ export function FightSetup({
   emptyState,
 }: FightSetupProps) {
   return (
-    <div className="grid items-start gap-3 pt-3 min-[100rem]:grid-cols-[23rem_minmax(0,1fr)]">
-      <div className="flex min-w-0 flex-col gap-3">
-        {fighters}
-        <div className="hidden min-[100rem]:block">{characterStats}</div>
-      </div>
-      <div className="flex min-w-0 items-center justify-center py-10 min-[100rem]:min-h-[calc(100dvh-8.25rem)]">
-        {emptyState}
-      </div>
-      <div className="min-[100rem]:hidden">{characterStats}</div>
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 pt-3">
+      {fighters}
+      <div className="flex items-center justify-center py-4">{emptyState}</div>
+      {characterStats}
     </div>
   );
 }

@@ -20,7 +20,11 @@ import {
   NORMAL_ATTACK,
   STEP_FORWARD,
 } from "@lootlog/domain/battle-mastery";
-import type { BattleTactics } from "@lootlog/domain/battle-tactics";
+import {
+  activeTacticRules,
+  battleFallback,
+  type BattleTactics,
+} from "@lootlog/domain/battle-tactics";
 import { sumSkillBonuses } from "@/lib/skills/skill-stats";
 import {
   SKILL_LEVEL_CAP,
@@ -49,6 +53,8 @@ import {
   type TacticStep,
   type Tactics,
 } from "./fight-skills";
+
+import { aiPolicyOf } from "./fight-tactics";
 
 export type FighterItem = { item: { type: string | null; stat: string } };
 
@@ -431,17 +437,29 @@ const masteryQueue = (
   steps: actions.map((action) => tacticStep(action, actives)),
 });
 
+const ownAiPolicy = (
+  { ai }: BattleTactics,
+  actives: readonly ActiveSkill[],
+): Pick<Tactics, "policy" | "startingPolicy"> => {
+  if (!ai) return {};
+
+  const policy = aiPolicyOf(ai, actives);
+
+  return ai.learns ? { startingPolicy: policy } : { policy };
+};
+
 const compiledTactics = (
-  { rules, fallback }: BattleTactics,
+  tactics: BattleTactics,
   actives: readonly ActiveSkill[],
 ): Tactics => ({
-  fallback,
+  fallback: battleFallback(tactics),
   actives,
-  rules: rules.flatMap(({ action, groups }, source) => {
+  rules: activeTacticRules(tactics).flatMap(({ action, groups }, source) => {
     const step = tacticStep(action, actives);
 
     return step ? [{ step, groups, source }] : [];
   }),
+  ...ownAiPolicy(tactics, actives),
 });
 
 export const fighterProfile = ({

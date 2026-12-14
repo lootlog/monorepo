@@ -34,6 +34,7 @@ describe("equipment set link", () => {
       skills: { 41: 10, 168: 3 },
       mastery: { actions: [-2, 41, -1, 168, 41], repeat: true },
       tactics: {
+        mode: "rules" as const,
         rules: [
           {
             action: 168,
@@ -90,10 +91,58 @@ describe("equipment set link", () => {
       skills: { 168: 4 },
       mastery: { actions: [], repeat: false },
       tactics: {
+        mode: "rules",
         rules: [{ action: 41, groups: [[{ kind: "combo", atLeast: 2 }]] }],
         fallback: "queue",
       },
     });
+  });
+
+  it("reads a link from before battle modes as the mode its tactics imply", () => {
+    expect(decodeEquipmentSet("p300_mai").tactics.mode).toBe("ai");
+    expect(decodeEquipmentSet("p300").tactics.mode).toBe("queue");
+    expect(decodeEquipmentSet("p300_mc41").tactics.mode).toBe("rules");
+  });
+
+  it("keeps rules that the chosen battle mode does not use", () => {
+    const set = {
+      ...EMPTY_EQUIPMENT_SET,
+      tactics: {
+        mode: "ai" as const,
+        rules: [{ action: 41, groups: [] }],
+        fallback: "queue" as const,
+      },
+    };
+
+    expect(decodeEquipmentSet(encodeEquipmentSet(set)).tactics).toEqual(
+      set.tactics,
+    );
+  });
+
+  it("keeps the fighter's own AI settings in a link", () => {
+    const set = {
+      ...EMPTY_EQUIPMENT_SET,
+      tactics: {
+        mode: "ai" as const,
+        rules: [],
+        fallback: "ai" as const,
+        ai: {
+          learns: false,
+          healBelow: 35,
+          restoreBelow: 10,
+          finishAt: 2,
+          idle: [41, 168],
+        },
+      },
+    };
+
+    expect(decodeEquipmentSet(encodeEquipmentSet(set)).tactics).toEqual(
+      set.tactics,
+    );
+  });
+
+  it("writes nothing to a link for untouched AI settings", () => {
+    expect(encodeEquipmentSet(decodeEquipmentSet("p300_mai"))).toBe("p300_mai");
   });
 });
 

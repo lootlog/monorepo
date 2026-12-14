@@ -1,7 +1,6 @@
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardContent } from "@lootlog/ui/components/section-card-content";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
-import { EmptyNotice } from "@/components/common/empty-notice";
 import { t } from "@/i18n/messages";
 import {
   CHARACTER_STAT_SECTIONS,
@@ -43,6 +42,8 @@ export function FightCharacterStats({
   mine: FighterProfile | null;
   opponent: FighterProfile | null;
 }) {
+  if (!mine || !opponent) return null;
+
   return (
     <SectionCard aria-labelledby="fight-character-stats">
       <SectionCardHeader
@@ -50,14 +51,10 @@ export function FightCharacterStats({
         title={t("fightPage.characterStatsTitle")}
       />
       <SectionCardContent>
-        {mine && opponent ? (
-          <FightVersusTable
-            caption={t("fightPage.characterStatsTitle")}
-            sections={statSections(mine.stats, opponent.stats)}
-          />
-        ) : (
-          <EmptyNotice>{t("fightPage.missingProfession")}</EmptyNotice>
-        )}
+        <FightVersusTable
+          caption={t("fightPage.characterStatsTitle")}
+          sections={statSections(mine.stats, opponent.stats)}
+        />
       </SectionCardContent>
     </SectionCard>
   );

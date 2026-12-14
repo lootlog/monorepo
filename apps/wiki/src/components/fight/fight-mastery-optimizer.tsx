@@ -1,4 +1,5 @@
 import { Sparkles, Square } from "lucide-react";
+import { withBattleAi } from "@lootlog/domain/battle-tactics";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@lootlog/ui/components/button";
 import { Progress } from "@lootlog/ui/components/progress";
@@ -95,7 +96,7 @@ export function FightMasteryOptimizer({
     if (run?.inputs !== inputs || run.appliedTo !== null) return;
 
     changeMastery(() => found.mastery);
-    changeTactics(() => found.tactics);
+    changeTactics((current) => withBattleAi(found.tactics, current.ai));
     setRun({ ...run, appliedTo: "pending" });
   };
 

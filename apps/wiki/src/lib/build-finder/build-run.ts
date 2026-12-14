@@ -13,8 +13,10 @@ import { wornItemsOf } from "@/hooks/use-worn-items";
 import {
   BUILD_SLOTS,
   type BuildItemFilters,
+  type BuildItemRules,
   type BuildPool,
   loadBuildPool,
+  slotItemFilters,
 } from "./build-pool";
 import { rosterScorer } from "./build-roster";
 import {
@@ -31,20 +33,30 @@ import {
   findBuild,
 } from "./build-search";
 
-export type BuildSettings = BuildItemFilters &
-  BuildSearchOptions & {
-    readonly levelAdvantage: boolean;
-    readonly starter: FightStarter;
-  };
+export const BUILD_RIVALS = ["opponent", "references"] as const;
+
+export type BuildRival = (typeof BUILD_RIVALS)[number];
+
+export type BuildSettings = BuildSearchOptions & {
+  readonly items: BuildItemRules;
+  readonly levelAdvantage: boolean;
+  readonly starter: FightStarter;
+};
+
+export const DEFAULT_ITEM_FILTERS: BuildItemFilters = {
+  withoutEvents: false,
+  withoutRetired: true,
+  excludedSources: [],
+  rarities: [],
+  minLevel: null,
+  maxLevel: null,
+};
 
 export const DEFAULT_BUILD_SETTINGS: BuildSettings = {
   equipment: true,
   skills: true,
   mastery: true,
-  withoutEvents: false,
-  withoutRetired: true,
-  excludedSources: [],
-  rarities: [],
+  items: { all: DEFAULT_ITEM_FILTERS, slots: {} },
   upgrade: MAX_UPGRADE_LEVEL,
   lockedSlots: [],
   withoutBlessings: false,
@@ -104,6 +116,9 @@ export const runBuildSearch = async (
 
   show(shown);
 
+  const itemFilters = (slotId: (typeof BUILD_SLOTS)[number]) =>
+    slotItemFilters(settings.items, slotId);
+
   const pool = settings.equipment
     ? await loadBuildPool(
         context.queryClient,
@@ -113,7 +128,7 @@ export const runBuildSearch = async (
             !settings.lockedSlots.includes(slotId) &&
             !(settings.withoutBlessings && slotId === "blessing"),
         ),
-        settings,
+        itemFilters,
       ).catch(() => null)
     : NO_POOL;
 
@@ -152,6 +167,7 @@ export const runBuildSearch = async (
   > | null> => {
     const proposal = await findBuild(search, {
       ...settings,
+      itemFilters,
       seed: context.seed,
       ...(input.roster.length > 0
         ? rosterScorer(
@@ -191,6 +207,7 @@ export const runBuildSearch = async (
                   { ...search, set: proposal.set, itemsById, opponent },
                   {
                     ...settings,
+                    itemFilters,
                     skills: false,
                     mastery: false,
                     seed: context.seed,

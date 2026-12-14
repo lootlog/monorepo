@@ -1,4 +1,10 @@
-import { ArrowDown, ArrowUp, type LucideIcon, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  GripVertical,
+  type LucideIcon,
+  X,
+} from "lucide-react";
 import { cn } from "cn";
 import { Button } from "@lootlog/ui/components/button";
 import { t } from "@/i18n/messages";
@@ -39,11 +45,15 @@ export function MasterySlot({
       onDragOver={(event) => event.preventDefault()}
       onDrop={onDrop}
       className={cn(
-        "flex min-h-11 cursor-grab items-center gap-2 border-b border-border/40 px-3 py-1 hover:bg-accent/35",
+        "flex min-h-11 cursor-grab items-center gap-2 border-b border-border/50 bg-background px-2 py-1 last:border-b-0 hover:bg-accent/35",
         isDragged && "opacity-40",
       )}
     >
-      <span className="w-5 shrink-0 text-right text-xs font-semibold text-muted-foreground tabular-nums">
+      <GripVertical
+        aria-hidden="true"
+        className="size-4 shrink-0 text-muted-foreground/60"
+      />
+      <span className="w-5 shrink-0 text-center text-xs font-semibold text-muted-foreground tabular-nums">
         {position}
       </span>
       <MasteryActionLabel

@@ -17,11 +17,13 @@ import { SavedSetsManager } from "./saved-sets-manager";
 type SavedSetsButtonProps = {
   compact?: boolean;
   size?: "xs" | "sm";
+  variant?: "outline" | "ghost";
 };
 
 export function SavedSetsButton({
   compact = false,
   size = "sm",
+  variant = "outline",
 }: SavedSetsButtonProps) {
   const { session } = useSession();
   const [open, setOpen] = useState(false);
@@ -33,7 +35,7 @@ export function SavedSetsButton({
         render={
           <Button
             type="button"
-            variant={compact ? "ghost" : "outline"}
+            variant={compact ? "ghost" : variant}
             size={compact ? "icon-sm" : size}
             aria-label={compact ? label : undefined}
             title={compact ? label : undefined}

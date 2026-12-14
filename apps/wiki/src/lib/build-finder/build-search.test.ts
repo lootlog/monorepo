@@ -14,7 +14,11 @@ import {
   spentSkillPoints,
 } from "@/lib/skills/skill-tree";
 import { SKILL_TREE as WARRIOR_SKILLS } from "@/lib/skills/trees/w";
-import type { BuildItemFilters, BuildSlotId } from "./build-pool";
+import type {
+  BuildItemFilters,
+  BuildSlotId,
+  SlotItemFilters,
+} from "./build-pool";
 import { type BuildSearchOptions, findBuild } from "./build-search";
 
 const LEVEL = 60;
@@ -136,11 +140,23 @@ const warrior = (items: EquipmentSet["items"]): EquipmentSet => ({
   items,
 });
 
-const EQUIPMENT_ONLY: BuildSearchOptions & BuildItemFilters = {
+const NO_FILTERS: BuildItemFilters = {
   withoutEvents: false,
   withoutRetired: false,
   excludedSources: [],
   rarities: [],
+  minLevel: null,
+  maxLevel: null,
+};
+
+const WITHOUT_EVENTS: BuildItemFilters = { ...NO_FILTERS, withoutEvents: true };
+
+type SearchOptions = BuildSearchOptions & {
+  readonly itemFilters: SlotItemFilters;
+};
+
+const EQUIPMENT_ONLY: SearchOptions = {
+  itemFilters: () => NO_FILTERS,
   equipment: true,
   skills: false,
   mastery: false,
@@ -158,7 +174,7 @@ type Pool = readonly (readonly [
 const search = (
   set: EquipmentSet,
   pool: Pool,
-  options: BuildSearchOptions & BuildItemFilters,
+  options: SearchOptions,
   {
     tree = [],
     signal = new AbortController().signal,
@@ -340,23 +356,30 @@ describe("build search", () => {
     expect(proposal?.improves).toBe(true);
   });
 
-  it("takes off a worn item the search skips as an event item, except in a locked slot", async () => {
+  it("takes off a worn event item unless its slot is locked or allows event items", async () => {
     const set = warrior({ weapon: EVENT_SWORD.id });
 
     const free = await search(set, [], {
       ...EQUIPMENT_ONLY,
-      withoutEvents: true,
+      itemFilters: () => WITHOUT_EVENTS,
     });
 
     const locked = await search(set, [], {
       ...EQUIPMENT_ONLY,
-      withoutEvents: true,
+      itemFilters: () => WITHOUT_EVENTS,
       lockedSlots: ["weapon"],
+    });
+
+    const allowedInWeapon = await search(set, [], {
+      ...EQUIPMENT_ONLY,
+      itemFilters: (slotId) =>
+        slotId === "weapon" ? NO_FILTERS : WITHOUT_EVENTS,
     });
 
     expect(free?.set.items.weapon).toBeUndefined();
     expect(free?.improves).toBe(true);
     expect(locked?.set.items.weapon).toBe(EVENT_SWORD.id);
+    expect(allowedInWeapon?.set.items.weapon).toBe(EVENT_SWORD.id);
   });
 
   it("keeps the strongest of many pool items that are screened on fewer fights", async () => {

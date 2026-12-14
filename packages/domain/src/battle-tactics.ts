@@ -52,15 +52,81 @@ export type TacticRule = {
 
 export type TacticFallback = "queue" | "ai";
 
-export type BattleTactics = {
-  readonly rules: readonly TacticRule[];
-  readonly fallback: TacticFallback;
+export const BATTLE_MODES = ["ai", "queue", "rules"] as const;
+
+export type BattleMode = (typeof BATTLE_MODES)[number];
+
+export type BattleAi = {
+  readonly learns: boolean;
+  readonly healBelow: number;
+  readonly restoreBelow: number;
+  readonly finishAt: number | null;
+  readonly idle: readonly number[];
 };
 
+const DEFAULT_BATTLE_AI: BattleAi = {
+  learns: true,
+  healBelow: 50,
+  restoreBelow: 30,
+  finishAt: null,
+  idle: [],
+};
+
+export const BATTLE_AI_IDLE_LIMIT = 20;
+
+export const BATTLE_AI_FINISH_LIMIT = 9;
+
+export type BattleTactics = {
+  readonly mode: BattleMode;
+  readonly rules: readonly TacticRule[];
+  readonly fallback: TacticFallback;
+  readonly ai?: BattleAi;
+};
+
+export const battleAi = ({ ai }: Pick<BattleTactics, "ai">): BattleAi =>
+  ai ?? DEFAULT_BATTLE_AI;
+
+const isDefaultBattleAi = (ai: BattleAi) =>
+  ai.learns === DEFAULT_BATTLE_AI.learns &&
+  ai.healBelow === DEFAULT_BATTLE_AI.healBelow &&
+  ai.restoreBelow === DEFAULT_BATTLE_AI.restoreBelow &&
+  ai.finishAt === DEFAULT_BATTLE_AI.finishAt &&
+  ai.idle.length === 0;
+
+export const withBattleAi = (
+  { mode, rules, fallback }: BattleTactics,
+  ai: BattleAi | undefined,
+): BattleTactics =>
+  ai === undefined || isDefaultBattleAi(ai)
+    ? { mode, rules, fallback }
+    : { mode, rules, fallback, ai };
+
 export const EMPTY_BATTLE_TACTICS: BattleTactics = {
+  mode: "queue",
   rules: [],
   fallback: "queue",
 };
+
+const impliedBattleMode = ({
+  rules,
+  fallback,
+}: Pick<BattleTactics, "rules" | "fallback">): BattleMode =>
+  rules.length > 0 ? "rules" : fallback === "ai" ? "ai" : "queue";
+
+export const tacticsOf = (
+  rules: readonly TacticRule[],
+  fallback: TacticFallback,
+  mode: BattleMode = impliedBattleMode({ rules, fallback }),
+  ai?: BattleAi,
+): BattleTactics => withBattleAi({ mode, rules, fallback }, ai);
+
+export const activeTacticRules = ({ mode, rules }: BattleTactics) =>
+  mode === "rules" ? rules : [];
+
+export const battleFallback = ({
+  mode,
+  fallback,
+}: BattleTactics): TacticFallback => (mode === "rules" ? fallback : mode);
 
 export const TACTIC_CONDITION_KINDS = [
   "ownHp",
@@ -119,6 +185,12 @@ const PROFESSION_CODE = "f";
 const RULE_PREFIX = "mc";
 
 const AI_FALLBACK_PART = "mai";
+
+const MODE_PARTS = { ai: "mta", queue: "mtq", rules: "mtr" } as const;
+
+const AI_PART = /^mp([lm])h(\d{1,3})r(\d{1,3})(?:f(\d))?((?:i\d{1,5})*)$/;
+
+const AI_IDLE_PART = /i(\d{1,5})/g;
 
 const ACTION_CODES: ReadonlyMap<number, string> = new Map([
   [NORMAL_ATTACK, "a"],
@@ -217,7 +289,39 @@ const decodeCondition = (code: string): TacticCondition | null => {
   return null;
 };
 
-export const encodeBattleTactics = ({ rules, fallback }: BattleTactics) => [
+const encodeBattleAi = ({
+  learns,
+  healBelow,
+  restoreBelow,
+  finishAt,
+  idle,
+}: BattleAi) =>
+  `mp${learns ? "l" : "m"}h${healBelow}r${restoreBelow}${finishAt === null ? "" : `f${finishAt}`}${idle.map((skillId) => `i${skillId}`).join("")}`;
+
+export const decodeBattleAi = (part: string): BattleAi | null => {
+  const match = AI_PART.exec(part);
+
+  if (!match) return null;
+
+  const finishAt = match[4] === undefined ? null : Number(match[4]);
+
+  return {
+    learns: match[1] === "l",
+    healBelow: clampTo(Number(match[2]), MAX_PERCENT),
+    restoreBelow: clampTo(Number(match[3]), MAX_PERCENT),
+    finishAt: finishAt === null || finishAt < 1 ? null : finishAt,
+    idle: [...(match[5] ?? "").matchAll(AI_IDLE_PART)]
+      .map(([, skillId]) => Number(skillId))
+      .slice(0, BATTLE_AI_IDLE_LIMIT),
+  };
+};
+
+export const encodeBattleTactics = ({
+  mode,
+  rules,
+  fallback,
+  ai,
+}: BattleTactics) => [
   ...rules.map(
     ({ action, groups }) =>
       `${RULE_PREFIX}${ACTION_CODES.get(action) ?? action}${groups
@@ -232,6 +336,10 @@ export const encodeBattleTactics = ({ rules, fallback }: BattleTactics) => [
         .join("")}`,
   ),
   ...(fallback === "ai" ? [AI_FALLBACK_PART] : []),
+  ...(mode === impliedBattleMode({ rules, fallback })
+    ? []
+    : [MODE_PARTS[mode]]),
+  ...(ai ? [encodeBattleAi(ai)] : []),
 ];
 
 const conditionCount = (rule: TacticRule) =>
@@ -270,6 +378,9 @@ export const decodeTacticRule = (part: string): TacticRule | null => {
 };
 
 export const isAiFallbackPart = (part: string) => part === AI_FALLBACK_PART;
+
+export const decodeBattleModePart = (part: string): BattleMode | null =>
+  BATTLE_MODES.find((mode) => MODE_PARTS[mode] === part) ?? null;
 
 export type TacticConditionAt = {
   readonly rule: number;

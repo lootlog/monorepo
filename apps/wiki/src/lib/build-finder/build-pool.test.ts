@@ -57,15 +57,35 @@ const CATALOG = [...HEROIC_HELMETS, COMMON, OLD_LEGENDARY];
 const catalogAnswer = (url: URL) => {
   const rarities = url.searchParams.getAll("rarities");
   const minLevel = Number(url.searchParams.get("minLevel") ?? 0);
+  const maxLevel = Number(url.searchParams.get("maxLevel") ?? Infinity);
 
   const hits = CATALOG.filter(
     ({ rarity, lvl }) =>
       lvl >= minLevel &&
+      lvl <= maxLevel &&
       (rarities.length === 0 || (rarity !== null && rarities.includes(rarity))),
   );
 
   return Response.json({ hits, estimatedTotalHits: hits.length });
 };
+
+const NO_FILTERS = {
+  withoutEvents: false,
+  withoutRetired: false,
+  excludedSources: [],
+  rarities: [],
+  minLevel: null,
+  maxLevel: null,
+};
+
+const answerFromCatalog = () =>
+  vi.stubGlobal("fetch", (request: RequestInfo | URL) =>
+    Promise.resolve(
+      catalogAnswer(
+        new URL(request instanceof Request ? request.url : request),
+      ),
+    ),
+  );
 
 describe("build pool", () => {
   let restore = () => {};
@@ -87,24 +107,13 @@ describe("build pool", () => {
       catalog: { baseUrl: "https://catalog.test" },
     });
 
-    vi.stubGlobal("fetch", (request: RequestInfo | URL) =>
-      Promise.resolve(
-        catalogAnswer(
-          new URL(request instanceof Request ? request.url : request),
-        ),
-      ),
-    );
+    answerFromCatalog();
 
     const pool = await loadBuildPool(
       new QueryClient(),
       { profession: "h", level: 300 },
       ["helmet"],
-      {
-        withoutEvents: false,
-        withoutRetired: false,
-        excludedSources: [],
-        rarities: [],
-      },
+      () => NO_FILTERS,
     );
 
     const helmets = (pool.get("helmet") ?? []).map(({ id }) => id);
@@ -112,5 +121,24 @@ describe("build pool", () => {
     expect(helmets).toContain(OLD_LEGENDARY.id);
     expect(helmets).not.toContain(COMMON.id);
     expect(helmets.length).toBeLessThan(HEROIC_HELMETS.length);
+  });
+
+  it("takes items only from the chosen level range", async () => {
+    restore = configureApiClients({
+      catalog: { baseUrl: "https://catalog.test" },
+    });
+
+    answerFromCatalog();
+
+    const pool = await loadBuildPool(
+      new QueryClient(),
+      { profession: "h", level: 300 },
+      ["helmet"],
+      () => ({ ...NO_FILTERS, minLevel: 200, maxLevel: 250 }),
+    );
+
+    expect((pool.get("helmet") ?? []).map(({ id }) => id)).toEqual([
+      OLD_LEGENDARY.id,
+    ]);
   });
 });

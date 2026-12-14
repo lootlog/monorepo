@@ -160,7 +160,6 @@ const messages = {
     atLevel: "statystyki na {{level}} lvl",
     anyCharacter: "Ustaw profesję i poziom, żeby zawęzić listę",
     noResults: "Żaden przedmiot nie pasuje do postaci i filtrów.",
-    allFilters: "Więcej filtrów w wyszukiwarce przedmiotów",
     testItems: "Twoje przedmioty testowe",
     catalogItems: "Przedmioty z wiki",
   },
@@ -193,7 +192,7 @@ const messages = {
     close: "Zamknij",
   },
   savedSets: {
-    open: "Zapisane",
+    open: "Zapisane postacie",
     title: "Zapisane postacie",
     description:
       "Postacie zapisane na koncie Lootlog. Wczytana postać zastępuje tę, którą teraz edytujesz.",
@@ -254,7 +253,6 @@ const messages = {
     sections: "Części zestawu",
     statsTab: "Statystyki",
     skillsTab: "Umiejętności",
-    tacticsTab: "Taktyka",
     socketsTab: "Gniazda",
     upgradeCostTab: "Koszt ulepszenia",
     upgradeCostTitle: "Koszt ulepszenia zestawu",
@@ -277,6 +275,93 @@ const messages = {
     description:
       "Dobiera ekwipunek, umiejętności oraz kolejkę i reguły Mistrzostwa walk pod konkretnego przeciwnika. Każdy wariant rozgrywa serię symulowanych walk, a zostaje ten z najwyższym odsetkiem wygranych.",
     optionsTitle: "Ustawienia szukania",
+    presets: {
+      title: "Gotowe ustawienia",
+      quick: "Szybki test",
+      full: "Pełne szukanie",
+      masteryOnly: "Tylko Mistrzostwo walk",
+      universal: "Na wszystkie profesje",
+    },
+    sections: {
+      who: "Dla kogo i przeciw komu",
+      scope: "Co zmieniam",
+      items: "Przedmioty",
+      fighting: "Jak walczą postacie",
+      conditions: "Warunki walki",
+    },
+    levels: {
+      title: "Poziom przedmiotów",
+      min: "Od poziomu",
+      max: "Do poziomu",
+      any: "Wszystkie",
+      from: "Od {{level}}",
+      only: "Tylko {{level}}",
+      standard: "Domyślnie",
+      hint: "W każdym slocie biorę po kilka przedmiotów każdej rzadkości, od najwyższego poziomu w tym zakresie. Domyślnie zakres zaczyna się od {{level}} poziomu. Obniż dolną granicę, żeby sprawdzić np. ulepszone przedmioty z niższych poziomów.",
+    },
+    slotRules: {
+      title: "Ustawienia slotów",
+      slot: "Slot",
+      change: "Zmieniam",
+      events: "Eventowe",
+      retired: "Wycofane",
+      minLevel: "Poziom od",
+      minLevelOf: "Poziom od, {{slot}}",
+      hint: "Odznacz „Zmieniam”, żeby nie ruszać przedmiotu w slocie. Eventowe i wycofane możesz dopuścić tylko w wybranych slotach, np. eventową broń.",
+    },
+    fighting: {
+      searched:
+        "{{name}}: przy doborze Mistrzostwa walk szukanie układa kolejkę i reguły inteligentnego MW. Bez niego zostaje obecny sposób walki: {{mode}}.",
+      rival: "{{name}} walczy: {{mode}}.",
+      references:
+        "Buildy wzorcowe walczą kolejką i regułami, które dobrał dla nich Build finder.",
+      edit: "Zmień sposób walki",
+    },
+    summary: {
+      who: {
+        mine: "Szukam buildu dla twojej postaci",
+        opponent: "Szukam buildu dla przeciwnika",
+      },
+      against: {
+        opponent: "przeciw przeciwnikowi z symulatora",
+        references: "przeciw buildom wzorcowym wszystkich profesji",
+      },
+      scope: "Zmieniam: {{scope}}.",
+      scopeParts: {
+        equipment: "ekwipunek",
+        skills: "umiejętności",
+        mastery: "Mistrzostwo walk",
+      },
+      items: "Przedmioty od {{min}} do {{max}} poziomu{{rules}}.",
+      withoutEvents: ", bez eventowych",
+      withoutRetired: ", bez wycofanych",
+      slotExceptions: ", wyjątki w slotach: {{count}}",
+      runs: "{{runs}} walk na wariant.",
+      nothing: "nic",
+    },
+    busy: "Poczekaj, aż skończy się obecne szukanie, albo je przerwij.",
+    cancelConfirm: {
+      title: "Przerwać szukanie?",
+      description:
+        "Postęp tego szukania przepadnie. Wyniki wcześniejszych szukań zostaną.",
+      confirm: "Przerwij szukanie",
+      keep: "Szukaj dalej",
+    },
+    history: {
+      title: "Twoje szukania",
+      note: "Wyniki zostają tu do odświeżenia strony. Nowe szukanie nie kasuje poprzednich, a szukanie trwa dalej, gdy przejdziesz do symulatora.",
+      startedAt: "Start {{time}}",
+      running: "Trwa",
+      failed: "Szukanie się nie udało. Spróbuj jeszcze raz.",
+      dismiss: "Usuń z listy",
+      stale: "Zestawy albo ustawienia zmieniły się od tego szukania.",
+    },
+    nav: {
+      running: "Szukanie buildu: {{share}}%",
+    },
+    before: "Teraz",
+    after: "Po zmianach",
+    changedSlot: "Zmieniony slot",
     optionsDescription: {
       mine: "Szukanie startuje z twojego zestawu i zmienia tylko to, co zaznaczysz.",
       opponent:
@@ -287,35 +372,42 @@ const messages = {
       mine: "Twoja postać",
       opponent: "Przeciwnik",
       hint: {
-        mine: "Dobieram twój build tak, żeby jak najczęściej wygrywał z ustawionym przeciwnikiem.",
-        opponent:
-          "Dobieram build przeciwnika tak, żeby jak najczęściej wygrywał z twoją postacią. Przy przeciwniku wczytanym z profilu Margonem zostaw sam dobór umiejętności i Mistrzostwa walk, a dostanie sensowny rozkład bez klikania.",
+        mine: "Szukam buildu, którym wygrasz najwięcej walk.",
+        opponent: "Szukam buildu, którym przeciwnik wygra najwięcej walk.",
       },
     },
     rival: {
       title: "Przeciwko komu",
       opponent: "Przeciwnik z symulatora",
       references: "Buildy wzorcowe",
+      referencesNote:
+        "Build walczy ze wzorcowym buildem każdej profesji, a potem sprawdzam, które przedmioty warto podmieniać pod konkretną profesję. Buildy wzorcowe policzył Build finder, każda profesja szukała buildu przeciw pozostałym. Nie pochodzą od graczy.",
       hint: {
-        opponent: "Dobieram build pod jednego, ustawionego przeciwnika.",
-        references:
-          "Szukam jednego buildu na wszystkie profesje: walczy ze wzorcowym buildem każdej profesji z {{level}} poziomu, a potem sprawdzam, które przedmioty warto podmieniać pod konkretną profesję. Buildy wzorcowe policzył ten dobieracz, każda profesja szukała buildu przeciw pozostałym. Nie pochodzą od graczy.",
+        opponent: "Jedna postać ustawiona w symulatorze.",
+        references: "Wszystkie profesje na {{level}} poziomie.",
         none: "Nie mam buildów wzorcowych dla tego poziomu postaci.",
       },
     },
-    scope: "Co dobrać",
     equipment: "Ekwipunek",
+    equipmentHint: "Przedmioty, ich przekucie, bonus za +5 i symbole.",
     skills: "Umiejętności",
+    skillsHint: "Rozkład punktów umiejętności.",
     mastery: "Mistrzostwo walk",
-    simulation: "Symulacje",
+    masteryHint: "Kolejka akcji i reguły inteligentnego MW.",
     runsLabel: "Liczba walk na wariant",
-    excludedSources: "Pomiń przedmioty",
-    withoutEvents: "Bez przedmiotów eventowych",
-    withoutRetired: "Bez przedmiotów wycofanych",
+    runsHint: "Więcej walk daje pewniejszy wynik, ale szukanie trwa dłużej.",
+    levelAdvantageHint: "Postać o wyższym poziomie zadaje więcej obrażeń.",
+    excludedSources: "Pomiń łup z przeciwników",
+    excludedSourcesHint:
+      "Przedmioty z zaznaczonych rodzajów przeciwników nie trafią do buildu.",
+    eventItems: "Przedmioty eventowe",
+    eventItemsHint: "Dostępne tylko podczas eventów.",
+    retiredItems: "Przedmioty wycofane",
+    retiredItemsHint: "Takie, których nie da się już zdobyć w grze.",
     rarities: "Rzadkość przedmiotów",
     raritiesHint:
-      "Bez wyboru biorę przedmioty każdej z tych rzadkości. Zwykłe przedmioty pomijam.",
-    lockedSlots: "Nie zmieniaj slotów",
+      "Bez wyboru biorę każdą z tych rzadkości. Zwykłe przedmioty pomijam.",
+    upgradeHint: "Do tego poziomu ulepszam przedmioty, które dobiorę.",
     withoutBlessings: "Walki bez błogosławieństw",
     upgrade: "Ulepszenie nowych przedmiotów",
     start: "Znajdź build",
@@ -331,7 +423,7 @@ const messages = {
     },
     noScope: "Zaznacz przynajmniej jedną rzecz do dobrania.",
     limits:
-      "W każdym slocie sprawdzam przedmioty o najwyższym poziomie z każdej rzadkości, od legendarnych po unikatowe, najpierw na krótkiej serii walk, a najlepsze na pełnej, i dobieram im przekucie, bonus za +5 oraz symbol, jeśli przedmiot ma gniazdo, a przy doborze umiejętności postać walczy w trybie AI. Mistrzostwo walk układam zawsze jako kolejkę i reguły, które da się wyklikać samemu, bez trybu AI.",
+      "Każdy wariant sprawdzam najpierw na krótkiej serii walk, a najlepsze na pełnej. Przedmiotom dobieram przekucie, bonus za +5 i symbol, a przy doborze umiejętności postać walczy w trybie AI. Mistrzostwo walk układam zawsze jako kolejkę i reguły, które da się wyklikać samemu.",
     resultTitle: {
       mine: "Proponowany build",
       opponent: "Proponowany build przeciwnika",
@@ -398,21 +490,98 @@ const messages = {
       queue: "Tryb zastępczy: kolejka Mistrzostwa walk.",
       ai: "Tryb zastępczy: AI.",
     },
-    apply: "Zastosuj build",
+    apply: "Załóż ten build",
+    undoApply: "Cofnij",
     applied: {
       mine: "Zastosowano w twoim zestawie.",
       opponent: "Zastosowano w zestawie przeciwnika.",
     },
     openFight: "Otwórz symulator walki",
   },
+  battleAi: {
+    title: "Ustawienia AI",
+    description:
+      "AI co turę sprawdza po kolei: leczenie, zdjęcie obrażeń w czasie, odnowę zasobów, wzmocnienia, osłabienia wroga i finisher. Gdy nic z tego nie pasuje, buduje combo albo uderza najmocniej.",
+    style: "Styl walki AI",
+    styles: {
+      aggressive: "Agresywny",
+      balanced: "Zrównoważony",
+      cautious: "Ostrożny",
+    },
+    thresholds: "Kiedy reaguje",
+    percent: "{{percent}}%",
+    healBelow: "Leczy się poniżej",
+    healBelowHint: "Próg życia, od którego AI sięga po leczenie.",
+    restoreBelow: "Odnawia manę i energię poniżej",
+    restoreBelowHint:
+      "Tylko wtedy, gdy odnowa odblokuje umiejętność, na którą brakuje zasobów.",
+    finishAt: "Finisher",
+    finishAtHint: "Od ilu punktów combo AI kończy combo.",
+    finishFull: "Przy pełnym combo",
+    finishFrom: "Od {{comboPoints}} pkt combo",
+    skills: "Umiejętności",
+    idle: "Czego AI może używać",
+    idleHint: "Kliknij umiejętność, żeby AI przestało jej używać.",
+    stopSkill: "AI używa: {{skill}}. Kliknij, żeby wyłączyć",
+    allowSkill: "AI nie używa: {{skill}}. Kliknij, żeby włączyć",
+    learning: "Samostrojenie",
+    learns: "AI dostraja się przed walką",
+    learnsOn:
+      "AI zaczyna od tych ustawień i przed symulacją próbuje zmian. Zostawia tylko te, z którymi wygrywa wyraźnie częściej.",
+    learnsOff: "AI trzyma się dokładnie tych ustawień.",
+    learned: {
+      title: "Co AI zmieniło w ostatniej symulacji",
+      nothing: "Nic. Twoje ustawienia wygrywały najczęściej.",
+      healBelow: "Leczy się poniżej {{percent}}% życia",
+      restoreBelow: "Odnawia zasoby poniżej {{percent}}%",
+      idle: "Przestało używać: {{skills}}",
+      prefers: "Częściej wybiera: {{skills}}",
+      finishAt: "{{skill}}: finisher od {{comboPoints}} pkt combo",
+    },
+  },
+  battleModes: {
+    title: "Sposób walki",
+    description:
+      "Kto wybiera akcje postaci w symulowanej walce. Zmiana trybu nie kasuje kolejki ani reguł.",
+    options: {
+      ai: {
+        title: "AI",
+        description:
+          "Postać sama wybiera akcję co turę. Działa tylko w symulatorze.",
+      },
+      queue: {
+        title: "Mistrzostwo walk",
+        description:
+          "Kolejka akcji wykonywana po kolei, tak jak lista MW w grze.",
+      },
+      rules: {
+        title: "Inteligentne MW",
+        description:
+          "Twoje reguły „użyj X, gdy Y”. Gdy żadna nie pasuje: kolejka MW albo AI.",
+      },
+    },
+    summary: {
+      ai: "AI",
+      queue: "Mistrzostwo walk",
+      rules: "Inteligentne MW, potem {{fallback}}",
+    },
+    fallback: { ai: "AI", queue: "kolejka MW" },
+  },
   fightPage: {
     title: "Symulator walki",
     description:
       "Twoja postać to zestaw do walki z kreatora, przeciwnik ma własny zestaw. Symulacja rozgrywa wybraną liczbę walk według wzorów z pomocy Margonem i pokazuje przebieg jednej z nich.",
     sections: "Części symulatora",
-    analysisTab: "Analiza",
+    analysisTab: "Symulator",
     myTab: "Twoja postać",
     opponentTab: "Przeciwnik",
+    buildFinderTab: "Build finder",
+    combatTab: "Sposób walki",
+    sectionsTitle: "Co ustawiasz",
+    skillsHint: "Rozdanie punktów umiejętności",
+    previewTitle: "Podgląd",
+    statsHint: "Wynik ekwipunku i umiejętności",
+    fighterModes: "Sposób walki postaci",
     myName: "Ty",
     opponentName: "Przeciwnik",
     simulate: "Symuluj",
@@ -421,8 +590,14 @@ const messages = {
     learning: "AI uczy się przeciwnika…",
     runsLabel: "Liczba walk",
     runsOption: "{{runs}} walk",
+    conditions: {
+      title: "Warunki walki",
+      runsHint: "Więcej walk daje dokładniejszy odsetek wygranych.",
+    },
     levelAdvantage: "Przewaga poziomowa",
-    referenceBuild: "Build wzorcowy",
+    referenceBuild: "Wczytaj build wzorcowy",
+    referenceBuildHint:
+      "Zastępuje zestaw przeciwnika najlepszym buildem jego profesji i poziomu, który policzył Build finder. To nie build żadnego gracza.",
     starter: {
       label: "Kto atakuje pierwszy",
       random: "Atakuje losowa strona",
@@ -438,9 +613,9 @@ const messages = {
       "Ustaw obie postacie i kliknij „Symuluj”. Zmiany w zestawach wymagają ponownej symulacji.",
     stale: "Zestawy lub ustawienia zmieniły się od ostatniej symulacji.",
     optimizer: {
-      title: "Optymalizator Mistrzostwa walk",
+      title: "Znajdź lepszą kolejkę",
       description:
-        "Sprawdza różne kolejki Mistrzostwa walk przeciw obecnemu przeciwnikowi, dokłada, usuwa i przestawia reguły inteligentnego Mistrzostwa walk, dostraja ich progi i wybiera tryb zastępczy. Proponuje ustawienie z najwyższym odsetkiem wygranych i porównuje je z obecnym.",
+        "Sprawdzam różne kolejki i reguły inteligentnego MW przeciw drugiej postaci i proponuję ustawienie, które wygrywa najczęściej. Nic nie zmieniam, dopóki nie klikniesz „Zastosuj”.",
       start: "Znajdź lepszą kolejkę",
       progress: "Postęp optymalizacji",
       result:
@@ -454,8 +629,12 @@ const messages = {
     },
     fightersTitle: "Uczestnicy",
     characterStatsTitle: "Statystyki postaci",
-    editSet: "Zestaw do walki",
-    findBuild: "Dobierz build",
+    editSet: "Edytuj postać",
+    pickProfession: {
+      title: "Wybierz profesję",
+      description:
+        "Od profesji zależą umiejętności, sposób walki i statystyki postaci.",
+    },
     outcomeTitle: "Wynik symulacji",
     winRateDetail:
       "wygranych · ±{{margin}} (95% ufności) przy {{runs}} walkach",
@@ -842,7 +1021,11 @@ const messages = {
       title: "Mistrzostwo walk",
       description:
         "Lista do 20 pozycji używanych po kolei w walce szybkiej. Pozycja, której nie da się wykonać, jest pomijana.",
-      available: "Dodaj:",
+      available: "Dostępne akcje",
+      availableHint: "Kliknij akcję, żeby dodać ją na koniec kolejki.",
+      queueTitle: "Kolejka",
+      queueHint:
+        "Akcje wykonują się od góry. Przeciągnij, żeby zmienić kolejność.",
       queue: "Lista Mistrzostwa walk",
       slots: "{{used}}/{{max}}",
       add: "Dodaj do Mistrzostwa walk: {{action}}",
@@ -855,8 +1038,8 @@ const messages = {
       repeatOff: "Po ostatniej pozycji postać wykonuje już tylko Atak.",
       normalAttack: "Atak",
       stepForward: "Krok do przodu",
-      empty: "Lista jest pusta, więc postać wykonuje tylko Atak.",
-      freeSlot: "wolna pozycja",
+      empty: "Kolejka jest pusta, więc postać wykonuje tylko Atak.",
+      full: "Kolejka jest pełna. Usuń pozycję, żeby dodać kolejną.",
       noActives:
         "Rozdaj punkty w umiejętności aktywne, żeby dodać je do listy.",
       unknown: "Nieznana umiejętność",
@@ -924,7 +1107,7 @@ const messages = {
       fallbackQueueHint:
         "Postać wykonuje kolejną pozycję z listy Mistrzostwa walk.",
       fallbackAiHint:
-        "Postać co turę wybiera akcję według sytuacji: leczy się poniżej 50% życia, zdejmuje z siebie obrażenia rozłożone w czasie, odnawia zasoby poniżej 30%, rzuca wzmocnienia i osłabienia, gdy wygasną, kończy combo przy pełnych punktach, a w pozostałych turach buduje combo albo uderza najmocniej.",
+        "Postać co turę wybiera akcję według sytuacji. Progi i umiejętności AI ustawisz w karcie „Ustawienia AI” poniżej.",
       below: "poniżej",
       atLeast: "co najmniej",
       active: "tak",

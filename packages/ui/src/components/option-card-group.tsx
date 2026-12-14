@@ -47,7 +47,7 @@ export const OptionCardGroup = <Value extends string>({
     {options.map((option) => (
       <FieldLabel
         key={option.value}
-        className="cursor-pointer has-data-checked:border-primary/60 dark:has-data-checked:border-primary/60"
+        className="cursor-pointer has-data-checked:border-primary dark:has-data-checked:border-primary"
       >
         <Field orientation="horizontal" className="items-center">
           <RadioGroupItem value={option.value} aria-label={option.title} />
