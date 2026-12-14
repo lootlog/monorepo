@@ -54,7 +54,7 @@ export function TriStateFilter<Hidden extends string, Only extends string>({
             disabled: isLocked,
           },
         ]}
-        className="w-full text-xs"
+        className="w-full [&_button]:px-1 [&_button]:text-xs"
       />
       {note ? (
         <p className="col-span-2 text-xs text-muted-foreground/80">{note}</p>
