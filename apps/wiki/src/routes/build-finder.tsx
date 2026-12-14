@@ -1,20 +1,19 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   EMPTY_EQUIPMENT_SET,
   type EquipmentSet,
   encodeEquipmentSet,
   unequipSlot,
 } from "@lootlog/domain/equipment-set";
-import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
-import {
-  type BuildRival,
-  BuildFinderOptions,
-} from "@/components/build-finder/build-finder-options";
-import { BuildFinderResult } from "@/components/build-finder/build-finder-result";
+import { BuildFinderOptions } from "@/components/build-finder/build-finder-options";
+import { BuildSearchHistory } from "@/components/build-finder/build-search-history";
+import { buildSearchSummary } from "@/components/build-finder/build-search-summary";
 import { FightFighters } from "@/components/fight/fight-fighters";
-import { WikiPage } from "@/components/layout/wiki-page";
+import { FightToolbar } from "@/components/fight/fight-toolbar";
+import { battleModeText } from "@/components/tactics/battle-mode-text";
+import { runningSearch, useBuildSearch } from "@/contexts/build-search-context";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { fightBlocker, useFighterProfile } from "@/hooks/use-fighter-profile";
 import { useSharedStoredState } from "@/hooks/use-shared-stored-state";
@@ -22,8 +21,7 @@ import { useSkillTree } from "@/hooks/use-skill-tree";
 import { useSetCatalogItems } from "@/hooks/use-worn-items";
 import { t } from "@/i18n/messages";
 import {
-  type BuildRun,
-  type BuildRunProgress,
+  type BuildRival,
   type BuildSettings,
   DEFAULT_BUILD_SETTINGS,
   runBuildSearch,
@@ -60,11 +58,6 @@ export const Route = createFileRoute("/build-finder")({
     return valid;
   },
 });
-
-type FinderRun = BuildRun & {
-  readonly inputs: string;
-  readonly appliedInputs: string | null;
-};
 
 const inputsOf = (
   side: FightSide,
@@ -114,15 +107,11 @@ function BuildFinderRoute() {
 
   const rival = useFighterProfile(withSettings(rivalSet));
 
-  const [progress, setProgress] = useState<BuildRunProgress | null>(null);
-  const [run, setRun] = useState<FinderRun | null>(null);
-  const [failedInputs, setFailedInputs] = useState<string | null>(null);
-  const running = useRef<AbortController | null>(null);
+  const { entries, start, cancel, markApplied, dismiss } = useBuildSearch();
+  const active = runningSearch(entries);
+  const isRunning = active !== undefined;
 
   const inputs = inputsOf(side, against, searchedSet, rivalSet, settings);
-
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- abandons the running build search when its inputs change or the page unmounts
-  useEffect(() => () => running.current?.abort(), [inputs]);
 
   const blocker = fightBlocker(searched, isUniversal ? searched : rival);
   const rivalProfile = rival.profile;
@@ -139,68 +128,51 @@ function BuildFinderRoute() {
     return roster.flat();
   };
 
-  const find = async () => {
-    if (blocker !== null) return;
+  const find = () => {
+    if (blocker !== null || isRunning) return;
 
-    running.current?.abort();
-    const controller = new AbortController();
-    running.current = controller;
-    setRun(null);
-    setFailedInputs(null);
+    const job = {
+      side,
+      against,
+      inputs,
+      summary: buildSearchSummary(side, against, settings, searchedSet.level),
+    };
 
-    const roster = await loadRoster().catch(() => null);
-    const opponent = isUniversal ? roster?.[0]?.profile : rivalProfile;
+    const searchedFrom = searchedSet;
+    const items = searchedItems.itemsById;
 
-    if (controller.signal.aborted) return;
+    start(job, async ({ signal, onProgress }) => {
+      const roster = await loadRoster().catch(() => null);
+      const opponent = isUniversal ? roster?.[0]?.profile : rivalProfile;
 
-    if (!roster || !opponent) {
-      running.current = null;
-      setFailedInputs(inputs);
+      if (signal.aborted) return "aborted";
 
-      return;
-    }
+      if (!roster || !opponent) return "failed";
 
-    const found = await runBuildSearch(
-      {
-        set: searchedSet,
-        opponent,
-        roster,
-        names: {
-          mine: t(SIDE_NAMES[side]),
-          opponent: t(SIDE_NAMES[RIVAL_SIDE[side]]),
+      return runBuildSearch(
+        {
+          set: searchedFrom,
+          opponent,
+          roster,
+          names: {
+            mine: t(SIDE_NAMES[side]),
+            opponent: t(SIDE_NAMES[RIVAL_SIDE[side]]),
+          },
+          itemsById: items,
+          tree,
         },
-        itemsById: searchedItems.itemsById,
-        tree,
-      },
-      { ...settings, starter: starterFor(side, settings.starter) },
-      {
-        queryClient,
-        signal: controller.signal,
-        seed: textSeed(inputs),
-        onProgress: setProgress,
-      },
-    );
-
-    if (running.current === controller) {
-      running.current = null;
-      setProgress(null);
-    }
-
-    if (found === "failed") setFailedInputs(inputs);
-    else if (found !== "aborted") {
-      setRun({ ...found, inputs, appliedInputs: null });
-    }
+        { ...settings, starter: starterFor(side, settings.starter) },
+        { queryClient, signal, seed: textSeed(inputs), onProgress },
+      );
+    });
   };
-
-  const isApplied = run !== null && run.appliedInputs === inputs;
-  const shown = run !== null && (run.inputs === inputs || isApplied);
 
   const blockerNotice =
     blocker === null
-      ? failedInputs === inputs
-        ? t("fightPage.itemsFailed")
-        : isUniversal && rosterSets.length === 0
-          ? t("buildFinder.rival.hint.none")
+      ? isUniversal && rosterSets.length === 0
+        ? t("buildFinder.rival.hint.none")
+        : isRunning && active.inputs !== inputs
+          ? t("buildFinder.busy")
           : null
       : t(`fightPage.${blocker}`);
 
@@ -209,18 +181,21 @@ function BuildFinderRoute() {
     else updateOpponent(() => set);
   };
 
+  const modes = {
+    mine: battleModeText(mySet.tactics),
+    opponent: battleModeText(opponentSet.tactics),
+  };
+
   return (
-    <WikiPage>
-      <PortalPageHeader
-        title={t("buildFinder.title")}
-        description={t("buildFinder.description")}
-      />
-      <div className="grid items-start gap-3 xl:grid-cols-[23rem_minmax(0,1fr)]">
+    <div className="flex flex-col pb-10">
+      <h1 className="sr-only">{t("buildFinder.title")}</h1>
+      <FightToolbar current="buildFinder" />
+      <div className="grid items-start gap-3 pt-3 xl:grid-cols-[23rem_minmax(0,1fr)]">
         <FightFighters
           opponentSet={opponentSet}
           updateOpponent={updateOpponent}
-          onEdit={(side) =>
-            void navigate({ to: "/fight", search: { tab: side } })
+          onEdit={(edited) =>
+            void navigate({ to: "/fight", search: { tab: edited } })
           }
         />
         <div className="flex min-w-0 flex-col gap-3">
@@ -246,42 +221,37 @@ function BuildFinderRoute() {
               })
             }
             referenceLevel={referenceLevel(searchedSet.level)}
+            level={searchedSet.level}
+            modes={modes}
             settings={settings}
             onChange={setSettings}
-            progress={progress}
+            progress={active?.status === "running" ? active.progress : null}
+            isRunning={isRunning}
             blocker={blockerNotice}
-            onStart={() => void find()}
-            onCancel={() => running.current?.abort()}
+            onStart={find}
+            onCancel={cancel}
           />
-          {shown ? (
-            <BuildFinderResult
-              run={run}
-              tree={tree}
-              side={side}
-              isApplied={isApplied}
-              onSimulate={({ opponent, substitute }) => {
-                applySet(side, substitute?.set ?? run.proposal.set);
-                applySet(RIVAL_SIDE[side], opponent);
-                void navigate({ to: "/fight" });
-              }}
-              onApply={() => {
-                applySet(side, run.proposal.set);
-
-                setRun({
-                  ...run,
-                  appliedInputs: inputsOf(
-                    side,
-                    against,
-                    run.proposal.set,
-                    rivalSet,
-                    settings,
-                  ),
-                });
-              }}
-            />
-          ) : null}
+          <BuildSearchHistory
+            entries={entries}
+            inputs={inputs}
+            tree={tree}
+            onSimulate={(entry, { opponent, substitute }) => {
+              applySet(entry.side, substitute?.set ?? entry.run.proposal.set);
+              applySet(RIVAL_SIDE[entry.side], opponent);
+              void navigate({ to: "/fight" });
+            }}
+            onApply={(entry) => {
+              applySet(entry.side, entry.run.proposal.set);
+              markApplied(entry.id, true);
+            }}
+            onUndo={(entry) => {
+              applySet(entry.side, entry.run.from);
+              markApplied(entry.id, false);
+            }}
+            onDismiss={dismiss}
+          />
         </div>
       </div>
-    </WikiPage>
+    </div>
   );
 }

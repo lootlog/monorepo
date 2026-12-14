@@ -57,6 +57,23 @@ export type Fighters = {
   opponentBoost?: number;
 };
 
+const FACING_STARTERS = {
+  random: "random",
+  mine: "opponent",
+  opponent: "mine",
+} as const;
+
+export const fightersFacing = (fighters: Fighters, side: FightSide): Fighters =>
+  side === "mine"
+    ? fighters
+    : {
+        ...fighters,
+        mine: fighters.opponent,
+        opponent: fighters.mine,
+        names: { mine: fighters.names.opponent, opponent: fighters.names.mine },
+        starter: FACING_STARTERS[fighters.starter ?? "mine"],
+      };
+
 const scaled = ({ min, max }: DamageRange, factor: number): DamageRange => ({
   min: min * factor,
   max: max * factor,

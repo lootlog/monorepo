@@ -20,6 +20,7 @@ import {
   type UpgradeLevel,
 } from "@lootlog/domain/item-upgrade";
 import { type SetItems, wornItemsOf } from "@/hooks/use-worn-items";
+import type { TacticFallback } from "@lootlog/domain/battle-tactics";
 import { optimizeMastery } from "@/lib/fight/fight-optimizer";
 import { type BuildVerdict, sparringOf } from "./build-sparring";
 import {
@@ -39,10 +40,10 @@ import {
 } from "@/lib/skills/skill-tree";
 import {
   BUILD_SLOTS,
-  type BuildItemFilters,
   type BuildPool,
   type BuildSlotId,
   isSkippedItem,
+  type SlotItemFilters,
 } from "./build-pool";
 import { filled, highest, type Scored, settle } from "./build-duel";
 import { reviewBuild } from "./build-review";
@@ -141,20 +142,27 @@ const MIN_SURVIVORS = 3;
 
 class SearchAborted extends Error {}
 
-const withQueueFallback = (set: EquipmentSet): EquipmentSet => ({
+const withFallback = (
+  set: EquipmentSet,
+  fallback: TacticFallback,
+): EquipmentSet => ({
   ...set,
-  tactics: { ...set.tactics, fallback: "queue" },
+  tactics: {
+    ...set.tactics,
+    mode: set.tactics.mode === "rules" ? "rules" : fallback,
+    fallback,
+  },
 });
 
 export const findBuild = async (
   input: BuildSearchInput,
-  options: BuildSearchOptions &
-    BuildItemFilters & {
-      readonly seed: number;
-      readonly score: FightScorer;
-      readonly settle: FightSettler;
-      readonly onProgress: (progress: BuildSearchProgress) => void;
-    },
+  options: BuildSearchOptions & {
+    readonly itemFilters: SlotItemFilters;
+    readonly seed: number;
+    readonly score: FightScorer;
+    readonly settle: FightSettler;
+    readonly onProgress: (progress: BuildSearchProgress) => void;
+  },
 ): Promise<BuildProposal | null> => {
   const { tree, pool } = input;
   const { seed } = options;
@@ -664,7 +672,7 @@ export const findBuild = async (
   };
 
   const tuneMastery = async (found: EquipmentSet) => {
-    const set = withQueueFallback(found);
+    const set = withFallback(found, "queue");
     const fighters = fightersOf(set);
 
     const proposal = fighters
@@ -709,7 +717,9 @@ export const findBuild = async (
     keepWhere(set, (slotId) => {
       const item = itemsById.get(set.items[slotId] ?? Number.NaN);
 
-      return item === undefined || !isSkippedItem(item, options);
+      return (
+        item === undefined || !isSkippedItem(item, options.itemFilters(slotId))
+      );
     });
 
   const itemCount = (set: EquipmentSet) => Object.keys(set.items).length;
@@ -739,7 +749,7 @@ export const findBuild = async (
     facts.skippedItems = itemCount(wearing) - itemCount(worn);
 
     const start: EquipmentSet = options.skills
-      ? { ...worn, tactics: { ...worn.tactics, fallback: "ai" } }
+      ? withFallback(worn, "ai")
       : worn;
 
     let best = await settled(start);
@@ -763,7 +773,7 @@ export const findBuild = async (
 
     const tuned = options.mastery ? await tuneMastery(best.set) : best.set;
 
-    const playable = options.mastery ? withQueueFallback(worn) : worn;
+    const playable = options.mastery ? withFallback(worn, "queue") : worn;
 
     const reviewed = await reviewBuild(playable, tuned, {
       ...skillContext,

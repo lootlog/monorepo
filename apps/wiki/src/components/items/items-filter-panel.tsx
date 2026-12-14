@@ -42,6 +42,7 @@ type ItemsFilterPanelProps = {
   search: ItemsSearch;
   onChange: (change: Partial<ItemsSearch>) => void;
   hasCreatorItems: boolean;
+  isForSlot?: boolean;
 };
 
 const OTHER_TYPE_OPTIONS = ITEM_TYPE_OPTIONS.filter(
@@ -54,6 +55,7 @@ export function ItemsFilterPanel({
   search,
   onChange,
   hasCreatorItems,
+  isForSlot = false,
 }: ItemsFilterPanelProps) {
   const listFilter = (
     key: "professions" | "rarities" | "bonuses" | "bosses" | "stats" | "types",
@@ -146,57 +148,61 @@ export function ItemsFilterPanel({
 
   return (
     <div className="flex flex-col">
-      <FilterSection
-        title={t("filters.slot")}
-        count={selectedSlot ? 1 : 0}
-        onClear={() => onChange({ slot: "" })}
-        defaultOpen
-      >
-        <div className="flex justify-center rounded-lg border border-border/50 bg-background/50 p-3">
-          <EquipmentGrid
-            renderSlot={(slot) => {
-              const isSelected = search.slot === slot.id;
+      {isForSlot ? null : (
+        <FilterSection
+          title={t("filters.slot")}
+          count={selectedSlot ? 1 : 0}
+          onClear={() => onChange({ slot: "" })}
+          defaultOpen
+        >
+          <div className="flex justify-center rounded-lg border border-border/50 bg-background/50 p-3">
+            <EquipmentGrid
+              renderSlot={(slot) => {
+                const isSelected = search.slot === slot.id;
 
-              return (
-                <button
-                  type="button"
-                  aria-pressed={isSelected}
-                  aria-label={t(`slots.${slot.id}`)}
-                  title={t(`slots.${slot.id}`)}
-                  onClick={() => selectSlot(slot.id, isSelected)}
-                  className={cn(
-                    "flex size-full items-center justify-center rounded-lg border outline-none transition-[color,background-color,border-color,box-shadow,scale] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring active:scale-95 motion-reduce:transition-none",
-                    isSelected
-                      ? "border-primary bg-primary/15 text-primary shadow-[0_0_14px_color-mix(in_oklab,var(--primary)_35%,transparent)]"
-                      : "border-border/70 bg-card/80 text-muted-foreground hover:border-primary/50 hover:text-primary",
-                  )}
-                >
-                  <EquipmentSlotIcon slot={slot.id} className="size-5" />
-                </button>
-              );
-            }}
-          />
-        </div>
-      </FilterSection>
-
-      <FilterSection
-        title={t("filters.profession")}
-        count={professions.count}
-        onClear={professions.clear}
-        defaultOpen
-      >
-        <div className={TILE_GRID}>
-          {PROFESSION_SHORTNAMES.map((value) => (
-            <FilterTile
-              key={value}
-              label={t(`filters.professions.${value}`)}
-              pressed={professions.isPressed(value)}
-              onPressedChange={professions.toggle(value)}
-              centered
+                return (
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    aria-label={t(`slots.${slot.id}`)}
+                    title={t(`slots.${slot.id}`)}
+                    onClick={() => selectSlot(slot.id, isSelected)}
+                    className={cn(
+                      "flex size-full items-center justify-center rounded-lg border outline-none transition-[color,background-color,border-color,box-shadow,scale] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring active:scale-95 motion-reduce:transition-none",
+                      isSelected
+                        ? "border-primary bg-primary/15 text-primary shadow-[0_0_14px_color-mix(in_oklab,var(--primary)_35%,transparent)]"
+                        : "border-border/70 bg-card/80 text-muted-foreground hover:border-primary/50 hover:text-primary",
+                    )}
+                  >
+                    <EquipmentSlotIcon slot={slot.id} className="size-5" />
+                  </button>
+                );
+              }}
             />
-          ))}
-        </div>
-      </FilterSection>
+          </div>
+        </FilterSection>
+      )}
+
+      {isForSlot ? null : (
+        <FilterSection
+          title={t("filters.profession")}
+          count={professions.count}
+          onClear={professions.clear}
+          defaultOpen
+        >
+          <div className={TILE_GRID}>
+            {PROFESSION_SHORTNAMES.map((value) => (
+              <FilterTile
+                key={value}
+                label={t(`filters.professions.${value}`)}
+                pressed={professions.isPressed(value)}
+                onPressedChange={professions.toggle(value)}
+                centered
+              />
+            ))}
+          </div>
+        </FilterSection>
+      )}
 
       <LevelFilterSection
         minLevel={search.minLevel}
@@ -204,31 +210,33 @@ export function ItemsFilterPanel({
         onChange={onChange}
       />
 
-      <FilterSection
-        title={t("filters.rarity")}
-        count={rarities.count}
-        onClear={rarities.clear}
-        defaultOpen
-      >
-        <div className={TILE_GRID}>
-          {RARITY_OPTIONS.map((value) => {
-            const rarity = resolveItemRarity(value);
+      {isForSlot ? null : (
+        <FilterSection
+          title={t("filters.rarity")}
+          count={rarities.count}
+          onClear={rarities.clear}
+          defaultOpen
+        >
+          <div className={TILE_GRID}>
+            {RARITY_OPTIONS.map((value) => {
+              const rarity = resolveItemRarity(value);
 
-            return (
-              <FilterTile
-                key={value}
-                label={t(`itemRarity.${value}`)}
-                pressed={rarities.isPressed(value)}
-                onPressedChange={rarities.toggle(value)}
-                className={LOOT_RARITY_PILL_CLASS[rarity]}
-                centered
-              />
-            );
-          })}
-        </div>
-      </FilterSection>
+              return (
+                <FilterTile
+                  key={value}
+                  label={t(`itemRarity.${value}`)}
+                  pressed={rarities.isPressed(value)}
+                  onPressedChange={rarities.toggle(value)}
+                  className={LOOT_RARITY_PILL_CLASS[rarity]}
+                  centered
+                />
+              );
+            })}
+          </div>
+        </FilterSection>
+      )}
 
-      {hasCreatorItems || search.source ? (
+      {!isForSlot && (hasCreatorItems || search.source) ? (
         <FilterSection
           title={t("filters.source")}
           count={search.source ? 1 : 0}
@@ -394,39 +402,41 @@ export function ItemsFilterPanel({
         </div>
       </FilterSection>
 
-      <FilterSection
-        key={isOtherScope ? "other-types-open" : "other-types"}
-        title={t("filters.otherTypes")}
-        count={types.count + (isCrafting ? 1 : 0)}
-        onClear={clearOtherTypes}
-        defaultOpen={isOtherScope}
-      >
-        <div className="flex flex-col gap-1.5">
-          <FilterTile
-            label={t("filters.crafting")}
-            pressed={isCrafting}
-            onPressedChange={(pressed) =>
-              onChange(
-                pressed
-                  ? { scope: "crafting", slot: "", types: "" }
-                  : { scope: "other" },
-              )
-            }
-            centered
-          />
-          <div className={TILE_GRID}>
-            {OTHER_TYPE_OPTIONS.map((value) => (
-              <FilterTile
-                key={value}
-                label={t(`itemType.${value}`)}
-                pressed={types.isPressed(value)}
-                onPressedChange={toggleOtherType(value)}
-                centered
-              />
-            ))}
+      {isForSlot ? null : (
+        <FilterSection
+          key={isOtherScope ? "other-types-open" : "other-types"}
+          title={t("filters.otherTypes")}
+          count={types.count + (isCrafting ? 1 : 0)}
+          onClear={clearOtherTypes}
+          defaultOpen={isOtherScope}
+        >
+          <div className="flex flex-col gap-1.5">
+            <FilterTile
+              label={t("filters.crafting")}
+              pressed={isCrafting}
+              onPressedChange={(pressed) =>
+                onChange(
+                  pressed
+                    ? { scope: "crafting", slot: "", types: "" }
+                    : { scope: "other" },
+                )
+              }
+              centered
+            />
+            <div className={TILE_GRID}>
+              {OTHER_TYPE_OPTIONS.map((value) => (
+                <FilterTile
+                  key={value}
+                  label={t(`itemType.${value}`)}
+                  pressed={types.isPressed(value)}
+                  onPressedChange={toggleOtherType(value)}
+                  centered
+                />
+              ))}
+            </div>
           </div>
-        </div>
-      </FilterSection>
+        </FilterSection>
+      )}
     </div>
   );
 }

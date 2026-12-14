@@ -1,0 +1,55 @@
+import { createContext, useContext } from "react";
+import type {
+  BuildRival,
+  BuildRun,
+  BuildRunProgress,
+} from "@/lib/build-finder/build-run";
+import type { FightSide } from "@/lib/fight/fight-run";
+
+export type BuildSearchJob = {
+  readonly side: FightSide;
+  readonly against: BuildRival;
+  readonly inputs: string;
+  readonly summary: string;
+};
+
+export type BuildSearchEntry = BuildSearchJob & {
+  readonly id: number;
+  readonly startedAt: number;
+} & (
+    | { readonly status: "running"; readonly progress: BuildRunProgress | null }
+    | {
+        readonly status: "done";
+        readonly run: BuildRun;
+        readonly isApplied: boolean;
+      }
+    | { readonly status: "failed" }
+  );
+
+export type BuildSearchTask = (context: {
+  readonly signal: AbortSignal;
+  readonly onProgress: (progress: BuildRunProgress) => void;
+}) => Promise<BuildRun | "aborted" | "failed">;
+
+type BuildSearchContextValue = {
+  entries: readonly BuildSearchEntry[];
+  start: (job: BuildSearchJob, task: BuildSearchTask) => void;
+  cancel: () => void;
+  markApplied: (id: number, isApplied: boolean) => void;
+  dismiss: (id: number) => void;
+};
+
+export const BuildSearchContext = createContext<BuildSearchContextValue | null>(
+  null,
+);
+
+export const useBuildSearch = () => {
+  const value = useContext(BuildSearchContext);
+
+  if (!value) throw new Error("useBuildSearch needs a BuildSearchProvider.");
+
+  return value;
+};
+
+export const runningSearch = (entries: readonly BuildSearchEntry[]) =>
+  entries.find((entry) => entry.status === "running");

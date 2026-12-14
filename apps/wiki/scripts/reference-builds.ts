@@ -12,7 +12,10 @@ import { PROFESSION_SHORTNAMES } from "@lootlog/domain/profession";
 import { socketItemsQuery } from "@/hooks/use-socket-items";
 import { BUILD_SLOTS, loadBuildPool } from "@/lib/build-finder/build-pool";
 import { rosterScorer } from "@/lib/build-finder/build-roster";
-import { DEFAULT_BUILD_SETTINGS } from "@/lib/build-finder/build-run";
+import {
+  DEFAULT_BUILD_SETTINGS,
+  DEFAULT_ITEM_FILTERS,
+} from "@/lib/build-finder/build-run";
 import { findBuild } from "@/lib/build-finder/build-search";
 import {
   countFights,
@@ -29,11 +32,11 @@ import { loadSkillTree } from "@/lib/skills/skill-tree";
 
 const LEAGUE_ROUNDS = 2;
 
-const REFERENCE_ITEM_FILTERS = {
-  ...DEFAULT_BUILD_SETTINGS,
+const REFERENCE_ITEM_FILTERS = () => ({
+  ...DEFAULT_ITEM_FILTERS,
   withoutEvents: true,
   withoutRetired: true,
-};
+});
 
 const LEAGUE_FILE = new URL(
   "../src/lib/build-finder/reference-builds.json",
@@ -113,6 +116,7 @@ const improved = async (
     },
     {
       ...DEFAULT_BUILD_SETTINGS,
+      itemFilters: REFERENCE_ITEM_FILTERS,
       seed,
       ...rosterScorer(opponents, { score, settle }),
       onProgress: () => {},

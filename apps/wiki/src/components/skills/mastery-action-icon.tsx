@@ -2,6 +2,7 @@ import { type LucideIcon, Sword } from "lucide-react";
 import { cn } from "cn";
 import type { SkillDefinition } from "@/lib/skills/skill-tree";
 import { SkillIcon } from "./skill-icon";
+import { SkillTooltip } from "./skill-tooltip";
 
 type MasteryActionIconProps = {
   skill: SkillDefinition | undefined;
@@ -14,7 +15,13 @@ export function MasteryActionIcon({
   icon: Icon = Sword,
   isMuted,
 }: MasteryActionIconProps) {
-  if (skill) return <SkillIcon skill={skill} isMuted={isMuted} />;
+  if (skill) {
+    return (
+      <SkillTooltip skill={skill}>
+        <SkillIcon skill={skill} isMuted={isMuted} />
+      </SkillTooltip>
+    );
+  }
 
   return (
     <span

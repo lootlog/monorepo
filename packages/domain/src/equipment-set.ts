@@ -5,13 +5,18 @@ import {
   encodeBattleMastery,
 } from "./battle-mastery.js";
 import {
+  type BattleAi,
+  type BattleMode,
   type BattleTactics,
+  decodeBattleAi,
+  decodeBattleModePart,
   decodeTacticRule,
   EMPTY_BATTLE_TACTICS,
   encodeBattleTactics,
   isAiFallbackPart,
   TACTIC_RULE_LIMIT,
   type TacticRule,
+  tacticsOf,
 } from "./battle-tactics.js";
 import {
   EQUIPMENT_SLOTS,
@@ -180,6 +185,9 @@ export const encodeEquipmentSet = (set: EquipmentSet) =>
     ...encodeBattleTactics(set.tactics),
   ].join("_");
 
+const isTacticsMarker = (part: string) =>
+  isAiFallbackPart(part) || decodeBattleModePart(part) !== null;
+
 export const decodeEquipmentSet = (value: string): EquipmentSet => {
   const [character = "", ...parts] = value.split("_");
   const characterMatch = /^([a-z-])(\d{0,3})$/.exec(character);
@@ -191,11 +199,15 @@ export const decodeEquipmentSet = (value: string): EquipmentSet => {
   const skills: SkillRanks = {};
   let mastery = EMPTY_BATTLE_MASTERY;
   const rules: TacticRule[] = [];
-  let aiFallback = false;
+  let ai: BattleAi | undefined;
 
   for (const part of parts) {
-    if (isAiFallbackPart(part)) {
-      aiFallback = true;
+    if (isTacticsMarker(part)) continue;
+
+    const decodedAi = decodeBattleAi(part);
+
+    if (decodedAi) {
+      ai = decodedAi;
       continue;
     }
 
@@ -232,6 +244,13 @@ export const decodeEquipmentSet = (value: string): EquipmentSet => {
     if (upgrade) upgrades[slot.id] = upgrade;
   }
 
+  const fallback = parts.some(isAiFallbackPart) ? "ai" : "queue";
+
+  const mode = parts.reduce<BattleMode | undefined>(
+    (chosen, part) => decodeBattleModePart(part) ?? chosen,
+    undefined,
+  );
+
   return {
     profession: isProfession(profession) ? profession : null,
     level: isCharacterLevel(level) ? level : null,
@@ -239,6 +258,6 @@ export const decodeEquipmentSet = (value: string): EquipmentSet => {
     upgrades,
     skills,
     mastery,
-    tactics: { rules, fallback: aiFallback ? "ai" : "queue" },
+    tactics: tacticsOf(rules, fallback, mode, ai),
   };
 };

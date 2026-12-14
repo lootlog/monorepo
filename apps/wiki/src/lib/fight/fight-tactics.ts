@@ -1,4 +1,5 @@
 import type {
+  BattleAi,
   TacticCondition,
   TacticFlagKind,
 } from "@lootlog/domain/battle-tactics";
@@ -12,6 +13,7 @@ import {
   type ActiveSkill,
   type AiPolicy,
   type Reach,
+  type Tactics,
   type TacticRuleStep,
   type TacticStep,
 } from "./fight-skills";
@@ -144,8 +146,14 @@ export const DEFAULT_AI_POLICY: AiPolicy = {
   restoreBelow: 30,
 };
 
+export const startingPolicyOf = ({
+  policy,
+  startingPolicy,
+}: Pick<Tactics, "policy" | "startingPolicy">) =>
+  policy ?? startingPolicy ?? DEFAULT_AI_POLICY;
+
 const policyOf = (actor: FighterState) =>
-  actor.combatant.tactics.policy ?? DEFAULT_AI_POLICY;
+  startingPolicyOf(actor.combatant.tactics);
 
 export const strikeWeight = (actor: FighterState, step: TacticStep) =>
   step === "attack" || step === "step"
@@ -213,6 +221,25 @@ export const isStrikeSkill = (skill: ActiveSkill) =>
 
 export const fullComboOf = (skill: ActiveSkill) =>
   skill.effects.get("combo-max")?.value ?? null;
+
+export const aiPolicyOf = (
+  { healBelow, restoreBelow, finishAt, idle }: BattleAi,
+  actives: readonly ActiveSkill[],
+): AiPolicy => ({
+  idle: new Set(idle),
+  weights: new Map(),
+  finishAt: new Map(
+    actives.flatMap((skill): [number, number][] =>
+      finishAt !== null &&
+      isComboFinisher(skill) &&
+      finishAt < (fullComboOf(skill) ?? 0)
+        ? [[skill.id, finishAt]]
+        : [],
+    ),
+  ),
+  healBelow,
+  restoreBelow,
+});
 
 const hasComboToFinish = (
   actor: FighterState,

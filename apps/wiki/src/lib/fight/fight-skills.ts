@@ -65,6 +65,7 @@ export type Tactics = {
   readonly fallback: TacticFallback;
   readonly actives: readonly ActiveSkill[];
   readonly policy?: AiPolicy;
+  readonly startingPolicy?: AiPolicy;
 };
 
 export const NO_TACTICS: Tactics = {

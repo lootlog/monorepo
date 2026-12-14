@@ -10,6 +10,7 @@ import {
   TACTIC_RULE_LIMIT,
   type TacticCondition,
   type TacticFallback,
+  tacticsOf,
 } from "@lootlog/domain/battle-tactics";
 import { seededRandom } from "./fight-random";
 import { type Fighters, isClearlyAhead } from "./fight-run";
@@ -433,13 +434,13 @@ export const optimizeMastery = async (
 
   return {
     mastery: { actions: best.queue.map(actionOf), repeat: true },
-    tactics: {
-      rules: best.rules.map(({ step, groups }) => ({
+    tactics: tacticsOf(
+      best.rules.map(({ step, groups }) => ({
         action: actionOf(step),
         groups,
       })),
-      fallback: best.fallback,
-    },
+      best.fallback,
+    ),
     winRate: confirmed.winRate,
     currentWinRate: baseline.winRate,
     improves: confirmed.winRate - baseline.winRate >= MEANINGFUL_GAIN,

@@ -21,6 +21,7 @@ type MargonemImportButtonProps = {
   onImport: (imported: MargonemImport) => Promise<void> | void;
   compact?: boolean;
   size?: "xs" | "sm";
+  variant?: "outline" | "ghost";
   disabled?: boolean;
 };
 
@@ -29,6 +30,7 @@ export function MargonemImportButton({
   onImport,
   compact = false,
   size = "sm",
+  variant = "outline",
   disabled = false,
 }: MargonemImportButtonProps) {
   const [open, setOpen] = useState(false);
@@ -41,7 +43,7 @@ export function MargonemImportButton({
         render={
           <Button
             type="button"
-            variant={compact ? "ghost" : "outline"}
+            variant={compact ? "ghost" : variant}
             size={compact ? "icon-sm" : size}
             aria-label={compact ? label : undefined}
             title={compact ? label : undefined}

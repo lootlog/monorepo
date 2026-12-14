@@ -1,21 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Tabs, TabsContent } from "@lootlog/ui/components/tabs";
 import { ShareLinkButton } from "@/components/common/share-link-button";
-import { EquipmentSetEditor } from "@/components/equipment/equipment-set-editor";
-import { SetItemPickerProvider } from "@/components/equipment/set-item-picker-provider";
 import { FightAnalysis } from "@/components/fight/fight-analysis";
 import { FightCharacterStats } from "@/components/fight/fight-character-stats";
 import { FightEmptyState } from "@/components/fight/fight-empty-state";
 import { FightFighters } from "@/components/fight/fight-fighters";
 import { FightHighlights } from "@/components/fight/fight-highlights";
 import { FightList } from "@/components/fight/fight-list";
-import { FightMasteryOptimizer } from "@/components/fight/fight-mastery-optimizer";
 import { FightOutcome } from "@/components/fight/fight-outcome";
 import { FightReplay } from "@/components/fight/fight-replay";
 import { FightResults } from "@/components/fight/fight-results";
 import { FightSetup } from "@/components/fight/fight-setup";
-import { FightSide } from "@/components/fight/fight-side";
+import { FightSidePanel } from "@/components/fight/fight-side-panel";
+import { FightSimulationControls } from "@/components/fight/fight-simulation-controls";
 import { FightToolbar } from "@/components/fight/fight-toolbar";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { fightBlocker, useFighterProfile } from "@/hooks/use-fighter-profile";
@@ -45,7 +42,6 @@ import {
 import { randomSeed } from "@/lib/fight/fight-random";
 import { startFightScorer } from "@/lib/fight/fight-scorer";
 import type { FightSummary } from "@/lib/fight/fight-summary";
-import { TacticUsageContext } from "@/contexts/tactic-usage-context";
 import type { BattleTactics } from "@lootlog/domain/battle-tactics";
 
 export const Route = createFileRoute("/fight")({
@@ -98,6 +94,10 @@ const useFightTab = () => {
 
   return [tab, setTab] as const;
 };
+
+const FIGHT_TEAMS = { mine: 0, opponent: 1 } as const;
+
+type FightSideId = keyof typeof FIGHT_TEAMS;
 
 function FightRoute() {
   const { set: mySet } = useEquipmentSet();
@@ -210,23 +210,23 @@ function FightRoute() {
     t("fightPage.limits"),
   ];
 
-  const usageOf = (side: "mine" | "opponent", team: number) =>
+  const usageOf = (side: FightSideId) =>
     simulated
       ? {
           tactics: simulated.tactics[side],
-          uses: simulated.summary.fighters[team]?.averageRuleUses ?? new Map(),
+          policy: simulated.fighters[side].tactics.policy,
+          uses:
+            simulated.summary.fighters[FIGHT_TEAMS[side]]?.averageRuleUses ??
+            new Map(),
         }
       : null;
 
   const fightersCard = (
-    <>
-      <FightFighters
-        opponentSet={opponentSet}
-        updateOpponent={updateOpponent}
-        onEdit={setTab}
-      />
-      <FightMasteryOptimizer fighters={fighters} inputs={sets} />
-    </>
+    <FightFighters
+      opponentSet={opponentSet}
+      updateOpponent={updateOpponent}
+      onEdit={setTab}
+    />
   );
 
   const characterStats = (
@@ -234,30 +234,26 @@ function FightRoute() {
   );
 
   return (
-    <Tabs
-      value={tab}
-      onValueChange={(value) => {
-        if (isFightTab(value)) setTab(value);
-      }}
-      className="gap-0 pb-10 2xl:pb-0"
-    >
+    <div className="flex flex-col pb-10 2xl:pb-0">
       <h1 className="sr-only">{t("fightPage.title")}</h1>
-      <FightToolbar
-        runs={runs}
-        onRunsChange={setRuns}
-        levelAdvantage={levelAdvantage}
-        onLevelAdvantageChange={setLevelAdvantage}
-        starter={starter}
-        onStarterChange={setStarter}
-        progress={progress}
-        isLearning={isLearning}
-        canSimulate={fighters !== null}
-        onSimulate={simulate}
-        onCancel={() => running.current?.abort()}
-        share={<ShareLinkButton path="/fight" params={encodedSets} />}
-      />
-      <TabsContent value="analysis">
-        {simulated ? (
+      <FightToolbar current={tab}>
+        <FightSimulationControls
+          runs={runs}
+          onRunsChange={setRuns}
+          levelAdvantage={levelAdvantage}
+          onLevelAdvantageChange={setLevelAdvantage}
+          starter={starter}
+          onStarterChange={setStarter}
+          progress={progress}
+          isLearning={isLearning}
+          canSimulate={fighters !== null}
+          onSimulate={simulate}
+          onCancel={() => running.current?.abort()}
+          share={<ShareLinkButton path="/fight" params={encodedSets} />}
+        />
+      </FightToolbar>
+      {tab === "analysis" ? (
+        simulated ? (
           <FightAnalysis
             fighters={fightersCard}
             characterStats={characterStats}
@@ -317,22 +313,17 @@ function FightRoute() {
               <FightEmptyState blocker={blocker} onSimulate={simulate} />
             }
           />
-        )}
-      </TabsContent>
-      <TabsContent value="mine" className="pt-4">
-        <TacticUsageContext value={usageOf("mine", 0)}>
-          <FightSide />
-        </TacticUsageContext>
-      </TabsContent>
-      <TabsContent value="opponent" className="pt-4">
-        <EquipmentSetEditor set={opponentSet} update={updateOpponent}>
-          <SetItemPickerProvider>
-            <TacticUsageContext value={usageOf("opponent", 1)}>
-              <FightSide />
-            </TacticUsageContext>
-          </SetItemPickerProvider>
-        </EquipmentSetEditor>
-      </TabsContent>
-    </Tabs>
+        )
+      ) : (
+        <FightSidePanel
+          side={tab}
+          opponentSet={opponentSet}
+          updateOpponent={updateOpponent}
+          usage={usageOf(tab)}
+          fighters={fighters}
+          inputs={sets}
+        />
+      )}
+    </div>
   );
 }

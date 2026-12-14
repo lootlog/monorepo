@@ -8,6 +8,7 @@ import {
   DEFAULT_AI_POLICY,
   fullComboOf,
   healsItself,
+  startingPolicyOf,
   isSituationalCast,
   isStrikeSkill,
   restoresItself,
@@ -181,9 +182,7 @@ const settledPolicies = (setup: FightSetup): Policies => {
   const teamOf = setup.teams.flatMap((team, index) => team.map(() => index));
   const startingHp = startingHealth(setup);
 
-  const initial = combatants.map(
-    ({ tactics }) => tactics.policy ?? DEFAULT_AI_POLICY,
-  );
+  const initial = combatants.map(({ tactics }) => startingPolicyOf(tactics));
 
   const valuesOf = (
     policies: Policies,

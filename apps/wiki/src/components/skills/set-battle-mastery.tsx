@@ -1,4 +1,4 @@
-import { type LucideIcon, Trash2 } from "lucide-react";
+import { type LucideIcon, Plus, Trash2 } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@lootlog/ui/components/button";
 import { Checkbox } from "@lootlog/ui/components/checkbox";
@@ -18,12 +18,13 @@ import {
   skillState,
   type SkillWeapon,
 } from "@/lib/skills/skill-tree";
+import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 import {
-  BASIC_MASTERY_ACTIONS,
+  ADDABLE_BASIC_ACTIONS,
   basicMasteryAction,
 } from "./basic-mastery-actions";
+import { MasteryActionLabel } from "./mastery-action-label";
 import { MasterySlot } from "./mastery-slot";
-import { SkillIcon } from "./skill-icon";
 
 type SetBattleMasteryProps = {
   tree: readonly SkillDefinition[];
@@ -42,6 +43,8 @@ export function SetBattleMastery({ tree, weapons }: SetBattleMasteryProps) {
   const [dragged, setDragged] = useState<number | null>(null);
   const titleId = useId();
   const repeatId = useId();
+  const availableId = useId();
+  const queueId = useId();
 
   const { actions, repeat } = set.mastery;
   const isFull = actions.length >= BATTLE_MASTERY_SLOTS;
@@ -49,6 +52,24 @@ export function SetBattleMastery({ tree, weapons }: SetBattleMasteryProps) {
   const learnedActives = tree.filter(
     (skill) => skill.active && (set.skills[skill.id] ?? 0) > 0,
   );
+
+  const available: {
+    action: number;
+    name: string;
+    skill?: SkillDefinition;
+    icon?: LucideIcon;
+  }[] = [
+    ...ADDABLE_BASIC_ACTIONS.map(({ action, name, icon }) => ({
+      action,
+      name: t(name),
+      icon,
+    })),
+    ...learnedActives.map((skill) => ({
+      action: skill.id,
+      name: skill.name,
+      skill,
+    })),
+  ];
 
   const describe = (action: number): DescribedAction => {
     const base = basicMasteryAction(action);
@@ -80,7 +101,7 @@ export function SetBattleMastery({ tree, weapons }: SetBattleMasteryProps) {
     changeMastery((mastery) => moveMasteryAction(mastery, from, to));
 
   return (
-    <SectionCard aria-labelledby={titleId}>
+    <SectionCard aria-labelledby={titleId} className="@container">
       <SectionCardHeader
         id={titleId}
         title={t("skills.mastery.title")}
@@ -108,108 +129,129 @@ export function SetBattleMastery({ tree, weapons }: SetBattleMasteryProps) {
           </>
         }
       />
-      <div className="flex flex-col gap-1.5 border-b border-border/70 p-3">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs text-muted-foreground">
-            {t("skills.mastery.available")}
-          </span>
-          {BASIC_MASTERY_ACTIONS.map(({ action, name, icon: Icon }) => (
-            <Button
-              key={action}
-              type="button"
-              size="xs"
-              variant="outline"
-              disabled={isFull}
-              aria-label={t("skills.mastery.add", { action: t(name) })}
-              onClick={() => queue(action)}
+      <div className="grid @3xl:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]">
+        <section
+          aria-labelledby={availableId}
+          className="flex flex-col gap-2 border-b border-border/70 p-3 @3xl:border-r @3xl:border-b-0"
+        >
+          <div className="flex flex-col gap-0.5">
+            <h3 id={availableId} className={OVERLINE_CLASS}>
+              {t("skills.mastery.available")}
+            </h3>
+            <p className="text-xs text-pretty text-muted-foreground">
+              {isFull
+                ? t("skills.mastery.full")
+                : t("skills.mastery.availableHint")}
+            </p>
+          </div>
+          <ul className="flex flex-col gap-1">
+            {available.map(({ action, name, skill, icon }) => (
+              <li key={action}>
+                <button
+                  type="button"
+                  disabled={isFull}
+                  aria-label={t("skills.mastery.add", { action: name })}
+                  onClick={() => queue(action)}
+                  className="group flex w-full cursor-pointer items-center gap-2 rounded-lg border border-border/70 bg-background p-1 pr-2 text-left outline-none transition-colors hover:border-primary/50 hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
+                >
+                  <MasteryActionLabel
+                    name={name}
+                    skill={skill}
+                    icon={icon}
+                    isMuted={false}
+                  />
+                  <Plus
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-muted-foreground group-hover:text-primary"
+                  />
+                </button>
+              </li>
+            ))}
+          </ul>
+          {learnedActives.length === 0 ? (
+            <p className="text-xs text-pretty text-muted-foreground">
+              {t("skills.mastery.noActives")}
+            </p>
+          ) : null}
+        </section>
+        <section
+          aria-labelledby={queueId}
+          className="flex min-w-0 flex-col gap-2 p-3"
+        >
+          <div className="flex flex-col gap-0.5">
+            <h3 id={queueId} className={OVERLINE_CLASS}>
+              {t("skills.mastery.queueTitle")}
+            </h3>
+            <p className="text-xs text-pretty text-muted-foreground">
+              {t("skills.mastery.queueHint")}
+            </p>
+          </div>
+          {actions.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-sm text-pretty text-muted-foreground">
+              {t("skills.mastery.empty")}
+            </p>
+          ) : (
+            <ol
+              aria-label={t("skills.mastery.queue")}
+              className="flex flex-col overflow-hidden rounded-lg border border-border/70"
             >
-              <Icon aria-hidden="true" />
-              {t(name)}
-            </Button>
-          ))}
-          {learnedActives.map((skill) => (
-            <button
-              key={skill.id}
-              type="button"
-              title={skill.name}
-              aria-label={t("skills.mastery.add", { action: skill.name })}
-              disabled={isFull}
-              onClick={() => queue(skill.id)}
-              className="flex cursor-pointer rounded-md outline-none hover:brightness-125 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <SkillIcon skill={skill} isMuted={false} />
-            </button>
-          ))}
-        </div>
-        {learnedActives.length === 0 ? (
-          <p className="text-xs text-muted-foreground">
-            {t("skills.mastery.noActives")}
-          </p>
-        ) : null}
-      </div>
-      <ol aria-label={t("skills.mastery.queue")} className="flex flex-col">
-        {actions.map((action, index) => {
-          const described = describe(action);
+              {actions.map((action, index) => {
+                const described = describe(action);
 
-          return (
-            <MasterySlot
-              key={`${index}-${action}`}
-              position={index + 1}
-              name={described.name}
-              skill={described.skill}
-              icon={described.icon}
-              note={described.note}
-              isDragged={dragged === index}
-              onDragStart={() => setDragged(index)}
-              onDrop={() => {
-                if (dragged !== null) move(dragged, index);
+                return (
+                  <MasterySlot
+                    key={`${index}-${action}`}
+                    position={index + 1}
+                    name={described.name}
+                    skill={described.skill}
+                    icon={described.icon}
+                    note={described.note}
+                    isDragged={dragged === index}
+                    onDragStart={() => setDragged(index)}
+                    onDrop={() => {
+                      if (dragged !== null) move(dragged, index);
 
-                setDragged(null);
-              }}
-              onMoveUp={index === 0 ? null : () => move(index, index - 1)}
-              onMoveDown={
-                index === actions.length - 1
-                  ? null
-                  : () => move(index, index + 1)
-              }
-              onRemove={() =>
-                changeMastery((mastery) => removeMasteryAction(mastery, index))
-              }
-            />
-          );
-        })}
-        {isFull ? null : (
-          <li className="flex min-h-9 items-center gap-2 border-b border-border/40 px-3 text-xs text-muted-foreground">
-            <span className="w-5 shrink-0 text-right tabular-nums">
-              {actions.length + 1}
-            </span>
-            {actions.length === 0
-              ? t("skills.mastery.empty")
-              : t("skills.mastery.freeSlot")}
-          </li>
-        )}
-      </ol>
-      <div className="flex flex-col gap-1 p-3">
-        <div className="flex items-center gap-2">
-          <Checkbox
-            id={repeatId}
-            checked={repeat}
-            onCheckedChange={(checked) =>
-              changeMastery((mastery) => ({
-                ...mastery,
-                repeat: checked === true,
-              }))
-            }
-          />
-          <Label htmlFor={repeatId} className="cursor-pointer text-sm">
-            {t("skills.mastery.repeat")}
-          </Label>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          {repeat
-            ? t("skills.mastery.repeatOn")
-            : t("skills.mastery.repeatOff")}
-        </p>
+                      setDragged(null);
+                    }}
+                    onMoveUp={index === 0 ? null : () => move(index, index - 1)}
+                    onMoveDown={
+                      index === actions.length - 1
+                        ? null
+                        : () => move(index, index + 1)
+                    }
+                    onRemove={() =>
+                      changeMastery((mastery) =>
+                        removeMasteryAction(mastery, index),
+                      )
+                    }
+                  />
+                );
+              })}
+            </ol>
+          )}
+          <div className="flex flex-col gap-1 pt-1">
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id={repeatId}
+                checked={repeat}
+                onCheckedChange={(checked) =>
+                  changeMastery((mastery) => ({
+                    ...mastery,
+                    repeat: checked === true,
+                  }))
+                }
+              />
+              <Label htmlFor={repeatId} className="cursor-pointer text-sm">
+                {t("skills.mastery.repeat")}
+              </Label>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {repeat
+                ? t("skills.mastery.repeatOn")
+                : t("skills.mastery.repeatOff")}
+            </p>
+          </div>
+        </section>
       </div>
     </SectionCard>
   );

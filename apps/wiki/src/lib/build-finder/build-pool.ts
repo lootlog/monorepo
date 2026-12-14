@@ -37,6 +37,63 @@ export type BuildItemFilters = {
   readonly withoutRetired: boolean;
   readonly excludedSources: readonly string[];
   readonly rarities: readonly string[];
+  readonly minLevel: number | null;
+  readonly maxLevel: number | null;
+};
+
+export type SlotItemOverrides = Partial<
+  Pick<BuildItemFilters, "withoutEvents" | "withoutRetired" | "minLevel">
+>;
+
+export type BuildItemRules = {
+  readonly all: BuildItemFilters;
+  readonly slots: Partial<Record<BuildSlotId, SlotItemOverrides>>;
+};
+
+export const slotItemFilters = (
+  rules: BuildItemRules,
+  slotId: BuildSlotId,
+): BuildItemFilters => ({ ...rules.all, ...rules.slots[slotId] });
+
+export type SlotItemFilters = (slotId: BuildSlotId) => BuildItemFilters;
+
+const isOverride = <Value>(
+  value: Value | null | undefined,
+  inherited: Value,
+): value is Value =>
+  value !== undefined && value !== null && value !== inherited;
+
+export const withSlotFilters = (
+  rules: BuildItemRules,
+  slotId: BuildSlotId,
+  change: SlotItemOverrides,
+): BuildItemRules => {
+  const { withoutEvents, withoutRetired, minLevel } = {
+    ...rules.slots[slotId],
+    ...change,
+  };
+
+  const { all } = rules;
+
+  const kept: {
+    -readonly [Key in keyof SlotItemOverrides]: SlotItemOverrides[Key];
+  } = {};
+
+  if (isOverride(withoutEvents, all.withoutEvents))
+    kept.withoutEvents = withoutEvents;
+
+  if (isOverride(withoutRetired, all.withoutRetired))
+    kept.withoutRetired = withoutRetired;
+
+  if (isOverride(minLevel, all.minLevel)) kept.minLevel = minLevel;
+
+  const { [slotId]: _replaced, ...others } = rules.slots;
+
+  return {
+    ...rules,
+    slots:
+      Object.keys(kept).length > 0 ? { ...others, [slotId]: kept } : others,
+  };
 };
 
 const CATALOG_PAGE = 96;
@@ -52,7 +109,7 @@ const RARITY_SHARES = [
 
 const POOL_LEVEL_FLOOR = 0.75;
 
-const LEVELLESS_SLOTS: ReadonlySet<BuildSlotId> = new Set(["blessing"]);
+export const LEVELLESS_SLOTS: ReadonlySet<BuildSlotId> = new Set(["blessing"]);
 
 type PoolTier = {
   readonly rarities: readonly string[];
@@ -60,6 +117,9 @@ type PoolTier = {
 };
 
 const ANY_RARITY: PoolTier = { rarities: [], minLevel: undefined };
+
+export const poolMinLevel = (level: number | null) =>
+  level === null ? null : Math.floor(level * POOL_LEVEL_FLOOR);
 
 const poolTiers = (
   level: number | null,
@@ -73,10 +133,7 @@ const poolTiers = (
           ? [
               {
                 rarities: [rarity],
-                minLevel:
-                  level === null
-                    ? undefined
-                    : Math.floor(level * POOL_LEVEL_FLOOR),
+                minLevel: filters.minLevel ?? poolMinLevel(level) ?? undefined,
               },
             ]
           : [],
@@ -96,7 +153,7 @@ const buildPoolParams = (
     minLevel: tier.minLevel,
     maxLevel: LEVELLESS_SLOTS.has(slotId)
       ? undefined
-      : (character.level ?? undefined),
+      : (filters.maxLevel ?? character.level ?? undefined),
     rarities: tier.rarities.join(","),
     events: filters.withoutEvents ? "exclude" : "",
     retired: filters.withoutRetired ? "exclude" : "",
@@ -267,21 +324,22 @@ export const loadBuildPool = async (
   queryClient: QueryClient,
   character: Pick<EquipmentSet, "profession" | "level">,
   slots: readonly BuildSlotId[],
-  filters: BuildItemFilters,
+  filtersOf: SlotItemFilters,
 ): Promise<BuildPool> =>
   new Map(
     await Promise.all(
-      slots.map(
-        async (slotId) =>
-          [
+      slots.map(async (slotId) => {
+        const filters = filtersOf(slotId);
+
+        return [
+          slotId,
+          buildPool(
+            await loadSlotHits(queryClient, character, slotId, filters),
+            filters,
             slotId,
-            buildPool(
-              await loadSlotHits(queryClient, character, slotId, filters),
-              filters,
-              slotId,
-              character.level,
-            ),
-          ] as const,
-      ),
+            character.level,
+          ),
+        ] as const;
+      }),
     ),
   );

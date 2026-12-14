@@ -481,6 +481,52 @@ describe("battle mastery", () => {
     ).toBe(0);
   });
 
+  test("fixes the AI of a fighter that tunes nothing to the fighter's own settings and lets a tuning one start from them", () => {
+    const finisher = WARRIOR_SKILLS.find((candidate) =>
+      candidate.ranks.some((rank) => rank.includes("combo-max=3")),
+    );
+
+    const tacticsWith = (learns: boolean) =>
+      fighterProfile({
+        profession: "w",
+        level: 300,
+        items: [],
+        tree: WARRIOR_SKILLS,
+        ranks: { [finisher?.id ?? 0]: 10 },
+        weapons: new Set(["2h"]),
+        mastery: { actions: [], repeat: false },
+        tactics: {
+          mode: "ai",
+          rules: [],
+          fallback: "ai",
+          ai: {
+            learns,
+            healBelow: 35,
+            restoreBelow: 10,
+            finishAt: 2,
+            idle: [7],
+          },
+        },
+      }).tactics;
+
+    const own = {
+      idle: new Set([7]),
+      weights: new Map(),
+      finishAt: new Map([[finisher?.id, 2]]),
+      healBelow: 35,
+      restoreBelow: 10,
+    };
+
+    expect([
+      tacticsWith(false).policy,
+      tacticsWith(false).startingPolicy,
+    ]).toEqual([own, undefined]);
+    expect([
+      tacticsWith(true).policy,
+      tacticsWith(true).startingPolicy,
+    ]).toEqual([undefined, own]);
+  });
+
   test("has the AI heal at the health its settled rules name", () => {
     const mend: ActiveSkill = {
       ...skill(11, "opatrunek", 0),

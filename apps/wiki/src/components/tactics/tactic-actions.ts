@@ -2,7 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import { t } from "@/i18n/messages";
 import type { SkillDefinition } from "@/lib/skills/skill-tree";
 import {
-  BASIC_MASTERY_ACTIONS,
+  ADDABLE_BASIC_ACTIONS,
   basicMasteryAction,
 } from "@/components/skills/basic-mastery-actions";
 
@@ -16,7 +16,7 @@ export type TacticAction = {
 export const tacticActionsOf = (
   learned: readonly SkillDefinition[],
 ): TacticAction[] => [
-  ...BASIC_MASTERY_ACTIONS.map(({ action, name, icon }) => ({
+  ...ADDABLE_BASIC_ACTIONS.map(({ action, name, icon }) => ({
     action,
     name: t(name),
     icon,
