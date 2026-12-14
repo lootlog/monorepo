@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CornerDownRight } from "lucide-react";
 import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import {
   type ItemUpgrade,
@@ -77,7 +77,7 @@ export function BuildItemChange({ slotId, from, to }: BuildItemChangeProps) {
   const label = t(`slots.${slotId}`);
 
   return (
-    <li className="grid grid-cols-[1rem_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1.5 text-[0.8125rem] @xl:grid-cols-[1rem_minmax(0,1fr)_1rem_minmax(0,1fr)]">
+    <li className="grid grid-cols-[1rem_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1.5 border-b border-border/50 py-2 text-[0.8125rem] last:border-b-0 @xl:grid-cols-[1rem_minmax(0,1fr)_1rem_minmax(0,1fr)]">
       <span role="img" aria-label={label} title={label}>
         <EquipmentSlotIcon
           slot={slotId}
@@ -85,10 +85,10 @@ export function BuildItemChange({ slotId, from, to }: BuildItemChangeProps) {
         />
       </span>
       <span className="min-w-0 opacity-70">{side(from)}</span>
-      <ArrowRight
-        aria-label={t("buildFinder.replacedBy")}
-        className="size-4 text-muted-foreground"
-      />
+      <span role="img" aria-label={t("buildFinder.replacedBy")}>
+        <CornerDownRight className="size-4 text-muted-foreground @xl:hidden" />
+        <ArrowRight className="hidden size-4 text-muted-foreground @xl:block" />
+      </span>
       <span className="min-w-0">{side(to, from)}</span>
     </li>
   );

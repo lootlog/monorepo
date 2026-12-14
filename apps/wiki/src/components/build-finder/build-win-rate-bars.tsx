@@ -2,17 +2,12 @@ import { ArrowRight } from "lucide-react";
 import { cn } from "cn";
 import { formatShare } from "@/components/fight/fight-stat-rows";
 import { t } from "@/i18n/messages";
+import { formatWinRateDelta } from "./build-win-rate-delta";
 
 type BuildWinRateBarsProps = {
   before: number;
   after: number | null;
 };
-
-const formatDelta = (delta: number) =>
-  (delta * 100).toLocaleString("pl-PL", {
-    maximumFractionDigits: 1,
-    signDisplay: "exceptZero",
-  });
 
 export function BuildWinRateBars({ before, after }: BuildWinRateBarsProps) {
   const bars = [
@@ -58,9 +53,7 @@ export function BuildWinRateBars({ before, after }: BuildWinRateBarsProps) {
               {formatShare(after)}
             </span>
             <span className="rounded-full bg-signal-ready/15 px-2 py-0.5 text-sm font-semibold text-signal-ready">
-              {t("buildFinder.results.winRateDelta", {
-                delta: formatDelta(after - before),
-              })}
+              {formatWinRateDelta(after - before)}
             </span>
           </>
         )}

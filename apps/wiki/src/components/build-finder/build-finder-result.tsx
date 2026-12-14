@@ -74,6 +74,11 @@ export function BuildFinderResult({
           <div className="p-4">
             <BuildAlternatives
               base={proposal.set}
+              baseWinRate={
+                proposal.improves
+                  ? proposal.proposed.winRate
+                  : proposal.current.winRate
+              }
               alternatives={proposal.alternatives}
               itemsById={itemsById}
             />

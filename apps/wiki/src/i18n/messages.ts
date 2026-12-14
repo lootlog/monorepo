@@ -510,6 +510,12 @@ const messages = {
       withoutColossi: "Bez łupu z kolosów",
       withoutEvents: "Bez przedmiotów eventowych",
       winRate: "{{winRate}} wygranych",
+      versusProposed: "{{delta}} względem proponowanego",
+    },
+    changeColumns: {
+      proposed: "W proponowanym buildzie",
+      substitute: "Pod tę profesję",
+      replacement: "Zamiennik",
     },
     substitutes: {
       title: "Zamienniki pod profesje",

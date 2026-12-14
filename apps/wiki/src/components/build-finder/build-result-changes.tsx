@@ -13,6 +13,7 @@ import type { BuildRun } from "@/lib/build-finder/build-run";
 import type { SkillDefinition } from "@/lib/skills/skill-tree";
 import { BuildDoll } from "./build-doll";
 import { BuildItemChange } from "./build-item-change";
+import { BuildItemChangeList } from "./build-item-change-list";
 
 type BuildResultChangesProps = {
   run: BuildRun;
@@ -72,7 +73,10 @@ export function BuildResultChanges({ run, tree }: BuildResultChangesProps) {
             </div>
             <section className="flex flex-col gap-2">
               <h3 className={SECTION_TITLE}>{t("buildFinder.itemChanges")}</h3>
-              <ul className="flex flex-col gap-2">
+              <BuildItemChangeList
+                fromLabel={t("buildFinder.before")}
+                toLabel={t("buildFinder.after")}
+              >
                 {itemChanges.map((slotId) => (
                   <BuildItemChange
                     key={slotId}
@@ -81,7 +85,7 @@ export function BuildResultChanges({ run, tree }: BuildResultChangesProps) {
                     to={buildItemSide(to, slotId, itemsById)}
                   />
                 ))}
-              </ul>
+              </BuildItemChangeList>
             </section>
           </div>
         ) : null}
