@@ -10,6 +10,8 @@ import { t } from "@/i18n/messages";
 import { scoreLead } from "@/lib/fight/fight-run";
 import { CONFIDENCE_Z, winRateMargin } from "@/lib/fight/fight-summary";
 import { BuildOutcomeRow } from "./build-outcome-row";
+import { buildSearchStartTime } from "./build-search-matchup";
+import { BuildSearchMatchupTitle } from "./build-search-matchup-title";
 import { BuildWinRateBars } from "./build-win-rate-bars";
 
 type BuildResultSummaryProps = {
@@ -22,12 +24,6 @@ type BuildResultSummaryProps = {
 const TITLE_ID = "build-result-summary";
 
 const NOTE = "text-xs text-pretty text-muted-foreground";
-
-const startTime = (startedAt: number) =>
-  new Date(startedAt).toLocaleTimeString("pl-PL", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 
 export function BuildResultSummary({
   entry,
@@ -68,9 +64,18 @@ export function BuildResultSummary({
       <SectionCardHeader
         id={TITLE_ID}
         title={t(`buildFinder.resultTitle.${side}`)}
-        description={`${t("buildFinder.history.startedAt", {
-          time: startTime(entry.startedAt),
-        })} · ${entry.summary}`}
+        description={
+          <span className="flex flex-col gap-1">
+            <span className="text-sm text-foreground">
+              <BuildSearchMatchupTitle entry={entry} />
+            </span>
+            <span>
+              {`${t("buildFinder.history.startedAt", {
+                time: buildSearchStartTime(entry.startedAt),
+              })} · ${entry.summary}`}
+            </span>
+          </span>
+        }
         actions={actions}
       />
       <div className="grid gap-x-10 gap-y-5 p-4 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">

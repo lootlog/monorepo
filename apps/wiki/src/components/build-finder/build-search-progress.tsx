@@ -5,6 +5,7 @@ import { formatElapsed, useElapsedSeconds } from "@/hooks/use-elapsed-seconds";
 import { t } from "@/i18n/messages";
 import { BuildPhaseSteps } from "./build-phase-steps";
 import { BuildProgressOrb } from "./build-progress-orb";
+import { BuildSearchMatchupTitle } from "./build-search-matchup-title";
 import { BuildSearchCancelButton } from "./build-search-cancel-button";
 import { buildSearchPhaseText } from "./build-search-phase-text";
 
@@ -70,6 +71,9 @@ export function BuildSearchProgress({
             >
               {buildSearchPhaseText(progress)}
             </h2>
+            <p className="text-sm">
+              <BuildSearchMatchupTitle entry={entry} />
+            </p>
             <p className="text-sm text-pretty text-muted-foreground">
               {entry.summary}
             </p>

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import { HorizontalMenu } from "@lootlog/ui/components/horizontal-menu";
+import { BetaBadge } from "@/components/common/beta-badge";
 import { runningSearch, useBuildSearch } from "@/contexts/build-search-context";
 import { t } from "@/i18n/messages";
 
@@ -77,6 +78,7 @@ export function FightNav({ current }: FightNavProps) {
           className={linkClass("buildFinder")}
         >
           {t("fightPage.buildFinderTab")}
+          <BetaBadge />
         </Link>
       </li>
       <li>

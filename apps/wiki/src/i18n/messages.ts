@@ -543,6 +543,8 @@ const messages = {
     masteryChanges: "Mistrzostwo walk",
     emptySlot: "pusty slot",
     replacedBy: "zmienia się na",
+    comparedWith: "Zamiast",
+    lostStats: "Tracisz względem poprzedniego",
     skillRank: "{{name}}: {{from}} → {{to}}",
     fallback: {
       queue: "Tryb zastępczy: kolejka Mistrzostwa walk.",
@@ -2204,6 +2206,7 @@ const messages = {
   },
   common: {
     levelShort: "{{level}} lvl",
+    beta: "Beta",
   },
   filters: {
     title: "Filtry",
