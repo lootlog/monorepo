@@ -58,10 +58,7 @@ export function CatalogItemGrid({
         {Array.from({ length: placeholders }, (_, index) => (
           <Skeleton
             key={index}
-            className={cn(
-              ITEM_ROW_SKELETON_CLASS,
-              showSource === false ? "h-12" : "h-16",
-            )}
+            className={cn(ITEM_ROW_SKELETON_CLASS, "h-12")}
           />
         ))}
       </div>

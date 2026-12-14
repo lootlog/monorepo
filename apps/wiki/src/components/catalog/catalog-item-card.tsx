@@ -69,19 +69,19 @@ export function CatalogItemCard({
           <ItemEvent stat={shown.stat} isEvent={item.event} />
           <ItemRetired isRetired={item.retired} />
           <ItemLegendaryBonus stat={shown.stat} />
+          {showSource ? <ItemSource item={item} /> : null}
+          {dropRateOf ? (
+            <ItemDropRate
+              npcType={dropRateOf.type}
+              rate={
+                item.droppedBy.find(
+                  (source) =>
+                    monsterIdentity(source) === monsterIdentity(dropRateOf),
+                )?.dropRate ?? null
+              }
+            />
+          ) : null}
         </div>
-        {showSource ? <ItemSource item={item} /> : null}
-        {dropRateOf ? (
-          <ItemDropRate
-            npcType={dropRateOf.type}
-            rate={
-              item.droppedBy.find(
-                (source) =>
-                  monsterIdentity(source) === monsterIdentity(dropRateOf),
-              )?.dropRate ?? null
-            }
-          />
-        ) : null}
       </div>
       <div className="flex shrink-0 gap-1">
         <EquipButton
