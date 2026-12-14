@@ -1,13 +1,18 @@
+import { RefreshCw } from "lucide-react";
 import { formatNumber } from "@lootlog/domain/locale";
+import { Button } from "@lootlog/ui/components/button";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { t } from "@/i18n/messages";
 import type { FighterSummary, FightSummary } from "@/lib/fight/fight-summary";
 import { FightKpi } from "./fight-kpi";
+import { FightNotes } from "./fight-notes";
 import { formatShare, formatTenths } from "./fight-stat-rows";
 
 type FightOutcomeProps = {
   summary: FightSummary;
   notes: readonly string[];
+  isStale: boolean;
+  onSimulate: () => void;
 };
 
 const hpOnWin = (fighter: FighterSummary | undefined) =>
@@ -15,7 +20,12 @@ const hpOnWin = (fighter: FighterSummary | undefined) =>
     ? t("fightPage.noWins")
     : formatShare(fighter.averageHpLeftOnWin);
 
-export function FightOutcome({ summary, notes }: FightOutcomeProps) {
+export function FightOutcome({
+  summary,
+  notes,
+  isStale,
+  onSimulate,
+}: FightOutcomeProps) {
   const [mine, theirs] = summary.fighters;
   const won = summary.winRate[0] ?? 0;
   const lost = summary.winRate[1] ?? 0;
@@ -25,6 +35,15 @@ export function FightOutcome({ summary, notes }: FightOutcomeProps) {
       aria-label={t("fightPage.outcomeTitle")}
       className="flex flex-col gap-3 p-3"
     >
+      {isStale ? (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-md bg-signal-timer/10 py-1.5 pr-1.5 pl-2.5 text-sm text-signal-timer">
+          <RefreshCw aria-hidden="true" className="size-4 shrink-0" />
+          <span className="min-w-0 flex-1">{t("fightPage.stale")}</span>
+          <Button size="xs" variant="outline" onClick={onSimulate}>
+            {t("fightPage.simulateAgain")}
+          </Button>
+        </div>
+      ) : null}
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-baseline gap-x-3 tabular-nums">
           <span className="text-3xl leading-none font-semibold text-signal-ready">
@@ -95,11 +114,7 @@ export function FightOutcome({ summary, notes }: FightOutcomeProps) {
             detail={t("fightPage.hpLeftDetail", { won: hpOnWin(theirs) })}
           />
         </dl>
-        <ul className="ml-auto flex flex-col gap-0.5 text-xs text-muted-foreground">
-          {notes.map((note) => (
-            <li key={note}>{note}</li>
-          ))}
-        </ul>
+        <FightNotes notes={notes} />
       </div>
     </SectionCard>
   );

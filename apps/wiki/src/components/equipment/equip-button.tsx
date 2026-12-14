@@ -9,6 +9,7 @@ import {
   type ItemUpgrade,
   NO_UPGRADE,
 } from "@lootlog/domain/item-upgrade";
+import { Hint } from "@/components/common/hint";
 
 type EquipButtonProps = {
   item: CatalogItemDtoOutput;
@@ -35,24 +36,25 @@ export function EquipButton({
   const label = isWorn ? t("equipment.worn") : t("equipment.equip");
 
   return (
-    <Button
-      type="button"
-      variant={isWorn ? "secondary" : "outline"}
-      size={compact ? "icon-sm" : "sm"}
-      aria-label={compact ? `${label}: ${item.name}` : undefined}
-      aria-pressed={isWorn}
-      title={compact ? label : undefined}
-      onClick={() => equip(item, upgrade)}
-    >
-      {isWorn ? (
-        <Check
-          aria-hidden="true"
-          className="animate-pop-in motion-reduce:animate-none"
-        />
-      ) : (
-        <Plus aria-hidden="true" />
-      )}
-      {compact ? null : label}
-    </Button>
+    <Hint label={compact ? label : undefined}>
+      <Button
+        type="button"
+        variant={isWorn ? "secondary" : "outline"}
+        size={compact ? "icon-sm" : "sm"}
+        aria-label={compact ? `${label}: ${item.name}` : undefined}
+        aria-pressed={isWorn}
+        onClick={() => equip(item, upgrade)}
+      >
+        {isWorn ? (
+          <Check
+            aria-hidden="true"
+            className="animate-pop-in motion-reduce:animate-none"
+          />
+        ) : (
+          <Plus aria-hidden="true" />
+        )}
+        {compact ? null : label}
+      </Button>
+    </Hint>
   );
 }

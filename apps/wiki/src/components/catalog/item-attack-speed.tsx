@@ -3,6 +3,7 @@ import { itemStatAttackSpeed } from "@lootlog/domain/item-upgrade-attack-speed";
 import { t } from "@/i18n/messages";
 import { upgradeBonusName } from "@/lib/upgrade-bonus-text";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
+import { Hint } from "@/components/common/hint";
 
 export type AttackSpeedRanking = "dropped" | "upgraded";
 
@@ -22,9 +23,8 @@ export function ItemAttackSpeed({ stat, bonus }: ItemAttackSpeedProps) {
   });
 
   return (
-    <span
-      className="shrink-0 font-medium text-foreground tabular-nums"
-      title={
+    <Hint
+      label={
         bonus
           ? t("catalog.upgradedAttackSpeedHint", {
               bonus: upgradeBonusName(bonus),
@@ -32,9 +32,11 @@ export function ItemAttackSpeed({ stat, bonus }: ItemAttackSpeedProps) {
           : t("catalog.attackSpeedHint")
       }
     >
-      {bonus
-        ? t("catalog.upgradedAttackSpeed", { value })
-        : t("catalog.attackSpeed", { value })}
-    </span>
+      <span className="shrink-0 font-medium text-foreground tabular-nums">
+        {bonus
+          ? t("catalog.upgradedAttackSpeed", { value })
+          : t("catalog.attackSpeed", { value })}
+      </span>
+    </Hint>
   );
 }

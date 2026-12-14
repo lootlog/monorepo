@@ -5,6 +5,7 @@ import { useItemComparison } from "@/contexts/item-comparison-context";
 import { t } from "@/i18n/messages";
 import { MAX_COMPARED_ITEMS } from "@/lib/item-comparison";
 import { type ItemUpgrade, NO_UPGRADE } from "@lootlog/domain/item-upgrade";
+import { Hint } from "@/components/common/hint";
 
 type CompareButtonProps = {
   item: Pick<CatalogItemDtoOutput, "id" | "name">;
@@ -27,14 +28,13 @@ export function CompareButton({
       ? t("comparison.full", { count: MAX_COMPARED_ITEMS })
       : t("comparison.add");
 
-  return (
+  const button = (
     <Button
       type="button"
       variant={isCompared ? "secondary" : "outline"}
       size={compact ? "icon-sm" : "sm"}
       aria-label={compact ? `${label}: ${item.name}` : undefined}
       aria-pressed={isCompared}
-      title={compact || isFull ? label : undefined}
       disabled={isFull}
       onClick={() => (isCompared ? remove(item.id) : add(item.id, upgrade))}
     >
@@ -48,5 +48,17 @@ export function CompareButton({
       )}
       {compact ? null : label}
     </Button>
+  );
+
+  return (
+    <Hint label={compact || isFull ? label : null}>
+      {isFull ? (
+        <span className="inline-flex cursor-not-allowed *:pointer-events-none">
+          {button}
+        </span>
+      ) : (
+        button
+      )}
+    </Hint>
   );
 }

@@ -14,6 +14,7 @@ import {
 } from "@lootlog/domain/equipment-slots";
 import { EquipmentSlotMenu } from "./equipment-slot-menu";
 import { SLOT_FRAME } from "./equipment-slot-frame";
+import { Hint } from "@/components/common/hint";
 
 type EquipmentSetSlotProps = {
   slot: EquipmentSlot;
@@ -28,34 +29,36 @@ export function EquipmentSetSlot({ slot, worn }: EquipmentSetSlotProps) {
 
   if (!worn && weaponTakesBothHands(weapon?.item.type)) {
     return (
-      <span
-        role="img"
-        aria-label={`${label}: ${t("equipment.slotBlocked")}`}
-        title={t("equipment.slotBlocked")}
-        className={cn(
-          SLOT_FRAME,
-          "border-dashed border-border/40 bg-transparent text-muted-foreground/40 shadow-none",
-        )}
-      >
-        <EquipmentSlotIcon slot={slot.id} className="size-5" />
-      </span>
+      <Hint label={t("equipment.slotBlocked")}>
+        <span
+          role="img"
+          aria-label={`${label}: ${t("equipment.slotBlocked")}`}
+          className={cn(
+            SLOT_FRAME,
+            "border-dashed border-border/40 bg-transparent text-muted-foreground/40 shadow-none",
+          )}
+        >
+          <EquipmentSlotIcon slot={slot.id} className="size-5" />
+        </span>
+      </Hint>
     );
   }
 
   if (!worn) {
     return (
-      <button
-        type="button"
-        aria-label={t("equipment.pickForSlot", { slot: label })}
-        title={label}
-        onClick={() => pickItem(slot.id)}
-        className={cn(
-          SLOT_FRAME,
-          "cursor-pointer border-border/60 text-muted-foreground outline-none hover:border-primary/50 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring",
-        )}
-      >
-        <EquipmentSlotIcon slot={slot.id} className="size-5" />
-      </button>
+      <Hint label={label}>
+        <button
+          type="button"
+          aria-label={t("equipment.pickForSlot", { slot: label })}
+          onClick={() => pickItem(slot.id)}
+          className={cn(
+            SLOT_FRAME,
+            "cursor-pointer border-border/60 text-muted-foreground outline-none hover:border-primary/50 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring",
+          )}
+        >
+          <EquipmentSlotIcon slot={slot.id} className="size-5" />
+        </button>
+      </Hint>
     );
   }
 
@@ -94,18 +97,21 @@ export function EquipmentSetSlot({ slot, worn }: EquipmentSetSlotProps) {
         />
       </span>
       {issues.length > 0 ? (
-        <span
-          role="img"
-          aria-label={issues
+        <Hint
+          label={issues
             .map((issue) => t(`equipment.issues.${issue}`))
             .join(" ")}
-          title={issues
-            .map((issue) => t(`equipment.issues.${issue}`))
-            .join(" ")}
-          className="absolute -bottom-1.5 -left-1.5 flex size-4 items-center justify-center rounded-full bg-destructive text-background"
         >
-          <TriangleAlert aria-hidden="true" className="size-2.5" />
-        </span>
+          <span
+            role="img"
+            aria-label={issues
+              .map((issue) => t(`equipment.issues.${issue}`))
+              .join(" ")}
+            className="absolute -bottom-1.5 -left-1.5 flex size-4 items-center justify-center rounded-full bg-destructive text-background"
+          >
+            <TriangleAlert aria-hidden="true" className="size-2.5" />
+          </span>
+        </Hint>
       ) : null}
       <button
         type="button"

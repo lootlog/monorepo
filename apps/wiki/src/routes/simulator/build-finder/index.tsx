@@ -185,7 +185,7 @@ function BuildFinderRoute() {
   return (
     <>
       <h1 className="sr-only">{t("buildFinder.title")}</h1>
-      <div className="grid items-start gap-3 pt-3 xl:grid-cols-[23rem_minmax(0,1fr)]">
+      <div className="grid items-start gap-3 pt-3 xl:grid-cols-[20rem_minmax(0,1fr)]">
         <FightFighters />
         <div className="flex min-w-0 flex-col gap-3">
           <BuildFinderOptions

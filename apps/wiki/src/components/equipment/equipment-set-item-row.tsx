@@ -6,6 +6,7 @@ import { useSetItemPicker } from "@/contexts/set-item-picker-context";
 import type { WornItem } from "@/hooks/use-worn-items";
 import { t } from "@/i18n/messages";
 import type { EquipmentSlot } from "@lootlog/domain/equipment-slots";
+import { Hint } from "@/components/common/hint";
 
 type EquipmentSetItemRowProps = {
   slot: EquipmentSlot;
@@ -24,12 +25,14 @@ export function EquipmentSetItemRow({
 
   return (
     <li className="grid min-h-7 grid-cols-[1rem_minmax(0,1fr)_auto] items-center gap-x-2.5 text-[0.8125rem]">
-      <span role="img" aria-label={label} title={label}>
-        <EquipmentSlotIcon
-          slot={slot.id}
-          className="size-4 text-muted-foreground"
-        />
-      </span>
+      <Hint label={label}>
+        <span role="img" aria-label={label}>
+          <EquipmentSlotIcon
+            slot={slot.id}
+            className="size-4 text-muted-foreground"
+          />
+        </span>
+      </Hint>
       {worn ? (
         <>
           <span className="flex min-w-0 items-center gap-1.5">
@@ -44,28 +47,30 @@ export function EquipmentSetItemRow({
               </span>
             ) : null}
             {issues && issues.length > 0 ? (
-              <span
-                role="img"
-                aria-label={issues.join(" ")}
-                title={issues.join(" ")}
-                className="shrink-0 text-destructive"
-              >
-                <TriangleAlert aria-hidden="true" className="size-3.5" />
-              </span>
+              <Hint label={issues.join(" ")}>
+                <span
+                  role="img"
+                  aria-label={issues.join(" ")}
+                  className="shrink-0 text-destructive"
+                >
+                  <TriangleAlert aria-hidden="true" className="size-3.5" />
+                </span>
+              </Hint>
             ) : null}
           </span>
           <span className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
             {t("common.levelShort", { level: worn.item.lvl })}
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              aria-label={t("equipment.changeItem", { item: worn.item.name })}
-              title={t("equipment.change")}
-              onClick={() => pickItem(slot.id)}
-            >
-              <Replace aria-hidden="true" />
-            </Button>
+            <Hint label={t("equipment.change")}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                aria-label={t("equipment.changeItem", { item: worn.item.name })}
+                onClick={() => pickItem(slot.id)}
+              >
+                <Replace aria-hidden="true" />
+              </Button>
+            </Hint>
           </span>
         </>
       ) : isBlocked ? (

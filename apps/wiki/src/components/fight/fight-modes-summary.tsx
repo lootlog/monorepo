@@ -28,17 +28,19 @@ export function FightModesSummary() {
   return (
     <ul
       aria-label={t("fightPage.fighterModes")}
-      className="flex items-center divide-x divide-border"
+      className="flex min-w-0 items-center divide-x divide-border"
     >
       {fighters.map(({ side, name, className, mode }) => (
-        <li key={side} className="px-3 first:pl-0 last:pr-0">
+        <li key={side} className="min-w-0 px-3 first:pl-0 last:pr-0">
           <Link
             to="/simulator/$side"
             params={{ side }}
-            className="flex flex-col rounded-sm text-xs leading-4 whitespace-nowrap outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-w-0 flex-col rounded-sm text-xs leading-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className={cn("font-semibold", className)}>{name}</span>
-            <span className="text-foreground">{mode}</span>
+            <span className={cn("truncate font-semibold", className)}>
+              {name}
+            </span>
+            <span className="truncate text-foreground">{mode}</span>
           </Link>
         </li>
       ))}

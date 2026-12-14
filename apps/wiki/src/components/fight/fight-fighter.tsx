@@ -4,6 +4,7 @@ import { Medal, Settings2 } from "lucide-react";
 import { cn } from "cn";
 import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 import { Button } from "@lootlog/ui/components/button";
+import { Hint } from "@/components/common/hint";
 import { EquipmentSetCharacter } from "@/components/equipment/equipment-set-character";
 import { EquipmentGrid } from "@/components/equipment/equipment-grid";
 import { SavedSetSlot } from "@/components/equipment/saved-set-slot";
@@ -63,33 +64,37 @@ export function FightFighter({ name, nameClassName, side }: FightFighterProps) {
             <span className={OVERLINE_CLASS}>{t("battleModes.title")}</span>
             <span className="text-sm">{battleModeText(set.tactics)}</span>
           </div>
-          <Button
-            size="sm"
-            variant="outline"
-            nativeButton={false}
-            render={<Link to="/simulator/$side" params={{ side }} />}
-          >
-            <Settings2 aria-hidden="true" />
-            {t("fightPage.editSet")}
-          </Button>
-          <div className="flex flex-col *:justify-start">
-            <SavedSetsButton size="xs" variant="ghost" />
+          <div className="flex items-center gap-1">
+            <Button
+              size="sm"
+              variant="outline"
+              className="min-w-0 flex-1"
+              nativeButton={false}
+              render={<Link to="/simulator/$side" params={{ side }} />}
+            >
+              <Settings2 aria-hidden="true" />
+              {t("fightPage.editSet")}
+            </Button>
+            <SavedSetsButton compact />
             <MargonemImportButton
               action="load"
-              size="xs"
-              variant="ghost"
+              compact
               onImport={({ set: imported }) => replace(imported)}
             />
             {reference ? (
-              <Button
-                size="xs"
-                variant="ghost"
-                title={t("fightPage.referenceBuildHint")}
-                onClick={() => replace(reference)}
+              <Hint
+                label={t("fightPage.referenceBuildHint")}
+                className="max-w-64"
               >
-                <Medal aria-hidden="true" />
-                {t("fightPage.referenceBuild")}
-              </Button>
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label={t("fightPage.referenceBuild")}
+                  onClick={() => replace(reference)}
+                >
+                  <Medal aria-hidden="true" />
+                </Button>
+              </Hint>
             ) : null}
           </div>
         </div>

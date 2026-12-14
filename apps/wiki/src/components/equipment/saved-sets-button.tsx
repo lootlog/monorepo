@@ -11,6 +11,7 @@ import {
 } from "@lootlog/ui/components/dialog";
 import { SignInPrompt } from "@/components/common/sign-in-prompt";
 import { useSession } from "@/hooks/use-session";
+import { Hint } from "@/components/common/hint";
 import { t } from "@/i18n/messages";
 import { SavedSetsManager } from "./saved-sets-manager";
 
@@ -31,20 +32,21 @@ export function SavedSetsButton({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          <Button
-            type="button"
-            variant={compact ? "ghost" : variant}
-            size={compact ? "icon-sm" : size}
-            aria-label={compact ? label : undefined}
-            title={compact ? label : undefined}
-          />
-        }
-      >
-        <Bookmark aria-hidden="true" />
-        {compact ? null : label}
-      </DialogTrigger>
+      <Hint label={compact ? label : null}>
+        <DialogTrigger
+          render={
+            <Button
+              type="button"
+              variant={compact ? "ghost" : variant}
+              size={compact ? "icon-sm" : size}
+              aria-label={compact ? label : undefined}
+            />
+          }
+        >
+          <Bookmark aria-hidden="true" />
+          {compact ? null : label}
+        </DialogTrigger>
+      </Hint>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("savedSets.title")}</DialogTitle>

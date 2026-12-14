@@ -2,7 +2,7 @@ import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardContent } from "@lootlog/ui/components/section-card-content";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
 import { t } from "@/i18n/messages";
-import { winnerHpBuckets } from "@/lib/fight/fight-highlights";
+import { winnerHpBuckets } from "@/lib/fight/fight-winner-hp";
 import type { FightSummary } from "@/lib/fight/fight-summary";
 import { FightHpCurve } from "./fight-hp-curve";
 import { FightLengthChart } from "./fight-length-chart";

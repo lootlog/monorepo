@@ -5,7 +5,7 @@ import {
   TooltipTrigger,
 } from "@lootlog/ui/components/tooltip";
 import { t } from "@/i18n/messages";
-import type { WinnerHpBucket } from "@/lib/fight/fight-highlights";
+import type { WinnerHpBucket } from "@/lib/fight/fight-winner-hp";
 import { FightChartAxis } from "./fight-chart-axis";
 import { formatShare } from "./fight-stat-rows";
 

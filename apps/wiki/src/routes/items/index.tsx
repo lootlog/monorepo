@@ -39,6 +39,7 @@ import { EMPTY_ITEMS_SEARCH } from "@/navigation/wiki-navigation";
 import { SearchPage } from "@/components/common/search-page";
 import { SearchQueryField } from "@/components/common/search-query-field";
 import { SortSelect } from "@/components/common/sort-select";
+import { Hint } from "@/components/common/hint";
 
 const LIST_FILTERS = [
   {
@@ -240,34 +241,35 @@ function ItemsRoute() {
             onChange={(sort) => change({ sort })}
           />
           {hasCharacter ? (
-            <Button
-              type="button"
-              variant={isForCharacter ? "secondary" : "outline"}
-              size="lg"
-              aria-pressed={isForCharacter}
-              title={t("filters.forCharacterTitle")}
-              onClick={() => {
-                if (isForCharacter) {
-                  change({ professions: "", maxLevel: undefined });
+            <Hint label={t("filters.forCharacterTitle")}>
+              <Button
+                type="button"
+                variant={isForCharacter ? "secondary" : "outline"}
+                size="lg"
+                aria-pressed={isForCharacter}
+                onClick={() => {
+                  if (isForCharacter) {
+                    change({ professions: "", maxLevel: undefined });
 
-                  return;
-                }
+                    return;
+                  }
 
-                const next: Partial<ItemsSearch> = { ...character };
+                  const next: Partial<ItemsSearch> = { ...character };
 
-                if (scope === "other" || scope === "crafting") {
-                  next.scope = search.query.trim() ? "equipment" : "";
-                  next.types = "";
-                }
+                  if (scope === "other" || scope === "crafting") {
+                    next.scope = search.query.trim() ? "equipment" : "";
+                    next.types = "";
+                  }
 
-                change(next);
-              }}
-            >
-              <UserRound aria-hidden="true" />
-              <span className="max-sm:sr-only">
-                {t("filters.forCharacter")}
-              </span>
-            </Button>
+                  change(next);
+                }}
+              >
+                <UserRound aria-hidden="true" />
+                <span className="max-sm:sr-only">
+                  {t("filters.forCharacter")}
+                </span>
+              </Button>
+            </Hint>
           ) : null}
         </>
       }

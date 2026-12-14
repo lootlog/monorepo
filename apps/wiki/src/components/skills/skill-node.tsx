@@ -4,6 +4,7 @@ import { Button } from "@lootlog/ui/components/button";
 import { t } from "@/i18n/messages";
 import type { SkillDefinition, SkillState } from "@/lib/skills/skill-tree";
 import { SkillIcon } from "./skill-icon";
+import { Hint } from "@/components/common/hint";
 
 type SkillNodeProps = {
   skill: SkillDefinition;
@@ -110,17 +111,18 @@ export function SkillNode({
           <Plus aria-hidden="true" />
         </Button>
         {skill.active ? (
-          <Button
-            type="button"
-            size="icon-xs"
-            variant="ghost"
-            aria-label={t("skills.mastery.add", { action: skill.name })}
-            title={t("skills.mastery.add", { action: skill.name })}
-            disabled={!canQueue || rank === 0}
-            onClick={onQueue}
-          >
-            <ListPlus aria-hidden="true" />
-          </Button>
+          <Hint label={t("skills.mastery.add", { action: skill.name })}>
+            <Button
+              type="button"
+              size="icon-xs"
+              variant="ghost"
+              aria-label={t("skills.mastery.add", { action: skill.name })}
+              disabled={!canQueue || rank === 0}
+              onClick={onQueue}
+            >
+              <ListPlus aria-hidden="true" />
+            </Button>
+          </Hint>
         ) : null}
       </div>
     </li>

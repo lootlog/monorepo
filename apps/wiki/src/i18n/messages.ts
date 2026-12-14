@@ -681,7 +681,10 @@ const messages = {
     emptyTitle: "Brak symulacji",
     notSimulated:
       "Ustaw obie postacie i kliknij „Symuluj”. Zmiany w zestawach wymagają ponownej symulacji.",
+    runningTitle: "Symuluję walki…",
+    runningShare: "Rozegrano {{share}}% walk.",
     stale: "Zestawy lub ustawienia zmieniły się od ostatniej symulacji.",
+    simulateAgain: "Symuluj ponownie",
     optimizer: {
       title: "Znajdź lepszą kolejkę",
       description:
@@ -773,18 +776,6 @@ const messages = {
       moves: "Tury",
       casts: "Użyte umiejętności",
       lostTurns: "Stracone tury",
-    },
-    highlightsTitle: "Wybrane walki",
-    highlightNumber: "nr {{number}}",
-    highlights: {
-      typical: "Typowa walka",
-      shortest: "Najkrótsza",
-      longest: "Najdłuższa",
-      closestWin: "Wygrana o włos",
-      safestWin: "Najpewniejsza wygrana",
-      closestLoss: "Przegrana o włos",
-      worstLoss: "Najwyższa przegrana",
-      draw: "Remis",
     },
     fightsTitle: "Walki",
     fightsCount: "{{shown}} z {{runs}}",

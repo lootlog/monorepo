@@ -10,6 +10,7 @@ import {
   DialogTrigger,
 } from "@lootlog/ui/components/dialog";
 import type { MargonemImport } from "@/hooks/use-margonem-import";
+import { Hint } from "@/components/common/hint";
 import { t } from "@/i18n/messages";
 import {
   type MargonemImportAction,
@@ -38,21 +39,22 @@ export function MargonemImportButton({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        disabled={disabled}
-        render={
-          <Button
-            type="button"
-            variant={compact ? "ghost" : variant}
-            size={compact ? "icon-sm" : size}
-            aria-label={compact ? label : undefined}
-            title={compact ? label : undefined}
-          />
-        }
-      >
-        <Download aria-hidden="true" />
-        {compact ? null : label}
-      </DialogTrigger>
+      <Hint label={compact ? label : null}>
+        <DialogTrigger
+          disabled={disabled}
+          render={
+            <Button
+              type="button"
+              variant={compact ? "ghost" : variant}
+              size={compact ? "icon-sm" : size}
+              aria-label={compact ? label : undefined}
+            />
+          }
+        >
+          <Download aria-hidden="true" />
+          {compact ? null : label}
+        </DialogTrigger>
+      </Hint>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("margonemImport.title")}</DialogTitle>

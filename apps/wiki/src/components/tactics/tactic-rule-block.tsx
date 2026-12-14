@@ -29,6 +29,7 @@ import { TacticAddConditionMenu } from "./tactic-add-condition-menu";
 import { TacticConditionChip } from "./tactic-condition-chip";
 import { useTacticDnd, type TacticDragItem } from "./tactic-dnd";
 import { TacticDropZone } from "./tactic-drop-zone";
+import { Hint } from "@/components/common/hint";
 
 export const RULE_TONE = "bg-primary/15 text-primary ring-primary/30";
 
@@ -133,35 +134,36 @@ export function TacticRuleBlock({
           />
         </TacticDropZone>
         {usageText === null ? null : (
-          <span
-            title={t("skills.tactics.usageHint")}
-            className={cn(
-              "shrink-0 rounded-full px-2 py-0.5 text-xs whitespace-nowrap tabular-nums",
-              usage === 0
-                ? "bg-destructive/15 text-destructive"
-                : "bg-background/60 text-muted-foreground",
-            )}
-          >
-            {usage === 0 ? (
-              <>
-                <span className="sm:hidden">
-                  {t("skills.tactics.usageShort", { uses: usageText })}
-                </span>
-                <span className="max-sm:hidden">
-                  {t("skills.tactics.unused")}
-                </span>
-              </>
-            ) : (
-              <>
-                <span className="sm:hidden">
-                  {t("skills.tactics.usageShort", { uses: usageText })}
-                </span>
-                <span className="max-sm:hidden">
-                  {t("skills.tactics.usage", { uses: usageText })}
-                </span>
-              </>
-            )}
-          </span>
+          <Hint label={t("skills.tactics.usageHint")}>
+            <span
+              className={cn(
+                "shrink-0 rounded-full px-2 py-0.5 text-xs whitespace-nowrap tabular-nums",
+                usage === 0
+                  ? "bg-destructive/15 text-destructive"
+                  : "bg-background/60 text-muted-foreground",
+              )}
+            >
+              {usage === 0 ? (
+                <>
+                  <span className="sm:hidden">
+                    {t("skills.tactics.usageShort", { uses: usageText })}
+                  </span>
+                  <span className="max-sm:hidden">
+                    {t("skills.tactics.unused")}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="sm:hidden">
+                    {t("skills.tactics.usageShort", { uses: usageText })}
+                  </span>
+                  <span className="max-sm:hidden">
+                    {t("skills.tactics.usage", { uses: usageText })}
+                  </span>
+                </>
+              )}
+            </span>
+          </Hint>
         )}
         <DropdownMenu>
           <DropdownMenuTrigger

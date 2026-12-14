@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardContent } from "@lootlog/ui/components/section-card-content";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
@@ -42,19 +43,27 @@ export function FightCharacterStats({
   mine: FighterProfile | null;
   opponent: FighterProfile | null;
 }) {
+  const headingId = useId();
+
   if (!mine || !opponent) return null;
 
   return (
-    <SectionCard aria-labelledby="fight-character-stats">
+    <SectionCard aria-labelledby={headingId}>
       <SectionCardHeader
-        id="fight-character-stats"
+        id={headingId}
         title={t("fightPage.characterStatsTitle")}
       />
-      <SectionCardContent>
-        <FightVersusTable
-          caption={t("fightPage.characterStatsTitle")}
-          sections={statSections(mine.stats, opponent.stats)}
-        />
+      <SectionCardContent className="@container">
+        <div className="gap-x-8 @3xl:columns-2">
+          {statSections(mine.stats, opponent.stats).map((section) => (
+            <div
+              key={section.id}
+              className="break-inside-avoid not-first:[&_thead]:sr-only @3xl:not-first:[&_thead]:not-sr-only"
+            >
+              <FightVersusTable caption={section.title} sections={[section]} />
+            </div>
+          ))}
+        </div>
       </SectionCardContent>
     </SectionCard>
   );

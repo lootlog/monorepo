@@ -15,6 +15,7 @@ import { ITEM_RARITY_STYLES } from "@lootlog/ui/lib/item-rarity-colors";
 import { cn } from "cn";
 import { t } from "@/i18n/messages";
 import { TestItemAction } from "./test-item-action";
+import { Hint } from "@/components/common/hint";
 
 const NONSTANDARD = "nonstandard";
 
@@ -105,12 +106,11 @@ export function ItemCreatorToolbar({
             onEngineNamesChange(!engineNames);
         }}
       >
-        <ToggleGroupItem
-          value={NONSTANDARD}
-          title={t("itemCreator.allowNonstandardDescription")}
-        >
-          {t("itemCreator.allowNonstandard")}
-        </ToggleGroupItem>
+        <Hint label={t("itemCreator.allowNonstandardDescription")}>
+          <ToggleGroupItem value={NONSTANDARD}>
+            {t("itemCreator.allowNonstandard")}
+          </ToggleGroupItem>
+        </Hint>
         <ToggleGroupItem value={ENGINE_NAMES}>
           {t("itemCreator.engineNames")}
         </ToggleGroupItem>
