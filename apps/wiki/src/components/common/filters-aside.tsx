@@ -30,7 +30,7 @@ export function FiltersAside({ count, children }: FiltersAsideProps) {
       aria-label={t("filters.title")}
       className={cn(
         "sticky top-(--page-sticky-top) hidden h-[calc(100dvh-var(--page-sticky-top)-var(--wiki-dock-height,0rem))] flex-col border-l border-sidebar-border bg-sidebar md:flex",
-        isOpen ? "w-[340px]" : "w-14",
+        isOpen ? "w-68" : "w-14",
       )}
     >
       {isOpen ? (
