@@ -85,7 +85,7 @@ export function NpcResults({ params, query }: NpcResultsProps) {
                 ))
               : Array.from({ length: 12 }, (_, index) => (
                   <li key={index}>
-                    <Skeleton className={cn(ITEM_ROW_SKELETON_CLASS, "h-14")} />
+                    <Skeleton className={cn(ITEM_ROW_SKELETON_CLASS, "h-10")} />
                   </li>
                 ))}
           </ul>

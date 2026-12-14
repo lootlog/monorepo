@@ -4,11 +4,12 @@ import { cn } from "cn";
 
 type NpcPortraitProps = {
   icon: string | null | undefined;
-  size: "sm" | "md" | "lg";
+  size: "xs" | "sm" | "md" | "lg";
   className?: string;
 };
 
 const SIZES = {
+  xs: { box: "size-9", scale: 1, limit: 32, lift: "mb-0.5" },
   sm: { box: "size-16", scale: 1, limit: 56, lift: "mb-1" },
   md: { box: "size-24", scale: 1, limit: 80, lift: "mb-2" },
   lg: { box: "h-44 w-full", scale: 2, limit: 152, lift: "mb-3" },
@@ -41,7 +42,7 @@ export function NpcPortrait({ icon, size, className }: NpcPortraitProps) {
   return (
     <div
       className={cn(
-        "relative isolate flex shrink-0 items-end justify-center overflow-hidden rounded-lg border border-border/60 bg-[radial-gradient(70%_60%_at_50%_70%,color-mix(in_oklab,var(--npc-accent,var(--primary))_14%,var(--background)),var(--background))]",
+        "relative isolate flex shrink-0 items-end justify-center overflow-hidden rounded-lg border border-border/60 bg-[radial-gradient(70%_60%_at_50%_70%,color-mix(in_oklab,var(--npc-accent,var(--npc-type,var(--primary)))_14%,var(--background)),var(--background))]",
         box,
         className,
       )}

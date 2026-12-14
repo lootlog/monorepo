@@ -30,7 +30,12 @@ export function NpcCard({ npc, highlight = "" }: NpcCardProps) {
       style={color}
       className={cn("relative", ITEM_ROW_CLASS, ITEM_ROW_HOVER_CLASS)}
     >
-      <NpcPortrait key={npc.icon} icon={npc.icon} size="sm" />
+      <NpcPortrait
+        key={npc.icon}
+        icon={npc.icon}
+        size="xs"
+        className="rounded-md border-2 border-(--npc-type,var(--border))/60"
+      />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Link
           to="/npcs/$npcSlug"
@@ -48,29 +53,25 @@ export function NpcCard({ npc, highlight = "" }: NpcCardProps) {
           {level ? (
             <span className="shrink-0 tabular-nums">{level}</span>
           ) : null}
-          {kind ? <span className="truncate">{npcKindLabel(kind)}</span> : null}
+          {kind ? <span className="shrink-0">{npcKindLabel(kind)}</span> : null}
+          {map ? (
+            <span className="flex min-w-0 items-center gap-1">
+              <MapPin aria-hidden="true" className="size-3 shrink-0" />
+              <TruncatedText label={map} className="min-w-0" />
+            </span>
+          ) : null}
         </div>
-        {map || npc.firstSeenOn ? (
-          <span className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
-            {map ? (
-              <>
-                <MapPin aria-hidden="true" className="size-3 shrink-0" />
-                <TruncatedText label={map} className="min-w-0 flex-1" />
-              </>
-            ) : null}
-            {npc.firstSeenOn ? (
-              <Hint
-                label={`${t("npc.firstSeenOn")}: ${formatCatalogDay(npc.firstSeenOn)}`}
-              >
-                <span className="ml-auto flex shrink-0 items-center gap-1 tabular-nums">
-                  <CalendarPlus aria-hidden="true" className="size-3" />
-                  {formatCatalogDayShort(npc.firstSeenOn)}
-                </span>
-              </Hint>
-            ) : null}
-          </span>
-        ) : null}
       </div>
+      {npc.firstSeenOn ? (
+        <Hint
+          label={`${t("npc.firstSeenOn")}: ${formatCatalogDay(npc.firstSeenOn)}`}
+        >
+          <span className="relative flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums">
+            <CalendarPlus aria-hidden="true" className="size-3" />
+            {formatCatalogDayShort(npc.firstSeenOn)}
+          </span>
+        </Hint>
+      ) : null}
     </article>
   );
 }
