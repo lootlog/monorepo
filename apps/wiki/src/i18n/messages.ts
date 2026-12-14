@@ -380,6 +380,12 @@ const messages = {
       currentBar: "Teraz: {{share}}",
       proposedBar: "Po zmianach: {{share}}",
     },
+    tile: {
+      versus: "vs",
+      references: "buildy wzorcowe",
+      noProfession: "bez profesji",
+      runs: "{{runs}} walk",
+    },
     steps: {
       title: "Etapy szukania",
       pool: "Przedmioty z katalogu",

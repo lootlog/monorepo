@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import type {
   BuildRival,
   BuildRun,
@@ -7,9 +8,14 @@ import type {
 } from "@/lib/build-finder/build-run";
 import type { FightSide } from "@/lib/fight/fight-run";
 
+export type BuildSearchFighter = Pick<EquipmentSet, "profession" | "level">;
+
 export type BuildSearchJob = {
   readonly side: FightSide;
   readonly against: BuildRival;
+  readonly searched: BuildSearchFighter;
+  readonly rival: BuildSearchFighter | null;
+  readonly settings: BuildSettings;
   readonly inputs: string;
   readonly summary: string;
 };

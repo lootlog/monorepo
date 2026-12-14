@@ -111,9 +111,19 @@ function BuildFinderRoute() {
   const find = () => {
     if (blocker !== null || isRunning) return;
 
+    const rivalSet = rivalSetOf(subject);
+
     const job = {
       side,
       against,
+      searched: {
+        profession: searchedSet.profession,
+        level: searchedSet.level,
+      },
+      rival: isUniversal
+        ? null
+        : { profession: rivalSet.profession, level: rivalSet.level },
+      settings,
       inputs,
       summary: buildSearchSummary(side, against, settings, searchedSet.level),
     };

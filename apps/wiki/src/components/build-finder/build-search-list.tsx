@@ -6,6 +6,7 @@ import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
 import type { BuildSearchEntry } from "@/contexts/build-search-context";
 import { t } from "@/i18n/messages";
 import { BuildSearchHeadline } from "./build-search-headline";
+import { BuildSearchTileDetails } from "./build-search-tile-details";
 
 type BuildSearchListProps = {
   entries: readonly BuildSearchEntry[];
@@ -14,12 +15,6 @@ type BuildSearchListProps = {
 };
 
 const TITLE_ID = "build-search-list";
-
-const startTime = (startedAt: number) =>
-  new Date(startedAt).toLocaleTimeString("pl-PL", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 
 export function BuildSearchList({
   entries,
@@ -59,14 +54,7 @@ export function BuildSearchList({
               <span className="flex items-center gap-2 text-sm font-medium">
                 <BuildSearchHeadline entry={entry} />
               </span>
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {t("buildFinder.history.startedAt", {
-                  time: startTime(entry.startedAt),
-                })}
-              </span>
-              <span className="line-clamp-2 text-xs text-pretty text-muted-foreground">
-                {entry.summary}
-              </span>
+              <BuildSearchTileDetails entry={entry} />
             </Link>
             {entry.status === "running" ? null : (
               <Button
