@@ -1,3 +1,5 @@
+import { cn } from "cn";
+import { ITEM_ROW_CLASS } from "@/lib/item-list-layout";
 import {
   chestComponents,
   type ComponentChest,
@@ -13,7 +15,9 @@ export function ChestCard({ chest }: { chest: ComponentChest }) {
   const itemsById = useSocketItems();
 
   return (
-    <article className="flex w-full min-w-0 flex-col gap-3 rounded-lg border border-border bg-card p-3">
+    <article
+      className={cn(ITEM_ROW_CLASS, "w-full flex-col items-start gap-2.5 py-3")}
+    >
       <SocketItem item={itemsById.get(chest.id)} />
       <ul
         aria-label={t("socket.chests.contents")}

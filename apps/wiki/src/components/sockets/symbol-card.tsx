@@ -1,3 +1,5 @@
+import { cn } from "cn";
+import { ITEM_ROW_CLASS } from "@/lib/item-list-layout";
 import {
   type SocketBonus,
   symbolRecipe,
@@ -18,36 +20,38 @@ export function SymbolCard({ tier, bonus }: SymbolCardProps) {
   const symbol = itemsById.get(symbolId);
 
   return (
-    <article className="flex w-full min-w-0 flex-col gap-3 rounded-lg border border-border bg-card p-3">
+    <article
+      className={cn(ITEM_ROW_CLASS, "w-full flex-col items-start gap-2.5 py-3")}
+    >
       <SocketItem item={symbol} />
-      <dl className="flex flex-col gap-2 text-sm">
-        <div className="flex flex-col gap-1">
-          <dt className="text-xs text-muted-foreground">
-            {t("socket.page.components")}
-          </dt>
-          <dd>
-            <ul className="flex flex-wrap items-center gap-3">
-              {symbolRecipe(tier, bonus).map(({ id, count }) => {
-                const component = itemsById.get(id);
+      <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <dl className="text-sm">
+          <div>
+            <dt className="sr-only">{t("socket.page.components")}</dt>
+            <dd>
+              <ul className="flex flex-wrap items-center gap-3">
+                {symbolRecipe(tier, bonus).map(({ id, count }) => {
+                  const component = itemsById.get(id);
 
-                return (
-                  <li key={id} className="flex items-center gap-1.5">
-                    {component ? (
-                      <CatalogItemTile item={component} />
-                    ) : (
-                      <Skeleton className="size-10 rounded-md" />
-                    )}
-                    <span className="font-semibold text-foreground tabular-nums">
-                      {t("socket.count", { count })}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </dd>
-        </div>
-      </dl>
-      {symbol ? <SymbolTargetsLink symbolStat={symbol.stat} /> : null}
+                  return (
+                    <li key={id} className="flex items-center gap-1.5">
+                      {component ? (
+                        <CatalogItemTile item={component} />
+                      ) : (
+                        <Skeleton className="size-10 rounded-md" />
+                      )}
+                      <span className="font-semibold text-foreground tabular-nums">
+                        {t("socket.count", { count })}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </dd>
+          </div>
+        </dl>
+        {symbol ? <SymbolTargetsLink symbolStat={symbol.stat} /> : null}
+      </div>
     </article>
   );
 }
