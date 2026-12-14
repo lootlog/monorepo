@@ -56,6 +56,11 @@ export function BuildSearchFacts({ run }: BuildSearchFactsProps) {
           })}
         </p>
       ) : null}
+      {facts.skippedItems > 0 ? (
+        <p className="text-xs text-pretty text-muted-foreground">
+          {t("buildFinder.facts.skipped", { count: facts.skippedItems })}
+        </p>
+      ) : null}
       <p className="text-xs text-pretty text-muted-foreground">
         {t("buildFinder.facts.confirmed", { runs: formatNumber(runs) })}
       </p>
