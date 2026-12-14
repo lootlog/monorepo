@@ -25,6 +25,7 @@ import { isCharacterLevel } from "@lootlog/domain/equipment-set";
 type Calculator = {
   id: string;
   titleKey: string;
+  descriptionKey: string;
   icon: LucideIcon;
 };
 
@@ -35,11 +36,13 @@ export const CALCULATOR_GROUPS = [
       {
         id: "defence",
         titleKey: "calculators.defence.title",
+        descriptionKey: "calculators.defence.description",
         icon: Shield,
       },
       {
         id: "attack-speed",
         titleKey: "calculators.attackSpeed.title",
+        descriptionKey: "calculators.attackSpeed.description",
         icon: Gauge,
       },
     ],
@@ -50,16 +53,19 @@ export const CALCULATOR_GROUPS = [
       {
         id: "legendary-bonus",
         titleKey: "calculators.legendary.title",
+        descriptionKey: "calculators.legendary.description",
         icon: Sparkles,
       },
       {
         id: "anguish",
         titleKey: "calculators.anguish.title",
+        descriptionKey: "calculators.anguish.description",
         icon: Droplet,
       },
       {
         id: "holy-touch",
         titleKey: "calculators.holyTouch.title",
+        descriptionKey: "calculators.holyTouch.description",
         icon: HeartPulse,
       },
     ],
@@ -70,12 +76,19 @@ export const CALCULATOR_GROUPS = [
       {
         id: "character-transfer",
         titleKey: "calculators.transfer.title",
+        descriptionKey: "calculators.transfer.description",
         icon: ArrowRightLeft,
       },
-      { id: "unbind", titleKey: "calculators.unbind.title", icon: Unlink },
+      {
+        id: "unbind",
+        titleKey: "calculators.unbind.title",
+        descriptionKey: "calculators.unbind.description",
+        icon: Unlink,
+      },
       {
         id: "profession-change",
         titleKey: "calculators.profession.title",
+        descriptionKey: "calculators.profession.description",
         icon: Repeat,
       },
     ],
@@ -86,6 +99,7 @@ export const CALCULATOR_GROUPS = [
       {
         id: "quest-experience",
         titleKey: "calculators.quest.title",
+        descriptionKey: "calculators.quest.description",
         icon: ScrollText,
       },
     ],
@@ -98,20 +112,17 @@ export const CALCULATOR_GROUPS = [
 export type CalculatorId =
   (typeof CALCULATOR_GROUPS)[number]["calculators"][number]["id"];
 
+type CalculatorEntry =
+  (typeof CALCULATOR_GROUPS)[number]["calculators"][number];
+
 const CALCULATORS = CALCULATOR_GROUPS.flatMap(
-  ({ calculators }): readonly Calculator[] => calculators,
+  ({ calculators }): readonly CalculatorEntry[] => calculators,
 );
 
-const CALCULATOR_IDS: readonly string[] = CALCULATORS.map(({ id }) => id);
-
-export const calculatorTitleKey = (id: CalculatorId) =>
-  CALCULATORS.find((calculator) => calculator.id === id)?.titleKey ??
-  "calculators.title";
+export const findCalculator = (id: string) =>
+  CALCULATORS.find((calculator) => calculator.id === id);
 
 export const DEFAULT_CALCULATOR: CalculatorId = "defence";
-
-export const isCalculatorId = (value: string): value is CalculatorId =>
-  CALCULATOR_IDS.includes(value);
 
 const LEGACY_CALCULATOR_IDS = new Map<string, CalculatorId>([
   ["unik-i-blok", "defence"],
@@ -126,7 +137,7 @@ const LEGACY_CALCULATOR_IDS = new Map<string, CalculatorId>([
 ]);
 
 export const readCalculatorId = (value: string): CalculatorId | undefined =>
-  isCalculatorId(value) ? value : LEGACY_CALCULATOR_IDS.get(value);
+  findCalculator(value)?.id ?? LEGACY_CALCULATOR_IDS.get(value);
 
 export type CalculatorPrefill = {
   bonus?: CalculableLegendaryBonus;

@@ -4,8 +4,7 @@ import { AttackSpeedCalculator } from "@/components/calculators/attack-speed-cal
 import {
   type CalculatorId,
   type CalculatorPrefill,
-  calculatorTitleKey,
-  isCalculatorId,
+  findCalculator,
   readCalculatorId,
   validateCalculatorPrefill,
 } from "@/components/calculators/calculator-list";
@@ -38,10 +37,12 @@ export const Route = createFileRoute("/calculators/$calculator")({
   component: CalculatorRoute,
   validateSearch: validateCalculatorPrefill,
   params: {
-    parse: ({ calculator }) => {
-      if (isCalculatorId(calculator)) return { calculator };
+    parse: ({ calculator: id }) => {
+      const calculator = findCalculator(id);
 
-      const renamed = readCalculatorId(calculator);
+      if (calculator) return { calculator: calculator.id };
+
+      const renamed = readCalculatorId(id);
 
       if (renamed) {
         throw redirect({
@@ -55,12 +56,20 @@ export const Route = createFileRoute("/calculators/$calculator")({
     },
     stringify: ({ calculator }) => ({ calculator }),
   },
-  head: ({ params }) =>
-    wikiPageHead({
-      path: `/calculators/${params.calculator}`,
-      title: t(calculatorTitleKey(params.calculator)),
-      description: t("meta.calculatorsDescription"),
-    }),
+  head: ({ params }) => {
+    const path = `/calculators/${params.calculator}`;
+    const calculator = findCalculator(params.calculator);
+    const title = t(calculator?.titleKey ?? "calculators.title");
+
+    return wikiPageHead({
+      path,
+      title,
+      description: t(
+        calculator?.descriptionKey ?? "meta.calculatorsDescription",
+      ),
+      breadcrumbs: [{ name: title, path }],
+    });
+  },
 });
 
 function CalculatorRoute() {

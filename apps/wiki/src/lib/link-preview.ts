@@ -53,6 +53,9 @@ const breadcrumbScript = (trail: readonly Breadcrumb[]) => ({
   }),
 });
 
+export const sectionTitle = (...titles: readonly string[]) =>
+  titles.join(" – ");
+
 export const wikiPageHead = ({
   path,
   title,

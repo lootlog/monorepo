@@ -4,10 +4,25 @@ import { t } from "@/i18n/messages";
 import { CALCULATOR_GROUPS } from "@/components/calculators/calculator-list";
 import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
+const revealCurrentCalculator = (scroller: HTMLDivElement | null) => {
+  const current = scroller?.querySelector('[aria-current="page"]');
+
+  if (!scroller || !current) return;
+
+  const offset =
+    current.getBoundingClientRect().left -
+    scroller.getBoundingClientRect().left;
+
+  scroller.scrollLeft += offset - scroller.clientWidth / 4;
+};
+
 export function CalculatorNav() {
   return (
     <nav aria-label={t("calculators.contents")}>
-      <div className="-mx-4 flex gap-6 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:-mx-6 md:px-6 lg:mx-0 lg:flex-col lg:gap-5 lg:overflow-visible lg:px-0">
+      <div
+        ref={revealCurrentCalculator}
+        className="-mx-4 flex gap-6 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:-mx-6 md:px-6 lg:mx-0 lg:flex-col lg:gap-5 lg:overflow-visible lg:px-0"
+      >
         {CALCULATOR_GROUPS.map(({ titleKey, calculators }) => (
           <section key={titleKey} className="flex shrink-0 flex-col gap-1.5">
             <h2 className={cn("px-2", OVERLINE_CLASS)}>{t(titleKey)}</h2>

@@ -1,16 +1,10 @@
 import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 import { FightSidePanel } from "@/components/fight/fight-side-panel";
-import { t } from "@/i18n/messages";
-import { type FightSide, RIVAL_SIDE } from "@/lib/fight/fight-run";
-import { wikiPageHead } from "@/lib/link-preview";
-
-const SIDE_TITLES = {
-  mine: "fightPage.myTab",
-  opponent: "fightPage.opponentTab",
-} as const satisfies Record<FightSide, string>;
-
-const isFightSide = (value: string): value is FightSide =>
-  Object.hasOwn(RIVAL_SIDE, value);
+import {
+  fightSideHead,
+  fightSideTitle,
+  isFightSide,
+} from "@/lib/fight/fight-side-page";
 
 export const Route = createFileRoute("/simulator/_fight/$side")({
   component: FightSideRoute,
@@ -22,14 +16,7 @@ export const Route = createFileRoute("/simulator/_fight/$side")({
     },
     stringify: ({ side }) => ({ side }),
   },
-  head: ({ params }) =>
-    wikiPageHead({
-      path: `/simulator/${params.side}`,
-      title: t(SIDE_TITLES[params.side]),
-      documentTitle: `${t(SIDE_TITLES[params.side])} – ${t("fightPage.title")}`,
-      description: t("fightPage.description"),
-      noindex: true,
-    }),
+  head: ({ params }) => fightSideHead(params.side),
 });
 
 function FightSideRoute() {
@@ -37,7 +24,7 @@ function FightSideRoute() {
 
   return (
     <>
-      <h1 className="sr-only">{t(SIDE_TITLES[side])}</h1>
+      <h1 className="sr-only">{fightSideTitle(side)}</h1>
       <FightSidePanel side={side}>
         <Outlet />
       </FightSidePanel>
