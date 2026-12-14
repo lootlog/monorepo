@@ -3,12 +3,15 @@ import { classifyItemCategory } from "@lootlog/domain/item-type";
 import { npcIconDirectory } from "@lootlog/domain/npc-type";
 import { foldText } from "@lootlog/domain/text-fold";
 import { catalogItemTable, catalogNpcTable } from "#src/database/schema";
+import { classifyItem } from "#src/items/item-classification";
 
 export const ITEMS_INDEX = "catalog_items";
 
 export const NPCS_INDEX = "catalog_npcs";
 
 type CatalogEntry = {
+  readonly id?: unknown;
+  readonly gameVersion?: unknown;
   readonly name?: unknown;
   readonly icon?: unknown;
   readonly monsterKey?: unknown;
@@ -71,6 +74,11 @@ const toItemIndexDocuments = (entries: ReadonlyArray<CatalogEntry>) =>
           : String(entry.type),
       stat: String(entry.stat ?? ""),
     }),
+    ...classifyItem({
+      id: Number(entry.id),
+      gameVersion: String(entry.gameVersion ?? ""),
+      stat: String(entry.stat ?? ""),
+    }),
   }));
 
 export const catalogIndexes: Record<
@@ -111,6 +119,8 @@ export const catalogIndexes: Record<
         "statsKeys",
         "legendaryBonus",
         "eventSlugs",
+        "event",
+        "retired",
         "droppedByKeys",
         "droppedByMonsterKeys",
         "droppedByTypes",

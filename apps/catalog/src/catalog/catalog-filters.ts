@@ -31,6 +31,12 @@ export const inFilter = (
   values: ReadonlyArray<string | number> | undefined,
 ) => (values?.length ? buildMeilisearchInFilter(field, values) : undefined);
 
+const flagFilter = (field: string, items: "only" | "exclude" | undefined) => {
+  if (items === undefined) return undefined;
+
+  return items === "only" ? `${field} = true` : `${field} != true`;
+};
+
 export const itemFilters = (
   query: CatalogControllerGetItemsQuery,
   monsterKey: string | undefined,
@@ -53,6 +59,8 @@ export const itemFilters = (
     ),
     inFilter("legendaryBonus", query.legendaryBonuses),
     inFilter("droppedByTypes", query.dropSourceTypes),
+    flagFilter("event", query.eventItems),
+    flagFilter("retired", query.retiredItems),
     query.event === undefined
       ? undefined
       : `eventSlugs = ${JSON.stringify(query.event)}`,

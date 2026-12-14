@@ -62,6 +62,8 @@ type CatalogItemDocument = {
   dropRates?: ItemDropRate[];
   revisions?: CatalogItemsResponseDto_Output["hits"][number]["revisions"];
   observedLevels?: number[];
+  event?: boolean;
+  retired?: boolean;
 };
 
 type CatalogNpcDocument = {
@@ -231,6 +233,8 @@ export const makeCatalogModule = (
         "dropRates",
         "revisions",
         "observedLevels",
+        "event",
+        "retired",
       ],
     };
 
@@ -316,9 +320,13 @@ export const makeCatalogModule = (
           dropRates,
           revisions,
           observedLevels,
+          event,
+          retired,
           ...item
         }) => ({
           ...item,
+          event: event ?? false,
+          retired: retired ?? false,
           revisions: revisions ?? [],
           elasticLevel: isElasticLevel({ observedLevels }),
           droppedBy: collapseByNameAndType(droppedBy ?? []).map(

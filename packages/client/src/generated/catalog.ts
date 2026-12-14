@@ -1069,6 +1069,10 @@ export interface CatalogItemDtoOutput {
   revisions: CatalogItemRevisionDtoOutput[];
   /** Whether the item takes the level of the character who loots it, so `lvl` and `stat` describe one of its levels. */
   elasticLevel: boolean;
+  /** Whether the item comes from an event; older event items carry no event label in `stat`. */
+  event: boolean;
+  /** Whether the game no longer gives the item out. */
+  retired: boolean;
 }
 
 export interface CatalogItemsResponseDtoOutput {
@@ -1094,6 +1098,10 @@ export type CatalogControllerGetItemsParams = {
   maxLevel?: number;
   statKeys?: string[];
   excludedStatKeys?: string[];
+  /** `only` keeps event items and `exclude` leaves them out, whether or not the game labels them with their event. */
+  eventItems?: CatalogControllerGetItemsEventItems;
+  /** `only` keeps the items the game no longer gives out and `exclude` leaves them out. */
+  retiredItems?: CatalogControllerGetItemsRetiredItems;
   legendaryBonuses?: string[];
   dropSourceTypes?: string[];
   /** Items of the event with this slug: its name and year, such as `wakacje-2026`. */
@@ -1126,6 +1134,22 @@ export const CatalogControllerGetItemsCategoriesItem = {
   equipment: 'equipment',
   crafting: 'crafting',
   other: 'other',
+} as const;
+
+export type CatalogControllerGetItemsEventItems = typeof CatalogControllerGetItemsEventItems[keyof typeof CatalogControllerGetItemsEventItems];
+
+
+export const CatalogControllerGetItemsEventItems = {
+  only: 'only',
+  exclude: 'exclude',
+} as const;
+
+export type CatalogControllerGetItemsRetiredItems = typeof CatalogControllerGetItemsRetiredItems[keyof typeof CatalogControllerGetItemsRetiredItems];
+
+
+export const CatalogControllerGetItemsRetiredItems = {
+  only: 'only',
+  exclude: 'exclude',
 } as const;
 
 export type CatalogControllerGetItemsSort = typeof CatalogControllerGetItemsSort[keyof typeof CatalogControllerGetItemsSort];

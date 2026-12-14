@@ -3,6 +3,16 @@ title: Contract changelog
 description: Every change to the HTTP, realtime and game client contracts, by the date it reached production.
 ---
 
+## 2026-12-14 — Event and retired catalog items
+
+Catalog items add two booleans. `event` marks every event item, including
+the older ones the game does not label with `etiquette`; `retired` marks the
+items the game no longer gives out. `GET /public/catalog/items` adds
+`eventItems` and `retiredItems`, each `only` or `exclude`. The
+`etiquette` stat key still matches only the items the game labels, so use
+`eventItems` to keep or leave out event items. The classification covers the
+Polish game.
+
 ## 2026-12-10 — Who plays each online character
 
 `PublicOnlinePlayer` in `window.lootlogGameClientApi` adds an optional

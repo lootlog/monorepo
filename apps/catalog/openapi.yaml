@@ -139,6 +139,24 @@ paths:
           required: false
           style: form
           explode: true
+        - name: eventItems
+          in: query
+          schema:
+            type: string
+            enum:
+              - only
+              - exclude
+            description: "`only` keeps event items and `exclude` leaves them out, whether or not the game labels them with their event."
+          required: false
+        - name: retiredItems
+          in: query
+          schema:
+            type: string
+            enum:
+              - only
+              - exclude
+            description: "`only` keeps the items the game no longer gives out and `exclude` leaves them out."
+          required: false
         - name: legendaryBonuses
           in: query
           schema:
@@ -2018,6 +2036,12 @@ components:
         elasticLevel:
           type: boolean
           description: Whether the item takes the level of the character who loots it, so `lvl` and `stat` describe one of its levels.
+        event:
+          type: boolean
+          description: Whether the item comes from an event; older event items carry no event label in `stat`.
+        retired:
+          type: boolean
+          description: Whether the game no longer gives the item out.
       required:
         - id
         - name
@@ -2029,6 +2053,8 @@ components:
         - droppedBy
         - revisions
         - elasticLevel
+        - event
+        - retired
       description: A Margonem item in the public catalog
     CatalogItemRevisionDto_Output:
       type: object
