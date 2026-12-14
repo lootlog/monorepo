@@ -208,6 +208,7 @@ const messages = {
       "Postacie zapisane na koncie Lootlog. Wczytana postać zastępuje tę, którą teraz edytujesz.",
     pageDescription:
       "Postacie zapisane na Twoim koncie Lootlog. Wczytaj którąś do zestawu albo ustaw ją jako przeciwnika w symulatorze walki.",
+    signInTitle: "Postacie zapisujesz na koncie",
     signInRequired:
       "Zaloguj się, żeby zapisywać postacie na koncie i wczytywać je na innych urządzeniach.",
     saveLabel: "Zapisz obecną postać pod nickiem",
