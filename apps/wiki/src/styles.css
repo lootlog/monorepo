@@ -9,6 +9,7 @@
 @theme {
   --animate-sprite-float: sprite-float 4.5s ease-in-out infinite;
   --animate-sprite-shadow: sprite-shadow 4.5s ease-in-out infinite;
+  --animate-bar-grow: bar-grow 900ms var(--ease-emphasized) 150ms backwards;
 
   @keyframes sprite-float {
     50% {
@@ -20,6 +21,12 @@
     50% {
       scale: 0.82;
       opacity: 0.55;
+    }
+  }
+
+  @keyframes bar-grow {
+    from {
+      scale: 0 1;
     }
   }
 }

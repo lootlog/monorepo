@@ -19,13 +19,7 @@ export function BuildAlternatives({
   itemsById,
 }: BuildAlternativesProps) {
   return (
-    <section className="flex flex-col gap-2">
-      <h3 className="text-xs font-medium text-muted-foreground">
-        {t("buildFinder.alternatives.title")}
-      </h3>
-      <p className="text-xs text-pretty text-muted-foreground">
-        {t("buildFinder.alternatives.hint")}
-      </p>
+    <div className="flex flex-col gap-2">
       {alternatives.map(({ availability, set, winRate }) => (
         <div
           key={availability}
@@ -53,6 +47,6 @@ export function BuildAlternatives({
           </ul>
         </div>
       ))}
-    </section>
+    </div>
   );
 }

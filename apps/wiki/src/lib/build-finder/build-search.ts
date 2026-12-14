@@ -60,7 +60,7 @@ import {
   withoutDeadSkills,
 } from "./build-skill-moves";
 
-type BuildSearchPhase =
+export type BuildSearchPhase =
   | "equipment"
   | "skills"
   | "mastery"
@@ -148,7 +148,7 @@ type BuildSearchFacts = {
   readonly simulations: number;
 };
 
-export type BuildSearchProgress = {
+type BuildSearchProgress = {
   readonly phase: BuildSearchPhase;
   readonly share: number;
   readonly variants: number;
@@ -203,6 +203,19 @@ const withFallback = (
   },
 });
 
+export const buildSearchStages = (
+  options: Pick<BuildSearchOptions, "equipment" | "skills" | "mastery">,
+): BuildSearchPhase[] => [
+  ...Array.from({ length: SEARCH_ROUNDS + EXTRA_ROUNDS }, () => [
+    ...(options.equipment ? (["equipment"] as const) : []),
+    ...(options.skills ? (["skills"] as const) : []),
+  ]).flat(),
+  ...(options.mastery ? (["mastery"] as const) : []),
+  "review",
+  "confirm",
+  ...(options.equipment ? (["availability"] as const) : []),
+];
+
 export const findBuild = async (
   input: BuildSearchInput,
   options: BuildSearchOptions & {
@@ -252,16 +265,7 @@ export const findBuild = async (
 
   const { fightersOf } = sparring;
 
-  const stages = [
-    ...Array.from({ length: SEARCH_ROUNDS + EXTRA_ROUNDS }, () => [
-      ...(options.equipment ? (["equipment"] as const) : []),
-      ...(options.skills ? (["skills"] as const) : []),
-    ]).flat(),
-    ...(options.mastery ? (["mastery"] as const) : []),
-    "review" as const,
-    "confirm" as const,
-    ...(options.equipment ? (["availability"] as const) : []),
-  ];
+  const stages = buildSearchStages(options);
 
   const facts = {
     unwearableItems: 0,

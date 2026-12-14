@@ -23,6 +23,7 @@ import { Route as NpcsRouteImport } from './routes/npcs'
 import { Route as SetRouteImport } from './routes/set'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SocketsRouteImport } from './routes/sockets'
+import { Route as BuildFinderResultsRouteImport } from './routes/build-finder_.results'
 import { Route as EventsEventSlugRouteImport } from './routes/events_.$eventSlug'
 import { Route as ItemCreatorItemsRouteImport } from './routes/item-creator_.items'
 import { Route as ItemsItemSlugRouteImport } from './routes/items_.$itemSlug'
@@ -100,6 +101,11 @@ const SocketsRoute = SocketsRouteImport.update({
   path: '/sockets',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BuildFinderResultsRoute = BuildFinderResultsRouteImport.update({
+  id: '/build-finder_/results',
+  path: '/build-finder/results',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EventsEventSlugRoute = EventsEventSlugRouteImport.update({
   id: '/events_/$eventSlug',
   path: '/events/$eventSlug',
@@ -146,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/set': typeof SetRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sockets': typeof SocketsRoute
+  '/build-finder/results': typeof BuildFinderResultsRoute
   '/events/$eventSlug': typeof EventsEventSlugRoute
   '/item-creator/items': typeof ItemCreatorItemsRoute
   '/items/$itemSlug': typeof ItemsItemSlugRoute
@@ -168,6 +175,7 @@ export interface FileRoutesByTo {
   '/set': typeof SetRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sockets': typeof SocketsRoute
+  '/build-finder/results': typeof BuildFinderResultsRoute
   '/events/$eventSlug': typeof EventsEventSlugRoute
   '/item-creator/items': typeof ItemCreatorItemsRoute
   '/items/$itemSlug': typeof ItemsItemSlugRoute
@@ -191,6 +199,7 @@ export interface FileRoutesById {
   '/set': typeof SetRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sockets': typeof SocketsRoute
+  '/build-finder_/results': typeof BuildFinderResultsRoute
   '/events_/$eventSlug': typeof EventsEventSlugRoute
   '/item-creator_/items': typeof ItemCreatorItemsRoute
   '/items_/$itemSlug': typeof ItemsItemSlugRoute
@@ -215,6 +224,7 @@ export interface FileRouteTypes {
     | '/set'
     | '/sitemap.xml'
     | '/sockets'
+    | '/build-finder/results'
     | '/events/$eventSlug'
     | '/item-creator/items'
     | '/items/$itemSlug'
@@ -237,6 +247,7 @@ export interface FileRouteTypes {
     | '/set'
     | '/sitemap.xml'
     | '/sockets'
+    | '/build-finder/results'
     | '/events/$eventSlug'
     | '/item-creator/items'
     | '/items/$itemSlug'
@@ -259,6 +270,7 @@ export interface FileRouteTypes {
     | '/set'
     | '/sitemap.xml'
     | '/sockets'
+    | '/build-finder_/results'
     | '/events_/$eventSlug'
     | '/item-creator_/items'
     | '/items_/$itemSlug'
@@ -282,6 +294,7 @@ export interface RootRouteChildren {
   SetRoute: typeof SetRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SocketsRoute: typeof SocketsRoute
+  BuildFinderResultsRoute: typeof BuildFinderResultsRoute
   EventsEventSlugRoute: typeof EventsEventSlugRoute
   ItemCreatorItemsRoute: typeof ItemCreatorItemsRoute
   ItemsItemSlugRoute: typeof ItemsItemSlugRoute
@@ -390,6 +403,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SocketsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/build-finder_/results': {
+      id: '/build-finder_/results'
+      path: '/build-finder/results'
+      fullPath: '/build-finder/results'
+      preLoaderRoute: typeof BuildFinderResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/events_/$eventSlug': {
       id: '/events_/$eventSlug'
       path: '/events/$eventSlug'
@@ -450,6 +470,7 @@ const rootRouteChildren: RootRouteChildren = {
   SetRoute: SetRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SocketsRoute: SocketsRoute,
+  BuildFinderResultsRoute: BuildFinderResultsRoute,
   EventsEventSlugRoute: EventsEventSlugRoute,
   ItemCreatorItemsRoute: ItemCreatorItemsRoute,
   ItemsItemSlugRoute: ItemsItemSlugRoute,

@@ -28,7 +28,8 @@ import {
   type BuildProposal,
   type BuildSearchInput,
   type BuildSearchOptions,
-  type BuildSearchProgress,
+  type BuildSearchPhase,
+  buildSearchStages,
   DEFAULT_BUILD_RUNS,
   findBuild,
 } from "./build-search";
@@ -65,15 +66,27 @@ export const DEFAULT_BUILD_SETTINGS: BuildSettings = {
   starter: DEFAULT_FIGHT_STARTER,
 };
 
-type BuildStageProgress =
-  | BuildSearchProgress
-  | (Omit<BuildSearchProgress, "phase"> & {
-      readonly phase: "pool" | "substitutes";
-    });
+export type BuildRunPhase = "pool" | BuildSearchPhase | "substitutes";
 
-export type BuildRunProgress = BuildStageProgress & {
+export type BuildRunProgress = {
+  readonly phase: BuildRunPhase;
+  readonly phases: readonly BuildRunPhase[];
+  readonly share: number;
+  readonly variants: number;
+  readonly simulations: number;
   readonly isLearning: boolean;
 };
+
+const buildRunPhases = (
+  settings: Pick<BuildSettings, "equipment" | "skills" | "mastery">,
+  hasRoster: boolean,
+): BuildRunPhase[] => [
+  ...new Set<BuildRunPhase>([
+    "pool",
+    ...buildSearchStages(settings),
+    ...(hasRoster ? (["substitutes"] as const) : []),
+  ]),
+];
 
 export type BuildRun = {
   readonly from: EquipmentSet;
@@ -101,8 +114,13 @@ export const runBuildSearch = async (
     readonly onProgress: (progress: BuildRunProgress) => void;
   },
 ): Promise<BuildRun | "aborted" | "failed"> => {
+  const searchStages = buildSearchStages(settings).length;
+  const hasRoster = input.roster.length > 0;
+  const stages = 1 + searchStages + (hasRoster ? 1 : 0);
+
   let shown: BuildRunProgress = {
     phase: "pool",
+    phases: buildRunPhases(settings, hasRoster),
     share: 0,
     variants: 0,
     simulations: 0,
@@ -176,7 +194,11 @@ export const runBuildSearch = async (
           )
         : scorer),
       onProgress: (progress) =>
-        show({ ...progress, isLearning: shown.isLearning }),
+        show({
+          ...shown,
+          ...progress,
+          share: (1 + progress.share * searchStages) / stages,
+        }),
     });
 
     if (!proposal) return null;
@@ -219,7 +241,12 @@ export const runBuildSearch = async (
 
           return tailored?.improves ? tailored.set : null;
         },
-        onStep: (share) => show({ ...shown, phase: "substitutes", share }),
+        onStep: (share) =>
+          show({
+            ...shown,
+            phase: "substitutes",
+            share: (stages - 1 + share) / stages,
+          }),
       },
     );
 

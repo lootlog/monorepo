@@ -3,6 +3,7 @@ import type {
   BuildRival,
   BuildRun,
   BuildRunProgress,
+  BuildSettings,
 } from "@/lib/build-finder/build-run";
 import type { FightSide } from "@/lib/fight/fight-run";
 
@@ -33,7 +34,9 @@ export type BuildSearchTask = (context: {
 
 type BuildSearchContextValue = {
   entries: readonly BuildSearchEntry[];
-  start: (job: BuildSearchJob, task: BuildSearchTask) => void;
+  settings: BuildSettings | null;
+  changeSettings: (settings: BuildSettings) => void;
+  start: (job: BuildSearchJob, task: BuildSearchTask) => number | null;
   cancel: () => void;
   markApplied: (id: number, isApplied: boolean) => void;
   dismiss: (id: number) => void;

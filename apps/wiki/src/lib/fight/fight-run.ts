@@ -57,11 +57,17 @@ export type Fighters = {
   opponentBoost?: number;
 };
 
-const FACING_STARTERS = {
-  random: "random",
+export const RIVAL_SIDE = {
   mine: "opponent",
   opponent: "mine",
-} as const;
+} as const satisfies Record<FightSide, FightSide>;
+
+const FACING_STARTERS = { random: "random", ...RIVAL_SIDE } as const;
+
+export const starterFacing = (
+  side: FightSide,
+  starter: FightStarter,
+): FightStarter => (side === "mine" ? starter : FACING_STARTERS[starter]);
 
 export const fightersFacing = (fighters: Fighters, side: FightSide): Fighters =>
   side === "mine"

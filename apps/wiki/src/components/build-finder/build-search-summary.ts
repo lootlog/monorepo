@@ -28,7 +28,7 @@ export const buildSearchSummary = (
   ].join("");
 
   return [
-    `${t(`buildFinder.summary.who.${side}`)} ${t(`buildFinder.summary.against.${against}`)}.`,
+    `${t(`buildFinder.summary.who.${side}`)} ${t(`buildFinder.summary.against.${against === "references" ? against : side}`)}.`,
     t("buildFinder.summary.scope", {
       scope:
         scope.length > 0 ? scope.join(", ") : t("buildFinder.summary.nothing"),
