@@ -35,6 +35,7 @@ import {
   type FightListView,
 } from "@/lib/fight/fight-list";
 import {
+  DEFAULT_FIGHT_STARTER,
   DEFAULT_SIMULATION_RUNS,
   runFight,
   sampleFight,
@@ -106,6 +107,7 @@ function FightRoute() {
   const [tab, setTab] = useFightTab();
   const [runs, setRuns] = useState(DEFAULT_SIMULATION_RUNS);
   const [levelAdvantage, setLevelAdvantage] = useState(true);
+  const [starter, setStarter] = useState(DEFAULT_FIGHT_STARTER);
   const [progress, setProgress] = useState<number | null>(null);
   const [isLearning, setIsLearning] = useState(false);
   const [simulated, setSimulated] = useState<SimulatedFight | null>(null);
@@ -118,7 +120,9 @@ function FightRoute() {
     [OPPONENT_SET_PARAM]: encodeEquipmentSet(opponentSet),
   };
 
-  const sets = [...Object.values(encodedSets), levelAdvantage].join("|");
+  const sets = [...Object.values(encodedSets), levelAdvantage, starter].join(
+    "|",
+  );
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- stops the running simulation loop when the page unmounts
   useEffect(() => () => running.current?.abort(), []);
@@ -135,6 +139,7 @@ function FightRoute() {
             opponent: t("fightPage.opponentName"),
           },
           levelAdvantage,
+          starter,
         }
       : null;
 
@@ -242,6 +247,8 @@ function FightRoute() {
         onRunsChange={setRuns}
         levelAdvantage={levelAdvantage}
         onLevelAdvantageChange={setLevelAdvantage}
+        starter={starter}
+        onStarterChange={setStarter}
         progress={progress}
         isLearning={isLearning}
         canSimulate={fighters !== null}

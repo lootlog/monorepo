@@ -7,6 +7,7 @@ import { ITEM_RARITY_STYLES } from "@lootlog/ui/lib/item-rarity-colors";
 import { cn } from "cn";
 import { ItemDamageTypes } from "@/components/catalog/item-damage-types";
 import { ItemEvent } from "@/components/catalog/item-event";
+import { ItemRetired } from "@/components/catalog/item-retired";
 import { ItemLegendaryBonus } from "@/components/catalog/item-legendary-bonus";
 import { HighlightedText } from "@/components/highlighted-text";
 import { useItemForCharacter } from "@/hooks/use-item-for-character";
@@ -57,7 +58,8 @@ export function ItemPickerRow({
           </span>
           {typeLabel ? <span className="truncate">{typeLabel}</span> : null}
           <ItemDamageTypes stat={looted.stat} />
-          <ItemEvent stat={looted.stat} />
+          <ItemEvent stat={looted.stat} isEvent={item.event} />
+          <ItemRetired isRetired={item.retired} />
           <ItemLegendaryBonus stat={looted.stat} />
         </span>
       </span>

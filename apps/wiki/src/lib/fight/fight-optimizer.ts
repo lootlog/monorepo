@@ -16,6 +16,7 @@ import { type Fighters, isClearlyAhead } from "./fight-run";
 import type { FightScorer, FightSettler } from "./fight-scorer";
 import type { TacticRuleStep, TacticStep } from "./fight-skills";
 import type { FighterProfile } from "./fighter-profile";
+import { withoutDeadRules } from "./tactic-rule-pruning";
 import { tacticTemplatesFor } from "./tactic-templates";
 
 export type MasteryProposal = {
@@ -189,6 +190,9 @@ const renumbered = (rules: readonly RuleDraft[]) =>
 const ruleKey = ({ step, groups }: RuleDraft) =>
   JSON.stringify([actionOf(step), groups]);
 
+const reachableRules = (rules: readonly RuleDraft[]) =>
+  renumbered(withoutDeadRules(rules, ({ step }) => step));
+
 const addedRule = (
   rules: readonly TacticRuleStep[],
   pool: readonly TacticStep[],
@@ -303,7 +307,7 @@ const mutate = (candidate: Candidate, moves: Moves): Candidate => {
       : null;
 
   const next = rules
-    ? { ...candidate, rules }
+    ? { ...candidate, rules: reachableRules(rules) }
     : { ...candidate, queue: mutateQueue(candidate.queue, pool, random) };
 
   return random() < DOUBLE_MOVE_SHARE ? mutate(next, moves) : next;
@@ -374,12 +378,9 @@ export const optimizeMastery = async (
 
   const templated: Candidate = {
     ...start,
-    rules: renumbered(
-      uniqBy([...start.rules, ...moves.templates], ruleKey).slice(
-        0,
-        TACTIC_RULE_LIMIT,
-      ),
-    ),
+    rules: reachableRules(
+      uniqBy([...start.rules, ...moves.templates], ruleKey),
+    ).slice(0, TACTIC_RULE_LIMIT),
   };
 
   const seen = new Set<string>();

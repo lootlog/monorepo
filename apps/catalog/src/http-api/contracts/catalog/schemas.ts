@@ -43,6 +43,8 @@ const CATALOG_STAT_KEYS = [
 
 const CatalogStatKey = Schema.Literals(CATALOG_STAT_KEYS);
 
+const CatalogItemsOfKind = Schema.Literals(["only", "exclude"]);
+
 const CATALOG_LEGENDARY_BONUSES = [
   "anguish",
   "cleanse",
@@ -148,6 +150,13 @@ const CatalogItemDto_Output = Schema.Struct({
     description:
       "Whether the item takes the level of the character who loots it, so `lvl` and `stat` describe one of its levels.",
   }),
+  event: Schema.Boolean.annotate({
+    description:
+      "Whether the item comes from an event; older event items carry no event label in `stat`.",
+  }),
+  retired: Schema.Boolean.annotate({
+    description: "Whether the game no longer gives the item out.",
+  }),
 }).annotate({
   description: "A Margonem item in the public catalog",
   identifier: "CatalogItemDto_Output",
@@ -212,7 +221,19 @@ export const CatalogControllerGetItemsQuery = Schema.Struct({
   excludedStatKeys: Schema.optionalKey(
     Schema.Array(CatalogStatKey).annotate({
       description:
-        "Items that have none of these stats; `etiquette` leaves out event items.",
+        "Items that have none of these stats. `etiquette` leaves out only the event items the game labels; `eventItems` leaves out every one.",
+    }),
+  ),
+  eventItems: Schema.optionalKey(
+    CatalogItemsOfKind.annotate({
+      description:
+        "`only` keeps event items and `exclude` leaves them out, whether or not the game labels them with their event.",
+    }),
+  ),
+  retiredItems: Schema.optionalKey(
+    CatalogItemsOfKind.annotate({
+      description:
+        "`only` keeps the items the game no longer gives out and `exclude` leaves them out.",
     }),
   ),
   legendaryBonuses: Schema.optionalKey(

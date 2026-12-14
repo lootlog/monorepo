@@ -22,6 +22,12 @@ const usableBy = (stat: string, professions: readonly string[] | undefined) => {
   return usable.some((profession) => professions.includes(profession));
 };
 
+const asksForGameOrigin = (params: ItemSearchParams) =>
+  params.eventItems === "only" ||
+  params.retiredItems === "only" ||
+  Boolean(params.dropSourceTypes?.length) ||
+  params.availableSince !== undefined;
+
 const matchesCreatorItem = (
   item: CatalogItemDtoOutput,
   params: ItemSearchParams,
@@ -38,8 +44,7 @@ const matchesCreatorItem = (
   item.lvl <= (params.maxLevel ?? Number.POSITIVE_INFINITY) &&
   (params.statKeys ?? []).every((key) => hasItemStat(item.stat, key)) &&
   !(params.excludedStatKeys ?? []).some((key) => hasItemStat(item.stat, key)) &&
-  !params.dropSourceTypes?.length &&
-  params.availableSince === undefined &&
+  !asksForGameOrigin(params) &&
   matchesAllWords(item.name, params.search ?? "");
 
 const byName = (a: CatalogItemDtoOutput, b: CatalogItemDtoOutput) =>

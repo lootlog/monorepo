@@ -27,7 +27,10 @@ export function ItemFactLinks({
   level,
   upgrade,
 }: {
-  item: Pick<CatalogItemDtoOutput, "stat" | "type" | "rarity" | "droppedBy">;
+  item: Pick<
+    CatalogItemDtoOutput,
+    "stat" | "type" | "rarity" | "droppedBy" | "event" | "retired"
+  >;
   level: number;
   upgrade: UpgradeLevel | undefined;
 }) {
@@ -37,6 +40,8 @@ export function ItemFactLinks({
   const sourceTypes = BOSS_OPTIONS.filter((type) =>
     item.droppedBy.some((npc) => npc.type === type),
   );
+
+  const events = itemEvents(item.stat);
 
   const groups: FactGroup[] = [
     {
@@ -84,7 +89,7 @@ export function ItemFactLinks({
     {
       id: "events",
       label: t("item.events"),
-      links: itemEvents(item.stat).map((event) => ({
+      links: events.map((event) => ({
         id: event,
         label: event,
         link: linkOptions({
@@ -92,6 +97,36 @@ export function ItemFactLinks({
           params: { eventSlug: itemEventSlug(event) },
         }),
       })),
+    },
+    {
+      id: "availability",
+      label: t("item.factAvailability"),
+      links: [
+        ...(item.event && events.length === 0
+          ? [
+              {
+                id: "event",
+                label: t("item.factEvent"),
+                link: linkOptions({
+                  to: "/items",
+                  search: { ...EMPTY_ITEMS_SEARCH, ...kind, events: "only" },
+                }),
+              },
+            ]
+          : []),
+        ...(item.retired
+          ? [
+              {
+                id: "retired",
+                label: t("item.factRetired"),
+                link: linkOptions({
+                  to: "/items",
+                  search: { ...EMPTY_ITEMS_SEARCH, ...kind, retired: "only" },
+                }),
+              },
+            ]
+          : []),
+      ],
     },
     {
       id: "calculators",

@@ -6,8 +6,13 @@ import { Progress } from "@lootlog/ui/components/progress";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardContent } from "@lootlog/ui/components/section-card-content";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@lootlog/ui/components/toggle-group";
 import { UpgradeSelect } from "@/components/common/upgrade-select";
 import { FightRunsSelect } from "@/components/fight/fight-runs-select";
+import { FightStarterSelect } from "@/components/fight/fight-starter-select";
 import { t } from "@/i18n/messages";
 import { BUILD_SLOTS } from "@/lib/build-finder/build-pool";
 import type {
@@ -15,12 +20,24 @@ import type {
   BuildSettings,
 } from "@/lib/build-finder/build-run";
 import { BUILD_RUN_OPTIONS } from "@/lib/build-finder/build-search";
+import type { FightSide } from "@/lib/fight/fight-run";
 import { RARITY_OPTIONS } from "@/lib/item-options";
 import { BOSS_OPTIONS } from "@/lib/items-search";
 import { BuildOptionGroup } from "./build-option-group";
 import { BuildOptionToggles } from "./build-option-toggles";
 
+const BUILD_SIDES = ["mine", "opponent"] as const satisfies FightSide[];
+
+const BUILD_RIVALS = ["opponent", "references"] as const;
+
+export type BuildRival = (typeof BUILD_RIVALS)[number];
+
 type BuildFinderOptionsProps = {
+  side: FightSide;
+  onSideChange: (side: FightSide) => void;
+  rival: BuildRival;
+  onRivalChange: (rival: BuildRival) => void;
+  referenceLevel: number | undefined;
   settings: BuildSettings;
   onChange: (settings: BuildSettings) => void;
   progress: BuildRunProgress | null;
@@ -32,6 +49,11 @@ type BuildFinderOptionsProps = {
 const TITLE_ID = "build-finder-options";
 
 export function BuildFinderOptions({
+  side,
+  onSideChange,
+  rival,
+  onRivalChange,
+  referenceLevel,
   settings,
   onChange,
   progress,
@@ -50,9 +72,65 @@ export function BuildFinderOptions({
       <SectionCardHeader
         id={TITLE_ID}
         title={t("buildFinder.optionsTitle")}
-        description={t("buildFinder.optionsDescription")}
+        description={t(`buildFinder.optionsDescription.${side}`)}
       />
       <SectionCardContent className="grid gap-x-8 gap-y-5 @2xl:grid-cols-2">
+        <BuildOptionGroup title={t("buildFinder.side.title")}>
+          <ToggleGroup
+            aria-label={t("buildFinder.side.title")}
+            variant="outline"
+            size="sm"
+            spacing={1.5}
+            className="flex-wrap"
+            disabled={isRunning}
+            value={[side]}
+            onValueChange={([pressed]) => {
+              const next = BUILD_SIDES.find((value) => value === pressed);
+
+              if (next) onSideChange(next);
+            }}
+          >
+            {BUILD_SIDES.map((value) => (
+              <ToggleGroupItem key={value} value={value}>
+                {t(`buildFinder.side.${value}`)}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          <p className="text-xs text-pretty text-muted-foreground">
+            {t(`buildFinder.side.hint.${side}`)}
+          </p>
+        </BuildOptionGroup>
+        <BuildOptionGroup title={t("buildFinder.rival.title")}>
+          <ToggleGroup
+            aria-label={t("buildFinder.rival.title")}
+            variant="outline"
+            size="sm"
+            spacing={1.5}
+            className="flex-wrap"
+            disabled={isRunning}
+            value={[rival]}
+            onValueChange={([pressed]) => {
+              const next = BUILD_RIVALS.find((value) => value === pressed);
+
+              if (next) onRivalChange(next);
+            }}
+          >
+            {BUILD_RIVALS.map((value) => (
+              <ToggleGroupItem key={value} value={value}>
+                {t(`buildFinder.rival.${value}`)}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          <p className="text-xs text-pretty text-muted-foreground">
+            {rival === "opponent"
+              ? t("buildFinder.rival.hint.opponent")
+              : referenceLevel === undefined
+                ? t("buildFinder.rival.hint.none")
+                : t("buildFinder.rival.hint.references", {
+                    level: referenceLevel,
+                  })}
+          </p>
+        </BuildOptionGroup>
         <BuildOptionGroup title={t("buildFinder.scope")}>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             <LabeledSwitch
@@ -84,6 +162,11 @@ export function BuildFinderOptions({
               disabled={isRunning}
               label={t("buildFinder.runsLabel")}
             />
+            <FightStarterSelect
+              value={settings.starter}
+              onChange={(starter) => onChange({ ...settings, starter })}
+              disabled={isRunning}
+            />
             <LabeledSwitch
               label={t("fightPage.levelAdvantage")}
               checked={settings.levelAdvantage}
@@ -108,6 +191,14 @@ export function BuildFinderOptions({
             checked={settings.withoutEvents}
             onChange={(withoutEvents) =>
               onChange({ ...settings, withoutEvents })
+            }
+            disabled={areItemsOff}
+          />
+          <LabeledSwitch
+            label={t("buildFinder.withoutRetired")}
+            checked={settings.withoutRetired}
+            onChange={(withoutRetired) =>
+              onChange({ ...settings, withoutRetired })
             }
             disabled={areItemsOff}
           />

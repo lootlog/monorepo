@@ -96,6 +96,15 @@ const activeFilters = (search: ItemsSearch): ActiveFilter[] => [
         },
       ]
     : []),
+  ...(search.retired
+    ? [
+        {
+          key: "retired",
+          label: t(`filters.retiredOptions.${search.retired}`),
+          clear: { retired: "" },
+        },
+      ]
+    : []),
   ...(search.source
     ? [
         {

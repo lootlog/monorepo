@@ -1,16 +1,10 @@
 import { ArrowRight } from "lucide-react";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
-import type { ItemUpgrade } from "@lootlog/domain/item-upgrade";
 import { ItemNameLink } from "@/components/catalog/item-name-link";
 import { EquipmentSlotIcon } from "@/components/equipment/equipment-slot-icon";
 import { t } from "@/i18n/messages";
+import type { BuildItemSide } from "@/lib/build-finder/build-item-side";
 import type { BuildSlotId } from "@/lib/build-finder/build-pool";
 import { upgradeBonusName } from "@/lib/upgrade-bonus-text";
-
-export type BuildItemSide = {
-  item: CatalogItemDtoOutput | undefined;
-  upgrade: ItemUpgrade | undefined;
-};
 
 type BuildItemChangeProps = {
   slotId: BuildSlotId;

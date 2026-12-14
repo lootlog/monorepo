@@ -2,12 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Swords } from "lucide-react";
 import { encodeBattleMastery } from "@lootlog/domain/battle-mastery";
 import { encodeBattleTactics } from "@lootlog/domain/battle-tactics";
-import { itemForCharacter } from "@lootlog/domain/elastic-level";
-import {
-  isSameUpgrade,
-  NO_UPGRADE,
-  reforgeItem,
-} from "@lootlog/domain/item-upgrade";
+import { isSameUpgrade, NO_UPGRADE } from "@lootlog/domain/item-upgrade";
 import { Button } from "@lootlog/ui/components/button";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardContent } from "@lootlog/ui/components/section-card-content";
@@ -17,18 +12,25 @@ import { masteryActionName } from "@/components/skills/basic-mastery-actions";
 import { MasteryQueueList } from "@/components/skills/mastery-queue-list";
 import { TacticRuleList } from "@/components/tactics/tactic-rule-list";
 import { t } from "@/i18n/messages";
+import { buildItemSide } from "@/lib/build-finder/build-item-side";
 import { BUILD_SLOTS } from "@/lib/build-finder/build-pool";
 import type { BuildRun } from "@/lib/build-finder/build-run";
+import type { BuildMatchup } from "@/lib/build-finder/build-substitutes";
+import type { FightSide } from "@/lib/fight/fight-run";
 import type { SkillDefinition } from "@/lib/skills/skill-tree";
 import { BuildItemChange } from "./build-item-change";
+import { BuildMatchups } from "./build-matchups";
+import { BuildSubstitutes } from "./build-substitutes";
 import { BuildSearchFacts } from "./build-search-facts";
 import { BuildOutcomeRow } from "./build-outcome-row";
 
 type BuildFinderResultProps = {
   run: BuildRun;
   tree: readonly SkillDefinition[];
+  side: FightSide;
   isApplied: boolean;
   onApply: () => void;
+  onSimulate: (matchup: BuildMatchup) => void;
 };
 
 const TITLE_ID = "build-finder-result";
@@ -38,26 +40,17 @@ const SECTION_TITLE = "text-xs font-medium text-muted-foreground";
 export function BuildFinderResult({
   run,
   tree,
+  side,
   isApplied,
   onApply,
+  onSimulate,
 }: BuildFinderResultProps) {
-  const { from, proposal, itemsById } = run;
+  const { from, proposal, itemsById, matchups } = run;
+  const [reference] = matchups;
   const to = proposal.set;
 
-  const sideOf = (set: typeof from, slotId: (typeof BUILD_SLOTS)[number]) => {
-    const itemId = set.items[slotId];
-    const item = itemId === undefined ? undefined : itemsById.get(itemId);
-
-    return {
-      item:
-        item &&
-        reforgeItem(
-          itemForCharacter(item, set.level),
-          set.upgrades[slotId]?.reforge,
-        ),
-      upgrade: set.upgrades[slotId],
-    };
-  };
+  const sideOf = (set: typeof from, slotId: (typeof BUILD_SLOTS)[number]) =>
+    buildItemSide(set, slotId, itemsById);
 
   const itemChanges = BUILD_SLOTS.filter(
     (slotId) =>
@@ -101,7 +94,10 @@ export function BuildFinderResult({
 
   return (
     <SectionCard aria-labelledby={TITLE_ID} className="@container">
-      <SectionCardHeader id={TITLE_ID} title={t("buildFinder.resultTitle")} />
+      <SectionCardHeader
+        id={TITLE_ID}
+        title={t(`buildFinder.resultTitle.${side}`)}
+      />
       <SectionCardContent
         aria-live="polite"
         className="flex flex-col gap-4 text-sm"
@@ -113,7 +109,7 @@ export function BuildFinderResult({
           {outcomes.map(({ id, before, after }) => (
             <BuildOutcomeRow
               key={id}
-              label={t(`buildFinder.outcomes.${id}`)}
+              label={t(`buildFinder.outcomes.${side}.${id}`)}
               before={formatShare(before)}
               after={proposal.improves ? formatShare(after) : null}
               isBetter={after > before}
@@ -121,7 +117,7 @@ export function BuildFinderResult({
           ))}
           {proposal.sparring ? (
             <BuildOutcomeRow
-              label={t("buildFinder.outcomes.sparring")}
+              label={t(`buildFinder.outcomes.${side}.sparring`)}
               before={formatShare(proposal.sparring.current.winRate)}
               after={
                 proposal.improves
@@ -135,9 +131,23 @@ export function BuildFinderResult({
             />
           ) : null}
         </dl>
+        {reference ? (
+          <>
+            <p className="text-xs text-pretty text-muted-foreground">
+              {t("buildFinder.universalNote", {
+                level: reference.opponent.level ?? 0,
+              })}
+            </p>
+            <BuildMatchups
+              matchups={matchups}
+              showsProposed={proposal.improves}
+              onSimulate={onSimulate}
+            />
+          </>
+        ) : null}
         {proposal.sparring ? (
           <p className="text-xs text-pretty text-muted-foreground">
-            {t("buildFinder.sparringNote", {
+            {t(`buildFinder.sparringNote.${side}`, {
               boost: proposal.sparring.boost.toLocaleString("pl-PL", {
                 maximumFractionDigits: 1,
               }),
@@ -208,11 +218,18 @@ export function BuildFinderResult({
                 </p>
               </section>
             ) : null}
+            {reference ? (
+              <BuildSubstitutes
+                base={to}
+                matchups={matchups}
+                itemsById={itemsById}
+              />
+            ) : null}
             <div className="flex flex-wrap items-center gap-2">
               {isApplied ? (
                 <>
                   <p className="text-xs text-muted-foreground">
-                    {t("buildFinder.applied")}
+                    {t(`buildFinder.applied.${side}`)}
                   </p>
                   <Button
                     size="sm"

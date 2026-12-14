@@ -11,8 +11,10 @@ import {
 } from "@lootlog/domain/item-upgrade";
 import { type FightScore, isClearlyAhead } from "@/lib/fight/fight-run";
 import {
+  skillPointsAt,
   skillRankRange,
   skillState,
+  spentSkillPoints,
   wornSkillWeapons,
 } from "@/lib/skills/skill-tree";
 import { BUILD_SLOTS, type BuildSlotId } from "./build-pool";
@@ -88,9 +90,17 @@ export const reviewBuild = async (
   found: EquipmentSet,
   context: ReviewContext,
 ) => {
+  const leavesPointsUnspent =
+    spentSkillPoints(context.tree, from.skills) < skillPointsAt(from.level);
+
   const reverts: Revert[] = [
     (set) => ({ ...set, mastery: from.mastery, tactics: from.tactics }),
-    (set) => withoutDeadSkills(context, { ...set, skills: from.skills }),
+    ...(leavesPointsUnspent
+      ? []
+      : [
+          (set: EquipmentSet) =>
+            withoutDeadSkills(context, { ...set, skills: from.skills }),
+        ]),
     ...skillReverts(from, context),
     ...slotReverts(from, context),
   ];

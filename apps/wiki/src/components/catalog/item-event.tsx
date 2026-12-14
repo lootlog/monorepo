@@ -7,12 +7,20 @@ import { CalendarDays } from "lucide-react";
 import { t } from "@/i18n/messages";
 import { latestEventOf } from "@/lib/item-events";
 
-export function ItemEvent({ stat }: { stat: string }) {
+export function ItemEvent({
+  stat,
+  isEvent,
+}: {
+  stat: string;
+  isEvent: boolean;
+}) {
   const event = latestEventOf(stat);
 
-  if (!event) return null;
+  if (!event && !isEvent) return null;
 
-  const label = t("catalog.eventItem", { event });
+  const label = event
+    ? t("catalog.eventItem", { event })
+    : t("catalog.eventItemUnnamed");
 
   return (
     <Tooltip>

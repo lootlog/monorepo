@@ -31,6 +31,8 @@ const ITEM_PARAMETERS = {
   maxLevel: true,
   statKeys: true,
   excludedStatKeys: true,
+  eventItems: true,
+  retiredItems: true,
   legendaryBonuses: true,
   dropSourceTypes: true,
   event: true,

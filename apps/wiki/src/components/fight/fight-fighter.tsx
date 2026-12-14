@@ -1,4 +1,5 @@
-import { Settings2 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Medal, Settings2, Sparkles } from "lucide-react";
 import { cn } from "cn";
 import { Button } from "@lootlog/ui/components/button";
 import { EquipmentSetCharacter } from "@/components/equipment/equipment-set-character";
@@ -9,20 +10,29 @@ import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { useSetSummary } from "@/hooks/use-set-summary";
 import { t } from "@/i18n/messages";
 import { EQUIPMENT_SLOTS } from "@lootlog/domain/equipment-slots";
+import { referenceBuild } from "@/lib/build-finder/reference-builds";
+import type { FightSide } from "@/lib/fight/fight-run";
 
 type FightFighterProps = {
   name: string;
   nameClassName: string;
+  side: FightSide;
   onEdit: () => void;
 };
 
 export function FightFighter({
   name,
   nameClassName,
+  side,
   onEdit,
 }: FightFighterProps) {
   const { wornItems } = useSetSummary();
-  const { replace } = useEquipmentSet();
+  const { set, replace } = useEquipmentSet();
+
+  const reference =
+    side === "opponent" && set.profession
+      ? referenceBuild(set.profession, set.level)
+      : null;
 
   return (
     <div className="flex flex-col gap-3 @sm:flex-row">
@@ -45,11 +55,35 @@ export function FightFighter({
             <Settings2 aria-hidden="true" />
             {t("fightPage.editSet")}
           </Button>
+          <Button
+            size="xs"
+            variant="outline"
+            nativeButton={false}
+            render={
+              <Link
+                to="/build-finder"
+                search={side === "opponent" ? { for: side } : {}}
+              />
+            }
+          >
+            <Sparkles aria-hidden="true" />
+            {t("fightPage.findBuild")}
+          </Button>
+          {reference ? (
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => replace(reference)}
+            >
+              <Medal aria-hidden="true" />
+              {t("fightPage.referenceBuild")}
+            </Button>
+          ) : null}
           <SavedSetsButton size="xs" />
           <MargonemImportButton
             action="load"
             size="xs"
-            onImport={({ set }) => replace(set)}
+            onImport={({ set: imported }) => replace(imported)}
           />
         </div>
       </div>

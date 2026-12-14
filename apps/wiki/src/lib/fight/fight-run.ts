@@ -2,7 +2,12 @@ import { sumBy } from "es-toolkit";
 import { BattleProcessor } from "@lootlog/battle-processor/battle-processor";
 import type { Battle, RawBattle } from "@lootlog/battle-ui/lib/battle-types";
 import { SIMULATED_CHARACTER_ID, fightBattleLog } from "./fight-battle-log";
-import { healthLead, settleAi, simulateFight } from "./fight-ai";
+import {
+  healthLead,
+  settleAi,
+  simulateFight,
+  startingHealth,
+} from "./fight-ai";
 import { createFightStates } from "./fight-simulator";
 import type { Combatant, DamageRange } from "./fight-state";
 import type { FightResult } from "./fight-events";
@@ -33,11 +38,22 @@ export type FightSample = {
   turnOfRow: readonly number[];
 };
 
+export const FIGHT_STARTERS = ["random", "mine", "opponent"] as const;
+
+export type FightStarter = (typeof FIGHT_STARTERS)[number];
+
+export const DEFAULT_FIGHT_STARTER: FightStarter = "random";
+
+export type FightSide = Exclude<FightStarter, "random">;
+
+const STARTER_TEAMS = { mine: 0, opponent: 1, random: "random" } as const;
+
 export type Fighters = {
   mine: FighterProfile;
   opponent: FighterProfile;
   names: { mine: string; opponent: string };
   levelAdvantage: boolean;
+  starter?: FightStarter;
   opponentBoost?: number;
 };
 
@@ -77,6 +93,7 @@ const setupOf = ({
   opponent,
   names,
   levelAdvantage,
+  starter = "mine",
   opponentBoost = 1,
 }: Fighters) => ({
   teams: [
@@ -84,6 +101,7 @@ const setupOf = ({
     [strengthened(toCombatant(opponent, names.opponent), opponentBoost)],
   ],
   levelAdvantage,
+  starter: STARTER_TEAMS[starter],
 });
 
 export const learnsAi = ({ mine, opponent }: Fighters) =>
@@ -163,7 +181,7 @@ export const countFights = (
   to: number,
 ): FightCount => {
   const setup = setupOf(fighters);
-  const startingHp = setup.teams.flat().map((combatant) => combatant.hp);
+  const startingHp = startingHealth(setup);
 
   const outcomes = new Float32Array(to - from);
 

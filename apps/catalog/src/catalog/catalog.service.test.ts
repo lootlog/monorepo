@@ -223,6 +223,40 @@ test("a level range also finds elastic items, which come at any level from 40 to
   ]);
 });
 
+test("event and retired items are kept or left out by their classification, not by a stat", async () => {
+  const { catalog, searches } = catalogWith([]);
+
+  for (const query of [
+    { eventItems: "exclude", retiredItems: "exclude" },
+    { eventItems: "only" },
+    { retiredItems: "only" },
+  ] as const) {
+    await Effect.runPromise(catalog.getItems(query));
+  }
+
+  expect(searches.map(({ filter }) => filter)).toEqual([
+    "event != true AND retired != true",
+    "event = true",
+    "retired = true",
+  ]);
+});
+
+test("an item not yet classified in the index is neither an event item nor retired", async () => {
+  const { catalog } = catalogWith([
+    { id: 1, name: "Stara obrączka", stat: "", lvl: 1 },
+    { id: 2, name: "Obrączka", stat: "", lvl: 1, event: true, retired: true },
+  ]);
+
+  const response = await Effect.runPromise(catalog.getItems({}));
+
+  expect(
+    response.hits.map(({ id, event, retired }) => ({ id, event, retired })),
+  ).toEqual([
+    { id: 1, event: false, retired: false },
+    { id: 2, event: true, retired: true },
+  ]);
+});
+
 test("a malformed NPC key or event slug matches nothing instead of reaching the filter", async () => {
   const { catalog, searches } = catalogWith([]);
 

@@ -5,14 +5,20 @@ import { Progress } from "@lootlog/ui/components/progress";
 import { TabsList, TabsTrigger } from "@lootlog/ui/components/tabs";
 import { LabeledSwitch } from "@lootlog/ui/components/labeled-switch";
 import { t } from "@/i18n/messages";
-import { SIMULATION_RUN_OPTIONS } from "@/lib/fight/fight-run";
+import {
+  type FightStarter,
+  SIMULATION_RUN_OPTIONS,
+} from "@/lib/fight/fight-run";
 import { FightRunsSelect } from "./fight-runs-select";
+import { FightStarterSelect } from "./fight-starter-select";
 
 type FightToolbarProps = {
   runs: number;
   onRunsChange: (runs: number) => void;
   levelAdvantage: boolean;
   onLevelAdvantageChange: (levelAdvantage: boolean) => void;
+  starter: FightStarter;
+  onStarterChange: (starter: FightStarter) => void;
   progress: number | null;
   isLearning: boolean;
   canSimulate: boolean;
@@ -26,6 +32,8 @@ export function FightToolbar({
   onRunsChange,
   levelAdvantage,
   onLevelAdvantageChange,
+  starter,
+  onStarterChange,
   progress,
   isLearning,
   canSimulate,
@@ -51,6 +59,11 @@ export function FightToolbar({
           label={t("fightPage.levelAdvantage")}
           checked={levelAdvantage}
           onChange={onLevelAdvantageChange}
+          disabled={isRunning}
+        />
+        <FightStarterSelect
+          value={starter}
+          onChange={onStarterChange}
           disabled={isRunning}
         />
         {share}

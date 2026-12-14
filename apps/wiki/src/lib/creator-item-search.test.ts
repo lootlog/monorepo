@@ -61,5 +61,6 @@ describe("creator items on the item list", () => {
     expect(names({ scope: "other" })).toEqual([]);
     expect(names({ bosses: "HERO" })).toEqual([]);
     expect(names({ events: "only" })).toEqual([]);
+    expect(names({ retired: "only" })).toEqual([]);
   });
 });

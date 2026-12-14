@@ -27,6 +27,8 @@ const item = (
   droppedBy,
   revisions: [],
   elasticLevel: false,
+  event: false,
+  retired: false,
 });
 
 const names = (groups: ReturnType<typeof groupItemsByMonster>) =>

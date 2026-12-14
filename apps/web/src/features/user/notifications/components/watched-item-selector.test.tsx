@@ -89,6 +89,8 @@ it("keeps externally filtered results and selects the complete item after asynch
     droppedBy: [],
     revisions: [],
     elasticLevel: false,
+    event: false,
+    retired: false,
   };
 
   const props = {

@@ -119,6 +119,25 @@ describe("mastery optimizer", () => {
     },
   );
 
+  it("measures the health lead against health raised by a team aura", () => {
+    const winner = profileOf(warrior(60));
+
+    const { margin } = countFights(
+      {
+        ...FIGHTERS,
+        mine: {
+          ...winner,
+          passives: { ...winner.passives, allyHealth: 50 },
+        },
+      },
+      5,
+      0,
+      20,
+    );
+
+    expect(margin / 20).toBeLessThanOrEqual(1);
+  });
+
   it("counts the same fights after the fighters cross to a worker", () => {
     expect(countFights(structuredClone(FIGHTERS), 5, 0, 50)).toEqual(
       countFights(FIGHTERS, 5, 0, 50),
