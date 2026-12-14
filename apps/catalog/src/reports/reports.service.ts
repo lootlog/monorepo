@@ -29,6 +29,7 @@ import { groupBy } from "es-toolkit";
 import {
   CatalogDatabase,
   type CatalogDatabaseValue,
+  type CatalogTransaction,
 } from "#src/database/database";
 import {
   catalogItemTable,
@@ -378,9 +379,7 @@ export const makeReportsModule = (database: CatalogDatabaseValue) => {
     });
 
   const ensureReopenable = (
-    transaction: Parameters<
-      Parameters<CatalogDatabaseValue["transaction"]>[0]
-    >[0],
+    transaction: CatalogTransaction,
     rows: ReadonlyArray<ReportRow>,
   ) =>
     Effect.gen(function* () {

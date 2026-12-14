@@ -22,6 +22,7 @@ import { EquipButton } from "@/components/equipment/equip-button";
 import { FightWithItemButton } from "@/components/equipment/fight-with-item-button";
 import { ModifyItemButton } from "@/components/item-creator/modify-item-button";
 import { ReportButton } from "@/components/reports/report-button";
+import { ItemClassificationButton } from "@/components/items/item-classification-button";
 import { ItemDropSources } from "@/components/items/item-drop-sources";
 import { ItemFactLinks } from "@/components/items/item-fact-links";
 import { ItemPageTooltip } from "@/components/items/item-page-tooltip";
@@ -352,6 +353,7 @@ function ItemRoute() {
               subjectId={item.id}
               name={item.name}
             />
+            <ItemClassificationButton item={item} />
           </div>
         }
       />

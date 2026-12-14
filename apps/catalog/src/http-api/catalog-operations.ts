@@ -11,6 +11,10 @@ import {
 import type { EffectDrizzleQueryError } from "drizzle-orm/effect-core";
 import { CatalogDatabase } from "#src/database/database";
 import {
+  type ItemClassificationModule,
+  makeItemClassificationModule,
+} from "#src/items/item-classification";
+import {
   type IndexItemsCommand,
   type ItemRevisionsCommand,
   makeItemsModule,
@@ -63,6 +67,7 @@ export interface CatalogOperationsValue {
   readonly setNpcLocations: (
     data: MonsterLocationsCommand,
   ) => Effect.Effect<void, CatalogWriteFailure>;
+  readonly updateItemClassification: ItemClassificationModule["updateItem"];
 }
 
 export class CatalogOperations extends Context.Service<
@@ -85,6 +90,7 @@ export class CatalogOperations extends Context.Service<
       const items = makeItemsModule(write);
       const npcs = makeNpcsModule(write);
       const catalog = makeCatalogModule(meilisearch, read);
+      const classification = makeItemClassificationModule(write);
 
       yield* configureMeilisearchIndexes(meilisearch, catalogIndexSettings);
 
@@ -98,6 +104,7 @@ export class CatalogOperations extends Context.Service<
         setItemRevisions: items.setItemRevisions,
         indexNpcs: npcs.indexNpcs,
         setNpcLocations: npcs.setLocations,
+        updateItemClassification: classification.updateItem,
       });
     }),
   );

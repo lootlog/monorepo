@@ -101,6 +101,8 @@ const makeBoundary = (
     setItemRevisions: () => Effect.void,
     indexNpcs: () => Effect.void,
     setNpcLocations: () => Effect.void,
+    updateItemClassification: () =>
+      Effect.die(new Error("Classification is not under test")),
     ...overrides,
   };
 
@@ -371,6 +373,75 @@ test("game facts come from the signed-in User the edge names, never a service", 
       ).status,
     ).toBe(200);
     expect(callers).toEqual([{ userId: "user-1", roles: ["wiki-moderator"] }]);
+  } finally {
+    await boundary.dispose();
+  }
+});
+
+test("an item classification comes from the signed-in User the edge names, never a service or an API key", async () => {
+  const changes: unknown[] = [];
+
+  const boundary = makeBoundary({
+    updateItemClassification: (caller, item, decision) =>
+      Effect.sync(() => changes.push({ caller, item, decision })).pipe(
+        Effect.as({ ...item, ...decision }),
+      ),
+  });
+
+  const classification = {
+    method: "PUT",
+    body: JSON.stringify({ event: true, retired: false }),
+  };
+
+  const path = "/catalog/items/pl/28786/classification";
+
+  const moderator = {
+    "x-auth-user-id": "user-1",
+    "x-auth-discord-id": "discord-1",
+    "x-auth-roles": "wiki-moderator",
+    "content-type": "application/json",
+  };
+
+  try {
+    expect(
+      (
+        await boundary.handler(
+          path,
+          { ...service, "content-type": "application/json" },
+          classification,
+        )
+      ).status,
+    ).toBe(401);
+    expect(
+      (
+        await boundary.handler(
+          path,
+          {
+            ...moderator,
+            "x-auth-api-key-access": JSON.stringify({
+              keyId: "key",
+              organizationIds: [],
+              mode: "read-write",
+              personalData: true,
+              expiresAt: null,
+            }),
+          },
+          classification,
+        )
+      ).status,
+    ).toBe(403);
+    expect(changes).toEqual([]);
+
+    expect(
+      (await boundary.handler(path, moderator, classification)).status,
+    ).toBe(200);
+    expect(changes).toEqual([
+      {
+        caller: { userId: "user-1", roles: ["wiki-moderator"] },
+        item: { gameVersion: "pl", itemId: 28_786 },
+        decision: { event: true, retired: false },
+      },
+    ]);
   } finally {
     await boundary.dispose();
   }

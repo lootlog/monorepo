@@ -15,14 +15,21 @@ import {
   type MonsterFirstSeen,
   NPCS_INDEX,
 } from "#src/projection/catalog-indexes";
-import type { CatalogDatabaseValue } from "./database.js";
+import type {
+  CatalogDatabaseValue,
+  CatalogTransaction as Transaction,
+} from "./database.js";
 import type { ItemEntry } from "#src/items/items.service";
 import type { NpcEntry } from "#src/npcs/npcs.service";
-import { catalogItemTable, catalogNpcTable } from "./schema.js";
-
-type Transaction = Parameters<
-  Parameters<CatalogDatabaseValue["transaction"]>[0]
->[0];
+import {
+  catalogItemClassificationTable,
+  catalogItemTable,
+  catalogNpcTable,
+} from "./schema.js";
+import {
+  type ItemClassificationDecision,
+  loadItemClassifications,
+} from "#src/items/item-classification";
 
 const WRITE_BATCH = 500;
 
@@ -82,6 +89,15 @@ export type CatalogChange<Item, Npc> = {
   readonly saveNpcLoots: (
     npcs: ReadonlyArray<Npc>,
   ) => Effect.Effect<void, EffectDrizzleQueryError>;
+  readonly saveItemClassification: (
+    classification: ItemClassificationChange,
+  ) => Effect.Effect<void, EffectDrizzleQueryError>;
+};
+
+type ItemClassificationChange = ItemClassificationDecision & {
+  readonly gameVersion: GameVersion;
+  readonly itemId: number;
+  readonly changedByUserId: string;
 };
 
 export type CatalogWriteFailure =
@@ -96,15 +112,28 @@ export const makeCatalogStore = (
   database: CatalogDatabaseValue,
   meilisearch: Meilisearch,
 ) => {
-  const project = (
-    indexName: keyof typeof catalogIndexes,
-    entries: ReadonlyArray<object>,
-    monsterFirstSeen: MonsterFirstSeen = new Map(),
+  const projectItems = (
+    transaction: Transaction,
+    items: ReadonlyArray<ItemEntry>,
+  ) =>
+    loadItemClassifications(transaction, items).pipe(
+      Effect.flatMap((classifications) =>
+        projectDocuments(
+          meilisearch.index(ITEMS_INDEX),
+          catalogIndexes[ITEMS_INDEX].toDocuments(items, classifications),
+          `catalog.${ITEMS_INDEX}.project`,
+        ),
+      ),
+    );
+
+  const projectNpcs = (
+    identities: ReadonlyArray<NpcEntry>,
+    monsterFirstSeen: MonsterFirstSeen,
   ) =>
     projectDocuments(
-      meilisearch.index(indexName),
-      catalogIndexes[indexName].toDocuments(entries, monsterFirstSeen),
-      `catalog.${indexName}.project`,
+      meilisearch.index(NPCS_INDEX),
+      catalogIndexes[NPCS_INDEX].toDocuments(identities, monsterFirstSeen),
+      `catalog.${NPCS_INDEX}.project`,
     );
 
   const npcLookups = (executor: CatalogDatabaseValue | Transaction) => ({
@@ -253,7 +282,7 @@ export const makeCatalogStore = (
             });
         }
 
-        yield* project(ITEMS_INDEX, items);
+        yield* projectItems(transaction, items);
       }),
     saveNpcs: (npcs) =>
       Effect.gen(function* () {
@@ -263,13 +292,26 @@ export const makeCatalogStore = (
           ...new Set(npcs.map(({ monsterKey }) => monsterKey)),
         ]);
 
-        yield* project(
-          NPCS_INDEX,
-          identities,
-          earliestSeenByMonster(identities),
-        );
+        yield* projectNpcs(identities, earliestSeenByMonster(identities));
       }),
     saveNpcLoots: (npcs) => storeNpcs(transaction, npcs),
+    saveItemClassification: (classification) =>
+      transaction
+        .insert(catalogItemClassificationTable)
+        .values(classification)
+        .onConflictDoUpdate({
+          target: [
+            catalogItemClassificationTable.gameVersion,
+            catalogItemClassificationTable.itemId,
+          ],
+          set: {
+            event: classification.event,
+            retired: classification.retired,
+            changedByUserId: classification.changedByUserId,
+            changedAt: sql`now()`,
+          },
+        })
+        .pipe(Effect.asVoid),
   });
 
   const write = <A, E>(
@@ -290,6 +332,7 @@ export const makeCatalogStore = (
             saveItems: noteSave,
             saveNpcs: noteSave,
             saveNpcLoots: noteSave,
+            saveItemClassification: noteSave,
           }).pipe(Effect.map((result) => ({ result, saves })));
         },
         { isolationLevel: "repeatable read", accessMode: "read only" },

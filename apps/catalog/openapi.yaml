@@ -957,21 +957,78 @@ paths:
             schema:
               $ref: "#/components/schemas/CatalogFactSubmissionRequest"
         required: true
+  /catalog/items/{gameVersion}/{itemId}/classification:
+    put:
+      tags:
+        - CatalogClassification
+      operationId: CatalogClassificationController_updateItem
+      parameters:
+        - name: gameVersion
+          in: path
+          schema:
+            type: string
+            enum:
+              - en
+              - pl
+          required: true
+        - name: itemId
+          in: path
+          schema:
+            type: string
+            pattern: ^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[Ee][+-]?\d+)?$
+          required: true
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogItemClassificationDto_Output"
+        "400":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ""
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: ""
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: Set whether an item comes from an event and whether players can no longer get it, and list it that way at once; catalog moderators only.
+      summary: Classify a catalog item
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCatalogItemClassificationRequest"
+        required: true
 components:
   schemas:
-    HttpErrorResponse:
-      type: object
-      properties:
-        code:
-          type: string
-        message:
-          nullable: true
-          type: string
-        details:
-          nullable: true
-          type: object
-      required:
-        - code
     RequestValidationError:
       type: object
       properties:
@@ -1008,6 +1065,55 @@ components:
         - code
         - message
         - details
+    HttpErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          nullable: true
+          type: string
+        details:
+          nullable: true
+          type: object
+      required:
+        - code
+    CatalogItemClassificationDto_Output:
+      type: object
+      properties:
+        gameVersion:
+          type: string
+          enum:
+            - en
+            - pl
+        itemId:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        event:
+          type: boolean
+          description: Whether the catalog now lists the item as an event item, by its classification or by the game's own event label.
+        retired:
+          type: boolean
+          description: Whether the catalog now lists the item as retired.
+      required:
+        - gameVersion
+        - itemId
+        - event
+        - retired
+      description: An item's classification as the catalog now lists it
+    UpdateCatalogItemClassificationRequest:
+      type: object
+      properties:
+        event:
+          type: boolean
+          description: Whether the item comes from an event. An item the game labels with its event stays an event item.
+        retired:
+          type: boolean
+          description: Whether players can no longer get the item.
+      required:
+        - event
+        - retired
     CatalogFactSubmissionResponse:
       type: object
       properties:

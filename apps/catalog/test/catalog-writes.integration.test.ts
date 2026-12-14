@@ -16,6 +16,7 @@ import {
   type ItemEntry,
   makeItemsModule,
 } from "#src/items/items.service";
+import { makeItemClassificationModule } from "#src/items/item-classification";
 import {
   makeNpcsModule,
   npcCatalogKey,
@@ -91,6 +92,9 @@ beforeEach(async () => {
   projectionWrites = 0;
   failProjection = false;
   await pool.query(`TRUNCATE "CatalogItem", "CatalogNpc"`);
+  await pool.query(
+    `DELETE FROM "CatalogItemClassification" WHERE "changedByUserId" IS NOT NULL`,
+  );
 });
 
 const catalog = <A>(
@@ -98,6 +102,7 @@ const catalog = <A>(
     items: ReturnType<typeof makeItemsModule>;
     npcs: ReturnType<typeof makeNpcsModule>;
     reads: ReturnType<typeof makeCatalogModule>;
+    classification: ReturnType<typeof makeItemClassificationModule>;
   }) => Effect.Effect<A, unknown>,
 ) =>
   runtime.runPromise(
@@ -111,6 +116,7 @@ const catalog = <A>(
         items: makeItemsModule(write),
         npcs: makeNpcsModule(write),
         reads: makeCatalogModule(meilisearch, read),
+        classification: makeItemClassificationModule(write),
       });
     }),
   );
@@ -209,6 +215,69 @@ test("keeps an item's worlds, earliest sighting and every NPC of its edition acr
     retired: false,
     foldedName: "Item 1",
   });
+});
+
+test("lists a classified item, and an item the game labels with its event, as event items from the migrated classification", async () => {
+  const OBRACZKA_PRZEBIEGLOSCI = 28_786;
+
+  await catalog(({ items }) =>
+    items.indexItems({
+      items: [
+        item(OBRACZKA_PRZEBIEGLOSCI),
+        { ...item(2), stat: "etiquette=Halloween 2026 r." },
+        item(3),
+      ],
+    }),
+  );
+
+  expect(
+    [OBRACZKA_PRZEBIEGLOSCI, 2, 3].map((id) =>
+      projected.get(ITEMS_INDEX)?.get(itemCatalogKey(item(id))),
+    ),
+  ).toMatchObject([
+    { event: true, retired: false },
+    { event: true, retired: false },
+    { event: false, retired: false },
+  ]);
+});
+
+test("a moderator's classification lists every name of that item at once, and later loots keep it", async () => {
+  const moderator = { userId: "moderator", roles: ["wiki-moderator"] as const };
+  const renamed = { ...item(1), name: "Renamed item" };
+
+  await catalog(({ items }) =>
+    items.indexItems({ items: [item(1), renamed, item(2)] }),
+  );
+  projected = new Map();
+
+  const saved = await catalog(({ classification }) =>
+    classification.updateItem(
+      moderator,
+      { gameVersion: "pl", itemId: 1 },
+      { event: false, retired: true },
+    ),
+  );
+
+  expect(saved).toEqual({
+    gameVersion: "pl",
+    itemId: 1,
+    event: false,
+    retired: true,
+  });
+  expect(new Set(projected.get(ITEMS_INDEX)?.keys())).toEqual(
+    new Set([itemCatalogKey(item(1)), itemCatalogKey(renamed)]),
+  );
+  expect(
+    projected.get(ITEMS_INDEX)?.get(itemCatalogKey(renamed)),
+  ).toMatchObject({ retired: true });
+
+  await catalog(({ items }) =>
+    items.indexItems({ items: [{ ...item(1), worlds: ["later"] }] }),
+  );
+
+  expect(
+    projected.get(ITEMS_INDEX)?.get(itemCatalogKey(item(1))),
+  ).toMatchObject({ worlds: ["later", "new"], retired: true });
 });
 
 test("keeps each edition and name of one item as its own entry", async () => {
