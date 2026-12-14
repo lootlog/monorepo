@@ -4,14 +4,15 @@ import { t } from "@/i18n/messages";
 import type { BuildRunPhase } from "@/lib/build-finder/build-run";
 
 type BuildPhaseStepsProps = {
-  phases: readonly BuildRunPhase[];
-  current: BuildRunPhase;
+  stages: readonly BuildRunPhase[];
+  stage: number;
 };
 
 const TITLE_ID = "build-phase-steps";
 
-export function BuildPhaseSteps({ phases, current }: BuildPhaseStepsProps) {
-  const currentIndex = phases.indexOf(current);
+export function BuildPhaseSteps({ stages, stage }: BuildPhaseStepsProps) {
+  const phases = [...new Set(stages)];
+  const current = stages[stage];
 
   return (
     <section aria-labelledby={TITLE_ID} className="flex flex-col gap-2">
@@ -20,8 +21,8 @@ export function BuildPhaseSteps({ phases, current }: BuildPhaseStepsProps) {
       </h3>
       <ol className="flex flex-col">
         {phases.map((phase, index) => {
-          const isDone = index < currentIndex;
-          const isCurrent = index === currentIndex;
+          const isCurrent = phase === current;
+          const isDone = !isCurrent && stages.lastIndexOf(phase) < stage;
 
           return (
             <li

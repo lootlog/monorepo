@@ -101,7 +101,21 @@ function BuildResultsRoute() {
                   <Button
                     size="sm"
                     nativeButton={false}
-                    render={<Link to="/build-finder" />}
+                    render={
+                      <Link
+                        to="/build-finder"
+                        search={{
+                          for:
+                            selected.side === "opponent"
+                              ? selected.side
+                              : undefined,
+                          against:
+                            selected.against === "references"
+                              ? selected.against
+                              : undefined,
+                        }}
+                      />
+                    }
                   >
                     {t("buildFinder.results.backToSetup")}
                   </Button>

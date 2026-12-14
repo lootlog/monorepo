@@ -70,23 +70,13 @@ export type BuildRunPhase = "pool" | BuildSearchPhase | "substitutes";
 
 export type BuildRunProgress = {
   readonly phase: BuildRunPhase;
-  readonly phases: readonly BuildRunPhase[];
+  readonly stages: readonly BuildRunPhase[];
+  readonly stage: number;
   readonly share: number;
   readonly variants: number;
   readonly simulations: number;
   readonly isLearning: boolean;
 };
-
-const buildRunPhases = (
-  settings: Pick<BuildSettings, "equipment" | "skills" | "mastery">,
-  hasRoster: boolean,
-): BuildRunPhase[] => [
-  ...new Set<BuildRunPhase>([
-    "pool",
-    ...buildSearchStages(settings),
-    ...(hasRoster ? (["substitutes"] as const) : []),
-  ]),
-];
 
 export type BuildRun = {
   readonly from: EquipmentSet;
@@ -114,13 +104,18 @@ export const runBuildSearch = async (
     readonly onProgress: (progress: BuildRunProgress) => void;
   },
 ): Promise<BuildRun | "aborted" | "failed"> => {
-  const searchStages = buildSearchStages(settings).length;
-  const hasRoster = input.roster.length > 0;
-  const stages = 1 + searchStages + (hasRoster ? 1 : 0);
+  const searchStages = buildSearchStages(settings);
+
+  const stages: readonly BuildRunPhase[] = [
+    "pool",
+    ...searchStages,
+    ...(input.roster.length > 0 ? (["substitutes"] as const) : []),
+  ];
 
   let shown: BuildRunProgress = {
     phase: "pool",
-    phases: buildRunPhases(settings, hasRoster),
+    stages,
+    stage: 0,
     share: 0,
     variants: 0,
     simulations: 0,
@@ -197,7 +192,8 @@ export const runBuildSearch = async (
         show({
           ...shown,
           ...progress,
-          share: (1 + progress.share * searchStages) / stages,
+          stage: 1 + progress.stage,
+          share: (1 + progress.share * searchStages.length) / stages.length,
         }),
     });
 
@@ -245,7 +241,8 @@ export const runBuildSearch = async (
           show({
             ...shown,
             phase: "substitutes",
-            share: (stages - 1 + share) / stages,
+            stage: stages.length - 1,
+            share: (stages.length - 1 + share) / stages.length,
           }),
       },
     );

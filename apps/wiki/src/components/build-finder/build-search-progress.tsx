@@ -91,10 +91,7 @@ export function BuildSearchProgress({
             ))}
           </dl>
           {progress ? (
-            <BuildPhaseSteps
-              phases={progress.phases}
-              current={progress.phase}
-            />
+            <BuildPhaseSteps stages={progress.stages} stage={progress.stage} />
           ) : null}
           <div>
             <BuildSearchCancelButton onCancel={onCancel} />

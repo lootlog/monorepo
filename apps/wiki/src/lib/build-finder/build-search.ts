@@ -150,6 +150,7 @@ type BuildSearchFacts = {
 
 type BuildSearchProgress = {
   readonly phase: BuildSearchPhase;
+  readonly stage: number;
   readonly share: number;
   readonly variants: number;
   readonly simulations: number;
@@ -282,7 +283,7 @@ export const findBuild = async (
   };
 
   let stage = 0;
-  let shown = { phase: stages[0] ?? "confirm", share: 0 };
+  let shown = { phase: stages[0] ?? "confirm", stage, share: 0 };
 
   const emit = () =>
     options.onProgress({
@@ -297,7 +298,11 @@ export const findBuild = async (
 
   const report = (phase: BuildSearchPhase, share: number) => {
     stage = Math.max(stage, stages.indexOf(phase, stage));
-    shown = { phase, share: (stage + Math.min(1, share)) / stages.length };
+    shown = {
+      phase,
+      stage,
+      share: (stage + Math.min(1, share)) / stages.length,
+    };
     emit();
   };
 
@@ -990,7 +995,7 @@ export const findBuild = async (
 
     const alternatives = options.equipment ? await alternativesTo(found) : [];
 
-    finish("availability");
+    if (options.equipment) finish("availability");
 
     const kept = options.withoutBlessings ? (["blessing"] as const) : [];
 
