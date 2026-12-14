@@ -188,21 +188,26 @@ const sharedByRarity = (items: readonly CatalogItemDtoOutput[]) => {
   });
 };
 
+export const isSkippedItem = (
+  item: CatalogItemDtoOutput,
+  filters: BuildItemFilters,
+) =>
+  (filters.withoutEvents && item.event) ||
+  (filters.withoutRetired && item.retired) ||
+  item.droppedBy.some(
+    (source) =>
+      source.type !== null && filters.excludedSources.includes(source.type),
+  );
+
 const buildPool = (
   hits: readonly CatalogItemDtoOutput[],
-  { excludedSources }: BuildItemFilters,
+  filters: BuildItemFilters,
   slotId: BuildSlotId,
   level: number | null,
 ) => {
   const allowed = withoutDominated(
     orderBy(
-      hits.filter(
-        (item) =>
-          !item.droppedBy.some(
-            (source) =>
-              source.type !== null && excludedSources.includes(source.type),
-          ),
-      ),
+      hits.filter((item) => !isSkippedItem(item, filters)),
       [(item) => item.lvl, (item) => itemRarityRank(item.rarity)],
       ["desc", "asc"],
     ),

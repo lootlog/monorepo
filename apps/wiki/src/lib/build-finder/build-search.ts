@@ -37,7 +37,13 @@ import {
   type SkillDefinition,
   wornSkillWeapons,
 } from "@/lib/skills/skill-tree";
-import { BUILD_SLOTS, type BuildPool, type BuildSlotId } from "./build-pool";
+import {
+  BUILD_SLOTS,
+  type BuildItemFilters,
+  type BuildPool,
+  type BuildSlotId,
+  isSkippedItem,
+} from "./build-pool";
 import { filled, highest, type Scored, settle } from "./build-duel";
 import { reviewBuild } from "./build-review";
 import {
@@ -83,6 +89,7 @@ export type BuildProposal = BuildVerdict & {
 
 type BuildSearchFacts = {
   readonly unwearableItems: number;
+  readonly skippedItems: number;
   readonly catalogItems: number;
   readonly itemBuilds: number;
   readonly craftedBuilds: number;
@@ -141,12 +148,13 @@ const withQueueFallback = (set: EquipmentSet): EquipmentSet => ({
 
 export const findBuild = async (
   input: BuildSearchInput,
-  options: BuildSearchOptions & {
-    readonly seed: number;
-    readonly score: FightScorer;
-    readonly settle: FightSettler;
-    readonly onProgress: (progress: BuildSearchProgress) => void;
-  },
+  options: BuildSearchOptions &
+    BuildItemFilters & {
+      readonly seed: number;
+      readonly score: FightScorer;
+      readonly settle: FightSettler;
+      readonly onProgress: (progress: BuildSearchProgress) => void;
+    },
 ): Promise<BuildProposal | null> => {
   const { tree, pool } = input;
   const { seed } = options;
@@ -197,6 +205,7 @@ export const findBuild = async (
 
   const facts = {
     unwearableItems: 0,
+    skippedItems: 0,
     catalogItems: new Set([...pool.values()].flat().map((item) => item.id))
       .size,
     itemBuilds: 0,
@@ -679,16 +688,31 @@ export const findBuild = async (
       : set;
   };
 
-  const wearable = (set: EquipmentSet) =>
+  const keepWhere = (
+    set: EquipmentSet,
+    keeps: (slotId: BuildSlotId, kept: EquipmentSet) => boolean,
+  ) =>
     options.equipment
       ? BUILD_SLOTS.reduce(
           (kept, slotId) =>
-            locked.has(slotId) || !wornOf(kept).get(slotId)?.issues.length
+            locked.has(slotId) || keeps(slotId, kept)
               ? kept
               : unequipSlot(kept, slotId),
           set,
         )
       : set;
+
+  const wearable = (set: EquipmentSet) =>
+    keepWhere(set, (slotId, kept) => !wornOf(kept).get(slotId)?.issues.length);
+
+  const withoutSkipped = (set: EquipmentSet) =>
+    keepWhere(set, (slotId) => {
+      const item = itemsById.get(set.items[slotId] ?? Number.NaN);
+
+      return item === undefined || !isSkippedItem(item, options);
+    });
+
+  const itemCount = (set: EquipmentSet) => Object.keys(set.items).length;
 
   const settled = async (set: EquipmentSet): Promise<Scored> => {
     if (!(await sparring.settle(set, options.settle)))
@@ -708,10 +732,11 @@ export const findBuild = async (
       ? unequipSlot(input.set, "blessing")
       : input.set;
 
-    const worn = wearable(bare);
+    const wearing = wearable(bare);
+    const worn = withoutSkipped(wearing);
 
-    facts.unwearableItems =
-      Object.keys(bare.items).length - Object.keys(worn.items).length;
+    facts.unwearableItems = itemCount(bare) - itemCount(wearing);
+    facts.skippedItems = itemCount(wearing) - itemCount(worn);
 
     const start: EquipmentSet = options.skills
       ? { ...worn, tactics: { ...worn.tactics, fallback: "ai" } }
@@ -769,7 +794,8 @@ export const findBuild = async (
         upgrades: { ...found.upgrades, ...pick(input.set.upgrades, kept) },
       },
       ...verdict,
-      improves: facts.unwearableItems > 0 || verdict.improves,
+      improves:
+        facts.unwearableItems > 0 || facts.skippedItems > 0 || verdict.improves,
       runs: CONFIRM_RUNS,
       facts,
     };

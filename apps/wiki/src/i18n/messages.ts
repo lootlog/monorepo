@@ -385,6 +385,8 @@ const messages = {
         "Wynik pochodzi z {{runs}} nowych walk, których szukanie wcześniej nie widziało.",
       unwearable:
         "Zdjąłem przedmioty, których ta postać nie może nosić ({{count}}), i wynik „przed” liczę już bez nich.",
+      skipped:
+        "Zdjąłem przedmioty, które wykluczyłeś w ustawieniach ({{count}}), i wynik „przed” liczę już bez nich.",
     },
     itemChanges: "Ekwipunek",
     skillChanges: "Umiejętności",

@@ -14,7 +14,7 @@ import {
   spentSkillPoints,
 } from "@/lib/skills/skill-tree";
 import { SKILL_TREE as WARRIOR_SKILLS } from "@/lib/skills/trees/w";
-import type { BuildSlotId } from "./build-pool";
+import type { BuildItemFilters, BuildSlotId } from "./build-pool";
 import { type BuildSearchOptions, findBuild } from "./build-search";
 
 const LEVEL = 60;
@@ -58,6 +58,11 @@ const REFORGEABLE_SWORD = item(
   "dmg=1600,1920;lvlupgs=20",
 );
 
+const EVENT_SWORD = {
+  ...item(14, "ONE_HAND_WEAPON", "dmg=7200,8000"),
+  event: true,
+};
+
 const SOCKETED_SWORD = item(
   8,
   "ONE_HAND_WEAPON",
@@ -93,6 +98,7 @@ const ITEMS = [
   BOW,
   QUIVER,
   STEADY_SWORD,
+  EVENT_SWORD,
 ];
 
 const healthSkill = (
@@ -130,7 +136,11 @@ const warrior = (items: EquipmentSet["items"]): EquipmentSet => ({
   items,
 });
 
-const EQUIPMENT_ONLY: BuildSearchOptions = {
+const EQUIPMENT_ONLY: BuildSearchOptions & BuildItemFilters = {
+  withoutEvents: false,
+  withoutRetired: false,
+  excludedSources: [],
+  rarities: [],
   equipment: true,
   skills: false,
   mastery: false,
@@ -148,7 +158,7 @@ type Pool = readonly (readonly [
 const search = (
   set: EquipmentSet,
   pool: Pool,
-  options: BuildSearchOptions,
+  options: BuildSearchOptions & BuildItemFilters,
   {
     tree = [],
     signal = new AbortController().signal,
@@ -328,6 +338,25 @@ describe("build search", () => {
 
     expect(proposal?.set.items.weapon).toBeUndefined();
     expect(proposal?.improves).toBe(true);
+  });
+
+  it("takes off a worn item the search skips as an event item, except in a locked slot", async () => {
+    const set = warrior({ weapon: EVENT_SWORD.id });
+
+    const free = await search(set, [], {
+      ...EQUIPMENT_ONLY,
+      withoutEvents: true,
+    });
+
+    const locked = await search(set, [], {
+      ...EQUIPMENT_ONLY,
+      withoutEvents: true,
+      lockedSlots: ["weapon"],
+    });
+
+    expect(free?.set.items.weapon).toBeUndefined();
+    expect(free?.improves).toBe(true);
+    expect(locked?.set.items.weapon).toBe(EVENT_SWORD.id);
   });
 
   it("keeps the strongest of many pool items that are screened on fewer fights", async () => {
