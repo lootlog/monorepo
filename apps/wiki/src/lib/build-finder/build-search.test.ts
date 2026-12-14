@@ -67,6 +67,22 @@ const EVENT_SWORD = {
   event: true,
 };
 
+const TITAN_SWORD = {
+  ...item(15, "ONE_HAND_WEAPON", "dmg=7200,8000"),
+  droppedBy: [
+    {
+      key: "titan",
+      id: 1,
+      name: "titan",
+      lvl: 60,
+      icon: null,
+      type: "TITAN",
+      retired: false,
+      dropRate: null,
+    },
+  ],
+};
+
 const SOCKETED_SWORD = item(
   8,
   "ONE_HAND_WEAPON",
@@ -103,6 +119,7 @@ const ITEMS = [
   QUIVER,
   STEADY_SWORD,
   EVENT_SWORD,
+  TITAN_SWORD,
 ];
 
 const healthSkill = (
@@ -381,6 +398,23 @@ describe("build search", () => {
     expect(free?.proposed.winRate).toBeLessThan(free?.current.winRate ?? 0);
     expect(locked?.set.items.weapon).toBe(EVENT_SWORD.id);
     expect(allowedInWeapon?.set.items.weapon).toBe(EVENT_SWORD.id);
+  });
+
+  it("offers the best build without an item only a titan drops", async () => {
+    const proposal = await search(
+      warrior({ weapon: SWORD.id }),
+      [["weapon", [SWORD, TITAN_SWORD]]],
+      EQUIPMENT_ONLY,
+    );
+
+    const [alternative, ...others] = proposal?.alternatives ?? [];
+
+    expect(proposal?.set.items.weapon).toBe(TITAN_SWORD.id);
+    expect(alternative?.availability).toBe("withoutTitans");
+    expect(alternative?.set.items.weapon).toBe(SWORD.id);
+    expect(alternative?.winRate).toBe(proposal?.current.winRate);
+    expect(alternative?.winRate).toBeLessThan(proposal?.proposed.winRate ?? 0);
+    expect(others).toEqual([]);
   });
 
   it("keeps the strongest of many pool items that are screened on fewer fights", async () => {

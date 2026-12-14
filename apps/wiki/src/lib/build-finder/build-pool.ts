@@ -14,7 +14,11 @@ import {
   resolveItemRarity,
 } from "@lootlog/domain/item-rarity";
 import { parseItemStatEntries } from "@lootlog/domain/item-stat";
-import { reforgeItem } from "@lootlog/domain/item-upgrade";
+import {
+  isSameUpgrade,
+  NO_UPGRADE,
+  reforgeItem,
+} from "@lootlog/domain/item-upgrade";
 import { toCatalogParams } from "@/lib/items-search";
 import { EMPTY_ITEMS_SEARCH } from "@/navigation/wiki-navigation";
 
@@ -31,6 +35,16 @@ export const BUILD_SLOTS = [
 ] as const satisfies readonly EquipmentSlotId[];
 
 export type BuildSlotId = (typeof BUILD_SLOTS)[number];
+
+export const changedSlots = (from: EquipmentSet, to: EquipmentSet) =>
+  BUILD_SLOTS.filter(
+    (slotId) =>
+      from.items[slotId] !== to.items[slotId] ||
+      !isSameUpgrade(
+        from.upgrades[slotId] ?? NO_UPGRADE,
+        to.upgrades[slotId] ?? NO_UPGRADE,
+      ),
+  );
 
 export type BuildItemFilters = {
   readonly withoutEvents: boolean;

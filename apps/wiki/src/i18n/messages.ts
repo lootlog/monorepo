@@ -420,6 +420,7 @@ const messages = {
       review: "Sprawdzam, które zmiany coś dają…",
       confirm: "Sprawdzam wynik na nowych walkach…",
       substitutes: "Dobieram zamienniki pod profesje…",
+      availability: "Szukam buildów z łatwiej dostępnych przedmiotów…",
     },
     noScope: "Zaznacz przynajmniej jedną rzecz do dobrania.",
     limits:
@@ -429,6 +430,10 @@ const messages = {
       opponent: "Proponowany build przeciwnika",
     },
     noBetter: "Nie znalazłem buildu wyraźnie lepszego od obecnego.",
+    outcomeMargin:
+      "Wyniki są dokładne do ±{{margin}} (95% ufności) przy {{runs}} walkach.",
+    outcomeWithinNoise:
+      "Różnica między buildami mieści się w granicach losowości tych walk.",
     outcomes: {
       mine: {
         winRate: "Wygrane walki",
@@ -452,6 +457,15 @@ const messages = {
       title: "Wynik na każdą profesję",
       opponent: "{{profession}} ({{level}} lvl)",
       withSubstitutes: "z zamiennikami {{share}}",
+    },
+    alternatives: {
+      title: "Łatwiej dostępne buildy",
+      hint: "Najlepsze, co znalazłem bez najrzadszych przedmiotów. Przedmioty, które da się zdobyć także z innych źródeł, zostają.",
+      withoutTitans: "Bez łupu z tytanów",
+      withoutHeroes: "Bez łupu z tytanów i herosów",
+      withoutColossi: "Bez łupu z kolosów",
+      withoutEvents: "Bez przedmiotów eventowych",
+      winRate: "{{winRate}} wygranych",
     },
     substitutes: {
       title: "Zamienniki pod profesje",
