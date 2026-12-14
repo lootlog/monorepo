@@ -43,12 +43,12 @@ export const useFightWithItem = () => {
     opponent,
     item,
     upgrade,
-    tab,
+    side,
   }: {
     opponent: EquipmentSet;
     item: FightItem;
     upgrade?: ItemUpgrade;
-    tab?: "opponent";
+    side?: "opponent";
   }) => {
     const equipped = equipItem(
       opponent,
@@ -61,8 +61,8 @@ export const useFightWithItem = () => {
       [OPPONENT_SET_PARAM]: encodeEquipmentSet(equipped),
     });
 
-    if (tab) search.set("tab", tab);
-
-    void navigate({ href: `/fight?${search}` });
+    void navigate({
+      href: `${side ? `/simulator/${side}` : "/simulator"}?${search}`,
+    });
   };
 };

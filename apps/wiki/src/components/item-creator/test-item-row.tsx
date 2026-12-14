@@ -37,8 +37,8 @@ export function TestItemRow({
         <CatalogItemTile item={catalogItem} />
       </span>
       <Link
-        to="/item-creator"
-        search={{ item: item.id }}
+        to="/item-creator/items/$itemId"
+        params={{ itemId: item.id }}
         aria-current={isEdited ? "page" : undefined}
         title={t("itemCreator.edit", { name: item.name })}
         className="flex min-w-0 flex-1 flex-col gap-0.5 self-stretch justify-center rounded-md px-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"

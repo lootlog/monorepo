@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useId } from "react";
 import { Medal, Settings2 } from "lucide-react";
 import { cn } from "cn";
@@ -20,15 +21,9 @@ type FightFighterProps = {
   name: string;
   nameClassName: string;
   side: FightSide;
-  onEdit: () => void;
 };
 
-export function FightFighter({
-  name,
-  nameClassName,
-  side,
-  onEdit,
-}: FightFighterProps) {
+export function FightFighter({ name, nameClassName, side }: FightFighterProps) {
   const nameId = useId();
   const { wornItems } = useSetSummary();
   const { set, replace } = useEquipmentSet();
@@ -68,7 +63,12 @@ export function FightFighter({
             <span className={OVERLINE_CLASS}>{t("battleModes.title")}</span>
             <span className="text-sm">{battleModeText(set.tactics)}</span>
           </div>
-          <Button size="sm" variant="outline" onClick={onEdit}>
+          <Button
+            size="sm"
+            variant="outline"
+            nativeButton={false}
+            render={<Link to="/simulator/$side" params={{ side }} />}
+          >
             <Settings2 aria-hidden="true" />
             {t("fightPage.editSet")}
           </Button>

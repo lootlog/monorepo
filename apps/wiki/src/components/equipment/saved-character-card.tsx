@@ -57,7 +57,7 @@ export function SavedCharacterCard({
   const actionsRef = useRef<HTMLButtonElement>(null);
   const stored = decodeEquipmentSet(saved.code);
   const { profile, wornItems } = useFighterProfile(stored);
-  const fightHref = `/fight?${new URLSearchParams({ [OPPONENT_SET_PARAM]: saved.code })}`;
+  const fightHref = `/simulator?${new URLSearchParams({ [OPPONENT_SET_PARAM]: saved.code })}`;
 
   return (
     <Card className="gap-4 px-5" aria-label={saved.name} role="article">

@@ -19,7 +19,7 @@ import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 import { WikiPage } from "@/components/layout/wiki-page";
 import { ArticleSections } from "@/components/article/article-sections";
 
-export const Route = createFileRoute("/events")({
+export const Route = createFileRoute("/events/")({
   component: EventsRoute,
   loader: ({ context: { queryClient } }) =>
     prefetchPageQueries(

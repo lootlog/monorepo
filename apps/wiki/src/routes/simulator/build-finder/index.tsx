@@ -4,12 +4,15 @@ import { type EquipmentSet, unequipSlot } from "@lootlog/domain/equipment-set";
 import { BuildFinderOptions } from "@/components/build-finder/build-finder-options";
 import { buildSearchSummary } from "@/components/build-finder/build-search-summary";
 import { FightFighters } from "@/components/fight/fight-fighters";
-import { FightToolbar } from "@/components/fight/fight-toolbar";
 import { battleModeText } from "@/components/tactics/battle-mode-text";
-import { runningSearch, useBuildSearch } from "@/contexts/build-search-context";
+import { useBuildSearches } from "@/hooks/use-build-searches";
+import {
+  runningSearch,
+  useBuildSearchStore,
+} from "@/lib/build-finder/build-search-store";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
+import { useFightOpponent } from "@/contexts/fight-opponent-context";
 import { fightBlocker, useFighterProfile } from "@/hooks/use-fighter-profile";
-import { useSharedStoredState } from "@/hooks/use-shared-stored-state";
 import { useSkillTree } from "@/hooks/use-skill-tree";
 import { useSetCatalogItems } from "@/hooks/use-worn-items";
 import { t } from "@/i18n/messages";
@@ -28,7 +31,6 @@ import {
   referenceRoster,
 } from "@/lib/build-finder/reference-builds";
 import type { RosterOpponent } from "@/lib/build-finder/build-substitutes";
-import { STORED_OPPONENT } from "@/lib/fight/fight-opponent";
 import { loadFighterProfile } from "@/lib/fight/load-fighter-profile";
 import {
   type FightSide,
@@ -39,24 +41,22 @@ import { wikiPageHead } from "@/lib/link-preview";
 
 type BuildFinderSearch = { for?: "opponent"; against?: "references" };
 
-export const Route = createFileRoute("/build-finder")({
+export const Route = createFileRoute("/simulator/build-finder/")({
   component: BuildFinderRoute,
   head: () =>
     wikiPageHead({
-      path: "/build-finder",
+      path: "/simulator/build-finder",
       title: t("buildFinder.title"),
       description: t("buildFinder.description"),
       noindex: true,
     }),
-  validateSearch: (search: { for?: unknown; against?: unknown }) => {
-    const valid: BuildFinderSearch = {};
-
-    if (search.for === "opponent") valid.for = search.for;
-
-    if (search.against === "references") valid.against = search.against;
-
-    return valid;
-  },
+  validateSearch: (search: {
+    for?: unknown;
+    against?: unknown;
+  }): BuildFinderSearch => ({
+    for: search.for === "opponent" ? search.for : undefined,
+    against: search.against === "references" ? search.against : undefined,
+  }),
 });
 
 const SIDE_NAMES = {
@@ -66,7 +66,7 @@ const SIDE_NAMES = {
 
 function BuildFinderRoute() {
   const { set: mySet } = useEquipmentSet();
-  const [opponentSet, updateOpponent] = useSharedStoredState(STORED_OPPONENT);
+  const { set: opponentSet } = useFightOpponent();
   const sets = { mine: mySet, opponent: opponentSet };
   const navigate = Route.useNavigate();
   const search = Route.useSearch();
@@ -80,9 +80,14 @@ function BuildFinderRoute() {
   const searchedItems = useSetCatalogItems(searchedSet);
   const { data: tree = [] } = useSkillTree(searchedSet.profession);
 
-  const buildSearch = useBuildSearch();
-  const { entries, start, cancel, changeSettings } = buildSearch;
-  const settings = buildSearch.settings ?? DEFAULT_BUILD_SETTINGS;
+  const entries = useBuildSearches();
+  const start = useBuildSearchStore((state) => state.start);
+  const cancel = useBuildSearchStore((state) => state.cancel);
+  const changeSettings = useBuildSearchStore((state) => state.changeSettings);
+
+  const settings =
+    useBuildSearchStore((state) => state.settings) ?? DEFAULT_BUILD_SETTINGS;
+
   const subject = { side, against, sets, settings };
 
   const withSettings = (set: EquipmentSet) =>
@@ -157,7 +162,10 @@ function BuildFinderRoute() {
     });
 
     if (id !== null)
-      void navigate({ to: "/build-finder/results", search: { run: id } });
+      void navigate({
+        to: "/simulator/build-finder/results/$runId",
+        params: { runId: id },
+      });
   };
 
   const blockerNotice =
@@ -175,17 +183,10 @@ function BuildFinderRoute() {
   };
 
   return (
-    <div className="flex flex-col pb-10">
+    <>
       <h1 className="sr-only">{t("buildFinder.title")}</h1>
-      <FightToolbar current="buildFinder" />
       <div className="grid items-start gap-3 pt-3 xl:grid-cols-[23rem_minmax(0,1fr)]">
-        <FightFighters
-          opponentSet={opponentSet}
-          updateOpponent={updateOpponent}
-          onEdit={(edited) =>
-            void navigate({ to: "/fight", search: { tab: edited } })
-          }
-        />
+        <FightFighters />
         <div className="flex min-w-0 flex-col gap-3">
           <BuildFinderOptions
             side={side}
@@ -220,6 +221,6 @@ function BuildFinderRoute() {
           />
         </div>
       </div>
-    </div>
+    </>
   );
 }

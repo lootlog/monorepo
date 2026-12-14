@@ -4,20 +4,12 @@ import { SectionCardContent } from "@lootlog/ui/components/section-card-content"
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
 import { EquipmentSetEditor } from "@/components/equipment/equipment-set-editor";
 import { t } from "@/i18n/messages";
-import type { EquipmentSet } from "@lootlog/domain/equipment-set";
+import { useFightOpponent } from "@/contexts/fight-opponent-context";
 import { FightFighter } from "./fight-fighter";
 
-type FightFightersProps = {
-  opponentSet: EquipmentSet;
-  updateOpponent: (update: (set: EquipmentSet) => EquipmentSet) => void;
-  onEdit: (side: "mine" | "opponent") => void;
-};
+export function FightFighters() {
+  const opponent = useFightOpponent();
 
-export function FightFighters({
-  opponentSet,
-  updateOpponent,
-  onEdit,
-}: FightFightersProps) {
   return (
     <SectionCard aria-labelledby="fight-fighters" className="@container">
       <SectionCardHeader
@@ -29,18 +21,16 @@ export function FightFighters({
           name={t("fightPage.myName")}
           nameClassName={BATTLE_TEXT_COLORS.team.friendly}
           side="mine"
-          onEdit={() => onEdit("mine")}
         />
         <div
           aria-hidden="true"
           className="h-px bg-border/70 @3xl:h-auto @3xl:w-px"
         />
-        <EquipmentSetEditor set={opponentSet} update={updateOpponent}>
+        <EquipmentSetEditor set={opponent.set} update={opponent.update}>
           <FightFighter
             name={t("fightPage.opponentName")}
             nameClassName={BATTLE_TEXT_COLORS.team.enemy}
             side="opponent"
-            onEdit={() => onEdit("opponent")}
           />
         </EquipmentSetEditor>
       </SectionCardContent>

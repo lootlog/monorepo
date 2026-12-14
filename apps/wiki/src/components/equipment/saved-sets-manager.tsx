@@ -43,7 +43,7 @@ export function SavedSetsManager({ onClose }: { onClose: () => void }) {
       )}
       <ChevronLink
         className="self-start text-sm"
-        render={<Link to="/characters" onClick={onClose} />}
+        render={<Link to="/set/characters" onClick={onClose} />}
       >
         {t("savedSets.manage")}
       </ChevronLink>

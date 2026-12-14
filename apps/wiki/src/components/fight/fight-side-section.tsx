@@ -15,7 +15,7 @@ export function FightSideSection({
     <span className="flex w-full items-center gap-3">
       <span
         aria-hidden="true"
-        className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground ring-1 ring-border/60 group-data-active/section:bg-primary/15 group-data-active/section:text-primary group-data-active/section:ring-primary/40"
+        className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground ring-1 ring-border/60 group-aria-[current=page]/section:bg-primary/15 group-aria-[current=page]/section:text-primary group-aria-[current=page]/section:ring-primary/40"
       >
         <Icon className="size-4" />
       </span>
@@ -27,7 +27,7 @@ export function FightSideSection({
       </span>
       <ChevronRight
         aria-hidden="true"
-        className="text-muted-foreground/60 group-data-active/section:text-primary"
+        className="text-muted-foreground/60 group-aria-[current=page]/section:text-primary"
       />
     </span>
   );

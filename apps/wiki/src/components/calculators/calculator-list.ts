@@ -25,6 +25,7 @@ import { isCharacterLevel } from "@lootlog/domain/equipment-set";
 type Calculator = {
   id: string;
   titleKey: string;
+  descriptionKey: string;
   icon: LucideIcon;
 };
 
@@ -35,11 +36,13 @@ export const CALCULATOR_GROUPS = [
       {
         id: "defence",
         titleKey: "calculators.defence.title",
+        descriptionKey: "calculators.defence.description",
         icon: Shield,
       },
       {
         id: "attack-speed",
         titleKey: "calculators.attackSpeed.title",
+        descriptionKey: "calculators.attackSpeed.description",
         icon: Gauge,
       },
     ],
@@ -50,16 +53,19 @@ export const CALCULATOR_GROUPS = [
       {
         id: "legendary-bonus",
         titleKey: "calculators.legendary.title",
+        descriptionKey: "calculators.legendary.description",
         icon: Sparkles,
       },
       {
         id: "anguish",
         titleKey: "calculators.anguish.title",
+        descriptionKey: "calculators.anguish.description",
         icon: Droplet,
       },
       {
         id: "holy-touch",
         titleKey: "calculators.holyTouch.title",
+        descriptionKey: "calculators.holyTouch.description",
         icon: HeartPulse,
       },
     ],
@@ -70,12 +76,19 @@ export const CALCULATOR_GROUPS = [
       {
         id: "character-transfer",
         titleKey: "calculators.transfer.title",
+        descriptionKey: "calculators.transfer.description",
         icon: ArrowRightLeft,
       },
-      { id: "unbind", titleKey: "calculators.unbind.title", icon: Unlink },
+      {
+        id: "unbind",
+        titleKey: "calculators.unbind.title",
+        descriptionKey: "calculators.unbind.description",
+        icon: Unlink,
+      },
       {
         id: "profession-change",
         titleKey: "calculators.profession.title",
+        descriptionKey: "calculators.profession.description",
         icon: Repeat,
       },
     ],
@@ -86,6 +99,7 @@ export const CALCULATOR_GROUPS = [
       {
         id: "quest-experience",
         titleKey: "calculators.quest.title",
+        descriptionKey: "calculators.quest.description",
         icon: ScrollText,
       },
     ],
@@ -98,14 +112,17 @@ export const CALCULATOR_GROUPS = [
 export type CalculatorId =
   (typeof CALCULATOR_GROUPS)[number]["calculators"][number]["id"];
 
-const CALCULATOR_IDS: readonly string[] = CALCULATOR_GROUPS.flatMap(
-  ({ calculators }) => calculators.map(({ id }) => id),
+type CalculatorEntry =
+  (typeof CALCULATOR_GROUPS)[number]["calculators"][number];
+
+const CALCULATORS = CALCULATOR_GROUPS.flatMap(
+  ({ calculators }): readonly CalculatorEntry[] => calculators,
 );
 
-export const DEFAULT_CALCULATOR: CalculatorId = "defence";
+export const findCalculator = (id: string) =>
+  CALCULATORS.find((calculator) => calculator.id === id);
 
-const isCalculatorId = (value: string): value is CalculatorId =>
-  CALCULATOR_IDS.includes(value);
+export const DEFAULT_CALCULATOR: CalculatorId = "defence";
 
 const LEGACY_CALCULATOR_IDS = new Map<string, CalculatorId>([
   ["unik-i-blok", "defence"],
@@ -120,7 +137,7 @@ const LEGACY_CALCULATOR_IDS = new Map<string, CalculatorId>([
 ]);
 
 export const readCalculatorId = (value: string): CalculatorId | undefined =>
-  isCalculatorId(value) ? value : LEGACY_CALCULATOR_IDS.get(value);
+  findCalculator(value)?.id ?? LEGACY_CALCULATOR_IDS.get(value);
 
 export type CalculatorPrefill = {
   bonus?: CalculableLegendaryBonus;
@@ -136,27 +153,28 @@ export type CalculatorSearch = CalculatorPrefill & {
 const isCalculableBonus = (value: unknown): value is CalculableLegendaryBonus =>
   CALCULABLE_LEGENDARY_BONUSES.some((bonus) => bonus === value);
 
-export const validateCalculatorSearch = (search: {
-  calculator?: unknown;
+export const validateCalculatorPrefill = (search: {
   bonus?: unknown;
   level?: unknown;
   upgrade?: unknown;
   rarity?: unknown;
-}): CalculatorSearch => {
+}): CalculatorPrefill => {
   const level = Number(search.level);
   const upgrade = Number(search.upgrade);
-  const validated: CalculatorSearch = {};
-  const calculator = readCalculatorId(String(search.calculator ?? ""));
 
-  if (calculator) validated.calculator = calculator;
-
-  if (isCalculableBonus(search.bonus)) validated.bonus = search.bonus;
-
-  if (isCharacterLevel(level)) validated.level = level;
-
-  if (isUpgradeLevel(upgrade) && upgrade > 0) validated.upgrade = upgrade;
-
-  if (isUnbindRarity(search.rarity)) validated.rarity = search.rarity;
-
-  return validated;
+  return {
+    bonus: isCalculableBonus(search.bonus) ? search.bonus : undefined,
+    level: isCharacterLevel(level) ? level : undefined,
+    upgrade: isUpgradeLevel(upgrade) && upgrade > 0 ? upgrade : undefined,
+    rarity: isUnbindRarity(search.rarity) ? search.rarity : undefined,
+  };
 };
+
+export const validateCalculatorSearch = (
+  search: Parameters<typeof validateCalculatorPrefill>[0] & {
+    calculator?: unknown;
+  },
+): CalculatorSearch => ({
+  ...validateCalculatorPrefill(search),
+  calculator: readCalculatorId(String(search.calculator ?? "")),
+});

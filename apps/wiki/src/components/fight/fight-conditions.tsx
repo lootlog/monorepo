@@ -10,30 +10,20 @@ import { formatNumber } from "@lootlog/domain/locale";
 import { SettingRow } from "@/components/common/setting-row";
 import { SwitchRow } from "@/components/common/switch-row";
 import { t } from "@/i18n/messages";
-import {
-  type FightStarter,
-  SIMULATION_RUN_OPTIONS,
-} from "@/lib/fight/fight-run";
+import type { FightConditionValues } from "@/lib/fight/fight-conditions";
+import { SIMULATION_RUN_OPTIONS } from "@/lib/fight/fight-run";
 import { FightRunsSelect } from "./fight-runs-select";
 import { FightStarterSelect } from "./fight-starter-select";
 
 type FightConditionsProps = {
-  runs: number;
-  onRunsChange: (runs: number) => void;
-  levelAdvantage: boolean;
-  onLevelAdvantageChange: (levelAdvantage: boolean) => void;
-  starter: FightStarter;
-  onStarterChange: (starter: FightStarter) => void;
+  conditions: FightConditionValues;
+  onChange: (change: Partial<FightConditionValues>) => void;
   disabled: boolean;
 };
 
 export function FightConditions({
-  runs,
-  onRunsChange,
-  levelAdvantage,
-  onLevelAdvantageChange,
-  starter,
-  onStarterChange,
+  conditions: { runs, starter, levelAdvantage },
+  onChange,
   disabled,
 }: FightConditionsProps) {
   const runsId = useId();
@@ -65,14 +55,14 @@ export function FightConditions({
           <FightRunsSelect
             options={SIMULATION_RUN_OPTIONS}
             value={runs}
-            onChange={onRunsChange}
+            onChange={(runs) => onChange({ runs })}
             disabled={disabled}
           />
         </SettingRow>
         <SettingRow label={t("fightPage.starter.label")} labelId={starterId}>
           <FightStarterSelect
             value={starter}
-            onChange={onStarterChange}
+            onChange={(starter) => onChange({ starter })}
             disabled={disabled}
           />
         </SettingRow>
@@ -80,7 +70,7 @@ export function FightConditions({
           label={t("fightPage.levelAdvantage")}
           description={t("buildFinder.levelAdvantageHint")}
           checked={levelAdvantage}
-          onChange={onLevelAdvantageChange}
+          onChange={(levelAdvantage) => onChange({ levelAdvantage })}
           disabled={disabled}
         />
       </PopoverContent>

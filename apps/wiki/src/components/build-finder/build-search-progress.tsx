@@ -1,6 +1,6 @@
 import { formatNumber } from "@lootlog/domain/locale";
 import { SectionCard } from "@lootlog/ui/components/section-card";
-import type { BuildSearchEntry } from "@/contexts/build-search-context";
+import type { BuildSearchEntry } from "@/lib/build-finder/build-search-store";
 import { formatElapsed, useElapsedSeconds } from "@/hooks/use-elapsed-seconds";
 import { t } from "@/i18n/messages";
 import { BuildPhaseSteps } from "./build-phase-steps";

@@ -350,7 +350,7 @@ const messages = {
     },
     history: {
       title: "Twoje szukania",
-      note: "Zostają do odświeżenia strony. Szukanie trwa dalej, gdy przejdziesz gdzie indziej w wiki.",
+      note: "Ostatnie 10 wyników zostaje w tej przeglądarce. Szukanie trwa dalej, gdy przejdziesz gdzie indziej w wiki.",
       startedAt: "Start {{time}}",
       running: "Trwa",
       failed: "Szukanie się nie udało. Spróbuj jeszcze raz.",
@@ -363,11 +363,14 @@ const messages = {
     results: {
       title: "Wyniki build findera",
       description:
-        "Postęp szukania i proponowane buildy z ostatnich szukań w tej karcie przeglądarki.",
+        "Postęp szukania i proponowane buildy z ostatnich szukań w tej przeglądarce.",
       emptyTitle: "Nie masz jeszcze wyników",
       emptyDescription:
         "Ustaw szukanie i kliknij „Znajdź build”. Postęp i wynik zobaczysz tutaj.",
       setUp: "Ustaw szukanie",
+      missingTitle: "Nie ma tego wyniku",
+      missingDescription:
+        "Ten wynik usunięto z listy albo pochodzi z innej przeglądarki. Wybierz wynik z listy albo zacznij nowe szukanie.",
       newSearch: "Nowe szukanie",
       showProgress: "Pokaż postęp",
       running: "Szukam buildu",

@@ -5,7 +5,7 @@ import { Button } from "@lootlog/ui/components/button";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
 import { formatShare } from "@/components/fight/fight-stat-rows";
-import type { BuildSearchEntry } from "@/contexts/build-search-context";
+import type { BuildSearchEntry } from "@/lib/build-finder/build-search-store";
 import { t } from "@/i18n/messages";
 import { scoreLead } from "@/lib/fight/fight-run";
 import { CONFIDENCE_Z, winRateMargin } from "@/lib/fight/fight-summary";
@@ -48,7 +48,7 @@ export function BuildResultSummary({
         <Undo2 aria-hidden="true" />
         {t("buildFinder.undoApply")}
       </Button>
-      <Button size="sm" nativeButton={false} render={<Link to="/fight" />}>
+      <Button size="sm" nativeButton={false} render={<Link to="/simulator" />}>
         <Swords aria-hidden="true" />
         {t("buildFinder.openFight")}
       </Button>

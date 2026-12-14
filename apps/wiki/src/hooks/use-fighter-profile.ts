@@ -17,7 +17,7 @@ export const useFighterProfile = (set: EquipmentSet) => {
 
 export type FightBlocker = "missingProfession" | "itemsLoading" | "itemsFailed";
 
-type FighterReadiness = ReturnType<typeof useFighterProfile>;
+export type FighterReadiness = ReturnType<typeof useFighterProfile>;
 
 export const fightBlocker = (
   mine: FighterReadiness,

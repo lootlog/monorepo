@@ -1,7 +1,7 @@
 import type {
   BuildSearchEntry,
   BuildSearchFighter,
-} from "@/contexts/build-search-context";
+} from "@/lib/build-finder/build-search-store";
 import { t } from "@/i18n/messages";
 
 const fighterName = ({ profession, level }: BuildSearchFighter) =>

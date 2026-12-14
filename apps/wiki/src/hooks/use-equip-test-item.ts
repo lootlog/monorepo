@@ -24,7 +24,7 @@ export const useEquipTestItem = (): TestItemEquip => {
       fightWithItem({
         opponent: readStoredValue(STORED_OPPONENT),
         item: testItemCatalogItem(item),
-        tab: "opponent",
+        side: "opponent",
       }),
   };
 };

@@ -2,41 +2,26 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Option, Schema } from "effect";
 import { useCatalogControllerGetItems } from "@lootlog/client/catalog";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
-import { ItemCreator } from "@/components/item-creator/item-creator";
-import { useAreTestItemsReadable, useTestItems } from "@/hooks/use-test-items";
-import { t } from "@/i18n/messages";
-import { wikiPageHead } from "@/lib/link-preview";
-import { itemPageQuery } from "@/lib/catalog-page-queries";
-import { draftFromCatalogItem, TestItemId } from "@/lib/test-items";
 import { ErrorNotice } from "@lootlog/ui/components/error-notice";
-
-const decodeEditedItemId = Schema.decodeUnknownOption(
-  Schema.Union([
-    TestItemId,
-    Schema.NumberFromString.pipe(Schema.decodeTo(TestItemId)),
-  ]),
-);
+import { ItemCreator } from "@/components/item-creator/item-creator";
+import { WORKBENCH_LAYOUT } from "@/components/layout/wiki-layout-options";
+import { t } from "@/i18n/messages";
+import { itemPageQuery } from "@/lib/catalog-page-queries";
+import { wikiPageHead } from "@/lib/link-preview";
+import { draftFromCatalogItem } from "@/lib/test-items";
 
 const decodeBaseItemId = Schema.decodeUnknownOption(
   Schema.NumberFromString.check(Schema.isInt(), Schema.isGreaterThan(0)),
 );
 
-type ItemCreatorSearch = { item?: number; base?: number };
+type ItemCreatorSearch = { base?: number };
 
-export const Route = createFileRoute("/item-creator")({
-  component: ItemCreatorRoute,
-  validateSearch: (search: {
-    item?: unknown;
-    base?: unknown;
-  }): ItemCreatorSearch =>
-    Option.match(decodeEditedItemId(search.item), {
-      onNone: () =>
-        Option.match(decodeBaseItemId(String(search.base ?? "")), {
-          onNone: () => ({}),
-          onSome: (base) => ({ base }),
-        }),
-      onSome: (item) => ({ item }),
-    }),
+export const Route = createFileRoute("/item-creator/")({
+  component: NewItemRoute,
+  staticData: { wikiLayout: WORKBENCH_LAYOUT },
+  validateSearch: (search: { base?: unknown }): ItemCreatorSearch => ({
+    base: Option.getOrUndefined(decodeBaseItemId(String(search.base ?? ""))),
+  }),
   head: () =>
     wikiPageHead({
       path: "/item-creator",
@@ -46,11 +31,8 @@ export const Route = createFileRoute("/item-creator")({
     }),
 });
 
-function ItemCreatorRoute() {
-  const { item, base } = Route.useSearch();
-  const isReadable = useAreTestItemsReadable();
-  const items = useTestItems();
-  const edited = items.find((stored) => stored.id === item);
+function NewItemRoute() {
+  const { base } = Route.useSearch();
 
   const baseItem = useCatalogControllerGetItems(itemPageQuery(base ?? 0), {
     query: { enabled: base !== undefined },
@@ -68,10 +50,7 @@ function ItemCreatorRoute() {
     );
   }
 
-  if (
-    (item !== undefined && !isReadable) ||
-    (base !== undefined && baseItem.isPending)
-  ) {
+  if (base !== undefined && baseItem.isPending) {
     return (
       <div className="pt-3">
         <h1 className="sr-only">{t("itemCreator.title")}</h1>
@@ -83,11 +62,7 @@ function ItemCreatorRoute() {
   return (
     <>
       <h1 className="sr-only">{t("itemCreator.title")}</h1>
-      <ItemCreator
-        key={edited?.id ?? (based ? `base-${base}` : "new")}
-        edited={edited}
-        based={based}
-      />
+      <ItemCreator key={based ? `base-${base}` : "new"} based={based} />
     </>
   );
 }

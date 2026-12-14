@@ -1,4 +1,4 @@
-import type { BuildSearchEntry } from "@/contexts/build-search-context";
+import type { BuildSearchEntry } from "@/lib/build-finder/build-search-store";
 import { t } from "@/i18n/messages";
 import {
   BUILD_SEARCH_SIDE_NAMES,

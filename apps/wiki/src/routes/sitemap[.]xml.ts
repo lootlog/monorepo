@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { CALCULATOR_GROUPS } from "@/components/calculators/calculator-list";
 import {
   catalogControllerGetEvents,
   catalogControllerGetIndex,
@@ -15,7 +16,16 @@ const CATALOG_TIMEOUT_MS = 10_000;
 
 const CACHE_CONTROL = "public, max-age=3600";
 
-const PAGES = ["/", "/items", "/npcs", "/events", "/calculators", "/sockets"];
+const PAGES = [
+  "/",
+  "/items",
+  "/npcs",
+  "/events",
+  "/sockets",
+  ...CALCULATOR_GROUPS.flatMap(({ calculators }) =>
+    calculators.map(({ id }) => `/calculators/${id}`),
+  ),
+];
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {

@@ -1,4 +1,5 @@
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
+import { BROWSER_LAYOUT } from "@/components/layout/wiki-layout-options";
 import { UserRound } from "lucide-react";
 import { startTransition } from "react";
 import { Button } from "@lootlog/ui/components/button";
@@ -134,7 +135,8 @@ const activeFilters = (search: ItemsSearch): ActiveFilter[] => [
   }),
 ];
 
-export const Route = createFileRoute("/items")({
+export const Route = createFileRoute("/items/")({
+  staticData: { wikiLayout: BROWSER_LAYOUT },
   component: ItemsRoute,
   loaderDeps: ({ search }) => ({
     params: toCatalogParams(search),

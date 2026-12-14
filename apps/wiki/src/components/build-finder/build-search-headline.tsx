@@ -1,6 +1,6 @@
 import { Minus, TrendingUp, TriangleAlert } from "lucide-react";
 import { formatShare } from "@/components/fight/fight-stat-rows";
-import type { BuildSearchEntry } from "@/contexts/build-search-context";
+import type { BuildSearchEntry } from "@/lib/build-finder/build-search-store";
 import { t } from "@/i18n/messages";
 
 export function BuildSearchHeadline({ entry }: { entry: BuildSearchEntry }) {

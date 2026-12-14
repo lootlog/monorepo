@@ -138,9 +138,9 @@ export function ItemFactLinks({
           id: "legendary",
           label: t("calculators.legendary.title"),
           link: linkOptions({
-            to: "/calculators",
+            to: "/calculators/$calculator",
+            params: { calculator: "legendary-bonus" },
             search: {
-              calculator: "legendary-bonus",
               bonus: calculable,
               level,
               upgrade: upgrade || undefined,
@@ -153,9 +153,9 @@ export function ItemFactLinks({
                 id: "unbind",
                 label: t("calculators.unbind.title"),
                 link: linkOptions({
-                  to: "/calculators",
+                  to: "/calculators/$calculator",
+                  params: { calculator: "unbind" },
                   search: {
-                    calculator: "unbind",
                     level,
                     rarity: item.rarity,
                   },

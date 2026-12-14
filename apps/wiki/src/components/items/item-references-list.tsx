@@ -67,8 +67,8 @@ export function ItemReferencesList({
                   <CatalogItemTile item={testItemCatalogItem(testItem)} />
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <Link
-                      to="/item-creator"
-                      search={{ item: testItem.id }}
+                      to="/item-creator/items/$itemId"
+                      params={{ itemId: testItem.id }}
                       className={LINK}
                     >
                       {testItem.name}

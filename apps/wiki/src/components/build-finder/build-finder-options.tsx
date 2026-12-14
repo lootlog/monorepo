@@ -12,7 +12,7 @@ import {
   type BuildSettings,
 } from "@/lib/build-finder/build-run";
 import { BUILD_RUN_OPTIONS } from "@/lib/build-finder/build-search";
-import type { BuildSearchEntry } from "@/contexts/build-search-context";
+import type { BuildSearchEntry } from "@/lib/build-finder/build-search-store";
 import { type FightSide, RIVAL_SIDE } from "@/lib/fight/fight-run";
 import { BuildItemOptions } from "./build-item-options";
 import { BuildPresets } from "./build-presets";
@@ -219,8 +219,8 @@ export function BuildFinderOptions({
           ].join(" ")}
         >
           <Link
-            to="/fight"
-            search={{ tab: side }}
+            to="/simulator/$side"
+            params={{ side }}
             className="text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {t("buildFinder.fighting.edit")}
