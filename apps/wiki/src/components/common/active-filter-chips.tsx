@@ -21,7 +21,7 @@ export function ActiveFilterChips({
 
   return (
     <>
-      <div className="flex min-w-0 grow basis-40 flex-wrap items-center gap-2">
+      <div className="-m-1 flex min-w-0 flex-1 basis-40 items-center gap-2 overflow-x-auto p-1 [scrollbar-width:none]">
         {filters.map((filter) => (
           <FilterChipButton
             key={filter.key}

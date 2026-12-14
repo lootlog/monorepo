@@ -117,9 +117,9 @@ export const STAT_OPTIONS = [
   "socket_content",
 ] as const;
 
-export const EVENT_OPTIONS = ["exclude", "only"] as const;
+const EVENT_OPTIONS = ["exclude", "only"] as const;
 
-export const SOURCE_OPTIONS = ["catalog", "creator"] as const;
+const SOURCE_OPTIONS = ["catalog", "creator"] as const;
 
 type ItemSource = (typeof SOURCE_OPTIONS)[number];
 

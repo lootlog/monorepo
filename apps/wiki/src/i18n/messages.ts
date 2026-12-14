@@ -2256,8 +2256,16 @@ const messages = {
       energybon: "Energia",
       socket_content: "Gniazdo na ornament",
     },
-    events: "Przedmioty eventowe",
-    world: "Dostępne na świecie",
+    availability: "Dostępność",
+    triState: {
+      any: "Pokaż",
+      hide: "Ukryj",
+      only: "Tylko",
+    },
+    creatorRow: "Z kreatora",
+    worldRow: "Świat",
+    eventsRow: "Eventowe",
+    retiredRow: "Wycofane",
     anyWorld: "Każdy świat",
     worldChip: "Świat: {{world}}",
     worldOpenedAbout: "ok. {{year}} r.",
@@ -2267,15 +2275,9 @@ const messages = {
       exclude: "Bez eventowych",
       only: "Tylko eventowe",
     },
-    retired: "Wycofane",
     retiredOptions: {
       exclude: "Bez wycofanych",
       only: "Tylko wycofane",
-    },
-    source: "Przedmioty z kreatora",
-    sourceOptions: {
-      catalog: "Ukryj",
-      creator: "Tylko one",
     },
     sourceChips: {
       catalog: "Bez przedmiotów z kreatora",
@@ -2554,7 +2556,6 @@ const messages = {
     title: "Wyszukiwarka NPC",
     types: "Rodzaj",
     firstSeen: "Pierwszy raz w Lootlogu",
-    firstSeenMonth: "Miesiąc pierwszego loota",
     anyMonth: "Dowolny miesiąc",
     firstSeenChip: "Pierwszy loot: {{month}}",
     sortOptions: {
@@ -2564,8 +2565,7 @@ const messages = {
       "name:desc": "Nazwa Z-A",
       "firstSeenOn:desc": "Najnowsze",
     } satisfies Record<CatalogControllerGetNpcsSort, string>,
-    events: "Potwory eventowe",
-    noEventMonsters: "ten rodzaj nie ma eventowych",
+    noEventMonsters: "Ten rodzaj nie ma potworów eventowych.",
     queryPlaceholder: "np. tanroth, smok, kapłan",
   },
 } as const;

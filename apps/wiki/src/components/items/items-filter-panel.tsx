@@ -12,7 +12,6 @@ import {
 import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { LOOT_RARITY_PILL_CLASS } from "@lootlog/ui/lib/item-rarity-colors";
 import { cn } from "cn";
-import { EquipmentGrid } from "@/components/equipment/equipment-grid";
 import { t } from "@/i18n/messages";
 import {
   EQUIPMENT_SLOTS,
@@ -23,8 +22,6 @@ import { PROFESSION_SHORTNAMES } from "@lootlog/domain/profession";
 import {
   BOSS_OPTIONS,
   effectiveScope,
-  EVENT_OPTIONS,
-  SOURCE_OPTIONS,
   type ItemsSearch,
   joinList,
   splitList,
@@ -39,6 +36,10 @@ import { FilterSection } from "@/components/common/filter-section";
 import { LevelFilterSection } from "@/components/common/level-filter-section";
 import { itemLevelPresets } from "@/lib/level-brackets";
 import { FilterTile } from "@/components/filter-tile";
+import {
+  FILTER_ROW_CLASS,
+  TriStateFilter,
+} from "@/components/common/tri-state-filter";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 import { Hint } from "@/components/common/hint";
 
@@ -53,7 +54,7 @@ const OTHER_TYPE_OPTIONS = ITEM_TYPE_OPTIONS.filter(
   (type) => !EQUIPMENT_SLOTS.some((slot) => slot.types.includes(type)),
 );
 
-const TILE_GRID = "grid grid-cols-2 gap-1.5";
+const PILL_WRAP = "flex flex-wrap gap-1.5";
 
 export function ItemsFilterPanel({
   search,
@@ -159,30 +160,28 @@ export function ItemsFilterPanel({
           onClear={() => onChange({ slot: "" })}
           defaultOpen
         >
-          <div className="flex justify-center py-1">
-            <EquipmentGrid
-              renderSlot={(slot) => {
-                const isSelected = search.slot === slot.id;
+          <div className="grid grid-cols-5 gap-1.5">
+            {EQUIPMENT_SLOTS.map((slot) => {
+              const isSelected = search.slot === slot.id;
 
-                return (
-                  <Hint label={t(`slots.${slot.id}`)}>
-                    <button
-                      type="button"
-                      aria-pressed={isSelected}
-                      aria-label={t(`slots.${slot.id}`)}
-                      onClick={() => selectSlot(slot.id, isSelected)}
-                      className={cn(
-                        toggleVariants({ variant: "outline" }),
-                        FILTER_PILL_CLASS,
-                        "size-full p-0 aria-pressed:text-primary",
-                      )}
-                    >
-                      <EquipmentSlotIcon slot={slot.id} className="size-5" />
-                    </button>
-                  </Hint>
-                );
-              }}
-            />
+              return (
+                <Hint key={slot.id} label={t(`slots.${slot.id}`)}>
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    aria-label={t(`slots.${slot.id}`)}
+                    onClick={() => selectSlot(slot.id, isSelected)}
+                    className={cn(
+                      toggleVariants({ variant: "outline" }),
+                      FILTER_PILL_CLASS,
+                      "w-full p-0 aria-pressed:text-primary",
+                    )}
+                  >
+                    <EquipmentSlotIcon slot={slot.id} className="size-4.5" />
+                  </button>
+                </Hint>
+              );
+            })}
           </div>
         </FilterSection>
       )}
@@ -194,14 +193,13 @@ export function ItemsFilterPanel({
           onClear={professions.clear}
           defaultOpen
         >
-          <div className={TILE_GRID}>
+          <div className={PILL_WRAP}>
             {PROFESSION_SHORTNAMES.map((value) => (
               <FilterTile
                 key={value}
                 label={t(`filters.professions.${value}`)}
                 pressed={professions.isPressed(value)}
                 onPressedChange={professions.toggle(value)}
-                centered
               />
             ))}
           </div>
@@ -225,7 +223,7 @@ export function ItemsFilterPanel({
           onClear={rarities.clear}
           defaultOpen
         >
-          <div className={TILE_GRID}>
+          <div className={PILL_WRAP}>
             {RARITY_OPTIONS.map((value) => {
               const rarity = resolveItemRarity(value);
 
@@ -236,7 +234,6 @@ export function ItemsFilterPanel({
                   pressed={rarities.isPressed(value)}
                   onPressedChange={rarities.toggle(value)}
                   className={LOOT_RARITY_PILL_CLASS[rarity]}
-                  centered
                 />
               );
             })}
@@ -244,116 +241,12 @@ export function ItemsFilterPanel({
         </FilterSection>
       )}
 
-      {!isForSlot && (hasCreatorItems || search.source) ? (
-        <FilterSection
-          title={t("filters.source")}
-          count={search.source ? 1 : 0}
-          onClear={() => onChange({ source: "" })}
-          defaultOpen
-        >
-          <div className={TILE_GRID}>
-            {SOURCE_OPTIONS.map((value) => (
-              <FilterTile
-                key={value}
-                label={t(`filters.sourceOptions.${value}`)}
-                pressed={search.source === value}
-                onPressedChange={(pressed) =>
-                  onChange({ source: pressed ? value : "" })
-                }
-                centered
-              />
-            ))}
-          </div>
-        </FilterSection>
-      ) : null}
-
-      <FilterSection
-        title={t("filters.events")}
-        count={(search.events ? 1 : 0) + (world ? 1 : 0)}
-        onClear={() => onChange({ events: "", world: "" })}
-        defaultOpen
-      >
-        <div className="flex flex-col gap-3">
-          <div className={TILE_GRID}>
-            {EVENT_OPTIONS.map((value) => (
-              <FilterTile
-                key={value}
-                label={t(`filters.eventOptions.${value}`)}
-                pressed={search.events === value}
-                onPressedChange={(pressed) =>
-                  onChange({ events: pressed ? value : "" })
-                }
-                centered
-              />
-            ))}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <span
-              id={worldLabelId}
-              className="text-xs font-medium text-muted-foreground"
-            >
-              {t("filters.world")}
-            </span>
-            <Select
-              value={search.world}
-              onValueChange={(value) => onChange({ world: value ?? "" })}
-              items={worldItems}
-            >
-              <SelectTrigger className="w-full" aria-labelledby={worldLabelId}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {worldItems.map(({ value, label }) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {world ? (
-              <p className="text-xs text-muted-foreground">
-                {t("filters.worldHint", {
-                  date: world.isApproximate
-                    ? t("filters.worldOpenedAbout", {
-                        year: world.openedOn.slice(0, 4),
-                      })
-                    : new Date(world.openedOn).toLocaleDateString(
-                        PRODUCT_LOCALE,
-                      ),
-                })}
-              </p>
-            ) : null}
-          </div>
-        </div>
-      </FilterSection>
-
-      <FilterSection
-        title={t("filters.retired")}
-        count={search.retired ? 1 : 0}
-        onClear={() => onChange({ retired: "" })}
-      >
-        <div className={TILE_GRID}>
-          {EVENT_OPTIONS.map((value) => (
-            <FilterTile
-              key={value}
-              label={t(`filters.retiredOptions.${value}`)}
-              pressed={search.retired === value}
-              onPressedChange={(pressed) =>
-                onChange({ retired: pressed ? value : "" })
-              }
-              centered
-            />
-          ))}
-        </div>
-      </FilterSection>
-
       <FilterSection
         title={t("filters.bonuses")}
         count={bonuses.count}
         onClear={bonuses.clear}
-        defaultOpen
       >
-        <div className="flex flex-col gap-1.5">
+        <div className={PILL_WRAP}>
           {SEARCHABLE_LEGENDARY_BONUSES.map(
             ({ name, icon: Icon, isUpcoming }) => (
               <FilterTile
@@ -376,11 +269,89 @@ export function ItemsFilterPanel({
       </FilterSection>
 
       <FilterSection
+        title={t("filters.availability")}
+        count={
+          (search.events ? 1 : 0) +
+          (world ? 1 : 0) +
+          (search.retired ? 1 : 0) +
+          (search.source ? 1 : 0)
+        }
+        onClear={() =>
+          onChange({ events: "", world: "", retired: "", source: "" })
+        }
+        defaultOpen
+      >
+        <div className="flex flex-col gap-2">
+          {!isForSlot && (hasCreatorItems || search.source) ? (
+            <TriStateFilter
+              label={t("filters.creatorRow")}
+              value={search.source}
+              hidden="catalog"
+              only="creator"
+              onChange={(source) => onChange({ source })}
+            />
+          ) : null}
+          <TriStateFilter
+            label={t("filters.eventsRow")}
+            value={search.events}
+            hidden="exclude"
+            only="only"
+            onChange={(events) => onChange({ events })}
+          />
+          <TriStateFilter
+            label={t("filters.retiredRow")}
+            value={search.retired}
+            hidden="exclude"
+            only="only"
+            onChange={(retired) => onChange({ retired })}
+          />
+          <div className={FILTER_ROW_CLASS}>
+            <span id={worldLabelId} className="text-xs text-muted-foreground">
+              {t("filters.worldRow")}
+            </span>
+            <Select
+              value={search.world}
+              onValueChange={(value) => onChange({ world: value ?? "" })}
+              items={worldItems}
+            >
+              <SelectTrigger
+                size="sm"
+                className="w-full"
+                aria-labelledby={worldLabelId}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {worldItems.map(({ value, label }) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {world ? (
+              <p className="col-span-2 text-xs text-muted-foreground">
+                {t("filters.worldHint", {
+                  date: world.isApproximate
+                    ? t("filters.worldOpenedAbout", {
+                        year: world.openedOn.slice(0, 4),
+                      })
+                    : new Date(world.openedOn).toLocaleDateString(
+                        PRODUCT_LOCALE,
+                      ),
+                })}
+              </p>
+            ) : null}
+          </div>
+        </div>
+      </FilterSection>
+
+      <FilterSection
         title={t("filters.bosses")}
         count={bosses.count}
         onClear={bosses.clear}
       >
-        <div className="flex flex-col gap-1.5">
+        <div className={PILL_WRAP}>
           {BOSS_OPTIONS.map((value) => (
             <FilterTile
               key={value}
@@ -397,14 +368,13 @@ export function ItemsFilterPanel({
         count={stats.count}
         onClear={stats.clear}
       >
-        <div className={TILE_GRID}>
+        <div className={PILL_WRAP}>
           {STAT_OPTIONS.map((value) => (
             <FilterTile
               key={value}
               label={t(`filters.statOptions.${value}`)}
               pressed={stats.isPressed(value)}
               onPressedChange={stats.toggle(value)}
-              centered
             />
           ))}
         </div>
@@ -418,7 +388,7 @@ export function ItemsFilterPanel({
           onClear={clearOtherTypes}
           defaultOpen={isOtherScope}
         >
-          <div className="flex flex-col gap-1.5">
+          <div className={PILL_WRAP}>
             <FilterTile
               label={t("filters.crafting")}
               pressed={isCrafting}
@@ -429,19 +399,15 @@ export function ItemsFilterPanel({
                     : { scope: "other" },
                 )
               }
-              centered
             />
-            <div className={TILE_GRID}>
-              {OTHER_TYPE_OPTIONS.map((value) => (
-                <FilterTile
-                  key={value}
-                  label={t(`itemType.${value}`)}
-                  pressed={types.isPressed(value)}
-                  onPressedChange={toggleOtherType(value)}
-                  centered
-                />
-              ))}
-            </div>
+            {OTHER_TYPE_OPTIONS.map((value) => (
+              <FilterTile
+                key={value}
+                label={t(`itemType.${value}`)}
+                pressed={types.isPressed(value)}
+                onPressedChange={toggleOtherType(value)}
+              />
+            ))}
           </div>
         </FilterSection>
       )}
