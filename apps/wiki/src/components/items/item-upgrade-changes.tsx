@@ -23,14 +23,14 @@ export function ItemUpgradeChanges({
   }
 
   return (
-    <ul className="divide-y divide-border/60 overflow-hidden rounded-lg border border-border bg-card">
+    <ul className="divide-y divide-border/60 border-y border-border/60">
       {changes.map(({ displayValue, before, after }) => {
         const share = before === 0 ? null : (after - before) / Math.abs(before);
 
         return (
           <li
             key={displayValue.key}
-            className="flex items-center justify-between gap-4 px-4 py-2.5 text-sm"
+            className="flex items-center justify-between gap-4 py-2.5 text-sm"
           >
             <span className="min-w-0 text-pretty text-foreground/90">
               <ItemStatLine displayValue={displayValue} />

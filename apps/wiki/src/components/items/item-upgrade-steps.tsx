@@ -31,12 +31,12 @@ export function ItemUpgradeSteps({
             <label
               key={level}
               className={cn(
-                "relative flex cursor-pointer flex-col items-center gap-0.5 rounded-lg border px-1 py-2.5 transition-[background-color,border-color,box-shadow] duration-200 has-focus-visible:ring-2 has-focus-visible:ring-ring motion-reduce:transition-none",
+                "relative flex cursor-pointer flex-col items-center gap-0.5 rounded-lg border px-1 py-2 transition-[background-color,border-color,box-shadow] duration-200 has-focus-visible:ring-2 has-focus-visible:ring-ring motion-reduce:transition-none",
                 isChosen
-                  ? "border-(--item-rarity) bg-[color-mix(in_oklab,var(--item-rarity)_16%,var(--card))] shadow-[0_0_24px_-6px_color-mix(in_oklab,var(--item-rarity)_60%,transparent)]"
+                  ? "border-[color-mix(in_oklab,var(--item-rarity)_70%,transparent)] bg-[color-mix(in_oklab,var(--item-rarity)_12%,transparent)]"
                   : isReached
-                    ? "border-[color-mix(in_oklab,var(--item-rarity)_40%,var(--border))] bg-[color-mix(in_oklab,var(--item-rarity)_7%,var(--card))] hover:border-[color-mix(in_oklab,var(--item-rarity)_65%,var(--border))]"
-                    : "border-border bg-card hover:border-[color-mix(in_oklab,var(--item-rarity)_50%,var(--border))]",
+                    ? "border-[color-mix(in_oklab,var(--item-rarity)_35%,var(--border))] bg-[color-mix(in_oklab,var(--item-rarity)_5%,transparent)] hover:bg-accent/30"
+                    : "border-border/60 hover:border-border hover:bg-accent/30",
               )}
             >
               <input

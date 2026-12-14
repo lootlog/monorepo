@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { sortBy } from "es-toolkit";
-import { ChevronRight } from "lucide-react";
 import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import { cn } from "cn";
 import { ArticleSection } from "@/components/article/article-section";
@@ -10,6 +9,12 @@ import { NpcPortrait } from "@/components/common/npc-portrait";
 import { t } from "@/i18n/messages";
 import { npcPageParams } from "@/lib/catalog-links";
 import { NpcKindLevel } from "@/components/npcs/npc-kind-level";
+import {
+  ITEM_LIST_CLASS,
+  ITEM_ROW_CLASS,
+  ITEM_ROW_HOVER_CLASS,
+} from "@/lib/item-list-layout";
+import { npcKindColorStyle, npcKindOf } from "@/lib/npc-types";
 
 export function ItemDropSources({
   sources,
@@ -23,49 +28,61 @@ export function ItemDropSources({
       count={sources.length > 1 ? sources.length : undefined}
     >
       {sources.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border px-4 py-5 text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {t("catalog.noSourcesYet")}
         </p>
       ) : (
         <div className="flex flex-col gap-3">
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(17rem,100%),1fr))] gap-2">
-            {sortBy(sources, [({ retired }) => retired]).map((npc) => (
-              <li key={npc.key}>
-                <div
-                  className={cn(
-                    "group/source relative flex items-center gap-3 rounded-xl border border-border/60 bg-card p-2 pr-3 transition-[border-color,background-color] duration-150 hover:border-[color-mix(in_oklab,var(--item-rarity,var(--primary))_55%,var(--border))] hover:bg-accent/30 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring motion-reduce:transition-none",
-                    npc.retired && "opacity-70",
-                  )}
-                >
-                  <NpcPortrait icon={npc.icon} size="sm" />
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <Link
-                      to="/npcs/$npcSlug"
-                      params={npcPageParams(npc)}
-                      className="truncate text-sm font-semibold text-foreground outline-none after:absolute after:inset-0 after:rounded-xl"
-                    >
-                      {npc.name}
-                    </Link>
-                    <span className="truncate text-xs text-muted-foreground">
-                      <NpcKindLevel npc={npc} />
+          <ul className={ITEM_LIST_CLASS}>
+            {sortBy(sources, [({ retired }) => retired]).map((npc) => {
+              const kind = npcKindOf(npc);
+
+              return (
+                <li key={npc.key}>
+                  <div
+                    style={kind ? npcKindColorStyle(kind) : undefined}
+                    className={cn(
+                      "relative",
+                      ITEM_ROW_CLASS,
+                      ITEM_ROW_HOVER_CLASS,
+                      npc.retired && "opacity-70",
+                    )}
+                  >
+                    <NpcPortrait
+                      icon={npc.icon}
+                      size="xs"
+                      className="rounded-md border-2 border-(--npc-type,var(--border))/60"
+                    />
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
+                      <Link
+                        to="/npcs/$npcSlug"
+                        params={npcPageParams(npc)}
+                        className="truncate text-sm/tight font-semibold text-foreground outline-none after:absolute after:inset-0 hover:underline focus-visible:underline focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                      >
+                        {npc.name}
+                      </Link>
+                      <span className="flex min-w-0 items-center gap-2 truncate text-xs text-muted-foreground">
+                        <span className="truncate">
+                          <NpcKindLevel npc={npc} />
+                        </span>
+                        {npc.retired ? (
+                          <span className="shrink-0">
+                            {t("catalog.retiredDrop")}
+                          </span>
+                        ) : npc.dropRate ? (
+                          <span className="relative z-10 shrink-0">
+                            <ItemDropRate
+                              rate={npc.dropRate}
+                              npcType={npc.type}
+                            />
+                          </span>
+                        ) : null}
+                      </span>
                     </span>
-                    {npc.retired ? (
-                      <span className="text-xs text-muted-foreground">
-                        {t("catalog.retiredDrop")}
-                      </span>
-                    ) : npc.dropRate ? (
-                      <span className="relative z-10 w-fit max-w-full">
-                        <ItemDropRate rate={npc.dropRate} npcType={npc.type} />
-                      </span>
-                    ) : null}
-                  </span>
-                  <ChevronRight
-                    aria-hidden="true"
-                    className="size-4 shrink-0 text-muted-foreground transition-[translate,color] duration-150 group-hover/source:translate-x-0.5 group-hover/source:text-foreground motion-reduce:transition-none"
-                  />
-                </div>
-              </li>
-            ))}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
           {sources.some(({ dropRate }) => dropRate !== null) ? (
             <DropRateMethod />

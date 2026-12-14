@@ -136,28 +136,28 @@ function NpcRoute() {
     >
       <div className="flex flex-col gap-4">
         {npc ? (
-          <PortalPageHeader
-            media={<NpcPortrait key={npc.icon} icon={npc.icon} size="md" />}
-            eyebrow={
-              <p className="text-muted-foreground">
-                <NpcKindLevel npc={npc} />
-              </p>
-            }
-            title={npc.name}
-            actions={
-              <div
-                role="group"
-                aria-label={t("npc.actions")}
-                className="flex flex-wrap gap-2"
-              >
-                <ReportButton
-                  subjectType="NPC"
-                  subjectId={npc.id}
-                  name={npc.name}
-                />
-              </div>
-            }
-          />
+          <>
+            <PortalPageHeader
+              media={<NpcPortrait key={npc.icon} icon={npc.icon} size="md" />}
+              eyebrow={
+                <p className="text-muted-foreground">
+                  <NpcKindLevel npc={npc} />
+                </p>
+              }
+              title={npc.name}
+            />
+            <div
+              role="group"
+              aria-label={t("npc.actions")}
+              className="flex flex-wrap gap-2"
+            >
+              <ReportButton
+                subjectType="NPC"
+                subjectId={npc.id}
+                name={npc.name}
+              />
+            </div>
+          </>
         ) : (
           <div className="flex min-w-0 items-center gap-4">
             <Skeleton className="size-24 shrink-0 rounded-lg" />

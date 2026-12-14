@@ -11,7 +11,7 @@ type NpcPortraitProps = {
 const SIZES = {
   xs: { box: "size-9", scale: 1, limit: 32, lift: "mb-0.5" },
   sm: { box: "size-16", scale: 1, limit: 56, lift: "mb-1" },
-  md: { box: "size-24", scale: 1, limit: 80, lift: "mb-2" },
+  md: { box: "size-24", scale: 2, limit: 80, lift: "mb-2" },
   lg: { box: "h-44 w-full", scale: 2, limit: 152, lift: "mb-3" },
 } as const;
 

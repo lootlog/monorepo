@@ -341,25 +341,19 @@ function ItemRoute() {
           </p>
         }
         title={item.name}
-        actions={
-          <div
-            role="group"
-            aria-label={t("item.actions")}
-            className="flex flex-wrap gap-2"
-          >
-            <EquipButton item={item} upgrade={upgrade} />
-            <CompareButton item={item} upgrade={upgrade} />
-            <FightWithItemButton item={item} upgrade={upgrade} />
-            <ModifyItemButton item={item} />
-            <ReportButton
-              subjectType="ITEM"
-              subjectId={item.id}
-              name={item.name}
-            />
-            <ItemClassificationButton item={item} />
-          </div>
-        }
       />
+      <div
+        role="group"
+        aria-label={t("item.actions")}
+        className="flex flex-wrap gap-2"
+      >
+        <EquipButton item={item} upgrade={upgrade} />
+        <CompareButton item={item} upgrade={upgrade} />
+        <FightWithItemButton item={item} upgrade={upgrade} />
+        <ModifyItemButton item={item} />
+        <ReportButton subjectType="ITEM" subjectId={item.id} name={item.name} />
+        <ItemClassificationButton item={item} />
+      </div>
 
       <ItemFactLinks item={item} level={reforged.lvl} upgrade={upgrade.level} />
 
