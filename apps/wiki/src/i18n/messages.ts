@@ -1456,6 +1456,18 @@ const messages = {
       },
     },
   },
+  itemClassification: {
+    open: "Klasyfikacja",
+    title: "Klasyfikacja przedmiotu",
+    description:
+      "Ustaw, jak wiki pokazuje przedmiot {{name}}. Zmiana od razu trafia do katalogu i filtrów.",
+    event: "Przedmiot eventowy",
+    labelledByGame:
+      "Gra sama oznacza ten przedmiot jako eventowy, więc zostaje eventowy.",
+    retired: "Wycofany z gry",
+    save: "Zapisz klasyfikację",
+    saveFailed: "Nie udało się zapisać klasyfikacji. Spróbuj ponownie.",
+  },
   testItems: {
     title: "Twoje przedmioty testowe",
     description:

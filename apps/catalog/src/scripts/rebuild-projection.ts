@@ -10,14 +10,18 @@ import {
 } from "@lootlog/meilisearch/operation-failure";
 import { getMeilisearchErrorCode } from "@lootlog/meilisearch/query-builder";
 import { asc, gt, sql } from "drizzle-orm";
+import type { EffectDrizzleQueryError } from "drizzle-orm/effect-core";
 import { Effect, Layer, Redacted } from "effect";
 import { type EnqueuedTaskPromise, Meilisearch } from "meilisearch";
 import { CatalogConfig } from "#src/config/catalog-config";
 import { CatalogDatabase, PgClientLive } from "#src/database/database";
-import { catalogNpcTable } from "#src/database/schema";
+import { catalogItemTable, catalogNpcTable } from "#src/database/schema";
+import { loadItemClassifications } from "#src/items/item-classification";
 import {
   catalogIndexes,
+  ITEMS_INDEX,
   type MonsterFirstSeen,
+  NPCS_INDEX,
 } from "#src/projection/catalog-indexes";
 
 const ROWS_PER_PAGE = 5_000;
@@ -68,6 +72,18 @@ const rebuildProjection = Effect.gen(function* () {
   const indexes = Object.entries(catalogIndexes);
   const indexNames = indexes.map(([indexName]) => indexName);
 
+  const pageOf =
+    <Table extends typeof catalogItemTable | typeof catalogNpcTable>(
+      table: Table,
+    ) =>
+    (after: string) =>
+      database
+        .select({ uid: table.uid, document: table.document })
+        .from(table)
+        .where(gt(table.uid, after))
+        .orderBy(asc(table.uid))
+        .limit(ROWS_PER_PAGE);
+
   const meilisearch = new Meilisearch({
     host: config.meilisearchHost,
     apiKey: Redacted.value(config.meilisearchApiKey),
@@ -84,34 +100,43 @@ const rebuildProjection = Effect.gen(function* () {
       ),
     );
 
-  const fill = Effect.fnUntraced(function* (
+  const monsterFirstSeen = Effect.map(
+    database
+      .select({
+        monsterKey: catalogNpcTable.monsterKey,
+        firstSeenAt: sql<
+          string | null
+        >`min((${catalogNpcTable.document}->>'firstSeenAt')::bigint)`,
+      })
+      .from(catalogNpcTable)
+      .groupBy(catalogNpcTable.monsterKey),
+    (rows): MonsterFirstSeen =>
+      new Map(
+        rows.flatMap(({ monsterKey, firstSeenAt }) =>
+          firstSeenAt === null
+            ? []
+            : [[monsterKey, Number(firstSeenAt)] as const],
+        ),
+      ),
+  );
+
+  const fill = Effect.fnUntraced(function* <Document extends object, Context>(
     indexName: string,
-    {
-      table,
-      toDocuments,
-    }: (typeof catalogIndexes)[keyof typeof catalogIndexes],
+    readPage: (
+      after: string,
+    ) => Effect.Effect<
+      ReadonlyArray<{ readonly uid: string; readonly document: Document }>,
+      EffectDrizzleQueryError
+    >,
+    contextOf: (
+      documents: ReadonlyArray<Document>,
+    ) => Effect.Effect<Context, EffectDrizzleQueryError>,
+    toDocuments: (
+      documents: ReadonlyArray<Document>,
+      context: Context,
+    ) => object[],
   ) {
     const filledAt = performance.now();
-
-    const monsterFirstSeen: MonsterFirstSeen =
-      table === catalogNpcTable
-        ? new Map(
-            (yield* database
-              .select({
-                monsterKey: catalogNpcTable.monsterKey,
-                firstSeenAt: sql<
-                  string | null
-                >`min((${catalogNpcTable.document}->>'firstSeenAt')::bigint)`,
-              })
-              .from(catalogNpcTable)
-              .groupBy(catalogNpcTable.monsterKey)).flatMap(
-              ({ monsterKey, firstSeenAt }) =>
-                firstSeenAt === null
-                  ? []
-                  : [[monsterKey, Number(firstSeenAt)] as const],
-            ),
-          )
-        : new Map();
 
     const index = meilisearch.index(rebuildIndexName(indexName));
     const enqueued: EnqueuedTaskPromise[] = [];
@@ -119,18 +144,11 @@ const rebuildProjection = Effect.gen(function* () {
     let count = 0;
 
     for (;;) {
-      const rows = yield* database
-        .select({ uid: table.uid, document: table.document })
-        .from(table)
-        .where(gt(table.uid, after))
-        .orderBy(asc(table.uid))
-        .limit(ROWS_PER_PAGE);
+      const rows = yield* readPage(after);
+      const documents = rows.map(({ document }) => document);
 
       for (const batch of toBatches(
-        toDocuments(
-          rows.map(({ document }) => document),
-          monsterFirstSeen,
-        ),
+        toDocuments(documents, yield* contextOf(documents)),
       )) {
         const task = index.addDocuments(batch, {
           primaryKey: SEARCH_INDEX_PRIMARY_KEY,
@@ -179,9 +197,23 @@ const rebuildProjection = Effect.gen(function* () {
       ),
     { concurrency: "unbounded", discard: true },
   );
-  yield* Effect.forEach(
-    indexes,
-    ([indexName, index]) => fill(indexName, index),
+  const firstSeen = yield* monsterFirstSeen;
+
+  yield* Effect.all(
+    [
+      fill(
+        NPCS_INDEX,
+        pageOf(catalogNpcTable),
+        () => Effect.succeed(firstSeen),
+        catalogIndexes[NPCS_INDEX].toDocuments,
+      ),
+      fill(
+        ITEMS_INDEX,
+        pageOf(catalogItemTable),
+        (items) => loadItemClassifications(database, items),
+        catalogIndexes[ITEMS_INDEX].toDocuments,
+      ),
+    ],
     { concurrency: "unbounded", discard: true },
   );
   yield* completeTask("catalog.rebuild.swap", () =>

@@ -7,6 +7,10 @@ export type CatalogDatabaseValue = Effect.Success<
   ReturnType<typeof makeWithDefaults>
 >;
 
+export type CatalogTransaction = Parameters<
+  Parameters<CatalogDatabaseValue["transaction"]>[0]
+>[0];
+
 export class CatalogDatabase extends Context.Service<
   CatalogDatabase,
   CatalogDatabaseValue

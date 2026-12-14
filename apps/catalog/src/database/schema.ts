@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   index,
   integer,
   jsonb,
@@ -43,6 +44,21 @@ export const catalogItemTable = pgTable(
     ),
     index("CatalogItem_monsterKeys_idx").using("gin", table.monsterKeys),
   ],
+);
+
+export const catalogItemClassificationTable = pgTable(
+  "CatalogItemClassification",
+  {
+    gameVersion: text("gameVersion").$type<GameVersion>().notNull(),
+    itemId: integer("itemId").notNull(),
+    event: boolean("event").notNull(),
+    retired: boolean("retired").notNull(),
+    changedByUserId: text("changedByUserId"),
+    changedAt: timestamp("changedAt", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.gameVersion, table.itemId] })],
 );
 
 export const catalogNpcTable = pgTable(

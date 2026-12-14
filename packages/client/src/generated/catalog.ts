@@ -28,19 +28,6 @@ import type {
 
 import { catalogFetch } from '../mutators';
 import type { ErrorType , BodyType } from '../mutators';
-/**
- * @nullable
- */
-export type HttpErrorResponseDetails = { [key: string]: unknown } | null;
-
-export interface HttpErrorResponse {
-  code: string;
-  /** @nullable */
-  message?: string | null;
-  /** @nullable */
-  details?: HttpErrorResponseDetails;
-}
-
 export type RequestValidationErrorCode = typeof RequestValidationErrorCode[keyof typeof RequestValidationErrorCode];
 
 
@@ -61,6 +48,50 @@ export interface RequestValidationError {
   code: RequestValidationErrorCode;
   message: string;
   details: RequestValidationErrorDetails;
+}
+
+/**
+ * @nullable
+ */
+export type HttpErrorResponseDetails = { [key: string]: unknown } | null;
+
+export interface HttpErrorResponse {
+  code: string;
+  /** @nullable */
+  message?: string | null;
+  /** @nullable */
+  details?: HttpErrorResponseDetails;
+}
+
+export type CatalogItemClassificationDtoOutputGameVersion = typeof CatalogItemClassificationDtoOutputGameVersion[keyof typeof CatalogItemClassificationDtoOutputGameVersion];
+
+
+export const CatalogItemClassificationDtoOutputGameVersion = {
+  en: 'en',
+  pl: 'pl',
+} as const;
+
+/**
+ * An item's classification as the catalog now lists it
+ */
+export interface CatalogItemClassificationDtoOutput {
+  gameVersion: CatalogItemClassificationDtoOutputGameVersion;
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  itemId: number;
+  /** Whether the catalog now lists the item as an event item, by its classification or by the game's own event label. */
+  event: boolean;
+  /** Whether the catalog now lists the item as retired. */
+  retired: boolean;
+}
+
+export interface UpdateCatalogItemClassificationRequest {
+  /** Whether the item comes from an event. An item the game labels with its event stays an event item. */
+  event: boolean;
+  /** Whether players can no longer get the item. */
+  retired: boolean;
 }
 
 export interface CatalogFactSubmissionResponse {
@@ -1289,6 +1320,10 @@ export const CatalogReportsControllerGetOwnGameVersion = {
 
 export type CatalogReportsControllerWithdrawPathParameters = {
  reportId: string,
+ }
+export type CatalogClassificationControllerUpdateItemPathParameters = {
+ gameVersion: 'en' | 'pl',
+    itemId: string,
  }
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -2883,4 +2918,81 @@ export const useCatalogFactsControllerSubmit = <TError = ErrorType<HttpErrorResp
         TContext
       > => {
       return useMutation(getCatalogFactsControllerSubmitMutationOptions(options), queryClient);
+    }
+
+export const getCatalogClassificationControllerUpdateItemUrl = ({ gameVersion, itemId }: CatalogClassificationControllerUpdateItemPathParameters,) => {
+
+
+
+
+  return `/catalog/items/${gameVersion}/${itemId}/classification`
+}
+
+/**
+ * Set whether an item comes from an event and whether players can no longer get it, and list it that way at once; catalog moderators only.
+ * @summary Classify a catalog item
+ */
+export const catalogClassificationControllerUpdateItem = async ({ gameVersion, itemId }: CatalogClassificationControllerUpdateItemPathParameters,
+    updateCatalogItemClassificationRequest: UpdateCatalogItemClassificationRequest, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogItemClassificationDtoOutput> => {
+
+  return catalogFetch<CatalogItemClassificationDtoOutput>(getCatalogClassificationControllerUpdateItemUrl({ gameVersion, itemId }),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateCatalogItemClassificationRequest)
+  }
+);}
+
+
+
+
+
+export const getCatalogClassificationControllerUpdateItemMutationKey = () => ['catalogClassificationControllerUpdateItem'] as const;
+
+export const getCatalogClassificationControllerUpdateItemMutationOptions = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogClassificationControllerUpdateItem>>, TError,CatalogClassificationControllerUpdateItemMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof catalogClassificationControllerUpdateItem>>, TError,CatalogClassificationControllerUpdateItemMutationVariables, TContext> => {
+
+const mutationKey = getCatalogClassificationControllerUpdateItemMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof catalogClassificationControllerUpdateItem>>, CatalogClassificationControllerUpdateItemMutationVariables> = (props) => {
+          const {pathParams,data} = props ?? {};
+
+          return  catalogClassificationControllerUpdateItem(pathParams,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CatalogClassificationControllerUpdateItemMutationResult = NonNullable<Awaited<ReturnType<typeof catalogClassificationControllerUpdateItem>>>
+    export type CatalogClassificationControllerUpdateItemMutationBody = BodyType<UpdateCatalogItemClassificationRequest>
+    export type CatalogClassificationControllerUpdateItemMutationError = ErrorType<RequestValidationError | HttpErrorResponse>
+    export type CatalogClassificationControllerUpdateItemMutationVariables = {pathParams: CatalogClassificationControllerUpdateItemPathParameters;data: BodyType<UpdateCatalogItemClassificationRequest>}
+
+    /**
+ * Set whether an item comes from an event and whether players can no longer get it, and list it that way at once; catalog moderators only.
+ * @summary Classify a catalog item
+ */
+export const useCatalogClassificationControllerUpdateItem = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogClassificationControllerUpdateItem>>, TError,CatalogClassificationControllerUpdateItemMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof catalogClassificationControllerUpdateItem>>,
+        TError,
+        CatalogClassificationControllerUpdateItemMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCatalogClassificationControllerUpdateItemMutationOptions(options), queryClient);
     }

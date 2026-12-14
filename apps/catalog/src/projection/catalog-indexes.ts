@@ -2,8 +2,11 @@ import type { IndexSettings } from "@lootlog/meilisearch/index-settings";
 import { classifyItemCategory } from "@lootlog/domain/item-type";
 import { npcIconDirectory } from "@lootlog/domain/npc-type";
 import { foldText } from "@lootlog/domain/text-fold";
-import { catalogItemTable, catalogNpcTable } from "#src/database/schema";
-import { classifyItem } from "#src/items/item-classification";
+import {
+  classifyItem,
+  itemClassificationKey,
+  type ItemClassifications,
+} from "#src/items/item-classification";
 
 export const ITEMS_INDEX = "catalog_items";
 
@@ -22,12 +25,11 @@ type CatalogEntry = {
 
 export type MonsterFirstSeen = ReadonlyMap<string, number>;
 
-type CatalogIndex = {
+type CatalogIndex<Context> = {
   readonly settings: IndexSettings;
-  readonly table: typeof catalogItemTable | typeof catalogNpcTable;
   readonly toDocuments: (
     entries: ReadonlyArray<CatalogEntry>,
-    monsterFirstSeen: MonsterFirstSeen,
+    context: Context,
   ) => CatalogEntry[];
 };
 
@@ -63,7 +65,10 @@ const toNpcIndexDocuments = (
       monsterFirstSeen.get(String(entry.monsterKey ?? "")) ?? null,
   }));
 
-const toItemIndexDocuments = (entries: ReadonlyArray<CatalogEntry>) =>
+const toItemIndexDocuments = (
+  entries: ReadonlyArray<CatalogEntry>,
+  classifications: ItemClassifications,
+) =>
   entries.map((entry) => ({
     ...entry,
     foldedName: foldedNameOf(entry),
@@ -74,19 +79,19 @@ const toItemIndexDocuments = (entries: ReadonlyArray<CatalogEntry>) =>
           : String(entry.type),
       stat: String(entry.stat ?? ""),
     }),
-    ...classifyItem({
-      id: Number(entry.id),
-      gameVersion: String(entry.gameVersion ?? ""),
-      stat: String(entry.stat ?? ""),
-    }),
+    ...classifyItem(
+      String(entry.stat ?? ""),
+      classifications.get(
+        itemClassificationKey({
+          gameVersion: String(entry.gameVersion ?? ""),
+          id: Number(entry.id),
+        }),
+      ),
+    ),
   }));
 
-export const catalogIndexes: Record<
-  typeof ITEMS_INDEX | typeof NPCS_INDEX,
-  CatalogIndex
-> = {
+export const catalogIndexes = {
   [NPCS_INDEX]: {
-    table: catalogNpcTable,
     toDocuments: toNpcIndexDocuments,
     settings: {
       filterableAttributes: [
@@ -104,7 +109,6 @@ export const catalogIndexes: Record<
     },
   },
   [ITEMS_INDEX]: {
-    table: catalogItemTable,
     toDocuments: toItemIndexDocuments,
     settings: {
       filterableAttributes: [
@@ -142,6 +146,9 @@ export const catalogIndexes: Record<
       },
     },
   },
+} satisfies {
+  readonly [NPCS_INDEX]: CatalogIndex<MonsterFirstSeen>;
+  readonly [ITEMS_INDEX]: CatalogIndex<ItemClassifications>;
 };
 
 export const catalogIndexSettings = Object.fromEntries(

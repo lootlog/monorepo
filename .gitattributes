@@ -86,8 +86,9 @@ apps/admin/src/lib/messages.ts size-limit-exempt
 # workflow_dispatch input and promotion steps in one GitHub Actions file
 .github/workflows/release.yml size-limit-exempt
 
-# The item classification is one data table of item ids, so it stays whole
-apps/catalog/src/items/item-classification.json size-limit-exempt
+# The item classification migration seeds one data table of item ids, so it
+# stays whole
+apps/catalog/drizzle/migrations/20261214002116_catalog_item_classification/migration.sql size-limit-exempt
 
 # The build search is one hill-climbing routine whose phases share state, so
 # it stays whole
