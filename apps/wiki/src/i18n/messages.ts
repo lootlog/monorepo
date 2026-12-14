@@ -2209,10 +2209,10 @@ const messages = {
     reset: "Wyczyść",
     loading: "Ładowanie wyników...",
     noResults: "Brak wyników dla podanych parametrów.",
-    results: "Wyniki: {{count}}",
-    resultsCapped: "Wyniki: ponad {{count}}",
     showNext: "Pokaż kolejne {{count}}",
     shown: "Pokazano {{shown}} z {{total}}",
+    resultsTitle: "Wyniki",
+    countCapped: "{{count}}+",
     listView: "Widok listy",
     gridView: "Widok siatki",
   },
@@ -2545,7 +2545,7 @@ const messages = {
   },
   items: {
     title: "Wyszukiwarka przedmiotów",
-    creatorResults: "Z kreatora: {{count}}",
+    creatorTitle: "Z kreatora",
   },
   npcs: {
     title: "Wyszukiwarka NPC",

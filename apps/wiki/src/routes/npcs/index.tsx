@@ -1,7 +1,6 @@
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { BROWSER_LAYOUT } from "@/components/layout/wiki-layout-options";
 import { startTransition } from "react";
-import { ActiveFilterChips } from "@/components/common/active-filter-chips";
 import { NpcResults } from "@/components/npcs/npc-results";
 import { NpcsFilterPanel } from "@/components/npcs/npcs-filter-panel";
 import { useDebouncedQuery } from "@/hooks/use-debounced-query";
@@ -122,7 +121,14 @@ function NpcsRoute() {
         label: t("search.queryLabel"),
         placeholder: t("npcs.queryPlaceholder"),
       }}
-      filterCount={filters.length}
+      activeFilters={filters.map((filter) => ({
+        key: filter.key,
+        label: filter.label,
+        onRemove: () => change(filter.clear),
+      }))}
+      onClearFilters={() =>
+        change({ ...EMPTY_NPCS_SEARCH, query: search.query })
+      }
       filters={panel}
       toolbar={
         <SortSelect
@@ -133,22 +139,7 @@ function NpcsRoute() {
         />
       }
     >
-      <NpcResults
-        params={toNpcCatalogParams(search)}
-        query={search.query}
-        filters={
-          <ActiveFilterChips
-            filters={filters.map((filter) => ({
-              key: filter.key,
-              label: filter.label,
-              onRemove: () => change(filter.clear),
-            }))}
-            onClearAll={() =>
-              change({ ...EMPTY_NPCS_SEARCH, query: search.query })
-            }
-          />
-        }
-      />
+      <NpcResults params={toNpcCatalogParams(search)} query={search.query} />
     </SearchPage>
   );
 }

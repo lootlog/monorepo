@@ -1,5 +1,4 @@
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
-import type { ReactNode } from "react";
 import { TooltipProvider } from "@lootlog/ui/components/tooltip";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { cn } from "cn";
@@ -24,10 +23,9 @@ import { SearchResultsSection } from "@/components/common/search-results-section
 type NpcResultsProps = {
   params: NpcSearchParams;
   query: string;
-  filters?: ReactNode;
 };
 
-export function NpcResults({ params, query, filters }: NpcResultsProps) {
+export function NpcResults({ params, query }: NpcResultsProps) {
   const listClass = useItemListClass();
 
   const {
@@ -50,12 +48,8 @@ export function NpcResults({ params, query, filters }: NpcResultsProps) {
   return (
     <SearchResultsSection
       id="npcs-results"
-      summary={
-        data
-          ? t("search.results", { count: formatNumber(total) })
-          : t("search.loading")
-      }
-      filters={filters}
+      title={t("search.resultsTitle")}
+      count={data ? formatNumber(total) : undefined}
     >
       {isError ? (
         <ErrorNotice className={LIST_TILE_INSET_CLASS}>

@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import { formatNumber } from "@lootlog/domain/locale";
 import { CatalogItemGrid } from "@/components/catalog/catalog-item-grid";
@@ -9,18 +8,16 @@ export function CreatorItemResults({
   items,
   query,
   maxLevel,
-  filters,
 }: {
   items: readonly CatalogItemDtoOutput[];
   query: string;
   maxLevel: number | undefined;
-  filters?: ReactNode;
 }) {
   return (
     <SearchResultsSection
       id="creator-items-results"
-      summary={t("items.creatorResults", { count: formatNumber(items.length) })}
-      filters={filters}
+      title={t("items.creatorTitle")}
+      count={formatNumber(items.length)}
     >
       <CatalogItemGrid
         items={items}

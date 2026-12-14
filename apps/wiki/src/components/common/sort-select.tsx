@@ -31,7 +31,7 @@ export function SortSelect<Sort extends string>({
         label: labelOf(option),
       }))}
     >
-      <SelectTrigger size="sm" className="w-44" aria-label={t("filters.sort")}>
+      <SelectTrigger size="sm" className="w-40" aria-label={t("filters.sort")}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

@@ -4,7 +4,6 @@ import { UserRound } from "lucide-react";
 import { startTransition } from "react";
 import { Button } from "@lootlog/ui/components/button";
 import { Tabs, TabsList, TabsTrigger } from "@lootlog/ui/components/tabs";
-import { ActiveFilterChips } from "@/components/common/active-filter-chips";
 import { CreatorItemResults } from "@/components/items/creator-item-results";
 import { ItemResults } from "@/components/items/item-results";
 import { ItemsFilterPanel } from "@/components/items/items-filter-panel";
@@ -206,16 +205,11 @@ function ItemsRoute() {
     />
   );
 
-  const chips = (
-    <ActiveFilterChips
-      filters={filters.map((filter) => ({
-        key: filter.key,
-        label: filter.label,
-        onRemove: () => change(filter.clear),
-      }))}
-      onClearAll={() => change({ ...EMPTY_ITEMS_SEARCH, query: search.query })}
-    />
-  );
+  const filterChips = filters.map((filter) => ({
+    key: filter.key,
+    label: filter.label,
+    onRemove: () => change(filter.clear),
+  }));
 
   return (
     <SearchPage
@@ -226,37 +220,42 @@ function ItemsRoute() {
         label: t("search.queryLabel"),
         placeholder: t("search.queryPlaceholder"),
       }}
-      filterCount={filters.length}
+      scope={
+        <Tabs
+          value={currentScopeTab}
+          onValueChange={(pressed) => {
+            const next = ITEM_SCOPE_TABS.find((value) => value === pressed);
+
+            if (!next) return;
+
+            if (next === "equipment") {
+              change({
+                scope: search.query.trim() ? "equipment" : "",
+                types: "",
+              });
+            } else if (next === "other") {
+              change({ scope: "other", slot: "" });
+            } else {
+              change({ scope: search.query.trim() ? "" : "all" });
+            }
+          }}
+        >
+          <TabsList size="sm" variant="chips" aria-label={t("filters.scope")}>
+            {ITEM_SCOPE_TABS.map((value) => (
+              <TabsTrigger key={value} value={value}>
+                {t(`filters.scopeOptions.${value}`)}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      }
+      activeFilters={filterChips}
+      onClearFilters={() =>
+        change({ ...EMPTY_ITEMS_SEARCH, query: search.query })
+      }
       filters={panel}
       toolbar={
         <>
-          <Tabs
-            value={currentScopeTab}
-            onValueChange={(pressed) => {
-              const next = ITEM_SCOPE_TABS.find((value) => value === pressed);
-
-              if (!next) return;
-
-              if (next === "equipment") {
-                change({
-                  scope: search.query.trim() ? "equipment" : "",
-                  types: "",
-                });
-              } else if (next === "other") {
-                change({ scope: "other", slot: "" });
-              } else {
-                change({ scope: search.query.trim() ? "" : "all" });
-              }
-            }}
-          >
-            <TabsList size="sm" aria-label={t("filters.scope")}>
-              {ITEM_SCOPE_TABS.map((value) => (
-                <TabsTrigger key={value} value={value}>
-                  {t(`filters.scopeOptions.${value}`)}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
           <SortSelect
             value={effectiveSort(search)}
             options={SORT_OPTIONS}
@@ -288,7 +287,7 @@ function ItemsRoute() {
                 }}
               >
                 <UserRound aria-hidden="true" />
-                <span className="max-sm:sr-only">
+                <span className="max-xl:sr-only">
                   {t("filters.forCharacter")}
                 </span>
               </Button>
@@ -302,7 +301,6 @@ function ItemsRoute() {
           items={creatorItems}
           query={search.query}
           maxLevel={params.maxLevel}
-          filters={chips}
         />
       ) : (
         <>
@@ -313,7 +311,7 @@ function ItemsRoute() {
               maxLevel={params.maxLevel}
             />
           ) : null}
-          <ItemResults params={params} query={search.query} filters={chips} />
+          <ItemResults params={params} query={search.query} />
         </>
       )}
     </SearchPage>
