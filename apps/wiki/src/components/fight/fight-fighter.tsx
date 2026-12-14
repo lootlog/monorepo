@@ -67,7 +67,7 @@ export function FightFighter({ name, nameClassName, side }: FightFighterProps) {
             size="sm"
             variant="outline"
             nativeButton={false}
-            render={<Link to={`/simulator/${side}`} />}
+            render={<Link to="/simulator/$side" params={{ side }} />}
           >
             <Settings2 aria-hidden="true" />
             {t("fightPage.editSet")}

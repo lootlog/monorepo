@@ -17,10 +17,12 @@ export function FightNav() {
   return (
     <HorizontalMenu aria-label={t("fightPage.sections")} className="h-10">
       <li>
-        <RouteTabLink to="/simulator/mine">{t("fightPage.myTab")}</RouteTabLink>
+        <RouteTabLink to="/simulator/$side" params={{ side: "mine" }}>
+          {t("fightPage.myTab")}
+        </RouteTabLink>
       </li>
       <li>
-        <RouteTabLink to="/simulator/opponent">
+        <RouteTabLink to="/simulator/$side" params={{ side: "opponent" }}>
           {t("fightPage.opponentTab")}
         </RouteTabLink>
       </li>

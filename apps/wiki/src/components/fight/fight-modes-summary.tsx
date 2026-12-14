@@ -33,7 +33,8 @@ export function FightModesSummary() {
       {fighters.map(({ side, name, className, mode }) => (
         <li key={side} className="px-3 first:pl-0 last:pr-0">
           <Link
-            to={`/simulator/${side}`}
+            to="/simulator/$side"
+            params={{ side }}
             className="flex flex-col rounded-sm text-xs leading-4 whitespace-nowrap outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className={cn("font-semibold", className)}>{name}</span>

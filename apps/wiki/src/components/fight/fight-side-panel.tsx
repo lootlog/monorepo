@@ -1,19 +1,22 @@
+import type { ReactNode } from "react";
 import { EquipmentSetEditor } from "@/components/equipment/equipment-set-editor";
 import { SetItemPickerProvider } from "@/components/equipment/set-item-picker-provider";
 import { useFightOpponent } from "@/contexts/fight-opponent-context";
 import { useFightSimulation } from "@/contexts/fight-simulation-context";
 import { TacticUsageContext } from "@/contexts/tactic-usage-context";
-import {
-  fightersFacing,
-  type FightSide as FighterSide,
-} from "@/lib/fight/fight-run";
+import type { FightSide as FighterSide } from "@/lib/fight/fight-run";
 import { FightSide } from "./fight-side";
 
 const FIGHT_TEAMS = { mine: 0, opponent: 1 } as const;
 
-export function FightSidePanel({ side }: { side: FighterSide }) {
+type FightSidePanelProps = {
+  side: FighterSide;
+  children: ReactNode;
+};
+
+export function FightSidePanel({ side, children }: FightSidePanelProps) {
   const opponent = useFightOpponent();
-  const { simulated, fighters, inputs } = useFightSimulation();
+  const { simulated } = useFightSimulation();
 
   const usage = simulated
     ? {
@@ -27,10 +30,7 @@ export function FightSidePanel({ side }: { side: FighterSide }) {
 
   const content = (
     <TacticUsageContext value={usage}>
-      <FightSide
-        fighters={fighters ? fightersFacing(fighters, side) : null}
-        inputs={inputs}
-      />
+      <FightSide side={side}>{children}</FightSide>
     </TacticUsageContext>
   );
 

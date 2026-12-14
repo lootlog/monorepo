@@ -1,112 +1,101 @@
-import { useId } from "react";
+import { Link, linkOptions } from "@tanstack/react-router";
+import { type ReactNode, useId } from "react";
 import { cn } from "cn";
 import { ChartNoAxesColumn, Sparkles, Swords } from "lucide-react";
 import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
-import { FightSideSection } from "./fight-side-section";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@lootlog/ui/components/tabs";
 import { EquipmentSetLayout } from "@/components/equipment/equipment-set-layout";
-import { EquipmentSetStats } from "@/components/equipment/equipment-set-stats";
-import { SetSkills } from "@/components/skills/set-skills";
 import { battleModeText } from "@/components/tactics/battle-mode-text";
-import { SetBattleMode } from "@/components/tactics/set-battle-mode";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { t } from "@/i18n/messages";
-import type { Fighters } from "@/lib/fight/fight-run";
+import type { FightSide as FighterSide } from "@/lib/fight/fight-run";
 import { FightSideProfession } from "./fight-side-profession";
-import { FightMasteryOptimizer } from "./fight-mastery-optimizer";
+import { FightSideSection } from "./fight-side-section";
+
+const SECTION_CLASS =
+  "group/section flex rounded-md px-3 py-2 text-left text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-[current=page]:bg-accent aria-[current=page]:text-foreground aria-disabled:pointer-events-none aria-disabled:opacity-50 motion-reduce:transition-none";
 
 type FightSideProps = {
-  fighters: Fighters | null;
-  inputs: string;
+  side: FighterSide;
+  children: ReactNode;
 };
 
-export function FightSide({ fighters, inputs }: FightSideProps) {
+export function FightSide({ side, children }: FightSideProps) {
   const sectionsId = useId();
   const { set } = useEquipmentSet();
+  const hasProfession = set.profession !== null;
+
+  const controls = [
+    {
+      link: linkOptions({
+        to: "/simulator/$side/skills",
+        params: { side },
+      }),
+      icon: Sparkles,
+      title: t("setPage.skillsTab"),
+      description: t("fightPage.skillsHint"),
+    },
+    {
+      link: linkOptions({ to: "/simulator/$side", params: { side } }),
+      icon: Swords,
+      title: t("fightPage.combatTab"),
+      description: battleModeText(set.tactics),
+    },
+  ];
+
+  const previews = [
+    {
+      link: linkOptions({
+        to: "/simulator/$side/stats",
+        params: { side },
+      }),
+      icon: ChartNoAxesColumn,
+      title: t("setPage.statsTab"),
+      description: t("fightPage.statsHint"),
+    },
+  ];
+
+  const sectionLink = ({
+    link,
+    ...section
+  }: (typeof controls)[number] | (typeof previews)[number]) => (
+    <li key={link.to}>
+      {hasProfession ? (
+        <Link
+          {...link}
+          activeOptions={{ exact: true }}
+          resetScroll={false}
+          className={SECTION_CLASS}
+        >
+          <FightSideSection {...section} />
+        </Link>
+      ) : (
+        <span aria-disabled="true" className={SECTION_CLASS}>
+          <FightSideSection {...section} />
+        </span>
+      )}
+    </li>
+  );
 
   return (
-    <Tabs
-      defaultValue="combat"
-      orientation="vertical"
-      className="[--set-sticky-top:7.25rem]"
-    >
+    <div className="[--set-sticky-top:7.25rem]">
       <EquipmentSetLayout
         sections={
-          <div className="flex flex-col gap-2">
+          <nav aria-labelledby={sectionsId} className="flex flex-col gap-2">
             <h2 id={sectionsId} className={OVERLINE_CLASS}>
               {t("fightPage.sectionsTitle")}
             </h2>
-            <TabsList
-              variant="vertical"
-              aria-labelledby={sectionsId}
-              className="gap-1"
-            >
-              <TabsTrigger
-                value="skills"
-                className="group/section"
-                disabled={set.profession === null}
-              >
-                <FightSideSection
-                  icon={Sparkles}
-                  title={t("setPage.skillsTab")}
-                  description={t("fightPage.skillsHint")}
-                />
-              </TabsTrigger>
-              <TabsTrigger
-                value="combat"
-                className="group/section"
-                disabled={set.profession === null}
-              >
-                <FightSideSection
-                  icon={Swords}
-                  title={t("fightPage.combatTab")}
-                  description={battleModeText(set.tactics)}
-                />
-              </TabsTrigger>
-              <span role="presentation" className={cn(OVERLINE_CLASS, "pt-2")}>
+            <ul className="flex flex-col gap-1">
+              {controls.map(sectionLink)}
+              <li role="presentation" className={cn(OVERLINE_CLASS, "pt-2")}>
                 {t("fightPage.previewTitle")}
-              </span>
-              <TabsTrigger
-                value="stats"
-                className="group/section"
-                disabled={set.profession === null}
-              >
-                <FightSideSection
-                  icon={ChartNoAxesColumn}
-                  title={t("setPage.statsTab")}
-                  description={t("fightPage.statsHint")}
-                />
-              </TabsTrigger>
-            </TabsList>
-          </div>
+              </li>
+              {previews.map(sectionLink)}
+            </ul>
+          </nav>
         }
       >
-        {set.profession === null ? (
-          <FightSideProfession />
-        ) : (
-          <div>
-            <TabsContent value="skills">
-              <SetSkills />
-            </TabsContent>
-            <TabsContent value="combat">
-              <div className="flex flex-col gap-4">
-                <SetBattleMode />
-                {set.tactics.mode === "ai" ? null : (
-                  <FightMasteryOptimizer fighters={fighters} inputs={inputs} />
-                )}
-              </div>
-            </TabsContent>
-            <TabsContent value="stats">
-              <EquipmentSetStats />
-            </TabsContent>
-          </div>
-        )}
+        {hasProfession ? children : <FightSideProfession />}
       </EquipmentSetLayout>
-    </Tabs>
+    </div>
   );
 }

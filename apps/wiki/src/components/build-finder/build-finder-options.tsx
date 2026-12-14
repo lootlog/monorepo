@@ -219,7 +219,8 @@ export function BuildFinderOptions({
           ].join(" ")}
         >
           <Link
-            to={`/simulator/${side}`}
+            to="/simulator/$side"
+            params={{ side }}
             className="text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {t("buildFinder.fighting.edit")}

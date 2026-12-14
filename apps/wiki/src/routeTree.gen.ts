@@ -41,10 +41,12 @@ import { Route as SetEditorSkillsRouteImport } from './routes/set/_editor/skills
 import { Route as SetEditorSocketsRouteImport } from './routes/set/_editor/sockets'
 import { Route as SetEditorUpgradeCostRouteImport } from './routes/set/_editor/upgrade-cost'
 import { Route as SimulatorFightIndexRouteImport } from './routes/simulator/_fight/index'
-import { Route as SimulatorFightMineRouteImport } from './routes/simulator/_fight/mine'
-import { Route as SimulatorFightOpponentRouteImport } from './routes/simulator/_fight/opponent'
+import { Route as SimulatorFightSideRouteRouteImport } from './routes/simulator/_fight/$side/route'
 import { Route as SimulatorBuildFinderIndexRouteImport } from './routes/simulator/build-finder/index'
 import { Route as SimulatorBuildFinderResultsRouteRouteImport } from './routes/simulator/build-finder/results/route'
+import { Route as SimulatorFightSideIndexRouteImport } from './routes/simulator/_fight/$side/index'
+import { Route as SimulatorFightSideSkillsRouteImport } from './routes/simulator/_fight/$side/skills'
+import { Route as SimulatorFightSideStatsRouteImport } from './routes/simulator/_fight/$side/stats'
 import { Route as SimulatorBuildFinderResultsIndexRouteImport } from './routes/simulator/build-finder/results/index'
 import { Route as SimulatorBuildFinderResultsRunIdRouteImport } from './routes/simulator/build-finder/results/$runId'
 
@@ -208,14 +210,9 @@ const SimulatorFightIndexRoute = SimulatorFightIndexRouteImport.update({
   path: '/',
   getParentRoute: () => SimulatorFightRoute,
 } as any)
-const SimulatorFightMineRoute = SimulatorFightMineRouteImport.update({
-  id: '/mine',
-  path: '/mine',
-  getParentRoute: () => SimulatorFightRoute,
-} as any)
-const SimulatorFightOpponentRoute = SimulatorFightOpponentRouteImport.update({
-  id: '/opponent',
-  path: '/opponent',
+const SimulatorFightSideRouteRoute = SimulatorFightSideRouteRouteImport.update({
+  id: '/$side',
+  path: '/$side',
   getParentRoute: () => SimulatorFightRoute,
 } as any)
 const SimulatorBuildFinderIndexRoute =
@@ -230,6 +227,22 @@ const SimulatorBuildFinderResultsRouteRoute =
     path: '/results',
     getParentRoute: () => SimulatorBuildFinderRouteRoute,
   } as any)
+const SimulatorFightSideIndexRoute = SimulatorFightSideIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SimulatorFightSideRouteRoute,
+} as any)
+const SimulatorFightSideSkillsRoute =
+  SimulatorFightSideSkillsRouteImport.update({
+    id: '/skills',
+    path: '/skills',
+    getParentRoute: () => SimulatorFightSideRouteRoute,
+  } as any)
+const SimulatorFightSideStatsRoute = SimulatorFightSideStatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
+  getParentRoute: () => SimulatorFightSideRouteRoute,
+} as any)
 const SimulatorBuildFinderResultsIndexRoute =
   SimulatorBuildFinderResultsIndexRouteImport.update({
     id: '/',
@@ -267,19 +280,21 @@ export interface FileRoutesByFullPath {
   '/items/': typeof ItemsIndexRoute
   '/moderation/': typeof ModerationIndexRoute
   '/npcs/': typeof NpcsIndexRoute
+  '/simulator/$side': typeof SimulatorFightSideRouteRouteWithChildren
   '/simulator/build-finder/results': typeof SimulatorBuildFinderResultsRouteRouteWithChildren
   '/api/catalog/$': typeof ApiCatalogSplatRoute
   '/item-creator/items/$itemId': typeof ItemCreatorItemsItemIdRoute
   '/set/skills': typeof SetEditorSkillsRoute
   '/set/sockets': typeof SetEditorSocketsRoute
   '/set/upgrade-cost': typeof SetEditorUpgradeCostRoute
-  '/simulator/mine': typeof SimulatorFightMineRoute
-  '/simulator/opponent': typeof SimulatorFightOpponentRoute
   '/item-creator/items/': typeof ItemCreatorItemsIndexRoute
   '/set/': typeof SetEditorIndexRoute
   '/simulator/': typeof SimulatorFightIndexRoute
   '/simulator/build-finder/': typeof SimulatorBuildFinderIndexRoute
+  '/simulator/$side/skills': typeof SimulatorFightSideSkillsRoute
+  '/simulator/$side/stats': typeof SimulatorFightSideStatsRoute
   '/simulator/build-finder/results/$runId': typeof SimulatorBuildFinderResultsRunIdRoute
+  '/simulator/$side/': typeof SimulatorFightSideIndexRoute
   '/simulator/build-finder/results/': typeof SimulatorBuildFinderResultsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -307,12 +322,13 @@ export interface FileRoutesByTo {
   '/set/skills': typeof SetEditorSkillsRoute
   '/set/sockets': typeof SetEditorSocketsRoute
   '/set/upgrade-cost': typeof SetEditorUpgradeCostRoute
-  '/simulator/mine': typeof SimulatorFightMineRoute
-  '/simulator/opponent': typeof SimulatorFightOpponentRoute
   '/item-creator/items': typeof ItemCreatorItemsIndexRoute
   '/set': typeof SetEditorIndexRoute
   '/simulator/build-finder': typeof SimulatorBuildFinderIndexRoute
+  '/simulator/$side/skills': typeof SimulatorFightSideSkillsRoute
+  '/simulator/$side/stats': typeof SimulatorFightSideStatsRoute
   '/simulator/build-finder/results/$runId': typeof SimulatorBuildFinderResultsRunIdRoute
+  '/simulator/$side': typeof SimulatorFightSideIndexRoute
   '/simulator/build-finder/results': typeof SimulatorBuildFinderResultsIndexRoute
 }
 export interface FileRoutesById {
@@ -341,19 +357,21 @@ export interface FileRoutesById {
   '/items/': typeof ItemsIndexRoute
   '/moderation/': typeof ModerationIndexRoute
   '/npcs/': typeof NpcsIndexRoute
+  '/simulator/_fight/$side': typeof SimulatorFightSideRouteRouteWithChildren
   '/simulator/build-finder/results': typeof SimulatorBuildFinderResultsRouteRouteWithChildren
   '/api/catalog/$': typeof ApiCatalogSplatRoute
   '/item-creator/items/$itemId': typeof ItemCreatorItemsItemIdRoute
   '/set/_editor/skills': typeof SetEditorSkillsRoute
   '/set/_editor/sockets': typeof SetEditorSocketsRoute
   '/set/_editor/upgrade-cost': typeof SetEditorUpgradeCostRoute
-  '/simulator/_fight/mine': typeof SimulatorFightMineRoute
-  '/simulator/_fight/opponent': typeof SimulatorFightOpponentRoute
   '/item-creator/items/': typeof ItemCreatorItemsIndexRoute
   '/set/_editor/': typeof SetEditorIndexRoute
   '/simulator/_fight/': typeof SimulatorFightIndexRoute
   '/simulator/build-finder/': typeof SimulatorBuildFinderIndexRoute
+  '/simulator/_fight/$side/skills': typeof SimulatorFightSideSkillsRoute
+  '/simulator/_fight/$side/stats': typeof SimulatorFightSideStatsRoute
   '/simulator/build-finder/results/$runId': typeof SimulatorBuildFinderResultsRunIdRoute
+  '/simulator/_fight/$side/': typeof SimulatorFightSideIndexRoute
   '/simulator/build-finder/results/': typeof SimulatorBuildFinderResultsIndexRoute
 }
 export interface FileRouteTypes {
@@ -382,19 +400,21 @@ export interface FileRouteTypes {
     | '/items/'
     | '/moderation/'
     | '/npcs/'
+    | '/simulator/$side'
     | '/simulator/build-finder/results'
     | '/api/catalog/$'
     | '/item-creator/items/$itemId'
     | '/set/skills'
     | '/set/sockets'
     | '/set/upgrade-cost'
-    | '/simulator/mine'
-    | '/simulator/opponent'
     | '/item-creator/items/'
     | '/set/'
     | '/simulator/'
     | '/simulator/build-finder/'
+    | '/simulator/$side/skills'
+    | '/simulator/$side/stats'
     | '/simulator/build-finder/results/$runId'
+    | '/simulator/$side/'
     | '/simulator/build-finder/results/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -422,12 +442,13 @@ export interface FileRouteTypes {
     | '/set/skills'
     | '/set/sockets'
     | '/set/upgrade-cost'
-    | '/simulator/mine'
-    | '/simulator/opponent'
     | '/item-creator/items'
     | '/set'
     | '/simulator/build-finder'
+    | '/simulator/$side/skills'
+    | '/simulator/$side/stats'
     | '/simulator/build-finder/results/$runId'
+    | '/simulator/$side'
     | '/simulator/build-finder/results'
   id:
     | '__root__'
@@ -455,19 +476,21 @@ export interface FileRouteTypes {
     | '/items/'
     | '/moderation/'
     | '/npcs/'
+    | '/simulator/_fight/$side'
     | '/simulator/build-finder/results'
     | '/api/catalog/$'
     | '/item-creator/items/$itemId'
     | '/set/_editor/skills'
     | '/set/_editor/sockets'
     | '/set/_editor/upgrade-cost'
-    | '/simulator/_fight/mine'
-    | '/simulator/_fight/opponent'
     | '/item-creator/items/'
     | '/set/_editor/'
     | '/simulator/_fight/'
     | '/simulator/build-finder/'
+    | '/simulator/_fight/$side/skills'
+    | '/simulator/_fight/$side/stats'
     | '/simulator/build-finder/results/$runId'
+    | '/simulator/_fight/$side/'
     | '/simulator/build-finder/results/'
   fileRoutesById: FileRoutesById
 }
@@ -721,18 +744,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SimulatorFightIndexRouteImport
       parentRoute: typeof SimulatorFightRoute
     }
-    '/simulator/_fight/mine': {
-      id: '/simulator/_fight/mine'
-      path: '/mine'
-      fullPath: '/simulator/mine'
-      preLoaderRoute: typeof SimulatorFightMineRouteImport
-      parentRoute: typeof SimulatorFightRoute
-    }
-    '/simulator/_fight/opponent': {
-      id: '/simulator/_fight/opponent'
-      path: '/opponent'
-      fullPath: '/simulator/opponent'
-      preLoaderRoute: typeof SimulatorFightOpponentRouteImport
+    '/simulator/_fight/$side': {
+      id: '/simulator/_fight/$side'
+      path: '/$side'
+      fullPath: '/simulator/$side'
+      preLoaderRoute: typeof SimulatorFightSideRouteRouteImport
       parentRoute: typeof SimulatorFightRoute
     }
     '/simulator/build-finder/': {
@@ -748,6 +764,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/simulator/build-finder/results'
       preLoaderRoute: typeof SimulatorBuildFinderResultsRouteRouteImport
       parentRoute: typeof SimulatorBuildFinderRouteRoute
+    }
+    '/simulator/_fight/$side/': {
+      id: '/simulator/_fight/$side/'
+      path: '/'
+      fullPath: '/simulator/$side/'
+      preLoaderRoute: typeof SimulatorFightSideIndexRouteImport
+      parentRoute: typeof SimulatorFightSideRouteRoute
+    }
+    '/simulator/_fight/$side/skills': {
+      id: '/simulator/_fight/$side/skills'
+      path: '/skills'
+      fullPath: '/simulator/$side/skills'
+      preLoaderRoute: typeof SimulatorFightSideSkillsRouteImport
+      parentRoute: typeof SimulatorFightSideRouteRoute
+    }
+    '/simulator/_fight/$side/stats': {
+      id: '/simulator/_fight/$side/stats'
+      path: '/stats'
+      fullPath: '/simulator/$side/stats'
+      preLoaderRoute: typeof SimulatorFightSideStatsRouteImport
+      parentRoute: typeof SimulatorFightSideRouteRoute
     }
     '/simulator/build-finder/results/': {
       id: '/simulator/build-finder/results/'
@@ -828,15 +865,31 @@ const SimulatorBuildFinderRouteRouteWithChildren =
     SimulatorBuildFinderRouteRouteChildren,
   )
 
+interface SimulatorFightSideRouteRouteChildren {
+  SimulatorFightSideSkillsRoute: typeof SimulatorFightSideSkillsRoute
+  SimulatorFightSideStatsRoute: typeof SimulatorFightSideStatsRoute
+  SimulatorFightSideIndexRoute: typeof SimulatorFightSideIndexRoute
+}
+
+const SimulatorFightSideRouteRouteChildren: SimulatorFightSideRouteRouteChildren =
+  {
+    SimulatorFightSideSkillsRoute: SimulatorFightSideSkillsRoute,
+    SimulatorFightSideStatsRoute: SimulatorFightSideStatsRoute,
+    SimulatorFightSideIndexRoute: SimulatorFightSideIndexRoute,
+  }
+
+const SimulatorFightSideRouteRouteWithChildren =
+  SimulatorFightSideRouteRoute._addFileChildren(
+    SimulatorFightSideRouteRouteChildren,
+  )
+
 interface SimulatorFightRouteChildren {
-  SimulatorFightMineRoute: typeof SimulatorFightMineRoute
-  SimulatorFightOpponentRoute: typeof SimulatorFightOpponentRoute
+  SimulatorFightSideRouteRoute: typeof SimulatorFightSideRouteRouteWithChildren
   SimulatorFightIndexRoute: typeof SimulatorFightIndexRoute
 }
 
 const SimulatorFightRouteChildren: SimulatorFightRouteChildren = {
-  SimulatorFightMineRoute: SimulatorFightMineRoute,
-  SimulatorFightOpponentRoute: SimulatorFightOpponentRoute,
+  SimulatorFightSideRouteRoute: SimulatorFightSideRouteRouteWithChildren,
   SimulatorFightIndexRoute: SimulatorFightIndexRoute,
 }
 
