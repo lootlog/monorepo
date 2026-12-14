@@ -3,7 +3,7 @@ import { ChartNoAxesColumnIncreasing, Sparkles } from "lucide-react";
 import { formatNumber } from "@lootlog/domain/locale";
 import { Button } from "@lootlog/ui/components/button";
 import { Progress } from "@lootlog/ui/components/progress";
-import type { BuildSearchEntry } from "@/contexts/build-search-context";
+import type { BuildSearchEntry } from "@/lib/build-finder/build-search-store";
 import { t } from "@/i18n/messages";
 import { BuildSearchCancelButton } from "./build-search-cancel-button";
 import { buildSearchPhaseText } from "./build-search-phase-text";
@@ -50,7 +50,10 @@ export function BuildSearchActionBar({
             size="sm"
             nativeButton={false}
             render={
-              <Link to="/build-finder/results" search={{ run: running.id }} />
+              <Link
+                to="/simulator/build-finder/results/$runId"
+                params={{ runId: running.id }}
+              />
             }
           >
             <ChartNoAxesColumnIncreasing aria-hidden="true" />

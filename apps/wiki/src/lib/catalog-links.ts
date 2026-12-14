@@ -57,7 +57,10 @@ export const itemPageLink = (
   upgrade: ItemUpgrade = NO_UPGRADE,
 ) =>
   isTestItemId(item.id)
-    ? ({ to: "/item-creator", search: { item: item.id } } as const)
+    ? ({
+        to: "/item-creator/items/$itemId",
+        params: { itemId: item.id },
+      } as const)
     : ({
         to: "/items/$itemSlug",
         params: itemPageParams(item),

@@ -1,6 +1,6 @@
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
-import type { BuildSearchEntry } from "@/contexts/build-search-context";
+import type { BuildSearchEntry } from "@/lib/build-finder/build-search-store";
 import { t } from "@/i18n/messages";
 import type { BuildMatchup } from "@/lib/build-finder/build-substitutes";
 import type { SkillDefinition } from "@/lib/skills/skill-tree";

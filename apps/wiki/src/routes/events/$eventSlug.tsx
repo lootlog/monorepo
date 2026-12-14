@@ -18,7 +18,7 @@ import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 import { WikiPage } from "@/components/layout/wiki-page";
 import { ArticleSections } from "@/components/article/article-sections";
 
-export const Route = createFileRoute("/events_/$eventSlug")({
+export const Route = createFileRoute("/events/$eventSlug")({
   component: EventRoute,
   loader: async ({ params, context: { queryClient } }) => {
     const query = eventItemsQueryOptions(params.eventSlug);

@@ -10,38 +10,50 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as BuildFinderRouteImport } from './routes/build-finder'
-import { Route as CalculatorsRouteImport } from './routes/calculators'
+import { Route as CalculatorsRouteRouteImport } from './routes/calculators/route'
 import { Route as CharactersRouteImport } from './routes/characters'
 import { Route as CompareRouteImport } from './routes/compare'
-import { Route as EventsRouteImport } from './routes/events'
-import { Route as FightRouteImport } from './routes/fight'
-import { Route as ItemCreatorRouteImport } from './routes/item-creator'
-import { Route as ItemsRouteImport } from './routes/items'
-import { Route as ModerationRouteImport } from './routes/moderation'
-import { Route as NpcsRouteImport } from './routes/npcs'
-import { Route as SetRouteImport } from './routes/set'
+import { Route as ModerationRouteRouteImport } from './routes/moderation/route'
+import { Route as SimulatorRouteRouteImport } from './routes/simulator/route'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SocketsRouteImport } from './routes/sockets'
-import { Route as BuildFinderResultsRouteImport } from './routes/build-finder_.results'
-import { Route as EventsEventSlugRouteImport } from './routes/events_.$eventSlug'
-import { Route as ItemCreatorItemsRouteImport } from './routes/item-creator_.items'
-import { Route as ItemsItemSlugRouteImport } from './routes/items_.$itemSlug'
-import { Route as NpcsNpcSlugRouteImport } from './routes/npcs_.$npcSlug'
+import { Route as CalculatorsIndexRouteImport } from './routes/calculators/index'
+import { Route as CalculatorsCalculatorRouteImport } from './routes/calculators/$calculator'
+import { Route as EventsIndexRouteImport } from './routes/events/index'
+import { Route as EventsEventSlugRouteImport } from './routes/events/$eventSlug'
+import { Route as ItemCreatorIndexRouteImport } from './routes/item-creator/index'
+import { Route as ItemsIndexRouteImport } from './routes/items/index'
+import { Route as ItemsItemSlugRouteImport } from './routes/items/$itemSlug'
+import { Route as ModerationIndexRouteImport } from './routes/moderation/index'
+import { Route as ModerationRecordingsRouteImport } from './routes/moderation/recordings'
+import { Route as NpcsIndexRouteImport } from './routes/npcs/index'
+import { Route as NpcsNpcSlugRouteImport } from './routes/npcs/$npcSlug'
+import { Route as SetEditorRouteImport } from './routes/set/_editor'
+import { Route as SetCharactersRouteImport } from './routes/set/characters'
+import { Route as SimulatorFightRouteImport } from './routes/simulator/_fight'
+import { Route as SimulatorBuildFinderRouteRouteImport } from './routes/simulator/build-finder/route'
 import { Route as ThemesSplatRouteImport } from './routes/themes.$'
 import { Route as ApiCatalogSplatRouteImport } from './routes/api.catalog.$'
+import { Route as ItemCreatorItemsIndexRouteImport } from './routes/item-creator/items/index'
+import { Route as ItemCreatorItemsItemIdRouteImport } from './routes/item-creator/items/$itemId'
+import { Route as SetEditorIndexRouteImport } from './routes/set/_editor/index'
+import { Route as SetEditorSkillsRouteImport } from './routes/set/_editor/skills'
+import { Route as SetEditorSocketsRouteImport } from './routes/set/_editor/sockets'
+import { Route as SetEditorUpgradeCostRouteImport } from './routes/set/_editor/upgrade-cost'
+import { Route as SimulatorFightIndexRouteImport } from './routes/simulator/_fight/index'
+import { Route as SimulatorFightMineRouteImport } from './routes/simulator/_fight/mine'
+import { Route as SimulatorFightOpponentRouteImport } from './routes/simulator/_fight/opponent'
+import { Route as SimulatorBuildFinderIndexRouteImport } from './routes/simulator/build-finder/index'
+import { Route as SimulatorBuildFinderResultsRouteRouteImport } from './routes/simulator/build-finder/results/route'
+import { Route as SimulatorBuildFinderResultsIndexRouteImport } from './routes/simulator/build-finder/results/index'
+import { Route as SimulatorBuildFinderResultsRunIdRouteImport } from './routes/simulator/build-finder/results/$runId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BuildFinderRoute = BuildFinderRouteImport.update({
-  id: '/build-finder',
-  path: '/build-finder',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CalculatorsRoute = CalculatorsRouteImport.update({
+const CalculatorsRouteRoute = CalculatorsRouteRouteImport.update({
   id: '/calculators',
   path: '/calculators',
   getParentRoute: () => rootRouteImport,
@@ -56,39 +68,14 @@ const CompareRoute = CompareRouteImport.update({
   path: '/compare',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EventsRoute = EventsRouteImport.update({
-  id: '/events',
-  path: '/events',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FightRoute = FightRouteImport.update({
-  id: '/fight',
-  path: '/fight',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ItemCreatorRoute = ItemCreatorRouteImport.update({
-  id: '/item-creator',
-  path: '/item-creator',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ItemsRoute = ItemsRouteImport.update({
-  id: '/items',
-  path: '/items',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ModerationRoute = ModerationRouteImport.update({
+const ModerationRouteRoute = ModerationRouteRouteImport.update({
   id: '/moderation',
   path: '/moderation',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NpcsRoute = NpcsRouteImport.update({
-  id: '/npcs',
-  path: '/npcs',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SetRoute = SetRouteImport.update({
-  id: '/set',
-  path: '/set',
+const SimulatorRouteRoute = SimulatorRouteRouteImport.update({
+  id: '/simulator',
+  path: '/simulator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -101,31 +88,81 @@ const SocketsRoute = SocketsRouteImport.update({
   path: '/sockets',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BuildFinderResultsRoute = BuildFinderResultsRouteImport.update({
-  id: '/build-finder_/results',
-  path: '/build-finder/results',
+const CalculatorsIndexRoute = CalculatorsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CalculatorsRouteRoute,
+} as any)
+const CalculatorsCalculatorRoute = CalculatorsCalculatorRouteImport.update({
+  id: '/$calculator',
+  path: '/$calculator',
+  getParentRoute: () => CalculatorsRouteRoute,
+} as any)
+const EventsIndexRoute = EventsIndexRouteImport.update({
+  id: '/events/',
+  path: '/events/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventsEventSlugRoute = EventsEventSlugRouteImport.update({
-  id: '/events_/$eventSlug',
+  id: '/events/$eventSlug',
   path: '/events/$eventSlug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ItemCreatorItemsRoute = ItemCreatorItemsRouteImport.update({
-  id: '/item-creator_/items',
-  path: '/item-creator/items',
+const ItemCreatorIndexRoute = ItemCreatorIndexRouteImport.update({
+  id: '/item-creator/',
+  path: '/item-creator/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ItemsIndexRoute = ItemsIndexRouteImport.update({
+  id: '/items/',
+  path: '/items/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ItemsItemSlugRoute = ItemsItemSlugRouteImport.update({
-  id: '/items_/$itemSlug',
+  id: '/items/$itemSlug',
   path: '/items/$itemSlug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ModerationIndexRoute = ModerationIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ModerationRouteRoute,
+} as any)
+const ModerationRecordingsRoute = ModerationRecordingsRouteImport.update({
+  id: '/recordings',
+  path: '/recordings',
+  getParentRoute: () => ModerationRouteRoute,
+} as any)
+const NpcsIndexRoute = NpcsIndexRouteImport.update({
+  id: '/npcs/',
+  path: '/npcs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NpcsNpcSlugRoute = NpcsNpcSlugRouteImport.update({
-  id: '/npcs_/$npcSlug',
+  id: '/npcs/$npcSlug',
   path: '/npcs/$npcSlug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SetEditorRoute = SetEditorRouteImport.update({
+  id: '/set/_editor',
+  path: '/set',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetCharactersRoute = SetCharactersRouteImport.update({
+  id: '/set/characters',
+  path: '/set/characters',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SimulatorFightRoute = SimulatorFightRouteImport.update({
+  id: '/_fight',
+  getParentRoute: () => SimulatorRouteRoute,
+} as any)
+const SimulatorBuildFinderRouteRoute =
+  SimulatorBuildFinderRouteRouteImport.update({
+    id: '/build-finder',
+    path: '/build-finder',
+    getParentRoute: () => SimulatorRouteRoute,
+  } as any)
 const ThemesSplatRoute = ThemesSplatRouteImport.update({
   id: '/themes/$',
   path: '/themes/$',
@@ -136,171 +173,326 @@ const ApiCatalogSplatRoute = ApiCatalogSplatRouteImport.update({
   path: '/api/catalog/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ItemCreatorItemsIndexRoute = ItemCreatorItemsIndexRouteImport.update({
+  id: '/item-creator/items/',
+  path: '/item-creator/items/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ItemCreatorItemsItemIdRoute = ItemCreatorItemsItemIdRouteImport.update({
+  id: '/item-creator/items/$itemId',
+  path: '/item-creator/items/$itemId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetEditorIndexRoute = SetEditorIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SetEditorRoute,
+} as any)
+const SetEditorSkillsRoute = SetEditorSkillsRouteImport.update({
+  id: '/skills',
+  path: '/skills',
+  getParentRoute: () => SetEditorRoute,
+} as any)
+const SetEditorSocketsRoute = SetEditorSocketsRouteImport.update({
+  id: '/sockets',
+  path: '/sockets',
+  getParentRoute: () => SetEditorRoute,
+} as any)
+const SetEditorUpgradeCostRoute = SetEditorUpgradeCostRouteImport.update({
+  id: '/upgrade-cost',
+  path: '/upgrade-cost',
+  getParentRoute: () => SetEditorRoute,
+} as any)
+const SimulatorFightIndexRoute = SimulatorFightIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SimulatorFightRoute,
+} as any)
+const SimulatorFightMineRoute = SimulatorFightMineRouteImport.update({
+  id: '/mine',
+  path: '/mine',
+  getParentRoute: () => SimulatorFightRoute,
+} as any)
+const SimulatorFightOpponentRoute = SimulatorFightOpponentRouteImport.update({
+  id: '/opponent',
+  path: '/opponent',
+  getParentRoute: () => SimulatorFightRoute,
+} as any)
+const SimulatorBuildFinderIndexRoute =
+  SimulatorBuildFinderIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => SimulatorBuildFinderRouteRoute,
+  } as any)
+const SimulatorBuildFinderResultsRouteRoute =
+  SimulatorBuildFinderResultsRouteRouteImport.update({
+    id: '/results',
+    path: '/results',
+    getParentRoute: () => SimulatorBuildFinderRouteRoute,
+  } as any)
+const SimulatorBuildFinderResultsIndexRoute =
+  SimulatorBuildFinderResultsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => SimulatorBuildFinderResultsRouteRoute,
+  } as any)
+const SimulatorBuildFinderResultsRunIdRoute =
+  SimulatorBuildFinderResultsRunIdRouteImport.update({
+    id: '/$runId',
+    path: '/$runId',
+    getParentRoute: () => SimulatorBuildFinderResultsRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/build-finder': typeof BuildFinderRoute
-  '/calculators': typeof CalculatorsRoute
+  '/calculators': typeof CalculatorsRouteRouteWithChildren
+  '/moderation': typeof ModerationRouteRouteWithChildren
+  '/simulator': typeof SimulatorRouteRouteWithChildren
   '/characters': typeof CharactersRoute
   '/compare': typeof CompareRoute
-  '/events': typeof EventsRoute
-  '/fight': typeof FightRoute
-  '/item-creator': typeof ItemCreatorRoute
-  '/items': typeof ItemsRoute
-  '/moderation': typeof ModerationRoute
-  '/npcs': typeof NpcsRoute
-  '/set': typeof SetRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sockets': typeof SocketsRoute
-  '/build-finder/results': typeof BuildFinderResultsRoute
+  '/simulator/build-finder': typeof SimulatorBuildFinderRouteRouteWithChildren
+  '/calculators/$calculator': typeof CalculatorsCalculatorRoute
   '/events/$eventSlug': typeof EventsEventSlugRoute
-  '/item-creator/items': typeof ItemCreatorItemsRoute
   '/items/$itemSlug': typeof ItemsItemSlugRoute
+  '/moderation/recordings': typeof ModerationRecordingsRoute
   '/npcs/$npcSlug': typeof NpcsNpcSlugRoute
+  '/set': typeof SetEditorRouteWithChildren
+  '/set/characters': typeof SetCharactersRoute
   '/themes/$': typeof ThemesSplatRoute
+  '/calculators/': typeof CalculatorsIndexRoute
+  '/events/': typeof EventsIndexRoute
+  '/item-creator/': typeof ItemCreatorIndexRoute
+  '/items/': typeof ItemsIndexRoute
+  '/moderation/': typeof ModerationIndexRoute
+  '/npcs/': typeof NpcsIndexRoute
+  '/simulator/build-finder/results': typeof SimulatorBuildFinderResultsRouteRouteWithChildren
   '/api/catalog/$': typeof ApiCatalogSplatRoute
+  '/item-creator/items/$itemId': typeof ItemCreatorItemsItemIdRoute
+  '/set/skills': typeof SetEditorSkillsRoute
+  '/set/sockets': typeof SetEditorSocketsRoute
+  '/set/upgrade-cost': typeof SetEditorUpgradeCostRoute
+  '/simulator/mine': typeof SimulatorFightMineRoute
+  '/simulator/opponent': typeof SimulatorFightOpponentRoute
+  '/item-creator/items/': typeof ItemCreatorItemsIndexRoute
+  '/set/': typeof SetEditorIndexRoute
+  '/simulator/': typeof SimulatorFightIndexRoute
+  '/simulator/build-finder/': typeof SimulatorBuildFinderIndexRoute
+  '/simulator/build-finder/results/$runId': typeof SimulatorBuildFinderResultsRunIdRoute
+  '/simulator/build-finder/results/': typeof SimulatorBuildFinderResultsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/build-finder': typeof BuildFinderRoute
-  '/calculators': typeof CalculatorsRoute
+  '/simulator': typeof SimulatorFightIndexRoute
   '/characters': typeof CharactersRoute
   '/compare': typeof CompareRoute
-  '/events': typeof EventsRoute
-  '/fight': typeof FightRoute
-  '/item-creator': typeof ItemCreatorRoute
-  '/items': typeof ItemsRoute
-  '/moderation': typeof ModerationRoute
-  '/npcs': typeof NpcsRoute
-  '/set': typeof SetRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sockets': typeof SocketsRoute
-  '/build-finder/results': typeof BuildFinderResultsRoute
+  '/calculators/$calculator': typeof CalculatorsCalculatorRoute
   '/events/$eventSlug': typeof EventsEventSlugRoute
-  '/item-creator/items': typeof ItemCreatorItemsRoute
   '/items/$itemSlug': typeof ItemsItemSlugRoute
+  '/moderation/recordings': typeof ModerationRecordingsRoute
   '/npcs/$npcSlug': typeof NpcsNpcSlugRoute
+  '/set/characters': typeof SetCharactersRoute
   '/themes/$': typeof ThemesSplatRoute
+  '/calculators': typeof CalculatorsIndexRoute
+  '/events': typeof EventsIndexRoute
+  '/item-creator': typeof ItemCreatorIndexRoute
+  '/items': typeof ItemsIndexRoute
+  '/moderation': typeof ModerationIndexRoute
+  '/npcs': typeof NpcsIndexRoute
   '/api/catalog/$': typeof ApiCatalogSplatRoute
+  '/item-creator/items/$itemId': typeof ItemCreatorItemsItemIdRoute
+  '/set/skills': typeof SetEditorSkillsRoute
+  '/set/sockets': typeof SetEditorSocketsRoute
+  '/set/upgrade-cost': typeof SetEditorUpgradeCostRoute
+  '/simulator/mine': typeof SimulatorFightMineRoute
+  '/simulator/opponent': typeof SimulatorFightOpponentRoute
+  '/item-creator/items': typeof ItemCreatorItemsIndexRoute
+  '/set': typeof SetEditorIndexRoute
+  '/simulator/build-finder': typeof SimulatorBuildFinderIndexRoute
+  '/simulator/build-finder/results/$runId': typeof SimulatorBuildFinderResultsRunIdRoute
+  '/simulator/build-finder/results': typeof SimulatorBuildFinderResultsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/build-finder': typeof BuildFinderRoute
-  '/calculators': typeof CalculatorsRoute
+  '/calculators': typeof CalculatorsRouteRouteWithChildren
+  '/moderation': typeof ModerationRouteRouteWithChildren
+  '/simulator': typeof SimulatorRouteRouteWithChildren
   '/characters': typeof CharactersRoute
   '/compare': typeof CompareRoute
-  '/events': typeof EventsRoute
-  '/fight': typeof FightRoute
-  '/item-creator': typeof ItemCreatorRoute
-  '/items': typeof ItemsRoute
-  '/moderation': typeof ModerationRoute
-  '/npcs': typeof NpcsRoute
-  '/set': typeof SetRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sockets': typeof SocketsRoute
-  '/build-finder_/results': typeof BuildFinderResultsRoute
-  '/events_/$eventSlug': typeof EventsEventSlugRoute
-  '/item-creator_/items': typeof ItemCreatorItemsRoute
-  '/items_/$itemSlug': typeof ItemsItemSlugRoute
-  '/npcs_/$npcSlug': typeof NpcsNpcSlugRoute
+  '/simulator/build-finder': typeof SimulatorBuildFinderRouteRouteWithChildren
+  '/calculators/$calculator': typeof CalculatorsCalculatorRoute
+  '/events/$eventSlug': typeof EventsEventSlugRoute
+  '/items/$itemSlug': typeof ItemsItemSlugRoute
+  '/moderation/recordings': typeof ModerationRecordingsRoute
+  '/npcs/$npcSlug': typeof NpcsNpcSlugRoute
+  '/set/_editor': typeof SetEditorRouteWithChildren
+  '/set/characters': typeof SetCharactersRoute
+  '/simulator/_fight': typeof SimulatorFightRouteWithChildren
   '/themes/$': typeof ThemesSplatRoute
+  '/calculators/': typeof CalculatorsIndexRoute
+  '/events/': typeof EventsIndexRoute
+  '/item-creator/': typeof ItemCreatorIndexRoute
+  '/items/': typeof ItemsIndexRoute
+  '/moderation/': typeof ModerationIndexRoute
+  '/npcs/': typeof NpcsIndexRoute
+  '/simulator/build-finder/results': typeof SimulatorBuildFinderResultsRouteRouteWithChildren
   '/api/catalog/$': typeof ApiCatalogSplatRoute
+  '/item-creator/items/$itemId': typeof ItemCreatorItemsItemIdRoute
+  '/set/_editor/skills': typeof SetEditorSkillsRoute
+  '/set/_editor/sockets': typeof SetEditorSocketsRoute
+  '/set/_editor/upgrade-cost': typeof SetEditorUpgradeCostRoute
+  '/simulator/_fight/mine': typeof SimulatorFightMineRoute
+  '/simulator/_fight/opponent': typeof SimulatorFightOpponentRoute
+  '/item-creator/items/': typeof ItemCreatorItemsIndexRoute
+  '/set/_editor/': typeof SetEditorIndexRoute
+  '/simulator/_fight/': typeof SimulatorFightIndexRoute
+  '/simulator/build-finder/': typeof SimulatorBuildFinderIndexRoute
+  '/simulator/build-finder/results/$runId': typeof SimulatorBuildFinderResultsRunIdRoute
+  '/simulator/build-finder/results/': typeof SimulatorBuildFinderResultsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/build-finder'
     | '/calculators'
+    | '/moderation'
+    | '/simulator'
     | '/characters'
     | '/compare'
-    | '/events'
-    | '/fight'
-    | '/item-creator'
-    | '/items'
-    | '/moderation'
-    | '/npcs'
-    | '/set'
     | '/sitemap.xml'
     | '/sockets'
-    | '/build-finder/results'
+    | '/simulator/build-finder'
+    | '/calculators/$calculator'
     | '/events/$eventSlug'
-    | '/item-creator/items'
     | '/items/$itemSlug'
+    | '/moderation/recordings'
     | '/npcs/$npcSlug'
+    | '/set'
+    | '/set/characters'
     | '/themes/$'
+    | '/calculators/'
+    | '/events/'
+    | '/item-creator/'
+    | '/items/'
+    | '/moderation/'
+    | '/npcs/'
+    | '/simulator/build-finder/results'
     | '/api/catalog/$'
+    | '/item-creator/items/$itemId'
+    | '/set/skills'
+    | '/set/sockets'
+    | '/set/upgrade-cost'
+    | '/simulator/mine'
+    | '/simulator/opponent'
+    | '/item-creator/items/'
+    | '/set/'
+    | '/simulator/'
+    | '/simulator/build-finder/'
+    | '/simulator/build-finder/results/$runId'
+    | '/simulator/build-finder/results/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/build-finder'
-    | '/calculators'
+    | '/simulator'
     | '/characters'
     | '/compare'
+    | '/sitemap.xml'
+    | '/sockets'
+    | '/calculators/$calculator'
+    | '/events/$eventSlug'
+    | '/items/$itemSlug'
+    | '/moderation/recordings'
+    | '/npcs/$npcSlug'
+    | '/set/characters'
+    | '/themes/$'
+    | '/calculators'
     | '/events'
-    | '/fight'
     | '/item-creator'
     | '/items'
     | '/moderation'
     | '/npcs'
-    | '/set'
-    | '/sitemap.xml'
-    | '/sockets'
-    | '/build-finder/results'
-    | '/events/$eventSlug'
-    | '/item-creator/items'
-    | '/items/$itemSlug'
-    | '/npcs/$npcSlug'
-    | '/themes/$'
     | '/api/catalog/$'
+    | '/item-creator/items/$itemId'
+    | '/set/skills'
+    | '/set/sockets'
+    | '/set/upgrade-cost'
+    | '/simulator/mine'
+    | '/simulator/opponent'
+    | '/item-creator/items'
+    | '/set'
+    | '/simulator/build-finder'
+    | '/simulator/build-finder/results/$runId'
+    | '/simulator/build-finder/results'
   id:
     | '__root__'
     | '/'
-    | '/build-finder'
     | '/calculators'
+    | '/moderation'
+    | '/simulator'
     | '/characters'
     | '/compare'
-    | '/events'
-    | '/fight'
-    | '/item-creator'
-    | '/items'
-    | '/moderation'
-    | '/npcs'
-    | '/set'
     | '/sitemap.xml'
     | '/sockets'
-    | '/build-finder_/results'
-    | '/events_/$eventSlug'
-    | '/item-creator_/items'
-    | '/items_/$itemSlug'
-    | '/npcs_/$npcSlug'
+    | '/simulator/build-finder'
+    | '/calculators/$calculator'
+    | '/events/$eventSlug'
+    | '/items/$itemSlug'
+    | '/moderation/recordings'
+    | '/npcs/$npcSlug'
+    | '/set/_editor'
+    | '/set/characters'
+    | '/simulator/_fight'
     | '/themes/$'
+    | '/calculators/'
+    | '/events/'
+    | '/item-creator/'
+    | '/items/'
+    | '/moderation/'
+    | '/npcs/'
+    | '/simulator/build-finder/results'
     | '/api/catalog/$'
+    | '/item-creator/items/$itemId'
+    | '/set/_editor/skills'
+    | '/set/_editor/sockets'
+    | '/set/_editor/upgrade-cost'
+    | '/simulator/_fight/mine'
+    | '/simulator/_fight/opponent'
+    | '/item-creator/items/'
+    | '/set/_editor/'
+    | '/simulator/_fight/'
+    | '/simulator/build-finder/'
+    | '/simulator/build-finder/results/$runId'
+    | '/simulator/build-finder/results/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  BuildFinderRoute: typeof BuildFinderRoute
-  CalculatorsRoute: typeof CalculatorsRoute
+  CalculatorsRouteRoute: typeof CalculatorsRouteRouteWithChildren
+  ModerationRouteRoute: typeof ModerationRouteRouteWithChildren
+  SimulatorRouteRoute: typeof SimulatorRouteRouteWithChildren
   CharactersRoute: typeof CharactersRoute
   CompareRoute: typeof CompareRoute
-  EventsRoute: typeof EventsRoute
-  FightRoute: typeof FightRoute
-  ItemCreatorRoute: typeof ItemCreatorRoute
-  ItemsRoute: typeof ItemsRoute
-  ModerationRoute: typeof ModerationRoute
-  NpcsRoute: typeof NpcsRoute
-  SetRoute: typeof SetRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SocketsRoute: typeof SocketsRoute
-  BuildFinderResultsRoute: typeof BuildFinderResultsRoute
   EventsEventSlugRoute: typeof EventsEventSlugRoute
-  ItemCreatorItemsRoute: typeof ItemCreatorItemsRoute
   ItemsItemSlugRoute: typeof ItemsItemSlugRoute
   NpcsNpcSlugRoute: typeof NpcsNpcSlugRoute
+  SetEditorRoute: typeof SetEditorRouteWithChildren
+  SetCharactersRoute: typeof SetCharactersRoute
   ThemesSplatRoute: typeof ThemesSplatRoute
+  EventsIndexRoute: typeof EventsIndexRoute
+  ItemCreatorIndexRoute: typeof ItemCreatorIndexRoute
+  ItemsIndexRoute: typeof ItemsIndexRoute
+  NpcsIndexRoute: typeof NpcsIndexRoute
   ApiCatalogSplatRoute: typeof ApiCatalogSplatRoute
+  ItemCreatorItemsItemIdRoute: typeof ItemCreatorItemsItemIdRoute
+  ItemCreatorItemsIndexRoute: typeof ItemCreatorItemsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -312,18 +504,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/build-finder': {
-      id: '/build-finder'
-      path: '/build-finder'
-      fullPath: '/build-finder'
-      preLoaderRoute: typeof BuildFinderRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/calculators': {
       id: '/calculators'
       path: '/calculators'
       fullPath: '/calculators'
-      preLoaderRoute: typeof CalculatorsRouteImport
+      preLoaderRoute: typeof CalculatorsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/characters': {
@@ -340,53 +525,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompareRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/events': {
-      id: '/events'
-      path: '/events'
-      fullPath: '/events'
-      preLoaderRoute: typeof EventsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/fight': {
-      id: '/fight'
-      path: '/fight'
-      fullPath: '/fight'
-      preLoaderRoute: typeof FightRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/item-creator': {
-      id: '/item-creator'
-      path: '/item-creator'
-      fullPath: '/item-creator'
-      preLoaderRoute: typeof ItemCreatorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/items': {
-      id: '/items'
-      path: '/items'
-      fullPath: '/items'
-      preLoaderRoute: typeof ItemsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/moderation': {
       id: '/moderation'
       path: '/moderation'
       fullPath: '/moderation'
-      preLoaderRoute: typeof ModerationRouteImport
+      preLoaderRoute: typeof ModerationRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/npcs': {
-      id: '/npcs'
-      path: '/npcs'
-      fullPath: '/npcs'
-      preLoaderRoute: typeof NpcsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/set': {
-      id: '/set'
-      path: '/set'
-      fullPath: '/set'
-      preLoaderRoute: typeof SetRouteImport
+    '/simulator': {
+      id: '/simulator'
+      path: '/simulator'
+      fullPath: '/simulator'
+      preLoaderRoute: typeof SimulatorRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -403,40 +553,110 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SocketsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/build-finder_/results': {
-      id: '/build-finder_/results'
-      path: '/build-finder/results'
-      fullPath: '/build-finder/results'
-      preLoaderRoute: typeof BuildFinderResultsRouteImport
+    '/calculators/': {
+      id: '/calculators/'
+      path: '/'
+      fullPath: '/calculators/'
+      preLoaderRoute: typeof CalculatorsIndexRouteImport
+      parentRoute: typeof CalculatorsRouteRoute
+    }
+    '/calculators/$calculator': {
+      id: '/calculators/$calculator'
+      path: '/$calculator'
+      fullPath: '/calculators/$calculator'
+      preLoaderRoute: typeof CalculatorsCalculatorRouteImport
+      parentRoute: typeof CalculatorsRouteRoute
+    }
+    '/events/': {
+      id: '/events/'
+      path: '/events'
+      fullPath: '/events/'
+      preLoaderRoute: typeof EventsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/events_/$eventSlug': {
-      id: '/events_/$eventSlug'
+    '/events/$eventSlug': {
+      id: '/events/$eventSlug'
       path: '/events/$eventSlug'
       fullPath: '/events/$eventSlug'
       preLoaderRoute: typeof EventsEventSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/item-creator_/items': {
-      id: '/item-creator_/items'
-      path: '/item-creator/items'
-      fullPath: '/item-creator/items'
-      preLoaderRoute: typeof ItemCreatorItemsRouteImport
+    '/item-creator/': {
+      id: '/item-creator/'
+      path: '/item-creator'
+      fullPath: '/item-creator/'
+      preLoaderRoute: typeof ItemCreatorIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/items_/$itemSlug': {
-      id: '/items_/$itemSlug'
+    '/items/': {
+      id: '/items/'
+      path: '/items'
+      fullPath: '/items/'
+      preLoaderRoute: typeof ItemsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/items/$itemSlug': {
+      id: '/items/$itemSlug'
       path: '/items/$itemSlug'
       fullPath: '/items/$itemSlug'
       preLoaderRoute: typeof ItemsItemSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/npcs_/$npcSlug': {
-      id: '/npcs_/$npcSlug'
+    '/moderation/': {
+      id: '/moderation/'
+      path: '/'
+      fullPath: '/moderation/'
+      preLoaderRoute: typeof ModerationIndexRouteImport
+      parentRoute: typeof ModerationRouteRoute
+    }
+    '/moderation/recordings': {
+      id: '/moderation/recordings'
+      path: '/recordings'
+      fullPath: '/moderation/recordings'
+      preLoaderRoute: typeof ModerationRecordingsRouteImport
+      parentRoute: typeof ModerationRouteRoute
+    }
+    '/npcs/': {
+      id: '/npcs/'
+      path: '/npcs'
+      fullPath: '/npcs/'
+      preLoaderRoute: typeof NpcsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/npcs/$npcSlug': {
+      id: '/npcs/$npcSlug'
       path: '/npcs/$npcSlug'
       fullPath: '/npcs/$npcSlug'
       preLoaderRoute: typeof NpcsNpcSlugRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/set/_editor': {
+      id: '/set/_editor'
+      path: '/set'
+      fullPath: '/set'
+      preLoaderRoute: typeof SetEditorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/set/characters': {
+      id: '/set/characters'
+      path: '/set/characters'
+      fullPath: '/set/characters'
+      preLoaderRoute: typeof SetCharactersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/simulator/_fight': {
+      id: '/simulator/_fight'
+      path: ''
+      fullPath: '/simulator'
+      preLoaderRoute: typeof SimulatorFightRouteImport
+      parentRoute: typeof SimulatorRouteRoute
+    }
+    '/simulator/build-finder': {
+      id: '/simulator/build-finder'
+      path: '/build-finder'
+      fullPath: '/simulator/build-finder'
+      preLoaderRoute: typeof SimulatorBuildFinderRouteRouteImport
+      parentRoute: typeof SimulatorRouteRoute
     }
     '/themes/$': {
       id: '/themes/$'
@@ -452,31 +672,232 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCatalogSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/item-creator/items/': {
+      id: '/item-creator/items/'
+      path: '/item-creator/items'
+      fullPath: '/item-creator/items/'
+      preLoaderRoute: typeof ItemCreatorItemsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/item-creator/items/$itemId': {
+      id: '/item-creator/items/$itemId'
+      path: '/item-creator/items/$itemId'
+      fullPath: '/item-creator/items/$itemId'
+      preLoaderRoute: typeof ItemCreatorItemsItemIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/set/_editor/': {
+      id: '/set/_editor/'
+      path: '/'
+      fullPath: '/set/'
+      preLoaderRoute: typeof SetEditorIndexRouteImport
+      parentRoute: typeof SetEditorRoute
+    }
+    '/set/_editor/skills': {
+      id: '/set/_editor/skills'
+      path: '/skills'
+      fullPath: '/set/skills'
+      preLoaderRoute: typeof SetEditorSkillsRouteImport
+      parentRoute: typeof SetEditorRoute
+    }
+    '/set/_editor/sockets': {
+      id: '/set/_editor/sockets'
+      path: '/sockets'
+      fullPath: '/set/sockets'
+      preLoaderRoute: typeof SetEditorSocketsRouteImport
+      parentRoute: typeof SetEditorRoute
+    }
+    '/set/_editor/upgrade-cost': {
+      id: '/set/_editor/upgrade-cost'
+      path: '/upgrade-cost'
+      fullPath: '/set/upgrade-cost'
+      preLoaderRoute: typeof SetEditorUpgradeCostRouteImport
+      parentRoute: typeof SetEditorRoute
+    }
+    '/simulator/_fight/': {
+      id: '/simulator/_fight/'
+      path: '/'
+      fullPath: '/simulator/'
+      preLoaderRoute: typeof SimulatorFightIndexRouteImport
+      parentRoute: typeof SimulatorFightRoute
+    }
+    '/simulator/_fight/mine': {
+      id: '/simulator/_fight/mine'
+      path: '/mine'
+      fullPath: '/simulator/mine'
+      preLoaderRoute: typeof SimulatorFightMineRouteImport
+      parentRoute: typeof SimulatorFightRoute
+    }
+    '/simulator/_fight/opponent': {
+      id: '/simulator/_fight/opponent'
+      path: '/opponent'
+      fullPath: '/simulator/opponent'
+      preLoaderRoute: typeof SimulatorFightOpponentRouteImport
+      parentRoute: typeof SimulatorFightRoute
+    }
+    '/simulator/build-finder/': {
+      id: '/simulator/build-finder/'
+      path: '/'
+      fullPath: '/simulator/build-finder/'
+      preLoaderRoute: typeof SimulatorBuildFinderIndexRouteImport
+      parentRoute: typeof SimulatorBuildFinderRouteRoute
+    }
+    '/simulator/build-finder/results': {
+      id: '/simulator/build-finder/results'
+      path: '/results'
+      fullPath: '/simulator/build-finder/results'
+      preLoaderRoute: typeof SimulatorBuildFinderResultsRouteRouteImport
+      parentRoute: typeof SimulatorBuildFinderRouteRoute
+    }
+    '/simulator/build-finder/results/': {
+      id: '/simulator/build-finder/results/'
+      path: '/'
+      fullPath: '/simulator/build-finder/results/'
+      preLoaderRoute: typeof SimulatorBuildFinderResultsIndexRouteImport
+      parentRoute: typeof SimulatorBuildFinderResultsRouteRoute
+    }
+    '/simulator/build-finder/results/$runId': {
+      id: '/simulator/build-finder/results/$runId'
+      path: '/$runId'
+      fullPath: '/simulator/build-finder/results/$runId'
+      preLoaderRoute: typeof SimulatorBuildFinderResultsRunIdRouteImport
+      parentRoute: typeof SimulatorBuildFinderResultsRouteRoute
+    }
   }
 }
 
+interface CalculatorsRouteRouteChildren {
+  CalculatorsCalculatorRoute: typeof CalculatorsCalculatorRoute
+  CalculatorsIndexRoute: typeof CalculatorsIndexRoute
+}
+
+const CalculatorsRouteRouteChildren: CalculatorsRouteRouteChildren = {
+  CalculatorsCalculatorRoute: CalculatorsCalculatorRoute,
+  CalculatorsIndexRoute: CalculatorsIndexRoute,
+}
+
+const CalculatorsRouteRouteWithChildren =
+  CalculatorsRouteRoute._addFileChildren(CalculatorsRouteRouteChildren)
+
+interface ModerationRouteRouteChildren {
+  ModerationRecordingsRoute: typeof ModerationRecordingsRoute
+  ModerationIndexRoute: typeof ModerationIndexRoute
+}
+
+const ModerationRouteRouteChildren: ModerationRouteRouteChildren = {
+  ModerationRecordingsRoute: ModerationRecordingsRoute,
+  ModerationIndexRoute: ModerationIndexRoute,
+}
+
+const ModerationRouteRouteWithChildren = ModerationRouteRoute._addFileChildren(
+  ModerationRouteRouteChildren,
+)
+
+interface SimulatorBuildFinderResultsRouteRouteChildren {
+  SimulatorBuildFinderResultsRunIdRoute: typeof SimulatorBuildFinderResultsRunIdRoute
+  SimulatorBuildFinderResultsIndexRoute: typeof SimulatorBuildFinderResultsIndexRoute
+}
+
+const SimulatorBuildFinderResultsRouteRouteChildren: SimulatorBuildFinderResultsRouteRouteChildren =
+  {
+    SimulatorBuildFinderResultsRunIdRoute:
+      SimulatorBuildFinderResultsRunIdRoute,
+    SimulatorBuildFinderResultsIndexRoute:
+      SimulatorBuildFinderResultsIndexRoute,
+  }
+
+const SimulatorBuildFinderResultsRouteRouteWithChildren =
+  SimulatorBuildFinderResultsRouteRoute._addFileChildren(
+    SimulatorBuildFinderResultsRouteRouteChildren,
+  )
+
+interface SimulatorBuildFinderRouteRouteChildren {
+  SimulatorBuildFinderResultsRouteRoute: typeof SimulatorBuildFinderResultsRouteRouteWithChildren
+  SimulatorBuildFinderIndexRoute: typeof SimulatorBuildFinderIndexRoute
+}
+
+const SimulatorBuildFinderRouteRouteChildren: SimulatorBuildFinderRouteRouteChildren =
+  {
+    SimulatorBuildFinderResultsRouteRoute:
+      SimulatorBuildFinderResultsRouteRouteWithChildren,
+    SimulatorBuildFinderIndexRoute: SimulatorBuildFinderIndexRoute,
+  }
+
+const SimulatorBuildFinderRouteRouteWithChildren =
+  SimulatorBuildFinderRouteRoute._addFileChildren(
+    SimulatorBuildFinderRouteRouteChildren,
+  )
+
+interface SimulatorFightRouteChildren {
+  SimulatorFightMineRoute: typeof SimulatorFightMineRoute
+  SimulatorFightOpponentRoute: typeof SimulatorFightOpponentRoute
+  SimulatorFightIndexRoute: typeof SimulatorFightIndexRoute
+}
+
+const SimulatorFightRouteChildren: SimulatorFightRouteChildren = {
+  SimulatorFightMineRoute: SimulatorFightMineRoute,
+  SimulatorFightOpponentRoute: SimulatorFightOpponentRoute,
+  SimulatorFightIndexRoute: SimulatorFightIndexRoute,
+}
+
+const SimulatorFightRouteWithChildren = SimulatorFightRoute._addFileChildren(
+  SimulatorFightRouteChildren,
+)
+
+interface SimulatorRouteRouteChildren {
+  SimulatorBuildFinderRouteRoute: typeof SimulatorBuildFinderRouteRouteWithChildren
+  SimulatorFightRoute: typeof SimulatorFightRouteWithChildren
+}
+
+const SimulatorRouteRouteChildren: SimulatorRouteRouteChildren = {
+  SimulatorBuildFinderRouteRoute: SimulatorBuildFinderRouteRouteWithChildren,
+  SimulatorFightRoute: SimulatorFightRouteWithChildren,
+}
+
+const SimulatorRouteRouteWithChildren = SimulatorRouteRoute._addFileChildren(
+  SimulatorRouteRouteChildren,
+)
+
+interface SetEditorRouteChildren {
+  SetEditorSkillsRoute: typeof SetEditorSkillsRoute
+  SetEditorSocketsRoute: typeof SetEditorSocketsRoute
+  SetEditorUpgradeCostRoute: typeof SetEditorUpgradeCostRoute
+  SetEditorIndexRoute: typeof SetEditorIndexRoute
+}
+
+const SetEditorRouteChildren: SetEditorRouteChildren = {
+  SetEditorSkillsRoute: SetEditorSkillsRoute,
+  SetEditorSocketsRoute: SetEditorSocketsRoute,
+  SetEditorUpgradeCostRoute: SetEditorUpgradeCostRoute,
+  SetEditorIndexRoute: SetEditorIndexRoute,
+}
+
+const SetEditorRouteWithChildren = SetEditorRoute._addFileChildren(
+  SetEditorRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  BuildFinderRoute: BuildFinderRoute,
-  CalculatorsRoute: CalculatorsRoute,
+  CalculatorsRouteRoute: CalculatorsRouteRouteWithChildren,
+  ModerationRouteRoute: ModerationRouteRouteWithChildren,
+  SimulatorRouteRoute: SimulatorRouteRouteWithChildren,
   CharactersRoute: CharactersRoute,
   CompareRoute: CompareRoute,
-  EventsRoute: EventsRoute,
-  FightRoute: FightRoute,
-  ItemCreatorRoute: ItemCreatorRoute,
-  ItemsRoute: ItemsRoute,
-  ModerationRoute: ModerationRoute,
-  NpcsRoute: NpcsRoute,
-  SetRoute: SetRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SocketsRoute: SocketsRoute,
-  BuildFinderResultsRoute: BuildFinderResultsRoute,
   EventsEventSlugRoute: EventsEventSlugRoute,
-  ItemCreatorItemsRoute: ItemCreatorItemsRoute,
   ItemsItemSlugRoute: ItemsItemSlugRoute,
   NpcsNpcSlugRoute: NpcsNpcSlugRoute,
+  SetEditorRoute: SetEditorRouteWithChildren,
+  SetCharactersRoute: SetCharactersRoute,
   ThemesSplatRoute: ThemesSplatRoute,
+  EventsIndexRoute: EventsIndexRoute,
+  ItemCreatorIndexRoute: ItemCreatorIndexRoute,
+  ItemsIndexRoute: ItemsIndexRoute,
+  NpcsIndexRoute: NpcsIndexRoute,
   ApiCatalogSplatRoute: ApiCatalogSplatRoute,
+  ItemCreatorItemsItemIdRoute: ItemCreatorItemsItemIdRoute,
+  ItemCreatorItemsIndexRoute: ItemCreatorItemsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

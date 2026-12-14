@@ -98,13 +98,19 @@ export const CALCULATOR_GROUPS = [
 export type CalculatorId =
   (typeof CALCULATOR_GROUPS)[number]["calculators"][number]["id"];
 
-const CALCULATOR_IDS: readonly string[] = CALCULATOR_GROUPS.flatMap(
-  ({ calculators }) => calculators.map(({ id }) => id),
+const CALCULATORS = CALCULATOR_GROUPS.flatMap(
+  ({ calculators }): readonly Calculator[] => calculators,
 );
+
+const CALCULATOR_IDS: readonly string[] = CALCULATORS.map(({ id }) => id);
+
+export const calculatorTitleKey = (id: CalculatorId) =>
+  CALCULATORS.find((calculator) => calculator.id === id)?.titleKey ??
+  "calculators.title";
 
 export const DEFAULT_CALCULATOR: CalculatorId = "defence";
 
-const isCalculatorId = (value: string): value is CalculatorId =>
+export const isCalculatorId = (value: string): value is CalculatorId =>
   CALCULATOR_IDS.includes(value);
 
 const LEGACY_CALCULATOR_IDS = new Map<string, CalculatorId>([
@@ -136,19 +142,15 @@ export type CalculatorSearch = CalculatorPrefill & {
 const isCalculableBonus = (value: unknown): value is CalculableLegendaryBonus =>
   CALCULABLE_LEGENDARY_BONUSES.some((bonus) => bonus === value);
 
-export const validateCalculatorSearch = (search: {
-  calculator?: unknown;
+export const validateCalculatorPrefill = (search: {
   bonus?: unknown;
   level?: unknown;
   upgrade?: unknown;
   rarity?: unknown;
-}): CalculatorSearch => {
+}): CalculatorPrefill => {
   const level = Number(search.level);
   const upgrade = Number(search.upgrade);
-  const validated: CalculatorSearch = {};
-  const calculator = readCalculatorId(String(search.calculator ?? ""));
-
-  if (calculator) validated.calculator = calculator;
+  const validated: CalculatorPrefill = {};
 
   if (isCalculableBonus(search.bonus)) validated.bonus = search.bonus;
 
@@ -159,4 +161,15 @@ export const validateCalculatorSearch = (search: {
   if (isUnbindRarity(search.rarity)) validated.rarity = search.rarity;
 
   return validated;
+};
+
+export const validateCalculatorSearch = (
+  search: Parameters<typeof validateCalculatorPrefill>[0] & {
+    calculator?: unknown;
+  },
+): CalculatorSearch => {
+  const calculator = readCalculatorId(String(search.calculator ?? ""));
+  const prefill = validateCalculatorPrefill(search);
+
+  return calculator ? { ...prefill, calculator } : prefill;
 };

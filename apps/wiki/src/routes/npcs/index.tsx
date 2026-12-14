@@ -1,4 +1,5 @@
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
+import { BROWSER_LAYOUT } from "@/components/layout/wiki-layout-options";
 import { startTransition } from "react";
 import { ActiveFilterChips } from "@/components/common/active-filter-chips";
 import { NpcResults } from "@/components/npcs/npc-results";
@@ -76,7 +77,8 @@ const activeFilters = (search: NpcsSearch): ActiveFilter[] => {
   ];
 };
 
-export const Route = createFileRoute("/npcs")({
+export const Route = createFileRoute("/npcs/")({
+  staticData: { wikiLayout: BROWSER_LAYOUT },
   component: NpcsRoute,
   loaderDeps: ({ search }) => ({ params: toNpcCatalogParams(search) }),
   loader: ({ deps, context: { queryClient } }) =>

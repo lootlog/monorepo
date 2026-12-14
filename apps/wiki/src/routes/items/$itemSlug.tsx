@@ -83,7 +83,7 @@ import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 import { WikiPage } from "@/components/layout/wiki-page";
 import { ArticleSections } from "@/components/article/article-sections";
 
-export const Route = createFileRoute("/items_/$itemSlug")({
+export const Route = createFileRoute("/items/$itemSlug")({
   component: ItemRoute,
   loader: async ({ params, location, context: { queryClient } }) => {
     const id = readPageSegment(params.itemSlug)?.id;

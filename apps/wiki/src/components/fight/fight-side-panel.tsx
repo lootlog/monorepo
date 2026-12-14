@@ -1,34 +1,30 @@
-import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { EquipmentSetEditor } from "@/components/equipment/equipment-set-editor";
 import { SetItemPickerProvider } from "@/components/equipment/set-item-picker-provider";
+import { useFightOpponent } from "@/contexts/fight-opponent-context";
+import { useFightSimulation } from "@/contexts/fight-simulation-context";
+import { TacticUsageContext } from "@/contexts/tactic-usage-context";
 import {
-  type TacticUsage,
-  TacticUsageContext,
-} from "@/contexts/tactic-usage-context";
-import {
-  type Fighters,
   fightersFacing,
   type FightSide as FighterSide,
 } from "@/lib/fight/fight-run";
 import { FightSide } from "./fight-side";
 
-type FightSidePanelProps = {
-  side: FighterSide;
-  opponentSet: EquipmentSet;
-  updateOpponent: (update: (set: EquipmentSet) => EquipmentSet) => void;
-  usage: TacticUsage | null;
-  fighters: Fighters | null;
-  inputs: string;
-};
+const FIGHT_TEAMS = { mine: 0, opponent: 1 } as const;
 
-export function FightSidePanel({
-  side,
-  opponentSet,
-  updateOpponent,
-  usage,
-  fighters,
-  inputs,
-}: FightSidePanelProps) {
+export function FightSidePanel({ side }: { side: FighterSide }) {
+  const opponent = useFightOpponent();
+  const { simulated, fighters, inputs } = useFightSimulation();
+
+  const usage = simulated
+    ? {
+        tactics: simulated.tactics[side],
+        policy: simulated.fighters[side].tactics.policy,
+        uses:
+          simulated.summary.fighters[FIGHT_TEAMS[side]]?.averageRuleUses ??
+          new Map(),
+      }
+    : null;
+
   const content = (
     <TacticUsageContext value={usage}>
       <FightSide
@@ -43,7 +39,7 @@ export function FightSidePanel({
       {side === "mine" ? (
         content
       ) : (
-        <EquipmentSetEditor set={opponentSet} update={updateOpponent}>
+        <EquipmentSetEditor set={opponent.set} update={opponent.update}>
           <SetItemPickerProvider>{content}</SetItemPickerProvider>
         </EquipmentSetEditor>
       )}

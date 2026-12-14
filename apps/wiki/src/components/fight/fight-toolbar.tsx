@@ -1,16 +1,11 @@
 import type { ReactNode } from "react";
 import { FightModesSummary } from "./fight-modes-summary";
-import { type FightPage, FightNav } from "./fight-nav";
+import { FightNav } from "./fight-nav";
 
-type FightToolbarProps = {
-  current: FightPage;
-  children?: ReactNode;
-};
-
-export function FightToolbar({ current, children }: FightToolbarProps) {
+export function FightToolbar({ children }: { children?: ReactNode }) {
   return (
     <div className="sticky top-14 z-30 -mx-4 flex flex-col border-b border-border bg-background px-4 md:-mx-6 md:px-6 xl:flex-row xl:items-center xl:gap-4 xl:py-1.5">
-      <FightNav current={current} />
+      <FightNav />
       <div className="ml-auto max-xl:hidden">
         <FightModesSummary />
       </div>

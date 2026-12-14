@@ -31,7 +31,7 @@ export function EquipmentSetActions({
           variant="outline"
           size="sm"
           nativeButton={false}
-          render={<Link to="/fight" />}
+          render={<Link to="/simulator" />}
         >
           <Swords aria-hidden="true" />
           {t("equipment.simulateFight")}

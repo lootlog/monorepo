@@ -16,7 +16,7 @@ type ExportedHero = {
   profession: string;
 };
 
-export type WikiSetPage = "/set" | "/fight";
+export type WikiSetPage = "/set" | "/simulator";
 
 const characterEquipmentSet = (
   hero: ExportedHero,

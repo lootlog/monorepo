@@ -153,7 +153,7 @@ export const WikiCharacterExportSettings = () => {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => openPage("/fight")}
+                  onClick={() => openPage("/simulator")}
                 >
                   <Swords aria-hidden />
                   {t("settings.wiki.characterExport.openFight")}

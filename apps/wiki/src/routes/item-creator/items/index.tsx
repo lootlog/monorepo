@@ -14,7 +14,7 @@ import { wikiPageHead } from "@/lib/link-preview";
 import { WikiPage } from "@/components/layout/wiki-page";
 import { SearchQueryField } from "@/components/common/search-query-field";
 
-export const Route = createFileRoute("/item-creator_/items")({
+export const Route = createFileRoute("/item-creator/items/")({
   component: TestItemsRoute,
   head: () =>
     wikiPageHead({

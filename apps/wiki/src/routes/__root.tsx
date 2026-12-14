@@ -8,7 +8,6 @@ import { useEffect, useState } from "react";
 import { SharedTooltipProvider } from "@lootlog/ui/components/shared-tooltip-provider";
 import { UiLabelsProvider } from "@lootlog/ui/components/ui-labels";
 import { preventIosFocusZoom } from "@lootlog/ui/lib/ios-focus-zoom";
-import { BuildSearchProvider } from "@/components/build-finder/build-search-provider";
 import { ItemComparisonProvider } from "@/components/comparison/item-comparison-provider";
 import { EquipmentSetProvider } from "@/components/equipment/equipment-set-provider";
 import { SetItemPickerProvider } from "@/components/equipment/set-item-picker-provider";
@@ -132,9 +131,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
               <EquipmentSetProvider>
                 <ItemComparisonProvider>
                   <SetItemPickerProvider>
-                    <BuildSearchProvider>
-                      <WikiLayout>{children}</WikiLayout>
-                    </BuildSearchProvider>
+                    <WikiLayout>{children}</WikiLayout>
                   </SetItemPickerProvider>
                 </ItemComparisonProvider>
               </EquipmentSetProvider>

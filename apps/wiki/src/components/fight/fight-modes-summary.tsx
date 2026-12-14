@@ -3,13 +3,12 @@ import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette"
 import { cn } from "cn";
 import { battleModeText } from "@/components/tactics/battle-mode-text";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
-import { useSharedStoredState } from "@/hooks/use-shared-stored-state";
 import { t } from "@/i18n/messages";
-import { STORED_OPPONENT } from "@/lib/fight/fight-opponent";
+import { useFightOpponent } from "@/contexts/fight-opponent-context";
 
 export function FightModesSummary() {
   const { set } = useEquipmentSet();
-  const [opponentSet] = useSharedStoredState(STORED_OPPONENT);
+  const opponent = useFightOpponent();
 
   const fighters = [
     {
@@ -22,7 +21,7 @@ export function FightModesSummary() {
       side: "opponent",
       name: t("fightPage.opponentName"),
       className: BATTLE_TEXT_COLORS.team.enemy,
-      mode: battleModeText(opponentSet.tactics),
+      mode: battleModeText(opponent.set.tactics),
     },
   ] as const;
 
@@ -34,8 +33,7 @@ export function FightModesSummary() {
       {fighters.map(({ side, name, className, mode }) => (
         <li key={side} className="px-3 first:pl-0 last:pr-0">
           <Link
-            to="/fight"
-            search={{ tab: side }}
+            to={`/simulator/${side}`}
             className="flex flex-col rounded-sm text-xs leading-4 whitespace-nowrap outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className={cn("font-semibold", className)}>{name}</span>

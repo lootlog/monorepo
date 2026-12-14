@@ -1,5 +1,6 @@
 import type { NpcsSearch } from "@/lib/npcs-search";
 import { linkOptions } from "@tanstack/react-router";
+import { maxBy } from "es-toolkit";
 import {
   Backpack,
   Calculator,
@@ -82,14 +83,14 @@ export const WIKI_NAVIGATION = [
     icon: Backpack,
   },
   {
-    link: linkOptions({ to: "/fight" }),
+    link: linkOptions({ to: "/simulator" }),
     labelKey: "navigation.fight",
     group: "tools",
     descriptionKey: "home.fightDescription",
     icon: Swords,
   },
   {
-    link: linkOptions({ to: "/build-finder" }),
+    link: linkOptions({ to: "/simulator/build-finder" }),
     labelKey: "navigation.buildFinder",
     group: "tools",
     descriptionKey: "home.buildFinderDescription",
@@ -125,7 +126,13 @@ export const WIKI_NAVIGATION = [
   },
 ];
 
+const isWithin = (pathname: string, path: string) =>
+  path === "/"
+    ? pathname === "/"
+    : pathname === path || pathname.startsWith(`${path}/`);
+
 export const findWikiSection = (pathname: string) =>
-  WIKI_NAVIGATION.find(({ link }) =>
-    link.to === "/" ? pathname === "/" : pathname.startsWith(link.to),
+  maxBy(
+    WIKI_NAVIGATION.filter(({ link }) => isWithin(pathname, link.to)),
+    ({ link }) => link.to.length,
   );

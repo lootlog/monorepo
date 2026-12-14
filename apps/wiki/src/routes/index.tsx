@@ -15,6 +15,7 @@ import { prefetchPageQueries } from "@/lib/catalog-page-queries";
 import { wikiPageHead } from "@/lib/link-preview";
 
 export const Route = createFileRoute("/")({
+  staticData: { wikiLayout: { dock: false, footer: true } },
   component: HomeRoute,
   loader: ({ context: { queryClient } }) =>
     prefetchPageQueries(

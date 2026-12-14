@@ -36,8 +36,8 @@ import { TestItemList } from "./test-item-list";
 const OUTPUT_COLUMN_MIN_WIDTH = 1600;
 
 type ItemCreatorProps = {
-  edited: TestItem | undefined;
-  based: BaseItemDraft | undefined;
+  edited?: TestItem;
+  based?: BaseItemDraft;
 };
 
 export function ItemCreator({ edited, based }: ItemCreatorProps) {
@@ -64,10 +64,11 @@ export function ItemCreator({ edited, based }: ItemCreatorProps) {
   const canSave = findTestItemDraftIssues(draft).length === 0;
 
   const open = (id: number | undefined) =>
-    void navigate({
-      to: "/item-creator",
-      search: id === undefined ? {} : { item: id },
-    });
+    void navigate(
+      id === undefined
+        ? { to: "/item-creator" }
+        : { to: "/item-creator/items/$itemId", params: { itemId: id } },
+    );
 
   const startNew = () => {
     setDraft(EMPTY_TEST_ITEM_DRAFT);

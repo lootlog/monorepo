@@ -1,35 +1,23 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useCatalogReportsControllerGetViewer } from "@lootlog/client/catalog";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@lootlog/ui/components/tabs";
+import { HorizontalMenu } from "@lootlog/ui/components/horizontal-menu";
 import { AccessState } from "@/components/common/access-state";
-import { RecordingImport } from "@/components/recordings/recording-import";
-import { ModerationQueue } from "@/components/reports/moderation-queue";
+import { RouteTabLink } from "@/components/common/route-tab-link";
 import { useSession } from "@/hooks/use-session";
 import { useSignedInCatalogRequest } from "@/hooks/use-signed-in-catalog-request";
 import { t } from "@/i18n/messages";
 import { WikiPage } from "@/components/layout/wiki-page";
 import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
-const MODERATION_TABS = ["reports", "recordings"] as const;
-
-type ModerationTab = (typeof MODERATION_TABS)[number];
-
-const isModerationTab = (value: unknown): value is ModerationTab =>
-  MODERATION_TABS.some((tab) => tab === value);
+const MODERATION_SECTIONS = [
+  { to: "/moderation", labelKey: "moderation.tabs.reports" },
+  { to: "/moderation/recordings", labelKey: "moderation.tabs.recordings" },
+] as const;
 
 export const Route = createFileRoute("/moderation")({
   component: ModerationRoute,
-  validateSearch: (search: { tab?: unknown }): { tab?: ModerationTab } =>
-    isModerationTab(search.tab) && search.tab !== "reports"
-      ? { tab: search.tab }
-      : {},
   head: () => ({
     meta: [
       { title: `${t("moderation.title")} | ${t("meta.title")}` },
@@ -39,8 +27,6 @@ export const Route = createFileRoute("/moderation")({
 });
 
 function ModerationRoute() {
-  const { tab = "reports" } = Route.useSearch();
-  const navigate = Route.useNavigate();
   const { session, isPending } = useSession();
   const request = useSignedInCatalogRequest();
 
@@ -80,31 +66,23 @@ function ModerationRoute() {
   return (
     <WikiPage>
       <PortalPageHeader title={t("moderation.title")} />
-      <Tabs
-        value={tab}
-        onValueChange={(next) => {
-          if (!isModerationTab(next)) return;
-          void navigate({
-            search: next === "reports" ? {} : { tab: next },
-            replace: true,
-          });
-        }}
-        className="gap-6"
+      <HorizontalMenu
+        aria-label={t("moderation.tabsLabel")}
+        className="h-10 border-b border-border"
       >
-        <TabsList variant="underline" aria-label={t("moderation.tabsLabel")}>
-          {MODERATION_TABS.map((value) => (
-            <TabsTrigger key={value} value={value}>
-              {t(`moderation.tabs.${value}`)}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        <TabsContent value="reports">
-          <ModerationQueue />
-        </TabsContent>
-        <TabsContent value="recordings">
-          <RecordingImport />
-        </TabsContent>
-      </Tabs>
+        {MODERATION_SECTIONS.map(({ to, labelKey }) => (
+          <li key={to}>
+            <RouteTabLink
+              to={to}
+              activeOptions={{ exact: true }}
+              resetScroll={false}
+            >
+              {t(labelKey)}
+            </RouteTabLink>
+          </li>
+        ))}
+      </HorizontalMenu>
+      <Outlet />
     </WikiPage>
   );
 }

@@ -55,7 +55,7 @@ export function WikiNavigationMenu({ activeSection }: WikiNavigationMenuProps) {
         badge={
           section.link.to === "/compare" ? (
             <WikiNavigationCount count={comparison.items.length} />
-          ) : section.link.to === "/build-finder" ? (
+          ) : section.link.to === "/simulator/build-finder" ? (
             <BetaBadge />
           ) : undefined
         }

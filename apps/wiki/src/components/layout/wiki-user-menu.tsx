@@ -117,7 +117,7 @@ export function WikiUserMenu() {
             {t("userMenu.appearance")}
           </DropdownMenuItem>
           <DropdownMenuItem
-            render={<Link to="/characters" />}
+            render={<Link to="/set/characters" />}
             className="rounded-lg px-2.5 py-2"
           >
             <Bookmark />

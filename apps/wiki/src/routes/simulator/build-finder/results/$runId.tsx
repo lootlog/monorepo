@@ -1,0 +1,144 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { SearchX, TriangleAlert } from "lucide-react";
+import type { EquipmentSet } from "@lootlog/domain/equipment-set";
+import { Button } from "@lootlog/ui/components/button";
+import { EmptyState } from "@lootlog/ui/components/empty-state";
+import { SectionCard } from "@lootlog/ui/components/section-card";
+import { BuildFinderResult } from "@/components/build-finder/build-finder-result";
+import { BuildSearchProgress } from "@/components/build-finder/build-search-progress";
+import { useBuildSearches } from "@/hooks/use-build-searches";
+import {
+  type BuildSearchEntry,
+  useBuildSearchStore,
+} from "@/lib/build-finder/build-search-store";
+import { useEquipmentSet } from "@/contexts/equipment-set-context";
+import { useFightOpponent } from "@/contexts/fight-opponent-context";
+import { useSkillTree } from "@/hooks/use-skill-tree";
+import { t } from "@/i18n/messages";
+import { DEFAULT_BUILD_SETTINGS } from "@/lib/build-finder/build-run";
+import { buildSearchInputs } from "@/lib/build-finder/build-search-inputs";
+import { type FightSide, RIVAL_SIDE } from "@/lib/fight/fight-run";
+
+export const Route = createFileRoute("/simulator/build-finder/results/$runId")({
+  component: BuildResultRoute,
+});
+
+type DoneEntry = Extract<BuildSearchEntry, { status: "done" }>;
+
+function BuildResultRoute() {
+  const { set: mySet, replace } = useEquipmentSet();
+  const opponent = useFightOpponent();
+  const navigate = Route.useNavigate();
+  const { runId } = Route.useParams();
+  const cancel = useBuildSearchStore((state) => state.cancel);
+  const markApplied = useBuildSearchStore((state) => state.markApplied);
+  const settings = useBuildSearchStore((state) => state.settings);
+  const selected = useBuildSearches().find((entry) => entry.id === runId);
+
+  const { data: tree = [] } = useSkillTree(
+    selected?.status === "done" ? selected.run.from.profession : null,
+  );
+
+  const sets = { mine: mySet, opponent: opponent.set };
+
+  const applySet = (target: FightSide, set: EquipmentSet) => {
+    if (target === "mine") replace(set);
+    else opponent.update(() => set);
+  };
+
+  const isStale = (entry: DoneEntry) =>
+    !entry.isApplied &&
+    entry.inputs !==
+      buildSearchInputs({
+        side: entry.side,
+        against: entry.against,
+        sets,
+        settings: settings ?? DEFAULT_BUILD_SETTINGS,
+      });
+
+  if (!selected) {
+    return (
+      <SectionCard>
+        <EmptyState
+          icon={SearchX}
+          title={t("buildFinder.results.missingTitle")}
+          description={t("buildFinder.results.missingDescription")}
+          action={
+            <Button
+              size="sm"
+              nativeButton={false}
+              render={<Link to="/simulator/build-finder" />}
+            >
+              {t("buildFinder.results.newSearch")}
+            </Button>
+          }
+        />
+      </SectionCard>
+    );
+  }
+
+  if (selected.status === "running") {
+    return (
+      <BuildSearchProgress
+        key={selected.id}
+        entry={selected}
+        onCancel={cancel}
+      />
+    );
+  }
+
+  if (selected.status === "failed") {
+    return (
+      <SectionCard key={selected.id}>
+        <EmptyState
+          icon={TriangleAlert}
+          title={t("buildFinder.results.failed")}
+          description={t("buildFinder.history.failed")}
+          action={
+            <Button
+              size="sm"
+              nativeButton={false}
+              render={
+                <Link
+                  to="/simulator/build-finder"
+                  search={{
+                    for:
+                      selected.side === "opponent" ? selected.side : undefined,
+                    against:
+                      selected.against === "references"
+                        ? selected.against
+                        : undefined,
+                  }}
+                />
+              }
+            >
+              {t("buildFinder.results.backToSetup")}
+            </Button>
+          }
+        />
+      </SectionCard>
+    );
+  }
+
+  return (
+    <BuildFinderResult
+      key={selected.id}
+      entry={selected}
+      tree={tree}
+      isStale={isStale(selected)}
+      onApply={() => {
+        applySet(selected.side, selected.run.proposal.set);
+        markApplied(selected.id, true);
+      }}
+      onUndo={() => {
+        applySet(selected.side, selected.run.from);
+        markApplied(selected.id, false);
+      }}
+      onSimulate={({ opponent: rival, substitute }) => {
+        applySet(selected.side, substitute?.set ?? selected.run.proposal.set);
+        applySet(RIVAL_SIDE[selected.side], rival);
+        void navigate({ to: "/simulator" });
+      }}
+    />
+  );
+}
