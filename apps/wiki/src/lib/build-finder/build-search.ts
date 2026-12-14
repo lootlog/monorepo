@@ -164,6 +164,12 @@ export const DEFAULT_BUILD_RUNS = 200;
 
 const CONFIRM_RUNS = 2000;
 
+export const BUILD_SEARCH_STARTS = 3;
+
+const START_SEED_STEP = 0x9e3779b9;
+
+const PICK_SEED = 3;
+
 const SEARCH_ROUNDS = 2;
 
 const SATURATED_WIN_RATE = 0.8;
@@ -204,13 +210,24 @@ const withFallback = (
   },
 });
 
+const searchStarts = (
+  options: Pick<BuildSearchOptions, "equipment" | "skills">,
+  starts: number,
+) => (options.equipment || options.skills ? starts : 1);
+
 export const buildSearchStages = (
   options: Pick<BuildSearchOptions, "equipment" | "skills" | "mastery">,
+  starts: number,
 ): BuildSearchPhase[] => [
-  ...Array.from({ length: SEARCH_ROUNDS + EXTRA_ROUNDS }, () => [
-    ...(options.equipment ? (["equipment"] as const) : []),
-    ...(options.skills ? (["skills"] as const) : []),
-  ]).flat(),
+  ...Array.from(
+    {
+      length: searchStarts(options, starts) * (SEARCH_ROUNDS + EXTRA_ROUNDS),
+    },
+    () => [
+      ...(options.equipment ? (["equipment"] as const) : []),
+      ...(options.skills ? (["skills"] as const) : []),
+    ],
+  ).flat(),
   ...(options.mastery ? (["mastery"] as const) : []),
   "review",
   "confirm",
@@ -222,6 +239,7 @@ export const findBuild = async (
   options: BuildSearchOptions & {
     readonly itemFilters: SlotItemFilters;
     readonly seed: number;
+    readonly starts: number;
     readonly score: FightScorer;
     readonly settle: FightSettler;
     readonly onProgress: (progress: BuildSearchProgress) => void;
@@ -262,11 +280,19 @@ export const findBuild = async (
       : null;
   };
 
-  const sparring = sparringOf(plainFightersOf);
+  let sparring = sparringOf(plainFightersOf);
 
-  const { fightersOf } = sparring;
+  let searchSeed = seed;
 
-  const stages = buildSearchStages(options);
+  const fightersOf = (set: EquipmentSet) => sparring.fightersOf(set);
+
+  const stages = buildSearchStages(options, options.starts);
+
+  const starts = searchStarts(options, options.starts);
+
+  const startStages =
+    stages.filter((phase) => phase === "equipment" || phase === "skills")
+      .length / starts;
 
   const facts = {
     unwearableItems: 0,
@@ -346,7 +372,7 @@ export const findBuild = async (
 
     if (known) return known;
 
-    const score = simulate(set, runs, seed);
+    const score = simulate(set, runs, searchSeed);
 
     if (!counted.has(build)) facts[kind] += 1;
 
@@ -633,7 +659,7 @@ export const findBuild = async (
       isWearable,
       score: (sets) => scored(sets, "itemBuilds"),
       legendaryOf,
-      random: seededRandom(seed + combinationRounds),
+      random: seededRandom(searchSeed + combinationRounds),
     });
 
     return decide(start, found, "itemBuilds");
@@ -950,26 +976,77 @@ export const findBuild = async (
       ? withFallback(worn, "ai")
       : worn;
 
-    let best = await settled(start);
+    const explore = async (startIndex: number) => {
+      searchSeed = (seed + startIndex * START_SEED_STEP) >>> 0;
+      sparring = sparringOf(plainFightersOf);
+      lastVariants = new Map();
+      stage = Math.max(stage, startIndex * startStages);
 
-    let rounds = SEARCH_ROUNDS;
+      let best = await settled(start);
 
-    for (let round = 0; round < rounds; round += 1) {
-      const before = best.set;
-      const boost = sparring.boost();
+      let rounds = SEARCH_ROUNDS;
 
-      if (options.equipment) best = await searchEquipment(best);
+      for (let round = 0; round < rounds; round += 1) {
+        const before = best.set;
+        const boost = sparring.boost();
 
-      if (options.skills) best = await searchSkills(best);
+        if (options.equipment) best = await searchEquipment(best);
 
-      if (best.set === before) break;
+        if (options.skills) best = await searchSkills(best);
 
-      best = await settled(best.set);
+        if (best.set === before) break;
 
-      if (round === 0 && sparring.boost() > boost) rounds += EXTRA_ROUNDS;
+        best = await settled(best.set);
+
+        if (round === 0 && sparring.boost() > boost) rounds += EXTRA_ROUNDS;
+      }
+
+      return {
+        set: best.set,
+        seed: searchSeed,
+        sparring,
+        variants: lastVariants,
+      };
+    };
+
+    const explored = [];
+
+    for (let startIndex = 0; startIndex < starts; startIndex += 1) {
+      explored.push(await explore(startIndex));
     }
 
-    const tuned = options.mastery ? await tuneMastery(best.set) : best.set;
+    const candidates = uniqBy(explored, ({ set }) => encodeEquipmentSet(set));
+
+    const picked =
+      candidates.length > 1
+        ? await Promise.all(
+            candidates.map(async (candidate) => ({
+              candidate,
+              score: await simulate(
+                candidate.set,
+                CONFIRM_RUNS,
+                seed + PICK_SEED,
+                plainFightersOf,
+              ),
+            })),
+          ).then(
+            (scoredCandidates) =>
+              orderBy(
+                scoredCandidates,
+                [({ score }) => score.score],
+                ["desc"],
+              )[0]?.candidate,
+          )
+        : candidates[0];
+
+    if (!picked) throw new SearchAborted();
+
+    searchSeed = picked.seed;
+    sparring = picked.sparring;
+    lastVariants = picked.variants;
+    stage = Math.max(stage, starts * startStages);
+
+    const tuned = options.mastery ? await tuneMastery(picked.set) : picked.set;
 
     const playable = options.mastery ? withFallback(worn, "queue") : worn;
 

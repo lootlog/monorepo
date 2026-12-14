@@ -29,6 +29,7 @@ import {
   type BuildSearchInput,
   type BuildSearchOptions,
   type BuildSearchPhase,
+  BUILD_SEARCH_STARTS,
   buildSearchStages,
   DEFAULT_BUILD_RUNS,
   findBuild,
@@ -104,7 +105,7 @@ export const runBuildSearch = async (
     readonly onProgress: (progress: BuildRunProgress) => void;
   },
 ): Promise<BuildRun | "aborted" | "failed"> => {
-  const searchStages = buildSearchStages(settings);
+  const searchStages = buildSearchStages(settings, BUILD_SEARCH_STARTS);
 
   const stages: readonly BuildRunPhase[] = [
     "pool",
@@ -182,6 +183,7 @@ export const runBuildSearch = async (
       ...settings,
       itemFilters,
       seed: context.seed,
+      starts: BUILD_SEARCH_STARTS,
       ...(input.roster.length > 0
         ? rosterScorer(
             input.roster.map(({ profile }) => profile),
@@ -229,6 +231,7 @@ export const runBuildSearch = async (
                     skills: false,
                     mastery: false,
                     seed: context.seed,
+                    starts: 1,
                     ...scorer,
                     onProgress: () => {},
                   },

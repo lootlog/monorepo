@@ -16,7 +16,10 @@ import {
   DEFAULT_BUILD_SETTINGS,
   DEFAULT_ITEM_FILTERS,
 } from "@/lib/build-finder/build-run";
-import { findBuild } from "@/lib/build-finder/build-search";
+import {
+  BUILD_SEARCH_STARTS,
+  findBuild,
+} from "@/lib/build-finder/build-search";
 import {
   countFights,
   fightScore,
@@ -118,6 +121,7 @@ const improved = async (
       ...DEFAULT_BUILD_SETTINGS,
       itemFilters: REFERENCE_ITEM_FILTERS,
       seed,
+      starts: BUILD_SEARCH_STARTS,
       ...rosterScorer(opponents, { score, settle }),
       onProgress: () => {},
     },
