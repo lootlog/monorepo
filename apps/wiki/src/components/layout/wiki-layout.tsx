@@ -15,7 +15,7 @@ export function WikiLayout({ children }: { children: ReactNode }) {
 
   const containerClassName = cn(
     "px-4 md:px-6",
-    !isFullWidth && "max-w-[100rem]",
+    !isFullWidth && "max-w-[80rem]",
   );
 
   return (
