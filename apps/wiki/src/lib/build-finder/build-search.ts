@@ -10,6 +10,7 @@ import {
 import { itemForCharacter } from "@lootlog/domain/elastic-level";
 import { handsFit } from "@lootlog/domain/equipment-slots";
 import { socketOptions } from "@lootlog/domain/item-socket";
+import { itemStatValue } from "@lootlog/domain/item-stat";
 import {
   type ItemUpgrade,
   itemReforges,
@@ -22,6 +23,7 @@ import {
 import { type SetItems, wornItemsOf } from "@/hooks/use-worn-items";
 import type { TacticFallback } from "@lootlog/domain/battle-tactics";
 import { optimizeMastery } from "@/lib/fight/fight-optimizer";
+import { seededRandom } from "@/lib/fight/fight-random";
 import { type BuildVerdict, sparringOf } from "./build-sparring";
 import {
   type FightScore,
@@ -47,6 +49,7 @@ import {
 } from "./build-pool";
 import { filled, highest, playoff, type Scored, settle } from "./build-duel";
 import { reviewBuild } from "./build-review";
+import { searchCombinations, slotGenes } from "./build-combinations";
 import {
   type SkillMove,
   skillMoves,
@@ -127,6 +130,8 @@ const SKILL_ROUNDS = 4;
 const SWAP_DROPS = 3;
 
 const CRAFTED_CONTENDERS = 2;
+
+const SLOT_GENES = 5;
 
 const NEUTRAL_LEAD = -0.5;
 
@@ -520,10 +525,54 @@ export const findBuild = async (
       : [];
   };
 
+  const legendaryOf = (itemId: number | undefined) => {
+    const item = itemsById.get(itemId ?? Number.NaN);
+    const bonus = item && itemStatValue(item.stat, "legbon");
+
+    return bonus?.split(",")[0];
+  };
+
+  const isWearable = (set: EquipmentSet) =>
+    [...wornOf(set).values()].every(({ issues }) => issues.length === 0);
+
+  let combinationRounds = 0;
+
+  const combined = async (
+    start: Scored,
+    variants: ReadonlyMap<BuildSlotId, readonly Scored[]>,
+  ) => {
+    combinationRounds += 1;
+
+    const found = await searchCombinations({
+      start,
+      genes: new Map(
+        [...variants].map(([slotId, scoredVariants]) => [
+          slotId,
+          slotGenes(slotId, scoredVariants, SLOT_GENES, legendaryOf),
+        ]),
+      ),
+      wear: (set, slotId, gene) => {
+        const item = itemsById.get(gene.itemId);
+
+        return item
+          ? equipped(set, slotId, item, gene.upgrade ?? NO_UPGRADE)
+          : null;
+      },
+      isWearable,
+      score: (sets) => scored(sets, "itemBuilds"),
+      legendaryOf,
+      random: seededRandom(seed + combinationRounds),
+    });
+
+    return decide(start, found, "itemBuilds");
+  };
+
   const searchEquipment = async (start: Scored) => {
     const slots = BUILD_SLOTS.filter(
       (slotId) => !locked.has(slotId) && (pool.get(slotId)?.length ?? 0) > 0,
     );
+
+    const variants = new Map<BuildSlotId, readonly Scored[]>();
 
     let best = start;
 
@@ -573,8 +622,17 @@ export const findBuild = async (
 
       best = crafted ? await decide(crafted, others, "craftedBuilds") : best;
 
+      variants.set(slotId, [
+        best,
+        ...tried,
+        ...(crafted ? [crafted] : []),
+        ...others,
+      ]);
+
       report("equipment", (slotIndex + 1) / slots.length);
     }
+
+    best = await combined(best, variants);
 
     finish("equipment");
 
