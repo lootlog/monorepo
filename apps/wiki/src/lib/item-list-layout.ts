@@ -3,7 +3,7 @@ import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
 import { createStoredPreference } from "./stored-preference";
 
 const ITEM_COLUMNS_CLASS =
-  "grid grid-cols-[repeat(auto-fill,minmax(min(22rem,100%),1fr))] border-t border-border/40";
+  "grid grid-cols-[repeat(auto-fill,minmax(min(28rem,100%),1fr))] border-t border-border/40";
 
 const ITEM_SINGLE_COLUMN_CLASS = "grid grid-cols-1 border-t border-border/40";
 

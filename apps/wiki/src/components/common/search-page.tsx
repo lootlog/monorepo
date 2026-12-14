@@ -92,7 +92,7 @@ export function SearchPage({
             listLabel={t("search.listView")}
             gridLabel={t("search.gridView")}
             size="sm"
-            className="@max-[44rem]/results:hidden"
+            className="@max-[56rem]/results:hidden"
           />
           <FiltersSheet count={filterCount}>{filters}</FiltersSheet>
         </FilterToolbar>

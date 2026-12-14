@@ -2,16 +2,13 @@ import { Link } from "@tanstack/react-router";
 import type { CatalogNpcDtoOutput } from "@lootlog/client/catalog";
 import { NPC_TYPE_TEXT_CLASS } from "@lootlog/ui/lib/npc-type-colors";
 import { cn } from "cn";
-import { CalendarPlus, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { NpcPortrait } from "@/components/common/npc-portrait";
 import { HighlightedText } from "@/components/highlighted-text";
 import { TruncatedText } from "@/components/truncated-text";
-import { t } from "@/i18n/messages";
-import { formatCatalogDay, formatCatalogDayShort } from "@/lib/catalog-days";
 import { npcPageParams } from "@/lib/catalog-links";
 import { npcLevel } from "@/lib/npc-summary";
 import { npcKindColorStyle, npcKindLabel, npcKindOf } from "@/lib/npc-types";
-import { Hint } from "@/components/common/hint";
 import { ITEM_ROW_CLASS, ITEM_ROW_HOVER_CLASS } from "@/lib/item-list-layout";
 
 type NpcCardProps = {
@@ -62,16 +59,6 @@ export function NpcCard({ npc, highlight = "" }: NpcCardProps) {
           ) : null}
         </div>
       </div>
-      {npc.firstSeenOn ? (
-        <Hint
-          label={`${t("npc.firstSeenOn")}: ${formatCatalogDay(npc.firstSeenOn)}`}
-        >
-          <span className="relative flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums">
-            <CalendarPlus aria-hidden="true" className="size-3" />
-            {formatCatalogDayShort(npc.firstSeenOn)}
-          </span>
-        </Hint>
-      ) : null}
     </article>
   );
 }
