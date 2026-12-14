@@ -231,6 +231,7 @@ const search = (
     {
       ...options,
       seed: 7,
+      starts: 1,
       settle: (fighters) => Promise.resolve(withSettledAi(fighters)),
       score: (fighters, runs, seed) =>
         Promise.resolve(

@@ -14,7 +14,10 @@ import {
   DEFAULT_BUILD_SETTINGS,
   DEFAULT_ITEM_FILTERS,
 } from "@/lib/build-finder/build-run";
-import { findBuild } from "@/lib/build-finder/build-search";
+import {
+  BUILD_SEARCH_STARTS,
+  findBuild,
+} from "@/lib/build-finder/build-search";
 import {
   countFights,
   fightScore,
@@ -144,6 +147,7 @@ const runScenario = async (
       mastery: false,
       itemFilters: filters,
       seed,
+      starts: BUILD_SEARCH_STARTS,
       score,
       settle,
       onProgress: () => {},

@@ -3,6 +3,7 @@ import {
   type EquipmentSet,
   encodeEquipmentSet,
 } from "@lootlog/domain/equipment-set";
+import { textSeed } from "@/lib/fight/fight-random";
 import { type FightSide, RIVAL_SIDE } from "@/lib/fight/fight-run";
 import type { BuildRival, BuildSettings } from "./build-run";
 
@@ -16,11 +17,16 @@ type BuildSearchSubject = {
 export const rivalSetOf = ({ side, against, sets }: BuildSearchSubject) =>
   against === "references" ? EMPTY_EQUIPMENT_SET : sets[RIVAL_SIDE[side]];
 
-export const buildSearchInputs = (subject: BuildSearchSubject) =>
+const buildSearchMatchup = (subject: BuildSearchSubject) =>
   [
     subject.side,
     subject.against,
     encodeEquipmentSet(subject.sets[subject.side]),
     encodeEquipmentSet(rivalSetOf(subject)),
-    JSON.stringify(subject.settings),
   ].join("|");
+
+export const buildSearchInputs = (subject: BuildSearchSubject) =>
+  `${buildSearchMatchup(subject)}|${JSON.stringify(subject.settings)}`;
+
+export const buildSearchSeed = (subject: BuildSearchSubject) =>
+  textSeed(buildSearchMatchup(subject));

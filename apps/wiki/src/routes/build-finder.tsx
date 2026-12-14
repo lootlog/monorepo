@@ -20,6 +20,7 @@ import {
 } from "@/lib/build-finder/build-run";
 import {
   buildSearchInputs,
+  buildSearchSeed,
   rivalSetOf,
 } from "@/lib/build-finder/build-search-inputs";
 import {
@@ -34,7 +35,6 @@ import {
   RIVAL_SIDE,
   starterFacing,
 } from "@/lib/fight/fight-run";
-import { textSeed } from "@/lib/fight/fight-random";
 import { wikiPageHead } from "@/lib/link-preview";
 
 type BuildFinderSearch = { for?: "opponent"; against?: "references" };
@@ -152,7 +152,7 @@ function BuildFinderRoute() {
           tree,
         },
         { ...settings, starter: starterFacing(side, settings.starter) },
-        { queryClient, signal, seed: textSeed(inputs), onProgress },
+        { queryClient, signal, seed: buildSearchSeed(subject), onProgress },
       );
     });
 
