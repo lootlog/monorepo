@@ -169,6 +169,9 @@ const messages = {
     },
     slotBlocked: "Zajęte przez broń dwuręczną",
     comparedWith: "Względem założonego:",
+    compareWithSet: "Porównuj z zestawem",
+    compareWithSetHint:
+      "Podpowiedź przedmiotu pokazuje różnice względem przedmiotu założonego w zestawie.",
     lostStats: "Tracisz",
     openItem: "Otwórz stronę przedmiotu",
     takeOff: "Zdejmij",

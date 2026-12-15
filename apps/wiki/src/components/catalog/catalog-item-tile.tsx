@@ -3,6 +3,7 @@ import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import { ItemTile } from "@lootlog/ui/components/item-tile";
 import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { useWornItem } from "@/hooks/use-worn-items";
+import { useIsSetComparisonOn } from "@/lib/set-comparison";
 import { t } from "@/i18n/messages";
 import { itemPageLink } from "@/lib/catalog-links";
 import { findEquipmentSlot } from "@lootlog/domain/equipment-slots";
@@ -25,6 +26,8 @@ export function CatalogItemTile({
 }: CatalogItemTileProps) {
   const worn = useWornItem(findEquipmentSlot(item.type)?.id);
 
+  const isComparisonOn = useIsSetComparisonOn();
+
   const isSameItem =
     worn?.item.id === item.id && isSameUpgrade(worn.upgrade, upgrade);
 
@@ -38,7 +41,7 @@ export function CatalogItemTile({
         type: item.type,
       }}
       comparison={
-        worn && !isSameItem
+        worn && isComparisonOn && !isSameItem
           ? {
               item: {
                 icon: worn.item.icon,

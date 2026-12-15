@@ -19,6 +19,7 @@ import { EquipmentSetCharacter } from "./equipment-set-character";
 import { EquipmentSetDockBody } from "./equipment-set-dock-body";
 import { EquipmentSetDockPreview } from "./equipment-set-dock-preview";
 import { EquipmentSetSlot } from "./equipment-set-slot";
+import { SetComparisonSwitch } from "./set-comparison-switch";
 
 export function EquipmentSetDock() {
   const { wornItems } = useSetSummary();
@@ -86,7 +87,10 @@ export function EquipmentSetDock() {
               </li>
             ))}
           </ul>
-          <div className="flex flex-1 basis-0 justify-end">
+          <div className="flex flex-1 basis-0 items-center justify-end gap-4">
+            <div className="shrink-0 whitespace-nowrap max-lg:hidden">
+              <SetComparisonSwitch />
+            </div>
             <Button
               variant="outline"
               size="sm"
