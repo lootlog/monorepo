@@ -18,6 +18,7 @@ import {
   findWikiSection,
   WIKI_NAVIGATION_GROUPS,
 } from "@/navigation/wiki-navigation";
+import { WikiNavigationCount } from "./wiki-navigation-count";
 
 const GROUP_LABEL_KEYS = [
   undefined,
@@ -67,10 +68,11 @@ export function WikiNavigationSheet() {
                         <Icon aria-hidden="true" />
                         <span>{t(section.labelKey)}</span>
                       </SidebarMenuButton>
-                      {section.link.to === "/compare" &&
-                      comparison.items.length > 0 ? (
-                        <SidebarMenuBadge className="top-3.5">
-                          {comparison.items.length}
+                      {section.link.to === "/compare" ? (
+                        <SidebarMenuBadge className="top-3.5 right-2 px-0">
+                          <WikiNavigationCount
+                            count={comparison.items.length}
+                          />
                         </SidebarMenuBadge>
                       ) : null}
                     </SidebarMenuItem>
