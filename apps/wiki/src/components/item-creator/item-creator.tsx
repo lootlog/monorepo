@@ -88,7 +88,7 @@ export function ItemCreator({ edited, based }: ItemCreatorProps) {
   );
 
   return (
-    <div className="pb-3">
+    <div className="-mx-4 md:-mx-6 [--page-column-top:calc(var(--page-sticky-top)+var(--filter-bar-height,0px))]">
       <ItemCreatorToolbar
         title={
           edited
@@ -116,23 +116,25 @@ export function ItemCreator({ edited, based }: ItemCreatorProps) {
         onSaveAs={() => setSaveOpen(true)}
       />
 
-      <div className="grid items-start gap-3 pt-3 lg:grid-cols-[20rem_minmax(0,1fr)] min-[100rem]:grid-cols-[20rem_minmax(0,1fr)_22rem]">
-        <div className="flex min-w-0 flex-col gap-3 *:shrink-0 lg:sticky lg:top-[7.25rem] lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:[scrollbar-width:thin]">
-          <ItemPageTooltip
-            item={preview}
-            stat={upgradedStat}
-            renderStat={(displayValue) => (
-              <ItemStatLine displayValue={displayValue} />
-            )}
-            footerNote={
-              <>
-                {t("itemCreator.itemValue")}{" "}
-                <span className={ITEM_STAT_TAG_CLASS_NAMES.value}>
-                  {formatGold(createdItemValue(draft.item))}
-                </span>
-              </>
-            }
-          />
+      <div className="grid items-start lg:grid-cols-[20rem_minmax(0,1fr)] min-[100rem]:grid-cols-[20rem_minmax(0,1fr)_22rem]">
+        <div className="flex min-w-0 flex-col *:shrink-0 lg:sticky lg:top-(--page-column-top) lg:h-[calc(100dvh-var(--page-column-top))] lg:overflow-y-auto lg:border-r lg:border-border lg:[scrollbar-width:thin]">
+          <div className="px-3 py-4 sm:px-4">
+            <ItemPageTooltip
+              item={preview}
+              stat={upgradedStat}
+              renderStat={(displayValue) => (
+                <ItemStatLine displayValue={displayValue} />
+              )}
+              footerNote={
+                <>
+                  {t("itemCreator.itemValue")}{" "}
+                  <span className={ITEM_STAT_TAG_CLASS_NAMES.value}>
+                    {formatGold(createdItemValue(draft.item))}
+                  </span>
+                </>
+              }
+            />
+          </div>
           <ItemUpgradePreview
             item={preview}
             upgrade={upgrade}
@@ -148,7 +150,7 @@ export function ItemCreator({ edited, based }: ItemCreatorProps) {
           />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex min-w-0 flex-col">
           <ItemPropertiesPanel
             draft={draft}
             engineNames={engineNames}
@@ -164,7 +166,9 @@ export function ItemCreator({ edited, based }: ItemCreatorProps) {
         </div>
 
         {hasOutputColumn ? (
-          <div className="flex min-w-0 flex-col gap-3">{outputs}</div>
+          <div className="flex min-w-0 flex-col border-l border-border">
+            {outputs}
+          </div>
         ) : null}
       </div>
 

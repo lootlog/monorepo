@@ -102,11 +102,12 @@ export function SetBattleMastery({ tree, weapons }: SetBattleMasteryProps) {
 
   return (
     <SectionCard
-      variant="flat"
+      variant="band"
       aria-labelledby={titleId}
       className="@container"
     >
       <SectionCardHeader
+        variant="band"
         id={titleId}
         title={t("skills.mastery.title")}
         description={t("skills.mastery.description")}
@@ -136,7 +137,7 @@ export function SetBattleMastery({ tree, weapons }: SetBattleMasteryProps) {
       <div className="grid @3xl:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]">
         <section
           aria-labelledby={availableId}
-          className="flex flex-col gap-2 border-b border-border/70 p-3 @3xl:border-r @3xl:border-b-0"
+          className="flex flex-col gap-2 border-b border-border/70 px-3 py-4 sm:px-4 @3xl:border-r @3xl:border-b-0"
         >
           <div className="flex flex-col gap-0.5">
             <h3 id={availableId} className={OVERLINE_CLASS}>
@@ -180,7 +181,7 @@ export function SetBattleMastery({ tree, weapons }: SetBattleMasteryProps) {
         </section>
         <section
           aria-labelledby={queueId}
-          className="flex min-w-0 flex-col gap-2 p-3"
+          className="flex min-w-0 flex-col gap-2 px-3 py-4 sm:px-4"
         >
           <div className="flex flex-col gap-0.5">
             <h3 id={queueId} className={OVERLINE_CLASS}>

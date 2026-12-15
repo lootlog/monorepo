@@ -33,7 +33,7 @@ export function BuildFinderResult({
   const [reference] = matchups;
 
   return (
-    <div className="flex min-w-0 flex-col gap-3 text-sm motion-safe:animate-rise-in">
+    <div className="flex min-w-0 flex-col text-sm motion-safe:animate-rise-in">
       <BuildResultSummary
         entry={entry}
         isStale={isStale}
@@ -43,16 +43,17 @@ export function BuildFinderResult({
       {proposal.improves ? <BuildResultChanges run={run} tree={tree} /> : null}
       {reference ? (
         <SectionCard
-          variant="flat"
+          variant="band"
           aria-label={t("buildFinder.matchups.title")}
         >
           <SectionCardHeader
+            variant="band"
             title={t("buildFinder.matchups.title")}
             description={t("buildFinder.universalNote", {
               level: reference.opponent.level ?? 0,
             })}
           />
-          <div className="@container flex flex-col gap-5 p-4">
+          <div className="@container flex flex-col gap-5 px-3 py-4 sm:px-4">
             <BuildMatchups
               matchups={matchups}
               showsProposed={proposal.improves}
@@ -70,14 +71,15 @@ export function BuildFinderResult({
       ) : null}
       {proposal.alternatives.length > 0 ? (
         <SectionCard
-          variant="flat"
+          variant="band"
           aria-label={t("buildFinder.alternatives.title")}
         >
           <SectionCardHeader
+            variant="band"
             title={t("buildFinder.alternatives.title")}
             description={t("buildFinder.alternatives.hint")}
           />
-          <div className="p-4">
+          <div className="px-3 py-4 sm:px-4">
             <BuildAlternatives
               base={proposal.set}
               baseWinRate={
@@ -91,9 +93,12 @@ export function BuildFinderResult({
           </div>
         </SectionCard>
       ) : null}
-      <SectionCard variant="flat" aria-label={t("buildFinder.facts.title")}>
-        <SectionCardHeader title={t("buildFinder.facts.title")} />
-        <div className="@container p-4">
+      <SectionCard variant="band" aria-label={t("buildFinder.facts.title")}>
+        <SectionCardHeader
+          variant="band"
+          title={t("buildFinder.facts.title")}
+        />
+        <div className="@container px-3 py-4 sm:px-4">
           <BuildSearchFacts run={run} />
         </div>
       </SectionCard>

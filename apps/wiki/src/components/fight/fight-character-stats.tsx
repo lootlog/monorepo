@@ -67,12 +67,13 @@ export function FightCharacterStats({
   if (!mine || !opponent) return null;
 
   return (
-    <SectionCard variant="flat" aria-labelledby={headingId}>
+    <SectionCard variant="band" aria-labelledby={headingId}>
       <SectionCardHeader
+        variant="band"
         id={headingId}
         title={t("fightPage.characterStatsTitle")}
       />
-      <SectionCardContent className="@container">
+      <SectionCardContent variant="band" className="@container">
         <div className="grid gap-x-8 @3xl:grid-cols-2">
           {splitInTwo(statSections(mine.stats, opponent.stats)).map(
             (column, index) => (

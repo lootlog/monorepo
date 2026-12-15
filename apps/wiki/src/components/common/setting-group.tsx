@@ -12,7 +12,7 @@ export function SettingGroup({ title, children }: SettingGroupProps) {
   return (
     <section
       aria-labelledby={titleId}
-      className="border-b border-border/70 px-4 pt-4 pb-1 last:border-b-0"
+      className="border-b border-border/70 px-3 pt-4 pb-1 last:border-b-0 sm:px-4"
     >
       <h3 id={titleId} className={OVERLINE_CLASS}>
         {title}

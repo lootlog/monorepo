@@ -1,4 +1,6 @@
+import { cn } from "cn";
 import { SectionCard } from "@lootlog/ui/components/section-card";
+import { LIST_TILE_GRID_CLASS } from "@lootlog/ui/lib/list-tile";
 import { SectionCardContent } from "@lootlog/ui/components/section-card-content";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
 import { t } from "@/i18n/messages";
@@ -35,29 +37,36 @@ export function FightResults({
   const [mine, theirs] = summary.fighters;
 
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(19rem,1fr))] gap-3">
+    <div
+      className={cn(
+        LIST_TILE_GRID_CLASS,
+        "grid-cols-[repeat(auto-fit,minmax(19rem,1fr))] *:border-r *:border-border",
+      )}
+    >
       <SectionCard
-        variant="flat"
+        variant="band"
         aria-labelledby="fight-hp-curve"
         className="col-span-full min-[94rem]:col-span-2"
       >
         <SectionCardHeader
+          variant="band"
           id="fight-hp-curve"
           title={t("fightPage.hpCurveTitle")}
           description={t("fightPage.hpCurveDescription")}
           actions={<FightSidesLegend />}
         />
-        <SectionCardContent className={CHART_CONTENT_CLASS}>
+        <SectionCardContent variant="band" className={CHART_CONTENT_CLASS}>
           <FightHpCurve moves={summary.hpAfterMove} />
         </SectionCardContent>
       </SectionCard>
-      <SectionCard variant="flat" aria-labelledby="fight-lengths">
+      <SectionCard variant="band" aria-labelledby="fight-lengths">
         <SectionCardHeader
+          variant="band"
           id="fight-lengths"
           title={t("fightPage.lengthTitle")}
           description={t("fightPage.lengthDescription")}
         />
-        <SectionCardContent>
+        <SectionCardContent variant="band">
           <FightLengthChart
             summary={summary}
             selected={selectedLengths}
@@ -65,13 +74,14 @@ export function FightResults({
           />
         </SectionCardContent>
       </SectionCard>
-      <SectionCard variant="flat" aria-labelledby="fight-winner-hp">
+      <SectionCard variant="band" aria-labelledby="fight-winner-hp">
         <SectionCardHeader
+          variant="band"
           id="fight-winner-hp"
           title={t("fightPage.winnerHpTitle")}
           description={t("fightPage.winnerHpDescription")}
         />
-        <SectionCardContent className={CHART_CONTENT_CLASS}>
+        <SectionCardContent variant="band" className={CHART_CONTENT_CLASS}>
           <FightWinnerHpChart
             buckets={winnerHpBuckets(summary.fights, summary.winRate.length)}
           />
@@ -86,16 +96,17 @@ export function FightResults({
               ? []
               : [
                   <SectionCard
-                    variant="flat"
+                    variant="band"
                     key={section}
                     aria-labelledby={headingId}
                   >
                     <SectionCardHeader
+                      variant="band"
                       id={headingId}
                       title={t(`fightPage.statSections.${section}`)}
                       description={t(`fightPage.statDescriptions.${section}`)}
                     />
-                    <SectionCardContent>
+                    <SectionCardContent variant="band">
                       <FightPairBars rows={rows} />
                     </SectionCardContent>
                   </SectionCard>,

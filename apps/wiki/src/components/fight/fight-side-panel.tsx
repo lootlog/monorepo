@@ -35,7 +35,7 @@ export function FightSidePanel({ side, children }: FightSidePanelProps) {
   );
 
   return (
-    <div className="pt-3">
+    <div>
       {side === "mine" ? (
         content
       ) : (

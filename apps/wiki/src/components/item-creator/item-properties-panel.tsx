@@ -79,9 +79,16 @@ export function ItemPropertiesPanel({
   });
 
   return (
-    <SectionCard variant="flat" aria-labelledby={`${id}-title`}>
-      <SectionCardHeader id={`${id}-title`} title={t("itemCreator.item")} />
-      <SectionCardContent className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-6">
+    <SectionCard variant="band" aria-labelledby={`${id}-title`}>
+      <SectionCardHeader
+        variant="band"
+        id={`${id}-title`}
+        title={t("itemCreator.item")}
+      />
+      <SectionCardContent
+        variant="band"
+        className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-6"
+      >
         <div className="col-span-2 flex min-w-0 flex-col gap-1.5 sm:col-span-3">
           <Label htmlFor={`${id}-name`}>{t("itemCreator.name")}</Label>
           <Input

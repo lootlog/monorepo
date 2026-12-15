@@ -67,7 +67,7 @@ export function TacticPalette({
     <TacticDropZone
       target={{ kind: "trash" }}
       accepts={(item) => item.kind === "condition" || item.kind === "rule"}
-      className="relative flex flex-col gap-3 p-3 max-md:max-h-[40dvh] max-md:overflow-y-auto md:sticky md:top-(--set-sticky-top,4.5rem) md:max-h-[calc(100dvh-var(--set-sticky-top,4.5rem)-1rem)] md:overflow-y-auto md:[scrollbar-width:thin]"
+      className="relative flex flex-col gap-3 px-3 py-4 sm:px-4 max-md:max-h-[40dvh] max-md:overflow-y-auto md:sticky md:top-(--page-column-top) md:max-h-[calc(100dvh-var(--page-column-top))] md:overflow-y-auto md:[scrollbar-width:thin]"
     >
       {isRemoving ? (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-destructive/60 bg-destructive/10 text-sm font-semibold text-destructive backdrop-blur-[1px]">

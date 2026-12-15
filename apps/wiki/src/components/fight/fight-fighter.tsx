@@ -51,10 +51,10 @@ export function FightFighter({ name, nameClassName, side }: FightFighterProps) {
         </span>
       </div>
       <EquipmentSetCharacter />
-      <div className="flex flex-col gap-3 @[22.5rem]:flex-row">
+      <div className="flex flex-col gap-3 @[26rem]:flex-row">
         <EquipmentGrid
           size="md"
-          className="shrink-0 @max-[22.5rem]:self-center"
+          className="shrink-0 @max-[26rem]:self-center"
           renderSlot={(slot) => (
             <SavedSetSlot slot={slot} worn={wornItems.get(slot.id)} />
           )}

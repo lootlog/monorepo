@@ -15,7 +15,7 @@ export function CalculatorFromSetButton({
       <Button
         type="button"
         variant="outline"
-        size="sm"
+        size="xs"
         icon={<Shirt />}
         disabled={disabled}
         onClick={onClick}

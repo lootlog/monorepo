@@ -31,7 +31,7 @@ export function BuildSearchProgress({
 
   return (
     <SectionCard
-      variant="flat"
+      variant="band"
       aria-labelledby={TITLE_ID}
       className="relative overflow-hidden"
     >
@@ -39,7 +39,7 @@ export function BuildSearchProgress({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_15%_0%,color-mix(in_oklab,var(--primary)_14%,transparent),transparent_60%)]"
       />
-      <div className="relative grid items-center gap-x-10 gap-y-6 p-6 md:grid-cols-[auto_minmax(0,1fr)]">
+      <div className="relative grid items-center gap-x-10 gap-y-6 px-3 py-6 sm:px-4 md:grid-cols-[auto_minmax(0,1fr)]">
         <div
           role="progressbar"
           aria-label={t("buildFinder.progress")}

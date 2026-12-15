@@ -15,7 +15,7 @@ function FightSideCombatRoute() {
   const { fighters, inputs } = useFightSimulation();
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col">
       <SetBattleMode />
       {set.tactics.mode === "ai" ? null : (
         <FightMasteryOptimizer

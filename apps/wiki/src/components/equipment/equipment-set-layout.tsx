@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { cn } from "cn";
-import { Card } from "@lootlog/ui/components/card";
 import { EquipmentSetCharacter } from "./equipment-set-character";
 import { EquipmentSetDoll } from "./equipment-set-doll";
 import { EquipmentSetPanel } from "./equipment-set-panel";
@@ -19,32 +18,27 @@ export function EquipmentSetLayout({
       className={cn(
         "grid items-start",
         sections
-          ? "gap-3 xl:grid-cols-[20rem_minmax(0,1fr)]"
-          : "gap-6 lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-8",
+          ? "xl:grid-cols-[20rem_minmax(0,1fr)]"
+          : "lg:grid-cols-[21rem_minmax(0,1fr)]",
       )}
     >
       <aside
         className={cn(
           sections
-            ? "xl:sticky xl:top-(--set-sticky-top,4.5rem)"
-            : "lg:sticky lg:top-(--set-sticky-top,4.5rem)",
+            ? "border-b border-border xl:sticky xl:top-(--page-column-top) xl:h-[calc(100dvh-var(--page-column-top))] xl:overflow-y-auto xl:border-r xl:border-b-0 xl:[scrollbar-width:thin]"
+            : "border-b border-border lg:sticky lg:top-(--page-column-top) lg:h-[calc(100dvh-var(--page-column-top))] lg:overflow-y-auto lg:border-r lg:border-b-0 lg:[scrollbar-width:thin]",
         )}
       >
         {sections ? (
-          <Card
-            variant="flat"
-            className="grid gap-3 p-3 sm:max-xl:grid-cols-[19rem_minmax(0,1fr)] sm:max-xl:gap-x-4"
-          >
+          <div className="grid gap-3 px-3 py-4 sm:px-4 sm:max-xl:grid-cols-[19rem_minmax(0,1fr)] sm:max-xl:gap-x-4">
             <EquipmentSetCharacter className="sm:max-xl:col-start-1" />
             <EquipmentSetDoll className="justify-self-center sm:max-xl:col-start-1" />
             <div className="border-t border-border/70 pt-3 sm:max-xl:col-start-2 sm:max-xl:row-span-2 sm:max-xl:row-start-1 sm:max-xl:border-t-0 sm:max-xl:border-l sm:max-xl:pt-0 sm:max-xl:pl-4">
               {sections}
             </div>
-          </Card>
+          </div>
         ) : (
-          <Card variant="flat" className="gap-0 p-0">
-            <EquipmentSetPanel className="p-4" />
-          </Card>
+          <EquipmentSetPanel className="px-3 py-4 sm:px-4" />
         )}
       </aside>
       <div className="min-w-0">{children}</div>

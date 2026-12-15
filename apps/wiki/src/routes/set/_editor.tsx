@@ -1,10 +1,10 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { HorizontalMenu } from "@lootlog/ui/components/horizontal-menu";
-import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
+import { FilterToolbar } from "@lootlog/ui/components/filter-toolbar";
+import { PageTabs } from "@/components/common/page-tabs";
 import { RouteTabLink } from "@/components/common/route-tab-link";
 import { EquipmentSetActions } from "@/components/equipment/equipment-set-actions";
 import { EquipmentSetLayout } from "@/components/equipment/equipment-set-layout";
-import { WikiPage } from "@/components/layout/wiki-page";
+import { TabbedPage } from "@/components/layout/tabbed-page";
 import { t } from "@/i18n/messages";
 import { wikiPageHead } from "@/lib/link-preview";
 import { WORKBENCH_LAYOUT } from "@/components/layout/wiki-layout-options";
@@ -30,33 +30,30 @@ const SET_SECTIONS = [
 
 function SetEditorRoute() {
   return (
-    <WikiPage>
-      <PortalPageHeader
-        title={t("equipment.title")}
-        description={t("setPage.description")}
-        actions={<EquipmentSetActions />}
-      />
+    <TabbedPage
+      tabs={
+        <PageTabs label={t("setPage.sections")}>
+          {SET_SECTIONS.map(({ to, labelKey }) => (
+            <li key={to}>
+              <RouteTabLink
+                to={to}
+                activeOptions={{ exact: true }}
+                resetScroll={false}
+              >
+                {t(labelKey)}
+              </RouteTabLink>
+            </li>
+          ))}
+        </PageTabs>
+      }
+    >
+      <h1 className="sr-only">{t("equipment.title")}</h1>
+      <FilterToolbar ariaLabel={t("setPage.actions")}>
+        <EquipmentSetActions />
+      </FilterToolbar>
       <EquipmentSetLayout>
-        <div className="flex flex-col gap-5">
-          <HorizontalMenu
-            aria-label={t("setPage.sections")}
-            className="h-10 border-b border-border"
-          >
-            {SET_SECTIONS.map(({ to, labelKey }) => (
-              <li key={to}>
-                <RouteTabLink
-                  to={to}
-                  activeOptions={{ exact: true }}
-                  resetScroll={false}
-                >
-                  {t(labelKey)}
-                </RouteTabLink>
-              </li>
-            ))}
-          </HorizontalMenu>
-          <Outlet />
-        </div>
+        <Outlet />
       </EquipmentSetLayout>
-    </WikiPage>
+    </TabbedPage>
   );
 }

@@ -106,13 +106,14 @@ export function FightMasteryOptimizer({
     fighters?.mine.tactics.actives.find((skill) => skill.id === skillId)?.name;
 
   return (
-    <SectionCard variant="flat" aria-labelledby={titleId}>
+    <SectionCard variant="band" aria-labelledby={titleId}>
       <SectionCardHeader
+        variant="band"
         id={titleId}
         title={t("fightPage.optimizer.title")}
         description={t("fightPage.optimizer.description")}
       />
-      <div className="flex flex-col gap-3 p-3">
+      <div className="flex flex-col gap-3 px-3 py-4 sm:px-4">
         {progress === null ? (
           <Button
             type="button"

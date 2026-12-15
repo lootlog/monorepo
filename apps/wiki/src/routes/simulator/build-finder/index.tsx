@@ -185,9 +185,11 @@ function BuildFinderRoute() {
   return (
     <>
       <h1 className="sr-only">{t("buildFinder.title")}</h1>
-      <div className="grid items-start gap-3 pt-3 xl:grid-cols-[20rem_minmax(0,1fr)]">
-        <FightFighters />
-        <div className="flex min-w-0 flex-col gap-3">
+      <div className="grid items-start xl:grid-cols-[20rem_minmax(0,1fr)]">
+        <div className="min-w-0 xl:sticky xl:top-(--page-column-top) xl:h-[calc(100dvh-var(--page-column-top))] xl:overflow-y-auto xl:border-r xl:border-border xl:[scrollbar-width:thin]">
+          <FightFighters />
+        </div>
+        <div className="flex min-w-0 flex-col">
           <BuildFinderOptions
             side={side}
             onSideChange={(next) =>

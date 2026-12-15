@@ -26,7 +26,7 @@ export function BuildSearchActionBar({
   const progress = running?.progress ?? null;
 
   return (
-    <div className="sticky bottom-(--wiki-dock-height,0px) z-10 flex flex-wrap items-center gap-3 rounded-b-xl border-t border-border/70 bg-card px-4 py-3">
+    <div className="sticky bottom-(--wiki-dock-height,0px) z-10 flex flex-wrap items-center gap-3 border-t border-border bg-background px-3 py-3 sm:px-4">
       {running ? (
         <>
           <div className="flex min-w-48 flex-1 flex-col gap-1.5">

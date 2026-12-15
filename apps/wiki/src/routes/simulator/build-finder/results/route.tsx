@@ -24,15 +24,15 @@ function BuildResultsLayout() {
   const entries = useBuildSearches();
 
   return (
-    <div className="pt-3">
+    <div>
       <h1 className="sr-only">{t("buildFinder.results.title")}</h1>
       {!isRestored ? (
-        <Skeleton className="h-64 w-full rounded-xl" />
+        <Skeleton className="h-64 w-full rounded-none" />
       ) : entries.length === 0 ? (
         <Outlet />
       ) : (
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-[19rem_minmax(0,1fr)]">
-          <div className="lg:sticky lg:top-28">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start lg:grid-cols-[19rem_minmax(0,1fr)]">
+          <div className="min-w-0 lg:sticky lg:top-(--page-column-top) lg:h-[calc(100dvh-var(--page-column-top))] lg:overflow-y-auto lg:border-r lg:border-border lg:[scrollbar-width:thin]">
             <BuildSearchList />
           </div>
           <Outlet />

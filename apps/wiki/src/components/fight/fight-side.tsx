@@ -77,25 +77,23 @@ export function FightSide({ side, children }: FightSideProps) {
   );
 
   return (
-    <div className="[--set-sticky-top:7.25rem]">
-      <EquipmentSetLayout
-        sections={
-          <nav aria-labelledby={sectionsId} className="flex flex-col gap-2">
-            <h2 id={sectionsId} className={OVERLINE_CLASS}>
-              {t("fightPage.sectionsTitle")}
-            </h2>
-            <ul className="flex flex-col gap-1">
-              {controls.map(sectionLink)}
-              <li role="presentation" className={cn(OVERLINE_CLASS, "pt-2")}>
-                {t("fightPage.previewTitle")}
-              </li>
-              {previews.map(sectionLink)}
-            </ul>
-          </nav>
-        }
-      >
-        {hasProfession ? children : <FightSideProfession />}
-      </EquipmentSetLayout>
-    </div>
+    <EquipmentSetLayout
+      sections={
+        <nav aria-labelledby={sectionsId} className="flex flex-col gap-2">
+          <h2 id={sectionsId} className={OVERLINE_CLASS}>
+            {t("fightPage.sectionsTitle")}
+          </h2>
+          <ul className="flex flex-col gap-1">
+            {controls.map(sectionLink)}
+            <li role="presentation" className={cn(OVERLINE_CLASS, "pt-2")}>
+              {t("fightPage.previewTitle")}
+            </li>
+            {previews.map(sectionLink)}
+          </ul>
+        </nav>
+      }
+    >
+      {hasProfession ? children : <FightSideProfession />}
+    </EquipmentSetLayout>
   );
 }

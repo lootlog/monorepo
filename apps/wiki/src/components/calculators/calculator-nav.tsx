@@ -21,7 +21,7 @@ export function CalculatorNav() {
     <nav aria-label={t("calculators.contents")}>
       <div
         ref={revealCurrentCalculator}
-        className="-mx-4 flex gap-6 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:-mx-6 md:px-6 lg:mx-0 lg:flex-col lg:gap-5 lg:overflow-visible lg:px-0"
+        className="-mx-3 flex gap-6 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:-mx-4 sm:px-4 lg:mx-0 lg:flex-col lg:gap-5 lg:overflow-visible lg:px-0"
       >
         {CALCULATOR_GROUPS.map(({ titleKey, calculators }) => (
           <section key={titleKey} className="flex shrink-0 flex-col gap-1.5">

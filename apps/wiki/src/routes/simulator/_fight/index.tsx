@@ -6,6 +6,8 @@ import { FightFighters } from "@/components/fight/fight-fighters";
 import { FightList } from "@/components/fight/fight-list";
 import { FightOutcome } from "@/components/fight/fight-outcome";
 import { FightReplay } from "@/components/fight/fight-replay";
+import { ShareLinkButton } from "@/components/common/share-link-button";
+import { FightSimulationControls } from "@/components/fight/fight-simulation-controls";
 import { FightResults } from "@/components/fight/fight-results";
 import { FightSetup } from "@/components/fight/fight-setup";
 import { fightSetupStatus } from "@/components/fight/fight-setup-status";
@@ -21,6 +23,12 @@ function FightAnalysisRoute() {
   const {
     mine,
     opponent,
+    fighters,
+    conditions,
+    changeConditions,
+    isLearning,
+    sharePath,
+    sharedSets,
     blocker,
     progress,
     inputs,
@@ -65,6 +73,16 @@ function FightAnalysisRoute() {
   return (
     <>
       <h1 className="sr-only">{t("fightPage.title")}</h1>
+      <FightSimulationControls
+        conditions={conditions}
+        onConditionsChange={changeConditions}
+        progress={progress}
+        isLearning={isLearning}
+        canSimulate={fighters !== null}
+        onSimulate={simulate}
+        onCancel={cancel}
+        share={<ShareLinkButton path={sharePath} params={sharedSets} />}
+      />
       {simulated ? (
         <FightAnalysis
           resultKey={simulated.summary.fights[0]?.seed}
