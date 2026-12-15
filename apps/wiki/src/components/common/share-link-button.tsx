@@ -10,6 +10,7 @@ type ShareLinkButtonProps = {
   path: string;
   params: Readonly<Record<string, string>>;
   compact?: boolean;
+  variant?: "outline" | "ghost";
   className?: string;
   labelClassName?: string;
 };
@@ -18,6 +19,7 @@ export function ShareLinkButton({
   path,
   params,
   compact = false,
+  variant = "outline",
   className,
   labelClassName,
 }: ShareLinkButtonProps) {
@@ -44,7 +46,7 @@ export function ShareLinkButton({
     <Hint label={compact ? label : undefined}>
       <Button
         type="button"
-        variant={compact ? "ghost" : "outline"}
+        variant={compact ? "ghost" : variant}
         size={compact ? "icon-sm" : "sm"}
         className={cn(className)}
         onClick={() => void share()}

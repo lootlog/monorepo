@@ -22,7 +22,7 @@ export function EquipmentSetDockBody({
           {t("equipment.title")}
           {count}
         </Title>
-        <EquipmentSetActions compact />
+        <EquipmentSetActions layout="dock" />
         <ChevronLink render={<Link to="/set" />}>
           {t("setLayout.openPage")}
         </ChevronLink>

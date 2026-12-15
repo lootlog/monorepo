@@ -1,16 +1,16 @@
 import { ChevronRight, type LucideIcon } from "lucide-react";
 
-type FightSideSectionProps = {
+type SetSectionLabelProps = {
   icon: LucideIcon;
   title: string;
   description: string;
 };
 
-export function FightSideSection({
+export function SetSectionLabel({
   icon: Icon,
   title,
   description,
-}: FightSideSectionProps) {
+}: SetSectionLabelProps) {
   return (
     <span className="flex w-full items-center gap-3">
       <span
