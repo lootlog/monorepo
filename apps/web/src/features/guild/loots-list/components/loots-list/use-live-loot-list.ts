@@ -445,7 +445,12 @@ export const useLiveLootList = () => {
 
   useEffect(() => {
     const target = getPageScroller(scrollElement, scrollsDocument)?.eventTarget;
-    const onScroll = () => handleListChange();
+    let placementFrame = 0;
+
+    const onScroll = () => {
+      cancelAnimationFrame(placementFrame);
+      placementFrame = requestAnimationFrame(() => handleListChange());
+    };
 
     const unsubscribe = queryClient.getQueryCache().subscribe((event) => {
       if (
@@ -460,6 +465,7 @@ export const useLiveLootList = () => {
     target?.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
+      cancelAnimationFrame(placementFrame);
       unsubscribe();
       target?.removeEventListener("scroll", onScroll);
     };
@@ -476,8 +482,13 @@ export const useLiveLootList = () => {
   ).length;
 
   const showNewLoots = () => {
+    if (scrolledToTop()) {
+      placePendingLoots();
+
+      return;
+    }
+
     getPageScroller(scrollElement, scrollsDocument)?.scrollTo({ top: 0 });
-    placePendingLoots();
   };
 
   const hasLoots = hasInitialLoots(loots);
