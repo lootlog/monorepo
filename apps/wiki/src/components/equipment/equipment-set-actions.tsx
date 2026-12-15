@@ -12,14 +12,17 @@ import { MargonemImportButton } from "./margonem-import-button";
 import { SavedSetsButton } from "./saved-sets-button";
 import { Hint } from "@/components/common/hint";
 
-const TOOLBAR_LABEL_CLASS = "max-sm:sr-only";
+type EquipmentSetActionsProps = {
+  layout: "dock" | "sidebar";
+  className?: string;
+};
 
 export function EquipmentSetActions({
-  compact = false,
-}: {
-  compact?: boolean;
-}) {
+  layout,
+  className,
+}: EquipmentSetActionsProps) {
   const { set, clear, replace } = useEquipmentSet();
+  const compact = layout === "dock";
 
   const isEmpty =
     Object.keys(set.items).length === 0 &&
@@ -29,45 +32,46 @@ export function EquipmentSetActions({
 
   return (
     <>
-      {compact ? null : (
+      {compact ? (
+        <>
+          <SavedSetsButton compact />
+          <MargonemImportButton
+            action="load"
+            compact
+            onImport={({ set: imported }) => replace(imported)}
+          />
+        </>
+      ) : (
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
+          className={className}
           nativeButton={false}
           render={<Link to="/simulator" />}
         >
           <Swords aria-hidden="true" />
-          <span className={TOOLBAR_LABEL_CLASS}>
-            {t("equipment.simulateFight")}
-          </span>
+          {t("equipment.simulateFight")}
         </Button>
       )}
-      <SavedSetsButton compact={compact} labelClassName={TOOLBAR_LABEL_CLASS} />
-      <MargonemImportButton
-        action="load"
-        compact={compact}
-        labelClassName={TOOLBAR_LABEL_CLASS}
-        onImport={({ set: imported }) => replace(imported)}
-      />
       <ShareLinkButton
         path="/set"
         params={{ [EQUIPMENT_SET_PARAM]: encodeEquipmentSet(set) }}
         compact={compact}
-        labelClassName={TOOLBAR_LABEL_CLASS}
+        variant="ghost"
+        className={className}
       />
       <Hint label={compact ? t("equipment.clear") : undefined}>
         <Button
           type="button"
-          variant={compact ? "ghost" : "outline"}
+          variant="ghost"
           size={compact ? "icon-sm" : "sm"}
+          className={className}
           aria-label={compact ? t("equipment.clear") : undefined}
           disabled={isEmpty}
           onClick={clear}
         >
           <Trash2 aria-hidden="true" />
-          {compact ? null : (
-            <span className={TOOLBAR_LABEL_CLASS}>{t("equipment.clear")}</span>
-          )}
+          {compact ? null : t("equipment.clear")}
         </Button>
       </Hint>
     </>

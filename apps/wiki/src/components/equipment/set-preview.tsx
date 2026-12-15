@@ -16,7 +16,7 @@ export function SetPreview({ set }: { set: EquipmentSet }) {
           <SavedSetSlot slot={slot} worn={wornItems.get(slot.id)} />
         )}
       />
-      <div className="@container w-full min-w-0 flex-1">
+      <div className="w-full min-w-0 flex-1">
         {profile ? (
           <SetPreviewStats stats={profile.stats} />
         ) : (
