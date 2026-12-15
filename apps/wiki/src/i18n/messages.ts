@@ -7,6 +7,7 @@ import type {
 import { createTranslationLookup } from "@lootlog/ui/i18n/translation-lookup";
 import npcType from "@lootlog/ui/i18n/translations/npc-type.json";
 import professions from "@lootlog/ui/i18n/translations/professions.json";
+import type { ReferenceArchetypeId } from "@/lib/build-finder/reference-archetypes";
 
 const messages = {
   meta: {
@@ -483,10 +484,10 @@ const messages = {
       opponent: "Przeciwnik z symulatora",
       references: "Buildy wzorcowe",
       referencesNote:
-        "Buildy wzorcowe policzył Build finder, nie pochodzą od graczy. W wyniku dostaniesz też zamienniki pod konkretne profesje.",
+        "Buildy wzorcowe policzył Build finder, nie pochodzą od graczy. W wyniku dostaniesz też zamienniki pod konkretne buildy.",
       hint: {
         opponent: "Jedna konkretna postać.",
-        references: "Wszystkie profesje, {{level}} poziom.",
+        references: "Wszystkie profesje w kilku wariantach, {{level}} poziom.",
         none: "Nie mam buildów wzorcowych dla tego poziomu postaci.",
       },
     },
@@ -554,8 +555,9 @@ const messages = {
     universalNote:
       "Wynik to średnia z walk ze wzorcowymi buildami wszystkich profesji z {{level}} poziomu.",
     matchups: {
-      title: "Wynik na każdą profesję",
+      title: "Wynik na każdy build wzorcowy",
       opponent: "{{profession}} ({{level}} lvl)",
+      archetypeOpponent: "{{profession}}, {{archetype}} ({{level}} lvl)",
       withSubstitutes: "z zamiennikami {{share}}",
     },
     alternatives: {
@@ -2222,9 +2224,33 @@ const messages = {
     open: "Buildy wzorcowe",
     title: "Buildy wzorcowe",
     description:
-      "Najlepsze buildy, jakie Build finder policzył dla każdej profesji na typowych poziomach. To nie buildy graczy. Wybierz profesję i poziom, a build zastąpi zestaw tej postaci.",
+      "Najlepsze buildy, jakie Build finder policzył dla każdej profesji na typowych poziomach, w kilku wariantach broni i obrażeń, bez przedmiotów eventowych i wycofanych. To nie buildy graczy. Wybierz profesję, poziom i wariant, a build zastąpi zestaw tej postaci.",
     load: "Wczytaj build",
     pickBuild: "Wybierz profesję i poziom, żeby zobaczyć build.",
+    variant: "Wariant",
+    archetypes: {
+      "w-1h-wound-shield": "1H z głęboką raną i tarczą",
+      "w-15h-physical-shield": "1,5H fizyczna z tarczą",
+      "w-2h-physical": "2H fizyczna",
+      "p-fire": "Ogień",
+      "p-light": "Błyskawice",
+      "p-frost": "Zimno",
+      "h-poison": "Trucizna",
+      "h-wound": "Głęboka rana",
+      "h-physical": "Fizyczny",
+      "m-fire": "Ogień",
+      "m-light": "Błyskawice",
+      "m-frost": "Zimno",
+      "b-wound-wound": "2× głęboka rana",
+      "b-wound-poison": "Głęboka rana + trucizna",
+      "b-poison-wound": "Trucizna + głęboka rana",
+      "b-physical-wound": "Fizyczna + głęboka rana",
+      "b-physical-poison": "Fizyczna + trucizna",
+      "b-physical-physical": "2× fizyczna",
+      "t-fire": "Ogień",
+      "t-light": "Błyskawice",
+      "t-frost": "Zimno",
+    } satisfies Record<ReferenceArchetypeId, string>,
   },
   common: {
     levelShort: "{{level}} lvl",

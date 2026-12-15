@@ -83,6 +83,14 @@ export const slotItemFilters = (
 
 export type SlotItemFilters = (slotId: BuildSlotId) => BuildItemFilters;
 
+export type BuildItemKind = {
+  readonly types?: readonly string[];
+  readonly stats?: readonly string[];
+  readonly withoutStats?: readonly string[];
+};
+
+export type BuildItemKinds = Partial<Record<BuildSlotId, BuildItemKind>>;
+
 const isOverride = <Value>(
   value: Value | null | undefined,
   inherited: Value,
@@ -168,11 +176,13 @@ const buildPoolParams = (
   slotId: BuildSlotId,
   filters: BuildItemFilters,
   tier: PoolTier,
+  kind: BuildItemKind,
 ): CatalogControllerGetItemsParams => ({
   ...toCatalogParams({
     ...EMPTY_ITEMS_SEARCH,
     scope: "equipment",
-    slot: slotId,
+    slot: kind.types ? "" : slotId,
+    types: kind.types?.join(",") ?? "",
     professions: character.profession ?? "",
     minLevel: tier.minLevel,
     maxLevel: LEVELLESS_SLOTS.has(slotId)
@@ -281,15 +291,27 @@ export const isSkippedItem = (
       source.type !== null && filters.excludedSources.includes(source.type),
   );
 
+const isOfKind = (item: CatalogItemDtoOutput, kind: BuildItemKind) => {
+  const keys = new Set(parseItemStatEntries(item.stat).map(({ key }) => key));
+
+  return (
+    (kind.stats ?? []).every((key) => keys.has(key)) &&
+    !(kind.withoutStats ?? []).some((key) => keys.has(key))
+  );
+};
+
 const buildPool = (
   hits: readonly CatalogItemDtoOutput[],
   filters: BuildItemFilters,
+  kind: BuildItemKind,
   slotId: BuildSlotId,
   level: number | null,
 ) => {
   const allowed = withoutDominated(
     orderBy(
-      hits.filter((item) => !isSkippedItem(item, filters)),
+      hits.filter(
+        (item) => !isSkippedItem(item, filters) && isOfKind(item, kind),
+      ),
       [(item) => item.lvl, (item) => itemRarityRank(item.rarity)],
       ["desc", "asc"],
     ),
@@ -314,10 +336,11 @@ const loadTier = async (
   slotId: BuildSlotId,
   filters: BuildItemFilters,
   tier: PoolTier,
+  kind: BuildItemKind,
 ) => {
   const { hits } = await queryClient.fetchQuery(
     getCatalogControllerGetItemsQueryOptions(
-      buildPoolParams(character, slotId, filters, tier),
+      buildPoolParams(character, slotId, filters, tier, kind),
     ),
   );
 
@@ -329,20 +352,21 @@ const loadSlotHits = async (
   character: Pick<EquipmentSet, "profession" | "level">,
   slotId: BuildSlotId,
   filters: BuildItemFilters,
+  kind: BuildItemKind,
 ) => {
   const tiers = poolTiers(character.level, slotId, filters);
 
   const ranked = (
     await Promise.all(
       tiers.map((tier) =>
-        loadTier(queryClient, character, slotId, filters, tier),
+        loadTier(queryClient, character, slotId, filters, tier, kind),
       ),
     )
   ).flat();
 
   return ranked.length > 0 || filters.rarities.length > 0
     ? ranked
-    : loadTier(queryClient, character, slotId, filters, ANY_RARITY);
+    : loadTier(queryClient, character, slotId, filters, ANY_RARITY, kind);
 };
 
 export const loadBuildPool = async (
@@ -350,17 +374,20 @@ export const loadBuildPool = async (
   character: Pick<EquipmentSet, "profession" | "level">,
   slots: readonly BuildSlotId[],
   filtersOf: SlotItemFilters,
+  kinds: BuildItemKinds = {},
 ): Promise<BuildPool> =>
   new Map(
     await Promise.all(
       slots.map(async (slotId) => {
         const filters = filtersOf(slotId);
+        const kind = kinds[slotId] ?? {};
 
         return [
           slotId,
           buildPool(
-            await loadSlotHits(queryClient, character, slotId, filters),
+            await loadSlotHits(queryClient, character, slotId, filters, kind),
             filters,
+            kind,
             slotId,
             character.level,
           ),
