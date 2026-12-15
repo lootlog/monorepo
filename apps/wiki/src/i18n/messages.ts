@@ -2170,12 +2170,13 @@ const messages = {
     noCurrentDrops:
       "Z tego potwora nie wypada już żaden znany Lootlogowi drop.",
     retiredDrop: "Już nie wypada",
-    dropRateShared: "{{rate}} na losowanie · {{party}} w {{size}} os.",
-    dropRateSingle: "Szansa {{rate}}",
-    dropRatePersonal: "{{rate}} na gracza",
+    dropRateParty: "w {{size}} os.",
+    dropRatePerKill: "na zabicie",
+    dropRatePerPlayer: "na gracza",
     dropRateEstimate: "ok. {{chance}}",
     dropRateCounts: {
       open: "Z czego policzono szansę",
+      perRoll: "Na losowanie",
       drops: "Sztuki",
       rolls: "Losowania",
       kills: "Zabicia",
@@ -2183,7 +2184,7 @@ const messages = {
     },
     dropRatesSinceDay: "7 listopada 2026 r.",
     dropRatesSince: "Szanse liczymy z zabić zapisanych od {{since}}",
-    dropRateUnknown: "Szansa: za mało zabić",
+    dropRateTooFewKills: "za mało zabić",
     dropRateMethod: {
       title: "Jak liczymy szansę",
       perRoll:
