@@ -101,11 +101,12 @@ export function FightList({
 
   return (
     <SectionCard
-      variant="flat"
+      variant="band"
       aria-labelledby="fight-list"
       className="flex h-full min-h-0 flex-col"
     >
       <SectionCardHeader
+        variant="band"
         id="fight-list"
         title={t("fightPage.fightsTitle")}
         actions={
@@ -117,7 +118,7 @@ export function FightList({
           </span>
         }
       />
-      <div className="flex flex-wrap items-center gap-2 border-b border-border/70 px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border/70 px-3 py-2 sm:px-4">
         <ToggleGroup
           aria-label={t("fightPage.outcomeFilter")}
           variant="outline"

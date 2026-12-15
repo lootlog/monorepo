@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { FightToolbar } from "@/components/fight/fight-toolbar";
+import { FightNav } from "@/components/fight/fight-nav";
+import { TabbedPage } from "@/components/layout/tabbed-page";
 
 export const Route = createFileRoute("/simulator/build-finder")({
   component: BuildFinderLayout,
@@ -7,9 +8,8 @@ export const Route = createFileRoute("/simulator/build-finder")({
 
 function BuildFinderLayout() {
   return (
-    <div className="flex flex-col pb-10">
-      <FightToolbar />
+    <TabbedPage tabs={<FightNav />}>
       <Outlet />
-    </div>
+    </TabbedPage>
   );
 }

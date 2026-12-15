@@ -31,8 +31,9 @@ export function ItemStatField({
   const text = pasted ?? stat;
 
   return (
-    <SectionCard variant="flat" aria-labelledby={`${id}-title`}>
+    <SectionCard variant="band" aria-labelledby={`${id}-title`}>
       <SectionCardHeader
+        variant="band"
         id={`${id}-title`}
         title={t("itemCreator.stat")}
         actions={
@@ -72,7 +73,7 @@ export function ItemStatField({
           </>
         }
       />
-      <SectionCardContent className="flex flex-col gap-2">
+      <SectionCardContent variant="band" className="flex flex-col gap-2">
         <Textarea
           aria-labelledby={`${id}-title`}
           aria-describedby={`${id}-description`}

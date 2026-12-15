@@ -16,11 +16,12 @@ export function FightFighters({ status }: FightFightersProps) {
 
   return (
     <SectionCard
-      variant="flat"
+      variant="band"
       aria-labelledby="fight-fighters"
       className="@container"
     >
       <SectionCardHeader
+        variant="band"
         id="fight-fighters"
         title={t("fightPage.fightersTitle")}
         actions={
@@ -34,7 +35,10 @@ export function FightFighters({ status }: FightFightersProps) {
           ) : null
         }
       />
-      <SectionCardContent className="grid gap-4 @3xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] @3xl:gap-6">
+      <SectionCardContent
+        variant="band"
+        className="grid gap-4 @3xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] @3xl:gap-6"
+      >
         <FightFighter
           name={t("fightPage.myName")}
           nameClassName={BATTLE_TEXT_COLORS.team.friendly}

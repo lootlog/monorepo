@@ -58,7 +58,7 @@ function BuildResultRoute() {
 
   if (!selected) {
     return (
-      <SectionCard variant="flat">
+      <SectionCard variant="band">
         <EmptyState
           icon={SearchX}
           title={t("buildFinder.results.missingTitle")}
@@ -89,7 +89,7 @@ function BuildResultRoute() {
 
   if (selected.status === "failed") {
     return (
-      <SectionCard variant="flat" key={selected.id}>
+      <SectionCard variant="band" key={selected.id}>
         <EmptyState
           icon={TriangleAlert}
           title={t("buildFinder.results.failed")}

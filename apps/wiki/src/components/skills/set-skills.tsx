@@ -2,11 +2,13 @@ import { RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@lootlog/ui/components/button";
 import { SectionCard } from "@lootlog/ui/components/section-card";
+import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
+import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
+import { cn } from "cn";
 import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@lootlog/ui/components/toggle-group";
-import { ArticleSection } from "@/components/article/article-section";
 import { EmptyNotice } from "@/components/common/empty-notice";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { useSkillTree } from "@/hooks/use-skill-tree";
@@ -79,63 +81,77 @@ export function SetSkills() {
     ) : null;
 
   return (
-    <ArticleSection
-      id="set-page-skills"
-      title={t("skills.title")}
-      description={t("skills.description")}
-      action={
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          disabled={spent === 0}
-          onClick={resetSkills}
-        >
-          <RotateCcw aria-hidden="true" />
-          {t("skills.reset")}
-        </Button>
-      }
+    <SectionCard
+      variant="band"
+      aria-labelledby="set-page-skills"
+      className="@container/skills"
     >
+      <SectionCardHeader
+        variant="band"
+        id="set-page-skills"
+        title={t("skills.title")}
+        description={t("skills.description")}
+        actions={
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            disabled={spent === 0}
+            onClick={resetSkills}
+          >
+            <RotateCcw aria-hidden="true" />
+            {t("skills.reset")}
+          </Button>
+        }
+      />
       {set.profession === null ? (
-        <EmptyNotice>{t("skills.noProfession")}</EmptyNotice>
+        <div className={cn("py-4", LIST_TILE_INSET_CLASS)}>
+          <EmptyNotice>{t("skills.noProfession")}</EmptyNotice>
+        </div>
       ) : isPending || !tree ? (
-        <EmptyNotice>{t("skills.loading")}</EmptyNotice>
+        <div className={cn("py-4", LIST_TILE_INSET_CLASS)}>
+          <EmptyNotice>{t("skills.loading")}</EmptyNotice>
+        </div>
       ) : (
-        <div className="@container/skills flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <SkillPoints spent={spent} total={total} />
-            <ToggleGroup
-              aria-label={t("skills.filter")}
-              variant="outline"
-              size="sm"
-              spacing={1}
-              value={[filter]}
-              onValueChange={([pressed]) =>
-                setFilter(isSkillFilter(pressed) ? pressed : "all")
-              }
-            >
-              {SKILL_FILTERS.map((option) => (
-                <ToggleGroupItem key={option} value={option}>
-                  {t(`skills.filters.${option}`)}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
+        <>
+          <div
+            className={cn(
+              "flex flex-col gap-3 border-b border-border py-4",
+              LIST_TILE_INSET_CLASS,
+            )}
+          >
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <SkillPoints spent={spent} total={total} />
+              <ToggleGroup
+                aria-label={t("skills.filter")}
+                variant="outline"
+                size="sm"
+                spacing={1}
+                value={[filter]}
+                onValueChange={([pressed]) =>
+                  setFilter(isSkillFilter(pressed) ? pressed : "all")
+                }
+              >
+                {SKILL_FILTERS.map((option) => (
+                  <ToggleGroupItem key={option} value={option}>
+                    {t(`skills.filters.${option}`)}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </div>
+            {spent > total ? (
+              <p className="text-sm text-destructive">
+                {t("skills.overBudget", { over: spent - total })}
+              </p>
+            ) : null}
+            {set.level === null ? (
+              <p className="text-xs text-muted-foreground">
+                {t("skills.assumedLevel")}
+              </p>
+            ) : null}
           </div>
-          {spent > total ? (
-            <p className="text-sm text-destructive">
-              {t("skills.overBudget", { over: spent - total })}
-            </p>
-          ) : null}
-          {set.level === null ? (
-            <p className="text-xs text-muted-foreground">
-              {t("skills.assumedLevel")}
-            </p>
-          ) : null}
-          <div className="grid items-start gap-3 @5xl/skills:grid-cols-[minmax(0,1fr)_24rem]">
-            <SectionCard
-              variant="flat"
-              className="@container/tree divide-y divide-border/60"
-            >
+          <div className="grid items-start @5xl/skills:grid-cols-[minmax(0,1fr)_24rem]">
+            <div className="@container/tree divide-y divide-border/60 @5xl/skills:border-r @5xl/skills:border-border">
               {SKILL_TIER_LEVELS.map((tierLevel) => {
                 const requiredPoints = tierPointsRequired(tierLevel);
 
@@ -184,7 +200,7 @@ export function SetSkills() {
                   />
                 );
               })}
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-xs text-pretty text-muted-foreground">
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-xs text-pretty text-muted-foreground sm:px-4">
                 <span className="inline-flex items-center gap-1.5">
                   <span
                     aria-hidden="true"
@@ -201,19 +217,22 @@ export function SetSkills() {
                 </span>
                 {t("skills.kindsHint")}
               </p>
-            </SectionCard>
-            <div className="flex flex-col gap-3 @5xl/skills:sticky @5xl/skills:top-(--set-sticky-top,4.5rem) @5xl/skills:max-h-[calc(100dvh-var(--set-sticky-top,4.5rem)-1rem)] @5xl/skills:overflow-y-auto @5xl/skills:[scrollbar-width:thin]">
+            </div>
+            <div className="flex flex-col border-t border-border @5xl/skills:sticky @5xl/skills:top-(--page-column-top) @5xl/skills:max-h-[calc(100dvh-var(--page-column-top))] @5xl/skills:overflow-y-auto @5xl/skills:border-t-0 @5xl/skills:[scrollbar-width:thin]">
               <aside
                 aria-label={t("skills.panel")}
-                className="rounded-lg border border-border bg-card p-4 max-@5xl/skills:hidden"
+                className={cn(
+                  "py-4 max-@5xl/skills:hidden",
+                  LIST_TILE_INSET_CLASS,
+                )}
               >
                 {panel}
               </aside>
               <SetBattleMastery tree={tree} weapons={weapons} />
             </div>
           </div>
-        </div>
+        </>
       )}
-    </ArticleSection>
+    </SectionCard>
   );
 }

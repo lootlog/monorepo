@@ -28,7 +28,7 @@ export function SkillTier({
   return (
     <section
       aria-labelledby={headingId}
-      className="grid grid-cols-[3.25rem_minmax(0,1fr)] items-center gap-2 p-2"
+      className="grid grid-cols-[3.25rem_minmax(0,1fr)] items-center gap-2 px-3 py-2 sm:px-4"
     >
       <div
         className={cn(

@@ -262,6 +262,7 @@ const messages = {
     noItems:
       "Nie masz jeszcze założonych przedmiotów. Kliknij pusty slot, żeby znaleźć do niego przedmiot.",
     sections: "Części zestawu",
+    actions: "Akcje zestawu",
     statsTab: "Statystyki",
     skillsTab: "Umiejętności",
     socketsTab: "Gniazda",
@@ -662,9 +663,9 @@ const messages = {
     skillsHint: "Rozdanie punktów umiejętności",
     previewTitle: "Podgląd",
     statsHint: "Wynik ekwipunku i umiejętności",
-    fighterModes: "Sposób walki postaci",
     myName: "Ty",
     opponentName: "Przeciwnik",
+    controls: "Ustawienia symulacji",
     simulate: "Symuluj",
     cancel: "Przerwij",
     progress: "Postęp symulacji",

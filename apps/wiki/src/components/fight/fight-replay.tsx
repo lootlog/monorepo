@@ -69,11 +69,12 @@ export function FightReplay({
 
   return (
     <SectionCard
-      variant="flat"
+      variant="band"
       aria-labelledby="fight-replay"
       className="flex min-h-0 flex-col md:h-[40rem] xl:h-auto xl:flex-1"
     >
       <SectionCardHeader
+        variant="band"
         id="fight-replay"
         title={
           <span className="flex items-baseline gap-2">
@@ -93,7 +94,7 @@ export function FightReplay({
         }
       />
       <Tabs defaultValue="log" className="min-h-0 flex-1 gap-0">
-        <div className="border-b border-border/70 px-3 py-2">
+        <div className="border-b border-border/70 px-3 py-2 sm:px-4">
           <TabsList size="sm" aria-label={t("fightPage.replayLog")}>
             <TabsTrigger value="log">{t("fightPage.replayLog")}</TabsTrigger>
             <TabsTrigger value="summary">
@@ -121,7 +122,7 @@ export function FightReplay({
           </TabsContent>
           <TabsContent value="summary" className="min-h-0">
             <ScrollArea className="md:h-full">
-              <div className="flex flex-col gap-4 p-3">
+              <div className="flex flex-col gap-4 px-3 py-4 sm:px-4">
                 <BattleSummarySection battle={sample.battle} />
                 {mineWarrior && theirWarrior ? (
                   <FightBattleStats mine={mineWarrior} theirs={theirWarrior} />

@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { EquipmentSetStats } from "@/components/equipment/equipment-set-stats";
+import { EquipmentSetStatsSection } from "@/components/equipment/equipment-set-stats-section";
 import { setSectionHead } from "@/lib/set-section-page";
 
 export const Route = createFileRoute("/set/_editor/")({
-  component: EquipmentSetStats,
+  component: EquipmentSetStatsSection,
   head: () => setSectionHead("/set", "setPage.statsTab"),
 });

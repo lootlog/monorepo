@@ -73,23 +73,24 @@ export function BuildFinderOptions({
 
   return (
     <SectionCard
-      variant="flat"
+      variant="band"
       aria-labelledby={TITLE_ID}
       className="@container"
     >
       <SectionCardHeader
+        variant="band"
         id={TITLE_ID}
         title={t("buildFinder.optionsTitle")}
-        actions={
-          <BuildPresets
-            settings={settings}
-            rival={rival}
-            onChange={onChange}
-            onRivalChange={onRivalChange}
-            disabled={isRunning}
-          />
-        }
       />
+      <div className="border-b border-border/70 px-3 py-2 sm:px-4">
+        <BuildPresets
+          settings={settings}
+          rival={rival}
+          onChange={onChange}
+          onRivalChange={onRivalChange}
+          disabled={isRunning}
+        />
+      </div>
       <SettingGroup title={t("buildFinder.sections.who")}>
         <div className="grid gap-x-6 gap-y-4 py-3 @3xl:grid-cols-2">
           <div className="flex flex-col gap-2">

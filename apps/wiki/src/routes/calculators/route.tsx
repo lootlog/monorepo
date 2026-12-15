@@ -2,12 +2,12 @@ import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { readCalculatorId } from "@/components/calculators/calculator-list";
 import { CalculatorNav } from "@/components/calculators/calculator-nav";
-import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
 import { t } from "@/i18n/messages";
-import { WikiPage } from "@/components/layout/wiki-page";
+import { BROWSER_LAYOUT } from "@/components/layout/wiki-layout-options";
 
 export const Route = createFileRoute("/calculators")({
   component: CalculatorsRoute,
+  staticData: { wikiLayout: BROWSER_LAYOUT },
 });
 
 function CalculatorsRoute() {
@@ -30,17 +30,12 @@ function CalculatorsRoute() {
   }, [navigate]);
 
   return (
-    <WikiPage>
-      <PortalPageHeader
-        title={t("calculators.title")}
-        description={t("calculators.description")}
-      />
-      <div className="grid items-start gap-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8">
-        <div className="min-w-0 lg:sticky lg:top-20">
-          <CalculatorNav />
-        </div>
-        <Outlet />
+    <div className="-mx-4 grid items-start md:-mx-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <h1 className="sr-only">{t("calculators.title")}</h1>
+      <div className="min-w-0 border-b border-border px-3 py-4 sm:px-4 lg:sticky lg:top-(--page-sticky-top) lg:h-[calc(100dvh-var(--page-sticky-top)-var(--wiki-dock-height,0rem))] lg:overflow-y-auto lg:border-r lg:border-b-0 lg:[scrollbar-width:thin]">
+        <CalculatorNav />
       </div>
-    </WikiPage>
+      <Outlet />
+    </div>
   );
 }

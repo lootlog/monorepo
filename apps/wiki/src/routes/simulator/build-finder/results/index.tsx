@@ -20,7 +20,7 @@ function NewestBuildResultRoute() {
       replace
     />
   ) : (
-    <SectionCard variant="flat">
+    <SectionCard variant="band">
       <EmptyState
         icon={WandSparkles}
         title={t("buildFinder.results.emptyTitle")}

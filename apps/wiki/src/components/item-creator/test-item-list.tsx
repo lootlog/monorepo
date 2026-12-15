@@ -26,8 +26,9 @@ export function TestItemList({
   const recent = items.slice(0, RECENT_ITEMS);
 
   return (
-    <SectionCard variant="flat">
+    <SectionCard variant="band">
       <SectionCardHeader
+        variant="band"
         title={t("itemCreator.savedItems")}
         description={
           items.length > recent.length
@@ -45,7 +46,7 @@ export function TestItemList({
           ) : null
         }
       />
-      <SectionCardContent>
+      <SectionCardContent variant="band">
         {items.length === 0 ? (
           <EmptyNotice>{t("itemCreator.noSavedItems")}</EmptyNotice>
         ) : (

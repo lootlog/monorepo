@@ -1,4 +1,4 @@
-import { HorizontalMenu } from "@lootlog/ui/components/horizontal-menu";
+import { PageTabs } from "@/components/common/page-tabs";
 import { BetaBadge } from "@/components/common/beta-badge";
 import { RouteTabLink } from "@/components/common/route-tab-link";
 import { useBuildSearches } from "@/hooks/use-build-searches";
@@ -15,7 +15,7 @@ export function FightNav() {
       : null;
 
   return (
-    <HorizontalMenu aria-label={t("fightPage.sections")} className="h-10">
+    <PageTabs label={t("fightPage.sections")}>
       <li>
         <RouteTabLink to="/simulator/$side" params={{ side: "mine" }}>
           {t("fightPage.myTab")}
@@ -69,6 +69,6 @@ export function FightNav() {
           )}
         </RouteTabLink>
       </li>
-    </HorizontalMenu>
+    </PageTabs>
   );
 }

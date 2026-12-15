@@ -227,197 +227,202 @@ export function SetBattleTactics() {
       accepts={acceptsIn(rules)}
       onDrop={drop}
     >
-      <SectionCard
-        variant="flat"
-        aria-labelledby={titleId}
-        className="grid items-start overflow-clip md:grid-cols-[18rem_minmax(0,1fr)]"
-      >
-        <aside className="self-stretch border-border max-md:sticky max-md:bottom-0 max-md:z-20 max-md:order-last max-md:border-t max-md:bg-card max-md:shadow-[0_-8px_24px_rgb(0_0_0/0.4)] md:border-r">
-          <TacticPalette
-            actions={actions}
-            templates={templates}
-            selectedPosition={selectedIndex === null ? null : selectedIndex + 1}
-            canAddRule={canAddRule}
-            canAddCondition={
-              selectedIndex !== null &&
-              conditionCount(rules[selectedIndex]) < TACTIC_CONDITION_LIMIT
-            }
-            onAction={(action) => addRule({ action, groups: [] })}
-            onCondition={(kind) => {
-              if (selectedIndex === null) return;
+      <SectionCard variant="band" aria-labelledby={titleId}>
+        <SectionCardHeader
+          variant="band"
+          id={titleId}
+          title={t("skills.tactics.title")}
+          description={t("skills.tactics.description")}
+          actions={
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              disabled={past.length === 0}
+              onClick={undo}
+            >
+              <Undo2 aria-hidden="true" />
+              {t("skills.tactics.undo")}
+            </Button>
+          }
+        />
+        <div className="grid items-start md:grid-cols-[18rem_minmax(0,1fr)]">
+          <aside className="self-stretch border-border max-md:sticky max-md:bottom-0 max-md:z-20 max-md:order-last max-md:border-t max-md:bg-card max-md:shadow-[0_-8px_24px_rgb(0_0_0/0.4)] md:border-r">
+            <TacticPalette
+              actions={actions}
+              templates={templates}
+              selectedPosition={
+                selectedIndex === null ? null : selectedIndex + 1
+              }
+              canAddRule={canAddRule}
+              canAddCondition={
+                selectedIndex !== null &&
+                conditionCount(rules[selectedIndex]) < TACTIC_CONDITION_LIMIT
+              }
+              onAction={(action) => addRule({ action, groups: [] })}
+              onCondition={(kind) => {
+                if (selectedIndex === null) return;
 
-              apply((current) =>
-                insertTacticCondition(
-                  current,
-                  {
-                    rule: selectedIndex,
-                    group: 0,
-                    index: rules[selectedIndex]?.groups[0]?.length ?? 0,
-                  },
-                  defaultTacticCondition(kind),
-                ),
-              );
-            }}
-            onTemplate={(template) => addRule(template.rule)}
-          />
-        </aside>
-        <div className="flex min-w-0 flex-col p-3 md:p-4">
-          <SectionCardHeader
-            id={titleId}
-            title={t("skills.tactics.title")}
-            description={t("skills.tactics.description")}
-            className="border-b-0 px-0 pt-0"
-            actions={
-              <Button
-                type="button"
-                variant="outline"
-                size="xs"
-                disabled={past.length === 0}
-                onClick={undo}
-              >
-                <Undo2 aria-hidden="true" />
-                {t("skills.tactics.undo")}
-              </Button>
-            }
-          />
-          <p className="mb-2 text-xs text-pretty text-muted-foreground">
-            {t("skills.tactics.planHint")}
-            {usage && !uses && rules.length > 0
-              ? ` ${t("skills.tactics.usageStale")}`
-              : null}
-          </p>
-          <div className="flex items-center gap-2 rounded-xl rounded-b-sm border border-signal-live/30 bg-signal-live/10 px-3 py-2 text-sm text-signal-live">
-            <Play aria-hidden="true" className="size-4 shrink-0 fill-current" />
-            {t("skills.tactics.start")}
-          </div>
-          <TacticGap index={0} />
-          {rules.map((rule, index) => (
-            <div key={`${index}-${rule.action}`} className="flex flex-col">
-              <TacticRuleBlock
-                rule={rule}
-                index={index}
-                action={describeTacticAction(rule.action, tree)}
-                actions={actions}
-                usage={uses ? (uses.get(index) ?? 0) : null}
-                isSelected={index === selectedIndex}
-                isFull={conditionCount(rule) >= TACTIC_CONDITION_LIMIT}
-                handlers={{
-                  select: () => setSelected(index),
-                  setAction: (action) =>
-                    apply((current) =>
-                      changeTacticAction(current, index, action),
-                    ),
-                  addCondition: (group, kind) =>
-                    apply((current) =>
-                      insertTacticCondition(
-                        current,
-                        group === "new"
-                          ? { rule: index, group }
-                          : {
-                              rule: index,
-                              group,
-                              index: rule.groups[group]?.length ?? 0,
-                            },
-                        defaultTacticCondition(kind),
+                apply((current) =>
+                  insertTacticCondition(
+                    current,
+                    {
+                      rule: selectedIndex,
+                      group: 0,
+                      index: rules[selectedIndex]?.groups[0]?.length ?? 0,
+                    },
+                    defaultTacticCondition(kind),
+                  ),
+                );
+              }}
+              onTemplate={(template) => addRule(template.rule)}
+            />
+          </aside>
+          <div className="flex min-w-0 flex-col px-3 py-4 sm:px-4">
+            <p className="mb-2 text-xs text-pretty text-muted-foreground">
+              {t("skills.tactics.planHint")}
+              {usage && !uses && rules.length > 0
+                ? ` ${t("skills.tactics.usageStale")}`
+                : null}
+            </p>
+            <div className="flex items-center gap-2 rounded-xl rounded-b-sm border border-signal-live/30 bg-signal-live/10 px-3 py-2 text-sm text-signal-live">
+              <Play
+                aria-hidden="true"
+                className="size-4 shrink-0 fill-current"
+              />
+              {t("skills.tactics.start")}
+            </div>
+            <TacticGap index={0} />
+            {rules.map((rule, index) => (
+              <div key={`${index}-${rule.action}`} className="flex flex-col">
+                <TacticRuleBlock
+                  rule={rule}
+                  index={index}
+                  action={describeTacticAction(rule.action, tree)}
+                  actions={actions}
+                  usage={uses ? (uses.get(index) ?? 0) : null}
+                  isSelected={index === selectedIndex}
+                  isFull={conditionCount(rule) >= TACTIC_CONDITION_LIMIT}
+                  handlers={{
+                    select: () => setSelected(index),
+                    setAction: (action) =>
+                      apply((current) =>
+                        changeTacticAction(current, index, action),
                       ),
-                    ),
-                  setCondition: (at, condition) =>
-                    apply((current) =>
-                      replaceTacticCondition(current, at, condition),
-                    ),
-                  removeCondition: (at) =>
-                    apply((current) => removeTacticCondition(current, at)),
-                  splitCondition: (at) =>
-                    apply((current) =>
-                      moveTacticCondition(current, at, {
-                        rule: index,
-                        group: "new",
-                      }),
-                    ),
-                  duplicate: canAddRule
-                    ? () => {
-                        apply((current) => duplicateTacticRule(current, index));
-                        setSelected(index + 1);
-                      }
-                    : null,
-                  moveUp:
-                    index === 0
-                      ? null
-                      : () => {
+                    addCondition: (group, kind) =>
+                      apply((current) =>
+                        insertTacticCondition(
+                          current,
+                          group === "new"
+                            ? { rule: index, group }
+                            : {
+                                rule: index,
+                                group,
+                                index: rule.groups[group]?.length ?? 0,
+                              },
+                          defaultTacticCondition(kind),
+                        ),
+                      ),
+                    setCondition: (at, condition) =>
+                      apply((current) =>
+                        replaceTacticCondition(current, at, condition),
+                      ),
+                    removeCondition: (at) =>
+                      apply((current) => removeTacticCondition(current, at)),
+                    splitCondition: (at) =>
+                      apply((current) =>
+                        moveTacticCondition(current, at, {
+                          rule: index,
+                          group: "new",
+                        }),
+                      ),
+                    duplicate: canAddRule
+                      ? () => {
                           apply((current) =>
-                            moveTacticRule(current, index, index - 1),
-                          );
-                          setSelected(index - 1);
-                        },
-                  moveDown:
-                    index === rules.length - 1
-                      ? null
-                      : () => {
-                          apply((current) =>
-                            moveTacticRule(current, index, index + 1),
+                            duplicateTacticRule(current, index),
                           );
                           setSelected(index + 1);
-                        },
-                  remove: () =>
-                    apply((current) => removeTacticRule(current, index)),
-                }}
-              />
-              <TacticGap index={index + 1} />
-            </div>
-          ))}
-          {rules.length === 0 ? (
-            <div className="my-2 flex min-h-24 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border px-3 text-center text-sm text-muted-foreground">
-              {t("skills.tactics.empty")}
-              <span className="text-xs">{t("skills.tactics.emptyHint")}</span>
-            </div>
-          ) : null}
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className="mb-2 self-start"
-            disabled={!canAddRule}
-            onClick={() =>
-              addRule({ action: learned[0]?.id ?? NORMAL_ATTACK, groups: [] })
-            }
-          >
-            <Plus aria-hidden="true" />
-            {canAddRule
-              ? t("skills.tactics.addRule")
-              : t("skills.tactics.ruleLimit", { max: TACTIC_RULE_LIMIT })}
-          </Button>
-          <div className="flex flex-col gap-2 rounded-xl rounded-t-sm border border-border bg-muted/40 px-3 py-2 text-sm">
-            <div className="flex flex-wrap items-center gap-3">
-              <Flag
-                aria-hidden="true"
-                className="size-4 text-muted-foreground"
-              />
-              <span id={fallbackId}>{t("skills.tactics.fallback")}</span>
-              <ToggleGroup
-                aria-labelledby={fallbackId}
-                variant="outline"
-                size="sm"
-                value={[fallback]}
-                onValueChange={([next]) => {
-                  const chosen = FALLBACKS.find((option) => option === next);
+                        }
+                      : null,
+                    moveUp:
+                      index === 0
+                        ? null
+                        : () => {
+                            apply((current) =>
+                              moveTacticRule(current, index, index - 1),
+                            );
+                            setSelected(index - 1);
+                          },
+                    moveDown:
+                      index === rules.length - 1
+                        ? null
+                        : () => {
+                            apply((current) =>
+                              moveTacticRule(current, index, index + 1),
+                            );
+                            setSelected(index + 1);
+                          },
+                    remove: () =>
+                      apply((current) => removeTacticRule(current, index)),
+                  }}
+                />
+                <TacticGap index={index + 1} />
+              </div>
+            ))}
+            {rules.length === 0 ? (
+              <div className="my-2 flex min-h-24 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border px-3 text-center text-sm text-muted-foreground">
+                {t("skills.tactics.empty")}
+                <span className="text-xs">{t("skills.tactics.emptyHint")}</span>
+              </div>
+            ) : null}
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className="mb-2 self-start"
+              disabled={!canAddRule}
+              onClick={() =>
+                addRule({ action: learned[0]?.id ?? NORMAL_ATTACK, groups: [] })
+              }
+            >
+              <Plus aria-hidden="true" />
+              {canAddRule
+                ? t("skills.tactics.addRule")
+                : t("skills.tactics.ruleLimit", { max: TACTIC_RULE_LIMIT })}
+            </Button>
+            <div className="flex flex-col gap-2 rounded-xl rounded-t-sm border border-border bg-muted/40 px-3 py-2 text-sm">
+              <div className="flex flex-wrap items-center gap-3">
+                <Flag
+                  aria-hidden="true"
+                  className="size-4 text-muted-foreground"
+                />
+                <span id={fallbackId}>{t("skills.tactics.fallback")}</span>
+                <ToggleGroup
+                  aria-labelledby={fallbackId}
+                  variant="outline"
+                  size="sm"
+                  value={[fallback]}
+                  onValueChange={([next]) => {
+                    const chosen = FALLBACKS.find((option) => option === next);
 
-                  if (chosen)
-                    apply((current) => ({ ...current, fallback: chosen }));
-                }}
-              >
-                <ToggleGroupItem value="queue">
-                  {t("skills.tactics.fallbackQueue")}
-                </ToggleGroupItem>
-                <ToggleGroupItem value="ai">
-                  {t("skills.tactics.fallbackAi")}
-                </ToggleGroupItem>
-              </ToggleGroup>
+                    if (chosen)
+                      apply((current) => ({ ...current, fallback: chosen }));
+                  }}
+                >
+                  <ToggleGroupItem value="queue">
+                    {t("skills.tactics.fallbackQueue")}
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="ai">
+                    {t("skills.tactics.fallbackAi")}
+                  </ToggleGroupItem>
+                </ToggleGroup>
+              </div>
+              <p className="text-xs text-pretty text-muted-foreground">
+                {fallback === "ai"
+                  ? t("skills.tactics.fallbackAiHint")
+                  : t("skills.tactics.fallbackQueueHint")}
+              </p>
             </div>
-            <p className="text-xs text-pretty text-muted-foreground">
-              {fallback === "ai"
-                ? t("skills.tactics.fallbackAiHint")
-                : t("skills.tactics.fallbackQueueHint")}
-            </p>
           </div>
         </div>
       </SectionCard>

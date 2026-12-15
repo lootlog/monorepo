@@ -80,8 +80,9 @@ export function ItemBonusEditor({
   ];
 
   return (
-    <SectionCard variant="flat" aria-labelledby={`${id}-title`}>
+    <SectionCard variant="band" aria-labelledby={`${id}-title`}>
       <SectionCardHeader
+        variant="band"
         id={`${id}-title`}
         title={t("itemCreator.bonuses")}
         description={
@@ -92,7 +93,10 @@ export function ItemBonusEditor({
           ) : undefined
         }
       />
-      <SectionCardContent className="columns-1 gap-x-4 md:columns-2 min-[110rem]:columns-3">
+      <SectionCardContent
+        variant="band"
+        className="columns-1 gap-x-4 md:columns-2 min-[110rem]:columns-3"
+      >
         {TEST_ITEM_BONUS_GROUPS.map((group) => (
           <fieldset
             key={group.id}

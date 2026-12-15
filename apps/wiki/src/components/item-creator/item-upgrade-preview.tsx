@@ -34,12 +34,13 @@ export function ItemUpgradePreview({
   if (reforges === 0 && !isUpgradable(reforged)) return null;
 
   return (
-    <SectionCard variant="flat" aria-labelledby={`${id}-title`}>
+    <SectionCard variant="band" aria-labelledby={`${id}-title`}>
       <SectionCardHeader
+        variant="band"
         id={`${id}-title`}
         title={t("itemCreator.upgradePreview")}
       />
-      <SectionCardContent className="flex flex-col gap-2">
+      <SectionCardContent variant="band" className="flex flex-col gap-2">
         <div className="flex gap-2 *:flex-1">
           {reforges > 0 ? (
             <ReforgeSelect

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { FilterToolbar } from "@lootlog/ui/components/filter-toolbar";
 import { Progress } from "@lootlog/ui/components/progress";
 import { t } from "@/i18n/messages";
 import type { FightConditionValues } from "@/lib/fight/fight-conditions";
@@ -29,14 +30,20 @@ export function FightSimulationControls({
   const isRunning = progress !== null;
 
   return (
-    <div className="flex flex-wrap items-center gap-2 xl:flex-nowrap">
-      <FightConditions
-        conditions={conditions}
-        onChange={onConditionsChange}
-        disabled={isRunning}
-      />
-      {share}
-      <div className="ml-auto flex items-center gap-2 max-sm:w-full">
+    <FilterToolbar
+      ariaLabel={t("fightPage.controls")}
+      search={
+        <div className="flex min-w-0 items-center gap-2">
+          <FightConditions
+            conditions={conditions}
+            onChange={onConditionsChange}
+            disabled={isRunning}
+          />
+          {share}
+        </div>
+      }
+    >
+      <div className="flex items-center gap-2">
         {isLearning ? (
           <span aria-live="polite" className="text-xs text-muted-foreground">
             {t("fightPage.learning")}
@@ -54,9 +61,8 @@ export function FightSimulationControls({
           canSimulate={canSimulate}
           onSimulate={onSimulate}
           onCancel={onCancel}
-          className="max-sm:flex-1"
         />
       </div>
-    </div>
+    </FilterToolbar>
   );
 }

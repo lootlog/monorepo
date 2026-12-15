@@ -7,7 +7,7 @@ import { fightOutcome, type FightOutcome } from "@/lib/fight/fight-list";
 import type { FightRecord } from "@/lib/fight/fight-summary";
 
 export const FIGHT_LIST_COLUMNS =
-  "grid grid-cols-[3.25rem_minmax(0,1fr)_3.5rem_5rem_5rem] items-center gap-x-2 px-3";
+  "grid grid-cols-[3.25rem_minmax(0,1fr)_3.5rem_5rem_5rem] items-center gap-x-2 px-3 sm:px-4";
 
 const OUTCOME_CLASS: Record<FightOutcome, string> = {
   won: BATTLE_TEXT_COLORS.result.won,

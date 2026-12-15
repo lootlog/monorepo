@@ -52,15 +52,16 @@ export function BuildResultChanges({ run, tree }: BuildResultChangesProps) {
 
   return (
     <SectionCard
-      variant="flat"
+      variant="band"
       aria-labelledby={TITLE_ID}
       className="@container"
     >
       <SectionCardHeader
+        variant="band"
         id={TITLE_ID}
         title={t("buildFinder.results.changes")}
       />
-      <div className="flex flex-col gap-5 p-4">
+      <div className="flex flex-col gap-5 px-3 py-4 sm:px-4">
         {itemChanges.length > 0 ? (
           <div className="grid items-start gap-5 @4xl:grid-cols-[auto_minmax(0,1fr)]">
             <div className="flex flex-wrap justify-center gap-x-8 gap-y-4">

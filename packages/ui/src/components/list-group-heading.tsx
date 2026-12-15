@@ -6,7 +6,7 @@ import {
 } from "@lootlog/ui/lib/list-tile";
 
 type ListGroupHeadingProps = {
-  id: string;
+  id?: string;
   children: ReactNode;
   count?: ReactNode;
   trailing?: ReactNode;

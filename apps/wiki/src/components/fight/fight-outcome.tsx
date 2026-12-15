@@ -32,9 +32,9 @@ export function FightOutcome({
 
   return (
     <SectionCard
-      variant="flat"
+      variant="band"
       aria-label={t("fightPage.outcomeTitle")}
-      className="flex flex-col gap-3 p-3"
+      className="flex flex-col gap-3 px-3 py-4 sm:px-4"
     >
       {isStale ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-md bg-signal-timer/10 py-1.5 pr-1.5 pl-2.5 text-sm text-signal-timer">

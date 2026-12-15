@@ -24,8 +24,9 @@ export function ItemGameCode({ draft }: ItemGameCodeProps) {
   const { state, copy } = useClipboardCopy();
 
   return (
-    <SectionCard variant="flat" aria-labelledby={`${id}-title`}>
+    <SectionCard variant="band" aria-labelledby={`${id}-title`}>
       <SectionCardHeader
+        variant="band"
         id={`${id}-title`}
         title={t("itemCreator.inGame")}
         actions={
@@ -48,7 +49,7 @@ export function ItemGameCode({ draft }: ItemGameCodeProps) {
           </Button>
         }
       />
-      <SectionCardContent className="flex flex-col gap-2">
+      <SectionCardContent variant="band" className="flex flex-col gap-2">
         <div className="flex items-center gap-2">
           <Label
             htmlFor={`${id}-slot`}

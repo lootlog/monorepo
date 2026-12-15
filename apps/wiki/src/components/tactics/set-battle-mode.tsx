@@ -21,14 +21,15 @@ export function SetBattleMode() {
   const { mode } = set.tactics;
 
   return (
-    <div className="flex flex-col gap-4">
-      <SectionCard variant="flat" aria-labelledby={titleId}>
+    <div className="flex flex-col">
+      <SectionCard variant="band" aria-labelledby={titleId}>
         <SectionCardHeader
+          variant="band"
           id={titleId}
           title={t("battleModes.title")}
           description={t("battleModes.description")}
         />
-        <SectionCardContent>
+        <SectionCardContent variant="band">
           <OptionCardGroup
             aria-labelledby={titleId}
             className="sm:grid-cols-3"

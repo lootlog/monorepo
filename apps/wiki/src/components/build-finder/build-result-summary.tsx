@@ -61,11 +61,12 @@ export function BuildResultSummary({
 
   return (
     <SectionCard
-      variant="flat"
+      variant="band"
       aria-labelledby={TITLE_ID}
       className="@container"
     >
       <SectionCardHeader
+        variant="band"
         id={TITLE_ID}
         title={t(`buildFinder.resultTitle.${side}`)}
         description={
@@ -82,7 +83,7 @@ export function BuildResultSummary({
         }
         actions={actions}
       />
-      <div className="grid gap-x-10 gap-y-5 p-4 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
+      <div className="grid gap-x-10 gap-y-5 px-3 py-4 sm:px-4 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
         <div className="flex flex-col gap-3">
           <p className="text-xs font-medium text-muted-foreground">
             {t(`buildFinder.outcomes.${side}.winRate`)}

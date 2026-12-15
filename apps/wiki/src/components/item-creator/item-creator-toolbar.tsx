@@ -13,6 +13,7 @@ import {
 } from "@lootlog/ui/components/toggle-group";
 import { ITEM_RARITY_STYLES } from "@lootlog/ui/lib/item-rarity-colors";
 import { cn } from "cn";
+import { FilterToolbar } from "@lootlog/ui/components/filter-toolbar";
 import { t } from "@/i18n/messages";
 import { TestItemAction } from "./test-item-action";
 import { Hint } from "@/components/common/hint";
@@ -59,100 +60,104 @@ export function ItemCreatorToolbar({
   const left = budget - spent;
 
   return (
-    <div className="sticky top-(--page-sticky-top) z-30 -mx-4 flex min-h-12 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-background px-4 py-1.5 md:-mx-6 md:px-6">
-      <div className="flex min-w-0 flex-1 items-center gap-2">
-        <span
-          className={cn(
-            "truncate text-sm font-semibold",
-            ITEM_RARITY_STYLES[resolveItemRarity(item.rarity)].label,
-          )}
-        >
-          {title}
-        </span>
-        {folder ? (
-          <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">
-            {folder}
+    <FilterToolbar
+      search={
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <span
+            className={cn(
+              "truncate text-sm font-semibold",
+              ITEM_RARITY_STYLES[resolveItemRarity(item.rarity)].label,
+            )}
+          >
+            {title}
           </span>
-        ) : null}
-      </div>
+          {folder ? (
+            <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">
+              {folder}
+            </span>
+          ) : null}
+        </div>
+      }
+    >
+      <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+        <Badge
+          aria-live="polite"
+          variant={left < 0 ? "alert" : left === 0 ? "ready" : "timer"}
+          className="shrink-0 gap-1.5 tabular-nums"
+        >
+          {t("itemCreator.budgetLabel")} {spent}/{budget} ·{" "}
+          {left < 0
+            ? t("itemCreator.budgetOver", { count: -left })
+            : left === 0
+              ? t("itemCreator.budgetDone")
+              : t("itemCreator.budgetLeft", { count: left })}
+        </Badge>
 
-      <Badge
-        aria-live="polite"
-        variant={left < 0 ? "alert" : left === 0 ? "ready" : "timer"}
-        className="shrink-0 gap-1.5 tabular-nums"
-      >
-        {t("itemCreator.budgetLabel")} {spent}/{budget} ·{" "}
-        {left < 0
-          ? t("itemCreator.budgetOver", { count: -left })
-          : left === 0
-            ? t("itemCreator.budgetDone")
-            : t("itemCreator.budgetLeft", { count: left })}
-      </Badge>
+        <ToggleGroup
+          aria-label={t("itemCreator.viewOptions")}
+          multiple
+          variant="outline"
+          size="sm"
+          value={[
+            ...(allowNonstandard ? [NONSTANDARD] : []),
+            ...(engineNames ? [ENGINE_NAMES] : []),
+          ]}
+          onValueChange={(values) => {
+            if (values.includes(NONSTANDARD) !== allowNonstandard)
+              onAllowNonstandardChange(!allowNonstandard);
 
-      <ToggleGroup
-        aria-label={t("itemCreator.viewOptions")}
-        multiple
-        variant="outline"
-        size="sm"
-        value={[
-          ...(allowNonstandard ? [NONSTANDARD] : []),
-          ...(engineNames ? [ENGINE_NAMES] : []),
-        ]}
-        onValueChange={(values) => {
-          if (values.includes(NONSTANDARD) !== allowNonstandard)
-            onAllowNonstandardChange(!allowNonstandard);
-
-          if (values.includes(ENGINE_NAMES) !== engineNames)
-            onEngineNamesChange(!engineNames);
-        }}
-      >
-        <Hint label={t("itemCreator.allowNonstandardDescription")}>
-          <ToggleGroupItem value={NONSTANDARD}>
-            {t("itemCreator.allowNonstandard")}
+            if (values.includes(ENGINE_NAMES) !== engineNames)
+              onEngineNamesChange(!engineNames);
+          }}
+        >
+          <Hint label={t("itemCreator.allowNonstandardDescription")}>
+            <ToggleGroupItem value={NONSTANDARD}>
+              {t("itemCreator.allowNonstandard")}
+            </ToggleGroupItem>
+          </Hint>
+          <ToggleGroupItem value={ENGINE_NAMES}>
+            {t("itemCreator.engineNames")}
           </ToggleGroupItem>
-        </Hint>
-        <ToggleGroupItem value={ENGINE_NAMES}>
-          {t("itemCreator.engineNames")}
-        </ToggleGroupItem>
-      </ToggleGroup>
+        </ToggleGroup>
 
-      <div className="flex shrink-0 items-center gap-1">
-        <TestItemAction
-          label={t("itemCreator.resetBonuses")}
-          icon={<RotateCcw aria-hidden="true" />}
-          onClick={onResetBonuses}
-        />
-        <TestItemAction
-          label={t("itemCreator.reset")}
-          icon={<FilePlus2 aria-hidden="true" />}
-          onClick={onNew}
-        />
-        <TestItemAction
-          label={t("itemCreator.pickBase")}
-          icon={<CopyPlus aria-hidden="true" />}
-          onClick={onPickBase}
-        />
-        {isEditing ? (
+        <div className="flex shrink-0 items-center gap-1">
+          <TestItemAction
+            label={t("itemCreator.resetBonuses")}
+            icon={<RotateCcw aria-hidden="true" />}
+            onClick={onResetBonuses}
+          />
+          <TestItemAction
+            label={t("itemCreator.reset")}
+            icon={<FilePlus2 aria-hidden="true" />}
+            onClick={onNew}
+          />
+          <TestItemAction
+            label={t("itemCreator.pickBase")}
+            icon={<CopyPlus aria-hidden="true" />}
+            onClick={onPickBase}
+          />
+          {isEditing ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={!canSave}
+              onClick={onSaveAs}
+            >
+              {t("itemCreator.saveAs")}
+            </Button>
+          ) : null}
           <Button
             type="button"
             size="sm"
-            variant="outline"
             disabled={!canSave}
-            onClick={onSaveAs}
+            icon={<Save aria-hidden="true" />}
+            onClick={isEditing ? onSave : onSaveAs}
           >
-            {t("itemCreator.saveAs")}
+            {t("itemCreator.save")}
           </Button>
-        ) : null}
-        <Button
-          type="button"
-          size="sm"
-          disabled={!canSave}
-          icon={<Save aria-hidden="true" />}
-          onClick={isEditing ? onSave : onSaveAs}
-        >
-          {t("itemCreator.save")}
-        </Button>
+        </div>
       </div>
-    </div>
+    </FilterToolbar>
   );
 }
