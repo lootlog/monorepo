@@ -147,7 +147,7 @@
     .goth
   )
   .app-content-frame
-  [data-slot="card"]:not([data-variant="flat"]) {
+  [data-slot="card"]:not([data-variant="flat"], [data-variant="band"]) {
   background-color: color-mix(
     in srgb,
     var(--card) var(--custom-card-cover, 100%),
@@ -213,7 +213,7 @@
     [data-wallpaper="photo"]
   )
   .app-content-frame
-  [data-slot="card"]:not([data-variant="flat"]) {
+  [data-slot="card"]:not([data-variant="flat"], [data-variant="band"]) {
   /* Opaque enough to read over the brightest parts of the wallpaper. A custom
    * theme's wallpaper visibility sets the `--custom-*` covers on the root. */
   background-color: color-mix(
