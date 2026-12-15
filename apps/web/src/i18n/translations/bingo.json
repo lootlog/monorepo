@@ -175,7 +175,7 @@
   },
   "activity": {
     "title": "Postępy na żywo",
-    "empty": "Gdy gracze zaczną zdobywać łupy, zabijać bossy, znajdować herosów lub wygrywać w Otchłani, postępy pojawią się tutaj automatycznie.",
+    "empty": "Gdy gracze zaczną zdobywać łupy, zabijać potwory, znajdować herosów lub wygrywać w Otchłani, postępy pojawią się tutaj automatycznie.",
     "tileCompletedBadge": "Zaliczone pole",
     "lineCompletedBadge": "+{{count}} linia Bingo!"
   },

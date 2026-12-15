@@ -1,5 +1,5 @@
 import { createFileRoute, linkOptions, notFound } from "@tanstack/react-router";
-import { partition, uniqBy } from "es-toolkit";
+import { partition, uniqBy, upperFirst } from "es-toolkit";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
 import { CatalogItemGrid } from "@/components/catalog/catalog-item-grid";
@@ -10,11 +10,15 @@ import { eventItemsQueryOptions, useEventItems } from "@/hooks/use-event-items";
 import { t } from "@/i18n/messages";
 import { isHeroTrackersEvent } from "@/lib/hero-trackers";
 import { prefetchPageQueries } from "@/lib/catalog-page-queries";
-import { eventDropPools, isEventBoss } from "@/lib/event-drop-pools";
+import {
+  EVENT_BOSS_GROUP_ORDER,
+  eventBossGroupOf,
+  eventDropPools,
+} from "@/lib/event-drop-pools";
 import { monsterIdentity } from "@/lib/group-items-by-monster";
 import { eventNameOf } from "@/lib/item-events";
 import { wikiPageHead } from "@/lib/link-preview";
-import { formatNumber } from "@lootlog/domain/locale";
+import { formatNumber, PRODUCT_LOCALE } from "@lootlog/domain/locale";
 import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 import { WikiPage } from "@/components/layout/wiki-page";
 import { ArticleSections } from "@/components/article/article-sections";
@@ -80,8 +84,21 @@ function EventRoute() {
     ({ monster }) => monsterIdentity(monster),
   );
 
-  const [bosses, otherMonsters] = partition(navMonsters, ({ monster }) =>
-    isEventBoss(monster),
+  const [bosses, otherMonsters] = partition(
+    navMonsters,
+    ({ monster }) => eventBossGroupOf(monster) !== undefined,
+  );
+
+  const bossGroups = new Set(
+    bosses.map(({ monster }) => eventBossGroupOf(monster)),
+  );
+
+  const bossesLabel = upperFirst(
+    new Intl.ListFormat(PRODUCT_LOCALE).format(
+      EVENT_BOSS_GROUP_ORDER.filter((group) => bossGroups.has(group)).map(
+        (group) => t(`catalog.eventBossGroups.${group}`),
+      ),
+    ),
   );
 
   return (
@@ -127,7 +144,7 @@ function EventRoute() {
             className="flex flex-col gap-4"
           >
             <EventMonsterNavRow
-              label={t("catalog.eventBosses")}
+              label={bossesLabel}
               monsters={bosses}
               showLevel
             />

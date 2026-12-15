@@ -7,18 +7,25 @@ import { getNpcTypeStrengthRank } from "@lootlog/domain/npc-type";
 import { monsterIdentity } from "@/lib/group-items-by-monster";
 import { type NpcKind, npcKindOf } from "@/lib/npc-types";
 
-const EVENT_BOSS_KINDS: ReadonlySet<NpcKind> = new Set([
-  "TITAN",
-  "EVENT_TITAN",
-  "COLOSSUS",
-  "EVENT_COLOSSUS",
-  "HERO_TRACKERS",
-  "HERO",
-  "EVENT_HERO",
-]);
+const EVENT_BOSS_GROUPS: Partial<Record<NpcKind, EventBossGroup>> = {
+  TITAN: "titans",
+  EVENT_TITAN: "titans",
+  COLOSSUS: "colossi",
+  EVENT_COLOSSUS: "colossi",
+  HERO_TRACKERS: "colossi",
+  HERO: "heroes",
+  EVENT_HERO: "heroes",
+};
 
-export const isEventBoss = (monster: CatalogDropSourceDtoOutput) =>
-  EVENT_BOSS_KINDS.has(npcKindOf(monster) ?? "NPC");
+export const EVENT_BOSS_GROUP_ORDER = ["titans", "colossi", "heroes"] as const;
+
+type EventBossGroup = (typeof EVENT_BOSS_GROUP_ORDER)[number];
+
+export const eventBossGroupOf = (monster: CatalogDropSourceDtoOutput) => {
+  const kind = npcKindOf(monster);
+
+  return kind ? EVENT_BOSS_GROUPS[kind] : undefined;
+};
 
 export type EventDropPool = {
   id: string;
