@@ -45,7 +45,6 @@ const ROLL_KINDS = [
   "physical",
   "fire",
   "frost",
-  "light",
   "offhand",
   "thirdAttack",
   "third",

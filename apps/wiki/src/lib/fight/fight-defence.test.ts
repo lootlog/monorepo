@@ -545,13 +545,43 @@ describe("damage and defence", () => {
     expect(defender.buffs.some((buff) => buff.key === "rage")).toBe(true);
   });
 
-  test("counts a cumulating skill before its own strike but leaves the first lightning stack unused", () => {
+  test("grows lightning from its minimum by 2.5% with every attack, evaded ones included, up to its maximum", () => {
+    const random = seededRandom(5);
+
     const attacker = createState(
       fighter({
-        profession: "m",
+        profession: "p",
         critChance: 0,
         physical: NO_DAMAGE,
-        light: { min: 1000, max: 1000 },
+        light: { min: 1000, max: 1600 },
+      }),
+      0,
+      0,
+    );
+
+    const defender = createState(
+      fighter({ hp: 10_000_000, evadePoints: 100_000 }),
+      1,
+      1,
+    );
+
+    const hits = Array.from({ length: 30 }, () =>
+      strike(attacker, defender, NO_SKILL, random),
+    );
+
+    expect(hits.some((hit) => hit.evaded)).toBe(true);
+    expect(hits.map((hit) => hit.strength.light)).toEqual(
+      hits.map((_, index) => Math.min(1600, 1000 + 25 * index)),
+    );
+  });
+
+  test("adds a cumulating skill's lightning stack before its own strike", () => {
+    const attacker = createState(
+      fighter({
+        profession: "p",
+        critChance: 0,
+        physical: NO_DAMAGE,
+        light: { min: 1000, max: 1500 },
       }),
       0,
       0,
@@ -564,11 +594,12 @@ describe("damage and defence", () => {
       effect: (key) => (key === "active_add_light_cumulaction" ? 1 : 0),
     };
 
-    strike(attacker, defender, NO_SKILL, seededRandom(5));
+    const lights = [shock, NO_SKILL, shock, NO_SKILL].map(
+      (plan) =>
+        strike(attacker, defender, plan, seededRandom(5)).strength.light,
+    );
 
-    expect(
-      strike(attacker, defender, shock, seededRandom(5)).strength.light,
-    ).toBe(1025);
+    expect(lights).toEqual([1025, 1050, 1100, 1125]);
   });
 
   test("never parries the auxiliary weapon after the main weapon is evaded", () => {

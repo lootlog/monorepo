@@ -33,9 +33,7 @@ export const MAGIC_ABSORB_SHARE = 0.9;
 
 const LIGHT_RAMP_PER_ATTACK = 0.025;
 
-const LIGHT_RAMP_MAX = 0.5;
-
-const UNCOUNTED_LIGHT_ATTACKS = 1;
+const LIGHT_CUMULATION = "active_add_light_cumulaction";
 
 export type Hit = {
   attacker: FighterState;
@@ -104,30 +102,38 @@ export const physicalStrength = (hit: Hit) => {
 const critMagicValue = ({ attacker, defender }: Hit, element: number) =>
   magicCritValue(attacker, defender, element);
 
-export const lightRamp = (attacker: FighterState, defender: FighterState) =>
-  Math.min(
-    LIGHT_RAMP_MAX,
-    LIGHT_RAMP_PER_ATTACK *
-      Math.max(
-        0,
-        (attacker.lightAttacks.get(defender.index) ?? 0) -
-          UNCOUNTED_LIGHT_ATTACKS,
-      ),
-  );
+const lightStacks = (hit: Pick<Hit, "attacker" | "defender" | "plan">) =>
+  (hit.attacker.lightAttacks.get(hit.defender.index) ?? 0) +
+  hit.plan.effect(LIGHT_CUMULATION);
+
+export const lightRamp = (hit: Pick<Hit, "attacker" | "defender" | "plan">) => {
+  const { min, max } = hit.attacker.combatant.light;
+
+  return min <= 0
+    ? 0
+    : Math.min(max / min - 1, LIGHT_RAMP_PER_ATTACK * lightStacks(hit));
+};
+
+export const countLightAttack = (hit: Hit) => {
+  if (hit.attacker.combatant.light.max <= 0) return;
+
+  hit.attacker.lightAttacks.set(hit.defender.index, lightStacks(hit) + 1);
+};
 
 export const magicStrength = (hit: Hit) => {
-  const { attacker, defender, plan, crit, scale, rolls } = hit;
-  const a = attacker.combatant;
-
-  const ramp = lightRamp(attacker, defender);
+  const { plan, crit, scale, rolls } = hit;
+  const a = hit.attacker.combatant;
 
   const multiplier = (element: keyof ElementalBonus, added: number) =>
     crit > 0
       ? (crit * critMagicValue(hit, a.critMagicBonus[element])) / 100 + added
       : 1 + added;
 
-  const rolled = (element: Element, range: DamageRange, factor: number) =>
-    range.max <= 0 ? 0 : roll(rolls, element, range) * factor * scale;
+  const rolled = (
+    element: Exclude<Element, "light">,
+    range: DamageRange,
+    factor: number,
+  ) => (range.max <= 0 ? 0 : roll(rolls, element, range) * factor * scale);
 
   return {
     fire: rolled(
@@ -136,7 +142,10 @@ export const magicStrength = (hit: Hit) => {
       multiplier("fire", plan.effect("adddmg_fire-perw") / 100),
     ),
     frost: rolled("frost", a.frost, multiplier("frost", 0)),
-    light: rolled("light", a.light, (1 + ramp) * multiplier("light", 0)),
+    light:
+      a.light.max <= 0
+        ? 0
+        : a.light.min * (1 + lightRamp(hit)) * multiplier("light", 0) * scale,
   };
 };
 
@@ -206,22 +215,9 @@ export const magicDamage = (
   pierced: boolean,
   blockFactor: number,
 ) => {
-  const { attacker, defender, plan } = hit;
+  const { attacker, defender } = hit;
   const armor = MAGIC_ARMOR_FACTOR * armorAgainst(defender, attacker);
-  const lightCharger = attacker.combatant.light.max > 0;
-
-  const addLightAttacks = (count: number) =>
-    attacker.lightAttacks.set(
-      defender.index,
-      (attacker.lightAttacks.get(defender.index) ?? 0) + count,
-    );
-
-  if (lightCharger)
-    addLightAttacks(plan.effect("active_add_light_cumulaction"));
-
   const strength = magicStrength(hit);
-
-  if (lightCharger) addLightAttacks(1);
 
   const armored = (value: number) =>
     value <= 0
