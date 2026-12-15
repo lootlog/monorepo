@@ -7,7 +7,8 @@ import {
   countRevisionChanges,
   formatRevisionDays,
 } from "@/lib/item-revision-changes";
-import { ITEM_ROW_CLASS, ITEM_ROW_HOVER_CLASS } from "@/lib/item-list-layout";
+import { ITEM_ROW_CLASS } from "@/lib/item-list-layout";
+import { LIST_TILE_HOVER_CLASS } from "@lootlog/ui/lib/list-tile";
 
 export function ItemChangeCard({ item }: { item: CatalogItemDtoOutput }) {
   const latest = item.revisions.at(-1);
@@ -17,7 +18,7 @@ export function ItemChangeCard({ item }: { item: CatalogItemDtoOutput }) {
   return (
     <article
       data-list-tile
-      className={cn(ITEM_ROW_CLASS, ITEM_ROW_HOVER_CLASS)}
+      className={cn(ITEM_ROW_CLASS, LIST_TILE_HOVER_CLASS)}
     >
       <CatalogItemTile item={item} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">

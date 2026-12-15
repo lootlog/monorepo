@@ -25,7 +25,8 @@ import { ItemProfessions } from "./item-professions";
 import { ItemRetired } from "./item-retired";
 import { ItemSource } from "./item-source";
 import { monsterIdentity } from "@/lib/group-items-by-monster";
-import { ITEM_ROW_CLASS, ITEM_ROW_HOVER_CLASS } from "@/lib/item-list-layout";
+import { ITEM_ROW_CLASS } from "@/lib/item-list-layout";
+import { LIST_TILE_HOVER_CLASS } from "@lootlog/ui/lib/list-tile";
 
 type CatalogItemCardProps = {
   item: CatalogItemDtoOutput;
@@ -54,7 +55,7 @@ export function CatalogItemCard({
   return (
     <article
       data-list-tile
-      className={cn(ITEM_ROW_CLASS, ITEM_ROW_HOVER_CLASS)}
+      className={cn(ITEM_ROW_CLASS, LIST_TILE_HOVER_CLASS)}
     >
       <CatalogItemTile item={looted} upgrade={upgrade} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">

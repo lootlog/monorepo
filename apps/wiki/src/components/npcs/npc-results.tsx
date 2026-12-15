@@ -10,6 +10,7 @@ import {
 } from "@/lib/catalog-page-queries";
 import { CATALOG_MAX_HITS } from "@/lib/catalog-pages";
 import {
+  ITEM_ROW_CLASS,
   ITEM_ROW_SKELETON_CLASS,
   useItemListClass,
 } from "@/lib/item-list-layout";
@@ -85,7 +86,9 @@ export function NpcResults({ params, query }: NpcResultsProps) {
                 ))
               : Array.from({ length: 12 }, (_, index) => (
                   <li key={index}>
-                    <Skeleton className={cn(ITEM_ROW_SKELETON_CLASS, "h-10")} />
+                    <div className={ITEM_ROW_CLASS}>
+                      <Skeleton className={ITEM_ROW_SKELETON_CLASS} />
+                    </div>
                   </li>
                 ))}
           </ul>

@@ -9,11 +9,8 @@ import { NpcPortrait } from "@/components/common/npc-portrait";
 import { t } from "@/i18n/messages";
 import { npcPageParams } from "@/lib/catalog-links";
 import { NpcKindLevel } from "@/components/npcs/npc-kind-level";
-import {
-  ITEM_LIST_CLASS,
-  ITEM_ROW_CLASS,
-  ITEM_ROW_HOVER_CLASS,
-} from "@/lib/item-list-layout";
+import { ITEM_LIST_CLASS, ITEM_ROW_CLASS } from "@/lib/item-list-layout";
+import { LIST_TILE_HOVER_CLASS } from "@lootlog/ui/lib/list-tile";
 import { npcKindColorStyle, npcKindOf } from "@/lib/npc-types";
 
 export function ItemDropSources({
@@ -45,7 +42,7 @@ export function ItemDropSources({
                     className={cn(
                       "relative",
                       ITEM_ROW_CLASS,
-                      ITEM_ROW_HOVER_CLASS,
+                      LIST_TILE_HOVER_CLASS,
                       npc.retired && "opacity-70",
                     )}
                   >

@@ -18,9 +18,9 @@ import { cn } from "cn";
 import {
   ITEM_LIST_CLASS,
   ITEM_ROW_CLASS,
-  ITEM_ROW_HOVER_CLASS,
   ITEM_ROW_SKELETON_CLASS,
 } from "@/lib/item-list-layout";
+import { LIST_TILE_HOVER_CLASS } from "@lootlog/ui/lib/list-tile";
 import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 import { WikiPage } from "@/components/layout/wiki-page";
 import { ArticleSections } from "@/components/article/article-sections";
@@ -73,7 +73,9 @@ function EventsRoute() {
         <ul className={ITEM_LIST_CLASS}>
           {Array.from({ length: 12 }, (_, index) => (
             <li key={index}>
-              <Skeleton className={cn(ITEM_ROW_SKELETON_CLASS, "h-10")} />
+              <div className={ITEM_ROW_CLASS}>
+                <Skeleton className={ITEM_ROW_SKELETON_CLASS} />
+              </div>
             </li>
           ))}
         </ul>
@@ -102,7 +104,7 @@ function EventsRoute() {
                       className={cn(
                         "relative",
                         ITEM_ROW_CLASS,
-                        ITEM_ROW_HOVER_CLASS,
+                        LIST_TILE_HOVER_CLASS,
                       )}
                     >
                       <NpcPortrait
