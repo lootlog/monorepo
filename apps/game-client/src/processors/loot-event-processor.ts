@@ -83,6 +83,15 @@ export class LootEventProcessor {
 
     lootStore.setLastLootId(null);
 
+    if (!battleStore.claimBattleLoot(Date.now())) {
+      logLootCreateDebug("skipped", {
+        ...debugContext,
+        reason: "no-unclaimed-ended-battle",
+      });
+
+      return;
+    }
+
     if (!game) {
       logLootCreateDebug("skipped", {
         ...debugContext,

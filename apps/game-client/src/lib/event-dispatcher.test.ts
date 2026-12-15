@@ -16,6 +16,8 @@ import {
 import { useNpcDetectorStore } from "@/store/npc-detector.store";
 import { useDialogStore } from "@/store/game-store/dialog.store";
 import { useLootStore } from "@/store/game-store/loot.store";
+import { useBattleStore } from "@/store/game-store/battle.store";
+import { createBattleWarrior } from "@/processors/battle-test-fixtures";
 import { useGlobalStore } from "@/store/global.store";
 import { useNpcsStore } from "@/store/npcs.store";
 import { npcsDetectionProcessor } from "@/processors/npcs-detection-processor";
@@ -275,4 +277,95 @@ it("sends loot distribution updates over HTTP and clears the pending loot only a
     msg: "Podział łupów: Tanroth",
   });
   await waitFor(() => expect(useLootStore.getState().lastLootId).toBeNull());
+});
+
+const fightLoot = (name: string, id: number): GameEvent => ({
+  item: {
+    [id]: {
+      tpl: id,
+      hid: `hid-${id}`,
+      icon: "loot.gif",
+      name,
+      pr: 1,
+      prc: "1",
+      st: 0,
+      stat: "rarity=legendary",
+      own: 101,
+      cl: 1,
+      loc: "l",
+    },
+  },
+  loot: { source: "fight", states: { [id]: 1 } },
+});
+
+const heroWarrior = (key: string, name: string, hpp: number) => ({
+  [key]: createBattleWarrior(Number(key), {
+    originalId: -Number(key),
+    name,
+    hpp,
+    team: 2,
+  }),
+});
+
+it("labels a fight loot only with the battle that just ended", async () => {
+  const lootRequests: Request[] = [];
+
+  onTestFinished(
+    configureApiClients({
+      main: {
+        baseUrl: "https://api.example.test",
+        fetch: (input, init) => {
+          const request = new Request(input, init);
+
+          if (new URL(request.url).pathname === "/loots") {
+            lootRequests.push(request);
+          }
+
+          return Promise.resolve(
+            Response.json({ id: 999, submittedGuilds: [], rejectedGuilds: [] }),
+          );
+        },
+      },
+    }),
+  );
+  useBattleStore.setState(useBattleStore.getInitialState(), true);
+  const dispatcher = new EventDispatcher();
+
+  const fight = (key: string, name: string, itemId: number) => {
+    dispatcher.handleEvent({
+      f: {
+        init: "1",
+        w: {
+          "101": createBattleWarrior(101, { name: "Tester", team: 1 }),
+          ...heroWarrior(key, name, 100),
+        },
+      },
+    });
+    dispatcher.handleEvent({
+      ...fightLoot(`${name} drop`, itemId),
+      f: { endBattle: 1, w: heroWarrior(key, name, 0) },
+    });
+  };
+
+  fight("-501", "Vapor Veneno", 1);
+  await waitFor(() => expect(lootRequests).toHaveLength(1));
+  dispatcher.handleEvent({
+    ...fightLoot("Mulher Ma drop", 2),
+    f: { endBattle: 1 },
+  });
+  fight("-502", "Mulher Ma", 3);
+  await waitFor(() => expect(lootRequests).toHaveLength(2));
+
+  const [vapor, mulher] = await Promise.all(
+    lootRequests.map((request) => request.json()),
+  );
+
+  expect(vapor).toMatchObject({
+    npcs: [{ name: "Vapor Veneno" }],
+    loots: [{ id: 1 }],
+  });
+  expect(mulher).toMatchObject({
+    npcs: [{ name: "Mulher Ma" }],
+    loots: [{ id: 3 }],
+  });
 });

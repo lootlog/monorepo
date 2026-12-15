@@ -243,6 +243,7 @@ export class BattleEventProcessor {
       battleStore.applyBatch({
         battleState: startsBattle ? "in-battle" : undefined,
         battleWarriors: startsBattle || event.f.w ? battleWarriors : undefined,
+        unclaimedLootBattleEndedAt: startsBattle ? null : undefined,
       });
 
       await interrupted;
@@ -259,7 +260,11 @@ export class BattleEventProcessor {
     const hasMultipleTeams = this.hasMultipleTeams;
 
     battleStore.clearEvents();
-    battleStore.applyBatch({ battleState: "idle", battleWarriors });
+    battleStore.applyBatch({
+      battleState: "idle",
+      battleWarriors,
+      unclaimedLootBattleEndedAt: ending === "ended" ? Date.now() : null,
+    });
 
     await Promise.all([
       interrupted,

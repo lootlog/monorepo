@@ -46,6 +46,11 @@ const createLootEvent = (
 
 const createBattleLootEvent = () => createLootEvent("fight");
 
+const NOW = Date.UTC(2026, 11, 15, 12);
+
+const endBattle = (endedAt = NOW) =>
+  useBattleStore.setState({ unclaimedLootBattleEndedAt: endedAt });
+
 const createRuntimeNpc = (id = 501, name = "Kliknięty NPC") => ({
   id,
   templateId: id,
@@ -125,6 +130,7 @@ const createFixture = () => {
 };
 
 beforeEach(() => {
+  vi.spyOn(Date, "now").mockReturnValue(NOW);
   queryClient.clear();
   useBattleStore.setState({
     battleWarriors: {
@@ -143,6 +149,7 @@ beforeEach(() => {
       }),
     },
   });
+  endBattle();
   useLootStore.setState({ lastLootId: 44 });
   useSubmissionFeedbackStore.setState({ latest: null });
   useDialogStore.getState().clearNpcContext();
@@ -309,6 +316,37 @@ it.each([
   );
 });
 
+it.each([
+  ["already labelled a loot", () => endBattle(NOW), true],
+  ["ended over a minute ago", () => endBattle(NOW - 60_001), false],
+] as const)(
+  "skips fight loot when the last battle %s",
+  async (_state, arrange, labelsFirstLoot) => {
+    const fixture = createFixture();
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    useSettingsStore.getState().setLootDebugLoggingEnabled(true);
+    arrange();
+
+    if (labelsFirstLoot) {
+      fixture.processor.handleLootFromBattle(createBattleLootEvent());
+      await fixture.payload(0);
+    }
+
+    fixture.processor.handleLootFromBattle(
+      createLootEvent("fight", "unique", 2),
+    );
+    expect(log).toHaveBeenCalledWith(
+      LOOT_CREATE_DEBUG_PREFIX,
+      expect.objectContaining({
+        source: "fight",
+        stage: "skipped",
+        reason: "no-unclaimed-ended-battle",
+      }),
+    );
+    expect(fixture.requests).toHaveLength(labelsFirstLoot ? 1 : 0);
+  },
+);
+
 it("sends parsed battle participants and loot then stores the accepted id", async () => {
   const fixture = createFixture();
   const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
@@ -351,6 +389,7 @@ it("signals a failed loot submission but stays quiet when the Lootlog settings r
   expect(useSubmissionFeedbackStore.getState().latest).toBeNull();
 
   fixture.rejectWith("INVALID_REQUEST");
+  endBattle();
   fixture.processor.handleLootFromBattle(createLootEvent("fight", "heroic"));
   await waitFor(() =>
     expect(useSubmissionFeedbackStore.getState().latest).toMatchObject({
@@ -399,6 +438,7 @@ it("submits different loot effects that share an event id", async () => {
     ...createLootEvent("fight", "legendary", 1),
     ev: 77,
   });
+  endBattle();
   fixture.processor.handleLootFromBattle({
     ...createLootEvent("fight", "legendary", 2),
     ev: 77,
@@ -419,7 +459,7 @@ it.each([
 
     if (whitelist === "no Organization") seedCatchingGuildIds([]);
     else if (whitelist.startsWith("no Organization for longer"))
-      seedCatchingGuildIds([], { updatedAt: Date.now() - 10 * 60_000 });
+      seedCatchingGuildIds([], { updatedAt: NOW - 10 * 60_000 });
     else
       queryClient.setQueryData(configKey, {
         "999": { catchingGuildIds: ["guild-1"] },
@@ -484,8 +524,10 @@ it("stops resubmitting loot the Lootlog settings refused until the refusal expir
   useSettingsStore.getState().setLootDebugLoggingEnabled(true);
   seedCatchingGuildIds(["guild-1"]);
 
-  const loot = (rarity: string) =>
+  const loot = (rarity: string, endedAt = NOW) => {
+    endBattle(endedAt);
     fixture.processor.handleLootFromBattle(createLootEvent("fight", rarity));
+  };
 
   const refused = (count: number) =>
     waitFor(() =>
@@ -510,9 +552,8 @@ it("stops resubmitting loot the Lootlog settings refused until the refusal expir
   await refused(4);
   seedCatchingGuildIds(["guild-1"]);
 
-  const now = Date.now();
-  vi.spyOn(Date, "now").mockReturnValue(now + 10 * 60_000);
-  loot("unique");
+  vi.spyOn(Date, "now").mockReturnValue(NOW + 10 * 60_000);
+  loot("unique", NOW + 10 * 60_000);
   await refused(5);
 });
 
@@ -668,6 +709,7 @@ it.each(["fight", "dialog"] as const)(
     setDialogNpcContext(501, createRuntimeNpc());
 
     if (source === "fight") {
+      endBattle();
       fixture.processor.handleLootFromBattle(event);
     } else {
       fixture.processor.handleDialogLoot(event);

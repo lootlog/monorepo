@@ -1483,3 +1483,39 @@ worker publishes `notifications.loot-draw.resolved` from it, retrying while
 RabbitMQ is unavailable. The notification consumer keys its jobs by
 `loot-draw:<drawId>:<DRAWN|VOIDED>`, so a replayed row sends nothing twice.
 Apply both migrations before deploying the API revision that writes them.
+
+## Stale fight loot NPC repair
+
+From 23:00 to 01:00 UTC on 2026-07-21/22 some game clients named a fight loot
+after the NPCs of the party's previous battle. A party that killed Zorin and
+then Furion recorded Furion's loot as Zorin's, so Zorin's wiki page listed
+Furion's items with no drop rate. On the local production copy no other day
+has more than 15 fight loots whose NPCs were never recorded at the loot's
+location; that night has 45.
+
+`20261215120000_stale_fight_loot_npc_repair` looks only at fight loots of that
+window that name a fight source: their only NPC, or their only boss. A loot is
+stale when its source is the source of at most two other fight loots at the
+loot's location. Its NPCs are replaced by the only monster that is the source
+of more than two other loots there and has dropped every item of the loot in
+another fight. That monster's snapshot is the one of its loot at the same
+location nearest in time. The repair refreshes `npcTypeMask` and
+`npcVisibility` of the loot's Organization records, so role visibility follows
+the new monster. Loots with no such monster, or several, keep their NPCs, and
+a repeat run changes nothing.
+
+On the local production copy (2026-11) it relinked 67 loots across 26 worlds,
+such as Błysk sopli lodu from Zorin to Furion and Oczko Ziuggraela from
+Lusgrathera Królowa Pramatka to Ziuggrael Strażnik Królowej, and refreshed 63
+Organization records. It ran for 37 seconds, reading `Loot` and `LootNpc`
+once, and locks only the relinked rows.
+
+The catalog keeps every drop source it has seen, so a replay alone leaves the
+stale sources in place. After applying the migration, rebuild the catalog's
+items: delete every `CatalogItem` row in the catalog database, run
+`bun run catalog:replay` in `apps/api`, then `bun run projection:rebuild` in
+`apps/catalog`. The wiki reads Meilisearch, which keeps the previous
+documents until the replay rewrites them and the rebuild swaps the index.
+Drop rates, retired drops and revisions arrive on their own queues and apply
+only to items already indexed, so items the replay had not indexed yet get
+them from the next daily statistics run.
