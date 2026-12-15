@@ -8,6 +8,7 @@ import {
   upgradedItemLevel,
 } from "@lootlog/domain/item-upgrade";
 import { ArticleSection } from "@/components/article/article-section";
+import { ArticleSubsection } from "@/components/article/article-subsection";
 import { ChoiceCard } from "@/components/common/choice-card";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
@@ -16,7 +17,6 @@ import { useSocketOptions } from "@/hooks/use-socket-items";
 import { t } from "@/i18n/messages";
 import { legendaryBonusIcon } from "@/lib/legendary-bonuses";
 import { formatGold } from "@/lib/upgrade-cost-format";
-import { EmptyNotice } from "@/components/common/empty-notice";
 
 type ItemSocketSectionProps = {
   item: CatalogItemDtoOutput;
@@ -61,7 +61,9 @@ export function ItemSocketSection({
       {!isLoaded ? (
         <Skeleton className="h-28 w-full rounded-lg" />
       ) : options.length === 0 ? (
-        <EmptyNotice>{t("socket.noOptions")}</EmptyNotice>
+        <p className="text-sm text-pretty text-muted-foreground">
+          {t("socket.noOptions")}
+        </p>
       ) : (
         <fieldset className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-2">
           <legend className="sr-only">{t("socket.title")}</legend>
@@ -102,7 +104,7 @@ export function ItemSocketSection({
       )}
 
       {chosen ? (
-        <div className="flex flex-col gap-4">
+        <>
           <StatsTileGrid framed aria-live="polite" className="sm:grid-cols-2">
             <StatsTile
               label={t("socket.symbol")}
@@ -114,24 +116,14 @@ export function ItemSocketSection({
               value={formatGold(fusionGoldCost(chosen.tier))}
             />
           </StatsTileGrid>
-          <section
-            aria-labelledby="item-socket-recipe"
-            className="flex flex-col gap-3"
+          <ArticleSubsection
+            id="item-socket-recipe"
+            title={t("socket.recipe")}
+            description={t("socket.recipeDescription")}
           >
-            <div className="flex flex-col gap-1">
-              <h3
-                id="item-socket-recipe"
-                className="text-base font-semibold text-foreground"
-              >
-                {t("socket.recipe")}
-              </h3>
-              <p className="text-sm text-pretty text-muted-foreground">
-                {t("socket.recipeDescription")}
-              </p>
-            </div>
             <SymbolRecipe recipe={chosen.recipe} symbolId={chosenId} />
-          </section>
-        </div>
+          </ArticleSubsection>
+        </>
       ) : null}
     </ArticleSection>
   );

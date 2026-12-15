@@ -1,5 +1,6 @@
 import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import { ArticleSection } from "@/components/article/article-section";
+import { ArticleSubsection } from "@/components/article/article-subsection";
 import { t } from "@/i18n/messages";
 import {
   type ItemUpgrade,
@@ -44,21 +45,11 @@ export function ItemUpgradeSection({
       />
 
       {bonuses.length > 0 ? (
-        <section
-          aria-labelledby="item-upgrade-bonus"
-          className="flex flex-col gap-3"
+        <ArticleSubsection
+          id="item-upgrade-bonus"
+          title={t("upgrade.bonus")}
+          description={t("upgrade.bonusDescription")}
         >
-          <div className="flex flex-col gap-1">
-            <h3
-              id="item-upgrade-bonus"
-              className="text-base font-semibold text-foreground"
-            >
-              {t("upgrade.bonus")}
-            </h3>
-            <p className="text-sm text-pretty text-muted-foreground">
-              {t("upgrade.bonusDescription")}
-            </p>
-          </div>
           <ItemUpgradeBonusPicker
             options={bonuses}
             value={upgrade.bonus}
@@ -70,22 +61,16 @@ export function ItemUpgradeSection({
               )
             }
           />
-        </section>
+        </ArticleSubsection>
       ) : null}
 
-      <section
-        aria-labelledby="item-upgrade-changes"
-        aria-live="polite"
-        className="flex flex-col gap-3"
+      <ArticleSubsection
+        id="item-upgrade-changes"
+        title={t("upgrade.changes")}
+        live
       >
-        <h3
-          id="item-upgrade-changes"
-          className="text-base font-semibold text-foreground"
-        >
-          {t("upgrade.changes")}
-        </h3>
         <ItemUpgradeChanges changes={changes} />
-      </section>
+      </ArticleSubsection>
     </ArticleSection>
   );
 }

@@ -20,23 +20,24 @@ export function FactLinks({
   if (shown.length === 0) return null;
 
   return (
-    <dl aria-label={label} className="flex flex-col gap-2 text-sm">
+    <dl
+      aria-label={label}
+      className="grid grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2 text-sm"
+    >
       {shown.map((group) => (
-        <div
-          key={group.id}
-          className="flex flex-wrap items-center gap-x-2 gap-y-1.5"
-        >
-          <dt className="text-muted-foreground">{group.label}:</dt>
-          {group.links.map((fact) => (
-            <dd key={fact.id}>
+        <div key={group.id} className="contents">
+          <dt className="text-muted-foreground">{group.label}</dt>
+          <dd className="flex flex-wrap gap-1.5">
+            {group.links.map((fact) => (
               <Link
+                key={fact.id}
                 {...fact.link}
-                className="block rounded-md border border-border bg-card px-2 py-0.5 text-foreground outline-none hover:border-primary/60 focus-visible:border-primary"
+                className="rounded-md border border-border bg-card px-2 py-0.5 text-foreground outline-none hover:border-primary/60 focus-visible:border-primary"
               >
                 {fact.label}
               </Link>
-            </dd>
-          ))}
+            ))}
+          </dd>
         </div>
       ))}
     </dl>

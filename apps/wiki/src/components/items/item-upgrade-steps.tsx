@@ -17,10 +17,8 @@ export function ItemUpgradeSteps({
   value,
   onChange,
 }: ItemUpgradeStepsProps) {
-  const maxLevel = UPGRADE_LEVELS.at(-1) ?? 1;
-
   return (
-    <fieldset className="flex flex-col gap-3">
+    <fieldset>
       <legend className="sr-only">{t("upgrade.label")}</legend>
       <div className="grid grid-cols-6 gap-1.5 sm:gap-2">
         {UPGRADE_LEVELS.map((level) => {
@@ -63,15 +61,6 @@ export function ItemUpgradeSteps({
             </label>
           );
         })}
-      </div>
-      <div
-        aria-hidden="true"
-        className="h-1.5 overflow-hidden rounded-full bg-muted"
-      >
-        <div
-          className="h-full rounded-full bg-[linear-gradient(90deg,color-mix(in_oklab,var(--item-rarity)_45%,transparent),var(--item-rarity))] transition-[width] duration-300 ease-out motion-reduce:transition-none"
-          style={{ width: `${(value / maxLevel) * 100}%` }}
-        />
       </div>
     </fieldset>
   );

@@ -3,7 +3,6 @@ import { ItemStatLine } from "@lootlog/ui/components/item-stat-line";
 import { t } from "@/i18n/messages";
 import type { StatChange } from "@/lib/stat-changes";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
-import { EmptyNotice } from "@/components/common/empty-notice";
 
 const percent = new Intl.NumberFormat(PRODUCT_LOCALE, {
   style: "percent",
@@ -19,7 +18,9 @@ export function ItemUpgradeChanges({
   emptyText?: string;
 }) {
   if (changes.length === 0) {
-    return <EmptyNotice>{emptyText}</EmptyNotice>;
+    return (
+      <p className="text-sm text-pretty text-muted-foreground">{emptyText}</p>
+    );
   }
 
   return (
