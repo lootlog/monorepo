@@ -1,13 +1,4 @@
-import { Link } from "@tanstack/react-router";
-import {
-  Bookmark,
-  ExternalLink,
-  Flag,
-  LogIn,
-  LogOut,
-  Palette,
-} from "lucide-react";
-import { useCatalogReportsControllerGetViewer } from "@lootlog/client/catalog";
+import { LogIn } from "lucide-react";
 import {
   Avatar,
   AvatarFallback,
@@ -16,31 +7,18 @@ import {
 import { Button } from "@lootlog/ui/components/button";
 import {
   DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@lootlog/ui/components/dropdown-menu";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
-import { Spinner } from "@lootlog/ui/components/spinner";
-import { useWikiContext } from "@/contexts/wiki-context";
-import { useDiscordSignIn, useLogout } from "@lootlog/client/auth-session";
 import { useSession } from "@/hooks/use-session";
-import { useSignedInCatalogRequest } from "@/hooks/use-signed-in-catalog-request";
+import { useWikiSignIn } from "@/hooks/use-wiki-sign-in";
 import { t } from "@/i18n/messages";
 import { Hint } from "@/components/common/hint";
+import { WikiUserMenuContent } from "./wiki-user-menu-content";
 
 export function WikiUserMenu() {
-  const { config, authClient } = useWikiContext();
   const { session, isPending } = useSession();
-  const signIn = useDiscordSignIn(authClient);
-  const { logout, isPending: isLogoutPending } = useLogout(authClient);
-  const request = useSignedInCatalogRequest();
-
-  const viewer = useCatalogReportsControllerGetViewer({
-    query: { enabled: session !== null },
-    request,
-  });
+  const signIn = useWikiSignIn();
 
   if (isPending) {
     return <Skeleton className="size-8 shrink-0 rounded-full" />;
@@ -56,12 +34,7 @@ export function WikiUserMenu() {
           loading={signIn.isPending}
           icon={<LogIn aria-hidden="true" />}
           aria-label={t("userMenu.signIn")}
-          onClick={() =>
-            void signIn.signIn({
-              callbackURL: window.location.href,
-              webOrigin: config.webAppUrl,
-            })
-          }
+          onClick={signIn.start}
         >
           <span className="max-sm:hidden">{t("userMenu.signInShort")}</span>
         </Button>
@@ -87,68 +60,7 @@ export function WikiUserMenu() {
           <AvatarFallback>{user.name[0] ?? ""}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        sideOffset={8}
-        className="min-w-64 overflow-hidden rounded-xl p-0"
-      >
-        <div className="flex min-w-0 flex-col gap-1.5 p-3">
-          <span className="truncate text-sm font-semibold leading-none">
-            {user.name}
-          </span>
-          {user.email && (
-            <span className="truncate text-xs leading-none text-muted-foreground">
-              {user.email}
-            </span>
-          )}
-        </div>
-        <DropdownMenuSeparator className="m-0" />
-        <div className="flex flex-col gap-0.5 p-1.5">
-          <DropdownMenuItem
-            render={<a href={config.webAppUrl} />}
-            className="rounded-lg px-2.5 py-2"
-          >
-            <ExternalLink />
-            {t("userMenu.openLootlog")}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            render={<a href={`${config.webAppUrl}/@me/settings/appearance`} />}
-            className="rounded-lg px-2.5 py-2"
-          >
-            <Palette />
-            {t("userMenu.appearance")}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            render={<Link to="/set/characters" />}
-            className="rounded-lg px-2.5 py-2"
-          >
-            <Bookmark />
-            {t("userMenu.savedSets")}
-          </DropdownMenuItem>
-          {viewer.data?.canModerate ? (
-            <DropdownMenuItem
-              render={<Link to="/moderation" />}
-              className="rounded-lg px-2.5 py-2"
-            >
-              <Flag />
-              {t("userMenu.moderation")}
-            </DropdownMenuItem>
-          ) : null}
-        </div>
-        <DropdownMenuSeparator className="m-0" />
-        <div className="p-1.5">
-          <DropdownMenuItem
-            variant="destructive"
-            closeOnClick={false}
-            disabled={isLogoutPending}
-            onClick={() => void logout()}
-            className="rounded-lg px-2.5 py-2"
-          >
-            {isLogoutPending ? <Spinner className="size-4" /> : <LogOut />}
-            {t("userMenu.logout")}
-          </DropdownMenuItem>
-        </div>
-      </DropdownMenuContent>
+      <WikiUserMenuContent user={user} side="bottom" />
     </DropdownMenu>
   );
 }

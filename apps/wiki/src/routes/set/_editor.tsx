@@ -7,10 +7,11 @@ import { EquipmentSetLayout } from "@/components/equipment/equipment-set-layout"
 import { WikiPage } from "@/components/layout/wiki-page";
 import { t } from "@/i18n/messages";
 import { wikiPageHead } from "@/lib/link-preview";
+import { WORKBENCH_LAYOUT } from "@/components/layout/wiki-layout-options";
 
 export const Route = createFileRoute("/set/_editor")({
   component: SetEditorRoute,
-  staticData: { wikiLayout: { dock: false } },
+  staticData: { wikiLayout: WORKBENCH_LAYOUT },
   head: () =>
     wikiPageHead({
       path: "/set",

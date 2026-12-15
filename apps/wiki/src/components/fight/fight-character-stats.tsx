@@ -36,6 +36,25 @@ const statSections = (
     }),
   }));
 
+const splitInTwo = (sections: VersusSection[]) => {
+  const total = sections.reduce((sum, { rows }) => sum + rows.length, 0);
+  let leftRows = 0;
+
+  const splitAt = sections.findIndex(({ rows }) => {
+    const before = leftRows;
+    leftRows += rows.length;
+
+    return (
+      before > 0 &&
+      Math.abs(total - 2 * leftRows) > Math.abs(total - 2 * before)
+    );
+  });
+
+  return splitAt === -1
+    ? [sections]
+    : [sections.slice(0, splitAt), sections.slice(splitAt)];
+};
+
 export function FightCharacterStats({
   mine,
   opponent,
@@ -48,21 +67,26 @@ export function FightCharacterStats({
   if (!mine || !opponent) return null;
 
   return (
-    <SectionCard aria-labelledby={headingId}>
+    <SectionCard variant="flat" aria-labelledby={headingId}>
       <SectionCardHeader
         id={headingId}
         title={t("fightPage.characterStatsTitle")}
       />
       <SectionCardContent className="@container">
-        <div className="gap-x-8 @3xl:columns-2">
-          {statSections(mine.stats, opponent.stats).map((section) => (
-            <div
-              key={section.id}
-              className="break-inside-avoid not-first:[&_thead]:sr-only @3xl:not-first:[&_thead]:not-sr-only"
-            >
-              <FightVersusTable caption={section.title} sections={[section]} />
-            </div>
-          ))}
+        <div className="grid gap-x-8 @3xl:grid-cols-2">
+          {splitInTwo(statSections(mine.stats, opponent.stats)).map(
+            (column, index) => (
+              <div
+                key={index}
+                className="not-first:[&_thead]:sr-only @3xl:not-first:[&_thead]:not-sr-only"
+              >
+                <FightVersusTable
+                  caption={column.map(({ title }) => title).join(", ")}
+                  sections={column}
+                />
+              </div>
+            ),
+          )}
         </div>
       </SectionCardContent>
     </SectionCard>

@@ -1,7 +1,6 @@
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { BROWSER_LAYOUT } from "@/components/layout/wiki-layout-options";
 import { startTransition } from "react";
-import { ActiveFilterChips } from "@/components/common/active-filter-chips";
 import { NpcResults } from "@/components/npcs/npc-results";
 import { NpcsFilterPanel } from "@/components/npcs/npcs-filter-panel";
 import { useDebouncedQuery } from "@/hooks/use-debounced-query";
@@ -26,7 +25,6 @@ import {
 } from "@/lib/npcs-search";
 import { EMPTY_NPCS_SEARCH } from "@/navigation/wiki-navigation";
 import { SearchPage } from "@/components/common/search-page";
-import { SearchQueryField } from "@/components/common/search-query-field";
 import { SortSelect } from "@/components/common/sort-select";
 
 type ActiveFilter = {
@@ -117,41 +115,31 @@ function NpcsRoute() {
   return (
     <SearchPage
       title={t("npcs.title")}
-      filterCount={filters.length}
+      query={{
+        value: query,
+        onChange: setQuery,
+        label: t("search.queryLabel"),
+        placeholder: t("npcs.queryPlaceholder"),
+      }}
+      activeFilters={filters.map((filter) => ({
+        key: filter.key,
+        label: filter.label,
+        onRemove: () => change(filter.clear),
+      }))}
+      onClearFilters={() =>
+        change({ ...EMPTY_NPCS_SEARCH, query: search.query })
+      }
       filters={panel}
       toolbar={
-        <>
-          <SearchQueryField
-            value={query}
-            onChange={setQuery}
-            label={t("search.queryLabel")}
-            placeholder={t("npcs.queryPlaceholder")}
-          />
-          <SortSelect
-            value={effectiveNpcSort(search)}
-            options={NPC_SORT_OPTIONS}
-            labelOf={(sort) => t(`npcs.sortOptions.${sort}`)}
-            onChange={(sort) => change({ sort })}
-          />
-        </>
+        <SortSelect
+          value={effectiveNpcSort(search)}
+          options={NPC_SORT_OPTIONS}
+          labelOf={(sort) => t(`npcs.sortOptions.${sort}`)}
+          onChange={(sort) => change({ sort })}
+        />
       }
     >
-      <NpcResults
-        params={toNpcCatalogParams(search)}
-        query={search.query}
-        filters={
-          <ActiveFilterChips
-            filters={filters.map((filter) => ({
-              key: filter.key,
-              label: filter.label,
-              onRemove: () => change(filter.clear),
-            }))}
-            onClearAll={() =>
-              change({ ...EMPTY_NPCS_SEARCH, query: search.query })
-            }
-          />
-        }
-      />
+      <NpcResults params={toNpcCatalogParams(search)} query={search.query} />
     </SearchPage>
   );
 }

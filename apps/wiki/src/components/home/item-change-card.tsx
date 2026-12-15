@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import { CatalogItemTile } from "@/components/catalog/catalog-item-tile";
 import { ItemNameLink } from "@/components/catalog/item-name-link";
@@ -6,6 +7,7 @@ import {
   countRevisionChanges,
   formatRevisionDays,
 } from "@/lib/item-revision-changes";
+import { ITEM_ROW_CLASS, ITEM_ROW_HOVER_CLASS } from "@/lib/item-list-layout";
 
 export function ItemChangeCard({ item }: { item: CatalogItemDtoOutput }) {
   const latest = item.revisions.at(-1);
@@ -13,7 +15,7 @@ export function ItemChangeCard({ item }: { item: CatalogItemDtoOutput }) {
   if (!latest) return null;
 
   return (
-    <article className="flex h-full min-w-0 items-center gap-2.5 rounded-md border border-border/50 bg-card px-2.5 py-2 transition-colors duration-150 hover:border-border hover:bg-accent/30 motion-reduce:transition-none">
+    <article className={cn(ITEM_ROW_CLASS, ITEM_ROW_HOVER_CLASS)}>
       <CatalogItemTile item={item} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <ItemNameLink item={item} highlight="" />

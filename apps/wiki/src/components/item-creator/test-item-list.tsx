@@ -26,7 +26,7 @@ export function TestItemList({
   const recent = items.slice(0, RECENT_ITEMS);
 
   return (
-    <SectionCard>
+    <SectionCard variant="flat">
       <SectionCardHeader
         title={t("itemCreator.savedItems")}
         description={

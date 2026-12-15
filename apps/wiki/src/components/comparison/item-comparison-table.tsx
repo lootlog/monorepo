@@ -41,11 +41,11 @@ export function ItemComparisonTable({ items }: ItemComparisonTableProps) {
   const columns = looted.length;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border/50 bg-card">
+    <div className="overflow-hidden border-y border-border/40">
       <Table className="table-fixed">
         <caption className="sr-only">{t("comparison.statsTitle")}</caption>
         <colgroup>
-          <col className="max-sm:hidden sm:w-44 lg:w-56" />
+          <col className="max-sm:hidden sm:w-44 lg:w-64" />
           {looted.map(({ item }) => (
             <col key={item.id} />
           ))}
@@ -90,7 +90,7 @@ export function ItemComparisonTable({ items }: ItemComparisonTableProps) {
                     scope="row"
                     className="h-auto px-3 py-2 align-top text-sm font-normal whitespace-normal text-muted-foreground max-sm:hidden"
                   >
-                    <span className="line-clamp-2">{label}</span>
+                    <span className="line-clamp-3">{label}</span>
                   </TableHead>
                 </Hint>
                 {row.values.map((value, index) => {

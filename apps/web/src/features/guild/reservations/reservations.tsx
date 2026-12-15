@@ -17,7 +17,7 @@ import {
 } from "@lootlog/client/main";
 
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
-import { ViewModeToggle } from "@/components/ui/view-mode-toggle";
+import { ViewModeToggle } from "@lootlog/ui/components/view-mode-toggle";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useViewMode } from "@/hooks/use-view-mode";
 import { ReservationCard } from "./reservation-card";

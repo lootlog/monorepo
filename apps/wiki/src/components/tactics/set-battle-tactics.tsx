@@ -228,6 +228,7 @@ export function SetBattleTactics() {
       onDrop={drop}
     >
       <SectionCard
+        variant="flat"
         aria-labelledby={titleId}
         className="grid items-start overflow-clip md:grid-cols-[18rem_minmax(0,1fr)]"
       >

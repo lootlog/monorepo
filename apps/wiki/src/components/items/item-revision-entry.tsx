@@ -22,8 +22,8 @@ export function ItemRevisionEntry({
   const frame = resolveItemRarity(rarity);
 
   return (
-    <li className="overflow-hidden rounded-lg border border-border bg-card">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border/60 bg-muted/30 px-4 py-2.5">
+    <li className="border-y border-border/60">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border/60 py-2.5">
         <h3 className="text-sm font-semibold text-foreground">
           <time dateTime={revision.changedBy}>
             {formatRevisionDays(revision)}
@@ -37,7 +37,7 @@ export function ItemRevisionEntry({
       </div>
       <ul className="divide-y divide-border/60">
         {revision.previousName === revision.name ? null : (
-          <li className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-4 py-2.5 text-sm">
+          <li className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 py-2.5 text-sm">
             <span className="text-muted-foreground line-through">
               {revision.previousName}
             </span>
@@ -50,7 +50,7 @@ export function ItemRevisionEntry({
           </li>
         )}
         {revision.previousIcon === revision.icon ? null : (
-          <li className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-4 py-2.5 text-sm">
+          <li className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 py-2.5 text-sm">
             <span className="flex items-center gap-2 text-muted-foreground">
               <ItemImage icon={revision.previousIcon} rarity={frame} />
               {t("revisions.icon")}
@@ -69,7 +69,7 @@ export function ItemRevisionEntry({
         {stats.map(({ key, before, after }) => (
           <li
             key={key}
-            className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-4 py-2.5 text-sm"
+            className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 py-2.5 text-sm"
           >
             <span className="min-w-0 text-pretty text-muted-foreground">
               {before ? (

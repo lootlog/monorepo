@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { ViewModeToggle } from "@/components/ui/view-mode-toggle";
-import type { ViewMode } from "@/hooks/use-view-mode";
+import {
+  ViewModeToggle,
+  type ViewMode,
+} from "@lootlog/ui/components/view-mode-toggle";
 import { FilterPopover } from "@lootlog/ui/components/filter-popover";
 import { Layers } from "lucide-react";
 import { FilterOptionCount } from "@/components/common/filter-option-count";

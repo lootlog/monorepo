@@ -74,16 +74,16 @@ export function ItemUpgradeCost({ item, level }: ItemUpgradeCostProps) {
 
       <ol
         aria-label={t("upgrade.cost.steps")}
-        className="divide-y divide-border/60 overflow-hidden rounded-lg border border-border bg-card"
+        className="divide-y divide-border/60 border-y border-border/60"
       >
         {steps.map(({ step, cost, points }) => (
           <li
             key={step}
             aria-current={step === level ? "step" : undefined}
             className={cn(
-              "flex flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-2.5 text-sm",
+              "-mx-2 flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-md px-2 py-2.5 text-sm",
               step === level &&
-                "bg-[color-mix(in_oklab,var(--item-rarity)_10%,var(--card))]",
+                "bg-[color-mix(in_oklab,var(--item-rarity)_10%,transparent)]",
             )}
           >
             <span className="w-8 shrink-0 font-semibold text-foreground tabular-nums">

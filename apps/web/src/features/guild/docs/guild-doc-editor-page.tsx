@@ -36,7 +36,7 @@ import {
   useGuildDocDraft,
 } from "./use-guild-doc-draft";
 import { RetryButton } from "@/components/common/retry-button";
-import { observeTopBarGlass } from "@/components/layout/observe-top-bar-glass";
+import { observeTopBarGlass } from "@lootlog/ui/lib/observe-top-bar-glass";
 
 export const GuildDocEditorPage = () => {
   const {

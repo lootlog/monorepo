@@ -9,9 +9,7 @@ import {
 } from "@lootlog/domain/equipment-set";
 import { savedSetSummary } from "@/lib/saved-set-summary";
 import { type TestItem, testItemCatalogItem } from "@/lib/test-items";
-
-const ROW =
-  "flex min-w-0 items-center gap-2.5 rounded-lg border border-border/50 bg-card px-2.5 py-2";
+import { ITEM_ROW_CLASS } from "@/lib/item-list-layout";
 
 const LINK =
   "truncate text-sm font-semibold text-foreground outline-none hover:underline focus-visible:underline";
@@ -37,9 +35,9 @@ export function ItemReferencesList({
             <h3 className="text-xs text-muted-foreground">
               {t("savedSets.title")}
             </h3>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-2">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] border-t border-border/40">
               {sets.map((saved) => (
-                <li key={saved.id} className={ROW}>
+                <li key={saved.id} className={ITEM_ROW_CLASS}>
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <a
                       href={`/set?${new URLSearchParams({ [EQUIPMENT_SET_PARAM]: saved.code })}`}
@@ -61,9 +59,9 @@ export function ItemReferencesList({
             <h3 className="text-xs text-muted-foreground">
               {t("item.referencesTestItems")}
             </h3>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-2">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] border-t border-border/40">
               {testItems.map((testItem) => (
-                <li key={testItem.id} className={ROW}>
+                <li key={testItem.id} className={ITEM_ROW_CLASS}>
                   <CatalogItemTile item={testItemCatalogItem(testItem)} />
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <Link

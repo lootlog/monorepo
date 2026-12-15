@@ -3,6 +3,7 @@
 @import "@lootlog/ui/themes/backgrounds.css";
 @import "@lootlog/ui/scrollbars.css";
 @import "@lootlog/ui/portal.css";
+@import "@lootlog/ui/glass-bar.css";
 @import "@lootlog/ui/ember-sparks.css";
 @source "../../../packages/battle-ui/src/**/*.{ts,tsx}";
 

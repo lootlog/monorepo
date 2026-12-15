@@ -60,7 +60,12 @@ export function SavedCharacterCard({
   const fightHref = `/simulator?${new URLSearchParams({ [OPPONENT_SET_PARAM]: saved.code })}`;
 
   return (
-    <Card className="gap-4 px-5" aria-label={saved.name} role="article">
+    <Card
+      variant="flat"
+      className="gap-4 px-5"
+      aria-label={saved.name}
+      role="article"
+    >
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-base font-semibold">{saved.name}</h2>

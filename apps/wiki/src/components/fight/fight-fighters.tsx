@@ -15,7 +15,11 @@ export function FightFighters({ status }: FightFightersProps) {
   const opponent = useFightOpponent();
 
   return (
-    <SectionCard aria-labelledby="fight-fighters" className="@container">
+    <SectionCard
+      variant="flat"
+      aria-labelledby="fight-fighters"
+      className="@container"
+    >
       <SectionCardHeader
         id="fight-fighters"
         title={t("fightPage.fightersTitle")}

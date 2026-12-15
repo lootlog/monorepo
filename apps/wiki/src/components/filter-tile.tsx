@@ -1,4 +1,6 @@
-import { Check, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
+import { FILTER_PILL_CLASS } from "@lootlog/ui/lib/filter-pill";
+import { toggleVariants } from "@lootlog/ui/lib/toggle-variants";
 import type { ReactNode } from "react";
 import { cn } from "cn";
 import { Hint } from "@/components/common/hint";
@@ -11,6 +13,7 @@ type FilterTileProps = {
   icon?: ReactNode;
   className?: string;
   lockedLabel?: string;
+  hint?: string;
   centered?: boolean;
 };
 
@@ -21,6 +24,7 @@ export function FilterTile({
   icon,
   className,
   lockedLabel,
+  hint,
   centered = false,
 }: FilterTileProps) {
   const isLocked = lockedLabel !== undefined;
@@ -29,13 +33,15 @@ export function FilterTile({
     <button
       type="button"
       aria-pressed={pressed}
+      aria-label={hint}
       disabled={isLocked}
       onClick={() => onPressedChange(!pressed)}
       className={cn(
-        "group/tile flex h-8 w-full min-w-0 items-center gap-2 rounded-md border border-border/50 bg-background/40 px-2 text-left text-xs font-medium text-muted-foreground outline-none transition-[color,background-color,border-color,box-shadow] duration-150 hover:border-border hover:bg-accent/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
-        "aria-pressed:border-primary/60 aria-pressed:bg-primary/12 aria-pressed:text-foreground",
+        toggleVariants({ variant: "outline", size: "sm" }),
+        FILTER_PILL_CLASS,
+        "group/tile max-w-full min-w-0 justify-start gap-1.5 px-2.5 text-left motion-reduce:transition-none",
         centered && "justify-center gap-1 px-1 text-center tabular-nums",
-        "disabled:pointer-events-none disabled:border-dashed disabled:bg-transparent disabled:text-muted-foreground/60 disabled:hover:border-border/50",
+        "disabled:border-dashed disabled:opacity-100 disabled:text-muted-foreground/60",
         className,
       )}
     >
@@ -51,19 +57,16 @@ export function FilterTile({
       ) : (
         <TruncatedText label={label} className={cn(!centered && "flex-1")} />
       )}
-      {centered ? null : isLocked ? (
+      {isLocked && !centered ? (
         <span className="flex shrink-0 items-center gap-1 text-2xs font-normal">
           <Lock aria-hidden="true" className="size-3" />
           {lockedLabel}
         </span>
-      ) : (
-        <Check
-          aria-hidden="true"
-          className="size-3.5 shrink-0 scale-50 opacity-0 transition-[opacity,scale] duration-150 ease-out group-aria-pressed/tile:scale-100 group-aria-pressed/tile:opacity-100 motion-reduce:transition-none"
-        />
-      )}
+      ) : null}
     </button>
   );
+
+  if (hint && !isLocked) return <Hint label={hint}>{tile}</Hint>;
 
   if (!isLocked) return tile;
 

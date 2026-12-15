@@ -23,7 +23,7 @@ import { GuildDocLinkDialog } from "./guild-doc-link-dialog";
 import { GuildDocTableDialog } from "./guild-doc-table-dialog";
 
 import { useGuildDocEditorToolbarModel } from "./use-guild-doc-editor-toolbar-model";
-import { observeTopBarGlass } from "@/components/layout/observe-top-bar-glass";
+import { observeTopBarGlass } from "@lootlog/ui/lib/observe-top-bar-glass";
 
 type GuildDocEditorToolbarProps = {
   actions?: ReactNode;

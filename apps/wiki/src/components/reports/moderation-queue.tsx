@@ -8,7 +8,9 @@ import {
   useCatalogReportsControllerReview,
 } from "@lootlog/client/catalog";
 import { getApiErrorStatus } from "@lootlog/client/transport";
+import { Flag } from "lucide-react";
 import { Button } from "@lootlog/ui/components/button";
+import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import {
   ToggleGroup,
@@ -101,11 +103,13 @@ export function ModerationQueue() {
       ) : isPending ? (
         <Skeleton className="h-40 w-full rounded-xl" />
       ) : data.subjects.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {t(`moderation.empty.${status}`)}
-        </p>
+        <EmptyState
+          compact
+          icon={Flag}
+          title={t(`moderation.empty.${status}`)}
+        />
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col divide-y divide-border/60 border-y border-border/60">
           {data.subjects.map((subject) => {
             const key = `${subject.subjectType}:${subject.gameVersion}:${subject.subjectId}`;
 

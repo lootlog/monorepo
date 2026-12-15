@@ -5,11 +5,6 @@ const longDay = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
   timeZone: "UTC",
 });
 
-const shortDay = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
-  dateStyle: "short",
-  timeZone: "UTC",
-});
-
 const monthOfYear = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
   month: "long",
   year: "numeric",
@@ -20,9 +15,6 @@ const MONTH = /^\d{4}-(?:0[1-9]|1[0-2])$/;
 
 export const formatCatalogDay = (day: string) =>
   longDay.format(new Date(`${day}T00:00:00Z`));
-
-export const formatCatalogDayShort = (day: string) =>
-  shortDay.format(new Date(`${day}T00:00:00Z`));
 
 export const isCatalogMonth = (value: unknown): value is string =>
   MONTH.test(String(value ?? ""));

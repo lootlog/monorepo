@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { ShowMoreResults } from "@/components/common/show-more-results";
 import { CatalogItemGrid } from "@/components/catalog/catalog-item-grid";
@@ -21,10 +20,9 @@ const ATTACK_SPEED_RANKINGS = new Map<string | undefined, AttackSpeedRanking>([
 type ItemResultsProps = {
   params: ItemSearchParams;
   query: string;
-  filters?: ReactNode;
 };
 
-export function ItemResults({ params, query, filters }: ItemResultsProps) {
+export function ItemResults({ params, query }: ItemResultsProps) {
   const {
     data,
     isError,
@@ -44,17 +42,14 @@ export function ItemResults({ params, query, filters }: ItemResultsProps) {
   return (
     <SearchResultsSection
       id="items-results"
-      summary={
+      title={t("search.resultsTitle")}
+      count={
         data
-          ? t(
-              total >= CATALOG_MAX_HITS
-                ? "search.resultsCapped"
-                : "search.results",
-              { count: formatNumber(total) },
-            )
-          : t("search.loading")
+          ? total >= CATALOG_MAX_HITS
+            ? t("search.countCapped", { count: formatNumber(total) })
+            : formatNumber(total)
+          : undefined
       }
-      filters={filters}
     >
       <CatalogItemGrid
         items={items}

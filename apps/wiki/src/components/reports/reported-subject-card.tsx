@@ -37,23 +37,27 @@ export function ReportedSubjectCard({
     : ["OPEN"];
 
   return (
-    <li className="flex flex-col gap-4 rounded-xl border bg-card p-4">
+    <li className="flex flex-col gap-3 py-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           {subject.subjectType === "ITEM" ? (
-            <span className="flex size-16 shrink-0 items-center justify-center rounded-lg border bg-background">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-md border-2 border-border/60">
               {subject.icon ? (
                 <img
                   src={itemIconUrl(subject.icon)}
                   alt=""
-                  width={48}
-                  height={48}
-                  className="size-12 [image-rendering:pixelated]"
+                  width={32}
+                  height={32}
+                  className="size-8 [image-rendering:pixelated]"
                 />
               ) : null}
             </span>
           ) : subject.icon ? (
-            <NpcPortrait icon={subject.icon} size="sm" />
+            <NpcPortrait
+              icon={subject.icon}
+              size="xs"
+              className="rounded-md border-2 border-border/60"
+            />
           ) : null}
           <div className="flex min-w-0 flex-col gap-0.5">
             {subject.subjectType === "ITEM" ? (
@@ -97,12 +101,9 @@ export function ReportedSubjectCard({
         </div>
       </div>
 
-      <ul className="flex flex-col divide-y divide-border/60">
+      <ul className="flex flex-col divide-y divide-border/60 border-t border-border/60 sm:ml-13">
         {subject.reports.map((report) => (
-          <li
-            key={report.id}
-            className="flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0"
-          >
+          <li key={report.id} className="flex flex-col gap-1 py-2.5 last:pb-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <Badge variant="secondary">
                 {t(`reports.reasons.${report.reason}.title`)}

@@ -32,6 +32,7 @@ export function FightOutcome({
 
   return (
     <SectionCard
+      variant="flat"
       aria-label={t("fightPage.outcomeTitle")}
       className="flex flex-col gap-3 p-3"
     >

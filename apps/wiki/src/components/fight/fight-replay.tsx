@@ -69,6 +69,7 @@ export function FightReplay({
 
   return (
     <SectionCard
+      variant="flat"
       aria-labelledby="fight-replay"
       className="flex min-h-0 flex-col md:h-[40rem] xl:h-auto xl:flex-1"
     >

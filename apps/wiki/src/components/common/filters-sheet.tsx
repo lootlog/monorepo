@@ -1,5 +1,5 @@
 import { SlidersHorizontal } from "lucide-react";
-import { Badge } from "@lootlog/ui/components/badge";
+import { FilterCount } from "@lootlog/ui/components/filter-count";
 import { type ReactNode, useState } from "react";
 import { Button } from "@lootlog/ui/components/button";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
@@ -24,17 +24,13 @@ export function FiltersSheet({ count, children }: FiltersSheetProps) {
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger
-        render={<Button variant="outline" size="lg" className="md:hidden" />}
+        render={<Button variant="outline" size="sm" className="md:hidden" />}
       >
         <SlidersHorizontal aria-hidden="true" />
         {t("filters.title")}
-        {count > 0 ? (
-          <Badge size="sm" className="min-w-5 justify-center tabular-nums">
-            {count}
-          </Badge>
-        ) : null}
+        <FilterCount count={count} />
       </SheetTrigger>
-      <SheetContent side="left" className="gap-0 bg-card p-0">
+      <SheetContent side="right" className="gap-0 bg-sidebar p-0">
         <FiltersHeader
           count={count}
           className="pr-12"

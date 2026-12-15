@@ -31,7 +31,10 @@ export function EquipmentSetLayout({
         )}
       >
         {sections ? (
-          <Card className="grid gap-3 p-3 sm:max-xl:grid-cols-[19rem_minmax(0,1fr)] sm:max-xl:gap-x-4">
+          <Card
+            variant="flat"
+            className="grid gap-3 p-3 sm:max-xl:grid-cols-[19rem_minmax(0,1fr)] sm:max-xl:gap-x-4"
+          >
             <EquipmentSetCharacter className="sm:max-xl:col-start-1" />
             <EquipmentSetDoll className="justify-self-center sm:max-xl:col-start-1" />
             <div className="border-t border-border/70 pt-3 sm:max-xl:col-start-2 sm:max-xl:row-span-2 sm:max-xl:row-start-1 sm:max-xl:border-t-0 sm:max-xl:border-l sm:max-xl:pt-0 sm:max-xl:pl-4">
@@ -39,7 +42,7 @@ export function EquipmentSetLayout({
             </div>
           </Card>
         ) : (
-          <Card className="gap-0 p-0">
+          <Card variant="flat" className="gap-0 p-0">
             <EquipmentSetPanel className="p-4" />
           </Card>
         )}

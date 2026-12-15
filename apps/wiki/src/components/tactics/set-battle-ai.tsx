@@ -73,7 +73,7 @@ export function SetBattleAi({ tree }: { tree: readonly SkillDefinition[] }) {
     ai.learns && usage?.tactics === set.tactics ? usage.policy : undefined;
 
   return (
-    <SectionCard aria-labelledby={titleId}>
+    <SectionCard variant="flat" aria-labelledby={titleId}>
       <SectionCardHeader
         id={titleId}
         title={t("battleAi.title")}

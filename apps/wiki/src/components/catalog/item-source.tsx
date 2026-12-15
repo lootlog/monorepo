@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { Skull } from "lucide-react";
 import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import { TruncatedText } from "@/components/truncated-text";
 import { t } from "@/i18n/messages";
@@ -11,18 +12,18 @@ export function ItemSource({ item }: { item: CatalogItemDtoOutput }) {
   if (!source) return null;
 
   return (
-    <TruncatedText
-      label={`${t("catalog.droppedBy")} ${source.name}`}
-      className="text-xs text-muted-foreground"
-    >
-      {t("catalog.droppedBy")}{" "}
-      <Link
-        to="/npcs/$npcSlug"
-        params={npcPageParams(source)}
-        className="font-medium text-foreground outline-none hover:underline focus-visible:underline"
-      >
-        {source.name}
-      </Link>
-    </TruncatedText>
+    <span className="flex min-w-0 items-center gap-1">
+      <Skull aria-hidden="true" className="size-3.5 shrink-0" />
+      <TruncatedText label={`${t("catalog.droppedBy")} ${source.name}`}>
+        <span className="sr-only">{t("catalog.droppedBy")} </span>
+        <Link
+          to="/npcs/$npcSlug"
+          params={npcPageParams(source)}
+          className="font-medium text-foreground outline-none hover:underline focus-visible:underline"
+        >
+          {source.name}
+        </Link>
+      </TruncatedText>
+    </span>
   );
 }

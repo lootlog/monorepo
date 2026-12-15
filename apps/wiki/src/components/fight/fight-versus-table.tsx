@@ -39,8 +39,13 @@ export function FightVersusTable({
   sections: readonly VersusSection[];
 }) {
   return (
-    <table className="w-full text-[0.8125rem]">
+    <table className="w-full table-fixed text-[0.8125rem]">
       <caption className="sr-only">{caption}</caption>
+      <colgroup>
+        <col />
+        <col className="w-24" />
+        <col className="w-24" />
+      </colgroup>
       <thead>
         <tr className="text-xs">
           <td />

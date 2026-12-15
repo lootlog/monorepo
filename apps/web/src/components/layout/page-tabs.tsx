@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { HorizontalMenu as HorizontalMenuRoot } from "@lootlog/ui/components/horizontal-menu";
 import { cn } from "cn";
 import type { PageTab } from "./page-tabs-layout";
-import { observeTopBarGlass } from "./observe-top-bar-glass";
+import { observeTopBarGlass } from "@lootlog/ui/lib/observe-top-bar-glass";
 
 type PageTabsProps = {
   tabs: PageTab[];

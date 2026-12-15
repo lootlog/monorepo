@@ -11,10 +11,16 @@ import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
 import { t } from "@/i18n/messages";
 import { isHeroTrackersEvent } from "@/lib/hero-trackers";
 import { prefetchPageQueries } from "@/lib/catalog-page-queries";
-import { WIKI_EVENTS_QUERY, eventSubtitle } from "@/lib/item-events";
+import { WIKI_EVENTS_QUERY } from "@/lib/item-events";
 import { wikiPageHead } from "@/lib/link-preview";
 import { formatNumber } from "@lootlog/domain/locale";
-import { Card } from "@lootlog/ui/components/card";
+import { cn } from "cn";
+import {
+  ITEM_LIST_CLASS,
+  ITEM_ROW_CLASS,
+  ITEM_ROW_HOVER_CLASS,
+  ITEM_ROW_SKELETON_CLASS,
+} from "@/lib/item-list-layout";
 import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 import { WikiPage } from "@/components/layout/wiki-page";
 import { ArticleSections } from "@/components/article/article-sections";
@@ -36,8 +42,6 @@ export const Route = createFileRoute("/events/")({
 });
 
 const HERO_TRACKERS_SECTION = "hero-trackers";
-
-const EVENT_GRID = "grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3";
 
 function EventsRoute() {
   const { data, isError } = useCatalogControllerGetEvents(WIKI_EVENTS_QUERY);
@@ -66,10 +70,10 @@ function EventsRoute() {
       {isError ? (
         <ErrorNotice>{t("catalog.loadError")}</ErrorNotice>
       ) : !data ? (
-        <ul className={EVENT_GRID}>
+        <ul className={ITEM_LIST_CLASS}>
           {Array.from({ length: 12 }, (_, index) => (
             <li key={index}>
-              <Skeleton className="h-[9.5rem] rounded-xl" />
+              <Skeleton className={cn(ITEM_ROW_SKELETON_CLASS, "h-10")} />
             </li>
           ))}
         </ul>
@@ -90,35 +94,41 @@ function EventsRoute() {
               }
               count={events.length}
             >
-              <ul className={EVENT_GRID}>
+              <ul className={ITEM_LIST_CLASS}>
                 {events.map((event) => (
                   <li key={event.slug}>
-                    <Card variant="interactive" className="h-full gap-0 py-0">
-                      <Link
-                        to="/events/$eventSlug"
-                        params={{ eventSlug: event.slug }}
-                        className="group/event flex h-full flex-col gap-2 rounded-[inherit] p-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-                      >
-                        <NpcPortrait
-                          icon={event.boss?.icon}
-                          size="md"
-                          className="w-full"
-                        />
-                        <span className="flex min-w-0 flex-col gap-0.5 px-1 pb-1">
-                          <span className="truncate text-sm font-semibold text-foreground">
-                            {event.name}
-                          </span>
-                          <span className="truncate text-xs text-muted-foreground">
-                            {eventSubtitle(event.name, event.boss)}
-                          </span>
-                          <span className="text-xs text-muted-foreground tabular-nums">
+                    <article
+                      className={cn(
+                        "relative",
+                        ITEM_ROW_CLASS,
+                        ITEM_ROW_HOVER_CLASS,
+                      )}
+                    >
+                      <NpcPortrait
+                        icon={event.boss?.icon}
+                        size="xs"
+                        className="rounded-md border-2 border-border/60"
+                      />
+                      <span className="flex min-w-0 flex-1 flex-col gap-1">
+                        <Link
+                          to="/events/$eventSlug"
+                          params={{ eventSlug: event.slug }}
+                          className="truncate text-sm/tight font-semibold text-foreground outline-none after:absolute after:inset-0 hover:underline focus-visible:underline focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                        >
+                          {event.name}
+                        </Link>
+                        <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+                          {event.boss ? (
+                            <span className="truncate">{event.boss.name}</span>
+                          ) : null}
+                          <span className="shrink-0 tabular-nums">
                             {t("catalog.eventItemCount", {
                               count: formatNumber(event.itemCount),
                             })}
                           </span>
                         </span>
-                      </Link>
-                    </Card>
+                      </span>
+                    </article>
                   </li>
                 ))}
               </ul>

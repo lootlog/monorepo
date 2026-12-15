@@ -1,8 +1,9 @@
 import { createFileRoute, linkOptions } from "@tanstack/react-router";
-import { Card } from "@lootlog/ui/components/card";
+import { UserRound } from "lucide-react";
+import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
-import { SignInPrompt } from "@/components/common/sign-in-prompt";
+import { SignInButton } from "@/components/common/sign-in-button";
 import { MargonemSaveButton } from "@/components/equipment/margonem-save-button";
 import { SavedCharactersList } from "@/components/equipment/saved-characters-list";
 import { useSession } from "@/hooks/use-session";
@@ -41,12 +42,12 @@ function CharactersRoute() {
       ) : session ? (
         <SavedCharactersList />
       ) : (
-        <Card className="max-w-lg">
-          <SignInPrompt
-            reason={t("savedSets.signInRequired")}
-            className="px-5 pb-0"
-          />
-        </Card>
+        <EmptyState
+          icon={UserRound}
+          title={t("savedSets.signInTitle")}
+          description={t("savedSets.signInRequired")}
+          action={<SignInButton />}
+        />
       )}
     </WikiPage>
   );

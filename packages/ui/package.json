@@ -10,6 +10,7 @@
     "./ember-sparks.css": "./src/styles/ember-sparks.css",
     "./sparkle-burst.css": "./src/styles/sparkle-burst.css",
     "./page-scroll.css": "./src/styles/page-scroll.css",
+    "./glass-bar.css": "./src/styles/glass-bar.css",
     "./portal.css": "./src/styles/portal.css",
     "./scrollbars.css": "./src/styles/scrollbars.css",
     "./components.json": "./components.json",

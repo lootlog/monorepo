@@ -81,23 +81,23 @@ export function PortalFooter({
   return (
     <footer className="border-t border-sidebar-border bg-sidebar">
       <div className={cn("mx-auto w-full", containerClassName)}>
-        <div className="grid gap-10 py-12 md:grid-cols-[minmax(0,1fr)_auto] md:gap-16 lg:py-16">
+        <div className="grid gap-8 py-10 md:grid-cols-[minmax(0,1fr)_auto] md:gap-16 lg:py-12">
           <div className="flex flex-col gap-3">
             <div>{brand}</div>
-            <p className="max-w-sm text-sm/6 text-pretty text-muted-foreground">
+            <p className="max-w-sm text-sm/6 text-balance text-muted-foreground">
               {labels.tagline}
             </p>
           </div>
           <nav
             aria-label={labels.navigation}
-            className="grid grid-cols-2 gap-x-8 gap-y-10 sm:flex sm:gap-x-16 lg:gap-x-20"
+            className="grid grid-cols-2 gap-x-8 gap-y-8 sm:flex sm:gap-x-16 lg:gap-x-20"
           >
             {columns.map((column) => (
-              <div key={column.title} className="flex min-w-0 flex-col gap-4">
+              <div key={column.title} className="flex min-w-0 flex-col gap-3">
                 <h2 className="text-xs font-semibold text-foreground">
                   {column.title}
                 </h2>
-                <ul className="flex flex-col gap-3">
+                <ul className="flex flex-col gap-2.5">
                   {column.links.map((link) => (
                     <li key={link.id}>
                       <TextLink
@@ -113,7 +113,7 @@ export function PortalFooter({
             ))}
           </nav>
         </div>
-        <div className="flex flex-col gap-4 border-t border-sidebar-border py-6 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+        <div className="flex flex-col gap-4 border-t border-sidebar-border py-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
           <div className="flex flex-col gap-1 text-xs/5 text-muted-foreground">
             <p>{labels.copyright}</p>
             {labels.legalNotice && <p>{labels.legalNotice}</p>}

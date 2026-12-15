@@ -17,7 +17,7 @@ export function HomeHero() {
         <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-b from-transparent to-background" />
       </div>
 
-      <div className="grid min-h-[calc(100dvh-var(--portal-header-height))] grid-cols-1 content-center items-center gap-12 py-12 lg:grid-cols-2 lg:gap-16">
+      <div className="grid grid-cols-1 items-center gap-12 py-10 lg:grid-cols-2 lg:gap-16 lg:py-16">
         <div className="flex flex-col gap-8">
           <div className="flex flex-col gap-5">
             <h1 className="text-[2.75rem] leading-none font-semibold tracking-[-0.035em] text-foreground md:text-[4.25rem]">

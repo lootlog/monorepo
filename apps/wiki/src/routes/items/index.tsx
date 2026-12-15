@@ -1,13 +1,10 @@
+import { findItemLevelWindow } from "@/lib/level-brackets";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { BROWSER_LAYOUT } from "@/components/layout/wiki-layout-options";
 import { UserRound } from "lucide-react";
 import { startTransition } from "react";
 import { Button } from "@lootlog/ui/components/button";
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@lootlog/ui/components/toggle-group";
-import { ActiveFilterChips } from "@/components/common/active-filter-chips";
+import { Tabs, TabsList, TabsTrigger } from "@lootlog/ui/components/tabs";
 import { CreatorItemResults } from "@/components/items/creator-item-results";
 import { ItemResults } from "@/components/items/item-results";
 import { ItemsFilterPanel } from "@/components/items/items-filter-panel";
@@ -37,7 +34,6 @@ import { wikiPageHead } from "@/lib/link-preview";
 import { findMargonemWorld } from "@lootlog/domain/margonem-worlds";
 import { EMPTY_ITEMS_SEARCH } from "@/navigation/wiki-navigation";
 import { SearchPage } from "@/components/common/search-page";
-import { SearchQueryField } from "@/components/common/search-query-field";
 import { SortSelect } from "@/components/common/sort-select";
 import { Hint } from "@/components/common/hint";
 
@@ -62,6 +58,14 @@ type ActiveFilter = {
   clear: Partial<ItemsSearch>;
 };
 
+const levelChipLabel = ({ minLevel, maxLevel }: ItemsSearch) => {
+  const window = findItemLevelWindow(minLevel, maxLevel);
+
+  return window
+    ? t("filters.levelWindowChip", { level: window.level })
+    : t("filters.levelChip", { min: minLevel ?? 1, max: maxLevel ?? "∞" });
+};
+
 const activeFilters = (search: ItemsSearch): ActiveFilter[] => [
   ...(search.slot
     ? [{ key: "slot", label: t(`slots.${search.slot}`), clear: { slot: "" } }]
@@ -70,10 +74,7 @@ const activeFilters = (search: ItemsSearch): ActiveFilter[] => [
     ? [
         {
           key: "level",
-          label: t("filters.levelChip", {
-            min: search.minLevel ?? 1,
-            max: search.maxLevel ?? "∞",
-          }),
+          label: levelChipLabel(search),
           clear: { minLevel: undefined, maxLevel: undefined },
         },
       ]
@@ -210,30 +211,57 @@ function ItemsRoute() {
     />
   );
 
-  const chips = (
-    <ActiveFilterChips
-      filters={filters.map((filter) => ({
-        key: filter.key,
-        label: filter.label,
-        onRemove: () => change(filter.clear),
-      }))}
-      onClearAll={() => change({ ...EMPTY_ITEMS_SEARCH, query: search.query })}
-    />
-  );
+  const filterChips = filters.map((filter) => ({
+    key: filter.key,
+    label: filter.label,
+    onRemove: () => change(filter.clear),
+  }));
 
   return (
     <SearchPage
       title={t("items.title")}
-      filterCount={filters.length}
+      query={{
+        value: query,
+        onChange: setQuery,
+        label: t("search.queryLabel"),
+        placeholder: t("search.queryPlaceholder"),
+      }}
+      scope={
+        <Tabs
+          value={currentScopeTab}
+          onValueChange={(pressed) => {
+            const next = ITEM_SCOPE_TABS.find((value) => value === pressed);
+
+            if (!next) return;
+
+            if (next === "equipment") {
+              change({
+                scope: search.query.trim() ? "equipment" : "",
+                types: "",
+              });
+            } else if (next === "other") {
+              change({ scope: "other", slot: "" });
+            } else {
+              change({ scope: search.query.trim() ? "" : "all" });
+            }
+          }}
+        >
+          <TabsList size="sm" variant="chips" aria-label={t("filters.scope")}>
+            {ITEM_SCOPE_TABS.map((value) => (
+              <TabsTrigger key={value} value={value}>
+                {t(`filters.scopeOptions.${value}`)}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      }
+      activeFilters={filterChips}
+      onClearFilters={() =>
+        change({ ...EMPTY_ITEMS_SEARCH, query: search.query })
+      }
       filters={panel}
       toolbar={
         <>
-          <SearchQueryField
-            value={query}
-            onChange={setQuery}
-            label={t("search.queryLabel")}
-            placeholder={t("search.queryPlaceholder")}
-          />
           <SortSelect
             value={effectiveSort(search)}
             options={SORT_OPTIONS}
@@ -245,7 +273,7 @@ function ItemsRoute() {
               <Button
                 type="button"
                 variant={isForCharacter ? "secondary" : "outline"}
-                size="lg"
+                size="sm"
                 aria-pressed={isForCharacter}
                 onClick={() => {
                   if (isForCharacter) {
@@ -265,7 +293,7 @@ function ItemsRoute() {
                 }}
               >
                 <UserRound aria-hidden="true" />
-                <span className="max-sm:sr-only">
+                <span className="max-xl:sr-only">
                   {t("filters.forCharacter")}
                 </span>
               </Button>
@@ -274,42 +302,11 @@ function ItemsRoute() {
         </>
       }
     >
-      <ToggleGroup
-        aria-label={t("filters.scope")}
-        variant="outline"
-        size="sm"
-        spacing={1.5}
-        className="flex-wrap"
-        value={[currentScopeTab]}
-        onValueChange={([pressed]) => {
-          const next = ITEM_SCOPE_TABS.find((value) => value === pressed);
-
-          if (!next) return;
-
-          if (next === "equipment") {
-            change({
-              scope: search.query.trim() ? "equipment" : "",
-              types: "",
-            });
-          } else if (next === "other") {
-            change({ scope: "other", slot: "" });
-          } else {
-            change({ scope: search.query.trim() ? "" : "all" });
-          }
-        }}
-      >
-        {ITEM_SCOPE_TABS.map((value) => (
-          <ToggleGroupItem key={value} value={value}>
-            {t(`filters.scopeOptions.${value}`)}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
       {search.source === "creator" ? (
         <CreatorItemResults
           items={creatorItems}
           query={search.query}
           maxLevel={params.maxLevel}
-          filters={chips}
         />
       ) : (
         <>
@@ -320,7 +317,7 @@ function ItemsRoute() {
               maxLevel={params.maxLevel}
             />
           ) : null}
-          <ItemResults params={params} query={search.query} filters={chips} />
+          <ItemResults params={params} query={search.query} />
         </>
       )}
     </SearchPage>

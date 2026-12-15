@@ -101,7 +101,11 @@ export function SetBattleMastery({ tree, weapons }: SetBattleMasteryProps) {
     changeMastery((mastery) => moveMasteryAction(mastery, from, to));
 
   return (
-    <SectionCard aria-labelledby={titleId} className="@container">
+    <SectionCard
+      variant="flat"
+      aria-labelledby={titleId}
+      className="@container"
+    >
       <SectionCardHeader
         id={titleId}
         title={t("skills.mastery.title")}

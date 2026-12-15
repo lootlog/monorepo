@@ -24,7 +24,7 @@ export function ItemGameCode({ draft }: ItemGameCodeProps) {
   const { state, copy } = useClipboardCopy();
 
   return (
-    <SectionCard aria-labelledby={`${id}-title`}>
+    <SectionCard variant="flat" aria-labelledby={`${id}-title`}>
       <SectionCardHeader
         id={`${id}-title`}
         title={t("itemCreator.inGame")}

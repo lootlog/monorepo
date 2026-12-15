@@ -1,3 +1,4 @@
+import { ITEM_LIST_CLASS } from "@/lib/item-list-layout";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   fusionGoldCost,
@@ -116,7 +117,7 @@ function SocketsRoute() {
                     gold: formatGold(fusionGoldCost(tier)),
                   })}
                 </p>
-                <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <ul className={ITEM_LIST_CLASS}>
                   {SOCKET_BONUSES.map((bonus) => (
                     <li key={bonus} className="flex">
                       <SymbolCard tier={tier} bonus={bonus} />
@@ -146,7 +147,7 @@ function SocketsRoute() {
             </TabsList>
             {SYMBOL_TIERS.map((tier) => (
               <TabsContent key={tier.maxLevel} value={String(tier.maxLevel)}>
-                <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <ul className={ITEM_LIST_CLASS}>
                   {tierChests(tier).map((chest) => (
                     <li key={chest.id} className="flex">
                       <ChestCard chest={chest} />

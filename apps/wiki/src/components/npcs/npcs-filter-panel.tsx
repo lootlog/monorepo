@@ -1,6 +1,9 @@
 import { FilterSection } from "@/components/common/filter-section";
 import { LevelFilterSection } from "@/components/common/level-filter-section";
+import { evenLevelPresets } from "@/lib/level-brackets";
 import { FilterTile } from "@/components/filter-tile";
+import { TriStateFilter } from "@/components/common/tri-state-filter";
+import { useId } from "react";
 import { t } from "@/i18n/messages";
 import {
   Select,
@@ -10,7 +13,6 @@ import {
   SelectValue,
 } from "@lootlog/ui/components/select";
 import { formatCatalogMonth, latestCatalogMonths } from "@/lib/catalog-days";
-import { EVENT_OPTIONS } from "@/lib/items-search";
 import {
   hasEventMonsters,
   isNpcFilterType,
@@ -31,6 +33,7 @@ export function NpcsFilterPanel({ search, onChange }: NpcsFilterPanelProps) {
   const type = isNpcFilterType(search.types) ? search.types : undefined;
   const hasEvents = hasEventMonsters(type);
 
+  const firstSeenLabelId = useId();
   const months = latestCatalogMonths(FIRST_SEEN_MONTHS);
 
   const monthItems = [
@@ -51,7 +54,7 @@ export function NpcsFilterPanel({ search, onChange }: NpcsFilterPanelProps) {
         onClear={() => onChange({ types: "" })}
         defaultOpen
       >
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {NPC_TYPE_OPTIONS.map((option) => (
             <FilterTile
               key={option}
@@ -72,59 +75,63 @@ export function NpcsFilterPanel({ search, onChange }: NpcsFilterPanelProps) {
         </div>
       </FilterSection>
 
-      <FilterSection
-        title={t("npcs.events")}
-        count={hasEvents && search.events ? 1 : 0}
-        onClear={() => onChange({ events: "" })}
-        defaultOpen
-      >
-        <div className="grid grid-cols-2 gap-1.5">
-          {EVENT_OPTIONS.map((value) => (
-            <FilterTile
-              key={value}
-              label={t(`filters.eventOptions.${value}`)}
-              pressed={hasEvents && search.events === value}
-              onPressedChange={(pressed) =>
-                onChange({ events: pressed ? value : "" })
-              }
-              lockedLabel={hasEvents ? undefined : t("npcs.noEventMonsters")}
-              centered
-            />
-          ))}
-        </div>
-      </FilterSection>
-
       <LevelFilterSection
+        presets={evenLevelPresets(({ min, max }) =>
+          max === undefined
+            ? t("filters.levelFrom", { min })
+            : t("filters.levelBracket", { min, max }),
+        )}
         minLevel={search.minLevel}
         maxLevel={search.maxLevel}
         onChange={onChange}
       />
 
       <FilterSection
-        title={t("npcs.firstSeen")}
-        count={search.firstSeen ? 1 : 0}
-        onClear={() => onChange({ firstSeen: "" })}
+        title={t("filters.availability")}
+        count={
+          (hasEvents && search.events ? 1 : 0) + (search.firstSeen ? 1 : 0)
+        }
+        onClear={() => onChange({ events: "", firstSeen: "" })}
         defaultOpen
       >
-        <Select
-          value={search.firstSeen}
-          onValueChange={(value) => onChange({ firstSeen: value ?? "" })}
-          items={monthItems}
-        >
-          <SelectTrigger
-            className="w-full"
-            aria-label={t("npcs.firstSeenMonth")}
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {monthItems.map(({ value, label }) => (
-              <SelectItem key={value} value={value}>
-                {label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex flex-col gap-3">
+          <TriStateFilter
+            label={t("filters.eventsRow")}
+            value={hasEvents ? search.events : ""}
+            hidden="exclude"
+            only="only"
+            onChange={(events) => onChange({ events })}
+            note={hasEvents ? undefined : t("npcs.noEventMonsters")}
+          />
+          <div className="flex flex-col gap-1.5">
+            <span
+              id={firstSeenLabelId}
+              className="text-xs text-muted-foreground"
+            >
+              {t("npcs.firstSeen")}
+            </span>
+            <Select
+              value={search.firstSeen}
+              onValueChange={(value) => onChange({ firstSeen: value ?? "" })}
+              items={monthItems}
+            >
+              <SelectTrigger
+                size="sm"
+                className="w-full"
+                aria-labelledby={firstSeenLabelId}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {monthItems.map(({ value, label }) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
       </FilterSection>
     </div>
   );

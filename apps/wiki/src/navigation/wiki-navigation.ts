@@ -49,6 +49,7 @@ export const WIKI_NAVIGATION = [
   {
     link: linkOptions({ to: "/" }),
     labelKey: "navigation.home",
+    shortLabelKey: "navigation.short.home",
     icon: House,
   },
   {
@@ -57,6 +58,7 @@ export const WIKI_NAVIGATION = [
       search: EMPTY_ITEMS_SEARCH,
     }),
     labelKey: "navigation.items",
+    shortLabelKey: "navigation.short.items",
     group: "browse",
     descriptionKey: "home.itemsDescription",
     icon: Package,
@@ -64,6 +66,7 @@ export const WIKI_NAVIGATION = [
   {
     link: linkOptions({ to: "/npcs", search: EMPTY_NPCS_SEARCH }),
     labelKey: "navigation.npcs",
+    shortLabelKey: "navigation.short.npcs",
     group: "browse",
     descriptionKey: "home.npcsDescription",
     icon: Skull,
@@ -71,6 +74,7 @@ export const WIKI_NAVIGATION = [
   {
     link: linkOptions({ to: "/events" }),
     labelKey: "navigation.events",
+    shortLabelKey: "navigation.short.events",
     group: "browse",
     descriptionKey: "home.eventsDescription",
     icon: CalendarDays,
@@ -78,6 +82,7 @@ export const WIKI_NAVIGATION = [
   {
     link: linkOptions({ to: "/set" }),
     labelKey: "navigation.set",
+    shortLabelKey: "navigation.short.set",
     group: "tools",
     descriptionKey: "home.setDescription",
     icon: Backpack,
@@ -85,6 +90,7 @@ export const WIKI_NAVIGATION = [
   {
     link: linkOptions({ to: "/simulator" }),
     labelKey: "navigation.fight",
+    shortLabelKey: "navigation.short.fight",
     group: "tools",
     descriptionKey: "home.fightDescription",
     icon: Swords,
@@ -92,6 +98,7 @@ export const WIKI_NAVIGATION = [
   {
     link: linkOptions({ to: "/simulator/build-finder" }),
     labelKey: "navigation.buildFinder",
+    shortLabelKey: "navigation.short.buildFinder",
     group: "tools",
     descriptionKey: "home.buildFinderDescription",
     icon: Hammer,
@@ -99,6 +106,7 @@ export const WIKI_NAVIGATION = [
   {
     link: linkOptions({ to: "/compare" }),
     labelKey: "navigation.compare",
+    shortLabelKey: "navigation.short.compare",
     group: "tools",
     descriptionKey: "home.compareDescription",
     icon: Scale,
@@ -106,6 +114,7 @@ export const WIKI_NAVIGATION = [
   {
     link: linkOptions({ to: "/calculators" }),
     labelKey: "navigation.calculators",
+    shortLabelKey: "navigation.short.calculators",
     group: "tools",
     descriptionKey: "home.calculatorsDescription",
     icon: Calculator,
@@ -113,6 +122,7 @@ export const WIKI_NAVIGATION = [
   {
     link: linkOptions({ to: "/sockets" }),
     labelKey: "navigation.sockets",
+    shortLabelKey: "navigation.short.sockets",
     group: "tools",
     descriptionKey: "home.socketsDescription",
     icon: Gem,
@@ -120,6 +130,7 @@ export const WIKI_NAVIGATION = [
   {
     link: linkOptions({ to: "/item-creator" }),
     labelKey: "navigation.itemCreator",
+    shortLabelKey: "navigation.short.itemCreator",
     group: "tools",
     descriptionKey: "home.itemCreatorDescription",
     icon: WandSparkles,
@@ -136,3 +147,9 @@ export const findWikiSection = (pathname: string) =>
     WIKI_NAVIGATION.filter(({ link }) => isWithin(pathname, link.to)),
     ({ link }) => link.to.length,
   );
+
+export const WIKI_NAVIGATION_GROUPS = [
+  WIKI_NAVIGATION.filter(({ group }) => group === undefined),
+  WIKI_NAVIGATION.filter(({ group }) => group === "browse"),
+  WIKI_NAVIGATION.filter(({ group }) => group === "tools"),
+];

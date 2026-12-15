@@ -22,7 +22,7 @@ export function SetBattleMode() {
 
   return (
     <div className="flex flex-col gap-4">
-      <SectionCard aria-labelledby={titleId}>
+      <SectionCard variant="flat" aria-labelledby={titleId}>
         <SectionCardHeader
           id={titleId}
           title={t("battleModes.title")}

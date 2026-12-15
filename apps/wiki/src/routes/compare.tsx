@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { BROWSER_LAYOUT } from "@/components/layout/wiki-layout-options";
 import { Search, Trash2 } from "lucide-react";
 import { Button } from "@lootlog/ui/components/button";
 import {
@@ -26,6 +27,7 @@ import { Hint } from "@/components/common/hint";
 
 export const Route = createFileRoute("/compare")({
   component: CompareRoute,
+  staticData: { wikiLayout: BROWSER_LAYOUT },
   head: () =>
     wikiPageHead({
       path: "/compare",

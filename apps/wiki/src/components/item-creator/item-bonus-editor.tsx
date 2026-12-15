@@ -80,7 +80,7 @@ export function ItemBonusEditor({
   ];
 
   return (
-    <SectionCard aria-labelledby={`${id}-title`}>
+    <SectionCard variant="flat" aria-labelledby={`${id}-title`}>
       <SectionCardHeader
         id={`${id}-title`}
         title={t("itemCreator.bonuses")}

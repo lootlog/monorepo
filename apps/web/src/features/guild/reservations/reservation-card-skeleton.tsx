@@ -2,7 +2,7 @@ import type { FC } from "react";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { cn } from "cn";
 import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
-import type { ViewMode } from "@/hooks/use-view-mode";
+import type { ViewMode } from "@lootlog/ui/components/view-mode-toggle";
 import {
   getReservationCellClassName,
   RESERVATION_LIST_ROW_CLASS,

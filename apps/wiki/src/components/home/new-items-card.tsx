@@ -38,7 +38,7 @@ export function NewItemsCard({
   const shownCount = itemCount > slots ? slots - 1 : itemCount;
 
   return (
-    <Card className="h-full gap-0 py-0">
+    <Card variant="flat" className="h-full gap-0 py-0">
       <article className="flex h-full flex-col">
         <Link
           {...link}
@@ -66,7 +66,7 @@ export function NewItemsCard({
         <ul
           ref={gridRef}
           aria-label={t("home.itemsOf", { name: title })}
-          className="grid flex-1 grid-cols-[repeat(auto-fill,2.25rem)] content-start gap-2 border-t border-border bg-background/30 px-4 py-3"
+          className="grid flex-1 grid-cols-[repeat(auto-fill,2.25rem)] content-start gap-2 border-t border-border/60 px-3 py-3"
         >
           {sortBy(items, [({ rarity }) => itemRarityRank(rarity)])
             .slice(0, shownCount)

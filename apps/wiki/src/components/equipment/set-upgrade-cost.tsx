@@ -115,12 +115,12 @@ export function SetUpgradeCost() {
           </StatsTileGrid>
           <ul
             aria-label={t("setPage.upgradeCostItems")}
-            className="divide-y divide-border/60 overflow-hidden rounded-lg border border-border bg-card"
+            className="divide-y divide-border/60 border-y border-border/60"
           >
             {rows.map(({ slotId, item, upgrade, level, canUpgrade, cost }) => (
               <li
                 key={slotId}
-                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 text-sm"
+                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 text-sm"
               >
                 <div className="flex min-w-0 items-baseline gap-2">
                   <span className="w-6 shrink-0 font-semibold text-foreground tabular-nums">

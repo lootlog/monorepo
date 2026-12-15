@@ -59,7 +59,7 @@ export function ItemCreatorToolbar({
   const left = budget - spent;
 
   return (
-    <div className="sticky top-14 z-30 -mx-4 flex min-h-12 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-background px-4 py-1.5 md:-mx-6 md:px-6">
+    <div className="sticky top-(--page-sticky-top) z-30 -mx-4 flex min-h-12 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-background px-4 py-1.5 md:-mx-6 md:px-6">
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <span
           className={cn(

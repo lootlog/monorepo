@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import type {
   CatalogDropSourceDtoOutput,
   CatalogItemDtoOutput,
@@ -24,6 +25,7 @@ import { ItemProfessions } from "./item-professions";
 import { ItemRetired } from "./item-retired";
 import { ItemSource } from "./item-source";
 import { monsterIdentity } from "@/lib/group-items-by-monster";
+import { ITEM_ROW_CLASS, ITEM_ROW_HOVER_CLASS } from "@/lib/item-list-layout";
 
 type CatalogItemCardProps = {
   item: CatalogItemDtoOutput;
@@ -50,7 +52,7 @@ export function CatalogItemCard({
   const shown = { ...looted, stat: upgradeItemStat(looted, upgrade) };
 
   return (
-    <article className="flex h-full min-w-0 items-center gap-2.5 rounded-md border border-border/50 bg-card px-2.5 py-2 transition-colors duration-150 hover:border-border hover:bg-accent/30 motion-reduce:transition-none">
+    <article className={cn(ITEM_ROW_CLASS, ITEM_ROW_HOVER_CLASS)}>
       <CatalogItemTile item={looted} upgrade={upgrade} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <ItemNameLink item={item} upgrade={upgrade} highlight={highlight} />
@@ -67,19 +69,19 @@ export function CatalogItemCard({
           <ItemEvent stat={shown.stat} isEvent={item.event} />
           <ItemRetired isRetired={item.retired} />
           <ItemLegendaryBonus stat={shown.stat} />
+          {showSource ? <ItemSource item={item} /> : null}
+          {dropRateOf ? (
+            <ItemDropRate
+              npcType={dropRateOf.type}
+              rate={
+                item.droppedBy.find(
+                  (source) =>
+                    monsterIdentity(source) === monsterIdentity(dropRateOf),
+                )?.dropRate ?? null
+              }
+            />
+          ) : null}
         </div>
-        {showSource ? <ItemSource item={item} /> : null}
-        {dropRateOf ? (
-          <ItemDropRate
-            npcType={dropRateOf.type}
-            rate={
-              item.droppedBy.find(
-                (source) =>
-                  monsterIdentity(source) === monsterIdentity(dropRateOf),
-              )?.dropRate ?? null
-            }
-          />
-        ) : null}
       </div>
       <div className="flex shrink-0 gap-1">
         <EquipButton
