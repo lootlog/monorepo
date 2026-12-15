@@ -1,3 +1,4 @@
+import { HOLY_TOUCH_TURNS } from "@/lib/calculators";
 import {
   applyWeaponDamageOverTime,
   NO_WEAPON_WOUNDS,
@@ -134,8 +135,6 @@ export type Strike = {
 const BLOCK_REDUCTION = 0.3;
 
 const FROST_SLOW_TURNS = 3;
-
-const HOLY_TOUCH_TURNS = 3;
 
 const LOWERED_PIERCE_FLOOR = 1;
 

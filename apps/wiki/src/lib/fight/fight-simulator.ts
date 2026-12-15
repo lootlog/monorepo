@@ -1,3 +1,4 @@
+import { HOLY_TOUCH_HEAL_SHARE, LAST_HEAL_THRESHOLD } from "@/lib/calculators";
 import { applyCast } from "./fight-cast";
 import type {
   FightEvent,
@@ -63,10 +64,6 @@ const FAST_ARROW_TIME_FACTOR = 0.25;
 
 const HEAL_DECAY = 0.05;
 
-const LAST_HEAL_THRESHOLD = 0.18;
-
-const HOLY_TOUCH_HEAL = 0.06;
-
 const tryLastHeal = (state: FighterState, luck: FightLuck) => {
   const range = state.combatant.legendary.lastheal;
 
@@ -74,7 +71,7 @@ const tryLastHeal = (state: FighterState, luck: FightLuck) => {
     !range ||
     !state.alive ||
     state.lastHealUsed ||
-    state.hp >= LAST_HEAL_THRESHOLD * state.combatant.hp
+    state.hp >= (LAST_HEAL_THRESHOLD / 100) * state.combatant.hp
   ) {
     return 0;
   }
@@ -308,7 +305,7 @@ const startTurn = (turn: Turn) => {
   if (actor.holyTouchTurns > 0) {
     actor.holyTouchTurns -= 1;
 
-    const amount = healBy(actor, HOLY_TOUCH_HEAL * actor.combatant.hp);
+    const amount = healBy(actor, HOLY_TOUCH_HEAL_SHARE * actor.combatant.hp);
 
     record?.({
       kind: "holyTouchHeal",

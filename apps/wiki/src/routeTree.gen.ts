@@ -37,6 +37,7 @@ import { Route as ApiCatalogSplatRouteImport } from './routes/api.catalog.$'
 import { Route as ItemCreatorItemsIndexRouteImport } from './routes/item-creator/items/index'
 import { Route as ItemCreatorItemsItemIdRouteImport } from './routes/item-creator/items/$itemId'
 import { Route as SetEditorIndexRouteImport } from './routes/set/_editor/index'
+import { Route as SetEditorCombatRouteImport } from './routes/set/_editor/combat'
 import { Route as SetEditorSkillsRouteImport } from './routes/set/_editor/skills'
 import { Route as SetEditorSocketsRouteImport } from './routes/set/_editor/sockets'
 import { Route as SetEditorUpgradeCostRouteImport } from './routes/set/_editor/upgrade-cost'
@@ -190,6 +191,11 @@ const SetEditorIndexRoute = SetEditorIndexRouteImport.update({
   path: '/',
   getParentRoute: () => SetEditorRoute,
 } as any)
+const SetEditorCombatRoute = SetEditorCombatRouteImport.update({
+  id: '/combat',
+  path: '/combat',
+  getParentRoute: () => SetEditorRoute,
+} as any)
 const SetEditorSkillsRoute = SetEditorSkillsRouteImport.update({
   id: '/skills',
   path: '/skills',
@@ -284,6 +290,7 @@ export interface FileRoutesByFullPath {
   '/simulator/build-finder/results': typeof SimulatorBuildFinderResultsRouteRouteWithChildren
   '/api/catalog/$': typeof ApiCatalogSplatRoute
   '/item-creator/items/$itemId': typeof ItemCreatorItemsItemIdRoute
+  '/set/combat': typeof SetEditorCombatRoute
   '/set/skills': typeof SetEditorSkillsRoute
   '/set/sockets': typeof SetEditorSocketsRoute
   '/set/upgrade-cost': typeof SetEditorUpgradeCostRoute
@@ -319,6 +326,7 @@ export interface FileRoutesByTo {
   '/npcs': typeof NpcsIndexRoute
   '/api/catalog/$': typeof ApiCatalogSplatRoute
   '/item-creator/items/$itemId': typeof ItemCreatorItemsItemIdRoute
+  '/set/combat': typeof SetEditorCombatRoute
   '/set/skills': typeof SetEditorSkillsRoute
   '/set/sockets': typeof SetEditorSocketsRoute
   '/set/upgrade-cost': typeof SetEditorUpgradeCostRoute
@@ -361,6 +369,7 @@ export interface FileRoutesById {
   '/simulator/build-finder/results': typeof SimulatorBuildFinderResultsRouteRouteWithChildren
   '/api/catalog/$': typeof ApiCatalogSplatRoute
   '/item-creator/items/$itemId': typeof ItemCreatorItemsItemIdRoute
+  '/set/_editor/combat': typeof SetEditorCombatRoute
   '/set/_editor/skills': typeof SetEditorSkillsRoute
   '/set/_editor/sockets': typeof SetEditorSocketsRoute
   '/set/_editor/upgrade-cost': typeof SetEditorUpgradeCostRoute
@@ -404,6 +413,7 @@ export interface FileRouteTypes {
     | '/simulator/build-finder/results'
     | '/api/catalog/$'
     | '/item-creator/items/$itemId'
+    | '/set/combat'
     | '/set/skills'
     | '/set/sockets'
     | '/set/upgrade-cost'
@@ -439,6 +449,7 @@ export interface FileRouteTypes {
     | '/npcs'
     | '/api/catalog/$'
     | '/item-creator/items/$itemId'
+    | '/set/combat'
     | '/set/skills'
     | '/set/sockets'
     | '/set/upgrade-cost'
@@ -480,6 +491,7 @@ export interface FileRouteTypes {
     | '/simulator/build-finder/results'
     | '/api/catalog/$'
     | '/item-creator/items/$itemId'
+    | '/set/_editor/combat'
     | '/set/_editor/skills'
     | '/set/_editor/sockets'
     | '/set/_editor/upgrade-cost'
@@ -716,6 +728,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SetEditorIndexRouteImport
       parentRoute: typeof SetEditorRoute
     }
+    '/set/_editor/combat': {
+      id: '/set/_editor/combat'
+      path: '/combat'
+      fullPath: '/set/combat'
+      preLoaderRoute: typeof SetEditorCombatRouteImport
+      parentRoute: typeof SetEditorRoute
+    }
     '/set/_editor/skills': {
       id: '/set/_editor/skills'
       path: '/skills'
@@ -912,6 +931,7 @@ const SimulatorRouteRouteWithChildren = SimulatorRouteRoute._addFileChildren(
 )
 
 interface SetEditorRouteChildren {
+  SetEditorCombatRoute: typeof SetEditorCombatRoute
   SetEditorSkillsRoute: typeof SetEditorSkillsRoute
   SetEditorSocketsRoute: typeof SetEditorSocketsRoute
   SetEditorUpgradeCostRoute: typeof SetEditorUpgradeCostRoute
@@ -919,6 +939,7 @@ interface SetEditorRouteChildren {
 }
 
 const SetEditorRouteChildren: SetEditorRouteChildren = {
+  SetEditorCombatRoute: SetEditorCombatRoute,
   SetEditorSkillsRoute: SetEditorSkillsRoute,
   SetEditorSocketsRoute: SetEditorSocketsRoute,
   SetEditorUpgradeCostRoute: SetEditorUpgradeCostRoute,

@@ -1,10 +1,12 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { ChartNoAxesColumn, Coins, Gem, Sparkles } from "lucide-react";
+import { ChartNoAxesColumn, Coins, Gem, Sparkles, Swords } from "lucide-react";
 import { EquipmentSetActions } from "@/components/equipment/equipment-set-actions";
 import { EquipmentSetLayout } from "@/components/equipment/equipment-set-layout";
 import { SetSectionLabel } from "@/components/equipment/set-section-label";
 import { SetSectionLink } from "@/components/equipment/set-section-link";
 import { SetSidebar } from "@/components/equipment/set-sidebar";
+import { battleModeText } from "@/components/tactics/battle-mode-text";
+import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { FIGHT_SET_ACTION_CLASS } from "@/components/fight/fight-set-action";
 import { FightSetActions } from "@/components/fight/fight-set-actions";
 import { t } from "@/i18n/messages";
@@ -45,6 +47,8 @@ const PREVIEW_SECTIONS = [
 ] as const;
 
 function SetEditorRoute() {
+  const { set } = useEquipmentSet();
+
   return (
     <div className="-mx-4 flex min-w-0 flex-col [--page-column-top:var(--page-sticky-top)] md:-mx-6">
       <h1 className="sr-only">{t("equipment.title")}</h1>
@@ -56,19 +60,34 @@ function SetEditorRoute() {
               {
                 title: t("setPage.sectionsTitle"),
                 links: (
-                  <li>
-                    <SetSectionLink
-                      to="/set/skills"
-                      activeOptions={{ exact: true }}
-                      resetScroll={false}
-                    >
-                      <SetSectionLabel
-                        icon={Sparkles}
-                        title={t("setPage.skillsTab")}
-                        description={t("setPage.skillsHint")}
-                      />
-                    </SetSectionLink>
-                  </li>
+                  <>
+                    <li>
+                      <SetSectionLink
+                        to="/set/skills"
+                        activeOptions={{ exact: true }}
+                        resetScroll={false}
+                      >
+                        <SetSectionLabel
+                          icon={Sparkles}
+                          title={t("setPage.skillsTab")}
+                          description={t("setPage.skillsHint")}
+                        />
+                      </SetSectionLink>
+                    </li>
+                    <li>
+                      <SetSectionLink
+                        to="/set/combat"
+                        activeOptions={{ exact: true }}
+                        resetScroll={false}
+                      >
+                        <SetSectionLabel
+                          icon={Swords}
+                          title={t("fightPage.combatTab")}
+                          description={battleModeText(set.tactics)}
+                        />
+                      </SetSectionLink>
+                    </li>
+                  </>
                 ),
               },
               {

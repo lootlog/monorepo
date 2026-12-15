@@ -13,7 +13,6 @@ import {
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardContent } from "@lootlog/ui/components/section-card-content";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
-import { ItemNameLink } from "@/components/catalog/item-name-link";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import { useWornItems } from "@/hooks/use-worn-items";
@@ -25,6 +24,7 @@ import {
 } from "@/lib/upgrade-cost-format";
 import { formatNumber } from "@lootlog/domain/locale";
 import { EmptyNotice } from "@/components/common/empty-notice";
+import { SetItemRow } from "./set-item-row";
 
 const TARGETS = ["set", "max"] as const;
 
@@ -118,48 +118,54 @@ export function SetUpgradeCost() {
                 />
               ))}
             </StatsTileGrid>
-            <ul
-              aria-label={t("setPage.upgradeCostItems")}
-              className="divide-y divide-border/60 border-y border-border/60"
+            <section
+              aria-labelledby="set-upgrade-cost-items"
+              className="flex flex-col gap-1"
             >
-              {rows.map(
-                ({ slotId, item, upgrade, level, canUpgrade, cost }) => (
-                  <li
-                    key={slotId}
-                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 text-sm"
-                  >
-                    <div className="flex min-w-0 items-baseline gap-2">
-                      <span className="w-6 shrink-0 font-semibold text-foreground tabular-nums">
-                        {t("upgrade.level", { level })}
-                      </span>
-                      <ItemNameLink
-                        item={item}
-                        upgrade={upgrade}
-                        highlight=""
-                      />
-                    </div>
-                    {canUpgrade ? (
-                      <span className="text-muted-foreground tabular-nums">
-                        <span className="font-medium text-foreground">
-                          {formatUpgradePoints(cost.points)}
+              <h3
+                id="set-upgrade-cost-items"
+                className="text-base font-semibold text-foreground"
+              >
+                {t("setPage.upgradeCostItems")}
+              </h3>
+              <ul className="divide-y divide-border/60">
+                {rows.map(
+                  ({ slotId, item, upgrade, level, canUpgrade, cost }) => (
+                    <SetItemRow
+                      key={slotId}
+                      item={item}
+                      upgrade={upgrade}
+                      detail={
+                        canUpgrade && level > 0
+                          ? `${t(`slots.${slotId}`)} · ${t("setPage.upgradeCostTo", { level })}`
+                          : t(`slots.${slotId}`)
+                      }
+                    >
+                      {canUpgrade ? (
+                        <div className="flex flex-col items-end gap-0.5 tabular-nums">
+                          <span className="font-semibold text-foreground">
+                            {formatUpgradePoints(cost.points)}
+                          </span>
+                          {level === MAX_LEVEL ? (
+                            <span className="text-xs text-muted-foreground">
+                              {t("setPage.upgradeCostExtras", {
+                                essence: formatNumber(cost.essence),
+                                currency: upgradeCurrencyName(item.rarity),
+                                gold: formatGold(cost.gold),
+                              })}
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : (
+                        <span className="text-muted-foreground">
+                          {t("setPage.upgradeCostNotUpgradable")}
                         </span>
-                        {level === MAX_LEVEL
-                          ? ` ${t("upgrade.cost.maxStepExtras", {
-                              essence: formatNumber(cost.essence),
-                              currency: upgradeCurrencyName(item.rarity),
-                              gold: formatGold(cost.gold),
-                            })}`
-                          : null}
-                      </span>
-                    ) : (
-                      <span className="text-muted-foreground">
-                        {t("setPage.upgradeCostNotUpgradable")}
-                      </span>
-                    )}
-                  </li>
-                ),
-              )}
-            </ul>
+                      )}
+                    </SetItemRow>
+                  ),
+                )}
+              </ul>
+            </section>
           </>
         )}
       </SectionCardContent>

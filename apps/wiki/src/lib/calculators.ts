@@ -195,8 +195,14 @@ export const anguishDamage = ({
 
 export const HOLY_TOUCH_TURNS = 3;
 
+export const HOLY_TOUCH_HEAL_SHARE = 0.06;
+
 export const holyTouchHeal = (maxHealth: number) =>
-  Math.round(0.06 * maxHealth);
+  Math.round(HOLY_TOUCH_HEAL_SHARE * maxHealth);
+
+export const LAST_HEAL_THRESHOLD = 18;
+
+export const LAST_HEAL_RANGE = { min: 36, max: 44 };
 
 export type TransferRoute = "standard" | "uniaToPrivate";
 

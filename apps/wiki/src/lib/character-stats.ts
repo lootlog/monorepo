@@ -112,9 +112,11 @@ export type CharacterStats = {
   evadePoints: number;
   evadeItemPoints: number;
   evadeChance: number;
+  evadeChanceBeforeCap: number;
   blockPoints: number;
   blockItemPoints: number;
   blockChance: number;
+  blockChanceBeforeCap: number;
   absorb: number;
   absorbMagic: number;
   absorbLimit: number;
@@ -333,7 +335,7 @@ const sumItems = (wornItems: readonly WornItem[]): ItemSums => {
 
 export const MAX_RESISTANCE = 90;
 
-const MAX_EVADE_OR_BLOCK_CHANCE = 50;
+export const MAX_EVADE_OR_BLOCK_CHANCE = 50;
 
 const BASE_CRIT_MULTIPLIER = 1.2;
 
@@ -459,7 +461,11 @@ export const characterStats = (
   const evadePoints =
     evadeItemPoints + Math.round((skill("evade_per") * lvl) / 20);
 
+  const evadeChanceBeforeCap = (evadePoints * 20) / lvl;
+
   const blockItems = Math.floor(item("blok"));
+
+  const blockChanceBeforeCap = (blockItems * 20) / lvl + skill("blok_per");
 
   const resistance = (key: string) => Math.max(0, item(key) + skill(key));
 
@@ -531,13 +537,12 @@ export const characterStats = (
     ),
     evadePoints,
     evadeItemPoints,
-    evadeChance: Math.min(MAX_EVADE_OR_BLOCK_CHANCE, (evadePoints * 20) / lvl),
+    evadeChance: Math.min(MAX_EVADE_OR_BLOCK_CHANCE, evadeChanceBeforeCap),
+    evadeChanceBeforeCap,
     blockPoints: blockItems + Math.round((skill("blok_per") * lvl) / 20),
     blockItemPoints: blockItems,
-    blockChance: Math.min(
-      MAX_EVADE_OR_BLOCK_CHANCE,
-      (blockItems * 20) / lvl + skill("blok_per"),
-    ),
+    blockChance: Math.min(MAX_EVADE_OR_BLOCK_CHANCE, blockChanceBeforeCap),
+    blockChanceBeforeCap,
     absorb: Math.min(
       absorbLimit,
       Math.floor(item("absorb") * (1 + skill("absorb_per") / 100)),

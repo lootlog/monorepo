@@ -1,12 +1,6 @@
-import {
-  type SetStatDefinition,
-  setStatValue,
-  type StatTotals,
-} from "@/lib/item-stat-totals";
 import type { SkillRanks } from "@lootlog/domain/equipment-set";
 import {
   type SkillDefinition,
-  skillPlanLevel,
   skillRankStats,
   skillState,
   skillValueAt,
@@ -150,102 +144,19 @@ export const sumSkillBonuses = (
   return bonuses;
 };
 
-type Combine = (
-  item: number | undefined,
-  bonus: (key: string) => number | undefined,
-  level: number,
-) => number | undefined;
-
-const add = (...parts: Array<number | undefined>) =>
-  parts.some((part) => part !== undefined)
-    ? parts.reduce<number>((sum, part) => sum + (part ?? 0), 0)
-    : undefined;
-
-const scaled = (
-  item: number | undefined,
-  percent: number | undefined,
-  round: (value: number) => number,
-) =>
-  item === undefined ? undefined : round(item * (1 + (percent ?? 0) / 100));
-
-const levelPoints = (percent: number | undefined, level: number) =>
-  percent === undefined ? undefined : Math.round((percent * level) / 20);
-
-const COMBINED_STATS = new Map<string, Combine>(
-  Object.entries({
-    sa: (item, bonus) => {
-      const fromItems = scaled(item, bonus("sa-clothes"), (value) => value);
-      const total = add(fromItems, bonus("sa1"));
-
-      return total === undefined ? undefined : total / 100;
-    },
-    crit: (item, bonus) => add(item, bonus("crit")),
-    critval: (item, bonus) => add(item, bonus("critval")),
-    pierce: (item, bonus) => add(item, bonus("pierce")),
-    dmgmulabsolute: (item, bonus) => add(item, bonus("dmgmulabsolute")),
-    lowevade: (item, bonus, level) =>
-      add(item, levelPoints(bonus("decevade_per"), level)),
-    ac: (item, bonus) =>
-      scaled(add(item, bonus("ac")), bonus("ac2_per"), Math.round),
-    evade: (item, bonus, level) =>
-      add(item, levelPoints(bonus("evade_per"), level)),
-    blok: (item, bonus, level) =>
-      add(item, levelPoints(bonus("blok_per"), level)),
-    heal: (item, bonus) => scaled(item, bonus("heal1_per"), Math.round),
-    absorb: (item, bonus) => scaled(item, bonus("absorb_per"), Math.floor),
-    absorbm: (item, bonus) => scaled(item, bonus("absorbm_per"), Math.floor),
-    resfire: (item, bonus) => add(item, bonus("resfire")),
-    reslight: (item, bonus) => add(item, bonus("reslight")),
-    resfrost: (item, bonus) => add(item, bonus("resfrost")),
-    act: (item, bonus) => add(item, bonus("act")),
-    manabon: (item, bonus) => add(item, bonus("manabon")),
-    energybon: (item, bonus) => add(item, bonus("energybon")),
-    hp: (item, bonus) => add(item, bonus("hp")),
-  } satisfies Record<string, Combine>),
-);
-
-export const setStatValueWithSkills = (
-  totals: StatTotals,
-  stat: SetStatDefinition,
-  bonuses: SkillBonuses,
-  level: number | null,
-) => {
-  const item = setStatValue(totals, stat);
-  const combine = COMBINED_STATS.get(stat.id);
-
-  return combine
-    ? combine(item, (key) => bonuses.get(key), skillPlanLevel(level))
-    : item;
-};
-
 type SkillStat = {
   id: string;
   key: string;
   unit?: "%";
-  percent?: true;
 };
 
 export const SKILL_STATS: readonly SkillStat[] = [
-  { id: "str1h", key: "str1h", unit: "%", percent: true },
-  { id: "str2h", key: "str2h", unit: "%", percent: true },
-  { id: "ofStr", key: "of-str", unit: "%", percent: true },
-  { id: "agi", key: "agi", unit: "%", percent: true },
-  { id: "firebon", key: "firebon", unit: "%", percent: true },
-  { id: "frostbon", key: "frostbon", unit: "%", percent: true },
-  { id: "lightbon", key: "lightbon", unit: "%", percent: true },
-  { id: "hpbon", key: "hpbon" },
-  { id: "manastr", key: "manastr" },
   { id: "critmvalFire", key: "critmval_f", unit: "%" },
   { id: "critmvalFrost", key: "critmval_c", unit: "%" },
   { id: "critmvalLight", key: "critmval_l", unit: "%" },
-  { id: "ofCrit", key: "of-crit", unit: "%" },
-  { id: "ofCritval", key: "of-critval", unit: "%" },
   { id: "ofThirdAttack", key: "of-thirdatt", unit: "%" },
-  { id: "parry", key: "parry", unit: "%" },
-  { id: "contra", key: "contra", unit: "%" },
   { id: "pcontra", key: "pcontra", unit: "%" },
   { id: "arrowblock", key: "arrowblock", unit: "%" },
-  { id: "pierceb", key: "pierceb", unit: "%" },
   { id: "decblock", key: "decblock_per", unit: "%" },
   { id: "fastarrow", key: "fastarrow", unit: "%" },
   { id: "engback", key: "engback", unit: "%" },
@@ -253,7 +164,6 @@ export const SKILL_STATS: readonly SkillStat[] = [
   { id: "critslow", key: "critslow_per", unit: "%" },
   { id: "comboCrit", key: "combo-crit" },
   { id: "comboBlock", key: "combo-block" },
-  { id: "woundchance", key: "woundchance", unit: "%" },
   { id: "wounddmg", key: "wounddmgbon_perw", unit: "%" },
   { id: "ofWounddmg", key: "of-wounddmgbon_perw", unit: "%" },
   { id: "healpower", key: "healpower", unit: "%" },
@@ -267,16 +177,9 @@ export const SKILL_STATS: readonly SkillStat[] = [
   { id: "reddest", key: "reddest_per", unit: "%" },
   { id: "lowheal", key: "heal_per-enemies", unit: "%" },
   { id: "redstun", key: "redstun", unit: "%" },
-  { id: "redslow", key: "redslow", unit: "%" },
-  { id: "woundred", key: "woundred", unit: "%" },
   { id: "managain", key: "managain" },
   { id: "energygain", key: "energygain" },
 ];
 
-export const skillStatValue = (bonuses: SkillBonuses, stat: SkillStat) => {
-  const value = bonuses.get(stat.key);
-
-  if (value === undefined) return undefined;
-
-  return stat.percent ? Math.round(value * 10_000) / 100 : value;
-};
+export const skillStatValue = (bonuses: SkillBonuses, stat: SkillStat) =>
+  bonuses.get(stat.key);

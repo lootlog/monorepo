@@ -9,7 +9,6 @@ import { formatNumber } from "@lootlog/domain/locale";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardContent } from "@lootlog/ui/components/section-card-content";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
-import { ItemNameLink } from "@/components/catalog/item-name-link";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import { SocketItem } from "@/components/sockets/socket-item";
@@ -18,6 +17,7 @@ import { useWornItems } from "@/hooks/use-worn-items";
 import { t } from "@/i18n/messages";
 import { formatGold } from "@/lib/upgrade-cost-format";
 import { EmptyNotice } from "@/components/common/empty-notice";
+import { SetItemRow } from "./set-item-row";
 
 const findChosenSymbol = (
   options: ReadonlyArray<{ bonus: string; symbolId: number }>,
@@ -126,28 +126,37 @@ export function SetSocketComponents() {
                 </section>
               </>
             )}
-            <ul
-              aria-label={t("socket.set.items")}
-              className="divide-y divide-border/60 border-y border-border/60"
+            <section
+              aria-labelledby="set-socket-items-list"
+              className="flex flex-col gap-1"
             >
-              {rows.map(({ slotId, item, upgrade, symbol }) => (
-                <li
-                  key={slotId}
-                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5 text-sm"
-                >
-                  <ItemNameLink item={item} upgrade={upgrade} highlight="" />
-                  {symbol ? (
-                    <SocketItem
-                      item={itemsById.get(symbol.tier.symbols[symbol.bonus])}
-                    />
-                  ) : (
-                    <span className="text-muted-foreground">
-                      {t("socket.set.emptySocket")}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
+              <h3
+                id="set-socket-items-list"
+                className="text-base font-semibold text-foreground"
+              >
+                {t("socket.set.items")}
+              </h3>
+              <ul className="divide-y divide-border/60">
+                {rows.map(({ slotId, item, upgrade, symbol }) => (
+                  <SetItemRow
+                    key={slotId}
+                    item={item}
+                    upgrade={upgrade}
+                    detail={t(`slots.${slotId}`)}
+                  >
+                    {symbol ? (
+                      <SocketItem
+                        item={itemsById.get(symbol.tier.symbols[symbol.bonus])}
+                      />
+                    ) : (
+                      <span className="rounded-md border border-dashed border-border px-2.5 py-1 text-xs text-muted-foreground">
+                        {t("socket.set.emptySocket")}
+                      </span>
+                    )}
+                  </SetItemRow>
+                ))}
+              </ul>
+            </section>
           </>
         )}
       </SectionCardContent>
