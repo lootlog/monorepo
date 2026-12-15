@@ -22,6 +22,7 @@ import type { Rolls } from "./fight-random";
 import { takenDamageBonus, unavoidableDamage } from "./fight-unavoidable";
 import {
   critValueBonus,
+  countLightAttack,
   magicDamage,
   magicStrength,
   MIN_CRIT_VALUE,
@@ -644,6 +645,8 @@ export const strike = (
   };
 
   const main = missed ? missedHit(hit) : mainWeaponHit(hit);
+
+  countLightAttack(hit);
   const offhand = offhandHit(hit, missed);
 
   const third = arrowBlocked

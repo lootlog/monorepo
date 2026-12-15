@@ -99,7 +99,7 @@ const damageModifiers = (
     addedPhysical: plan.effect("adddmg_physical-perw"),
     addedFire: plan.effect("adddmg_fire-perw"),
     auraPhysical: physicalAuraBonus(attacker),
-    lightRamp: a.light.max > 0 ? percent(lightRamp(attacker, defender)) : 0,
+    lightRamp: percent(lightRamp({ attacker, defender, plan })),
     armor,
     magicArmor: MAGIC_ARMOR_FACTOR * armor,
     puncture: percent(pierced),
