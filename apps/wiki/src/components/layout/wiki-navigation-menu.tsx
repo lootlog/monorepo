@@ -16,6 +16,7 @@ import { EQUIPMENT_SLOTS } from "@lootlog/domain/equipment-slots";
 import {
   EMPTY_ITEMS_SEARCH,
   WIKI_NAVIGATION,
+  WIKI_TOOL_SECTIONS,
   type WikiSection,
 } from "@/navigation/wiki-navigation";
 import { WikiToolsRunningDot } from "./wiki-tools-running-dot";
@@ -25,8 +26,6 @@ import { WikiSectionBadge } from "./wiki-section-badge";
 const browseSections = WIKI_NAVIGATION.filter(
   ({ group }) => group === "browse",
 );
-
-const toolSections = WIKI_NAVIGATION.filter(({ group }) => group === "tools");
 
 const INLINE_MIN_WIDTH = 1024;
 
@@ -109,13 +108,15 @@ export function WikiNavigationMenu({ activeSection }: WikiNavigationMenuProps) {
           </NavigationMenuContent>
         </NavigationMenuItem>
         <NavigationMenuItem value="tools">
-          <NavigationMenuTrigger className={triggerClassName(toolSections)}>
+          <NavigationMenuTrigger
+            className={triggerClassName(WIKI_TOOL_SECTIONS)}
+          >
             {t("navigation.tools")}
             <WikiToolsRunningDot className="ml-1" />
           </NavigationMenuTrigger>
           <NavigationMenuContent className="p-1.5">
             <ul className="grid w-[42rem] grid-cols-2 gap-0.5">
-              {toolSections.map(renderSection)}
+              {WIKI_TOOL_SECTIONS.map(renderSection)}
             </ul>
           </NavigationMenuContent>
         </NavigationMenuItem>

@@ -4,6 +4,7 @@ import { AboutWiki } from "@/components/home/about-wiki";
 import { EventBento } from "@/components/home/event-bento";
 import { HomeHero } from "@/components/home/home-hero";
 import { HomeSection } from "@/components/home/home-section";
+import { HomeTools } from "@/components/home/home-tools";
 import { NewMonsters } from "@/components/home/new-monsters";
 import { RecentItemChanges } from "@/components/home/recent-item-changes";
 import { prefetchCatalogSize } from "@/hooks/use-catalog-size";
@@ -59,6 +60,13 @@ function HomeRoute() {
         description={t("revisions.recentDescription")}
       >
         <RecentItemChanges />
+      </HomeSection>
+
+      <HomeSection
+        title={t("home.toolsTitle")}
+        description={t("home.toolsDescription")}
+      >
+        <HomeTools />
       </HomeSection>
 
       <HomeSection title={t("home.about.title")}>

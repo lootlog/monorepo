@@ -33,6 +33,8 @@ export type BuildRival = (typeof BUILD_RIVALS)[number];
 
 export type BuildRunPhase = "pool" | BuildSearchPhase | "substitutes";
 
+export type BuildSearchFailure = "aborted" | "failed" | "noItems";
+
 export type BuildRunProgress = {
   readonly phase: BuildRunPhase;
   readonly stages: readonly BuildRunPhase[];
@@ -68,7 +70,7 @@ export const runBuildSearch = async (
     readonly seed: number;
     readonly onProgress: (progress: BuildRunProgress) => void;
   },
-): Promise<BuildRun | "aborted" | "failed"> => {
+): Promise<BuildRun | BuildSearchFailure> => {
   const searchStages = buildSearchStages(settings, BUILD_SEARCH_STARTS);
 
   const stages: readonly BuildRunPhase[] = [
@@ -120,6 +122,9 @@ export const runBuildSearch = async (
   if (context.signal.aborted) return "aborted";
 
   if (!pool || !symbols) return "failed";
+
+  if (pool.size > 0 && [...pool.values()].every((items) => items.length === 0))
+    return "noItems";
 
   const scorer = startFightScorer(context.signal, (isLearning) =>
     show({ ...shown, isLearning }),

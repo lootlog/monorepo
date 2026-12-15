@@ -110,8 +110,16 @@ function BuildResultRoute() {
       <SectionCard variant="band" key={selected.id}>
         <EmptyState
           icon={TriangleAlert}
-          title={t("buildFinder.results.failed")}
-          description={t("buildFinder.history.failed")}
+          title={
+            selected.reason === "noItems"
+              ? t("buildFinder.results.noItems")
+              : t("buildFinder.results.failed")
+          }
+          description={
+            selected.reason === "noItems"
+              ? t("buildFinder.history.noItems")
+              : t("buildFinder.history.failed")
+          }
           action={
             <Button
               size="sm"

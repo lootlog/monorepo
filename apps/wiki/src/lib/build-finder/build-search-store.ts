@@ -6,6 +6,7 @@ import type {
   BuildRival,
   BuildRun,
   BuildRunProgress,
+  BuildSearchFailure,
 } from "@/lib/build-finder/build-run";
 import {
   type BuildSettings,
@@ -36,7 +37,7 @@ export type BuildSearchEntry = BuildSearchJob & {
         readonly run: BuildRun;
         readonly isApplied: boolean;
       }
-    | { readonly status: "failed" }
+    | { readonly status: "failed"; readonly reason?: "noItems" }
   );
 
 type FinishedBuildSearch = Exclude<BuildSearchEntry, { status: "running" }>;
@@ -44,7 +45,7 @@ type FinishedBuildSearch = Exclude<BuildSearchEntry, { status: "running" }>;
 type BuildSearchTask = (context: {
   readonly signal: AbortSignal;
   readonly onProgress: (progress: BuildRunProgress) => void;
-}) => Promise<BuildRun | "aborted" | "failed">;
+}) => Promise<BuildRun | BuildSearchFailure>;
 
 type BuildSearchState = {
   readonly entries: readonly BuildSearchEntry[];
@@ -256,7 +257,10 @@ export const useBuildSearchStore = create<BuildSearchState>()(
                 notifyTool(
                   {
                     kind: "buildFinder",
-                    status: found === "failed" ? "failed" : "done",
+                    status:
+                      found === "failed" || found === "noItems"
+                        ? "failed"
+                        : "done",
                     runId: id,
                   },
                   {
@@ -270,12 +274,14 @@ export const useBuildSearchStore = create<BuildSearchState>()(
                   ? null
                   : found === "failed"
                     ? { ...entry, status: "failed" }
-                    : {
-                        ...entry,
-                        status: "done",
-                        run: found,
-                        isApplied: false,
-                      },
+                    : found === "noItems"
+                      ? { ...entry, status: "failed", reason: "noItems" }
+                      : {
+                          ...entry,
+                          status: "done",
+                          run: found,
+                          isApplied: false,
+                        },
               );
             });
 

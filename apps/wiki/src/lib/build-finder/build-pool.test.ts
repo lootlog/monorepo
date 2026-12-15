@@ -52,7 +52,23 @@ const OLD_LEGENDARY = item(200, "HELMET", "LEGENDARY", 240, "ac=400;evade=30");
 
 const COMMON = item(201, "HELMET", null, 300, "ac=300;crit=1");
 
-const CATALOG = [...HEROIC_HELMETS, COMMON, OLD_LEGENDARY];
+const EVENT_HELMET = {
+  ...item(202, "HELMET", "HEROIC", 300, "ac=900;hp=2000"),
+  event: true,
+};
+
+const RETIRED_HELMET = {
+  ...item(203, "HELMET", "HEROIC", 300, "ac=950;hp=2100"),
+  retired: true,
+};
+
+const CATALOG = [
+  ...HEROIC_HELMETS,
+  COMMON,
+  OLD_LEGENDARY,
+  EVENT_HELMET,
+  RETIRED_HELMET,
+];
 
 const catalogAnswer = (url: URL) => {
   const rarities = url.searchParams.getAll("rarities");
@@ -141,5 +157,26 @@ describe("build pool", () => {
     expect((pool.get("helmet") ?? []).map(({ id }) => id)).toEqual([
       OLD_LEGENDARY.id,
     ]);
+  });
+
+  it("leaves out event and retired items the catalog returns", async () => {
+    restore = configureApiClients({
+      catalog: { baseUrl: "https://catalog.test" },
+    });
+
+    answerFromCatalog();
+
+    const pool = await loadBuildPool(
+      new QueryClient(),
+      { profession: "h", level: 300 },
+      ["helmet"],
+      () => ({ ...NO_FILTERS, withoutEvents: true, withoutRetired: true }),
+    );
+
+    const helmets = (pool.get("helmet") ?? []).map(({ id }) => id);
+
+    expect(helmets).not.toContain(EVENT_HELMET.id);
+    expect(helmets).not.toContain(RETIRED_HELMET.id);
+    expect(helmets.length).toBeGreaterThan(0);
   });
 });

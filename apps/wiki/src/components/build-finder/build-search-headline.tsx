@@ -25,7 +25,11 @@ export function BuildSearchHeadline({ entry }: { entry: BuildSearchEntry }) {
           aria-hidden="true"
           className="size-4 text-signal-alert"
         />
-        <span>{t("buildFinder.results.failed")}</span>
+        <span>
+          {entry.reason === "noItems"
+            ? t("buildFinder.results.noItems")
+            : t("buildFinder.results.failed")}
+        </span>
       </>
     );
 
