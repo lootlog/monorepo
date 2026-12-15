@@ -179,8 +179,6 @@ const buildPoolParams = (
       ? undefined
       : (filters.maxLevel ?? character.level ?? undefined),
     rarities: tier.rarities.join(","),
-    events: filters.withoutEvents ? "exclude" : "",
-    retired: filters.withoutRetired ? "exclude" : "",
     sort: "lvl:desc",
   }),
   limit: CATALOG_PAGE,

@@ -6,6 +6,7 @@ import {
   type BuildRival,
   type BuildRun,
   type BuildRunProgress,
+  type BuildSearchFailure,
   type BuildSettings,
   completeBuildSettings,
 } from "@/lib/build-finder/build-run";
@@ -33,7 +34,7 @@ export type BuildSearchEntry = BuildSearchJob & {
         readonly run: BuildRun;
         readonly isApplied: boolean;
       }
-    | { readonly status: "failed" }
+    | { readonly status: "failed"; readonly reason?: "noItems" }
   );
 
 type FinishedBuildSearch = Exclude<BuildSearchEntry, { status: "running" }>;
@@ -41,7 +42,7 @@ type FinishedBuildSearch = Exclude<BuildSearchEntry, { status: "running" }>;
 type BuildSearchTask = (context: {
   readonly signal: AbortSignal;
   readonly onProgress: (progress: BuildRunProgress) => void;
-}) => Promise<BuildRun | "aborted" | "failed">;
+}) => Promise<BuildRun | BuildSearchFailure>;
 
 type BuildSearchState = {
   readonly entries: readonly BuildSearchEntry[];
@@ -254,12 +255,14 @@ export const useBuildSearchStore = create<BuildSearchState>()(
                   ? null
                   : found === "failed"
                     ? { ...entry, status: "failed" }
-                    : {
-                        ...entry,
-                        status: "done",
-                        run: found,
-                        isApplied: false,
-                      },
+                    : found === "noItems"
+                      ? { ...entry, status: "failed", reason: "noItems" }
+                      : {
+                          ...entry,
+                          status: "done",
+                          run: found,
+                          isApplied: false,
+                        },
               );
             });
 

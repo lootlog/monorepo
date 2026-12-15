@@ -378,6 +378,8 @@ const messages = {
       startedAt: "Start {{time}}",
       running: "Trwa",
       failed: "Szukanie się nie udało. Spróbuj jeszcze raz.",
+      noItems:
+        "Katalog nie zwrócił żadnego przedmiotu dla tych ustawień, więc nie mam czym wymienić ekwipunku. Poluzuj filtry przedmiotów albo spróbuj później.",
       dismiss: "Usuń z listy",
       stale: "Zestawy albo ustawienia zmieniły się od tego szukania.",
     },
@@ -403,6 +405,7 @@ const messages = {
       running: "Szukam buildu",
       noBetter: "Bez poprawy",
       failed: "Nie udało się",
+      noItems: "Brak przedmiotów",
       backToSetup: "Wróć do ustawień",
       changes: "Co zmienić",
       winRateDelta: "{{delta}} pp",
