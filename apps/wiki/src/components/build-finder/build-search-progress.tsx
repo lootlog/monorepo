@@ -1,6 +1,9 @@
 import { formatNumber } from "@lootlog/domain/locale";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
+import { RunCounts } from "@/components/common/run-counts";
+import { RunShare } from "@/components/common/run-share";
+import { SegmentedProgress } from "@/components/common/segmented-progress";
 import type { BuildSearchEntry } from "@/lib/build-finder/build-search-store";
 import { formatElapsed, useElapsedSeconds } from "@/hooks/use-elapsed-seconds";
 import { t } from "@/i18n/messages";
@@ -9,7 +12,6 @@ import { BuildSearchCancelButton } from "./build-search-cancel-button";
 import { buildSearchStartTime } from "./build-search-matchup";
 import { BuildSearchMatchupTitle } from "./build-search-matchup-title";
 import { buildSearchPhaseText } from "./build-search-phase-text";
-import { BuildStageTrack } from "./build-stage-track";
 
 type BuildSearchProgressProps = {
   entry: Extract<BuildSearchEntry, { status: "running" }>;
@@ -27,9 +29,12 @@ export function BuildSearchProgress({
   const elapsed = useElapsedSeconds(entry.startedAt);
 
   const counts = [
-    ["elapsed", formatElapsed(elapsed)],
-    ["variants", formatNumber(progress?.variants ?? 0)],
-    ["simulations", formatNumber(progress?.simulations ?? 0)],
+    [t("buildFinder.counts.elapsed"), formatElapsed(elapsed)],
+    [t("buildFinder.counts.variants"), formatNumber(progress?.variants ?? 0)],
+    [
+      t("buildFinder.counts.simulations"),
+      formatNumber(progress?.simulations ?? 0),
+    ],
   ] as const;
 
   return (
@@ -58,33 +63,13 @@ export function BuildSearchProgress({
       />
       <div className="grid gap-x-12 gap-y-8 px-3 pt-6 pb-8 sm:px-4 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">
         <div className="flex min-w-0 flex-col gap-6">
-          <div className="flex flex-col gap-3">
-            <p className="text-6xl leading-none font-semibold tracking-tight tabular-nums">
-              {Math.round(share * 100)}
-              <span className="ml-1 text-3xl font-medium text-muted-foreground">
-                %
-              </span>
-            </p>
-            <p aria-live="polite" className="text-base text-pretty">
-              {buildSearchPhaseText(progress)}
-            </p>
-          </div>
-          <BuildStageTrack
-            stageCount={progress?.stages.length ?? 0}
+          <RunShare share={share} phase={buildSearchPhaseText(progress)} />
+          <SegmentedProgress
+            label={t("buildFinder.progress")}
+            segmentCount={progress?.stages.length ?? 0}
             share={share}
           />
-          <dl className="flex flex-wrap gap-x-10 gap-y-4">
-            {counts.map(([id, value]) => (
-              <div key={id} className="flex flex-col gap-1">
-                <dt className="text-xs text-muted-foreground">
-                  {t(`buildFinder.counts.${id}`)}
-                </dt>
-                <dd className="text-lg leading-none font-semibold tabular-nums">
-                  {value}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <RunCounts counts={counts} />
         </div>
         {progress ? (
           <BuildPhaseSteps stages={progress.stages} stage={progress.stage} />

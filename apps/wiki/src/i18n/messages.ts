@@ -705,6 +705,9 @@ const messages = {
       "Ustaw obie postacie i kliknij „Symuluj”. Zmiany w zestawach wymagają ponownej symulacji.",
     runningTitle: "Symuluję walki…",
     runningShare: "Rozegrano {{share}}% walk.",
+    runningElapsed: "Czas",
+    runningFights: "Rozegrane walki",
+    versus: "vs",
     stale: "Zestawy lub ustawienia zmieniły się od ostatniej symulacji.",
     simulateAgain: "Symuluj ponownie",
     optimizer: {

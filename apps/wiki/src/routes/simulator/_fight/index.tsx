@@ -157,10 +157,13 @@ function FightAnalysisRoute() {
         <FightSetup
           fighters={fightersPanel}
           characterStats={characterStats}
+          isRunning={isRunning}
           emptyState={
             <FightEmptyState
               blocker={blocker}
               progress={progress}
+              runs={conditions.runs}
+              isLearning={isLearning}
               onSimulate={simulate}
               onCancel={cancel}
             />
