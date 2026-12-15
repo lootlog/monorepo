@@ -1,15 +1,14 @@
-import { Backpack, ScrollText, Swords } from "lucide-react";
+import { ScrollText, Swords } from "lucide-react";
 import { t } from "@/i18n/messages";
 
 const FACTS = [
   { key: "drops", icon: Swords },
   { key: "stats", icon: ScrollText },
-  { key: "planning", icon: Backpack },
 ] as const;
 
 export function AboutWiki() {
   return (
-    <ul className="grid divide-border/40 border-y border-border/40 max-md:divide-y md:grid-cols-3 md:divide-x">
+    <ul className="grid divide-border/40 border-y border-border/40 max-md:divide-y md:grid-cols-2 md:divide-x">
       {FACTS.map(({ key, icon: Icon }) => (
         <li key={key} className="flex flex-col gap-2 p-5 md:p-6">
           <Icon aria-hidden="true" className="mb-1 size-5 text-primary" />

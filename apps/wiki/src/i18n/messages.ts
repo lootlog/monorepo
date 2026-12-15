@@ -22,11 +22,11 @@ const messages = {
     eventsTitle: "Eventy",
     gameTitle: "{{name}} – Margonem",
     homeDescription:
-      "Wiki Margonem tworzone z łupów graczy: statystyki przedmiotów, potwory, dropy z elit, herosów i tytanów oraz kalkulatory.",
+      "Wiki Margonem: statystyki przedmiotów, potwory, dropy z elit, herosów i tytanów, symulator walki, Build finder i kalkulatory.",
     itemsDescription:
       "Wyszukiwarka przedmiotów z Margonem: statystyki, wymagania, rzadkość i potwory, z których wypadają. Filtruj po typie, profesji i poziomie.",
     npcsDescription:
-      "Potwory i NPC z Margonem: elity, herosi i tytani z lokacjami, poziomami i łupami zapisanymi przez graczy.",
+      "Potwory i NPC z Margonem: elity, herosi i tytani z lokacjami, poziomami i łupami.",
     eventsDescription:
       "Eventy w Margonem: przedmioty z każdego eventu według potworów i rzadkości, ze statystykami i źródłami dropu.",
     calculatorsDescription:
@@ -2033,9 +2033,9 @@ const messages = {
   home: {
     title: "Wiki Margonem",
     description:
-      "Statystyki, łupy i historia zmian przedmiotów i potworów z Margonem. Wszystko z walk zapisanych przez graczy.",
+      "Statystyki, łupy i historia zmian przedmiotów i potworów z Margonem. Do tego symulator walki, Build finder i kalkulatory.",
     descriptionWithSize:
-      "Statystyki, łupy i historia zmian {{items}} przedmiotów i {{npcs}} potworów. Wszystko z walk zapisanych przez graczy.",
+      "Statystyki, łupy i historia zmian {{items}} przedmiotów i {{npcs}} potworów. Do tego symulator walki, Build finder i kalkulatory.",
     searchLabel: "Szukaj przedmiotu",
     searchPlaceholder: "Wpisz nazwę przedmiotu, np. dria, serce, łowca",
     searchSubmit: "Szukaj",
@@ -2087,17 +2087,17 @@ const messages = {
     buildFinderDescription:
       "Dobierz ekwipunek, umiejętności i kolejkę Mistrzostwa walk pod wybranego przeciwnika na podstawie symulowanych walk.",
     open: "Otwórz",
+    toolsTitle: "Narzędzia",
+    toolsDescription:
+      "Złóż postać, sprawdź ją w walce z wybranym przeciwnikiem i znajdź lepszy ekwipunek.",
     about: {
       title: "O wiki",
       dropsTitle: "Źródło danych",
       dropsDescription:
-        "Przedmiot pojawia się w wiki, gdy gracz z Lootlogiem zdobędzie go w grze. Jeśli wypadł z potwora, wiki zapisuje też potwora.",
+        "Przedmioty, potwory i ich łupy trafiają do wiki prosto z gry: z łupów graczy z Lootlogiem i z nagrań gry, które sprawdzają moderatorzy.",
       statsTitle: "Statystyki",
       statsDescription:
         "Wymagania, bonusy i statystyki pochodzą z opisu przedmiotu w grze.",
-      planningTitle: "Zestaw ekwipunku",
-      planningDescription:
-        "Przedmioty możesz dodać do zestawu, porównać do czterech naraz i przeliczyć w kalkulatorach.",
     },
   },
   catalog: {

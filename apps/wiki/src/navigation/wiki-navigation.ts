@@ -126,6 +126,10 @@ export const WIKI_NAVIGATION = [
   },
 ];
 
+export const WIKI_TOOL_SECTIONS = WIKI_NAVIGATION.filter(
+  ({ group }) => group === "tools",
+);
+
 const isWithin = (pathname: string, path: string) =>
   path === "/"
     ? pathname === "/"
