@@ -104,7 +104,6 @@
   "apps/game-client/src/lib/margonem-tooltips/catching-guilds.test.ts": 2,
   "apps/game-client/src/lib/margonem-tooltips/weapon-kills.test.ts": 1,
   "apps/game-client/src/processors/chat-event-processor.test.ts": 1,
-  "apps/game-client/src/processors/loot-event-processor.test.ts": 2,
   "apps/game-client/src/processors/npcs-delete-processor.test.ts": 3,
   "apps/gateway/src/auth/margonem-proof.test.ts": 1,
   "apps/gateway/src/guilds/guild-store.test.ts": 6,

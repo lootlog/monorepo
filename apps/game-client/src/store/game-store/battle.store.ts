@@ -6,6 +6,8 @@ export const MAX_BATTLE_CAPTURE_EVENTS = 10_000;
 
 export const MAX_BATTLE_CAPTURE_BYTES = 5 * 1024 * 1024;
 
+const BATTLE_LOOT_ARRIVAL_WINDOW_MS = 60_000;
+
 const clearCapturedEvents = (events: GameEvent[]) => {
   events.length = 0;
 };
@@ -19,13 +21,16 @@ interface BattleState {
   events: GameEvent[];
   battleState: "idle" | "in-battle";
   battleWarriors: BattleWarriorsWithAccountId;
+  unclaimedLootBattleEndedAt: number | null;
 }
 
 interface BattleActions {
   applyBatch: (batch: {
     battleState?: BattleState["battleState"];
     battleWarriors?: BattleWarriorsWithAccountId | null;
+    unclaimedLootBattleEndedAt?: number | null;
   }) => void;
+  claimBattleLoot: (now: number) => boolean;
   addEvent: (event: GameEvent) => boolean;
   clearEvents: () => void;
   getCaptureSnapshot: () => {
@@ -54,6 +59,7 @@ export const useBattleStore = create<BattleState & BattleActions>(
       events: [],
       battleState: "idle",
       battleWarriors: {},
+      unclaimedLootBattleEndedAt: null,
 
       applyBatch: (batch) =>
         set((state) => {
@@ -76,8 +82,27 @@ export const useBattleStore = create<BattleState & BattleActions>(
             }
           }
 
+          if (
+            batch.unclaimedLootBattleEndedAt !== undefined &&
+            batch.unclaimedLootBattleEndedAt !==
+              state.unclaimedLootBattleEndedAt
+          ) {
+            nextState.unclaimedLootBattleEndedAt =
+              batch.unclaimedLootBattleEndedAt;
+          }
+
           return Object.keys(nextState).length > 0 ? nextState : state;
         }),
+
+      claimBattleLoot: (now) => {
+        const endedAt = get().unclaimedLootBattleEndedAt;
+
+        if (endedAt === null) return false;
+
+        set({ unclaimedLootBattleEndedAt: null });
+
+        return now - endedAt <= BATTLE_LOOT_ARRIVAL_WINDOW_MS;
+      },
 
       addEvent: (event) => {
         if (captureOverflowed) return false;
