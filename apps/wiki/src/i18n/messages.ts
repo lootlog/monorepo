@@ -2579,7 +2579,6 @@ const messages = {
     heroTrackers: "Tropiciele Herosów",
     eventTitan: "Tytan eventowy",
     eventColossus: "Kolos eventowy",
-    type: "Rodzaj",
     profession: "Profesja",
     firstSeenOn: "W Lootlogu od",
     elasticLevel: "Jak postać",

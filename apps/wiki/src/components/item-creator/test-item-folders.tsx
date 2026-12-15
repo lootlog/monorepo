@@ -5,6 +5,9 @@ import { TestItemRows } from "./test-item-rows";
 import { cn } from "cn";
 import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
+export const TEST_ITEM_GRID_CLASS =
+  "md:grid md:grid-cols-2 md:gap-x-4 xl:grid-cols-3";
+
 type TestItemFoldersProps = {
   items: ReadonlyArray<TestItem>;
   equip: TestItemEquip;
@@ -39,7 +42,7 @@ export function TestItemFolders({ items, equip }: TestItemFoldersProps) {
             <TestItemRows
               items={inFolder}
               equip={equip}
-              className="md:grid md:grid-cols-2 md:gap-x-4 xl:grid-cols-3"
+              className={TEST_ITEM_GRID_CLASS}
             />
           </section>
         );

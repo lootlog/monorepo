@@ -12,6 +12,8 @@ import { MargonemImportButton } from "./margonem-import-button";
 import { SavedSetsButton } from "./saved-sets-button";
 import { Hint } from "@/components/common/hint";
 
+const TOOLBAR_LABEL_CLASS = "max-sm:sr-only";
+
 export function EquipmentSetActions({
   compact = false,
 }: {
@@ -35,19 +37,23 @@ export function EquipmentSetActions({
           render={<Link to="/simulator" />}
         >
           <Swords aria-hidden="true" />
-          {t("equipment.simulateFight")}
+          <span className={TOOLBAR_LABEL_CLASS}>
+            {t("equipment.simulateFight")}
+          </span>
         </Button>
       )}
-      <SavedSetsButton compact={compact} />
+      <SavedSetsButton compact={compact} labelClassName={TOOLBAR_LABEL_CLASS} />
       <MargonemImportButton
         action="load"
         compact={compact}
+        labelClassName={TOOLBAR_LABEL_CLASS}
         onImport={({ set: imported }) => replace(imported)}
       />
       <ShareLinkButton
         path="/set"
         params={{ [EQUIPMENT_SET_PARAM]: encodeEquipmentSet(set) }}
         compact={compact}
+        labelClassName={TOOLBAR_LABEL_CLASS}
       />
       <Hint label={compact ? t("equipment.clear") : undefined}>
         <Button
@@ -59,7 +65,9 @@ export function EquipmentSetActions({
           onClick={clear}
         >
           <Trash2 aria-hidden="true" />
-          {compact ? null : t("equipment.clear")}
+          {compact ? null : (
+            <span className={TOOLBAR_LABEL_CLASS}>{t("equipment.clear")}</span>
+          )}
         </Button>
       </Hint>
     </>

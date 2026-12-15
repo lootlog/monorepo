@@ -134,31 +134,34 @@ function NpcRoute() {
         ...(npc ? [{ label: npc.name }] : []),
       ]}
     >
-      <div className="flex flex-col gap-4">
-        {npc ? (
-          <>
-            <PortalPageHeader
-              media={<NpcPortrait key={npc.icon} icon={npc.icon} size="md" />}
-              eyebrow={
-                <p className="text-muted-foreground">
-                  <NpcKindLevel npc={npc} />
-                </p>
-              }
-              title={npc.name}
+      {npc ? (
+        <>
+          <PortalPageHeader
+            media={<NpcPortrait key={npc.icon} icon={npc.icon} size="md" />}
+            eyebrow={
+              <p className="text-muted-foreground">
+                <NpcKindLevel npc={npc} />
+              </p>
+            }
+            title={npc.name}
+          />
+          <div
+            role="group"
+            aria-label={t("npc.actions")}
+            className="flex flex-wrap gap-2"
+          >
+            <ReportButton
+              subjectType="NPC"
+              subjectId={npc.id}
+              name={npc.name}
             />
-            <div
-              role="group"
-              aria-label={t("npc.actions")}
-              className="flex flex-wrap gap-2"
-            >
-              <ReportButton
-                subjectType="NPC"
-                subjectId={npc.id}
-                name={npc.name}
-              />
-            </div>
-          </>
-        ) : (
+          </div>
+          <NpcFacts npc={npc} />
+          <NpcFormerLevels formerLevels={npc.formerLevels} />
+          <NpcFactLinks npc={npc} />
+        </>
+      ) : (
+        <>
           <div className="flex min-w-0 items-center gap-4">
             <Skeleton className="size-24 shrink-0 rounded-lg" />
             <div className="flex min-w-0 flex-col gap-2">
@@ -166,17 +169,9 @@ function NpcRoute() {
               <Skeleton className="h-10 w-72 max-w-full" />
             </div>
           </div>
-        )}
-        {npc ? (
-          <>
-            <NpcFacts npc={npc} />
-            <NpcFormerLevels formerLevels={npc.formerLevels} />
-            <NpcFactLinks npc={npc} />
-          </>
-        ) : (
           <Skeleton className="h-16 w-full" />
-        )}
-      </div>
+        </>
+      )}
 
       <ArticleSections>
         <ArticleSection

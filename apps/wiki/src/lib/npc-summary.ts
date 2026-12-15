@@ -13,7 +13,7 @@ type SummarizedNpc = {
   prof?: string | null;
 };
 
-export const npcKind = (npc: Pick<SummarizedNpc, "type" | "icon">) => {
+const npcKind = (npc: Pick<SummarizedNpc, "type" | "icon">) => {
   const kind = npcKindOf(npc);
 
   return kind ? npcKindLabel(kind) : undefined;

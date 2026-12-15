@@ -314,13 +314,13 @@ function ItemRoute() {
     >
       <PortalPageHeader
         media={
-          <span className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-[color-mix(in_oklab,var(--item-rarity)_45%,var(--border))] bg-[radial-gradient(60%_60%_at_50%_50%,color-mix(in_oklab,var(--item-rarity)_25%,var(--background)),var(--background))] md:size-20">
+          <span className="flex size-24 shrink-0 items-center justify-center rounded-lg border border-[color-mix(in_oklab,var(--item-rarity)_45%,var(--border))] bg-[radial-gradient(60%_60%_at_50%_50%,color-mix(in_oklab,var(--item-rarity)_25%,var(--background)),var(--background))]">
             <img
               src={itemIconUrl(item.icon)}
               alt=""
               width={64}
               height={64}
-              className="size-12 [image-rendering:pixelated] md:size-16"
+              className="size-16 [image-rendering:pixelated]"
             />
           </span>
         }
