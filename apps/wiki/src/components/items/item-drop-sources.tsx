@@ -67,16 +67,16 @@ export function ItemDropSources({
                           <span className="shrink-0">
                             {t("catalog.retiredDrop")}
                           </span>
-                        ) : npc.dropRate ? (
-                          <span className="relative z-10 shrink-0">
-                            <ItemDropRate
-                              rate={npc.dropRate}
-                              npcType={npc.type}
-                            />
-                          </span>
                         ) : null}
                       </span>
                     </span>
+                    {!npc.retired && npc.dropRate ? (
+                      <ItemDropRate
+                        rate={npc.dropRate}
+                        npcType={npc.type}
+                        className="relative z-10"
+                      />
+                    ) : null}
                   </div>
                 </li>
               );

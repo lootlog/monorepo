@@ -36,7 +36,12 @@ describe("mergeBattleWarriorPatches", () => {
       "-501": { hpp: 0 },
     } satisfies Parameters<typeof mergeBattleWarriorPatches>[0];
 
-    const mergedWarriors = mergeBattleWarriorPatches(patches, currentWarriors);
+    const mergedWarriors = mergeBattleWarriorPatches(
+      patches,
+      currentWarriors,
+      undefined,
+      true,
+    );
 
     expect(mergedWarriors).toEqual({
       "101": { ...currentWarriors["101"], hpp: 75 },

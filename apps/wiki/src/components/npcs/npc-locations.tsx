@@ -62,20 +62,21 @@ export function NpcLocations({ npc }: { npc: CatalogNpcDtoOutput }) {
   const shown = expanded ? locations : locations.slice(0, SHOWN_LOCATIONS);
   const hidden = locations.length - SHOWN_LOCATIONS;
   const showsShare = locations.length > 1;
+  const topShare = Math.max(...locations.map(({ share }) => share));
 
   return (
-    <div className="flex flex-col gap-2">
-      <ul
-        id="npc-location-list"
-        className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-x-8"
-      >
+    <div className="flex max-w-2xl flex-col gap-3">
+      <ul id="npc-location-list" className="flex flex-col">
         {shown.map(({ map, share, tiles }) => {
           const spawn = describeSpawnTiles(tiles, randomArea);
 
           return (
-            <li key={map} className="flex min-w-0 items-baseline gap-3 py-1">
-              <span className="min-w-0 flex-1">
-                <span className="text-sm font-medium text-foreground [overflow-wrap:anywhere]">
+            <li
+              key={map}
+              className="grid grid-cols-[minmax(0,3fr)_minmax(3rem,1fr)_2.5rem] items-center gap-x-3 py-1"
+            >
+              <span className="min-w-0">
+                <span className="block text-sm font-medium text-foreground [overflow-wrap:anywhere]">
                   {map}
                 </span>
                 {spawn ? (
@@ -85,11 +86,22 @@ export function NpcLocations({ npc }: { npc: CatalogNpcDtoOutput }) {
                 ) : null}
               </span>
               {showsShare ? (
-                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                  {t("catalog.locationShare", {
-                    share: Math.round(share * 100),
-                  })}
-                </span>
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 overflow-hidden rounded-full bg-muted"
+                  >
+                    <span
+                      className="block h-full rounded-full bg-primary/70"
+                      style={{ width: `${(share / topShare) * 100}%` }}
+                    />
+                  </span>
+                  <span className="text-right text-xs text-muted-foreground tabular-nums">
+                    {t("catalog.locationShare", {
+                      share: Math.round(share * 100),
+                    })}
+                  </span>
+                </>
               ) : null}
             </li>
           );

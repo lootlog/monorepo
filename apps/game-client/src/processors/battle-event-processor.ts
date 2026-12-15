@@ -218,6 +218,7 @@ export class BattleEventProcessor {
 
     const battleWarriors = this.resolveBattleWarriors({
       battleData: event.f,
+      continuesBattle: !startsBattle && battleStore.battleState === "in-battle",
       currentWarriors: battleStore.battleWarriors,
       ingress,
       startsBattle,
@@ -368,6 +369,7 @@ export class BattleEventProcessor {
 
   private resolveBattleWarriors(params: {
     battleData: BattleData;
+    continuesBattle: boolean;
     currentWarriors: BattleWarriorsWithAccountId;
     ingress?: RuntimeIngressSnapshot;
     startsBattle: boolean;
@@ -380,6 +382,7 @@ export class BattleEventProcessor {
       params.battleData.w,
       warriors,
       params.ingress,
+      params.continuesBattle,
     );
     this.observeBattleTeams(params.battleData.w);
     this.observeNpcWarriors(params.battleData.w);

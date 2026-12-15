@@ -32,6 +32,7 @@ must keep consistent.
 - **`captureLootMapPlayers`** (`apps/api/src/loots/submission/loot-map-players.repository.ts`): requires the caller to hold its locks and run the whole capture in one transaction.
 - **Player snapshots** (`apps/api/src/shared/margonem/player-snapshot.repository.ts`): new snapshots use a versioned `v2:` structured hash that cannot collide with legacy concatenated hashes, inserted in one ordered batch.
 - **`toNpcSpawnPositions`** (`apps/api/src/npc-spawns/npc-spawn-positions.ts`): sorts spawn tiles by key so concurrent upserts lock rows in one order; older clients that report no map id or tile contribute nothing.
+- **`toMonsterLocations`** (`apps/api/src/loots/monster-locations.ts`): drops a spawn tile with under 2% of the reports of its map's most reported tile, because clients occasionally report a hero's tile from one map under the next map they enter; those strays carry one or two reports beside hundreds on real spawn points.
 - **`resolveItemSnapshotIds`** and **`resolveNpcSnapshots`** (`apps/api/src/loots/submission/loot-snapshot.repository.ts`): any observed change, including a localized name, rename or icon, creates a new immutable revision. One NPC revision serves every world of an edition; `world` stays null on new revisions while the loot keeps its world.
 - **`mapLootNpcsToPersistence`** (`apps/api/src/loots/submission/loot-submission-normalization.ts`): normalizes NPC icons with `normalizeNpcIcon`, because senders may report the rendered CDN URL and a revision must not depend on the form a sender chose.
 

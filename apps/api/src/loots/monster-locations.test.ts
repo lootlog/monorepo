@@ -52,3 +52,47 @@ test("lists each monster of an edition, name and type apart", () => {
     ["en", "HERO", [{ map: "Shifting Sands", share: 1, tiles: [] }]],
   ]);
 });
+
+test("leaves out a tile a client reported on the wrong map", () => {
+  const tile = (map: string, x: number, y: number, reports: number) => ({
+    gameVersion: "pl" as const,
+    name: "Negthotep Czarny Kapłan",
+    mapId: map === "Pustynne Katakumby - sala 5" ? 3033 : 3042,
+    map,
+    x,
+    y,
+    reports,
+  });
+
+  const [monster] = toMonsterLocations(
+    [
+      {
+        ...fights("Pustynne Katakumby - sala 5", 11),
+        name: "Negthotep Czarny Kapłan",
+        type: "HERO",
+      },
+      {
+        ...fights("Pustynne Katakumby - Wschodni Tunel Jaźni", 8),
+        name: "Negthotep Czarny Kapłan",
+        type: "HERO",
+      },
+    ],
+    [
+      tile("Pustynne Katakumby - sala 5", 83, 28, 603),
+      tile("Pustynne Katakumby - sala 5", 46, 16, 702),
+      tile("Pustynne Katakumby - Wschodni Tunel Jaźni", 61, 42, 722),
+      tile("Pustynne Katakumby - Wschodni Tunel Jaźni", 83, 28, 1),
+    ],
+  );
+
+  expect(monster?.locations.map(({ map, tiles }) => [map, tiles])).toEqual([
+    [
+      "Pustynne Katakumby - sala 5",
+      [
+        { x: 46, y: 16 },
+        { x: 83, y: 28 },
+      ],
+    ],
+    ["Pustynne Katakumby - Wschodni Tunel Jaźni", [{ x: 61, y: 42 }]],
+  ]);
+});
