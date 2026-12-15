@@ -1,6 +1,7 @@
 import { Swords } from "lucide-react";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import type { FightBlocker } from "@/hooks/use-fighter-profile";
+import type { FightRunning as FightRunningState } from "@/lib/fight/fight-simulation-store";
 import { t } from "@/i18n/messages";
 import { FightRunning } from "./fight-running";
 import { fightSetupStatus } from "./fight-setup-status";
@@ -8,7 +9,7 @@ import { FightSimulateButton } from "./fight-simulate-button";
 
 type FightEmptyStateProps = {
   blocker: FightBlocker | null;
-  progress: number | null;
+  running: FightRunningState | null;
   runs: number;
   isLearning: boolean;
   onSimulate: () => void;
@@ -17,7 +18,7 @@ type FightEmptyStateProps = {
 
 export function FightEmptyState({
   blocker,
-  progress,
+  running,
   runs,
   isLearning,
   onSimulate,
@@ -25,23 +26,23 @@ export function FightEmptyState({
 }: FightEmptyStateProps) {
   const action = (
     <FightSimulateButton
-      isRunning={progress !== null}
+      isRunning={running !== null}
       canSimulate
       onSimulate={onSimulate}
       onCancel={onCancel}
     />
   );
 
-  return progress === null ? (
+  return running === null ? (
     <EmptyState
       icon={Swords}
       title={t("fightPage.emptyTitle")}
-      description={fightSetupStatus(blocker, progress)}
+      description={fightSetupStatus(blocker, null)}
       action={blocker === null ? action : null}
     />
   ) : (
     <FightRunning
-      progress={progress}
+      running={running}
       runs={runs}
       isLearning={isLearning}
       action={action}

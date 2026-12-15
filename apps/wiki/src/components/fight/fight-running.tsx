@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { cn } from "cn";
 import { formatNumber } from "@lootlog/domain/locale";
 import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
@@ -8,23 +8,24 @@ import { SegmentedProgress } from "@/components/common/segmented-progress";
 import { formatElapsed, useElapsedSeconds } from "@/hooks/use-elapsed-seconds";
 import { t } from "@/i18n/messages";
 import { useFighterNames } from "@/lib/fight/fight-names";
+import type { FightRunning as FightRunningState } from "@/lib/fight/fight-simulation-store";
 
 type FightRunningProps = {
-  progress: number;
+  running: FightRunningState;
   runs: number;
   isLearning: boolean;
   action: ReactNode;
 };
 
 export function FightRunning({
-  progress,
+  running,
   runs,
   isLearning,
   action,
 }: FightRunningProps) {
   const names = useFighterNames();
-  const [startedAt] = useState(Date.now);
-  const elapsed = useElapsedSeconds(startedAt);
+  const elapsed = useElapsedSeconds(running.startedAt);
+  const progress = running.share;
 
   const counts = [
     [t("fightPage.runningElapsed"), formatElapsed(elapsed)],
