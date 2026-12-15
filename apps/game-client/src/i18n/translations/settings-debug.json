@@ -53,8 +53,8 @@
   "actions": {
     "npcSpawnDescription": "Dodaje testowego NPC o id 999999 na aktualnej mapie.",
     "npcDeleteDescription": "Usuwa testowego NPC o id 999999.",
-    "killNpcDescription": "Kończy walkę z tym samym testowym bossem.",
-    "killNpcUniqueDescription": "Kończy walkę z bossem o losowym id, więc każde wywołanie tworzy nowy wpis.",
+    "killNpcDescription": "Kończy walkę z tym samym testowym potworem.",
+    "killNpcUniqueDescription": "Kończy walkę z potworem o losowym id, więc każde wywołanie tworzy nowy wpis.",
     "townChangeDescription": "Symuluje przejście na testową mapę.",
     "lootFightDescription": "Wywołuje okno łupu po walce.",
     "lootDialogDescription": "Wywołuje okno łupu z dialogu.",

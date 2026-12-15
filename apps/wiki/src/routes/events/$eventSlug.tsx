@@ -1,22 +1,24 @@
-import { FILTER_PILL_CLASS } from "@lootlog/ui/lib/filter-pill";
-import { toggleVariants } from "@lootlog/ui/lib/toggle-variants";
-import { cn } from "cn";
 import { createFileRoute, linkOptions, notFound } from "@tanstack/react-router";
-import { orderBy } from "es-toolkit";
+import { partition, uniqBy, upperFirst } from "es-toolkit";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
 import { CatalogItemGrid } from "@/components/catalog/catalog-item-grid";
-import { NpcPortrait } from "@/components/common/npc-portrait";
-import { EventMonsterItems } from "@/components/events/event-monster-items";
+import { EventDropPoolSection } from "@/components/events/event-drop-pool-section";
+import { EventMonsterNavRow } from "@/components/events/event-monster-nav-row";
 import { EventNotFound } from "@/components/events/event-not-found";
 import { eventItemsQueryOptions, useEventItems } from "@/hooks/use-event-items";
 import { t } from "@/i18n/messages";
-import { groupItemsByMonster } from "@/lib/group-items-by-monster";
 import { isHeroTrackersEvent } from "@/lib/hero-trackers";
 import { prefetchPageQueries } from "@/lib/catalog-page-queries";
+import {
+  EVENT_BOSS_GROUP_ORDER,
+  eventBossGroupOf,
+  eventDropPools,
+} from "@/lib/event-drop-pools";
+import { monsterIdentity } from "@/lib/group-items-by-monster";
 import { eventNameOf } from "@/lib/item-events";
 import { wikiPageHead } from "@/lib/link-preview";
-import { formatNumber } from "@lootlog/domain/locale";
+import { formatNumber, PRODUCT_LOCALE } from "@lootlog/domain/locale";
 import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 import { WikiPage } from "@/components/layout/wiki-page";
 import { ArticleSections } from "@/components/article/article-sections";
@@ -73,15 +75,30 @@ function EventRoute() {
     return <EventNotFound />;
   }
 
-  const monsters = orderBy(
-    groupItemsByMonster(items ?? []),
-    [
-      ({ monster }) => (monster ? 1 : 0),
-      ({ monster }) => monster?.lvl ?? 0,
-      ({ monster }) => monster?.name ?? "",
-      ({ monster }) => monster?.type ?? "",
-    ],
-    ["desc", "desc", "asc", "asc"],
+  const pools = eventDropPools(items ?? []);
+
+  const navMonsters = uniqBy(
+    pools.flatMap(({ id, monsters }) =>
+      monsters.map((monster) => ({ monster, sectionId: id })),
+    ),
+    ({ monster }) => monsterIdentity(monster),
+  );
+
+  const [bosses, otherMonsters] = partition(
+    navMonsters,
+    ({ monster }) => eventBossGroupOf(monster) !== undefined,
+  );
+
+  const bossGroups = new Set(
+    bosses.map(({ monster }) => eventBossGroupOf(monster)),
+  );
+
+  const bossesLabel = upperFirst(
+    new Intl.ListFormat(PRODUCT_LOCALE).format(
+      EVENT_BOSS_GROUP_ORDER.filter((group) => bossGroups.has(group)).map(
+        (group) => t(`catalog.eventBossGroups.${group}`),
+      ),
+    ),
   );
 
   return (
@@ -122,46 +139,31 @@ function EventRoute() {
           </div>
         )}
         {items ? (
-          <nav aria-label={t("catalog.eventMonsters")}>
-            <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
-              {monsters.flatMap(({ monster }) =>
-                monster
-                  ? [
-                      <li
-                        key={monster.key}
-                        className="max-sm:shrink-0 sm:min-w-0"
-                      >
-                        <a
-                          href={`#event-monster-${monster.key}`}
-                          className={cn(
-                            toggleVariants({ variant: "outline", size: "sm" }),
-                            FILTER_PILL_CLASS,
-                            "h-9 max-w-full gap-2 pr-3 pl-1",
-                          )}
-                        >
-                          <NpcPortrait
-                            icon={monster.icon}
-                            size="xs"
-                            className="size-7 border-0 bg-none"
-                          />
-                          <span className="truncate">{monster.name}</span>
-                        </a>
-                      </li>,
-                    ]
-                  : [],
-              )}
-            </ul>
+          <nav
+            aria-label={t("catalog.eventMonsters")}
+            className="flex flex-col gap-4"
+          >
+            <EventMonsterNavRow
+              label={bossesLabel}
+              monsters={bosses}
+              showLevel
+            />
+            <EventMonsterNavRow
+              label={
+                bosses.length > 0
+                  ? t("catalog.eventOtherMonsters")
+                  : t("catalog.eventMonsters")
+              }
+              monsters={otherMonsters}
+              showLevel={false}
+            />
           </nav>
         ) : null}
       </div>
       {items ? (
         <ArticleSections>
-          {monsters.map(({ monster, items: monsterItems }) => (
-            <EventMonsterItems
-              key={monster?.key ?? "other"}
-              monster={monster}
-              items={monsterItems}
-            />
+          {pools.map((pool) => (
+            <EventDropPoolSection key={pool.id} pool={pool} />
           ))}
         </ArticleSections>
       ) : (

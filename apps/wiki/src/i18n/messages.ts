@@ -2072,15 +2072,15 @@ const messages = {
     searchSubmit: "Szukaj",
     latestBoss: "Ostatnio w grze",
     bossDrops: "Przedmioty: {{name}}",
-    bossPickerLabel: "Bossowie ostatnio w grze",
-    bossesEmpty: "Lootlog nie zna jeszcze nowych bossów.",
+    bossPickerLabel: "Herosi, tytani i kolosi ostatnio w grze",
+    bossesEmpty: "Lootlog nie zna jeszcze nowych herosów, tytanów ani kolosów.",
     newMonstersTitle: "Nowe w grze",
     newMonstersDescription:
       "Stali herosi, tytani i kolosi, którym gra ostatnio dodała lub zmieniła przedmioty. Najedź na przedmiot, żeby zobaczyć jego statystyki.",
     newMonstersEmpty: "Lootlog nie zna jeszcze nowych potworów.",
     eventsTitle: "Ostatnie eventy",
     eventsSectionDescription:
-      "Przedmioty do założenia z ostatnich eventów, od najnowszego, z ich najsilniejszym bossem.",
+      "Przedmioty do założenia z ostatnich eventów, od najnowszego, z ich najsilniejszym herosem, tytanem lub kolosem.",
     newEventItemsEmpty:
       "Lootlog nie zna jeszcze nowych przedmiotów eventowych.",
     itemCount: "Przedmioty: {{count}}",
@@ -2228,6 +2228,14 @@ const messages = {
       "Przedmioty z eventu: {{count}}, według potworów i rzadkości.",
     eventOtherItems: "Pozostałe przedmioty",
     eventMonsters: "Potwory eventu",
+    eventBossGroups: {
+      titans: "tytani",
+      colossi: "kolosi",
+      heroes: "herosi",
+    },
+    eventOtherMonsters: "Pozostałe potwory",
+    eventSharedItems: "Wspólne dla {{count}} potworów",
+    eventSharedItemsSources: "Potwory, z których wypadają",
     eventsDescription:
       "Wszystkie eventy, z których Lootlog zna przedmioty, od najnowszych. Otwórz event, żeby zobaczyć jego przedmioty według potworów.",
     eventsEmpty: "Lootlog nie zna jeszcze przedmiotów eventowych.",
