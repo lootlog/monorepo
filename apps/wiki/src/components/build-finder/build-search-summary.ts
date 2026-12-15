@@ -40,6 +40,21 @@ export const buildSearchSummary = (
           rules,
         })
       : "",
+    settings.equipment && settings.lockedSlots.length > 0
+      ? t("buildFinder.summary.locked", {
+          slots: settings.lockedSlots
+            .map((slotId) => t(`slots.${slotId}`).toLowerCase())
+            .join(", "),
+        })
+      : "",
+    settings.equipment && settings.maxItemChanges !== null
+      ? t("buildFinder.summary.itemLimit", { count: settings.maxItemChanges })
+      : "",
+    settings.equipment && all.excludedItems.length > 0
+      ? t("buildFinder.summary.excludedItems", {
+          count: all.excludedItems.length,
+        })
+      : "",
     t("buildFinder.summary.runs", { runs: formatNumber(settings.runs) }),
   ]
     .filter(Boolean)

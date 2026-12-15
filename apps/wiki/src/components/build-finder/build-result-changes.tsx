@@ -12,12 +12,13 @@ import { changedSlots } from "@/lib/build-finder/build-pool";
 import type { BuildRun } from "@/lib/build-finder/build-run";
 import type { SkillDefinition } from "@/lib/skills/skill-tree";
 import { BuildDoll } from "./build-doll";
-import { BuildItemChange } from "./build-item-change";
+import { type BuildChangeRerun, BuildItemChange } from "./build-item-change";
 import { BuildItemChangeList } from "./build-item-change-list";
 
 type BuildResultChangesProps = {
   run: BuildRun;
   tree: readonly SkillDefinition[];
+  rerun: BuildChangeRerun;
 };
 
 const TITLE_ID = "build-result-changes";
@@ -31,7 +32,11 @@ const masteryKey = (set: EquipmentSet) =>
     ...encodeBattleTactics(set.tactics),
   ].join();
 
-export function BuildResultChanges({ run, tree }: BuildResultChangesProps) {
+export function BuildResultChanges({
+  run,
+  tree,
+  rerun,
+}: BuildResultChangesProps) {
   const { from, itemsById } = run;
   const to = run.proposal.set;
   const itemChanges = changedSlots(from, to);
@@ -88,6 +93,7 @@ export function BuildResultChanges({ run, tree }: BuildResultChangesProps) {
                     slotId={slotId}
                     from={buildItemSide(from, slotId, itemsById)}
                     to={buildItemSide(to, slotId, itemsById)}
+                    rerun={rerun}
                   />
                 ))}
               </BuildItemChangeList>

@@ -5,17 +5,23 @@ import {
   AccordionTrigger,
 } from "@lootlog/ui/components/accordion";
 import { Button } from "@lootlog/ui/components/button";
+import { X } from "lucide-react";
 import { LevelRangeInputs } from "@lootlog/ui/components/level-range-inputs";
 import { UpgradeSelect } from "@/components/common/upgrade-select";
 import { t } from "@/i18n/messages";
 import {
   BUILD_SLOTS,
   type BuildItemFilters,
+  type ExcludedItem,
   poolMinLevel,
   slotItemFilters,
   withSlotFilters,
 } from "@/lib/build-finder/build-pool";
-import type { BuildSettings } from "@/lib/build-finder/build-run";
+import {
+  type BuildSettings,
+  withSlotLockToggled,
+  withSlotsLocked,
+} from "@/lib/build-finder/build-run";
 import { RARITY_OPTIONS } from "@/lib/item-options";
 import { BOSS_OPTIONS } from "@/lib/items-search";
 import { BuildOptionToggles } from "./build-option-toggles";
@@ -32,6 +38,8 @@ type BuildItemOptionsProps = {
 };
 
 const LEVEL_STEPS = [0, 25, 50, 100] as const;
+
+const ITEM_CHANGE_LIMITS = [null, 1, 2, 3, 4, 5] as const;
 
 const SLOT_HEADER = "text-center text-xs font-medium text-muted-foreground";
 
@@ -160,6 +168,70 @@ export function BuildItemOptions({
           disabled={disabled}
         />
       </SettingRow>
+      <SettingRow
+        label={t("buildFinder.itemLimit.title")}
+        description={t("buildFinder.itemLimit.hint")}
+      >
+        <div
+          role="group"
+          aria-label={t("buildFinder.itemLimit.title")}
+          className="flex flex-wrap justify-end gap-1"
+        >
+          {ITEM_CHANGE_LIMITS.map((limit) => {
+            const isChosen = settings.maxItemChanges === limit;
+
+            return (
+              <Button
+                key={limit ?? "none"}
+                type="button"
+                size="xs"
+                variant={isChosen ? "secondary" : "ghost"}
+                aria-pressed={isChosen}
+                disabled={disabled}
+                className="tabular-nums"
+                onClick={() => onChange({ ...settings, maxItemChanges: limit })}
+              >
+                {limit ?? t("buildFinder.itemLimit.none")}
+              </Button>
+            );
+          })}
+        </div>
+      </SettingRow>
+      {all.excludedItems.length > 0 ? (
+        <SettingRow
+          label={t("buildFinder.excludedItems.title")}
+          description={t("buildFinder.excludedItems.hint")}
+        >
+          <ul className="flex flex-wrap justify-end gap-1">
+            {all.excludedItems.map((item: ExcludedItem) => (
+              <li
+                key={item.id}
+                className="flex items-center gap-1 rounded-md border border-border py-0.5 pr-0.5 pl-2 text-xs"
+              >
+                <span className="max-w-48 truncate">{item.name}</span>
+                <Button
+                  type="button"
+                  size="icon-xs"
+                  variant="ghost"
+                  disabled={disabled}
+                  aria-label={t("buildFinder.excludedItems.restore", {
+                    item: item.name,
+                  })}
+                  onClick={() =>
+                    changeAll({
+                      excludedItems: all.excludedItems.filter(
+                        (excluded) => excluded.id !== item.id,
+                      ),
+                    })
+                  }
+                >
+                  <X aria-hidden="true" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </SettingRow>
+      ) : null}
       <SettingRow label={t("buildFinder.upgrade")}>
         <UpgradeSelect
           compact
@@ -178,6 +250,28 @@ export function BuildItemOptions({
             <p className="max-w-prose text-xs text-pretty text-muted-foreground">
               {t("buildFinder.slotRules.hint")}
             </p>
+            <div className="flex flex-wrap gap-1">
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                disabled={
+                  disabled || settings.lockedSlots.length === BUILD_SLOTS.length
+                }
+                onClick={() => onChange(withSlotsLocked(settings, BUILD_SLOTS))}
+              >
+                {t("buildFinder.slotLock.lockAll")}
+              </Button>
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                disabled={disabled || settings.lockedSlots.length === 0}
+                onClick={() => onChange(withSlotsLocked(settings, []))}
+              >
+                {t("buildFinder.slotLock.unlockAll")}
+              </Button>
+            </div>
             <div
               aria-hidden="true"
               className="hidden grid-cols-[minmax(7rem,1fr)_repeat(3,5.5rem)_6.5rem] gap-x-4 border-b border-border/60 pb-1 @xl:grid"
@@ -207,15 +301,8 @@ export function BuildItemOptions({
                   isChanged={!settings.lockedSlots.includes(slotId)}
                   defaultMinLevel={all.minLevel ?? defaultMinLevel}
                   disabled={disabled}
-                  onChangedChange={(isChanged) =>
-                    onChange({
-                      ...settings,
-                      lockedSlots: isChanged
-                        ? settings.lockedSlots.filter(
-                            (locked) => locked !== slotId,
-                          )
-                        : [...settings.lockedSlots, slotId],
-                    })
+                  onChangedChange={() =>
+                    onChange(withSlotLockToggled(settings, slotId))
                   }
                   onFiltersChange={(change) =>
                     onChange({

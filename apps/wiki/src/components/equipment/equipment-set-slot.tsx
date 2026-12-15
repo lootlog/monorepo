@@ -1,12 +1,14 @@
-import { TriangleAlert, X } from "lucide-react";
+import { Lock, TriangleAlert, X } from "lucide-react";
 import { EquipmentSlotIcon } from "@/components/equipment/equipment-slot-icon";
 import { ItemTile } from "@lootlog/ui/components/item-tile";
 import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { cn } from "cn";
+import { useBuildSlotLocks } from "@/contexts/build-slot-lock-context";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { useSetItemPicker } from "@/contexts/set-item-picker-context";
 import { useWornItem, type WornItem } from "@/hooks/use-worn-items";
 import { t } from "@/i18n/messages";
+import { buildSlotOf } from "@/lib/build-finder/build-pool";
 import { ITEM_TILE_LABELS } from "@/lib/item-options";
 import {
   type EquipmentSlot,
@@ -24,6 +26,8 @@ type EquipmentSetSlotProps = {
 export function EquipmentSetSlot({ slot, worn }: EquipmentSetSlotProps) {
   const { unequip } = useEquipmentSet();
   const { pickItem } = useSetItemPicker();
+  const locks = useBuildSlotLocks();
+  const buildSlot = buildSlotOf(slot.id);
   const label = t(`slots.${slot.id}`);
   const weapon = useWornItem(slot.id === "secondary" ? "weapon" : undefined);
 
@@ -111,6 +115,21 @@ export function EquipmentSetSlot({ slot, worn }: EquipmentSetSlotProps) {
           >
             <TriangleAlert aria-hidden="true" className="size-2.5" />
           </span>
+        </Hint>
+      ) : null}
+      {locks && buildSlot && locks.locked.includes(buildSlot) ? (
+        <Hint label={t("buildFinder.slotLock.hint")}>
+          <button
+            type="button"
+            aria-label={t("buildFinder.slotLock.unlockItem", {
+              item: item.name,
+            })}
+            disabled={locks.disabled}
+            onClick={() => locks.toggle(buildSlot)}
+            className="absolute -right-1.5 -bottom-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Lock aria-hidden="true" className="size-2.5" />
+          </button>
         </Hint>
       ) : null}
       <button

@@ -15,7 +15,14 @@ import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { useFightOpponent } from "@/contexts/fight-opponent-context";
 import { useSkillTree } from "@/hooks/use-skill-tree";
 import { t } from "@/i18n/messages";
-import { DEFAULT_BUILD_SETTINGS } from "@/lib/build-finder/build-run";
+import { useBuildFinderSearch } from "@/hooks/use-build-finder-search";
+import {
+  type BuildSettings,
+  completeBuildSettings,
+  DEFAULT_BUILD_SETTINGS,
+  withItemExcluded,
+  withSlotsLocked,
+} from "@/lib/build-finder/build-run";
 import { buildSearchInputs } from "@/lib/build-finder/build-search-inputs";
 import { type FightSide, RIVAL_SIDE } from "@/lib/fight/fight-run";
 
@@ -39,7 +46,18 @@ function BuildResultRoute() {
     selected?.status === "done" ? selected.run.from.profession : null,
   );
 
+  const finder = useBuildFinderSearch(
+    selected?.side ?? "mine",
+    selected?.against ?? "opponent",
+  );
+
   const sets = { mine: mySet, opponent: opponent.set };
+
+  const searchAgain = (settings: BuildSettings) => {
+    const id = finder.find(settings);
+
+    if (id !== null) void navigate({ params: { runId: id } });
+  };
 
   const applySet = (target: FightSide, set: EquipmentSet) => {
     if (target === "mine") replace(set);
@@ -133,6 +151,22 @@ function BuildResultRoute() {
       onUndo={() => {
         applySet(selected.side, selected.run.from);
         markApplied(selected.id, false);
+      }}
+      rerun={{
+        isAvailable: finder.canFind && !selected.isApplied,
+        onKeep: (slotId) => {
+          const settings = completeBuildSettings(selected.settings);
+
+          searchAgain(
+            withSlotsLocked(settings, [
+              ...new Set([...settings.lockedSlots, slotId]),
+            ]),
+          );
+        },
+        onExclude: (item) =>
+          searchAgain(
+            withItemExcluded(completeBuildSettings(selected.settings), item),
+          ),
       }}
       onSimulate={({ opponent: rival, substitute }) => {
         applySet(selected.side, substitute?.set ?? selected.run.proposal.set);

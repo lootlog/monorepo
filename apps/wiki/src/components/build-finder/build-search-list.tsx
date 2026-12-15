@@ -21,7 +21,6 @@ export function BuildSearchList() {
         variant="band"
         id={TITLE_ID}
         title={t("buildFinder.history.title")}
-        description={t("buildFinder.history.note")}
         actions={
           <Button
             size="xs"
