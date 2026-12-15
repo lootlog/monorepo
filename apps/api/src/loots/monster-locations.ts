@@ -11,6 +11,8 @@ const MIN_LOCATION_SHARE = 0.01;
 
 const MAX_SPAWN_TILES = 100;
 
+const MIN_SPAWN_TILE_SHARE = 0.02;
+
 export type MonsterLocationFights = {
   readonly gameVersion: GameVersion;
   readonly name: string;
@@ -80,9 +82,12 @@ const toSpawnTilesByMap = (tiles: ReadonlyArray<MonsterSpawnTileReports>) =>
         reportsOf(group) > reportsOf(best) ? group : best,
       );
 
+      const topReports = Math.max(...dominant.map(({ reports }) => reports));
+
       return [
         key,
         dominant
+          .filter(({ reports }) => reports >= topReports * MIN_SPAWN_TILE_SHARE)
           .toSorted((a, b) => b.reports - a.reports || a.x - b.x || a.y - b.y)
           .slice(0, MAX_SPAWN_TILES)
           .map(({ x, y }) => ({ x, y }))
