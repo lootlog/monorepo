@@ -62,6 +62,7 @@ const messages = {
     sockets: "Gniazda",
     itemCreator: "Kreator przedmiotów",
     set: "Mój zestaw",
+    characters: "Zapisane postacie",
     fight: "Symulator walki",
     buildFinder: "Build finder",
     toolsRunning: "Trwają obliczenia",
@@ -242,9 +243,12 @@ const messages = {
     noProfession: "Bez profesji nie da się policzyć statystyk.",
     emptySlot: "{{slot}}: pusty",
     addDescription: "+ Dodaj opis",
-    edit: "Edytuj nick i opis",
-    editTitle: "Edycja: {{name}}",
-    editSave: "Zapisz",
+    editName: "Zmień nick: {{name}}",
+    editDescription: "Zmień opis:",
+    editNameHint: "Enter zapisuje, Esc anuluje.",
+    editDescriptionHint:
+      "Enter zapisuje, Shift+Enter dodaje nową linię, Esc anuluje.",
+    previewEmpty: "Tu zobaczysz ekwipunek i statystyki zapisanej postaci.",
     nameLabel: "Nick",
     descriptionLabel: "Opis",
     descriptionPlaceholder: "Np. build pod PvP, na kogo, co zmienić…",
@@ -270,7 +274,6 @@ const messages = {
   setPage: {
     description:
       "Twoja postać, założone przedmioty, rozdane umiejętności i suma ich statystyk. Zestaw zapisuje się w przeglądarce, a po zalogowaniu możesz zapisać go na koncie; link z przycisku udostępniania otwiera go u kogoś innego.",
-    itemsTitle: "Założone przedmioty",
     noItems:
       "Nie masz jeszcze założonych przedmiotów. Kliknij pusty slot, żeby znaleźć do niego przedmiot.",
     sections: "Części zestawu",
@@ -2104,6 +2107,8 @@ const messages = {
       "Przeglądaj eventy od najnowszych i przedmioty, które z nich wypadają.",
     setDescription:
       "Złóż ekwipunek postaci, zobacz sumę statystyk jak w grze i udostępnij go linkiem.",
+    charactersDescription:
+      "Postacie z konta Lootlog: wczytaj do zestawu albo walcz z nimi w symulatorze.",
     calculatorsDescription:
       "Policz unik, blok, bonusy legendarne i koszty usług według wzorów z gry.",
     socketsDescription:
@@ -2260,6 +2265,7 @@ const messages = {
     description:
       "Najlepsze buildy, jakie Build finder policzył dla każdej profesji na typowych poziomach. To nie buildy graczy. Wybierz profesję i poziom, a build zastąpi zestaw tej postaci.",
     load: "Wczytaj build",
+    pickBuild: "Wybierz profesję i poziom, żeby zobaczyć build.",
   },
   common: {
     levelShort: "{{level}} lvl",

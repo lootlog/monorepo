@@ -1,5 +1,5 @@
-import { type Ref, useState } from "react";
-import { MoreHorizontal, Pencil, Save, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { MoreHorizontal, Save, Trash2 } from "lucide-react";
 import type { UserEquipmentSetResponseDto } from "@lootlog/client/main";
 import { Button } from "@lootlog/ui/components/button";
 import { ConfirmDialog } from "@lootlog/ui/components/confirm-dialog";
@@ -16,19 +16,12 @@ import { encodeEquipmentSet } from "@lootlog/domain/equipment-set";
 
 type SavedSetMenuProps = {
   saved: UserEquipmentSetResponseDto;
-  triggerRef: Ref<HTMLButtonElement>;
-  onEdit: () => void;
   onDeleted: () => void;
 };
 
 type Confirmation = "overwrite" | "delete";
 
-export function SavedSetMenu({
-  saved,
-  triggerRef,
-  onEdit,
-  onDeleted,
-}: SavedSetMenuProps) {
+export function SavedSetMenu({ saved, onDeleted }: SavedSetMenuProps) {
   const { set } = useEquipmentSet();
   const { update, remove } = useSavedEquipmentSetMutations();
   const [confirming, setConfirming] = useState<Confirmation | null>(null);
@@ -51,7 +44,6 @@ export function SavedSetMenu({
         <DropdownMenuTrigger
           render={
             <Button
-              ref={triggerRef}
               type="button"
               size="icon-sm"
               variant="ghost"
@@ -62,10 +54,6 @@ export function SavedSetMenu({
           <MoreHorizontal aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={onEdit}>
-            <Pencil aria-hidden="true" />
-            {t("savedSets.edit")}
-          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setConfirming("overwrite")}>
             <Save aria-hidden="true" />
             {t("savedSets.overwrite")}
