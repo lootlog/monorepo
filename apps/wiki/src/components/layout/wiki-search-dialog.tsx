@@ -107,7 +107,7 @@ export function WikiSearchDialog({
                 className={ROW_CLASS_NAME}
               >
                 <span className="grid size-9 shrink-0 place-items-center rounded-md bg-primary/12 text-primary">
-                  <Icon aria-hidden="true" className="text-primary" />
+                  <Icon aria-hidden="true" />
                 </span>
                 <span className="flex min-w-0 flex-col">
                   <span className="font-medium">{t(section.labelKey)}</span>

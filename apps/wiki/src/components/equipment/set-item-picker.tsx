@@ -131,8 +131,11 @@ export function SetItemPicker({
   const hits = data?.hits ?? [];
   const isStale = debouncedQuery !== query.trim() || isPlaceholderData;
 
+  const pickableTypes = fittingTypes ?? slotTypes(slotId);
+  const showsType = pickableTypes.length > 1;
+
   const testHits = useFittingTestItems({
-    types: fittingTypes ?? slotTypes(slotId),
+    types: pickableTypes,
     rarities: splitList(filters.rarities),
     query: debouncedQuery,
     character: {
@@ -206,6 +209,7 @@ export function SetItemPicker({
             items={testHits}
             query={debouncedQuery}
             wornId={wornId}
+            showsType={showsType}
             disabled={isStale}
             onPick={pick}
           />
@@ -215,11 +219,11 @@ export function SetItemPicker({
               items={hits}
               query={debouncedQuery}
               wornId={wornId}
+              showsType={showsType}
               disabled={isStale}
               onPick={pick}
-            >
-              {hits.length === 0 ? <ItemPickerNoResults /> : null}
-            </ItemPickerGroup>
+            />
+            {hits.length === 0 ? <ItemPickerNoResults /> : null}
           </ItemPickerState>
         </CommandList>
       </div>

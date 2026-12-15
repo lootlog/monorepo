@@ -18,7 +18,7 @@ export function ItemPickerState({
     return (
       <p
         role="alert"
-        className="flex flex-col items-center gap-3 px-6 py-10 text-center text-sm text-muted-foreground"
+        className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-10 text-center text-sm text-muted-foreground"
       >
         <CircleAlert aria-hidden="true" className="size-5 text-destructive" />
         {t("quickSearch.error")}
@@ -28,7 +28,7 @@ export function ItemPickerState({
 
   if (isPending) {
     return (
-      <p className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
+      <p className="flex flex-1 items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
         <Spinner className="size-4" />
         {t("quickSearch.loading")}
       </p>

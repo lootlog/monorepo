@@ -29,7 +29,7 @@ export const GuildSearchPages = ({
             className={SEARCH_ROW_CLASS_NAME}
           >
             <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary">
-              <Icon aria-hidden="true" className="size-4!" />
+              <Icon aria-hidden="true" className="size-4" />
             </span>
             <span className="min-w-0 flex-1 truncate font-medium">
               {page.label}

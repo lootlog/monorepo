@@ -19,6 +19,7 @@ type ItemPickerRowProps = {
   value: string;
   query: string;
   isWorn: boolean;
+  showsType: boolean;
   disabled: boolean;
   onSelect: () => void;
 };
@@ -28,12 +29,15 @@ export function ItemPickerRow({
   value,
   query,
   isWorn,
+  showsType,
   disabled,
   onSelect,
 }: ItemPickerRowProps) {
   const looted = useItemForCharacter(item);
   const rarity = resolveItemRarity(item.rarity);
-  const typeLabel = item.type ? ITEM_TILE_LABELS.type[item.type] : undefined;
+
+  const typeLabel =
+    showsType && item.type ? ITEM_TILE_LABELS.type[item.type] : undefined;
 
   return (
     <CommandItem

@@ -90,7 +90,7 @@ export const LootSearchHitContent = ({ hit }: { hit: LootSearchHit }) => {
       return (
         <>
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10">
-            <DatabaseZap className="size-4! text-primary" />
+            <DatabaseZap className="size-4 text-primary" />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate font-medium">

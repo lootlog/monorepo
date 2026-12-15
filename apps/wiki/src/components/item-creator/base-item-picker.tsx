@@ -79,16 +79,16 @@ export function BaseItemPicker({
         <ItemPickerState isError={isError} isPending={isPending}>
           <ItemPickerGroup
             items={hits}
+            showsType
             query={debouncedQuery}
             disabled={isStale}
             onPick={onPick}
-          >
-            {hits.length === 0 ? (
-              <ItemPickerNoResults
-                message={t("itemCreator.basePickerNoResults")}
-              />
-            ) : null}
-          </ItemPickerGroup>
+          />
+          {hits.length === 0 ? (
+            <ItemPickerNoResults
+              message={t("itemCreator.basePickerNoResults")}
+            />
+          ) : null}
         </ItemPickerState>
       </CommandList>
     </CommandDialog>
