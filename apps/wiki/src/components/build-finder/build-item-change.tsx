@@ -5,6 +5,7 @@ import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import {
   type ItemUpgrade,
   NO_UPGRADE,
+  upgradeBonusOfferChance,
   upgradeItemStat,
 } from "@lootlog/domain/item-upgrade";
 import { resolveItemRarity } from "@lootlog/domain/item-rarity";
@@ -16,7 +17,7 @@ import { t } from "@/i18n/messages";
 import type { BuildItemSide } from "@/lib/build-finder/build-item-side";
 import type { BuildSlotId, ExcludedItem } from "@/lib/build-finder/build-pool";
 import { ITEM_TILE_LABELS } from "@/lib/item-options";
-import { upgradeBonusName } from "@/lib/upgrade-bonus-text";
+import { formatOfferChance, upgradeBonusName } from "@/lib/upgrade-bonus-text";
 import { Hint } from "@/components/common/hint";
 
 type BuildItemChangeProps = {
@@ -40,8 +41,16 @@ const tileItem = (item: CatalogItemDtoOutput, upgrade: ItemUpgrade) => ({
   type: item.type,
 });
 
-const side = ({ item, upgrade }: BuildItemSide, compared?: BuildItemSide) =>
-  item ? (
+const bonusOfferChance = ({ item, upgrade }: BuildItemSide) =>
+  item && upgrade?.bonus
+    ? upgradeBonusOfferChance(item, upgrade.bonus)
+    : undefined;
+
+const side = (shown: BuildItemSide, compared?: BuildItemSide) => {
+  const { item, upgrade } = shown;
+  const offerChance = bonusOfferChance(shown);
+
+  return item ? (
     <span className="flex min-w-0 items-center gap-2">
       <ItemTile
         item={tileItem(item, upgrade ?? NO_UPGRADE)}
@@ -81,6 +90,11 @@ const side = ({ item, upgrade }: BuildItemSide, compared?: BuildItemSide) =>
             {upgradeBonusName(upgrade.bonus)}
           </span>
         ) : null}
+        {offerChance === undefined ? null : (
+          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+            ({formatOfferChance(offerChance)})
+          </span>
+        )}
       </span>
     </span>
   ) : (
@@ -88,6 +102,7 @@ const side = ({ item, upgrade }: BuildItemSide, compared?: BuildItemSide) =>
       {t("buildFinder.emptySlot")}
     </span>
   );
+};
 
 export function BuildItemChange({
   slotId,

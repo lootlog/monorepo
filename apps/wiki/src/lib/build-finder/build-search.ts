@@ -570,6 +570,16 @@ export const findBuild = async (
       : decide(start, rivals, kind);
   };
 
+  const fairestOf = async (
+    start: Scored,
+    sets: readonly EquipmentSet[],
+    kind: BuildKind,
+  ) => {
+    const [first, ...rest] = await scored(sets, kind);
+
+    return first ? playoff(first, rest, options.runs, rematchOf(kind)) : start;
+  };
+
   const craft = async (start: Scored, slotId: BuildSlotId) => {
     const reforged = await bestOf(
       start,
@@ -577,11 +587,10 @@ export const findBuild = async (
       "craftedBuilds",
     );
 
-    const upgraded = await bestOf(
+    const upgraded = await fairestOf(
       reforged,
       bonusChoices(reforged.set, slotId),
       "craftedBuilds",
-      reforged.set.upgrades[slotId]?.bonus === undefined,
     );
 
     return bestOf(
