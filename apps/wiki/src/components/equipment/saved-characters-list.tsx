@@ -8,7 +8,7 @@ import { t } from "@/i18n/messages";
 import { SavedCharacterCard } from "./saved-character-card";
 import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
-const GRID = "grid gap-4 lg:grid-cols-2 2xl:grid-cols-3";
+const GRID = "grid gap-4 lg:grid-cols-2";
 
 export function SavedCharactersList() {
   const { sets, isPending, hasError, limit } = useSavedEquipmentSets();

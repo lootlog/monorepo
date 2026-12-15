@@ -5,7 +5,10 @@ import { Button } from "@lootlog/ui/components/button";
 import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { EmptyNotice } from "@/components/common/empty-notice";
-import { TestItemFolders } from "@/components/item-creator/test-item-folders";
+import {
+  TEST_ITEM_GRID_CLASS,
+  TestItemFolders,
+} from "@/components/item-creator/test-item-folders";
 import { useEquipTestItem } from "@/hooks/use-equip-test-item";
 import { useAreTestItemsReadable, useTestItems } from "@/hooks/use-test-items";
 import { t } from "@/i18n/messages";
@@ -36,7 +39,15 @@ function TestItemsRoute() {
   );
 
   const list = () => {
-    if (!isReadable) return <Skeleton className="h-64 w-full rounded-xl" />;
+    if (!isReadable) {
+      return (
+        <div aria-busy="true" className={TEST_ITEM_GRID_CLASS}>
+          {Array.from({ length: 6 }, (_, index) => (
+            <Skeleton key={index} className="my-1.5 h-9 rounded-md" />
+          ))}
+        </div>
+      );
+    }
 
     if (items.length === 0) {
       return <EmptyNotice>{t("itemCreator.noSavedItems")}</EmptyNotice>;

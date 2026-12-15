@@ -2,21 +2,18 @@ import type { CatalogNpcDtoOutput } from "@lootlog/client/catalog";
 import type { ReactNode } from "react";
 import { t } from "@/i18n/messages";
 import { formatCatalogDay } from "@/lib/catalog-days";
-import { npcKind, npcProfession } from "@/lib/npc-summary";
+import { npcProfession } from "@/lib/npc-summary";
 
 type Fact = { label: string; value: ReactNode };
 
 export function NpcFacts({ npc }: { npc: CatalogNpcDtoOutput }) {
-  const kind = npcKind(npc);
   const profession = npcProfession(npc.prof);
 
   const facts: Fact[] = [
-    ...(kind ? [{ label: t("npc.type"), value: kind }] : []),
     ...(profession ? [{ label: t("npc.profession"), value: profession }] : []),
-    {
-      label: t("item.level"),
-      value: npc.lvl > 0 ? npc.lvl : t("npc.elasticLevel"),
-    },
+    ...(npc.lvl > 0
+      ? []
+      : [{ label: t("item.level"), value: t("npc.elasticLevel") }]),
     ...(npc.firstSeenOn
       ? [
           {

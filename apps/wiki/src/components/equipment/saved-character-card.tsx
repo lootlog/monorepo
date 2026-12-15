@@ -110,7 +110,7 @@ export function SavedCharacterCard({
           )}
         />
         {profile ? (
-          <dl className="grid min-w-44 flex-1 grid-cols-[minmax(0,1fr)_auto] content-start gap-x-4 gap-y-1.5 text-sm">
+          <dl className="grid min-w-64 flex-1 grid-cols-[minmax(0,1fr)_auto] content-start gap-x-4 gap-y-1.5 text-sm">
             {KEY_STAT_LINES.flatMap((line) => {
               const stat = formatCharacterStatLine(profile.stats, line);
 
@@ -129,7 +129,7 @@ export function SavedCharacterCard({
             })}
           </dl>
         ) : (
-          <p className="min-w-44 flex-1 text-sm text-muted-foreground">
+          <p className="min-w-64 flex-1 text-sm text-muted-foreground">
             {t("savedSets.noProfession")}
           </p>
         )}
