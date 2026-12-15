@@ -14,14 +14,14 @@ import { runningSearch } from "@/lib/build-finder/build-search-store";
 import {
   clearToolNotifications,
   markToolNotificationsRead,
-  useToolNotifications,
+  useRestoredToolNotifications,
 } from "@/lib/tool-notifications";
 import { WikiNotificationRow } from "./wiki-notification-row";
 import { WikiToolNotification } from "./wiki-tool-notification";
 
 export function WikiNotifications() {
   const [isOpen, setIsOpen] = useState(false);
-  const notifications = useToolNotifications((state) => state.notifications);
+  const notifications = useRestoredToolNotifications();
   const searches = useBuildSearches();
   const running = useRunningTools();
   const unread = notifications.filter(({ isRead }) => !isRead).length;
