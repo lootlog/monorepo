@@ -33,20 +33,20 @@ import {
 import { loadSkillTree } from "@/lib/skills/skill-tree";
 
 const SCENARIOS = [
-  ["43", "h", "b"],
-  ["43", "p", "t"],
-  ["114", "h", "b"],
-  ["114", "p", "t"],
-  ["114", "t", "p"],
-  ["114", "b", "h"],
-  ["190", "b", "h"],
-  ["190", "p", "t"],
-  ["190", "t", "p"],
-  ["271", "b", "h"],
-  ["271", "h", "b"],
-  ["271", "m", "w"],
-  ["271", "t", "p"],
-  ["271", "w", "m"],
+  ["43", "h-poison", "b-wound-wound"],
+  ["43", "p-fire", "t-fire"],
+  ["114", "h-poison", "b-wound-wound"],
+  ["114", "p-fire", "t-fire"],
+  ["114", "t-fire", "p-fire"],
+  ["114", "b-wound-wound", "h-poison"],
+  ["190", "b-wound-wound", "h-poison"],
+  ["190", "p-fire", "t-fire"],
+  ["190", "t-fire", "p-fire"],
+  ["271", "b-wound-wound", "h-poison"],
+  ["271", "h-poison", "b-wound-wound"],
+  ["271", "m-fire", "w-2h-physical"],
+  ["271", "t-fire", "p-fire"],
+  ["271", "w-2h-physical", "m-fire"],
 ] as const;
 
 const SEEDS = [7, 11];

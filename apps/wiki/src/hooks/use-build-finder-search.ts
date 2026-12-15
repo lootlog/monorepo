@@ -83,13 +83,12 @@ export const useBuildFinderSearch = (side: FightSide, against: BuildRival) => {
 
     const loadRoster = async (): Promise<RosterOpponent[]> => {
       const roster = await Promise.all(
-        rosterSets
-          .map((set) => withoutBlessings(set, chosen))
-          .map(async (set) => {
-            const profile = await loadFighterProfile(queryClient, set);
+        rosterSets.map(async ({ archetype, set: reference }) => {
+          const set = withoutBlessings(reference, chosen);
+          const profile = await loadFighterProfile(queryClient, set);
 
-            return profile ? [{ set, profile }] : [];
-          }),
+          return profile ? [{ archetype, set, profile }] : [];
+        }),
       );
 
       return roster.flat();

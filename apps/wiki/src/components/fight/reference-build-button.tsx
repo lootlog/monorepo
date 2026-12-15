@@ -23,7 +23,7 @@ import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { t } from "@/i18n/messages";
 import {
   REFERENCE_LEVELS,
-  referenceBuild,
+  referenceBuilds,
   referenceLevel,
 } from "@/lib/build-finder/reference-builds";
 import { savedSetSummary } from "@/lib/saved-set-summary";
@@ -39,21 +39,26 @@ export function ReferenceBuildButton({
 }: ReferenceBuildButtonProps) {
   const professionId = useId();
   const levelId = useId();
+  const variantId = useId();
   const buildTitleId = useId();
   const { set, replace } = useEquipmentSet();
   const [open, setOpen] = useState(false);
   const [pickedProfession, setPickedProfession] = useState<Profession>();
   const [pickedLevel, setPickedLevel] = useState<number>();
+  const [pickedArchetype, setPickedArchetype] = useState<string>();
 
   const profession = pickedProfession ?? set.profession ?? undefined;
   const level = pickedLevel ?? referenceLevel(set.level);
 
   const label = t("referenceBuilds.open");
 
-  const build =
+  const builds =
     profession !== undefined && level !== undefined
-      ? referenceBuild(profession, level)
-      : null;
+      ? referenceBuilds(profession, level)
+      : [];
+
+  const build =
+    builds.find(({ archetype }) => archetype === pickedArchetype) ?? builds[0];
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -132,6 +137,34 @@ export function ReferenceBuildButton({
                 ))}
               </ToggleGroup>
             </div>
+            {builds.length > 1 ? (
+              <div className="flex flex-col gap-1.5">
+                <span id={variantId} className={OVERLINE_CLASS}>
+                  {t("referenceBuilds.variant")}
+                </span>
+                <ToggleGroup
+                  aria-labelledby={variantId}
+                  variant="outline"
+                  size="sm"
+                  spacing={1.5}
+                  className="flex-wrap"
+                  value={build?.archetype ? [build.archetype] : []}
+                  onValueChange={([pressed]) => {
+                    if (pressed) setPickedArchetype(pressed);
+                  }}
+                >
+                  {builds.flatMap(({ archetype }) =>
+                    archetype ? (
+                      <ToggleGroupItem key={archetype} value={archetype}>
+                        {t(`referenceBuilds.archetypes.${archetype}`)}
+                      </ToggleGroupItem>
+                    ) : (
+                      []
+                    ),
+                  )}
+                </ToggleGroup>
+              </div>
+            ) : null}
           </div>
           <div className="min-h-0 border-t border-border p-4 md:overflow-y-auto md:border-t-0 md:p-5 md:[scrollbar-width:thin]">
             {build ? (
@@ -144,19 +177,19 @@ export function ReferenceBuildButton({
                     id={buildTitleId}
                     className="min-w-0 flex-1 text-base font-semibold text-pretty"
                   >
-                    {savedSetSummary(build)}
+                    {savedSetSummary(build.set)}
                   </h2>
                   <Button
                     type="button"
                     onClick={() => {
-                      replace(build);
+                      replace(build.set);
                       setOpen(false);
                     }}
                   >
                     {t("referenceBuilds.load")}
                   </Button>
                 </div>
-                <SetPreview set={build} />
+                <SetPreview set={build.set} />
               </section>
             ) : (
               <EmptyNotice>{t("referenceBuilds.pickBuild")}</EmptyNotice>

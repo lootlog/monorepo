@@ -2,8 +2,10 @@ import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { type FightScore, scoreLead } from "@/lib/fight/fight-run";
 import type { FighterProfile } from "@/lib/fight/fighter-profile";
 import { BUILD_SLOTS, type BuildSlotId } from "./build-pool";
+import type { ReferenceArchetypeId } from "./reference-archetypes";
 
 export type RosterOpponent = {
+  readonly archetype: ReferenceArchetypeId | null;
   readonly set: EquipmentSet;
   readonly profile: FighterProfile;
 };
@@ -14,6 +16,7 @@ export type BuildSubstitute = {
 };
 
 export type BuildMatchup = {
+  readonly archetype?: ReferenceArchetypeId | null;
   readonly opponent: EquipmentSet;
   readonly current: number;
   readonly proposed: number;
@@ -76,7 +79,10 @@ export const findMatchups = async (
 ): Promise<BuildMatchup[] | null> => {
   const matchups: BuildMatchup[] = [];
 
-  for (const [index, { set: opponent, profile }] of roster.entries()) {
+  for (const [
+    index,
+    { archetype, set: opponent, profile },
+  ] of roster.entries()) {
     const tailored = await context.tailor(profile);
     const substitute = tailored && substituteOf(builds.found, tailored);
 
@@ -91,6 +97,7 @@ export const findMatchups = async (
     if (!current || !proposed) return null;
 
     matchups.push({
+      archetype,
       opponent,
       current: current.winRate,
       proposed: proposed.winRate,

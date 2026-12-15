@@ -22,18 +22,27 @@ export function BuildMatchups({
     <ul className="flex flex-col gap-1.5">
       {matchups.map((matchup) => {
         const { profession, level } = matchup.opponent;
+        const { archetype } = matchup;
 
         return profession ? (
           <li
-            key={profession}
+            key={archetype ?? profession}
             className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1"
           >
             <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 tabular-nums @xl:grid-cols-[10rem_auto]">
               <BuildOutcomeRow
-                label={t("buildFinder.matchups.opponent", {
-                  profession: t(`filters.professions.${profession}`),
-                  level: level ?? 0,
-                })}
+                label={
+                  archetype
+                    ? t("buildFinder.matchups.archetypeOpponent", {
+                        profession: t(`filters.professions.${profession}`),
+                        archetype: t(`referenceBuilds.archetypes.${archetype}`),
+                        level: level ?? 0,
+                      })
+                    : t("buildFinder.matchups.opponent", {
+                        profession: t(`filters.professions.${profession}`),
+                        level: level ?? 0,
+                      })
+                }
                 before={formatShare(matchup.current)}
                 after={showsProposed ? formatShare(matchup.proposed) : null}
                 isBetter={matchup.proposed > matchup.current}

@@ -31,18 +31,18 @@ const TAILORED: EquipmentSet = {
   },
 };
 
-const opponent = (profession: "h" | "m") => {
+const opponent = (archetype: "h-poison" | "m-fire", profession: "h" | "m") => {
   const set = { ...EMPTY_EQUIPMENT_SET, profession, level: 60 };
   const profile = setFighterProfile(set, new Map(), []);
 
   if (!profile) throw new Error("A set with a profession has a profile.");
 
-  return { set, profile };
+  return { archetype, set, profile };
 };
 
-const HUNTER = opponent("h");
+const HUNTER = opponent("h-poison", "h");
 
-const MAGE = opponent("m");
+const MAGE = opponent("m-fire", "m");
 
 const steady = (winRate: number): FightScore => ({
   winRate,
@@ -98,16 +98,16 @@ describe("findMatchups", () => {
     );
 
     expect(
-      matchups?.map(({ opponent: faced, current, proposed, substitute }) => [
-        faced.profession,
+      matchups?.map(({ archetype, current, proposed, substitute }) => [
+        archetype,
         current,
         proposed,
         substitute?.winRate,
         substitute?.slots,
       ]),
     ).toEqual([
-      ["h", 0.1, 0.5, 0.9, ["secondary"]],
-      ["m", 0.1, 0.5, undefined, undefined],
+      ["h-poison", 0.1, 0.5, 0.9, ["secondary"]],
+      ["m-fire", 0.1, 0.5, undefined, undefined],
     ]);
   });
 });
