@@ -7,6 +7,7 @@ import { TooltipProvider } from "@lootlog/ui/components/tooltip";
 import { cn } from "cn";
 import { t } from "@/i18n/messages";
 import {
+  ITEM_ROW_CLASS,
   ITEM_ROW_SKELETON_CLASS,
   useItemListClass,
 } from "@/lib/item-list-layout";
@@ -56,10 +57,9 @@ export function CatalogItemGrid({
     return (
       <div className={listClass} aria-busy="true">
         {Array.from({ length: placeholders }, (_, index) => (
-          <Skeleton
-            key={index}
-            className={cn(ITEM_ROW_SKELETON_CLASS, "h-12")}
-          />
+          <div key={index} className={ITEM_ROW_CLASS}>
+            <Skeleton className={ITEM_ROW_SKELETON_CLASS} />
+          </div>
         ))}
       </div>
     );

@@ -9,7 +9,8 @@ import {
 } from "@lootlog/domain/equipment-set";
 import { savedSetSummary } from "@/lib/saved-set-summary";
 import { type TestItem, testItemCatalogItem } from "@/lib/test-items";
-import { ITEM_ROW_CLASS } from "@/lib/item-list-layout";
+import { cn } from "cn";
+import { ITEM_GRID_CLASS, ITEM_ROW_CLASS } from "@/lib/item-list-layout";
 
 const LINK =
   "truncate text-sm font-semibold text-foreground outline-none hover:underline focus-visible:underline";
@@ -35,7 +36,12 @@ export function ItemReferencesList({
             <h3 className="text-xs text-muted-foreground">
               {t("savedSets.title")}
             </h3>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] border-t border-border/40">
+            <ul
+              className={cn(
+                ITEM_GRID_CLASS,
+                "grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))]",
+              )}
+            >
               {sets.map((saved) => (
                 <li key={saved.id} data-list-tile className={ITEM_ROW_CLASS}>
                   <span className="flex min-w-0 flex-col gap-0.5">
@@ -59,7 +65,12 @@ export function ItemReferencesList({
             <h3 className="text-xs text-muted-foreground">
               {t("item.referencesTestItems")}
             </h3>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] border-t border-border/40">
+            <ul
+              className={cn(
+                ITEM_GRID_CLASS,
+                "grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))]",
+              )}
+            >
               {testItems.map((testItem) => (
                 <li key={testItem.id} data-list-tile className={ITEM_ROW_CLASS}>
                   <CatalogItemTile item={testItemCatalogItem(testItem)} />

@@ -1,4 +1,3 @@
-import { cn } from "cn";
 import { useCatalogControllerGetItems } from "@lootlog/client/catalog";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { TooltipProvider } from "@lootlog/ui/components/tooltip";
@@ -6,6 +5,7 @@ import { t } from "@/i18n/messages";
 import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
 import {
   ITEM_LIST_CLASS,
+  ITEM_ROW_CLASS,
   ITEM_ROW_SKELETON_CLASS,
 } from "@/lib/item-list-layout";
 import { ItemChangeCard } from "./item-change-card";
@@ -28,10 +28,9 @@ export function RecentItemChanges() {
     return (
       <div className={ITEM_LIST_CLASS} aria-busy="true">
         {Array.from({ length: ITEMS_SHOWN }, (_, index) => (
-          <Skeleton
-            key={index}
-            className={cn(ITEM_ROW_SKELETON_CLASS, "h-12")}
-          />
+          <div key={index} className={ITEM_ROW_CLASS}>
+            <Skeleton className={ITEM_ROW_SKELETON_CLASS} />
+          </div>
         ))}
       </div>
     );

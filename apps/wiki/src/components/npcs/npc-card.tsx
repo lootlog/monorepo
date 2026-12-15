@@ -9,7 +9,8 @@ import { TruncatedText } from "@/components/truncated-text";
 import { npcPageParams } from "@/lib/catalog-links";
 import { npcLevel } from "@/lib/npc-summary";
 import { npcKindColorStyle, npcKindLabel, npcKindOf } from "@/lib/npc-types";
-import { ITEM_ROW_CLASS, ITEM_ROW_HOVER_CLASS } from "@/lib/item-list-layout";
+import { ITEM_ROW_CLASS } from "@/lib/item-list-layout";
+import { LIST_TILE_HOVER_CLASS } from "@lootlog/ui/lib/list-tile";
 
 type NpcCardProps = {
   npc: CatalogNpcDtoOutput;
@@ -26,7 +27,7 @@ export function NpcCard({ npc, highlight = "" }: NpcCardProps) {
     <article
       data-list-tile
       style={color}
-      className={cn("relative", ITEM_ROW_CLASS, ITEM_ROW_HOVER_CLASS)}
+      className={cn("relative", ITEM_ROW_CLASS, LIST_TILE_HOVER_CLASS)}
     >
       <NpcPortrait
         key={npc.icon}
