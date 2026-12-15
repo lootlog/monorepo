@@ -95,9 +95,6 @@ export const NPC_TYPE_OPTIONS = [
 
 export type NpcFilterType = (typeof NPC_TYPE_OPTIONS)[number];
 
-export const isNpcFilterType = (value: unknown): value is NpcFilterType =>
-  NPC_TYPE_OPTIONS.some((type) => type === value);
-
 export type NpcEventChoice = "" | "exclude" | "only";
 
 type NpcCatalogFilter = Pick<
@@ -132,16 +129,27 @@ const ANY_TYPE_FILTERS: EventFilters = {
   },
 };
 
-export const hasEventMonsters = (type: NpcFilterType | undefined) =>
-  type === undefined || EVENT_FILTERS[type] !== undefined;
+export const hasEventMonsters = (types: readonly NpcFilterType[]) =>
+  types.length === 0 || types.some((type) => EVENT_FILTERS[type] !== undefined);
 
 export const npcCatalogFilter = (
-  type: NpcFilterType | undefined,
+  types: readonly NpcFilterType[],
   events: NpcEventChoice,
 ): NpcCatalogFilter => {
-  if (type === undefined) return ANY_TYPE_FILTERS[events];
+  if (types.length === 0) return ANY_TYPE_FILTERS[events];
 
-  return EVENT_FILTERS[type]?.[events] ?? { types: [type] };
+  const filters = types.flatMap((type) => {
+    const eventFilters = EVENT_FILTERS[type];
+
+    if (eventFilters) return [eventFilters[events]];
+
+    return events === "only" ? [] : [{ types: [type] }];
+  });
+
+  return {
+    types: [...new Set(filters.flatMap((filter) => filter.types ?? []))],
+    bossOrigins: ANY_TYPE_FILTERS[events].bossOrigins,
+  };
 };
 
 type NpcKindSearch = { types: NpcFilterType; events: NpcEventChoice };

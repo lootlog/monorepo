@@ -25,6 +25,7 @@ export type ItemsSearch = {
   minLevel: number | undefined;
   maxLevel: number | undefined;
   stats: string;
+  withoutStats: string;
   events: string;
   retired: string;
   world: string;
@@ -128,7 +129,7 @@ const isItemSource = (value: unknown): value is ItemSource =>
 
 type EventOption = (typeof EVENT_OPTIONS)[number];
 
-export const isEventOption = (value: unknown): value is EventOption =>
+const isEventOption = (value: unknown): value is EventOption =>
   EVENT_OPTIONS.some((option) => option === value);
 
 export const splitList = (value: string) =>
@@ -142,6 +143,14 @@ export const joinList = (values: readonly string[]) => values.join(",");
 const readKnownList = (value: string, known: readonly string[]) =>
   joinList(splitList(value).filter((entry) => known.includes(entry)));
 
+const validateStatFilters = (search: {
+  stats?: unknown;
+  withoutStats?: unknown;
+}) => ({
+  stats: readKnownList(String(search.stats ?? ""), STAT_OPTIONS),
+  withoutStats: readKnownList(String(search.withoutStats ?? ""), STAT_OPTIONS),
+});
+
 export function validateItemsSearch(search: {
   query?: unknown;
   scope?: unknown;
@@ -152,6 +161,7 @@ export function validateItemsSearch(search: {
   minLevel?: unknown;
   maxLevel?: unknown;
   stats?: unknown;
+  withoutStats?: unknown;
   events?: unknown;
   retired?: unknown;
   world?: unknown;
@@ -175,7 +185,7 @@ export function validateItemsSearch(search: {
     rarities: readKnownList(String(search.rarities ?? ""), RARITY_OPTIONS),
     minLevel: readLevel(String(search.minLevel ?? "")),
     maxLevel: readLevel(String(search.maxLevel ?? "")),
-    stats: readKnownList(String(search.stats ?? ""), STAT_OPTIONS),
+    ...validateStatFilters(search),
     events: isEventOption(search.events) ? search.events : "",
     retired: isEventOption(search.retired) ? search.retired : "",
     world:
@@ -213,6 +223,7 @@ export const toCatalogParams = (
     minLevel: search.minLevel,
     maxLevel: search.maxLevel,
     statKeys: splitList(search.stats),
+    excludedStatKeys: splitList(search.withoutStats),
     eventItems: isEventOption(search.events) ? search.events : undefined,
     retiredItems: isEventOption(search.retired) ? search.retired : undefined,
     availableSince: findMargonemWorld(search.world)?.openedOn,

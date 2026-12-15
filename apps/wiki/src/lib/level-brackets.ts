@@ -1,3 +1,5 @@
+import { t } from "@/i18n/messages";
+
 export type LevelPreset = {
   label: string;
   hint?: string;
@@ -5,7 +7,7 @@ export type LevelPreset = {
   max: number | undefined;
 };
 
-const ITEM_LEVEL_WINDOWS = [
+const LEVEL_WINDOWS = [
   { level: 43, min: 25 },
   { level: 64, min: 40 },
   { level: 83, min: 55 },
@@ -19,32 +21,26 @@ const ITEM_LEVEL_WINDOWS = [
   { level: 300, min: 240 },
 ] as const;
 
-export const findItemLevelWindow = (
-  min: number | undefined,
-  max: number | undefined,
-) =>
-  ITEM_LEVEL_WINDOWS.find(
-    (window) => window.min === min && window.level === max,
-  );
+const findLevelWindow = (min: number | undefined, max: number | undefined) =>
+  LEVEL_WINDOWS.find((window) => window.min === min && window.level === max);
 
-export const itemLevelPresets = (
+export const levelRangeChipLabel = (
+  minLevel: number | undefined,
+  maxLevel: number | undefined,
+) => {
+  const window = findLevelWindow(minLevel, maxLevel);
+
+  return window
+    ? t("filters.levelWindowChip", { level: window.level })
+    : t("filters.levelChip", { min: minLevel ?? 1, max: maxLevel ?? "∞" });
+};
+
+export const levelWindowPresets = (
   hintOf: (window: { level: number; min: number }) => string,
 ): LevelPreset[] =>
-  ITEM_LEVEL_WINDOWS.map((window) => ({
+  LEVEL_WINDOWS.map((window) => ({
     label: String(window.level),
     hint: hintOf(window),
     min: window.min,
     max: window.level,
   }));
-
-export const evenLevelPresets = (
-  labelOf: (range: { min: number; max: number | undefined }) => string,
-): LevelPreset[] =>
-  [
-    { min: 1, max: 49 },
-    { min: 50, max: 99 },
-    { min: 100, max: 149 },
-    { min: 150, max: 199 },
-    { min: 200, max: 249 },
-    { min: 250, max: undefined },
-  ].map((range) => ({ ...range, label: labelOf(range) }));

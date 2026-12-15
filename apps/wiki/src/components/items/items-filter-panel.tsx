@@ -35,7 +35,7 @@ import {
 } from "@lootlog/domain/margonem-worlds";
 import { FilterSection } from "@/components/common/filter-section";
 import { LevelFilterSection } from "@/components/common/level-filter-section";
-import { itemLevelPresets } from "@/lib/level-brackets";
+import { levelWindowPresets } from "@/lib/level-brackets";
 import { FilterTile } from "@/components/filter-tile";
 import {
   FILTER_ROW_CLASS,
@@ -64,7 +64,14 @@ export function ItemsFilterPanel({
   isForSlot = false,
 }: ItemsFilterPanelProps) {
   const listFilter = (
-    key: "professions" | "rarities" | "bonuses" | "bosses" | "stats" | "types",
+    key:
+      | "professions"
+      | "rarities"
+      | "bonuses"
+      | "bosses"
+      | "stats"
+      | "withoutStats"
+      | "types",
   ) => {
     const values = splitList(search[key]);
 
@@ -89,7 +96,27 @@ export function ItemsFilterPanel({
   const bonuses = listFilter("bonuses");
   const bosses = listFilter("bosses");
   const stats = listFilter("stats");
+  const withoutStats = listFilter("withoutStats");
   const types = listFilter("types");
+
+  const toggleStat =
+    (value: string, isWithout: boolean) => (pressed: boolean) => {
+      const [own, other] = isWithout
+        ? [withoutStats, stats]
+        : [stats, withoutStats];
+
+      const ownValues = pressed
+        ? [...own.values, value]
+        : own.values.filter((current) => current !== value);
+
+      const otherValues = other.values.filter((current) => current !== value);
+
+      onChange(
+        isWithout
+          ? { withoutStats: joinList(ownValues), stats: joinList(otherValues) }
+          : { stats: joinList(ownValues), withoutStats: joinList(otherValues) },
+      );
+    };
 
   const world = findMargonemWorld(search.world);
   const worldLabelId = useId();
@@ -210,7 +237,7 @@ export function ItemsFilterPanel({
       )}
 
       <LevelFilterSection
-        presets={itemLevelPresets(({ level, min }) =>
+        presets={levelWindowPresets(({ level, min }) =>
           t("filters.levelWindow", { level, min }),
         )}
         presetsLabel={t("filters.levelWindows")}
@@ -377,7 +404,25 @@ export function ItemsFilterPanel({
               key={value}
               label={t(`filters.statOptions.${value}`)}
               pressed={stats.isPressed(value)}
-              onPressedChange={stats.toggle(value)}
+              onPressedChange={toggleStat(value, false)}
+            />
+          ))}
+        </div>
+      </FilterSection>
+
+      <FilterSection
+        title={t("filters.withoutStats")}
+        count={withoutStats.count}
+        onClear={withoutStats.clear}
+      >
+        <div className={PILL_WRAP}>
+          {STAT_OPTIONS.map((value) => (
+            <FilterTile
+              key={value}
+              label={t(`filters.statOptions.${value}`)}
+              pressed={withoutStats.isPressed(value)}
+              onPressedChange={toggleStat(value, true)}
+              className="aria-pressed:border-destructive/50 aria-pressed:bg-destructive/10 aria-pressed:text-destructive aria-pressed:line-through"
             />
           ))}
         </div>

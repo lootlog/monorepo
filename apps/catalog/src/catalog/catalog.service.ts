@@ -1,4 +1,7 @@
-import { BOSS_ORIGIN_ICON_DIRECTORIES } from "@lootlog/domain/npc-type";
+import {
+  BOSS_ORIGIN_ICON_DIRECTORIES,
+  getNpcTypeStrengthRank,
+} from "@lootlog/domain/npc-type";
 import { Effect } from "effect";
 import { orderBy, pick, uniqBy } from "es-toolkit";
 import type { Meilisearch, MultiSearchParams, SearchParams } from "meilisearch";
@@ -355,6 +358,7 @@ export const makeCatalogModule = (
       sort === "firstSeenOn:desc"
         ? "monsterFirstSeenAt:desc"
         : (sort ?? "lvl:desc"),
+      "typeStrength:asc",
       "name:asc",
     ];
   };
@@ -426,8 +430,12 @@ export const makeCatalogModule = (
           (!query.ids?.length || query.ids.includes(npc.id)) &&
           (!query.types?.length || query.types.includes(npc.type)),
       ),
-      [({ lvl }) => lvl, ({ name }) => name],
-      ["desc", "asc"],
+      [
+        ({ lvl }) => lvl,
+        ({ type }) => getNpcTypeStrengthRank(type),
+        ({ name }) => name,
+      ],
+      ["desc", "asc", "asc"],
     );
 
     const { limit, offset } = page(query);

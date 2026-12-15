@@ -97,7 +97,7 @@ export function SearchPage({
           />
           <FiltersSheet count={filterCount}>{filters}</FiltersSheet>
         </FilterToolbar>
-        <div className="flex min-w-0 flex-col gap-6 pt-2 pb-6">{children}</div>
+        <div className="flex min-w-0 flex-col gap-6 pb-6">{children}</div>
       </div>
     </div>
   );

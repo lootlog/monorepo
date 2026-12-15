@@ -1,16 +1,9 @@
 import { Button } from "@lootlog/ui/components/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@lootlog/ui/components/dialog";
-import { Input } from "@lootlog/ui/components/input";
-import { Label } from "@lootlog/ui/components/label";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { cn } from "cn";
-import { Bookmark, PanelRightClose, SlidersHorizontal } from "lucide-react";
+import { PanelRightClose, SlidersHorizontal, Zap } from "lucide-react";
+import { QuickFilters } from "@lootlog/ui/components/quick-filters";
+import { SaveFilterDialog } from "@lootlog/ui/components/save-filter-dialog";
 import {
   useEffect,
   useRef,
@@ -30,7 +23,6 @@ import { LootFiltersIconTooltip } from "./loot-filters-icon-tooltip";
 import { LootItemFilters } from "./loot-item-filters";
 import { LootNpcFilters } from "./loot-npc-filters";
 import { LootPlayerFilters } from "./loot-player-filters";
-import { LootQuickFilters } from "./loot-quick-filters";
 import { FilterSection } from "@lootlog/ui/components/filter-section";
 
 type LootsFiltersSidebarProps = {
@@ -82,47 +74,18 @@ export const LootsFiltersSidebar = ({
 
   return (
     <>
-      <Dialog open={state.isDialogOpen} onOpenChange={state.setIsDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {t("loots.filtersPanel.saveDialog.title")}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="p-4">
-            <Label htmlFor="filterName" className="text-sm font-medium">
-              {t("loots.filtersPanel.saveDialog.nameLabel")}
-            </Label>
-            <Input
-              id="filterName"
-              value={state.newFilterName}
-              onChange={(e) => state.setNewFilterName(e.target.value)}
-              placeholder={t("loots.filtersPanel.saveDialog.namePlaceholder")}
-              className="mt-2"
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.nativeEvent.isComposing) {
-                  state.handleSaveFilter();
-                }
-              }}
-            />
-          </div>
-          <DialogFooter className="p-4 pt-0">
-            <Button
-              variant="outline"
-              onClick={() => state.setIsDialogOpen(false)}
-            >
-              {t("loots.filtersPanel.saveDialog.cancel")}
-            </Button>
-            <Button
-              onClick={state.handleSaveFilter}
-              disabled={!state.newFilterName.trim()}
-            >
-              <Bookmark className="h-4 w-4 mr-2" />
-              {t("loots.filtersPanel.saveDialog.save")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <SaveFilterDialog
+        open={state.isDialogOpen}
+        onOpenChange={state.setIsDialogOpen}
+        labels={{
+          title: t("loots.filtersPanel.saveDialog.title"),
+          name: t("loots.filtersPanel.saveDialog.nameLabel"),
+          namePlaceholder: t("loots.filtersPanel.saveDialog.namePlaceholder"),
+          cancel: t("loots.filtersPanel.saveDialog.cancel"),
+          save: t("loots.filtersPanel.saveDialog.save"),
+        }}
+        onSave={state.handleSaveFilter}
+      />
 
       <div className="flex h-full min-h-0 w-full flex-col">
         <div
@@ -175,14 +138,28 @@ export const LootsFiltersSidebar = ({
         </div>
 
         <ScrollArea className="min-h-0 flex-1">
-          <LootQuickFilters
-            t={t}
-            allQuickFilters={state.allQuickFilters}
-            isQuickFilterApplied={state.isQuickFilterApplied}
-            toggleQuickFilter={state.toggleQuickFilter}
-            handleRemoveCustomFilter={state.handleRemoveCustomFilter}
-            canSaveCurrentFilter={state.canSaveCurrentFilter}
-            setIsDialogOpen={state.setIsDialogOpen}
+          <QuickFilters
+            icon={Zap}
+            title={t("loots.filtersPanel.quickFilters.title")}
+            saveLabel={t("loots.filtersPanel.quickFilters.saveButton")}
+            removeLabel={(label) =>
+              t("loots.filtersPanel.quickFilters.remove", { label })
+            }
+            onSave={
+              state.canSaveCurrentFilter
+                ? () => state.setIsDialogOpen(true)
+                : undefined
+            }
+            filters={state.allQuickFilters.map((filter) => ({
+              id: filter.id,
+              label: filter.label,
+              isApplied: state.isQuickFilterApplied(filter.filters),
+              onToggle: () => state.toggleQuickFilter(filter.filters),
+              onRemove:
+                "category" in filter
+                  ? undefined
+                  : () => state.handleRemoveCustomFilter(filter.id),
+            }))}
           />
 
           {state.filters.search !== "" && (

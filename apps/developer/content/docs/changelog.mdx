@@ -3,6 +3,13 @@ title: Contract changelog
 description: Every change to the HTTP, realtime and game client contracts, by the date it reached production.
 ---
 
+## 2026-12-15 — Catalog NPCs of one level by type
+
+`GET /public/catalog/npcs` orders NPCs that tie on the requested sort by
+type, strongest first: titan, colossus, hero, event hero, elite III,
+elite II, elite, common, then NPCs. The name decides only within one type.
+`name:asc` and `name:desc` are unchanged, and so are the response fields.
+
 ## 2026-12-14 — Event and retired catalog items
 
 Catalog items add two booleans. `event` marks every event item, including

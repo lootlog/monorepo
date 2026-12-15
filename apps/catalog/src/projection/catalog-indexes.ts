@@ -1,6 +1,9 @@
 import type { IndexSettings } from "@lootlog/meilisearch/index-settings";
 import { classifyItemCategory } from "@lootlog/domain/item-type";
-import { npcIconDirectory } from "@lootlog/domain/npc-type";
+import {
+  getNpcTypeStrengthRank,
+  npcIconDirectory,
+} from "@lootlog/domain/npc-type";
 import { foldText } from "@lootlog/domain/text-fold";
 import {
   classifyItem,
@@ -61,6 +64,11 @@ const toNpcIndexDocuments = (
     ...entry,
     foldedName: foldedNameOf(entry),
     iconDirectory: npcIconDirectory(String(entry.icon ?? "")),
+    typeStrength: getNpcTypeStrengthRank(
+      entry.type === null || entry.type === undefined
+        ? null
+        : String(entry.type),
+    ),
     monsterFirstSeenAt:
       monsterFirstSeen.get(String(entry.monsterKey ?? "")) ?? null,
   }));
@@ -105,7 +113,7 @@ export const catalogIndexes = {
         "current",
       ],
       searchableAttributes: ["foldedName", "name"],
-      sortableAttributes: ["lvl", "name", "monsterFirstSeenAt"],
+      sortableAttributes: ["lvl", "name", "monsterFirstSeenAt", "typeStrength"],
     },
   },
   [ITEMS_INDEX]: {

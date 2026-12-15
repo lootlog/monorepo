@@ -30,7 +30,10 @@ export function FiltersSheet({ count, children }: FiltersSheetProps) {
         {t("filters.title")}
         <FilterCount count={count} />
       </SheetTrigger>
-      <SheetContent side="right" className="gap-0 bg-sidebar p-0">
+      <SheetContent
+        side="right"
+        className="w-[min(400px,calc(100vw-12px))] gap-0 bg-sidebar p-0 sm:max-w-[400px]"
+      >
         <FiltersHeader
           count={count}
           className="pr-12"

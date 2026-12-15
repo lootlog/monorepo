@@ -18,6 +18,7 @@ export function CreatorItemResults({
       id="creator-items-results"
       title={t("items.creatorTitle")}
       count={formatNumber(items.length)}
+      isTitleVisible
     >
       <CatalogItemGrid
         items={items}
