@@ -52,8 +52,14 @@ export function SavedSetsButton({
           {compact ? null : <span className={labelClassName}>{label}</span>}
         </DialogTrigger>
       </Hint>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+      <DialogContent
+        className={
+          session
+            ? "flex h-[min(90dvh,48rem)] flex-col gap-0 sm:max-w-5xl"
+            : "sm:max-w-lg"
+        }
+      >
+        <DialogHeader className="pb-4">
           <DialogTitle>{t("savedSets.title")}</DialogTitle>
           <DialogDescription>{t("savedSets.description")}</DialogDescription>
         </DialogHeader>

@@ -3,6 +3,7 @@ import { linkOptions } from "@tanstack/react-router";
 import { maxBy } from "es-toolkit";
 import {
   Backpack,
+  Bookmark,
   Calculator,
   CalendarDays,
   Gem,
@@ -81,6 +82,13 @@ export const WIKI_NAVIGATION = [
     group: "tools",
     descriptionKey: "home.setDescription",
     icon: Backpack,
+  },
+  {
+    link: linkOptions({ to: "/set/characters" }),
+    labelKey: "navigation.characters",
+    group: "tools",
+    descriptionKey: "home.charactersDescription",
+    icon: Bookmark,
   },
   {
     link: linkOptions({ to: "/simulator" }),

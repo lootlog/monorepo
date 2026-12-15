@@ -1,74 +1,60 @@
-import { use, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 import type { UserEquipmentSetResponseDto } from "@lootlog/client/main";
 import { Button } from "@lootlog/ui/components/button";
-import { useEquipmentSet } from "@/contexts/equipment-set-context";
-import { FighterSideContext } from "@/contexts/fighter-side-context";
-import { renameFighter } from "@/lib/fight/fight-names";
+import { cn } from "cn";
+import { useLoadSavedSet } from "@/hooks/use-load-saved-set";
 import { t } from "@/i18n/messages";
 import { decodeEquipmentSet } from "@lootlog/domain/equipment-set";
 import { savedSetSummary } from "@/lib/saved-set-summary";
-import { SavedSetEditForm } from "./saved-set-edit-form";
 import { SavedSetMenu } from "./saved-set-menu";
 
 type SavedSetRowProps = {
   saved: UserEquipmentSetResponseDto;
+  isSelected: boolean;
+  onSelect: () => void;
   onLoad: () => void;
   onDeleted: () => void;
 };
 
-export function SavedSetRow({ saved, onLoad, onDeleted }: SavedSetRowProps) {
-  const { replace } = useEquipmentSet();
-  const side = use(FighterSideContext);
-  const [isEditing, setIsEditing] = useState(false);
-  const actionsRef = useRef<HTMLButtonElement>(null);
-  const stored = decodeEquipmentSet(saved.code);
-
-  if (isEditing) {
-    return (
-      <li>
-        <SavedSetEditForm
-          saved={saved}
-          onDone={() => {
-            flushSync(() => setIsEditing(false));
-            actionsRef.current?.focus();
-          }}
-        />
-      </li>
-    );
-  }
+export function SavedSetRow({
+  saved,
+  isSelected,
+  onSelect,
+  onLoad,
+  onDeleted,
+}: SavedSetRowProps) {
+  const load = useLoadSavedSet();
 
   return (
-    <li className="flex items-center gap-2 py-2">
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{saved.name}</p>
-        <p className="truncate text-xs text-muted-foreground">
-          {saved.description === ""
-            ? savedSetSummary(stored)
-            : `${savedSetSummary(stored)} · ${saved.description}`}
-        </p>
-      </div>
+    <li
+      className={cn(
+        "flex items-center gap-1 rounded-md py-1 pr-1 pl-1 transition-colors motion-reduce:transition-none",
+        isSelected ? "bg-accent" : "hover:bg-accent/50",
+      )}
+    >
+      <button
+        type="button"
+        aria-pressed={isSelected}
+        onClick={onSelect}
+        className="min-w-0 flex-1 cursor-pointer rounded-sm px-2 py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span className="block truncate text-sm font-medium">{saved.name}</span>
+        <span className="block truncate text-xs text-muted-foreground">
+          {savedSetSummary(decodeEquipmentSet(saved.code))}
+        </span>
+      </button>
       <Button
         type="button"
         size="sm"
-        variant="outline"
+        variant="ghost"
         aria-label={t("savedSets.loadNamed", { name: saved.name })}
         onClick={() => {
-          replace(stored);
-
-          if (side) renameFighter(side, saved.name);
-
+          load(saved);
           onLoad();
         }}
       >
         {t("savedSets.load")}
       </Button>
-      <SavedSetMenu
-        saved={saved}
-        triggerRef={actionsRef}
-        onEdit={() => setIsEditing(true)}
-        onDeleted={onDeleted}
-      />
+      <SavedSetMenu saved={saved} onDeleted={onDeleted} />
     </li>
   );
 }
