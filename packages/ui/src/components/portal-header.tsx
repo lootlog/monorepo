@@ -1,3 +1,4 @@
+import { groupBy } from "es-toolkit";
 import { useState, type ReactElement, type ReactNode } from "react";
 import { Button } from "./button";
 import { HorizontalMenu } from "./horizontal-menu";
@@ -18,6 +19,9 @@ type PortalHeaderLink = {
   label: string;
   render: ReactElement;
   active?: boolean;
+  icon?: ReactNode;
+  badge?: ReactNode;
+  group?: string;
 };
 
 type PortalHeaderProps = {
@@ -105,21 +109,39 @@ export function PortalHeader({
               </SheetDescription>
             </SheetHeader>
             {links.length > 0 && (
-              <nav aria-label={labels.navigation}>
-                <ul className="flex flex-col gap-1">
-                  {links.map((link) => (
-                    <li key={link.id}>
-                      <PortalNavLink
-                        variant="menu"
-                        active={link.active}
-                        render={link.render}
-                        onClick={() => setOpen(false)}
-                      >
-                        {link.label}
-                      </PortalNavLink>
-                    </li>
-                  ))}
-                </ul>
+              <nav
+                aria-label={labels.navigation}
+                className="-mx-2 flex flex-col gap-5"
+              >
+                {Object.entries(groupBy(links, (link) => link.group ?? "")).map(
+                  ([group, groupLinks]) => (
+                    <div key={group} className="flex flex-col gap-1">
+                      {group && (
+                        <p className="px-3 pb-1 text-xs font-medium text-muted-foreground">
+                          {group}
+                        </p>
+                      )}
+                      <ul className="flex flex-col gap-0.5">
+                        {groupLinks.map((link) => (
+                          <li key={link.id}>
+                            <PortalNavLink
+                              variant="menu"
+                              active={link.active}
+                              render={link.render}
+                              onClick={() => setOpen(false)}
+                            >
+                              {link.icon}
+                              <span className="min-w-0 flex-1 truncate">
+                                {link.label}
+                              </span>
+                              {link.badge}
+                            </PortalNavLink>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ),
+                )}
               </nav>
             )}
             {status && <div className="mt-auto self-start">{status}</div>}
