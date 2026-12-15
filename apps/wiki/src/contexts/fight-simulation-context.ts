@@ -25,6 +25,7 @@ type FightSimulation = {
   readonly running: FightRunning | null;
   readonly isLearning: boolean;
   readonly simulated: SimulatedFight | null;
+  readonly isRestored: boolean;
   readonly view: FightListView;
   readonly setView: (view: FightListView) => void;
   readonly replay: FightReplay | null;

@@ -9,6 +9,7 @@ import { FightSimulateButton } from "./fight-simulate-button";
 
 type FightEmptyStateProps = {
   blocker: FightBlocker | null;
+  isRestored: boolean;
   running: FightRunningState | null;
   runs: number;
   isLearning: boolean;
@@ -18,6 +19,7 @@ type FightEmptyStateProps = {
 
 export function FightEmptyState({
   blocker,
+  isRestored,
   running,
   runs,
   isLearning,
@@ -32,6 +34,8 @@ export function FightEmptyState({
       onCancel={onCancel}
     />
   );
+
+  if (running === null && !isRestored) return null;
 
   return running === null ? (
     <EmptyState

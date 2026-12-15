@@ -1,6 +1,7 @@
 import { DEFAULT_FIGHT_LIST_VIEW } from "./fight-list";
 import { randomSeed } from "./fight-random";
 import { type Fighters, runFight, sampleFight } from "./fight-run";
+import { indexedDbStore } from "@/lib/indexed-db-store";
 import { isShowing, notifyTool } from "@/lib/tool-notifications";
 import { startFightScorer } from "./fight-scorer";
 import {
@@ -26,6 +27,53 @@ const replayOf = (
     ? { index, sample: sampleFight(simulated.fighters, fight.seed) }
     : null;
 };
+
+const inStore = indexedDbStore({
+  database: "lootlog-wiki-fight-simulation",
+  store: "results",
+  version: 1,
+});
+
+const LAST_RESULT = "last";
+
+const ignoreStorageFailure = () => undefined;
+
+const saveSimulatedFight = (simulated: SimulatedFight) =>
+  void inStore("readwrite", (store) => store.put(simulated, LAST_RESULT)).catch(
+    ignoreStorageFailure,
+  );
+
+const forgetSimulatedFight = () =>
+  void inStore("readwrite", (store) => store.delete(LAST_RESULT)).catch(
+    ignoreStorageFailure,
+  );
+
+const restoreSimulatedFight = async () => {
+  const { getState, setState } = useFightSimulationStore;
+
+  const stored = await inStore<SimulatedFight | undefined>(
+    "readonly",
+    (store) => store.get(LAST_RESULT),
+  ).catch(() => undefined);
+
+  const { simulated, running } = getState();
+
+  if (stored && simulated === null && running === null) {
+    try {
+      setState({
+        simulated: stored,
+        view: DEFAULT_FIGHT_LIST_VIEW,
+        replay: replayOf(stored, 0),
+      });
+    } catch {
+      forgetSimulatedFight();
+    }
+  }
+
+  setState({ isRestored: true });
+};
+
+if (typeof indexedDB !== "undefined") void restoreSimulatedFight();
 
 const isCurrent = (controller: AbortController) =>
   useFightSimulationStore.getState().running?.controller === controller;
@@ -93,6 +141,7 @@ export const startFightSimulation = async ({
     view: DEFAULT_FIGHT_LIST_VIEW,
     replay: replayOf(simulated, 0),
   });
+  saveSimulatedFight(simulated);
 };
 
 export const selectSimulatedFight = (index: number | undefined) => {

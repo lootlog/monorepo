@@ -103,6 +103,7 @@ export function FightSimulationProvider({ children }: { children: ReactNode }) {
           running: simulation.running,
           isLearning: simulation.isLearning,
           simulated: simulation.simulated,
+          isRestored: simulation.isRestored,
           view: simulation.view,
           setView: setFightListView,
           replay: simulation.replay,

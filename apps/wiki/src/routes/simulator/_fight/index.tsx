@@ -34,6 +34,7 @@ function FightAnalysisRoute() {
     running,
     inputs,
     simulated,
+    isRestored,
     view,
     setView,
     replay,
@@ -161,6 +162,7 @@ function FightAnalysisRoute() {
           isRunning={isRunning}
           emptyState={
             <FightEmptyState
+              isRestored={isRestored}
               blocker={blocker}
               running={running}
               runs={conditions.runs}

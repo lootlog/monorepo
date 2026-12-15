@@ -28,6 +28,7 @@ type FightSimulationState = {
   readonly simulated: SimulatedFight | null;
   readonly view: FightListView;
   readonly replay: FightReplay | null;
+  readonly isRestored: boolean;
 };
 
 export const useFightSimulationStore = create<FightSimulationState>()(() => ({
@@ -36,6 +37,7 @@ export const useFightSimulationStore = create<FightSimulationState>()(() => ({
   simulated: null,
   view: DEFAULT_FIGHT_LIST_VIEW,
   replay: null,
+  isRestored: false,
 }));
 
 export const setFightListView = (view: FightListView) =>

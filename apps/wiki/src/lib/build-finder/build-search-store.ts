@@ -13,6 +13,7 @@ import {
   completeBuildSettings,
 } from "@/lib/build-finder/build-settings";
 import type { FightSide } from "@/lib/fight/fight-run";
+import { indexedDbStore } from "@/lib/indexed-db-store";
 import { isShowing, notifyTool } from "@/lib/tool-notifications";
 
 export type BuildSearchFighter = Pick<EquipmentSet, "profession" | "level">;
@@ -98,45 +99,12 @@ export const runningSearch = (entries: readonly BuildSearchEntry[]) =>
 const isFinished = (entry: BuildSearchEntry): entry is FinishedBuildSearch =>
   entry.status !== "running";
 
-const settle = <Result>(request: IDBRequest<Result>) =>
-  new Promise<Result>((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-
-let database: Promise<IDBDatabase> | null = null;
-
-const openDatabase = () => {
-  database ??= new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open(DATABASE_NAME, BUILD_SEARCH_FORMAT);
-
-    request.onupgradeneeded = () => {
-      const opened = request.result;
-
-      if (opened.objectStoreNames.contains(STORE_NAME)) {
-        opened.deleteObjectStore(STORE_NAME);
-      }
-
-      opened.createObjectStore(STORE_NAME, { keyPath: "id" });
-    };
-
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-
-  return database;
-};
-
-const inStore = async <Result>(
-  mode: IDBTransactionMode,
-  request: (store: IDBObjectStore) => IDBRequest<Result>,
-) => {
-  const opened = await openDatabase();
-
-  return settle(
-    request(opened.transaction(STORE_NAME, mode).objectStore(STORE_NAME)),
-  );
-};
+const inStore = indexedDbStore({
+  database: DATABASE_NAME,
+  store: STORE_NAME,
+  version: BUILD_SEARCH_FORMAT,
+  keyPath: "id",
+});
 
 const writtenSearches = new Map<string, FinishedBuildSearch>();
 
