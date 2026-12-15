@@ -63,7 +63,8 @@ const getModernHpPercentage = (
 export const mergeBattleWarriorPatches = (
   warriors: Readonly<Record<string, Partial<W[string]>>>,
   currentWarriors: BattleWarriorsWithAccountId,
-  ingress?: RuntimeIngressSnapshot,
+  ingress: RuntimeIngressSnapshot | undefined,
+  continuesBattle: boolean,
 ) => {
   const mergedWarriors: BattleWarriorsWithAccountId = {
     ...currentWarriors,
@@ -104,7 +105,7 @@ export const mergeBattleWarriorPatches = (
       const runtimeId = mergedWarrior.originalId;
 
       mergedWarrior.mapNpc =
-        currentWarrior?.mapNpc ??
+        (continuesBattle ? currentWarrior?.mapNpc : undefined) ??
         ingress?.npcsById[runtimeId] ??
         useNpcsStore.getState().getMapNpc(runtimeId) ??
         null;

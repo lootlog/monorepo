@@ -356,6 +356,42 @@ it("records an event hero with the template flag the map observed", async () => 
   });
 });
 
+it("places a hero from a battle it did not see start on the current map", async () => {
+  createBattleTest();
+
+  const negthotep = (x: number, y: number) => ({
+    icon: "her/negthotep.gif",
+    id: 189044,
+    level: 271,
+    name: "Negthotep Czarny Kapłan",
+    profession: "h",
+    templateId: 189044,
+    type: 2,
+    weight: 100,
+    x,
+    y,
+  });
+
+  const heroWarriors = {
+    "111": createBattleWarrior(111),
+    "-189044": createBattleWarrior(-189044, { originalId: 189044 }),
+  };
+
+  onTestFinished(() => useNpcsStore.getState().clearNpcs());
+
+  const processor = new BattleEventProcessor();
+  useNpcsStore.getState().replaceNpcs([negthotep(72, 16)], true);
+  await processor.handle({ f: { init: "1", w: heroWarriors } });
+  await processor.handle(end);
+
+  useNpcsStore.getState().replaceNpcs([negthotep(3, 7)], true);
+  await processor.handle({ f: { w: heroWarriors } });
+
+  expect(
+    useBattleStore.getState().battleWarriors["-189044"]?.mapNpc,
+  ).toMatchObject({ x: 3, y: 7 });
+});
+
 it.each(["alive", "legacy-percent", "nested-current", "malformed"] as const)(
   "handles the %s NPC health representation",
   async (kind) => {
