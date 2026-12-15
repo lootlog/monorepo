@@ -16,7 +16,15 @@ import {
   DEFAULT_FIGHT_CONDITIONS,
   type FightConditionValues,
 } from "@/lib/fight/fight-conditions";
-import { useFightSimulationStore } from "@/lib/fight/fight-simulation-store";
+import {
+  cancelFightSimulation,
+  setFightListView,
+  useFightSimulationStore,
+} from "@/lib/fight/fight-simulation-store";
+import {
+  selectSimulatedFight,
+  startFightSimulation,
+} from "@/lib/fight/fight-simulation-run";
 
 export function FightSimulationProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
@@ -71,7 +79,7 @@ export function FightSimulationProvider({ children }: { children: ReactNode }) {
     if (!fighters) return;
 
     void navigate({ to: "/simulator" });
-    void simulation.start({
+    void startFightSimulation({
       fighters,
       runs,
       inputs,
@@ -96,11 +104,11 @@ export function FightSimulationProvider({ children }: { children: ReactNode }) {
           isLearning: simulation.isLearning,
           simulated: simulation.simulated,
           view: simulation.view,
-          setView: simulation.setView,
+          setView: setFightListView,
           replay: simulation.replay,
-          selectFight: simulation.selectFight,
+          selectFight: selectSimulatedFight,
           simulate,
-          cancel: simulation.cancel,
+          cancel: cancelFightSimulation,
         }}
       >
         {children}

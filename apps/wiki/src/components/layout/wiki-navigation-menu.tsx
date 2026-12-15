@@ -18,6 +18,7 @@ import {
   WIKI_NAVIGATION,
   type WikiSection,
 } from "@/navigation/wiki-navigation";
+import { WikiFightRunningDot } from "./wiki-fight-running-dot";
 import { WikiNavigationMenuLink } from "./wiki-navigation-menu-link";
 import { WikiSectionBadge } from "./wiki-section-badge";
 
@@ -110,6 +111,7 @@ export function WikiNavigationMenu({ activeSection }: WikiNavigationMenuProps) {
         <NavigationMenuItem value="tools">
           <NavigationMenuTrigger className={triggerClassName(toolSections)}>
             {t("navigation.tools")}
+            <WikiFightRunningDot className="ml-1" />
           </NavigationMenuTrigger>
           <NavigationMenuContent className="p-1.5">
             <ul className="grid w-[42rem] grid-cols-2 gap-0.5">

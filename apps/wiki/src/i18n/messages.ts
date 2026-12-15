@@ -45,6 +45,8 @@ const messages = {
     set: "Mój zestaw",
     fight: "Symulator walki",
     buildFinder: "Build finder",
+    fightRunning: "Trwa symulacja walk",
+    fightRunningShare: "Trwa symulacja walk, {{share}}%",
     breadcrumbs: "Ścieżka strony",
     menu: "Menu",
     closeMenu: "Zamknij menu",

@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { Minus, TrendingUp, TriangleAlert } from "lucide-react";
+import { LiveDot } from "@/components/common/live-dot";
 import { formatShare } from "@/components/fight/fight-stat-rows";
 import type { BuildSearchEntry } from "@/lib/build-finder/build-search-store";
 import { t } from "@/i18n/messages";
@@ -9,13 +10,7 @@ export function BuildSearchHeadline({ entry }: { entry: BuildSearchEntry }) {
   if (entry.status === "running")
     return (
       <>
-        <span
-          aria-hidden="true"
-          className="relative grid size-4 place-items-center"
-        >
-          <span className="absolute inset-0 animate-ping rounded-full bg-primary/40" />
-          <span className="size-2 rounded-full bg-primary" />
-        </span>
+        <LiveDot />
         <span>{t("buildFinder.results.running")}</span>
         <span className="ml-auto text-primary tabular-nums">
           {Math.round((entry.progress?.share ?? 0) * 100)}%
