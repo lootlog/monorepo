@@ -8,7 +8,7 @@ import {
 
 type EquipmentGridProps = {
   renderSlot: (slot: EquipmentSlot) => ReactNode;
-  size?: "sm" | "md" | "lg";
+  size?: keyof typeof GRID;
   className?: string;
 };
 
@@ -27,7 +27,6 @@ const SLOT_POSITIONS: Record<EquipmentSlotId, string> = {
 const GRID = {
   sm: "grid-cols-[repeat(3,2.75rem)] grid-rows-[repeat(4,2.75rem)] gap-1.5",
   md: "grid-cols-[repeat(3,3.25rem)] grid-rows-[repeat(4,3.25rem)] gap-2",
-  lg: "grid-cols-[repeat(3,6.25rem)] grid-rows-[repeat(4,5.5rem)] gap-2",
 } as const;
 
 export function EquipmentGrid({

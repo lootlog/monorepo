@@ -10,12 +10,35 @@
 }
 
 /*
- * Below `md` the document scrolls, so the frame is as tall as the page. A
- * fixed layer keeps the wallpaper at screen size instead of stretching it;
- * iOS does not support `background-attachment: fixed`. The isolated frame
- * paints above the shell rows before it, such as the theme announcement, so
- * the clip keeps the viewport-sized layer inside the frame.
+ * Where the document scrolls, the frame is as tall as the page, so painting
+ * on it would stretch the wallpaper with the content. A fixed layer keeps the
+ * wallpaper at screen size instead; iOS does not support
+ * `background-attachment: fixed`. The application scrolls the document below
+ * `md`; a frame marked `data-document-scroll`, such as the wiki, scrolls it at
+ * every width. The isolated frame paints above the shell rows before it, such
+ * as the theme announcement, so the clip keeps the layer inside the frame.
  */
+.app-content-frame::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--background);
+  background-image: var(--app-wallpaper);
+  background-position: var(--app-wallpaper-position);
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.app-content-frame[data-document-scroll] {
+  isolation: isolate;
+  background-image: none;
+}
+
+.app-content-frame[data-document-scroll]::before {
+  content: "";
+}
+
 @media (width < 48rem) {
   .app-content-frame {
     isolation: isolate;
@@ -25,15 +48,6 @@
 
   .app-content-frame::before {
     content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-color: var(--background);
-    background-image: var(--app-wallpaper);
-    background-position: var(--app-wallpaper-position);
-    background-size: cover;
-    background-repeat: no-repeat;
   }
 }
 
@@ -133,7 +147,7 @@
     .goth
   )
   .app-content-frame
-  [data-slot="card"] {
+  [data-slot="card"]:not([data-variant="flat"]) {
   background-color: color-mix(
     in srgb,
     var(--card) var(--custom-card-cover, 100%),
@@ -199,7 +213,7 @@
     [data-wallpaper="photo"]
   )
   .app-content-frame
-  [data-slot="card"] {
+  [data-slot="card"]:not([data-variant="flat"]) {
   /* Opaque enough to read over the brightest parts of the wallpaper. A custom
    * theme's wallpaper visibility sets the `--custom-*` covers on the root. */
   background-color: color-mix(

@@ -12,10 +12,8 @@ export function HomeHero() {
     <section className="relative isolate">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-dvw -translate-x-1/2 bg-[radial-gradient(70%_40%_at_50%_72%,rgb(234_88_12/0.26),transparent_72%)] lg:bg-[radial-gradient(42%_62%_at_74%_62%,rgb(234_88_12/0.26),transparent_72%),radial-gradient(30%_40%_at_74%_88%,rgb(245_158_11/0.16),transparent_70%)]"
-      >
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-b from-transparent to-background" />
-      </div>
+        className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-dvw -translate-x-1/2 bg-[radial-gradient(70%_40%_at_50%_72%,rgb(234_88_12/0.26),transparent_72%)] lg:bg-[radial-gradient(42%_62%_at_74%_62%,rgb(234_88_12/0.26),transparent_72%),radial-gradient(30%_40%_at_74%_88%,rgb(245_158_11/0.16),transparent_70%)] [mask-image:linear-gradient(to_bottom,#000_calc(100%-10rem),transparent)]"
+      />
 
       <div className="grid grid-cols-1 items-center gap-12 py-10 lg:grid-cols-2 lg:gap-16 lg:py-16">
         <div className="flex flex-col gap-8">

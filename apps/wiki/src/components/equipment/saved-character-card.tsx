@@ -110,7 +110,7 @@ export function SavedCharacterCard({
           )}
         />
         {profile ? (
-          <dl className="grid min-w-44 flex-1 grid-cols-[auto_1fr] content-start gap-x-4 gap-y-1.5 text-sm">
+          <dl className="grid min-w-44 flex-1 grid-cols-[minmax(0,1fr)_auto] content-start gap-x-4 gap-y-1.5 text-sm">
             {KEY_STAT_LINES.flatMap((line) => {
               const stat = formatCharacterStatLine(profile.stats, line);
 
@@ -120,7 +120,7 @@ export function SavedCharacterCard({
                       <dt className="text-muted-foreground">
                         {t(`character.stats.${line.id}`)}
                       </dt>
-                      <dd className="text-right font-medium tabular-nums">
+                      <dd className="text-right font-medium whitespace-nowrap tabular-nums">
                         {stat.text}
                       </dd>
                     </div>,

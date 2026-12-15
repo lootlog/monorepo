@@ -21,6 +21,7 @@ export function WikiLayout({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider
       keyboardShortcut={false}
+      data-document-scroll
       className={cn(
         "app-content-frame relative min-h-dvh overflow-x-clip bg-background text-foreground [--page-sticky-top:var(--portal-header-height)]",
         layout.dock && "pb-(--wiki-dock-height) [--wiki-dock-height:4.0625rem]",

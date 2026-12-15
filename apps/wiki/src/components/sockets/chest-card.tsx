@@ -16,6 +16,7 @@ export function ChestCard({ chest }: { chest: ComponentChest }) {
 
   return (
     <article
+      data-list-tile
       className={cn(ITEM_ROW_CLASS, "w-full flex-col items-start gap-2.5 py-3")}
     >
       <SocketItem item={itemsById.get(chest.id)} />

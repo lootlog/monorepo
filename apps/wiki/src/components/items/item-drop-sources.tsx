@@ -40,6 +40,7 @@ export function ItemDropSources({
               return (
                 <li key={npc.key}>
                   <div
+                    data-list-tile
                     style={kind ? npcKindColorStyle(kind) : undefined}
                     className={cn(
                       "relative",

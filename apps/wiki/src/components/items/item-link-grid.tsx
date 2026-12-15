@@ -18,7 +18,7 @@ export function ItemLinkGrid({
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(13rem,100%),1fr))] border-t border-border/40">
       {items
         ? items.map((item) => (
-            <li key={item.id} className={ITEM_ROW_CLASS}>
+            <li key={item.id} data-list-tile className={ITEM_ROW_CLASS}>
               <CatalogItemTile item={item} />
               <span className="flex min-w-0 flex-col gap-0.5">
                 <ItemNameLink item={item} highlight="" />

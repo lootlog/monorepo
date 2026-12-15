@@ -24,6 +24,7 @@ export function NpcCard({ npc, highlight = "" }: NpcCardProps) {
 
   return (
     <article
+      data-list-tile
       style={color}
       className={cn("relative", ITEM_ROW_CLASS, ITEM_ROW_HOVER_CLASS)}
     >

@@ -30,6 +30,7 @@ function Card({
   return (
     <div
       data-slot="card"
+      data-variant={variant ?? "default"}
       className={cn(cardVariants({ variant }), className)}
       {...props}
     >
