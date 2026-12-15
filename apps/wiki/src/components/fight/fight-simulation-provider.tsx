@@ -109,9 +109,9 @@ export function FightSimulationProvider({ children }: { children: ReactNode }) {
 
     const fought = await runFight(fighters, {
       runs,
-      seed: randomSeed(),
       signal: controller.signal,
       settle: scorer.settle,
+      tally: scorer.tally(randomSeed()),
       onProgress: setProgress,
     })
       .catch(() => null)

@@ -1,9 +1,35 @@
 import { describe, expect, test } from "vitest";
 import { fighter, NO_DAMAGE } from "./fight.fixtures";
 import { simulateFight } from "./fight-ai";
-import { simulateFights } from "./fight-summary";
+import {
+  mergeFightTallies,
+  simulateFights,
+  summarizeFights,
+  tallyFights,
+} from "./fight-summary";
 
 describe("simulateFights", () => {
+  test("sums fights tallied in chunks on workers into the one-pass summary", () => {
+    const setup = {
+      teams: [
+        [fighter({ name: "truciciel", poison: { damage: 300, slow: 0 } })],
+        [fighter({ name: "kontra", counterChance: 20, critChance: 30 })],
+      ],
+    };
+
+    const chunks = [
+      [0, 13],
+      [13, 30],
+      [30, 40],
+    ].map(([from = 0, to = 0]) =>
+      structuredClone(tallyFights(setup, 7, from, to)),
+    );
+
+    expect(summarizeFights(setup, mergeFightTallies(setup, chunks))).toEqual(
+      simulateFights(setup, { runs: 40, seed: 7 }),
+    );
+  });
+
   test("splits the damage each fighter takes by source into the life they lose", () => {
     const summary = simulateFights(
       {

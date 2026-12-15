@@ -12,6 +12,7 @@ import {
   type Fighters,
   learnsAi,
   runFight,
+  tallyFightRange,
   withSettledAi,
 } from "./fight-run";
 import type { FightJob, FightJobResult } from "./fight-score.worker";
@@ -157,9 +158,10 @@ describe("fight page run", () => {
   const run = (settle: (fighters: Fighters) => Promise<Fighters | null>) =>
     runFight(withAi(FIGHTERS), {
       runs: 20,
-      seed: 5,
       signal: new AbortController().signal,
       settle,
+      tally: (fighters, { from, to }) =>
+        Promise.resolve(tallyFightRange(fighters, 5, from, to)),
       onProgress: () => {},
     });
 

@@ -19,7 +19,13 @@ import {
   type RecordedEvent,
 } from "./fight-turns";
 import { fightSeed } from "./fight-random";
-import { createFightTally, type FightSummary } from "./fight-summary";
+import {
+  type FightSummary,
+  type FightTally,
+  mergeFightTallies,
+  summarizeFights,
+  tallyFights,
+} from "./fight-summary";
 import { toCombatant, type FighterProfile } from "./fighter-profile";
 
 export const SIMULATION_RUN_OPTIONS = [
@@ -27,8 +33,6 @@ export const SIMULATION_RUN_OPTIONS = [
 ] as const;
 
 export const DEFAULT_SIMULATION_RUNS = 1000;
-
-const SLICE_MS = 12;
 
 export type FightSample = {
   result: FightResult;
@@ -150,11 +154,6 @@ export const withSettledAi = (fighters: Fighters): Fighters => {
     },
   };
 };
-
-const nextTask = () =>
-  new Promise<void>((resolve) => {
-    setTimeout(resolve, 0);
-  });
 
 const MY_TEAM = 0;
 
@@ -285,13 +284,33 @@ export const sampleFight = (fighters: Fighters, seed: number): FightSample => {
   };
 };
 
+const FIGHT_CHUNK_RUNS = 250;
+
+export const fightChunks = (runs: number) =>
+  Array.from({ length: Math.ceil(runs / FIGHT_CHUNK_RUNS) }, (_, chunk) => ({
+    from: chunk * FIGHT_CHUNK_RUNS,
+    to: Math.min(runs, (chunk + 1) * FIGHT_CHUNK_RUNS),
+  }));
+
+export const tallyFightRange = (
+  fighters: Fighters,
+  seed: number,
+  from: number,
+  to: number,
+): FightTally => tallyFights(setupOf(fighters), seed, from, to);
+
+export type FightRangeTallier = (
+  fighters: Fighters,
+  range: { readonly from: number; readonly to: number },
+) => Promise<FightTally | null>;
+
 export const runFight = async (
   unsettled: Fighters,
   options: {
     readonly runs: number;
-    readonly seed: number;
     readonly signal: AbortSignal;
     readonly settle: FightSettler;
+    readonly tally: FightRangeTallier;
     readonly onProgress: (share: number) => void;
   },
 ): Promise<{ fighters: Fighters; summary: FightSummary } | null> => {
@@ -299,23 +318,27 @@ export const runFight = async (
 
   if (!fighters || options.signal.aborted) return null;
 
-  const setup = setupOf(fighters);
-  const tally = createFightTally(setup, options.seed);
   let done = 0;
 
-  while (done < options.runs) {
-    const sliceEnd = performance.now() + SLICE_MS;
+  const tallies = await Promise.all(
+    fightChunks(options.runs).map(async (range) => {
+      const tally = await options.tally(fighters, range);
 
-    do {
-      tally.simulateNext();
-      done += 1;
-    } while (done < options.runs && performance.now() < sliceEnd);
+      done += range.to - range.from;
+      options.onProgress(done / options.runs);
 
-    options.onProgress(done / options.runs);
-    await nextTask();
+      return tally;
+    }),
+  );
 
-    if (options.signal.aborted) return null;
-  }
+  const counted = tallies.filter((tally) => tally !== null);
 
-  return { fighters, summary: tally.summary() };
+  if (options.signal.aborted || counted.length !== tallies.length) return null;
+
+  const setup = setupOf(fighters);
+
+  return {
+    fighters,
+    summary: summarizeFights(setup, mergeFightTallies(setup, counted)),
+  };
 };
