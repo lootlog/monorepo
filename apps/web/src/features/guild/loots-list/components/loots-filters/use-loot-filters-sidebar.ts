@@ -154,7 +154,6 @@ export const useLootFiltersSidebar = () => {
   );
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [newFilterName, setNewFilterName] = useState("");
 
   const [playersSearchValue, setPlayersSearchValue] = useState("");
 
@@ -291,18 +290,14 @@ export const useLootFiltersSidebar = () => {
     };
   };
 
-  const handleSaveFilter = () => {
-    if (!newFilterName.trim()) return;
-
+  const handleSaveFilter = (name: string) => {
     const newFilter: SavedFilter = {
       id: `custom-${Date.now()}`,
-      label: newFilterName.trim(),
+      label: name,
       filters: getCurrentFiltersForSaving(),
     };
 
     setCustomFilters((prev) => [...prev, newFilter]);
-    setNewFilterName("");
-    setIsDialogOpen(false);
   };
 
   const handleRemoveCustomFilter = (id: string) => {
@@ -369,8 +364,6 @@ export const useLootFiltersSidebar = () => {
     isDialogOpen,
     setIsDialogOpen,
     t,
-    newFilterName,
-    setNewFilterName,
     handleSaveFilter,
     canSaveCurrentFilter,
     allQuickFilters,

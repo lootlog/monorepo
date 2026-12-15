@@ -389,7 +389,7 @@ export type CatalogControllerGetNpcsParams = {
    * @pattern ^\d{4}-(?:0[1-9]|1[0-2])$
    */
   firstSeenMonth?: string;
-  /** The order of the NPCs, `lvl:desc` by default; NPCs of one level follow by name. `firstSeenOn:desc` lists first the NPCs Lootlog saw for the first time most recently; NPCs without a first sighting follow. A `search` still ranks by how well a name matches before it. */
+  /** The order of the NPCs, `lvl:desc` by default; NPCs of one level follow by type, strongest first (titan, colossus, hero, event hero, elite III, elite II, elite, common, then NPCs), then by name. `firstSeenOn:desc` lists first the NPCs Lootlog saw for the first time most recently; NPCs without a first sighting follow, and NPCs first seen at the same moment follow by type, strongest first. A `search` still ranks by how well a name matches before it. */
   sort?: CatalogControllerGetNpcsSort;
   limit?: number;
   offset?: number;

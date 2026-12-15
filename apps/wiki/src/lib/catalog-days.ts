@@ -28,3 +28,11 @@ export const latestCatalogMonths = (count: number, now = new Date()) =>
       .toISOString()
       .slice(0, 7),
   );
+
+const RECENT_DAYS = 30;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export const isRecentCatalogDay = (day: string, now = new Date()) =>
+  now.getTime() - new Date(`${day}T00:00:00Z`).getTime() <=
+  RECENT_DAYS * DAY_MS;

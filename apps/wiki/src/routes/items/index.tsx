@@ -1,4 +1,4 @@
-import { findItemLevelWindow } from "@/lib/level-brackets";
+import { levelRangeChipLabel } from "@/lib/level-brackets";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { BROWSER_LAYOUT } from "@/components/layout/wiki-layout-options";
 import { UserRound } from "lucide-react";
@@ -36,6 +36,17 @@ import { EMPTY_ITEMS_SEARCH } from "@/navigation/wiki-navigation";
 import { SearchPage } from "@/components/common/search-page";
 import { SortSelect } from "@/components/common/sort-select";
 import { Hint } from "@/components/common/hint";
+import { SearchQuickFilters } from "@/components/common/search-quick-filters";
+import { ITEM_QUICK_SEARCHES } from "@/lib/item-quick-searches";
+import { createSavedFilterStore } from "@/lib/saved-filters";
+
+const savedItemFilters = createSavedFilterStore("lootlog.wiki.itemFilters");
+
+const ITEM_PRESETS = ITEM_QUICK_SEARCHES.map(({ id, search }) => ({
+  id,
+  label: t(`quickFilters.items.${id}`),
+  search,
+}));
 
 const LIST_FILTERS = [
   {
@@ -49,6 +60,13 @@ const LIST_FILTERS = [
   },
   { key: "bosses", label: (value: string) => t(`npcTypes.${value}`) },
   { key: "stats", label: (value: string) => t(`filters.statOptions.${value}`) },
+  {
+    key: "withoutStats",
+    label: (value: string) =>
+      t("filters.withoutStatChip", {
+        stat: t(`filters.statOptions.${value}`),
+      }),
+  },
   { key: "types", label: (value: string) => t(`itemType.${value}`) },
 ] as const;
 
@@ -56,14 +74,6 @@ type ActiveFilter = {
   key: string;
   label: string;
   clear: Partial<ItemsSearch>;
-};
-
-const levelChipLabel = ({ minLevel, maxLevel }: ItemsSearch) => {
-  const window = findItemLevelWindow(minLevel, maxLevel);
-
-  return window
-    ? t("filters.levelWindowChip", { level: window.level })
-    : t("filters.levelChip", { min: minLevel ?? 1, max: maxLevel ?? "∞" });
 };
 
 const activeFilters = (search: ItemsSearch): ActiveFilter[] => [
@@ -74,7 +84,7 @@ const activeFilters = (search: ItemsSearch): ActiveFilter[] => [
     ? [
         {
           key: "level",
-          label: levelChipLabel(search),
+          label: levelRangeChipLabel(search.minLevel, search.maxLevel),
           clear: { minLevel: undefined, maxLevel: undefined },
         },
       ]
@@ -204,11 +214,22 @@ function ItemsRoute() {
     search.maxLevel === character.maxLevel;
 
   const panel = (
-    <ItemsFilterPanel
-      search={search}
-      onChange={change}
-      hasCreatorItems={testItems.length > 0}
-    />
+    <>
+      <SearchQuickFilters
+        store={savedItemFilters}
+        presets={ITEM_PRESETS}
+        search={search}
+        empty={EMPTY_ITEMS_SEARCH}
+        validate={validateItemsSearch}
+        suggestedName={filters.map((filter) => filter.label).join(" · ")}
+        onApply={change}
+      />
+      <ItemsFilterPanel
+        search={search}
+        onChange={change}
+        hasCreatorItems={testItems.length > 0}
+      />
+    </>
   );
 
   const filterChips = filters.map((filter) => ({

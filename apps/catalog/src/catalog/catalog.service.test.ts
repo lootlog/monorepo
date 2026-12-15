@@ -344,13 +344,17 @@ test("a level range leaves out NPCs without a level of their own, and a listing 
   expect(npcSearches[0]).toMatchObject({
     filter:
       'gameVersion = "pl" AND current != false AND lvl >= 1 AND lvl <= 50',
-    sort: ["lvl:desc", "name:asc"],
+    sort: ["lvl:desc", "typeStrength:asc", "name:asc"],
   });
   expect(npcSearches[1]).toMatchObject({
     filter: 'gameVersion = "pl" AND current != false AND lvl >= 100',
     sort: ["name:desc"],
   });
-  expect(npcSearches[2]?.sort).toEqual(["lvl:asc", "name:asc"]);
+  expect(npcSearches[2]?.sort).toEqual([
+    "lvl:asc",
+    "typeStrength:asc",
+    "name:asc",
+  ]);
 });
 
 test("narrows titans and colossi to the asked origins by their graphic's directory and leaves other types alone", async () => {
@@ -401,7 +405,7 @@ test("dates a monster by the first sighting the index derives for it, and lists 
   ]);
   expect(npcSearches[0]).toMatchObject({
     filter: `current != false AND monsterFirstSeenAt >= ${Date.UTC(2026, 11)} AND monsterFirstSeenAt < ${Date.UTC(2027, 0)}`,
-    sort: ["monsterFirstSeenAt:desc", "name:asc"],
+    sort: ["monsterFirstSeenAt:desc", "typeStrength:asc", "name:asc"],
   });
 });
 

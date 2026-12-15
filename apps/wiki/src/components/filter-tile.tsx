@@ -1,7 +1,7 @@
 import { Lock } from "lucide-react";
 import { FILTER_PILL_CLASS } from "@lootlog/ui/lib/filter-pill";
 import { toggleVariants } from "@lootlog/ui/lib/toggle-variants";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "cn";
 import { Hint } from "@/components/common/hint";
 import { TruncatedText } from "@/components/truncated-text";
@@ -15,6 +15,7 @@ type FilterTileProps = {
   lockedLabel?: string;
   hint?: string;
   centered?: boolean;
+  style?: CSSProperties;
 };
 
 export function FilterTile({
@@ -26,6 +27,7 @@ export function FilterTile({
   lockedLabel,
   hint,
   centered = false,
+  style,
 }: FilterTileProps) {
   const isLocked = lockedLabel !== undefined;
 
@@ -36,6 +38,7 @@ export function FilterTile({
       aria-label={hint}
       disabled={isLocked}
       onClick={() => onPressedChange(!pressed)}
+      style={style}
       className={cn(
         toggleVariants({ variant: "outline", size: "sm" }),
         FILTER_PILL_CLASS,

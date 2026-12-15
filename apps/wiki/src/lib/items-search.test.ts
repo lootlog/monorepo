@@ -86,8 +86,8 @@ describe("items search availability", () => {
       eventItems: "exclude",
       retiredItems: "only",
       statKeys: [],
+      excludedStatKeys: [],
     });
-    expect(params).not.toHaveProperty("excludedStatKeys");
   });
 
   it("asks for every item when the link names no known choice", () => {

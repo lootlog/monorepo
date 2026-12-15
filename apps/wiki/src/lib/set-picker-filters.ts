@@ -6,6 +6,7 @@ export type SetPickerFilters = Pick<
   | "minLevel"
   | "maxLevel"
   | "stats"
+  | "withoutStats"
   | "events"
   | "retired"
   | "world"
@@ -18,6 +19,7 @@ export const EMPTY_SET_PICKER_FILTERS: SetPickerFilters = {
   minLevel: undefined,
   maxLevel: undefined,
   stats: "",
+  withoutStats: "",
   events: "",
   retired: "",
   world: "",
@@ -27,6 +29,7 @@ export const EMPTY_SET_PICKER_FILTERS: SetPickerFilters = {
 
 const PANEL_FILTERS = [
   "stats",
+  "withoutStats",
   "events",
   "retired",
   "world",
@@ -46,6 +49,7 @@ export const withSetPickerFilters = (
   minLevel: "minLevel" in change ? change.minLevel : filters.minLevel,
   maxLevel: "maxLevel" in change ? change.maxLevel : filters.maxLevel,
   stats: change.stats ?? filters.stats,
+  withoutStats: change.withoutStats ?? filters.withoutStats,
   events: change.events ?? filters.events,
   retired: change.retired ?? filters.retired,
   world: change.world ?? filters.world,

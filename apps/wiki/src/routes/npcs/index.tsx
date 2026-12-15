@@ -11,14 +11,13 @@ import {
 } from "@/lib/catalog-page-queries";
 import { formatCatalogMonth } from "@/lib/catalog-days";
 import { wikiPageHead } from "@/lib/link-preview";
-import {
-  hasEventMonsters,
-  isNpcFilterType,
-  npcKindLabel,
-} from "@/lib/npc-types";
+import { npcKindLabel } from "@/lib/npc-types";
+import { levelRangeChipLabel } from "@/lib/level-brackets";
 import {
   effectiveNpcSort,
   NPC_SORT_OPTIONS,
+  npcEvents,
+  npcFilterTypes,
   type NpcsSearch,
   toNpcCatalogParams,
   validateNpcsSearch,
@@ -26,6 +25,28 @@ import {
 import { EMPTY_NPCS_SEARCH } from "@/navigation/wiki-navigation";
 import { SearchPage } from "@/components/common/search-page";
 import { SortSelect } from "@/components/common/sort-select";
+import { SearchQuickFilters } from "@/components/common/search-quick-filters";
+import { createSavedFilterStore } from "@/lib/saved-filters";
+
+const savedNpcFilters = createSavedFilterStore("lootlog.wiki.npcFilters");
+
+const NPC_PRESETS = (
+  [
+    { id: "titansAndColossi", search: { types: "TITAN,COLOSSUS" } },
+    { id: "eventHeroes", search: { types: "HERO", events: "only" } },
+    { id: "elites2", search: { types: "ELITE2" } },
+    { id: "newest", search: { sort: "firstSeenOn:desc" } },
+  ] as const satisfies ReadonlyArray<{
+    id: string;
+    search: Partial<NpcsSearch>;
+  }>
+).map(({ id, search }) => ({
+  id,
+  label: t(`quickFilters.npcs.${id}`),
+  search,
+}));
+
+const MAX_LISTED_TYPES = 3;
 
 type ActiveFilter = {
   key: string;
@@ -34,17 +55,27 @@ type ActiveFilter = {
 };
 
 const activeFilters = (search: NpcsSearch): ActiveFilter[] => {
-  const type = isNpcFilterType(search.types) ? search.types : undefined;
+  const types = npcFilterTypes(search);
+  const events = npcEvents(search);
 
   return [
-    ...(type
-      ? [{ key: "types", label: npcKindLabel(type), clear: { types: "" } }]
+    ...(search.types
+      ? [
+          {
+            key: "types",
+            label:
+              types.length > MAX_LISTED_TYPES
+                ? t("npcs.typesChip", { count: types.length })
+                : types.map(npcKindLabel).join(", "),
+            clear: { types: "" },
+          },
+        ]
       : []),
-    ...(search.events && hasEventMonsters(type)
+    ...(events !== undefined && search.events
       ? [
           {
             key: "events",
-            label: t(`filters.eventOptions.${search.events}`),
+            label: t(`npcs.eventChips.${events}`),
             clear: { events: "" as const },
           },
         ]
@@ -53,10 +84,7 @@ const activeFilters = (search: NpcsSearch): ActiveFilter[] => {
       ? [
           {
             key: "level",
-            label: t("filters.levelChip", {
-              min: search.minLevel ?? 1,
-              max: search.maxLevel ?? "∞",
-            }),
+            label: levelRangeChipLabel(search.minLevel, search.maxLevel),
             clear: { minLevel: undefined, maxLevel: undefined },
           },
         ]
@@ -110,7 +138,21 @@ function NpcsRoute() {
   );
 
   const filters = activeFilters(search);
-  const panel = <NpcsFilterPanel search={search} onChange={change} />;
+
+  const panel = (
+    <>
+      <SearchQuickFilters
+        store={savedNpcFilters}
+        presets={NPC_PRESETS}
+        search={search}
+        empty={EMPTY_NPCS_SEARCH}
+        validate={validateNpcsSearch}
+        suggestedName={filters.map((filter) => filter.label).join(" · ")}
+        onApply={change}
+      />
+      <NpcsFilterPanel search={search} onChange={change} />
+    </>
+  );
 
   return (
     <SearchPage
