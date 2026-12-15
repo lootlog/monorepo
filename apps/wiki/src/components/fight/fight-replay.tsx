@@ -1,11 +1,10 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { I18nextProvider } from "react-i18next";
 import { cn } from "cn";
 import { BattleLog } from "@lootlog/battle-ui/components/battle-log";
 import { BattleSummarySection } from "@lootlog/battle-ui/components/battle-summary-section";
 import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { formatNumber } from "@lootlog/domain/locale";
-import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
 import {
@@ -41,7 +40,6 @@ export function FightReplay({
   onPrevious,
   onNext,
 }: FightReplayProps) {
-  const viewportRef = useRef<HTMLDivElement>(null);
   const outcome = fightOutcome(sample.result.winner);
   const [turnIndex, setTurnIndex] = useState<number | null>(null);
   const [isTurnOpen, setIsTurnOpen] = useState(false);
@@ -71,7 +69,7 @@ export function FightReplay({
     <SectionCard
       variant="band"
       aria-labelledby="fight-replay"
-      className="flex min-h-0 flex-col md:h-[40rem] xl:h-auto xl:flex-1"
+      className="flex flex-col"
     >
       <SectionCardHeader
         variant="band"
@@ -93,7 +91,7 @@ export function FightReplay({
           />
         }
       />
-      <Tabs defaultValue="log" className="min-h-0 flex-1 gap-0">
+      <Tabs defaultValue="log" className="gap-0">
         <div className="border-b border-border/70 px-3 py-2 sm:px-4">
           <TabsList size="sm" aria-label={t("fightPage.replayLog")}>
             <TabsTrigger value="log">{t("fightPage.replayLog")}</TabsTrigger>
@@ -103,35 +101,27 @@ export function FightReplay({
           </TabsList>
         </div>
         <I18nextProvider i18n={battleI18n}>
-          <TabsContent value="log" className="min-h-0">
-            <ScrollArea
-              ref={viewportRef}
-              className="md:h-full md:[--battle-log-sticky-top:0px]"
-            >
-              <BattleLog
-                key={index}
-                rawBattle={sample.rawBattle}
-                warriors={sample.battle.warriors}
-                scrollViewportRef={viewportRef}
-                hideHeading
-                selectedTurn={turn?.entries[0]?.row ?? null}
-                scrollToSelectedTurnRequestId={scrollRequest}
-                onTurnSelect={(row) => {
-                  setTurnIndex(turnOfRow[row - 1] ?? null);
-                  setIsTurnOpen(true);
-                }}
-              />
-            </ScrollArea>
+          <TabsContent value="log">
+            <BattleLog
+              key={index}
+              rawBattle={sample.rawBattle}
+              warriors={sample.battle.warriors}
+              hideHeading
+              selectedTurn={turn?.entries[0]?.row ?? null}
+              scrollToSelectedTurnRequestId={scrollRequest}
+              onTurnSelect={(row) => {
+                setTurnIndex(turnOfRow[row - 1] ?? null);
+                setIsTurnOpen(true);
+              }}
+            />
           </TabsContent>
-          <TabsContent value="summary" className="min-h-0">
-            <ScrollArea className="md:h-full">
-              <div className="flex flex-col gap-4 px-3 py-4 sm:px-4">
-                <BattleSummarySection battle={sample.battle} />
-                {mineWarrior && theirWarrior ? (
-                  <FightBattleStats mine={mineWarrior} theirs={theirWarrior} />
-                ) : null}
-              </div>
-            </ScrollArea>
+          <TabsContent value="summary">
+            <div className="flex flex-col gap-4 px-3 py-4 sm:px-4">
+              <BattleSummarySection battle={sample.battle} />
+              {mineWarrior && theirWarrior ? (
+                <FightBattleStats mine={mineWarrior} theirs={theirWarrior} />
+              ) : null}
+            </div>
           </TabsContent>
         </I18nextProvider>
       </Tabs>

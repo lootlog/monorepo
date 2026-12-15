@@ -1,3 +1,5 @@
+import { cn } from "cn";
+import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { Swords } from "lucide-react";
 import { Button } from "@lootlog/ui/components/button";
 import { formatShare } from "@/components/fight/fight-stat-rows";
@@ -39,7 +41,12 @@ export function BuildMatchups({
             </dl>
             <div className="flex items-center gap-3">
               {matchup.substitute ? (
-                <span className="text-xs text-signal-ready tabular-nums">
+                <span
+                  className={cn(
+                    "text-xs tabular-nums",
+                    BATTLE_TEXT_COLORS.result.won,
+                  )}
+                >
                   {t("buildFinder.matchups.withSubstitutes", {
                     share: formatShare(matchup.substitute.winRate),
                   })}

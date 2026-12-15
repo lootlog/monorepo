@@ -27,7 +27,7 @@ export type BattleLogListProps = {
   warriors: Warrior[];
   selectedTurn?: number | null;
   scrollToSelectedTurnRequestId?: number;
-  scrollViewportRef: RefObject<HTMLDivElement | null>;
+  scrollViewportRef?: RefObject<HTMLDivElement | null>;
   stickyContentRef?: RefObject<HTMLDivElement | null>;
   searchMatchedTurns?: number[];
   activeSearchTurn?: number | null;
@@ -56,20 +56,21 @@ export const BattleLogList: FC<BattleLogListProps> = ({
 
   const listRef = useRef<HTMLUListElement>(null);
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
-  const scrollsDocument = usePageScrollsDocument();
+  const scrollsDocument = usePageScrollsDocument() || !scrollViewportRef;
 
   const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(
     null,
   );
 
   useEffect(() => {
-    setScrollElement(scrollViewportRef.current);
+    setScrollElement(scrollViewportRef?.current ?? null);
   }, [scrollViewportRef]);
 
   const virtualizer = usePageVirtualizer<HTMLLIElement>({
     count: events?.length ?? 0,
     scrollElement,
     listRef,
+    scrollsDocument,
     estimateSize: () => 72,
     overscan: 8,
     useAnimationFrameWithResizeObserver: true,

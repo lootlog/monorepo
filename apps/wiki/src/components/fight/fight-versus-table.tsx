@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
-import { t } from "@/i18n/messages";
+import { useFighterNames } from "@/lib/fight/fight-names";
 import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 
 type VersusCell = { value: number; text: string };
@@ -38,6 +38,8 @@ export function FightVersusTable({
   caption: string;
   sections: readonly VersusSection[];
 }) {
+  const names = useFighterNames();
+
   return (
     <table className="w-full table-fixed text-[0.8125rem]">
       <caption className="sr-only">{caption}</caption>
@@ -52,20 +54,20 @@ export function FightVersusTable({
           <th
             scope="col"
             className={cn(
-              "pb-1 pl-3 text-right font-semibold",
+              "truncate pb-1 pl-3 text-right font-semibold",
               BATTLE_TEXT_COLORS.team.friendly,
             )}
           >
-            {t("fightPage.myName")}
+            {names.mine}
           </th>
           <th
             scope="col"
             className={cn(
-              "pb-1 pl-3 text-right font-semibold",
+              "truncate pb-1 pl-3 text-right font-semibold",
               BATTLE_TEXT_COLORS.team.enemy,
             )}
           >
-            {t("fightPage.opponentName")}
+            {names.opponent}
           </th>
         </tr>
       </thead>

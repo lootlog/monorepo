@@ -13,8 +13,8 @@ export type OneVsOneStatValueCellProps = {
 };
 
 const BAR_CLASS_NAME_BY_SIDE = {
-  friendly: "right-0 rounded-l-sm bg-green-400/25",
-  enemy: "left-0 rounded-r-sm bg-red-400/25",
+  friendly: "right-0 rounded-l-sm bg-green-500/35",
+  enemy: "left-0 rounded-r-sm bg-red-500/35",
 } as const;
 
 const toMagnitude = (value: BattleStatValue) =>

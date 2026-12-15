@@ -27,17 +27,14 @@ export function FightFighters({ slotLocks }: FightFightersProps) {
         <BuildSlotLockContext
           value={slotLocks?.side === "mine" ? slotLocks.locks : null}
         >
-          <FightFighter name={t("fightPage.myName")} side="mine" />
+          <FightFighter side="mine" />
         </BuildSlotLockContext>
         <EquipmentSetEditor set={opponent.set} update={opponent.update}>
           <SetItemPickerProvider>
             <BuildSlotLockContext
               value={slotLocks?.side === "opponent" ? slotLocks.locks : null}
             >
-              <FightFighter
-                name={t("fightPage.opponentName")}
-                side="opponent"
-              />
+              <FightFighter side="opponent" />
             </BuildSlotLockContext>
           </SetItemPickerProvider>
         </EquipmentSetEditor>

@@ -46,7 +46,7 @@ export function FightResults({
       <SectionCard
         variant="band"
         aria-labelledby="fight-hp-curve"
-        className="col-span-full min-[94rem]:col-span-2"
+        className="col-span-full @min-[60rem]:col-span-2"
       >
         <SectionCardHeader
           variant="band"

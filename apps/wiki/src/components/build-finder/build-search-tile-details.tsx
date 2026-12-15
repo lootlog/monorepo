@@ -1,8 +1,8 @@
+import { DEFAULT_FIGHTER_NAMES } from "@/lib/fight/fight-names";
 import { formatNumber } from "@lootlog/domain/locale";
 import type { BuildSearchEntry } from "@/lib/build-finder/build-search-store";
 import { t } from "@/i18n/messages";
 import {
-  BUILD_SEARCH_SIDE_NAMES,
   buildSearchMatchup,
   buildSearchStartTime,
 } from "./build-search-matchup";
@@ -24,7 +24,7 @@ export function BuildSearchTileDetails({ entry }: BuildSearchTileDetailsProps) {
     <>
       <span className="flex min-w-0 items-baseline gap-1.5 text-sm">
         <span className="shrink-0 rounded-sm bg-muted px-1 text-[0.6875rem] font-medium text-muted-foreground uppercase">
-          {t(BUILD_SEARCH_SIDE_NAMES[entry.side])}
+          {t(DEFAULT_FIGHTER_NAMES[entry.side])}
         </span>
         <span className="truncate">
           <span className="font-medium">{matchup.searched}</span>

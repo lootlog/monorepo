@@ -1,3 +1,4 @@
+import { BATTLE_SURFACE_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { formatNumber } from "@lootlog/domain/locale";
 import {
   Tooltip,
@@ -10,8 +11,8 @@ import { FightChartAxis } from "./fight-chart-axis";
 import { formatShare } from "./fight-stat-rows";
 
 const OUTCOMES = [
-  { id: "won", className: "bg-signal-ready" },
-  { id: "lost", className: "bg-signal-alert" },
+  { id: "won", className: BATTLE_SURFACE_COLORS.team.friendlyFill },
+  { id: "lost", className: BATTLE_SURFACE_COLORS.team.enemyFill },
 ] as const;
 
 const AXIS_TICKS = [0, 50, 100] as const;

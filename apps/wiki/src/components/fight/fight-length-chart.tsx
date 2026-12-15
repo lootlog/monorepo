@@ -1,3 +1,4 @@
+import { BATTLE_SURFACE_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { cn } from "cn";
 import { formatNumber } from "@lootlog/domain/locale";
 import {
@@ -12,8 +13,8 @@ import type {
 } from "@/lib/fight/fight-summary";
 
 const OUTCOMES = [
-  { id: "won", className: "bg-signal-ready" },
-  { id: "lost", className: "bg-signal-alert" },
+  { id: "won", className: BATTLE_SURFACE_COLORS.team.friendlyFill },
+  { id: "lost", className: BATTLE_SURFACE_COLORS.team.enemyFill },
   { id: "drawn", className: "bg-muted-foreground/40" },
 ] as const;
 

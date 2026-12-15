@@ -1,10 +1,10 @@
 import { cn } from "cn";
-import { t } from "@/i18n/messages";
+import { useFighterNames } from "@/lib/fight/fight-names";
 import { FIGHT_SIDES } from "./fight-sides";
 
-const NAMES = ["fightPage.myName", "fightPage.opponentName"] as const;
-
 export function FightSidesLegend() {
+  const { mine, opponent } = useFighterNames();
+
   return (
     <span className="flex items-center gap-3 text-xs text-muted-foreground">
       {FIGHT_SIDES.map((side, index) => (
@@ -13,7 +13,7 @@ export function FightSidesLegend() {
             aria-hidden="true"
             className={cn("size-2 rounded-xs", side.fill)}
           />
-          {t(NAMES[index] ?? NAMES[0])}
+          {index === 0 ? mine : opponent}
         </span>
       ))}
     </span>

@@ -1,8 +1,10 @@
-import { useRef, useState } from "react";
+import { use, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { UserEquipmentSetResponseDto } from "@lootlog/client/main";
 import { Button } from "@lootlog/ui/components/button";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
+import { FighterSideContext } from "@/contexts/fighter-side-context";
+import { renameFighter } from "@/lib/fight/fight-names";
 import { t } from "@/i18n/messages";
 import { decodeEquipmentSet } from "@lootlog/domain/equipment-set";
 import { savedSetSummary } from "@/lib/saved-set-summary";
@@ -17,6 +19,7 @@ type SavedSetRowProps = {
 
 export function SavedSetRow({ saved, onLoad, onDeleted }: SavedSetRowProps) {
   const { replace } = useEquipmentSet();
+  const side = use(FighterSideContext);
   const [isEditing, setIsEditing] = useState(false);
   const actionsRef = useRef<HTMLButtonElement>(null);
   const stored = decodeEquipmentSet(saved.code);
@@ -52,6 +55,9 @@ export function SavedSetRow({ saved, onLoad, onDeleted }: SavedSetRowProps) {
         aria-label={t("savedSets.loadNamed", { name: saved.name })}
         onClick={() => {
           replace(stored);
+
+          if (side) renameFighter(side, saved.name);
+
           onLoad();
         }}
       >

@@ -1,3 +1,4 @@
+import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { ArrowRight } from "lucide-react";
 import { cn } from "cn";
 import { t } from "@/i18n/messages";
@@ -29,7 +30,10 @@ export function BuildOutcomeRow({
               className="size-3.5 text-muted-foreground"
             />
             <span
-              className={cn("font-semibold", isBetter && "text-signal-ready")}
+              className={cn(
+                "font-semibold",
+                isBetter && BATTLE_TEXT_COLORS.metric.positive,
+              )}
             >
               {after}
             </span>

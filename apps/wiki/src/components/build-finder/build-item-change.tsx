@@ -1,3 +1,5 @@
+import { cn } from "cn";
+import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { ArrowRight, Ban, CornerDownRight, Lock } from "lucide-react";
 import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import {
@@ -57,7 +59,12 @@ const side = ({ item, upgrade }: BuildItemSide, compared?: BuildItemSide) =>
       <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
         <ItemNameLink item={item} upgrade={upgrade} highlight="" />
         {upgrade && upgrade.level > 0 ? (
-          <span className="shrink-0 text-xs font-semibold text-signal-ready tabular-nums">
+          <span
+            className={cn(
+              "shrink-0 text-xs font-semibold tabular-nums",
+              BATTLE_TEXT_COLORS.metric.positive,
+            )}
+          >
             {t("upgrade.level", { level: upgrade.level })}
           </span>
         ) : null}

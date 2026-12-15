@@ -1,4 +1,4 @@
-import { type FormEvent, useId, useState } from "react";
+import { type FormEvent, use, useId, useState } from "react";
 import { Save } from "lucide-react";
 import { EQUIPMENT_SET_NAME_MAX_LENGTH } from "@lootlog/schema/equipment-sets";
 import { getApiErrorStatus } from "@lootlog/client/transport";
@@ -7,6 +7,8 @@ import { ButtonLoadingContent } from "@lootlog/ui/components/button-loading-cont
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
+import { FighterSideContext } from "@/contexts/fighter-side-context";
+import { renameFighter, useCustomFighterNames } from "@/lib/fight/fight-names";
 import { useSavedEquipmentSetMutations } from "@/hooks/use-saved-equipment-sets";
 import { t } from "@/i18n/messages";
 import { encodeEquipmentSet } from "@lootlog/domain/equipment-set";
@@ -20,7 +22,9 @@ type SavedSetSaveFormProps = {
 export function SavedSetSaveForm({ count, limit }: SavedSetSaveFormProps) {
   const { set } = useEquipmentSet();
   const { create } = useSavedEquipmentSetMutations();
-  const [name, setName] = useState("");
+  const side = use(FighterSideContext);
+  const customNames = useCustomFighterNames();
+  const [name, setName] = useState(side ? (customNames[side] ?? "") : "");
   const nameId = useId();
   const isFull = limit !== undefined && count >= limit;
   const trimmed = name.trim();
@@ -32,7 +36,13 @@ export function SavedSetSaveForm({ count, limit }: SavedSetSaveFormProps) {
 
     create.mutate(
       { data: { name: trimmed, code: encodeEquipmentSet(set) } },
-      { onSuccess: () => setName("") },
+      {
+        onSuccess: () => {
+          if (side) renameFighter(side, trimmed);
+
+          setName("");
+        },
+      },
     );
   };
 

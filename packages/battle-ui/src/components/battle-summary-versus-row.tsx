@@ -58,7 +58,7 @@ export const BattleSummaryVersusRow: FC<BattleSummaryVersusRowProps> = ({
           className="rounded-l-full bg-green-500/80"
           style={{ width: `${friendlyShare * 100}%` }}
         />
-        <span className="flex-1 rounded-r-full bg-red-400/80" />
+        <span className="flex-1 rounded-r-full bg-red-500/80" />
       </div>
     </li>
   );
