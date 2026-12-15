@@ -24,6 +24,7 @@ type MargonemImportButtonProps = {
   size?: "xs" | "sm";
   variant?: "outline" | "ghost";
   className?: string;
+  labelClassName?: string;
   disabled?: boolean;
 };
 
@@ -34,6 +35,7 @@ export function MargonemImportButton({
   size = "sm",
   variant = "outline",
   className,
+  labelClassName,
   disabled = false,
 }: MargonemImportButtonProps) {
   const [open, setOpen] = useState(false);
@@ -55,7 +57,7 @@ export function MargonemImportButton({
           }
         >
           <Download aria-hidden="true" />
-          {compact ? null : label}
+          {compact ? null : <span className={labelClassName}>{label}</span>}
         </DialogTrigger>
       </Hint>
       <DialogContent className="sm:max-w-lg">

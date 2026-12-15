@@ -20,6 +20,7 @@ type SavedSetsButtonProps = {
   size?: "xs" | "sm";
   variant?: "outline" | "ghost";
   className?: string;
+  labelClassName?: string;
 };
 
 export function SavedSetsButton({
@@ -27,6 +28,7 @@ export function SavedSetsButton({
   size = "sm",
   variant = "outline",
   className,
+  labelClassName,
 }: SavedSetsButtonProps) {
   const { session } = useSession();
   const [open, setOpen] = useState(false);
@@ -47,7 +49,7 @@ export function SavedSetsButton({
           }
         >
           <Bookmark aria-hidden="true" />
-          {compact ? null : label}
+          {compact ? null : <span className={labelClassName}>{label}</span>}
         </DialogTrigger>
       </Hint>
       <DialogContent className="sm:max-w-lg">

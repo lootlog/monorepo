@@ -67,7 +67,7 @@ export function NpcLocations({ npc }: { npc: CatalogNpcDtoOutput }) {
     <div className="flex flex-col gap-2">
       <ul
         id="npc-location-list"
-        className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-x-8 border-y border-border/40 py-2"
+        className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-x-8"
       >
         {shown.map(({ map, share, tiles }) => {
           const spawn = describeSpawnTiles(tiles, randomArea);
