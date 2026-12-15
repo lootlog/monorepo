@@ -21,7 +21,7 @@ import {
 } from "../lib/battle-log-search";
 
 export type BattleLogProps = {
-  scrollViewportRef: RefObject<HTMLDivElement | null>;
+  scrollViewportRef?: RefObject<HTMLDivElement | null>;
   rawBattle: RawBattle;
   warriors: Warrior[];
   selectedTurn?: number | null;

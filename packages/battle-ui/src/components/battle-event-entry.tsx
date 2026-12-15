@@ -88,7 +88,8 @@ export const BattleEventEntry: FC<BattleEventEntryProps> = ({
       className={cn(
         "flex border-b border-background outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
         BATTLE_MESSAGE_KIND_COLORS[message.kind],
-        onSelect && "cursor-pointer hover:bg-muted/40",
+        onSelect &&
+          "cursor-pointer hover:bg-linear-to-r hover:from-foreground/8 hover:to-foreground/8",
         searchMatched && "bg-amber-400/5",
         selected && "bg-primary/10",
         activeSearchMatch && "bg-amber-400/15",

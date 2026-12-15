@@ -41,7 +41,7 @@ export const BattlePlayerRankingRow: FC<BattlePlayerRankingRowProps> = ({
       <span
         className={cn(
           "block h-full rounded-full",
-          entry.isFriendly ? "bg-green-500/80" : "bg-red-400/80",
+          entry.isFriendly ? "bg-green-500/80" : "bg-red-500/80",
         )}
         style={{ width: `${entry.relative * 100}%` }}
       />

@@ -726,6 +726,7 @@ const messages = {
     characterStatsTitle: "Statystyki postaci",
     editSet: "Edytuj postać",
     setActions: "Akcje postaci",
+    fighterName: "Nazwa postaci",
     loadTitle: "Wczytaj postać",
     pickProfession: {
       title: "Wybierz profesję",

@@ -87,15 +87,17 @@ type PageVirtualizerOptions<TItemElement extends Element> = Omit<
 > & {
   scrollElement: HTMLDivElement | null;
   listRef?: RefObject<Element | null>;
+  scrollsDocument?: boolean;
 };
 
 export const usePageVirtualizer = <TItemElement extends Element>({
   scrollElement: viewport,
   listRef,
   enabled = true,
+  scrollsDocument: alwaysScrollsDocument = false,
   ...options
 }: PageVirtualizerOptions<TItemElement>) => {
-  const scrollsDocument = usePageScrollsDocument();
+  const scrollsDocument = usePageScrollsDocument() || alwaysScrollsDocument;
   const [scrollMargin, setScrollMargin] = useState(0);
 
   useLayoutEffect(() => {

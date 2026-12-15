@@ -14,7 +14,7 @@ import {
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { fightBlocker, useFighterProfile } from "@/hooks/use-fighter-profile";
 import { useSharedStoredState } from "@/hooks/use-shared-stored-state";
-import { t } from "@/i18n/messages";
+import { useFighterNames } from "@/lib/fight/fight-names";
 import { STORED_OPPONENT } from "@/lib/fight/fight-opponent";
 import {
   DEFAULT_FIGHT_LIST_VIEW,
@@ -47,6 +47,7 @@ export function FightSimulationProvider({ children }: { children: ReactNode }) {
   const [opponentSet, updateOpponent] = useSharedStoredState(STORED_OPPONENT);
   const mine = useFighterProfile(mySet);
   const opponent = useFighterProfile(opponentSet);
+  const names = useFighterNames();
   const [progress, setProgress] = useState<number | null>(null);
   const [isLearning, setIsLearning] = useState(false);
   const [simulated, setSimulated] = useState<SimulatedFight | null>(null);
@@ -89,10 +90,7 @@ export function FightSimulationProvider({ children }: { children: ReactNode }) {
       ? {
           mine: mine.profile,
           opponent: opponent.profile,
-          names: {
-            mine: t("fightPage.myName"),
-            opponent: t("fightPage.opponentName"),
-          },
+          names,
           levelAdvantage,
           starter,
         }

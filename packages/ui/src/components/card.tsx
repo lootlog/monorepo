@@ -13,7 +13,7 @@ const cardVariants = cva(
         interactive:
           "cursor-pointer transition-[border-color,background-color,transform] hover:-translate-y-0.5 hover:border-primary/70 hover:bg-accent/35",
         flat: "rounded-none border-x-0 border-border/60 bg-transparent shadow-none",
-        band: "rounded-none border-0 bg-transparent shadow-none",
+        band: "overflow-visible rounded-none border-0 bg-transparent shadow-none",
       },
     },
     defaultVariants: {

@@ -1,6 +1,9 @@
 import { MargonemImportButton } from "@/components/equipment/margonem-import-button";
 import { SavedSetsButton } from "@/components/equipment/saved-sets-button";
+import { use } from "react";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
+import { FighterSideContext } from "@/contexts/fighter-side-context";
+import { renameFighter } from "@/lib/fight/fight-names";
 import { ReferenceBuildButton } from "./reference-build-button";
 
 type FightSetActionsProps = {
@@ -13,6 +16,7 @@ export function FightSetActions({
   className,
 }: FightSetActionsProps) {
   const { replace } = useEquipmentSet();
+  const side = use(FighterSideContext);
 
   return (
     <>
@@ -26,7 +30,11 @@ export function FightSetActions({
         compact={compact}
         variant="ghost"
         className={className}
-        onImport={({ set: imported }) => replace(imported)}
+        onImport={({ name, set: imported }) => {
+          replace(imported);
+
+          if (side) renameFighter(side, name);
+        }}
       />
       <ReferenceBuildButton compact={compact} className={className} />
     </>

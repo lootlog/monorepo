@@ -1,3 +1,5 @@
+import { cn } from "cn";
+import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { Minus, TrendingUp, TriangleAlert } from "lucide-react";
 import { formatShare } from "@/components/fight/fight-stat-rows";
 import type { BuildSearchEntry } from "@/lib/build-finder/build-search-store";
@@ -36,13 +38,16 @@ export function BuildSearchHeadline({ entry }: { entry: BuildSearchEntry }) {
 
   return improves ? (
     <>
-      <TrendingUp aria-hidden="true" className="size-4 text-signal-ready" />
+      <TrendingUp
+        aria-hidden="true"
+        className={cn("size-4", BATTLE_TEXT_COLORS.result.won)}
+      />
       <span className="tabular-nums">
         <span className="text-muted-foreground">
           {formatShare(current.winRate)}
         </span>
         {" → "}
-        <span className="text-signal-ready">
+        <span className={BATTLE_TEXT_COLORS.result.won}>
           {formatShare(proposed.winRate)}
         </span>
       </span>

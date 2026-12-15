@@ -30,17 +30,14 @@ import {
   RIVAL_SIDE,
   starterFacing,
 } from "@/lib/fight/fight-run";
+import { useFighterNames } from "@/lib/fight/fight-names";
 import { loadFighterProfile } from "@/lib/fight/load-fighter-profile";
-
-const SIDE_NAMES = {
-  mine: "fightPage.myName",
-  opponent: "fightPage.opponentName",
-} as const;
 
 export const useBuildFinderSearch = (side: FightSide, against: BuildRival) => {
   const { set: mySet } = useEquipmentSet();
   const { set: opponentSet } = useFightOpponent();
   const sets = { mine: mySet, opponent: opponentSet };
+  const names = useFighterNames();
   const isUniversal = against === "references";
   const queryClient = useQueryClient();
   const searchedSet = sets[side];
@@ -136,8 +133,8 @@ export const useBuildFinderSearch = (side: FightSide, against: BuildRival) => {
             opponent,
             roster,
             names: {
-              mine: t(SIDE_NAMES[side]),
-              opponent: t(SIDE_NAMES[RIVAL_SIDE[side]]),
+              mine: names[side],
+              opponent: names[RIVAL_SIDE[side]],
             },
             itemsById: items,
             tree,

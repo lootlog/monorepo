@@ -1,3 +1,8 @@
+import {
+  BATTLE_BADGE_COLORS,
+  BATTLE_SURFACE_COLORS,
+  BATTLE_TEXT_COLORS,
+} from "@lootlog/battle-ui/lib/battle-color-palette";
 import { ArrowRight } from "lucide-react";
 import { cn } from "cn";
 import { formatShare } from "@/components/fight/fight-stat-rows";
@@ -28,7 +33,10 @@ export function BuildWinRateBars({ before, after }: BuildWinRateBarsProps) {
             label: t("buildFinder.results.proposedBar", {
               share: formatShare(after),
             }),
-            className: "bg-signal-ready shadow-[0_0_12px_var(--signal-ready)]",
+            className: cn(
+              BATTLE_SURFACE_COLORS.team.friendlyFill,
+              "shadow-[0_0_12px_var(--color-green-500)]",
+            ),
           },
         ]),
   ];
@@ -49,10 +57,20 @@ export function BuildWinRateBars({ before, after }: BuildWinRateBarsProps) {
               aria-label={t("buildFinder.replacedBy")}
               className="size-5 self-center text-muted-foreground"
             />
-            <span className="text-5xl leading-none font-semibold text-signal-ready">
+            <span
+              className={cn(
+                "text-5xl leading-none font-semibold",
+                BATTLE_TEXT_COLORS.result.won,
+              )}
+            >
               {formatShare(after)}
             </span>
-            <span className="rounded-full bg-signal-ready/15 px-2 py-0.5 text-sm font-semibold text-signal-ready">
+            <span
+              className={cn(
+                "rounded-full px-2 py-0.5 text-sm font-semibold",
+                BATTLE_BADGE_COLORS.result.won,
+              )}
+            >
               {formatWinRateDelta(after - before)}
             </span>
           </>

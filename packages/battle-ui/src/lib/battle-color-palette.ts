@@ -3,17 +3,16 @@ export const BATTLE_TEXT_COLORS = {
   muted: "text-muted-foreground",
   team: {
     friendly: "text-green-500",
-    enemy: "text-red-400",
-    enemyStrong: "text-red-500",
+    enemy: "text-red-500",
   },
   result: {
-    won: "text-signal-ready",
-    lost: "text-signal-alert",
+    won: "text-green-500",
+    lost: "text-red-500",
     flee: "text-signal-timer",
   },
   metric: {
-    positive: "text-signal-ready",
-    negative: "text-signal-alert",
+    positive: "text-green-500",
+    negative: "text-red-500",
     average: "text-yellow-500",
     secondary: "text-purple-400",
     winStreak: "text-orange-500",
@@ -84,8 +83,8 @@ export const BATTLE_TEXT_COLORS = {
 
 export const BATTLE_HEX_COLORS = {
   team: {
-    friendly: "#4ade80",
-    enemy: "#f87171",
+    friendly: "#22c55e",
+    enemy: "#ef4444",
   },
   chart: {
     honorPoints: "#60a5fa",
@@ -129,8 +128,8 @@ export const BATTLE_BADGE_COLORS = {
     wound: "border-orange-500/20 bg-orange-500/5 text-orange-300",
   },
   result: {
-    won: "border-signal-ready/25 bg-signal-ready/10 text-signal-ready",
-    lost: "border-signal-alert/25 bg-signal-alert/10 text-signal-alert",
+    won: "border-green-500/30 bg-green-500/15 text-green-500",
+    lost: "border-red-500/30 bg-red-500/15 text-red-500",
     flee: "border-signal-timer/25 bg-signal-timer/10 text-signal-timer",
     draw: "border-signal-live/25 bg-signal-live/10 text-signal-live",
     unfinished: "border-border bg-muted/40 text-muted-foreground",
@@ -178,7 +177,7 @@ export const BATTLE_MESSAGE_COLORS = {
   evade: "text-sky-400",
   parry: "text-muted-foreground",
   friendly: "text-green-500",
-  enemy: "text-red-400",
+  enemy: "text-red-500",
   crushFire: "text-red-400",
   crushFrost: "text-cyan-300",
   crushLight: "text-yellow-200",
@@ -197,15 +196,15 @@ export const BATTLE_MESSAGE_COLORS = {
 export const BATTLE_SURFACE_COLORS = {
   log: {
     neutral: "bg-foreground/10",
-    friendly: "bg-green-400/10",
-    enemy: "bg-red-400/10",
-    friendlyStrong: "bg-green-400/[15%]",
-    enemyStrong: "bg-red-400/[15%]",
+    friendly: "bg-green-500/20",
+    enemy: "bg-red-500/20",
   },
   team: {
-    userWarrior: "bg-green-500/10 ring-1 ring-inset ring-green-500/40",
-    friendlyCell: "bg-green-400/10",
-    enemyCell: "bg-red-400/10",
+    userWarrior: "bg-green-500/20 ring-1 ring-inset ring-green-500/40",
+    friendlyCell: "bg-green-500/20",
+    enemyCell: "bg-red-500/20",
+    friendlyFill: "bg-green-500",
+    enemyFill: "bg-red-500",
     friendlyHeader: "bg-green-950 text-green-50",
     enemyHeader: "bg-red-950 text-red-50",
   },

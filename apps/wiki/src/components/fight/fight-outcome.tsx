@@ -1,3 +1,8 @@
+import { cn } from "cn";
+import {
+  BATTLE_SURFACE_COLORS,
+  BATTLE_TEXT_COLORS,
+} from "@lootlog/battle-ui/lib/battle-color-palette";
 import { RefreshCw } from "lucide-react";
 import { formatNumber } from "@lootlog/domain/locale";
 import { Button } from "@lootlog/ui/components/button";
@@ -47,7 +52,12 @@ export function FightOutcome({
       ) : null}
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-baseline gap-x-3 tabular-nums">
-          <span className="text-3xl leading-none font-semibold text-signal-ready">
+          <span
+            className={cn(
+              "text-3xl leading-none font-semibold",
+              BATTLE_TEXT_COLORS.result.won,
+            )}
+          >
             {formatShare(won)}
           </span>
           <span className="text-xs text-muted-foreground">
@@ -64,7 +74,12 @@ export function FightOutcome({
           <span className="text-xs text-muted-foreground">
             {t("fightPage.lossRateDetail")}
           </span>
-          <span className="text-lg leading-none font-semibold text-signal-alert">
+          <span
+            className={cn(
+              "text-lg leading-none font-semibold",
+              BATTLE_TEXT_COLORS.result.lost,
+            )}
+          >
             {formatShare(lost)}
           </span>
         </div>
@@ -78,7 +93,7 @@ export function FightOutcome({
           className="flex h-2.5 overflow-hidden rounded-full bg-muted"
         >
           <span
-            className="bg-signal-ready"
+            className={BATTLE_SURFACE_COLORS.team.friendlyFill}
             style={{ width: `${won * 100}%` }}
           />
           <span
@@ -86,7 +101,7 @@ export function FightOutcome({
             style={{ width: `${summary.drawRate * 100}%` }}
           />
           <span
-            className="bg-signal-alert"
+            className={BATTLE_SURFACE_COLORS.team.enemyFill}
             style={{ width: `${lost * 100}%` }}
           />
         </div>

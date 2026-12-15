@@ -7,7 +7,10 @@ import { EmergencyExitIcon } from "@/components/battle/emergency-exit-icon";
 import type { TFunction } from "i18next";
 import type { sortedTableFeatures } from "@/lib/tanstack-table-features";
 import { BattleStatsExpandButton } from "./battle-stats-expand-button";
-import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
+import {
+  BATTLE_SURFACE_COLORS,
+  BATTLE_TEXT_COLORS,
+} from "@lootlog/battle-ui/lib/battle-color-palette";
 import { formatNumber } from "@lootlog/domain/locale";
 
 export type BattleStatsExpansionType =
@@ -64,8 +67,8 @@ export const getBattleStatsTableColumns = ({
               className={cn(
                 "absolute inset-y-0.5 right-0 rounded-sm",
                 row.original.team === userTeam
-                  ? "bg-green-400/20"
-                  : "bg-red-400/20",
+                  ? BATTLE_SURFACE_COLORS.team.friendlyCell
+                  : BATTLE_SURFACE_COLORS.team.enemyCell,
               )}
               style={{
                 width: `${(row.original[accessorKey] / rankingMax) * 100}%`,
