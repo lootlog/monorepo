@@ -21,8 +21,6 @@ const NPC_IDENTITIES = 3;
 
 const NPC_DROPS_LIMIT = 96;
 
-const RELATED_LIMIT = 13;
-
 export const RESULTS_PAGE_SIZE = 96;
 
 const nextResultsOffset = (
@@ -87,14 +85,6 @@ export const relatedDropsSource = (item: CatalogItemDtoOutput) => {
 
   return sources.length === 1 ? sources[0] : undefined;
 };
-
-export const relatedDropsQuery = (npcKey: string) =>
-  ({
-    droppedBy: npcKey,
-    gameVersion: WIKI_GAME_VERSION,
-    sort: "lvl:desc",
-    limit: RELATED_LIMIT,
-  }) satisfies CatalogControllerGetItemsParams;
 
 export type ItemSearchParams = Omit<
   CatalogControllerGetItemsParams,

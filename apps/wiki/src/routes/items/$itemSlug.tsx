@@ -53,7 +53,7 @@ import {
 import {
   itemPageQuery,
   prefetchPageQueries,
-  relatedDropsQuery,
+  npcDropsQuery,
   relatedDropsSource,
 } from "@/lib/catalog-page-queries";
 import { itemLinkPreview, linkPreviewHead } from "@/lib/link-preview";
@@ -122,9 +122,7 @@ export const Route = createFileRoute("/items/$itemSlug")({
     await prefetchPageQueries(
       source
         ? queryClient.prefetchQuery(
-            getCatalogControllerGetItemsQueryOptions(
-              relatedDropsQuery(source.key),
-            ),
+            getCatalogControllerGetItemsQueryOptions(npcDropsQuery(source.key)),
           )
         : Promise.resolve(),
       showsSocketItems
