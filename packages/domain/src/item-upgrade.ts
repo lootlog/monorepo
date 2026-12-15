@@ -462,15 +462,10 @@ const offerChances = (powers: ReadonlyArray<number>, draws: number) => {
 
 const OFFERED_BONUSES = 3;
 
-export const upgradeBonusOptions = (
-  item: ScalableItem,
-): UpgradeBonusOption[] => {
+const offeredBonuses = (item: ScalableItem) => {
   const pool = BONUS_POOLS.find(({ types }) => types.has(item.type ?? ""));
 
   if (!pool || !isUpgradable(item)) return [];
-
-  const level = upgradedItemLevel(item.lvl, MAX_UPGRADE_LEVEL);
-  const entries = scaleStats(item, level);
 
   const bonuses = pool.groups.flatMap((keys, group) =>
     keys.map((key) => ({ key, group })),
@@ -484,7 +479,27 @@ export const upgradeBonusOptions = (
   return bonuses.map(({ key, group }, index) => ({
     key,
     group,
-    value: addUpgradeBonus(entries, key, item, level).added,
     offerChance: chances[index] ?? 0,
+  }));
+};
+
+export const upgradeBonusOfferChance = (
+  item: ScalableItem,
+  bonus: UpgradeBonusKey,
+) => offeredBonuses(item).find(({ key }) => key === bonus)?.offerChance;
+
+export const upgradeBonusOptions = (
+  item: ScalableItem,
+): UpgradeBonusOption[] => {
+  const bonuses = offeredBonuses(item);
+
+  if (bonuses.length === 0) return [];
+
+  const level = upgradedItemLevel(item.lvl, MAX_UPGRADE_LEVEL);
+  const entries = scaleStats(item, level);
+
+  return bonuses.map((bonus) => ({
+    ...bonus,
+    value: addUpgradeBonus(entries, bonus.key, item, level).added,
   }));
 };

@@ -288,6 +288,20 @@ describe("build search", () => {
     expect(proposal?.set.upgrades.weapon?.bonus).toBeDefined();
   });
 
+  it("replaces a worn +5 bonus that another bonus beats in fights", async () => {
+    const proposal = await search(
+      upgradeSlot(warrior({ weapon: SHARP_SWORD.id }), "weapon", {
+        level: 5,
+        bonus: "resdmg",
+      }),
+      [["weapon", [SHARP_SWORD]]],
+      { ...EQUIPMENT_ONLY, upgrade: 5 },
+    );
+
+    expect(proposal?.set.upgrades.weapon?.bonus).toBeDefined();
+    expect(proposal?.set.upgrades.weapon?.bonus).not.toBe("resdmg");
+  });
+
   it("fills a missing +5 bonus and an empty socket that change no fight", async () => {
     const proposal = await search(
       upgradeSlot(warrior({ weapon: SOCKETED_SWORD.id }), "weapon", {
