@@ -15,14 +15,13 @@ function FightSideCombatRoute() {
   const { fighters, inputs } = useFightSimulation();
 
   return (
-    <div className="flex flex-col">
-      <SetBattleMode />
+    <SetBattleMode>
       {set.tactics.mode === "ai" ? null : (
         <FightMasteryOptimizer
           fighters={fighters ? fightersFacing(fighters, side) : null}
           inputs={inputs}
         />
       )}
-    </div>
+    </SetBattleMode>
   );
 }

@@ -2,7 +2,7 @@ import { Check } from "lucide-react";
 import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { CommandItem } from "@lootlog/ui/components/command";
-import { ItemImage } from "@lootlog/ui/components/item-image";
+import { ItemTile } from "@lootlog/ui/components/item-tile";
 import { ITEM_RARITY_STYLES } from "@lootlog/ui/lib/item-rarity-colors";
 import { cn } from "cn";
 import { ItemDamageTypes } from "@/components/catalog/item-damage-types";
@@ -42,7 +42,17 @@ export function ItemPickerRow({
       onSelect={onSelect}
       className="min-h-12 gap-3 rounded-lg px-2.5 py-1.5"
     >
-      <ItemImage icon={item.icon} rarity={rarity} className="shrink-0" />
+      <ItemTile
+        item={{
+          icon: item.icon,
+          name: item.name,
+          rarity,
+          stat: looted.stat,
+          type: item.type,
+        }}
+        labels={ITEM_TILE_LABELS}
+        render={<span className="flex shrink-0" />}
+      />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span
           className={cn(

@@ -104,7 +104,10 @@ export function FightReplay({
         </div>
         <I18nextProvider i18n={battleI18n}>
           <TabsContent value="log" className="min-h-0">
-            <ScrollArea ref={viewportRef} className="md:h-full">
+            <ScrollArea
+              ref={viewportRef}
+              className="md:h-full md:[--battle-log-sticky-top:0px]"
+            >
               <BattleLog
                 key={index}
                 rawBattle={sample.rawBattle}

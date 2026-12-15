@@ -1,61 +1,27 @@
-import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { SectionCard } from "@lootlog/ui/components/section-card";
-import { SectionCardContent } from "@lootlog/ui/components/section-card-content";
-import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
 import { EquipmentSetEditor } from "@/components/equipment/equipment-set-editor";
+import { SetItemPickerProvider } from "@/components/equipment/set-item-picker-provider";
 import { t } from "@/i18n/messages";
 import { useFightOpponent } from "@/contexts/fight-opponent-context";
 import { FightFighter } from "./fight-fighter";
 
-type FightFightersProps = {
-  status?: string;
-};
-
-export function FightFighters({ status }: FightFightersProps) {
+export function FightFighters() {
   const opponent = useFightOpponent();
 
   return (
     <SectionCard
       variant="band"
-      aria-labelledby="fight-fighters"
+      aria-label={t("fightPage.fightersTitle")}
       className="@container"
     >
-      <SectionCardHeader
-        variant="band"
-        id="fight-fighters"
-        title={t("fightPage.fightersTitle")}
-        actions={
-          status ? (
-            <p
-              aria-live="polite"
-              className="text-xs text-pretty text-muted-foreground min-[100rem]:hidden"
-            >
-              {status}
-            </p>
-          ) : null
-        }
-      />
-      <SectionCardContent
-        variant="band"
-        className="grid gap-4 @3xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] @3xl:gap-6"
-      >
-        <FightFighter
-          name={t("fightPage.myName")}
-          nameClassName={BATTLE_TEXT_COLORS.team.friendly}
-          side="mine"
-        />
-        <div
-          aria-hidden="true"
-          className="h-px bg-border/70 @3xl:h-auto @3xl:w-px"
-        />
+      <div className="grid min-w-0 divide-y divide-border/70 @3xl:grid-cols-2 @3xl:divide-x @3xl:divide-y-0">
+        <FightFighter name={t("fightPage.myName")} side="mine" />
         <EquipmentSetEditor set={opponent.set} update={opponent.update}>
-          <FightFighter
-            name={t("fightPage.opponentName")}
-            nameClassName={BATTLE_TEXT_COLORS.team.enemy}
-            side="opponent"
-          />
+          <SetItemPickerProvider>
+            <FightFighter name={t("fightPage.opponentName")} side="opponent" />
+          </SetItemPickerProvider>
         </EquipmentSetEditor>
-      </SectionCardContent>
+      </div>
     </SectionCard>
   );
 }

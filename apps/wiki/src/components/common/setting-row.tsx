@@ -19,7 +19,7 @@ export function SettingRow({
   return (
     <div
       className={cn(
-        "flex gap-x-6 gap-y-2 border-b border-border/50 py-3 last:border-b-0",
+        "flex gap-x-6 gap-y-2 border-b border-border/50 py-2.5 last:border-b-0",
         isStacked ? "flex-col" : "flex-wrap items-center",
       )}
     >

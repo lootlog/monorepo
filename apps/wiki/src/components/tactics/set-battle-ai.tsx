@@ -47,7 +47,15 @@ const FINISH_ITEMS = [
 
 const percentOf = (value: number | readonly number[]) => [value].flat()[0] ?? 0;
 
-export function SetBattleAi({ tree }: { tree: readonly SkillDefinition[] }) {
+type SetBattleAiProps = {
+  tree: readonly SkillDefinition[];
+  title?: string;
+};
+
+export function SetBattleAi({
+  tree,
+  title = t("battleAi.title"),
+}: SetBattleAiProps) {
   const { set, changeTactics } = useEquipmentSet();
   const usage = useTacticUsage();
   const titleId = useId();
@@ -77,7 +85,7 @@ export function SetBattleAi({ tree }: { tree: readonly SkillDefinition[] }) {
       <SectionCardHeader
         variant="band"
         id={titleId}
-        title={t("battleAi.title")}
+        title={title}
         description={t("battleAi.description")}
         actions={
           <div

@@ -2,9 +2,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { type EquipmentSet, unequipSlot } from "@lootlog/domain/equipment-set";
 import { BuildFinderOptions } from "@/components/build-finder/build-finder-options";
+import { BuildSearchToolbar } from "@/components/build-finder/build-search-toolbar";
 import { buildSearchSummary } from "@/components/build-finder/build-search-summary";
 import { FightFighters } from "@/components/fight/fight-fighters";
-import { battleModeText } from "@/components/tactics/battle-mode-text";
 import { useBuildSearches } from "@/hooks/use-build-searches";
 import {
   runningSearch,
@@ -168,23 +168,29 @@ function BuildFinderRoute() {
       });
   };
 
-  const blockerNotice =
+  const hasScope = settings.equipment || settings.skills || settings.mastery;
+
+  const notice =
     blocker === null
       ? isUniversal && rosterSets.length === 0
         ? t("buildFinder.rival.hint.none")
-        : isRunning && active.inputs !== inputs
-          ? t("buildFinder.busy")
-          : null
+        : hasScope
+          ? null
+          : t("buildFinder.noScope")
       : t(`fightPage.${blocker}`);
-
-  const modes = {
-    mine: battleModeText(mySet.tactics),
-    opponent: battleModeText(opponentSet.tactics),
-  };
 
   return (
     <>
       <h1 className="sr-only">{t("buildFinder.title")}</h1>
+      <BuildSearchToolbar
+        summary={buildSearchSummary(side, against, settings, searchedSet.level)}
+        settings={settings}
+        onSettingsChange={changeSettings}
+        running={active}
+        notice={notice}
+        onStart={find}
+        onCancel={cancel}
+      />
       <div className="grid items-start xl:grid-cols-[20rem_minmax(0,1fr)]">
         <div className="min-w-0 xl:sticky xl:top-(--page-column-top) xl:h-[calc(100dvh-var(--page-column-top))] xl:overflow-y-auto xl:border-r xl:border-border xl:[scrollbar-width:thin]">
           <FightFighters />
@@ -213,13 +219,9 @@ function BuildFinderRoute() {
             }
             referenceLevel={referenceLevel(searchedSet.level)}
             level={searchedSet.level}
-            modes={modes}
             settings={settings}
             onChange={changeSettings}
-            running={active}
-            blocker={blockerNotice}
-            onStart={find}
-            onCancel={cancel}
+            isRunning={isRunning}
           />
         </div>
       </div>

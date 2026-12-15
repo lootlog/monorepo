@@ -19,12 +19,14 @@ type SavedSetsButtonProps = {
   compact?: boolean;
   size?: "xs" | "sm";
   variant?: "outline" | "ghost";
+  className?: string;
 };
 
 export function SavedSetsButton({
   compact = false,
   size = "sm",
   variant = "outline",
+  className,
 }: SavedSetsButtonProps) {
   const { session } = useSession();
   const [open, setOpen] = useState(false);
@@ -40,6 +42,7 @@ export function SavedSetsButton({
               variant={compact ? "ghost" : variant}
               size={compact ? "icon-sm" : size}
               aria-label={compact ? label : undefined}
+              className={className}
             />
           }
         >

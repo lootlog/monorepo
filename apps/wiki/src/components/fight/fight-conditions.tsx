@@ -1,5 +1,5 @@
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 import { Button } from "@lootlog/ui/components/button";
 import {
   Popover,
@@ -10,22 +10,35 @@ import { formatNumber } from "@lootlog/domain/locale";
 import { SettingRow } from "@/components/common/setting-row";
 import { SwitchRow } from "@/components/common/switch-row";
 import { t } from "@/i18n/messages";
-import type { FightConditionValues } from "@/lib/fight/fight-conditions";
-import { SIMULATION_RUN_OPTIONS } from "@/lib/fight/fight-run";
+import type { FightStarter } from "@/lib/fight/fight-run";
 import { FightRunsSelect } from "./fight-runs-select";
 import { FightStarterSelect } from "./fight-starter-select";
 
-type FightConditionsProps = {
-  conditions: FightConditionValues;
-  onChange: (change: Partial<FightConditionValues>) => void;
-  disabled: boolean;
+type Conditions<Runs extends number> = {
+  runs: Runs;
+  starter: FightStarter;
+  levelAdvantage: boolean;
 };
 
-export function FightConditions({
+type FightConditionsProps<Runs extends number> = {
+  runOptions: readonly Runs[];
+  runsLabel: string;
+  runsHint: string;
+  conditions: Conditions<Runs>;
+  onChange: (change: Partial<Conditions<Runs>>) => void;
+  disabled: boolean;
+  children?: ReactNode;
+};
+
+export function FightConditions<Runs extends number>({
+  runOptions,
+  runsLabel,
+  runsHint,
   conditions: { runs, starter, levelAdvantage },
   onChange,
   disabled,
-}: FightConditionsProps) {
+  children,
+}: FightConditionsProps<Runs>) {
   const runsId = useId();
   const starterId = useId();
 
@@ -47,16 +60,13 @@ export function FightConditions({
         align="end"
         className="w-[min(24rem,calc(100vw-2rem))] px-4 py-1"
       >
-        <SettingRow
-          label={t("fightPage.runsLabel")}
-          labelId={runsId}
-          description={t("fightPage.conditions.runsHint")}
-        >
+        <SettingRow label={runsLabel} labelId={runsId} description={runsHint}>
           <FightRunsSelect
-            options={SIMULATION_RUN_OPTIONS}
+            options={runOptions}
             value={runs}
             onChange={(runs) => onChange({ runs })}
             disabled={disabled}
+            label={runsLabel}
           />
         </SettingRow>
         <SettingRow label={t("fightPage.starter.label")} labelId={starterId}>
@@ -73,6 +83,7 @@ export function FightConditions({
           onChange={(levelAdvantage) => onChange({ levelAdvantage })}
           disabled={disabled}
         />
+        {children}
       </PopoverContent>
     </Popover>
   );

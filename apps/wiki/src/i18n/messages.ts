@@ -287,19 +287,25 @@ const messages = {
     description:
       "Dobiera ekwipunek, umiejętności oraz kolejkę i reguły Mistrzostwa walk pod konkretnego przeciwnika. Każdy wariant rozgrywa serię symulowanych walk, a zostaje ten z najwyższym odsetkiem wygranych.",
     optionsTitle: "Ustawienia szukania",
+    controls: "Uruchamianie szukania",
     presets: {
-      title: "Gotowe ustawienia",
+      title: "Szybki start",
       quick: "Szybki test",
       full: "Pełne szukanie",
       masteryOnly: "Tylko Mistrzostwo walk",
       universal: "Na wszystkie profesje",
+      hint: {
+        quick: "Sam ekwipunek, {{runs}} walk.",
+        full: "Ekwipunek, umiejętności i MW, {{runs}} walk.",
+        masteryOnly: "Sama kolejka i reguły MW.",
+        universal: "Przeciw buildom wzorcowym.",
+      },
+      custom: "Własne ustawienia.",
     },
     sections: {
       who: "Dla kogo i przeciw komu",
       scope: "Co zmieniam",
       items: "Przedmioty",
-      fighting: "Jak walczą postacie",
-      conditions: "Warunki walki",
     },
     levels: {
       title: "Poziom przedmiotów",
@@ -309,7 +315,7 @@ const messages = {
       from: "Od {{level}}",
       only: "Tylko {{level}}",
       standard: "Domyślnie",
-      hint: "W każdym slocie biorę po kilka przedmiotów każdej rzadkości, od najwyższego poziomu w tym zakresie. Domyślnie zakres zaczyna się od {{level}} poziomu. Obniż dolną granicę, żeby sprawdzić np. ulepszone przedmioty z niższych poziomów.",
+      hint: "Domyślnie od {{level}} poziomu. Obniż, żeby sprawdzić ulepszone przedmioty z niższych poziomów.",
     },
     slotRules: {
       title: "Ustawienia slotów",
@@ -319,15 +325,7 @@ const messages = {
       retired: "Wycofane",
       minLevel: "Poziom od",
       minLevelOf: "Poziom od, {{slot}}",
-      hint: "Odznacz „Zmieniam”, żeby nie ruszać przedmiotu w slocie. Eventowe i wycofane możesz dopuścić tylko w wybranych slotach, np. eventową broń.",
-    },
-    fighting: {
-      searched:
-        "{{name}}: przy doborze Mistrzostwa walk szukanie układa kolejkę i reguły inteligentnego MW. Bez niego zostaje obecny sposób walki: {{mode}}.",
-      rival: "{{name}} walczy: {{mode}}.",
-      references:
-        "Buildy wzorcowe walczą kolejką i regułami, które dobrał dla nich Build finder.",
-      edit: "Zmień sposób walki",
+      hint: "Odznacz „Zmieniam”, żeby zablokować slot. Eventowe i wycofane możesz dopuścić w wybranych slotach.",
     },
     summary: {
       who: {
@@ -370,6 +368,9 @@ const messages = {
       stale: "Zestawy albo ustawienia zmieniły się od tego szukania.",
     },
     nav: {
+      sections: "Części build findera",
+      searchTab: "Szukanie",
+      resultsTab: "Wyniki",
       running: "Szukanie buildu: {{share}}%",
     },
     results: {
@@ -431,8 +432,8 @@ const messages = {
       mine: "Twoja postać",
       opponent: "Przeciwnik",
       hint: {
-        mine: "Szukam buildu, którym wygrasz najwięcej walk.",
-        opponent: "Szukam buildu, którym przeciwnik wygra najwięcej walk.",
+        mine: "Build, którym wygrywasz najczęściej.",
+        opponent: "Build, którym najczęściej wygrywa przeciwnik.",
       },
     },
     rival: {
@@ -440,33 +441,31 @@ const messages = {
       opponent: "Przeciwnik z symulatora",
       references: "Buildy wzorcowe",
       referencesNote:
-        "Build walczy ze wzorcowym buildem każdej profesji, a potem sprawdzam, które przedmioty warto podmieniać pod konkretną profesję. Buildy wzorcowe policzył Build finder, każda profesja szukała buildu przeciw pozostałym. Nie pochodzą od graczy.",
+        "Buildy wzorcowe policzył Build finder, nie pochodzą od graczy. W wyniku dostaniesz też zamienniki pod konkretne profesje.",
       hint: {
-        opponent: "Jedna postać ustawiona w symulatorze.",
-        references: "Wszystkie profesje na {{level}} poziomie.",
+        opponent: "Jedna konkretna postać.",
+        references: "Wszystkie profesje, {{level}} poziom.",
         none: "Nie mam buildów wzorcowych dla tego poziomu postaci.",
       },
     },
     equipment: "Ekwipunek",
-    equipmentHint: "Przedmioty, ich przekucie, bonus za +5 i symbole.",
+    equipmentHint: "Przedmioty, przekucie, bonus +5 i symbole.",
     skills: "Umiejętności",
-    skillsHint: "Rozkład punktów umiejętności.",
+    skillsHint: "Rozkład punktów.",
     mastery: "Mistrzostwo walk",
-    masteryHint: "Kolejka akcji i reguły inteligentnego MW.",
+    masteryHint:
+      "Kolejka i reguły inteligentnego MW. Zastąpią sposób walki tej postaci.",
     runsLabel: "Liczba walk na wariant",
-    runsHint: "Więcej walk daje pewniejszy wynik, ale szukanie trwa dłużej.",
+    runsHint: "Więcej walk to pewniejszy wynik i dłuższe szukanie.",
     levelAdvantageHint: "Postać o wyższym poziomie zadaje więcej obrażeń.",
     excludedSources: "Pomiń łup z przeciwników",
-    excludedSourcesHint:
-      "Przedmioty z zaznaczonych rodzajów przeciwników nie trafią do buildu.",
     eventItems: "Przedmioty eventowe",
     eventItemsHint: "Dostępne tylko podczas eventów.",
     retiredItems: "Przedmioty wycofane",
-    retiredItemsHint: "Takie, których nie da się już zdobyć w grze.",
+    retiredItemsHint: "Nie do zdobycia w grze.",
     rarities: "Rzadkość przedmiotów",
     raritiesHint:
-      "Bez wyboru biorę każdą z tych rzadkości. Zwykłe przedmioty pomijam. Po wyborze wymieniam też noszone przedmioty innej rzadkości, oprócz błogosławieństwa i zablokowanych slotów.",
-    upgradeHint: "Do tego poziomu ulepszam przedmioty, które dobiorę.",
+      "Bez wyboru: wszystkie oprócz zwykłych. Po wyborze wymieniam też noszone przedmioty innej rzadkości.",
     withoutBlessings: "Walki bez błogosławieństw",
     upgrade: "Ulepszenie nowych przedmiotów",
     start: "Znajdź build",
@@ -621,6 +620,7 @@ const messages = {
     },
   },
   battleModes: {
+    fallbackTitle: "Gdy nic nie pasuje: {{name}}",
     title: "Sposób walki",
     description:
       "Kto wybiera akcje postaci w symulowanej walce. Zmiana trybu nie kasuje kolejki ani reguł.",
@@ -656,8 +656,6 @@ const messages = {
     analysisTab: "Symulator",
     myTab: "Twoja postać",
     opponentTab: "Przeciwnik",
-    buildFinderTab: "Build finder",
-    buildResultsTab: "Wyniki",
     combatTab: "Sposób walki",
     sectionsTitle: "Co ustawiasz",
     skillsHint: "Rozdanie punktów umiejętności",
@@ -677,9 +675,6 @@ const messages = {
       runsHint: "Więcej walk daje dokładniejszy odsetek wygranych.",
     },
     levelAdvantage: "Przewaga poziomowa",
-    referenceBuild: "Wczytaj build wzorcowy",
-    referenceBuildHint:
-      "Zastępuje zestaw przeciwnika najlepszym buildem jego profesji i poziomu, który policzył Build finder. To nie build żadnego gracza.",
     starter: {
       label: "Kto atakuje pierwszy",
       random: "Atakuje losowa strona",
@@ -691,6 +686,7 @@ const messages = {
     itemsFailed:
       "Nie udało się wczytać przedmiotów z katalogu. Odśwież stronę, żeby spróbować ponownie.",
     emptyTitle: "Brak symulacji",
+    simulatedStatus: "Wynik z {{runs}} walk.",
     notSimulated:
       "Ustaw obie postacie i kliknij „Symuluj”. Zmiany w zestawach wymagają ponownej symulacji.",
     runningTitle: "Symuluję walki…",
@@ -700,7 +696,7 @@ const messages = {
     optimizer: {
       title: "Znajdź lepszą kolejkę",
       description:
-        "Sprawdzam różne kolejki i reguły inteligentnego MW przeciw drugiej postaci i proponuję ustawienie, które wygrywa najczęściej. Nic nie zmieniam, dopóki nie klikniesz „Zastosuj”.",
+        "Sprawdza kolejki i reguły przeciw drugiej postaci i proponuje ustawienie, które wygrywa najczęściej. Nic się nie zmieni, dopóki nie klikniesz „Zastosuj”.",
       start: "Znajdź lepszą kolejkę",
       progress: "Postęp optymalizacji",
       result:
@@ -715,6 +711,8 @@ const messages = {
     fightersTitle: "Uczestnicy",
     characterStatsTitle: "Statystyki postaci",
     editSet: "Edytuj postać",
+    setActions: "Akcje postaci",
+    loadTitle: "Wczytaj postać",
     pickProfession: {
       title: "Wybierz profesję",
       description:
@@ -1122,7 +1120,7 @@ const messages = {
     tactics: {
       title: "Inteligentne Mistrzostwo walk",
       description:
-        "Reguły działają tylko w symulatorze walki. Na początku każdej tury postać sprawdza reguły od góry i wykonuje pierwszą, która pasuje, o ile akcję da się wykonać.",
+        "Reguły działają tylko w symulatorze walki. Regułę, której akcji nie da się wykonać, postać pomija.",
       plan: "Plan walki",
       planHint:
         "Przeciągaj klocki z palety, między regułami i z powrotem na paletę, żeby je usunąć. Kliknij warunek, żeby go zmienić.",
@@ -2212,6 +2210,13 @@ const messages = {
     countCapped: "{{count}}+",
     listView: "Widok listy",
     gridView: "Widok siatki",
+  },
+  referenceBuilds: {
+    open: "Buildy wzorcowe",
+    title: "Buildy wzorcowe",
+    description:
+      "Najlepsze buildy, jakie Build finder policzył dla każdej profesji na typowych poziomach. To nie buildy graczy. Wybierz profesję i poziom, a build zastąpi zestaw tej postaci.",
+    load: "Wczytaj build",
   },
   common: {
     levelShort: "{{level}} lvl",

@@ -285,7 +285,7 @@ export function SetBattleTactics() {
                 ? ` ${t("skills.tactics.usageStale")}`
                 : null}
             </p>
-            <div className="flex items-center gap-2 rounded-xl rounded-b-sm border border-signal-live/30 bg-signal-live/10 px-3 py-2 text-sm text-signal-live">
+            <div className="flex items-center gap-2 rounded-xl border border-signal-live/30 bg-signal-live/10 px-3 py-2 text-sm text-signal-live">
               <Play
                 aria-hidden="true"
                 className="size-4 shrink-0 fill-current"
@@ -390,7 +390,7 @@ export function SetBattleTactics() {
                 ? t("skills.tactics.addRule")
                 : t("skills.tactics.ruleLimit", { max: TACTIC_RULE_LIMIT })}
             </Button>
-            <div className="flex flex-col gap-2 rounded-xl rounded-t-sm border border-border bg-muted/40 px-3 py-2 text-sm">
+            <div className="flex flex-col gap-2 rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm">
               <div className="flex flex-wrap items-center gap-3">
                 <Flag
                   aria-hidden="true"

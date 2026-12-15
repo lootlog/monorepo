@@ -24,6 +24,7 @@ import {
   toCatalogItem,
 } from "@/lib/test-items";
 import { BaseItemPicker } from "./base-item-picker";
+import { ItemBonusControls } from "./item-bonus-controls";
 import { ItemBonusEditor } from "./item-bonus-editor";
 import { ItemCreatorToolbar } from "./item-creator-toolbar";
 import { ItemGameCode } from "./item-game-code";
@@ -99,17 +100,8 @@ export function ItemCreator({ edited, based }: ItemCreatorProps) {
         }
         folder={edited?.folder ?? ""}
         item={draft.item}
-        allowNonstandard={draft.allowNonstandard}
-        engineNames={engineNames}
         canSave={canSave}
         isEditing={edited !== undefined}
-        onAllowNonstandardChange={(allowNonstandard) =>
-          setDraft({ ...draft, allowNonstandard })
-        }
-        onEngineNamesChange={setEngineNames}
-        onResetBonuses={() =>
-          setDraft({ ...draft, item: { ...draft.item, bonuses: {} } })
-        }
         onNew={startNew}
         onPickBase={() => setBasePickerOpen(true)}
         onSave={() => open(save(draft, edited?.id ?? null))}
@@ -161,12 +153,26 @@ export function ItemCreator({ edited, based }: ItemCreatorProps) {
             stat={preview.stat}
             engineNames={engineNames}
             allowNonstandard={draft.allowNonstandard}
+            actions={
+              <ItemBonusControls
+                item={draft.item}
+                allowNonstandard={draft.allowNonstandard}
+                engineNames={engineNames}
+                onAllowNonstandardChange={(allowNonstandard) =>
+                  setDraft({ ...draft, allowNonstandard })
+                }
+                onEngineNamesChange={setEngineNames}
+                onResetBonuses={() =>
+                  setDraft({ ...draft, item: { ...draft.item, bonuses: {} } })
+                }
+              />
+            }
             onChange={(item) => setDraft({ ...draft, item })}
           />
         </div>
 
         {hasOutputColumn ? (
-          <div className="flex min-w-0 flex-col border-l border-border">
+          <div className="sticky top-(--page-column-top) flex h-[calc(100dvh-var(--page-column-top))] min-w-0 flex-col overflow-y-auto border-l border-border [scrollbar-width:thin] *:shrink-0">
             {outputs}
           </div>
         ) : null}

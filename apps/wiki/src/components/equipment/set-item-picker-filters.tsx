@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { Button } from "@lootlog/ui/components/button";
 import { ItemsFilterPanel } from "@/components/items/items-filter-panel";
 import { t } from "@/i18n/messages";
@@ -14,6 +15,7 @@ type SetItemPickerFiltersProps = {
   filters: SetPickerFilters;
   onFiltersChange: (filters: SetPickerFilters) => void;
   onClose: () => void;
+  className?: string;
 };
 
 export function SetItemPickerFilters({
@@ -21,11 +23,15 @@ export function SetItemPickerFilters({
   filters,
   onFiltersChange,
   onClose,
+  className,
 }: SetItemPickerFiltersProps) {
   return (
     <aside
       aria-label={t("filters.title")}
-      className="flex max-h-[min(60dvh,30rem)] w-full shrink-0 flex-col md:w-64 md:border-r md:border-border"
+      className={cn(
+        "flex max-h-[min(60dvh,30rem)] w-full shrink-0 flex-col md:w-64 md:border-r md:border-border",
+        className,
+      )}
     >
       <div className="min-h-0 flex-1 overflow-y-auto">
         <ItemsFilterPanel

@@ -30,42 +30,40 @@ export function SetItemPickerToolbar({
   const filterCount = setPickerFilterCount(filters);
 
   return (
-    <div className="flex flex-col gap-1.5 border-b border-border px-3.5 py-2">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <ToggleGroup
-          aria-label={t("filters.rarity")}
-          multiple
-          variant="outline"
-          size="sm"
-          spacing={1.5}
-          className="flex-wrap"
-          value={splitList(filters.rarities)}
-          onValueChange={(rarities) =>
-            onFiltersChange({ ...filters, rarities: joinList(rarities) })
-          }
-        >
-          {RARITY_OPTIONS.map((rarity) => (
-            <ToggleGroupItem key={rarity} value={rarity}>
-              {t(`itemRarity.${rarity}`)}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-        <Button
-          type="button"
-          size="sm"
-          variant={hasFiltersOpen || filterCount > 0 ? "secondary" : "outline"}
-          aria-expanded={hasFiltersOpen}
-          className="ml-auto"
-          onClick={() => onFiltersOpenChange(!hasFiltersOpen)}
-        >
-          <SlidersHorizontal aria-hidden="true" />
-          {t("filters.title")}
-          {filterCount > 0 ? (
-            <span className="tabular-nums">{filterCount}</span>
-          ) : null}
-        </Button>
-      </div>
-      <p className="text-xs text-muted-foreground">{character}</p>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-3.5 py-2">
+      <ToggleGroup
+        aria-label={t("filters.rarity")}
+        multiple
+        variant="outline"
+        size="sm"
+        spacing={1.5}
+        className="flex-wrap"
+        value={splitList(filters.rarities)}
+        onValueChange={(rarities) =>
+          onFiltersChange({ ...filters, rarities: joinList(rarities) })
+        }
+      >
+        {RARITY_OPTIONS.map((rarity) => (
+          <ToggleGroupItem key={rarity} value={rarity}>
+            {t(`itemRarity.${rarity}`)}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+      <p className="ml-auto text-xs text-muted-foreground">{character}</p>
+      <Button
+        type="button"
+        size="sm"
+        variant={hasFiltersOpen || filterCount > 0 ? "secondary" : "outline"}
+        aria-expanded={hasFiltersOpen}
+        className="md:hidden"
+        onClick={() => onFiltersOpenChange(!hasFiltersOpen)}
+      >
+        <SlidersHorizontal aria-hidden="true" />
+        {t("filters.title")}
+        {filterCount > 0 ? (
+          <span className="tabular-nums">{filterCount}</span>
+        ) : null}
+      </Button>
     </div>
   );
 }

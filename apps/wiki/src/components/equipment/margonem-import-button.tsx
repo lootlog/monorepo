@@ -23,6 +23,7 @@ type MargonemImportButtonProps = {
   compact?: boolean;
   size?: "xs" | "sm";
   variant?: "outline" | "ghost";
+  className?: string;
   disabled?: boolean;
 };
 
@@ -32,6 +33,7 @@ export function MargonemImportButton({
   compact = false,
   size = "sm",
   variant = "outline",
+  className,
   disabled = false,
 }: MargonemImportButtonProps) {
   const [open, setOpen] = useState(false);
@@ -48,6 +50,7 @@ export function MargonemImportButton({
               variant={compact ? "ghost" : variant}
               size={compact ? "icon-sm" : size}
               aria-label={compact ? label : undefined}
+              className={className}
             />
           }
         >

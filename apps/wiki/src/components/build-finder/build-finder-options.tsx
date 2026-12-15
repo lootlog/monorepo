@@ -1,25 +1,17 @@
-import { Link } from "@tanstack/react-router";
 import { useId } from "react";
 import { OptionCardGroup } from "@lootlog/ui/components/option-card-group";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
-import { FightRunsSelect } from "@/components/fight/fight-runs-select";
-import { FightStarterSelect } from "@/components/fight/fight-starter-select";
 import { t } from "@/i18n/messages";
 import {
   BUILD_RIVALS,
   type BuildRival,
   type BuildSettings,
 } from "@/lib/build-finder/build-run";
-import { BUILD_RUN_OPTIONS } from "@/lib/build-finder/build-search";
-import type { BuildSearchEntry } from "@/lib/build-finder/build-search-store";
-import { type FightSide, RIVAL_SIDE } from "@/lib/fight/fight-run";
+import type { FightSide } from "@/lib/fight/fight-run";
 import { BuildItemOptions } from "./build-item-options";
 import { BuildPresets } from "./build-presets";
-import { BuildSearchActionBar } from "./build-search-action-bar";
-import { buildSearchSummary } from "./build-search-summary";
 import { SettingGroup } from "@/components/common/setting-group";
-import { SettingRow } from "@/components/common/setting-row";
 import { SwitchRow } from "@/components/common/switch-row";
 
 const BUILD_SIDES = ["mine", "opponent"] as const satisfies FightSide[];
@@ -35,13 +27,9 @@ type BuildFinderOptionsProps = {
   onRivalChange: (rival: BuildRival) => void;
   referenceLevel: number | undefined;
   level: number | null;
-  modes: Record<FightSide, string>;
   settings: BuildSettings;
   onChange: (settings: BuildSettings) => void;
-  running: Extract<BuildSearchEntry, { status: "running" }> | undefined;
-  blocker: string | null;
-  onStart: () => void;
-  onCancel: () => void;
+  isRunning: boolean;
 };
 
 export function BuildFinderOptions({
@@ -51,25 +39,12 @@ export function BuildFinderOptions({
   onRivalChange,
   referenceLevel,
   level,
-  modes,
   settings,
   onChange,
-  running,
-  blocker,
-  onStart,
-  onCancel,
+  isRunning,
 }: BuildFinderOptionsProps) {
-  const isRunning = running !== undefined;
   const sideId = useId();
   const rivalId = useId();
-  const runsId = useId();
-  const starterId = useId();
-  const hasScope = settings.equipment || settings.skills || settings.mastery;
-  const notice = blocker ?? (hasScope ? null : t("buildFinder.noScope"));
-  const rivalSide = RIVAL_SIDE[side];
-
-  const sideName = (fighter: FightSide) =>
-    t(fighter === "mine" ? "fightPage.myName" : "fightPage.opponentName");
 
   return (
     <SectionCard
@@ -82,7 +57,7 @@ export function BuildFinderOptions({
         id={TITLE_ID}
         title={t("buildFinder.optionsTitle")}
       />
-      <div className="border-b border-border/70 px-3 py-2 sm:px-4">
+      <SettingGroup title={t("buildFinder.presets.title")}>
         <BuildPresets
           settings={settings}
           rival={rival}
@@ -90,7 +65,7 @@ export function BuildFinderOptions({
           onRivalChange={onRivalChange}
           disabled={isRunning}
         />
-      </div>
+      </SettingGroup>
       <SettingGroup title={t("buildFinder.sections.who")}>
         <div className="grid gap-x-6 gap-y-4 py-3 @3xl:grid-cols-2">
           <div className="flex flex-col gap-2">
@@ -170,75 +145,6 @@ export function BuildFinderOptions({
           disabled={isRunning}
         />
       ) : null}
-      <SettingGroup title={t("buildFinder.sections.conditions")}>
-        <SettingRow
-          label={t("buildFinder.runsLabel")}
-          labelId={runsId}
-          description={t("buildFinder.runsHint")}
-        >
-          <FightRunsSelect
-            options={BUILD_RUN_OPTIONS}
-            value={settings.runs}
-            onChange={(runs) => onChange({ ...settings, runs })}
-            disabled={isRunning}
-            label={t("buildFinder.runsLabel")}
-          />
-        </SettingRow>
-        <SettingRow label={t("fightPage.starter.label")} labelId={starterId}>
-          <FightStarterSelect
-            value={settings.starter}
-            onChange={(starter) => onChange({ ...settings, starter })}
-            disabled={isRunning}
-          />
-        </SettingRow>
-        <SwitchRow
-          label={t("fightPage.levelAdvantage")}
-          description={t("buildFinder.levelAdvantageHint")}
-          checked={settings.levelAdvantage}
-          onChange={(levelAdvantage) =>
-            onChange({ ...settings, levelAdvantage })
-          }
-          disabled={isRunning}
-        />
-        <SwitchRow
-          label={t("buildFinder.withoutBlessings")}
-          checked={settings.withoutBlessings}
-          onChange={(withoutBlessings) =>
-            onChange({ ...settings, withoutBlessings })
-          }
-          disabled={isRunning}
-        />
-        <SettingRow
-          label={t("buildFinder.sections.fighting")}
-          description={[
-            t("buildFinder.fighting.searched", {
-              name: sideName(side),
-              mode: modes[side],
-            }),
-            rival === "references"
-              ? t("buildFinder.fighting.references")
-              : t("buildFinder.fighting.rival", {
-                  name: sideName(rivalSide),
-                  mode: modes[rivalSide],
-                }),
-          ].join(" ")}
-        >
-          <Link
-            to="/simulator/$side"
-            params={{ side }}
-            className="text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            {t("buildFinder.fighting.edit")}
-          </Link>
-        </SettingRow>
-      </SettingGroup>
-      <BuildSearchActionBar
-        summary={buildSearchSummary(side, rival, settings, level)}
-        running={running}
-        notice={notice}
-        onStart={onStart}
-        onCancel={onCancel}
-      />
     </SectionCard>
   );
 }

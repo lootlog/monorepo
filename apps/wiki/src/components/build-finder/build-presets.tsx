@@ -1,4 +1,6 @@
-import { Button } from "@lootlog/ui/components/button";
+import { useId } from "react";
+import { formatNumber } from "@lootlog/domain/locale";
+import { OptionCardGroup } from "@lootlog/ui/components/option-card-group";
 import { t } from "@/i18n/messages";
 import type { BuildRival, BuildSettings } from "@/lib/build-finder/build-run";
 import { DEFAULT_BUILD_RUNS } from "@/lib/build-finder/build-search";
@@ -41,6 +43,8 @@ const PRESETS = {
 
 const PRESET_IDS = ["quick", "full", "masteryOnly", "universal"] as const;
 
+type PresetId = (typeof PRESET_IDS)[number];
+
 type BuildPresetsProps = {
   settings: BuildSettings;
   rival: BuildRival;
@@ -56,7 +60,9 @@ export function BuildPresets({
   onRivalChange,
   disabled,
 }: BuildPresetsProps) {
-  const isChosen = (id: (typeof PRESET_IDS)[number]) => {
+  const titleId = useId();
+
+  const chosen = PRESET_IDS.find((id) => {
     const preset = PRESETS[id];
 
     return (
@@ -66,34 +72,39 @@ export function BuildPresets({
       preset.mastery === settings.mastery &&
       preset.runs === settings.runs
     );
-  };
+  });
 
   return (
-    <div
-      role="group"
-      aria-label={t("buildFinder.presets.title")}
-      className="flex flex-wrap items-center gap-1.5"
-    >
-      {PRESET_IDS.map((id) => {
-        const { rival: presetRival, ...preset } = PRESETS[id];
+    <div className="flex flex-col gap-2 py-3">
+      <span id={titleId} className="sr-only">
+        {t("buildFinder.presets.title")}
+      </span>
+      <OptionCardGroup<PresetId | "custom">
+        aria-labelledby={titleId}
+        disabled={disabled}
+        value={chosen ?? "custom"}
+        onChange={(id) => {
+          if (id === "custom") return;
 
-        return (
-          <Button
-            key={id}
-            type="button"
-            size="xs"
-            variant={isChosen(id) ? "secondary" : "ghost"}
-            aria-pressed={isChosen(id)}
-            disabled={disabled}
-            onClick={() => {
-              onChange({ ...settings, ...preset });
-              onRivalChange(presetRival ?? "opponent");
-            }}
-          >
-            {t(`buildFinder.presets.${id}`)}
-          </Button>
-        );
-      })}
+          const { rival: presetRival, ...preset } = PRESETS[id];
+
+          onChange({ ...settings, ...preset });
+          onRivalChange(presetRival ?? "opponent");
+        }}
+        options={PRESET_IDS.map((id) => ({
+          value: id,
+          title: t(`buildFinder.presets.${id}`),
+          description: t(`buildFinder.presets.hint.${id}`, {
+            runs: formatNumber(PRESETS[id].runs),
+          }),
+        }))}
+        className="@6xl:grid-cols-4"
+      />
+      {chosen === undefined ? (
+        <p className="text-xs text-muted-foreground">
+          {t("buildFinder.presets.custom")}
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -171,10 +171,7 @@ export function SetItemPicker({
       onValueChange={setSelectedValue}
       title={t("setPicker.title", { slot: slotLabel })}
       description={t("setPicker.description")}
-      className={cn(
-        ITEM_PICKER_DIALOG_CLASS,
-        hasFiltersOpen && "md:max-w-[860px]",
-      )}
+      className={cn(ITEM_PICKER_DIALOG_CLASS, "md:max-w-[860px]")}
     >
       <ItemPickerInput
         value={query}
@@ -190,14 +187,13 @@ export function SetItemPicker({
         character={describeCharacter(set, scalesToLevel)}
       />
       <div className="flex min-h-0">
-        {hasFiltersOpen ? (
-          <SetItemPickerFilters
-            search={search}
-            filters={filters}
-            onFiltersChange={onFiltersChange}
-            onClose={() => setHasFiltersOpen(false)}
-          />
-        ) : null}
+        <SetItemPickerFilters
+          search={search}
+          filters={filters}
+          onFiltersChange={onFiltersChange}
+          onClose={() => setHasFiltersOpen(false)}
+          className={hasFiltersOpen ? undefined : "max-md:hidden"}
+        />
         <CommandList
           className={cn(
             ITEM_PICKER_LIST_CLASS,
