@@ -6,7 +6,6 @@ import { HomeHero } from "@/components/home/home-hero";
 import { HomeSection } from "@/components/home/home-section";
 import { NewMonsters } from "@/components/home/new-monsters";
 import { RecentItemChanges } from "@/components/home/recent-item-changes";
-import { SlotBrowser } from "@/components/home/slot-browser";
 import { prefetchCatalogSize } from "@/hooks/use-catalog-size";
 import { prefetchHomeEvents } from "@/hooks/use-home-events";
 import { prefetchNewBosses } from "@/hooks/use-new-bosses";
@@ -54,8 +53,6 @@ function HomeRoute() {
       >
         <EventBento />
       </HomeSection>
-
-      <SlotBrowser />
 
       <HomeSection
         title={t("revisions.recentTitle")}

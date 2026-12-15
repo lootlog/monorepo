@@ -2053,11 +2053,6 @@ const messages = {
       fastestTrackerHelmets: "Najszybsze hełmy tropiciela",
       fastestHunterNecklaces: "Najszybsze naszyjniki łowcy",
     },
-    slotsTitle: "Przeglądaj po slocie",
-    slotsDescription:
-      "Wybierz slot, a katalog pokaże tylko pasujące przedmioty. Z wybranych złożysz zestaw i porównasz go z tym, co masz na sobie.",
-    buildSet: "Złóż zestaw",
-    compareItems: "Porównaj przedmioty",
     itemsDescription:
       "Szukaj przedmiotów po nazwie, poziomie, rzadkości i profesji.",
     npcsDescription: "Szukaj NPC-ów i potworów po nazwie.",

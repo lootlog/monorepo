@@ -15,7 +15,10 @@ export function ItemChangeCard({ item }: { item: CatalogItemDtoOutput }) {
   if (!latest) return null;
 
   return (
-    <article className={cn(ITEM_ROW_CLASS, ITEM_ROW_HOVER_CLASS)}>
+    <article
+      data-list-tile
+      className={cn(ITEM_ROW_CLASS, ITEM_ROW_HOVER_CLASS)}
+    >
       <CatalogItemTile item={item} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <ItemNameLink item={item} highlight="" />

@@ -37,7 +37,7 @@ export function ItemReferencesList({
             </h3>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] border-t border-border/40">
               {sets.map((saved) => (
-                <li key={saved.id} className={ITEM_ROW_CLASS}>
+                <li key={saved.id} data-list-tile className={ITEM_ROW_CLASS}>
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <a
                       href={`/set?${new URLSearchParams({ [EQUIPMENT_SET_PARAM]: saved.code })}`}
@@ -61,7 +61,7 @@ export function ItemReferencesList({
             </h3>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] border-t border-border/40">
               {testItems.map((testItem) => (
-                <li key={testItem.id} className={ITEM_ROW_CLASS}>
+                <li key={testItem.id} data-list-tile className={ITEM_ROW_CLASS}>
                   <CatalogItemTile item={testItemCatalogItem(testItem)} />
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <Link

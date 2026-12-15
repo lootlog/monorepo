@@ -98,6 +98,7 @@ function EventsRoute() {
                 {events.map((event) => (
                   <li key={event.slug}>
                     <article
+                      data-list-tile
                       className={cn(
                         "relative",
                         ITEM_ROW_CLASS,
