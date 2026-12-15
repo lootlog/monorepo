@@ -1,7 +1,9 @@
+import { orderBy } from "es-toolkit";
 import { type EquipmentSet, rankSkill } from "@lootlog/domain/equipment-set";
 import type { wornItemsOf } from "@/hooks/use-worn-items";
 import {
   type SkillDefinition,
+  type SkillWeapon,
   skillRankRange,
   skillState,
   wornSkillWeapons,
@@ -63,26 +65,64 @@ export const skillMoves = (
   });
 };
 
+const deadPointTransfer = (
+  { tree }: SkillContext,
+  set: EquipmentSet,
+  weapons: ReadonlySet<SkillWeapon>,
+) => {
+  const ranked = tree.map((skill) => ({
+    skill,
+    ...skillState(skill, set.skills, set.level, weapons),
+  }));
+
+  const dead = ranked.find(({ rank, inactive }) => inactive && rank > 0);
+
+  if (!dead) return null;
+
+  const [heir] = orderBy(
+    ranked.filter(
+      ({ skill, rank, inactive }) =>
+        !inactive && skill.level <= dead.skill.level && rank < skill.maxRank,
+    ),
+    [({ rank }) => rank > 0, ({ skill }) => skill.level],
+    ["desc", "desc"],
+  );
+
+  if (!heir) return null;
+
+  const moved = Math.min(dead.rank, heir.skill.maxRank - heir.rank);
+
+  return rankSkill(
+    rankSkill(set, dead.skill.id, dead.rank - moved),
+    heir.skill.id,
+    heir.rank + moved,
+  );
+};
+
 export const withoutDeadSkills = (
   context: SkillContext,
   start: EquipmentSet,
 ) => {
-  let set = start;
-  let dropped = true;
+  const weapons = wornSkillWeapons(context.wornOf(start));
 
-  while (dropped) {
-    const weapons = wornSkillWeapons(context.wornOf(set));
-
-    const dead = skillMoves(context, set, "drop").find(({ skillId }) =>
-      context.tree.some(
-        (skill) =>
-          skill.id === skillId &&
-          skillState(skill, set.skills, set.level, weapons).inactive,
-      ),
+  const isDead = (set: EquipmentSet, skillId: number) =>
+    context.tree.some(
+      (skill) =>
+        skill.id === skillId &&
+        skillState(skill, set.skills, set.level, weapons).inactive,
     );
 
-    dropped = dead !== undefined;
-    set = dead?.set ?? set;
+  let set = start;
+
+  for (
+    let next: EquipmentSet | null = start;
+    next !== null;
+    next =
+      skillMoves(context, set, "drop").find(({ skillId }) =>
+        isDead(set, skillId),
+      )?.set ?? deadPointTransfer(context, set, weapons)
+  ) {
+    set = next;
   }
 
   return set;
