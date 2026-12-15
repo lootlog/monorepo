@@ -71,20 +71,10 @@ export const diffItemStats = (
     }),
   );
 
-  const lost = [...comparedValues.values()].filter(
-    ({ key }) => key !== undefined && !values.has(key),
-  );
-
-  for (const value of lost) {
-    const numbers = displayNumbers(value);
-
-    if (value.key && numbers) {
-      changes.set(
-        value.key,
-        numbers.map((number) => -number),
-      );
-    }
-  }
-
-  return { changes, lost };
+  return {
+    changes,
+    lost: [...comparedValues.values()].filter(
+      ({ key }) => key !== undefined && !values.has(key),
+    ),
+  };
 };

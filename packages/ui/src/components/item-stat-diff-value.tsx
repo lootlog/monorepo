@@ -1,8 +1,7 @@
 import { cn } from "cn";
 import type { FC } from "react";
 
-const signed = (number: number) =>
-  number < 0 ? `−${Math.abs(number)}` : `+${number}`;
+const signed = (number: number) => (number > 0 ? `+${number}` : `${number}`);
 
 const diffTone = (diff: readonly number[]) => {
   if (diff.every((number) => number >= 0)) return "text-emerald-400";
@@ -17,12 +16,7 @@ type ItemStatDiffValueProps = {
 };
 
 export const ItemStatDiffValue: FC<ItemStatDiffValueProps> = ({ diff }) => (
-  <span
-    className={cn(
-      "shrink-0 text-right font-semibold whitespace-nowrap tabular-nums",
-      diffTone(diff),
-    )}
-  >
-    {diff.map(signed).join(" / ")}
+  <span className={cn("font-semibold tabular-nums", diffTone(diff))}>
+    ({diff.map(signed).join(" - ")})
   </span>
 );
