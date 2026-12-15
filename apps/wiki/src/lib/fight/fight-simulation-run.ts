@@ -1,6 +1,7 @@
 import { DEFAULT_FIGHT_LIST_VIEW } from "./fight-list";
 import { randomSeed } from "./fight-random";
 import { type Fighters, runFight, sampleFight } from "./fight-run";
+import { isShowing, notifyTool } from "@/lib/tool-notifications";
 import { startFightScorer } from "./fight-scorer";
 import {
   type FightReplay,
@@ -65,9 +66,27 @@ export const startFightSimulation = async ({
 
   setState({ running: null });
 
-  if (!fought) return;
+  const isSeen = isShowing("/simulator");
+
+  if (!fought) {
+    if (!controller.signal.aborted) {
+      notifyTool({ kind: "fight", status: "failed" }, { isSeen });
+    }
+
+    return;
+  }
 
   const simulated = { ...fought, inputs, tactics };
+
+  notifyTool(
+    {
+      kind: "fight",
+      status: "done",
+      winRate: fought.summary.winRate[0] ?? 0,
+      runs: fought.summary.runs,
+    },
+    { isSeen },
+  );
 
   setState({
     simulated,

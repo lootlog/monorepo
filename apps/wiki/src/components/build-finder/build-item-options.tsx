@@ -21,7 +21,7 @@ import {
   type BuildSettings,
   withSlotLockToggled,
   withSlotsLocked,
-} from "@/lib/build-finder/build-run";
+} from "@/lib/build-finder/build-settings";
 import { RARITY_OPTIONS } from "@/lib/item-options";
 import { BOSS_OPTIONS } from "@/lib/items-search";
 import { BuildOptionToggles } from "./build-option-toggles";

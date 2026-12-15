@@ -6,11 +6,11 @@ import { FightFighters } from "@/components/fight/fight-fighters";
 import { useBuildFinderSearch } from "@/hooks/use-build-finder-search";
 import { t } from "@/i18n/messages";
 import { BUILD_SLOTS } from "@/lib/build-finder/build-pool";
+import type { BuildRival } from "@/lib/build-finder/build-run";
 import {
-  type BuildRival,
   withSlotLockToggled,
   withSlotsLocked,
-} from "@/lib/build-finder/build-run";
+} from "@/lib/build-finder/build-settings";
 import { useBuildSearchStore } from "@/lib/build-finder/build-search-store";
 import { referenceLevel } from "@/lib/build-finder/reference-builds";
 import type { FightSide } from "@/lib/fight/fight-run";

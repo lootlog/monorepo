@@ -7,8 +7,10 @@ import { RunToolbar } from "@/components/common/run-toolbar";
 import { SwitchRow } from "@/components/common/switch-row";
 import { FightConditions } from "@/components/fight/fight-conditions";
 import { t } from "@/i18n/messages";
-import type { BuildSettings } from "@/lib/build-finder/build-run";
-import { BUILD_RUN_OPTIONS } from "@/lib/build-finder/build-search";
+import {
+  BUILD_RUN_OPTIONS,
+  type BuildSettings,
+} from "@/lib/build-finder/build-settings";
 import type { BuildSearchEntry } from "@/lib/build-finder/build-search-store";
 import { BuildSearchCancelButton } from "./build-search-cancel-button";
 import { buildSearchPhaseText } from "./build-search-phase-text";

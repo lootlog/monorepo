@@ -10,7 +10,7 @@ import { t } from "@/i18n/messages";
 import { scoreLead } from "@/lib/fight/fight-run";
 import { CONFIDENCE_Z, winRateMargin } from "@/lib/fight/fight-summary";
 import { BuildOutcomeRow } from "./build-outcome-row";
-import { buildSearchStartTime } from "./build-search-matchup";
+import { formatClockTime } from "@/lib/clock-time";
 import { BuildSearchMatchupTitle } from "./build-search-matchup-title";
 import { BuildWinRateBars } from "./build-win-rate-bars";
 
@@ -76,7 +76,7 @@ export function BuildResultSummary({
             </span>
             <span>
               {`${t("buildFinder.history.startedAt", {
-                time: buildSearchStartTime(entry.startedAt),
+                time: formatClockTime(entry.startedAt),
               })} · ${entry.summary}`}
             </span>
           </span>

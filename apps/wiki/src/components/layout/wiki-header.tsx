@@ -2,8 +2,9 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { PortalHeader } from "@lootlog/ui/components/portal-header";
 import { t } from "@/i18n/messages";
 import { findWikiSection, WIKI_NAVIGATION } from "@/navigation/wiki-navigation";
-import { WikiFightRunningDot } from "./wiki-fight-running-dot";
+import { WikiToolsRunningDot } from "./wiki-tools-running-dot";
 import { WikiHeaderSearch } from "./wiki-header-search";
+import { WikiNotifications } from "./wiki-notifications";
 import { WikiNavigationMenu } from "./wiki-navigation-menu";
 import { WikiSectionBadge } from "./wiki-section-badge";
 import { WikiUserMenu } from "./wiki-user-menu";
@@ -38,8 +39,13 @@ export function WikiHeader() {
       navigation={<WikiNavigationMenu activeSection={activeSection} />}
       search={<WikiHeaderSearch variant="field" />}
       compactSearch={<WikiHeaderSearch variant="icon" />}
-      actions={<WikiUserMenu />}
-      menuIndicator={<WikiFightRunningDot />}
+      actions={
+        <>
+          <WikiNotifications />
+          <WikiUserMenu />
+        </>
+      }
+      menuIndicator={<WikiToolsRunningDot />}
       labels={{
         skipToContent: t("navigation.skipToContent"),
         navigation: t("navigation.ariaLabel"),

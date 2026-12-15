@@ -2,14 +2,17 @@ import { orderBy } from "es-toolkit";
 import { create } from "zustand";
 import { type PersistStorage, persist } from "zustand/middleware";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
+import type {
+  BuildRival,
+  BuildRun,
+  BuildRunProgress,
+} from "@/lib/build-finder/build-run";
 import {
-  type BuildRival,
-  type BuildRun,
-  type BuildRunProgress,
   type BuildSettings,
   completeBuildSettings,
-} from "@/lib/build-finder/build-run";
+} from "@/lib/build-finder/build-settings";
 import type { FightSide } from "@/lib/fight/fight-run";
+import { isShowing, notifyTool } from "@/lib/tool-notifications";
 
 export type BuildSearchFighter = Pick<EquipmentSet, "profession" | "level">;
 
@@ -248,6 +251,19 @@ export const useBuildSearchStore = create<BuildSearchState>()(
             .then((found) => {
               running = null;
               window.removeEventListener("beforeunload", confirmLeavingSearch);
+
+              if (found !== "aborted") {
+                notifyTool(
+                  {
+                    kind: "buildFinder",
+                    status: found === "failed" ? "failed" : "done",
+                    runId: id,
+                  },
+                  {
+                    isSeen: isShowing(`/simulator/build-finder/results/${id}`),
+                  },
+                );
+              }
 
               change(id, (entry) =>
                 found === "aborted"

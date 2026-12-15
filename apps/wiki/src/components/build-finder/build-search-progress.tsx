@@ -9,7 +9,7 @@ import { formatElapsed, useElapsedSeconds } from "@/hooks/use-elapsed-seconds";
 import { t } from "@/i18n/messages";
 import { BuildPhaseSteps } from "./build-phase-steps";
 import { BuildSearchCancelButton } from "./build-search-cancel-button";
-import { buildSearchStartTime } from "./build-search-matchup";
+import { formatClockTime } from "@/lib/clock-time";
 import { BuildSearchMatchupTitle } from "./build-search-matchup-title";
 import { buildSearchPhaseText } from "./build-search-phase-text";
 
@@ -54,7 +54,7 @@ export function BuildSearchProgress({
             </span>
             <span>
               {`${t("buildFinder.history.startedAt", {
-                time: buildSearchStartTime(entry.startedAt),
+                time: formatClockTime(entry.startedAt),
               })} · ${entry.summary}`}
             </span>
           </span>

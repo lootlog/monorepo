@@ -2,10 +2,8 @@ import { DEFAULT_FIGHTER_NAMES } from "@/lib/fight/fight-names";
 import { formatNumber } from "@lootlog/domain/locale";
 import type { BuildSearchEntry } from "@/lib/build-finder/build-search-store";
 import { t } from "@/i18n/messages";
-import {
-  buildSearchMatchup,
-  buildSearchStartTime,
-} from "./build-search-matchup";
+import { formatClockTime } from "@/lib/clock-time";
+import { buildSearchMatchup } from "./build-search-matchup";
 
 type BuildSearchTileDetailsProps = {
   entry: BuildSearchEntry;
@@ -40,7 +38,7 @@ export function BuildSearchTileDetails({ entry }: BuildSearchTileDetailsProps) {
           t("buildFinder.tile.runs", {
             runs: formatNumber(entry.settings.runs),
           }),
-          buildSearchStartTime(entry.startedAt),
+          formatClockTime(entry.startedAt),
         ].join(" · ")}
       </span>
     </>

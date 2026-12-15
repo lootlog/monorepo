@@ -13,7 +13,7 @@ import { BUILD_SLOTS, loadBuildPool } from "@/lib/build-finder/build-pool";
 import {
   DEFAULT_BUILD_SETTINGS,
   DEFAULT_ITEM_FILTERS,
-} from "@/lib/build-finder/build-run";
+} from "@/lib/build-finder/build-settings";
 import {
   BUILD_SEARCH_STARTS,
   findBuild,
