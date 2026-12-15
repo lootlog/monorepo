@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import { CommandGroup } from "@lootlog/ui/components/command";
 import { ItemPickerRow } from "./item-picker-row";
@@ -8,9 +7,9 @@ type ItemPickerGroupProps = {
   items: ReadonlyArray<CatalogItemDtoOutput>;
   query: string;
   wornId?: number;
+  showsType: boolean;
   disabled: boolean;
   onPick: (item: CatalogItemDtoOutput) => void;
-  children?: ReactNode;
 };
 
 export function ItemPickerGroup({
@@ -18,11 +17,11 @@ export function ItemPickerGroup({
   items,
   query,
   wornId,
+  showsType,
   disabled,
   onPick,
-  children,
 }: ItemPickerGroupProps) {
-  if (items.length === 0 && children === undefined) return null;
+  if (items.length === 0) return null;
 
   return (
     <CommandGroup heading={heading}>
@@ -33,11 +32,11 @@ export function ItemPickerGroup({
           value={`item-${item.id}`}
           query={query}
           isWorn={wornId === item.id}
+          showsType={showsType}
           disabled={disabled}
           onSelect={() => onPick(item)}
         />
       ))}
-      {children}
     </CommandGroup>
   );
 }
