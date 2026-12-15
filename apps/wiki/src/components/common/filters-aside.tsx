@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { PanelRightClose, SlidersHorizontal } from "lucide-react";
+import { PanelLeftClose, SlidersHorizontal } from "lucide-react";
 import { Button } from "@lootlog/ui/components/button";
 import { FilterCount } from "@lootlog/ui/components/filter-count";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
@@ -29,7 +29,7 @@ export function FiltersAside({ count, children }: FiltersAsideProps) {
     <aside
       aria-label={t("filters.title")}
       className={cn(
-        "sticky top-(--page-sticky-top) hidden h-[calc(100dvh-var(--page-sticky-top)-var(--wiki-dock-height,0rem))] flex-col border-l border-sidebar-border bg-sidebar md:flex",
+        "sticky top-(--page-sticky-top) hidden h-[calc(100dvh-var(--page-sticky-top)-var(--wiki-dock-height,0rem))] flex-col border-r border-sidebar-border bg-sidebar md:flex",
         isOpen ? "w-68" : "w-14",
       )}
     >
@@ -49,7 +49,7 @@ export function FiltersAside({ count, children }: FiltersAsideProps) {
                   onClick={() => setFiltersPanelOpen(false)}
                   className="text-muted-foreground"
                 >
-                  <PanelRightClose aria-hidden="true" />
+                  <PanelLeftClose aria-hidden="true" />
                 </Button>
               </Hint>
             }

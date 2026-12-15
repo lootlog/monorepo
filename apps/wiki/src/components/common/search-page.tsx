@@ -46,7 +46,8 @@ export function SearchPage({
   const filterCount = activeFilters.length;
 
   return (
-    <div className="-mx-4 grid items-start md:-mx-6 md:grid-cols-[minmax(0,1fr)_auto]">
+    <div className="-mx-4 grid items-start md:-mx-6 md:grid-cols-[auto_minmax(0,1fr)]">
+      <FiltersAside count={filterCount}>{filters}</FiltersAside>
       <div className="@container/results min-w-0">
         <h1 className="sr-only">{title}</h1>
         <FilterToolbar
@@ -98,7 +99,6 @@ export function SearchPage({
         </FilterToolbar>
         <div className="flex min-w-0 flex-col gap-6 pt-2 pb-6">{children}</div>
       </div>
-      <FiltersAside count={filterCount}>{filters}</FiltersAside>
     </div>
   );
 }

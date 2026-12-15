@@ -5,6 +5,7 @@ import { t } from "@/i18n/messages";
 import { EquipmentSetActions } from "./equipment-set-actions";
 import { EquipmentSetPanel } from "./equipment-set-panel";
 import { EquipmentSetStats } from "./equipment-set-stats";
+import { SetComparisonSwitch } from "./set-comparison-switch";
 
 type EquipmentSetDockBodyProps = {
   titleAs: ComponentType<{ className?: string; children?: ReactNode }>;
@@ -26,6 +27,9 @@ export function EquipmentSetDockBody({
         <ChevronLink render={<Link to="/set" />}>
           {t("setLayout.openPage")}
         </ChevronLink>
+      </div>
+      <div className="lg:hidden">
+        <SetComparisonSwitch />
       </div>
       <div className="grid items-start gap-5 md:grid-cols-[19rem_minmax(0,1fr)] md:gap-8">
         <EquipmentSetPanel />

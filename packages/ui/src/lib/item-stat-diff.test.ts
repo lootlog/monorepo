@@ -38,6 +38,12 @@ describe("diffItemStats", () => {
     expect(lost.map(({ key }) => key)).toEqual(["heal", "legbon.curse"]);
   });
 
+  it("counts a lost numeric stat as a full loss", () => {
+    const { changes } = diffItemStats("da=10", "da=10;heal=514;legbon=curse");
+
+    expect(Object.fromEntries(changes)).toEqual({ heal: [-514] });
+  });
+
   it("never diffs legendary bonus strength", () => {
     const { changes } = diffItemStats("legbon=curse", "");
 
