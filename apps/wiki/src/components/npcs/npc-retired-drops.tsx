@@ -1,10 +1,9 @@
-import { ChevronDown } from "lucide-react";
 import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import {
   Collapsible,
   CollapsibleContent,
-  CollapsibleTrigger,
 } from "@lootlog/ui/components/collapsible";
+import { DisclosureTrigger } from "@/components/common/disclosure-trigger";
 import { ItemsByRarity } from "@/components/catalog/items-by-rarity";
 import { t } from "@/i18n/messages";
 
@@ -16,19 +15,15 @@ export function NpcRetiredDrops({
   return (
     <Collapsible className="flex flex-col gap-3 border-t border-border/50 pt-4">
       <h3 className="text-sm font-semibold">
-        <CollapsibleTrigger className="group/retired flex h-9 items-center gap-2 rounded-md px-1 text-left text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <ChevronDown
-            aria-hidden="true"
-            className="size-4 shrink-0 -rotate-90 text-muted-foreground transition-[rotate] duration-200 ease-out group-data-panel-open/retired:rotate-0 motion-reduce:transition-none"
-          />
+        <DisclosureTrigger className="font-semibold">
           {t("catalog.retiredDropsTitle")}
           <span className="text-xs font-medium text-muted-foreground tabular-nums">
             {items.length}
           </span>
-        </CollapsibleTrigger>
+        </DisclosureTrigger>
       </h3>
       <CollapsibleContent animated>
-        <div className="flex flex-col gap-6 px-1 pb-1">
+        <div className="flex flex-col gap-6 pb-1">
           <p className="text-sm text-muted-foreground">
             {t("catalog.retiredDropsDescription")}
           </p>
