@@ -80,11 +80,13 @@ export const ItemTile: FC<ItemTileProps> = ({
   const normalizedRarity = rarity ?? DisplayItemRarity.COMMON;
   const triggerClassName = "w-fit appearance-none border-0 bg-transparent p-0";
 
-  const tooltipBorderClassName = cn(
-    TOOLTIP_FRAME_CLASS_NAME,
-    "p-0",
-    ITEM_RARITY_STYLES[normalizedRarity].accent,
-  );
+  const tooltipBorderClassName = comparison
+    ? "w-fit border-0 bg-transparent p-0 text-left text-wrap"
+    : cn(
+        TOOLTIP_FRAME_CLASS_NAME,
+        "p-0",
+        ITEM_RARITY_STYLES[normalizedRarity].accent,
+      );
 
   const itemImage = (
     <ItemImage
@@ -104,10 +106,9 @@ export const ItemTile: FC<ItemTileProps> = ({
     const diff = statDiff?.changes.get(displayValue.key ?? "");
 
     return diff ? (
-      <span className="flex items-baseline justify-between gap-3">
-        <span className="min-w-0">{renderStat(displayValue)}</span>
-        <ItemStatDiffValue diff={diff} />
-      </span>
+      <>
+        {renderStat(displayValue)} <ItemStatDiffValue diff={diff} />
+      </>
     ) : (
       renderStat(displayValue)
     );
@@ -126,33 +127,50 @@ export const ItemTile: FC<ItemTileProps> = ({
       type={type ?? ""}
     >
       {comparison && statDiff ? (
-        <ItemStatLostSection label={comparison.lostLabel} statDiff={statDiff} />
+        <ItemStatLostSection
+          label={comparison.lostLabel}
+          values={statDiff.lost}
+        />
       ) : null}
     </ItemTileDetails>
   );
 
   const comparedRarity = comparison?.item.rarity ?? DisplayItemRarity.COMMON;
 
-  const comparedUpgradeLevel = itemStatUpgradeLevel(
-    comparison?.item.stat ?? "",
-  );
+  const tooltipAlign = comparison ? "start" : undefined;
 
   const tooltipContent = comparison ? (
-    <>
-      <p className="border-b border-border bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground">
-        {comparison.label}{" "}
-        <span
-          className={cn(
-            "font-medium",
-            ITEM_RARITY_STYLES[comparedRarity].label,
-          )}
-        >
-          {comparison.item.name}
-          {comparedUpgradeLevel > 0 ? ` +${comparedUpgradeLevel}` : null}
-        </span>
-      </p>
-      {details}
-    </>
+    <div className="flex flex-col items-start gap-2 sm:flex-row">
+      <div
+        className={cn(
+          TOOLTIP_FRAME_CLASS_NAME,
+          "border",
+          ITEM_RARITY_STYLES[normalizedRarity].accent,
+        )}
+      >
+        {details}
+      </div>
+      <div
+        className={cn(
+          TOOLTIP_FRAME_CLASS_NAME,
+          "border",
+          ITEM_RARITY_STYLES[comparedRarity].accent,
+        )}
+      >
+        <p className="border-b border-border bg-muted/30 px-3 py-1.5 text-xs font-medium text-muted-foreground">
+          {comparison.label}
+        </p>
+        <ItemTileDetails
+          color=""
+          icon={comparison.item.icon}
+          labels={labels}
+          name={comparison.item.name}
+          rarity={comparedRarity}
+          stat={comparison.item.stat}
+          type={comparison.item.type ?? ""}
+        />
+      </div>
+    </div>
   ) : (
     details
   );
@@ -162,6 +180,7 @@ export const ItemTile: FC<ItemTileProps> = ({
       tooltipContent,
       currentTarget.getBoundingClientRect(),
       {
+        align: tooltipAlign,
         contentClassName: tooltipBorderClassName,
         triggerElement: currentTarget,
       },
@@ -194,7 +213,7 @@ export const ItemTile: FC<ItemTileProps> = ({
         >
           {itemImage}
         </TooltipTrigger>
-        <TooltipContent className={tooltipBorderClassName}>
+        <TooltipContent align={tooltipAlign} className={tooltipBorderClassName}>
           {tooltipContent}
         </TooltipContent>
       </Tooltip>
