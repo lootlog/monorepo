@@ -5,16 +5,18 @@ import { t } from "@/i18n/messages";
 
 type BuildSearchCancelButtonProps = {
   onCancel: () => void;
+  size?: "sm" | "xs";
 };
 
 export function BuildSearchCancelButton({
   onCancel,
+  size = "sm",
 }: BuildSearchCancelButtonProps) {
   return (
     <ConfirmDialog
       trigger={
-        <Button type="button" size="sm" variant="outline">
-          <Square aria-hidden="true" />
+        <Button type="button" size={size} variant="outline">
+          <Square aria-hidden="true" className="size-3 fill-current" />
           {t("fightPage.cancel")}
         </Button>
       }

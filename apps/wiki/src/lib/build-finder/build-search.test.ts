@@ -164,6 +164,7 @@ const warrior = (items: EquipmentSet["items"]): EquipmentSet => ({
 });
 
 const NO_FILTERS: BuildItemFilters = {
+  excludedItems: [],
   withoutEvents: false,
   withoutRetired: false,
   excludedSources: [],
@@ -184,6 +185,7 @@ const EQUIPMENT_ONLY: SearchOptions = {
   skills: false,
   mastery: false,
   lockedSlots: [],
+  maxItemChanges: null,
   withoutBlessings: false,
   upgrade: 0,
   runs: 60,

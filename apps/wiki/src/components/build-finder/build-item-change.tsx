@@ -1,4 +1,4 @@
-import { ArrowRight, CornerDownRight } from "lucide-react";
+import { ArrowRight, Ban, CornerDownRight, Lock } from "lucide-react";
 import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import {
   type ItemUpgrade,
@@ -6,12 +6,13 @@ import {
   upgradeItemStat,
 } from "@lootlog/domain/item-upgrade";
 import { resolveItemRarity } from "@lootlog/domain/item-rarity";
+import { Button } from "@lootlog/ui/components/button";
 import { ItemTile } from "@lootlog/ui/components/item-tile";
 import { ItemNameLink } from "@/components/catalog/item-name-link";
 import { EquipmentSlotIcon } from "@/components/equipment/equipment-slot-icon";
 import { t } from "@/i18n/messages";
 import type { BuildItemSide } from "@/lib/build-finder/build-item-side";
-import type { BuildSlotId } from "@/lib/build-finder/build-pool";
+import type { BuildSlotId, ExcludedItem } from "@/lib/build-finder/build-pool";
 import { ITEM_TILE_LABELS } from "@/lib/item-options";
 import { upgradeBonusName } from "@/lib/upgrade-bonus-text";
 import { Hint } from "@/components/common/hint";
@@ -20,6 +21,13 @@ type BuildItemChangeProps = {
   slotId: BuildSlotId;
   from: BuildItemSide;
   to: BuildItemSide;
+  rerun?: BuildChangeRerun;
+};
+
+export type BuildChangeRerun = {
+  isAvailable: boolean;
+  onKeep: (slotId: BuildSlotId) => void;
+  onExclude: (item: ExcludedItem) => void;
 };
 
 const tileItem = (item: CatalogItemDtoOutput, upgrade: ItemUpgrade) => ({
@@ -74,8 +82,15 @@ const side = ({ item, upgrade }: BuildItemSide, compared?: BuildItemSide) =>
     </span>
   );
 
-export function BuildItemChange({ slotId, from, to }: BuildItemChangeProps) {
+export function BuildItemChange({
+  slotId,
+  from,
+  to,
+  rerun,
+}: BuildItemChangeProps) {
   const label = t(`slots.${slotId}`);
+  const proposed = to.item;
+  const isSwapped = from.item?.id !== proposed?.id;
 
   return (
     <li className="grid grid-cols-[1rem_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1.5 border-b border-border/50 py-2 text-[0.8125rem] last:border-b-0 @xl:grid-cols-[1rem_minmax(0,1fr)_1rem_minmax(0,1fr)]">
@@ -93,6 +108,38 @@ export function BuildItemChange({ slotId, from, to }: BuildItemChangeProps) {
         <ArrowRight className="hidden size-4 text-muted-foreground @xl:block" />
       </span>
       <span className="min-w-0">{side(to, from)}</span>
+      {rerun && isSwapped ? (
+        <span className="col-span-full flex flex-wrap justify-end gap-1">
+          <Hint label={t("buildFinder.slotLock.keepMineHint")}>
+            <Button
+              type="button"
+              size="xs"
+              variant="ghost"
+              disabled={!rerun.isAvailable}
+              onClick={() => rerun.onKeep(slotId)}
+            >
+              <Lock aria-hidden="true" />
+              {t("buildFinder.slotLock.keepMine")}
+            </Button>
+          </Hint>
+          {proposed ? (
+            <Hint label={t("buildFinder.excludedItems.excludeHint")}>
+              <Button
+                type="button"
+                size="xs"
+                variant="ghost"
+                disabled={!rerun.isAvailable}
+                onClick={() =>
+                  rerun.onExclude({ id: proposed.id, name: proposed.name })
+                }
+              >
+                <Ban aria-hidden="true" />
+                {t("buildFinder.excludedItems.exclude")}
+              </Button>
+            </Hint>
+          ) : null}
+        </span>
+      ) : null}
     </li>
   );
 }

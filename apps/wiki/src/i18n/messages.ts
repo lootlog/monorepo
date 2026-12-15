@@ -317,6 +317,28 @@ const messages = {
       standard: "Domyślnie",
       hint: "Domyślnie od {{level}} poziomu. Obniż, żeby sprawdzić ulepszone przedmioty z niższych poziomów.",
     },
+    slotLock: {
+      lock: "Nie wymieniaj przy szukaniu",
+      unlock: "Pozwól wymieniać przy szukaniu",
+      unlockItem: "Pozwól wymieniać: {{item}}",
+      hint: "Build finder nie wymieni tego przedmiotu. Kliknij, żeby odblokować.",
+      lockAll: "Zablokuj wszystkie sloty",
+      unlockAll: "Odblokuj wszystkie sloty",
+      keepMine: "Zostaw mój",
+      keepMineHint: "Blokuje ten slot i szuka jeszcze raz.",
+    },
+    itemLimit: {
+      title: "Najwięcej nowych przedmiotów",
+      hint: "Zostają tylko wymiany, które dają najwięcej. Przy limicie nie szukam łatwiej dostępnych zamienników.",
+      none: "Bez limitu",
+    },
+    excludedItems: {
+      title: "Pominięte przedmioty",
+      hint: "Tych przedmiotów build finder nie zaproponuje.",
+      restore: "Przestań pomijać: {{item}}",
+      exclude: "Nie proponuj",
+      excludeHint: "Pomija ten przedmiot i szuka jeszcze raz.",
+    },
     slotRules: {
       title: "Ustawienia slotów",
       slot: "Slot",
@@ -325,7 +347,7 @@ const messages = {
       retired: "Wycofane",
       minLevel: "Poziom od",
       minLevelOf: "Poziom od, {{slot}}",
-      hint: "Odznacz „Zmieniam”, żeby zablokować slot. Eventowe i wycofane możesz dopuścić w wybranych slotach.",
+      hint: "Odznacz „Zmieniam” albo kliknij przedmiot w zestawie prawym przyciskiem, żeby zablokować slot. Eventowe i wycofane możesz dopuścić w wybranych slotach.",
     },
     summary: {
       who: {
@@ -347,6 +369,9 @@ const messages = {
       withoutEvents: ", bez eventowych",
       withoutRetired: ", bez wycofanych",
       slotExceptions: ", wyjątki w slotach: {{count}}",
+      locked: "Bez wymiany: {{slots}}.",
+      itemLimit: "Najwyżej nowych przedmiotów: {{count}}.",
+      excludedItems: "Pominięte przedmioty: {{count}}.",
       runs: "{{runs}} walk na wariant.",
       nothing: "nic",
     },
@@ -360,7 +385,6 @@ const messages = {
     },
     history: {
       title: "Twoje szukania",
-      note: "Ostatnie 10 wyników zostaje w tej przeglądarce. Szukanie trwa dalej, gdy przejdziesz gdzie indziej w wiki.",
       startedAt: "Start {{time}}",
       running: "Trwa",
       failed: "Szukanie się nie udało. Spróbuj jeszcze raz.",
@@ -387,7 +411,6 @@ const messages = {
       newSearch: "Nowe szukanie",
       showProgress: "Pokaż postęp",
       running: "Szukam buildu",
-      elapsed: "Trwa już {{time}}",
       noBetter: "Bez poprawy",
       failed: "Nie udało się",
       backToSetup: "Wróć do ustawień",
@@ -416,6 +439,7 @@ const messages = {
       current: "Teraz",
     },
     counts: {
+      elapsed: "Czas",
       variants: "Sprawdzone warianty",
       simulations: "Rozegrane walki",
     },
@@ -423,9 +447,9 @@ const messages = {
     after: "Po zmianach",
     changedSlot: "Zmieniony slot",
     optionsDescription: {
-      mine: "Szukanie startuje z twojego zestawu i zmienia tylko to, co zaznaczysz.",
+      mine: "Szukanie startuje z twojego zestawu i zmienia tylko to, co zaznaczysz. Przedmiot, który ma zostać, kliknij w zestawie prawym przyciskiem i wybierz „Nie wymieniaj przy szukaniu”.",
       opponent:
-        "Szukanie startuje z zestawu przeciwnika i zmienia tylko to, co zaznaczysz.",
+        "Szukanie startuje z zestawu przeciwnika i zmienia tylko to, co zaznaczysz. Przedmiot, który ma zostać, kliknij w zestawie prawym przyciskiem i wybierz „Nie wymieniaj przy szukaniu”.",
     },
     side: {
       title: "Dla kogo szukam",

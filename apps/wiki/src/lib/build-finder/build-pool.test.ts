@@ -70,6 +70,7 @@ const catalogAnswer = (url: URL) => {
 };
 
 const NO_FILTERS = {
+  excludedItems: [],
   withoutEvents: false,
   withoutRetired: false,
   excludedSources: [],

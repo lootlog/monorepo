@@ -112,6 +112,7 @@ export type BuildSearchOptions = {
   readonly skills: boolean;
   readonly mastery: boolean;
   readonly lockedSlots: readonly BuildSlotId[];
+  readonly maxItemChanges: number | null;
   readonly withoutBlessings: boolean;
   readonly upgrade: UpgradeLevel;
   readonly runs: number;
@@ -1056,6 +1057,7 @@ export const findBuild = async (
     const reviewed = await reviewBuild(playable, tuned, {
       ...skillContext,
       locked,
+      maxItemChanges: options.equipment ? options.maxItemChanges : null,
       score: (set) => simulate(set, CONFIRM_RUNS, seed + 2),
       onStep: (share) => report("review", share),
     });
@@ -1073,7 +1075,10 @@ export const findBuild = async (
 
     finish("confirm");
 
-    const alternatives = options.equipment ? await alternativesTo(found) : [];
+    const alternatives =
+      options.equipment && options.maxItemChanges === null
+        ? await alternativesTo(found)
+        : [];
 
     if (options.equipment) finish("availability");
 

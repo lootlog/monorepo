@@ -24,7 +24,7 @@ export function FightSimulateButton({
       className={className}
       onClick={onCancel}
     >
-      <Square aria-hidden="true" />
+      <Square aria-hidden="true" className="size-3 fill-current" />
       {t("fightPage.cancel")}
     </Button>
   ) : (

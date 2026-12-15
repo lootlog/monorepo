@@ -1,7 +1,9 @@
+import { maxBy } from "es-toolkit";
 import {
   type EquipmentSet,
   encodeEquipmentSet,
   rankSkill,
+  unequipSlot,
   upgradeSlot,
 } from "@lootlog/domain/equipment-set";
 import {
@@ -22,6 +24,7 @@ import { type SkillContext, withoutDeadSkills } from "./build-skill-moves";
 
 type ReviewContext = SkillContext & {
   readonly locked: ReadonlySet<BuildSlotId>;
+  readonly maxItemChanges: number | null;
   readonly score: (set: EquipmentSet) => Promise<FightScore>;
   readonly onStep: (share: number) => void;
 };
@@ -85,6 +88,63 @@ const skillReverts = (
       : set;
   });
 
+const swappedSlots = (
+  from: EquipmentSet,
+  set: EquipmentSet,
+  { locked }: ReviewContext,
+) =>
+  BUILD_SLOTS.filter(
+    (slotId) => !locked.has(slotId) && from.items[slotId] !== set.items[slotId],
+  );
+
+const withinItemLimit = async (
+  from: EquipmentSet,
+  found: EquipmentSet,
+  limit: number,
+  context: ReviewContext,
+) => {
+  const reverts = slotReverts(from, context);
+  let kept = found;
+  let dropped = 0;
+
+  for (
+    let swapped = swappedSlots(from, kept, context);
+    swapped.length > limit;
+    swapped = swappedSlots(from, kept, context)
+  ) {
+    const current = kept;
+
+    const restored = swapped.flatMap((slotId) => {
+      const revert = reverts[BUILD_SLOTS.indexOf(slotId)];
+
+      const reverted =
+        from.items[slotId] === undefined
+          ? unequipSlot(current, slotId)
+          : (revert?.(current) ?? current);
+
+      return reverted.items[slotId] === from.items[slotId] ? [reverted] : [];
+    });
+
+    const scored = await Promise.all(
+      restored.map(async (set) => ({ set, score: await context.score(set) })),
+    );
+
+    const best = maxBy(scored, ({ score }) => score.score);
+
+    if (!best) {
+      return {
+        set: { ...kept, items: from.items, upgrades: from.upgrades },
+        dropped: dropped + swapped.length,
+      };
+    }
+
+    kept = best.set;
+    dropped += 1;
+  }
+
+  return { set: kept, dropped };
+};
+
 export const reviewBuild = async (
   from: EquipmentSet,
   found: EquipmentSet,
@@ -125,5 +185,14 @@ export const reviewBuild = async (
     context.onStep((index + 1) / reverts.length);
   }
 
-  return { set: kept, dropped };
+  if (context.maxItemChanges === null) return { set: kept, dropped };
+
+  const limited = await withinItemLimit(
+    from,
+    kept,
+    context.maxItemChanges,
+    context,
+  );
+
+  return { set: limited.set, dropped: dropped + limited.dropped };
 };

@@ -2,11 +2,12 @@ import { orderBy } from "es-toolkit";
 import { create } from "zustand";
 import { type PersistStorage, persist } from "zustand/middleware";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
-import type {
-  BuildRival,
-  BuildRun,
-  BuildRunProgress,
-  BuildSettings,
+import {
+  type BuildRival,
+  type BuildRun,
+  type BuildRunProgress,
+  type BuildSettings,
+  completeBuildSettings,
 } from "@/lib/build-finder/build-run";
 import type { FightSide } from "@/lib/fight/fight-run";
 
@@ -52,9 +53,34 @@ type BuildSearchState = {
   readonly dismiss: (id: string) => void;
 };
 
-type StoredBuildSearches = { readonly entries: readonly FinishedBuildSearch[] };
+type StoredBuildSearches = {
+  readonly entries: readonly FinishedBuildSearch[];
+  readonly settings: BuildSettings | null;
+};
 
-const KEPT_RESULTS = 10;
+const SETTINGS_KEY = "lootlog-wiki-build-settings";
+
+const readSettings = (): BuildSettings | null => {
+  try {
+    const stored = localStorage.getItem(SETTINGS_KEY);
+
+    return stored === null ? null : completeBuildSettings(JSON.parse(stored));
+  } catch {
+    return null;
+  }
+};
+
+let writtenSettings: BuildSettings | null = null;
+
+const writeSettings = (settings: BuildSettings | null) => {
+  if (settings === null || settings === writtenSettings) return;
+
+  writtenSettings = settings;
+
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch {}
+};
 
 const DATABASE_NAME = "lootlog-wiki-build-searches";
 
@@ -64,10 +90,6 @@ const BUILD_SEARCH_FORMAT = 1;
 
 export const runningSearch = (entries: readonly BuildSearchEntry[]) =>
   entries.find((entry) => entry.status === "running");
-
-const newestKept = <Entry extends { readonly startedAt: number }>(
-  entries: readonly Entry[],
-) => orderBy(entries, ["startedAt"], ["desc"]).slice(0, KEPT_RESULTS);
 
 const isFinished = (entry: BuildSearchEntry): entry is FinishedBuildSearch =>
   entry.status !== "running";
@@ -124,20 +146,21 @@ const buildSearchStorage: PersistStorage<StoredBuildSearches> = {
       store.getAll(),
     ).catch((): FinishedBuildSearch[] => []);
 
-    const kept = newestKept(stored);
+    for (const search of stored) writtenSearches.set(search.id, search);
 
-    for (const search of stored) {
-      if (kept.includes(search)) writtenSearches.set(search.id, search);
-      else {
-        void inStore("readwrite", (store) => store.delete(search.id)).catch(
-          ignoreStorageFailure,
-        );
-      }
-    }
+    writtenSettings = readSettings();
 
-    return { state: { entries: kept }, version: BUILD_SEARCH_FORMAT };
+    return {
+      state: {
+        entries: orderBy(stored, ["startedAt"], ["desc"]),
+        settings: writtenSettings,
+      },
+      version: BUILD_SEARCH_FORMAT,
+    };
   },
   setItem: (_name, { state }) => {
+    writeSettings(state.settings);
+
     const finished = new Map(state.entries.map((entry) => [entry.id, entry]));
 
     for (const [id, search] of finished) {
@@ -211,7 +234,7 @@ export const useBuildSearchStore = create<BuildSearchState>()(
                 progress: null,
               },
               ...entries,
-            ].slice(0, KEPT_RESULTS),
+            ],
           }));
 
           void task({
@@ -254,7 +277,10 @@ export const useBuildSearchStore = create<BuildSearchState>()(
       name: DATABASE_NAME,
       storage: buildSearchStorage,
       version: BUILD_SEARCH_FORMAT,
-      partialize: ({ entries }) => ({ entries: entries.filter(isFinished) }),
+      partialize: ({ entries, settings }) => ({
+        entries: entries.filter(isFinished),
+        settings,
+      }),
     },
   ),
 );

@@ -15,6 +15,8 @@ import {
   type BuildItemFilters,
   type BuildItemRules,
   type BuildPool,
+  type BuildSlotId,
+  type ExcludedItem,
   loadBuildPool,
   slotItemFilters,
 } from "./build-pool";
@@ -46,6 +48,7 @@ export type BuildSettings = BuildSearchOptions & {
 };
 
 export const DEFAULT_ITEM_FILTERS: BuildItemFilters = {
+  excludedItems: [],
   withoutEvents: false,
   withoutRetired: true,
   excludedSources: [],
@@ -61,11 +64,66 @@ export const DEFAULT_BUILD_SETTINGS: BuildSettings = {
   items: { all: DEFAULT_ITEM_FILTERS, slots: {} },
   upgrade: MAX_UPGRADE_LEVEL,
   lockedSlots: [],
+  maxItemChanges: null,
   withoutBlessings: false,
   runs: DEFAULT_BUILD_RUNS,
   levelAdvantage: true,
   starter: DEFAULT_FIGHT_STARTER,
 };
+
+type StoredBuildSettings = Partial<Omit<BuildSettings, "items">> & {
+  readonly items?: {
+    readonly all?: Partial<BuildItemFilters>;
+    readonly slots?: BuildItemRules["slots"];
+  };
+};
+
+export const completeBuildSettings = (
+  stored: StoredBuildSettings,
+): BuildSettings => ({
+  ...DEFAULT_BUILD_SETTINGS,
+  ...stored,
+  items: {
+    all: { ...DEFAULT_ITEM_FILTERS, ...stored.items?.all },
+    slots: stored.items?.slots ?? {},
+  },
+});
+
+export const withSlotsLocked = (
+  settings: BuildSettings,
+  lockedSlots: readonly BuildSlotId[],
+): BuildSettings => ({ ...settings, lockedSlots });
+
+export const withItemExcluded = (
+  settings: BuildSettings,
+  item: ExcludedItem,
+): BuildSettings => {
+  const { all } = settings.items;
+
+  return {
+    ...settings,
+    items: {
+      ...settings.items,
+      all: {
+        ...all,
+        excludedItems: [
+          ...all.excludedItems.filter((excluded) => excluded.id !== item.id),
+          item,
+        ],
+      },
+    },
+  };
+};
+
+export const withSlotLockToggled = (
+  settings: BuildSettings,
+  slotId: BuildSlotId,
+): BuildSettings => ({
+  ...settings,
+  lockedSlots: settings.lockedSlots.includes(slotId)
+    ? settings.lockedSlots.filter((locked) => locked !== slotId)
+    : [...settings.lockedSlots, slotId],
+});
 
 export type BuildRunPhase = "pool" | BuildSearchPhase | "substitutes";
 
@@ -222,7 +280,9 @@ export const runBuildSearch = async (
         },
         tailor: async (opponent) => {
           const tailored =
-            settings.equipment && proposal.improves
+            settings.equipment &&
+            settings.maxItemChanges === null &&
+            proposal.improves
               ? await findBuild(
                   { ...search, set: proposal.set, itemsById, opponent },
                   {

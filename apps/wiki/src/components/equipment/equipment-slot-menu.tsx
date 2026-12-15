@@ -14,10 +14,12 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "@lootlog/ui/components/context-menu";
+import { useBuildSlotLocks } from "@/contexts/build-slot-lock-context";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { useSetItemPicker } from "@/contexts/set-item-picker-context";
 import type { WornItem } from "@/hooks/use-worn-items";
 import { t } from "@/i18n/messages";
+import { buildSlotOf } from "@/lib/build-finder/build-pool";
 import { itemPageLink } from "@/lib/catalog-links";
 import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
 import {
@@ -54,6 +56,8 @@ export function EquipmentSlotMenu({
 }: EquipmentSlotMenuProps) {
   const { upgrade, unequip } = useEquipmentSet();
   const { pickItem } = useSetItemPicker();
+  const locks = useBuildSlotLocks();
+  const buildSlot = buildSlotOf(slotId);
   const { item } = worn;
   const canUpgrade = isUpgradable(item);
   const reforges = itemReforges(worn.dropped);
@@ -258,6 +262,33 @@ export function EquipmentSlotMenu({
                 </ContextMenuRadioGroup>
               </ContextMenuSubContent>
             </ContextMenuSub>
+            <ContextMenuSeparator />
+          </>
+        ) : null}
+        {locks && buildSlot ? (
+          <>
+            <ContextMenuItem
+              disabled={locks.disabled}
+              onClick={() => locks.toggle(buildSlot)}
+            >
+              {locks.locked.includes(buildSlot)
+                ? t("buildFinder.slotLock.unlock")
+                : t("buildFinder.slotLock.lock")}
+            </ContextMenuItem>
+            <ContextMenuItem
+              disabled={locks.disabled}
+              onClick={() => locks.setAll(true)}
+            >
+              {t("buildFinder.slotLock.lockAll")}
+            </ContextMenuItem>
+            {locks.locked.length > 0 ? (
+              <ContextMenuItem
+                disabled={locks.disabled}
+                onClick={() => locks.setAll(false)}
+              >
+                {t("buildFinder.slotLock.unlockAll")}
+              </ContextMenuItem>
+            ) : null}
             <ContextMenuSeparator />
           </>
         ) : null}

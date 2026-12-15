@@ -79,6 +79,7 @@ describe("final review of a found build", () => {
         tree: [],
         wornOf: (set) => wornItemsOf({ set, itemsById, symbols: undefined }),
         locked: new Set(),
+        maxItemChanges: null,
         score: (set) =>
           Promise.resolve(
             winning(set.items.armor === BETTER_ARMOR.id ? 30 : 10),
@@ -94,6 +95,35 @@ describe("final review of a found build", () => {
     expect(reviewed.dropped).toBe(1);
   });
 
+  it("keeps only the most valuable swaps when the number of changed items is limited", async () => {
+    const worn = warrior({ weapon: SWORD.id, armor: ARMOR.id });
+
+    const reviewed = await reviewBuild(
+      worn,
+      warrior({ weapon: OTHER_SWORD.id, armor: BETTER_ARMOR.id }),
+      {
+        tree: [],
+        wornOf: (set) => wornItemsOf({ set, itemsById, symbols: undefined }),
+        locked: new Set(),
+        maxItemChanges: 1,
+        score: (set) =>
+          Promise.resolve(
+            winning(
+              5 +
+                (set.items.weapon === OTHER_SWORD.id ? 10 : 0) +
+                (set.items.armor === BETTER_ARMOR.id ? 20 : 0),
+            ),
+          ),
+        onStep: () => {},
+      },
+    );
+
+    expect(reviewed.set.items).toEqual({
+      weapon: SWORD.id,
+      armor: BETTER_ARMOR.id,
+    });
+  });
+
   it("keeps the found skills when the starting layout left points unspent", async () => {
     const worn = warrior({ weapon: SWORD.id });
     const found = { ...worn, skills: { [TOUGHNESS.id]: 10 } };
@@ -102,6 +132,7 @@ describe("final review of a found build", () => {
       tree: [TOUGHNESS],
       wornOf: (set) => wornItemsOf({ set, itemsById, symbols: undefined }),
       locked: new Set(),
+      maxItemChanges: null,
       score: () => Promise.resolve(winning(FIGHTS)),
       onStep: () => {},
     });

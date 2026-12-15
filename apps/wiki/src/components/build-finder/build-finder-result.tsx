@@ -5,6 +5,7 @@ import { t } from "@/i18n/messages";
 import type { BuildMatchup } from "@/lib/build-finder/build-substitutes";
 import type { SkillDefinition } from "@/lib/skills/skill-tree";
 import { BuildAlternatives } from "./build-alternatives";
+import type { BuildChangeRerun } from "./build-item-change";
 import { BuildMatchups } from "./build-matchups";
 import { BuildResultChanges } from "./build-result-changes";
 import { BuildResultSummary } from "./build-result-summary";
@@ -18,6 +19,7 @@ type BuildFinderResultProps = {
   onApply: () => void;
   onUndo: () => void;
   onSimulate: (matchup: BuildMatchup) => void;
+  rerun: BuildChangeRerun;
 };
 
 export function BuildFinderResult({
@@ -27,6 +29,7 @@ export function BuildFinderResult({
   onApply,
   onUndo,
   onSimulate,
+  rerun,
 }: BuildFinderResultProps) {
   const { run } = entry;
   const { proposal, itemsById, matchups } = run;
@@ -40,7 +43,9 @@ export function BuildFinderResult({
         onApply={onApply}
         onUndo={onUndo}
       />
-      {proposal.improves ? <BuildResultChanges run={run} tree={tree} /> : null}
+      {proposal.improves ? (
+        <BuildResultChanges run={run} tree={tree} rerun={rerun} />
+      ) : null}
       {reference ? (
         <SectionCard
           variant="band"

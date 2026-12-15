@@ -36,6 +36,9 @@ export const BUILD_SLOTS = [
 
 export type BuildSlotId = (typeof BUILD_SLOTS)[number];
 
+export const buildSlotOf = (slotId: EquipmentSlotId) =>
+  BUILD_SLOTS.find((buildSlot) => buildSlot === slotId);
+
 export const changedSlots = (from: EquipmentSet, to: EquipmentSet) =>
   BUILD_SLOTS.filter(
     (slotId) =>
@@ -46,7 +49,10 @@ export const changedSlots = (from: EquipmentSet, to: EquipmentSet) =>
       ),
   );
 
+export type ExcludedItem = { readonly id: number; readonly name: string };
+
 export type BuildItemFilters = {
+  readonly excludedItems: readonly ExcludedItem[];
   readonly withoutEvents: boolean;
   readonly withoutRetired: boolean;
   readonly excludedSources: readonly string[];
@@ -267,6 +273,7 @@ export const isSkippedItem = (
   item: CatalogItemDtoOutput,
   filters: BuildItemFilters,
 ) =>
+  filters.excludedItems.some((excluded) => excluded.id === item.id) ||
   (filters.withoutEvents && item.event) ||
   (filters.withoutRetired && item.retired) ||
   (filters.rarities.length > 0 &&
