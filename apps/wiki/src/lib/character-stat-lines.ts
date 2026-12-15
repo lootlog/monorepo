@@ -1,11 +1,19 @@
 import { formatDecimal } from "@lootlog/domain/locale";
 import { MAX_RESISTANCE, type CharacterStats } from "@/lib/character-stats";
+import type { DamageTypeKey } from "@/lib/damage-types";
+
+type DefenceChance = {
+  value: (stats: CharacterStats) => number;
+  beforeCap: (stats: CharacterStats) => number;
+};
 
 type CharacterStatLine = {
   id: string;
   unit?: "%";
   value: (stats: CharacterStats) => number;
   max?: (stats: CharacterStats) => number;
+  chance?: DefenceChance;
+  element?: DamageTypeKey;
   always?: true;
 };
 
@@ -29,23 +37,34 @@ export const CHARACTER_STAT_SECTIONS: ReadonlyArray<{
       },
       {
         id: "fire",
+        element: "fire",
         value: (stats) => stats.fire.min,
         max: (stats) => stats.fire.max,
       },
       {
         id: "light",
+        element: "light",
         value: (stats) => stats.light.min,
         max: (stats) => stats.light.max,
       },
       {
         id: "frost",
+        element: "frost",
         value: (stats) => stats.frost.min,
         max: (stats) => stats.frost.max,
       },
       { id: "frostSlow", value: (stats) => stats.frostSlow },
-      { id: "poison", value: (stats) => stats.poison.damage },
+      {
+        id: "poison",
+        element: "poison",
+        value: (stats) => stats.poison.damage,
+      },
       { id: "poisonSlow", value: (stats) => stats.poison.slow },
-      { id: "wound", value: (stats) => stats.wound.damage },
+      {
+        id: "wound",
+        element: "wound",
+        value: (stats) => stats.wound.damage,
+      },
       { id: "woundChance", unit: "%", value: (stats) => stats.wound.chance },
       { id: "offhandPoison", value: (stats) => stats.offhandPoison.damage },
       { id: "offhandPoisonSlow", value: (stats) => stats.offhandPoison.slow },
@@ -102,35 +121,56 @@ export const CHARACTER_STAT_SECTIONS: ReadonlyArray<{
     id: "defence",
     lines: [
       { id: "armor", value: (stats) => stats.armor, always: true },
-      { id: "evadePoints", value: (stats) => stats.evadePoints, always: true },
       {
-        id: "evadeChance",
-        unit: "%",
-        value: (stats) => stats.evadeChance,
+        id: "evadePoints",
+        value: (stats) => stats.evadePoints,
+        chance: {
+          value: (stats) => stats.evadeChance,
+          beforeCap: (stats) => stats.evadeChanceBeforeCap,
+        },
         always: true,
       },
-      { id: "blockPoints", value: (stats) => stats.blockPoints },
-      { id: "blockChance", unit: "%", value: (stats) => stats.blockChance },
+      {
+        id: "blockPoints",
+        value: (stats) => stats.blockPoints,
+        chance: {
+          value: (stats) => stats.blockChance,
+          beforeCap: (stats) => stats.blockChanceBeforeCap,
+        },
+      },
       { id: "absorb", value: (stats) => stats.absorb },
       { id: "absorbMagic", value: (stats) => stats.absorbMagic },
       { id: "absorbLimit", value: (stats) => stats.absorbLimit },
       {
         id: "resFire",
+        element: "fire",
         unit: "%",
         value: (stats) => Math.min(MAX_RESISTANCE, stats.resFire),
       },
       {
         id: "resLight",
+        element: "light",
         unit: "%",
         value: (stats) => Math.min(MAX_RESISTANCE, stats.resLight),
       },
       {
         id: "resFrost",
+        element: "frost",
         unit: "%",
         value: (stats) => Math.min(MAX_RESISTANCE, stats.resFrost),
       },
-      { id: "resistPoison", unit: "%", value: (stats) => stats.resistPoison },
-      { id: "resistWound", unit: "%", value: (stats) => stats.resistWound },
+      {
+        id: "resistPoison",
+        element: "poison",
+        unit: "%",
+        value: (stats) => stats.resistPoison,
+      },
+      {
+        id: "resistWound",
+        element: "wound",
+        unit: "%",
+        value: (stats) => stats.resistWound,
+      },
       {
         id: "slowResistance",
         unit: "%",
@@ -174,19 +214,39 @@ export const CHARACTER_STAT_SECTIONS: ReadonlyArray<{
 
 const rounded = (value: number) => Math.round(value * 100) / 100;
 
-export const formatCharacterStatLine = (
+export const characterStatLineValues = (
   stats: CharacterStats,
   line: CharacterStatLine,
 ) => {
   const value = rounded(line.value(stats));
   const max = line.max ? rounded(line.max(stats)) : value;
+
+  return {
+    value,
+    max,
+    chance: line.chance
+      ? {
+          value: rounded(line.chance.value(stats)),
+          beforeCap: rounded(line.chance.beforeCap(stats)),
+        }
+      : undefined,
+  };
+};
+
+export const formatCharacterStatLine = (
+  stats: CharacterStats,
+  line: CharacterStatLine,
+) => {
+  const { value, max, chance } = characterStatLineValues(stats, line);
   const unit = line.unit ?? "";
+
+  const shown =
+    max === value
+      ? `${formatDecimal(value)}${unit}`
+      : `${formatDecimal(value)}–${formatDecimal(max)}${unit}`;
 
   return {
     value: (value + max) / 2,
-    text:
-      max === value
-        ? `${formatDecimal(value)}${unit}`
-        : `${formatDecimal(value)}–${formatDecimal(max)}${unit}`,
+    text: chance ? `${shown} (${formatDecimal(chance.value)}%)` : shown,
   };
 };

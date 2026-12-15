@@ -219,4 +219,31 @@ describe("character stats", () => {
     expect(critValues(20)).toEqual([120, 120]);
     expect(critValues(21)[0]).toBeGreaterThan(120);
   });
+
+  it("raises the armor of items and skills together by a percentage", () => {
+    const stats = characterStats(
+      "w",
+      200,
+      [worn("ARMOR", "ac=100")],
+      new Map([
+        ["ac2_per", 20],
+        ["ac", 30],
+      ]),
+    );
+
+    expect(stats.armor).toBe(156);
+  });
+
+  it("caps block at 50% and keeps the chance above the cap apart", () => {
+    const stats = characterStats(
+      "w",
+      100,
+      [worn("SHIELD", "blok=300")],
+      new Map([["blok_per", 4]]),
+    );
+
+    expect(stats.blockPoints).toBe(320);
+    expect(stats.blockChance).toBe(50);
+    expect(stats.blockChanceBeforeCap).toBe(64);
+  });
 });

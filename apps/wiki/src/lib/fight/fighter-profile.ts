@@ -4,6 +4,7 @@ import { upgradedItemLevel } from "@lootlog/domain/item-upgrade";
 import {
   anguishDamage,
   isCalculableLegendaryBonus,
+  LAST_HEAL_RANGE,
   LEGENDARY_BONUS_START_VALUES,
   legendaryBonusValue,
   wornLegendaryBonusItems,
@@ -142,9 +143,7 @@ const battlePosition = (items: readonly FighterItem[]): BattlePosition =>
 
 const COMBO_EVENTS = ["crit", "pierce", "wound", "block"] as const;
 
-const LAST_HEAL_RANGE = { min: 36, max: 44 };
-
-const legendaryBonuses = (
+export const legendaryBonuses = (
   items: readonly FighterItem[],
   stats: CharacterStats,
   level: number,

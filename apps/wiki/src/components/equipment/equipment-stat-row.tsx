@@ -1,13 +1,15 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { cn } from "cn";
 import { useStatChange } from "@/hooks/use-stat-change";
 import { formatDecimal } from "@lootlog/domain/locale";
 
 type EquipmentStatRowProps = {
   label: string;
+  labelClassName?: string;
   unit: string;
   total: number | undefined;
   rangeMax?: number;
+  detail?: ReactNode;
   isLoaded: boolean;
 };
 
@@ -16,9 +18,11 @@ const signed = (value: number, unit: string) =>
 
 export function EquipmentStatRow({
   label,
+  labelClassName,
   unit,
   total,
   rangeMax,
+  detail,
   isLoaded,
 }: EquipmentStatRowProps) {
   const isVisible = total !== undefined;
@@ -46,7 +50,7 @@ export function EquipmentStatRow({
             change < 0 && "bg-destructive/10",
           )}
         >
-          <dt className="text-muted-foreground">{label}</dt>
+          <dt className={labelClassName ?? "text-muted-foreground"}>{label}</dt>
           <dd className="flex items-baseline justify-end gap-1.5 text-right">
             <span
               aria-hidden={change === 0}
@@ -58,10 +62,11 @@ export function EquipmentStatRow({
             >
               {shownChange === 0 ? null : signed(shownChange, unit)}
             </span>
-            <span className="font-semibold text-foreground tabular-nums">
+            <span className="font-semibold whitespace-nowrap text-foreground tabular-nums">
               {formatDecimal(shownValue)}
               {rangeMax === undefined ? null : `–${formatDecimal(shownMax)}`}
               {unit}
+              {detail}
             </span>
           </dd>
         </div>

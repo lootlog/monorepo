@@ -150,7 +150,7 @@ export function SetSkills() {
               </p>
             ) : null}
           </div>
-          <div className="grid items-start @5xl/skills:grid-cols-[minmax(0,1fr)_24rem]">
+          <div className="grid @5xl/skills:grid-cols-[minmax(0,1fr)_24rem]">
             <div className="@container/tree divide-y divide-border/60 @5xl/skills:border-r @5xl/skills:border-border">
               {SKILL_TIER_LEVELS.map((tierLevel) => {
                 const requiredPoints = tierPointsRequired(tierLevel);
@@ -218,7 +218,7 @@ export function SetSkills() {
                 {t("skills.kindsHint")}
               </p>
             </div>
-            <div className="flex flex-col border-t border-border @5xl/skills:sticky @5xl/skills:top-(--page-column-top) @5xl/skills:max-h-[calc(100dvh-var(--page-column-top))] @5xl/skills:overflow-y-auto @5xl/skills:border-t-0 @5xl/skills:[scrollbar-width:thin]">
+            <div className="flex flex-col self-start border-t border-border @5xl/skills:sticky @5xl/skills:top-(--page-column-top) @5xl/skills:max-h-[calc(100dvh-var(--page-column-top))] @5xl/skills:overflow-y-auto @5xl/skills:border-t-0 @5xl/skills:[scrollbar-width:thin]">
               <aside
                 aria-label={t("skills.panel")}
                 className={cn(

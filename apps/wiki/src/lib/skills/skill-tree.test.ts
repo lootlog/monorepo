@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
-import {
-  SET_STAT_SECTIONS,
-  type SetStatDefinition,
-} from "@/lib/item-stat-totals";
 import { skillEffectLine } from "./skill-effects";
-import { setStatValueWithSkills, sumSkillBonuses } from "./skill-stats";
+import { sumSkillBonuses } from "./skill-stats";
 import {
   type SkillDefinition,
   skillPointsAt,
@@ -42,16 +38,6 @@ const first = skill(1, 25, ["crit=4"]);
 const second = skill(2, 35, ["hp=3*lvl"]);
 
 const tree = [first, second];
-
-const statById = (id: string) => {
-  const stat = SET_STAT_SECTIONS.flatMap(
-    (section): readonly SetStatDefinition[] => section.stats,
-  ).find((candidate) => candidate.id === id);
-
-  if (!stat) throw new Error(`No set stat ${id}`);
-
-  return stat;
-};
 
 describe("skill points", () => {
   it("grows by one a level from 25 and stops at 300", () => {
@@ -95,26 +81,6 @@ describe("skill stats", () => {
         ["ac2_per", 20],
       ]),
     );
-  });
-
-  it("raise the armor of items and skills together by a percentage", () => {
-    const bonuses = new Map([
-      ["ac2_per", 20],
-      ["ac", 30],
-    ]);
-
-    expect(
-      setStatValueWithSkills({ ac: 100 }, statById("ac"), bonuses, 200),
-    ).toBe(156);
-    expect(setStatValueWithSkills({}, statById("ac"), bonuses, 200)).toBe(36);
-  });
-
-  it("turn a percentage of evade into points at the level", () => {
-    const bonuses = new Map([["evade_per", 4]]);
-
-    expect(
-      setStatValueWithSkills({ evade: 10 }, statById("evade"), bonuses, 300),
-    ).toBe(70);
   });
 });
 
