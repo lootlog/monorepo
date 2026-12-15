@@ -298,6 +298,7 @@ describe("build search", () => {
       { ...EQUIPMENT_ONLY, upgrade: 5 },
     );
 
+    expect(proposal?.set.upgrades.weapon?.bonus).toBeDefined();
     expect(proposal?.set.upgrades.weapon?.bonus).not.toBe("resdmg");
   });
 
