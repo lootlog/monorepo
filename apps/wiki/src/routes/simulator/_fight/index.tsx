@@ -1,3 +1,4 @@
+import { formatNumber } from "@lootlog/domain/locale";
 import { createFileRoute } from "@tanstack/react-router";
 import { FightAnalysis } from "@/components/fight/fight-analysis";
 import { FightCharacterStats } from "@/components/fight/fight-character-stats";
@@ -66,6 +67,8 @@ function FightAnalysisRoute() {
 
   const isRunning = progress !== null;
 
+  const fightersPanel = <FightFighters />;
+
   const characterStats = (
     <FightCharacterStats mine={mine.profile} opponent={opponent.profile} />
   );
@@ -77,17 +80,30 @@ function FightAnalysisRoute() {
         conditions={conditions}
         onConditionsChange={changeConditions}
         progress={progress}
-        isLearning={isLearning}
+        status={
+          isLearning
+            ? t("fightPage.learning")
+            : simulated && !isRunning
+              ? t("fightPage.simulatedStatus", {
+                  runs: formatNumber(simulated.summary.runs),
+                })
+              : fightSetupStatus(blocker, progress)
+        }
         canSimulate={fighters !== null}
         onSimulate={simulate}
         onCancel={cancel}
-        share={<ShareLinkButton path={sharePath} params={sharedSets} />}
-      />
+      >
+        <ShareLinkButton
+          path={sharePath}
+          params={sharedSets}
+          labelClassName="max-sm:sr-only"
+        />
+      </FightSimulationControls>
       {simulated ? (
         <FightAnalysis
           resultKey={simulated.summary.fights[0]?.seed}
           isBusy={isRunning}
-          fighters={<FightFighters />}
+          fighters={fightersPanel}
           characterStats={characterStats}
           outcome={
             <FightOutcome
@@ -139,9 +155,7 @@ function FightAnalysisRoute() {
         />
       ) : (
         <FightSetup
-          fighters={
-            <FightFighters status={fightSetupStatus(blocker, progress)} />
-          }
+          fighters={fightersPanel}
           characterStats={characterStats}
           emptyState={
             <FightEmptyState

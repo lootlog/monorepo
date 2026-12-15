@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { FilterToolbar } from "@lootlog/ui/components/filter-toolbar";
 import { Progress } from "@lootlog/ui/components/progress";
+import { RunToolbar } from "@/components/common/run-toolbar";
 import { t } from "@/i18n/messages";
 import type { FightConditionValues } from "@/lib/fight/fight-conditions";
+import { SIMULATION_RUN_OPTIONS } from "@/lib/fight/fight-run";
 import { FightConditions } from "./fight-conditions";
 import { FightSimulateButton } from "./fight-simulate-button";
 
@@ -10,59 +11,49 @@ type FightSimulationControlsProps = {
   conditions: FightConditionValues;
   onConditionsChange: (change: Partial<FightConditionValues>) => void;
   progress: number | null;
-  isLearning: boolean;
+  status: ReactNode;
   canSimulate: boolean;
   onSimulate: () => void;
   onCancel: () => void;
-  share: ReactNode;
+  children?: ReactNode;
 };
 
 export function FightSimulationControls({
   conditions,
   onConditionsChange,
   progress,
-  isLearning,
+  status,
   canSimulate,
   onSimulate,
   onCancel,
-  share,
+  children,
 }: FightSimulationControlsProps) {
   const isRunning = progress !== null;
 
   return (
-    <FilterToolbar
-      ariaLabel={t("fightPage.controls")}
-      search={
-        <div className="flex min-w-0 items-center gap-2">
-          <FightConditions
-            conditions={conditions}
-            onChange={onConditionsChange}
-            disabled={isRunning}
-          />
-          {share}
-        </div>
-      }
-    >
-      <div className="flex items-center gap-2">
-        {isLearning ? (
-          <span aria-live="polite" className="text-xs text-muted-foreground">
-            {t("fightPage.learning")}
-          </span>
-        ) : null}
-        {isRunning ? (
-          <Progress
-            value={Math.round(progress * 100)}
-            aria-label={t("fightPage.progress")}
-            className="w-24"
-          />
-        ) : null}
-        <FightSimulateButton
-          isRunning={isRunning}
-          canSimulate={canSimulate}
-          onSimulate={onSimulate}
-          onCancel={onCancel}
+    <RunToolbar ariaLabel={t("fightPage.controls")} status={status}>
+      {isRunning ? (
+        <Progress
+          value={Math.round(progress * 100)}
+          aria-label={t("fightPage.progress")}
+          className="w-24"
         />
-      </div>
-    </FilterToolbar>
+      ) : null}
+      {children}
+      <FightConditions
+        runOptions={SIMULATION_RUN_OPTIONS}
+        runsLabel={t("fightPage.runsLabel")}
+        runsHint={t("fightPage.conditions.runsHint")}
+        conditions={conditions}
+        onChange={onConditionsChange}
+        disabled={isRunning}
+      />
+      <FightSimulateButton
+        isRunning={isRunning}
+        canSimulate={canSimulate}
+        onSimulate={onSimulate}
+        onCancel={onCancel}
+      />
+    </RunToolbar>
   );
 }

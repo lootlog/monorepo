@@ -11,6 +11,7 @@ type ShareLinkButtonProps = {
   params: Readonly<Record<string, string>>;
   compact?: boolean;
   className?: string;
+  labelClassName?: string;
 };
 
 export function ShareLinkButton({
@@ -18,6 +19,7 @@ export function ShareLinkButton({
   params,
   compact = false,
   className,
+  labelClassName,
 }: ShareLinkButtonProps) {
   const { state, copy } = useClipboardCopy();
 
@@ -48,7 +50,10 @@ export function ShareLinkButton({
         onClick={() => void share()}
       >
         <CopyStateIcon state={state} idleIcon={<Link2 aria-hidden="true" />} />
-        <span aria-live="polite" className={cn(compact && "sr-only")}>
+        <span
+          aria-live="polite"
+          className={cn(compact && "sr-only", labelClassName)}
+        >
           {label}
         </span>
       </Button>

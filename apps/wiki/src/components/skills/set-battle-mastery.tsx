@@ -27,6 +27,7 @@ import { MasteryActionLabel } from "./mastery-action-label";
 import { MasterySlot } from "./mastery-slot";
 
 type SetBattleMasteryProps = {
+  title?: string;
   tree: readonly SkillDefinition[];
   weapons: ReadonlySet<SkillWeapon>;
 };
@@ -38,7 +39,11 @@ type DescribedAction = {
   note?: string;
 };
 
-export function SetBattleMastery({ tree, weapons }: SetBattleMasteryProps) {
+export function SetBattleMastery({
+  tree,
+  weapons,
+  title = t("skills.mastery.title"),
+}: SetBattleMasteryProps) {
   const { set, changeMastery } = useEquipmentSet();
   const [dragged, setDragged] = useState<number | null>(null);
   const titleId = useId();
@@ -109,7 +114,7 @@ export function SetBattleMastery({ tree, weapons }: SetBattleMasteryProps) {
       <SectionCardHeader
         variant="band"
         id={titleId}
-        title={t("skills.mastery.title")}
+        title={title}
         description={t("skills.mastery.description")}
         actions={
           <>

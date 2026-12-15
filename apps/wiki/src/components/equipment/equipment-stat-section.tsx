@@ -18,7 +18,7 @@ export function EquipmentStatSection({
     <section
       aria-labelledby={id}
       hidden={hidden}
-      className="flex flex-col gap-1"
+      className="flex flex-col gap-1 @lg:rounded-control @lg:border @lg:border-border/70 @lg:bg-muted/20 @lg:px-3.5 @lg:py-3"
     >
       <h3 id={id} className={RULED_OVERLINE_CLASS}>
         {title}

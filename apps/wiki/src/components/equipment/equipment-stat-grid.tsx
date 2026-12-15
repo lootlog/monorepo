@@ -12,7 +12,7 @@ export function EquipmentStatGrid({
     <div className="flex flex-col gap-3">
       <p className="text-xs text-pretty text-muted-foreground">{caption}</p>
       <EquipmentLegendaryBonuses />
-      <div className="grid items-start gap-x-8 gap-y-5 @lg:grid-cols-2 @[54rem]:grid-cols-4">
+      <div className="grid gap-x-8 gap-y-5 @lg:grid-cols-2 @lg:gap-3 @[54rem]:grid-cols-4">
         {children}
       </div>
     </div>

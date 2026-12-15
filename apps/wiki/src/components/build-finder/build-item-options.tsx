@@ -148,10 +148,7 @@ export function BuildItemOptions({
         onChange={(allowed) => changeAll({ withoutRetired: !allowed })}
         disabled={disabled}
       />
-      <SettingRow
-        label={t("buildFinder.excludedSources")}
-        description={t("buildFinder.excludedSourcesHint")}
-      >
+      <SettingRow label={t("buildFinder.excludedSources")}>
         <BuildOptionToggles
           label={t("buildFinder.excludedSources")}
           options={BOSS_OPTIONS}
@@ -163,10 +160,7 @@ export function BuildItemOptions({
           disabled={disabled}
         />
       </SettingRow>
-      <SettingRow
-        label={t("buildFinder.upgrade")}
-        description={t("buildFinder.upgradeHint")}
-      >
+      <SettingRow label={t("buildFinder.upgrade")}>
         <UpgradeSelect
           compact
           label={t("buildFinder.upgrade")}

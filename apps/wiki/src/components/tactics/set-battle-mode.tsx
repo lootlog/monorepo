@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 import { OptionCardGroup } from "@lootlog/ui/components/option-card-group";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardContent } from "@lootlog/ui/components/section-card-content";
@@ -13,7 +13,11 @@ import { t } from "@/i18n/messages";
 import { wornSkillWeapons } from "@/lib/skills/skill-tree";
 import { SetBattleTactics } from "./set-battle-tactics";
 
-export function SetBattleMode() {
+type SetBattleModeProps = {
+  children?: ReactNode;
+};
+
+export function SetBattleMode({ children }: SetBattleModeProps) {
   const { set, changeTactics } = useEquipmentSet();
   const { data: tree = [] } = useSkillTree(set.profession);
   const weapons = wornSkillWeapons(useWornItems());
@@ -45,15 +49,29 @@ export function SetBattleMode() {
           />
         </SectionCardContent>
       </SectionCard>
+      {children}
       {mode === "queue" ? (
         <SetBattleMastery tree={tree} weapons={weapons} />
       ) : null}
       {mode === "rules" ? <SetBattleTactics /> : null}
       {battleFallback(set.tactics) === "ai" ? (
-        <SetBattleAi tree={tree} />
+        <SetBattleAi
+          tree={tree}
+          title={
+            mode === "rules"
+              ? t("battleModes.fallbackTitle", { name: t("battleAi.title") })
+              : undefined
+          }
+        />
       ) : null}
       {mode === "rules" && set.tactics.fallback === "queue" ? (
-        <SetBattleMastery tree={tree} weapons={weapons} />
+        <SetBattleMastery
+          tree={tree}
+          weapons={weapons}
+          title={t("battleModes.fallbackTitle", {
+            name: t("skills.mastery.title"),
+          })}
+        />
       ) : null}
     </div>
   );

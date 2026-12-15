@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 import {
   type BonusKey,
   type CreatedItem,
@@ -28,6 +28,7 @@ type ItemBonusEditorProps = {
   stat: string;
   engineNames: boolean;
   allowNonstandard: boolean;
+  actions: ReactNode;
   onChange: (item: CreatedItem) => void;
 };
 
@@ -36,6 +37,7 @@ export function ItemBonusEditor({
   stat,
   engineNames,
   allowNonstandard,
+  actions,
   onChange,
 }: ItemBonusEditorProps) {
   const id = useId();
@@ -85,6 +87,7 @@ export function ItemBonusEditor({
         variant="band"
         id={`${id}-title`}
         title={t("itemCreator.bonuses")}
+        actions={actions}
         description={
           notes.length > 0 ? (
             <span role="alert" className="text-destructive">

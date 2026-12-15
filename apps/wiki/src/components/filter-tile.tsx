@@ -40,7 +40,7 @@ export function FilterTile({
         toggleVariants({ variant: "outline", size: "sm" }),
         FILTER_PILL_CLASS,
         "group/tile max-w-full min-w-0 justify-start gap-1.5 px-2.5 text-left motion-reduce:transition-none",
-        centered && "justify-center gap-1 px-1 text-center tabular-nums",
+        centered && "justify-center gap-1 px-0 text-center tabular-nums",
         "disabled:border-dashed disabled:opacity-100 disabled:text-muted-foreground/60",
         className,
       )}

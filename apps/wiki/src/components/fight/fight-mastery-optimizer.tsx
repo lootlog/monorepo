@@ -1,4 +1,3 @@
-import { Sparkles, Square } from "lucide-react";
 import { withBattleAi } from "@lootlog/domain/battle-tactics";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@lootlog/ui/components/button";
@@ -19,6 +18,7 @@ import type { Fighters } from "@/lib/fight/fight-run";
 import { masteryActionName } from "@/components/skills/basic-mastery-actions";
 import { MasteryQueueList } from "@/components/skills/mastery-queue-list";
 import { TacticRuleList } from "@/components/tactics/tactic-rule-list";
+import { FightOptimizerAction } from "./fight-optimizer-action";
 import { formatShare } from "./fight-stat-rows";
 
 type FightMasteryOptimizerProps = {
@@ -112,45 +112,30 @@ export function FightMasteryOptimizer({
         id={titleId}
         title={t("fightPage.optimizer.title")}
         description={t("fightPage.optimizer.description")}
+        actions={
+          <FightOptimizerAction
+            isRunning={progress !== null}
+            disabled={fighters === null}
+            onStart={() => void optimize()}
+            onCancel={() => running.current?.abort()}
+          />
+        }
       />
       <div className="flex flex-col gap-3 px-3 py-4 sm:px-4">
-        {progress === null ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="self-start"
-            disabled={fighters === null}
-            onClick={() => void optimize()}
-          >
-            <Sparkles aria-hidden="true" />
-            {t("fightPage.optimizer.start")}
-          </Button>
-        ) : (
-          <div className="flex items-center gap-2">
-            <div className="flex flex-1 flex-col gap-1.5">
-              {isLearning ? (
-                <span
-                  aria-live="polite"
-                  className="text-xs text-muted-foreground"
-                >
-                  {t("fightPage.learning")}
-                </span>
-              ) : null}
-              <Progress
-                value={Math.round(progress * 100)}
-                aria-label={t("fightPage.optimizer.progress")}
-              />
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => running.current?.abort()}
-            >
-              <Square aria-hidden="true" />
-              {t("fightPage.cancel")}
-            </Button>
+        {progress === null ? null : (
+          <div className="flex flex-col gap-1.5">
+            {isLearning ? (
+              <span
+                aria-live="polite"
+                className="text-xs text-muted-foreground"
+              >
+                {t("fightPage.learning")}
+              </span>
+            ) : null}
+            <Progress
+              value={Math.round(progress * 100)}
+              aria-label={t("fightPage.optimizer.progress")}
+            />
           </div>
         )}
         {proposal ? (

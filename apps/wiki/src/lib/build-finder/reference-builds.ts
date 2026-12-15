@@ -11,7 +11,7 @@ type ReferenceLeague = Partial<Record<Profession, string>>;
 
 const LEAGUES: Readonly<Record<string, ReferenceLeague>> = builds;
 
-const REFERENCE_LEVELS = Object.keys(LEAGUES).map(Number);
+export const REFERENCE_LEVELS = Object.keys(LEAGUES).map(Number);
 
 export const referenceLevel = (level: number | null) =>
   level === null

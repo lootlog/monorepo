@@ -8,6 +8,8 @@ import { battleModeText } from "@/components/tactics/battle-mode-text";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { t } from "@/i18n/messages";
 import type { FightSide as FighterSide } from "@/lib/fight/fight-run";
+import { FIGHT_SET_ACTION_CLASS } from "./fight-set-action";
+import { FightSetActions } from "./fight-set-actions";
 import { FightSideProfession } from "./fight-side-profession";
 import { FightSideSection } from "./fight-side-section";
 
@@ -21,6 +23,7 @@ type FightSideProps = {
 
 export function FightSide({ side, children }: FightSideProps) {
   const sectionsId = useId();
+  const actionsId = useId();
   const { set } = useEquipmentSet();
   const hasProfession = set.profession !== null;
 
@@ -79,18 +82,30 @@ export function FightSide({ side, children }: FightSideProps) {
   return (
     <EquipmentSetLayout
       sections={
-        <nav aria-labelledby={sectionsId} className="flex flex-col gap-2">
-          <h2 id={sectionsId} className={OVERLINE_CLASS}>
-            {t("fightPage.sectionsTitle")}
-          </h2>
-          <ul className="flex flex-col gap-1">
-            {controls.map(sectionLink)}
-            <li role="presentation" className={cn(OVERLINE_CLASS, "pt-2")}>
-              {t("fightPage.previewTitle")}
-            </li>
-            {previews.map(sectionLink)}
-          </ul>
-        </nav>
+        <div className="flex flex-col gap-3">
+          <nav aria-labelledby={sectionsId} className="flex flex-col gap-2">
+            <h2 id={sectionsId} className={OVERLINE_CLASS}>
+              {t("fightPage.sectionsTitle")}
+            </h2>
+            <ul className="flex flex-col gap-1">
+              {controls.map(sectionLink)}
+              <li role="presentation" className={cn(OVERLINE_CLASS, "pt-2")}>
+                {t("fightPage.previewTitle")}
+              </li>
+              {previews.map(sectionLink)}
+            </ul>
+          </nav>
+          <div
+            role="group"
+            aria-labelledby={actionsId}
+            className="flex flex-col gap-0.5 border-t border-border/70 pt-3"
+          >
+            <h2 id={actionsId} className={cn(OVERLINE_CLASS, "pb-1.5")}>
+              {t("fightPage.loadTitle")}
+            </h2>
+            <FightSetActions className={FIGHT_SET_ACTION_CLASS} />
+          </div>
+        </div>
       }
     >
       {hasProfession ? children : <FightSideProfession />}
