@@ -415,7 +415,7 @@ const CatalogEventDto_Output = Schema.Struct({
     Schema.Null,
   ]).annotate({
     description:
-      "The strongest monster its highest-level item drops from, which pictures the event; none when Lootlog has not seen that item drop.",
+      "The boss that pictures the event: the strongest titan, colossus, or hero that drops its highest-level boss item, or else the strongest monster its highest-level item drops from; none when Lootlog has not seen either drop.",
   }),
 }).annotate({
   description: "A Margonem event whose items are in the public catalog",

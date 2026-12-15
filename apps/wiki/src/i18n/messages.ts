@@ -2228,6 +2228,10 @@ const messages = {
       "Przedmioty z eventu: {{count}}, według potworów i rzadkości.",
     eventOtherItems: "Pozostałe przedmioty",
     eventMonsters: "Potwory eventu",
+    eventBosses: "Bossowie",
+    eventOtherMonsters: "Pozostałe potwory",
+    eventSharedItems: "Wspólne dla {{count}} potworów",
+    eventSharedItemsSources: "Potwory, z których wypadają",
     eventsDescription:
       "Wszystkie eventy, z których Lootlog zna przedmioty, od najnowszych. Otwórz event, żeby zobaczyć jego przedmioty według potworów.",
     eventsEmpty: "Lootlog nie zna jeszcze przedmiotów eventowych.",

@@ -3,7 +3,7 @@ import {
   getNpcTypeStrengthRank,
 } from "@lootlog/domain/npc-type";
 import { Effect } from "effect";
-import { orderBy, pick, uniqBy } from "es-toolkit";
+import { chunk, orderBy, pick, uniqBy } from "es-toolkit";
 import type { Meilisearch, MultiSearchParams, SearchParams } from "meilisearch";
 import { attemptMeilisearch } from "@lootlog/meilisearch/operation-failure";
 import { buildMeilisearchInFilter } from "@lootlog/meilisearch/query-builder";
@@ -39,7 +39,10 @@ import type {
   CatalogItemsResponseDto_Output,
   CatalogNpcsResponseDto_Output,
 } from "#src/http-api/contracts/catalog/schemas";
-import { toCatalogEvents } from "#src/catalog/catalog-events";
+import {
+  EVENT_HEADLINE_BOSS_TYPES,
+  toCatalogEvents,
+} from "#src/catalog/catalog-events";
 import {
   gameVersionFilter,
   inFilter,
@@ -575,16 +578,23 @@ export const makeCatalogModule = (
         MultiSearchParams,
         Pick<CatalogItemDocument, "stat" | "droppedBy">
       >({
-        queries: counts.map(([slug]) => ({
-          indexUid: ITEMS_INDEX,
-          q: "",
-          filter: [...filters, `eventSlugs = ${JSON.stringify(slug)}`].join(
-            " AND ",
-          ),
-          sort: ["lvl:desc"],
-          limit: 1,
-          attributesToRetrieve: ["stat", "droppedBy"],
-        })),
+        queries: counts.flatMap(([slug]) =>
+          [
+            [],
+            [`droppedByTypes IN ${JSON.stringify(EVENT_HEADLINE_BOSS_TYPES)}`],
+          ].map((bossFilters) => ({
+            indexUid: ITEMS_INDEX,
+            q: "",
+            filter: [
+              ...filters,
+              `eventSlugs = ${JSON.stringify(slug)}`,
+              ...bossFilters,
+            ].join(" AND "),
+            sort: ["lvl:desc"],
+            limit: 1,
+            attributesToRetrieve: ["stat", "droppedBy"],
+          })),
+        ),
       }),
     ).pipe(
       Effect.tapError((error) =>
@@ -595,7 +605,13 @@ export const makeCatalogModule = (
     return {
       events: toCatalogEvents(
         counts,
-        results.map(({ hits }) => hits[0]),
+        chunk(
+          results.map(({ hits }) => hits[0]),
+          2,
+        ).map(([highestLevel, highestLevelBoss]) => ({
+          highestLevel,
+          highestLevelBoss,
+        })),
       ),
     } satisfies CatalogEventsResponseDto_Output;
   });

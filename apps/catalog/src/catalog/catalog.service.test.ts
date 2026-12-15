@@ -661,6 +661,54 @@ test("events take their name from the slug and list the latest edition first", a
   ]);
 });
 
+test("an event is pictured by its strongest hero even when elites drop its highest-level item", async () => {
+  const eliteVariants = {
+    stat: "etiquette=Gwiazdka 2026 r.;lvl=300",
+    droppedBy: [
+      { ...nosferatu, name: "Osłabiony Kapitan", type: "ELITE3", lvl: 0 },
+      { ...nosferatu, name: "Kapitan", type: "ELITE3", lvl: 53 },
+    ],
+  };
+
+  const heroDrop = {
+    stat: "etiquette=Gwiazdka 2026 r.;lvl=215",
+    droppedBy: [
+      { ...nosferatu, name: "Hipotermia", type: "EVENT_HERO", lvl: 215 },
+      { ...nosferatu, name: "Śnieżnoróg", type: "ELITE3", lvl: 300 },
+    ],
+  };
+
+  const client = new Meilisearch({
+    host: "http://search.invalid",
+    httpClient: (input, init) => {
+      const body = JSON.parse(String(init?.body));
+
+      if (String(input).endsWith("/multi-search")) {
+        return Promise.resolve({
+          results: body.queries.map(({ filter }: { filter: string }) => ({
+            hits: [
+              filter.includes("droppedByTypes") ? heroDrop : eliteVariants,
+            ],
+          })),
+        });
+      }
+
+      return Promise.resolve({
+        hits: [],
+        facetDistribution: { eventSlugs: { "gwiazdka-2026": 115 } },
+      });
+    },
+  });
+
+  const { events } = await Effect.runPromise(
+    makeCatalogModule(client, noReads).getEvents({ gameVersion: "pl" }),
+  );
+
+  expect(events.map(({ boss }) => boss)).toEqual([
+    { name: "Hipotermia", icon: "nosferatu.gif" },
+  ]);
+});
+
 test("narrows item searches by browse category", async () => {
   const { catalog, searches } = catalogWith([]);
 

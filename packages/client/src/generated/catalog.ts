@@ -892,7 +892,7 @@ export interface CatalogIndexResponseDtoOutput {
 }
 
 /**
- * The strongest monster its highest-level item drops from, which pictures the event; none when Lootlog has not seen that item drop.
+ * The boss that pictures the event: the strongest titan, colossus, or hero that drops its highest-level boss item, or else the strongest monster its highest-level item drops from; none when Lootlog has not seen either drop.
  * @nullable
  */
 export type CatalogEventDtoOutputBoss = {
@@ -916,7 +916,7 @@ export interface CatalogEventDtoOutput {
   year: number | null;
   itemCount: number;
   /**
-     * The strongest monster its highest-level item drops from, which pictures the event; none when Lootlog has not seen that item drop.
+     * The boss that pictures the event: the strongest titan, colossus, or hero that drops its highest-level boss item, or else the strongest monster its highest-level item drops from; none when Lootlog has not seen either drop.
      * @nullable
      */
   boss: CatalogEventDtoOutputBoss;
