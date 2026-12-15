@@ -60,7 +60,7 @@ export function WikiUserMenu() {
           <AvatarFallback>{user.name[0] ?? ""}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
-      <WikiUserMenuContent user={user} side="bottom" />
+      <WikiUserMenuContent user={user} />
     </DropdownMenu>
   );
 }

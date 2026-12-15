@@ -1,13 +1,10 @@
 import type { ReactNode } from "react";
 import { useMatches } from "@tanstack/react-router";
-import { SidebarProvider } from "@lootlog/ui/components/sidebar";
 import { cn } from "cn";
 import { EquipmentSetDock } from "@/components/equipment/equipment-set-dock";
 import { WikiFooter } from "./wiki-footer";
+import { WikiHeader } from "./wiki-header";
 import { wikiLayoutOf } from "./wiki-layout-options";
-import { WikiNavRail } from "./wiki-nav-rail";
-import { WikiNavigationSheet } from "./wiki-navigation-sheet";
-import { WikiTopBar } from "./wiki-top-bar";
 
 export function WikiLayout({ children }: { children: ReactNode }) {
   const layout = wikiLayoutOf(useMatches());
@@ -19,38 +16,33 @@ export function WikiLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <SidebarProvider
-      keyboardShortcut={false}
+    <div
       data-document-scroll
       className={cn(
-        "app-content-frame relative min-h-dvh overflow-x-clip bg-background text-foreground [--page-sticky-top:var(--portal-header-height)]",
+        "app-content-frame relative flex min-h-dvh w-full flex-col overflow-x-clip bg-background text-foreground [--page-sticky-top:var(--portal-header-height)]",
         layout.dock && "pb-(--wiki-dock-height) [--wiki-dock-height:4.0625rem]",
       )}
     >
-      <WikiNavRail />
-      <WikiNavigationSheet />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <WikiTopBar />
-        <div
-          className={cn(
-            "mx-auto w-full flex-1",
-            containerClassName,
-            !isFullWidth && "pb-10",
-          )}
+      <WikiHeader />
+      <div
+        className={cn(
+          "mx-auto w-full flex-1",
+          containerClassName,
+          !isFullWidth && "pb-10",
+        )}
+      >
+        <main
+          id="portal-content"
+          tabIndex={-1}
+          className="min-w-0 outline-none"
         >
-          <main
-            id="main-content"
-            tabIndex={-1}
-            className="min-w-0 outline-none"
-          >
-            {children}
-          </main>
-        </div>
-        {layout.footer ? (
-          <WikiFooter containerClassName={containerClassName} />
-        ) : null}
+          {children}
+        </main>
       </div>
+      {layout.footer ? (
+        <WikiFooter containerClassName={containerClassName} />
+      ) : null}
       {layout.dock ? <EquipmentSetDock /> : null}
-    </SidebarProvider>
+    </div>
   );
 }

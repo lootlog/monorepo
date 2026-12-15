@@ -14,10 +14,9 @@ import { t } from "@/i18n/messages";
 
 type WikiUserMenuContentProps = {
   user: { name: string; email?: string | null };
-  side: "bottom" | "right";
 };
 
-export function WikiUserMenuContent({ user, side }: WikiUserMenuContentProps) {
+export function WikiUserMenuContent({ user }: WikiUserMenuContentProps) {
   const { config, authClient } = useWikiContext();
   const { logout, isPending: isLogoutPending } = useLogout(authClient);
   const request = useSignedInCatalogRequest();
@@ -29,7 +28,6 @@ export function WikiUserMenuContent({ user, side }: WikiUserMenuContentProps) {
 
   return (
     <DropdownMenuContent
-      side={side}
       align="end"
       sideOffset={8}
       className="min-w-64 overflow-hidden rounded-xl p-0"
