@@ -31,9 +31,10 @@ function FightAnalysisRoute() {
     sharePath,
     sharedSets,
     blocker,
-    progress,
+    running,
     inputs,
     simulated,
+    isRestored,
     view,
     setView,
     replay,
@@ -65,7 +66,8 @@ function FightAnalysisRoute() {
     t("fightPage.limits"),
   ];
 
-  const isRunning = progress !== null;
+  const progress = running?.share ?? null;
+  const isRunning = running !== null;
 
   const fightersPanel = <FightFighters />;
 
@@ -157,10 +159,14 @@ function FightAnalysisRoute() {
         <FightSetup
           fighters={fightersPanel}
           characterStats={characterStats}
+          isRunning={isRunning}
           emptyState={
             <FightEmptyState
+              isRestored={isRestored}
               blocker={blocker}
-              progress={progress}
+              running={running}
+              runs={conditions.runs}
+              isLearning={isLearning}
               onSimulate={simulate}
               onCancel={cancel}
             />

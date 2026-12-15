@@ -1,25 +1,16 @@
 import { createContext, useContext } from "react";
-import type { BattleTactics } from "@lootlog/domain/battle-tactics";
 import type {
   FightBlocker,
   FighterReadiness,
 } from "@/hooks/use-fighter-profile";
 import type { FightConditionValues } from "@/lib/fight/fight-conditions";
 import type { FightListView } from "@/lib/fight/fight-list";
-import type { FightSample, Fighters } from "@/lib/fight/fight-run";
-import type { FightSummary } from "@/lib/fight/fight-summary";
-
-export type SimulatedFight = {
-  readonly fighters: Fighters;
-  readonly inputs: string;
-  readonly tactics: { mine: BattleTactics; opponent: BattleTactics };
-  readonly summary: FightSummary;
-};
-
-export type FightReplay = {
-  readonly index: number;
-  readonly sample: FightSample;
-};
+import type { Fighters } from "@/lib/fight/fight-run";
+import type {
+  FightReplay,
+  FightRunning,
+  SimulatedFight,
+} from "@/lib/fight/fight-simulation-store";
 
 type FightSimulation = {
   readonly mine: FighterReadiness;
@@ -31,14 +22,15 @@ type FightSimulation = {
   readonly sharePath: string;
   readonly conditions: FightConditionValues;
   readonly changeConditions: (change: Partial<FightConditionValues>) => void;
-  readonly progress: number | null;
+  readonly running: FightRunning | null;
   readonly isLearning: boolean;
   readonly simulated: SimulatedFight | null;
+  readonly isRestored: boolean;
   readonly view: FightListView;
   readonly setView: (view: FightListView) => void;
   readonly replay: FightReplay | null;
   readonly selectFight: (index: number | undefined) => void;
-  readonly simulate: () => Promise<void>;
+  readonly simulate: () => void;
   readonly cancel: () => void;
 };
 

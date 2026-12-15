@@ -1,7 +1,8 @@
 import { formatNumber } from "@lootlog/domain/locale";
 import { t } from "@/i18n/messages";
 import { poolMinLevel } from "@/lib/build-finder/build-pool";
-import type { BuildRival, BuildSettings } from "@/lib/build-finder/build-run";
+import type { BuildRival } from "@/lib/build-finder/build-run";
+import type { BuildSettings } from "@/lib/build-finder/build-settings";
 import type { FightSide } from "@/lib/fight/fight-run";
 
 const SCOPE = ["equipment", "skills", "mastery"] as const;

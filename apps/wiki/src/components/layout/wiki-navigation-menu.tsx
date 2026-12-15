@@ -19,6 +19,7 @@ import {
   WIKI_TOOL_SECTIONS,
   type WikiSection,
 } from "@/navigation/wiki-navigation";
+import { WikiToolsRunningDot } from "./wiki-tools-running-dot";
 import { WikiNavigationMenuLink } from "./wiki-navigation-menu-link";
 import { WikiSectionBadge } from "./wiki-section-badge";
 
@@ -111,6 +112,7 @@ export function WikiNavigationMenu({ activeSection }: WikiNavigationMenuProps) {
             className={triggerClassName(WIKI_TOOL_SECTIONS)}
           >
             {t("navigation.tools")}
+            <WikiToolsRunningDot className="ml-1" />
           </NavigationMenuTrigger>
           <NavigationMenuContent className="p-1.5">
             <ul className="grid w-[42rem] grid-cols-2 gap-0.5">

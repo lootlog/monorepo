@@ -148,12 +148,74 @@ const lengthBuckets = (
   return buckets;
 };
 
-export const createFightTally = (setup: FightSetup, seed: number) => {
-  const maxHp = withAllyHealth(setup.teams).flatMap((team) =>
+type FighterTotals = {
+  readonly name: string;
+  readonly team: number;
+  survived: number;
+  wins: number;
+  hpLeft: number;
+  hpLeftOnWin: number;
+  moves: number;
+  strikes: number;
+  crits: number;
+  evaded: number;
+  parried: number;
+  blocked: number;
+  pierced: number;
+  countered: number;
+  stuns: number;
+  casts: number;
+  lostTurns: number;
+  taken: Record<DamageSource, number>;
+  healed: number;
+  skillUses: Map<string, number>;
+  ruleUses: Map<number, number>;
+};
+
+export type FightTally = {
+  readonly outcomes: FightRecord[];
+  readonly hpByMove: (readonly number[])[][];
+  readonly wins: number[];
+  draws: number;
+  readonly fighters: FighterTotals[];
+};
+
+const COUNTED_TOTALS = [
+  "survived",
+  "wins",
+  "hpLeft",
+  "hpLeftOnWin",
+  "moves",
+  "strikes",
+  "crits",
+  "evaded",
+  "parried",
+  "blocked",
+  "pierced",
+  "countered",
+  "stuns",
+  "casts",
+  "lostTurns",
+  "healed",
+] as const satisfies readonly (keyof FighterTotals)[];
+
+const DAMAGE_SOURCES = [
+  "strike",
+  "skill",
+  "overTime",
+] as const satisfies readonly DamageSource[];
+
+const maxHpOf = (setup: FightSetup) =>
+  withAllyHealth(setup.teams).flatMap((team) =>
     team.map((combatant) => combatant.hp),
   );
 
-  const fighters = setup.teams.flatMap((team, teamIndex) =>
+const emptyTally = (setup: FightSetup): FightTally => ({
+  outcomes: [],
+  hpByMove: [],
+  wins: setup.teams.map(() => 0),
+  draws: 0,
+  fighters: setup.teams.flatMap((team, teamIndex) =>
     team.map((combatant) => ({
       name: combatant.name,
       team: teamIndex,
@@ -177,13 +239,26 @@ export const createFightTally = (setup: FightSetup, seed: number) => {
       skillUses: new Map<string, number>(),
       ruleUses: new Map<number, number>(),
     })),
-  );
+  ),
+});
 
-  const outcomes: FightRecord[] = [];
-  const hpByMove: (readonly number[])[][] = [];
+const addUses = <Key>(
+  into: Map<Key, number>,
+  from: ReadonlyMap<Key, number>,
+) => {
+  for (const [key, uses] of from) into.set(key, (into.get(key) ?? 0) + uses);
+};
+
+export const tallyFights = (
+  setup: FightSetup,
+  seed: number,
+  from: number,
+  to: number,
+): FightTally => {
+  const maxHp = maxHpOf(setup);
+  const tally = emptyTally(setup);
+  const { fighters, outcomes, hpByMove, wins } = tally;
   let fightHp: (readonly number[])[] = [];
-  const wins = setup.teams.map(() => 0);
-  let draws = 0;
   let hp = [...maxHp];
 
   const trackHp = (
@@ -268,9 +343,9 @@ export const createFightTally = (setup: FightSetup, seed: number) => {
     fightHp[move] = hp;
   };
 
-  const add = (result: FightResult, seed: number) => {
+  const add = (result: FightResult, fightSeedValue: number) => {
     outcomes.push({
-      seed,
+      seed: fightSeedValue,
       winner: result.winner,
       moves: result.moves,
       hpLeft: sharesOf(result.fighters.map((outcome) => outcome.hpLeft)),
@@ -278,7 +353,7 @@ export const createFightTally = (setup: FightSetup, seed: number) => {
     hpByMove.push(fightHp);
     fightHp = [];
 
-    if (result.winner === null) draws += 1;
+    if (result.winner === null) tally.draws += 1;
     else wins[result.winner] = (wins[result.winner] ?? 0) + 1;
 
     result.fighters.forEach((outcome, index) => {
@@ -298,98 +373,126 @@ export const createFightTally = (setup: FightSetup, seed: number) => {
         totals.hpLeftOnWin += hpShare;
       }
 
-      for (const [name, uses] of outcome.skillUses) {
-        totals.skillUses.set(name, (totals.skillUses.get(name) ?? 0) + uses);
-      }
-
-      for (const [rule, uses] of outcome.ruleUses) {
-        totals.ruleUses.set(rule, (totals.ruleUses.get(rule) ?? 0) + uses);
-      }
+      addUses(totals.skillUses, outcome.skillUses);
+      addUses(totals.ruleUses, outcome.ruleUses);
     });
 
     hp = [...maxHp];
   };
 
-  const summary = (): FightSummary => {
-    const runs = Math.max(1, outcomes.length);
-
-    const sortedMoves = outcomes
-      .map(({ moves }) => moves)
-      .sort((left, right) => left - right);
-
-    const per = (value: number) => value / runs;
-    const rate = (count: number, total: number) => count / Math.max(1, total);
-
-    return {
-      runs: outcomes.length,
-      fights: outcomes,
-      winRate: wins.map(per),
-      winRateMargin: wins.map((count) => winRateMargin(per(count), runs)),
-      drawRate: per(draws),
-      averageMoves: per(sortedMoves.reduce((total, moves) => total + moves, 0)),
-      moves: {
-        shortest: sortedMoves[0] ?? 0,
-        p10: quantile(sortedMoves, 0.1),
-        median: quantile(sortedMoves, 0.5),
-        p90: quantile(sortedMoves, 0.9),
-        longest: sortedMoves.at(-1) ?? 0,
-      },
-      lengths: lengthBuckets(outcomes, setup.teams.length, sortedMoves),
-      hpAfterMove: hpBands(outcomes, hpByMove, maxHp, sortedMoves.at(-1) ?? 0),
-      fighters: fighters.map((totals, index) => ({
-        name: totals.name,
-        team: totals.team,
-        maxHp: maxHp[index] ?? 0,
-        survivalRate: per(totals.survived),
-        averageHpLeft: per(totals.hpLeft),
-        averageHpLeftOnWin:
-          totals.wins > 0 ? totals.hpLeftOnWin / totals.wins : null,
-        averageMoves: per(totals.moves),
-        averageStrikes: per(totals.strikes),
-        averageCasts: per(totals.casts),
-        averageLostTurns: per(totals.lostTurns),
-        critRate: rate(totals.crits, totals.strikes),
-        evadedRate: rate(totals.evaded, totals.strikes),
-        parriedRate: rate(totals.parried, totals.strikes),
-        blockedRate: rate(totals.blocked, totals.strikes),
-        pierceRate: rate(totals.pierced, totals.strikes - totals.evaded),
-        counteredRate: rate(totals.countered, totals.strikes),
-        stunRate: rate(totals.stuns, totals.strikes),
-        averageTaken: {
-          strike: per(totals.taken.strike),
-          skill: per(totals.taken.skill),
-          overTime: per(totals.taken.overTime),
-        },
-        averageHealed: per(totals.healed),
-        skillUsesPerMove: new Map(
-          [...totals.skillUses].map(([name, uses]) => [
-            name,
-            rate(uses, totals.moves),
-          ]),
-        ),
-        averageRuleUses: new Map(
-          [...totals.ruleUses].map(([rule, uses]) => [rule, per(uses)]),
-        ),
-      })),
-    };
-  };
-
-  const simulateNext = () => {
-    const fightSeedValue = fightSeed(seed, outcomes.length);
+  for (let run = from; run < to; run += 1) {
+    const fightSeedValue = fightSeed(seed, run);
 
     add(simulateFight(setup, fightSeedValue, record), fightSeedValue);
-  };
+  }
 
-  return { simulateNext, summary };
+  return tally;
+};
+
+export const mergeFightTallies = (
+  setup: FightSetup,
+  tallies: readonly FightTally[],
+): FightTally => {
+  const merged = emptyTally(setup);
+
+  for (const tally of tallies) {
+    merged.outcomes.push(...tally.outcomes);
+    merged.hpByMove.push(...tally.hpByMove);
+    merged.draws += tally.draws;
+
+    tally.wins.forEach((count, team) => {
+      merged.wins[team] = (merged.wins[team] ?? 0) + count;
+    });
+
+    tally.fighters.forEach((totals, index) => {
+      const into = merged.fighters[index];
+
+      if (!into) return;
+
+      for (const key of COUNTED_TOTALS) into[key] += totals[key];
+
+      for (const source of DAMAGE_SOURCES) {
+        into.taken[source] += totals.taken[source];
+      }
+
+      addUses(into.skillUses, totals.skillUses);
+      addUses(into.ruleUses, totals.ruleUses);
+    });
+  }
+
+  return merged;
+};
+
+export const summarizeFights = (
+  setup: FightSetup,
+  { outcomes, hpByMove, wins, draws, fighters }: FightTally,
+): FightSummary => {
+  const maxHp = maxHpOf(setup);
+  const runs = Math.max(1, outcomes.length);
+
+  const sortedMoves = outcomes
+    .map(({ moves }) => moves)
+    .sort((left, right) => left - right);
+
+  const per = (value: number) => value / runs;
+  const rate = (count: number, total: number) => count / Math.max(1, total);
+
+  return {
+    runs: outcomes.length,
+    fights: outcomes,
+    winRate: wins.map(per),
+    winRateMargin: wins.map((count) => winRateMargin(per(count), runs)),
+    drawRate: per(draws),
+    averageMoves: per(sortedMoves.reduce((total, moves) => total + moves, 0)),
+    moves: {
+      shortest: sortedMoves[0] ?? 0,
+      p10: quantile(sortedMoves, 0.1),
+      median: quantile(sortedMoves, 0.5),
+      p90: quantile(sortedMoves, 0.9),
+      longest: sortedMoves.at(-1) ?? 0,
+    },
+    lengths: lengthBuckets(outcomes, setup.teams.length, sortedMoves),
+    hpAfterMove: hpBands(outcomes, hpByMove, maxHp, sortedMoves.at(-1) ?? 0),
+    fighters: fighters.map((totals, index) => ({
+      name: totals.name,
+      team: totals.team,
+      maxHp: maxHp[index] ?? 0,
+      survivalRate: per(totals.survived),
+      averageHpLeft: per(totals.hpLeft),
+      averageHpLeftOnWin:
+        totals.wins > 0 ? totals.hpLeftOnWin / totals.wins : null,
+      averageMoves: per(totals.moves),
+      averageStrikes: per(totals.strikes),
+      averageCasts: per(totals.casts),
+      averageLostTurns: per(totals.lostTurns),
+      critRate: rate(totals.crits, totals.strikes),
+      evadedRate: rate(totals.evaded, totals.strikes),
+      parriedRate: rate(totals.parried, totals.strikes),
+      blockedRate: rate(totals.blocked, totals.strikes),
+      pierceRate: rate(totals.pierced, totals.strikes - totals.evaded),
+      counteredRate: rate(totals.countered, totals.strikes),
+      stunRate: rate(totals.stuns, totals.strikes),
+      averageTaken: {
+        strike: per(totals.taken.strike),
+        skill: per(totals.taken.skill),
+        overTime: per(totals.taken.overTime),
+      },
+      averageHealed: per(totals.healed),
+      skillUsesPerMove: new Map(
+        [...totals.skillUses].map(([name, uses]) => [
+          name,
+          rate(uses, totals.moves),
+        ]),
+      ),
+      averageRuleUses: new Map(
+        [...totals.ruleUses].map(([rule, uses]) => [rule, per(uses)]),
+      ),
+    })),
+  };
 };
 
 export const simulateFights = (
   setup: FightSetup,
   options: { readonly runs: number; readonly seed: number },
-): FightSummary => {
-  const tally = createFightTally(setup, options.seed);
-
-  for (let run = 0; run < options.runs; run += 1) tally.simulateNext();
-
-  return tally.summary();
-};
+): FightSummary =>
+  summarizeFights(setup, tallyFights(setup, options.seed, 0, options.runs));

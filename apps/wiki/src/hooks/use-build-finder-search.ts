@@ -8,12 +8,11 @@ import { fightBlocker, useFighterProfile } from "@/hooks/use-fighter-profile";
 import { useSkillTree } from "@/hooks/use-skill-tree";
 import { useSetCatalogItems } from "@/hooks/use-worn-items";
 import { t } from "@/i18n/messages";
+import { type BuildRival, runBuildSearch } from "@/lib/build-finder/build-run";
 import {
-  type BuildRival,
   type BuildSettings,
   DEFAULT_BUILD_SETTINGS,
-  runBuildSearch,
-} from "@/lib/build-finder/build-run";
+} from "@/lib/build-finder/build-settings";
 import {
   buildSearchInputs,
   buildSearchSeed,

@@ -22,7 +22,7 @@ import {
   DEFAULT_BUILD_SETTINGS,
   withItemExcluded,
   withSlotsLocked,
-} from "@/lib/build-finder/build-run";
+} from "@/lib/build-finder/build-settings";
 import { buildSearchInputs } from "@/lib/build-finder/build-search-inputs";
 import { type FightSide, RIVAL_SIDE } from "@/lib/fight/fight-run";
 

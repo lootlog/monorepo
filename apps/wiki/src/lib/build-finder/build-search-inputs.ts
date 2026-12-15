@@ -5,7 +5,8 @@ import {
 } from "@lootlog/domain/equipment-set";
 import { textSeed } from "@/lib/fight/fight-random";
 import { type FightSide, RIVAL_SIDE } from "@/lib/fight/fight-run";
-import type { BuildRival, BuildSettings } from "./build-run";
+import type { BuildRival } from "./build-run";
+import type { BuildSettings } from "./build-settings";
 
 type BuildSearchSubject = {
   readonly side: FightSide;

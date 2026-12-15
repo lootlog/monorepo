@@ -21,9 +21,3 @@ export const buildSearchMatchup = ({
   searched: fighterName(searched),
   rival: rival ? fighterName(rival) : t("buildFinder.tile.references"),
 });
-
-export const buildSearchStartTime = (startedAt: number) =>
-  new Date(startedAt).toLocaleTimeString("pl-PL", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });

@@ -34,6 +34,7 @@ type PortalHeaderProps = {
   compactSearch?: ReactNode;
   status?: ReactNode;
   actions?: ReactNode;
+  menuIndicator?: ReactNode;
   labels: {
     skipToContent: string;
     navigation: string;
@@ -52,6 +53,7 @@ export function PortalHeader({
   compactSearch,
   status,
   actions,
+  menuIndicator,
   labels,
 }: PortalHeaderProps) {
   const [open, setOpen] = useState(false);
@@ -96,6 +98,7 @@ export function PortalHeader({
             render=<Button variant="ghost" size="sm" className="lg:hidden" />
           >
             {labels.menu}
+            {menuIndicator}
           </SheetTrigger>
           <SheetContent
             side="left"

@@ -1,4 +1,6 @@
 import {
+  fightChunks,
+  type FightRangeTallier,
   type Fighters,
   type FightScore,
   fightScore,
@@ -9,6 +11,7 @@ import type {
   FightJob,
   FightJobResult,
   FightSettleJob,
+  FightTallyJob,
 } from "./fight-score.worker";
 
 export type FightScorer = (
@@ -19,8 +22,6 @@ export type FightScorer = (
 
 export type FightSettler = (fighters: Fighters) => Promise<Fighters | null>;
 
-const FIGHT_CHUNK_RUNS = 250;
-
 const MAX_WORKERS = 8;
 
 type Pending = {
@@ -28,12 +29,6 @@ type Pending = {
   readonly resolve: (result: FightJobResult | null) => void;
   readonly reject: (error: Error) => void;
 };
-
-const fightChunks = (runs: number) =>
-  Array.from({ length: Math.ceil(runs / FIGHT_CHUNK_RUNS) }, (_, chunk) => ({
-    from: chunk * FIGHT_CHUNK_RUNS,
-    to: Math.min(runs, (chunk + 1) * FIGHT_CHUNK_RUNS),
-  }));
 
 export const startFightScorer = (
   signal: AbortSignal,
@@ -125,7 +120,12 @@ export const startFightScorer = (
     settleAll(({ resolve }) => resolve(null));
   });
 
-  const run = (job: Omit<FightCountJob, "id"> | Omit<FightSettleJob, "id">) =>
+  const run = (
+    job:
+      | Omit<FightCountJob, "id">
+      | Omit<FightTallyJob, "id">
+      | Omit<FightSettleJob, "id">,
+  ) =>
     new Promise<FightJobResult | null>((resolve, reject) => {
       if (isClosed) {
         resolve(null);
@@ -143,6 +143,14 @@ export const startFightScorer = (
 
     return result?.kind === "count" ? result.count : null;
   };
+
+  const tally =
+    (seed: number): FightRangeTallier =>
+    async (fighters, range) => {
+      const result = await run({ kind: "tally", fighters, seed, ...range });
+
+      return result?.kind === "tally" ? result.tally : null;
+    };
 
   const settle: FightSettler = async (fighters) => {
     if (!learnsAi(fighters)) return fighters;
@@ -170,5 +178,5 @@ export const startFightScorer = (
     return counted.length === counts.length ? fightScore(counted, runs) : null;
   };
 
-  return { score, settle, workers: size, close };
+  return { score, settle, tally, workers: size, close };
 };

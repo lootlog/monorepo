@@ -2,8 +2,11 @@ import { useId } from "react";
 import { formatNumber } from "@lootlog/domain/locale";
 import { OptionCardGroup } from "@lootlog/ui/components/option-card-group";
 import { t } from "@/i18n/messages";
-import type { BuildRival, BuildSettings } from "@/lib/build-finder/build-run";
-import { DEFAULT_BUILD_RUNS } from "@/lib/build-finder/build-search";
+import type { BuildRival } from "@/lib/build-finder/build-run";
+import {
+  type BuildSettings,
+  DEFAULT_BUILD_RUNS,
+} from "@/lib/build-finder/build-settings";
 
 const PRESETS = {
   quick: {

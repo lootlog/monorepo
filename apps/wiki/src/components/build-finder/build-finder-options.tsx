@@ -3,11 +3,8 @@ import { OptionCardGroup } from "@lootlog/ui/components/option-card-group";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
 import { t } from "@/i18n/messages";
-import {
-  BUILD_RIVALS,
-  type BuildRival,
-  type BuildSettings,
-} from "@/lib/build-finder/build-run";
+import { BUILD_RIVALS, type BuildRival } from "@/lib/build-finder/build-run";
+import type { BuildSettings } from "@/lib/build-finder/build-settings";
 import type { FightSide } from "@/lib/fight/fight-run";
 import { BuildItemOptions } from "./build-item-options";
 import { BuildPresets } from "./build-presets";

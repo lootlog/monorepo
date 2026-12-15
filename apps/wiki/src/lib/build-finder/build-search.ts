@@ -160,10 +160,6 @@ type BuildSearchProgress = {
 
 type BuildKind = "itemBuilds" | "craftedBuilds" | "skillBuilds";
 
-export const BUILD_RUN_OPTIONS = [100, 200, 500, 1000] as const;
-
-export const DEFAULT_BUILD_RUNS = 200;
-
 const CONFIRM_RUNS = 2000;
 
 export const BUILD_SEARCH_STARTS = 3;
