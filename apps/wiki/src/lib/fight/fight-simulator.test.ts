@@ -20,6 +20,7 @@ import {
   endSkillTurn,
   NO_SKILL,
   NO_TACTICS,
+  buffTotal,
   type ActiveSkill,
   type MasteryQueue,
   type Tactics,
@@ -748,6 +749,31 @@ describe("battle mastery", () => {
 });
 
 describe("skill effects", () => {
+  test("stacks only the two strongest active sources of a buff by magnitude", () => {
+    const buff = (value: number, source: number, pending = false) => ({
+      key: "perdmg",
+      value,
+      turnsLeft: 3,
+      source,
+      age: 0,
+      pending,
+      fresh: false,
+    });
+
+    const state = {
+      buffs: [
+        buff(10, 0),
+        buff(-30, 1),
+        buff(20, 2),
+        buff(50, 3, true),
+        { ...buff(100, 4), key: "critval-allies" },
+      ],
+    };
+
+    expect(buffTotal(state, "perdmg")).toBe(-10);
+    expect(buffTotal(state, "perdmg", "critval-allies")).toBe(90);
+  });
+
   const skill = (
     name: string,
     effects: Record<string, readonly [value: number, turns: number]>,

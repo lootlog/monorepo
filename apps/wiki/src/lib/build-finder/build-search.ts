@@ -1,4 +1,4 @@
-import { groupBy, orderBy, pick, uniq, uniqBy } from "es-toolkit";
+import { groupBy, orderBy, pick, sum, uniq, uniqBy } from "es-toolkit";
 import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
 import {
   type EquipmentSet,
@@ -278,12 +278,6 @@ export const findBuild = async (
       : null;
   };
 
-  let sparring = sparringOf(plainFightersOf);
-
-  let searchSeed = seed;
-
-  const fightersOf = (set: EquipmentSet) => sparring.fightersOf(set);
-
   const stages = buildSearchStages(options, options.starts);
 
   const starts = searchStarts(options, options.starts);
@@ -335,11 +329,11 @@ export const findBuild = async (
     stage += 1;
   };
 
-  const simulate = async (
+  const simulateWith = async (
     set: EquipmentSet,
     runs: number,
     runSeed: number,
-    against: (set: EquipmentSet) => Fighters | null = fightersOf,
+    against: (set: EquipmentSet) => Fighters | null,
   ) => {
     const fighters = against(set);
 
@@ -355,108 +349,12 @@ export const findBuild = async (
     return score;
   };
 
-  const scores = new Map<string, Promise<FightScore>>();
-
   const counted = new Set<string>();
-
-  const scoreOf = (
-    set: EquipmentSet,
-    kind: BuildKind,
-    runs: number = options.runs,
-  ) => {
-    const build = encodeEquipmentSet(set);
-    const key = `${runs}|${build}`;
-    const known = scores.get(key);
-
-    if (known) return known;
-
-    const score = simulate(set, runs, searchSeed);
-
-    if (!counted.has(build)) facts[kind] += 1;
-
-    counted.add(build);
-    scores.set(key, score);
-
-    return score;
-  };
 
   const screenRuns = Math.max(
     MIN_SCREEN_RUNS,
     Math.ceil(options.runs * SCREEN_SHARE),
   );
-
-  const screened = async (
-    sets: readonly EquipmentSet[],
-    kind: BuildKind,
-    onScored: () => void,
-    groupOf: (set: EquipmentSet) => string,
-  ) => {
-    if (
-      kind === "craftedBuilds" ||
-      sets.length < MIN_SCREENED_SETS ||
-      screenRuns * 2 > options.runs
-    ) {
-      return sets;
-    }
-
-    const glimpsed = await Promise.all(
-      sets.map(async (set) => {
-        const score = await scoreOf(set, kind, screenRuns);
-
-        onScored();
-
-        return { set, score };
-      }),
-    );
-
-    const ranked = orderBy(glimpsed, [({ score }) => score.score], ["desc"]);
-
-    return uniq([
-      ...ranked.slice(
-        0,
-        Math.max(MIN_SURVIVORS, Math.ceil(sets.length * SURVIVOR_SHARE)),
-      ),
-      ...uniqBy(ranked, ({ set }) => groupOf(set)),
-    ]).map(({ set }) => set);
-  };
-
-  const scored = async (
-    sets: readonly EquipmentSet[],
-    kind: BuildKind,
-    onScored: () => void = () => {},
-    groupOf: (set: EquipmentSet) => string = () => "",
-  ): Promise<Scored[]> => {
-    const survivors = await screened(sets, kind, onScored, groupOf);
-
-    return Promise.all(
-      survivors.map(async (set) => {
-        const score = await scoreOf(set, kind);
-
-        if (survivors === sets) onScored();
-
-        return { set, score };
-      }),
-    );
-  };
-
-  const rematchOf = (kind: BuildKind) => (set: EquipmentSet, runs: number) => {
-    facts.rematches += 0.5;
-
-    return scoreOf(set, kind, runs);
-  };
-
-  const duel = (holder: Scored, challenger: Scored, kind: BuildKind) =>
-    settle(holder, challenger, options.runs, rematchOf(kind));
-
-  const decide = (
-    holder: Scored,
-    rivals: readonly Scored[],
-    kind: BuildKind,
-  ) => {
-    const [first, ...rest] = rivals;
-
-    return first ? duel(holder, highest(first, rest), kind) : holder;
-  };
 
   const equipped = (
     set: EquipmentSet,
@@ -557,50 +455,6 @@ export const findBuild = async (
   const skillWeaponsOf = (set: EquipmentSet) =>
     [...wornSkillWeapons(wornOf(set))].sort().join();
 
-  const bestOf = async (
-    start: Scored,
-    sets: readonly EquipmentSet[],
-    kind: BuildKind,
-    isStartIncomplete = false,
-  ) => {
-    const rivals = await scored(sets, kind);
-
-    return isStartIncomplete
-      ? filled(start, rivals, options.runs, rematchOf(kind))
-      : decide(start, rivals, kind);
-  };
-
-  const fairestOf = async (
-    start: Scored,
-    sets: readonly EquipmentSet[],
-    kind: BuildKind,
-  ) => {
-    const [first, ...rest] = await scored(sets, kind);
-
-    return first ? playoff(first, rest, options.runs, rematchOf(kind)) : start;
-  };
-
-  const craft = async (start: Scored, slotId: BuildSlotId) => {
-    const reforged = await bestOf(
-      start,
-      reforgedChoices(start.set, slotId),
-      "craftedBuilds",
-    );
-
-    const upgraded = await fairestOf(
-      reforged,
-      bonusChoices(reforged.set, slotId),
-      "craftedBuilds",
-    );
-
-    return bestOf(
-      upgraded,
-      symbolChoices(upgraded.set, slotId),
-      "craftedBuilds",
-      upgraded.set.upgrades[slotId]?.symbol === undefined,
-    );
-  };
-
   const rivalsOf = (base: EquipmentSet, tried: readonly Scored[]) => {
     const skillWeapons = skillWeaponsOf(base);
 
@@ -624,10 +478,6 @@ export const findBuild = async (
 
   const isWearable = (set: EquipmentSet) =>
     [...wornOf(set).values()].every(({ issues }) => issues.length === 0);
-
-  let combinationRounds = 0;
-
-  let lastVariants: ReadonlyMap<BuildSlotId, readonly Scored[]> = new Map();
 
   const genesOf = (
     variants: ReadonlyMap<BuildSlotId, readonly Scored[]>,
@@ -653,222 +503,7 @@ export const findBuild = async (
       : null;
   };
 
-  const combined = async (
-    start: Scored,
-    genes: ReadonlyMap<BuildSlotId, readonly SlotGene[]>,
-  ) => {
-    combinationRounds += 1;
-
-    const found = await searchCombinations({
-      start,
-      genes,
-      wear: wearGene,
-      isWearable,
-      score: (sets) => scored(sets, "itemBuilds"),
-      legendaryOf,
-      random: seededRandom(searchSeed + combinationRounds),
-    });
-
-    return decide(start, found, "itemBuilds");
-  };
-
   const anyItem = () => true;
-
-  const searchEquipment = async (start: Scored) => {
-    const slots = BUILD_SLOTS.filter(
-      (slotId) => !locked.has(slotId) && (pool.get(slotId)?.length ?? 0) > 0,
-    );
-
-    const variants = new Map<BuildSlotId, readonly Scored[]>();
-
-    let best = start;
-
-    for (const [slotIndex, slotId] of slots.entries()) {
-      const base = best.set;
-
-      const sets = (pool.get(slotId) ?? []).flatMap(
-        (item) => withItem(base, slotId, item) ?? [],
-      );
-
-      let done = 0;
-
-      const tried = await scored(
-        sets,
-        "itemBuilds",
-        () => {
-          done += 1;
-          report("equipment", (slotIndex + done / sets.length) / slots.length);
-        },
-        options.skills ? skillWeaponsOf : undefined,
-      );
-
-      const respecced = await Promise.all(
-        rivalsOf(base, tried).map((rival) => improveSkills(rival, () => {})),
-      );
-
-      const [first, ...rest] = tried;
-
-      const worn =
-        base.items[slotId] === undefined && first
-          ? await playoff(first, rest, options.runs, rematchOf("itemBuilds"))
-          : await decide(best, tried, "itemBuilds");
-
-      best = await decide(worn, respecced, "skillBuilds");
-
-      const contenders = [
-        best,
-        ...orderBy(tried, [({ score }) => score.score], ["desc"]).slice(
-          0,
-          CRAFTED_CONTENDERS,
-        ),
-      ];
-
-      const [crafted, ...others] = await Promise.all(
-        contenders.map((contender) => craft(contender, slotId)),
-      );
-
-      best = crafted ? await decide(crafted, others, "craftedBuilds") : best;
-
-      variants.set(slotId, [
-        best,
-        ...tried,
-        ...(crafted ? [crafted] : []),
-        ...others,
-      ]);
-
-      report("equipment", (slotIndex + 1) / slots.length);
-    }
-
-    lastVariants = variants;
-    best = await combined(best, genesOf(variants, anyItem));
-
-    finish("equipment");
-
-    return best;
-  };
-
-  const scoredMoves = async (moves: readonly SkillMove[]) => {
-    const scores = await scored(
-      moves.map(({ set }) => set),
-      "skillBuilds",
-    );
-
-    return orderBy(
-      scores.flatMap(({ set, score }) => {
-        const move = moves.find((candidate) => candidate.set === set);
-
-        return move ? [{ ...move, score }] : [];
-      }),
-      [(move) => move.score.score],
-      ["desc"],
-    );
-  };
-
-  const spendPoints = async (start: Scored) => {
-    let best = start;
-    let spent = true;
-
-    while (spent) {
-      spent = false;
-
-      const raises = await scoredMoves(
-        skillMoves(skillContext, best.set, "raise"),
-      );
-
-      for (const raise of raises) {
-        if (scoreLead(raise.score, best.score) < NEUTRAL_LEAD) break;
-
-        const set = skillMoves(skillContext, best.set, "raise").find(
-          (move) => move.skillId === raise.skillId,
-        )?.set;
-
-        const score = set ? await scoreOf(set, "skillBuilds") : null;
-
-        if (set && score && scoreLead(score, best.score) >= NEUTRAL_LEAD) {
-          best = { set, score };
-          spent = true;
-        }
-      }
-    }
-
-    return best;
-  };
-
-  const swapSkills = async (start: Scored, stride: SkillStride) => {
-    const drops = await scoredMoves(
-      skillMoves(skillContext, start.set, "drop", stride),
-    );
-
-    const sets = drops
-      .slice(0, SWAP_DROPS[stride])
-      .flatMap((drop) =>
-        skillMoves(skillContext, drop.set, "raise", stride).flatMap((move) =>
-          move.skillId === drop.skillId ? [] : [move.set],
-        ),
-      );
-
-    return bestOf(start, sets, "skillBuilds");
-  };
-
-  const improveSkills = async (
-    start: Scored,
-    onRound: (share: number) => void,
-  ) => {
-    const set = withoutDeadSkills(skillContext, start.set);
-
-    let best =
-      set === start.set
-        ? start
-        : { set, score: await scoreOf(set, "skillBuilds") };
-
-    for (let round = 0; round < SKILL_ROUNDS; round += 1) {
-      const before = best.score.score;
-
-      best = await spendPoints(best);
-      onRound((round + 1 / 3) / SKILL_ROUNDS);
-      best = await swapSkills(best, "whole");
-      onRound((round + 2 / 3) / SKILL_ROUNDS);
-      best = await swapSkills(best, "point");
-      onRound((round + 1) / SKILL_ROUNDS);
-
-      if (best.score.score <= before) break;
-    }
-
-    return best;
-  };
-
-  const searchSkills = async (start: Scored) => {
-    const best = await improveSkills(start, (share) => report("skills", share));
-
-    finish("skills");
-
-    return best;
-  };
-
-  const tuneMastery = async (found: EquipmentSet) => {
-    const set = withFallback(found, "queue");
-    const fighters = fightersOf(set);
-
-    const proposal = fighters
-      ? await optimizeMastery(fighters, {
-          seed,
-          fallbacks: ["queue"],
-          score: options.score,
-          settle: options.settle,
-          onProgress: (share) => report("mastery", share),
-        })
-      : null;
-
-    if (!proposal) throw new SearchAborted();
-
-    facts.simulations += proposal.simulations;
-    facts.tacticVariants += proposal.variants;
-    finish("mastery");
-
-    return proposal.isBetter
-      ? { ...set, mastery: proposal.mastery, tactics: proposal.tactics }
-      : set;
-  };
 
   const keepWhere = (
     set: EquipmentSet,
@@ -898,20 +533,415 @@ export const findBuild = async (
 
   const itemCount = (set: EquipmentSet) => Object.keys(set.items).length;
 
-  const settled = async (set: EquipmentSet): Promise<Scored> => {
-    if (!(await sparring.settle(set, options.settle)))
-      throw new SearchAborted();
+  type StartProgress = {
+    readonly report: (phase: BuildSearchPhase, share: number) => void;
+    readonly finish: (phase: BuildSearchPhase) => void;
+  };
 
-    scores.clear();
+  const searcherOf = (searchSeed: number, progress: StartProgress) => {
+    const sparring = sparringOf(plainFightersOf);
 
-    const score = await scoreOf(set, "itemBuilds");
+    const fightersOf = (set: EquipmentSet) => sparring.fightersOf(set);
 
-    return score.winRate > SATURATED_WIN_RATE && sparring.toughen()
-      ? settled(set)
-      : { set, score };
+    const scores = new Map<string, Promise<FightScore>>();
+
+    const scoreOf = (
+      set: EquipmentSet,
+      kind: BuildKind,
+      runs: number = options.runs,
+    ) => {
+      const build = encodeEquipmentSet(set);
+      const key = `${runs}|${build}`;
+      const known = scores.get(key);
+
+      if (known) return known;
+
+      const score = simulateWith(set, runs, searchSeed, fightersOf);
+
+      if (!counted.has(build)) facts[kind] += 1;
+
+      counted.add(build);
+      scores.set(key, score);
+
+      return score;
+    };
+
+    const screened = async (
+      sets: readonly EquipmentSet[],
+      kind: BuildKind,
+      onScored: () => void,
+      groupOf: (set: EquipmentSet) => string,
+    ) => {
+      if (
+        kind === "craftedBuilds" ||
+        sets.length < MIN_SCREENED_SETS ||
+        screenRuns * 2 > options.runs
+      ) {
+        return sets;
+      }
+
+      const glimpsed = await Promise.all(
+        sets.map(async (set) => {
+          const score = await scoreOf(set, kind, screenRuns);
+
+          onScored();
+
+          return { set, score };
+        }),
+      );
+
+      const ranked = orderBy(glimpsed, [({ score }) => score.score], ["desc"]);
+
+      return uniq([
+        ...ranked.slice(
+          0,
+          Math.max(MIN_SURVIVORS, Math.ceil(sets.length * SURVIVOR_SHARE)),
+        ),
+        ...uniqBy(ranked, ({ set }) => groupOf(set)),
+      ]).map(({ set }) => set);
+    };
+
+    const scored = async (
+      sets: readonly EquipmentSet[],
+      kind: BuildKind,
+      onScored: () => void = () => {},
+      groupOf: (set: EquipmentSet) => string = () => "",
+    ): Promise<Scored[]> => {
+      const survivors = await screened(sets, kind, onScored, groupOf);
+
+      return Promise.all(
+        survivors.map(async (set) => {
+          const score = await scoreOf(set, kind);
+
+          if (survivors === sets) onScored();
+
+          return { set, score };
+        }),
+      );
+    };
+
+    const rematchOf =
+      (kind: BuildKind) => (set: EquipmentSet, runs: number) => {
+        facts.rematches += 0.5;
+
+        return scoreOf(set, kind, runs);
+      };
+
+    const duel = (holder: Scored, challenger: Scored, kind: BuildKind) =>
+      settle(holder, challenger, options.runs, rematchOf(kind));
+
+    const decide = (
+      holder: Scored,
+      rivals: readonly Scored[],
+      kind: BuildKind,
+    ) => {
+      const [first, ...rest] = rivals;
+
+      return first ? duel(holder, highest(first, rest), kind) : holder;
+    };
+
+    const bestOf = async (
+      start: Scored,
+      sets: readonly EquipmentSet[],
+      kind: BuildKind,
+      isStartIncomplete = false,
+    ) => {
+      const rivals = await scored(sets, kind);
+
+      return isStartIncomplete
+        ? filled(start, rivals, options.runs, rematchOf(kind))
+        : decide(start, rivals, kind);
+    };
+
+    const fairestOf = async (
+      start: Scored,
+      sets: readonly EquipmentSet[],
+      kind: BuildKind,
+    ) => {
+      const [first, ...rest] = await scored(sets, kind);
+
+      return first
+        ? playoff(first, rest, options.runs, rematchOf(kind))
+        : start;
+    };
+
+    const craft = async (start: Scored, slotId: BuildSlotId) => {
+      const reforged = await bestOf(
+        start,
+        reforgedChoices(start.set, slotId),
+        "craftedBuilds",
+      );
+
+      const upgraded = await fairestOf(
+        reforged,
+        bonusChoices(reforged.set, slotId),
+        "craftedBuilds",
+      );
+
+      return bestOf(
+        upgraded,
+        symbolChoices(upgraded.set, slotId),
+        "craftedBuilds",
+        upgraded.set.upgrades[slotId]?.symbol === undefined,
+      );
+    };
+
+    let combinationRounds = 0;
+
+    let lastVariants: ReadonlyMap<BuildSlotId, readonly Scored[]> = new Map();
+
+    const combined = async (
+      start: Scored,
+      genes: ReadonlyMap<BuildSlotId, readonly SlotGene[]>,
+    ) => {
+      combinationRounds += 1;
+
+      const found = await searchCombinations({
+        start,
+        genes,
+        wear: wearGene,
+        isWearable,
+        score: (sets) => scored(sets, "itemBuilds"),
+        legendaryOf,
+        random: seededRandom(searchSeed + combinationRounds),
+      });
+
+      return decide(start, found, "itemBuilds");
+    };
+
+    const searchEquipment = async (start: Scored) => {
+      const slots = BUILD_SLOTS.filter(
+        (slotId) => !locked.has(slotId) && (pool.get(slotId)?.length ?? 0) > 0,
+      );
+
+      const variants = new Map<BuildSlotId, readonly Scored[]>();
+
+      let best = start;
+
+      for (const [slotIndex, slotId] of slots.entries()) {
+        const base = best.set;
+
+        const sets = (pool.get(slotId) ?? []).flatMap(
+          (item) => withItem(base, slotId, item) ?? [],
+        );
+
+        let done = 0;
+
+        const tried = await scored(
+          sets,
+          "itemBuilds",
+          () => {
+            done += 1;
+            progress.report(
+              "equipment",
+              (slotIndex + done / sets.length) / slots.length,
+            );
+          },
+          options.skills ? skillWeaponsOf : undefined,
+        );
+
+        const respecced = await Promise.all(
+          rivalsOf(base, tried).map((rival) => improveSkills(rival, () => {})),
+        );
+
+        const [first, ...rest] = tried;
+
+        const worn =
+          base.items[slotId] === undefined && first
+            ? await playoff(first, rest, options.runs, rematchOf("itemBuilds"))
+            : await decide(best, tried, "itemBuilds");
+
+        best = await decide(worn, respecced, "skillBuilds");
+
+        const contenders = [
+          best,
+          ...orderBy(tried, [({ score }) => score.score], ["desc"]).slice(
+            0,
+            CRAFTED_CONTENDERS,
+          ),
+        ];
+
+        const [crafted, ...others] = await Promise.all(
+          contenders.map((contender) => craft(contender, slotId)),
+        );
+
+        best = crafted ? await decide(crafted, others, "craftedBuilds") : best;
+
+        variants.set(slotId, [
+          best,
+          ...tried,
+          ...(crafted ? [crafted] : []),
+          ...others,
+        ]);
+
+        progress.report("equipment", (slotIndex + 1) / slots.length);
+      }
+
+      lastVariants = variants;
+      best = await combined(best, genesOf(variants, anyItem));
+
+      progress.finish("equipment");
+
+      return best;
+    };
+
+    const scoredMoves = async (moves: readonly SkillMove[]) => {
+      const scores = await scored(
+        moves.map(({ set }) => set),
+        "skillBuilds",
+      );
+
+      return orderBy(
+        scores.flatMap(({ set, score }) => {
+          const move = moves.find((candidate) => candidate.set === set);
+
+          return move ? [{ ...move, score }] : [];
+        }),
+        [(move) => move.score.score],
+        ["desc"],
+      );
+    };
+
+    const spendPoints = async (start: Scored) => {
+      let best = start;
+      let spent = true;
+
+      while (spent) {
+        spent = false;
+
+        const raises = await scoredMoves(
+          skillMoves(skillContext, best.set, "raise"),
+        );
+
+        for (const raise of raises) {
+          if (scoreLead(raise.score, best.score) < NEUTRAL_LEAD) break;
+
+          const set = skillMoves(skillContext, best.set, "raise").find(
+            (move) => move.skillId === raise.skillId,
+          )?.set;
+
+          const score = set ? await scoreOf(set, "skillBuilds") : null;
+
+          if (set && score && scoreLead(score, best.score) >= NEUTRAL_LEAD) {
+            best = { set, score };
+            spent = true;
+          }
+        }
+      }
+
+      return best;
+    };
+
+    const swapSkills = async (start: Scored, stride: SkillStride) => {
+      const drops = await scoredMoves(
+        skillMoves(skillContext, start.set, "drop", stride),
+      );
+
+      const sets = drops
+        .slice(0, SWAP_DROPS[stride])
+        .flatMap((drop) =>
+          skillMoves(skillContext, drop.set, "raise", stride).flatMap((move) =>
+            move.skillId === drop.skillId ? [] : [move.set],
+          ),
+        );
+
+      return bestOf(start, sets, "skillBuilds");
+    };
+
+    const improveSkills = async (
+      start: Scored,
+      onRound: (share: number) => void,
+    ) => {
+      const set = withoutDeadSkills(skillContext, start.set);
+
+      let best =
+        set === start.set
+          ? start
+          : { set, score: await scoreOf(set, "skillBuilds") };
+
+      for (let round = 0; round < SKILL_ROUNDS; round += 1) {
+        const before = best.score.score;
+
+        best = await spendPoints(best);
+        onRound((round + 1 / 3) / SKILL_ROUNDS);
+        best = await swapSkills(best, "whole");
+        onRound((round + 2 / 3) / SKILL_ROUNDS);
+        best = await swapSkills(best, "point");
+        onRound((round + 1) / SKILL_ROUNDS);
+
+        if (best.score.score <= before) break;
+      }
+
+      return best;
+    };
+
+    const searchSkills = async (start: Scored) => {
+      const best = await improveSkills(start, (share) =>
+        progress.report("skills", share),
+      );
+
+      progress.finish("skills");
+
+      return best;
+    };
+
+    const settled = async (set: EquipmentSet): Promise<Scored> => {
+      if (!(await sparring.settle(set, options.settle)))
+        throw new SearchAborted();
+
+      scores.clear();
+
+      const score = await scoreOf(set, "itemBuilds");
+
+      return score.winRate > SATURATED_WIN_RATE && sparring.toughen()
+        ? settled(set)
+        : { set, score };
+    };
+
+    return {
+      sparring,
+      fightersOf,
+      scored,
+      combined,
+      settled,
+      searchEquipment,
+      searchSkills,
+      variants: () => lastVariants,
+    };
+  };
+
+  type Searcher = ReturnType<typeof searcherOf>;
+
+  const tuneMastery = async (
+    found: EquipmentSet,
+    against: (set: EquipmentSet) => Fighters | null,
+  ) => {
+    const set = withFallback(found, "queue");
+    const fighters = against(set);
+
+    const proposal = fighters
+      ? await optimizeMastery(fighters, {
+          seed,
+          fallbacks: ["queue"],
+          score: options.score,
+          settle: options.settle,
+          onProgress: (share) => report("mastery", share),
+        })
+      : null;
+
+    if (!proposal) throw new SearchAborted();
+
+    facts.simulations += proposal.simulations;
+    facts.tacticVariants += proposal.variants;
+    finish("mastery");
+
+    return proposal.isBetter
+      ? { ...set, mastery: proposal.mastery, tactics: proposal.tactics }
+      : set;
   };
 
   const alternativeTo = async (
+    searcher: Searcher,
     found: EquipmentSet,
     isRare: (item: CatalogItemDtoOutput) => boolean,
   ) => {
@@ -927,7 +957,7 @@ export const findBuild = async (
 
     if (rareSlots.length === 0) return null;
 
-    const genes = genesOf(lastVariants, isAllowed);
+    const genes = genesOf(searcher.variants(), isAllowed);
 
     const replaced = rareSlots.reduce((set, slotId) => {
       const [gene] = genes.get(slotId) ?? [];
@@ -935,12 +965,12 @@ export const findBuild = async (
       return (gene && wearGene(set, slotId, gene)) ?? unequipSlot(set, slotId);
     }, found);
 
-    const [start] = await scored([replaced], "itemBuilds");
+    const [start] = await searcher.scored([replaced], "itemBuilds");
 
-    return start ? (await combined(start, genes)).set : null;
+    return start ? (await searcher.combined(start, genes)).set : null;
   };
 
-  const alternativesTo = async (found: EquipmentSet) => {
+  const alternativesTo = async (searcher: Searcher, found: EquipmentSet) => {
     const alternatives: BuildAlternative[] = [];
     const known = new Set([encodeEquipmentSet(found)]);
 
@@ -948,13 +978,13 @@ export const findBuild = async (
       index,
       { availability, isRare },
     ] of AVAILABILITY_TIERS.entries()) {
-      const set = await alternativeTo(found, isRare);
+      const set = await alternativeTo(searcher, found, isRare);
       const key = set && encodeEquipmentSet(set);
 
       if (set && key && !known.has(key)) {
         known.add(key);
 
-        const { winRate } = await simulate(
+        const { winRate } = await simulateWith(
           set,
           CONFIRM_RUNS,
           seed + 1,
@@ -985,44 +1015,66 @@ export const findBuild = async (
       ? withFallback(worn, "ai")
       : worn;
 
-    const explore = async (startIndex: number) => {
-      searchSeed = (seed + startIndex * START_SEED_STEP) >>> 0;
-      sparring = sparringOf(plainFightersOf);
-      lastVariants = new Map();
-      stage = Math.max(stage, startIndex * startStages);
+    const positions = Array.from({ length: starts }, () => 0);
 
-      let best = await settled(start);
+    const startProgress = (startIndex: number): StartProgress => {
+      let local = 0;
+
+      const report = (phase: BuildSearchPhase, share: number) => {
+        local = Math.max(local, stages.indexOf(phase, local));
+        positions[startIndex] = local + Math.min(1, share);
+
+        const position = sum(positions);
+
+        stage = Math.max(
+          stage,
+          Math.min(Math.floor(position), starts * startStages - 1),
+        );
+        shown = { phase, stage, share: position / stages.length };
+        emit();
+      };
+
+      return {
+        report,
+        finish: (phase) => {
+          report(phase, 1);
+          local += 1;
+        },
+      };
+    };
+
+    const explore = async (startIndex: number) => {
+      const searcher = searcherOf(
+        (seed + startIndex * START_SEED_STEP) >>> 0,
+        startProgress(startIndex),
+      );
+
+      let best = await searcher.settled(start);
 
       let rounds = SEARCH_ROUNDS;
 
       for (let round = 0; round < rounds; round += 1) {
         const before = best.set;
-        const boost = sparring.boost();
+        const boost = searcher.sparring.boost();
 
-        if (options.equipment) best = await searchEquipment(best);
+        if (options.equipment) best = await searcher.searchEquipment(best);
 
-        if (options.skills) best = await searchSkills(best);
+        if (options.skills) best = await searcher.searchSkills(best);
 
         if (best.set === before) break;
 
-        best = await settled(best.set);
+        best = await searcher.settled(best.set);
 
-        if (round === 0 && sparring.boost() > boost) rounds += EXTRA_ROUNDS;
+        if (round === 0 && searcher.sparring.boost() > boost)
+          rounds += EXTRA_ROUNDS;
       }
 
-      return {
-        set: best.set,
-        seed: searchSeed,
-        sparring,
-        variants: lastVariants,
-      };
+      return { set: best.set, searcher };
     };
 
-    const explored = [];
-
-    for (let startIndex = 0; startIndex < starts; startIndex += 1) {
-      explored.push(await explore(startIndex));
-    }
+    const explored = await Promise.all(
+      Array.from({ length: starts }, (_, startIndex) => explore(startIndex)),
+    );
 
     const candidates = uniqBy(explored, ({ set }) => encodeEquipmentSet(set));
 
@@ -1031,7 +1083,7 @@ export const findBuild = async (
         ? await Promise.all(
             candidates.map(async (candidate) => ({
               candidate,
-              score: await simulate(
+              score: await simulateWith(
                 candidate.set,
                 CONFIRM_RUNS,
                 seed + PICK_SEED,
@@ -1050,12 +1102,13 @@ export const findBuild = async (
 
     if (!picked) throw new SearchAborted();
 
-    searchSeed = picked.seed;
-    sparring = picked.sparring;
-    lastVariants = picked.variants;
+    const { searcher } = picked;
+
     stage = Math.max(stage, starts * startStages);
 
-    const tuned = options.mastery ? await tuneMastery(picked.set) : picked.set;
+    const tuned = options.mastery
+      ? await tuneMastery(picked.set, searcher.fightersOf)
+      : picked.set;
 
     const playable = options.mastery ? withFallback(worn, "queue") : worn;
 
@@ -1063,7 +1116,8 @@ export const findBuild = async (
       ...skillContext,
       locked,
       maxItemChanges: options.equipment ? options.maxItemChanges : null,
-      score: (set) => simulate(set, CONFIRM_RUNS, seed + 2),
+      score: (set) =>
+        simulateWith(set, CONFIRM_RUNS, seed + 2, searcher.fightersOf),
       onStep: (share) => report("review", share),
     });
 
@@ -1074,15 +1128,17 @@ export const findBuild = async (
 
     report("confirm", 0);
 
-    const verdict = await sparring.confirm(wearing, found, (set, against) =>
-      simulate(set, CONFIRM_RUNS, seed + 1, against),
+    const verdict = await searcher.sparring.confirm(
+      wearing,
+      found,
+      (set, against) => simulateWith(set, CONFIRM_RUNS, seed + 1, against),
     );
 
     finish("confirm");
 
     const alternatives =
       options.equipment && options.maxItemChanges === null
-        ? await alternativesTo(found)
+        ? await alternativesTo(searcher, found)
         : [];
 
     if (options.equipment) finish("availability");

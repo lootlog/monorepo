@@ -220,8 +220,11 @@ const endTurn = (state: FighterState) => {
   );
 };
 
-const livingTeams = (states: readonly FighterState[]) =>
-  new Set(states.flatMap((state) => (state.alive ? [state.team] : [])));
+const isContested = (states: readonly FighterState[]) => {
+  const team = states.find((state) => state.alive)?.team;
+
+  return states.some((state) => state.alive && state.team !== team);
+};
 
 const MAX_STUN_REDUCTION = 90;
 
@@ -723,7 +726,7 @@ const playTurn = (play: Play, actor: FighterState) => {
 const playMoves = (play: Play, limit: number, starter: number) => {
   let moves = 0;
 
-  while (moves < limit && livingTeams(play.states).size > 1) {
+  while (moves < limit && isContested(play.states)) {
     const actor = nextActor(play.states, starter);
 
     if (actor === null) break;
@@ -824,10 +827,12 @@ export const fightOnce = (
     starter,
   );
 
-  const alive = livingTeams(states);
+  const survivor = isContested(states)
+    ? undefined
+    : states.find((state) => state.alive);
 
   return {
-    winner: alive.size === 1 ? ([...alive][0] ?? null) : null,
+    winner: survivor?.team ?? null,
     moves,
     fighters: states.map((state) => ({
       name: state.combatant.name,
