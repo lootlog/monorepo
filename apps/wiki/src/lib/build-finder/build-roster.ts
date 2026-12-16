@@ -7,12 +7,17 @@ import type { FighterProfile } from "@/lib/fight/fighter-profile";
 const pooledScore = (scores: readonly FightScore[]): FightScore => {
   const runs = sumBy(scores, ({ outcomes }) => outcomes.length);
   const outcomes = new Float32Array(runs);
+  const longest = Math.max(...scores.map((score) => score.outcomes.length));
 
   let filled = 0;
 
-  for (const score of scores) {
-    outcomes.set(score.outcomes, filled);
-    filled += score.outcomes.length;
+  for (let run = 0; run < longest; run += 1) {
+    for (const score of scores) {
+      if (run < score.outcomes.length) {
+        outcomes[filled] = score.outcomes[run] ?? 0;
+        filled += 1;
+      }
+    }
   }
 
   const pooled = (valueOf: (score: FightScore) => number) =>
