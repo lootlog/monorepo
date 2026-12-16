@@ -35,23 +35,27 @@ export const rosterScorer = (
   opponents: readonly FighterProfile[],
   scorer: { readonly score: FightScorer; readonly settle: FightSettler },
 ) => {
-  let learned: readonly (AiPolicy | undefined)[] | null = null;
+  const learnedBy = new WeakMap<AiPolicy, readonly (AiPolicy | undefined)[]>();
 
   const against = (
     fighters: Fighters,
     opponent: FighterProfile,
     index: number,
-  ): Fighters => ({
-    ...fighters,
-    opponent,
-    mine:
-      learned && fighters.mine.tactics.policy
+  ): Fighters => {
+    const { policy } = fighters.mine.tactics;
+    const learned = policy && learnedBy.get(policy);
+
+    return {
+      ...fighters,
+      opponent,
+      mine: learned
         ? {
             ...fighters.mine,
             tactics: { ...fighters.mine.tactics, policy: learned[index] },
           }
         : fighters.mine,
-  });
+    };
+  };
 
   const settle: FightSettler = async (fighters) => {
     const settled = await Promise.all(
@@ -63,9 +67,19 @@ export const rosterScorer = (
 
     if (!first || settled.includes(null)) return null;
 
-    if (policies.some((policy) => policy !== undefined)) learned = policies;
+    const lead = policies[0] && { ...policies[0] };
 
-    return { ...fighters, mine: first.mine };
+    if (!lead) return { ...fighters, mine: first.mine };
+
+    learnedBy.set(lead, policies);
+
+    return {
+      ...fighters,
+      mine: {
+        ...first.mine,
+        tactics: { ...first.mine.tactics, policy: lead },
+      },
+    };
   };
 
   const score: FightScorer = async (fighters, runs, seed) => {

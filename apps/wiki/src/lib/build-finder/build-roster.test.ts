@@ -120,6 +120,45 @@ describe("rosterScorer", () => {
     ]);
   });
 
+  it("keeps each search on the tactics from its own settlement", async () => {
+    const faced: [unknown, unknown][] = [];
+
+    const roster = rosterScorer([WEAK, TOUGH], {
+      score: (scored, runs, seed) => {
+        faced.push([scored.opponent, scored.mine.tactics.policy?.healBelow]);
+
+        return scoreByOpponent(scored, runs, seed);
+      },
+      settle: (unsettled) =>
+        Promise.resolve({
+          ...unsettled,
+          mine: {
+            ...unsettled.mine,
+            tactics: {
+              ...unsettled.mine.tactics,
+              policy: policy(
+                unsettled.mine.level + (unsettled.opponent === WEAK ? 0 : 1),
+              ),
+            },
+          },
+        }),
+    });
+
+    const first = await roster.settle(fighters());
+
+    await roster.settle({
+      ...fighters(),
+      mine: { ...fighters().mine, level: 80 },
+    });
+
+    await roster.score(fighters(first?.mine.tactics.policy), 200, 1);
+
+    expect(faced).toEqual([
+      [WEAK, 60],
+      [TOUGH, 61],
+    ]);
+  });
+
   it("stops when one of the opponents could not be scored", async () => {
     const roster = rosterScorer([WEAK, TOUGH], {
       score: (scored, runs, seed) =>

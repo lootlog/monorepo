@@ -302,8 +302,11 @@ export const findBuild = async (
 
   let stage = 0;
   let shown = { phase: stages[0] ?? "confirm", stage, share: 0 };
+  let stopped = false;
 
-  const emit = () =>
+  const emit = () => {
+    if (stopped) return;
+
     options.onProgress({
       ...shown,
       variants:
@@ -313,6 +316,7 @@ export const findBuild = async (
         facts.tacticVariants,
       simulations: facts.simulations,
     });
+  };
 
   const report = (phase: BuildSearchPhase, share: number) => {
     stage = Math.max(stage, stages.indexOf(phase, stage));
@@ -335,13 +339,13 @@ export const findBuild = async (
     runSeed: number,
     against: (set: EquipmentSet) => Fighters | null,
   ) => {
-    const fighters = against(set);
+    const fighters = stopped ? null : against(set);
 
     const score = fighters
       ? await options.score(fighters, runs, runSeed)
       : null;
 
-    if (!score) throw new SearchAborted();
+    if (!score || stopped) throw new SearchAborted();
 
     facts.simulations += runs;
     emit();
@@ -886,7 +890,7 @@ export const findBuild = async (
     };
 
     const settled = async (set: EquipmentSet): Promise<Scored> => {
-      if (!(await sparring.settle(set, options.settle)))
+      if (stopped || !(await sparring.settle(set, options.settle)))
         throw new SearchAborted();
 
       scores.clear();
@@ -1030,7 +1034,11 @@ export const findBuild = async (
           stage,
           Math.min(Math.floor(position), starts * startStages - 1),
         );
-        shown = { phase, stage, share: position / stages.length };
+        shown = {
+          phase: stages[stage] ?? phase,
+          stage,
+          share: position / stages.length,
+        };
         emit();
       };
 
@@ -1168,6 +1176,8 @@ export const findBuild = async (
   try {
     return await search();
   } catch (error) {
+    stopped = true;
+
     if (error instanceof SearchAborted) return null;
 
     throw error;

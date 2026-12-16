@@ -62,15 +62,14 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: Infinity, retry: 2 } },
 });
 
-const optionOf = (name: string) => {
-  const index = Bun.argv.indexOf(name);
+const args = Bun.argv.slice(2);
 
-  return index === -1 ? undefined : Bun.argv[index + 1];
-};
+const workersAt = args.indexOf("--workers");
 
-const workers = Number(
-  optionOf("--workers") ?? Math.max(1, availableParallelism() - 1),
-);
+const workers =
+  workersAt === -1
+    ? Math.max(1, availableParallelism() - 1)
+    : Number(args[workersAt + 1]);
 
 const training = new AbortController();
 
@@ -212,11 +211,10 @@ const trainLevel = async (level: number) => {
   );
 };
 
-const levels = Bun.argv
-  .slice(2)
+const levels = args
   .filter(
-    (arg, index, args) =>
-      !arg.startsWith("--") && !args[index - 1]?.startsWith("--"),
+    (_, index) =>
+      workersAt === -1 || (index !== workersAt && index !== workersAt + 1),
   )
   .map(Number);
 
@@ -245,8 +243,13 @@ const recorded = (level: number, builds: Record<string, string>) => {
 
 try {
   await Promise.all(
-    queue.map(async (level) => recorded(level, await trainLevel(level))),
+    queue.map(async (level) => {
+      const builds = await trainLevel(level);
+
+      if (!training.signal.aborted) await recorded(level, builds);
+    }),
   );
 } finally {
   training.abort();
+  await written;
 }
