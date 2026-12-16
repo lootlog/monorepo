@@ -1020,24 +1020,20 @@ export const findBuild = async (
       : worn;
 
     const positions = Array.from({ length: starts }, () => 0);
+    const searching = Array.from({ length: starts }, () => 0);
 
     const startProgress = (startIndex: number): StartProgress => {
       let local = 0;
 
       const report = (phase: BuildSearchPhase, share: number) => {
         local = Math.max(local, stages.indexOf(phase, local));
+        searching[startIndex] = local;
         positions[startIndex] = local + Math.min(1, share);
-
-        const position = sum(positions);
-
-        stage = Math.max(
-          stage,
-          Math.min(Math.floor(position), starts * startStages - 1),
-        );
+        stage = Math.max(stage, Math.min(...searching));
         shown = {
           phase: stages[stage] ?? phase,
           stage,
-          share: position / stages.length,
+          share: sum(positions) / stages.length,
         };
         emit();
       };
@@ -1047,6 +1043,7 @@ export const findBuild = async (
         finish: (phase) => {
           report(phase, 1);
           local += 1;
+          searching[startIndex] = local;
         },
       };
     };
@@ -1076,6 +1073,8 @@ export const findBuild = async (
         if (round === 0 && searcher.sparring.boost() > boost)
           rounds += EXTRA_ROUNDS;
       }
+
+      searching[startIndex] = Infinity;
 
       return { set: best.set, searcher };
     };
