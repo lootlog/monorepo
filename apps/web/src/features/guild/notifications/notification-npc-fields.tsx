@@ -152,6 +152,7 @@ export const NotificationNpcFields = ({
                     <FormControl
                       render=<MultiSelect
                         options={npcOptions}
+                        maxCount={maxNpcCount}
                         value={field.value ?? []}
                         onValueChange={field.onChange}
                         onClose={field.onChange}
