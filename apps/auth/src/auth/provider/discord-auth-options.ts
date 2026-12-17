@@ -209,11 +209,7 @@ export const createDiscordAuthOptions = ({
                 refreshFromDiscord,
               ),
         overrideUserInfoOnSignIn: true,
-        mapProfileToUser: (profile) => ({
-          firstName: profile.given_name,
-          lastName: profile.family_name,
-          discordId: profile.id,
-        }),
+        mapProfileToUser: (profile) => ({ discordId: profile.id }),
       },
     },
   } satisfies Pick<
