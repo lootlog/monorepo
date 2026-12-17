@@ -1,7 +1,13 @@
 import { Button } from "@lootlog/ui/components/button";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { cn } from "cn";
-import { PanelRightClose, BookmarkPlus, FilterX, Zap } from "lucide-react";
+import {
+  PanelRightClose,
+  Bookmark,
+  BookmarkPlus,
+  FilterX,
+  Zap,
+} from "lucide-react";
 import { QuickFilterPills } from "@lootlog/ui/components/quick-filter-pills";
 import { SaveFilterDialog } from "@lootlog/ui/components/save-filter-dialog";
 import { useEffect, useRef, type ComponentType, type ReactNode } from "react";
@@ -18,6 +24,11 @@ import { LootItemFilters } from "./loot-item-filters";
 import { LootNpcFilters } from "./loot-npc-filters";
 import { LootPlayerFilters } from "./loot-player-filters";
 import { SIDEBAR_CATEGORY_CLASS } from "@/components/layout/sidebar-nav/sidebar-category";
+
+const CATEGORY_CLASS = cn(
+  SIDEBAR_CATEGORY_CLASS,
+  "flex items-center gap-2 text-foreground/90",
+);
 
 type LootsFiltersSidebarProps = {
   state: LootFiltersState;
@@ -84,12 +95,7 @@ export const LootsFiltersSidebar = ({
             hasOverlayCloseButton ? "pr-12" : "pr-2",
           )}
         >
-          <h3
-            className={cn(
-              SIDEBAR_CATEGORY_CLASS,
-              "mr-auto flex items-center gap-2",
-            )}
-          >
+          <h3 className={cn(CATEGORY_CLASS, "mr-auto")}>
             <Zap className="size-4" aria-hidden="true" />
             {t("loots.filtersPanel.quickFilters.title")}
           </h3>
@@ -150,6 +156,7 @@ export const LootsFiltersSidebar = ({
             }
             filters={state.allQuickFilters.map((filter) => ({
               id: filter.id,
+              icon: "icon" in filter ? filter.icon : Bookmark,
               label: filter.label,
               isApplied: state.isQuickFilterApplied(filter.filters),
               onToggle: () => state.toggleQuickFilter(filter.filters),
@@ -176,8 +183,8 @@ export const LootsFiltersSidebar = ({
                 <div className="flex min-h-9 items-center gap-2 pl-4 pr-2">
                   <h3
                     className={cn(
-                      SIDEBAR_CATEGORY_CLASS,
-                      "flex items-center gap-2 scroll-mt-3 rounded-sm focus-visible:ring-2 focus-visible:ring-ring",
+                      CATEGORY_CLASS,
+                      "scroll-mt-3 rounded-sm focus-visible:ring-2 focus-visible:ring-ring",
                     )}
                     tabIndex={-1}
                     ref={(node) => {

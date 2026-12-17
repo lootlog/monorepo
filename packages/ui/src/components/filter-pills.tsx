@@ -4,6 +4,7 @@ import {
 } from "@lootlog/ui/components/toggle-group";
 import { Label } from "@lootlog/ui/components/label";
 import { cn } from "cn";
+import { CircleCheck, type LucideIcon } from "lucide-react";
 import { useId } from "react";
 import { FILTER_PILL_CLASS } from "@lootlog/ui/lib/filter-pill";
 
@@ -11,6 +12,8 @@ type FilterPillOption = {
   value: string;
   label: string;
   className?: string;
+  icon?: LucideIcon;
+  iconColor?: string;
 };
 
 type FilterPillsProps = {
@@ -47,9 +50,28 @@ export const FilterPills = ({
           <ToggleGroupItem
             key={option.value}
             value={option.value}
-            className={cn(FILTER_PILL_CLASS, option.className)}
+            className={cn(
+              FILTER_PILL_CLASS,
+              "relative aria-pressed:bg-primary/20 aria-pressed:border-primary aria-pressed:text-primary",
+              option.icon && "grow",
+              option.className,
+            )}
           >
+            {option.icon && (
+              <option.icon
+                aria-hidden="true"
+                data-icon="inline-start"
+                style={{ color: option.iconColor }}
+              />
+            )}
             {option.label}
+            {value.includes(option.value) && (
+              <CircleCheck
+                aria-hidden="true"
+                className="absolute -top-1 -right-1 size-4 fill-current stroke-sidebar"
+                strokeWidth={2.5}
+              />
+            )}
           </ToggleGroupItem>
         ))}
       </ToggleGroup>

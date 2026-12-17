@@ -137,9 +137,13 @@ export const LootFiltersRail = ({
                       : "text-muted-foreground",
                   )}
                 >
-                  <span aria-hidden="true" className="text-sm font-semibold">
-                    {filter.label.trim().charAt(0).toUpperCase()}
-                  </span>
+                  {"icon" in filter ? (
+                    <filter.icon aria-hidden="true" />
+                  ) : (
+                    <span aria-hidden="true" className="text-sm font-semibold">
+                      {filter.label.trim().charAt(0).toUpperCase()}
+                    </span>
+                  )}
                 </Button>
               }
             />
