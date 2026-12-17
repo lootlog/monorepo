@@ -143,7 +143,7 @@ export const getRuleFormDefaultValues = (
     world: rule.world ?? ALL_WORLDS_VALUE,
     npcIds,
     manualNpcEntry: false,
-    manualNpcIds: npcIds.join("\n"),
+    manualNpcIds: "",
     contentTemplate:
       rule.contentTemplate ?? getDefaultContentTemplate(triggerType),
     scheduleAnchor: rule.scheduleAnchor ?? NotificationScheduleAnchor.MIN_SPAWN,

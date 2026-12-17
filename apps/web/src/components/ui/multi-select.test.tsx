@@ -2,6 +2,7 @@ import { initializeTestTranslations } from "@/lib/testing/i18n";
 // @vitest-environment happy-dom
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MultiSelect } from "./multi-select";
 
@@ -18,7 +19,6 @@ describe("MultiSelect", () => {
       <MultiSelect
         controlledSearch
         errorMessage="Wyszukiwarka niedostępna"
-        onClose={() => {}}
         onValueChange={() => {}}
         options={[
           { value: "selected", label: "Wybrany" },
@@ -44,14 +44,7 @@ describe("MultiSelect", () => {
       .spyOn(console, "error")
       .mockImplementation(() => {});
 
-    render(
-      <MultiSelect
-        onClose={() => {}}
-        onValueChange={() => {}}
-        options={[]}
-        value={[]}
-      />,
-    );
+    render(<MultiSelect onValueChange={() => {}} options={[]} value={[]} />);
 
     expect(consoleError.mock.calls.flat().join(" ")).not.toContain(
       "expected a native <button>",
@@ -62,7 +55,6 @@ describe("MultiSelect", () => {
     render(
       <MultiSelect
         controlledSearch
-        onClose={() => {}}
         onSearchChange={() => {}}
         onValueChange={() => {}}
         options={[]}
@@ -82,7 +74,6 @@ describe("MultiSelect", () => {
       <MultiSelect
         controlledSearch
         minimumSearchLength={2}
-        onClose={() => {}}
         onSearchChange={() => {}}
         onValueChange={() => {}}
         options={[]}
@@ -103,7 +94,6 @@ describe("MultiSelect", () => {
 
   it("keeps selected labels when remote options are replaced", () => {
     const sharedProps = {
-      onClose: () => {},
       onValueChange: () => {},
       placeholder: "Wybierz graczy",
       value: ["player-1"],
@@ -131,7 +121,6 @@ describe("MultiSelect", () => {
   it("uses the last label when remote options contain duplicate values", () => {
     render(
       <MultiSelect
-        onClose={() => {}}
         onValueChange={() => {}}
         value={["player-1"]}
         options={[
@@ -146,7 +135,6 @@ describe("MultiSelect", () => {
 
   it("refreshes a selected label when the same remote option changes", () => {
     const sharedProps = {
-      onClose: () => {},
       onValueChange: () => {},
       value: ["player-1"],
     };
@@ -176,7 +164,6 @@ describe("MultiSelect", () => {
       <MultiSelect
         controlledSearch
         emptyMessage="Brak wyników"
-        onClose={() => {}}
         onSearchChange={onSearchChange}
         onValueChange={() => {}}
         options={[]}
@@ -201,12 +188,10 @@ describe("MultiSelect", () => {
 
   it("selects an option through the Base UI control", () => {
     const onValueChange = vi.fn();
-    const onClose = vi.fn();
 
     render(
       <MultiSelect
         commandSearch
-        onClose={onClose}
         onValueChange={onValueChange}
         options={[
           { label: "Alpha", value: "alpha" },
@@ -222,13 +207,11 @@ describe("MultiSelect", () => {
     expect(onValueChange).toHaveBeenCalledWith(["alpha"]);
   });
 
-  it("clears selected options and reports the close once", () => {
+  it("clears selected options", () => {
     const onValueChange = vi.fn();
-    const onClose = vi.fn();
 
     render(
       <MultiSelect
-        onClose={onClose}
         onValueChange={onValueChange}
         options={[{ label: "Alpha", value: "alpha" }]}
         value={["alpha"]}
@@ -237,16 +220,49 @@ describe("MultiSelect", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "common.clear" }));
 
+    expect(onValueChange).toHaveBeenCalledOnce();
     expect(onValueChange).toHaveBeenCalledWith([]);
-    expect(onClose).toHaveBeenCalledOnce();
-    expect(onClose).toHaveBeenCalledWith([]);
+  });
+
+  it("keeps an option picked from a controlled search after the search clears", () => {
+    const SearchedSelect = () => {
+      const [value, setValue] = useState<string[]>([]);
+      const [search, setSearch] = useState("");
+
+      return (
+        <MultiSelect
+          controlledSearch
+          onSearchChange={setSearch}
+          onValueChange={setValue}
+          options={
+            search.length > 0
+              ? [{ label: "Tezcatlipoca", value: "template:75381" }]
+              : []
+          }
+          searchPlaceholder="Szukaj..."
+          searchValue={search}
+          value={value}
+        />
+      );
+    };
+
+    render(<SearchedSelect />);
+
+    fireEvent.click(screen.getByRole("combobox"));
+    fireEvent.change(screen.getByPlaceholderText("Szukaj..."), {
+      target: { value: "tez" },
+    });
+    fireEvent.click(screen.getByRole("option", { name: "Tezcatlipoca" }));
+
+    expect(
+      screen.getByRole("button", { name: "Usuń Tezcatlipoca" }),
+    ).toBeTruthy();
   });
 
   it("does not open when disabled", () => {
     render(
       <MultiSelect
         disabled
-        onClose={() => {}}
         onValueChange={() => {}}
         options={[{ label: "Alpha", value: "alpha" }]}
         value={[]}

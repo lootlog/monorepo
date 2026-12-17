@@ -85,31 +85,53 @@ const getTimerNpcSearchParams = (
   return { ...criteria, world, limit: TIMER_NPC_SEARCH_LIMIT };
 };
 
-const getNpcOptionLabel = (
-  selection: string,
+export type NotificationNpcOption = {
+  value: string;
+  label: string;
+  npc?: {
+    name: string;
+    icon: string;
+    type: SearchTimersNpcResponseDtoOutput["type"];
+    lvl: number;
+    npcId: number;
+  };
+};
+
+const toNpcOption = (
+  value: string,
   timer: SearchTimersNpcResponseDtoOutput | undefined,
   t: TFunction,
-) => {
-  const { isTemplate, id } = parseNotificationRuleNpcSelection(selection);
+): NotificationNpcOption => {
+  const { isTemplate, id } = parseNotificationRuleNpcSelection(value);
 
   if (!timer) {
-    return t(
-      isTemplate
-        ? "settings.notifications.npcOption.unmatchedTemplate"
-        : "settings.notifications.npcOption.unmatched",
-      { id },
-    );
+    return {
+      value,
+      label: t(
+        isTemplate
+          ? "settings.notifications.npcOption.unmatchedTemplate"
+          : "settings.notifications.npcOption.unmatched",
+        { id },
+      ),
+    };
   }
 
-  const type = t(`npcType.${timer.type}`);
-
-  return isTemplate
-    ? t("settings.notifications.npcOption.template", {
-        name: timer.name,
-        type,
-        id,
-      })
-    : `${timer.name} ${type} (#${id})`;
+  return {
+    value,
+    label: t(
+      isTemplate
+        ? "settings.notifications.npcOption.template"
+        : "settings.notifications.npcOption.spawn",
+      { name: timer.name, id: timer.npcId },
+    ),
+    npc: {
+      name: timer.name,
+      icon: timer.icon,
+      type: timer.type,
+      lvl: timer.lvl,
+      npcId: timer.npcId,
+    },
+  };
 };
 
 const getNpcOptions = (
@@ -118,12 +140,12 @@ const getNpcOptions = (
   isAllWorlds: boolean,
   t: TFunction,
 ) => {
-  const options = new Map<string, { value: string; label: string }>();
+  const options = new Map<string, NotificationNpcOption>();
 
   if (selected.timers) {
     for (const value of selected.values) {
       const timer = findSelectedTimerNpc(value, selected.timers);
-      options.set(value, { value, label: getNpcOptionLabel(value, timer, t) });
+      options.set(value, toNpcOption(value, timer, t));
     }
   }
 
@@ -131,7 +153,7 @@ const getNpcOptions = (
     const value = toTimerNpcSearchSelection(timer, isAllWorlds);
 
     if (value && !options.has(value)) {
-      options.set(value, { value, label: getNpcOptionLabel(value, timer, t) });
+      options.set(value, toNpcOption(value, timer, t));
     }
   }
 
