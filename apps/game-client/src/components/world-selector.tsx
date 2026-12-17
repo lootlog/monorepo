@@ -79,6 +79,7 @@ export const WorldSelector: FC<WorldSelectorProps> = ({
 
   const showLoading = useDelayedVisibility(isLoading);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- picks a valid world in the persisted world store once the guild worlds load
   useEffect(() => {
     if (!isFetched || !guildId || !worlds) return;
 

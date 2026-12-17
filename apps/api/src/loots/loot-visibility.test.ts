@@ -16,6 +16,8 @@ import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import { createOrganizationLootRecordFixture } from "../../test/loot-fixtures.js";
 import { createGuildFixture } from "../../test/organization-fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 type Role = typeof roleTable.$inferSelect;
 
 function role(
@@ -33,8 +35,8 @@ function role(
     lvlRangeFrom,
     lvlRangeTo,
     guildId: "guild-1",
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    createdAt: fixedNow,
+    updatedAt: fixedNow,
   };
 }
 
@@ -53,7 +55,7 @@ describe("loot visibility", () => {
             world: "world",
             location: "map",
             source: "FIGHT" as const,
-            updatedAt: new Date(),
+            updatedAt: fixedNow,
           })),
         ),
       );

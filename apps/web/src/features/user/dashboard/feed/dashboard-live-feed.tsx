@@ -67,6 +67,7 @@ export function DashboardLiveFeed() {
     setAtTop(visible),
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- IntersectionObserver that tracks whether the feed top is on screen
   useEffect(() => {
     const target = top.current;
 

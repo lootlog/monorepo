@@ -1,4 +1,12 @@
-import { afterAll, beforeAll, expect, it } from "bun:test";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  expect,
+  it,
+  setSystemTime,
+} from "bun:test";
 import { BunHttpServer } from "@effect/platform-bun";
 import {
   RabbitMessaging,
@@ -36,6 +44,12 @@ import { LootlogApiRouter } from "#src/runtime/application/http-routes";
 import { ApiRedis } from "#src/runtime/infrastructure/api-redis";
 import { ApiRuntimeConfig } from "#src/runtime/infrastructure/api-runtime-config";
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 requireIsolatedTestDatabase();
 
@@ -96,7 +110,7 @@ it("serves history and restores deleted or reset timers through HTTP without rep
 
   const world = "timer-history";
   const timerKey = "300:history hero";
-  const now = new Date();
+  const now = new Date(fixedNow);
   const npc = { id: 300, name: "History hero", lvl: 300, type: "HERO" };
 
   const actorCharacter = {

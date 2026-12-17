@@ -62,6 +62,7 @@ const HeroTimerDisplayContent = ({
 }) => {
   const [timeLeft, setTimeLeft] = useState(() => getHeroTimerTimeLeft(timer));
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- second clock subscription that ticks the time left
   useEffect(() => {
     const maxSpawnTime = new Date(timer.maxSpawnTime).getTime();
 

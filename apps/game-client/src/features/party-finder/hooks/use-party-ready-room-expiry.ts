@@ -27,6 +27,7 @@ export function usePartyReadyRoomExpiry(): void {
     });
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that expires ready rooms at the next deadline
   useEffect(() => {
     const activeProjections = Object.values(projections).filter(
       ({ status }) => status === "ACTIVE",

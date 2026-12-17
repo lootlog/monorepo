@@ -32,8 +32,11 @@ import { useHotkeysStore } from "@/store/hotkeys.store";
 import { disposeReadyRoomInvitationCoordinator } from "@/features/party-finder/ready-room-invitation-coordinator";
 import { ACTIVE_GATHERINGS_QUERY_KEY } from "../hooks/use-active-party-gatherings";
 import { createChatMember, createChatReadyRoom } from "@/test/chat-fixtures";
+import { deliverQueryNotifications } from "@/test/query-notifications";
 import { ChatGatheringBar } from "./chat-gathering-bar";
 import { ChatInput } from "./chat-input";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
 const createGathering = (
   overrides: Partial<PartyGatheringSummary> = {},
@@ -44,8 +47,8 @@ const createGathering = (
   inPartyCount: 0,
   guildIds: ["guild-1"],
   world: "luvia",
-  createdAt: new Date().toISOString(),
-  expiresAt: new Date(Date.now() + 60_000).toISOString(),
+  createdAt: fixedNow.toISOString(),
+  expiresAt: new Date(fixedNow.getTime() + 60_000).toISOString(),
   ...overrides,
 });
 
@@ -183,7 +186,15 @@ const expandGatherings = () => {
   if (button) fireEvent.click(button);
 };
 
-afterEach(() => vi.restoreAllMocks());
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
 
 it("keeps application errors separate from discovery and blocks duplicate or stale signups", async () => {
   const room = createGathering();
@@ -241,7 +252,7 @@ it("keeps application errors separate from discovery and blocks duplicate or sta
   await waitFor(() =>
     expect(screen.queryByRole("alert")).not.toBeInTheDocument(),
   );
-}, 15_000);
+});
 
 it.each(["ORGANIZER", "PARTICIPANT"] as const)(
   "retains the %s room after failed removal and removes it after retry",
@@ -300,7 +311,7 @@ it("shows actual party size independently of applications and opens management",
     partyMemberCount: 5,
     partyState: {
       status: "OBSERVED" as const,
-      observedAt: new Date().toISOString(),
+      observedAt: fixedNow.toISOString(),
       members: [
         "organizer-character",
         "second-character",
@@ -441,7 +452,7 @@ it.each(["OUTSIDE", "IN_PARTY"] as const)(
           ...room,
           partyState: {
             status: "OBSERVED",
-            observedAt: new Date().toISOString(),
+            observedAt: fixedNow.toISOString(),
             members: [
               {
                 characterId:
@@ -530,7 +541,7 @@ it.each([
         }[organizer],
         harness.queryClient,
       );
-      await new Promise((resolve) => setTimeout(resolve, 5));
+      await deliverQueryNotifications();
     });
 
     for (const signup of screen.getAllByRole("button", { name: "Zgłoś się" }))
@@ -613,7 +624,7 @@ it("keeps full discovery counts after joining despite a private projection and m
     partyMemberCount: 8,
     partyState: {
       status: "OBSERVED",
-      observedAt: new Date().toISOString(),
+      observedAt: fixedNow.toISOString(),
       members: Array.from({ length: 8 }, (_, index) => ({
         characterId: String(index),
       })),
@@ -802,7 +813,7 @@ it("restores hidden gatherings through their floating menu and keeps new IDs and
   expect(useChatStore.getState().draftsByGuild["guild-1"]).toBe(
     "Keep this draft",
   );
-}, 15_000);
+});
 
 it("keeps keyboard focus on the hidden gatherings menu after hiding a secondary or last gathering", async () => {
   const user = userEvent.setup();
@@ -1122,7 +1133,7 @@ it("updates the observed party count for an observer without refetching", async 
     volunteers: [waiting, joining],
     partyState: {
       status: "OBSERVED",
-      observedAt: new Date().toISOString(),
+      observedAt: fixedNow.toISOString(),
       members: [organizer],
     },
   });
@@ -1153,7 +1164,7 @@ it("updates the observed party count for an observer without refetching", async 
           volunteers: [waiting, { ...joining, partyPresence: "IN_PARTY" }],
           partyState: {
             status: "OBSERVED",
-            observedAt: new Date().toISOString(),
+            observedAt: fixedNow.toISOString(),
             members: [organizer, joining],
           },
         },
@@ -1176,7 +1187,7 @@ it("updates the observed party count for an observer without refetching", async 
           volunteers: [joining],
           partyState: {
             status: "OBSERVED",
-            observedAt: new Date().toISOString(),
+            observedAt: fixedNow.toISOString(),
             members: [organizer],
           },
         },
@@ -1204,7 +1215,7 @@ it("shows the newer organization party state while the participant projection is
     volunteers: [volunteer],
     partyState: {
       status: "OBSERVED",
-      observedAt: new Date().toISOString(),
+      observedAt: fixedNow.toISOString(),
       members: [{ characterId: "leader", nick: "Party leader" }],
     },
   });
@@ -1245,7 +1256,7 @@ it("shows the newer organization party state while the participant projection is
           ],
           partyState: {
             status: "OBSERVED",
-            observedAt: new Date().toISOString(),
+            observedAt: fixedNow.toISOString(),
             members: [volunteer],
           },
         },

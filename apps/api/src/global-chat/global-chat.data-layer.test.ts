@@ -1,5 +1,12 @@
 import { fixedRoleHolders } from "#src/platform-roles/role-holders";
-import { afterEach, describe, expect, it } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  setSystemTime,
+} from "bun:test";
 import { Effect, Schema } from "effect";
 import type {
   GlobalChatChannelUpdate,
@@ -21,6 +28,12 @@ import {
   makeGlobalChatOperations,
   type GlobalChatStore,
 } from "./global-chat.data-layer.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const boundaries: Array<Awaited<ReturnType<typeof createDatabaseBoundary>>> =
   [];
@@ -100,7 +113,7 @@ const setup = async () => {
     ]),
   );
 
-  const now = new Date();
+  const now = new Date(fixedNow);
 
   await boundary.run(
     database.insert(timerTable).values(
@@ -590,7 +603,7 @@ describe("global chat", () => {
     await boundary.run(
       database
         .update(globalChatMuteTable)
-        .set({ mutedUntil: new Date(Date.now() - 1_000) }),
+        .set({ mutedUntil: new Date(fixedNow.getTime() - 1_000) }),
     );
 
     const afterExpiry = await run(operations.getMutes(admin));

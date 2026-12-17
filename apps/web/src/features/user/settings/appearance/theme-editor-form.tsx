@@ -69,12 +69,14 @@ export const ThemeEditorForm = ({
 
   const previewed = useRef<ThemeEditorFormValues["definition"] | null>(null);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- previews the edited definition through the app theme while the editor is open
   useEffect(() => {
     if (isEqual(previewed.current, definition)) return;
     previewed.current = definition;
     setPreview(definition);
   }, [definition, setPreview]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the app theme preview when the editor closes
   useEffect(
     () => () => {
       previewed.current = null;
@@ -83,6 +85,7 @@ export const ThemeEditorForm = ({
     [setPreview],
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- starts loading every custom theme font file
   useEffect(() => {
     for (const font of Object.values(CUSTOM_THEME_FONTS)) void font.load?.();
   }, []);

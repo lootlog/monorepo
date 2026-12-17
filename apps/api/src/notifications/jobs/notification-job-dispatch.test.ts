@@ -57,7 +57,7 @@ describe("notification job dispatch", () => {
 
     try {
       const { database, run } = boundary;
-      const now = new Date();
+      const now = new Date("2026-12-01T12:00:00.000Z");
       await run(
         database
           .insert(guildTable)

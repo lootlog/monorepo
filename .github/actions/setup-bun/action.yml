@@ -11,16 +11,33 @@ runs:
   using: composite
   steps:
     - name: Setup Bun
+      id: bun
       uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       with:
         bun-version: 1.4.5
 
+    # An installed tree skips the package cache and the link step. Bun never
+    # removes packages a newer lockfile dropped, so only an exact lockfile
+    # match is restored.
+    - name: Restore installed dependencies
+      id: node-modules
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          node_modules
+          apps/*/node_modules
+          packages/*/node_modules
+        key: node-modules-v1-${{ runner.os }}-${{ runner.arch }}-bun-${{ steps.bun.outputs.bun-version }}-${{ hashFiles('bun.lock', 'bunfig.toml', 'package.json', 'patches/**') }}
+
+    # Only main saves the package cache, from a clean install, so it holds
+    # exactly one lockfile's packages instead of growing with every change.
     - name: Restore Bun packages
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      if: steps.node-modules.outputs.cache-hit != 'true' && github.ref != 'refs/heads/main'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.bun/install/cache
-        key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
-        restore-keys: bun-${{ runner.os }}-
+        key: bun-v2-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+        restore-keys: bun-v2-${{ runner.os }}-
 
     - name: Restore Turbo cache
       if: inputs.turbo-cache-scope != ''
@@ -37,3 +54,23 @@ runs:
     - name: Install dependencies
       shell: bash
       run: bun install --frozen-lockfile
+
+    # Saved before any task runs, so build and test output never enters it.
+    # Pull request caches are visible only to their own branch, so only main
+    # writes; parallel main jobs race and the losers only log a warning.
+    - name: Save installed dependencies
+      if: steps.node-modules.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          node_modules
+          apps/*/node_modules
+          packages/*/node_modules
+        key: ${{ steps.node-modules.outputs.cache-primary-key }}
+
+    - name: Save Bun packages
+      if: steps.node-modules.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.bun/install/cache
+        key: bun-v2-${{ runner.os }}-${{ hashFiles('bun.lock') }}

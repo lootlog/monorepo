@@ -12,7 +12,7 @@ import { refreshOrganizationLootRecordFactsSql } from "./loot-fixtures.js";
 
 const fixture = makeUserFeedFixture();
 
-const { client, recent, run, seed, kill } = fixture;
+const { client, now, recent, run, seed, kill } = fixture;
 
 let database: typeof ApiDatabase.Service;
 
@@ -32,7 +32,7 @@ describe("personal Organization activity feed", () => {
     await run(
       kill(guild.id, {
         npcId: 3,
-        occurredAt: new Date(Date.now() - 25 * 3600000),
+        occurredAt: new Date(now.getTime() - 25 * 3600000),
       }),
     );
     const readerFeed = await run(makeUserFeed(database)(reader));
@@ -167,7 +167,7 @@ describe("personal Organization activity feed", () => {
     const query = buildUserFeedQuery(
       [{ guild, roles: [role] }],
       reader,
-      new Date(Date.now() - 86400000).toISOString(),
+      new Date(now.getTime() - 86400000).toISOString(),
     ).toSQL();
 
     const result = await client.query(

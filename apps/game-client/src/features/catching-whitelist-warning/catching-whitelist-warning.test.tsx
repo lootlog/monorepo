@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -10,6 +10,7 @@ import {
 import { queryClient } from "@/lib/query-client";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { useWindowsStore } from "@/store/windows.store";
+import { useSetupChecklist } from "@/features/setup-checklist/use-setup-checklist";
 import { CatchingWhitelistWarning } from "./catching-whitelist-warning";
 
 const MEMBER_GUILD = {
@@ -50,14 +51,10 @@ const serve = ({
   guilds: (typeof MEMBER_GUILD)[];
   catchingGuildIds?: string[];
 }) => {
-  const requested: string[] = [];
-
   const http: typeof fetch = async (input, init) => {
     const path = decodeURIComponent(
       new URL(new Request(input, init).url).pathname,
     );
-
-    requested.push(path);
 
     if (path.endsWith("/get-session")) return Response.json(SESSION);
 
@@ -99,19 +96,20 @@ const serve = ({
       main: { baseUrl: "https://api.example.test", fetch: http },
     }),
   );
-
-  return requested;
 };
 
 const isWarningOpen = () =>
   useWindowsStore.getState()["catching-whitelist-warning"].open;
 
 const renderWarning = () =>
-  render(
-    <QueryClientProvider client={queryClient}>
-      <CatchingWhitelistWarning />
-    </QueryClientProvider>,
-  );
+  renderHook(() => useSetupChecklist().steps, {
+    wrapper: ({ children }) => (
+      <QueryClientProvider client={queryClient}>
+        <CatchingWhitelistWarning />
+        {children}
+      </QueryClientProvider>
+    ),
+  });
 
 describe("CatchingWhitelistWarning", () => {
   beforeEach(() => {
@@ -138,13 +136,12 @@ describe("CatchingWhitelistWarning", () => {
 
   it("waits until any other notice closes", async () => {
     useWindowsStore.getState().setOpen("backend-preferences-warning", true);
-    const requested = serve({ guilds: [MEMBER_GUILD] });
-    renderWarning();
+    serve({ guilds: [MEMBER_GUILD] });
+    const { result } = renderWarning();
 
     await waitFor(() =>
-      expect(requested).toContain("/users/@me/lootlog-config/accounts/202"),
+      expect(result.current).toContainEqual({ id: "catching", status: "todo" }),
     );
-    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
     expect(isWarningOpen()).toBe(false);
 
     act(() =>
@@ -167,19 +164,23 @@ describe("CatchingWhitelistWarning", () => {
     expect(isWarningOpen()).toBe(false);
 
     view.unmount();
-    renderWarning();
-    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    const { result } = renderWarning();
+    await waitFor(() =>
+      expect(result.current).toContainEqual({ id: "catching", status: "done" }),
+    );
     expect(isWarningOpen()).toBe(false);
   });
 
   it("stays closed for a player without any Lootlog", async () => {
-    const requested = serve({ guilds: [] });
-    renderWarning();
+    serve({ guilds: [] });
+    const { result } = renderWarning();
 
     await waitFor(() =>
-      expect(requested).toContain("/users/@me/guilds/accessible"),
+      expect(result.current).toContainEqual({
+        id: "join-lootlog",
+        status: "todo",
+      }),
     );
-    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
     expect(isWarningOpen()).toBe(false);
   });
 

@@ -210,7 +210,7 @@ it(
 
     await runtime.runPromise(
       Effect.gen(function* () {
-        const now = new Date();
+        const now = new Date("2026-12-01T12:00:00.000Z");
 
         yield* database.insert(guildTable).values(
           [everything, legendsOnly].map((id) => ({

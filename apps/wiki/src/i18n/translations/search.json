@@ -1,0 +1,14 @@
+{
+  "queryLabel": "Fraza",
+  "queryPlaceholder": "np. dria, serce, łowca",
+  "submit": "Szukaj",
+  "reset": "Wyczyść",
+  "loading": "Ładowanie wyników...",
+  "noResults": "Brak wyników dla podanych parametrów.",
+  "showNext": "Pokaż kolejne {{count}}",
+  "shown": "Pokazano {{shown}} z {{total}}",
+  "resultsTitle": "Wyniki",
+  "countCapped": "{{count}}+",
+  "listView": "Widok listy",
+  "gridView": "Widok siatki"
+}

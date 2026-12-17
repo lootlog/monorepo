@@ -3,6 +3,7 @@ import { useEffect, type RefObject } from "react";
 export function useHorizontalWheelScroll(
   ref: RefObject<HTMLDivElement | null>,
 ) {
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- non-passive wheel listener that turns vertical wheel input into horizontal scroll
   useEffect(() => {
     const viewport = ref.current;
 

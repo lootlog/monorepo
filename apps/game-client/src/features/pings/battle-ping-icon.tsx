@@ -27,6 +27,7 @@ export const BattlePingIcon: FC<BattlePingIconProps> = ({
   const ref = useRef<HTMLDivElement>(null);
   const expiresAt = countdown?.expiresAt;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- runs the ping expiry animation on the DOM element
   useEffect(() => {
     const element = ref.current;
 

@@ -42,6 +42,7 @@ export const HotkeysSettingsTab = () => {
     })),
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- stops hotkey capture in its store on unmount
   useEffect(() => () => setCapturingAction(null), [setCapturingAction]);
 
   const [conflictAction, setConflictAction] = useState<HotkeyAction | null>(
@@ -55,6 +56,7 @@ export const HotkeysSettingsTab = () => {
 
   const { t } = useTranslation();
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- window keyboard and mouse listeners that capture a hotkey binding
   useEffect(() => {
     if (!capturingAction) return;
 

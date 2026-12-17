@@ -43,9 +43,21 @@ RUN --mount=type=cache,id=bun,target=/root/.bun/install/cache,sharing=locked \
 COPY --from=pruner /pruned/full/ .
 COPY --from=builder "/usr/src/app/${APP_DIR}/dist" "/usr/src/app/${APP_DIR}/dist"
 
+RUN --mount=type=bind,source=docker/prune-production-dependencies.sh,target=/usr/local/bin/prune-production-dependencies \
+    sh /usr/local/bin/prune-production-dependencies "${APP_DIR}" dist/src/main.js && \
+    mkdir /dependencies && \
+    mv node_modules /dependencies/node_modules
+
 FROM oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS runtime
 
-ARG APP_DIR
+WORKDIR /usr/src/app
+
+# Dependencies come first, in a layer of their own, so a commit that changes
+# only application code reuses it in the registry and on every node.
+COPY --from=production --chown=bun:bun /dependencies/node_modules ./node_modules
+COPY --from=production --chown=bun:bun /usr/src/app ./
+
+# The commit argument keeps the package upgrade from ever coming from cache.
 ARG GITHUB_SHA
 ARG INSTALL_FONTS=0
 
@@ -60,9 +72,7 @@ RUN apk upgrade --no-cache && \
 ENV NODE_ENV=production
 ENV COMMIT_SHA=${GITHUB_SHA}
 
-WORKDIR /usr/src/app
-
-COPY --from=production --chown=bun:bun /usr/src/app /usr/src/app
+ARG APP_DIR
 
 WORKDIR "/usr/src/app/${APP_DIR}"
 

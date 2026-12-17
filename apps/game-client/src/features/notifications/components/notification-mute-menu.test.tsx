@@ -1,9 +1,20 @@
 import type { NotificationMutesPatch } from "@lootlog/schema/user-preferences";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NotificationMuteMenu } from "@/features/notifications/components/notification-mute-menu";
 import type { StoredNotification } from "@/store/notifications.store";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 const mockUpdateMutes = vi.fn<(patch: NotificationMutesPatch) => void>();
 
@@ -18,7 +29,7 @@ const notification: StoredNotification = {
   listKey: "notif-1",
   recentReportIds: ["notif-1"],
   reportCountByGuildId: {},
-  receivedAtMs: Date.now(),
+  receivedAtMs: fixedNow.getTime(),
 };
 
 describe("NotificationMuteMenu", () => {

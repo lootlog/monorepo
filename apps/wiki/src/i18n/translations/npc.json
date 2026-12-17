@@ -1,0 +1,12 @@
+{
+  "facts": "Powiązania NPC",
+  "factSimilar": "Podobni przeciwnicy",
+  "similarKind": "{{kind}} · {{min}}–{{max}} lvl",
+  "heroTrackers": "Tropiciele Herosów",
+  "eventTitan": "Tytan eventowy",
+  "eventColossus": "Kolos eventowy",
+  "profession": "Profesja",
+  "firstSeenOn": "W Lootlogu od",
+  "elasticLevel": "Jak postać",
+  "actions": "Akcje potwora"
+}

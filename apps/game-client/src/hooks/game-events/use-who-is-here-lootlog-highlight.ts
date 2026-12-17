@@ -173,6 +173,7 @@ export function useWhoIsHereLootlogHighlight(): void {
     }
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- installs the highlight stylesheet into the document
   useEffect(() => {
     const cleanupStyle = installStyle();
 
@@ -187,6 +188,7 @@ export function useWhoIsHereLootlogHighlight(): void {
     };
   }, []);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- observes Margonem's who-is-here rows and marks Lootlog members while active
   useEffect(() => {
     if (!active) {
       return () => undefined;
@@ -251,11 +253,13 @@ export function useWhoIsHereLootlogHighlight(): void {
     };
   }, [active]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- re-marks the who-is-here rows when the owners change
   useEffect(() => {
     if (!active) return;
     refreshRows();
   }, [active, entriesByKey, othersById, ownersByCharacterKey]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- mouse listeners on Margonem's who-is-here list that track the hovered row
   useEffect(() => {
     const handleMouseOver = (event: MouseEvent) => {
       const row = getHoverRow(event.target);
@@ -300,6 +304,7 @@ export function useWhoIsHereLootlogHighlight(): void {
     };
   }, []);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- refreshes the hovered row's highlight when the owners change
   useEffect(() => {
     const hoveredRow = hoveredRowRef.current;
 
@@ -327,6 +332,7 @@ export function useWhoIsHereLootlogHighlight(): void {
     }
   }, [active, isShiftPressed, othersById]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- highlights the active target's who-is-here row
   useEffect(() => {
     if (!active || !activeTarget) return;
 

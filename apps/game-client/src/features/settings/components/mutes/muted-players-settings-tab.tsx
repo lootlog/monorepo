@@ -2,13 +2,12 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { MutedListTab } from "@/features/settings/components/mutes/muted-list-tab";
 import {
   useCurrentUserNotificationMutes,
-  useUpdateNotificationMutes,
+  updateNotificationMutesFromCurrent,
 } from "@/lib/settings-persistence/use-notification-mutes";
 import { useTranslation } from "react-i18next";
 
 export const MutedPlayersSettingsTab = () => {
   const { isReady, mutes } = useCurrentUserNotificationMutes();
-  const { mutateFromCurrent } = useUpdateNotificationMutes();
   const { t } = useTranslation();
 
   const players = mutes.players.map((player) => ({
@@ -34,7 +33,7 @@ export const MutedPlayersSettingsTab = () => {
         </Avatar>
       )}
       onRemove={(player) =>
-        mutateFromCurrent((current) => ({
+        updateNotificationMutesFromCurrent((current) => ({
           players: current.players.filter(
             (currentPlayer) => currentPlayer.discordId !== player.discordId,
           ),

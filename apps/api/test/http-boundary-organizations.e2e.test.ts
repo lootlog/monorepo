@@ -1,10 +1,12 @@
 import {
   afterAll,
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
   expect,
   it,
+  setSystemTime,
 } from "bun:test";
 import type { ApiDatabaseValue } from "../src/database/drizzle/database.js";
 import type { RedisService } from "#src/redis/redis.service";
@@ -22,6 +24,12 @@ import {
   forbiddenGuildId,
   makeHttpBoundaryFixture,
 } from "./http-boundary-fixtures.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const CHAT_HISTORY_BYTE_BUDGET = 310_000;
 
@@ -99,7 +107,7 @@ describe("API HTTP boundary Organizations", () => {
         getCompleteUserGuildsCacheKey(caller),
         JSON.stringify({
           guilds: [{ id: authorizedGuildId, name: "Authorized Organization" }],
-          fetchedAt: Date.now() - 10 * 60_000,
+          fetchedAt: fixedNow.getTime() - 10 * 60_000,
         }),
         60,
       ),

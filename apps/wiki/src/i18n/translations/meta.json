@@ -1,0 +1,17 @@
+{
+  "title": "Lootlog Wiki",
+  "description": "Wiki Lootloga do wyszukiwania przedmiotów, NPC-ów i potworów z Margonem.",
+  "homeTitle": "Wiki Margonem",
+  "itemsTitle": "Przedmioty",
+  "npcsTitle": "NPC i potwory",
+  "itemTitle": "Przedmiot",
+  "npcTitle": "Potwór",
+  "eventTitle": "Event",
+  "eventsTitle": "Eventy",
+  "gameTitle": "{{name}} – Margonem",
+  "homeDescription": "Wiki Margonem: statystyki przedmiotów, potwory, dropy z elit, herosów i tytanów, symulator walki, Build finder i kalkulatory.",
+  "itemsDescription": "Wyszukiwarka przedmiotów z Margonem: statystyki, wymagania, rzadkość i potwory, z których wypadają. Filtruj po typie, profesji i poziomie.",
+  "npcsDescription": "Potwory i NPC z Margonem: elity, herosi i tytani z lokacjami, poziomami i łupami.",
+  "eventsDescription": "Eventy w Margonem: przedmioty z każdego eventu według potworów i rzadkości, ze statystykami i źródłami dropu.",
+  "calculatorsDescription": "Kalkulatory do Margonem: statystyki z atrybutów, krwawienie, leczenie, koszty w smoczych łuskach i nagrody z questów."
+}

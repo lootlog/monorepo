@@ -58,9 +58,13 @@ export function useBattleDetailView({
     true,
   );
 
-  const [selectedTurn, setSelectedTurn] = useState<number | null>(null);
-  const [scrollTargetTurn, setScrollTargetTurn] = useState<number | null>(null);
-  const [scrollTargetRequestId, setScrollTargetRequestId] = useState(0);
+  const [selectedTurn, setSelectedTurn] = useState(queryState.turn);
+  const [scrollTargetTurn, setScrollTargetTurn] = useState(queryState.turn);
+
+  const [scrollTargetRequestId, setScrollTargetRequestId] = useState(
+    queryState.turn === null ? 0 : 1,
+  );
+
   const activePanel = useBattleDetailPanelStore((state) => state.activePanel);
 
   const setActivePanel = useBattleDetailPanelStore(
@@ -68,6 +72,39 @@ export function useBattleDetailView({
   );
 
   const isWide = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
+
+  const [syncedView, setSyncedView] = useState({
+    battleId,
+    requestedTurn: queryState.turn,
+    isWide,
+  });
+
+  if (
+    syncedView.battleId !== battleId ||
+    syncedView.requestedTurn !== queryState.turn ||
+    syncedView.isWide !== isWide
+  ) {
+    const requestedTurn = queryState.turn;
+
+    setSyncedView({ battleId, requestedTurn, isWide });
+
+    if (syncedView.battleId !== battleId) {
+      setSelectedTurn(requestedTurn);
+      setScrollTargetTurn(requestedTurn);
+      setScrollTargetRequestId(requestedTurn === null ? 0 : 1);
+    } else if (
+      syncedView.requestedTurn !== requestedTurn &&
+      requestedTurn !== null
+    ) {
+      setSelectedTurn(requestedTurn);
+      setScrollTargetTurn(requestedTurn);
+      setScrollTargetRequestId(scrollTargetRequestId + 1);
+    } else if (syncedView.isWide !== isWide && selectedTurn !== null) {
+      setScrollTargetTurn(selectedTurn);
+      setScrollTargetRequestId(scrollTargetRequestId + 1);
+    }
+  }
+
   const scrollsDocument = usePageScrollsDocument();
   const scrollViewportRef = useRef<HTMLDivElement>(null);
   const logColumnViewportRef = useRef<HTMLDivElement>(null);
@@ -78,7 +115,6 @@ export function useBattleDetailView({
     : scrollViewportRef;
 
   const battleLogWrapperRef = useRef<HTMLDivElement>(null);
-  const selectedTurnRef = useRef<number | null>(null);
   const scrollAnimationFrameRef = useRef<number | null>(null);
 
   const statsCustomization = useStatsCustomization(STAT_CATEGORIES);
@@ -111,23 +147,6 @@ export function useBattleDetailView({
     scrollAnimationFrameRef.current = null;
   };
 
-  useEffect(() => {
-    selectedTurnRef.current = selectedTurn;
-  }, [selectedTurn]);
-
-  useEffect(() => {
-    const requestedTurn = queryState.turn;
-
-    if (requestedTurn === null) {
-      return;
-    }
-
-    selectedTurnRef.current = requestedTurn;
-    setSelectedTurn(requestedTurn);
-    setScrollTargetTurn(requestedTurn);
-    setScrollTargetRequestId((requestId) => requestId + 1);
-  }, [battleId, queryState.turn]);
-
   const scrollPageToTop = useEffectEvent(() =>
     getPageScroller(scrollViewportRef.current, scrollsDocument)?.scrollTo({
       top: 0,
@@ -135,13 +154,9 @@ export function useBattleDetailView({
     }),
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scrolls the page and panel viewports back to the top when another battle opens
   useLayoutEffect(() => {
     cancelScrollAnimationFrame();
-
-    selectedTurnRef.current = null;
-    setSelectedTurn(null);
-    setScrollTargetTurn(null);
-    setScrollTargetRequestId(0);
 
     const keptViewport =
       useBattleDetailPanelStore.getState().activePanel === "recent"
@@ -161,25 +176,14 @@ export function useBattleDetailView({
       });
   }, [battleId]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- cancels the pending scroll-tracking animation frame on unmount
   useEffect(() => cancelScrollAnimationFrame, []);
 
   const hasChartSlot = isTimelinePending || hasTimeline;
 
-  useEffect(() => {
-    const turn = selectedTurnRef.current;
-
-    if (turn === null) {
-      return;
-    }
-
-    setScrollTargetTurn(turn);
-    setScrollTargetRequestId((requestId) => requestId + 1);
-  }, [isWide]);
-
   const handleTurnSelect = (turn: number) => {
     cancelScrollAnimationFrame();
 
-    selectedTurnRef.current = turn;
     setSelectedTurn(turn);
     setScrollTargetTurn(turn);
     setScrollTargetRequestId((requestId) => requestId + 1);
@@ -189,7 +193,6 @@ export function useBattleDetailView({
   };
 
   const handleTurnFocus = (turn: number) => {
-    selectedTurnRef.current = turn;
     setSelectedTurn(turn);
     setScrollTargetTurn(null);
   };
@@ -258,15 +261,10 @@ export function useBattleDetailView({
       occlusionBottom,
     });
 
-    if (
-      activeTurn === null ||
-      activeTurn === undefined ||
-      activeTurn === selectedTurnRef.current
-    ) {
+    if (activeTurn === null || activeTurn === undefined) {
       return;
     }
 
-    selectedTurnRef.current = activeTurn;
     setSelectedTurn(activeTurn);
     setScrollTargetTurn(null);
   };

@@ -58,6 +58,7 @@ export const SingleTimer: FC<SingleTimerProps> = ({
   const [now, setNow] = useState(Date.now);
   const contentId = useId();
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- second clock subscription that ticks the timer
   useEffect(() => subscribeToSecondClock(() => setNow(Date.now())), []);
 
   const timeLeft = getTimerTimeLeft(timer, now);

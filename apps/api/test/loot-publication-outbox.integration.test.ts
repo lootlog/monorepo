@@ -36,6 +36,8 @@ import {
   type ApiDatabaseRuntime,
 } from "./loot-acceptance-fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 const fixture = makeLootAcceptanceFixture();
 
 const {
@@ -320,7 +322,7 @@ describe("durable loot publications", () => {
 
   it("reuses the pending notification job when queueing failed after its database commit", async () => {
     const { id } = await seed();
-    const now = new Date();
+    const now = new Date("2026-12-01T12:00:00.000Z");
 
     const [target] = await runtime.runPromise(
       database
@@ -480,7 +482,7 @@ describe("durable loot publications", () => {
     await runtime.runPromise(
       database
         .update(organizationLootRecordTable)
-        .set({ archivedAt: new Date() })
+        .set({ archivedAt: fixedNow })
         .where(
           and(
             eq(organizationLootRecordTable.guildId, id),
@@ -515,7 +517,7 @@ describe("durable loot publications", () => {
     await runtime.runPromise(
       database
         .update(organizationLootRecordTable)
-        .set({ archivedAt: new Date() })
+        .set({ archivedAt: fixedNow })
         .where(eq(organizationLootRecordTable.lootId, result.id)),
     );
     const sent: PublishOptions[] = [];

@@ -3,23 +3,64 @@
   "configurations": [
     {
       "name": "dev",
-      "runtimeExecutable": "npm",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["run", "dev", "--ui=stream"],
+      "port": 3000,
+      "autoPort": false
+    },
+    {
+      "name": "dev-core",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["run", "dev:core", "--ui=stream", "--", "--strictPort"],
+      "port": 3000,
+      "autoPort": false
+    },
+    {
+      "name": "web-stack",
+      "runtimeExecutable": "bun",
       "runtimeArgs": [
+        "x",
+        "turbo",
         "run",
-        "dev"
+        "dev",
+        "--filter=@lootlog/api",
+        "--filter=@lootlog/auth",
+        "--filter=@lootlog/gateway",
+        "--filter=@lootlog/web",
+        "--ui=stream",
+        "--",
+        "--strictPort"
       ],
-      "port": 3000
+      "port": 3000,
+      "autoPort": false
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["run", "--cwd", "apps/web", "dev", "--strictPort"],
+      "port": 3000,
+      "autoPort": false
+    },
+    {
+      "name": "api",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["run", "--cwd", "apps/api", "dev"],
+      "port": 4003,
+      "autoPort": false
     },
     {
       "name": "game-client-sandbox",
       "runtimeExecutable": "bun",
-      "runtimeArgs": [
-        "run",
-        "--cwd",
-        "apps/game-client",
-        "dev:sandbox"
-      ],
-      "port": 3010
+      "runtimeArgs": ["run", "--cwd", "apps/game-client", "dev:sandbox"],
+      "port": 3010,
+      "autoPort": false
+    },
+    {
+      "name": "wiki",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["run", "dev:wiki", "--ui=stream", "--", "--strictPort"],
+      "port": 3006,
+      "autoPort": false
     },
     {
       "name": "wiki-worktree",
@@ -35,15 +76,32 @@
       "autoPort": false
     },
     {
+      "name": "landing",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["run", "--cwd", "apps/landing", "dev", "--strictPort"],
+      "port": 3003,
+      "autoPort": false
+    },
+    {
+      "name": "developer",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["run", "--cwd", "apps/developer", "dev", "--strictPort"],
+      "port": 3004,
+      "autoPort": false
+    },
+    {
+      "name": "docs",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["run", "--cwd", "apps/docs", "dev", "--strictPort"],
+      "port": 3005,
+      "autoPort": false
+    },
+    {
       "name": "admin",
       "runtimeExecutable": "bun",
-      "runtimeArgs": [
-        "run",
-        "--cwd",
-        "apps/admin",
-        "dev"
-      ],
-      "port": 3012
+      "runtimeArgs": ["run", "--cwd", "apps/admin", "dev", "--strictPort"],
+      "port": 3012,
+      "autoPort": false
     },
     {
       "name": "hunter-loadout-prototype-hot",

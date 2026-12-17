@@ -36,6 +36,7 @@ export const useTimerSounds = (
       : (state.hiddenTimers[settingsKey] ?? NO_HIDDEN_TIMERS);
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- feeds the timer sound events to the audio scheduler
   useEffect(() => {
     scheduler.update(
       settings && timers

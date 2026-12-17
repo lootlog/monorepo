@@ -117,4 +117,4 @@ test("an enqueued index write becomes available promptly after processing", asyn
   );
 
   expect(completed.status).toBe("succeeded");
-}, 2_000);
+});

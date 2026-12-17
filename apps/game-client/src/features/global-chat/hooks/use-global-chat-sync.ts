@@ -27,10 +27,12 @@ export const useGlobalChatSync = () => {
   const windowOpen = useWindowsStore((state) => state["global-chat"].open);
   const clearUnread = useGlobalChatStore((state) => state.clearUnread);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the unread counter in its store while the chat window is open
   useEffect(() => {
     if (windowOpen) clearUnread();
   }, [windowOpen, clearUnread]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners and channel follow for the global chat
   useEffect(() => {
     if (!socket || !isMember) return;
 

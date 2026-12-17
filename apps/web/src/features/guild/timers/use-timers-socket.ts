@@ -59,6 +59,7 @@ const decodeTimerParameters = Schema.decodeUnknownOption(
 export const useTimersSocket = ({ socket, guilds }: Options) => {
   const queryClient = useQueryClient();
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners that write timer changes into the query cache
   useEffect(() => {
     const allTimers = {
       predicate: (query: { queryKey: readonly unknown[] }) =>

@@ -206,6 +206,7 @@ function useHeroSightingsStaleClock(
   const [now, setNow] = useState(Date.now);
   const nextStaleAt = getNextStaleAt(sightings, now);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that re-renders when the next presence goes stale
   useEffect(() => {
     if (nextStaleAt === undefined) return;
 
@@ -233,6 +234,7 @@ export function TimerMapPresenceProvider({
   const now = useHeroSightingsStaleClock(loadedHeroSightings);
   const heroSightings = indexOpenHeroSightings(loadedHeroSightings);
   const sources = resolveTimerSources(socket, timers, heroSightings, now);
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- retains the presence sources of the shown timers
   useEffect(() => {
     const releases = [
       ...resolveTimerSources(

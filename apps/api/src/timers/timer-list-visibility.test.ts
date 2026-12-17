@@ -1,4 +1,4 @@
-import { expect, it } from "bun:test";
+import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import { eq, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { TestClock } from "effect/testing";
@@ -28,6 +28,12 @@ import {
   makeGuildHeroTimerList,
 } from "./timer-list.data-layer.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
 it.each([Capability.ADMIN, Capability.LOOTLOG_TIMERS_READ])(
   "applies all-organization timer visibility for %s",
   async (permission) => {
@@ -35,7 +41,7 @@ it.each([Capability.ADMIN, Capability.LOOTLOG_TIMERS_READ])(
 
     try {
       const database = boundary.database;
-      const now = new Date();
+      const now = new Date(fixedNow);
       await boundary.run(
         database.insert(guildTable).values([
           createGuildFixture({ id: "organization", ownerId: "other-user" }),
@@ -105,7 +111,7 @@ it("keeps owner access, API-key scope, worlds and selected expired timers fresh 
 
   try {
     const { database } = boundary;
-    const now = new Date();
+    const now = new Date(fixedNow);
     await boundary.run(
       database
         .insert(guildTable)
@@ -374,7 +380,7 @@ it("applies role and membership revocation on the next timer read without retain
 
   try {
     const { database } = boundary;
-    const now = new Date();
+    const now = new Date(fixedNow);
     await boundary.run(
       database
         .insert(guildTable)
@@ -480,7 +486,7 @@ it("lists the latest hero timers of one world, ended ones included, within the r
 
   try {
     const { database } = boundary;
-    const now = new Date();
+    const now = new Date(fixedNow);
     const guild = createGuildFixture({ id: "organization", ownerId: "other" });
     await boundary.run(
       database

@@ -1,24 +1,27 @@
+import { waitFor } from "@lootlog/database/wait-for";
 import { describe, expect, test } from "bun:test";
 import { RedisClient } from "bun";
 import { tryDecodeRealtimeFrameValue } from "@lootlog/protocol/realtime/codec";
 import { Effect, Fiber, Result } from "effect";
-import { decodeFederatedRealtimeMessage } from "#src/platform/redis-store";
+import {
+  decodeFederatedRealtimeMessage,
+  type FederatedRealtimeMessage,
+} from "#src/platform/redis-store";
 import { dragonflyUrl, useDragonfly } from "./dragonfly-fixtures.js";
 import {
+  awaitContainerClock,
   makeSocket,
+  sortedSetScore,
   startAirTagInstances,
   observation,
   moveAirTagSocket,
   eventsOfType,
-  waitFor,
 } from "./realtime-redis-fixtures.js";
 
 const federatedAirTagRevision = (
-  raw: string,
+  { event }: FederatedRealtimeMessage,
   mapId: number,
 ): number | undefined => {
-  const { event } = decodeFederatedRealtimeMessage(raw);
-
   if (event === undefined) return undefined;
   const decoded = Result.getOrThrow(tryDecodeRealtimeFrameValue(event));
 
@@ -118,7 +121,13 @@ describe("realtime Dragonfly integration: air tag federation", () => {
       ),
     ).resolves.toMatchObject({ status: "rejected", code: "rate-limited" });
 
-    await Bun.sleep(10_100);
+    const targetExpiresAt = await sortedSetScore(
+      first.store,
+      "{air-tag:organization-1}:classic:7:expirations",
+      observation.targetId,
+    );
+
+    await awaitContainerClock(first.store, Number(targetExpiresAt), 15_000);
     const afterExpiry = makeSocket("after-expiry");
 
     const expiredSnapshot = await Effect.runPromise(
@@ -139,11 +148,24 @@ describe("realtime Dragonfly integration: air tag federation", () => {
     await using airTags = await startAirTagInstances();
     const { first, second, sourceAirTags, recipientAirTags } = airTags;
     const channelUpdates: number[] = [];
+    const barriers = new Map<string, () => void>();
     const channelListener = new RedisClient(dragonflyUrl());
+
+    const channelDrained = async () => {
+      const barrier = { id: crypto.randomUUID(), sourceInstanceId: "barrier" };
+      const reached = Promise.withResolvers<void>();
+
+      barriers.set(barrier.id, reached.resolve);
+      await first.store.publish(barrier);
+      await reached.promise;
+    };
 
     try {
       await channelListener.subscribe(first.store.channel, (raw) => {
-        const revision = federatedAirTagRevision(raw, 11);
+        const message = decodeFederatedRealtimeMessage(raw);
+        const revision = federatedAirTagRevision(message, 11);
+
+        barriers.get(message.id)?.();
 
         if (revision !== undefined) channelUpdates.push(revision);
       });
@@ -183,7 +205,7 @@ describe("realtime Dragonfly integration: air tag federation", () => {
 
       await reportSolo(1);
       await waitFor(() => soloUpdates(localWatcher) === 1);
-      await Bun.sleep(100);
+      await channelDrained();
       expect(channelUpdates).toHaveLength(0);
 
       await Effect.runPromise(
@@ -202,14 +224,21 @@ describe("realtime Dragonfly integration: air tag federation", () => {
         "{air-tag:organization-1}:classic:11:replicas",
       );
       await reportSolo(3);
-      await Bun.sleep(100);
+      await channelDrained();
       expect(channelUpdates).toHaveLength(1);
 
       const refresh = second.runtime.runFork(
         recipientAirTags.runInterestRefresh,
       );
 
-      await Bun.sleep(100);
+      await waitFor(
+        async () =>
+          (await sortedSetScore(
+            first.store,
+            "{air-tag:organization-1}:classic:11:replicas",
+            second.hub.instanceId,
+          )) !== undefined,
+      );
       await second.runtime.runPromise(Fiber.interrupt(refresh));
       await reportSolo(4);
       await waitFor(() => soloUpdates(remoteWatcher) === 2);

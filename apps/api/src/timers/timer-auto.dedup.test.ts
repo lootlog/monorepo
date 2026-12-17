@@ -1,4 +1,4 @@
-import { expect, it } from "bun:test";
+import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import { Effect } from "effect";
 import { RedisError } from "effect/persistence/Redis";
 import { eq } from "drizzle-orm";
@@ -23,6 +23,12 @@ import { makeAutoTimer } from "./timer-auto.data-layer.js";
 import { TimerHistoryAction } from "./timers.types.js";
 import { singleFlightLocks } from "./timer-auto.fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
 it("writes a kill within the dedup window of an event respawn window that has no CREATE history", async () => {
   const boundary = await createDatabaseBoundary();
 
@@ -35,7 +41,7 @@ it("writes a kill within the dedup window of an event respawn window that has no
       globalUserId: "user",
     });
 
-    const now = new Date();
+    const now = new Date(fixedNow);
     await boundary.run(database.insert(guildTable).values(guild));
     await boundary.run(database.insert(memberTable).values(member));
     await boundary.run(
@@ -148,7 +154,7 @@ it.each([false, true])(
           accountId: "1",
           characterId: "2",
           catchingGuildIds: [guild.id],
-          updatedAt: new Date(),
+          updatedAt: fixedNow,
         }),
       );
 
@@ -200,7 +206,7 @@ it.each([false, true])(
       if (restoredWindow) {
         await boundary.run(
           database.update(timerTable).set({
-            windowOpenedAt: new Date(Date.now() - 60_000),
+            windowOpenedAt: new Date(fixedNow.getTime() - 60_000),
           }),
         );
       }
@@ -233,7 +239,7 @@ it.each([false, true])(
       ]);
       publications.length = 0;
 
-      const previousKill = new Date(Date.now() - 31_000);
+      const previousKill = new Date(fixedNow.getTime() - 31_000);
       await boundary.run(
         database
           .update(timerHistoryEntryTable)
@@ -244,7 +250,7 @@ it.each([false, true])(
         database.update(timerTable).set({
           windowOpenedAt: previousKill,
           wasReset: true,
-          updatedAt: new Date(),
+          updatedAt: fixedNow,
         }),
       );
       await boundary.run(

@@ -79,10 +79,12 @@ export const SettingsTabs = () => {
 
   const isCompact = isMobile || settingsWidth < SETTINGS_COMPACT_WIDTH;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- moves DOM focus to the search input when the overlay opens
   useEffect(() => {
     if (overlayOpen) searchInputRef.current?.focus();
   }, [overlayOpen]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- resets the settings UI store when the settings unmount
   useEffect(() => () => useSettingsUiStore.getState().reset(), []);
 
   const navigate = (domainId: string, subsectionId?: string) => {

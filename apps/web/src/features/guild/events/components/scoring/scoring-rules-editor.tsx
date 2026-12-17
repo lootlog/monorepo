@@ -70,12 +70,14 @@ export const ScoringRulesEditor = ({
 
   const notifyChange = useEffectEvent(onChange);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- pushes the parent field value into the nested editor form store when it changes outside the editor
   useEffect(() => {
     if (!isEqual(form.getValues("scoringRules"), value)) {
       form.setValue("scoringRules", value);
     }
   }, [form, value]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- subscribes to the nested editor form store and reports edits to the parent field
   useEffect(
     () =>
       form.subscribe({

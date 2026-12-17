@@ -24,14 +24,14 @@ it("does not refetch fresh timer data on focus or remount", async () => {
   const first = renderHook(() => useTimers({ world: "luvia" }), { wrapper });
   await waitFor(() => expect(first.result.current.isSuccess).toBe(true));
   expect(fixture.requests).toHaveLength(1);
-  await act(async () => {
+  act(() => {
     window.dispatchEvent(new Event("focus"));
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
   });
+  expect(fixture.queryClient.isFetching()).toBe(0);
   expect(fixture.requests).toHaveLength(1);
   first.unmount();
   renderHook(() => useTimers({ world: "luvia" }), { wrapper });
-  await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+  expect(fixture.queryClient.isFetching()).toBe(0);
   expect(fixture.requests).toHaveLength(1);
 });
 

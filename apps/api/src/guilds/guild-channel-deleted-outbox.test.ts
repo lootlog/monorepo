@@ -1,4 +1,4 @@
-import { expect, it } from "bun:test";
+import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import type {
   DiscordGuildChannel,
   DiscordGuildSyncState,
@@ -16,6 +16,12 @@ import {
   type GuildChannelDeletedEvent,
 } from "./guild-channel-deleted-outbox.js";
 import { makeGuildDiscordSyncData } from "./guild-discord-sync.data-layer.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const channel = (guildId: string, channelId: string): DiscordGuildChannel => ({
   guildId,
@@ -68,8 +74,8 @@ it("keeps a channel deletion committed by a refresh until a later dispatch publi
           name: channelId,
           channelType: "GUILD_TEXT",
           position: 0,
-          lastSyncedAt: new Date(),
-          updatedAt: new Date(),
+          lastSyncedAt: fixedNow,
+          updatedAt: fixedNow,
         })),
       ),
     );

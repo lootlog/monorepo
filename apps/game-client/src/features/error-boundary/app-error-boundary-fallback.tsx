@@ -36,6 +36,7 @@ export const AppErrorBoundaryFallback = ({
     missingStack: t("missingStack"),
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- closes the error window in its store on unmount
   useEffect(
     () => () => {
       setOpen(APP_ERROR_WINDOW_ID, false);

@@ -7,7 +7,7 @@ import {
 } from "@/test/settings-documents-fixtures";
 import type { GameEvent, Item } from "@lootlog/margonem/game-events";
 import { act, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createNativeRuntime } from "@/test/native-runtime";
 import { createRealtimeTest } from "@/test/realtime-test";
 import {
@@ -17,16 +17,36 @@ import {
 import { useGlobalStore } from "@/store/global.store";
 import { lootSplitStore } from "./loot-split-store";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 vi.stubGlobal("Engine", createNativeRuntime());
 
 const { AppContent } = await import("@/app-content");
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
 const HERO = "101";
+
+const CHOICES_SEND_WINDOW_MS = 200;
+
+const passChoicesSendWindow = () =>
+  act(() => vi.advanceTimersByTimeAsync(CHOICES_SEND_WINDOW_MS));
+
+const holdTimers = () =>
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 
 const item = (
   hid: string,
@@ -56,7 +76,7 @@ const groupLoot = (
   members: Record<string, { nick: string; prof: string }>,
   items: Record<string, Item> = SPLIT_ITEMS,
 ): GameEvent => ({
-  ev: Date.now() / 1_000,
+  ev: fixedNow.getTime() / 1_000,
   party: {
     members: Object.fromEntries(
       Object.entries(members).map(([id, member]) => [
@@ -68,7 +88,7 @@ const groupLoot = (
   item: items,
   loot: {
     init: Object.keys(members).length,
-    endTs: Date.now() / 1_000 + 20,
+    endTs: fixedNow.getTime() / 1_000 + 20,
     source: "fight",
     states: Object.fromEntries(Object.keys(items).map((id) => [id, 1])),
   },
@@ -209,8 +229,10 @@ it("shares the hero's choices with the split's other participants and shows thei
     "1200653660": 0,
   });
 
+  holdTimers();
   await sendCommand("loot&want=&not=1200653658,1200653660&must=&final=1");
-  await new Promise((resolve) => setTimeout(resolve, 200));
+  await passChoicesSendWindow();
+  vi.useRealTimers();
   expect(sentChoices()).toHaveLength(2);
   await receivePacket({
     loot: { source: "fight", states: { "1200653658": 0, "1200653660": 0 } },
@@ -249,13 +271,15 @@ it("shares the hero's choices with the split's other participants and shows thei
 it("keeps a solo loot to itself", async () => {
   const { view, receivePacket, sentChoices } = await setup();
 
+  holdTimers();
   await receivePacket(
     groupLoot(
       { [HERO]: { nick: "Tester", prof: "w" } },
       { "1200700001": item("50f0", "Hełm", "w") },
     ),
   );
-  await new Promise((resolve) => setTimeout(resolve, 200));
+  await passChoicesSendWindow();
+  vi.useRealTimers();
 
   expect(
     sentChoices().filter(({ splitId }) => splitId === "1200700001"),

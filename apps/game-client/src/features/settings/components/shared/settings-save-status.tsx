@@ -17,6 +17,7 @@ export const SettingsSaveStatus: FC = () => {
   const retry = useSettingsSaveStatusStore((state) => state.retry);
   const [hiddenSavedAt, setHiddenSavedAt] = useState<number | null>(null);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that hides the saved status
   useEffect(() => {
     if (status !== "saved" || savedAt === null) return;
 

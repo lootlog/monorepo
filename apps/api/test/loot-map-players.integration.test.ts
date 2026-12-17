@@ -12,6 +12,8 @@ import {
   mapPlayersSnapshot,
 } from "./loot-acceptance-fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 const fixture = makeLootAcceptanceFixture();
 
 const {
@@ -83,7 +85,7 @@ describe("durable loot map players", () => {
     await runtime.runPromise(
       database
         .update(organizationLootRecordTable)
-        .set({ archivedAt: new Date() })
+        .set({ archivedAt: fixedNow })
         .where(eq(organizationLootRecordTable.guildId, first.id)),
     );
     expect(await lootRecord(first.id, result.id)).toBeNull();

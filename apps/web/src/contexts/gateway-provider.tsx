@@ -71,6 +71,7 @@ export const GatewayProvider: React.FC<Props> = ({ children }) => {
     },
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners for disconnect, join and access updates
   useEffect(() => {
     socket.on("disconnect", handleDisconnect);
     socket.on("join", handleJoin);
@@ -83,6 +84,7 @@ export const GatewayProvider: React.FC<Props> = ({ children }) => {
     };
   }, []);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- opens the gateway socket while the user may connect and closes it otherwise
   useEffect(() => {
     if (!canConnect) {
       socket.disconnect();
@@ -95,6 +97,7 @@ export const GatewayProvider: React.FC<Props> = ({ children }) => {
     return () => socket.disconnect();
   }, [canConnect]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- joins the gateway rooms whenever the socket is connected but not yet joined
   useEffect(() => {
     if (connected && canConnect && !joined) {
       emitJoin();

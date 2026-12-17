@@ -58,6 +58,7 @@ export const BackendPreferencesWarning: FC = () => {
     Schema.Boolean,
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- opens the legacy preferences warning window in its store once the game is ready
   useEffect(() => {
     if (!gameInitialized || dismissed || !hasLegacyPreferences) return;
 

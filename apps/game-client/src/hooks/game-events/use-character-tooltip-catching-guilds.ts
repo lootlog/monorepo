@@ -42,12 +42,14 @@ export function useCharacterTooltipCatchingGuilds(): void {
     active ? state.ownersByCharacterKey : EMPTY_SHIFT_VIEW_RECORD,
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- registers the catching guilds section in Margonem's character tooltips
   useEffect(() => {
     return characterTooltipTransforms.register(
       appendCatchingGuildsTooltipSection,
     );
   }, []);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- shift key listeners that refresh the open Margonem tooltip
   useEffect(() => {
     const updateShiftPressed = (isShiftPressed: boolean) => {
       useCharacterTooltipCatchingGuildsStore
@@ -85,6 +87,7 @@ export function useCharacterTooltipCatchingGuilds(): void {
     };
   }, []);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- publishes the hovered character to the tooltip store
   useEffect(() => {
     if (!active || !activeOther) return;
 
@@ -93,6 +96,7 @@ export function useCharacterTooltipCatchingGuilds(): void {
       .setActiveOther(activeOther);
   }, [active, activeOther, ownersByCharacterKey]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- prioritizes the hovered character and refreshes its Margonem tooltip
   useEffect(() => {
     if (!activeOther || !activeTarget) return;
 
@@ -100,6 +104,7 @@ export function useCharacterTooltipCatchingGuilds(): void {
     refreshActiveOtherTooltipIfCurrent(activeTarget.key);
   }, [activeOther, activeTarget, guildId]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- refreshes the Margonem tooltip when its entry loads while shift is held
   useEffect(() => {
     if (!isShiftPressed || !activeTarget || !activeEntry) return;
 

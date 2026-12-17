@@ -27,6 +27,8 @@ import {
 } from "./organization-fixtures.js";
 import { createOrganizationLootRecordFixture } from "./loot-fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 const runtime = ManagedRuntime.make(ApiDatabaseLive);
 
 const guildId = "loot-draws-guild";
@@ -77,7 +79,7 @@ const seedLoot = Effect.gen(function* () {
       world: "luvia",
       source: "FIGHT",
       location: "Katakumby",
-      updatedAt: new Date(),
+      updatedAt: fixedNow,
     })
     .returning();
 
@@ -88,7 +90,7 @@ const seedLoot = Effect.gen(function* () {
       guildId,
       lootId: loot.id,
       lootWorld: "luvia",
-      updatedAt: new Date(),
+      updatedAt: fixedNow,
     }),
   );
 

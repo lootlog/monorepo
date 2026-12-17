@@ -1,0 +1,30 @@
+{
+  "title": "Wyszukiwarka NPC",
+  "types": "Rodzaj",
+  "firstSeen": "Pierwszy raz w Lootlogu",
+  "anyMonth": "Dowolny miesiąc",
+  "firstSeenChip": "Pierwszy loot: {{month}}",
+  "sortOptions": {
+    "lvl:desc": "Poziom malejąco",
+    "lvl:asc": "Poziom rosnąco",
+    "name:asc": "Nazwa A-Z",
+    "name:desc": "Nazwa Z-A",
+    "firstSeenOn:desc": "Najnowsze"
+  },
+  "levelWindow": "Na {{level}} lvl: potwory {{min}}–{{level}} lvl",
+  "typesChip": "Rodzaje: {{count}}",
+  "moreMaps": {
+    "one": "+{{count}} mapa",
+    "few": "+{{count}} mapy",
+    "many": "+{{count}} map"
+  },
+  "newBadge": "Nowy",
+  "formerLevelShort": "wcześniej {{level}} lvl",
+  "eventChips": {
+    "include": "Z eventowymi",
+    "exclude": "Bez eventowych",
+    "only": "Tylko eventowe"
+  },
+  "noEventMonsters": "Wybrane rodzaje nie mają potworów eventowych.",
+  "queryPlaceholder": "np. tanroth, smok, kapłan"
+}

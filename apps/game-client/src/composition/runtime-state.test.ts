@@ -12,6 +12,17 @@ import { queryKeys } from "@/lib/query-keys";
 import { readSeededReadyRoomCache } from "@/features/party-finder/ready-room-fixtures";
 import { resetTransientRuntimeState } from "./runtime-state";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe("resetTransientRuntimeState", () => {
   beforeEach(() => {
     resetTransientRuntimeState();
@@ -86,7 +97,7 @@ describe("resetTransientRuntimeState", () => {
           listKey: "notification",
           recentReportIds: ["notification"],
           reportCountByGuildId: {},
-          receivedAtMs: Date.now(),
+          receivedAtMs: fixedNow.getTime(),
         },
       ],
     });
@@ -94,7 +105,7 @@ describe("resetTransientRuntimeState", () => {
       projections: {},
       roomVersions: {
         room: {
-          observedAtMs: Date.now(),
+          observedAtMs: fixedNow.getTime(),
           observedSequence: 1,
           presence: "REMOVED",
           revision: 1,
@@ -105,7 +116,7 @@ describe("resetTransientRuntimeState", () => {
       entriesByKey: {
         character: {
           guilds: [],
-          lastAccessedAt: Date.now(),
+          lastAccessedAt: fixedNow.getTime(),
           status: "success",
         },
       },

@@ -57,6 +57,7 @@ const touchesHeroSightings = (change: AccessPolicyChange) =>
 export const useHeroSightingsSocket = ({ socket, guilds }: Options) => {
   const queryClient = useQueryClient();
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners that write hero sightings into the query cache
   useEffect(() => {
     const organizationIds = (guildId: string) => {
       const guild = guilds?.find((entry) => entry.id === guildId);

@@ -14,6 +14,7 @@ export const Settings = () => {
   const setOverlayOpen = useSettingsUiStore((state) => state.setOverlayOpen);
   const clearQuery = useSettingsUiStore((state) => state.clearQuery);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- resets the settings search overlay in its store each time the settings window opens
   useEffect(() => {
     if (!open) return;
     setOverlayOpen(false);

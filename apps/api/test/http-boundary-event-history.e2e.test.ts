@@ -53,7 +53,7 @@ describe("API HTTP boundary event history", () => {
     const newestLowKill = "ffffffff-1111-4111-8111-111111111111";
     const oldestLowKill = "aaaaaaaa-1111-4111-8111-111111111111";
     const foreignKill = "dddddddd-1111-4111-8111-111111111111";
-    const now = new Date();
+    const now = new Date("2026-12-01T12:00:00.000Z");
 
     const members = await databaseRuntime.runPromise(
       database

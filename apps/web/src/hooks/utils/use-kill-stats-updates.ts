@@ -18,6 +18,7 @@ const queryKeys = [
 export function useKillStatsUpdates(socket: Pick<GatewayClient, "on" | "off">) {
   const queryClient = useQueryClient();
   // oxlint-disable-next-line react-doctor/effect-needs-cleanup -- The analyzer does not track the timer assigned inside scheduleRefresh.
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners that refresh kill stats queries
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
 

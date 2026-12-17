@@ -119,6 +119,7 @@ export function useEventSummaryDialog({
     setSelection({ id: nextSlide.id, index });
   };
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- window keydown listener for presentation slide navigation
   useEffect(() => {
     if (!open || deck?.mode !== "presentation") {
       return;

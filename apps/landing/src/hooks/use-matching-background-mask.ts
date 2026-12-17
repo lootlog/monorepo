@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 export function useMatchingBackgroundMask() {
   const overlayRef = useRef<HTMLSpanElement>(null);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- measures overlapping page surfaces each frame and clips the overlay to them
   useEffect(() => {
     const overlay = overlayRef.current;
     const container = overlay?.parentElement;

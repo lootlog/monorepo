@@ -35,25 +35,19 @@ export const useCurrentUserNotificationMutes = () => {
   };
 };
 
-export const useUpdateNotificationMutes = () => {
-  const mutate = (patch: NotificationMutesPatch) => {
-    const mutes: NotificationMutesPatch = {};
+export const updateNotificationMutes = (patch: NotificationMutesPatch) => {
+  const mutes: NotificationMutesPatch = {};
 
-    if (patch.players) mutes.players = patch.players;
+  if (patch.players) mutes.players = patch.players;
 
-    if (patch.npcs) mutes.npcs = patch.npcs;
+  if (patch.npcs) mutes.npcs = patch.npcs;
 
-    enqueueSettingsPatch({ domain: "notifications", set: { mutes } });
-  };
-
-  const mutateFromCurrent = (
-    updater: (current: NotificationMutes) => NotificationMutesPatch,
-  ) =>
-    mutate(
-      updater(
-        getNotificationMutesFromDocuments(readCurrentSettingsDocuments()),
-      ),
-    );
-
-  return { mutate, mutateFromCurrent };
+  enqueueSettingsPatch({ domain: "notifications", set: { mutes } });
 };
+
+export const updateNotificationMutesFromCurrent = (
+  updater: (current: NotificationMutes) => NotificationMutesPatch,
+) =>
+  updateNotificationMutes(
+    updater(getNotificationMutesFromDocuments(readCurrentSettingsDocuments())),
+  );

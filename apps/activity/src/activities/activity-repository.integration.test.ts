@@ -1,3 +1,4 @@
+import { waitFor } from "@lootlog/database/wait-for";
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { makePostgresLayer } from "@lootlog/database";
 import {
@@ -11,6 +12,8 @@ import { migrateActivityDatabase } from "#src/database/migrate";
 import { ActivitySource, ActivityType } from "#src/database/schema";
 import { ActivityRepository } from "./activity-repository.js";
 import type { CreateActivity } from "./activity-model.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
 describe("ActivityRepository", () => {
   let postgres: StartedPostgreSqlContainer;
@@ -201,9 +204,7 @@ describe("ActivityRepository", () => {
 
         pending = create();
 
-        let blocked = false;
-
-        for (let attempt = 0; attempt < 200; attempt += 1) {
+        await waitFor(async () => {
           const { rows } = await pool.query(
             `SELECT EXISTS (
               SELECT 1 FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))
@@ -211,15 +212,8 @@ describe("ActivityRepository", () => {
             [owners[0].pid],
           );
 
-          if (rows[0].blocked) {
-            blocked = true;
-            break;
-          }
-
-          await Bun.sleep(10);
-        }
-
-        expect(blocked).toBe(true);
+          return rows[0].blocked;
+        });
         await owner.query(completion);
         await pending;
 
@@ -389,7 +383,7 @@ describe("ActivityRepository", () => {
   ])(
     "persists a redelivered Gateway activity exactly once when %s",
     async (_, offset, redeliveryDelay) => {
-      const key = `connect_event_session-${offset}_guild-gateway_${Date.now() + offset}`;
+      const key = `connect_event_session-${offset}_guild-gateway_${fixedNow.getTime() + offset}`;
 
       const activity = {
         userId: "user-gateway",

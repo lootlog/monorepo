@@ -41,6 +41,7 @@ export function BattlePanelStatistics() {
   const ph = queryState.ph ?? undefined;
   const selectedCharacterId = currentCharacterId ?? characters?.[0]?.id;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- writes the default character into the URL so the other battle panel tabs inherit it
   useEffect(() => {
     if (!isLoadingCharacters && characters?.length && !currentCharacterId) {
       const firstCharacterId = characters[0]?.id;

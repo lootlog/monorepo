@@ -53,6 +53,7 @@ export function BattleHpTimelineTooltipContent({
   const tooltipData = getBattleHpTimelineTooltipPayload(payload?.[0]?.payload);
   const [chartRoot, setChartRoot] = useState<HTMLDivElement | null>(null);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- reads the chart root node after commit so the tooltip can portal into it
   useLayoutEffect(() => {
     setChartRoot(chartRootRef.current);
   }, [active, chartRootRef]);

@@ -386,5 +386,5 @@ describe("filtered loot reads", () => {
     } finally {
       await boundary.dispose();
     }
-  }, 15_000);
+  });
 });

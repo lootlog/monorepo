@@ -1,6 +1,9 @@
+import { expect } from "bun:test";
+import { waitFor } from "@lootlog/database/wait-for";
 import { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
 import { decodeRealtimeFrame } from "@lootlog/protocol/realtime/codec";
 import { Capability } from "@lootlog/schema/permissions";
+import type { SubscriptionScope } from "@lootlog/protocol/realtime";
 import { Effect, Redacted } from "effect";
 import type { GatewayConfiguration } from "#src/config/gateway-config";
 import type {
@@ -353,15 +356,65 @@ export const eventsOfType = <T extends string>(
   });
 };
 
-export const waitFor = async (
-  predicate: () => boolean | Promise<boolean>,
-  timeoutMs = 2_000,
-): Promise<void> => {
-  const deadline = Date.now() + timeoutMs;
+const containerClockMs = (store: RedisGatewayStore) =>
+  store.command.eval<number>(
+    'local time=redis.call("TIME") return tonumber(time[1])*1000+math.floor(tonumber(time[2])/1000)',
+    0,
+  );
 
-  while (!(await predicate())) {
-    if (Date.now() >= deadline)
-      throw new Error("Timed out waiting for realtime federation");
-    await Bun.sleep(20);
-  }
+export const sortedSetScore = async (
+  store: RedisGatewayStore,
+  key: string,
+  member: string,
+) => {
+  const score = await store.command.eval<string | null>(
+    'return redis.call("ZSCORE",KEYS[1],ARGV[1])',
+    1,
+    key,
+    member,
+  );
+
+  return score === null ? undefined : Number(score);
+};
+
+export const awaitContainerClock = async (
+  store: RedisGatewayStore,
+  deadlineMs: number,
+  timeoutMs: number,
+) => {
+  expect(deadlineMs).toBeGreaterThan(await containerClockMs(store));
+  await waitFor(
+    async () => (await containerClockMs(store)) >= deadlineMs,
+    timeoutMs,
+  );
+};
+
+export const federationDrained = async (
+  from: RealtimeHub,
+  scopes: ReadonlyArray<SubscriptionScope>,
+  targets: ReadonlyArray<ReturnType<typeof makeSocket>>,
+) => {
+  const pingId = crypto.randomUUID();
+
+  await from.publishToScopes(scopes, {
+    v: 1,
+    type: "map-ping.received",
+    data: {
+      pingId,
+      world: "classic",
+      mapId: 1,
+      type: "attention",
+      x: 1,
+      y: 1,
+      sender: { characterId: "barrier", name: "Barrier" },
+      createdAt: 1,
+    },
+  });
+  await waitFor(() =>
+    targets.every(({ frames }) =>
+      eventsOfType(frames, "map-ping.received").some(
+        ({ data }) => data.pingId === pingId,
+      ),
+    ),
+  );
 };

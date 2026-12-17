@@ -1,5 +1,5 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   RealtimeClient,
   type RealtimeWebSocket,
@@ -7,6 +7,17 @@ import {
 import { createNativeRuntime } from "@/test/native-runtime";
 import { RealtimeWire } from "@/test/realtime-wire";
 import { useGameStore } from "@/store/game.store";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 vi.stubGlobal("Engine", createNativeRuntime());
 
@@ -53,7 +64,7 @@ function seedPrivateState() {
         discordId: "123",
         guildId: "guild",
         world: "jaruna",
-        createdAt: new Date().toISOString(),
+        createdAt: fixedNow.toISOString(),
         message: "private notification",
         servers: ["guild"],
       },
@@ -80,15 +91,15 @@ const sessionFor = (userId: string | null) =>
           email: "player@example.test",
           emailVerified: false,
           discordId: "123",
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
+          createdAt: fixedNow.toISOString(),
+          updatedAt: fixedNow.toISOString(),
         },
         session: {
           id: "session",
           userId,
-          expiresAt: new Date(Date.now() + 60_000).toISOString(),
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
+          expiresAt: new Date(fixedNow.getTime() + 60_000).toISOString(),
+          createdAt: fixedNow.toISOString(),
+          updatedAt: fixedNow.toISOString(),
         },
       }
     : null;

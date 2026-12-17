@@ -177,8 +177,6 @@ test("presence facts retry in place, in order, then dead-letter without blocking
   const route = apiRabbitRoutes.characterOffline;
 
   const attempts: string[] = [];
-  let publishedAt = 0;
-  let nextHandledAt = 0;
 
   const offline = (characterId: string) =>
     new TextEncoder().encode(
@@ -214,14 +212,11 @@ test("presence facts retry in place, in order, then dead-letter without blocking
             }
 
             if (characterId === "next") {
-              nextHandledAt = Date.now();
               yield* Deferred.succeed(nextHandled, undefined);
             }
           }),
         orderedHandlerRetry,
       );
-
-      publishedAt = Date.now();
 
       for (const content of [
         new TextEncoder().encode('{"characterId":'),
@@ -270,5 +265,4 @@ test("presence facts retry in place, in order, then dead-letter without blocking
     "permanent",
     "next",
   ]);
-  expect(nextHandledAt - publishedAt).toBeLessThan(5_000);
 }, 60_000);

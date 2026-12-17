@@ -36,6 +36,8 @@ import { makeEventGapReads } from "#src/events/monitoring/event-gap-reads";
 import { makeEventReadCache } from "#src/events/catalog/event-read-cache.service";
 import { createOrganizationLootRecordFixture } from "./loot-fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 const fixture = makeReadCacheFixture();
 
 const { organization } = fixture;
@@ -62,14 +64,14 @@ describe("Read cache Dragonfly readers", () => {
             id: guildId,
             name: "Settings cache integration",
             ownerId: discordId,
-            updatedAt: new Date(),
+            updatedAt: fixedNow,
           });
           yield* db.insert(memberTable).values({
             guildId,
             userId: discordId,
             globalUserId: crypto.randomUUID(),
             name: "Owner",
-            updatedAt: new Date(),
+            updatedAt: fixedNow,
           });
 
           return yield* Effect.gen(function* () {
@@ -136,7 +138,7 @@ describe("Read cache Dragonfly readers", () => {
             id: guildId,
             name: "Role cache",
             ownerId: "someone-else",
-            updatedAt: new Date(),
+            updatedAt: fixedNow,
           });
 
           const [member] = yield* db
@@ -146,7 +148,7 @@ describe("Read cache Dragonfly readers", () => {
               userId: discordId,
               globalUserId: crypto.randomUUID(),
               name: "Member",
-              updatedAt: new Date(),
+              updatedAt: fixedNow,
             })
             .returning();
 
@@ -159,7 +161,7 @@ describe("Read cache Dragonfly readers", () => {
               Capability.LOOTLOG_ACCESS,
               Capability.LOOTLOG_LOOTS_WRITE,
             ],
-            updatedAt: new Date(),
+            updatedAt: fixedNow,
           });
           yield* db
             .insert(memberToRoleTable)
@@ -239,7 +241,7 @@ describe("Read cache Dragonfly readers", () => {
               id: crypto.randomUUID(),
               name: "Cache integration",
               ownerId: "owner",
-              updatedAt: new Date(),
+              updatedAt: fixedNow,
             })
             .returning();
 
@@ -249,7 +251,7 @@ describe("Read cache Dragonfly readers", () => {
             userId: "owner",
             globalUserId: crypto.randomUUID(),
             name: "Owner",
-            updatedAt: new Date(),
+            updatedAt: fixedNow,
           });
 
           const [loot] = yield* db
@@ -260,7 +262,7 @@ describe("Read cache Dragonfly readers", () => {
               world: "test",
               source: "FIGHT",
               location: "Test",
-              updatedAt: new Date(),
+              updatedAt: fixedNow,
             })
             .returning();
 
@@ -269,7 +271,7 @@ describe("Read cache Dragonfly readers", () => {
             createOrganizationLootRecordFixture({
               guildId: guild.id,
               lootId: loot.id,
-              updatedAt: new Date(),
+              updatedAt: fixedNow,
             }),
           );
 
@@ -328,14 +330,14 @@ describe("Read cache Dragonfly readers", () => {
             id: guildId,
             name: "Cache integration",
             ownerId: "owner",
-            updatedAt: new Date(),
+            updatedAt: fixedNow,
           });
           yield* db.insert(eventTable).values({
             id: eventId,
             guildId,
             name: "Before",
             world: "test",
-            updatedAt: new Date(),
+            updatedAt: fixedNow,
           });
           yield* db
             .insert(eventHeroNpcTable)
@@ -345,14 +347,14 @@ describe("Read cache Dragonfly readers", () => {
             heroNpcId: heroId,
             mapId: 1,
             mapName: "Map",
-            updatedAt: new Date(),
+            updatedAt: fixedNow,
           });
           yield* db.insert(eventMapCoverageGapTable).values({
             id: gapId,
             mapId,
             heroNpcId: heroId,
             gapType: "UNCOVERED",
-            startedAt: new Date(),
+            startedAt: fixedNow,
           });
           const catalog = makeEventsCatalogRead(db, cache);
           const gaps = makeEventGapReads(db, cache);
@@ -371,7 +373,7 @@ describe("Read cache Dragonfly readers", () => {
           expect((yield* history())[0]?.endedAt).toBeNull();
           expect((yield* overview()).createdAt).toBeInstanceOf(Date);
           expect((yield* history())[0]?.startedAt).toBeInstanceOf(Date);
-          const endedAt = new Date();
+          const endedAt = new Date("2026-12-01T12:00:00.000Z");
           yield* db
             .update(eventTable)
             .set({ name: "After" })

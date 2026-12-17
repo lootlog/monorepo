@@ -90,6 +90,7 @@ export const useLootSplitSync = () => {
   const socketRef = useRef<AppSocket | null>(null);
   const pendingSends = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- Margonem runtime event and command subscriptions that drive the loot split store and share own choices
   useEffect(() => {
     const pending = pendingSends.current;
 
@@ -179,6 +180,7 @@ export const useLootSplitSync = () => {
     };
   }, []);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners for loot split choices, and the latest socket for runtime callbacks
   useEffect(() => {
     socketRef.current = socket;
 

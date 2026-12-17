@@ -1,0 +1,44 @@
+{
+  "report": "Zgłoś błąd",
+  "reported": "Zgłoszono",
+  "title": "Zgłoś błąd na stronie",
+  "description": "Napisz, co się nie zgadza na stronie {{name}}. Zgłoszenie trafi do moderatorów wiki.",
+  "signInRequired": "Zaloguj się przez Discord, żeby zgłosić błąd. Dzięki temu moderatorzy wiedzą, że zgłoszenie wysłał gracz, a nie bot.",
+  "pending": "Twoje zgłoszenie czeka na moderatora. Możesz je zmienić albo wycofać.",
+  "reasonLabel": "Co jest nie tak?",
+  "commentLabel": "Szczegóły (opcjonalnie)",
+  "commentRequiredLabel": "Szczegóły",
+  "commentPlaceholder": "Np. jaki poziom ma w grze albo gdzie naprawdę go spotkać.",
+  "send": "Wyślij zgłoszenie",
+  "update": "Zapisz zmiany",
+  "withdraw": "Wycofaj zgłoszenie",
+  "sendFailed": "Nie udało się wysłać zgłoszenia. Spróbuj ponownie.",
+  "limitReached": "Wysłano dziś zbyt wiele zgłoszeń. Spróbuj ponownie jutro.",
+  "reasons": {
+    "NOT_IN_GAME": {
+      "title": "Nie ma tego w grze",
+      "ITEM": "Przedmiot testowy albo taki, którego nie da się zdobyć.",
+      "NPC": "NPC testowy albo taki, którego nie da się spotkać."
+    },
+    "WRONG_DETAILS": {
+      "title": "Złe dane",
+      "ITEM": "Nazwa, poziom, typ albo statystyki nie zgadzają się z grą.",
+      "NPC": "Nazwa, poziom albo rodzaj nie zgadzają się z grą."
+    },
+    "WRONG_DROPS": {
+      "title": "Złe dropy",
+      "ITEM": "Przedmiot nie wypada z podanych potworów albo brakuje źródła.",
+      "NPC": "Lista dropów jest błędna albo niepełna."
+    },
+    "WRONG_LOCATIONS": {
+      "title": "Złe mapy",
+      "ITEM": "Mapy nie zgadzają się z grą.",
+      "NPC": "Potwora nie ma na podanych mapach albo brakuje mapy."
+    },
+    "OTHER": {
+      "title": "Coś innego",
+      "ITEM": "Opisz problem w szczegółach.",
+      "NPC": "Opisz problem w szczegółach."
+    }
+  }
+}

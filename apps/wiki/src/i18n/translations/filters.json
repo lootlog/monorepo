@@ -1,0 +1,91 @@
+{
+  "title": "Filtry",
+  "slot": "Slot ekwipunku",
+  "level": "Poziom",
+  "levelChip": "Poziom {{min}}–{{max}}",
+  "levelWindows": "Przedział postaci",
+  "levelWindowChip": "Na {{level}} lvl",
+  "levelWindow": "Na {{level}} lvl: przedmioty {{min}}–{{level}} lvl",
+  "upcoming": "Wkrótce",
+  "clear": "Wyczyść",
+  "clearSection": "Wyczyść: {{section}}",
+  "showResults": "Pokaż wyniki",
+  "expand": "Pokaż filtry",
+  "collapse": "Zwiń filtry",
+  "activeCount": "Aktywne filtry: {{count}}",
+  "bosses": "Wypada z",
+  "bonuses": "Bonus legendarny",
+  "forCharacter": "Dla mojej postaci",
+  "forCharacterTitle": "Pokaż przedmioty dla profesji i poziomu z zestawu",
+  "stats": "Ma statystykę",
+  "withoutStats": "Nie ma statystyki",
+  "withoutStatChip": "Bez: {{stat}}",
+  "statOptions": {
+    "crit": "Cios krytyczny",
+    "evade": "Unik",
+    "hp": "Życie",
+    "sa": "Szybkość ataku",
+    "pierce": "Przebicie",
+    "blok": "Blok",
+    "absorb": "Absorpcja",
+    "critval": "Moc krytyka",
+    "heal": "Leczenie",
+    "manabon": "Mana",
+    "energybon": "Energia",
+    "socket_content": "Gniazdo na ornament"
+  },
+  "availability": "Dostępność",
+  "triState": {
+    "any": "Pokaż",
+    "hide": "Ukryj",
+    "only": "Tylko"
+  },
+  "creatorRow": "Z kreatora",
+  "worldRow": "Świat",
+  "eventsRow": "Eventowe",
+  "retiredRow": "Wycofane",
+  "anyWorld": "Każdy świat",
+  "worldChip": "Świat: {{world}}",
+  "worldOpenedAbout": "ok. {{year}} r.",
+  "worldHint": "Ukrywa przedmioty z eventów, które skończyły się przed startem świata ({{date}}).",
+  "eventOptions": {
+    "exclude": "Bez eventowych",
+    "only": "Tylko eventowe"
+  },
+  "retiredOptions": {
+    "exclude": "Bez wycofanych",
+    "only": "Tylko wycofane"
+  },
+  "sourceChips": {
+    "catalog": "Bez przedmiotów z kreatora",
+    "creator": "Tylko z kreatora"
+  },
+  "scope": "Kategoria przedmiotów",
+  "scopeOptions": {
+    "equipment": "Ekwipunek",
+    "other": "Pozostałe",
+    "all": "Wszystkie"
+  },
+  "crafting": "Składniki rzemieślnicze",
+  "otherTypes": "Pozostałe typy",
+  "remove": "Usuń filtr: {{filter}}",
+  "clearAll": "Wyczyść filtry",
+  "minLevel": "Poziom od",
+  "maxLevel": "Poziom do",
+  "minLevelPlaceholder": "1",
+  "maxLevelPlaceholder": "300",
+  "sort": "Sortowanie",
+  "sortOptions": {
+    "relevance": "Trafność",
+    "id:desc": "Najnowsze w grze",
+    "changedOn:desc": "Ostatnio zmienione",
+    "lvl:asc": "Poziom rosnąco",
+    "lvl:desc": "Poziom malejąco",
+    "name:asc": "Nazwa A-Z",
+    "name:desc": "Nazwa Z-A",
+    "attackSpeed:desc": "Najszybsze",
+    "upgradedAttackSpeed:desc": "Najszybsze na +5"
+  },
+  "rarity": "Rzadkość",
+  "profession": "Profesja"
+}

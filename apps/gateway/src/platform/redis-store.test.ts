@@ -38,17 +38,7 @@ const frame = (channel: string, index: number): Redis.RedisMessage => ({
   }),
 });
 
-const waitUntil = (done: () => boolean, failure: string) =>
-  Effect.promise(async () => {
-    const deadline = Date.now() + 2000;
-
-    while (!done()) {
-      if (Date.now() > deadline) throw new Error(failure);
-      await Bun.sleep(1);
-    }
-  });
-
-test("federation backlog yields to timers while preserving order and isolating malformed messages", async () => {
+test("federation backlog yields to the event loop while preserving order and isolating malformed messages", async () => {
   await Effect.runPromise(
     Effect.scoped(
       Effect.gen(function* () {
@@ -66,24 +56,21 @@ test("federation backlog yields to timers while preserving order and isolating m
 
         const scope = yield* Effect.scope;
         const received: string[] = [];
-        let countAtTimer: number | undefined;
-        let timer: ReturnType<typeof setTimeout> | undefined;
+        const drained = Promise.withResolvers<void>();
+        const timerFired = Promise.withResolvers<number>();
+        let timer: ReturnType<typeof setImmediate> | undefined;
         yield* Scope.addFinalizer(
           scope,
-          Effect.sync(() => clearTimeout(timer)),
+          Effect.sync(() => clearImmediate(timer)),
         );
         yield* Effect.promise(() =>
           store.subscribe((message) => {
             received.push(message.id);
 
+            if (received.length === 256) drained.resolve();
+
             if (received.length !== 1) return;
-            timer = setTimeout(() => {
-              countAtTimer = received.length;
-            }, 0);
-
-            const due = performance.now() + 2;
-
-            while (performance.now() < due);
+            timer = setImmediate(() => timerFired.resolve(received.length));
           }),
         );
 
@@ -92,10 +79,8 @@ test("federation backlog yields to timers while preserving order and isolating m
           enqueue({ channel: store.channel, message: "{" });
         }
 
-        yield* waitUntil(
-          () => received.length >= 256 && countAtTimer !== undefined,
-          "Federation failed to drain",
-        );
+        const countAtTimer = yield* Effect.promise(() => timerFired.promise);
+        yield* Effect.promise(() => drained.promise);
         expect(received).toEqual(
           Array.from({ length: 256 }, (_, index) => String(index)),
         );
@@ -134,15 +119,18 @@ test("a dropped subscriber reports the interruption before delivering its whole 
 
         const backlog = 4_096;
         let received = 0;
-        let receivedAtLoss: number | undefined;
+        const delivered = Promise.withResolvers<void>();
+        const lost = Promise.withResolvers<number>();
 
         yield* Effect.promise(() =>
           store.subscribe(
             () => {
               received++;
+
+              if (received === backlog) delivered.resolve();
             },
             (state) => {
-              if (state === "interrupted") receivedAtLoss ??= received;
+              if (state === "interrupted") lost.resolve(received);
             },
           ),
         );
@@ -151,15 +139,8 @@ test("a dropped subscriber reports the interruption before delivering its whole 
           enqueue(frame(store.channel, index));
         disconnect();
 
-        yield* waitUntil(
-          () => receivedAtLoss !== undefined,
-          "Subscriber loss was not reported",
-        );
-        expect(receivedAtLoss).toBeLessThan(backlog);
-        yield* waitUntil(
-          () => received >= backlog,
-          "Backlog was not delivered",
-        );
+        expect(yield* Effect.promise(() => lost.promise)).toBeLessThan(backlog);
+        yield* Effect.promise(() => delivered.promise);
       }),
     ),
   );

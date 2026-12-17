@@ -79,6 +79,7 @@ export const useCharacterAuras = () => {
     },
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listener for character aura changes
   useEffect(() => {
     if (!available || !socket) return;
 
@@ -139,10 +140,12 @@ export const useCharacterAuras = () => {
 
   const hasAuras = targets.byCharacter.size > 0;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- sets the nearby limit on the aura renderer
   useEffect(() => {
     renderer?.setOthersLimit(mapAuras === "nearby" ? NEARBY_AURA_LIMIT : null);
   }, [renderer, mapAuras]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- Margonem tooltip subscription that adds aura details
   useEffect(() => {
     if (!canvas || !hasAuras) return;
     const layer = auraRuntimeAdapter.getTipLayer();
@@ -161,6 +164,7 @@ export const useCharacterAuras = () => {
     };
   }, [canvas, hasAuras]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- pushes the aura targets into the aura renderer
   useEffect(() => {
     if (!renderer) return;
     tipAuras.current = targets.byKey;
@@ -193,6 +197,7 @@ export const useCharacterAuras = () => {
     auraRuntimeAdapter.refreshTips(changed, heroChanged);
   }, [renderer, canvas, targets, mapAuras, heroKey, heroAura]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the aura renderer targets on unmount
   useEffect(() => {
     if (!renderer) return;
 

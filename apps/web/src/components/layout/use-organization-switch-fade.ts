@@ -10,6 +10,7 @@ export const useOrganizationSwitchFade = () => {
   const guildId = useGuildId();
   const previousGuildId = useRef(guildId);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- animates the organization surfaces in the DOM when the organization changes
   useLayoutEffect(() => {
     const previous = previousGuildId.current;
 

@@ -1,0 +1,11 @@
+{
+  "signIn": "Zaloguj się przez Discord",
+  "signInShort": "Zaloguj",
+  "open": "Konto: {{name}}",
+  "signInFailed": "Nie udało się zalogować. Spróbuj ponownie.",
+  "openLootlog": "Otwórz Lootloga",
+  "appearance": "Wygląd",
+  "savedSets": "Zapisane postacie",
+  "moderation": "Moderacja",
+  "logout": "Wyloguj się"
+}

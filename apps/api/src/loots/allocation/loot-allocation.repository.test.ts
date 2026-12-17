@@ -1,6 +1,6 @@
 import type { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import type { CanonicalRabbitEvent } from "@lootlog/protocol/rabbit/events";
-import { expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, setSystemTime, test } from "bun:test";
 import { Effect } from "effect";
 import { eq } from "drizzle-orm";
 import { Capability } from "@lootlog/schema/permissions";
@@ -31,12 +31,18 @@ import { makeLootAllocationPersistence } from "./loot-allocation.repository.js";
 import { makeLootAllocationOperations } from "./loot-allocation.operations.js";
 import { createOrganizationLootRecordFixture } from "../../../test/loot-fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
 test("the submitting Organization's NPC visibility decides the allocation, not other Organizations recording the loot", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {
     const { database, run } = boundary;
-    const now = new Date();
+    const now = new Date(fixedNow);
     await run(
       database.insert(lootTable).values({
         gameVersion: "pl",
@@ -191,7 +197,7 @@ test("allocation requires a recent actor submission at the atomic update", async
 
   try {
     const { database, run } = boundary;
-    const now = new Date();
+    const now = new Date(fixedNow);
     await run(
       database
         .insert(guildTable)
@@ -242,7 +248,7 @@ test("allocation requires a recent actor submission at the atomic update", async
     const options = {
       actorDiscordId: "discord-1",
       lootId: 1,
-      submissionCutoff: new Date(Date.now() - 60_000),
+      submissionCutoff: new Date(fixedNow.getTime() - 60_000),
     };
 
     const scoped = <A, E>(effect: Effect.Effect<A, E>) =>
@@ -300,7 +306,7 @@ test("allocation requires a recent actor submission at the atomic update", async
     await run(
       database
         .update(lootSubmissionTable)
-        .set({ createdAt: new Date(Date.now() - 120_000) }),
+        .set({ createdAt: new Date(fixedNow.getTime() - 120_000) }),
     );
     expect(await scoped(persistence.findAuthorizedLoot(options))).toBeNull();
     expect(
@@ -309,7 +315,7 @@ test("allocation requires a recent actor submission at the atomic update", async
       ),
     ).toBe(false);
     await run(
-      database.update(lootSubmissionTable).set({ createdAt: new Date() }),
+      database.update(lootSubmissionTable).set({ createdAt: fixedNow }),
     );
     await run(
       database.insert(npcSnapshotTable).values({

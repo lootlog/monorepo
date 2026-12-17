@@ -1,0 +1,8 @@
+{
+  "title": "Twoje przedmioty testowe",
+  "description": "Wszystkie przedmioty zapisane w kreatorze. Są tylko w tej przeglądarce; możesz je edytować, porównać albo założyć sobie lub przeciwnikowi w symulatorze.",
+  "queryLabel": "Szukaj przedmiotu testowego",
+  "queryPlaceholder": "Nazwa albo folder…",
+  "count": "{{shown}} z {{count}}",
+  "noResults": "Żaden przedmiot nie pasuje do wyszukiwania."
+}

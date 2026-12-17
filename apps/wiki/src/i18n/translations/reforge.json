@@ -1,0 +1,10 @@
+{
+  "label": "Przekucie",
+  "none": "bez przekucia",
+  "times": "{{count}}×",
+  "description": "Młot przekucia podnosi poziom przedmiotu o 1, a gra liczy od niego statystyki na nowo. Ulepszenie liczy się dalej od poziomu po przekuciu.",
+  "available": "Przekucia",
+  "reforgedLevel": "Poziom po przekuciu",
+  "changes": "Co daje przekucie",
+  "noChanges": "Bez przekucia przedmiot ma statystyki takie jak po zdobyciu."
+}

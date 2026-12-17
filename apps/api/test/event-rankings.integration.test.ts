@@ -32,7 +32,7 @@ test("event rankings accumulate concurrent kills and count a retried kill once",
         crypto.randomUUID(),
       ];
 
-      const now = new Date();
+      const now = new Date("2026-12-01T12:00:00.000Z");
 
       const others = yield* db
         .insert(memberTable)

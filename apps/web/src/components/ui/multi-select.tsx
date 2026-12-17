@@ -35,10 +35,11 @@ const multiSelectVariants = cva(
   },
 );
 
-type MultiSelectOption = {
+export type MultiSelectOption = {
   label: string;
   value: string;
   icon?: React.ComponentType<{ className?: string }>;
+  content?: React.ReactNode;
 };
 
 interface MultiSelectProps
@@ -47,7 +48,6 @@ interface MultiSelectProps
     VariantProps<typeof multiSelectVariants> {
   options: MultiSelectOption[];
   onValueChange: (value: string[]) => void;
-  onClose: (value: string[]) => void;
   defaultValue?: string[];
   value?: string[];
   placeholder?: string;
@@ -185,10 +185,14 @@ const MultiSelectResults = ({
       <ComboboxList>
         {options.map((option) => (
           <ComboboxItem key={option.value} value={option.value}>
-            {option.icon ? (
-              <option.icon className="size-4 shrink-0 text-muted-foreground" />
-            ) : null}
-            <span className="min-w-0 flex-1 truncate">{option.label}</span>
+            {option.content ?? (
+              <>
+                {option.icon ? (
+                  <option.icon className="size-4 shrink-0 text-muted-foreground" />
+                ) : null}
+                <span className="min-w-0 flex-1 truncate">{option.label}</span>
+              </>
+            )}
           </ComboboxItem>
         ))}
       </ComboboxList>
@@ -201,7 +205,6 @@ export const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
     {
       options,
       onValueChange,
-      onClose,
       variant,
       defaultValue = [],
       value,
@@ -310,16 +313,12 @@ export const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
       ? promptLabel
       : resolvedLabels.emptyMessage;
 
-    const updateValue = (nextValue: string[], reason?: string) => {
+    const updateValue = (nextValue: string[]) => {
       if (value === undefined) {
         setInternalValue(nextValue);
       }
 
       onValueChange(nextValue);
-
-      if (reason === "chip-remove-press" || reason === "clear-press") {
-        onClose(nextValue);
-      }
     };
 
     const optionValues = visibleOptions.map((option) => option.value);
@@ -334,17 +333,9 @@ export const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
       <Combobox
         multiple
         value={selectedValues}
-        onValueChange={(nextValue, details) =>
-          updateValue(nextValue, details.reason)
-        }
+        onValueChange={updateValue}
         open={open}
-        onOpenChange={(nextOpen) => {
-          if (!nextOpen && open) {
-            onClose(selectedValues);
-          }
-
-          setOpen(nextOpen);
-        }}
+        onOpenChange={setOpen}
         inputValue={inputValue}
         onInputValueChange={(nextInputValue) => {
           setInputValue(nextInputValue);

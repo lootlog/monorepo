@@ -18,6 +18,7 @@ export const GuildSearch = () => {
   const canSearchLoots =
     accessPolicy?.allows(Capability.LOOTLOG_LOOTS_READ) ?? true;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- document keydown listener for the search shortcut
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "k" && (event.metaKey || event.ctrlKey)) {

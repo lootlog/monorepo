@@ -84,7 +84,6 @@ export const WatchFormDialogContent = ({
                       options={guildOptions}
                       value={field.value}
                       onValueChange={field.onChange}
-                      onClose={field.onChange}
                       placeholder={t(
                         "settings.userNotifications.placeholders.guilds",
                       )}

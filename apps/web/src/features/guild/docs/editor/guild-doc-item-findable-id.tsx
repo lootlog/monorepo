@@ -16,6 +16,7 @@ export const GuildDocItemFindableId = ({
   const ref = useRef<HTMLElement>(null);
   const [found, setFound] = useState(false);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- marks the id hidden until found and listens for the browser find match
   useLayoutEffect(() => {
     const element = ref.current;
 
@@ -32,6 +33,7 @@ export const GuildDocItemFindableId = ({
     return () => element.removeEventListener("beforematch", reveal);
   }, [found]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- document beforematch listener that hides the id again when find moves on
   useEffect(() => {
     if (!found) {
       return;

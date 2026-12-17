@@ -19,6 +19,8 @@ import { buildLootStatsQueries } from "../src/loots/query/loot-stats-query.js";
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
 import { createOrganizationLootRecordFixture } from "./loot-fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 describe("loot statistics date parameter compatibility", () => {
   for (const timezone of ["UTC", "Europe/Warsaw"]) {
     it(`preserves the legacy Date cutoff in ${timezone}`, async () => {
@@ -38,7 +40,7 @@ describe("loot statistics date parameter compatibility", () => {
                 id: guildId,
                 name: "Date boundary",
                 ownerId: guildId,
-                updatedAt: new Date(),
+                updatedAt: fixedNow,
               });
 
               const [loot] = yield* transaction
@@ -50,7 +52,7 @@ describe("loot statistics date parameter compatibility", () => {
                   source: "FIGHT",
                   location: "Test",
                   createdAt: sql`timestamp '2026-01-01 00:30:00'`,
-                  updatedAt: new Date(),
+                  updatedAt: fixedNow,
                 })
                 .returning();
 
@@ -91,7 +93,7 @@ describe("loot statistics date parameter compatibility", () => {
                   guildId,
                   lootId: loot.id,
                   lootWorld: "date-boundary",
-                  updatedAt: new Date(),
+                  updatedAt: fixedNow,
                 }),
               );
               yield* transaction.insert(lootItemTable).values({

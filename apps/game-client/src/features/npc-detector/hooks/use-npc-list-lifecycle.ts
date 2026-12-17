@@ -30,8 +30,9 @@ export const useNpcListLifecycle = ({
     new Map<number, DetectionAnimationDeadline>(),
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that expires NPC cooldowns and detection animations at their deadlines
   useEffect(() => {
-    const now = Date.now();
+    const startedAt = Date.now();
     const activeNpcIds = new Set<number>();
 
     for (const [npcIdText, cycle] of Object.entries(
@@ -45,7 +46,7 @@ export const useNpcListLifecycle = ({
 
       detectionDeadlineByNpcIdRef.current.set(npcId, {
         cycle,
-        endsAt: now + NPC_DETECTION_ANIMATION_DURATION_MS,
+        endsAt: startedAt + NPC_DETECTION_ANIMATION_DURATION_MS,
       });
     }
 
@@ -54,9 +55,7 @@ export const useNpcListLifecycle = ({
         detectionDeadlineByNpcIdRef.current.delete(npcId);
       }
     }
-  }, [activeDetectionAnimations]);
 
-  useEffect(() => {
     let timeoutId: number | undefined;
 
     const scheduleNearestExpiry = (now: number) => {

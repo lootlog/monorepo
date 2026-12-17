@@ -1,4 +1,4 @@
-import { expect, it } from "bun:test";
+import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import { Effect } from "effect";
 import {
   guildTable,
@@ -19,6 +19,12 @@ import {
 import { makeAutoTimer } from "./timer-auto.data-layer.js";
 import { singleFlightLocks } from "./timer-auto.fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
 it.each([
   { stored: 3600, reported: 5400, counted: 3600 },
   { stored: 5400, reported: 1800, counted: 1800 },
@@ -36,7 +42,7 @@ it.each([
         globalUserId: "user",
       });
 
-      const now = new Date();
+      const now = new Date(fixedNow);
       const trackerName = "Doświadczony Tropiciel Herosów";
       await boundary.run(database.insert(guildTable).values(guild));
       await boundary.run(database.insert(memberTable).values(member));
@@ -87,7 +93,7 @@ it.each([
         publish: () => Effect.void,
       });
 
-      const reportedAt = Date.now();
+      const reportedAt = fixedNow.getTime();
 
       await boundary.run(
         create(
@@ -118,7 +124,9 @@ it.each([
       const entranceClosesAt = timers[0]?.entranceClosesAt?.getTime() ?? 0;
 
       expect(entranceClosesAt).toBeGreaterThanOrEqual(reportedAt + 1_200_000);
-      expect(entranceClosesAt).toBeLessThanOrEqual(Date.now() + 1_200_000);
+      expect(entranceClosesAt).toBeLessThanOrEqual(
+        fixedNow.getTime() + 1_200_000,
+      );
       expect(timers[0]).toMatchObject({
         latestRespBaseSeconds: counted,
         minSpawnTime: new Date(entranceClosesAt + counted * 500),
@@ -143,7 +151,7 @@ it("keeps the window of an open Hero Tracker entrance when another player report
       globalUserId: "user",
     });
 
-    const now = new Date();
+    const now = new Date(fixedNow);
     const trackerName = "Doświadczony Tropiciel Herosów";
     await boundary.run(database.insert(guildTable).values(guild));
     await boundary.run(database.insert(memberTable).values(member));

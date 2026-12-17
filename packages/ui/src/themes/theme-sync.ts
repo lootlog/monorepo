@@ -80,6 +80,7 @@ export const useThemeSync = ({
     ),
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- applies the theme class and custom properties to the document root
   useLayoutEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- the class is applied to the document root, and the cat roulette picks its cat there.
     setResolvedTheme(
@@ -91,10 +92,12 @@ export const useThemeSync = ({
     );
   }, [theme, definition]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- caches the theme selection in browser storage so the next load paints it before React starts
   useEffect(() => {
     persistence.writeSelection(selection);
   }, [persistence, selection]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- caches the selected custom theme in browser storage so the next load paints it before React starts
   useEffect(() => {
     if (customThemeId === null || userThemes || customTheme) {
       persistence.writeCustomTheme(customTheme);

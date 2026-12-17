@@ -8,6 +8,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   type PropsWithChildren,
@@ -81,14 +82,12 @@ function SharedTooltipRoot({
     createClosedTooltipState,
   );
 
-  const tooltipStateRef = useRef(tooltipState);
   const pendingTooltipStateRef = useRef<SharedTooltipState | null>(null);
   const showTimeoutRef = useRef<number | null>(null);
   const hideTimeoutRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    tooltipStateRef.current = tooltipState;
-  }, [tooltipState]);
+  const isTooltipOpen = useEffectEvent(() => tooltipState.open);
+  const readTriggerElement = useEffectEvent(() => tooltipState.triggerElement);
 
   const clearShowTimeout = () => {
     pendingTooltipStateRef.current = null;
@@ -106,6 +105,7 @@ function SharedTooltipRoot({
     }
   };
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- publishes the imperative tooltip controller to the provider and clears its timers on unmount
   useEffect(() => {
     controllerRef.current = {
       hideTooltip: () => {
@@ -132,7 +132,7 @@ function SharedTooltipRoot({
 
         clearHideTimeout();
 
-        if (tooltipStateRef.current.open) {
+        if (isTooltipOpen()) {
           clearShowTimeout();
           setTooltipState(nextTooltipState);
 
@@ -156,6 +156,7 @@ function SharedTooltipRoot({
     };
   }, [controllerRef]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- document click listener that closes the tooltip on any press
   useEffect(() => {
     let lastPointerType = "";
 
@@ -165,8 +166,7 @@ function SharedTooltipRoot({
 
     const isTouchPressOnTrigger = (target: EventTarget | null) => {
       const triggerElement =
-        pendingTooltipStateRef.current?.triggerElement ??
-        tooltipStateRef.current.triggerElement;
+        pendingTooltipStateRef.current?.triggerElement ?? readTriggerElement();
 
       return (
         lastPointerType === "touch" &&
@@ -183,7 +183,7 @@ function SharedTooltipRoot({
       const opensOnTouch =
         isTouchPressOnTrigger(event.target) &&
         pendingTooltipState !== null &&
-        !tooltipStateRef.current.open;
+        !isTooltipOpen();
 
       clearShowTimeout();
       clearHideTimeout();
@@ -205,6 +205,7 @@ function SharedTooltipRoot({
     };
   }, []);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- resize and scroll listeners that keep the open tooltip anchored to its trigger
   useEffect(() => {
     if (!tooltipState.open || !tooltipState.triggerElement) {
       return;

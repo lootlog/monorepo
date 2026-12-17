@@ -29,6 +29,7 @@ const useDebouncedCommit = <T,>(
   const [draft, setDraft] = useState<{ value: T } | null>(null);
   const commit = useEffectEvent(onCommit);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that commits the typed level range after the debounce delay
   useEffect(() => {
     if (!draft) return;
 

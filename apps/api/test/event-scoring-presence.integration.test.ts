@@ -25,6 +25,8 @@ import { makeEventEmitter } from "../src/events/event-emitter.js";
 import { makeEventPointsStore } from "../src/events/kills/event-points.repository.js";
 import { makeEventPoints } from "../src/events/kills/event-points.service.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 const runtime = ManagedRuntime.make(ApiDatabaseLive);
 
 const guildId = `event-scoring-presence-${crypto.randomUUID()}`;
@@ -91,7 +93,7 @@ beforeAll(async () => {
         id: guildId,
         name: "Scoring presence",
         ownerId: "owner",
-        updatedAt: new Date(),
+        updatedAt: fixedNow,
       });
     }),
   );
@@ -139,7 +141,7 @@ const recalculate = (params: {
   runtime.runPromise(
     Effect.gen(function* () {
       const db = yield* ApiDatabase;
-      const now = new Date();
+      const now = new Date("2026-12-01T12:00:00.000Z");
       const eventId = crypto.randomUUID();
       const mapId = crypto.randomUUID();
       const killId = crypto.randomUUID();

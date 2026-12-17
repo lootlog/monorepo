@@ -39,6 +39,7 @@ export const GlobalChatTranscript = ({
   const loadOlder = useEffectEvent(onLoadOlder);
   const revealOlder = useEffectEvent(transcriptWindow.revealOlder);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- reveals or fetches older messages when the transcript is scrolled to its start
   useEffect(() => {
     if (!atStart) return;
 

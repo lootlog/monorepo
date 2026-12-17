@@ -137,6 +137,7 @@ describe("CommandHandler session lifecycle", () => {
 
   test("joins over replica capacity get a retry delay without reading permissions", async () => {
     const gate = Promise.withResolvers<void>();
+    const requested = Promise.withResolvers<void>();
     let requests = 0;
     let now = 0;
 
@@ -146,6 +147,7 @@ describe("CommandHandler session lifecycle", () => {
         getUserGuildPermissions: () =>
           Effect.promise(async () => {
             requests++;
+            requested.resolve();
             await gate.promise;
 
             return [guild()];
@@ -172,7 +174,7 @@ describe("CommandHandler session lifecycle", () => {
 
     const running = joinFresh("running");
 
-    while (requests === 0) await Bun.sleep(1);
+    await requested.promise;
     await joinFresh("concurrent");
     gate.resolve();
     await running;
@@ -203,6 +205,7 @@ describe("CommandHandler session lifecycle", () => {
 
   test("AirTag batches over replica capacity get a rate-limited acknowledgement and release their slot", async () => {
     const stalled = Promise.withResolvers<void>();
+    const merging = Promise.withResolvers<void>();
     let merges = 0;
 
     const { send, hub } = makeCommandHandler({
@@ -212,6 +215,7 @@ describe("CommandHandler session lifecycle", () => {
           publishObservations: () =>
             Effect.promise(async () => {
               merges++;
+              merging.resolve();
               await stalled.promise;
 
               return {
@@ -253,7 +257,7 @@ describe("CommandHandler session lifecycle", () => {
 
     const running = observe("running");
 
-    while (merges === 0) await Bun.sleep(1);
+    await merging.promise;
     await observe("concurrent");
     stalled.resolve();
     await running;

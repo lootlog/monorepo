@@ -73,6 +73,7 @@ export const SettingsMatrix: FC<SettingsMatrixProps> = ({
     labelledWidth !== null &&
     containerWidth < labelledWidth;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- ResizeObserver that measures the matrix container width
   useLayoutEffect(() => {
     const container = containerRef.current;
 
@@ -88,6 +89,7 @@ export const SettingsMatrix: FC<SettingsMatrixProps> = ({
     return () => observer.disconnect();
   }, []);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- measures the natural table width in the DOM
   useLayoutEffect(() => {
     const table = tableRef.current;
     const rowHeader = rowHeaderRef.current;

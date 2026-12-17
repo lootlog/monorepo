@@ -186,18 +186,10 @@ test.each([
     const client = new WebSocket(`ws://localhost:${server.port}`);
 
     try {
-      await new Promise<void>((resolve, reject) => {
-        const timeout = setTimeout(
-          () => reject(new Error("Socket did not close")),
-          2_000,
-        );
-
-        client.addEventListener("open", () => client.send(frame));
-        client.addEventListener("close", () => {
-          clearTimeout(timeout);
-          resolve();
-        });
-      });
+      const closed = Promise.withResolvers<void>();
+      client.addEventListener("open", () => client.send(frame));
+      client.addEventListener("close", () => closed.resolve());
+      await closed.promise;
       expect(count() - before).toBe(1);
     } finally {
       client.close();

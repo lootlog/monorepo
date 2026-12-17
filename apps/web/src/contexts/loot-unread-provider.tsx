@@ -34,6 +34,7 @@ export const LootUnreadProvider = ({ children }: PropsWithChildren) => {
     });
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listener for loot snapshots
   useEffect(() => {
     socket.on("loot.snapshot", handleLootSnapshot);
 

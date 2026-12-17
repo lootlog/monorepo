@@ -8,6 +8,8 @@ import {
   useBattleRedisIntegration,
 } from "./battle-creation-redis.integration.fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 useBattleRedisIntegration();
 
 it("aggregates battle summaries in SQL without losing flee PH, level filters or user isolation", async () => {
@@ -32,7 +34,7 @@ it("aggregates battle summaries in SQL without losing flee PH, level filters or 
   ];
 
   for (const fixture of fixtures) {
-    const { id } = createBattleId(Date.now());
+    const { id } = createBattleId(fixedNow.getTime());
 
     await integration.pool.query(
       `INSERT INTO battles (id, "createdAt", "userId", "accountId", "characterId", world, duration, type, winner, loser, "winningTeam", "losingTeam", "hasFlee")

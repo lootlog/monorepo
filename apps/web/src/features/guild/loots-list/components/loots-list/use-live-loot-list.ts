@@ -276,6 +276,7 @@ export const useLiveLootList = () => {
     },
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners and reconciliation for the live loot list
   useEffect(() => {
     if (!guildId) return;
 
@@ -443,6 +444,7 @@ export const useLiveLootList = () => {
 
   const handleListChange = useEffectEvent(placePendingLoots);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scroll listener and query cache subscription that re-place the live list
   useEffect(() => {
     const target = getPageScroller(scrollElement, scrollsDocument)?.eventTarget;
     let placementFrame = 0;

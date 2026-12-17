@@ -2,13 +2,12 @@ import { NpcTile } from "@/components/npc-tile";
 import { MutedListTab } from "@/features/settings/components/mutes/muted-list-tab";
 import {
   useCurrentUserNotificationMutes,
-  useUpdateNotificationMutes,
+  updateNotificationMutesFromCurrent,
 } from "@/lib/settings-persistence/use-notification-mutes";
 import { useTranslation } from "react-i18next";
 
 export const MutedNpcsSettingsTab = () => {
   const { isReady, mutes } = useCurrentUserNotificationMutes();
-  const { mutateFromCurrent } = useUpdateNotificationMutes();
   const { t } = useTranslation();
 
   return (
@@ -44,7 +43,7 @@ export const MutedNpcsSettingsTab = () => {
         </span>
       )}
       onRemove={(npc) =>
-        mutateFromCurrent((current) => ({
+        updateNotificationMutesFromCurrent((current) => ({
           npcs: current.npcs.filter(
             (currentNpc) => currentNpc.npcKey !== npc.npcKey,
           ),

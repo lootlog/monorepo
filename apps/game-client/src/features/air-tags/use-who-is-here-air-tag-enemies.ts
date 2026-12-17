@@ -83,6 +83,7 @@ export function useWhoIsHereAirTagEnemies() {
   );
 
   // oxlint-disable-next-line react-doctor/effect-needs-cleanup -- Cleanup releases every subscription, including the conditional others-store one, and the pending frame.
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- Margonem runtime subscription that re-reads the who-is-here enemies on the next frame
   useEffect(() => {
     let frame: number | null = null;
 
@@ -141,6 +142,7 @@ export function useWhoIsHereAirTagEnemies() {
 
   const hasEnemies = view.enemies.length > 0;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- interval that ages the shown enemy rows
   useEffect(() => {
     if (!hasEnemies) return;
 

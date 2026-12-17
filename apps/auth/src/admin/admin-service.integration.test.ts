@@ -45,7 +45,7 @@ describe("AdminService against PostgreSQL and Better Auth", () => {
 
   const createUser = async (name: string, role = "user") => {
     const { adapter } = await auth.$context;
-    const now = new Date();
+    const now = new Date("2026-12-01T12:00:00.000Z");
 
     return adapter.create<Omit<typeof authUsers.$inferSelect, "apiKeyLimit">>({
       model: "user",
@@ -266,7 +266,7 @@ describe("AdminService against PostgreSQL and Better Auth", () => {
     const owner = await createUser("Key owner");
     const other = await createUser("Bystander");
     const keyId = crypto.randomUUID();
-    const now = new Date();
+    const now = new Date("2026-12-01T12:00:00.000Z");
 
     await runtime.runPromise(
       Effect.flatMap(AuthDatabase, (database) =>
