@@ -313,10 +313,6 @@ body {
   }
 }
 
-.landing-button-overlap {
-  backdrop-filter: invert(1) grayscale(1);
-}
-
 .landing-navigation-popover {
   transition:
     display 0.3s allow-discrete,
@@ -1511,12 +1507,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .landing-proof-visual:hover .landing-screen {
     translate: none;
-  }
-}
-
-@media (max-width: 1199px) {
-  .landing-header[data-scrolled="true"] .landing-button-overlap {
-    visibility: hidden;
   }
 }
 

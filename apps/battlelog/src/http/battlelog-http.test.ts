@@ -61,7 +61,7 @@ describe("Battlelog HTTP boundary", () => {
         getPublicBattle: (battleId) =>
           Effect.fail(
             new OperationError({
-              operation: "PublicBattlesController_getPublicBattle",
+              operation: "getPublicBattle",
               cause: new ResourceNotFoundError(
                 `Public battle with ID ${battleId} not found`,
               ),

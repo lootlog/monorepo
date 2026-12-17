@@ -1,7 +1,7 @@
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import { SharedContextMenu } from "@/components/common/shared-context-menu";
 import { Tooltip, TooltipContent } from "@/components/ui/tooltip";
-import type { ChatMessageResponseDtoOutputCharacterData as ChatCharacter } from "@lootlog/client/main";
+import type { ChatMessageResponseDtoCharacterData as ChatCharacter } from "@lootlog/client/main";
 import { useState, type ReactElement } from "react";
 import { ChatCharacterTooltipContent } from "./chat-character-tooltip-content";
 import { ChatNpcTooltipContent } from "./chat-npc-tooltip-content";

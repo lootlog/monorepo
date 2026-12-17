@@ -3,12 +3,11 @@ import { PublicBattle } from "@/features/public-battle/public-battle";
 import { PublicBattleSkeleton } from "@/features/public-battle/public-battle-skeleton";
 import { battlePanelSingleBattleSearchParams } from "@/features/user/battle-panel/battle-panel-search";
 import {
-  getPublicBattlesControllerGetPublicBattleQueryOptions,
-  getPublicBattlesControllerGetPublicBattleRawQueryOptions,
-  getPublicBattlesControllerGetPublicBattleTimelineQueryOptions,
+  getGetPublicBattleQueryOptions,
+  getGetPublicBattleRawQueryOptions,
+  getGetPublicBattleTimelineQueryOptions,
 } from "@lootlog/client/battlelog";
 import {
-  ignoreNotFound,
   rethrowNotFoundOrError,
   withRouteLoaderCancellation,
 } from "@/lib/router/route-errors";
@@ -23,22 +22,19 @@ export const Route = createFileRoute("/battles/$id")({
   loader: ({ abortController, context, params }) =>
     withRouteLoaderCancellation(abortController, async () => {
       try {
-        await Promise.all([
-          context.queryClient.ensureQueryData(
-            getPublicBattlesControllerGetPublicBattleQueryOptions({
-              battleId: params.id,
-            }),
-          ),
-          context.queryClient
-            .ensureQueryData(
-              getPublicBattlesControllerGetPublicBattleRawQueryOptions({
-                battleId: params.id,
-              }),
-            )
-            .catch(ignoreNotFound),
-        ]);
+        await context.queryClient.ensureQueryData(
+          getGetPublicBattleQueryOptions({
+            battleId: params.id,
+          }),
+        );
+
         void context.queryClient.prefetchQuery(
-          getPublicBattlesControllerGetPublicBattleTimelineQueryOptions({
+          getGetPublicBattleRawQueryOptions({
+            battleId: params.id,
+          }),
+        );
+        void context.queryClient.prefetchQuery(
+          getGetPublicBattleTimelineQueryOptions({
             battleId: params.id,
           }),
         );

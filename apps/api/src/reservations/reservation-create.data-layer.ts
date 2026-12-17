@@ -127,13 +127,7 @@ export const createReservation = (
                 reservationTable.endsAt,
                 new Date(yield* Clock.currentTimeMillis),
               ),
-              or(
-                eq(reservationTable.createdByUserId, context.userId),
-                eq(
-                  reservationTable.legacyCreatedByDiscordId,
-                  context.discordId,
-                ),
-              ),
+              eq(reservationTable.createdByUserId, context.userId),
             ),
           );
 
@@ -204,13 +198,11 @@ export const createReservation = (
       sourceGuildId: context.guildId,
       audienceGuildIds,
       reservation: created,
-      actorDiscordId: context.discordId,
     });
 
     return presentReservation(created, {
       guildId: context.guildId,
       userId: context.userId,
-      discordId: context.discordId,
       canModerateCurrentGuild: canModerateReservations(context),
     });
   });

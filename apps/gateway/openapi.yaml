@@ -1,8 +1,7 @@
-openapi: 3.0.0
+openapi: 3.1.0
 info:
   title: Realtime Gateway API
   version: "1.0"
-  contact: {}
 paths:
   /healthz:
     get:
@@ -10,6 +9,7 @@ paths:
         - health
       operationId: health.GatewayHealth
       parameters: []
+      security: []
       responses:
         "200":
           description: GatewayHealth
@@ -25,6 +25,7 @@ paths:
         - health
       operationId: health.GatewayReadiness
       parameters: []
+      security: []
       responses:
         "200":
           description: GatewayReady
@@ -58,6 +59,7 @@ paths:
             type: string
             minLength: 1
           required: false
+      security: []
       responses:
         "200":
           description: OrganizationPresence
@@ -96,6 +98,7 @@ components:
             - UNAVAILABLE
       required:
         - code
+      additionalProperties: false
     PresenceForbidden:
       type: object
       properties:
@@ -105,6 +108,7 @@ components:
             - FORBIDDEN
       required:
         - code
+      additionalProperties: false
     PresenceUnauthorized:
       type: object
       properties:
@@ -114,6 +118,7 @@ components:
             - UNAUTHORIZED
       required:
         - code
+      additionalProperties: false
     OrganizationPresence:
       type: object
       properties:
@@ -121,9 +126,10 @@ components:
           type: string
           minLength: 1
         world:
-          nullable: true
-          type: string
-          minLength: 1
+          anyOf:
+            - type: string
+              minLength: 1
+            - type: "null"
         revision:
           type: integer
           minimum: 0
@@ -167,79 +173,88 @@ components:
                     minimum: 0
                     maximum: 9007199254740991
                   character:
-                    nullable: true
-                    type: object
-                    properties:
-                      world:
-                        type: string
-                        minLength: 1
-                      name:
-                        type: string
-                        minLength: 1
-                      lvl:
-                        type: integer
-                        minimum: 0
-                        maximum: 9007199254740991
-                      icon:
-                        type: string
-                      characterId:
-                        type: string
-                        minLength: 1
-                      accountId:
-                        type: string
-                        minLength: 1
-                      prof:
-                        type: string
-                      clan:
-                        nullable: true
-                        type: object
+                    anyOf:
+                      - type: object
                         properties:
-                          id:
-                            nullable: true
+                          world:
+                            type: string
+                            minLength: 1
+                          name:
+                            type: string
+                            minLength: 1
+                          lvl:
                             type: integer
                             minimum: 0
                             maximum: 9007199254740991
-                          name:
-                            nullable: true
+                          icon:
                             type: string
-                          rank:
-                            nullable: true
-                            type: integer
-                            minimum: -9007199254740991
-                            maximum: 9007199254740991
+                          characterId:
+                            type: string
+                            minLength: 1
+                          accountId:
+                            type: string
+                            minLength: 1
+                          prof:
+                            type: string
+                          clan:
+                            anyOf:
+                              - type: object
+                                properties:
+                                  id:
+                                    anyOf:
+                                      - type: integer
+                                        minimum: 0
+                                        maximum: 9007199254740991
+                                      - type: "null"
+                                  name:
+                                    anyOf:
+                                      - type: string
+                                      - type: "null"
+                                  rank:
+                                    anyOf:
+                                      - type: integer
+                                        minimum: -9007199254740991
+                                        maximum: 9007199254740991
+                                      - type: "null"
+                                additionalProperties: false
+                              - type: "null"
+                        required:
+                          - world
+                          - name
+                          - lvl
+                          - icon
+                          - characterId
+                          - accountId
+                          - prof
                         additionalProperties: false
-                    required:
-                      - world
-                      - name
-                      - lvl
-                      - icon
-                      - characterId
-                      - accountId
-                      - prof
-                    additionalProperties: false
+                      - type: "null"
                   location:
                     type: object
                     properties:
                       mapId:
-                        nullable: true
-                        type: integer
-                        minimum: 0
-                        maximum: 9007199254740991
+                        anyOf:
+                          - type: integer
+                            minimum: 0
+                            maximum: 9007199254740991
+                          - type: "null"
                       map:
                         type: string
                         minLength: 1
                       x:
-                        nullable: true
-                        type: integer
-                        minimum: 0
-                        maximum: 9007199254740991
+                        anyOf:
+                          - type: integer
+                            minimum: 0
+                            maximum: 9007199254740991
+                          - type: "null"
                       y:
-                        nullable: true
-                        type: integer
-                        minimum: 0
-                        maximum: 9007199254740991
+                        anyOf:
+                          - type: integer
+                            minimum: 0
+                            maximum: 9007199254740991
+                          - type: "null"
                     required:
                       - map
+                    additionalProperties: false
                 required:
                   - userId
                   - sessionId
@@ -250,6 +265,7 @@ components:
                   - isAfk
                   - lastSeen
                   - location
+                additionalProperties: false
               - type: object
                 properties:
                   userId:
@@ -285,56 +301,61 @@ components:
                     minimum: 0
                     maximum: 9007199254740991
                   character:
-                    nullable: true
-                    type: object
-                    properties:
-                      world:
-                        type: string
-                        minLength: 1
-                      name:
-                        type: string
-                        minLength: 1
-                      lvl:
-                        type: integer
-                        minimum: 0
-                        maximum: 9007199254740991
-                      icon:
-                        type: string
-                      characterId:
-                        type: string
-                        minLength: 1
-                      accountId:
-                        type: string
-                        minLength: 1
-                      prof:
-                        type: string
-                      clan:
-                        nullable: true
-                        type: object
+                    anyOf:
+                      - type: object
                         properties:
-                          id:
-                            nullable: true
+                          world:
+                            type: string
+                            minLength: 1
+                          name:
+                            type: string
+                            minLength: 1
+                          lvl:
                             type: integer
                             minimum: 0
                             maximum: 9007199254740991
-                          name:
-                            nullable: true
+                          icon:
                             type: string
-                          rank:
-                            nullable: true
-                            type: integer
-                            minimum: -9007199254740991
-                            maximum: 9007199254740991
+                          characterId:
+                            type: string
+                            minLength: 1
+                          accountId:
+                            type: string
+                            minLength: 1
+                          prof:
+                            type: string
+                          clan:
+                            anyOf:
+                              - type: object
+                                properties:
+                                  id:
+                                    anyOf:
+                                      - type: integer
+                                        minimum: 0
+                                        maximum: 9007199254740991
+                                      - type: "null"
+                                  name:
+                                    anyOf:
+                                      - type: string
+                                      - type: "null"
+                                  rank:
+                                    anyOf:
+                                      - type: integer
+                                        minimum: -9007199254740991
+                                        maximum: 9007199254740991
+                                      - type: "null"
+                                additionalProperties: false
+                              - type: "null"
+                        required:
+                          - world
+                          - name
+                          - lvl
+                          - icon
+                          - characterId
+                          - accountId
+                          - prof
                         additionalProperties: false
-                    required:
-                      - world
-                      - name
-                      - lvl
-                      - icon
-                      - characterId
-                      - accountId
-                      - prof
-                    additionalProperties: false
+                      - type: "null"
                 required:
                   - userId
                   - sessionId
@@ -344,10 +365,12 @@ components:
                   - confidence
                   - isAfk
                   - lastSeen
+                additionalProperties: false
       required:
         - organizationId
         - revision
         - presences
+      additionalProperties: false
     GatewayUnavailable:
       type: object
       properties:
@@ -363,6 +386,7 @@ components:
       required:
         - status
         - reason
+      additionalProperties: false
     GatewayReady:
       type: object
       properties:
@@ -372,6 +396,7 @@ components:
             - ready
       required:
         - status
+      additionalProperties: false
     GatewayHealth:
       type: object
       properties:
@@ -381,4 +406,9 @@ components:
             - ok
       required:
         - status
-tags: []
+      additionalProperties: false
+  securitySchemes: {}
+security: []
+tags:
+  - name: health
+  - name: presence

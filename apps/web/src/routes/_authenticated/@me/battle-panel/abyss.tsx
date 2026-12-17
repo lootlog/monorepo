@@ -6,7 +6,7 @@ import {
   battlePanelAbyssSearchParams,
   normalizeBattlePanelCharacterId,
 } from "@/features/user/battle-panel/battle-panel-search";
-import { getBattlesControllerGetAbyssSeasonsQueryOptions } from "@lootlog/client/battlelog";
+import { getGetAbyssSeasonsQueryOptions } from "@lootlog/client/battlelog";
 import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 import { ensureRouteQueryData } from "@/lib/router/route-prefetch";
 
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/_authenticated/@me/battle-panel/abyss")({
 
       await ensureRouteQueryData(
         context.queryClient,
-        getBattlesControllerGetAbyssSeasonsQueryOptions({ characterId }),
+        getGetAbyssSeasonsQueryOptions({ characterId }),
       );
 
       return null;

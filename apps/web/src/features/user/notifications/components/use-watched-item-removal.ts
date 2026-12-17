@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
 import {
-  useNotificationsUserControllerDeleteWatchedItem,
+  useDeleteWatchedItem,
   type WatchedItemResponseDto,
 } from "@lootlog/client/main";
 import { getUserNotificationsErrorMessage } from "@/lib/user-notifications/get-user-notifications-error-message";
@@ -14,7 +14,7 @@ const UNDO_WINDOW_MS = 5000;
 export const useWatchedItemRemoval = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const deleteWatchedItem = useNotificationsUserControllerDeleteWatchedItem();
+  const deleteWatchedItem = useDeleteWatchedItem();
 
   const [removingIds, setRemovingIds] = useState<ReadonlySet<number>>(
     () => new Set(),

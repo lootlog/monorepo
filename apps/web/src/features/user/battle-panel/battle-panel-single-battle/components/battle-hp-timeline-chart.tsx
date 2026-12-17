@@ -3,7 +3,7 @@ import {
   LIST_BAND_HEADING_CLASS,
   LIST_TILE_INSET_CLASS,
 } from "@lootlog/ui/lib/list-tile";
-import type { BattleTimelineResponseDtoOutput } from "@lootlog/client/battlelog";
+import type { BattleTimelineResponseDto } from "@lootlog/client/battlelog";
 import { BattleHpTimelineDialog } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-dialog";
 import { getBattleHpTimelineEventLayerCounts } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-event-markers";
 import { BattleHpTimelineLegendPopover } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-legend-popover";
@@ -28,8 +28,8 @@ import { useTranslation } from "react-i18next";
 
 type BattleHpTimelineChartProps = {
   battleId: string;
-  timeline: BattleTimelineResponseDtoOutput["timeline"];
-  warriors: BattleTimelineResponseDtoOutput["warriors"];
+  timeline: BattleTimelineResponseDto["timeline"];
+  warriors: BattleTimelineResponseDto["warriors"];
   characterId: string | null;
   selectedTurn: number | null;
   onTurnSelect: (turn: number) => void;

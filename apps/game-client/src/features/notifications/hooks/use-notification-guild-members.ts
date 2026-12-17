@@ -3,21 +3,18 @@ import { useEffect, useRef, useState } from "react";
 import { getGuildMembersSummaryQueryOptions } from "@/hooks/api/guild-members-summary-query";
 import { mapGuildMembersByUserId } from "@/lib/api/generated-helpers";
 import {
-  getMembersControllerGetGuildMembersSummaryQueryKey,
-  type MemberSummaryResponseDtoOutput,
+  getGetGuildMembersSummaryQueryKey,
+  type MemberSummaryResponseDto,
 } from "@lootlog/client/main";
 import type { StoredNotification } from "@/store/notifications.store";
 
 type NotificationGuildMembersByGuildId = Record<
   string,
-  Record<string, MemberSummaryResponseDtoOutput>
+  Record<string, MemberSummaryResponseDto>
 >;
 
 type MembersLookupCache = {
-  memberDataByGuildId: Map<
-    string,
-    MemberSummaryResponseDtoOutput[] | undefined
-  >;
+  memberDataByGuildId: Map<string, MemberSummaryResponseDto[] | undefined>;
   membersByGuildId: NotificationGuildMembersByGuildId;
 };
 
@@ -28,10 +25,7 @@ type MembersLookupCacheOwner = {
 const getStableMembersLookup = (
   cacheOwner: MembersLookupCacheOwner,
   guildIds: readonly string[],
-  memberDataByGuildId: readonly (
-    | MemberSummaryResponseDtoOutput[]
-    | undefined
-  )[],
+  memberDataByGuildId: readonly (MemberSummaryResponseDto[] | undefined)[],
 ) => {
   const cachedLookup = cacheOwner.lookup;
 
@@ -48,7 +42,7 @@ const getStableMembersLookup = (
 
   const nextMemberDataByGuildId = new Map<
     string,
-    MemberSummaryResponseDtoOutput[] | undefined
+    MemberSummaryResponseDto[] | undefined
   >();
 
   const nextMembersByGuildId: NotificationGuildMembersByGuildId = {};
@@ -123,7 +117,7 @@ export const useNotificationGuildMembers = (
 
     guildIdsToInvalidate.forEach((guildId) => {
       void queryClient.invalidateQueries({
-        queryKey: getMembersControllerGetGuildMembersSummaryQueryKey({
+        queryKey: getGetGuildMembersSummaryQueryKey({
           guildId,
         }),
       });

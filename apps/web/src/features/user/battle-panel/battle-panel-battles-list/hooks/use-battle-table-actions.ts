@@ -2,10 +2,7 @@ import { createBattleVisibilityInvalidations } from "../../battle-visibility-que
 import { BATTLELOG_PUBLIC_URL } from "@/config/addon";
 import { useBattleSharing } from "@/features/user/battle-panel/battle-panel-single-battle/hooks/use-battle-sharing";
 import type { Battle } from "@/lib/api/battlelog-types";
-import {
-  useBattlesControllerDeleteBattle,
-  useBattlesControllerUpdateBattle,
-} from "@lootlog/client/battlelog";
+import { useDeleteBattle, useUpdateBattle } from "@lootlog/client/battlelog";
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -39,8 +36,8 @@ export const useBattleTableActions = ({
     pendingAction,
   } = useBattleSharing();
 
-  const { mutateAsync: updateBattle } = useBattlesControllerUpdateBattle();
-  const { mutateAsync: deleteBattleAsync } = useBattlesControllerDeleteBattle();
+  const { mutateAsync: updateBattle } = useUpdateBattle();
+  const { mutateAsync: deleteBattleAsync } = useDeleteBattle();
 
   const [pendingOperation, setPendingOperation] = useState<
     "share" | "delete" | "singleDelete" | null

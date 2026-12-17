@@ -1,4 +1,4 @@
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { formatNumber } from "@lootlog/domain/locale";
 import { CatalogItemGrid } from "@/components/catalog/catalog-item-grid";
 import { SearchResultsSection } from "@/components/common/search-results-section";
@@ -9,7 +9,7 @@ export function CreatorItemResults({
   query,
   maxLevel,
 }: {
-  items: readonly CatalogItemDtoOutput[];
+  items: readonly CatalogItemDto[];
   query: string;
   maxLevel: number | undefined;
 }) {

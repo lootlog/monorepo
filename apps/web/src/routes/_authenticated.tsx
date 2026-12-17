@@ -14,8 +14,8 @@ import { TimersSocketSubscription } from "@/features/guild/timers/timers-socket-
 import { sessionQueryOptions } from "@/hooks/auth/use-session-query";
 import { authScopesQueryOptions } from "@/hooks/api/use-auth-scopes";
 import {
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryOptions,
-  getUsersControllerGetUserPreferencesQueryOptions,
+  getGetCurrentUserAccessibleGuildsQueryOptions,
+  getGetUserPreferencesQueryOptions,
 } from "@lootlog/client/main";
 import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 import { prefetchRouteQuery } from "@/lib/router/route-prefetch";
@@ -75,11 +75,11 @@ export const Route = createFileRoute("/_authenticated")({
         prefetchRouteQuery(context.queryClient, authScopesQueryOptions()),
         prefetchRouteQuery(
           context.queryClient,
-          getUsersControllerGetCurrentUserAccessibleGuildsQueryOptions(),
+          getGetCurrentUserAccessibleGuildsQueryOptions(),
         ),
         prefetchRouteQuery(
           context.queryClient,
-          getUsersControllerGetUserPreferencesQueryOptions(),
+          getGetUserPreferencesQueryOptions(),
         ),
       ]).catch(() => undefined);
 

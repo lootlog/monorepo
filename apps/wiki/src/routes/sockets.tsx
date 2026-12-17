@@ -13,7 +13,7 @@ import {
   TabsTrigger,
 } from "@lootlog/ui/components/tabs";
 import { TextLink } from "@lootlog/ui/components/text-link";
-import { getCatalogControllerGetItemsQueryOptions } from "@lootlog/client/catalog";
+import { getGetItemsQueryOptions } from "@lootlog/client/catalog";
 import { ArticleSection } from "@/components/article/article-section";
 import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
 import { ChestCard } from "@/components/sockets/chest-card";
@@ -33,9 +33,7 @@ export const Route = createFileRoute("/sockets")({
   component: SocketsRoute,
   loader: ({ context: { queryClient } }) =>
     prefetchPageQueries(
-      queryClient.prefetchQuery(
-        getCatalogControllerGetItemsQueryOptions(socketItemsQuery),
-      ),
+      queryClient.prefetchQuery(getGetItemsQueryOptions(socketItemsQuery)),
     ),
   head: () =>
     wikiPageHead({

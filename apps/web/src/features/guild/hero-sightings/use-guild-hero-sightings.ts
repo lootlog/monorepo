@@ -1,5 +1,5 @@
 import { useQueries } from "@tanstack/react-query";
-import { getHeroSightingsControllerGetHeroSightingsQueryOptions } from "@lootlog/client/main";
+import { getGetHeroSightingsQueryOptions } from "@lootlog/client/main";
 import { useGuildWorldScope } from "@/hooks/context/use-guild-world-scope";
 
 export const useGuildHeroSightings = ({ enabled = true } = {}) => {
@@ -14,7 +14,7 @@ export const useGuildHeroSightings = ({ enabled = true } = {}) => {
 
   return useQueries({
     queries: (worlds ?? []).map((sightingsWorld) =>
-      getHeroSightingsControllerGetHeroSightingsQueryOptions(
+      getGetHeroSightingsQueryOptions(
         { guildId: guildId ?? "" },
         { world: sightingsWorld },
         { query: { enabled: enabled && Boolean(guildId), staleTime: 15_000 } },

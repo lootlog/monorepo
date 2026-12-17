@@ -6,7 +6,7 @@ import {
   indexBingoTilesByCoord,
 } from "@lootlog/domain/bingo";
 import type {
-  BingoBoardDetailResponseDtoLootCollectionItem,
+  BingoLootCollectionEntry,
   BingoBoardDetailResponseDtoMemberProgressItem,
   BingoBoardDetailResponseDtoTilesItem,
   BingoBoardSummaryResponseDtoMode,
@@ -32,7 +32,7 @@ type BingoBoardGridProps = {
     string,
     BingoBoardDetailResponseDtoMemberProgressItem
   >;
-  readonly lootCollection?: ReadonlyArray<BingoBoardDetailResponseDtoLootCollectionItem> | null;
+  readonly lootCollection?: ReadonlyArray<BingoLootCollectionEntry> | null;
   readonly editable?: boolean;
   readonly selectedCoord?: {
     readonly row: number;

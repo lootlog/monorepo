@@ -1,6 +1,6 @@
 import { createOrganizationTestWrapper } from "@/lib/testing/router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { getUsersControllerGetCurrentUserGuildsQueryKey } from "@lootlog/client/main";
+import { getGetCurrentUserGuildsQueryKey } from "@lootlog/client/main";
 // @vitest-environment happy-dom
 
 import { initializeTestTranslations } from "@/lib/testing/i18n";
@@ -20,7 +20,7 @@ const client = new QueryClient({
   },
 });
 
-client.setQueryData(getUsersControllerGetCurrentUserGuildsQueryKey(), []);
+client.setQueryData(getGetCurrentUserGuildsQueryKey(), []);
 
 const wrapper = ({ children }: React.PropsWithChildren) => (
   <RouterWrapper>

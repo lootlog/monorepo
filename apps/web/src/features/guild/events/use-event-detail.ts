@@ -1,7 +1,7 @@
 import {
   type EventOverviewResponseDto,
-  useEventsAssignmentControllerDeleteHero,
-  useEventsRankingControllerGetEventHeroStats,
+  useDeleteEventHero,
+  useGetEventHeroStats,
   useListEventHeroTimers,
   useListEventMaps,
   useListEventRanking,
@@ -123,7 +123,7 @@ export const useEventDetail = () => {
     },
   );
 
-  const { data: heroStats } = useEventsRankingControllerGetEventHeroStats(
+  const { data: heroStats } = useGetEventHeroStats(
     {
       guildId: queryGuildId,
       eventId: queryEventId,
@@ -152,7 +152,7 @@ export const useEventDetail = () => {
     },
   );
 
-  const deleteHero = useEventsAssignmentControllerDeleteHero({
+  const deleteHero = useDeleteEventHero({
     mutation: {
       onSuccess: () => {
         if (!guildId || !eventId) {

@@ -211,9 +211,9 @@ export const NotificationsHandlers = HttpApiBuilder.group(
     };
 
     return handlers.handleAll({
-      NotificationsGuildControllerGetGuildTargets: ({ params }) =>
+      getGuildTargets: ({ params }) =>
         guild(
-          "NotificationsGuildControllerGetGuildTargets",
+          "getGuildTargets",
           optionalPathString(params.guildId),
           ({ guild: currentGuild }) =>
             services.guildTargets
@@ -226,9 +226,9 @@ export const NotificationsHandlers = HttpApiBuilder.group(
                 ),
               ),
         ),
-      NotificationsGuildControllerGetAvailableGuildTargets: ({ params }) =>
+      getAvailableGuildTargets: ({ params }) =>
         guild(
-          "NotificationsGuildControllerGetAvailableGuildTargets",
+          "getAvailableGuildTargets",
           optionalPathString(params.guildId),
           ({ guild: currentGuild }) =>
             services.guildTargets
@@ -242,9 +242,9 @@ export const NotificationsHandlers = HttpApiBuilder.group(
                 ),
               ),
         ),
-      NotificationsGuildControllerCreateGuildTarget: ({ params, payload }) =>
+      createGuildTarget: ({ params, payload }) =>
         guild(
-          "NotificationsGuildControllerCreateGuildTarget",
+          "createGuildTarget",
           optionalPathString(params.guildId),
           ({ guild: currentGuild }) =>
             services.guildTargets
@@ -255,9 +255,9 @@ export const NotificationsHandlers = HttpApiBuilder.group(
                 ),
               ),
         ),
-      NotificationsGuildControllerUpdateGuildTarget: ({ params, payload }) =>
+      updateGuildTarget: ({ params, payload }) =>
         guild(
-          "NotificationsGuildControllerUpdateGuildTarget",
+          "updateGuildTarget",
           optionalPathString(params.guildId),
           ({ guild: currentGuild }) =>
             Effect.flatMap(
@@ -270,9 +270,9 @@ export const NotificationsHandlers = HttpApiBuilder.group(
               ),
             ),
         ),
-      NotificationsGuildControllerDeleteGuildTarget: ({ params }) =>
+      deleteGuildTarget: ({ params }) =>
         guild(
-          "NotificationsGuildControllerDeleteGuildTarget",
+          "deleteGuildTarget",
           optionalPathString(params.guildId),
           ({ guild: currentGuild }) =>
             Effect.flatMap(
@@ -280,9 +280,9 @@ export const NotificationsHandlers = HttpApiBuilder.group(
               (id) => services.guildTargets.remove(currentGuild.id, id),
             ),
         ),
-      NotificationsGuildControllerGetGuildRules: ({ params }) =>
+      getGuildRules: ({ params }) =>
         guild(
-          "NotificationsGuildControllerGetGuildRules",
+          "getGuildRules",
           optionalPathString(params.guildId),
           ({ guild: currentGuild }) =>
             services.rules
@@ -293,9 +293,9 @@ export const NotificationsHandlers = HttpApiBuilder.group(
                 ),
               ),
         ),
-      NotificationsGuildControllerCreateGuildRule: ({ params, payload }) =>
+      createGuildRule: ({ params, payload }) =>
         guild(
-          "NotificationsGuildControllerCreateGuildRule",
+          "createGuildRule",
           optionalPathString(params.guildId),
           ({ guild: currentGuild }) =>
             services.rules
@@ -306,9 +306,9 @@ export const NotificationsHandlers = HttpApiBuilder.group(
                 ),
               ),
         ),
-      NotificationsGuildControllerUpdateGuildRule: ({ params, payload }) =>
+      updateGuildRule: ({ params, payload }) =>
         guild(
-          "NotificationsGuildControllerUpdateGuildRule",
+          "updateGuildRule",
           optionalPathString(params.guildId),
           ({ guild: currentGuild }) =>
             Effect.flatMap(integerParameter(params.ruleId, "ruleId"), (id) =>
@@ -319,36 +319,36 @@ export const NotificationsHandlers = HttpApiBuilder.group(
               ),
             ),
         ),
-      NotificationsGuildControllerDeleteGuildRule: ({ params }) =>
+      deleteGuildRule: ({ params }) =>
         guild(
-          "NotificationsGuildControllerDeleteGuildRule",
+          "deleteGuildRule",
           optionalPathString(params.guildId),
           ({ guild: currentGuild }) =>
             Effect.flatMap(integerParameter(params.ruleId, "ruleId"), (id) =>
               services.rules.deleteGuild(currentGuild.id, id),
             ),
         ),
-      NotificationsGuildControllerRebuildGuildRuleJobs: ({ params }) =>
+      rebuildGuildRuleJobs: ({ params }) =>
         guild(
-          "NotificationsGuildControllerRebuildGuildRuleJobs",
+          "rebuildGuildRuleJobs",
           optionalPathString(params.guildId),
           ({ guild: currentGuild }) =>
             Effect.flatMap(integerParameter(params.ruleId, "ruleId"), (id) =>
               services.rules.rebuildGuildJobs(currentGuild.id, id),
             ),
         ),
-      NotificationsGuildControllerTriggerGuildRuleTest: ({ params }) =>
+      triggerGuildRuleTest: ({ params }) =>
         guild(
-          "NotificationsGuildControllerTriggerGuildRuleTest",
+          "triggerGuildRuleTest",
           optionalPathString(params.guildId),
           ({ guild: currentGuild }) =>
             Effect.flatMap(integerParameter(params.ruleId, "ruleId"), (id) =>
               services.rules.testGuild(currentGuild.id, id),
             ),
         ),
-      NotificationsGuildControllerGetGuildJobs: ({ params }) =>
+      getGuildJobs: ({ params }) =>
         guild(
-          "NotificationsGuildControllerGetGuildJobs",
+          "getGuildJobs",
           optionalPathString(params.guildId),
           ({ guild: currentGuild }) =>
             services.jobOperations
@@ -359,15 +359,15 @@ export const NotificationsHandlers = HttpApiBuilder.group(
                 ),
               ),
         ),
-      NotificationsGuildControllerCancelGuildJob: ({ params }) =>
+      cancelGuildJob: ({ params }) =>
         guild(
-          "NotificationsGuildControllerCancelGuildJob",
+          "cancelGuildJob",
           optionalPathString(params.guildId),
           ({ guild: currentGuild }) =>
             services.jobOperations.cancelGuild(currentGuild.id, params.jobId),
         ),
-      NotificationsUserControllerGetUserTargets: () =>
-        user("NotificationsUserControllerGetUserTargets", (caller) =>
+      getUserTargets: () =>
+        user("getUserTargets", (caller) =>
           services.userTargets
             .list(caller.discordId)
             .pipe(
@@ -381,8 +381,8 @@ export const NotificationsHandlers = HttpApiBuilder.group(
               ),
             ),
         ),
-      NotificationsUserControllerCreateUserTarget: ({ payload }) =>
-        user("NotificationsUserControllerCreateUserTarget", (caller) =>
+      createUserTarget: ({ payload }) =>
+        user("createUserTarget", (caller) =>
           services.userTargets
             .create(caller.discordId, payload)
             .pipe(
@@ -391,8 +391,8 @@ export const NotificationsHandlers = HttpApiBuilder.group(
               ),
             ),
         ),
-      NotificationsUserControllerUpdateUserTarget: ({ params, payload }) =>
-        user("NotificationsUserControllerUpdateUserTarget", (caller) =>
+      updateUserTarget: ({ params, payload }) =>
+        user("updateUserTarget", (caller) =>
           Effect.flatMap(integerParameter(params.targetId, "targetId"), (id) =>
             services.userTargets.update(caller.discordId, id, payload),
           ).pipe(
@@ -401,20 +401,20 @@ export const NotificationsHandlers = HttpApiBuilder.group(
             ),
           ),
         ),
-      NotificationsUserControllerTriggerUserTargetTest: ({ params }) =>
-        user("NotificationsUserControllerTriggerUserTargetTest", (caller) =>
+      triggerUserTargetTest: ({ params }) =>
+        user("triggerUserTargetTest", (caller) =>
           Effect.flatMap(integerParameter(params.targetId, "targetId"), (id) =>
             services.userTargets.triggerTest(caller.discordId, id),
           ),
         ),
-      NotificationsUserControllerDeleteUserTarget: ({ params }) =>
-        user("NotificationsUserControllerDeleteUserTarget", (caller) =>
+      deleteUserTarget: ({ params }) =>
+        user("deleteUserTarget", (caller) =>
           Effect.flatMap(integerParameter(params.targetId, "targetId"), (id) =>
             services.userTargets.remove(caller.discordId, id),
           ),
         ),
-      NotificationsUserControllerGetUserRules: () =>
-        user("NotificationsUserControllerGetUserRules", (caller) =>
+      getUserRules: () =>
+        user("getUserRules", (caller) =>
           services.rules
             .listUser(caller.discordId)
             .pipe(
@@ -425,8 +425,8 @@ export const NotificationsHandlers = HttpApiBuilder.group(
               ),
             ),
         ),
-      NotificationsUserControllerCreateUserRule: ({ payload }) =>
-        user("NotificationsUserControllerCreateUserRule", (caller) =>
+      createUserRule: ({ payload }) =>
+        user("createUserRule", (caller) =>
           services.rules
             .createUser(caller.discordId, caller.userId, payload)
             .pipe(
@@ -435,8 +435,8 @@ export const NotificationsHandlers = HttpApiBuilder.group(
               ),
             ),
         ),
-      NotificationsUserControllerUpdateUserRule: ({ params, payload }) =>
-        user("NotificationsUserControllerUpdateUserRule", (caller) =>
+      updateUserRule: ({ params, payload }) =>
+        user("updateUserRule", (caller) =>
           Effect.flatMap(integerParameter(params.ruleId, "ruleId"), (id) =>
             services.rules.updateUser(caller.discordId, id, payload),
           ).pipe(
@@ -445,14 +445,14 @@ export const NotificationsHandlers = HttpApiBuilder.group(
             ),
           ),
         ),
-      NotificationsUserControllerDeleteUserRule: ({ params }) =>
-        user("NotificationsUserControllerDeleteUserRule", (caller) =>
+      deleteUserRule: ({ params }) =>
+        user("deleteUserRule", (caller) =>
           Effect.flatMap(integerParameter(params.ruleId, "ruleId"), (id) =>
             services.rules.deleteUser(caller.discordId, id),
           ),
         ),
-      NotificationsUserControllerGetUserJobs: () =>
-        user("NotificationsUserControllerGetUserJobs", (caller) =>
+      getUserJobs: () =>
+        user("getUserJobs", (caller) =>
           services.jobOperations
             .listUser(caller.discordId)
             .pipe(
@@ -461,8 +461,8 @@ export const NotificationsHandlers = HttpApiBuilder.group(
               ),
             ),
         ),
-      NotificationsUserControllerGetWatchedItems: () =>
-        user("NotificationsUserControllerGetWatchedItems", (caller) =>
+      getWatchedItems: () =>
+        user("getWatchedItems", (caller) =>
           services.watchedItems
             .list(caller.discordId)
             .pipe(
@@ -473,8 +473,8 @@ export const NotificationsHandlers = HttpApiBuilder.group(
               ),
             ),
         ),
-      NotificationsUserControllerCreateWatchedItem: ({ payload }) =>
-        user("NotificationsUserControllerCreateWatchedItem", (caller) =>
+      createWatchedItem: ({ payload }) =>
+        user("createWatchedItem", (caller) =>
           services.watchedItems
             .create(caller.discordId, caller.userId, payload)
             .pipe(
@@ -483,8 +483,8 @@ export const NotificationsHandlers = HttpApiBuilder.group(
               ),
             ),
         ),
-      NotificationsUserControllerQuickAddWatchedItem: ({ payload }) =>
-        user("NotificationsUserControllerQuickAddWatchedItem", (caller) =>
+      quickAddWatchedItem: ({ payload }) =>
+        user("quickAddWatchedItem", (caller) =>
           services.watchedItems
             .quickAdd(caller.discordId, caller.userId, payload)
             .pipe(
@@ -493,8 +493,8 @@ export const NotificationsHandlers = HttpApiBuilder.group(
               ),
             ),
         ),
-      NotificationsUserControllerDeleteWatchedItem: ({ params }) =>
-        user("NotificationsUserControllerDeleteWatchedItem", (caller) =>
+      deleteWatchedItem: ({ params }) =>
+        user("deleteWatchedItem", (caller) =>
           Effect.flatMap(
             integerParameter(params.watchedItemId, "watchedItemId"),
             (id) => services.watchedItems.remove(caller.discordId, id),

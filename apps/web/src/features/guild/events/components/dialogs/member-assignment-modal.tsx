@@ -20,7 +20,7 @@ import { MemberIdentity } from "@/components/common/member-identity";
 import { getDiscordAvatarUrl } from "@lootlog/domain/discord-avatar";
 import { RetryButton } from "@/components/common/retry-button";
 import { useGuildId } from "@/hooks/context/use-guild-id";
-import { useMembersControllerGetGuildMembers } from "@lootlog/client/main";
+import { useGetGuildMembers } from "@lootlog/client/main";
 import { SearchInput } from "@/components/ui/search-input";
 import { useAssignmentCountdown } from "../../hooks/utils/use-assignment-countdown";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
@@ -81,7 +81,7 @@ export const MemberAssignmentModal = ({
 
   const guildId = useGuildId();
 
-  const membersQuery = useMembersControllerGetGuildMembers({
+  const membersQuery = useGetGuildMembers({
     guildId: guildId ?? "",
   });
 

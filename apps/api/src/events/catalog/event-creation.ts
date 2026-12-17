@@ -200,7 +200,7 @@ export const makeEventCreation =
         created,
         new Date(yield* Clock.currentTimeMillis),
       );
-    }).pipe(Effect.withSpan("EventsController_createEvent"));
+    }).pipe(Effect.withSpan("createEvent"));
   };
 
 export type EventCreation = ReturnType<typeof makeEventCreation>;

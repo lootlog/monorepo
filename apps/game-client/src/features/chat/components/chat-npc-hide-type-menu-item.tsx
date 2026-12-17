@@ -4,7 +4,7 @@ import {
   useHiddenNpcTypes,
 } from "@/features/chat/hooks/use-hidden-npc-types";
 import { resolveNpcType } from "@lootlog/domain/npc-routing";
-import type { ChatMessageResponseDtoOutput as ChatMessageType } from "@lootlog/client/main";
+import type { ChatMessageResponseDto as ChatMessageType } from "@lootlog/client/main";
 import { EyeOff } from "lucide-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";

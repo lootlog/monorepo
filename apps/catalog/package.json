@@ -48,7 +48,6 @@
     "@types/pg": "^8.23.1",
     "drizzle-kit": "catalog:",
     "pg": "^8.23.1",
-    "typescript": "catalog:",
-    "yaml": "catalog:"
+    "typescript": "catalog:"
   }
 }

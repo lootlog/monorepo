@@ -1,7 +1,7 @@
 import { groupBy } from "es-toolkit";
 import type {
-  CatalogDropSourceDtoOutput,
-  CatalogItemDtoOutput,
+  CatalogDropSourceDto,
+  CatalogItemDto,
 } from "@lootlog/client/catalog";
 import {
   ITEM_RARITIES_BY_VALUE,
@@ -12,9 +12,9 @@ import { CatalogItemGrid } from "@/components/catalog/catalog-item-grid";
 import { t } from "@/i18n/messages";
 
 type ItemsByRarityProps = {
-  items: readonly CatalogItemDtoOutput[];
+  items: readonly CatalogItemDto[];
   idPrefix: string;
-  dropRateOf?: Pick<CatalogDropSourceDtoOutput, "name" | "type">;
+  dropRateOf?: Pick<CatalogDropSourceDto, "name" | "type">;
 };
 
 export function ItemsByRarity({

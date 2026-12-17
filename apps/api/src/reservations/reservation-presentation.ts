@@ -80,13 +80,10 @@ export function presentReservation(
   viewer: {
     guildId: string | null;
     userId: string;
-    discordId: string;
     canModerateCurrentGuild: boolean;
   },
 ) {
-  const isMine =
-    reservation.createdByUserId === viewer.userId ||
-    reservation.legacyCreatedByDiscordId === viewer.discordId;
+  const isMine = reservation.createdByUserId === viewer.userId;
 
   const sourceIsCurrent = reservation.guildId === viewer.guildId;
   const canEdit = isMine && (sourceIsCurrent || viewer.guildId === null);

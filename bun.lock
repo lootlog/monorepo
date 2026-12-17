@@ -47,7 +47,6 @@
         "drizzle-kit": "catalog:",
         "pg": "^8.23.1",
         "typescript": "catalog:",
-        "yaml": "catalog:",
       },
     },
     "apps/admin": {
@@ -125,7 +124,6 @@
         "pg": "^8.23.1",
         "testcontainers": "^12.2.2",
         "typescript": "catalog:",
-        "yaml": "catalog:",
       },
     },
     "apps/auth": {
@@ -156,7 +154,6 @@
         "drizzle-kit": "catalog:",
         "testcontainers": "^12.2.2",
         "typescript": "catalog:",
-        "yaml": "catalog:",
       },
     },
     "apps/battlelog": {
@@ -190,7 +187,6 @@
         "drizzle-kit": "catalog:",
         "testcontainers": "^12.2.2",
         "typescript": "catalog:",
-        "yaml": "catalog:",
       },
     },
     "apps/catalog": {
@@ -223,7 +219,6 @@
         "drizzle-kit": "catalog:",
         "pg": "^8.23.1",
         "typescript": "catalog:",
-        "yaml": "catalog:",
       },
     },
     "apps/developer": {
@@ -279,7 +274,6 @@
         "@types/bun": "catalog:",
         "@types/node": "catalog:",
         "typescript": "catalog:",
-        "yaml": "catalog:",
       },
     },
     "apps/docs": {
@@ -397,7 +391,6 @@
         "@types/node": "catalog:",
         "testcontainers": "^12.2.2",
         "typescript": "catalog:",
-        "yaml": "catalog:",
       },
     },
     "apps/landing": {
@@ -453,7 +446,6 @@
         "@types/bun": "catalog:",
         "@types/node": "catalog:",
         "typescript": "catalog:",
-        "yaml": "catalog:",
       },
     },
     "apps/status": {
@@ -849,6 +841,7 @@
       "dependencies": {
         "@lootlog/schema": "workspace:*",
         "effect": "catalog:",
+        "yaml": "catalog:",
       },
       "devDependencies": {
         "@effect/tsgo": "0.76.0",

@@ -18,8 +18,8 @@ import {
 import { Switch } from "@lootlog/ui/components/switch";
 import { API_URL } from "@/config/api";
 import {
-  useAuthenticatedGuildStatsCardControllerRefreshStatsCard,
-  type GuildResponseDtoOutput,
+  useRefreshGuildStatsCard,
+  type GuildResponseDto,
 } from "@lootlog/client/main";
 
 import type { GeneralFormValues } from "./general-form.schema";
@@ -28,7 +28,7 @@ import { toast } from "@lootlog/ui/lib/toast";
 
 type StatsCardSettingsSectionProps = {
   form: UseFormReturn<GeneralFormValues>;
-  guild: GuildResponseDtoOutput;
+  guild: GuildResponseDto;
 };
 
 export const StatsCardSettingsSection = ({
@@ -50,8 +50,7 @@ export const StatsCardSettingsSection = ({
     nextRefresh?.guildId === guild.id ? nextRefresh.at : null,
   );
 
-  const refreshStatsCard =
-    useAuthenticatedGuildStatsCardControllerRefreshStatsCard();
+  const refreshStatsCard = useRefreshGuildStatsCard();
 
   const enabledValue = form.watch("publicStatsCardEnabled");
   const savedEnabled = guild.publicStatsCardEnabled;

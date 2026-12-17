@@ -50,16 +50,13 @@ export interface RequestValidationError {
   details: RequestValidationErrorDetails;
 }
 
-/**
- * @nullable
- */
-export type HttpErrorResponseDetails = { [key: string]: unknown } | null;
+export type JsonValue = string | number | boolean | null | (JsonValue | null)[] | {[key: string]: JsonValue | null};
+
+export type HttpErrorResponseDetails = {[key: string]: JsonValue | null} | null;
 
 export interface HttpErrorResponse {
   code: string;
-  /** @nullable */
   message?: string | null;
-  /** @nullable */
   details?: HttpErrorResponseDetails;
 }
 
@@ -81,7 +78,6 @@ export const UserOnlineResponseDtoStatus = {
 
 export type UserOnlineResponseDtoDaysItem = {
   date: string;
-  /** @nullable */
   onlineSeconds: number | null;
   partial: boolean;
   worlds: string[];
@@ -90,23 +86,14 @@ export type UserOnlineResponseDtoDaysItem = {
 
 export interface UserOnlineResponseDto {
   timezone: UserOnlineResponseDtoTimezone;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
-     */
   trackingStartedAt: string | null;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
-     */
   lastObservedAt: string | null;
   status: UserOnlineResponseDtoStatus;
-  /** @nullable */
   world: string | null;
   days: UserOnlineResponseDtoDaysItem[];
 }
 
-export interface DeleteActivityResponseDtoOutput {
+export interface DeleteActivityResponseDto {
   count: number;
 }
 
@@ -126,7 +113,7 @@ export const ActivityResponseDtoSource = {
   WEB_APP: 'WEB_APP',
 } as const;
 
-export type ActivityResponseDtoDetails = {[key: string]: unknown};
+export type ActivityResponseDtoDetails = {[key: string]: JsonValue | null};
 
 export type ActivityResponseDtoActorSnapshotSource = typeof ActivityResponseDtoActorSnapshotSource[keyof typeof ActivityResponseDtoActorSnapshotSource];
 
@@ -141,9 +128,7 @@ export type ActivityResponseDtoActorSnapshot = {
   accountId: number;
   characterId: number;
   name: string;
-  /** @nullable */
   clanName?: string | null;
-  /** @nullable */
   clanId?: number | null;
   icon: string;
   lvl: number;
@@ -162,7 +147,6 @@ export interface ActivityResponseDto {
   source: ActivityResponseDtoSource;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
-  /** @nullable */
   world?: string | null;
   details?: ActivityResponseDtoDetails;
   actorSnapshot?: ActivityResponseDtoActorSnapshot;
@@ -180,10 +164,6 @@ export interface MemberActivityStatsResponseDto {
   guildId: string;
   discordId: string;
   source: MemberActivityStatsResponseDtoSource;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-     */
   lastSeenAt?: string | null;
   visitCount: number;
   activeSessionCount: number;
@@ -193,15 +173,15 @@ export interface MemberActivityStatsResponseDto {
   updatedAt: string;
 }
 
-export interface ClanNameSuggestionsResponseDtoOutput {
+export interface ClanNameSuggestionsResponseDto {
   suggestions: string[];
 }
 
-export interface WorldSuggestionsResponseDtoOutput {
+export interface WorldSuggestionsResponseDto {
   worlds: string[];
 }
 
-export interface ActorNameSuggestionsResponseDtoOutput {
+export interface ActorNameSuggestionsResponseDto {
   suggestions: string[];
 }
 
@@ -221,7 +201,7 @@ export const PaginatedActivitiesResponseDtoDataItemSource = {
   WEB_APP: 'WEB_APP',
 } as const;
 
-export type PaginatedActivitiesResponseDtoDataItemDetails = {[key: string]: unknown};
+export type PaginatedActivitiesResponseDtoDataItemDetails = {[key: string]: JsonValue | null};
 
 export type PaginatedActivitiesResponseDtoDataItemActorSnapshotSource = typeof PaginatedActivitiesResponseDtoDataItemActorSnapshotSource[keyof typeof PaginatedActivitiesResponseDtoDataItemActorSnapshotSource];
 
@@ -236,9 +216,7 @@ export type PaginatedActivitiesResponseDtoDataItemActorSnapshot = {
   accountId: number;
   characterId: number;
   name: string;
-  /** @nullable */
   clanName?: string | null;
-  /** @nullable */
   clanId?: number | null;
   icon: string;
   lvl: number;
@@ -257,7 +235,6 @@ export type PaginatedActivitiesResponseDtoDataItem = {
   source: PaginatedActivitiesResponseDtoDataItemSource;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
-  /** @nullable */
   world?: string | null;
   details?: PaginatedActivitiesResponseDtoDataItemDetails;
   actorSnapshot?: PaginatedActivitiesResponseDtoDataItemActorSnapshot;
@@ -269,129 +246,121 @@ export interface PaginatedActivitiesResponseDto {
   hasMore: boolean;
 }
 
-/**
- * @nullable
- */
-export type HealthzControllerCheck200Info = {[key: string]: {
+export type HealthCheck200Info = {[key: string]: {
   status: string;
 }} | null;
 
-/**
- * @nullable
- */
-export type HealthzControllerCheck200Error = {[key: string]: {
+export type HealthCheck200Error = {[key: string]: {
   status: string;
 }} | null;
 
-export type HealthzControllerCheck200Details = {[key: string]: {
+export type HealthCheck200Details = {[key: string]: {
   status: string;
 }};
 
-export type HealthzControllerCheck200 = {
+export type HealthCheck200 = {
   status?: string;
-  /** @nullable */
-  info?: HealthzControllerCheck200Info;
-  /** @nullable */
-  error?: HealthzControllerCheck200Error;
-  details?: HealthzControllerCheck200Details;
+  info?: HealthCheck200Info;
+  error?: HealthCheck200Error;
+  details?: HealthCheck200Details;
 };
 
-export type ReadyzControllerCheck200Status = typeof ReadyzControllerCheck200Status[keyof typeof ReadyzControllerCheck200Status];
+export type ReadinessCheck200Status = typeof ReadinessCheck200Status[keyof typeof ReadinessCheck200Status];
 
 
-export const ReadyzControllerCheck200Status = {
+export const ReadinessCheck200Status = {
   ok: 'ok',
 } as const;
 
-export type ReadyzControllerCheck200InfoDatabaseStatus = typeof ReadyzControllerCheck200InfoDatabaseStatus[keyof typeof ReadyzControllerCheck200InfoDatabaseStatus];
+export type ReadinessCheck200InfoDatabaseStatus = typeof ReadinessCheck200InfoDatabaseStatus[keyof typeof ReadinessCheck200InfoDatabaseStatus];
 
 
-export const ReadyzControllerCheck200InfoDatabaseStatus = {
+export const ReadinessCheck200InfoDatabaseStatus = {
   up: 'up',
 } as const;
 
-export type ReadyzControllerCheck200InfoDatabase = {
-  status: ReadyzControllerCheck200InfoDatabaseStatus;
+export type ReadinessCheck200InfoDatabase = {
+  status: ReadinessCheck200InfoDatabaseStatus;
 };
 
-export type ReadyzControllerCheck200Info = {
-  database: ReadyzControllerCheck200InfoDatabase;
+export type ReadinessCheck200Info = {
+  database: ReadinessCheck200InfoDatabase;
 };
 
-export type ReadyzControllerCheck200DetailsDatabaseStatus = typeof ReadyzControllerCheck200DetailsDatabaseStatus[keyof typeof ReadyzControllerCheck200DetailsDatabaseStatus];
+export type ReadinessCheck200DetailsDatabaseStatus = typeof ReadinessCheck200DetailsDatabaseStatus[keyof typeof ReadinessCheck200DetailsDatabaseStatus];
 
 
-export const ReadyzControllerCheck200DetailsDatabaseStatus = {
+export const ReadinessCheck200DetailsDatabaseStatus = {
   up: 'up',
 } as const;
 
-export type ReadyzControllerCheck200DetailsDatabase = {
-  status: ReadyzControllerCheck200DetailsDatabaseStatus;
+export type ReadinessCheck200DetailsDatabase = {
+  status: ReadinessCheck200DetailsDatabaseStatus;
 };
 
-export type ReadyzControllerCheck200Details = {
-  database: ReadyzControllerCheck200DetailsDatabase;
+export type ReadinessCheck200Details = {
+  database: ReadinessCheck200DetailsDatabase;
 };
 
-export type ReadyzControllerCheck200 = {
-  status: ReadyzControllerCheck200Status;
-  info: ReadyzControllerCheck200Info;
+export type ReadinessCheck200 = {
+  status: ReadinessCheck200Status;
+  info: ReadinessCheck200Info;
   /** @nullable */
   error: null;
-  details: ReadyzControllerCheck200Details;
+  details: ReadinessCheck200Details;
 };
 
-export type ReadyzControllerCheck503Status = typeof ReadyzControllerCheck503Status[keyof typeof ReadyzControllerCheck503Status];
+export type ReadinessCheck503Status = typeof ReadinessCheck503Status[keyof typeof ReadinessCheck503Status];
 
 
-export const ReadyzControllerCheck503Status = {
+export const ReadinessCheck503Status = {
   error: 'error',
 } as const;
 
-export type ReadyzControllerCheck503ErrorDatabaseStatus = typeof ReadyzControllerCheck503ErrorDatabaseStatus[keyof typeof ReadyzControllerCheck503ErrorDatabaseStatus];
+export type ReadinessCheck503ErrorDatabaseStatus = typeof ReadinessCheck503ErrorDatabaseStatus[keyof typeof ReadinessCheck503ErrorDatabaseStatus];
 
 
-export const ReadyzControllerCheck503ErrorDatabaseStatus = {
+export const ReadinessCheck503ErrorDatabaseStatus = {
   down: 'down',
 } as const;
 
-export type ReadyzControllerCheck503ErrorDatabase = {
-  status: ReadyzControllerCheck503ErrorDatabaseStatus;
+export type ReadinessCheck503ErrorDatabase = {
+  status: ReadinessCheck503ErrorDatabaseStatus;
 };
 
-export type ReadyzControllerCheck503Error = {
-  database: ReadyzControllerCheck503ErrorDatabase;
+export type ReadinessCheck503Error = {
+  database: ReadinessCheck503ErrorDatabase;
 };
 
-export type ReadyzControllerCheck503DetailsDatabaseStatus = typeof ReadyzControllerCheck503DetailsDatabaseStatus[keyof typeof ReadyzControllerCheck503DetailsDatabaseStatus];
+export type ReadinessCheck503DetailsDatabaseStatus = typeof ReadinessCheck503DetailsDatabaseStatus[keyof typeof ReadinessCheck503DetailsDatabaseStatus];
 
 
-export const ReadyzControllerCheck503DetailsDatabaseStatus = {
+export const ReadinessCheck503DetailsDatabaseStatus = {
   down: 'down',
 } as const;
 
-export type ReadyzControllerCheck503DetailsDatabase = {
-  status: ReadyzControllerCheck503DetailsDatabaseStatus;
+export type ReadinessCheck503DetailsDatabase = {
+  status: ReadinessCheck503DetailsDatabaseStatus;
 };
 
-export type ReadyzControllerCheck503Details = {
-  database: ReadyzControllerCheck503DetailsDatabase;
+export type ReadinessCheck503Details = {
+  database: ReadinessCheck503DetailsDatabase;
 };
 
-export type ReadyzControllerCheck503 = {
-  status: ReadyzControllerCheck503Status;
+export type ReadinessCheck503 = {
+  status: ReadinessCheck503Status;
   /** @nullable */
   info: null;
-  error: ReadyzControllerCheck503Error;
-  details: ReadyzControllerCheck503Details;
+  error: ReadinessCheck503Error;
+  details: ReadinessCheck503Details;
 };
 
-export type ActivitiesControllerFindByGuildPathParameters = {
+export type ListGuildActivityLogsPathParameters = {
  guildId: string,
  }
-export type ActivitiesControllerFindByGuildParams = {
-  type?: ActivitiesControllerFindByGuildTypeItem[];
-  source?: ActivitiesControllerFindByGuildSourceItem[];
+export type ListGuildActivityLogsParams = {
+  type?: ListGuildActivityLogsTypeItem[];
+  source?: ListGuildActivityLogsSourceItem[];
   userId?: string;
   playerName?: string;
   clanName?: string;
@@ -408,26 +377,26 @@ export type ActivitiesControllerFindByGuildParams = {
   limit?: number;
 };
 
-export type ActivitiesControllerFindByGuildTypeItem = typeof ActivitiesControllerFindByGuildTypeItem[keyof typeof ActivitiesControllerFindByGuildTypeItem];
+export type ListGuildActivityLogsTypeItem = typeof ListGuildActivityLogsTypeItem[keyof typeof ListGuildActivityLogsTypeItem];
 
 
-export const ActivitiesControllerFindByGuildTypeItem = {
+export const ListGuildActivityLogsTypeItem = {
   CONNECT_EVENT: 'CONNECT_EVENT',
   DISCONNECT_EVENT: 'DISCONNECT_EVENT',
 } as const;
 
-export type ActivitiesControllerFindByGuildSourceItem = typeof ActivitiesControllerFindByGuildSourceItem[keyof typeof ActivitiesControllerFindByGuildSourceItem];
+export type ListGuildActivityLogsSourceItem = typeof ListGuildActivityLogsSourceItem[keyof typeof ListGuildActivityLogsSourceItem];
 
 
-export const ActivitiesControllerFindByGuildSourceItem = {
+export const ListGuildActivityLogsSourceItem = {
   GAME: 'GAME',
   WEB_APP: 'WEB_APP',
 } as const;
 
-export type ActivitiesControllerSuggestActorNamesPathParameters = {
+export type SuggestActorNamesPathParameters = {
  guildId: string,
  }
-export type ActivitiesControllerSuggestActorNamesParams = {
+export type SuggestActorNamesParams = {
   /** @maxLength 50 */
   search?: string;
   /**
@@ -437,10 +406,10 @@ export type ActivitiesControllerSuggestActorNamesParams = {
   limit?: number;
 };
 
-export type ActivitiesControllerSuggestWorldsPathParameters = {
+export type SuggestWorldsPathParameters = {
  guildId: string,
  }
-export type ActivitiesControllerSuggestWorldsParams = {
+export type SuggestWorldsParams = {
   /** @maxLength 50 */
   search?: string;
   /**
@@ -450,10 +419,10 @@ export type ActivitiesControllerSuggestWorldsParams = {
   limit?: number;
 };
 
-export type ActivitiesControllerSuggestClanNamesPathParameters = {
+export type SuggestClanNamesPathParameters = {
  guildId: string,
  }
-export type ActivitiesControllerSuggestClanNamesParams = {
+export type SuggestClanNamesParams = {
   /** @maxLength 50 */
   search?: string;
   /**
@@ -463,18 +432,18 @@ export type ActivitiesControllerSuggestClanNamesParams = {
   limit?: number;
 };
 
-export type ActivitiesControllerGetMemberActivityStatsPathParameters = {
+export type GetMemberActivityStatsPathParameters = {
  guildId: string,
  }
-export type ActivitiesControllerFindOnePathParameters = {
+export type GetActivityLogPathParameters = {
  guildId: string,
     id: string,
  }
-export type ActivitiesControllerDeleteActivityPathParameters = {
+export type DeleteActivityLogPathParameters = {
  guildId: string,
     id: string,
  }
-export type UsersActivityControllerGetOnlineParams = {
+export type GetMyOnlineActivityParams = {
   from: string;
   to: string;
   /** @minLength 1 */
@@ -500,7 +469,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getHealthzControllerCheckUrl = () => {
+export const getHealthCheckUrl = () => {
 
 
 
@@ -512,61 +481,61 @@ export const getHealthzControllerCheckUrl = () => {
  * Check that the Activity process and HTTP event loop respond without checking dependencies
  * @summary Liveness check
  */
-export const healthzControllerCheck = async ( options?: Parameters<typeof activityFetch>[1]): Promise<HealthzControllerCheck200> => {
+export const healthCheck = async ( options?: Parameters<typeof activityFetch>[1]): Promise<HealthCheck200> => {
 
-  return activityFetch<HealthzControllerCheck200>(getHealthzControllerCheckUrl(),
+  return activityFetch<HealthCheck200>(getHealthCheckUrl(),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is HealthzControllerCheck200 => (isResponseObject(v) && (v["status"] === undefined || typeof v["status"] === "string") && (v["info"] === undefined || (v["info"] === null || (isResponseObject(v["info"]) && Object.values(v["info"]).every((item) => (isResponseObject(item) && typeof item["status"] === "string"))))) && (v["error"] === undefined || (v["error"] === null || (isResponseObject(v["error"]) && Object.values(v["error"]).every((item) => (isResponseObject(item) && typeof item["status"] === "string"))))) && (v["details"] === undefined || (isResponseObject(v["details"]) && Object.values(v["details"]).every((item) => (isResponseObject(item) && typeof item["status"] === "string")))))
+  (v): v is HealthCheck200 => (isResponseObject(v) && (v["status"] === undefined || typeof v["status"] === "string") && (v["info"] === undefined || ((isResponseObject(v["info"]) && Object.values(v["info"]).every((item) => (isResponseObject(item) && typeof item["status"] === "string"))) || v["info"] === null)) && (v["error"] === undefined || ((isResponseObject(v["error"]) && Object.values(v["error"]).every((item) => (isResponseObject(item) && typeof item["status"] === "string"))) || v["error"] === null)) && (v["details"] === undefined || (isResponseObject(v["details"]) && Object.values(v["details"]).every((item) => (isResponseObject(item) && typeof item["status"] === "string")))))
 );}
 
 
 
 
 
-export const getHealthzControllerCheckQueryKey = () => {
+export const getHealthCheckQueryKey = () => {
     return [
     `/healthz`
     ] as const;
     }
 
 
-export const getHealthzControllerCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export const getHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getHealthzControllerCheckQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getHealthCheckQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof healthzControllerCheck>>> = ({ signal }) => healthzControllerCheck({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof healthCheck>>> = ({ signal }) => healthCheck({ signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthzControllerCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type HealthzControllerCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthzControllerCheck>>>
-export type HealthzControllerCheckQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthCheck>>>
+export type HealthCheckQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /**
  * Check that the Activity process and HTTP event loop respond without checking dependencies
  * @summary Liveness check
  */
-export function useHealthzControllerCheck<TData = Awaited<ReturnType<typeof healthzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerCheck>>, TError, TData>> & Pick<
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof healthzControllerCheck>>,
+          Awaited<ReturnType<typeof healthCheck>>,
           TError,
-          Awaited<ReturnType<typeof healthzControllerCheck>>
+          Awaited<ReturnType<typeof healthCheck>>
         > , 'initialData'
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
@@ -575,12 +544,12 @@ export function useHealthzControllerCheck<TData = Awaited<ReturnType<typeof heal
  * Check that the Activity process and HTTP event loop respond without checking dependencies
  * @summary Liveness check
  */
-export function useHealthzControllerCheck<TData = Awaited<ReturnType<typeof healthzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerCheck>>, TError, TData>> & Pick<
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof healthzControllerCheck>>,
+          Awaited<ReturnType<typeof healthCheck>>,
           TError,
-          Awaited<ReturnType<typeof healthzControllerCheck>>
+          Awaited<ReturnType<typeof healthCheck>>
         > , 'initialData'
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
@@ -589,20 +558,20 @@ export function useHealthzControllerCheck<TData = Awaited<ReturnType<typeof heal
  * Check that the Activity process and HTTP event loop respond without checking dependencies
  * @summary Liveness check
  */
-export function useHealthzControllerCheck<TData = Awaited<ReturnType<typeof healthzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Check that the Activity process and HTTP event loop respond without checking dependencies
  * @summary Liveness check
  */
-export function useHealthzControllerCheck<TData = Awaited<ReturnType<typeof healthzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getHealthzControllerCheckQueryOptions(options)
+  const queryOptions = getHealthCheckQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -613,12 +582,12 @@ export function useHealthzControllerCheck<TData = Awaited<ReturnType<typeof heal
  * Check that the Activity process and HTTP event loop respond without checking dependencies
  * @summary Liveness check
  */
-export const prefetchHealthzControllerCheckQuery = async <TData = Awaited<ReturnType<typeof healthzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export const prefetchHealthCheckQuery = async <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getHealthzControllerCheckQueryOptions(options)
+  const queryOptions = getHealthCheckQueryOptions(options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -626,13 +595,13 @@ export const prefetchHealthzControllerCheckQuery = async <TData = Awaited<Return
 }
 
 /**
- * @summary Invalidates the {@link useHealthzControllerCheck} query
+ * @summary Invalidates the {@link useHealthCheck} query
  */
-export const invalidateHealthzControllerCheck = async (
+export const invalidateHealthCheck = async (
  queryClient: QueryClient,  options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getHealthzControllerCheckQueryKey() }, options);
+  await queryClient.invalidateQueries({ queryKey: getHealthCheckQueryKey() }, options);
 
   return queryClient;
 }
@@ -641,10 +610,10 @@ export const invalidateHealthzControllerCheck = async (
  * Check that the Activity process and HTTP event loop respond without checking dependencies
  * @summary Liveness check
  */
-export const useSetHealthzControllerCheckQueryData = () => {
+export const useSetHealthCheckQueryData = () => {
   const queryClient = useQueryClient();
-  return (updater: Awaited<ReturnType<typeof healthzControllerCheck>> | undefined | ((old: Awaited<ReturnType<typeof healthzControllerCheck>> | undefined) => Awaited<ReturnType<typeof healthzControllerCheck>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof healthzControllerCheck>>>({ exact: $exactMatch, queryKey: getHealthzControllerCheckQueryKey() }, updater);
+  return (updater: Awaited<ReturnType<typeof healthCheck>> | undefined | ((old: Awaited<ReturnType<typeof healthCheck>> | undefined) => Awaited<ReturnType<typeof healthCheck>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof healthCheck>>>({ exact: $exactMatch, queryKey: getHealthCheckQueryKey() }, updater);
   };
 }
 
@@ -652,15 +621,15 @@ export const useSetHealthzControllerCheckQueryData = () => {
  * Check that the Activity process and HTTP event loop respond without checking dependencies
  * @summary Liveness check
  */
-export const useGetHealthzControllerCheckQueryData = () => {
+export const useGetHealthCheckQueryData = () => {
   const queryClient = useQueryClient();
   return () =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof healthzControllerCheck>>>(getHealthzControllerCheckQueryKey());
+    queryClient.getQueryData<Awaited<ReturnType<typeof healthCheck>>>(getHealthCheckQueryKey());
 }
 
 
 
-export const getReadyzControllerCheckUrl = () => {
+export const getReadinessCheckUrl = () => {
 
 
 
@@ -672,61 +641,61 @@ export const getReadyzControllerCheckUrl = () => {
  * Check the Activity service's direct PostgreSQL dependency with a three-second timeout; no other service health endpoints are called
  * @summary Readiness check
  */
-export const readyzControllerCheck = async ( options?: Parameters<typeof activityFetch>[1]): Promise<ReadyzControllerCheck200> => {
+export const readinessCheck = async ( options?: Parameters<typeof activityFetch>[1]): Promise<ReadinessCheck200> => {
 
-  return activityFetch<ReadyzControllerCheck200>(getReadyzControllerCheckUrl(),
+  return activityFetch<ReadinessCheck200>(getReadinessCheckUrl(),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is ReadyzControllerCheck200 => (isResponseObject(v) && (v["status"] === "ok") && (isResponseObject(v["info"]) && (isResponseObject(v["info"]["database"]) && (v["info"]["database"]["status"] === "up"))) && (v["error"] === null || (v["error"] === null)) && (isResponseObject(v["details"]) && (isResponseObject(v["details"]["database"]) && (v["details"]["database"]["status"] === "up"))))
+  (v): v is ReadinessCheck200 => (isResponseObject(v) && (v["status"] === "ok") && (isResponseObject(v["info"]) && (isResponseObject(v["info"]["database"]) && (v["info"]["database"]["status"] === "up"))) && v["error"] === null && (isResponseObject(v["details"]) && (isResponseObject(v["details"]["database"]) && (v["details"]["database"]["status"] === "up"))))
 );}
 
 
 
 
 
-export const getReadyzControllerCheckQueryKey = () => {
+export const getReadinessCheckQueryKey = () => {
     return [
     `/readyz`
     ] as const;
     }
 
 
-export const getReadyzControllerCheckQueryOptions = <TData = Awaited<ReturnType<typeof readyzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReadyzControllerCheck503>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readyzControllerCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export const getReadinessCheckQueryOptions = <TData = Awaited<ReturnType<typeof readinessCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReadinessCheck503>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readinessCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getReadyzControllerCheckQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getReadinessCheckQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof readyzControllerCheck>>> = ({ signal }) => readyzControllerCheck({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readinessCheck>>> = ({ signal }) => readinessCheck({ signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readyzControllerCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readinessCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ReadyzControllerCheckQueryResult = NonNullable<Awaited<ReturnType<typeof readyzControllerCheck>>>
-export type ReadyzControllerCheckQueryError = ErrorType<RequestValidationError | HttpErrorResponse | ReadyzControllerCheck503>
+export type ReadinessCheckQueryResult = NonNullable<Awaited<ReturnType<typeof readinessCheck>>>
+export type ReadinessCheckQueryError = ErrorType<RequestValidationError | HttpErrorResponse | ReadinessCheck503>
 
 
 /**
  * Check the Activity service's direct PostgreSQL dependency with a three-second timeout; no other service health endpoints are called
  * @summary Readiness check
  */
-export function useReadyzControllerCheck<TData = Awaited<ReturnType<typeof readyzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReadyzControllerCheck503>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof readyzControllerCheck>>, TError, TData>> & Pick<
+export function useReadinessCheck<TData = Awaited<ReturnType<typeof readinessCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReadinessCheck503>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof readinessCheck>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof readyzControllerCheck>>,
+          Awaited<ReturnType<typeof readinessCheck>>,
           TError,
-          Awaited<ReturnType<typeof readyzControllerCheck>>
+          Awaited<ReturnType<typeof readinessCheck>>
         > , 'initialData'
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
@@ -735,12 +704,12 @@ export function useReadyzControllerCheck<TData = Awaited<ReturnType<typeof ready
  * Check the Activity service's direct PostgreSQL dependency with a three-second timeout; no other service health endpoints are called
  * @summary Readiness check
  */
-export function useReadyzControllerCheck<TData = Awaited<ReturnType<typeof readyzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReadyzControllerCheck503>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readyzControllerCheck>>, TError, TData>> & Pick<
+export function useReadinessCheck<TData = Awaited<ReturnType<typeof readinessCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReadinessCheck503>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readinessCheck>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof readyzControllerCheck>>,
+          Awaited<ReturnType<typeof readinessCheck>>,
           TError,
-          Awaited<ReturnType<typeof readyzControllerCheck>>
+          Awaited<ReturnType<typeof readinessCheck>>
         > , 'initialData'
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
@@ -749,20 +718,20 @@ export function useReadyzControllerCheck<TData = Awaited<ReturnType<typeof ready
  * Check the Activity service's direct PostgreSQL dependency with a three-second timeout; no other service health endpoints are called
  * @summary Readiness check
  */
-export function useReadyzControllerCheck<TData = Awaited<ReturnType<typeof readyzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReadyzControllerCheck503>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readyzControllerCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export function useReadinessCheck<TData = Awaited<ReturnType<typeof readinessCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReadinessCheck503>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readinessCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Check the Activity service's direct PostgreSQL dependency with a three-second timeout; no other service health endpoints are called
  * @summary Readiness check
  */
-export function useReadyzControllerCheck<TData = Awaited<ReturnType<typeof readyzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReadyzControllerCheck503>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readyzControllerCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export function useReadinessCheck<TData = Awaited<ReturnType<typeof readinessCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReadinessCheck503>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readinessCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getReadyzControllerCheckQueryOptions(options)
+  const queryOptions = getReadinessCheckQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -773,12 +742,12 @@ export function useReadyzControllerCheck<TData = Awaited<ReturnType<typeof ready
  * Check the Activity service's direct PostgreSQL dependency with a three-second timeout; no other service health endpoints are called
  * @summary Readiness check
  */
-export const prefetchReadyzControllerCheckQuery = async <TData = Awaited<ReturnType<typeof readyzControllerCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReadyzControllerCheck503>>(
- queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readyzControllerCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export const prefetchReadinessCheckQuery = async <TData = Awaited<ReturnType<typeof readinessCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReadinessCheck503>>(
+ queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readinessCheck>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getReadyzControllerCheckQueryOptions(options)
+  const queryOptions = getReadinessCheckQueryOptions(options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -786,13 +755,13 @@ export const prefetchReadyzControllerCheckQuery = async <TData = Awaited<ReturnT
 }
 
 /**
- * @summary Invalidates the {@link useReadyzControllerCheck} query
+ * @summary Invalidates the {@link useReadinessCheck} query
  */
-export const invalidateReadyzControllerCheck = async (
+export const invalidateReadinessCheck = async (
  queryClient: QueryClient,  options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getReadyzControllerCheckQueryKey() }, options);
+  await queryClient.invalidateQueries({ queryKey: getReadinessCheckQueryKey() }, options);
 
   return queryClient;
 }
@@ -801,10 +770,10 @@ export const invalidateReadyzControllerCheck = async (
  * Check the Activity service's direct PostgreSQL dependency with a three-second timeout; no other service health endpoints are called
  * @summary Readiness check
  */
-export const useSetReadyzControllerCheckQueryData = () => {
+export const useSetReadinessCheckQueryData = () => {
   const queryClient = useQueryClient();
-  return (updater: Awaited<ReturnType<typeof readyzControllerCheck>> | undefined | ((old: Awaited<ReturnType<typeof readyzControllerCheck>> | undefined) => Awaited<ReturnType<typeof readyzControllerCheck>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof readyzControllerCheck>>>({ exact: $exactMatch, queryKey: getReadyzControllerCheckQueryKey() }, updater);
+  return (updater: Awaited<ReturnType<typeof readinessCheck>> | undefined | ((old: Awaited<ReturnType<typeof readinessCheck>> | undefined) => Awaited<ReturnType<typeof readinessCheck>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof readinessCheck>>>({ exact: $exactMatch, queryKey: getReadinessCheckQueryKey() }, updater);
   };
 }
 
@@ -812,16 +781,16 @@ export const useSetReadyzControllerCheckQueryData = () => {
  * Check the Activity service's direct PostgreSQL dependency with a three-second timeout; no other service health endpoints are called
  * @summary Readiness check
  */
-export const useGetReadyzControllerCheckQueryData = () => {
+export const useGetReadinessCheckQueryData = () => {
   const queryClient = useQueryClient();
   return () =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof readyzControllerCheck>>>(getReadyzControllerCheckQueryKey());
+    queryClient.getQueryData<Awaited<ReturnType<typeof readinessCheck>>>(getReadinessCheckQueryKey());
 }
 
 
 
-export const getActivitiesControllerFindByGuildUrl = ({ guildId }: ActivitiesControllerFindByGuildPathParameters,
-    params?: ActivitiesControllerFindByGuildParams,) => {
+export const getListGuildActivityLogsUrl = ({ guildId }: ListGuildActivityLogsPathParameters,
+    params?: ListGuildActivityLogsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -847,10 +816,10 @@ export const getActivitiesControllerFindByGuildUrl = ({ guildId }: ActivitiesCon
 /**
  * @summary List a guild's activities
  */
-export const activitiesControllerFindByGuild = async ({ guildId }: ActivitiesControllerFindByGuildPathParameters,
-    params?: ActivitiesControllerFindByGuildParams, options?: Parameters<typeof activityFetch>[1]): Promise<PaginatedActivitiesResponseDto> => {
+export const listGuildActivityLogs = async ({ guildId }: ListGuildActivityLogsPathParameters,
+    params?: ListGuildActivityLogsParams, options?: Parameters<typeof activityFetch>[1]): Promise<PaginatedActivitiesResponseDto> => {
 
-  return activityFetch<PaginatedActivitiesResponseDto>(getActivitiesControllerFindByGuildUrl({ guildId },params),
+  return activityFetch<PaginatedActivitiesResponseDto>(getListGuildActivityLogsUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
@@ -864,75 +833,75 @@ export const activitiesControllerFindByGuild = async ({ guildId }: ActivitiesCon
 
 
 
-export const getActivitiesControllerFindByGuildQueryKey = ({ guildId }: ActivitiesControllerFindByGuildPathParameters,
-    params?: ActivitiesControllerFindByGuildParams,) => {
+export const getListGuildActivityLogsQueryKey = ({ guildId }: ListGuildActivityLogsPathParameters,
+    params?: ListGuildActivityLogsParams,) => {
     return [
     `/guilds/${guildId}/activity-logs`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getActivitiesControllerFindByGuildQueryOptions = <TData = Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ guildId }: ActivitiesControllerFindByGuildPathParameters,
-    params?: ActivitiesControllerFindByGuildParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export const getListGuildActivityLogsQueryOptions = <TData = Awaited<ReturnType<typeof listGuildActivityLogs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ guildId }: ListGuildActivityLogsPathParameters,
+    params?: ListGuildActivityLogsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listGuildActivityLogs>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getActivitiesControllerFindByGuildQueryKey({ guildId },params);
+  const queryKey =  queryOptions?.queryKey ?? getListGuildActivityLogsQueryKey({ guildId },params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof activitiesControllerFindByGuild>>> = ({ signal }) => activitiesControllerFindByGuild({ guildId },params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listGuildActivityLogs>>> = ({ signal }) => listGuildActivityLogs({ guildId },params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listGuildActivityLogs>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ActivitiesControllerFindByGuildQueryResult = NonNullable<Awaited<ReturnType<typeof activitiesControllerFindByGuild>>>
-export type ActivitiesControllerFindByGuildQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type ListGuildActivityLogsQueryResult = NonNullable<Awaited<ReturnType<typeof listGuildActivityLogs>>>
+export type ListGuildActivityLogsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary List a guild's activities */
-export function useActivitiesControllerFindByGuild<TData = Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: ActivitiesControllerFindByGuildPathParameters,
-    params: undefined |  ActivitiesControllerFindByGuildParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError, TData>> & Pick<
+export function useListGuildActivityLogs<TData = Awaited<ReturnType<typeof listGuildActivityLogs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: ListGuildActivityLogsPathParameters,
+    params: undefined |  ListGuildActivityLogsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listGuildActivityLogs>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof activitiesControllerFindByGuild>>,
+          Awaited<ReturnType<typeof listGuildActivityLogs>>,
           TError,
-          Awaited<ReturnType<typeof activitiesControllerFindByGuild>>
+          Awaited<ReturnType<typeof listGuildActivityLogs>>
         > , 'initialData'
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List a guild's activities */
-export function useActivitiesControllerFindByGuild<TData = Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: ActivitiesControllerFindByGuildPathParameters,
-    params?: ActivitiesControllerFindByGuildParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError, TData>> & Pick<
+export function useListGuildActivityLogs<TData = Awaited<ReturnType<typeof listGuildActivityLogs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: ListGuildActivityLogsPathParameters,
+    params?: ListGuildActivityLogsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listGuildActivityLogs>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof activitiesControllerFindByGuild>>,
+          Awaited<ReturnType<typeof listGuildActivityLogs>>,
           TError,
-          Awaited<ReturnType<typeof activitiesControllerFindByGuild>>
+          Awaited<ReturnType<typeof listGuildActivityLogs>>
         > , 'initialData'
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List a guild's activities */
-export function useActivitiesControllerFindByGuild<TData = Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: ActivitiesControllerFindByGuildPathParameters,
-    params?: ActivitiesControllerFindByGuildParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export function useListGuildActivityLogs<TData = Awaited<ReturnType<typeof listGuildActivityLogs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: ListGuildActivityLogsPathParameters,
+    params?: ListGuildActivityLogsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listGuildActivityLogs>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List a guild's activities */
-export function useActivitiesControllerFindByGuild<TData = Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- { guildId }: ActivitiesControllerFindByGuildPathParameters,
-    params?: ActivitiesControllerFindByGuildParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export function useListGuildActivityLogs<TData = Awaited<ReturnType<typeof listGuildActivityLogs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ { guildId }: ListGuildActivityLogsPathParameters,
+    params?: ListGuildActivityLogsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listGuildActivityLogs>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getActivitiesControllerFindByGuildQueryOptions({ guildId },params,options)
+  const queryOptions = getListGuildActivityLogsQueryOptions({ guildId },params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -940,13 +909,13 @@ export function useActivitiesControllerFindByGuild<TData = Awaited<ReturnType<ty
 }
 
 /** @summary List a guild's activities */
-export const prefetchActivitiesControllerFindByGuildQuery = async <TData = Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, { guildId }: ActivitiesControllerFindByGuildPathParameters,
-    params?: ActivitiesControllerFindByGuildParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindByGuild>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export const prefetchListGuildActivityLogsQuery = async <TData = Awaited<ReturnType<typeof listGuildActivityLogs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, { guildId }: ListGuildActivityLogsPathParameters,
+    params?: ListGuildActivityLogsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listGuildActivityLogs>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getActivitiesControllerFindByGuildQueryOptions({ guildId },params,options)
+  const queryOptions = getListGuildActivityLogsQueryOptions({ guildId },params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -954,39 +923,39 @@ export const prefetchActivitiesControllerFindByGuildQuery = async <TData = Await
 }
 
 /**
- * @summary Invalidates the {@link useActivitiesControllerFindByGuild} query
+ * @summary Invalidates the {@link useListGuildActivityLogs} query
  */
-export const invalidateActivitiesControllerFindByGuild = async (
- queryClient: QueryClient, { guildId }: ActivitiesControllerFindByGuildPathParameters,
-    params?: ActivitiesControllerFindByGuildParams, options?: InvalidateOptions
+export const invalidateListGuildActivityLogs = async (
+ queryClient: QueryClient, { guildId }: ListGuildActivityLogsPathParameters,
+    params?: ListGuildActivityLogsParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getActivitiesControllerFindByGuildQueryKey({ guildId },params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getListGuildActivityLogsQueryKey({ guildId },params) }, options);
 
   return queryClient;
 }
 
 /** @summary List a guild's activities */
-export const useSetActivitiesControllerFindByGuildQueryData = () => {
+export const useSetListGuildActivityLogsQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId }: ActivitiesControllerFindByGuildPathParameters,
-    params: ActivitiesControllerFindByGuildParams | undefined,updater: Awaited<ReturnType<typeof activitiesControllerFindByGuild>> | undefined | ((old: Awaited<ReturnType<typeof activitiesControllerFindByGuild>> | undefined) => Awaited<ReturnType<typeof activitiesControllerFindByGuild>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof activitiesControllerFindByGuild>>>({ exact: $exactMatch, queryKey: getActivitiesControllerFindByGuildQueryKey({ guildId },params) }, updater);
+  return ({ guildId }: ListGuildActivityLogsPathParameters,
+    params: ListGuildActivityLogsParams | undefined,updater: Awaited<ReturnType<typeof listGuildActivityLogs>> | undefined | ((old: Awaited<ReturnType<typeof listGuildActivityLogs>> | undefined) => Awaited<ReturnType<typeof listGuildActivityLogs>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof listGuildActivityLogs>>>({ exact: $exactMatch, queryKey: getListGuildActivityLogsQueryKey({ guildId },params) }, updater);
   };
 }
 
 /** @summary List a guild's activities */
-export const useGetActivitiesControllerFindByGuildQueryData = () => {
+export const useGetListGuildActivityLogsQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId }: ActivitiesControllerFindByGuildPathParameters,
-    params?: ActivitiesControllerFindByGuildParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof activitiesControllerFindByGuild>>>(getActivitiesControllerFindByGuildQueryKey({ guildId },params));
+  return ({ guildId }: ListGuildActivityLogsPathParameters,
+    params?: ListGuildActivityLogsParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof listGuildActivityLogs>>>(getListGuildActivityLogsQueryKey({ guildId },params));
 }
 
 
 
-export const getActivitiesControllerSuggestActorNamesUrl = ({ guildId }: ActivitiesControllerSuggestActorNamesPathParameters,
-    params?: ActivitiesControllerSuggestActorNamesParams,) => {
+export const getSuggestActorNamesUrl = ({ guildId }: SuggestActorNamesPathParameters,
+    params?: SuggestActorNamesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -1004,92 +973,92 @@ export const getActivitiesControllerSuggestActorNamesUrl = ({ guildId }: Activit
 /**
  * @summary Get actor name suggestions for a guild
  */
-export const activitiesControllerSuggestActorNames = async ({ guildId }: ActivitiesControllerSuggestActorNamesPathParameters,
-    params?: ActivitiesControllerSuggestActorNamesParams, options?: Parameters<typeof activityFetch>[1]): Promise<ActorNameSuggestionsResponseDtoOutput> => {
+export const suggestActorNames = async ({ guildId }: SuggestActorNamesPathParameters,
+    params?: SuggestActorNamesParams, options?: Parameters<typeof activityFetch>[1]): Promise<ActorNameSuggestionsResponseDto> => {
 
-  return activityFetch<ActorNameSuggestionsResponseDtoOutput>(getActivitiesControllerSuggestActorNamesUrl({ guildId },params),
+  return activityFetch<ActorNameSuggestionsResponseDto>(getSuggestActorNamesUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is ActorNameSuggestionsResponseDtoOutput => matches_ActorNameSuggestionsResponseDto_Output(v)
+  (v): v is ActorNameSuggestionsResponseDto => matches_ActorNameSuggestionsResponseDto(v)
 );}
 
 
 
 
 
-export const getActivitiesControllerSuggestActorNamesQueryKey = ({ guildId }: ActivitiesControllerSuggestActorNamesPathParameters,
-    params?: ActivitiesControllerSuggestActorNamesParams,) => {
+export const getSuggestActorNamesQueryKey = ({ guildId }: SuggestActorNamesPathParameters,
+    params?: SuggestActorNamesParams,) => {
     return [
     `/guilds/${guildId}/activity-logs/actor-name-suggestions`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getActivitiesControllerSuggestActorNamesQueryOptions = <TData = Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ guildId }: ActivitiesControllerSuggestActorNamesPathParameters,
-    params?: ActivitiesControllerSuggestActorNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export const getSuggestActorNamesQueryOptions = <TData = Awaited<ReturnType<typeof suggestActorNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ guildId }: SuggestActorNamesPathParameters,
+    params?: SuggestActorNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestActorNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getActivitiesControllerSuggestActorNamesQueryKey({ guildId },params);
+  const queryKey =  queryOptions?.queryKey ?? getSuggestActorNamesQueryKey({ guildId },params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>> = ({ signal }) => activitiesControllerSuggestActorNames({ guildId },params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof suggestActorNames>>> = ({ signal }) => suggestActorNames({ guildId },params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof suggestActorNames>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ActivitiesControllerSuggestActorNamesQueryResult = NonNullable<Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>>
-export type ActivitiesControllerSuggestActorNamesQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type SuggestActorNamesQueryResult = NonNullable<Awaited<ReturnType<typeof suggestActorNames>>>
+export type SuggestActorNamesQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get actor name suggestions for a guild */
-export function useActivitiesControllerSuggestActorNames<TData = Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: ActivitiesControllerSuggestActorNamesPathParameters,
-    params: undefined |  ActivitiesControllerSuggestActorNamesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError, TData>> & Pick<
+export function useSuggestActorNames<TData = Awaited<ReturnType<typeof suggestActorNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: SuggestActorNamesPathParameters,
+    params: undefined |  SuggestActorNamesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestActorNames>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>,
+          Awaited<ReturnType<typeof suggestActorNames>>,
           TError,
-          Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>
+          Awaited<ReturnType<typeof suggestActorNames>>
         > , 'initialData'
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get actor name suggestions for a guild */
-export function useActivitiesControllerSuggestActorNames<TData = Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: ActivitiesControllerSuggestActorNamesPathParameters,
-    params?: ActivitiesControllerSuggestActorNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError, TData>> & Pick<
+export function useSuggestActorNames<TData = Awaited<ReturnType<typeof suggestActorNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: SuggestActorNamesPathParameters,
+    params?: SuggestActorNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestActorNames>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>,
+          Awaited<ReturnType<typeof suggestActorNames>>,
           TError,
-          Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>
+          Awaited<ReturnType<typeof suggestActorNames>>
         > , 'initialData'
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get actor name suggestions for a guild */
-export function useActivitiesControllerSuggestActorNames<TData = Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: ActivitiesControllerSuggestActorNamesPathParameters,
-    params?: ActivitiesControllerSuggestActorNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export function useSuggestActorNames<TData = Awaited<ReturnType<typeof suggestActorNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: SuggestActorNamesPathParameters,
+    params?: SuggestActorNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestActorNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get actor name suggestions for a guild */
-export function useActivitiesControllerSuggestActorNames<TData = Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- { guildId }: ActivitiesControllerSuggestActorNamesPathParameters,
-    params?: ActivitiesControllerSuggestActorNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export function useSuggestActorNames<TData = Awaited<ReturnType<typeof suggestActorNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ { guildId }: SuggestActorNamesPathParameters,
+    params?: SuggestActorNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestActorNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getActivitiesControllerSuggestActorNamesQueryOptions({ guildId },params,options)
+  const queryOptions = getSuggestActorNamesQueryOptions({ guildId },params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -1097,13 +1066,13 @@ export function useActivitiesControllerSuggestActorNames<TData = Awaited<ReturnT
 }
 
 /** @summary Get actor name suggestions for a guild */
-export const prefetchActivitiesControllerSuggestActorNamesQuery = async <TData = Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, { guildId }: ActivitiesControllerSuggestActorNamesPathParameters,
-    params?: ActivitiesControllerSuggestActorNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export const prefetchSuggestActorNamesQuery = async <TData = Awaited<ReturnType<typeof suggestActorNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, { guildId }: SuggestActorNamesPathParameters,
+    params?: SuggestActorNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestActorNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getActivitiesControllerSuggestActorNamesQueryOptions({ guildId },params,options)
+  const queryOptions = getSuggestActorNamesQueryOptions({ guildId },params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -1111,39 +1080,39 @@ export const prefetchActivitiesControllerSuggestActorNamesQuery = async <TData =
 }
 
 /**
- * @summary Invalidates the {@link useActivitiesControllerSuggestActorNames} query
+ * @summary Invalidates the {@link useSuggestActorNames} query
  */
-export const invalidateActivitiesControllerSuggestActorNames = async (
- queryClient: QueryClient, { guildId }: ActivitiesControllerSuggestActorNamesPathParameters,
-    params?: ActivitiesControllerSuggestActorNamesParams, options?: InvalidateOptions
+export const invalidateSuggestActorNames = async (
+ queryClient: QueryClient, { guildId }: SuggestActorNamesPathParameters,
+    params?: SuggestActorNamesParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getActivitiesControllerSuggestActorNamesQueryKey({ guildId },params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getSuggestActorNamesQueryKey({ guildId },params) }, options);
 
   return queryClient;
 }
 
 /** @summary Get actor name suggestions for a guild */
-export const useSetActivitiesControllerSuggestActorNamesQueryData = () => {
+export const useSetSuggestActorNamesQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId }: ActivitiesControllerSuggestActorNamesPathParameters,
-    params: ActivitiesControllerSuggestActorNamesParams | undefined,updater: Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>> | undefined | ((old: Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>> | undefined) => Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>>({ exact: $exactMatch, queryKey: getActivitiesControllerSuggestActorNamesQueryKey({ guildId },params) }, updater);
+  return ({ guildId }: SuggestActorNamesPathParameters,
+    params: SuggestActorNamesParams | undefined,updater: Awaited<ReturnType<typeof suggestActorNames>> | undefined | ((old: Awaited<ReturnType<typeof suggestActorNames>> | undefined) => Awaited<ReturnType<typeof suggestActorNames>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof suggestActorNames>>>({ exact: $exactMatch, queryKey: getSuggestActorNamesQueryKey({ guildId },params) }, updater);
   };
 }
 
 /** @summary Get actor name suggestions for a guild */
-export const useGetActivitiesControllerSuggestActorNamesQueryData = () => {
+export const useGetSuggestActorNamesQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId }: ActivitiesControllerSuggestActorNamesPathParameters,
-    params?: ActivitiesControllerSuggestActorNamesParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof activitiesControllerSuggestActorNames>>>(getActivitiesControllerSuggestActorNamesQueryKey({ guildId },params));
+  return ({ guildId }: SuggestActorNamesPathParameters,
+    params?: SuggestActorNamesParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof suggestActorNames>>>(getSuggestActorNamesQueryKey({ guildId },params));
 }
 
 
 
-export const getActivitiesControllerSuggestWorldsUrl = ({ guildId }: ActivitiesControllerSuggestWorldsPathParameters,
-    params?: ActivitiesControllerSuggestWorldsParams,) => {
+export const getSuggestWorldsUrl = ({ guildId }: SuggestWorldsPathParameters,
+    params?: SuggestWorldsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -1161,92 +1130,92 @@ export const getActivitiesControllerSuggestWorldsUrl = ({ guildId }: ActivitiesC
 /**
  * @summary Get world suggestions for a guild
  */
-export const activitiesControllerSuggestWorlds = async ({ guildId }: ActivitiesControllerSuggestWorldsPathParameters,
-    params?: ActivitiesControllerSuggestWorldsParams, options?: Parameters<typeof activityFetch>[1]): Promise<WorldSuggestionsResponseDtoOutput> => {
+export const suggestWorlds = async ({ guildId }: SuggestWorldsPathParameters,
+    params?: SuggestWorldsParams, options?: Parameters<typeof activityFetch>[1]): Promise<WorldSuggestionsResponseDto> => {
 
-  return activityFetch<WorldSuggestionsResponseDtoOutput>(getActivitiesControllerSuggestWorldsUrl({ guildId },params),
+  return activityFetch<WorldSuggestionsResponseDto>(getSuggestWorldsUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is WorldSuggestionsResponseDtoOutput => matches_WorldSuggestionsResponseDto_Output(v)
+  (v): v is WorldSuggestionsResponseDto => matches_WorldSuggestionsResponseDto(v)
 );}
 
 
 
 
 
-export const getActivitiesControllerSuggestWorldsQueryKey = ({ guildId }: ActivitiesControllerSuggestWorldsPathParameters,
-    params?: ActivitiesControllerSuggestWorldsParams,) => {
+export const getSuggestWorldsQueryKey = ({ guildId }: SuggestWorldsPathParameters,
+    params?: SuggestWorldsParams,) => {
     return [
     `/guilds/${guildId}/activity-logs/world-suggestions`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getActivitiesControllerSuggestWorldsQueryOptions = <TData = Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ guildId }: ActivitiesControllerSuggestWorldsPathParameters,
-    params?: ActivitiesControllerSuggestWorldsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export const getSuggestWorldsQueryOptions = <TData = Awaited<ReturnType<typeof suggestWorlds>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ guildId }: SuggestWorldsPathParameters,
+    params?: SuggestWorldsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestWorlds>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getActivitiesControllerSuggestWorldsQueryKey({ guildId },params);
+  const queryKey =  queryOptions?.queryKey ?? getSuggestWorldsQueryKey({ guildId },params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>> = ({ signal }) => activitiesControllerSuggestWorlds({ guildId },params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof suggestWorlds>>> = ({ signal }) => suggestWorlds({ guildId },params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof suggestWorlds>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ActivitiesControllerSuggestWorldsQueryResult = NonNullable<Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>>
-export type ActivitiesControllerSuggestWorldsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type SuggestWorldsQueryResult = NonNullable<Awaited<ReturnType<typeof suggestWorlds>>>
+export type SuggestWorldsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get world suggestions for a guild */
-export function useActivitiesControllerSuggestWorlds<TData = Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: ActivitiesControllerSuggestWorldsPathParameters,
-    params: undefined |  ActivitiesControllerSuggestWorldsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError, TData>> & Pick<
+export function useSuggestWorlds<TData = Awaited<ReturnType<typeof suggestWorlds>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: SuggestWorldsPathParameters,
+    params: undefined |  SuggestWorldsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestWorlds>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>,
+          Awaited<ReturnType<typeof suggestWorlds>>,
           TError,
-          Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>
+          Awaited<ReturnType<typeof suggestWorlds>>
         > , 'initialData'
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get world suggestions for a guild */
-export function useActivitiesControllerSuggestWorlds<TData = Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: ActivitiesControllerSuggestWorldsPathParameters,
-    params?: ActivitiesControllerSuggestWorldsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError, TData>> & Pick<
+export function useSuggestWorlds<TData = Awaited<ReturnType<typeof suggestWorlds>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: SuggestWorldsPathParameters,
+    params?: SuggestWorldsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestWorlds>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>,
+          Awaited<ReturnType<typeof suggestWorlds>>,
           TError,
-          Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>
+          Awaited<ReturnType<typeof suggestWorlds>>
         > , 'initialData'
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get world suggestions for a guild */
-export function useActivitiesControllerSuggestWorlds<TData = Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: ActivitiesControllerSuggestWorldsPathParameters,
-    params?: ActivitiesControllerSuggestWorldsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export function useSuggestWorlds<TData = Awaited<ReturnType<typeof suggestWorlds>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: SuggestWorldsPathParameters,
+    params?: SuggestWorldsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestWorlds>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get world suggestions for a guild */
-export function useActivitiesControllerSuggestWorlds<TData = Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- { guildId }: ActivitiesControllerSuggestWorldsPathParameters,
-    params?: ActivitiesControllerSuggestWorldsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export function useSuggestWorlds<TData = Awaited<ReturnType<typeof suggestWorlds>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ { guildId }: SuggestWorldsPathParameters,
+    params?: SuggestWorldsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestWorlds>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getActivitiesControllerSuggestWorldsQueryOptions({ guildId },params,options)
+  const queryOptions = getSuggestWorldsQueryOptions({ guildId },params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -1254,13 +1223,13 @@ export function useActivitiesControllerSuggestWorlds<TData = Awaited<ReturnType<
 }
 
 /** @summary Get world suggestions for a guild */
-export const prefetchActivitiesControllerSuggestWorldsQuery = async <TData = Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, { guildId }: ActivitiesControllerSuggestWorldsPathParameters,
-    params?: ActivitiesControllerSuggestWorldsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export const prefetchSuggestWorldsQuery = async <TData = Awaited<ReturnType<typeof suggestWorlds>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, { guildId }: SuggestWorldsPathParameters,
+    params?: SuggestWorldsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestWorlds>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getActivitiesControllerSuggestWorldsQueryOptions({ guildId },params,options)
+  const queryOptions = getSuggestWorldsQueryOptions({ guildId },params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -1268,39 +1237,39 @@ export const prefetchActivitiesControllerSuggestWorldsQuery = async <TData = Awa
 }
 
 /**
- * @summary Invalidates the {@link useActivitiesControllerSuggestWorlds} query
+ * @summary Invalidates the {@link useSuggestWorlds} query
  */
-export const invalidateActivitiesControllerSuggestWorlds = async (
- queryClient: QueryClient, { guildId }: ActivitiesControllerSuggestWorldsPathParameters,
-    params?: ActivitiesControllerSuggestWorldsParams, options?: InvalidateOptions
+export const invalidateSuggestWorlds = async (
+ queryClient: QueryClient, { guildId }: SuggestWorldsPathParameters,
+    params?: SuggestWorldsParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getActivitiesControllerSuggestWorldsQueryKey({ guildId },params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getSuggestWorldsQueryKey({ guildId },params) }, options);
 
   return queryClient;
 }
 
 /** @summary Get world suggestions for a guild */
-export const useSetActivitiesControllerSuggestWorldsQueryData = () => {
+export const useSetSuggestWorldsQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId }: ActivitiesControllerSuggestWorldsPathParameters,
-    params: ActivitiesControllerSuggestWorldsParams | undefined,updater: Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>> | undefined | ((old: Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>> | undefined) => Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>>({ exact: $exactMatch, queryKey: getActivitiesControllerSuggestWorldsQueryKey({ guildId },params) }, updater);
+  return ({ guildId }: SuggestWorldsPathParameters,
+    params: SuggestWorldsParams | undefined,updater: Awaited<ReturnType<typeof suggestWorlds>> | undefined | ((old: Awaited<ReturnType<typeof suggestWorlds>> | undefined) => Awaited<ReturnType<typeof suggestWorlds>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof suggestWorlds>>>({ exact: $exactMatch, queryKey: getSuggestWorldsQueryKey({ guildId },params) }, updater);
   };
 }
 
 /** @summary Get world suggestions for a guild */
-export const useGetActivitiesControllerSuggestWorldsQueryData = () => {
+export const useGetSuggestWorldsQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId }: ActivitiesControllerSuggestWorldsPathParameters,
-    params?: ActivitiesControllerSuggestWorldsParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof activitiesControllerSuggestWorlds>>>(getActivitiesControllerSuggestWorldsQueryKey({ guildId },params));
+  return ({ guildId }: SuggestWorldsPathParameters,
+    params?: SuggestWorldsParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof suggestWorlds>>>(getSuggestWorldsQueryKey({ guildId },params));
 }
 
 
 
-export const getActivitiesControllerSuggestClanNamesUrl = ({ guildId }: ActivitiesControllerSuggestClanNamesPathParameters,
-    params?: ActivitiesControllerSuggestClanNamesParams,) => {
+export const getSuggestClanNamesUrl = ({ guildId }: SuggestClanNamesPathParameters,
+    params?: SuggestClanNamesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -1318,92 +1287,92 @@ export const getActivitiesControllerSuggestClanNamesUrl = ({ guildId }: Activiti
 /**
  * @summary Get clan name suggestions for a guild
  */
-export const activitiesControllerSuggestClanNames = async ({ guildId }: ActivitiesControllerSuggestClanNamesPathParameters,
-    params?: ActivitiesControllerSuggestClanNamesParams, options?: Parameters<typeof activityFetch>[1]): Promise<ClanNameSuggestionsResponseDtoOutput> => {
+export const suggestClanNames = async ({ guildId }: SuggestClanNamesPathParameters,
+    params?: SuggestClanNamesParams, options?: Parameters<typeof activityFetch>[1]): Promise<ClanNameSuggestionsResponseDto> => {
 
-  return activityFetch<ClanNameSuggestionsResponseDtoOutput>(getActivitiesControllerSuggestClanNamesUrl({ guildId },params),
+  return activityFetch<ClanNameSuggestionsResponseDto>(getSuggestClanNamesUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is ClanNameSuggestionsResponseDtoOutput => matches_ClanNameSuggestionsResponseDto_Output(v)
+  (v): v is ClanNameSuggestionsResponseDto => matches_ClanNameSuggestionsResponseDto(v)
 );}
 
 
 
 
 
-export const getActivitiesControllerSuggestClanNamesQueryKey = ({ guildId }: ActivitiesControllerSuggestClanNamesPathParameters,
-    params?: ActivitiesControllerSuggestClanNamesParams,) => {
+export const getSuggestClanNamesQueryKey = ({ guildId }: SuggestClanNamesPathParameters,
+    params?: SuggestClanNamesParams,) => {
     return [
     `/guilds/${guildId}/activity-logs/clan-name-suggestions`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getActivitiesControllerSuggestClanNamesQueryOptions = <TData = Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ guildId }: ActivitiesControllerSuggestClanNamesPathParameters,
-    params?: ActivitiesControllerSuggestClanNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export const getSuggestClanNamesQueryOptions = <TData = Awaited<ReturnType<typeof suggestClanNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ guildId }: SuggestClanNamesPathParameters,
+    params?: SuggestClanNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestClanNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getActivitiesControllerSuggestClanNamesQueryKey({ guildId },params);
+  const queryKey =  queryOptions?.queryKey ?? getSuggestClanNamesQueryKey({ guildId },params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>> = ({ signal }) => activitiesControllerSuggestClanNames({ guildId },params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof suggestClanNames>>> = ({ signal }) => suggestClanNames({ guildId },params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof suggestClanNames>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ActivitiesControllerSuggestClanNamesQueryResult = NonNullable<Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>>
-export type ActivitiesControllerSuggestClanNamesQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type SuggestClanNamesQueryResult = NonNullable<Awaited<ReturnType<typeof suggestClanNames>>>
+export type SuggestClanNamesQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get clan name suggestions for a guild */
-export function useActivitiesControllerSuggestClanNames<TData = Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: ActivitiesControllerSuggestClanNamesPathParameters,
-    params: undefined |  ActivitiesControllerSuggestClanNamesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError, TData>> & Pick<
+export function useSuggestClanNames<TData = Awaited<ReturnType<typeof suggestClanNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: SuggestClanNamesPathParameters,
+    params: undefined |  SuggestClanNamesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestClanNames>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>,
+          Awaited<ReturnType<typeof suggestClanNames>>,
           TError,
-          Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>
+          Awaited<ReturnType<typeof suggestClanNames>>
         > , 'initialData'
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get clan name suggestions for a guild */
-export function useActivitiesControllerSuggestClanNames<TData = Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: ActivitiesControllerSuggestClanNamesPathParameters,
-    params?: ActivitiesControllerSuggestClanNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError, TData>> & Pick<
+export function useSuggestClanNames<TData = Awaited<ReturnType<typeof suggestClanNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: SuggestClanNamesPathParameters,
+    params?: SuggestClanNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestClanNames>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>,
+          Awaited<ReturnType<typeof suggestClanNames>>,
           TError,
-          Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>
+          Awaited<ReturnType<typeof suggestClanNames>>
         > , 'initialData'
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get clan name suggestions for a guild */
-export function useActivitiesControllerSuggestClanNames<TData = Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: ActivitiesControllerSuggestClanNamesPathParameters,
-    params?: ActivitiesControllerSuggestClanNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export function useSuggestClanNames<TData = Awaited<ReturnType<typeof suggestClanNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: SuggestClanNamesPathParameters,
+    params?: SuggestClanNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestClanNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get clan name suggestions for a guild */
-export function useActivitiesControllerSuggestClanNames<TData = Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- { guildId }: ActivitiesControllerSuggestClanNamesPathParameters,
-    params?: ActivitiesControllerSuggestClanNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export function useSuggestClanNames<TData = Awaited<ReturnType<typeof suggestClanNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ { guildId }: SuggestClanNamesPathParameters,
+    params?: SuggestClanNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestClanNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getActivitiesControllerSuggestClanNamesQueryOptions({ guildId },params,options)
+  const queryOptions = getSuggestClanNamesQueryOptions({ guildId },params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -1411,13 +1380,13 @@ export function useActivitiesControllerSuggestClanNames<TData = Awaited<ReturnTy
 }
 
 /** @summary Get clan name suggestions for a guild */
-export const prefetchActivitiesControllerSuggestClanNamesQuery = async <TData = Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, { guildId }: ActivitiesControllerSuggestClanNamesPathParameters,
-    params?: ActivitiesControllerSuggestClanNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export const prefetchSuggestClanNamesQuery = async <TData = Awaited<ReturnType<typeof suggestClanNames>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, { guildId }: SuggestClanNamesPathParameters,
+    params?: SuggestClanNamesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestClanNames>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getActivitiesControllerSuggestClanNamesQueryOptions({ guildId },params,options)
+  const queryOptions = getSuggestClanNamesQueryOptions({ guildId },params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -1425,38 +1394,38 @@ export const prefetchActivitiesControllerSuggestClanNamesQuery = async <TData = 
 }
 
 /**
- * @summary Invalidates the {@link useActivitiesControllerSuggestClanNames} query
+ * @summary Invalidates the {@link useSuggestClanNames} query
  */
-export const invalidateActivitiesControllerSuggestClanNames = async (
- queryClient: QueryClient, { guildId }: ActivitiesControllerSuggestClanNamesPathParameters,
-    params?: ActivitiesControllerSuggestClanNamesParams, options?: InvalidateOptions
+export const invalidateSuggestClanNames = async (
+ queryClient: QueryClient, { guildId }: SuggestClanNamesPathParameters,
+    params?: SuggestClanNamesParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getActivitiesControllerSuggestClanNamesQueryKey({ guildId },params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getSuggestClanNamesQueryKey({ guildId },params) }, options);
 
   return queryClient;
 }
 
 /** @summary Get clan name suggestions for a guild */
-export const useSetActivitiesControllerSuggestClanNamesQueryData = () => {
+export const useSetSuggestClanNamesQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId }: ActivitiesControllerSuggestClanNamesPathParameters,
-    params: ActivitiesControllerSuggestClanNamesParams | undefined,updater: Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>> | undefined | ((old: Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>> | undefined) => Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>>({ exact: $exactMatch, queryKey: getActivitiesControllerSuggestClanNamesQueryKey({ guildId },params) }, updater);
+  return ({ guildId }: SuggestClanNamesPathParameters,
+    params: SuggestClanNamesParams | undefined,updater: Awaited<ReturnType<typeof suggestClanNames>> | undefined | ((old: Awaited<ReturnType<typeof suggestClanNames>> | undefined) => Awaited<ReturnType<typeof suggestClanNames>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof suggestClanNames>>>({ exact: $exactMatch, queryKey: getSuggestClanNamesQueryKey({ guildId },params) }, updater);
   };
 }
 
 /** @summary Get clan name suggestions for a guild */
-export const useGetActivitiesControllerSuggestClanNamesQueryData = () => {
+export const useGetSuggestClanNamesQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId }: ActivitiesControllerSuggestClanNamesPathParameters,
-    params?: ActivitiesControllerSuggestClanNamesParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof activitiesControllerSuggestClanNames>>>(getActivitiesControllerSuggestClanNamesQueryKey({ guildId },params));
+  return ({ guildId }: SuggestClanNamesPathParameters,
+    params?: SuggestClanNamesParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof suggestClanNames>>>(getSuggestClanNamesQueryKey({ guildId },params));
 }
 
 
 
-export const getActivitiesControllerGetMemberActivityStatsUrl = ({ guildId }: ActivitiesControllerGetMemberActivityStatsPathParameters,) => {
+export const getGetMemberActivityStatsUrl = ({ guildId }: GetMemberActivityStatsPathParameters,) => {
 
 
 
@@ -1467,9 +1436,9 @@ export const getActivitiesControllerGetMemberActivityStatsUrl = ({ guildId }: Ac
 /**
  * @summary Get activity stats for guild members by source
  */
-export const activitiesControllerGetMemberActivityStats = async ({ guildId }: ActivitiesControllerGetMemberActivityStatsPathParameters, options?: Parameters<typeof activityFetch>[1]): Promise<MemberActivityStatsResponseDto[]> => {
+export const getMemberActivityStats = async ({ guildId }: GetMemberActivityStatsPathParameters, options?: Parameters<typeof activityFetch>[1]): Promise<MemberActivityStatsResponseDto[]> => {
 
-  return activityFetch<MemberActivityStatsResponseDto[]>(getActivitiesControllerGetMemberActivityStatsUrl({ guildId }),
+  return activityFetch<MemberActivityStatsResponseDto[]>(getGetMemberActivityStatsUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -1483,69 +1452,69 @@ export const activitiesControllerGetMemberActivityStats = async ({ guildId }: Ac
 
 
 
-export const getActivitiesControllerGetMemberActivityStatsQueryKey = ({ guildId }: ActivitiesControllerGetMemberActivityStatsPathParameters,) => {
+export const getGetMemberActivityStatsQueryKey = ({ guildId }: GetMemberActivityStatsPathParameters,) => {
     return [
     `/guilds/${guildId}/member-activity-stats`
     ] as const;
     }
 
 
-export const getActivitiesControllerGetMemberActivityStatsQueryOptions = <TData = Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ guildId }: ActivitiesControllerGetMemberActivityStatsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export const getGetMemberActivityStatsQueryOptions = <TData = Awaited<ReturnType<typeof getMemberActivityStats>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ guildId }: GetMemberActivityStatsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberActivityStats>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getActivitiesControllerGetMemberActivityStatsQueryKey({ guildId });
+  const queryKey =  queryOptions?.queryKey ?? getGetMemberActivityStatsQueryKey({ guildId });
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>> = ({ signal }) => activitiesControllerGetMemberActivityStats({ guildId }, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMemberActivityStats>>> = ({ signal }) => getMemberActivityStats({ guildId }, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMemberActivityStats>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ActivitiesControllerGetMemberActivityStatsQueryResult = NonNullable<Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>>
-export type ActivitiesControllerGetMemberActivityStatsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetMemberActivityStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getMemberActivityStats>>>
+export type GetMemberActivityStatsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get activity stats for guild members by source */
-export function useActivitiesControllerGetMemberActivityStats<TData = Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: ActivitiesControllerGetMemberActivityStatsPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError, TData>> & Pick<
+export function useGetMemberActivityStats<TData = Awaited<ReturnType<typeof getMemberActivityStats>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetMemberActivityStatsPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberActivityStats>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>,
+          Awaited<ReturnType<typeof getMemberActivityStats>>,
           TError,
-          Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>
+          Awaited<ReturnType<typeof getMemberActivityStats>>
         > , 'initialData'
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get activity stats for guild members by source */
-export function useActivitiesControllerGetMemberActivityStats<TData = Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: ActivitiesControllerGetMemberActivityStatsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError, TData>> & Pick<
+export function useGetMemberActivityStats<TData = Awaited<ReturnType<typeof getMemberActivityStats>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetMemberActivityStatsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberActivityStats>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>,
+          Awaited<ReturnType<typeof getMemberActivityStats>>,
           TError,
-          Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>
+          Awaited<ReturnType<typeof getMemberActivityStats>>
         > , 'initialData'
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get activity stats for guild members by source */
-export function useActivitiesControllerGetMemberActivityStats<TData = Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: ActivitiesControllerGetMemberActivityStatsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export function useGetMemberActivityStats<TData = Awaited<ReturnType<typeof getMemberActivityStats>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetMemberActivityStatsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberActivityStats>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get activity stats for guild members by source */
-export function useActivitiesControllerGetMemberActivityStats<TData = Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- { guildId }: ActivitiesControllerGetMemberActivityStatsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export function useGetMemberActivityStats<TData = Awaited<ReturnType<typeof getMemberActivityStats>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ { guildId }: GetMemberActivityStatsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberActivityStats>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getActivitiesControllerGetMemberActivityStatsQueryOptions({ guildId },options)
+  const queryOptions = getGetMemberActivityStatsQueryOptions({ guildId },options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -1553,12 +1522,12 @@ export function useActivitiesControllerGetMemberActivityStats<TData = Awaited<Re
 }
 
 /** @summary Get activity stats for guild members by source */
-export const prefetchActivitiesControllerGetMemberActivityStatsQuery = async <TData = Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, { guildId }: ActivitiesControllerGetMemberActivityStatsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export const prefetchGetMemberActivityStatsQuery = async <TData = Awaited<ReturnType<typeof getMemberActivityStats>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, { guildId }: GetMemberActivityStatsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberActivityStats>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getActivitiesControllerGetMemberActivityStatsQueryOptions({ guildId },options)
+  const queryOptions = getGetMemberActivityStatsQueryOptions({ guildId },options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -1566,35 +1535,35 @@ export const prefetchActivitiesControllerGetMemberActivityStatsQuery = async <TD
 }
 
 /**
- * @summary Invalidates the {@link useActivitiesControllerGetMemberActivityStats} query
+ * @summary Invalidates the {@link useGetMemberActivityStats} query
  */
-export const invalidateActivitiesControllerGetMemberActivityStats = async (
- queryClient: QueryClient, { guildId }: ActivitiesControllerGetMemberActivityStatsPathParameters, options?: InvalidateOptions
+export const invalidateGetMemberActivityStats = async (
+ queryClient: QueryClient, { guildId }: GetMemberActivityStatsPathParameters, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getActivitiesControllerGetMemberActivityStatsQueryKey({ guildId }) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetMemberActivityStatsQueryKey({ guildId }) }, options);
 
   return queryClient;
 }
 
 /** @summary Get activity stats for guild members by source */
-export const useSetActivitiesControllerGetMemberActivityStatsQueryData = () => {
+export const useSetGetMemberActivityStatsQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId }: ActivitiesControllerGetMemberActivityStatsPathParameters,updater: Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>> | undefined | ((old: Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>> | undefined) => Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>>({ exact: $exactMatch, queryKey: getActivitiesControllerGetMemberActivityStatsQueryKey({ guildId }) }, updater);
+  return ({ guildId }: GetMemberActivityStatsPathParameters,updater: Awaited<ReturnType<typeof getMemberActivityStats>> | undefined | ((old: Awaited<ReturnType<typeof getMemberActivityStats>> | undefined) => Awaited<ReturnType<typeof getMemberActivityStats>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getMemberActivityStats>>>({ exact: $exactMatch, queryKey: getGetMemberActivityStatsQueryKey({ guildId }) }, updater);
   };
 }
 
 /** @summary Get activity stats for guild members by source */
-export const useGetActivitiesControllerGetMemberActivityStatsQueryData = () => {
+export const useGetGetMemberActivityStatsQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId }: ActivitiesControllerGetMemberActivityStatsPathParameters,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof activitiesControllerGetMemberActivityStats>>>(getActivitiesControllerGetMemberActivityStatsQueryKey({ guildId }));
+  return ({ guildId }: GetMemberActivityStatsPathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getMemberActivityStats>>>(getGetMemberActivityStatsQueryKey({ guildId }));
 }
 
 
 
-export const getActivitiesControllerFindOneUrl = ({ guildId, id }: ActivitiesControllerFindOnePathParameters,) => {
+export const getGetActivityLogUrl = ({ guildId, id }: GetActivityLogPathParameters,) => {
 
 
 
@@ -1605,9 +1574,9 @@ export const getActivitiesControllerFindOneUrl = ({ guildId, id }: ActivitiesCon
 /**
  * @summary Get an activity
  */
-export const activitiesControllerFindOne = async ({ guildId, id }: ActivitiesControllerFindOnePathParameters, options?: Parameters<typeof activityFetch>[1]): Promise<ActivityResponseDto> => {
+export const getActivityLog = async ({ guildId, id }: GetActivityLogPathParameters, options?: Parameters<typeof activityFetch>[1]): Promise<ActivityResponseDto> => {
 
-  return activityFetch<ActivityResponseDto>(getActivitiesControllerFindOneUrl({ guildId, id }),
+  return activityFetch<ActivityResponseDto>(getGetActivityLogUrl({ guildId, id }),
   {
     ...options,
     method: 'GET'
@@ -1621,69 +1590,69 @@ export const activitiesControllerFindOne = async ({ guildId, id }: ActivitiesCon
 
 
 
-export const getActivitiesControllerFindOneQueryKey = ({ guildId, id }: ActivitiesControllerFindOnePathParameters,) => {
+export const getGetActivityLogQueryKey = ({ guildId, id }: GetActivityLogPathParameters,) => {
     return [
     `/guilds/${guildId}/activity-logs/${id}`
     ] as const;
     }
 
 
-export const getActivitiesControllerFindOneQueryOptions = <TData = Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ guildId, id }: ActivitiesControllerFindOnePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export const getGetActivityLogQueryOptions = <TData = Awaited<ReturnType<typeof getActivityLog>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ guildId, id }: GetActivityLogPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActivityLog>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getActivitiesControllerFindOneQueryKey({ guildId, id });
+  const queryKey =  queryOptions?.queryKey ?? getGetActivityLogQueryKey({ guildId, id });
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof activitiesControllerFindOne>>> = ({ signal }) => activitiesControllerFindOne({ guildId, id }, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getActivityLog>>> = ({ signal }) => getActivityLog({ guildId, id }, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getActivityLog>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ActivitiesControllerFindOneQueryResult = NonNullable<Awaited<ReturnType<typeof activitiesControllerFindOne>>>
-export type ActivitiesControllerFindOneQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetActivityLogQueryResult = NonNullable<Awaited<ReturnType<typeof getActivityLog>>>
+export type GetActivityLogQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get an activity */
-export function useActivitiesControllerFindOne<TData = Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: ActivitiesControllerFindOnePathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError, TData>> & Pick<
+export function useGetActivityLog<TData = Awaited<ReturnType<typeof getActivityLog>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetActivityLogPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActivityLog>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof activitiesControllerFindOne>>,
+          Awaited<ReturnType<typeof getActivityLog>>,
           TError,
-          Awaited<ReturnType<typeof activitiesControllerFindOne>>
+          Awaited<ReturnType<typeof getActivityLog>>
         > , 'initialData'
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get an activity */
-export function useActivitiesControllerFindOne<TData = Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: ActivitiesControllerFindOnePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError, TData>> & Pick<
+export function useGetActivityLog<TData = Awaited<ReturnType<typeof getActivityLog>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetActivityLogPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActivityLog>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof activitiesControllerFindOne>>,
+          Awaited<ReturnType<typeof getActivityLog>>,
           TError,
-          Awaited<ReturnType<typeof activitiesControllerFindOne>>
+          Awaited<ReturnType<typeof getActivityLog>>
         > , 'initialData'
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get an activity */
-export function useActivitiesControllerFindOne<TData = Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: ActivitiesControllerFindOnePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export function useGetActivityLog<TData = Awaited<ReturnType<typeof getActivityLog>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetActivityLogPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActivityLog>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get an activity */
-export function useActivitiesControllerFindOne<TData = Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- { guildId, id }: ActivitiesControllerFindOnePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export function useGetActivityLog<TData = Awaited<ReturnType<typeof getActivityLog>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ { guildId, id }: GetActivityLogPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActivityLog>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getActivitiesControllerFindOneQueryOptions({ guildId, id },options)
+  const queryOptions = getGetActivityLogQueryOptions({ guildId, id },options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -1691,12 +1660,12 @@ export function useActivitiesControllerFindOne<TData = Awaited<ReturnType<typeof
 }
 
 /** @summary Get an activity */
-export const prefetchActivitiesControllerFindOneQuery = async <TData = Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, { guildId, id }: ActivitiesControllerFindOnePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activitiesControllerFindOne>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export const prefetchGetActivityLogQuery = async <TData = Awaited<ReturnType<typeof getActivityLog>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, { guildId, id }: GetActivityLogPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActivityLog>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getActivitiesControllerFindOneQueryOptions({ guildId, id },options)
+  const queryOptions = getGetActivityLogQueryOptions({ guildId, id },options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -1704,35 +1673,35 @@ export const prefetchActivitiesControllerFindOneQuery = async <TData = Awaited<R
 }
 
 /**
- * @summary Invalidates the {@link useActivitiesControllerFindOne} query
+ * @summary Invalidates the {@link useGetActivityLog} query
  */
-export const invalidateActivitiesControllerFindOne = async (
- queryClient: QueryClient, { guildId, id }: ActivitiesControllerFindOnePathParameters, options?: InvalidateOptions
+export const invalidateGetActivityLog = async (
+ queryClient: QueryClient, { guildId, id }: GetActivityLogPathParameters, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getActivitiesControllerFindOneQueryKey({ guildId, id }) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetActivityLogQueryKey({ guildId, id }) }, options);
 
   return queryClient;
 }
 
 /** @summary Get an activity */
-export const useSetActivitiesControllerFindOneQueryData = () => {
+export const useSetGetActivityLogQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId, id }: ActivitiesControllerFindOnePathParameters,updater: Awaited<ReturnType<typeof activitiesControllerFindOne>> | undefined | ((old: Awaited<ReturnType<typeof activitiesControllerFindOne>> | undefined) => Awaited<ReturnType<typeof activitiesControllerFindOne>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof activitiesControllerFindOne>>>({ exact: $exactMatch, queryKey: getActivitiesControllerFindOneQueryKey({ guildId, id }) }, updater);
+  return ({ guildId, id }: GetActivityLogPathParameters,updater: Awaited<ReturnType<typeof getActivityLog>> | undefined | ((old: Awaited<ReturnType<typeof getActivityLog>> | undefined) => Awaited<ReturnType<typeof getActivityLog>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getActivityLog>>>({ exact: $exactMatch, queryKey: getGetActivityLogQueryKey({ guildId, id }) }, updater);
   };
 }
 
 /** @summary Get an activity */
-export const useGetActivitiesControllerFindOneQueryData = () => {
+export const useGetGetActivityLogQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId, id }: ActivitiesControllerFindOnePathParameters,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof activitiesControllerFindOne>>>(getActivitiesControllerFindOneQueryKey({ guildId, id }));
+  return ({ guildId, id }: GetActivityLogPathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getActivityLog>>>(getGetActivityLogQueryKey({ guildId, id }));
 }
 
 
 
-export const getActivitiesControllerDeleteActivityUrl = ({ guildId, id }: ActivitiesControllerDeleteActivityPathParameters,) => {
+export const getDeleteActivityLogUrl = ({ guildId, id }: DeleteActivityLogPathParameters,) => {
 
 
 
@@ -1743,29 +1712,29 @@ export const getActivitiesControllerDeleteActivityUrl = ({ guildId, id }: Activi
 /**
  * @summary Delete an activity
  */
-export const activitiesControllerDeleteActivity = async ({ guildId, id }: ActivitiesControllerDeleteActivityPathParameters, options?: Parameters<typeof activityFetch>[1]): Promise<DeleteActivityResponseDtoOutput> => {
+export const deleteActivityLog = async ({ guildId, id }: DeleteActivityLogPathParameters, options?: Parameters<typeof activityFetch>[1]): Promise<DeleteActivityResponseDto> => {
 
-  return activityFetch<DeleteActivityResponseDtoOutput>(getActivitiesControllerDeleteActivityUrl({ guildId, id }),
+  return activityFetch<DeleteActivityResponseDto>(getDeleteActivityLogUrl({ guildId, id }),
   {
     ...options,
     method: 'DELETE'
 
 
   },
-  (v): v is DeleteActivityResponseDtoOutput => matches_DeleteActivityResponseDto_Output(v)
+  (v): v is DeleteActivityResponseDto => matches_DeleteActivityResponseDto(v)
 );}
 
 
 
 
 
-export const getActivitiesControllerDeleteActivityMutationKey = () => ['activitiesControllerDeleteActivity'] as const;
+export const getDeleteActivityLogMutationKey = () => ['deleteActivityLog'] as const;
 
-export const getActivitiesControllerDeleteActivityMutationOptions = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activitiesControllerDeleteActivity>>, TError,ActivitiesControllerDeleteActivityMutationVariables, TContext>, request?: SecondParameter<typeof activityFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof activitiesControllerDeleteActivity>>, TError,ActivitiesControllerDeleteActivityMutationVariables, TContext> => {
+export const getDeleteActivityLogMutationOptions = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteActivityLog>>, TError,DeleteActivityLogMutationVariables, TContext>, request?: SecondParameter<typeof activityFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteActivityLog>>, TError,DeleteActivityLogMutationVariables, TContext> => {
 
-const mutationKey = getActivitiesControllerDeleteActivityMutationKey();
+const mutationKey = getDeleteActivityLogMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -1775,10 +1744,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activitiesControllerDeleteActivity>>, ActivitiesControllerDeleteActivityMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteActivityLog>>, DeleteActivityLogMutationVariables> = (props) => {
           const {pathParams} = props ?? {};
 
-          return  activitiesControllerDeleteActivity(pathParams,requestOptions)
+          return  deleteActivityLog(pathParams,requestOptions)
         }
 
 
@@ -1788,24 +1757,24 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type ActivitiesControllerDeleteActivityMutationResult = NonNullable<Awaited<ReturnType<typeof activitiesControllerDeleteActivity>>>
+    export type DeleteActivityLogMutationResult = NonNullable<Awaited<ReturnType<typeof deleteActivityLog>>>
 
-    export type ActivitiesControllerDeleteActivityMutationError = ErrorType<RequestValidationError | HttpErrorResponse>
-    export type ActivitiesControllerDeleteActivityMutationVariables = {pathParams: ActivitiesControllerDeleteActivityPathParameters}
+    export type DeleteActivityLogMutationError = ErrorType<RequestValidationError | HttpErrorResponse>
+    export type DeleteActivityLogMutationVariables = {pathParams: DeleteActivityLogPathParameters}
 
     /** @summary Delete an activity */
-export const useActivitiesControllerDeleteActivity = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activitiesControllerDeleteActivity>>, TError,ActivitiesControllerDeleteActivityMutationVariables, TContext>, request?: SecondParameter<typeof activityFetch>}
+export const useDeleteActivityLog = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteActivityLog>>, TError,DeleteActivityLogMutationVariables, TContext>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof activitiesControllerDeleteActivity>>,
+        Awaited<ReturnType<typeof deleteActivityLog>>,
         TError,
-        ActivitiesControllerDeleteActivityMutationVariables,
+        DeleteActivityLogMutationVariables,
         TContext
       > => {
-      return useMutation(getActivitiesControllerDeleteActivityMutationOptions(options), queryClient);
+      return useMutation(getDeleteActivityLogMutationOptions(options), queryClient);
     }
 
-export const getUsersActivityControllerGetOnlineUrl = (params: UsersActivityControllerGetOnlineParams,) => {
+export const getGetMyOnlineActivityUrl = (params: GetMyOnlineActivityParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -1824,9 +1793,9 @@ export const getUsersActivityControllerGetOnlineUrl = (params: UsersActivityCont
  * An inclusive range of at most 365 Warsaw calendar dates. Only the latest 365 days of confirmed online intervals are retained.
  * @summary Get the signed-in user's confirmed game online time by Warsaw calendar day
  */
-export const usersActivityControllerGetOnline = async (params: UsersActivityControllerGetOnlineParams, options?: Parameters<typeof activityFetch>[1]): Promise<UserOnlineResponseDto> => {
+export const getMyOnlineActivity = async (params: GetMyOnlineActivityParams, options?: Parameters<typeof activityFetch>[1]): Promise<UserOnlineResponseDto> => {
 
-  return activityFetch<UserOnlineResponseDto>(getUsersActivityControllerGetOnlineUrl(params),
+  return activityFetch<UserOnlineResponseDto>(getGetMyOnlineActivityUrl(params),
   {
     ...options,
     method: 'GET'
@@ -1840,45 +1809,45 @@ export const usersActivityControllerGetOnline = async (params: UsersActivityCont
 
 
 
-export const getUsersActivityControllerGetOnlineQueryKey = (params?: UsersActivityControllerGetOnlineParams,) => {
+export const getGetMyOnlineActivityQueryKey = (params?: GetMyOnlineActivityParams,) => {
     return [
     `/users/@me/activity/online`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getUsersActivityControllerGetOnlineQueryOptions = <TData = Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params: UsersActivityControllerGetOnlineParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export const getGetMyOnlineActivityQueryOptions = <TData = Awaited<ReturnType<typeof getMyOnlineActivity>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params: GetMyOnlineActivityParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyOnlineActivity>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getUsersActivityControllerGetOnlineQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetMyOnlineActivityQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof usersActivityControllerGetOnline>>> = ({ signal }) => usersActivityControllerGetOnline(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyOnlineActivity>>> = ({ signal }) => getMyOnlineActivity(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyOnlineActivity>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type UsersActivityControllerGetOnlineQueryResult = NonNullable<Awaited<ReturnType<typeof usersActivityControllerGetOnline>>>
-export type UsersActivityControllerGetOnlineQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetMyOnlineActivityQueryResult = NonNullable<Awaited<ReturnType<typeof getMyOnlineActivity>>>
+export type GetMyOnlineActivityQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /**
  * An inclusive range of at most 365 Warsaw calendar dates. Only the latest 365 days of confirmed online intervals are retained.
  * @summary Get the signed-in user's confirmed game online time by Warsaw calendar day
  */
-export function useUsersActivityControllerGetOnline<TData = Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: UsersActivityControllerGetOnlineParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError, TData>> & Pick<
+export function useGetMyOnlineActivity<TData = Awaited<ReturnType<typeof getMyOnlineActivity>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: GetMyOnlineActivityParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyOnlineActivity>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof usersActivityControllerGetOnline>>,
+          Awaited<ReturnType<typeof getMyOnlineActivity>>,
           TError,
-          Awaited<ReturnType<typeof usersActivityControllerGetOnline>>
+          Awaited<ReturnType<typeof getMyOnlineActivity>>
         > , 'initialData'
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
@@ -1887,12 +1856,12 @@ export function useUsersActivityControllerGetOnline<TData = Awaited<ReturnType<t
  * An inclusive range of at most 365 Warsaw calendar dates. Only the latest 365 days of confirmed online intervals are retained.
  * @summary Get the signed-in user's confirmed game online time by Warsaw calendar day
  */
-export function useUsersActivityControllerGetOnline<TData = Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: UsersActivityControllerGetOnlineParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError, TData>> & Pick<
+export function useGetMyOnlineActivity<TData = Awaited<ReturnType<typeof getMyOnlineActivity>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: GetMyOnlineActivityParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyOnlineActivity>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof usersActivityControllerGetOnline>>,
+          Awaited<ReturnType<typeof getMyOnlineActivity>>,
           TError,
-          Awaited<ReturnType<typeof usersActivityControllerGetOnline>>
+          Awaited<ReturnType<typeof getMyOnlineActivity>>
         > , 'initialData'
       >, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
@@ -1901,20 +1870,20 @@ export function useUsersActivityControllerGetOnline<TData = Awaited<ReturnType<t
  * An inclusive range of at most 365 Warsaw calendar dates. Only the latest 365 days of confirmed online intervals are retained.
  * @summary Get the signed-in user's confirmed game online time by Warsaw calendar day
  */
-export function useUsersActivityControllerGetOnline<TData = Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: UsersActivityControllerGetOnlineParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export function useGetMyOnlineActivity<TData = Awaited<ReturnType<typeof getMyOnlineActivity>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: GetMyOnlineActivityParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyOnlineActivity>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * An inclusive range of at most 365 Warsaw calendar dates. Only the latest 365 days of confirmed online intervals are retained.
  * @summary Get the signed-in user's confirmed game online time by Warsaw calendar day
  */
-export function useUsersActivityControllerGetOnline<TData = Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: UsersActivityControllerGetOnlineParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export function useGetMyOnlineActivity<TData = Awaited<ReturnType<typeof getMyOnlineActivity>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: GetMyOnlineActivityParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyOnlineActivity>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getUsersActivityControllerGetOnlineQueryOptions(params,options)
+  const queryOptions = getGetMyOnlineActivityQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -1925,12 +1894,12 @@ export function useUsersActivityControllerGetOnline<TData = Awaited<ReturnType<t
  * An inclusive range of at most 365 Warsaw calendar dates. Only the latest 365 days of confirmed online intervals are retained.
  * @summary Get the signed-in user's confirmed game online time by Warsaw calendar day
  */
-export const prefetchUsersActivityControllerGetOnlineQuery = async <TData = Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params: UsersActivityControllerGetOnlineParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersActivityControllerGetOnline>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
+export const prefetchGetMyOnlineActivityQuery = async <TData = Awaited<ReturnType<typeof getMyOnlineActivity>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params: GetMyOnlineActivityParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyOnlineActivity>>, TError, TData>>, request?: SecondParameter<typeof activityFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getUsersActivityControllerGetOnlineQueryOptions(params,options)
+  const queryOptions = getGetMyOnlineActivityQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -1938,13 +1907,13 @@ export const prefetchUsersActivityControllerGetOnlineQuery = async <TData = Awai
 }
 
 /**
- * @summary Invalidates the {@link useUsersActivityControllerGetOnline} query
+ * @summary Invalidates the {@link useGetMyOnlineActivity} query
  */
-export const invalidateUsersActivityControllerGetOnline = async (
- queryClient: QueryClient, params: UsersActivityControllerGetOnlineParams, options?: InvalidateOptions
+export const invalidateGetMyOnlineActivity = async (
+ queryClient: QueryClient, params: GetMyOnlineActivityParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getUsersActivityControllerGetOnlineQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetMyOnlineActivityQueryKey(params) }, options);
 
   return queryClient;
 }
@@ -1953,10 +1922,10 @@ export const invalidateUsersActivityControllerGetOnline = async (
  * An inclusive range of at most 365 Warsaw calendar dates. Only the latest 365 days of confirmed online intervals are retained.
  * @summary Get the signed-in user's confirmed game online time by Warsaw calendar day
  */
-export const useSetUsersActivityControllerGetOnlineQueryData = () => {
+export const useSetGetMyOnlineActivityQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: UsersActivityControllerGetOnlineParams | undefined,updater: Awaited<ReturnType<typeof usersActivityControllerGetOnline>> | undefined | ((old: Awaited<ReturnType<typeof usersActivityControllerGetOnline>> | undefined) => Awaited<ReturnType<typeof usersActivityControllerGetOnline>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof usersActivityControllerGetOnline>>>({ exact: $exactMatch, queryKey: getUsersActivityControllerGetOnlineQueryKey(params) }, updater);
+  return (params: GetMyOnlineActivityParams | undefined,updater: Awaited<ReturnType<typeof getMyOnlineActivity>> | undefined | ((old: Awaited<ReturnType<typeof getMyOnlineActivity>> | undefined) => Awaited<ReturnType<typeof getMyOnlineActivity>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getMyOnlineActivity>>>({ exact: $exactMatch, queryKey: getGetMyOnlineActivityQueryKey(params) }, updater);
   };
 }
 
@@ -1964,19 +1933,20 @@ export const useSetUsersActivityControllerGetOnlineQueryData = () => {
  * An inclusive range of at most 365 Warsaw calendar dates. Only the latest 365 days of confirmed online intervals are retained.
  * @summary Get the signed-in user's confirmed game online time by Warsaw calendar day
  */
-export const useGetUsersActivityControllerGetOnlineQueryData = () => {
+export const useGetGetMyOnlineActivityQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: UsersActivityControllerGetOnlineParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof usersActivityControllerGetOnline>>>(getUsersActivityControllerGetOnlineQueryKey(params));
+  return (params: GetMyOnlineActivityParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getMyOnlineActivity>>>(getGetMyOnlineActivityQueryKey(params));
 }
 
 function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }
 
-function matches_PaginatedActivitiesResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["data"]) && v["data"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["userId"] === "string" && typeof item["guildId"] === "string" && typeof item["discordId"] === "string" && (item["type"] === "CONNECT_EVENT" || item["type"] === "DISCONNECT_EVENT") && (item["source"] === "GAME" || item["source"] === "WEB_APP") && typeof item["createdAt"] === "string" && (item["world"] === undefined || (item["world"] === null || typeof item["world"] === "string")) && (item["details"] === undefined || (isResponseObject(item["details"]) && Object.values(item["details"]).every((item) => item !== undefined))) && (item["actorSnapshot"] === undefined || (isResponseObject(item["actorSnapshot"]) && typeof item["actorSnapshot"]["id"] === "string" && Number.isFinite(item["actorSnapshot"]["accountId"]) && Number.isFinite(item["actorSnapshot"]["characterId"]) && typeof item["actorSnapshot"]["name"] === "string" && (item["actorSnapshot"]["clanName"] === undefined || (item["actorSnapshot"]["clanName"] === null || typeof item["actorSnapshot"]["clanName"] === "string")) && (item["actorSnapshot"]["clanId"] === undefined || (item["actorSnapshot"]["clanId"] === null || Number.isFinite(item["actorSnapshot"]["clanId"]))) && typeof item["actorSnapshot"]["icon"] === "string" && Number.isFinite(item["actorSnapshot"]["lvl"]) && typeof item["actorSnapshot"]["prof"] === "string" && (item["actorSnapshot"]["source"] === "GAME" || item["actorSnapshot"]["source"] === "WEB_APP") && typeof item["actorSnapshot"]["createdAt"] === "string"))))) && (v["nextCursor"] === undefined || typeof v["nextCursor"] === "string") && typeof v["hasMore"] === "boolean") }
-function matches_ActorNameSuggestionsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["suggestions"]) && v["suggestions"].every((item: unknown) => typeof item === "string"))) }
-function matches_WorldSuggestionsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["worlds"]) && v["worlds"].every((item: unknown) => typeof item === "string"))) }
-function matches_ClanNameSuggestionsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["suggestions"]) && v["suggestions"].every((item: unknown) => typeof item === "string"))) }
-function matches_MemberActivityStatsResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["guildId"] === "string" && typeof v["discordId"] === "string" && (v["source"] === "GAME" || v["source"] === "WEB_APP") && (v["lastSeenAt"] === undefined || (v["lastSeenAt"] === null || typeof v["lastSeenAt"] === "string")) && Number.isFinite(v["visitCount"]) && Number.isFinite(v["activeSessionCount"]) && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string") }
-function matches_ActivityResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["userId"] === "string" && typeof v["guildId"] === "string" && typeof v["discordId"] === "string" && (v["type"] === "CONNECT_EVENT" || v["type"] === "DISCONNECT_EVENT") && (v["source"] === "GAME" || v["source"] === "WEB_APP") && typeof v["createdAt"] === "string" && (v["world"] === undefined || (v["world"] === null || typeof v["world"] === "string")) && (v["details"] === undefined || (isResponseObject(v["details"]) && Object.values(v["details"]).every((item) => item !== undefined))) && (v["actorSnapshot"] === undefined || (isResponseObject(v["actorSnapshot"]) && typeof v["actorSnapshot"]["id"] === "string" && Number.isFinite(v["actorSnapshot"]["accountId"]) && Number.isFinite(v["actorSnapshot"]["characterId"]) && typeof v["actorSnapshot"]["name"] === "string" && (v["actorSnapshot"]["clanName"] === undefined || (v["actorSnapshot"]["clanName"] === null || typeof v["actorSnapshot"]["clanName"] === "string")) && (v["actorSnapshot"]["clanId"] === undefined || (v["actorSnapshot"]["clanId"] === null || Number.isFinite(v["actorSnapshot"]["clanId"]))) && typeof v["actorSnapshot"]["icon"] === "string" && Number.isFinite(v["actorSnapshot"]["lvl"]) && typeof v["actorSnapshot"]["prof"] === "string" && (v["actorSnapshot"]["source"] === "GAME" || v["actorSnapshot"]["source"] === "WEB_APP") && typeof v["actorSnapshot"]["createdAt"] === "string"))) }
-function matches_DeleteActivityResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["count"])) }
-function matches_UserOnlineResponseDto(v: unknown): boolean { return (isResponseObject(v) && (v["timezone"] === "Europe/Warsaw") && (v["trackingStartedAt"] === null || typeof v["trackingStartedAt"] === "string") && (v["lastObservedAt"] === null || typeof v["lastObservedAt"] === "string") && (v["status"] === "fresh" || v["status"] === "stale" || v["status"] === "unavailable") && (v["world"] === null || typeof v["world"] === "string") && (Array.isArray(v["days"]) && v["days"].every((item: unknown) => (isResponseObject(item) && typeof item["date"] === "string" && (item["onlineSeconds"] === null || Number.isFinite(item["onlineSeconds"])) && typeof item["partial"] === "boolean" && (Array.isArray(item["worlds"]) && item["worlds"].every((item: unknown) => typeof item === "string")) && typeof item["worldsComplete"] === "boolean")))) }
+function matches_PaginatedActivitiesResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["data"]) && v["data"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["userId"] === "string" && typeof item["guildId"] === "string" && typeof item["discordId"] === "string" && (item["type"] === "CONNECT_EVENT" || item["type"] === "DISCONNECT_EVENT") && (item["source"] === "GAME" || item["source"] === "WEB_APP") && typeof item["createdAt"] === "string" && (item["world"] === undefined || (typeof item["world"] === "string" || item["world"] === null)) && (item["details"] === undefined || (isResponseObject(item["details"]) && Object.values(item["details"]).every((item) => matches_JsonValue(item)))) && (item["actorSnapshot"] === undefined || (isResponseObject(item["actorSnapshot"]) && typeof item["actorSnapshot"]["id"] === "string" && Number.isFinite(item["actorSnapshot"]["accountId"]) && Number.isFinite(item["actorSnapshot"]["characterId"]) && typeof item["actorSnapshot"]["name"] === "string" && (item["actorSnapshot"]["clanName"] === undefined || (typeof item["actorSnapshot"]["clanName"] === "string" || item["actorSnapshot"]["clanName"] === null)) && (item["actorSnapshot"]["clanId"] === undefined || (Number.isFinite(item["actorSnapshot"]["clanId"]) || item["actorSnapshot"]["clanId"] === null)) && typeof item["actorSnapshot"]["icon"] === "string" && Number.isFinite(item["actorSnapshot"]["lvl"]) && typeof item["actorSnapshot"]["prof"] === "string" && (item["actorSnapshot"]["source"] === "GAME" || item["actorSnapshot"]["source"] === "WEB_APP") && typeof item["actorSnapshot"]["createdAt"] === "string"))))) && (v["nextCursor"] === undefined || typeof v["nextCursor"] === "string") && typeof v["hasMore"] === "boolean") }
+function matches_JsonValue(v: unknown): boolean { return (typeof v === "string" || Number.isFinite(v) || typeof v === "boolean" || v === null || (Array.isArray(v) && v.every((item: unknown) => matches_JsonValue(item))) || (isResponseObject(v) && Object.values(v).every((item) => matches_JsonValue(item)))) }
+function matches_ActorNameSuggestionsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["suggestions"]) && v["suggestions"].every((item: unknown) => typeof item === "string"))) }
+function matches_WorldSuggestionsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["worlds"]) && v["worlds"].every((item: unknown) => typeof item === "string"))) }
+function matches_ClanNameSuggestionsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["suggestions"]) && v["suggestions"].every((item: unknown) => typeof item === "string"))) }
+function matches_MemberActivityStatsResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["guildId"] === "string" && typeof v["discordId"] === "string" && (v["source"] === "GAME" || v["source"] === "WEB_APP") && (v["lastSeenAt"] === undefined || (typeof v["lastSeenAt"] === "string" || v["lastSeenAt"] === null)) && Number.isFinite(v["visitCount"]) && Number.isFinite(v["activeSessionCount"]) && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string") }
+function matches_ActivityResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["userId"] === "string" && typeof v["guildId"] === "string" && typeof v["discordId"] === "string" && (v["type"] === "CONNECT_EVENT" || v["type"] === "DISCONNECT_EVENT") && (v["source"] === "GAME" || v["source"] === "WEB_APP") && typeof v["createdAt"] === "string" && (v["world"] === undefined || (typeof v["world"] === "string" || v["world"] === null)) && (v["details"] === undefined || (isResponseObject(v["details"]) && Object.values(v["details"]).every((item) => matches_JsonValue(item)))) && (v["actorSnapshot"] === undefined || (isResponseObject(v["actorSnapshot"]) && typeof v["actorSnapshot"]["id"] === "string" && Number.isFinite(v["actorSnapshot"]["accountId"]) && Number.isFinite(v["actorSnapshot"]["characterId"]) && typeof v["actorSnapshot"]["name"] === "string" && (v["actorSnapshot"]["clanName"] === undefined || (typeof v["actorSnapshot"]["clanName"] === "string" || v["actorSnapshot"]["clanName"] === null)) && (v["actorSnapshot"]["clanId"] === undefined || (Number.isFinite(v["actorSnapshot"]["clanId"]) || v["actorSnapshot"]["clanId"] === null)) && typeof v["actorSnapshot"]["icon"] === "string" && Number.isFinite(v["actorSnapshot"]["lvl"]) && typeof v["actorSnapshot"]["prof"] === "string" && (v["actorSnapshot"]["source"] === "GAME" || v["actorSnapshot"]["source"] === "WEB_APP") && typeof v["actorSnapshot"]["createdAt"] === "string"))) }
+function matches_DeleteActivityResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["count"])) }
+function matches_UserOnlineResponseDto(v: unknown): boolean { return (isResponseObject(v) && (v["timezone"] === "Europe/Warsaw") && (typeof v["trackingStartedAt"] === "string" || v["trackingStartedAt"] === null) && (typeof v["lastObservedAt"] === "string" || v["lastObservedAt"] === null) && (v["status"] === "fresh" || v["status"] === "stale" || v["status"] === "unavailable") && (typeof v["world"] === "string" || v["world"] === null) && (Array.isArray(v["days"]) && v["days"].every((item: unknown) => (isResponseObject(item) && typeof item["date"] === "string" && (Number.isFinite(item["onlineSeconds"]) || item["onlineSeconds"] === null) && typeof item["partial"] === "boolean" && (Array.isArray(item["worlds"]) && item["worlds"].every((item: unknown) => typeof item === "string")) && typeof item["worldsComplete"] === "boolean")))) }

@@ -192,13 +192,10 @@ describe("domain errors across the HTTP boundary", () => {
             ),
           );
 
-          const response =
-            yield* client.notifications.NotificationsUserControllerTriggerUserTargetTest(
-              {
-                params: { targetId: 1 },
-                responseMode: "response-only",
-              },
-            );
+          const response = yield* client.notifications.triggerUserTargetTest({
+            params: { targetId: 1 },
+            responseMode: "response-only",
+          });
 
           return { status: response.status, text: yield* response.text };
         }),
@@ -238,16 +235,15 @@ describe("domain errors across the HTTP boundary", () => {
             ),
           );
 
-          const response =
-            yield* client.events.EventsMonitoringControllerCloseRespawnWindow({
-              params: {
-                guildId: "guild-1",
-                eventId: "event-1",
-                heroId: "hero-1",
-              },
-              payload: {},
-              responseMode: "response-only",
-            });
+          const response = yield* client.events.closeRespawnWindow({
+            params: {
+              guildId: "guild-1",
+              eventId: "event-1",
+              heroId: "hero-1",
+            },
+            payload: {},
+            responseMode: "response-only",
+          });
 
           return { status: response.status, text: yield* response.text };
         }),
@@ -318,11 +314,10 @@ describe("domain errors across the HTTP boundary", () => {
             ),
           );
 
-          const response =
-            yield* client.timers.TimersControllerRestoreTimerFromHistory({
-              params: { guildId: "guild-1", historyEntryId: "1" },
-              responseMode: "response-only",
-            });
+          const response = yield* client.timers.restoreTimerFromHistory({
+            params: { guildId: "guild-1", historyEntryId: "1" },
+            responseMode: "response-only",
+          });
 
           return { status: response.status, text: yield* response.text };
         }),

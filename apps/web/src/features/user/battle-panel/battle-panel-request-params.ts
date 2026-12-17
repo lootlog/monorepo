@@ -1,7 +1,7 @@
 import type {
-  BattlesControllerGetDashboardBattlesParams,
-  BattlesControllerGetHeadToHeadParams,
-  BattlesControllerGetPlayerVsPlayerBattlesParams,
+  GetDashboardBattlesParams,
+  GetHeadToHeadParams,
+  GetPlayerVsPlayerBattlesParams,
 } from "@lootlog/client/battlelog";
 import type {
   battlePanelAbyssSeasonSearchParams,
@@ -14,7 +14,7 @@ export const BATTLE_PANEL_PAGE_SIZE = 20;
 
 export const buildDashboardBattlesParams = (
   search: ReturnType<typeof battlePanelBattlesSearchParams.read>,
-): BattlesControllerGetDashboardBattlesParams => ({
+): GetDashboardBattlesParams => ({
   cursor: search.cursor,
   size: BATTLE_PANEL_PAGE_SIZE,
   includeTotal: true,
@@ -35,7 +35,7 @@ export const buildAbyssSeasonBattlesParams = (
   search: ReturnType<typeof battlePanelAbyssSeasonSearchParams.read>,
   characterId: string | undefined,
   season: { startedAt: string; endedAt: string } | undefined,
-): BattlesControllerGetDashboardBattlesParams => ({
+): GetDashboardBattlesParams => ({
   cursor: search.cursor,
   size: BATTLE_PANEL_PAGE_SIZE,
   includeTotal: true,
@@ -53,7 +53,7 @@ export const buildHeadToHeadParams = (
     showPhFilter: boolean;
     season?: { startDate: string; endDate: string };
   },
-): BattlesControllerGetHeadToHeadParams => ({
+): GetHeadToHeadParams => ({
   cursor: search.cursor,
   size: BATTLE_PANEL_PAGE_SIZE,
   sortBy: search.sortBy,
@@ -73,7 +73,7 @@ export const buildHeadToHeadParams = (
 export const buildPlayerVsPlayerParams = (
   search: ReturnType<typeof battlePanelPlayerVsPlayerSearchParams.read>,
   ids: { characterId: string | undefined; opponentId: string },
-): BattlesControllerGetPlayerVsPlayerBattlesParams => ({
+): GetPlayerVsPlayerBattlesParams => ({
   cursor: search.cursor,
   size: BATTLE_PANEL_PAGE_SIZE,
   characterId: ids.characterId,

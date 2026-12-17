@@ -24,7 +24,7 @@ import {
   getSelectedWarriorsFromSearch,
   resetBattlePanelCursorPagination,
 } from "@/features/user/battle-panel/battle-panel-search";
-import { useBattlesControllerGetDashboardBattles } from "@lootlog/client/battlelog";
+import { useGetDashboardBattles } from "@lootlog/client/battlelog";
 import type { SearchWarrior } from "@/lib/api/battlelog-types";
 import { useTranslation } from "react-i18next";
 import { upperFirst } from "es-toolkit";
@@ -54,9 +54,7 @@ export const BattlePanelBattlesList = () => {
     isLoading: isBattlesLoading,
     isPlaceholderData: isBattlesRefreshing,
     refetch: refetchBattles,
-  } = useBattlesControllerGetDashboardBattles(
-    buildDashboardBattlesParams(queryState),
-  );
+  } = useGetDashboardBattles(buildDashboardBattlesParams(queryState));
 
   useResetRejectedBattlePanelCursor({
     cursor: queryState.cursor,

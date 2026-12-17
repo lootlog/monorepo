@@ -32,7 +32,7 @@ import {
 import { Button } from "@lootlog/ui/components/button";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { Switch } from "@lootlog/ui/components/switch";
-import { useUsersControllerGetCurrentUserGuilds } from "@lootlog/client/main";
+import { useGetCurrentUserGuilds } from "@lootlog/client/main";
 import { cn } from "cn";
 import { Eye, EyeOff, SearchX, Server } from "lucide-react";
 import { useState } from "react";
@@ -51,7 +51,7 @@ const showPreferencesSaved = ({
 
 export const ServerVisibilitySettings = () => {
   const { t } = useTranslation();
-  const guildsQuery = useUsersControllerGetCurrentUserGuilds();
+  const guildsQuery = useGetCurrentUserGuilds();
   const preferencesQuery = useUserPreferences();
   const updatePreferences = useUpdateUserPreferences();
   const [isRetrying, setIsRetrying] = useState(false);

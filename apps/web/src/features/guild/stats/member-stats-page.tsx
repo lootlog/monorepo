@@ -3,7 +3,7 @@ import { formatLevel } from "@lootlog/domain/profession";
 import { DetailNotFound } from "@/components/common/detail-not-found";
 import { TablePaginationFooter } from "@/components/ui/table-pagination-footer";
 import { coreTableFeatures } from "@/lib/tanstack-table-features";
-import type { MemberKillsResponseDtoOutput } from "@lootlog/client/main";
+import type { MemberKillsResponseDto } from "@lootlog/client/main";
 import { TextLink } from "@lootlog/ui/components/text-link";
 import { Link } from "@tanstack/react-router";
 import { type ColumnDef, useTable } from "@tanstack/react-table";
@@ -45,7 +45,7 @@ import { StatsDetailPageSkeleton } from "./stats-detail-page-skeleton";
 import { useMemberStatsPage } from "./use-member-stats-page";
 
 const getMemberStatsResponseView = (
-  data: MemberKillsResponseDtoOutput | undefined,
+  data: MemberKillsResponseDto | undefined,
 ) => ({
   npcs: data?.npcs ?? [],
   total: data?.total ?? 0,

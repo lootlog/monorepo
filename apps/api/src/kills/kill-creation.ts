@@ -109,7 +109,7 @@ export const makeKillCreation = (
       ),
     );
 
-  return Effect.fn("KillsController_createKill")(function* (
+  return Effect.fn("createKill")(function* (
     discordId: string,
     data: CreateKillRequest,
   ) {

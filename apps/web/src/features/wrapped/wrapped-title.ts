@@ -4,8 +4,8 @@ import {
   type WrappedTitle,
 } from "@lootlog/domain/wrapped";
 import type {
-  PublicWrappedResponseDtoOutput,
-  UserWrappedResponseDtoOutput,
+  PublicWrappedResponseDto,
+  UserWrappedResponseDto,
 } from "@lootlog/client/main";
 import type { TFunction } from "i18next";
 import type wrappedTitleNames from "@lootlog/domain/wrapped-title-names.json";
@@ -13,7 +13,7 @@ import type wrappedCopy from "@/i18n/translations/wrapped.json";
 import { formatIsoWeekday } from "./wrapped-format";
 
 export type WrappedStats = Pick<
-  PublicWrappedResponseDtoOutput | UserWrappedResponseDtoOutput,
+  PublicWrappedResponseDto | UserWrappedResponseDto,
   | "year"
   | "character"
   | "loots"

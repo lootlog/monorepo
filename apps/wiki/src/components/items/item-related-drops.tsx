@@ -1,9 +1,6 @@
 import { sortBy } from "es-toolkit";
 import { Link } from "@tanstack/react-router";
-import {
-  type CatalogItemDtoOutput,
-  useCatalogControllerGetItems,
-} from "@lootlog/client/catalog";
+import { type CatalogItemDto, useGetItems } from "@lootlog/client/catalog";
 import { itemRarityRank } from "@lootlog/domain/item-rarity";
 import { ChevronLink } from "@lootlog/ui/components/chevron-link";
 import { ArticleSection } from "@/components/article/article-section";
@@ -14,13 +11,12 @@ import { npcDropsQuery, relatedDropsSource } from "@/lib/catalog-page-queries";
 
 const RELATED_DROPS_SHOWN = 12;
 
-export function ItemRelatedDrops({ item }: { item: CatalogItemDtoOutput }) {
+export function ItemRelatedDrops({ item }: { item: CatalogItemDto }) {
   const source = relatedDropsSource(item);
 
-  const { data } = useCatalogControllerGetItems(
-    npcDropsQuery(source?.key ?? ""),
-    { query: { enabled: source !== undefined } },
-  );
+  const { data } = useGetItems(npcDropsQuery(source?.key ?? ""), {
+    query: { enabled: source !== undefined },
+  });
 
   if (!source) return null;
 

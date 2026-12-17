@@ -15,55 +15,37 @@ import {
 } from "@lootlog/schema/settings-documents";
 
 export class PreferencesGroup extends HttpApiGroup.make("preferences").add(
-  HttpApiEndpoint.get(
-    "SettingsDocumentsControllerGetPreferences",
-    "/preferences",
-    {
-      query: SettingsDocumentsQuerySchema,
-      success: SettingsDocumentsResponseSchema,
-      error: [400, 403].map((status) =>
-        HttpErrorResponse.pipe(HttpApiSchema.status(status)),
-      ),
-    },
-  )
+  HttpApiEndpoint.get("getPreferences", "/preferences", {
+    query: SettingsDocumentsQuerySchema,
+    success: SettingsDocumentsResponseSchema,
+    error: [400, 403].map((status) =>
+      HttpErrorResponse.pipe(HttpApiSchema.status(status)),
+    ),
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "SettingsDocumentsController_getPreferences")
+    .annotate(OpenApi.Identifier, "getPreferences")
     .annotate(OpenApi.Summary, "Get effective settings for multiple domains"),
-  HttpApiEndpoint.get(
-    "SettingsDocumentsControllerGetGuildPreferences",
-    "/preferences/guilds",
-    {
-      query: GuildSettingsDocumentsQuerySchema,
-      success: GuildSettingsDocumentsResponseSchema,
-      error: [400, 403].map((status) =>
-        HttpErrorResponse.pipe(HttpApiSchema.status(status)),
-      ),
-    },
-  )
+  HttpApiEndpoint.get("getGuildPreferences", "/preferences/guilds", {
+    query: GuildSettingsDocumentsQuerySchema,
+    success: GuildSettingsDocumentsResponseSchema,
+    error: [400, 403].map((status) =>
+      HttpErrorResponse.pipe(HttpApiSchema.status(status)),
+    ),
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "SettingsDocumentsController_getGuildPreferences",
-    )
+    .annotate(OpenApi.Identifier, "getGuildPreferences")
     .annotate(
       OpenApi.Summary,
       "Get guild-scoped settings for several guilds in one request",
     ),
-  HttpApiEndpoint.patch(
-    "SettingsDocumentsControllerPatchPreferences",
-    "/preferences",
-    {
-      payload: PatchSettingsDocumentsSchema,
-      success: SettingsDocumentsResponseSchema,
-      error: [400, 403, 409].map((status) =>
-        HttpErrorResponse.pipe(HttpApiSchema.status(status)),
-      ),
-    },
-  )
+  HttpApiEndpoint.patch("patchPreferences", "/preferences", {
+    payload: PatchSettingsDocumentsSchema,
+    success: SettingsDocumentsResponseSchema,
+    error: [400, 403, 409].map((status) =>
+      HttpErrorResponse.pipe(HttpApiSchema.status(status)),
+    ),
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "SettingsDocumentsController_patchPreferences",
-    )
+    .annotate(OpenApi.Identifier, "patchPreferences")
     .annotate(OpenApi.Summary, "Atomically patch settings in multiple domains"),
 ) {}

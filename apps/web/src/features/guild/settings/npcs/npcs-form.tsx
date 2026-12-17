@@ -14,9 +14,9 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { NPC_RARITY_CONFIG } from "@/features/guild/settings/npcs/npc-rarity-config";
 import {
-  type LootlogConfigNpcResponseDtoOutput as LootlogConfigNpc,
-  invalidateLootlogConfigControllerGetLootlogConfig,
-  useLootlogConfigControllerUpdateNpc,
+  type LootlogConfigNpcResponseDto as LootlogConfigNpc,
+  invalidateGetLootlogConfig,
+  useUpdateLootlogConfigNpc,
 } from "@lootlog/client/main";
 
 import { cn } from "cn";
@@ -45,7 +45,7 @@ export const NpcsForm: FC<NpcsFormProps> = ({ npc }) => {
   const queryClient = useQueryClient();
 
   const { mutate: updateGuildLootlogNpc, isPending } =
-    useLootlogConfigControllerUpdateNpc();
+    useUpdateLootlogConfigNpc();
 
   const { t } = useTranslation();
 
@@ -74,10 +74,7 @@ export const NpcsForm: FC<NpcsFormProps> = ({ npc }) => {
       {
         onSuccess: async () => {
           if (guildId) {
-            await invalidateLootlogConfigControllerGetLootlogConfig(
-              queryClient,
-              { guildId },
-            );
+            await invalidateGetLootlogConfig(queryClient, { guildId });
           }
 
           toast.success(t("settings.npcs.updateSuccess"));

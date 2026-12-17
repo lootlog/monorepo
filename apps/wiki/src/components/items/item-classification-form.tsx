@@ -1,9 +1,9 @@
 import { type FormEvent, useState } from "react";
 import {
-  type CatalogItemDtoOutput,
-  type CatalogItemsResponseDtoOutput,
-  getCatalogControllerGetItemsQueryKey,
-  useCatalogClassificationControllerUpdateItem,
+  type CatalogItemDto,
+  type CatalogItemsResponseDto,
+  getGetItemsQueryKey,
+  useUpdateItemClassification,
 } from "@lootlog/client/catalog";
 import { itemStatValue } from "@lootlog/domain/item-stat";
 import { Button } from "@lootlog/ui/components/button";
@@ -18,7 +18,7 @@ import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
 import { itemPageQuery } from "@/lib/catalog-page-queries";
 
 type ItemClassificationFormProps = {
-  item: Pick<CatalogItemDtoOutput, "id" | "stat" | "event" | "retired">;
+  item: Pick<CatalogItemDto, "id" | "stat" | "event" | "retired">;
   onDone: () => void;
 };
 
@@ -32,12 +32,12 @@ export function ItemClassificationForm({
   const [event, setEvent] = useState(item.event);
   const [retired, setRetired] = useState(item.retired);
 
-  const update = useCatalogClassificationControllerUpdateItem({
+  const update = useUpdateItemClassification({
     request,
     mutation: {
       onSuccess: (saved) => {
-        queryClient.setQueryData<CatalogItemsResponseDtoOutput>(
-          getCatalogControllerGetItemsQueryKey(itemPageQuery(item.id)),
+        queryClient.setQueryData<CatalogItemsResponseDto>(
+          getGetItemsQueryKey(itemPageQuery(item.id)),
           (page) =>
             page && {
               ...page,
@@ -59,7 +59,7 @@ export function ItemClassificationForm({
     if (update.isPending) return;
 
     update.mutate({
-      pathParams: { gameVersion: WIKI_GAME_VERSION, itemId: String(item.id) },
+      pathParams: { gameVersion: WIKI_GAME_VERSION, itemId: item.id },
       data: { event, retired },
     });
   };

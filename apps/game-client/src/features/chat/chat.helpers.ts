@@ -1,5 +1,5 @@
 import { isEqual } from "es-toolkit";
-import type { ChatMessageResponseDtoOutput as ChatMessageType } from "@lootlog/client/main";
+import type { ChatMessageResponseDto as ChatMessageType } from "@lootlog/client/main";
 import { CHAT_MESSAGE_LIMIT } from "@lootlog/schema/chat";
 import type { ChatFilter } from "@/store/chat.store";
 import { MessageType } from "@/api/chat.api";

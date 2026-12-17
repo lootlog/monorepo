@@ -1,0 +1,99 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "28296696-4cda-4ae1-b078-52d335d1de89",
+  "prevIds": ["e5453565-771c-46d3-99ce-0b1124a51db0"],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "Reservation", "reservationId"],
+      "writes": [
+        "s|col|public.Reservation.reservationId",
+        "n|col|public.Reservation.reservationId",
+        "e|col|public.Reservation.reservationId"
+      ],
+      "reads": ["n|tbl|public.Reservation", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "Reservation", "createdDate"],
+      "writes": [
+        "s|col|public.Reservation.createdDate",
+        "n|col|public.Reservation.createdDate",
+        "e|col|public.Reservation.createdDate"
+      ],
+      "reads": ["n|tbl|public.Reservation", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "Reservation", "fromDate"],
+      "writes": [
+        "s|col|public.Reservation.fromDate",
+        "n|col|public.Reservation.fromDate",
+        "e|col|public.Reservation.fromDate"
+      ],
+      "reads": ["n|tbl|public.Reservation", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "Reservation", "toDate"],
+      "writes": [
+        "s|col|public.Reservation.toDate",
+        "n|col|public.Reservation.toDate",
+        "e|col|public.Reservation.toDate"
+      ],
+      "reads": ["n|tbl|public.Reservation", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "Reservation", "createdBy"],
+      "writes": [
+        "s|col|public.Reservation.createdBy",
+        "n|col|public.Reservation.createdBy",
+        "e|col|public.Reservation.createdBy"
+      ],
+      "reads": ["n|tbl|public.Reservation", "n|sch|public"]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "Reservation", "createdByUserId"],
+      "writes": ["s|colprop|public.Reservation.createdByUserId.notNull"],
+      "reads": [
+        "n|tbl|public.Reservation",
+        "n|sch|public",
+        "n|col|public.Reservation.createdByUserId"
+      ],
+      "sqlHash": "8bfaa20e49124488"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"Reservation\",\"reservationId\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"Reservation\",\"createdDate\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"Reservation\",\"fromDate\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"Reservation\",\"toDate\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"Reservation\",\"createdBy\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"Reservation\",\"createdByUserId\"]",
+      "set": {
+        "notNull": true
+      }
+    }
+  ]
+}

@@ -54,7 +54,6 @@
     "@types/pg": "^8.23.1",
     "drizzle-kit": "catalog:",
     "testcontainers": "^12.2.2",
-    "typescript": "catalog:",
-    "yaml": "catalog:"
+    "typescript": "catalog:"
   }
 }

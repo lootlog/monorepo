@@ -18,7 +18,7 @@ export type AccountLootlogConfigResponse =
 export const AccountLootlogConfigResponse = Schema.Record(
   Schema.String,
   Schema.Struct(characterLootlogConfigFields),
-).annotate({ identifier: "UserLootlogConfigAccountResponseDto_Output" });
+).annotate({ identifier: "UserLootlogConfigAccountResponseDto" });
 
 export type UpdateCharacterLootlogConfigRequest =
   typeof UpdateCharacterLootlogConfigRequest.Type;
@@ -36,7 +36,7 @@ export type CharacterLootlogConfigResponse =
 
 export const CharacterLootlogConfigResponse = Schema.Struct(
   characterLootlogConfigFields,
-).annotate({ identifier: "UserLootlogConfigResponseDto_Output" });
+).annotate({ identifier: "UserLootlogConfigResponseDto" });
 
 export type PlayersCatchingOrganizationsRequest =
   typeof PlayersCatchingOrganizationsRequest.Type;
@@ -62,7 +62,7 @@ export const PlayersCatchingOrganizationsResponse = Schema.Struct({
     }),
   ),
 }).annotate({
-  identifier: "UserLootlogPlayersCatchingGuildsResponseDto_Output",
+  identifier: "UserLootlogPlayersCatchingGuildsResponseDto",
 });
 
 export type LootlogAccountPath = typeof LootlogAccountPath.Type;

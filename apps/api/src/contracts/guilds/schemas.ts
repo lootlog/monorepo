@@ -28,7 +28,7 @@ const OrganizationPermissionsResponse = Schema.Struct({
       permissions: Schema.Array(CapabilitySchema),
     }),
   ),
-}).annotate({ identifier: "UserGuildPermissionsDto_Output" });
+}).annotate({ identifier: "UserGuildPermissionsDto" });
 
 type ManageableOrganizationResponse =
   typeof ManageableOrganizationResponse.Type;

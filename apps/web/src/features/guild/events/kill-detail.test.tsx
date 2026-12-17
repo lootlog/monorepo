@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
-  getGuildsControllerGetGuildPermissionsQueryKey,
+  getGetGuildPermissionsQueryKey,
   type KillDetailResponseDto,
 } from "@lootlog/client/main";
 import { sessionQueryOptions } from "@/hooks/auth/use-session-query";
@@ -45,7 +45,7 @@ async function renderDetail() {
     error: null,
   });
   client.setQueryData(
-    getGuildsControllerGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
+    getGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
     [],
   );
   onTestFinished(

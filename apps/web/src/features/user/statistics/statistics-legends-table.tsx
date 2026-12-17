@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { upperFirst } from "es-toolkit";
 import { type ColumnDef, useTable } from "@tanstack/react-table";
-import type { UserLootStatsResponseDtoOutputLegendsItem } from "@lootlog/client/main";
+import type { UserLootStatsResponseDtoLegendsItem } from "@lootlog/client/main";
 import { Crown, SearchX } from "lucide-react";
 import { useMediaQuery } from "usehooks-ts";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
@@ -33,7 +33,7 @@ import {
 } from "./statistics-sort";
 import { formatNumber } from "@lootlog/domain/locale";
 
-type Legend = UserLootStatsResponseDtoOutputLegendsItem;
+type Legend = UserLootStatsResponseDtoLegendsItem;
 
 const legendKey = (legend: Legend) =>
   `${legend.itemId}:${legend.world}:${legend.npc.id}`;

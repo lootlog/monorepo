@@ -57,7 +57,7 @@ writeFileSync(
   resolve(consumer, "check.ts"),
   `
 import { configureLootlogApi } from '@lootlog/sdk';
-import { usersControllerGetCurrentUserGuilds } from '@lootlog/sdk/main';
+import { getCurrentUserGuilds } from '@lootlog/sdk/main';
 import { RealtimeClient, REALTIME_JSON_SUBPROTOCOL } from '@lootlog/sdk/realtime';
 import * as activity from '@lootlog/sdk/activity';
 import * as battles from '@lootlog/sdk/battlelog';
@@ -75,7 +75,7 @@ const restore = configureLootlogApi({apiKey:'test-only', fetch: async (input,ini
   assert.equal(new Headers(init?.headers).get('X-Api-Key'),'test-only');
   calls++; return new Response('[]',{headers:{'content-type':'application/json'}});
 }});
-assert.deepEqual(await usersControllerGetCurrentUserGuilds(),[]);
+assert.deepEqual(await getCurrentUserGuilds(),[]);
 assert.equal(calls,1); restore();
 const realtime = new RealtimeClient({url:'wss://gateway.lootlog.pl/ws'});
 assert.equal(realtime.state,'disconnected');

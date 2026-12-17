@@ -16,11 +16,6 @@ const guild = {
 };
 
 const reservation: Parameters<typeof presentReservation>[0] = {
-  legacyCreatedByDiscordId: null,
-  legacyCreatedDate: null,
-  legacyFromDate: null,
-  legacyReservationId: null,
-  legacyToDate: null,
   updatedAt: new Date("2026-08-26T11:00:00.000Z"),
   id: 1,
   guildId: guild.id,
@@ -58,7 +53,6 @@ describe("presentReservation", () => {
     const result = presentReservation(reservation, {
       guildId: "viewer-guild",
       userId: "viewer-user",
-      discordId: "viewer-discord",
       canModerateCurrentGuild: true,
     });
 
@@ -69,7 +63,6 @@ describe("presentReservation", () => {
     const result = presentReservation(reservation, {
       guildId: guild.id,
       userId: "viewer-user",
-      discordId: "viewer-discord",
       canModerateCurrentGuild: false,
     });
 
@@ -85,7 +78,6 @@ describe("presentReservation", () => {
     const result = presentReservation(reservation, {
       guildId: null,
       userId: "owner-user",
-      discordId: "owner-discord",
       canModerateCurrentGuild: false,
     });
 
@@ -97,7 +89,6 @@ describe("presentReservation", () => {
     const result = presentReservation(reservation, {
       guildId: "viewer-guild",
       userId: "owner-user",
-      discordId: "owner-discord",
       canModerateCurrentGuild: false,
     });
 

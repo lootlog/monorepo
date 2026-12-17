@@ -1,8 +1,8 @@
 import {
-  lootsControllerFetchLootsByGuildId,
-  LootsControllerFetchLootsByGuildIdNpcTypesItem,
-  LootsControllerFetchLootsByGuildIdRaritiesItem,
-  type LootsControllerFetchLootsByGuildIdParams,
+  fetchLootsByGuildId,
+  FetchLootsByGuildIdNpcTypesItem,
+  FetchLootsByGuildIdRaritiesItem,
+  type FetchLootsByGuildIdParams,
 } from "@lootlog/client/main";
 import { infiniteQueryOptions } from "@tanstack/react-query";
 import type { LootsFilters } from "@/hooks/use-loots-filters";
@@ -38,17 +38,11 @@ const optionalText = (value: string | null | undefined) =>
 export const getLootQueryParams = (
   filters: LootsFilters,
   world: string | null | undefined,
-): LootsControllerFetchLootsByGuildIdParams => ({
+): FetchLootsByGuildIdParams => ({
   limit: LOOTS_PAGE_LIMIT,
   npcs: optionalValues(filters.npcs),
-  npcTypes: knownValues(
-    LootsControllerFetchLootsByGuildIdNpcTypesItem,
-    filters.npcTypes,
-  ),
-  rarities: knownValues(
-    LootsControllerFetchLootsByGuildIdRaritiesItem,
-    filters.rarities,
-  ),
+  npcTypes: knownValues(FetchLootsByGuildIdNpcTypesItem, filters.npcTypes),
+  rarities: knownValues(FetchLootsByGuildIdRaritiesItem, filters.rarities),
   professions: optionalValues(filters.professions),
   players: optionalValues(filters.players),
   npcLevelMin: parseOptionalNumber(filters.npcLevelMin),
@@ -65,12 +59,12 @@ export const getLootQueryParams = (
 
 export const lootListInfiniteQueryOptions = (
   guildId: string,
-  params: LootsControllerFetchLootsByGuildIdParams,
+  params: FetchLootsByGuildIdParams,
 ) =>
   infiniteQueryOptions({
     queryKey: lootListQueryKey(guildId, params),
     queryFn: ({ pageParam, signal }) =>
-      lootsControllerFetchLootsByGuildId(
+      fetchLootsByGuildId(
         { guildId },
         { ...params, cursor: pageParam || undefined },
         { signal },

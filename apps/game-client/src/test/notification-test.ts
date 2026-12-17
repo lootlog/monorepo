@@ -3,8 +3,8 @@ import type { SoundSettingsFixture } from "@/test/sound-settings-fixtures";
 import { onTestFinished, vi } from "vitest";
 import { createRealtimeTest } from "@/test/realtime-test";
 import {
-  getUsersControllerGetUserPreferencesQueryKey,
-  type UserPreferencesResponseDtoOutput,
+  getGetUserPreferencesQueryKey,
+  type UserPreferencesResponseDto,
 } from "@lootlog/client/main";
 import {
   accountPreferenceValues,
@@ -42,7 +42,7 @@ export const createNotificationTest = () => {
     autoHideTimeout: 30,
   };
 
-  const userPreferences: UserPreferencesResponseDtoOutput = {
+  const userPreferences: UserPreferencesResponseDto = {
     userId: "user",
     guildsOrder: [],
     hiddenGuildIds: [],
@@ -71,10 +71,10 @@ export const createNotificationTest = () => {
     );
 
   const setUserPreferences = () => {
-    test.queryClient.setQueryData(
-      getUsersControllerGetUserPreferencesQueryKey(),
-      { ...userPreferences, mutes: { ...userPreferences.mutes } },
-    );
+    test.queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
+      ...userPreferences,
+      mutes: { ...userPreferences.mutes },
+    });
     seedSettingsDocumentValues(
       test.queryClient,
       userPreferenceValues({ mutes: { ...userPreferences.mutes } }),

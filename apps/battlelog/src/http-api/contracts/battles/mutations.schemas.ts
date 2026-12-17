@@ -1,11 +1,10 @@
 import * as Schema from "effect/Schema";
 
-export type BattleDeletedResponseDto_Output =
-  typeof BattleDeletedResponseDto_Output.Type;
+export type BattleDeletedResponseDto = typeof BattleDeletedResponseDto.Type;
 
-export const BattleDeletedResponseDto_Output = Schema.Struct({
+export const BattleDeletedResponseDto = Schema.Struct({
   message: Schema.String,
-}).annotate({ identifier: "BattleDeletedResponseDto_Output" });
+}).annotate({ identifier: "BattleDeletedResponseDto" });
 
 export type UpdateBattleDto = typeof UpdateBattleDto.Type;
 

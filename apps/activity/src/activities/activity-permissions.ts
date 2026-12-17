@@ -47,61 +47,38 @@ export class Permissions extends Context.Service<
         spanPrefix: "activity.api-rpc",
       });
 
-      const memory = new Map<string, { value: string }>();
-
       const redis = yield* Redis.Redis;
 
-      if (config.redisUrl) {
-        yield* redis
-          .send("PING")
-          .pipe(
-            Effect.mapError(
-              (cause) =>
-                new OperationError({ operation: "activity.redis.ping", cause }),
-            ),
-          );
-      }
+      yield* redis
+        .send("PING")
+        .pipe(
+          Effect.mapError(
+            (cause) =>
+              new OperationError({ operation: "activity.redis.ping", cause }),
+          ),
+        );
 
       const get = <A>(
         key: string,
         schema: Schema.Codec<A>,
-      ): Effect.Effect<
-        A | undefined,
-        Redis.RedisError | Schema.SchemaError
-      > => {
-        if (config.redisUrl) {
-          return redis
-            .send<string | null>("GET", key)
-            .pipe(
-              Effect.flatMap((value) =>
-                value
-                  ? Schema.decodeEffect(Schema.fromJsonString(schema))(value)
-                  : Effect.undefined,
-              ),
-            );
-        }
-
-        const entry = memory.get(key);
-
-        return entry
-          ? Schema.decodeUnknownEffect(schema)(entry.value)
-          : Effect.undefined;
-      };
+      ): Effect.Effect<A | undefined, Redis.RedisError | Schema.SchemaError> =>
+        redis
+          .send<string | null>("GET", key)
+          .pipe(
+            Effect.flatMap((value) =>
+              value
+                ? Schema.decodeEffect(Schema.fromJsonString(schema))(value)
+                : Effect.undefined,
+            ),
+          );
 
       const set = (
         key: string,
         value: string,
-      ): Effect.Effect<void, Redis.RedisError> => {
-        if (config.redisUrl) {
-          return redis
-            .send("SET", key, JSON.stringify(value), "PX", "300000")
-            .pipe(Effect.asVoid);
-        }
-
-        return Effect.sync(() => {
-          memory.set(key, { value });
-        });
-      };
+      ): Effect.Effect<void, Redis.RedisError> =>
+        redis
+          .send("SET", key, JSON.stringify(value), "PX", "300000")
+          .pipe(Effect.asVoid);
 
       const resolveGuildId = Effect.fn("Permissions.resolveGuildId")(function* (
         id: string,
@@ -188,11 +165,7 @@ export class Permissions extends Context.Service<
     Effect.map(ActivityConfig, (config) =>
       Permissions.layer.pipe(
         Layer.provide(
-          reconnectingBunRedisLayer({
-            url: config.redisUrl
-              ? Redacted.value(config.redisUrl)
-              : "redis://localhost:6379",
-          }),
+          reconnectingBunRedisLayer({ url: Redacted.value(config.redisUrl) }),
         ),
       ),
     ),

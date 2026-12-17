@@ -1,5 +1,5 @@
 import {
-  getCharacterAurasControllerGetOwnAuraQueryKey,
+  getGetOwnAuraQueryKey,
   type OwnCharacterAuraResponseDto,
 } from "@lootlog/client/main";
 import { queryClient } from "@/lib/query-client";
@@ -176,7 +176,7 @@ export const CORE_SETTINGS_DOMAINS = [
         labelKey: "settings.subsections.characterAura",
         visible: () => {
           const own = queryClient.getQueryData<OwnCharacterAuraResponseDto>(
-            getCharacterAurasControllerGetOwnAuraQueryKey(),
+            getGetOwnAuraQueryKey(),
           );
 
           return Boolean(own?.canChange || own?.auras.length);

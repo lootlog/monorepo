@@ -22,7 +22,9 @@ export const PaginatedActivitiesResponseDtoDataItemSource = {
   WEB_APP: 'WEB_APP',
 } as const;
 
-export type PaginatedActivitiesResponseDtoDataItemDetails = {[key: string]: unknown};
+export type JsonValue = string | number | boolean | null | (JsonValue | null)[] | {[key: string]: JsonValue | null};
+
+export type PaginatedActivitiesResponseDtoDataItemDetails = {[key: string]: JsonValue | null};
 
 export type PaginatedActivitiesResponseDtoDataItemActorSnapshotSource = typeof PaginatedActivitiesResponseDtoDataItemActorSnapshotSource[keyof typeof PaginatedActivitiesResponseDtoDataItemActorSnapshotSource];
 
@@ -37,9 +39,7 @@ export type PaginatedActivitiesResponseDtoDataItemActorSnapshot = {
   accountId: number;
   characterId: number;
   name: string;
-  /** @nullable */
   clanName?: string | null;
-  /** @nullable */
   clanId?: number | null;
   icon: string;
   lvl: number;
@@ -58,7 +58,6 @@ export type PaginatedActivitiesResponseDtoDataItem = {
   source: PaginatedActivitiesResponseDtoDataItemSource;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
-  /** @nullable */
   world?: string | null;
   details?: PaginatedActivitiesResponseDtoDataItemDetails;
   actorSnapshot?: PaginatedActivitiesResponseDtoDataItemActorSnapshot;
@@ -92,28 +91,23 @@ export interface RequestValidationError {
   details: RequestValidationErrorDetails;
 }
 
-/**
- * @nullable
- */
-export type HttpErrorResponseDetails = { [key: string]: unknown } | null;
+export type HttpErrorResponseDetails = {[key: string]: JsonValue | null} | null;
 
 export interface HttpErrorResponse {
   code: string;
-  /** @nullable */
   message?: string | null;
-  /** @nullable */
   details?: HttpErrorResponseDetails;
 }
 
-export interface ActorNameSuggestionsResponseDtoOutput {
+export interface ActorNameSuggestionsResponseDto {
   suggestions: string[];
 }
 
-export interface WorldSuggestionsResponseDtoOutput {
+export interface WorldSuggestionsResponseDto {
   worlds: string[];
 }
 
-export interface ClanNameSuggestionsResponseDtoOutput {
+export interface ClanNameSuggestionsResponseDto {
   suggestions: string[];
 }
 
@@ -129,10 +123,6 @@ export interface MemberActivityStatsResponseDto {
   guildId: string;
   discordId: string;
   source: MemberActivityStatsResponseDtoSource;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-     */
   lastSeenAt?: string | null;
   visitCount: number;
   activeSessionCount: number;
@@ -158,7 +148,7 @@ export const ActivityResponseDtoSource = {
   WEB_APP: 'WEB_APP',
 } as const;
 
-export type ActivityResponseDtoDetails = {[key: string]: unknown};
+export type ActivityResponseDtoDetails = {[key: string]: JsonValue | null};
 
 export type ActivityResponseDtoActorSnapshotSource = typeof ActivityResponseDtoActorSnapshotSource[keyof typeof ActivityResponseDtoActorSnapshotSource];
 
@@ -173,9 +163,7 @@ export type ActivityResponseDtoActorSnapshot = {
   accountId: number;
   characterId: number;
   name: string;
-  /** @nullable */
   clanName?: string | null;
-  /** @nullable */
   clanId?: number | null;
   icon: string;
   lvl: number;
@@ -194,13 +182,12 @@ export interface ActivityResponseDto {
   source: ActivityResponseDtoSource;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
-  /** @nullable */
   world?: string | null;
   details?: ActivityResponseDtoDetails;
   actorSnapshot?: ActivityResponseDtoActorSnapshot;
 }
 
-export interface DeleteActivityResponseDtoOutput {
+export interface DeleteActivityResponseDto {
   count: number;
 }
 
@@ -222,7 +209,6 @@ export const UserOnlineResponseDtoStatus = {
 
 export type UserOnlineResponseDtoDaysItem = {
   date: string;
-  /** @nullable */
   onlineSeconds: number | null;
   partial: boolean;
   worlds: string[];
@@ -231,28 +217,19 @@ export type UserOnlineResponseDtoDaysItem = {
 
 export interface UserOnlineResponseDto {
   timezone: UserOnlineResponseDtoTimezone;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
-     */
   trackingStartedAt: string | null;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
-     */
   lastObservedAt: string | null;
   status: UserOnlineResponseDtoStatus;
-  /** @nullable */
   world: string | null;
   days: UserOnlineResponseDtoDaysItem[];
 }
 
-export type ActivitiesControllerFindByGuildPathParameters = {
+export type ListGuildActivityLogsPathParameters = {
  guildId: string,
  }
-export type ActivitiesControllerFindByGuildParams = {
-  type?: ActivitiesControllerFindByGuildTypeItem[];
-  source?: ActivitiesControllerFindByGuildSourceItem[];
+export type ListGuildActivityLogsParams = {
+  type?: ListGuildActivityLogsTypeItem[];
+  source?: ListGuildActivityLogsSourceItem[];
   userId?: string;
   playerName?: string;
   clanName?: string;
@@ -269,26 +246,26 @@ export type ActivitiesControllerFindByGuildParams = {
   limit?: number;
 };
 
-export type ActivitiesControllerFindByGuildTypeItem = typeof ActivitiesControllerFindByGuildTypeItem[keyof typeof ActivitiesControllerFindByGuildTypeItem];
+export type ListGuildActivityLogsTypeItem = typeof ListGuildActivityLogsTypeItem[keyof typeof ListGuildActivityLogsTypeItem];
 
 
-export const ActivitiesControllerFindByGuildTypeItem = {
+export const ListGuildActivityLogsTypeItem = {
   CONNECT_EVENT: 'CONNECT_EVENT',
   DISCONNECT_EVENT: 'DISCONNECT_EVENT',
 } as const;
 
-export type ActivitiesControllerFindByGuildSourceItem = typeof ActivitiesControllerFindByGuildSourceItem[keyof typeof ActivitiesControllerFindByGuildSourceItem];
+export type ListGuildActivityLogsSourceItem = typeof ListGuildActivityLogsSourceItem[keyof typeof ListGuildActivityLogsSourceItem];
 
 
-export const ActivitiesControllerFindByGuildSourceItem = {
+export const ListGuildActivityLogsSourceItem = {
   GAME: 'GAME',
   WEB_APP: 'WEB_APP',
 } as const;
 
-export type ActivitiesControllerSuggestActorNamesPathParameters = {
+export type SuggestActorNamesPathParameters = {
  guildId: string,
  }
-export type ActivitiesControllerSuggestActorNamesParams = {
+export type SuggestActorNamesParams = {
   /** @maxLength 50 */
   search?: string;
   /**
@@ -298,10 +275,10 @@ export type ActivitiesControllerSuggestActorNamesParams = {
   limit?: number;
 };
 
-export type ActivitiesControllerSuggestWorldsPathParameters = {
+export type SuggestWorldsPathParameters = {
  guildId: string,
  }
-export type ActivitiesControllerSuggestWorldsParams = {
+export type SuggestWorldsParams = {
   /** @maxLength 50 */
   search?: string;
   /**
@@ -311,10 +288,10 @@ export type ActivitiesControllerSuggestWorldsParams = {
   limit?: number;
 };
 
-export type ActivitiesControllerSuggestClanNamesPathParameters = {
+export type SuggestClanNamesPathParameters = {
  guildId: string,
  }
-export type ActivitiesControllerSuggestClanNamesParams = {
+export type SuggestClanNamesParams = {
   /** @maxLength 50 */
   search?: string;
   /**
@@ -324,26 +301,26 @@ export type ActivitiesControllerSuggestClanNamesParams = {
   limit?: number;
 };
 
-export type ActivitiesControllerGetMemberActivityStatsPathParameters = {
+export type GetMemberActivityStatsPathParameters = {
  guildId: string,
  }
-export type ActivitiesControllerFindOnePathParameters = {
+export type GetActivityLogPathParameters = {
  guildId: string,
     id: string,
  }
-export type ActivitiesControllerDeleteActivityPathParameters = {
+export type DeleteActivityLogPathParameters = {
  guildId: string,
     id: string,
  }
-export type UsersActivityControllerGetOnlineParams = {
+export type GetMyOnlineActivityParams = {
   from: string;
   to: string;
   /** @minLength 1 */
   world?: string;
 };
 
-export const getActivitiesControllerFindByGuildUrl = ({ guildId }: ActivitiesControllerFindByGuildPathParameters,
-    params?: ActivitiesControllerFindByGuildParams,) => {
+export const getListGuildActivityLogsUrl = ({ guildId }: ListGuildActivityLogsPathParameters,
+    params?: ListGuildActivityLogsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -369,10 +346,10 @@ export const getActivitiesControllerFindByGuildUrl = ({ guildId }: ActivitiesCon
 /**
  * @summary List a guild's activities
  */
-export const activitiesControllerFindByGuild = async ({ guildId }: ActivitiesControllerFindByGuildPathParameters,
-    params?: ActivitiesControllerFindByGuildParams, options?: Parameters<typeof activityFetch>[1]): Promise<PaginatedActivitiesResponseDto> => {
+export const listGuildActivityLogs = async ({ guildId }: ListGuildActivityLogsPathParameters,
+    params?: ListGuildActivityLogsParams, options?: Parameters<typeof activityFetch>[1]): Promise<PaginatedActivitiesResponseDto> => {
 
-  return activityFetch<PaginatedActivitiesResponseDto>(getActivitiesControllerFindByGuildUrl({ guildId },params),
+  return activityFetch<PaginatedActivitiesResponseDto>(getListGuildActivityLogsUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
@@ -384,8 +361,8 @@ export const activitiesControllerFindByGuild = async ({ guildId }: ActivitiesCon
 
 
 
-export const getActivitiesControllerSuggestActorNamesUrl = ({ guildId }: ActivitiesControllerSuggestActorNamesPathParameters,
-    params?: ActivitiesControllerSuggestActorNamesParams,) => {
+export const getSuggestActorNamesUrl = ({ guildId }: SuggestActorNamesPathParameters,
+    params?: SuggestActorNamesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -403,23 +380,23 @@ export const getActivitiesControllerSuggestActorNamesUrl = ({ guildId }: Activit
 /**
  * @summary Get actor name suggestions for a guild
  */
-export const activitiesControllerSuggestActorNames = async ({ guildId }: ActivitiesControllerSuggestActorNamesPathParameters,
-    params?: ActivitiesControllerSuggestActorNamesParams, options?: Parameters<typeof activityFetch>[1]): Promise<ActorNameSuggestionsResponseDtoOutput> => {
+export const suggestActorNames = async ({ guildId }: SuggestActorNamesPathParameters,
+    params?: SuggestActorNamesParams, options?: Parameters<typeof activityFetch>[1]): Promise<ActorNameSuggestionsResponseDto> => {
 
-  return activityFetch<ActorNameSuggestionsResponseDtoOutput>(getActivitiesControllerSuggestActorNamesUrl({ guildId },params),
+  return activityFetch<ActorNameSuggestionsResponseDto>(getSuggestActorNamesUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is ActorNameSuggestionsResponseDtoOutput => matches_ActorNameSuggestionsResponseDto_Output(v)
+  (v): v is ActorNameSuggestionsResponseDto => matches_ActorNameSuggestionsResponseDto(v)
 );}
 
 
 
-export const getActivitiesControllerSuggestWorldsUrl = ({ guildId }: ActivitiesControllerSuggestWorldsPathParameters,
-    params?: ActivitiesControllerSuggestWorldsParams,) => {
+export const getSuggestWorldsUrl = ({ guildId }: SuggestWorldsPathParameters,
+    params?: SuggestWorldsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -437,23 +414,23 @@ export const getActivitiesControllerSuggestWorldsUrl = ({ guildId }: ActivitiesC
 /**
  * @summary Get world suggestions for a guild
  */
-export const activitiesControllerSuggestWorlds = async ({ guildId }: ActivitiesControllerSuggestWorldsPathParameters,
-    params?: ActivitiesControllerSuggestWorldsParams, options?: Parameters<typeof activityFetch>[1]): Promise<WorldSuggestionsResponseDtoOutput> => {
+export const suggestWorlds = async ({ guildId }: SuggestWorldsPathParameters,
+    params?: SuggestWorldsParams, options?: Parameters<typeof activityFetch>[1]): Promise<WorldSuggestionsResponseDto> => {
 
-  return activityFetch<WorldSuggestionsResponseDtoOutput>(getActivitiesControllerSuggestWorldsUrl({ guildId },params),
+  return activityFetch<WorldSuggestionsResponseDto>(getSuggestWorldsUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is WorldSuggestionsResponseDtoOutput => matches_WorldSuggestionsResponseDto_Output(v)
+  (v): v is WorldSuggestionsResponseDto => matches_WorldSuggestionsResponseDto(v)
 );}
 
 
 
-export const getActivitiesControllerSuggestClanNamesUrl = ({ guildId }: ActivitiesControllerSuggestClanNamesPathParameters,
-    params?: ActivitiesControllerSuggestClanNamesParams,) => {
+export const getSuggestClanNamesUrl = ({ guildId }: SuggestClanNamesPathParameters,
+    params?: SuggestClanNamesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -471,22 +448,22 @@ export const getActivitiesControllerSuggestClanNamesUrl = ({ guildId }: Activiti
 /**
  * @summary Get clan name suggestions for a guild
  */
-export const activitiesControllerSuggestClanNames = async ({ guildId }: ActivitiesControllerSuggestClanNamesPathParameters,
-    params?: ActivitiesControllerSuggestClanNamesParams, options?: Parameters<typeof activityFetch>[1]): Promise<ClanNameSuggestionsResponseDtoOutput> => {
+export const suggestClanNames = async ({ guildId }: SuggestClanNamesPathParameters,
+    params?: SuggestClanNamesParams, options?: Parameters<typeof activityFetch>[1]): Promise<ClanNameSuggestionsResponseDto> => {
 
-  return activityFetch<ClanNameSuggestionsResponseDtoOutput>(getActivitiesControllerSuggestClanNamesUrl({ guildId },params),
+  return activityFetch<ClanNameSuggestionsResponseDto>(getSuggestClanNamesUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is ClanNameSuggestionsResponseDtoOutput => matches_ClanNameSuggestionsResponseDto_Output(v)
+  (v): v is ClanNameSuggestionsResponseDto => matches_ClanNameSuggestionsResponseDto(v)
 );}
 
 
 
-export const getActivitiesControllerGetMemberActivityStatsUrl = ({ guildId }: ActivitiesControllerGetMemberActivityStatsPathParameters,) => {
+export const getGetMemberActivityStatsUrl = ({ guildId }: GetMemberActivityStatsPathParameters,) => {
 
 
 
@@ -497,9 +474,9 @@ export const getActivitiesControllerGetMemberActivityStatsUrl = ({ guildId }: Ac
 /**
  * @summary Get activity stats for guild members by source
  */
-export const activitiesControllerGetMemberActivityStats = async ({ guildId }: ActivitiesControllerGetMemberActivityStatsPathParameters, options?: Parameters<typeof activityFetch>[1]): Promise<MemberActivityStatsResponseDto[]> => {
+export const getMemberActivityStats = async ({ guildId }: GetMemberActivityStatsPathParameters, options?: Parameters<typeof activityFetch>[1]): Promise<MemberActivityStatsResponseDto[]> => {
 
-  return activityFetch<MemberActivityStatsResponseDto[]>(getActivitiesControllerGetMemberActivityStatsUrl({ guildId }),
+  return activityFetch<MemberActivityStatsResponseDto[]>(getGetMemberActivityStatsUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -511,7 +488,7 @@ export const activitiesControllerGetMemberActivityStats = async ({ guildId }: Ac
 
 
 
-export const getActivitiesControllerFindOneUrl = ({ guildId, id }: ActivitiesControllerFindOnePathParameters,) => {
+export const getGetActivityLogUrl = ({ guildId, id }: GetActivityLogPathParameters,) => {
 
 
 
@@ -522,9 +499,9 @@ export const getActivitiesControllerFindOneUrl = ({ guildId, id }: ActivitiesCon
 /**
  * @summary Get an activity
  */
-export const activitiesControllerFindOne = async ({ guildId, id }: ActivitiesControllerFindOnePathParameters, options?: Parameters<typeof activityFetch>[1]): Promise<ActivityResponseDto> => {
+export const getActivityLog = async ({ guildId, id }: GetActivityLogPathParameters, options?: Parameters<typeof activityFetch>[1]): Promise<ActivityResponseDto> => {
 
-  return activityFetch<ActivityResponseDto>(getActivitiesControllerFindOneUrl({ guildId, id }),
+  return activityFetch<ActivityResponseDto>(getGetActivityLogUrl({ guildId, id }),
   {
     ...options,
     method: 'GET'
@@ -536,7 +513,7 @@ export const activitiesControllerFindOne = async ({ guildId, id }: ActivitiesCon
 
 
 
-export const getActivitiesControllerDeleteActivityUrl = ({ guildId, id }: ActivitiesControllerDeleteActivityPathParameters,) => {
+export const getDeleteActivityLogUrl = ({ guildId, id }: DeleteActivityLogPathParameters,) => {
 
 
 
@@ -547,21 +524,21 @@ export const getActivitiesControllerDeleteActivityUrl = ({ guildId, id }: Activi
 /**
  * @summary Delete an activity
  */
-export const activitiesControllerDeleteActivity = async ({ guildId, id }: ActivitiesControllerDeleteActivityPathParameters, options?: Parameters<typeof activityFetch>[1]): Promise<DeleteActivityResponseDtoOutput> => {
+export const deleteActivityLog = async ({ guildId, id }: DeleteActivityLogPathParameters, options?: Parameters<typeof activityFetch>[1]): Promise<DeleteActivityResponseDto> => {
 
-  return activityFetch<DeleteActivityResponseDtoOutput>(getActivitiesControllerDeleteActivityUrl({ guildId, id }),
+  return activityFetch<DeleteActivityResponseDto>(getDeleteActivityLogUrl({ guildId, id }),
   {
     ...options,
     method: 'DELETE'
 
 
   },
-  (v): v is DeleteActivityResponseDtoOutput => matches_DeleteActivityResponseDto_Output(v)
+  (v): v is DeleteActivityResponseDto => matches_DeleteActivityResponseDto(v)
 );}
 
 
 
-export const getUsersActivityControllerGetOnlineUrl = (params: UsersActivityControllerGetOnlineParams,) => {
+export const getGetMyOnlineActivityUrl = (params: GetMyOnlineActivityParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -580,9 +557,9 @@ export const getUsersActivityControllerGetOnlineUrl = (params: UsersActivityCont
  * An inclusive range of at most 365 Warsaw calendar dates. Only the latest 365 days of confirmed online intervals are retained.
  * @summary Get the signed-in user's confirmed game online time by Warsaw calendar day
  */
-export const usersActivityControllerGetOnline = async (params: UsersActivityControllerGetOnlineParams, options?: Parameters<typeof activityFetch>[1]): Promise<UserOnlineResponseDto> => {
+export const getMyOnlineActivity = async (params: GetMyOnlineActivityParams, options?: Parameters<typeof activityFetch>[1]): Promise<UserOnlineResponseDto> => {
 
-  return activityFetch<UserOnlineResponseDto>(getUsersActivityControllerGetOnlineUrl(params),
+  return activityFetch<UserOnlineResponseDto>(getGetMyOnlineActivityUrl(params),
   {
     ...options,
     method: 'GET'
@@ -594,11 +571,12 @@ export const usersActivityControllerGetOnline = async (params: UsersActivityCont
 
 function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }
 
-function matches_PaginatedActivitiesResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["data"]) && v["data"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["userId"] === "string" && typeof item["guildId"] === "string" && typeof item["discordId"] === "string" && (item["type"] === "CONNECT_EVENT" || item["type"] === "DISCONNECT_EVENT") && (item["source"] === "GAME" || item["source"] === "WEB_APP") && typeof item["createdAt"] === "string" && (item["world"] === undefined || (item["world"] === null || typeof item["world"] === "string")) && (item["details"] === undefined || (isResponseObject(item["details"]) && Object.values(item["details"]).every((item) => item !== undefined))) && (item["actorSnapshot"] === undefined || (isResponseObject(item["actorSnapshot"]) && typeof item["actorSnapshot"]["id"] === "string" && Number.isFinite(item["actorSnapshot"]["accountId"]) && Number.isFinite(item["actorSnapshot"]["characterId"]) && typeof item["actorSnapshot"]["name"] === "string" && (item["actorSnapshot"]["clanName"] === undefined || (item["actorSnapshot"]["clanName"] === null || typeof item["actorSnapshot"]["clanName"] === "string")) && (item["actorSnapshot"]["clanId"] === undefined || (item["actorSnapshot"]["clanId"] === null || Number.isFinite(item["actorSnapshot"]["clanId"]))) && typeof item["actorSnapshot"]["icon"] === "string" && Number.isFinite(item["actorSnapshot"]["lvl"]) && typeof item["actorSnapshot"]["prof"] === "string" && (item["actorSnapshot"]["source"] === "GAME" || item["actorSnapshot"]["source"] === "WEB_APP") && typeof item["actorSnapshot"]["createdAt"] === "string"))))) && (v["nextCursor"] === undefined || typeof v["nextCursor"] === "string") && typeof v["hasMore"] === "boolean") }
-function matches_ActorNameSuggestionsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["suggestions"]) && v["suggestions"].every((item: unknown) => typeof item === "string"))) }
-function matches_WorldSuggestionsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["worlds"]) && v["worlds"].every((item: unknown) => typeof item === "string"))) }
-function matches_ClanNameSuggestionsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["suggestions"]) && v["suggestions"].every((item: unknown) => typeof item === "string"))) }
-function matches_MemberActivityStatsResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["guildId"] === "string" && typeof v["discordId"] === "string" && (v["source"] === "GAME" || v["source"] === "WEB_APP") && (v["lastSeenAt"] === undefined || (v["lastSeenAt"] === null || typeof v["lastSeenAt"] === "string")) && Number.isFinite(v["visitCount"]) && Number.isFinite(v["activeSessionCount"]) && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string") }
-function matches_ActivityResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["userId"] === "string" && typeof v["guildId"] === "string" && typeof v["discordId"] === "string" && (v["type"] === "CONNECT_EVENT" || v["type"] === "DISCONNECT_EVENT") && (v["source"] === "GAME" || v["source"] === "WEB_APP") && typeof v["createdAt"] === "string" && (v["world"] === undefined || (v["world"] === null || typeof v["world"] === "string")) && (v["details"] === undefined || (isResponseObject(v["details"]) && Object.values(v["details"]).every((item) => item !== undefined))) && (v["actorSnapshot"] === undefined || (isResponseObject(v["actorSnapshot"]) && typeof v["actorSnapshot"]["id"] === "string" && Number.isFinite(v["actorSnapshot"]["accountId"]) && Number.isFinite(v["actorSnapshot"]["characterId"]) && typeof v["actorSnapshot"]["name"] === "string" && (v["actorSnapshot"]["clanName"] === undefined || (v["actorSnapshot"]["clanName"] === null || typeof v["actorSnapshot"]["clanName"] === "string")) && (v["actorSnapshot"]["clanId"] === undefined || (v["actorSnapshot"]["clanId"] === null || Number.isFinite(v["actorSnapshot"]["clanId"]))) && typeof v["actorSnapshot"]["icon"] === "string" && Number.isFinite(v["actorSnapshot"]["lvl"]) && typeof v["actorSnapshot"]["prof"] === "string" && (v["actorSnapshot"]["source"] === "GAME" || v["actorSnapshot"]["source"] === "WEB_APP") && typeof v["actorSnapshot"]["createdAt"] === "string"))) }
-function matches_DeleteActivityResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["count"])) }
-function matches_UserOnlineResponseDto(v: unknown): boolean { return (isResponseObject(v) && (v["timezone"] === "Europe/Warsaw") && (v["trackingStartedAt"] === null || typeof v["trackingStartedAt"] === "string") && (v["lastObservedAt"] === null || typeof v["lastObservedAt"] === "string") && (v["status"] === "fresh" || v["status"] === "stale" || v["status"] === "unavailable") && (v["world"] === null || typeof v["world"] === "string") && (Array.isArray(v["days"]) && v["days"].every((item: unknown) => (isResponseObject(item) && typeof item["date"] === "string" && (item["onlineSeconds"] === null || Number.isFinite(item["onlineSeconds"])) && typeof item["partial"] === "boolean" && (Array.isArray(item["worlds"]) && item["worlds"].every((item: unknown) => typeof item === "string")) && typeof item["worldsComplete"] === "boolean")))) }
+function matches_PaginatedActivitiesResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["data"]) && v["data"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["userId"] === "string" && typeof item["guildId"] === "string" && typeof item["discordId"] === "string" && (item["type"] === "CONNECT_EVENT" || item["type"] === "DISCONNECT_EVENT") && (item["source"] === "GAME" || item["source"] === "WEB_APP") && typeof item["createdAt"] === "string" && (item["world"] === undefined || (typeof item["world"] === "string" || item["world"] === null)) && (item["details"] === undefined || (isResponseObject(item["details"]) && Object.values(item["details"]).every((item) => matches_JsonValue(item)))) && (item["actorSnapshot"] === undefined || (isResponseObject(item["actorSnapshot"]) && typeof item["actorSnapshot"]["id"] === "string" && Number.isFinite(item["actorSnapshot"]["accountId"]) && Number.isFinite(item["actorSnapshot"]["characterId"]) && typeof item["actorSnapshot"]["name"] === "string" && (item["actorSnapshot"]["clanName"] === undefined || (typeof item["actorSnapshot"]["clanName"] === "string" || item["actorSnapshot"]["clanName"] === null)) && (item["actorSnapshot"]["clanId"] === undefined || (Number.isFinite(item["actorSnapshot"]["clanId"]) || item["actorSnapshot"]["clanId"] === null)) && typeof item["actorSnapshot"]["icon"] === "string" && Number.isFinite(item["actorSnapshot"]["lvl"]) && typeof item["actorSnapshot"]["prof"] === "string" && (item["actorSnapshot"]["source"] === "GAME" || item["actorSnapshot"]["source"] === "WEB_APP") && typeof item["actorSnapshot"]["createdAt"] === "string"))))) && (v["nextCursor"] === undefined || typeof v["nextCursor"] === "string") && typeof v["hasMore"] === "boolean") }
+function matches_JsonValue(v: unknown): boolean { return (typeof v === "string" || Number.isFinite(v) || typeof v === "boolean" || v === null || (Array.isArray(v) && v.every((item: unknown) => matches_JsonValue(item))) || (isResponseObject(v) && Object.values(v).every((item) => matches_JsonValue(item)))) }
+function matches_ActorNameSuggestionsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["suggestions"]) && v["suggestions"].every((item: unknown) => typeof item === "string"))) }
+function matches_WorldSuggestionsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["worlds"]) && v["worlds"].every((item: unknown) => typeof item === "string"))) }
+function matches_ClanNameSuggestionsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["suggestions"]) && v["suggestions"].every((item: unknown) => typeof item === "string"))) }
+function matches_MemberActivityStatsResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["guildId"] === "string" && typeof v["discordId"] === "string" && (v["source"] === "GAME" || v["source"] === "WEB_APP") && (v["lastSeenAt"] === undefined || (typeof v["lastSeenAt"] === "string" || v["lastSeenAt"] === null)) && Number.isFinite(v["visitCount"]) && Number.isFinite(v["activeSessionCount"]) && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string") }
+function matches_ActivityResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["userId"] === "string" && typeof v["guildId"] === "string" && typeof v["discordId"] === "string" && (v["type"] === "CONNECT_EVENT" || v["type"] === "DISCONNECT_EVENT") && (v["source"] === "GAME" || v["source"] === "WEB_APP") && typeof v["createdAt"] === "string" && (v["world"] === undefined || (typeof v["world"] === "string" || v["world"] === null)) && (v["details"] === undefined || (isResponseObject(v["details"]) && Object.values(v["details"]).every((item) => matches_JsonValue(item)))) && (v["actorSnapshot"] === undefined || (isResponseObject(v["actorSnapshot"]) && typeof v["actorSnapshot"]["id"] === "string" && Number.isFinite(v["actorSnapshot"]["accountId"]) && Number.isFinite(v["actorSnapshot"]["characterId"]) && typeof v["actorSnapshot"]["name"] === "string" && (v["actorSnapshot"]["clanName"] === undefined || (typeof v["actorSnapshot"]["clanName"] === "string" || v["actorSnapshot"]["clanName"] === null)) && (v["actorSnapshot"]["clanId"] === undefined || (Number.isFinite(v["actorSnapshot"]["clanId"]) || v["actorSnapshot"]["clanId"] === null)) && typeof v["actorSnapshot"]["icon"] === "string" && Number.isFinite(v["actorSnapshot"]["lvl"]) && typeof v["actorSnapshot"]["prof"] === "string" && (v["actorSnapshot"]["source"] === "GAME" || v["actorSnapshot"]["source"] === "WEB_APP") && typeof v["actorSnapshot"]["createdAt"] === "string"))) }
+function matches_DeleteActivityResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["count"])) }
+function matches_UserOnlineResponseDto(v: unknown): boolean { return (isResponseObject(v) && (v["timezone"] === "Europe/Warsaw") && (typeof v["trackingStartedAt"] === "string" || v["trackingStartedAt"] === null) && (typeof v["lastObservedAt"] === "string" || v["lastObservedAt"] === null) && (v["status"] === "fresh" || v["status"] === "stale" || v["status"] === "unavailable") && (typeof v["world"] === "string" || v["world"] === null) && (Array.isArray(v["days"]) && v["days"].every((item: unknown) => (isResponseObject(item) && typeof item["date"] === "string" && (Number.isFinite(item["onlineSeconds"]) || item["onlineSeconds"] === null) && typeof item["partial"] === "boolean" && (Array.isArray(item["worlds"]) && item["worlds"].every((item: unknown) => typeof item === "string")) && typeof item["worldsComplete"] === "boolean")))) }

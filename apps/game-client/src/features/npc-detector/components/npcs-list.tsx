@@ -6,7 +6,6 @@ import {
   type GameNpcWithLocation,
   useNpcDetectorStore,
 } from "@/store/npc-detector.store";
-import { useSettingsStore } from "@/store/settings.store";
 import { useAnimationEffects } from "@/hooks/use-animation-effects";
 import { type FC, useLayoutEffect, useRef, useState } from "react";
 import type { DetectorSettings } from "@lootlog/schema/account-preferences";
@@ -61,10 +60,6 @@ export const NpcsList: FC<NpcsListProps> = ({
       removeNpc: state.removeNpc,
       setNpcStates: state.setNpcStates,
     })),
-  );
-
-  const animationEffectsEnabled = useSettingsStore(
-    (state) => state.animationEffectsEnabled,
   );
 
   const motionEnabled = useAnimationEffects();
@@ -203,7 +198,7 @@ export const NpcsList: FC<NpcsListProps> = ({
             >
               <NpcListItem
                 npcTypeColors={npcTypeColors}
-                animationEffectsEnabled={animationEffectsEnabled}
+                animationEffectsEnabled={motionEnabled}
                 npc={npc}
                 detectionAnimationCycle={
                   activeDetectionAnimations[npc.id] ?? null
@@ -239,7 +234,7 @@ export const NpcsList: FC<NpcsListProps> = ({
           >
             <NpcListItem
               npcTypeColors={npcTypeColors}
-              animationEffectsEnabled={animationEffectsEnabled}
+              animationEffectsEnabled={motionEnabled}
               npc={npc}
               detectionAnimationCycle={null}
               detectorSettings={detectorSettings}

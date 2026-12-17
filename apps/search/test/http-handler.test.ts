@@ -105,3 +105,32 @@ test("allows scoped keys to search players and denies malformed or unsupported k
     await boundary.dispose();
   }
 });
+
+test("rejects a player search limit outside one page", async () => {
+  const searched: number[] = [];
+
+  const boundary = makeBoundary({
+    searchPlayers: (query) => {
+      if (query.limit !== undefined) searched.push(query.limit);
+
+      return Effect.succeed([]);
+    },
+  });
+
+  try {
+    const statuses = await Promise.all(
+      ["0", "-5", "2.5", "101", "100"].map(async (limit) => {
+        const response = await boundary.handler(
+          new Request(`http://localhost/players?limit=${limit}`),
+        );
+
+        return response.status;
+      }),
+    );
+
+    expect(statuses).toEqual([400, 400, 400, 400, 200]);
+    expect(searched).toEqual([100]);
+  } finally {
+    await boundary.dispose();
+  }
+});

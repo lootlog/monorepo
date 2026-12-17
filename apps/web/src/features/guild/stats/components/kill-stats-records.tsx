@@ -6,7 +6,7 @@ import {
   formatStatisticsDateHour,
   formatStatisticsWeekdayDate,
 } from "@/components/common/kill-analytics/format-statistics-date";
-import type { GuildKillStatsResponseDtoOutput } from "@lootlog/client/main";
+import type { GuildKillStatsResponseDto } from "@lootlog/client/main";
 import { getKillShift } from "@/components/common/kill-analytics/kill-shift";
 import { Crown, Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -14,7 +14,7 @@ import { summarizeKillRecords } from "../utils/summarize-kill-records";
 import { formatNumber } from "@lootlog/domain/locale";
 
 type KillStatsRecordsProps = {
-  data: Pick<GuildKillStatsResponseDtoOutput, "timeline" | "hourlyWeekday">;
+  data: Pick<GuildKillStatsResponseDto, "timeline" | "hourlyWeekday">;
 };
 
 export const KillStatsRecords = ({ data }: KillStatsRecordsProps) => {

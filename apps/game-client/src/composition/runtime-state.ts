@@ -13,6 +13,7 @@ import { useNpcDetectorStore } from "@/store/npc-detector.store";
 import { useOnlineCharacterOwnersStore } from "@/store/online-character-owners.store";
 import { useOthersStore } from "@/store/others.store";
 import { useNpcsStore } from "@/store/npcs.store";
+import { lootSplitStore } from "@/features/loot-split/loot-split-store";
 import { clearReadyRoomCache } from "@/features/party-finder/hooks/use-ready-rooms";
 import { usePartyStore } from "@/store/party.store";
 import { resetReauthentication } from "@/store/reauthentication.store";
@@ -43,6 +44,7 @@ export function resetTransientRuntimeState(): void {
   });
   useDialogStore.getState().clearNpcContext();
   useLootStore.getState().setLastLootId(null);
+  lootSplitStore.reset();
 
   useChatStore.setState({
     draftsByGuild: {},

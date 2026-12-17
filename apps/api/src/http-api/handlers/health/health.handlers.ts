@@ -6,18 +6,16 @@ import {
 import { HttpApiBuilder } from "effect/http-api";
 import { LootlogApi } from "../../lootlog-api.js";
 
-export const healthCheck = Effect.fn("HealthzControllerHealthCheck")(
-  function* () {
-    const data = yield* PublicSystemData;
-    yield* data.healthCheck;
-  },
-);
+export const healthCheck = Effect.fn("healthCheck")(function* () {
+  const data = yield* PublicSystemData;
+  yield* data.healthCheck;
+});
 
 export const HealthHandlers = HttpApiBuilder.group(
   LootlogApi,
   "health",
   (handlers) =>
-    handlers.handle("HealthzControllerHealthCheck", () =>
+    handlers.handle("healthCheck", () =>
       toPublicSystemHttpResponse(healthCheck()),
     ),
 );

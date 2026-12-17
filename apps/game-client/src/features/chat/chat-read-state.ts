@@ -1,11 +1,11 @@
-import type { ChatMessageResponseDtoOutput } from "@lootlog/client/main";
+import type { ChatMessageResponseDto } from "@lootlog/client/main";
 import { CHAT_MESSAGE_LIMIT } from "@lootlog/schema/chat";
 import type { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { isHiddenNpcChatMessage } from "./chat.helpers";
 
 type ChatReadEntry = {
   id: string;
-  type: ChatMessageResponseDtoOutput["type"];
+  type: ChatMessageResponseDto["type"];
   attention: boolean;
   read: boolean;
 };
@@ -14,7 +14,7 @@ export type ChatReadState = Record<string, ChatReadEntry[]>;
 
 export const receiveChatMessage = (
   state: ChatReadState,
-  message: ChatMessageResponseDtoOutput,
+  message: ChatMessageResponseDto,
 ) => {
   if (message.type === "PARTY_GATHERING") return state;
   const entries = state[message.guildId] ?? [];
@@ -122,11 +122,8 @@ type ReconcileChatReadStateInput = {
   allowedGuildIds: ReadonlySet<string>;
   failedGuildIds: ReadonlySet<string>;
   hiddenNpcTypes: ReadonlySet<NpcTypeEnum>;
-  messagesByGuildId: Record<string, ChatMessageResponseDtoOutput[]>;
-  hasAttention: (
-    guildId: string,
-    message: ChatMessageResponseDtoOutput,
-  ) => boolean;
+  messagesByGuildId: Record<string, ChatMessageResponseDto[]>;
+  hasAttention: (guildId: string, message: ChatMessageResponseDto) => boolean;
 };
 
 export const reconcileChatReadState = (

@@ -1,8 +1,8 @@
 import type {
-  CatalogControllerGetEventsParams,
-  CatalogControllerGetIndexParams,
-  CatalogControllerGetItemsParams,
-  CatalogControllerGetNpcsParams,
+  GetEventsParams,
+  GetCatalogIndexParams,
+  GetItemsParams,
+  GetNpcsParams,
 } from "@lootlog/client/catalog";
 import { CATALOG_SERVICE_TOKEN_HEADER } from "@lootlog/protocol/http/catalog-access";
 
@@ -41,7 +41,7 @@ const ITEM_PARAMETERS = {
   sort: true,
   limit: true,
   offset: true,
-} satisfies Record<keyof CatalogControllerGetItemsParams, true>;
+} satisfies Record<keyof GetItemsParams, true>;
 
 const NPC_PARAMETERS = {
   search: true,
@@ -56,15 +56,15 @@ const NPC_PARAMETERS = {
   sort: true,
   limit: true,
   offset: true,
-} satisfies Record<keyof CatalogControllerGetNpcsParams, true>;
+} satisfies Record<keyof GetNpcsParams, true>;
 
 const EVENT_PARAMETERS = {
   gameVersion: true,
-} satisfies Record<keyof CatalogControllerGetEventsParams, true>;
+} satisfies Record<keyof GetEventsParams, true>;
 
 const INDEX_PARAMETERS = {
   gameVersion: true,
-} satisfies Record<keyof CatalogControllerGetIndexParams, true>;
+} satisfies Record<keyof GetCatalogIndexParams, true>;
 
 const CATALOG_READS = new Map<string, ReadonlySet<string>>([
   ["catalog/items", new Set(Object.keys(ITEM_PARAMETERS))],

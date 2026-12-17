@@ -232,7 +232,7 @@ export const UserWrappedResponse = Schema.Struct({
   title: WrappedTitle,
   titleShownInGame: Schema.Boolean,
   computedAt: DateTimeString,
-}).annotate({ identifier: "UserWrappedResponseDto_Output" });
+}).annotate({ identifier: "UserWrappedResponseDto" });
 
 export type UserWrappedShareRequest = typeof UserWrappedShareRequest.Type;
 
@@ -243,7 +243,7 @@ export const UserWrappedShareRequest = Schema.Struct({
 export type UserWrappedShareResponse = typeof UserWrappedShareResponse.Type;
 
 export const UserWrappedShareResponse = WrappedShare.annotate({
-  identifier: "UserWrappedShareResponseDto_Output",
+  identifier: "UserWrappedShareResponseDto",
 });
 
 export const UserWrappedGameTitleRequest = Schema.Struct({
@@ -255,7 +255,7 @@ export type UserWrappedGameTitleResponse =
 
 export const UserWrappedGameTitleResponse = Schema.Struct({
   titleShownInGame: Schema.Boolean,
-}).annotate({ identifier: "UserWrappedGameTitleResponseDto_Output" });
+}).annotate({ identifier: "UserWrappedGameTitleResponseDto" });
 
 export type UserWrappedTitleResponse = typeof UserWrappedTitleResponse.Type;
 
@@ -273,7 +273,7 @@ export const WrappedTitlesResponse = Schema.Struct({
       title: WrappedTitle,
     }),
   ),
-}).annotate({ identifier: "WrappedTitlesResponseDto_Output" });
+}).annotate({ identifier: "WrappedTitlesResponseDto" });
 
 export type PublicWrappedPath = typeof PublicWrappedPath.Type;
 
@@ -313,7 +313,7 @@ export const PublicWrappedResponse = Schema.Struct({
   ),
   title: WrappedTitle,
   style: WrappedStoredStyle,
-}).annotate({ identifier: "PublicWrappedResponseDto_Output" });
+}).annotate({ identifier: "PublicWrappedResponseDto" });
 
 export type GuildWrappedPath = typeof GuildWrappedPath.Type;
 
@@ -373,4 +373,4 @@ export type GuildWrappedResponse = typeof GuildWrappedResponse.Type;
 export const GuildWrappedResponse = Schema.Struct({
   ...GuildWrappedPayload.fields,
   computedAt: DateTimeString,
-}).annotate({ identifier: "GuildWrappedResponseDto_Output" });
+}).annotate({ identifier: "GuildWrappedResponseDto" });

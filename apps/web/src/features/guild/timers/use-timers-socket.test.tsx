@@ -1,10 +1,7 @@
 // @vitest-environment happy-dom
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  getTimersControllerGetTimersQueryKey,
-  useTimersControllerGetTimers,
-} from "@lootlog/client/main";
+import { getGetTimersQueryKey, useGetTimers } from "@lootlog/client/main";
 import type { TimerUpdated } from "@lootlog/protocol/realtime/organization-events";
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
@@ -48,10 +45,7 @@ const guilds = [
   { id: "two", vanityUrl: "second" },
 ];
 
-const key = getTimersControllerGetTimersQueryKey(
-  { guildId: "alias" },
-  { world: "tempest" },
-);
+const key = getGetTimersQueryKey({ guildId: "alias" }, { world: "tempest" });
 
 afterEach(() => {
   cleanup();
@@ -77,10 +71,7 @@ const mount = (fetchTimers = vi.fn(async () => Response.json([timer]))) => {
     () => {
       useTimersSocket({ socket: gateway.socket, guilds });
 
-      return useTimersControllerGetTimers(
-        { guildId: "alias" },
-        { world: "tempest" },
-      );
+      return useGetTimers({ guildId: "alias" }, { world: "tempest" });
     },
     {
       wrapper: ({ children }: PropsWithChildren) =>
@@ -95,7 +86,7 @@ it("patches matching create, reset and delete without HTTP, ignoring other scope
   const { result, gateway, fetchTimers, client } = mount();
   await waitFor(() => expect(result.current.data).toEqual([timer]));
 
-  const inactive = getTimersControllerGetTimersQueryKey(
+  const inactive = getGetTimersQueryKey(
     { guildId: "one" },
     { world: "tempest" },
   );
@@ -240,12 +231,12 @@ it("clears restricted cached worlds and aliases and rejects an old in-flight res
   const { result, gateway, client } = mount(fetchTimers);
   await waitFor(() => expect(result.current.data).toEqual([timer]));
 
-  const otherWorld = getTimersControllerGetTimersQueryKey(
+  const otherWorld = getGetTimersQueryKey(
     { guildId: "alias" },
     { world: "other" },
   );
 
-  const canonical = getTimersControllerGetTimersQueryKey(
+  const canonical = getGetTimersQueryKey(
     { guildId: "one" },
     { world: "tempest" },
   );
@@ -330,7 +321,7 @@ it("clears a restricted inactive organization's alias without disturbing the ope
   await waitFor(() => expect(fetchTimers).toHaveBeenCalledTimes(2));
   await waitFor(() => expect(result.current.data).toEqual([timer]));
 
-  const secondKey = getTimersControllerGetTimersQueryKey(
+  const secondKey = getGetTimersQueryKey(
     { guildId: "second" },
     { world: "tempest" },
   );

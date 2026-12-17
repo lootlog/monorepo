@@ -1,9 +1,10 @@
 import * as Schema from "effect/Schema";
 import {
   DATE_TIME_STRING_PATTERN,
-  DateTimeWithOffsetString,
   DateTimeString,
+  DateTimeWithOffsetString,
   FiniteNumber,
+  JsonValue,
   PageSize,
 } from "@lootlog/schema/http-scalars";
 import { ActivityCursor } from "#src/activities/activity-cursor";
@@ -59,12 +60,7 @@ const ActivityResponse = Schema.Struct({
   source: ActivitySource,
   createdAt: DateTimeString,
   world: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-  details: Schema.optionalKey(
-    Schema.Record(
-      Schema.String,
-      Schema.Json.annotate({ expected: "JSON value" }),
-    ),
-  ),
+  details: Schema.optionalKey(Schema.Record(Schema.String, JsonValue)),
   actorSnapshot: Schema.optionalKey(
     Schema.Struct({
       id: Schema.String,
@@ -91,26 +87,25 @@ const PaginatedActivitiesResponseDto = Schema.Struct({
   hasMore: Schema.Boolean,
 }).annotate({ identifier: "PaginatedActivitiesResponseDto" });
 
-type ActorNameSuggestionsResponseDto_Output =
-  typeof ActorNameSuggestionsResponseDto_Output.Type;
+type ActorNameSuggestionsResponseDto =
+  typeof ActorNameSuggestionsResponseDto.Type;
 
-const ActorNameSuggestionsResponseDto_Output = Schema.Struct({
+const ActorNameSuggestionsResponseDto = Schema.Struct({
   suggestions: Schema.Array(Schema.String),
-}).annotate({ identifier: "ActorNameSuggestionsResponseDto_Output" });
+}).annotate({ identifier: "ActorNameSuggestionsResponseDto" });
 
-type WorldSuggestionsResponseDto_Output =
-  typeof WorldSuggestionsResponseDto_Output.Type;
+type WorldSuggestionsResponseDto = typeof WorldSuggestionsResponseDto.Type;
 
-const WorldSuggestionsResponseDto_Output = Schema.Struct({
+const WorldSuggestionsResponseDto = Schema.Struct({
   worlds: Schema.Array(Schema.String),
-}).annotate({ identifier: "WorldSuggestionsResponseDto_Output" });
+}).annotate({ identifier: "WorldSuggestionsResponseDto" });
 
-type ClanNameSuggestionsResponseDto_Output =
-  typeof ClanNameSuggestionsResponseDto_Output.Type;
+type ClanNameSuggestionsResponseDto =
+  typeof ClanNameSuggestionsResponseDto.Type;
 
-const ClanNameSuggestionsResponseDto_Output = Schema.Struct({
+const ClanNameSuggestionsResponseDto = Schema.Struct({
   suggestions: Schema.Array(Schema.String),
-}).annotate({ identifier: "ClanNameSuggestionsResponseDto_Output" });
+}).annotate({ identifier: "ClanNameSuggestionsResponseDto" });
 
 type MemberActivityStatsResponseDto =
   typeof MemberActivityStatsResponseDto.Type;
@@ -141,124 +136,102 @@ const ActivityResponseDto = ActivityResponse.annotate({
   identifier: "ActivityResponseDto",
 });
 
-type DeleteActivityResponseDto_Output =
-  typeof DeleteActivityResponseDto_Output.Type;
+type DeleteActivityResponseDto = typeof DeleteActivityResponseDto.Type;
 
-const DeleteActivityResponseDto_Output = Schema.Struct({
+const DeleteActivityResponseDto = Schema.Struct({
   count: FiniteNumber,
-}).annotate({ identifier: "DeleteActivityResponseDto_Output" });
+}).annotate({ identifier: "DeleteActivityResponseDto" });
 
-export type ActivitiesControllerFindByGuildPathParams =
-  typeof ActivitiesControllerFindByGuildPathParams.Type;
+export type ListGuildActivityLogsPathParams =
+  typeof ListGuildActivityLogsPathParams.Type;
 
-export const ActivitiesControllerFindByGuildPathParams = Schema.Struct({
+export const ListGuildActivityLogsPathParams = Schema.Struct({
   guildId: Schema.String,
 });
 
-export type ActivitiesControllerFindByGuildQuery =
-  typeof ActivitiesControllerFindByGuildQuery.Type;
+export type ListGuildActivityLogsQuery = typeof ListGuildActivityLogsQuery.Type;
 
-export const ActivitiesControllerFindByGuildQuery = ActivityListQuery;
+export const ListGuildActivityLogsQuery = ActivityListQuery;
 
-export type ActivitiesControllerFindByGuild200 =
-  typeof ActivitiesControllerFindByGuild200.Type;
+export type ListGuildActivityLogs200 = typeof ListGuildActivityLogs200.Type;
 
-export const ActivitiesControllerFindByGuild200 =
-  PaginatedActivitiesResponseDto;
+export const ListGuildActivityLogs200 = PaginatedActivitiesResponseDto;
 
-export type ActivitiesControllerSuggestActorNamesPathParams =
-  typeof ActivitiesControllerSuggestActorNamesPathParams.Type;
+export type SuggestActorNamesPathParams =
+  typeof SuggestActorNamesPathParams.Type;
 
-export const ActivitiesControllerSuggestActorNamesPathParams = Schema.Struct({
+export const SuggestActorNamesPathParams = Schema.Struct({
   guildId: Schema.String,
 });
 
-export type ActivitiesControllerSuggestActorNamesQuery =
-  typeof ActivitiesControllerSuggestActorNamesQuery.Type;
+export type SuggestActorNamesQuery = typeof SuggestActorNamesQuery.Type;
 
-export const ActivitiesControllerSuggestActorNamesQuery =
-  activitySuggestionsQuery(10);
+export const SuggestActorNamesQuery = activitySuggestionsQuery(10);
 
-export type ActivitiesControllerSuggestActorNames200 =
-  typeof ActivitiesControllerSuggestActorNames200.Type;
+export type SuggestActorNames200 = typeof SuggestActorNames200.Type;
 
-export const ActivitiesControllerSuggestActorNames200 =
-  ActorNameSuggestionsResponseDto_Output;
+export const SuggestActorNames200 = ActorNameSuggestionsResponseDto;
 
-export type ActivitiesControllerSuggestWorldsPathParams =
-  typeof ActivitiesControllerSuggestWorldsPathParams.Type;
+export type SuggestWorldsPathParams = typeof SuggestWorldsPathParams.Type;
 
-export const ActivitiesControllerSuggestWorldsPathParams = Schema.Struct({
+export const SuggestWorldsPathParams = Schema.Struct({
   guildId: Schema.String,
 });
 
-export type ActivitiesControllerSuggestWorldsQuery =
-  typeof ActivitiesControllerSuggestWorldsQuery.Type;
+export type SuggestWorldsQuery = typeof SuggestWorldsQuery.Type;
 
-export const ActivitiesControllerSuggestWorldsQuery =
-  activitySuggestionsQuery(20);
+export const SuggestWorldsQuery = activitySuggestionsQuery(20);
 
-export type ActivitiesControllerSuggestWorlds200 =
-  typeof ActivitiesControllerSuggestWorlds200.Type;
+export type SuggestWorlds200 = typeof SuggestWorlds200.Type;
 
-export const ActivitiesControllerSuggestWorlds200 =
-  WorldSuggestionsResponseDto_Output;
+export const SuggestWorlds200 = WorldSuggestionsResponseDto;
 
-export type ActivitiesControllerSuggestClanNamesPathParams =
-  typeof ActivitiesControllerSuggestClanNamesPathParams.Type;
+export type SuggestClanNamesPathParams = typeof SuggestClanNamesPathParams.Type;
 
-export const ActivitiesControllerSuggestClanNamesPathParams = Schema.Struct({
+export const SuggestClanNamesPathParams = Schema.Struct({
   guildId: Schema.String,
 });
 
-export type ActivitiesControllerSuggestClanNamesQuery =
-  typeof ActivitiesControllerSuggestClanNamesQuery.Type;
+export type SuggestClanNamesQuery = typeof SuggestClanNamesQuery.Type;
 
-export const ActivitiesControllerSuggestClanNamesQuery =
-  activitySuggestionsQuery(10);
+export const SuggestClanNamesQuery = activitySuggestionsQuery(10);
 
-export type ActivitiesControllerSuggestClanNames200 =
-  typeof ActivitiesControllerSuggestClanNames200.Type;
+export type SuggestClanNames200 = typeof SuggestClanNames200.Type;
 
-export const ActivitiesControllerSuggestClanNames200 =
-  ClanNameSuggestionsResponseDto_Output;
+export const SuggestClanNames200 = ClanNameSuggestionsResponseDto;
 
-export type ActivitiesControllerGetMemberActivityStatsPathParams =
-  typeof ActivitiesControllerGetMemberActivityStatsPathParams.Type;
+export type GetMemberActivityStatsPathParams =
+  typeof GetMemberActivityStatsPathParams.Type;
 
-export const ActivitiesControllerGetMemberActivityStatsPathParams =
-  Schema.Struct({ guildId: Schema.String });
+export const GetMemberActivityStatsPathParams = Schema.Struct({
+  guildId: Schema.String,
+});
 
-export type ActivitiesControllerGetMemberActivityStats200 =
-  typeof ActivitiesControllerGetMemberActivityStats200.Type;
+export type GetMemberActivityStats200 = typeof GetMemberActivityStats200.Type;
 
-export const ActivitiesControllerGetMemberActivityStats200 = Schema.Array(
+export const GetMemberActivityStats200 = Schema.Array(
   MemberActivityStatsResponseDto,
 );
 
-export type ActivitiesControllerFindOnePathParams =
-  typeof ActivitiesControllerFindOnePathParams.Type;
+export type GetActivityLogPathParams = typeof GetActivityLogPathParams.Type;
 
-export const ActivitiesControllerFindOnePathParams = Schema.Struct({
+export const GetActivityLogPathParams = Schema.Struct({
   guildId: Schema.String,
   id: Schema.String,
 });
 
-export type ActivitiesControllerFindOne200 =
-  typeof ActivitiesControllerFindOne200.Type;
+export type GetActivityLog200 = typeof GetActivityLog200.Type;
 
-export const ActivitiesControllerFindOne200 = ActivityResponseDto;
+export const GetActivityLog200 = ActivityResponseDto;
 
-export type ActivitiesControllerDeleteActivityPathParams =
-  typeof ActivitiesControllerDeleteActivityPathParams.Type;
+export type DeleteActivityLogPathParams =
+  typeof DeleteActivityLogPathParams.Type;
 
-export const ActivitiesControllerDeleteActivityPathParams = Schema.Struct({
+export const DeleteActivityLogPathParams = Schema.Struct({
   guildId: Schema.String,
   id: Schema.String,
 });
 
-export type ActivitiesControllerDeleteActivity200 =
-  typeof ActivitiesControllerDeleteActivity200.Type;
+export type DeleteActivityLog200 = typeof DeleteActivityLog200.Type;
 
-export const ActivitiesControllerDeleteActivity200 =
-  DeleteActivityResponseDto_Output;
+export const DeleteActivityLog200 = DeleteActivityResponseDto;

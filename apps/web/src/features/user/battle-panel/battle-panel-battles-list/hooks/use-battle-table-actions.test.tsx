@@ -1,5 +1,5 @@
 import { configureApiClients } from "@lootlog/client/transport";
-import { getBattlesControllerGetDashboardBattlesQueryKey } from "@lootlog/client/battlelog";
+import { getGetDashboardBattlesQueryKey } from "@lootlog/client/battlelog";
 import { toast } from "@lootlog/ui/lib/toast";
 // @vitest-environment happy-dom
 import { initializeTestTranslations } from "@/lib/testing/i18n";
@@ -19,7 +19,7 @@ const mocks = {
 
 await initializeTestTranslations();
 
-const dashboardKey = getBattlesControllerGetDashboardBattlesQueryKey();
+const dashboardKey = getGetDashboardBattlesQueryKey();
 
 const deferred = () => {
   let resolve!: () => void;

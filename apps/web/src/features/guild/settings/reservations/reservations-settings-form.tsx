@@ -13,7 +13,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@lootlog/ui/components/form";
-import { Input } from "@lootlog/ui/components/input";
 import {
   Select,
   SelectContent,
@@ -30,18 +29,19 @@ import {
 import { UnsavedChangesBar } from "@/components/ui/unsaved-changes-bar";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import {
-  getGuildsControllerGetGuildByIdQueryKey,
-  invalidateGuildsControllerGetGuildById,
-  useGuildsControllerUpdateGuildConfig,
-  type GuildResponseDtoOutput,
+  getGetGuildByIdQueryKey,
+  invalidateGetGuildById,
+  useUpdateGuildConfig,
+  type GuildResponseDto,
 } from "@lootlog/client/main";
 import {
-  reservationsSettingsFormSchema,
+  createReservationsSettingsFormSchema,
   type ReservationsSettingsFormValues,
 } from "./reservations-form.schema";
+import { ReservationNumberField } from "./reservation-number-field";
 
 type ReservationsSettingsFormProps = {
-  guild: GuildResponseDtoOutput;
+  guild: GuildResponseDto;
 };
 
 export const ReservationsSettingsForm = ({
@@ -51,11 +51,10 @@ export const ReservationsSettingsForm = ({
   const guildId = useGuildId();
   const queryClient = useQueryClient();
 
-  const { mutate: updateGuildConfig, isPending } =
-    useGuildsControllerUpdateGuildConfig();
+  const { mutate: updateGuildConfig, isPending } = useUpdateGuildConfig();
 
   const form = useForm<ReservationsSettingsFormValues>({
-    resolver: standardSchemaResolver(reservationsSettingsFormSchema),
+    resolver: standardSchemaResolver(createReservationsSettingsFormSchema(t)),
     values: resolveReservationSettings(guild),
     resetOptions: { keepDirtyValues: true },
   });
@@ -72,10 +71,10 @@ export const ReservationsSettingsForm = ({
         onSuccess: async (data) => {
           if (guildId) {
             queryClient.setQueryData(
-              getGuildsControllerGetGuildByIdQueryKey({ guildId }),
+              getGetGuildByIdQueryKey({ guildId }),
               data,
             );
-            await invalidateGuildsControllerGetGuildById(queryClient, {
+            await invalidateGetGuildById(queryClient, {
               guildId,
             });
           }
@@ -95,60 +94,22 @@ export const ReservationsSettingsForm = ({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+      <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
         <BandSection
           id="reservation-settings-duration"
           title={t("settings.reservations.duration.title")}
         >
           <div className="grid gap-4 md:grid-cols-2">
-            <FormField
+            <ReservationNumberField
               control={form.control}
               name="reservationMinDurationMinutes"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    {t("settings.reservations.fields.minDuration.label")}
-                  </FormLabel>
-                  <FormControl
-                    render=<Input
-                      type="number"
-                      min={5}
-                      max={240}
-                      step={5}
-                      {...field}
-                      onChange={(event) =>
-                        field.onChange(event.target.valueAsNumber)
-                      }
-                    />
-                  />
-                  <FormMessage />
-                </FormItem>
-              )}
+              label={t("settings.reservations.fields.minDuration.label")}
             />
 
-            <FormField
+            <ReservationNumberField
               control={form.control}
               name="reservationMaxDurationMinutes"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    {t("settings.reservations.fields.maxDuration.label")}
-                  </FormLabel>
-                  <FormControl
-                    render=<Input
-                      type="number"
-                      min={30}
-                      max={720}
-                      step={5}
-                      {...field}
-                      onChange={(event) =>
-                        field.onChange(event.target.valueAsNumber)
-                      }
-                    />
-                  />
-                  <FormMessage />
-                </FormItem>
-              )}
+              label={t("settings.reservations.fields.maxDuration.label")}
             />
           </div>
         </BandSection>
@@ -205,31 +166,12 @@ export const ReservationsSettingsForm = ({
               )}
             />
 
-            <FormField
+            <ReservationNumberField
               control={form.control}
               name="reservationMaxAdvanceDays"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    {t("settings.reservations.fields.maxAdvance.label")}
-                  </FormLabel>
-                  <FormControl
-                    render=<Input
-                      type="number"
-                      min={1}
-                      max={30}
-                      step={1}
-                      {...field}
-                      onChange={(event) =>
-                        field.onChange(event.target.valueAsNumber)
-                      }
-                    />
-                  />
-                  <FormDescription>
-                    {t("settings.reservations.fields.maxAdvance.description")}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
+              label={t("settings.reservations.fields.maxAdvance.label")}
+              description={t(
+                "settings.reservations.fields.maxAdvance.description",
               )}
             />
           </div>
@@ -239,31 +181,12 @@ export const ReservationsSettingsForm = ({
           title={t("settings.reservations.limits.title")}
         >
           <div className="grid gap-4 md:grid-cols-2">
-            <FormField
+            <ReservationNumberField
               control={form.control}
               name="reservationActiveLimitPerSpot"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    {t("settings.reservations.fields.activeLimit.label")}
-                  </FormLabel>
-                  <FormControl
-                    render=<Input
-                      type="number"
-                      min={1}
-                      max={10}
-                      step={1}
-                      {...field}
-                      onChange={(event) =>
-                        field.onChange(event.target.valueAsNumber)
-                      }
-                    />
-                  />
-                  <FormDescription>
-                    {t("settings.reservations.fields.activeLimit.description")}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
+              label={t("settings.reservations.fields.activeLimit.label")}
+              description={t(
+                "settings.reservations.fields.activeLimit.description",
               )}
             />
           </div>

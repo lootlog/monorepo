@@ -1,9 +1,6 @@
 import type { PartyReadyRoomProjection } from "@lootlog/schema/party-ready-room";
 import type { ChatMessage, ChatCharacterData } from "@/api/chat.api";
-import type {
-  MemberResponseDto,
-  RoleResponseDtoOutput,
-} from "@lootlog/client/main";
+import type { MemberResponseDto, RoleResponseDto } from "@lootlog/client/main";
 
 export const createChatCharacter = (
   overrides: Partial<ChatCharacterData> = {},
@@ -33,8 +30,8 @@ export const createChatMessage = (
 });
 
 export const createChatRole = (
-  overrides: Partial<RoleResponseDtoOutput> = {},
-): RoleResponseDtoOutput => ({
+  overrides: Partial<RoleResponseDto> = {},
+): RoleResponseDto => ({
   id: "role-1",
   guildId: "guild-1",
   name: "Raid Team",

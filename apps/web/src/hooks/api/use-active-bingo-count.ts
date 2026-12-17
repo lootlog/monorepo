@@ -1,10 +1,10 @@
 import {
   BingoBoardSummaryResponseDtoStatus,
-  useBingoControllerListBoards,
+  useListBingoBoards,
 } from "@lootlog/client/main";
 
 export const useActiveBingoCount = (guildId: string) => {
-  const { data } = useBingoControllerListBoards(
+  const { data } = useListBingoBoards(
     { guildId },
     { query: { enabled: Boolean(guildId) } },
   );

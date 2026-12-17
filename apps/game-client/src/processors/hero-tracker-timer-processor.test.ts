@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, onTestFinished } from "vitest";
 import { waitFor } from "@testing-library/react";
 import { configureApiClients } from "@lootlog/client/transport";
-import { getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey } from "@lootlog/client/main";
+import { getGetUserLootlogConfigByAccountIdQueryKey } from "@lootlog/client/main";
 import type { GameEvent } from "@lootlog/margonem/game-events";
 import type { RuntimeIngressSnapshot } from "@/lib/margonem-runtime/runtime.types";
 import { queryClient } from "@/lib/query-client";
@@ -11,10 +11,9 @@ import {
 } from "@/test/test-runtime-window";
 import { HeroTrackerTimerProcessor } from "./hero-tracker-timer-processor";
 
-const configKey =
-  getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey({
-    accountId: "202",
-  });
+const configKey = getGetUserLootlogConfigByAccountIdQueryKey({
+  accountId: "202",
+});
 
 const trackerTemplate = {
   id: 190436,

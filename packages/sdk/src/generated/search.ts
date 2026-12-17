@@ -6,7 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import { searchFetch } from '@lootlog/client/mutators';
-export interface PlayerHitDtoOutput {
+export interface PlayerHitDto {
   id: string;
   name: string;
   lvl: number;
@@ -39,26 +39,27 @@ export interface RequestValidationError {
   details: RequestValidationErrorDetails;
 }
 
-/**
- * @nullable
- */
-export type HttpErrorResponseDetails = { [key: string]: unknown } | null;
+export type JsonValue = string | number | boolean | null | (JsonValue | null)[] | {[key: string]: JsonValue | null};
+
+export type HttpErrorResponseDetails = {[key: string]: JsonValue | null} | null;
 
 export interface HttpErrorResponse {
   code: string;
-  /** @nullable */
   message?: string | null;
-  /** @nullable */
   details?: HttpErrorResponseDetails;
 }
 
-export type PlayersControllerGetPlayersParams = {
+export type SearchPlayersParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
   limit?: number;
   search?: string | string[];
   world?: string;
 };
 
-export const getPlayersControllerGetPlayersUrl = (params?: PlayersControllerGetPlayersParams,) => {
+export const getSearchPlayersUrl = (params?: SearchPlayersParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -84,18 +85,18 @@ export const getPlayersControllerGetPlayersUrl = (params?: PlayersControllerGetP
 /**
  * @summary Search players by name
  */
-export const playersControllerGetPlayers = async (params?: PlayersControllerGetPlayersParams, options?: Parameters<typeof searchFetch>[1]): Promise<PlayerHitDtoOutput[]> => {
+export const searchPlayers = async (params?: SearchPlayersParams, options?: Parameters<typeof searchFetch>[1]): Promise<PlayerHitDto[]> => {
 
-  return searchFetch<PlayerHitDtoOutput[]>(getPlayersControllerGetPlayersUrl(params),
+  return searchFetch<PlayerHitDto[]>(getSearchPlayersUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is PlayerHitDtoOutput[] => (Array.isArray(v) && v.every((item: unknown) => matches_PlayerHitDto_Output(item)))
+  (v): v is PlayerHitDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_PlayerHitDto(item)))
 );}
 
 function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }
 
-function matches_PlayerHitDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["name"] === "string" && Number.isFinite(v["lvl"]) && typeof v["prof"] === "string" && typeof v["icon"] === "string" && Number.isFinite(v["characterId"]) && Number.isFinite(v["accountId"]) && typeof v["world"] === "string") }
+function matches_PlayerHitDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["name"] === "string" && Number.isFinite(v["lvl"]) && typeof v["prof"] === "string" && typeof v["icon"] === "string" && Number.isFinite(v["characterId"]) && Number.isFinite(v["accountId"]) && typeof v["world"] === "string") }

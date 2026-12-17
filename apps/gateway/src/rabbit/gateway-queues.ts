@@ -50,16 +50,6 @@ export const gatewayRoutes = [
     { failure: "retry" },
   ),
   consumerRoute(
-    "gateway-guilds-reservations-create",
-    RabbitRoutingKey.GUILDS_RESERVATIONS_CREATE,
-    { failure: "retry" },
-  ),
-  consumerRoute(
-    "gateway-guilds-reservations-delete",
-    RabbitRoutingKey.GUILDS_RESERVATIONS_DELETE,
-    { failure: "retry" },
-  ),
-  consumerRoute(
     "gateway-guilds-reservations-v2-changed",
     RabbitRoutingKey.GUILDS_RESERVATIONS_CHANGED_V2,
     { failure: "retry" },

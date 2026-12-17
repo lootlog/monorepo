@@ -1,4 +1,5 @@
 import { countActiveKillStatsFilters } from "@/features/kills/components/count-active-kill-stats-filters";
+import { parseKillStatsLevel } from "@/features/kills/parse-kill-stats-level";
 import {
   FILTERED_TABLE_HEADER_CLASS,
   RESULTS_TABLE_MEDIA_QUERY,
@@ -29,8 +30,8 @@ import { KillsMobileList } from "./components/kills-mobile-list";
 import { KillsMobileCardSkeleton } from "./components/kills-mobile-card-skeleton";
 import type { KilledNpcType } from "@/constants/npc";
 import {
-  type KillsControllerGetUserNpcKillsParams,
-  useKillsControllerGetUserNpcKills,
+  type GetUserNpcKillsParams,
+  useGetUserNpcKills,
 } from "@lootlog/client/main";
 
 import type { KillStatsPeriod } from "@/features/kills/kill-stats-period";
@@ -51,8 +52,8 @@ const getKillsFilters = (
   world: query.world,
   npcTypes: query.npcType?.length ? query.npcType : undefined,
   search: query.search || undefined,
-  minLvl: query.minLvl ? Number(query.minLvl) : undefined,
-  maxLvl: query.maxLvl ? Number(query.maxLvl) : undefined,
+  minLvl: parseKillStatsLevel(query.minLvl),
+  maxLvl: parseKillStatsLevel(query.maxLvl),
   period: query.period,
 });
 
@@ -82,10 +83,10 @@ export const KillsPage: React.FC = () => {
 
   const filters = getKillsFilters(query);
 
-  const sortOrder: KillsControllerGetUserNpcKillsParams["sortOrder"] =
+  const sortOrder: GetUserNpcKillsParams["sortOrder"] =
     sorting[0]?.desc === false ? "asc" : "desc";
 
-  const sortBy: KillsControllerGetUserNpcKillsParams["sortBy"] =
+  const sortBy: GetUserNpcKillsParams["sortBy"] =
     sorting[0]?.id === "npcLvl" ? "level" : "kills";
 
   const pages = useCursorStack(JSON.stringify({ filters, sortOrder, sortBy }));
@@ -93,7 +94,7 @@ export const KillsPage: React.FC = () => {
   const { cursor, pageIndex } = pages;
   const firstRank = pageIndex * ITEMS_PER_PAGE;
 
-  const npcKillsParams: KillsControllerGetUserNpcKillsParams = {
+  const npcKillsParams: GetUserNpcKillsParams = {
     world: filters.world,
     npcTypes: filters.npcTypes,
     search: filters.search,
@@ -106,12 +107,14 @@ export const KillsPage: React.FC = () => {
     sortBy,
   };
 
-  const { data, isLoading, isError, isFetching, refetch } =
-    useKillsControllerGetUserNpcKills(npcKillsParams, {
+  const { data, isLoading, isError, isFetching, refetch } = useGetUserNpcKills(
+    npcKillsParams,
+    {
       query: {
         staleTime: 30_000,
       },
-    });
+    },
+  );
 
   const handleWorldChange = (world: string | undefined) => {
     setQuery({ world: world ?? null });

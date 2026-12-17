@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/context-menu";
 import { IconButton } from "@/components/ui/icon-button";
 import { useReadyRoomInvitations } from "@/features/party-finder/hooks/use-ready-room-invitations";
-import { partyReadyRoomControllerRemove } from "@lootlog/client/main";
+import { removeFromReadyRoom } from "@lootlog/client/main";
 import { usePlayerRelations } from "@/hooks/use-player-relations";
 import { PLAYER_RELATION_FILLS } from "@/lib/player-relation";
 import { useReadyRoomsCache } from "@/features/party-finder/hooks/use-ready-rooms-cache";
@@ -56,7 +56,7 @@ export function ReadyRoomParticipantItem({
 
   const { mutate: removeParticipant, isPending: isRemoving } = useMutation({
     mutationFn: () =>
-      partyReadyRoomControllerRemove(
+      removeFromReadyRoom(
         { notificationId: room.notificationId },
         {
           participantId: participant.participantId,

@@ -5,7 +5,7 @@ import { expect, it, onTestFinished } from "vitest";
 import { useGameStore } from "@/store/game.store";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { createTimerHttpFixture } from "@/test/timer-http-fixtures";
-import { getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey } from "@lootlog/client/main";
+import { getGetUserLootlogConfigByAccountIdQueryKey } from "@lootlog/client/main";
 import { queryClient } from "@/lib/query-client";
 import { getFreshCharacterCatchingGuildIds } from "./use-lootlog-characters-config";
 import { useUpdateLootlogCharactersConfig } from "./use-update-lootlog-characters-config";
@@ -52,10 +52,9 @@ it("waits for canonical identity before submitting character config", async () =
     characterId: "101",
   });
 
-  const queryKey =
-    getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey({
-      accountId: "202",
-    });
+  const queryKey = getGetUserLootlogConfigByAccountIdQueryKey({
+    accountId: "202",
+  });
 
   expect(fixture.queryClient.getQueryData(queryKey)).toEqual({
     "101": savedEntry,
@@ -73,10 +72,9 @@ it("leaves the catching scope unknown after queued saves fail", async () => {
   onTestFinished(fixture.cleanup);
   setTestRuntimeGame({ hero: { accountId: "202" } });
 
-  const queryKey =
-    getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey({
-      accountId: "202",
-    });
+  const queryKey = getGetUserLootlogConfigByAccountIdQueryKey({
+    accountId: "202",
+  });
 
   queryClient.setQueryData(queryKey, { "101": { catchingGuildIds: ["12"] } });
   onTestFinished(() => queryClient.clear());

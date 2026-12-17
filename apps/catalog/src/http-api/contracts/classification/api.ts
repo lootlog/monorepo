@@ -6,7 +6,7 @@ import {
   OpenApi,
 } from "effect/http-api";
 import {
-  CatalogItemClassificationDto_Output,
+  CatalogItemClassificationDto,
   CatalogItemClassificationParams,
   UpdateCatalogItemClassificationRequest,
 } from "./schemas.js";
@@ -15,12 +15,12 @@ export class CatalogClassificationGroup extends HttpApiGroup.make(
   "CatalogClassification",
 ).add(
   HttpApiEndpoint.put(
-    "CatalogClassificationControllerUpdateItem",
+    "updateItemClassification",
     "/catalog/items/:gameVersion/:itemId/classification",
     {
       params: CatalogItemClassificationParams,
       payload: UpdateCatalogItemClassificationRequest,
-      success: CatalogItemClassificationDto_Output,
+      success: CatalogItemClassificationDto,
       error: [
         HttpErrorResponse.pipe(HttpApiSchema.status(401)),
         HttpErrorResponse.pipe(HttpApiSchema.status(403)),
@@ -28,7 +28,7 @@ export class CatalogClassificationGroup extends HttpApiGroup.make(
       ],
     },
   )
-    .annotate(OpenApi.Identifier, "CatalogClassificationController_updateItem")
+    .annotate(OpenApi.Identifier, "updateItemClassification")
     .annotate(OpenApi.Summary, "Classify a catalog item")
     .annotate(
       OpenApi.Description,

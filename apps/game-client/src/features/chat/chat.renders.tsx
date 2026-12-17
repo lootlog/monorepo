@@ -2,10 +2,10 @@ import { Capability } from "@lootlog/schema/permissions";
 import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import {
-  getGuildsControllerGetGuildPermissionsQueryKey,
-  getMembersControllerGetMeQueryKey,
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
+  getGetGuildPermissionsQueryKey,
+  getGetCurrentMemberQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetUserPreferencesQueryKey,
 } from "@lootlog/client/main";
 import { useChatStore } from "@/store/chat.store";
 import { useWindowsStore } from "@/store/windows.store";
@@ -52,21 +52,21 @@ it("chat transcript receives another unread message on a full history", async ()
   useChatStore.setState(useChatStore.getInitialState(), true);
   setTestRuntimeGame({ hero: { accountId: "1", characterId: "1" } });
   harness.queryClient.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
+    getGetCurrentUserAccessibleGuildsQueryKey(),
     GUILDS,
   );
-  harness.queryClient.setQueryData(
-    getUsersControllerGetUserPreferencesQueryKey(),
-    { guildsOrder: [], hiddenGuildIds: [] },
-  );
+  harness.queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
+    guildsOrder: [],
+    hiddenGuildIds: [],
+  });
 
   for (const { id: guildId } of GUILDS) {
     harness.queryClient.setQueryData(
-      getGuildsControllerGetGuildPermissionsQueryKey({ guildId }),
+      getGetGuildPermissionsQueryKey({ guildId }),
       [Capability.LOOTLOG_CHAT_READ, Capability.LOOTLOG_CHAT_WRITE],
     );
     harness.queryClient.setQueryData(
-      getMembersControllerGetMeQueryKey({ guildId }),
+      getGetCurrentMemberQueryKey({ guildId }),
       createChatMember(),
     );
   }

@@ -16,7 +16,7 @@ import {
   usePageScrollsDocument,
 } from "@lootlog/ui/hooks/use-page-scroll";
 import type { Battle, RawBattle } from "@/lib/api/battlelog-types";
-import type { BattleTimelineResponseDtoOutput } from "@lootlog/client/battlelog";
+import type { BattleTimelineResponseDto } from "@lootlog/client/battlelog";
 import { useSearchParamsState } from "@/lib/router/search-params";
 import {
   useEffect,
@@ -39,7 +39,7 @@ export type BattleDetailViewProps = {
   isTimelineUnavailable: boolean;
   rawBattle: RawBattle | undefined;
   sideContent?: ReactNode;
-  timeline: BattleTimelineResponseDtoOutput | undefined;
+  timeline: BattleTimelineResponseDto | undefined;
 };
 
 export function useBattleDetailView({

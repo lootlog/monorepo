@@ -2,7 +2,7 @@ import { ownerAccessPolicy } from "@/test/realtime-wire";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 import type { ServerEvent } from "@lootlog/protocol/realtime";
-import { getChatControllerGetChatMessagesQueryKey } from "@lootlog/client/main";
+import { getGetChatMessagesQueryKey } from "@lootlog/client/main";
 import type { ChatMessage } from "@/api/chat.api";
 import { useGameStore } from "@/store/game.store";
 import { useNotificationsStore } from "@/store/notifications.store";
@@ -11,7 +11,7 @@ import { createChatMessage } from "@/test/chat-fixtures";
 import { useChatMessagesListener } from "./use-chat-messages";
 
 export const key = (guildId = "guild-1") =>
-  getChatControllerGetChatMessagesQueryKey({ guildId });
+  getGetChatMessagesQueryKey({ guildId });
 
 export const message = (
   id: string,

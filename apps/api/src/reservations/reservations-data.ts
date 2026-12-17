@@ -8,7 +8,7 @@ import { sortGuildsByPreference } from "#src/guilds/guild-order";
 import { selectAccessibleGuilds } from "#src/members/member-access-query";
 import { Clock, Context, Effect, Layer } from "effect";
 import type { ReservationViewerContext } from "./reservation-viewer.js";
-import { and, asc, desc, eq, gte, inArray, lt, or } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lt } from "drizzle-orm";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import { guildTable } from "#src/database/drizzle/organization.schema";
 import { reservationTable } from "#src/database/drizzle/reservation.schema";
@@ -136,10 +136,7 @@ export class MyReservationsData extends Context.Service<
                 and(
                   inArray(reservationTable.guildId, guildIds),
                   timeCondition,
-                  or(
-                    eq(reservationTable.createdByUserId, userId),
-                    eq(reservationTable.legacyCreatedByDiscordId, discordId),
-                  ),
+                  eq(reservationTable.createdByUserId, userId),
                 ),
               )
               .orderBy(

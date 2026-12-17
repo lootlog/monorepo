@@ -4,7 +4,7 @@ import {
   WorldCombobox,
 } from "@/components/world-combobox";
 import { addRecentWorld } from "@/lib/recent-worlds";
-import { useGuildsControllerGetWorldsByGuildId } from "@lootlog/client/main";
+import { useGetWorldsByGuildId } from "@lootlog/client/main";
 import { useSettingsStore } from "@/store/settings.store";
 import { useGameStore } from "@/store/game.store";
 import { type FC, useEffect } from "react";
@@ -62,7 +62,7 @@ export const WorldSelector: FC<WorldSelectorProps> = ({
     data: worlds,
     isFetched,
     isLoading,
-  } = useGuildsControllerGetWorldsByGuildId(
+  } = useGetWorldsByGuildId(
     { guildId: guildId ?? "" },
     {
       query: {

@@ -4,8 +4,8 @@ import type { PartyGatheringSummary } from "@lootlog/schema/party-ready-room";
 import { getSocket } from "@/lib/socket";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import {
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetUserPreferencesQueryKey,
   type ActivePartyGatheringSummary,
 } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -16,13 +16,13 @@ import { useActivePartyGatherings } from "./use-active-party-gatherings";
 
 it("discovers gatherings on join and preserves visible state during refresh failures", async () => {
   const harness = createRealtimeTest();
-  const guildsKey = getUsersControllerGetCurrentUserAccessibleGuildsQueryKey();
+  const guildsKey = getGetCurrentUserAccessibleGuildsQueryKey();
   const guilds = [{ id: "guild-1", name: "Guild" }];
   harness.queryClient.setQueryData(guildsKey, guilds);
-  harness.queryClient.setQueryData(
-    getUsersControllerGetUserPreferencesQueryKey(),
-    { guildsOrder: [], hiddenGuildIds: [] },
-  );
+  harness.queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
+    guildsOrder: [],
+    hiddenGuildIds: [],
+  });
 
   const room: ActivePartyGatheringSummary = {
     notificationId: "active",
@@ -156,13 +156,13 @@ it("discovers gatherings on join and preserves visible state during refresh fail
 it("patches observer rosters without HTTP and preserves pushes over delayed discovery", async () => {
   const harness = createRealtimeTest();
   harness.queryClient.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
+    getGetCurrentUserAccessibleGuildsQueryKey(),
     [{ id: "guild-1", name: "Guild" }],
   );
-  harness.queryClient.setQueryData(
-    getUsersControllerGetUserPreferencesQueryKey(),
-    { guildsOrder: [], hiddenGuildIds: [] },
-  );
+  harness.queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
+    guildsOrder: [],
+    hiddenGuildIds: [],
+  });
 
   const room = {
     notificationId: "observed-room",
@@ -382,7 +382,7 @@ it("patches observer rosters without HTTP and preserves pushes over delayed disc
     expect(request).toHaveBeenCalledTimes(requestsBeforeReconnect + 1);
     act(() =>
       harness.queryClient.setQueryData(
-        getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
+        getGetCurrentUserAccessibleGuildsQueryKey(),
         [
           { id: "guild-1", name: "First" },
           { id: "guild-2", name: "Second" },

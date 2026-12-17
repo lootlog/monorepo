@@ -12,8 +12,8 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetUserPreferencesQueryKey,
 } from "@lootlog/client/main";
 import type { ReactNode } from "react";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
@@ -43,11 +43,10 @@ beforeEach(() => {
   queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  queryClient.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
-    [{ id: "a", name: "Organization A", icon: null, vanityUrl: null }],
-  );
-  queryClient.setQueryData(getUsersControllerGetUserPreferencesQueryKey(), {
+  queryClient.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), [
+    { id: "a", name: "Organization A", icon: null, vanityUrl: null },
+  ]);
+  queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
     guildsOrder: [],
     hiddenGuildIds: [],
   });

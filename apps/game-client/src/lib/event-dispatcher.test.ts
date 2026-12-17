@@ -17,6 +17,7 @@ import { useNpcDetectorStore } from "@/store/npc-detector.store";
 import { useDialogStore } from "@/store/game-store/dialog.store";
 import { useLootStore } from "@/store/game-store/loot.store";
 import { useBattleStore } from "@/store/game-store/battle.store";
+import { useSubmissionFeedbackStore } from "@/store/game-store/submission-feedback.store";
 import {
   battleSubmissionResponse,
   createBattleWarrior,
@@ -371,4 +372,107 @@ it("labels a fight loot only with the battle that just ended", async () => {
     npcs: [{ name: "Mulher Ma" }],
     loots: [{ id: 3 }],
   });
+});
+
+const lootShareMessage = (msg: string): GameEvent => ({
+  chat: {
+    channels: {
+      system: { archivedIds: [], msg: [{ id: 1, ts: 1, msg }] },
+    },
+  },
+});
+
+const holdLootSubmissions = () => {
+  const lootResponses: Array<(id: number) => void> = [];
+  const shareUpdates: string[] = [];
+
+  onTestFinished(
+    configureApiClients({
+      main: {
+        baseUrl: "https://api.example.test",
+        fetch: (input, init) => {
+          const request = new Request(input, init);
+          const { pathname } = new URL(request.url);
+
+          if (pathname === "/loots")
+            return new Promise((resolve) => {
+              lootResponses.push((id) =>
+                resolve(
+                  Response.json({
+                    id,
+                    submittedGuilds: [],
+                    rejectedGuilds: [],
+                  }),
+                ),
+              );
+            });
+
+          if (request.method === "PATCH") {
+            shareUpdates.push(pathname);
+
+            return Promise.resolve(Response.json({ "127": ["bb"] }));
+          }
+
+          return Promise.resolve(
+            Response.json(battleSubmissionResponse(request)),
+          );
+        },
+      },
+    }),
+  );
+  useBattleStore.setState(useBattleStore.getInitialState(), true);
+
+  const dispatcher = new EventDispatcher();
+
+  const fight = (key: string, name: string, itemId: number) => {
+    dispatcher.handleEvent({
+      f: {
+        init: "1",
+        w: {
+          "101": createBattleWarrior(101, { name: "Tester", team: 1 }),
+          ...heroWarrior(key, name, 100),
+        },
+      },
+    });
+    dispatcher.handleEvent({
+      ...fightLoot(`${name} drop`, itemId),
+      f: { endBattle: 1, w: heroWarrior(key, name, 0) },
+    });
+  };
+
+  return { dispatcher, fight, lootResponses, shareUpdates };
+};
+
+it("applies a loot share that arrives before the loot is stored", async () => {
+  const { dispatcher, fight, lootResponses, shareUpdates } =
+    holdLootSubmissions();
+
+  fight("-501", "Vapor Veneno", 1);
+  await waitFor(() => expect(lootResponses).toHaveLength(1));
+  dispatcher.handleEvent(lootShareMessage("Podział łupów: Vapor Veneno"));
+  lootResponses[0]?.(41);
+
+  await waitFor(() => expect(shareUpdates).toEqual(["/loots/41"]));
+});
+
+it("applies a loot share to the latest loot when an older loot is stored later", async () => {
+  const { dispatcher, fight, lootResponses, shareUpdates } =
+    holdLootSubmissions();
+
+  fight("-501", "Vapor Veneno", 1);
+  await waitFor(() => expect(lootResponses).toHaveLength(1));
+  fight("-502", "Mulher Ma", 3);
+  await waitFor(() => expect(lootResponses).toHaveLength(2));
+  lootResponses[1]?.(52);
+  await waitFor(() => expect(useLootStore.getState().lastLootId).toBe(52));
+  const reported = useSubmissionFeedbackStore.getState().latest?.sequence ?? 0;
+  lootResponses[0]?.(41);
+  await waitFor(() =>
+    expect(useSubmissionFeedbackStore.getState().latest?.sequence).toBe(
+      reported + 1,
+    ),
+  );
+  dispatcher.handleEvent(lootShareMessage("Podział łupów: Mulher Ma"));
+
+  await waitFor(() => expect(shareUpdates).toEqual(["/loots/52"]));
 });

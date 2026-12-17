@@ -5,6 +5,5 @@ import { CatalogApi } from "../catalog-api.js";
 export const HealthHandlers = HttpApiBuilder.group(
   CatalogApi,
   "health",
-  (handlers) =>
-    handlers.handle("HealthzControllerHealthCheck", () => Effect.void),
+  (handlers) => handlers.handle("healthCheck", () => Effect.void),
 );

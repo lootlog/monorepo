@@ -3,11 +3,11 @@ import { captureRuntimeMessages } from "@/test/test-runtime-window";
 import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { expect, it, onTestFinished, vi } from "vitest";
-import type { SearchTimersNpcResponseDtoOutput } from "@lootlog/client/main";
+import type { SearchTimersNpcResponseDto } from "@lootlog/client/main";
 import { createAddTimerFixture } from "../add-timer-fixtures";
 import { AddTimerForm } from "./add-timer-form";
 
-const npc: SearchTimersNpcResponseDtoOutput = {
+const npc: SearchTimersNpcResponseDto = {
   npcId: 500,
   templateId: null,
   timerKey: "npc-500",
@@ -25,7 +25,7 @@ const npc: SearchTimersNpcResponseDtoOutput = {
 
 const mountForm = (
   guildId: string | undefined = "guild-1",
-  npcResults: SearchTimersNpcResponseDtoOutput[] = [],
+  npcResults: SearchTimersNpcResponseDto[] = [],
   createStatus?: number,
   world = "luvia",
 ) => {

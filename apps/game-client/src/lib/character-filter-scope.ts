@@ -30,14 +30,3 @@ export const getCharacterFilterKey = (
   scopeKey: string,
   settingsKey: string,
 ): string => JSON.stringify([scopeKey, settingsKey]);
-
-export const migrateCharacterFilters = <Filters>(
-  legacyFilters: Record<string, Filters>,
-  scopeKey: string,
-): Record<string, Filters> =>
-  Object.fromEntries(
-    Object.entries(legacyFilters).map(([settingsKey, filters]) => [
-      getCharacterFilterKey(scopeKey, settingsKey),
-      filters,
-    ]),
-  );

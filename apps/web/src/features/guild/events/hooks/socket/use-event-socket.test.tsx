@@ -9,8 +9,8 @@ import {
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
-  getEventsMonitoringControllerGetActiveGapForMapQueryKey,
-  getEventsMonitoringControllerGetActiveGapsForHeroQueryKey,
+  getGetActiveGapForMapQueryKey,
+  getGetActiveGapsForHeroQueryKey,
   getListEventMapsQueryKey,
   getShowEventQueryKey,
 } from "@lootlog/client/main";
@@ -26,7 +26,7 @@ const overviewKey = getShowEventQueryKey(routeScope);
 type EventScope = { guildId: string; eventId: string };
 
 const mapGapKey = (scope: EventScope) =>
-  getEventsMonitoringControllerGetActiveGapForMapQueryKey({
+  getGetActiveGapForMapQueryKey({
     ...scope,
     mapId: "map-1",
   });
@@ -155,7 +155,7 @@ describe("useEventSocket", () => {
   it("does not restore a closed gap from an initial read overtaken by presence", async () => {
     const { gateway, queryClient } = setup();
 
-    const queryKey = getEventsMonitoringControllerGetActiveGapsForHeroQueryKey({
+    const queryKey = getGetActiveGapsForHeroQueryKey({
       ...routeScope,
       heroId: "hero-1",
     });

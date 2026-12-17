@@ -64,15 +64,11 @@ export const getUserLootlogAccountConfig = (accountId: string) =>
       decode(AccountLootlogConfigResponse, value),
     ),
   ).pipe(
-    Effect.withSpan(
-      "UserLootlogConfigControllerGetUserLootlogConfigByAccountId",
-      {
-        attributes: {
-          operationId:
-            "UserLootlogConfigControllerGetUserLootlogConfigByAccountId",
-        },
+    Effect.withSpan("getUserLootlogConfigByAccountId", {
+      attributes: {
+        operationId: "getUserLootlogConfigByAccountId",
       },
-    ),
+    }),
   );
 
 export const upsertUserLootlogCharacterConfig = (
@@ -85,15 +81,11 @@ export const upsertUserLootlogCharacterConfig = (
       (value) => decode(CharacterLootlogConfigResponse, value),
     ),
   ).pipe(
-    Effect.withSpan(
-      "UserLootlogConfigControllerCreateOrUpdateLootlogCharacterConfig",
-      {
-        attributes: {
-          operationId:
-            "UserLootlogConfigControllerCreateOrUpdateLootlogCharacterConfig",
-        },
+    Effect.withSpan("createOrUpdateLootlogCharacterConfig", {
+      attributes: {
+        operationId: "createOrUpdateLootlogCharacterConfig",
       },
-    ),
+    }),
   );
 
 export const getPlayersCatchingGuilds = (
@@ -104,9 +96,9 @@ export const getPlayersCatchingGuilds = (
       decode(PlayersCatchingOrganizationsResponse, value),
     ),
   ).pipe(
-    Effect.withSpan("UserLootlogConfigControllerGetPlayersCatchingGuilds", {
+    Effect.withSpan("getPlayersCatchingGuilds", {
       attributes: {
-        operationId: "UserLootlogConfigControllerGetPlayersCatchingGuilds",
+        operationId: "getPlayersCatchingGuilds",
       },
     }),
   );
@@ -128,20 +120,15 @@ export const UserLootlogConfigHandlers = HttpApiBuilder.group(
   "user-lootlog-config",
   (handlers) =>
     handlers
-      .handle(
-        "UserLootlogConfigControllerGetUserLootlogConfigByAccountId",
-        ({ params }) =>
-          orDieHttpFailure(getUserLootlogAccountConfig(params.accountId)),
+      .handle("getUserLootlogConfigByAccountId", ({ params }) =>
+        orDieHttpFailure(getUserLootlogAccountConfig(params.accountId)),
       )
-      .handle(
-        "UserLootlogConfigControllerCreateOrUpdateLootlogCharacterConfig",
-        ({ params, payload }) =>
-          orDieHttpFailure(
-            upsertUserLootlogCharacterConfig(params.accountId, payload),
-          ),
+      .handle("createOrUpdateLootlogCharacterConfig", ({ params, payload }) =>
+        orDieHttpFailure(
+          upsertUserLootlogCharacterConfig(params.accountId, payload),
+        ),
       )
-      .handle(
-        "UserLootlogConfigControllerGetPlayersCatchingGuilds",
-        ({ payload }) => orDieHttpFailure(getPlayersCatchingGuilds(payload)),
+      .handle("getPlayersCatchingGuilds", ({ payload }) =>
+        orDieHttpFailure(getPlayersCatchingGuilds(payload)),
       ),
 );

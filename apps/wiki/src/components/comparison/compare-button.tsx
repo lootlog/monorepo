@@ -1,5 +1,5 @@
 import { Check, Scale } from "lucide-react";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { Button } from "@lootlog/ui/components/button";
 import { useItemComparison } from "@/contexts/item-comparison-context";
 import { t } from "@/i18n/messages";
@@ -8,7 +8,7 @@ import { type ItemUpgrade, NO_UPGRADE } from "@lootlog/domain/item-upgrade";
 import { Hint } from "@/components/common/hint";
 
 type CompareButtonProps = {
-  item: Pick<CatalogItemDtoOutput, "id" | "name">;
+  item: Pick<CatalogItemDto, "id" | "name">;
   compact?: boolean;
   upgrade?: ItemUpgrade;
 };

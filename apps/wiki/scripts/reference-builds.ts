@@ -1,7 +1,7 @@
 import { availableParallelism } from "node:os";
 import { QueryClient } from "@tanstack/react-query";
 import { configureApiClients } from "@lootlog/client/transport";
-import { getCatalogControllerGetItemsQueryOptions } from "@lootlog/client/catalog";
+import { getGetItemsQueryOptions } from "@lootlog/client/catalog";
 import {
   EMPTY_EQUIPMENT_SET,
   type EquipmentSet,
@@ -85,9 +85,7 @@ const trainLevel = async (level: number) => {
   });
 
   const symbols = (
-    await queryClient.fetchQuery(
-      getCatalogControllerGetItemsQueryOptions(socketItemsQuery),
-    )
+    await queryClient.fetchQuery(getGetItemsQueryOptions(socketItemsQuery))
   ).hits;
 
   const profilesOf = async (sets: readonly EquipmentSet[]) => {

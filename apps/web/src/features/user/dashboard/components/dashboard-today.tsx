@@ -6,11 +6,11 @@ import { useTranslation } from "react-i18next";
 import { ChevronLink } from "@lootlog/ui/components/chevron-link";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import {
-  useKillsControllerGetUserKillAnalytics,
-  type UserKillAnalyticsResponseDtoOutput,
+  useGetUserKillAnalytics,
+  type UserKillAnalyticsResponseDto,
 } from "@lootlog/client/main";
 import {
-  useUsersActivityControllerGetOnline,
+  useGetMyOnlineActivity,
   type UserOnlineResponseDto,
 } from "@lootlog/client/activity";
 import { BandSection } from "@lootlog/ui/components/band-section";
@@ -53,7 +53,7 @@ const summarizeOnline = (
 };
 
 const summarizeWeek = (
-  data: UserKillAnalyticsResponseDtoOutput | undefined,
+  data: UserKillAnalyticsResponseDto | undefined,
   today: string,
 ) => {
   if (data === undefined || data.meta.coverage === "unavailable") return null;
@@ -72,12 +72,12 @@ export function DashboardToday() {
   const now = useMinuteTimestamp();
   const range = calendarRange(new Date(now), 7);
 
-  const week = useKillsControllerGetUserKillAnalytics(
-    { days: "7" },
+  const week = useGetUserKillAnalytics(
+    { days: 7 },
     { query: { staleTime: 60_000 } },
   );
 
-  const online = useUsersActivityControllerGetOnline(range, {
+  const online = useGetMyOnlineActivity(range, {
     query: { staleTime: 60_000 },
   });
 

@@ -14,12 +14,12 @@ import { usePermissionRefreshInfo } from "@/hooks/utils/use-permission-refresh-i
 import { RefreshCw } from "lucide-react";
 import { useThemeMeta } from "@/themes/use-theme-meta";
 import {
-  getLootsControllerFetchLootsByGuildIdQueryKey,
-  useGuildsControllerGetGuildById,
-  invalidateGuildsControllerGetGuildPermissions,
-  invalidateMembersControllerGetMe,
-  useMembersControllerGetMe,
-  useMembersControllerRefreshMe,
+  getFetchLootsByGuildIdQueryKey,
+  useGetGuildById,
+  invalidateGetGuildPermissions,
+  invalidateGetCurrentMember,
+  useGetCurrentMember,
+  useRefreshCurrentMember,
 } from "@lootlog/client/main";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCurrentUserGuild } from "@/hooks/api/use-current-user-guild";
@@ -36,7 +36,7 @@ export const GuildSidebarHeader = ({
   const hasGuildId = Boolean(guildId);
   const hasAccess = hasGuildId && !isRouteFailed;
 
-  const { data: loadedGuild } = useGuildsControllerGetGuildById(
+  const { data: loadedGuild } = useGetGuildById(
     { guildId: guildId ?? "" },
     {
       query: {
@@ -49,7 +49,7 @@ export const GuildSidebarHeader = ({
   const railGuild = useCurrentUserGuild(guildId);
   const guild = loadedGuild ?? railGuild;
 
-  const { data: member } = useMembersControllerGetMe(
+  const { data: member } = useGetCurrentMember(
     { guildId: guildId ?? "" },
     {
       query: {
@@ -59,7 +59,7 @@ export const GuildSidebarHeader = ({
     },
   );
 
-  const refreshMember = useMembersControllerRefreshMe({
+  const refreshMember = useRefreshCurrentMember({
     mutation: {
       onSuccess: async (_, variables) => {
         if (!variables?.pathParams.guildId) {
@@ -67,14 +67,14 @@ export const GuildSidebarHeader = ({
         }
 
         await Promise.all([
-          invalidateMembersControllerGetMe(queryClient, {
+          invalidateGetCurrentMember(queryClient, {
             guildId: variables.pathParams.guildId,
           }),
-          invalidateGuildsControllerGetGuildPermissions(queryClient, {
+          invalidateGetGuildPermissions(queryClient, {
             guildId: variables.pathParams.guildId,
           }),
           queryClient.invalidateQueries({
-            queryKey: getLootsControllerFetchLootsByGuildIdQueryKey({
+            queryKey: getFetchLootsByGuildIdQueryKey({
               guildId: variables.pathParams.guildId,
             }),
           }),

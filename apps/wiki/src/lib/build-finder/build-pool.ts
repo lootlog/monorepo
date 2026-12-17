@@ -1,9 +1,9 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { orderBy } from "es-toolkit";
 import {
-  type CatalogControllerGetItemsParams,
-  type CatalogItemDtoOutput,
-  getCatalogControllerGetItemsQueryOptions,
+  type GetItemsParams,
+  type CatalogItemDto,
+  getGetItemsQueryOptions,
 } from "@lootlog/client/catalog";
 import { itemForCharacter } from "@lootlog/domain/elastic-level";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
@@ -177,7 +177,7 @@ const buildPoolParams = (
   filters: BuildItemFilters,
   tier: PoolTier,
   kind: BuildItemKind,
-): CatalogControllerGetItemsParams => ({
+): GetItemsParams => ({
   ...toCatalogParams({
     ...EMPTY_ITEMS_SEARCH,
     scope: "equipment",
@@ -201,7 +201,7 @@ const LEVEL_STAT_KEYS: ReadonlySet<string> = new Set([
   "lvlupgcost",
 ]);
 
-const builtStats = (item: CatalogItemDtoOutput, level: number | null) => {
+const builtStats = (item: CatalogItemDto, level: number | null) => {
   const looted = itemForCharacter(item, level);
 
   const built = reforgeItem(
@@ -221,15 +221,12 @@ const isAtLeast = (value: string, other: string) =>
   (value !== "" && other !== "" && Number(value) >= Number(other));
 
 export const withoutDominated = (
-  items: readonly CatalogItemDtoOutput[],
+  items: readonly CatalogItemDto[],
   level: number | null,
 ) => {
   const stats = new Map(items.map((item) => [item, builtStats(item, level)]));
 
-  const dominates = (
-    better: CatalogItemDtoOutput,
-    worse: CatalogItemDtoOutput,
-  ) => {
+  const dominates = (better: CatalogItemDto, worse: CatalogItemDto) => {
     const strong = stats.get(better);
     const weak = stats.get(worse);
 
@@ -264,7 +261,7 @@ export const withoutDominated = (
 
 const RARITY_SHARE: ReadonlyMap<string, number> = new Map(RARITY_SHARES);
 
-const sharedByRarity = (items: readonly CatalogItemDtoOutput[]) => {
+const sharedByRarity = (items: readonly CatalogItemDto[]) => {
   const taken = new Map<string, number>();
 
   return items.filter((item) => {
@@ -278,7 +275,7 @@ const sharedByRarity = (items: readonly CatalogItemDtoOutput[]) => {
 };
 
 export const isSkippedItem = (
-  item: CatalogItemDtoOutput,
+  item: CatalogItemDto,
   filters: BuildItemFilters,
 ) =>
   filters.excludedItems.some((excluded) => excluded.id === item.id) ||
@@ -291,7 +288,7 @@ export const isSkippedItem = (
       source.type !== null && filters.excludedSources.includes(source.type),
   );
 
-const isOfKind = (item: CatalogItemDtoOutput, kind: BuildItemKind) => {
+const isOfKind = (item: CatalogItemDto, kind: BuildItemKind) => {
   const keys = new Set(parseItemStatEntries(item.stat).map(({ key }) => key));
 
   return (
@@ -301,7 +298,7 @@ const isOfKind = (item: CatalogItemDtoOutput, kind: BuildItemKind) => {
 };
 
 const buildPool = (
-  hits: readonly CatalogItemDtoOutput[],
+  hits: readonly CatalogItemDto[],
   filters: BuildItemFilters,
   kind: BuildItemKind,
   slotId: BuildSlotId,
@@ -325,10 +322,7 @@ const buildPool = (
   return shared.length > 0 ? shared : allowed.slice(0, UNRANKED_POOL_SIZE);
 };
 
-export type BuildPool = ReadonlyMap<
-  BuildSlotId,
-  readonly CatalogItemDtoOutput[]
->;
+export type BuildPool = ReadonlyMap<BuildSlotId, readonly CatalogItemDto[]>;
 
 const loadTier = async (
   queryClient: QueryClient,
@@ -339,7 +333,7 @@ const loadTier = async (
   kind: BuildItemKind,
 ) => {
   const { hits } = await queryClient.fetchQuery(
-    getCatalogControllerGetItemsQueryOptions(
+    getGetItemsQueryOptions(
       buildPoolParams(character, slotId, filters, tier, kind),
     ),
   );

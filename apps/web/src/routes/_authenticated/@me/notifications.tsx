@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { UserNotifications } from "@/features/user/notifications/notifications";
 import { UserNotificationsPageSkeleton } from "@/features/user/notifications/notifications-page-skeleton";
 import {
-  getNotificationsUserControllerGetUserTargetsQueryOptions,
-  getNotificationsUserControllerGetWatchedItemsQueryOptions,
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryOptions,
+  getGetUserTargetsQueryOptions,
+  getGetWatchedItemsQueryOptions,
+  getGetCurrentUserAccessibleGuildsQueryOptions,
 } from "@lootlog/client/main";
 
 import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
@@ -21,15 +21,15 @@ export const Route = createFileRoute("/_authenticated/@me/notifications")({
       void Promise.all([
         prefetchRouteQuery(
           context.queryClient,
-          getUsersControllerGetCurrentUserAccessibleGuildsQueryOptions(),
+          getGetCurrentUserAccessibleGuildsQueryOptions(),
         ),
         prefetchRouteQuery(
           context.queryClient,
-          getNotificationsUserControllerGetUserTargetsQueryOptions(),
+          getGetUserTargetsQueryOptions(),
         ),
         prefetchRouteQuery(
           context.queryClient,
-          getNotificationsUserControllerGetWatchedItemsQueryOptions(),
+          getGetWatchedItemsQueryOptions(),
         ),
       ]).catch(() => undefined);
 

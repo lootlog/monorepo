@@ -1,7 +1,7 @@
 import { groupBy, orderBy, uniqBy } from "es-toolkit";
 import type {
-  CatalogDropSourceDtoOutput,
-  CatalogItemDtoOutput,
+  CatalogDropSourceDto,
+  CatalogItemDto,
 } from "@lootlog/client/catalog";
 import { getNpcTypeStrengthRank } from "@lootlog/domain/npc-type";
 import { monsterIdentity } from "@/lib/group-items-by-monster";
@@ -21,7 +21,7 @@ export const EVENT_BOSS_GROUP_ORDER = ["titans", "colossi", "heroes"] as const;
 
 type EventBossGroup = (typeof EVENT_BOSS_GROUP_ORDER)[number];
 
-export const eventBossGroupOf = (monster: CatalogDropSourceDtoOutput) => {
+export const eventBossGroupOf = (monster: CatalogDropSourceDto) => {
   const kind = npcKindOf(monster);
 
   return kind ? EVENT_BOSS_GROUPS[kind] : undefined;
@@ -29,18 +29,18 @@ export const eventBossGroupOf = (monster: CatalogDropSourceDtoOutput) => {
 
 export type EventDropPool = {
   id: string;
-  monsters: readonly CatalogDropSourceDtoOutput[];
-  items: readonly CatalogItemDtoOutput[];
+  monsters: readonly CatalogDropSourceDto[];
+  items: readonly CatalogItemDto[];
 };
 
-const monstersOf = (item: CatalogItemDtoOutput) =>
+const monstersOf = (item: CatalogItemDto) =>
   orderBy(
     uniqBy(item.droppedBy, monsterIdentity),
     [({ type }) => getNpcTypeStrengthRank(type), ({ name }) => name],
     ["asc", "asc"],
   );
 
-const poolId = (monsters: readonly CatalogDropSourceDtoOutput[]) => {
+const poolId = (monsters: readonly CatalogDropSourceDto[]) => {
   const [first] = monsters;
 
   if (!first) return "event-other-items";
@@ -51,7 +51,7 @@ const poolId = (monsters: readonly CatalogDropSourceDtoOutput[]) => {
 };
 
 export const eventDropPools = (
-  items: readonly CatalogItemDtoOutput[],
+  items: readonly CatalogItemDto[],
 ): EventDropPool[] => {
   const pools = Object.values(
     groupBy(items, (item) => monstersOf(item).map(monsterIdentity).join("\n")),

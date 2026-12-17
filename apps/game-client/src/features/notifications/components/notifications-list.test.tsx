@@ -7,7 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { createNotificationTest } from "@/test/notification-test";
-import { getUsersControllerGetCurrentUserAccessibleGuildsQueryKey } from "@lootlog/client/main";
+import { getGetCurrentUserAccessibleGuildsQueryKey } from "@lootlog/client/main";
 import {
   beforeEach,
   afterEach,
@@ -62,7 +62,7 @@ describe("NotificationsList", () => {
   beforeEach(() => {
     test = createNotificationTest();
     test.queryClient.setQueryData(
-      getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
+      getGetCurrentUserAccessibleGuildsQueryKey(),
       [],
     );
   });

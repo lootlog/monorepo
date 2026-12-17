@@ -4,7 +4,6 @@ import {
   DateTimeString,
   FiniteNumber,
   SafeInteger,
-  JsonValue,
   NonNegativeSafeInteger,
 } from "@lootlog/schema/http-scalars";
 
@@ -70,12 +69,7 @@ const reservationFields = {
   isMine: Schema.Boolean,
   canEdit: Schema.Boolean,
   canCancel: Schema.Boolean,
-  editingConstraints: Schema.Union([
-    Schema.StructWithRest(ReservationEditingLimits, [
-      Schema.Record(Schema.String, JsonValue),
-    ]),
-    Schema.Null,
-  ]),
+  editingConstraints: Schema.Union([ReservationEditingLimits, Schema.Null]),
   reminderMinutesBefore: ReservationReminderMinutes,
 };
 
@@ -92,15 +86,11 @@ export const ReservationSpotsResponse = Schema.Array(
     activeReservationCount: NonNegativeSafeInteger,
     hasPartnerReservations: Schema.Boolean,
     currentReservation: Schema.Union([
-      Schema.StructWithRest(Schema.Struct(reservationFields), [
-        Schema.Record(Schema.String, JsonValue),
-      ]),
+      Schema.Struct(reservationFields),
       Schema.Null,
     ]),
     nextReservation: Schema.Union([
-      Schema.StructWithRest(Schema.Struct(reservationFields), [
-        Schema.Record(Schema.String, JsonValue),
-      ]),
+      Schema.Struct(reservationFields),
       Schema.Null,
     ]),
   }),

@@ -1,7 +1,7 @@
 import type { FilterChip } from "@/components/common/filter-chip-list";
 import type {
-  ActivitiesControllerFindByGuildSourceItem as ActivitySource,
-  ActivitiesControllerFindByGuildTypeItem as ActivityType,
+  ListGuildActivityLogsSourceItem as ActivitySource,
+  ListGuildActivityLogsTypeItem as ActivityType,
 } from "@lootlog/client/activity";
 import type { TFunction } from "i18next";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";

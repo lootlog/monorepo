@@ -1,49 +1,38 @@
 import { HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api";
 import { NotFound } from "../errors.js";
 import {
-  PublicBattlesControllerGetPublicBattle200,
-  PublicBattlesControllerGetPublicBattlePathParams,
-  PublicBattlesControllerGetPublicBattleRaw200,
-  PublicBattlesControllerGetPublicBattleRawPathParams,
-  PublicBattlesControllerGetPublicBattleTimeline200,
-  PublicBattlesControllerGetPublicBattleTimelinePathParams,
+  GetPublicBattle200,
+  GetPublicBattlePathParams,
+  GetPublicBattleRaw200,
+  GetPublicBattleRawPathParams,
+  GetPublicBattleTimeline200,
+  GetPublicBattleTimelinePathParams,
 } from "./schemas.js";
 
 export class PublicBattlesGroup extends HttpApiGroup.make("public-battles").add(
-  HttpApiEndpoint.get(
-    "PublicBattlesControllerGetPublicBattle",
-    "/battles/public/:battleId",
-    {
-      params: PublicBattlesControllerGetPublicBattlePathParams,
-      success: PublicBattlesControllerGetPublicBattle200,
-      error: NotFound,
-    },
-  )
-    .annotate(OpenApi.Identifier, "PublicBattlesController_getPublicBattle")
+  HttpApiEndpoint.get("getPublicBattle", "/battles/public/:battleId", {
+    params: GetPublicBattlePathParams,
+    success: GetPublicBattle200,
+    error: NotFound,
+  })
+    .annotate(OpenApi.Identifier, "getPublicBattle")
     .annotate(OpenApi.Summary, "Get a public battle"),
-  HttpApiEndpoint.get(
-    "PublicBattlesControllerGetPublicBattleRaw",
-    "/battles/public/:battleId/raw",
-    {
-      params: PublicBattlesControllerGetPublicBattleRawPathParams,
-      success: PublicBattlesControllerGetPublicBattleRaw200,
-      error: NotFound,
-    },
-  )
-    .annotate(OpenApi.Identifier, "PublicBattlesController_getPublicBattleRaw")
+  HttpApiEndpoint.get("getPublicBattleRaw", "/battles/public/:battleId/raw", {
+    params: GetPublicBattleRawPathParams,
+    success: GetPublicBattleRaw200,
+    error: NotFound,
+  })
+    .annotate(OpenApi.Identifier, "getPublicBattleRaw")
     .annotate(OpenApi.Summary, "Get raw payload for a public battle"),
   HttpApiEndpoint.get(
-    "PublicBattlesControllerGetPublicBattleTimeline",
+    "getPublicBattleTimeline",
     "/battles/public/:battleId/timeline",
     {
-      params: PublicBattlesControllerGetPublicBattleTimelinePathParams,
-      success: PublicBattlesControllerGetPublicBattleTimeline200,
+      params: GetPublicBattleTimelinePathParams,
+      success: GetPublicBattleTimeline200,
       error: NotFound,
     },
   )
-    .annotate(
-      OpenApi.Identifier,
-      "PublicBattlesController_getPublicBattleTimeline",
-    )
+    .annotate(OpenApi.Identifier, "getPublicBattleTimeline")
     .annotate(OpenApi.Summary, "Get computed timeline for a public battle"),
 ) {}

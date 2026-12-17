@@ -3,8 +3,8 @@ import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
-  getUsersControllerGetUserPreferencesQueryKey,
-  type UserPreferencesResponseDtoOutput,
+  getGetUserPreferencesQueryKey,
+  type UserPreferencesResponseDto,
 } from "@lootlog/client/main";
 import {
   accountPreferenceValues,
@@ -88,8 +88,8 @@ const prepare = () => {
           }),
         }),
       );
-      test.queryClient.setQueryData<UserPreferencesResponseDtoOutput>(
-        getUsersControllerGetUserPreferencesQueryKey(),
+      test.queryClient.setQueryData<UserPreferencesResponseDto>(
+        getGetUserPreferencesQueryKey(),
         {
           userId: "user",
           guildsOrder: [],

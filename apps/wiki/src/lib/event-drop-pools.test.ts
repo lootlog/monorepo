@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { eventDropPools } from "./event-drop-pools";
 
 const source = (name: string, type: string, lvl: number) => ({
@@ -16,7 +16,7 @@ const source = (name: string, type: string, lvl: number) => ({
 const item = (
   id: number,
   droppedBy: ReturnType<typeof source>[],
-): CatalogItemDtoOutput => ({
+): CatalogItemDto => ({
   id,
   name: `Item ${id}`,
   icon: "",
@@ -39,7 +39,7 @@ const hipotermia = source("Hipotermia", "EVENT_HERO", 215);
 
 const cynga = source("Cynga", "EVENT_HERO", 100);
 
-const pools = (items: CatalogItemDtoOutput[]) =>
+const pools = (items: CatalogItemDto[]) =>
   eventDropPools(items).map(({ monsters, items: poolItems }) => [
     monsters.map(({ name }) => name),
     poolItems.map(({ id }) => id),

@@ -3,8 +3,8 @@ import { createElement, type ReactNode } from "react";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import {
-  type CombatProfileResponseDtoOutput,
-  useBattlesControllerGetCombatProfile,
+  type CombatProfileResponseDto,
+  useGetCombatProfile,
 } from "@lootlog/client/battlelog";
 
 import {
@@ -123,7 +123,7 @@ it("reuses the loader combat-profile response when its generated hook mounts", a
           phTrend: [],
           ratingTrend: [],
           highlights: [],
-        } satisfies CombatProfileResponseDtoOutput);
+        } satisfies CombatProfileResponseDto);
       }
 
       if (pathname.endsWith("/streak")) {
@@ -161,7 +161,7 @@ it("reuses the loader combat-profile response when its generated hook mounts", a
 
     const { result } = renderHook(
       () =>
-        useBattlesControllerGetCombatProfile({
+        useGetCombatProfile({
           characterId: "42",
           period: "30d",
           minLevel: 1,

@@ -5,26 +5,26 @@ import {
   OpenApi,
 } from "effect/http-api";
 import {
-  HealthzControllerCheck200,
-  ReadyzControllerCheck200,
-  ReadyzControllerCheck503,
+  HealthCheck200,
+  ReadinessCheck200,
+  ReadinessCheck503,
 } from "./schemas.js";
 
 export class HealthGroup extends HttpApiGroup.make("health").add(
-  HttpApiEndpoint.get("HealthzControllerCheck", "/healthz", {
-    success: HealthzControllerCheck200,
+  HttpApiEndpoint.get("healthCheck", "/healthz", {
+    success: HealthCheck200,
   })
-    .annotate(OpenApi.Identifier, "HealthzController_check")
+    .annotate(OpenApi.Identifier, "healthCheck")
     .annotate(OpenApi.Summary, "Liveness check")
     .annotate(
       OpenApi.Description,
       "Check that the Activity process and HTTP event loop respond without checking dependencies",
     ),
-  HttpApiEndpoint.get("ReadyzControllerCheck", "/readyz", {
-    success: ReadyzControllerCheck200,
-    error: ReadyzControllerCheck503.pipe(HttpApiSchema.status(503)),
+  HttpApiEndpoint.get("readinessCheck", "/readyz", {
+    success: ReadinessCheck200,
+    error: ReadinessCheck503.pipe(HttpApiSchema.status(503)),
   })
-    .annotate(OpenApi.Identifier, "ReadyzController_check")
+    .annotate(OpenApi.Identifier, "readinessCheck")
     .annotate(OpenApi.Summary, "Readiness check")
     .annotate(
       OpenApi.Description,

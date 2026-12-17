@@ -13,10 +13,7 @@ import { useTranslation } from "react-i18next";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import type { Loot } from "@/lib/loots/loot-types";
 import { lootListsPath } from "./loot-list-cache";
-import {
-  invalidateLootsControllerFetchLootById,
-  useLootsControllerDeleteLoot,
-} from "@lootlog/client/main";
+import { invalidateFetchLootById, useDeleteLoot } from "@lootlog/client/main";
 
 export type LootDetailsActionsProps = {
   loot: Loot;
@@ -32,7 +29,7 @@ export const LootDetailsActions: FC<LootDetailsActionsProps> = ({
   const queryClient = useQueryClient();
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
-  const { mutateAsync: deleteLoot, isPending } = useLootsControllerDeleteLoot({
+  const { mutateAsync: deleteLoot, isPending } = useDeleteLoot({
     mutation: {
       onSuccess: async () => {
         if (!guildId) {
@@ -44,7 +41,7 @@ export const LootDetailsActions: FC<LootDetailsActionsProps> = ({
             queryKey: [lootListsPath(guildId)],
             exact: false,
           }),
-          invalidateLootsControllerFetchLootById(queryClient, {
+          invalidateFetchLootById(queryClient, {
             guildId,
             lootId: loot.id,
           }),

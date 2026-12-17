@@ -91,15 +91,15 @@ export const MessagingHandlers = HttpApiBuilder.group(
   "messaging",
   (handlers) =>
     handlers
-      .handle("MessagingControllerSendNotification", ({ payload }) =>
+      .handle("sendNotification", ({ payload }) =>
         orDieHttpFailure(sendNotification(payload)),
       )
-      .handle("MessagingControllerVolunteer", ({ params, payload }) =>
+      .handle("volunteerForNotification", ({ params, payload }) =>
         orDieHttpFailure(
           volunteerForNotification(params.notificationId, payload),
         ),
       )
-      .handle("MessagingControllerGoing", ({ params, payload }) =>
+      .handle("markNotificationGoing", ({ params, payload }) =>
         orDieHttpFailure(
           answerNotificationGoing(params.notificationId, payload),
         ),

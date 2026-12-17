@@ -4,7 +4,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useTimersControllerGetRecentTimerHistory } from "@lootlog/client/main";
+import { useGetRecentTimerHistory } from "@lootlog/client/main";
 
 import { History } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
@@ -37,7 +37,7 @@ export const GlobalTimerHistoryPopover: FC<GlobalTimerHistoryPopoverProps> = ({
     isError,
     isFetching,
     refetch,
-  } = useTimersControllerGetRecentTimerHistory(
+  } = useGetRecentTimerHistory(
     {
       guildId,
       world,

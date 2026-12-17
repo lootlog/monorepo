@@ -121,7 +121,7 @@ export type SentNotificationResponse = typeof SentNotificationResponse.Type;
 export const SentNotificationResponse = Schema.Struct({
   notificationId: NonEmptyString,
   guildIds: Schema.Array(NonEmptyString),
-}).annotate({ identifier: "NotificationResponseDto_Output" });
+}).annotate({ identifier: "NotificationResponseDto" });
 
 export type VolunteerForPartyRequest = typeof VolunteerForPartyRequest.Type;
 
@@ -167,6 +167,6 @@ export const NotificationGoingResponse = Schema.Struct({
       going: Schema.Array(NotificationGoingPlayerSchema),
     }),
   ),
-}).annotate({ identifier: "NotificationGoingResponseDto_Output" });
+}).annotate({ identifier: "NotificationGoingResponseDto" });
 
 export type NotificationGoingResponse = typeof NotificationGoingResponse.Type;

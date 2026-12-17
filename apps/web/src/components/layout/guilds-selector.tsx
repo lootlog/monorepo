@@ -10,7 +10,7 @@ import { Reorder } from "framer-motion";
 import { useState, type FC } from "react";
 import { GuildsSelectorSkeleton } from "@/components/layout/guilds-selector-skeleton";
 import { useLootUnreadCounts } from "@/contexts/loot-unread-context";
-import { useUsersControllerGetCurrentUserGuilds } from "@lootlog/client/main";
+import { useGetCurrentUserGuilds } from "@lootlog/client/main";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { refreshCurrentUserGuilds } from "@/lib/current-user-guilds";
 import {
@@ -55,7 +55,7 @@ export const GuildsSelector: FC<GuildsSelectorProps> = ({
 }) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const guildsQuery = useUsersControllerGetCurrentUserGuilds();
+  const guildsQuery = useGetCurrentUserGuilds();
   const guilds = guildsQuery.data;
   const preferencesQuery = useUserPreferences();
   const hiddenGuildIds = getHiddenGuildIds(preferencesQuery.data);

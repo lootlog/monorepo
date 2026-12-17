@@ -1,6 +1,6 @@
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import {
-  useNotificationsGuildControllerDeleteGuildTarget,
+  useDeleteGuildTarget,
   type NotificationTargetResponseDto,
 } from "@lootlog/client/main";
 import { getApiErrorMessage } from "@lootlog/client/transport";
@@ -21,7 +21,7 @@ export const useDeleteNotificationTarget = (
   const guildId = useGuildId();
   const queryClient = useQueryClient();
 
-  const deleteTarget = useNotificationsGuildControllerDeleteGuildTarget<
+  const deleteTarget = useDeleteGuildTarget<
     unknown,
     GuildNotificationCacheSnapshot | undefined
   >({

@@ -1,43 +1,38 @@
 import * as Schema from "effect/Schema";
 import {
-  BattleRawResponseDto_Output,
-  BattleTimelineResponseDto_Output,
-  PublicBattleResponseDto_Output,
+  BattleRawResponseDto,
+  BattleTimelineResponseDto,
+  PublicBattleResponseDto,
 } from "../shared.js";
 
-export type PublicBattlesControllerGetPublicBattlePathParams =
-  typeof PublicBattlesControllerGetPublicBattlePathParams.Type;
+export type GetPublicBattlePathParams = typeof GetPublicBattlePathParams.Type;
 
-export const PublicBattlesControllerGetPublicBattlePathParams = Schema.Struct({
+export const GetPublicBattlePathParams = Schema.Struct({
   battleId: Schema.String,
 });
 
-export type PublicBattlesControllerGetPublicBattle200 =
-  typeof PublicBattlesControllerGetPublicBattle200.Type;
+export type GetPublicBattle200 = typeof GetPublicBattle200.Type;
 
-export const PublicBattlesControllerGetPublicBattle200 =
-  PublicBattleResponseDto_Output;
+export const GetPublicBattle200 = PublicBattleResponseDto;
 
-export type PublicBattlesControllerGetPublicBattleRawPathParams =
-  typeof PublicBattlesControllerGetPublicBattleRawPathParams.Type;
+export type GetPublicBattleRawPathParams =
+  typeof GetPublicBattleRawPathParams.Type;
 
-export const PublicBattlesControllerGetPublicBattleRawPathParams =
-  Schema.Struct({ battleId: Schema.String });
+export const GetPublicBattleRawPathParams = Schema.Struct({
+  battleId: Schema.String,
+});
 
-export type PublicBattlesControllerGetPublicBattleRaw200 =
-  typeof PublicBattlesControllerGetPublicBattleRaw200.Type;
+export type GetPublicBattleRaw200 = typeof GetPublicBattleRaw200.Type;
 
-export const PublicBattlesControllerGetPublicBattleRaw200 =
-  BattleRawResponseDto_Output;
+export const GetPublicBattleRaw200 = BattleRawResponseDto;
 
-export type PublicBattlesControllerGetPublicBattleTimelinePathParams =
-  typeof PublicBattlesControllerGetPublicBattleTimelinePathParams.Type;
+export type GetPublicBattleTimelinePathParams =
+  typeof GetPublicBattleTimelinePathParams.Type;
 
-export const PublicBattlesControllerGetPublicBattleTimelinePathParams =
-  Schema.Struct({ battleId: Schema.String });
+export const GetPublicBattleTimelinePathParams = Schema.Struct({
+  battleId: Schema.String,
+});
 
-export type PublicBattlesControllerGetPublicBattleTimeline200 =
-  typeof PublicBattlesControllerGetPublicBattleTimeline200.Type;
+export type GetPublicBattleTimeline200 = typeof GetPublicBattleTimeline200.Type;
 
-export const PublicBattlesControllerGetPublicBattleTimeline200 =
-  BattleTimelineResponseDto_Output;
+export const GetPublicBattleTimeline200 = BattleTimelineResponseDto;

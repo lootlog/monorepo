@@ -1,5 +1,5 @@
 import { ROUTES } from "@/config/routes";
-import { useNotificationsUserControllerGetUserTargets } from "@lootlog/client/main";
+import { useGetUserTargets } from "@lootlog/client/main";
 import type { ReservationSettings } from "@lootlog/domain/reservations";
 import { DateTimePicker } from "@lootlog/ui/components/date-time-picker";
 import { Label } from "@lootlog/ui/components/label";
@@ -47,7 +47,7 @@ export function ReservationFormFields({
 }: ReservationFormFieldsProps) {
   const { t } = useTranslation();
   const commentId = useId();
-  const targetsQuery = useNotificationsUserControllerGetUserTargets();
+  const targetsQuery = useGetUserTargets();
 
   const hasActiveDm = Boolean(
     targetsQuery.data?.some(

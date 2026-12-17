@@ -23,7 +23,7 @@ import {
   formatPlatformRoles,
 } from "@lootlog/schema/platform-roles";
 
-const verify = Effect.fn("AuthController_verify")(function* () {
+const verify = Effect.fn("verifySession")(function* () {
   const auth = yield* AuthService;
   const headers = yield* requestHeaders;
 
@@ -57,7 +57,7 @@ const verify = Effect.fn("AuthController_verify")(function* () {
   return { status: "OK" as const };
 });
 
-const getScopes = Effect.fn("AuthController_getScopes")(function* () {
+const getScopes = Effect.fn("getMyScopes")(function* () {
   const auth = yield* AuthService;
 
   return yield* auth.getCurrentUserScopes(yield* requestHeaders);
@@ -65,16 +65,16 @@ const getScopes = Effect.fn("AuthController_getScopes")(function* () {
 
 export const AuthHandlers = Layer.merge(
   HttpApiBuilder.group(AuthApi, "health", (handlers) =>
-    handlers.handle("HealthzControllerHealthCheck", () => Effect.void),
+    handlers.handle("healthCheck", () => Effect.void),
   ),
   HttpApiBuilder.group(AuthApi, "auth", (handlers) =>
     handlers
-      .handle("AuthControllerVerify", () =>
+      .handle("verifySession", () =>
         respond(verify()).pipe(
           Effect.tap(() => HttpMiddleware.withLoggerDisabled(Effect.void)),
         ),
       )
-      .handle("AuthControllerGetScopes", () =>
+      .handle("getMyScopes", () =>
         getScopes().pipe(
           Effect.catchTags({
             ApplicationError: applicationErrorHttpResponse,

@@ -50,7 +50,7 @@ it("exports current source contracts without depending on compiled output", asyn
       return Bun.file(path.join(fixture, "openapi.yaml")).text();
     };
 
-    expect(await generate()).toContain("openapi: 3.0.0");
+    expect(await generate()).toContain("openapi: 3.1.0");
 
     const sharedSource = Bun.file(
       path.join(fixture, "src/contracts/shared.ts"),

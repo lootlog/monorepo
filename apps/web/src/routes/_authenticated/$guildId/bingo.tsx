@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getBingoControllerListBoardsQueryOptions } from "@lootlog/client/main";
+import { getListBingoBoardsQueryOptions } from "@lootlog/client/main";
 import { BingoListPage } from "@/features/guild/bingo/bingo-list-page";
 import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 import { prefetchRouteQuery } from "@/lib/router/route-prefetch";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_authenticated/$guildId/bingo")({
     withRouteLoaderCancellation(abortController, async () => {
       void prefetchRouteQuery(
         context.queryClient,
-        getBingoControllerListBoardsQueryOptions({
+        getListBingoBoardsQueryOptions({
           guildId: params.guildId,
         }),
       );

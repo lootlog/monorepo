@@ -19,19 +19,17 @@ import {
 } from "./schemas.js";
 
 export class GuildsGroup extends HttpApiGroup.make("guilds").add(
-  HttpApiEndpoint.get(
-    "GuildsControllerGetManageableUserGuilds",
-    "/guilds/@me/manageable",
-    { success: ManageableOrganizationsResponse },
-  )
+  HttpApiEndpoint.get("getManageableUserGuilds", "/guilds/@me/manageable", {
+    success: ManageableOrganizationsResponse,
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "GuildsController_getManageableUserGuilds")
+    .annotate(OpenApi.Identifier, "getManageableUserGuilds")
     .annotate(OpenApi.Summary, "Get manageable user guilds")
     .annotate(
       OpenApi.Description,
       "Retrieve guilds where the authenticated user has Discord administrator permissions",
     ),
-  HttpApiEndpoint.get("GuildsControllerGetGuildById", "/guilds/:guildId", {
+  HttpApiEndpoint.get("getGuildById", "/guilds/:guildId", {
     params: OrganizationPath,
     success: OrganizationSummary,
     error: [
@@ -40,54 +38,42 @@ export class GuildsGroup extends HttpApiGroup.make("guilds").add(
     ],
   })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "GuildsController_getGuildById")
+    .annotate(OpenApi.Identifier, "getGuildById")
     .annotate(OpenApi.Summary, "Get guild by ID"),
-  HttpApiEndpoint.patch(
-    "GuildsControllerUpdateGuildConfig",
-    "/guilds/:guildId/config",
-    {
-      params: OrganizationPath,
-      payload: UpdateOrganizationConfigRequest,
-      success: OrganizationSummary,
-      error: [400, 403, 404, 409].map((status) =>
-        HttpErrorResponse.pipe(HttpApiSchema.status(status)),
-      ),
-    },
-  )
+  HttpApiEndpoint.patch("updateGuildConfig", "/guilds/:guildId/config", {
+    params: OrganizationPath,
+    payload: UpdateOrganizationConfigRequest,
+    success: OrganizationSummary,
+    error: [400, 403, 404, 409].map((status) =>
+      HttpErrorResponse.pipe(HttpApiSchema.status(status)),
+    ),
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "GuildsController_updateGuildConfig"),
-  HttpApiEndpoint.get(
-    "GuildsControllerGetWorldsByGuildId",
-    "/guilds/:guildId/worlds",
-    {
-      params: OrganizationPath,
-      success: OrganizationWorldsResponse,
-      error: [403, 404].map((status) =>
-        HttpErrorResponse.pipe(HttpApiSchema.status(status)),
-      ),
-    },
-  )
+    .annotate(OpenApi.Identifier, "updateGuildConfig"),
+  HttpApiEndpoint.get("getWorldsByGuildId", "/guilds/:guildId/worlds", {
+    params: OrganizationPath,
+    success: OrganizationWorldsResponse,
+    error: [403, 404].map((status) =>
+      HttpErrorResponse.pipe(HttpApiSchema.status(status)),
+    ),
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "GuildsController_getWorldsByGuildId")
+    .annotate(OpenApi.Identifier, "getWorldsByGuildId")
     .annotate(OpenApi.Summary, "Get guild worlds"),
-  HttpApiEndpoint.get(
-    "GuildsControllerGetGuildPermissions",
-    "/guilds/:guildId/permissions",
-    {
-      params: OrganizationPath,
-      success: OrganizationCapabilitiesResponse,
-      error: [
-        HttpErrorResponse.pipe(HttpApiSchema.status(403)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-      ],
-    },
-  )
+  HttpApiEndpoint.get("getGuildPermissions", "/guilds/:guildId/permissions", {
+    params: OrganizationPath,
+    success: OrganizationCapabilitiesResponse,
+    error: [
+      HttpErrorResponse.pipe(HttpApiSchema.status(403)),
+      HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+    ],
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "GuildsController_getGuildPermissions")
+    .annotate(OpenApi.Identifier, "getGuildPermissions")
     .annotate(OpenApi.Summary, "Get guild permissions")
     .annotate(OpenApi.Description, "Resolved for the current member."),
   HttpApiEndpoint.get(
-    "GuildsControllerGetGuildDiscordSyncStatus",
+    "getGuildDiscordSyncStatus",
     "/guilds/:guildId/discord-sync",
     {
       params: OrganizationPath,
@@ -98,10 +84,10 @@ export class GuildsGroup extends HttpApiGroup.make("guilds").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "GuildsController_getGuildDiscordSyncStatus")
+    .annotate(OpenApi.Identifier, "getGuildDiscordSyncStatus")
     .annotate(OpenApi.Summary, "Get guild Discord sync status"),
   HttpApiEndpoint.post(
-    "GuildsControllerRefreshGuildDiscordSync",
+    "refreshGuildDiscordSync",
     "/guilds/:guildId/discord-sync/refresh",
     {
       params: OrganizationPath,
@@ -112,28 +98,24 @@ export class GuildsGroup extends HttpApiGroup.make("guilds").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "GuildsController_refreshGuildDiscordSync")
+    .annotate(OpenApi.Identifier, "refreshGuildDiscordSync")
     .annotate(OpenApi.Summary, "Refresh guild Discord sync"),
-  HttpApiEndpoint.get(
-    "GuildsControllerGetGuildAnnouncement",
-    "/guilds/:guildId/announcement",
-    {
-      params: OrganizationPath,
-      success: OrganizationAnnouncementResponse,
-      error: [401, 403, 404].map((status) =>
-        HttpErrorResponse.pipe(HttpApiSchema.status(status)),
-      ),
-    },
-  )
+  HttpApiEndpoint.get("getGuildAnnouncement", "/guilds/:guildId/announcement", {
+    params: OrganizationPath,
+    success: OrganizationAnnouncementResponse,
+    error: [401, 403, 404].map((status) =>
+      HttpErrorResponse.pipe(HttpApiSchema.status(status)),
+    ),
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "GuildsController_getGuildAnnouncement")
+    .annotate(OpenApi.Identifier, "getGuildAnnouncement")
     .annotate(OpenApi.Summary, "Get the organization announcement")
     .annotate(
       OpenApi.Description,
       "Returns the announcement the organization's administrators show to its members in game, or null when none is set.",
     ),
   HttpApiEndpoint.put(
-    "GuildsControllerUpdateGuildAnnouncement",
+    "updateGuildAnnouncement",
     "/guilds/:guildId/announcement",
     {
       params: OrganizationPath,
@@ -145,7 +127,7 @@ export class GuildsGroup extends HttpApiGroup.make("guilds").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "GuildsController_updateGuildAnnouncement")
+    .annotate(OpenApi.Identifier, "updateGuildAnnouncement")
     .annotate(OpenApi.Summary, "Set or clear the organization announcement")
     .annotate(
       OpenApi.Description,

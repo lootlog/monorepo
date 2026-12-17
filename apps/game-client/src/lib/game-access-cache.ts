@@ -2,8 +2,8 @@ import { queryKeys } from "@/lib/query-keys";
 import { Schema } from "effect";
 import type { QueryClient, Query } from "@tanstack/react-query";
 import {
-  getGuildsControllerGetGuildPermissionsQueryKey,
-  type UserCurrentGuildResponseDtoOutput,
+  getGetGuildPermissionsQueryKey,
+  type UserCurrentGuildResponseDto,
 } from "@lootlog/client/main";
 import {
   canReadPolicyHeroSighting,
@@ -65,7 +65,7 @@ export const applyGameTimerAccess = <T extends TimerRecord>(
 };
 
 const filterOrganizations = (
-  guilds: UserCurrentGuildResponseDtoOutput[],
+  guilds: UserCurrentGuildResponseDto[],
   policy: AccessPolicySnapshot,
 ) => {
   const organizations = new Map(
@@ -93,7 +93,7 @@ const filterOrganizations = (
 
 export const applyGameOrganizationAccess = (
   queryClient: QueryClient,
-  guilds: UserCurrentGuildResponseDtoOutput[],
+  guilds: UserCurrentGuildResponseDto[],
 ) => {
   const policy = policies.get(queryClient);
 
@@ -237,7 +237,7 @@ const reconcilePermissions = (
   }
 
   for (const id of changedIds) {
-    const queryKey = getGuildsControllerGetGuildPermissionsQueryKey({
+    const queryKey = getGetGuildPermissionsQueryKey({
       guildId: id,
     });
 

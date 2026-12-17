@@ -85,7 +85,7 @@ const NpcAnalytics = Schema.Struct({
 export const UserKillActivityResponse = Schema.Struct({
   meta: KillAnalyticsMeta,
   daily: Schema.Array(DailyActivity),
-}).annotate({ identifier: "UserKillActivityResponseDto_Output" });
+}).annotate({ identifier: "UserKillActivityResponseDto" });
 
 export type UserKillActivityResponse = typeof UserKillActivityResponse.Type;
 
@@ -141,7 +141,7 @@ export const UserKillAnalyticsResponse = Schema.Struct({
       ),
     }),
   ),
-}).annotate({ identifier: "UserKillAnalyticsResponseDto_Output" });
+}).annotate({ identifier: "UserKillAnalyticsResponseDto" });
 
 export type UserKillAnalyticsResponse = typeof UserKillAnalyticsResponse.Type;
 
@@ -159,6 +159,6 @@ export const UserKillCharactersResponse = Schema.Struct({
       lastKilledAt: Schema.String,
     }),
   ),
-}).annotate({ identifier: "UserKillCharactersResponseDto_Output" });
+}).annotate({ identifier: "UserKillCharactersResponseDto" });
 
 export type UserKillCharactersResponse = typeof UserKillCharactersResponse.Type;

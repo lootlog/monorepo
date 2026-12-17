@@ -4,7 +4,7 @@ import { createTimerGuildFixture } from "@/test/timer-fixtures";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { getUsersControllerGetCurrentUserAccessibleGuildsQueryKey } from "@lootlog/client/main";
+import { getGetCurrentUserAccessibleGuildsQueryKey } from "@lootlog/client/main";
 import { expect, it, vi } from "vitest";
 import { useGameStore } from "@/store/game.store";
 import { SocketProvider } from "@/contexts/socket-context";
@@ -24,7 +24,7 @@ it("shows connecting, then memberships and heartbeat latency, and lets a dropped
   ];
 
   fixture.queryClient.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
+    getGetCurrentUserAccessibleGuildsQueryKey(),
     guilds,
   );
   const gateway = createTimerRealtimeFixture();

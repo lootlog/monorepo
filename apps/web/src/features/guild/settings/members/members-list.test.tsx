@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { useState } from "react";
 import {
-  getMembersControllerGetGuildMembersQueryKey,
-  useMembersControllerGetGuildMembers,
+  getGetGuildMembersQueryKey,
+  useGetGuildMembers,
   type MemberResponseDto,
 } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -47,7 +47,7 @@ const members: MemberResponseDto[] = ["Alice", "Bob", "Carol"].map(
 function MemberList({ list }: { list: boolean }) {
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
 
-  const { data = [] } = useMembersControllerGetGuildMembers({
+  const { data = [] } = useGetGuildMembers({
     guildId: "guild-1",
   });
 
@@ -65,12 +65,7 @@ function MemberList({ list }: { list: boolean }) {
           guildId="guild-1"
         />
       ) : (
-        data[0] && (
-          <MemberDeactivationButton
-            member={data[0]}
-            onDeactivated={() => undefined}
-          />
-        )
+        data[0] && <MemberDeactivationButton member={data[0]} />
       )}
     </div>
   );
@@ -138,7 +133,7 @@ async function mount(list: boolean) {
   const replaceMembers = async (next: MemberResponseDto[]) => {
     await act(async () => {
       client.setQueryData(
-        getMembersControllerGetGuildMembersQueryKey({ guildId: "guild-1" }),
+        getGetGuildMembersQueryKey({ guildId: "guild-1" }),
         next,
       );
       await deliverQueryNotifications();

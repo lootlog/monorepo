@@ -4,7 +4,7 @@ import { parseRuntimeFacts } from "@/lib/margonem-runtime/runtime-event-parser";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { waitFor } from "@testing-library/react";
 import { configureApiClients } from "@lootlog/client/transport";
-import { getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey } from "@lootlog/client/main";
+import { getGetUserLootlogConfigByAccountIdQueryKey } from "@lootlog/client/main";
 import { queryClient } from "@/lib/query-client";
 import { LOOTLOG_CHARACTERS_CONFIG_MUTATION_KEY } from "@/hooks/api/use-update-lootlog-characters-config";
 import { useBattleStore } from "@/store/game-store/battle.store";
@@ -76,10 +76,9 @@ const setDialogNpcContext = (
     .getState()
     .setNpcContext({ npcId, npc, source: "talk-request" });
 
-const configKey =
-  getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey({
-    accountId: "202",
-  });
+const configKey = getGetUserLootlogConfigByAccountIdQueryKey({
+  accountId: "202",
+});
 
 const seedCatchingGuildIds = (
   catchingGuildIds: string[],

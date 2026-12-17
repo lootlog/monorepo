@@ -4,7 +4,7 @@ import { initializeTestTranslations } from "@/lib/testing/i18n";
 import {
   getListEventMapsQueryKey,
   useListEventMaps,
-  type EventMapsResponseDtoOutput,
+  type EventMapsResponseDto,
 } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -32,7 +32,7 @@ const hero = {
   npcLvl: 100,
   locations: [firstLocation, secondLocation],
   maps: [],
-} satisfies EventMapsResponseDtoOutput["heroNpcs"][number];
+} satisfies EventMapsResponseDto["heroNpcs"][number];
 
 function renderMapManagement(
   fetch: NonNullable<

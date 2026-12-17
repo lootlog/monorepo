@@ -8,7 +8,7 @@ import {
   MenuOption,
   useBasicTypeaheadTriggerMatch,
 } from "@lexical/react/LexicalTypeaheadMenuPlugin";
-import type { MemberReferenceResponseDtoOutput } from "@lootlog/client/main";
+import type { MemberReferenceResponseDto } from "@lootlog/client/main";
 import { cn } from "cn";
 import { useState } from "react";
 import { createPortal } from "react-dom";
@@ -20,9 +20,9 @@ import { comparePolish } from "@lootlog/domain/locale";
 const MAX_SUGGESTIONS = 8;
 
 class MemberMenuOption extends MenuOption {
-  member: MemberReferenceResponseDtoOutput;
+  member: MemberReferenceResponseDto;
 
-  constructor(member: MemberReferenceResponseDtoOutput) {
+  constructor(member: MemberReferenceResponseDto) {
     super(member.userId);
     this.member = member;
   }

@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import {
-  getTimersControllerGetTimersQueryKey,
+  getGetTimersQueryKey,
   type TimerResponseDto,
 } from "@lootlog/client/main";
 import { invalidateTimerHistory } from "@lootlog/client/timer-history";
@@ -19,7 +19,7 @@ const updateTimers = (
   ) => TimerResponseDto[] | undefined,
 ) => {
   queryClient.setQueryData<TimerResponseDto[]>(
-    getTimersControllerGetTimersQueryKey({ guildId }, { world: timer.world }),
+    getGetTimersQueryKey({ guildId }, { world: timer.world }),
     update,
   );
   void invalidateTimerHistory(queryClient, {

@@ -118,10 +118,10 @@ export const LootlogConfigHandlers = HttpApiBuilder.group(
   "lootlog-config",
   (handlers) =>
     handlers
-      .handle("LootlogConfigControllerGetLootlogConfig", ({ params }) =>
+      .handle("getLootlogConfig", ({ params }) =>
         orDieHttpFailure(getLootlogConfig(optionalPathString(params.guildId))),
       )
-      .handle("LootlogConfigControllerUpdateNpc", ({ params, payload }) =>
+      .handle("updateLootlogConfigNpc", ({ params, payload }) =>
         orDieHttpFailure(
           updateLootlogConfigNpc(
             optionalPathString(params.guildId),

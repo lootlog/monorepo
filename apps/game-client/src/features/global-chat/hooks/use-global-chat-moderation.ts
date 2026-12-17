@@ -3,13 +3,13 @@ import { useTranslation } from "react-i18next";
 import { getApiErrorStatus } from "@lootlog/client/transport";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 import {
-  getGlobalChatControllerGetMutesQueryKey,
-  useGlobalChatControllerDeleteMessage,
-  useGlobalChatControllerMuteSender,
-  useGlobalChatControllerPinMessage,
-  useGlobalChatControllerUnmuteMessageSender,
-  useGlobalChatControllerUnmuteSender,
-  useGlobalChatControllerUnpinMessage,
+  getGetGlobalChatMutesQueryKey,
+  useDeleteGlobalChatMessage,
+  useMuteGlobalChatSender,
+  usePinGlobalChatMessage,
+  useUnmuteGlobalChatMessageSender,
+  useUnmuteGlobalChatSender,
+  useUnpinGlobalChatMessage,
 } from "@lootlog/client/main";
 import type { GLOBAL_CHAT_MUTE_DURATIONS_MINUTES } from "@lootlog/schema/chat";
 import {
@@ -45,7 +45,7 @@ export const useGlobalChatModeration = (channel: GlobalChatChannel) => {
     showRuntimeMessage(t("errors.moderationFailed"));
   };
 
-  const deleteMutation = useGlobalChatControllerDeleteMessage({
+  const deleteMutation = useDeleteGlobalChatMessage({
     mutation: {
       onSuccess: (_, { pathParams }) =>
         update((data) => removeGlobalChatMessage(data, pathParams.messageId)),
@@ -53,7 +53,7 @@ export const useGlobalChatModeration = (channel: GlobalChatChannel) => {
     },
   });
 
-  const pinMutation = useGlobalChatControllerPinMessage({
+  const pinMutation = usePinGlobalChatMessage({
     mutation: {
       onSuccess: (pinned) =>
         update((data) => setGlobalChatPinned(data, pinned)),
@@ -61,31 +61,31 @@ export const useGlobalChatModeration = (channel: GlobalChatChannel) => {
     },
   });
 
-  const unpinMutation = useGlobalChatControllerUnpinMessage({
+  const unpinMutation = useUnpinGlobalChatMessage({
     mutation: {
       onSuccess: () => update((data) => setGlobalChatPinned(data, null)),
       onError,
     },
   });
 
-  const muteMutation = useGlobalChatControllerMuteSender({
+  const muteMutation = useMuteGlobalChatSender({
     mutation: {
       onSuccess: (mute) => {
         showRuntimeMessage(t("mute.muted", { name: mute.displayName }));
         void queryClient.invalidateQueries({
-          queryKey: getGlobalChatControllerGetMutesQueryKey(),
+          queryKey: getGetGlobalChatMutesQueryKey(),
         });
       },
       onError,
     },
   });
 
-  const unmuteMutation = useGlobalChatControllerUnmuteMessageSender({
+  const unmuteMutation = useUnmuteGlobalChatMessageSender({
     mutation: {
       onSuccess: () => {
         showRuntimeMessage(t("mute.unmuted"));
         void queryClient.invalidateQueries({
-          queryKey: getGlobalChatControllerGetMutesQueryKey(),
+          queryKey: getGetGlobalChatMutesQueryKey(),
         });
       },
       onError: (error) => {
@@ -127,11 +127,11 @@ export const useGlobalChatUnmute = () => {
   const { t } = useTranslation("globalChat");
   const queryClient = useQueryClient();
 
-  return useGlobalChatControllerUnmuteSender({
+  return useUnmuteGlobalChatSender({
     mutation: {
       onSuccess: () =>
         void queryClient.invalidateQueries({
-          queryKey: getGlobalChatControllerGetMutesQueryKey(),
+          queryKey: getGetGlobalChatMutesQueryKey(),
         }),
       onError: () => {
         showRuntimeMessage(t("errors.moderationFailed"));

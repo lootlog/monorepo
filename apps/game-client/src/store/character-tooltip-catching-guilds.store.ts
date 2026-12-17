@@ -3,7 +3,7 @@ import type { Other } from "@lootlog/margonem/others";
 import type { RuntimeOther } from "@/lib/margonem-runtime/runtime.types";
 import { create } from "zustand";
 import { getCharacterIdentityKey } from "@/lib/character-identity-key";
-import type { UserLootlogPlayersCatchingGuildsResponseDtoOutputPlayersItemGuildsItem } from "@lootlog/client/main";
+import type { UserLootlogPlayersCatchingGuildsResponseDtoPlayersItemGuildsItem } from "@lootlog/client/main";
 import { useOnlineCharacterOwnersStore } from "@/store/online-character-owners.store";
 import { pruneByRecency } from "@/lib/prune-by-recency";
 
@@ -16,7 +16,7 @@ type CharacterTooltipCatchingGuildsStatus =
 
 export type CharacterTooltipCatchingGuildsEntry = {
   fetchedAt?: number;
-  guilds: UserLootlogPlayersCatchingGuildsResponseDtoOutputPlayersItemGuildsItem[];
+  guilds: UserLootlogPlayersCatchingGuildsResponseDtoPlayersItemGuildsItem[];
   lastAccessedAt: number;
   requestKey?: string;
   status: CharacterTooltipCatchingGuildsStatus;
@@ -54,7 +54,7 @@ type CharacterTooltipCatchingGuildsState = {
   setShiftPressed: (isShiftPressed: boolean) => void;
   setSuccess: (
     target: CharacterTooltipCatchingGuildsTarget,
-    guilds: UserLootlogPlayersCatchingGuildsResponseDtoOutputPlayersItemGuildsItem[],
+    guilds: UserLootlogPlayersCatchingGuildsResponseDtoPlayersItemGuildsItem[],
     fetchedAt: number,
   ) => void;
   setUnavailable: (keys: readonly string[]) => void;

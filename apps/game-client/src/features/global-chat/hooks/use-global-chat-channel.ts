@@ -1,4 +1,4 @@
-import { useGlobalChatControllerGetWorlds } from "@lootlog/client/main";
+import { useGetGlobalChatWorlds } from "@lootlog/client/main";
 import { useGlobalChatStore } from "@/store/global-chat.store";
 import { resolveGlobalChatChannel } from "../global-chat.helpers";
 
@@ -9,7 +9,7 @@ export const useGlobalChatChannel = ({
 }: {
   loadWorlds: boolean;
 }) => {
-  const worldsQuery = useGlobalChatControllerGetWorlds({
+  const worldsQuery = useGetGlobalChatWorlds({
     query: { enabled: loadWorlds, staleTime: WORLDS_STALE_TIME_MS },
   });
 

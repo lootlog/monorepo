@@ -68,7 +68,7 @@ export const UserPreferencesResponse = Schema.Struct({
     players: Schema.Array(MutedPlayer),
     npcs: Schema.Array(MutedNpc),
   }),
-}).annotate({ identifier: "UserPreferencesResponseDto_Output" });
+}).annotate({ identifier: "UserPreferencesResponseDto" });
 
 export type UpdateUserPreferencesRequest =
   typeof UpdateUserPreferencesRequest.Type;
@@ -109,7 +109,7 @@ const CurrentOrganizationResponse = Schema.Struct({
   ...organizationSummaryFields,
   hasLootlogAccess: Schema.Boolean,
   isAccessDataStale: Schema.Boolean,
-}).annotate({ identifier: "UserCurrentGuildResponseDto_Output" });
+}).annotate({ identifier: "UserCurrentGuildResponseDto" });
 
 export type CurrentOrganizationsResponse =
   typeof CurrentOrganizationsResponse.Type;
@@ -120,4 +120,4 @@ export const CurrentOrganizationsResponse = Schema.Array(
 
 export const AccountDeletionAccepted = Schema.Struct({
   status: Schema.Literal("ACCEPTED"),
-}).annotate({ identifier: "AccountDeletionAcceptedResponseDto_Output" });
+}).annotate({ identifier: "AccountDeletionAcceptedResponseDto" });

@@ -3,7 +3,7 @@ import {
   type ChatMessage as ChatMessageType,
   MessageType,
 } from "@/api/chat.api";
-import type { ChatMessageResponseDtoOutputNpc as ChatNpc } from "@lootlog/client/main";
+import type { ChatMessageResponseDtoNpc as ChatNpc } from "@lootlog/client/main";
 import { getNotificationColors } from "@/utils/notifications-and-detector/background";
 import { isYesterday } from "@/utils/local-date";
 import { getNpcType } from "@lootlog/domain/npc-type";

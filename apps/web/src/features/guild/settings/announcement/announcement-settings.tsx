@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useGuildsControllerGetGuildAnnouncement } from "@lootlog/client/main";
+import { useGetGuildAnnouncement } from "@lootlog/client/main";
 import { SettingsTabPage } from "@/components/common/settings-tab-page";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { AnnouncementForm } from "./announcement-form";
@@ -9,8 +9,9 @@ export const AnnouncementSettings = () => {
   const { t } = useTranslation();
   const guildId = useGuildId() ?? "";
 
-  const { data: announcement, isSuccess } =
-    useGuildsControllerGetGuildAnnouncement({ guildId });
+  const { data: announcement, isSuccess } = useGetGuildAnnouncement({
+    guildId,
+  });
 
   return (
     <SettingsTabPage title={t("settings.guildNavigation.announcement")}>

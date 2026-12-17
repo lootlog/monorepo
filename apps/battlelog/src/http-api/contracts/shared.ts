@@ -1,6 +1,10 @@
 import * as Schema from "effect/Schema";
 import * as Struct from "effect/Struct";
-import { DateTimeString, FiniteNumber } from "@lootlog/schema/http-scalars";
+import {
+  DateTimeString,
+  FiniteNumber,
+  JsonValue,
+} from "@lootlog/schema/http-scalars";
 
 const BattleWarriorResponse = Schema.Struct({
   battleId: Schema.String,
@@ -107,27 +111,18 @@ const BattleTimelineDeltas = Schema.Struct({
 });
 
 const NullableBattleStatisticEntry = Schema.Union([
-  Schema.StructWithRest(
-    Schema.Struct({
-      warriorId: Schema.String,
-      name: Schema.String,
-      value: FiniteNumber,
-      formattedValue: Schema.optionalKey(Schema.String),
-    }),
-    [
-      Schema.Record(
-        Schema.String,
-        Schema.Json.annotate({ expected: "JSON value" }),
-      ),
-    ],
-  ),
+  Schema.Struct({
+    warriorId: Schema.String,
+    name: Schema.String,
+    value: FiniteNumber,
+    formattedValue: Schema.optionalKey(Schema.String),
+  }),
   Schema.Null,
 ]);
 
-export type BattleTimelineResponseDto_Output =
-  typeof BattleTimelineResponseDto_Output.Type;
+export type BattleTimelineResponseDto = typeof BattleTimelineResponseDto.Type;
 
-export const BattleTimelineResponseDto_Output = Schema.Struct({
+export const BattleTimelineResponseDto = Schema.Struct({
   battleId: Schema.String,
   generatedAt: DateTimeString,
   timeline: Schema.Array(
@@ -168,7 +163,7 @@ export const BattleTimelineResponseDto_Output = Schema.Struct({
     }),
   ),
   warriors: Schema.Array(BattleWarriorResponse),
-}).annotate({ identifier: "BattleTimelineResponseDto_Output" });
+}).annotate({ identifier: "BattleTimelineResponseDto" });
 
 export const BattleResponseFields = {
   id: Schema.String,
@@ -222,24 +217,23 @@ export const BattleResponseFields = {
   warriors: Schema.Array(BattleWarriorResponse),
 };
 
-export type BattleResponseDto_Output = typeof BattleResponseDto_Output.Type;
+export type BattleResponseDto = typeof BattleResponseDto.Type;
 
-export const BattleResponseDto_Output = Schema.Struct(
-  BattleResponseFields,
-).annotate({ identifier: "BattleResponseDto_Output" });
+export const BattleResponseDto = Schema.Struct(BattleResponseFields).annotate({
+  identifier: "BattleResponseDto",
+});
 
-export type PublicBattleResponseDto_Output =
-  typeof PublicBattleResponseDto_Output.Type;
+export type PublicBattleResponseDto = typeof PublicBattleResponseDto.Type;
 
-export const PublicBattleResponseDto_Output =
-  BattleResponseDto_Output.mapFields(Struct.omit(["userId"])).annotate({
-    identifier: "PublicBattleResponseDto_Output",
-  });
+export const PublicBattleResponseDto = BattleResponseDto.mapFields(
+  Struct.omit(["userId"]),
+).annotate({
+  identifier: "PublicBattleResponseDto",
+});
 
-export type BattleRawResponseDto_Output =
-  typeof BattleRawResponseDto_Output.Type;
+export type BattleRawResponseDto = typeof BattleRawResponseDto.Type;
 
-export const BattleRawResponseDto_Output = Schema.Struct({
+export const BattleRawResponseDto = Schema.Struct({
   battleId: Schema.String,
   timestamp: DateTimeString,
   rawData: Schema.Struct({
@@ -258,11 +252,9 @@ export const BattleRawResponseDto_Output = Schema.Struct({
         ),
       }),
     ),
-    sourceEvents: Schema.optionalKey(
-      Schema.Array(Schema.Json.annotate({ expected: "JSON value" })),
-    ),
+    sourceEvents: Schema.optionalKey(Schema.Array(JsonValue)),
   }),
-}).annotate({ identifier: "BattleRawResponseDto_Output" });
+}).annotate({ identifier: "BattleRawResponseDto" });
 
 export const BattlePagination = Schema.Struct({
   size: FiniteNumber,

@@ -1,8 +1,5 @@
 import { parseItemStatEntries } from "@lootlog/domain/item-stat";
-import type {
-  CatalogItemDtoOutput,
-  CatalogNpcDtoOutput,
-} from "@lootlog/client/catalog";
+import type { CatalogItemDto, CatalogNpcDto } from "@lootlog/client/catalog";
 import { itemForCharacter } from "@lootlog/domain/elastic-level";
 import {
   isUpgradable,
@@ -134,7 +131,7 @@ export const linkPreviewHead = (
 };
 
 export const itemLinkPreview = (
-  item: CatalogItemDtoOutput,
+  item: CatalogItemDto,
   {
     characterLevel,
     upgrade,
@@ -176,8 +173,8 @@ export const itemLinkPreview = (
 };
 
 export const npcLinkPreview = (
-  npc: CatalogNpcDtoOutput,
-  drops: readonly CatalogItemDtoOutput[],
+  npc: CatalogNpcDto,
+  drops: readonly CatalogItemDto[],
 ): LinkPreview => {
   const current = drops.filter((item) => !isRetiredDropOf(item, npc));
 

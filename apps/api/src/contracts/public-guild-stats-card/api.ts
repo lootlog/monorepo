@@ -12,7 +12,7 @@ export class PublicGuildStatsCardGroup extends HttpApiGroup.make(
   "public-guild-stats-card",
 ).add(
   HttpApiEndpoint.get(
-    "PublicGuildStatsCardControllerGetStatsCard",
+    "getPublicGuildStatsCard",
     "/public/guilds/:guildId/stats-card.png",
     {
       params: PublicStatsCardOrganizationPath,
@@ -20,7 +20,7 @@ export class PublicGuildStatsCardGroup extends HttpApiGroup.make(
       error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
     },
   )
-    .annotate(OpenApi.Identifier, "PublicGuildStatsCardController_getStatsCard")
+    .annotate(OpenApi.Identifier, "getPublicGuildStatsCard")
     .annotate(OpenApi.Summary, "Get public guild loot stats card")
     .annotate(
       OpenApi.Description,

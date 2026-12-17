@@ -5,10 +5,10 @@ import type {
   PlayerPresence,
   PlayerPresenceResponse,
 } from "@/lib/online-players-presence";
-import type { MemberSummaryResponseDtoOutput } from "@lootlog/client/main";
+import type { MemberSummaryResponseDto } from "@lootlog/client/main";
 
 export type GuildMembersByUserId =
-  | Record<string, MemberSummaryResponseDtoOutput>
+  | Record<string, MemberSummaryResponseDto>
   | undefined;
 
 export type OnlineCharacterOwner = {

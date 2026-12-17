@@ -2,9 +2,9 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
-  getGuildsControllerGetWorldsByGuildIdQueryKey,
-  getGuildsControllerGetGuildPermissionsQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetWorldsByGuildIdQueryKey,
+  getGetGuildPermissionsQueryKey,
 } from "@lootlog/client/main";
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
@@ -48,18 +48,18 @@ const mountContent = (
   );
 
   fixture.queryClient.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
+    getGetCurrentUserAccessibleGuildsQueryKey(),
     [
       createTimerGuildFixture(),
       createTimerGuildFixture({ id: "guild-2", name: "Beta" }),
     ],
   );
   fixture.queryClient.setQueryData(
-    getGuildsControllerGetWorldsByGuildIdQueryKey({ guildId: "guild-1" }),
+    getGetWorldsByGuildIdQueryKey({ guildId: "guild-1" }),
     ["luvia", "gefion"],
   );
   fixture.queryClient.setQueryData(
-    getGuildsControllerGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
+    getGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
     [],
   );
   const onRetry = vi.fn<() => void>();

@@ -1,4 +1,4 @@
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { ArticleSection } from "@/components/article/article-section";
 import { ArticleSubsection } from "@/components/article/article-subsection";
 import { t } from "@/i18n/messages";
@@ -12,7 +12,7 @@ import { ItemUpgradeChanges } from "./item-upgrade-changes";
 import { ItemUpgradeSteps } from "./item-upgrade-steps";
 
 type ItemUpgradeSectionProps = {
-  item: CatalogItemDtoOutput;
+  item: CatalogItemDto;
   upgrade: ItemUpgrade;
   changes: ReadonlyArray<StatChange>;
   onChange: (upgrade: ItemUpgrade) => void;

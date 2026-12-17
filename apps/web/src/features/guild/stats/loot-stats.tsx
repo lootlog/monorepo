@@ -1,5 +1,5 @@
 import { useGuildId } from "@/hooks/context/use-guild-id";
-import { useLootsControllerGetLootStats } from "@lootlog/client/main";
+import { useGetLootStats } from "@lootlog/client/main";
 import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -39,7 +39,7 @@ export const LootStats = () => {
 
   const lootStatsParams = buildLootStatsParams(settings);
 
-  const { data, isLoading } = useLootsControllerGetLootStats(
+  const { data, isLoading } = useGetLootStats(
     { guildId: guildId ?? "" },
     lootStatsParams,
     {

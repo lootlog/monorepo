@@ -1,7 +1,7 @@
 import { getQueryKeyPath } from "@/lib/query-key-path";
 import type { Query, QueryClient } from "@tanstack/react-query";
 import {
-  getEventsMonitoringControllerGetHeroRespawnConfigQueryKey,
+  getGetHeroRespawnConfigQueryKey,
   getListEventMapsQueryKey,
 } from "@lootlog/client/main";
 import {
@@ -48,7 +48,7 @@ export function invalidateRespawnQueries(
   }
 
   refreshEventQueries(queryClient, {
-    queryKey: getEventsMonitoringControllerGetHeroRespawnConfigQueryKey({
+    queryKey: getGetHeroRespawnConfigQueryKey({
       guildId,
       eventId,
       heroId,

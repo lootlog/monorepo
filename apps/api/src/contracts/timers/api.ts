@@ -27,56 +27,48 @@ import {
 } from "./schemas.js";
 
 export class TimersGroup extends HttpApiGroup.make("timers").add(
-  HttpApiEndpoint.get("TimersControllerGetAllTimers", "/timers", {
+  HttpApiEndpoint.get("getAllTimers", "/timers", {
     query: TimersQuery,
     success: TimersResponse,
   })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "TimersController_getAllTimers")
+    .annotate(OpenApi.Identifier, "getAllTimers")
     .annotate(
       OpenApi.Summary,
       "Get the user's timers in every accessible guild",
     ),
-  HttpApiEndpoint.get(
-    "TimersControllerGetRecentTimerHistory",
-    "/timers/history",
-    {
-      query: RecentTimerHistoryQuery,
-      success: TimerHistoryListResponse,
-    },
-  )
+  HttpApiEndpoint.get("getRecentTimerHistory", "/timers/history", {
+    query: RecentTimerHistoryQuery,
+    success: TimerHistoryListResponse,
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "TimersController_getRecentTimerHistory")
+    .annotate(OpenApi.Identifier, "getRecentTimerHistory")
     .annotate(OpenApi.Summary, "Get recent timer action history")
     .annotate(OpenApi.Description, "Only entries the caller can see."),
-  HttpApiEndpoint.get("TimersControllerGetTimers", "/guilds/:guildId/timers", {
+  HttpApiEndpoint.get("getTimers", "/guilds/:guildId/timers", {
     params: TimerListOrganizationPath,
     query: TimersQuery,
     success: TimersResponse,
     error: HttpErrorResponse.pipe(HttpApiSchema.status(403)),
   })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "TimersController_getTimers")
+    .annotate(OpenApi.Identifier, "getTimers")
     .annotate(OpenApi.Summary, "Get guild timers"),
-  HttpApiEndpoint.get(
-    "TimersControllerGetHeroTimers",
-    "/guilds/:guildId/timers/heroes",
-    {
-      params: TimerOrganizationPath,
-      query: HeroTimersQuery,
-      success: TimersResponse,
-      error: HttpErrorResponse.pipe(HttpApiSchema.status(403)),
-    },
-  )
+  HttpApiEndpoint.get("getHeroTimers", "/guilds/:guildId/timers/heroes", {
+    params: TimerOrganizationPath,
+    query: HeroTimersQuery,
+    success: TimersResponse,
+    error: HttpErrorResponse.pipe(HttpApiSchema.status(403)),
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "TimersController_getHeroTimers")
+    .annotate(OpenApi.Identifier, "getHeroTimers")
     .annotate(OpenApi.Summary, "Get the latest hero timers")
     .annotate(
       OpenApi.Description,
       "Retrieve the latest timer of every hero and event hero on one Organization world, including timers whose spawn window has ended or that were deleted. Results omit timers the caller's roles cannot view.",
     ),
   HttpApiEndpoint.get(
-    "TimersControllerSearchNpcsWithTimerData",
+    "searchNpcsWithTimerData",
     "/guilds/:guildId/timers/npcs/search",
     {
       params: TimerOrganizationPath,
@@ -86,13 +78,13 @@ export class TimersGroup extends HttpApiGroup.make("timers").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "TimersController_searchNpcsWithTimerData")
+    .annotate(OpenApi.Identifier, "searchNpcsWithTimerData")
     .annotate(OpenApi.Summary, "Search NPCs with timer data")
     .annotate(
       OpenApi.Description,
       "Search the Organization's timed NPCs by name, runtime NPC id or template id, returning their latest respawn configuration. Results omit timers the caller's roles cannot view and cover every Organization world when `world` is omitted.",
     ),
-  HttpApiEndpoint.post("TimersControllerCreateAutoTimer", "/timers/auto", {
+  HttpApiEndpoint.post("createAutoTimer", "/timers/auto", {
     payload: CreateAutoTimerRequest,
     success: CreateAutoTimerResponse.pipe(HttpApiSchema.status(201)),
     error: [
@@ -102,14 +94,14 @@ export class TimersGroup extends HttpApiGroup.make("timers").add(
     ],
   })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "TimersController_createAutoTimer")
+    .annotate(OpenApi.Identifier, "createAutoTimer")
     .annotate(OpenApi.Summary, "Create automatic timers")
     .annotate(
       OpenApi.Description,
       "Resolve target guilds from character catching settings and create timers for them",
     ),
   HttpApiEndpoint.patch(
-    "TimersControllerResetTimer",
+    "resetTimer",
     "/guilds/:guildId/timers/:timerIdentifier/reset",
     {
       params: TimerPath,
@@ -123,10 +115,10 @@ export class TimersGroup extends HttpApiGroup.make("timers").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "TimersController_resetTimer")
+    .annotate(OpenApi.Identifier, "resetTimer")
     .annotate(OpenApi.Summary, "Reset timer"),
   HttpApiEndpoint.delete(
-    "TimersControllerDeleteTimer",
+    "deleteTimer",
     "/guilds/:guildId/timers/:timerIdentifier",
     {
       params: TimerPath,
@@ -140,10 +132,10 @@ export class TimersGroup extends HttpApiGroup.make("timers").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "TimersController_deleteTimer")
+    .annotate(OpenApi.Identifier, "deleteTimer")
     .annotate(OpenApi.Summary, "Delete timer"),
   HttpApiEndpoint.get(
-    "TimersControllerGetTimerHistory",
+    "getTimerHistory",
     "/guilds/:guildId/timers/:timerIdentifier/history",
     {
       params: TimerPath,
@@ -157,10 +149,10 @@ export class TimersGroup extends HttpApiGroup.make("timers").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "TimersController_getTimerHistory")
+    .annotate(OpenApi.Identifier, "getTimerHistory")
     .annotate(OpenApi.Summary, "Get timer action history"),
   HttpApiEndpoint.post(
-    "TimersControllerRestoreTimerFromHistory",
+    "restoreTimerFromHistory",
     "/guilds/:guildId/timers/history/:historyEntryId/restore",
     {
       params: TimerHistoryEntryPath,
@@ -174,27 +166,23 @@ export class TimersGroup extends HttpApiGroup.make("timers").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "TimersController_restoreTimerFromHistory")
+    .annotate(OpenApi.Identifier, "restoreTimerFromHistory")
     .annotate(OpenApi.Summary, "Restore timer from history")
     .annotate(
       OpenApi.Description,
       "Restore a deleted timer from a DELETE history entry, or undo the latest RESET using its previous saved state. Reset rollback rejects later timer changes. Timers owned by an active event cannot be restored.",
     ),
-  HttpApiEndpoint.post(
-    "TimersControllerCreateManualTimer",
-    "/guilds/:guildId/timers/manual",
-    {
-      params: TimerOrganizationPath,
-      payload: CreateManualTimerRequest,
-      success: TimerResponse.pipe(HttpApiSchema.status(201)),
-      error: [
-        HttpErrorResponse.pipe(HttpApiSchema.status(403)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(400)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-      ],
-    },
-  )
+  HttpApiEndpoint.post("createManualTimer", "/guilds/:guildId/timers/manual", {
+    params: TimerOrganizationPath,
+    payload: CreateManualTimerRequest,
+    success: TimerResponse.pipe(HttpApiSchema.status(201)),
+    error: [
+      HttpErrorResponse.pipe(HttpApiSchema.status(403)),
+      HttpErrorResponse.pipe(HttpApiSchema.status(400)),
+      HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+    ],
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "TimersController_createManualTimer")
+    .annotate(OpenApi.Identifier, "createManualTimer")
     .annotate(OpenApi.Summary, "Create manual timer"),
 ) {}

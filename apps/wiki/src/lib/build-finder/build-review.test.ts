@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import {
   EMPTY_EQUIPMENT_SET,
   type EquipmentSet,
@@ -8,7 +8,7 @@ import { wornItemsOf } from "@/hooks/use-worn-items";
 import type { SkillDefinition } from "@/lib/skills/skill-tree";
 import { reviewBuild } from "./build-review";
 
-const item = (id: number, type: string): CatalogItemDtoOutput => ({
+const item = (id: number, type: string): CatalogItemDto => ({
   id,
   name: `item ${id}`,
   icon: "",

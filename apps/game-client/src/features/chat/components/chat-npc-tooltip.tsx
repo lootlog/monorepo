@@ -1,5 +1,5 @@
 import { TooltipTrigger } from "@/components/ui/tooltip";
-import type { ChatMessageResponseDtoOutputNpc as ChatNpc } from "@lootlog/client/main";
+import type { ChatMessageResponseDtoNpc as ChatNpc } from "@lootlog/client/main";
 import type { ChatAppearanceSettings } from "@lootlog/schema/chat-appearance";
 import type { FC, ReactElement } from "react";
 import {

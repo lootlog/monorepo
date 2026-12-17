@@ -1,4 +1,4 @@
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { ArticleSection } from "@/components/article/article-section";
 import { t } from "@/i18n/messages";
 import { ItemRevisionEntry } from "./item-revision-entry";
@@ -6,7 +6,7 @@ import { ItemRevisionEntry } from "./item-revision-entry";
 export function ItemRevisions({
   item,
 }: {
-  item: Pick<CatalogItemDtoOutput, "revisions" | "rarity" | "elasticLevel">;
+  item: Pick<CatalogItemDto, "revisions" | "rarity" | "elasticLevel">;
 }) {
   if (item.revisions.length === 0) return null;
 

@@ -1,4 +1,4 @@
-import { useMessagingControllerSendNotification } from "@lootlog/client/main";
+import { useSendNotification } from "@lootlog/client/main";
 import { isApiError } from "@lootlog/client/transport";
 import { useState } from "react";
 
@@ -17,8 +17,7 @@ export class NotificationChatPublishError extends Error {
 }
 
 export const useNotificationChatOrchestration = () => {
-  const { mutateAsync: createNotificationAsync } =
-    useMessagingControllerSendNotification();
+  const { mutateAsync: createNotificationAsync } = useSendNotification();
 
   const [isCreatingNotificationMessage, setIsCreatingNotificationMessage] =
     useState(false);

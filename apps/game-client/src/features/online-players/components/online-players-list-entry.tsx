@@ -5,11 +5,11 @@ import { getPresenceCharacter } from "@/features/online-players/online-players-l
 import { VerifiedMargonemAccountIcon } from "@/features/online-players/components/verified-margonem-account-icon";
 import type { FC } from "react";
 import { getMemberColorHex } from "@/utils/member-color";
-import type { MemberSummaryResponseDtoOutput } from "@lootlog/client/main";
+import type { MemberSummaryResponseDto } from "@lootlog/client/main";
 
 type OnlinePlayersListEntryProps = {
   presences: PlayerPresence[];
-  guildMember?: MemberSummaryResponseDtoOutput;
+  guildMember?: MemberSummaryResponseDto;
 };
 
 export const OnlinePlayersListEntry: FC<OnlinePlayersListEntryProps> = ({

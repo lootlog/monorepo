@@ -37,16 +37,16 @@ import {
 import { LootlogApi } from "../../lootlog-api.js";
 
 const docsEndpointIdentifiers = [
-  "DocsControllerGetDocuments",
-  "DocsControllerCreateDocument",
-  "DocsControllerGetTrash",
-  "DocsControllerGetHistory",
-  "DocsControllerGetHistorySnapshot",
-  "DocsControllerGetDocument",
-  "DocsControllerUpdateDocument",
-  "DocsControllerDeleteDocument",
-  "DocsControllerRestoreDocument",
-  "DocsControllerPurgeDocument",
+  "getGuildDocuments",
+  "createGuildDocument",
+  "getGuildDocumentTrash",
+  "getGuildDocumentHistory",
+  "getGuildDocumentHistorySnapshot",
+  "getGuildDocument",
+  "updateGuildDocument",
+  "deleteGuildDocument",
+  "restoreGuildDocument",
+  "purgeGuildDocument",
 ] as const;
 
 export type DocsEndpointIdentifier = (typeof docsEndpointIdentifiers)[number];
@@ -100,16 +100,13 @@ const administerRequirement = {
 
 const requirementFor = (endpoint: DocsEndpointIdentifier) => {
   if (
-    endpoint === "DocsControllerRestoreDocument" ||
-    endpoint === "DocsControllerPurgeDocument"
+    endpoint === "restoreGuildDocument" ||
+    endpoint === "purgeGuildDocument"
   ) {
     return administerRequirement;
   }
 
-  if (
-    endpoint === "DocsControllerGetDocuments" ||
-    endpoint === "DocsControllerGetDocument"
-  ) {
+  if (endpoint === "getGuildDocuments" || endpoint === "getGuildDocument") {
     return readRequirement;
   }
 
@@ -152,7 +149,7 @@ const execute = <A>(
 
 const listDocuments = (guildId: string) =>
   execute(
-    "DocsControllerGetDocuments",
+    "getGuildDocuments",
     guildId,
     (data, caller) => data.list(caller),
     Schema.decodeUnknownSync(DocumentListResponse),
@@ -163,7 +160,7 @@ export const createDocument = (
   payload: CreateDocumentRequest,
 ) =>
   execute(
-    "DocsControllerCreateDocument",
+    "createGuildDocument",
     guildId,
     (data, caller) => data.create(caller, payload),
     Schema.decodeUnknownSync(DocumentResponse),
@@ -171,7 +168,7 @@ export const createDocument = (
 
 const getTrash = (guildId: string) =>
   execute(
-    "DocsControllerGetTrash",
+    "getGuildDocumentTrash",
     guildId,
     (data, caller) => data.trash(caller),
     Schema.decodeUnknownSync(DocumentTrashResponse),
@@ -179,7 +176,7 @@ const getTrash = (guildId: string) =>
 
 export const getHistory = (guildId: string, documentId: string) =>
   execute(
-    "DocsControllerGetHistory",
+    "getGuildDocumentHistory",
     guildId,
     (data, caller) => data.history(caller, documentId),
     Schema.decodeUnknownSync(DocumentHistoryResponse),
@@ -191,7 +188,7 @@ const getHistorySnapshot = (
   historyId: string,
 ) =>
   execute(
-    "DocsControllerGetHistorySnapshot",
+    "getGuildDocumentHistorySnapshot",
     guildId,
     (data, caller) => data.historySnapshot(caller, documentId, historyId),
     Schema.decodeUnknownSync(DocumentHistorySnapshotResponse),
@@ -199,7 +196,7 @@ const getHistorySnapshot = (
 
 export const getDocument = (guildId: string, documentId: string) =>
   execute(
-    "DocsControllerGetDocument",
+    "getGuildDocument",
     guildId,
     (data, caller) => data.get(caller, documentId),
     Schema.decodeUnknownSync(DocumentResponse),
@@ -211,7 +208,7 @@ export const updateDocument = (
   payload: UpdateDocumentRequest,
 ) =>
   execute(
-    "DocsControllerUpdateDocument",
+    "updateGuildDocument",
     guildId,
     (data, caller) => data.update(caller, documentId, payload),
     Schema.decodeUnknownSync(DocumentResponse),
@@ -219,7 +216,7 @@ export const updateDocument = (
 
 const deleteDocument = (guildId: string, documentId: string) =>
   execute(
-    "DocsControllerDeleteDocument",
+    "deleteGuildDocument",
     guildId,
     (data, caller) => data.moveToTrash(caller, documentId),
     Schema.decodeUnknownSync(DocumentMutationResponse),
@@ -227,7 +224,7 @@ const deleteDocument = (guildId: string, documentId: string) =>
 
 export const restoreDocument = (guildId: string, documentId: string) =>
   execute(
-    "DocsControllerRestoreDocument",
+    "restoreGuildDocument",
     guildId,
     (data, caller) => data.restore(caller, documentId),
     Schema.decodeUnknownSync(DocumentMutationResponse),
@@ -235,7 +232,7 @@ export const restoreDocument = (guildId: string, documentId: string) =>
 
 const purgeDocument = (guildId: string, documentId: string) =>
   execute(
-    "DocsControllerPurgeDocument",
+    "purgeGuildDocument",
     guildId,
     (data, caller) => data.purge(caller, documentId),
     Schema.decodeUnknownSync(DocumentMutationResponse),
@@ -256,36 +253,36 @@ export const DocsHandlers = HttpApiBuilder.group(
   "docs",
   (handlers) =>
     handlers
-      .handle("DocsControllerGetDocuments", ({ params }) =>
+      .handle("getGuildDocuments", ({ params }) =>
         toHttpResponse(listDocuments(params.guildId)),
       )
-      .handle("DocsControllerCreateDocument", ({ params, payload }) =>
+      .handle("createGuildDocument", ({ params, payload }) =>
         toHttpResponse(createDocument(params.guildId, payload)),
       )
-      .handle("DocsControllerGetTrash", ({ params }) =>
+      .handle("getGuildDocumentTrash", ({ params }) =>
         toHttpResponse(getTrash(params.guildId)),
       )
-      .handle("DocsControllerGetHistory", ({ params }) =>
+      .handle("getGuildDocumentHistory", ({ params }) =>
         toHttpResponse(getHistory(params.guildId, params.docId)),
       )
-      .handle("DocsControllerGetHistorySnapshot", ({ params }) =>
+      .handle("getGuildDocumentHistorySnapshot", ({ params }) =>
         toHttpResponse(
           getHistorySnapshot(params.guildId, params.docId, params.historyId),
         ),
       )
-      .handle("DocsControllerGetDocument", ({ params }) =>
+      .handle("getGuildDocument", ({ params }) =>
         toHttpResponse(getDocument(params.guildId, params.docId)),
       )
-      .handle("DocsControllerUpdateDocument", ({ params, payload }) =>
+      .handle("updateGuildDocument", ({ params, payload }) =>
         toHttpResponse(updateDocument(params.guildId, params.docId, payload)),
       )
-      .handle("DocsControllerDeleteDocument", ({ params }) =>
+      .handle("deleteGuildDocument", ({ params }) =>
         toHttpResponse(deleteDocument(params.guildId, params.docId)),
       )
-      .handle("DocsControllerRestoreDocument", ({ params }) =>
+      .handle("restoreGuildDocument", ({ params }) =>
         toHttpResponse(restoreDocument(params.guildId, params.docId)),
       )
-      .handle("DocsControllerPurgeDocument", ({ params }) =>
+      .handle("purgeGuildDocument", ({ params }) =>
         toHttpResponse(purgeDocument(params.guildId, params.docId)),
       ),
 );

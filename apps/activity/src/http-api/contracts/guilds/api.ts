@@ -1,23 +1,23 @@
 import { HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api";
 import {
-  ActivitiesControllerDeleteActivity200,
-  ActivitiesControllerDeleteActivityPathParams,
-  ActivitiesControllerFindByGuild200,
-  ActivitiesControllerFindByGuildPathParams,
-  ActivitiesControllerFindByGuildQuery,
-  ActivitiesControllerFindOne200,
-  ActivitiesControllerFindOnePathParams,
-  ActivitiesControllerGetMemberActivityStats200,
-  ActivitiesControllerGetMemberActivityStatsPathParams,
-  ActivitiesControllerSuggestActorNames200,
-  ActivitiesControllerSuggestActorNamesPathParams,
-  ActivitiesControllerSuggestActorNamesQuery,
-  ActivitiesControllerSuggestClanNames200,
-  ActivitiesControllerSuggestClanNamesPathParams,
-  ActivitiesControllerSuggestClanNamesQuery,
-  ActivitiesControllerSuggestWorlds200,
-  ActivitiesControllerSuggestWorldsPathParams,
-  ActivitiesControllerSuggestWorldsQuery,
+  DeleteActivityLog200,
+  DeleteActivityLogPathParams,
+  ListGuildActivityLogs200,
+  ListGuildActivityLogsPathParams,
+  ListGuildActivityLogsQuery,
+  GetActivityLog200,
+  GetActivityLogPathParams,
+  GetMemberActivityStats200,
+  GetMemberActivityStatsPathParams,
+  SuggestActorNames200,
+  SuggestActorNamesPathParams,
+  SuggestActorNamesQuery,
+  SuggestClanNames200,
+  SuggestClanNamesPathParams,
+  SuggestClanNamesQuery,
+  SuggestWorlds200,
+  SuggestWorldsPathParams,
+  SuggestWorldsQuery,
 } from "./schemas.js";
 import { BearerSecurityMiddleware } from "@lootlog/protocol/http/bearer-security";
 import {
@@ -29,94 +29,90 @@ import {
 
 export class GuildsGroup extends HttpApiGroup.make("guilds").add(
   HttpApiEndpoint.get(
-    "ActivitiesControllerFindByGuild",
+    "listGuildActivityLogs",
     "/guilds/:guildId/activity-logs",
     {
-      params: ActivitiesControllerFindByGuildPathParams,
-      query: ActivitiesControllerFindByGuildQuery,
-      success: ActivitiesControllerFindByGuild200,
+      params: ListGuildActivityLogsPathParams,
+      query: ListGuildActivityLogsQuery,
+      success: ListGuildActivityLogs200,
       error: [Unauthorized, Forbidden, AuthorizationUnavailable],
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "ActivitiesController_findByGuild")
+    .annotate(OpenApi.Identifier, "listGuildActivityLogs")
     .annotate(OpenApi.Summary, "List a guild's activities"),
   HttpApiEndpoint.get(
-    "ActivitiesControllerSuggestActorNames",
+    "suggestActorNames",
     "/guilds/:guildId/activity-logs/actor-name-suggestions",
     {
-      params: ActivitiesControllerSuggestActorNamesPathParams,
-      query: ActivitiesControllerSuggestActorNamesQuery,
-      success: ActivitiesControllerSuggestActorNames200,
+      params: SuggestActorNamesPathParams,
+      query: SuggestActorNamesQuery,
+      success: SuggestActorNames200,
       error: [Unauthorized, Forbidden, AuthorizationUnavailable],
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "ActivitiesController_suggestActorNames")
+    .annotate(OpenApi.Identifier, "suggestActorNames")
     .annotate(OpenApi.Summary, "Get actor name suggestions for a guild"),
   HttpApiEndpoint.get(
-    "ActivitiesControllerSuggestWorlds",
+    "suggestWorlds",
     "/guilds/:guildId/activity-logs/world-suggestions",
     {
-      params: ActivitiesControllerSuggestWorldsPathParams,
-      query: ActivitiesControllerSuggestWorldsQuery,
-      success: ActivitiesControllerSuggestWorlds200,
+      params: SuggestWorldsPathParams,
+      query: SuggestWorldsQuery,
+      success: SuggestWorlds200,
       error: [Unauthorized, Forbidden, AuthorizationUnavailable],
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "ActivitiesController_suggestWorlds")
+    .annotate(OpenApi.Identifier, "suggestWorlds")
     .annotate(OpenApi.Summary, "Get world suggestions for a guild"),
   HttpApiEndpoint.get(
-    "ActivitiesControllerSuggestClanNames",
+    "suggestClanNames",
     "/guilds/:guildId/activity-logs/clan-name-suggestions",
     {
-      params: ActivitiesControllerSuggestClanNamesPathParams,
-      query: ActivitiesControllerSuggestClanNamesQuery,
-      success: ActivitiesControllerSuggestClanNames200,
+      params: SuggestClanNamesPathParams,
+      query: SuggestClanNamesQuery,
+      success: SuggestClanNames200,
       error: [Unauthorized, Forbidden, AuthorizationUnavailable],
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "ActivitiesController_suggestClanNames")
+    .annotate(OpenApi.Identifier, "suggestClanNames")
     .annotate(OpenApi.Summary, "Get clan name suggestions for a guild"),
   HttpApiEndpoint.get(
-    "ActivitiesControllerGetMemberActivityStats",
+    "getMemberActivityStats",
     "/guilds/:guildId/member-activity-stats",
     {
-      params: ActivitiesControllerGetMemberActivityStatsPathParams,
-      success: ActivitiesControllerGetMemberActivityStats200,
+      params: GetMemberActivityStatsPathParams,
+      success: GetMemberActivityStats200,
       error: [Unauthorized, Forbidden, AuthorizationUnavailable],
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "ActivitiesController_getMemberActivityStats")
+    .annotate(OpenApi.Identifier, "getMemberActivityStats")
     .annotate(
       OpenApi.Summary,
       "Get activity stats for guild members by source",
     ),
-  HttpApiEndpoint.get(
-    "ActivitiesControllerFindOne",
-    "/guilds/:guildId/activity-logs/:id",
-    {
-      params: ActivitiesControllerFindOnePathParams,
-      success: ActivitiesControllerFindOne200,
-      error: [Unauthorized, Forbidden, NotFound, AuthorizationUnavailable],
-    },
-  )
+  HttpApiEndpoint.get("getActivityLog", "/guilds/:guildId/activity-logs/:id", {
+    params: GetActivityLogPathParams,
+    success: GetActivityLog200,
+    error: [Unauthorized, Forbidden, NotFound, AuthorizationUnavailable],
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "ActivitiesController_findOne")
+    .annotate(OpenApi.Identifier, "getActivityLog")
     .annotate(OpenApi.Summary, "Get an activity"),
   HttpApiEndpoint.delete(
-    "ActivitiesControllerDeleteActivity",
+    "deleteActivityLog",
     "/guilds/:guildId/activity-logs/:id",
     {
-      params: ActivitiesControllerDeleteActivityPathParams,
-      success: ActivitiesControllerDeleteActivity200,
+      params: DeleteActivityLogPathParams,
+      success: DeleteActivityLog200,
       error: [Unauthorized, Forbidden, NotFound, AuthorizationUnavailable],
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "ActivitiesController_deleteActivity")
+    .annotate(OpenApi.Identifier, "deleteActivityLog")
     .annotate(OpenApi.Summary, "Delete an activity"),
 ) {}

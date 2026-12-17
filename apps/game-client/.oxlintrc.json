@@ -285,7 +285,7 @@
           "error",
           {
             "boundaryFunctions": [
-              "migrateOnlinePlayersState",
+              "readPersistedOnlinePlayersState",
               "sanitizeFilters"
             ]
           }
@@ -294,7 +294,7 @@
           "error",
           {
             "allowInTypeGuards": true,
-            "boundaryFunctions": ["migrateOnlinePlayersState"]
+            "boundaryFunctions": ["readPersistedOnlinePlayersState"]
           }
         ]
       }

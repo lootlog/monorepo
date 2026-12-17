@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import type { ChatMessageResponseDtoOutputNpc as ChatNpc } from "@lootlog/client/main";
+import type { ChatMessageResponseDtoNpc as ChatNpc } from "@lootlog/client/main";
 import type { ChatAppearanceSettings } from "@lootlog/schema/chat-appearance";
 import type { FC } from "react";
 import { CountBadge } from "@/components/count-badge";

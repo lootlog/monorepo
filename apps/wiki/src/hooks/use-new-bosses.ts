@@ -4,12 +4,13 @@ import {
   useQuery,
 } from "@tanstack/react-query";
 import {
-  type CatalogControllerGetItemsParams,
-  type CatalogDropSourceDtoOutput,
-  type CatalogItemDtoOutput,
-  getCatalogControllerGetItemsQueryKey,
-  getCatalogControllerGetItemsQueryOptions,
-  useCatalogControllerGetItems,
+  type GetItemsParams,
+  GetItemsDropSourceTypesItem,
+  type CatalogDropSourceDto,
+  type CatalogItemDto,
+  getGetItemsQueryKey,
+  getGetItemsQueryOptions,
+  useGetItems,
 } from "@lootlog/client/catalog";
 import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
 import { npcDropsQuery } from "@/lib/catalog-page-queries";
@@ -20,7 +21,11 @@ import {
 } from "@/lib/group-items-by-monster";
 import { npcKindOf } from "@/lib/npc-types";
 
-const PERMANENT_BOSS_KINDS = ["HERO", "TITAN", "COLOSSUS"];
+const PERMANENT_BOSS_KINDS = [
+  GetItemsDropSourceTypesItem.HERO,
+  GetItemsDropSourceTypesItem.TITAN,
+  GetItemsDropSourceTypesItem.COLOSSUS,
+];
 
 const LATEST_BOSS_ITEMS = {
   gameVersion: WIKI_GAME_VERSION,
@@ -28,25 +33,22 @@ const LATEST_BOSS_ITEMS = {
   excludedStatKeys: ["etiquette"],
   minLevel: 1,
   sort: "id:desc",
-} satisfies CatalogControllerGetItemsParams;
+} satisfies GetItemsParams;
 
 const NEW_BOSSES_SHOWN = 6;
 
-export type NewBoss = CatalogDropSourceDtoOutput;
+export type NewBoss = CatalogDropSourceDto;
 
-const newBossesOf = (items: readonly CatalogItemDtoOutput[]) =>
+const newBossesOf = (items: readonly CatalogItemDto[]) =>
   groupItemsByMonster(items, (source) =>
-    PERMANENT_BOSS_KINDS.includes(npcKindOf(source) ?? ""),
+    PERMANENT_BOSS_KINDS.some((kind) => kind === npcKindOf(source)),
   )
     .flatMap(({ monster }) => (monster ? [monster] : []))
     .slice(0, NEW_BOSSES_SHOWN);
 
 const newBossesQueryOptions = () =>
   queryOptions({
-    queryKey: [
-      ...getCatalogControllerGetItemsQueryKey(LATEST_BOSS_ITEMS),
-      "new-bosses",
-    ],
+    queryKey: [...getGetItemsQueryKey(LATEST_BOSS_ITEMS), "new-bosses"],
     queryFn: async ({ signal }) =>
       newBossesOf(
         await readCatalogItems(LATEST_BOSS_ITEMS, {
@@ -61,9 +63,7 @@ export const prefetchNewBosses = async (queryClient: QueryClient) => {
 
   await Promise.all(
     bosses.map(({ key }) =>
-      queryClient.prefetchQuery(
-        getCatalogControllerGetItemsQueryOptions(npcDropsQuery(key)),
-      ),
+      queryClient.prefetchQuery(getGetItemsQueryOptions(npcDropsQuery(key))),
     ),
   );
 };
@@ -75,7 +75,7 @@ export const useNewBosses = () => {
 };
 
 export const useBossDrops = (boss: NewBoss) => {
-  const { data } = useCatalogControllerGetItems(npcDropsQuery(boss.key));
+  const { data } = useGetItems(npcDropsQuery(boss.key));
 
   return data?.hits.filter((item) => !isRetiredDropOf(item, boss));
 };

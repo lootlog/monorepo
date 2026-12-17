@@ -2,7 +2,7 @@ import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-ru
 import { normalizeTimerResponse } from "@/api/timers.api";
 import { useTimersCache } from "@/features/timers/hooks/use-timers-cache";
 import {
-  useTimersControllerRestoreTimerFromHistory,
+  useRestoreTimerFromHistory,
   type TimerHistoryResponseDto,
 } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 export const useRestoreTimer = (onRestored: () => void) => {
   const { t } = useTranslation("timers");
   const { upsertTimer } = useTimersCache();
-  const { mutate, isPending } = useTimersControllerRestoreTimerFromHistory();
+  const { mutate, isPending } = useRestoreTimerFromHistory();
 
   const restoreTimer = (entry: TimerHistoryResponseDto) => {
     mutate(

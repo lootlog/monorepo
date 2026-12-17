@@ -25,7 +25,6 @@ export type MobileAlertWindowId = (typeof MOBILE_ALERT_WINDOW_IDS)[number];
 const MOBILE_PROMPT_WINDOW_IDS = [
   "extension-login",
   "app-error",
-  "backend-preferences-warning",
   "catching-whitelist-warning",
 ] as const satisfies readonly WindowId[];
 

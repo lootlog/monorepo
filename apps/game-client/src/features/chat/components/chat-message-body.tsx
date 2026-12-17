@@ -4,7 +4,7 @@ import {
   type ChatMentionContext,
 } from "@/features/chat/chat-mentions.helpers";
 import { cn } from "cn";
-import type { ChatMessageResponseDtoOutput as ChatMessageType } from "@lootlog/client/main";
+import type { ChatMessageResponseDto as ChatMessageType } from "@lootlog/client/main";
 import { Loader2 } from "lucide-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,8 +1,8 @@
 import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance";
 import {
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
-  type UserPreferencesResponseDtoOutput,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetUserPreferencesQueryKey,
+  type UserPreferencesResponseDto,
 } from "@lootlog/client/main";
 import { QueryClient } from "@tanstack/react-query";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -26,12 +26,9 @@ export const createTimerHttpFixture = (
     },
   });
 
-  queryClient.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
-    [],
-  );
+  queryClient.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), []);
 
-  const preferences: UserPreferencesResponseDtoOutput = {
+  const preferences: UserPreferencesResponseDto = {
     userId: "user-1",
     guildsOrder: [],
     hiddenGuildIds: [],
@@ -40,10 +37,7 @@ export const createTimerHttpFixture = (
     mutes: { players: [], npcs: [] },
   };
 
-  queryClient.setQueryData(
-    getUsersControllerGetUserPreferencesQueryKey(),
-    preferences,
-  );
+  queryClient.setQueryData(getGetUserPreferencesQueryKey(), preferences);
   const history = createTimerHistoryFixture();
 
   const restored = createTimerResponseFixture({

@@ -1,10 +1,10 @@
 import {
-  heroSightingsControllerAddHeroSighting,
-  heroSightingsControllerClaimHeroSighting,
-  heroSightingsControllerCreateHeroSighting,
-  heroSightingsControllerGetAllHeroSightings,
-  heroSightingsControllerUnclaimHeroSighting,
-  heroSightingsControllerWithdrawHeroSighting,
+  addHeroSighting as addHeroSightingRequest,
+  claimHeroSighting as claimHeroSightingRequest,
+  createHeroSighting as createHeroSightingRequest,
+  getAllHeroSightings,
+  unclaimHeroSighting as unclaimHeroSightingRequest,
+  withdrawHeroSighting as withdrawHeroSightingRequest,
   type AddHeroSightingDto,
   type CreateHeroSightingDto,
   type CreateHeroSightingResponseDto,
@@ -32,7 +32,7 @@ export function createHeroSighting(
     actionPayload: payload,
     retry: GAME_EVENT_RETRY_OPTIONS,
     request: { method: "POST", endpoint: "/hero-sightings", payload },
-    execute: () => heroSightingsControllerCreateHeroSighting(payload),
+    execute: () => createHeroSightingRequest(payload),
   });
 }
 
@@ -40,7 +40,7 @@ export const fetchHeroSightings = (
   world: string,
   signal?: AbortSignal,
 ): Promise<HeroSightingResponseDto[]> =>
-  heroSightingsControllerGetAllHeroSightings({ world }, { signal });
+  getAllHeroSightings({ world }, { signal });
 
 export function claimHeroSighting(
   { guildId, sightingId }: HeroSightingRef,
@@ -58,11 +58,7 @@ export function claimHeroSighting(
       endpoint: `/guilds/${guildId}/hero-sightings/${sightingId}/claim`,
       payload,
     },
-    execute: () =>
-      heroSightingsControllerClaimHeroSighting(
-        { guildId, sightingId },
-        payload,
-      ),
+    execute: () => claimHeroSightingRequest({ guildId, sightingId }, payload),
   });
 }
 
@@ -78,8 +74,7 @@ export function unclaimHeroSighting({
       endpoint: `/guilds/${guildId}/hero-sightings/${sightingId}/claim`,
       payload: undefined,
     },
-    execute: () =>
-      heroSightingsControllerUnclaimHeroSighting({ guildId, sightingId }),
+    execute: () => unclaimHeroSightingRequest({ guildId, sightingId }),
   });
 }
 
@@ -100,7 +95,7 @@ export function addHeroSighting(
       endpoint: `/guilds/${guildId}/hero-sightings`,
       payload,
     },
-    execute: () => heroSightingsControllerAddHeroSighting({ guildId }, payload),
+    execute: () => addHeroSightingRequest({ guildId }, payload),
   });
 }
 
@@ -116,7 +111,6 @@ export function withdrawHeroSighting({
       endpoint: `/guilds/${guildId}/hero-sightings/${sightingId}/withdraw`,
       payload: undefined,
     },
-    execute: () =>
-      heroSightingsControllerWithdrawHeroSighting({ guildId, sightingId }),
+    execute: () => withdrawHeroSightingRequest({ guildId, sightingId }),
   });
 }

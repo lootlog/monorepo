@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { waitFor } from "@testing-library/react";
 import { configureApiClients } from "@lootlog/client/transport";
-import { getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey } from "@lootlog/client/main";
+import { getGetUserLootlogConfigByAccountIdQueryKey } from "@lootlog/client/main";
 import type { GameEvent } from "@lootlog/margonem/game-events";
 import { queryClient } from "@/lib/query-client";
 import { createHeroSighting } from "@/test/hero-sighting-fixtures";
@@ -10,10 +10,9 @@ import { useWindowsStore } from "@/store/windows.store";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { HeroDetectorProcessor } from "./hero-detector-processor";
 
-const configKey =
-  getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey({
-    accountId: "202",
-  });
+const configKey = getGetUserLootlogConfigByAccountIdQueryKey({
+  accountId: "202",
+});
 
 const NOW = Date.parse("2026-11-03T12:00:00Z");
 

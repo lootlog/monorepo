@@ -4,7 +4,7 @@ import { CHAT_GATHERING_ACTION_CLASS } from "../chat.constants";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { partyReadyRoomControllerApply } from "@lootlog/client/main";
+import { applyToReadyRoom } from "@lootlog/client/main";
 import {
   decodePartyReadyRoomProjection,
   type PartyGatheringSummary,
@@ -96,7 +96,7 @@ export function ChatGatheringBar({
       if (!character || target.world !== useGameStore.getState().game?.world)
         throw new Error("Character changed");
 
-      return partyReadyRoomControllerApply(
+      return applyToReadyRoom(
         { notificationId: target.notificationId },
         { world: target.world, character },
       );

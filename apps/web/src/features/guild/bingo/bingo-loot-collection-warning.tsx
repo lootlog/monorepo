@@ -1,9 +1,9 @@
 import { findBingoLootCollectionGaps } from "@lootlog/domain/bingo";
 import {
-  getBingoControllerGetBoardQueryKey,
-  invalidateLootlogConfigControllerGetLootlogConfig,
-  useLootlogConfigControllerUpdateNpc,
-  type BingoBoardDetailResponseDtoLootCollectionItem,
+  getGetBingoBoardQueryKey,
+  invalidateGetLootlogConfig,
+  useUpdateLootlogConfigNpc,
+  type BingoLootCollectionEntry,
   type BingoBoardDetailResponseDtoTilesItemCondition,
 } from "@lootlog/client/main";
 import { Capability } from "@lootlog/schema/permissions";
@@ -23,7 +23,7 @@ type BingoLootCollectionWarningProps = {
   readonly guildId: string;
   readonly boardId: string;
   readonly condition: BingoBoardDetailResponseDtoTilesItemCondition;
-  readonly lootCollection: ReadonlyArray<BingoBoardDetailResponseDtoLootCollectionItem>;
+  readonly lootCollection: ReadonlyArray<BingoLootCollectionEntry>;
 };
 
 export const BingoLootCollectionWarning = ({
@@ -35,7 +35,7 @@ export const BingoLootCollectionWarning = ({
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { data: accessPolicy } = useGuildPermissions();
-  const updateNpc = useLootlogConfigControllerUpdateNpc();
+  const updateNpc = useUpdateLootlogConfigNpc();
 
   if (condition.kind !== "LOOT") return null;
 
@@ -76,9 +76,9 @@ export const BingoLootCollectionWarning = ({
       );
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: getBingoControllerGetBoardQueryKey({ guildId, boardId }),
+          queryKey: getGetBingoBoardQueryKey({ guildId, boardId }),
         }),
-        invalidateLootlogConfigControllerGetLootlogConfig(queryClient, {
+        invalidateGetLootlogConfig(queryClient, {
           guildId,
         }),
       ]);

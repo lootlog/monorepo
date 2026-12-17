@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type {
-  CatalogReportDtoOutputStatus,
-  CatalogReportedSubjectDtoOutput,
+  CatalogReportDtoStatus,
+  CatalogReportedSubjectDto,
 } from "@lootlog/client/catalog";
 import { Badge } from "@lootlog/ui/components/badge";
 import { Button } from "@lootlog/ui/components/button";
@@ -18,9 +18,9 @@ const reportedAt = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
 });
 
 type ReportedSubjectCardProps = {
-  subject: CatalogReportedSubjectDtoOutput;
-  pendingStatus: CatalogReportDtoOutputStatus | undefined;
-  onReview: (status: CatalogReportDtoOutputStatus) => void;
+  subject: CatalogReportedSubjectDto;
+  pendingStatus: CatalogReportDtoStatus | undefined;
+  onReview: (status: CatalogReportDtoStatus) => void;
 };
 
 export function ReportedSubjectCard({
@@ -32,7 +32,7 @@ export function ReportedSubjectCard({
   const name = subject.name ?? t("moderation.unknownName", { id: page.id });
   const isOpen = subject.reports[0]?.status === "OPEN";
 
-  const actions: ReadonlyArray<CatalogReportDtoOutputStatus> = isOpen
+  const actions: ReadonlyArray<CatalogReportDtoStatus> = isOpen
     ? ["RESOLVED", "REJECTED"]
     : ["OPEN"];
 

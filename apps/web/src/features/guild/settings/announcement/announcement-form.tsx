@@ -13,8 +13,8 @@ import { Textarea } from "@lootlog/ui/components/textarea";
 import { toast } from "@lootlog/ui/lib/toast";
 import { ORGANIZATION_ANNOUNCEMENT_MAX_LENGTH } from "@lootlog/schema/organization-announcement";
 import {
-  getGuildsControllerGetGuildAnnouncementQueryKey,
-  useGuildsControllerUpdateGuildAnnouncement,
+  getGetGuildAnnouncementQueryKey,
+  useUpdateGuildAnnouncement,
   type OrganizationAnnouncementResponseDto,
 } from "@lootlog/client/main";
 import { useQueryClient } from "@tanstack/react-query";
@@ -52,7 +52,7 @@ export const AnnouncementForm = ({
   const guildName = useCurrentUserGuild(guildId)?.name ?? "";
 
   const { mutate: updateAnnouncement, isPending } =
-    useGuildsControllerUpdateGuildAnnouncement();
+    useUpdateGuildAnnouncement();
 
   const form = useForm<AnnouncementFormValues>({
     values: toFormValues(announcement),
@@ -67,7 +67,7 @@ export const AnnouncementForm = ({
       {
         onSuccess: (saved) => {
           queryClient.setQueryData(
-            getGuildsControllerGetGuildAnnouncementQueryKey({ guildId }),
+            getGetGuildAnnouncementQueryKey({ guildId }),
             saved,
           );
           form.reset(toFormValues(saved), { keepDirtyValues: false });

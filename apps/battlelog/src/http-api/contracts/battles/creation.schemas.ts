@@ -91,9 +91,8 @@ export const CreateBattleDto = Schema.Struct({
   ),
 }).annotate({ identifier: "CreateBattleDto" });
 
-export type BattleCreatedResponseDto_Output =
-  typeof BattleCreatedResponseDto_Output.Type;
+export type BattleCreatedResponseDto = typeof BattleCreatedResponseDto.Type;
 
-export const BattleCreatedResponseDto_Output = Schema.Struct({
+export const BattleCreatedResponseDto = Schema.Struct({
   battleId: Schema.String,
-}).annotate({ identifier: "BattleCreatedResponseDto_Output" });
+}).annotate({ identifier: "BattleCreatedResponseDto" });

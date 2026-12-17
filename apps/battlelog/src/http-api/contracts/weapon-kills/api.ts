@@ -2,42 +2,35 @@ import { Unauthorized } from "../errors.js";
 import { HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api";
 import { BearerSecurityMiddleware } from "@lootlog/protocol/http/bearer-security";
 import {
-  CharacterWeaponKillsResponseDto_Output,
+  CharacterWeaponKillsResponseDto,
   RecordWeaponKillsDto,
-  WeaponKillsControllerGetCharacterWeaponKillsPathParams,
-  WeaponKillsDto_Output,
+  GetCharacterWeaponKillsPathParams,
+  WeaponKillsDto,
 } from "./schemas.js";
 
 export class WeaponKillsGroup extends HttpApiGroup.make("weapon-kills").add(
-  HttpApiEndpoint.post(
-    "WeaponKillsControllerRecordWeaponKills",
-    "/weapon-kills",
-    {
-      payload: RecordWeaponKillsDto,
-      error: Unauthorized,
-      success: WeaponKillsDto_Output,
-    },
-  )
+  HttpApiEndpoint.post("recordWeaponKills", "/weapon-kills", {
+    payload: RecordWeaponKillsDto,
+    error: Unauthorized,
+    success: WeaponKillsDto,
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "WeaponKillsController_recordWeaponKills")
+    .annotate(OpenApi.Identifier, "recordWeaponKills")
     .annotate(OpenApi.Summary, "Record finishing blows dealt with a weapon")
     .annotate(
       OpenApi.Description,
       "Credits the finishing blows the character dealt to players in the submitted battle log to its main weapon, and returns that weapon's counter. A resubmitted log counts once.",
     ),
   HttpApiEndpoint.get(
-    "WeaponKillsControllerGetCharacterWeaponKills",
+    "getCharacterWeaponKills",
     "/weapon-kills/:world/:characterId",
     {
-      params: WeaponKillsControllerGetCharacterWeaponKillsPathParams,
+      params: GetCharacterWeaponKillsPathParams,
       error: Unauthorized,
-      success: CharacterWeaponKillsResponseDto_Output,
+      success: CharacterWeaponKillsResponseDto,
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "WeaponKillsController_getCharacterWeaponKills",
-    )
+    .annotate(OpenApi.Identifier, "getCharacterWeaponKills")
     .annotate(OpenApi.Summary, "Get the weapon kill counters of a character"),
 ) {}

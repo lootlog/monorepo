@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import {
   Field,
   FieldDescription,
@@ -13,7 +13,7 @@ import { ArticleSection } from "@/components/article/article-section";
 
 type ItemElasticLevelSectionProps = {
   item: Pick<
-    CatalogItemDtoOutput,
+    CatalogItemDto,
     "lvl" | "elasticLevel" | "type" | "stat" | "rarity"
   >;
   level: number;

@@ -1,7 +1,7 @@
 import type { Battle } from "@/lib/api/battlelog-types";
 import {
-  battlesControllerGetPlayerVsPlayerBattles,
-  getBattlesControllerGetBattleQueryOptions,
+  getPlayerVsPlayerBattles,
+  getGetBattleQueryOptions,
 } from "@lootlog/client/battlelog";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { getRecentOpponentBattleContext } from "../components/recent-opponent-battle-context";
@@ -22,7 +22,7 @@ export const useRecentOpponentBattles = (battle: Battle | undefined) => {
         throw new Error("Missing recent opponent context");
       }
 
-      return battlesControllerGetPlayerVsPlayerBattles(
+      return getPlayerVsPlayerBattles(
         {
           characterId: context.characterId,
           opponentId: context.opponentId,
@@ -41,7 +41,7 @@ export const useRecentOpponentBattles = (battle: Battle | undefined) => {
 
   const battleDetailsQueries = useQueries({
     queries: battles.map((recentBattle) =>
-      getBattlesControllerGetBattleQueryOptions({
+      getGetBattleQueryOptions({
         battleId: recentBattle.battleId,
       }),
     ),

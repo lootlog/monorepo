@@ -2,7 +2,7 @@
 
 import { initializeTestTranslations } from "@/lib/testing/i18n";
 import { createMemberDirectoryTestWrapper } from "@/lib/testing/member-directory";
-import type { MemberReferenceResponseDtoOutput } from "@lootlog/client/main";
+import type { MemberReferenceResponseDto } from "@lootlog/client/main";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, expect, it } from "vitest";
@@ -10,7 +10,7 @@ import { MemberIdentity } from "./member-identity";
 
 await initializeTestTranslations();
 
-const member: MemberReferenceResponseDtoOutput = {
+const member: MemberReferenceResponseDto = {
   id: 7,
   userId: "discord-7",
   globalUserId: "user-7",

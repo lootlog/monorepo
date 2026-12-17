@@ -11,11 +11,11 @@ import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-po
 import { Capability } from "@lootlog/schema/permissions";
 import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance";
 import {
-  getMembersControllerGetGuildMembersSummaryQueryKey,
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
-  type MemberSummaryResponseDtoOutput,
-  type UserPreferencesResponseDtoOutput,
+  getGetGuildMembersSummaryQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetUserPreferencesQueryKey,
+  type MemberSummaryResponseDto,
+  type UserPreferencesResponseDto,
 } from "@lootlog/client/main";
 import { createTestGuild } from "@/test/guild-preferences-test";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
@@ -61,7 +61,7 @@ const initialPresences = () => [
   person("Scout", 80, "h", "11", "discord-1", "Torneg"),
 ];
 
-const preferences: UserPreferencesResponseDtoOutput = {
+const preferences: UserPreferencesResponseDto = {
   userId: "user",
   guildsOrder: [],
   hiddenGuildIds: [],
@@ -85,11 +85,11 @@ describe("OnlinePlayersList", () => {
       true,
     );
     harness.queryClient.setQueryData(
-      getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
+      getGetCurrentUserAccessibleGuildsQueryKey(),
       [createTestGuild("guild-1", "Alpha"), createTestGuild("guild-2", "Beta")],
     );
     harness.queryClient.setQueryData(
-      getUsersControllerGetUserPreferencesQueryKey(),
+      getGetUserPreferencesQueryKey(),
       preferences,
     );
     setMembers([{ id: 1, userId: "discord-1", name: "Discord User" }]);
@@ -110,10 +110,10 @@ describe("OnlinePlayersList", () => {
     );
   });
 
-  const setMembers = (members: MemberSummaryResponseDtoOutput[]) => {
+  const setMembers = (members: MemberSummaryResponseDto[]) => {
     for (const guildId of ["guild-1", "guild-2"])
       harness.queryClient.setQueryData(
-        getMembersControllerGetGuildMembersSummaryQueryKey({ guildId }),
+        getGetGuildMembersSummaryQueryKey({ guildId }),
         members,
       );
   };
@@ -393,12 +393,7 @@ describe("OnlinePlayersList", () => {
     expect(screen.queryByText("Hero (123w)")).not.toBeInTheDocument();
   });
 
-  it("waits for a known character before claiming or writing legacy filters", async () => {
-    useOnlinePlayersStore.setState({
-      legacyFiltersByGuildId: {
-        "guild-1": { minLvl: 100, maxLvl: 200, selectedProfession: "all" },
-      },
-    });
+  it("waits for a known character before writing filters", () => {
     useGameStore.getState().clearGame();
     useSettingsStore.setState({
       guildIdByCharId: { "": "guild-1", "10": "guild-1" },
@@ -410,43 +405,6 @@ describe("OnlinePlayersList", () => {
       target: { value: "80" },
     });
     expect(useOnlinePlayersStore.getState().filtersByScope).toEqual({});
-    expect(
-      useOnlinePlayersStore.getState().legacyFiltersByGuildId,
-    ).toHaveProperty("guild-1");
-
-    act(() => setTestRuntimeGame({ hero: { characterId: "10" } }));
-    expect(screen.getByLabelText("Poziom od")).toHaveValue(100);
-    expect(screen.getByLabelText("Poziom do")).toHaveValue(200);
-    expect(useOnlinePlayersStore.getState().legacyFiltersByGuildId).toEqual({});
-  });
-
-  it("assigns late-hydrated legacy filters to the character viewing them", async () => {
-    await render(<OnlinePlayersList viewMode="accounts" filtersVisible />);
-    localStorage.setItem(
-      ONLINE_PLAYERS_STORAGE_KEY,
-      JSON.stringify({
-        version: 1,
-        state: {
-          filtersByGuildId: {
-            "guild-1": { minLvl: 100, maxLvl: 200, selectedProfession: "all" },
-          },
-        },
-      }),
-    );
-    await act(async () => {
-      await useOnlinePlayersStore.persist.rehydrate();
-    });
-    expect(screen.getByLabelText("Poziom od")).toHaveValue(100);
-    act(() => {
-      useSettingsStore.setState({
-        guildIdByCharId: { "10": "guild-1", "20": "guild-1" },
-      });
-      setTestRuntimeGame({ hero: { characterId: "20" } });
-    });
-    expect(screen.getByLabelText("Poziom od")).toHaveValue(0);
-    act(() => setTestRuntimeGame({ hero: { characterId: "10" } }));
-    expect(screen.getByLabelText("Poziom od")).toHaveValue(100);
-    expect(screen.getByLabelText("Poziom do")).toHaveValue(200);
   });
 
   it("filters account entries by profession", async () => {

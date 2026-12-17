@@ -1,6 +1,6 @@
 import type { KilledNpcType } from "@/constants/npc";
 import { countActiveKillStatsFilters } from "@/features/kills/components/count-active-kill-stats-filters";
-import { useKillsControllerGetGuildKillStats } from "@lootlog/client/main";
+import { useGetGuildKillStats } from "@lootlog/client/main";
 import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useLocalStorage } from "usehooks-ts";
@@ -49,7 +49,7 @@ export const KillStats = () => {
 
   const killStatsParams = buildGuildKillStatsParams(settings);
 
-  const { data, isLoading } = useKillsControllerGetGuildKillStats(
+  const { data, isLoading } = useGetGuildKillStats(
     { guildId },
     killStatsParams,
     {

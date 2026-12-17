@@ -32,7 +32,7 @@ import { GuildWorldHeaderSwitcher } from "@/components/layout/guild-world-header
 import { useViewMode } from "@/hooks/use-view-mode";
 import { useTranslation } from "react-i18next";
 import { useGuildId } from "@/hooks/context/use-guild-id";
-import { getTimersControllerGetTimersQueryKey } from "@lootlog/client/main";
+import { getGetTimersQueryKey } from "@lootlog/client/main";
 import {
   getTimerIdentityKey,
   getTimerPhase,
@@ -91,7 +91,7 @@ export const Timers = () => {
 
   useTimerExpiry(
     timers,
-    guildId ? getTimersControllerGetTimersQueryKey({ guildId }) : null,
+    guildId ? getGetTimersQueryKey({ guildId }) : null,
     fetchedAt,
     removeTimerAfterMs,
   );

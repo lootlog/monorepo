@@ -2,7 +2,7 @@ import { Link, type LinkOptions } from "@tanstack/react-router";
 import { sortBy } from "es-toolkit";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { itemRarityRank } from "@lootlog/domain/item-rarity";
 import { CatalogItemTile } from "@/components/catalog/catalog-item-tile";
 import { useGridColumnCount } from "@/hooks/use-grid-column-count";
@@ -14,7 +14,7 @@ type NewItemsCardProps = {
   eyebrow?: ReactNode;
   media: ReactNode;
   link: LinkOptions;
-  items: readonly CatalogItemDtoOutput[];
+  items: readonly CatalogItemDto[];
   itemCount: number;
   itemLimit?: number;
 };

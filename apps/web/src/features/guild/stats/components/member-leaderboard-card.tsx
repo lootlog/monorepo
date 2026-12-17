@@ -1,5 +1,5 @@
 import type { KilledNpcType } from "@/constants/npc";
-import type { GuildKillStatsResponseDtoOutputMemberRankingItem } from "@lootlog/client/main";
+import type { GuildKillStatsResponseDtoMemberRankingItem } from "@lootlog/client/main";
 import { ChevronLink } from "@lootlog/ui/components/chevron-link";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -13,7 +13,7 @@ import { StatsLeaderboardRow } from "@/components/common/stats-leaderboard-row";
 import { useIsViewer } from "@/hooks/auth/use-is-viewer";
 
 type MemberLeaderboardCardProps = {
-  data?: GuildKillStatsResponseDtoOutputMemberRankingItem[];
+  data?: GuildKillStatsResponseDtoMemberRankingItem[];
   npcType: KilledNpcType;
   isLoading?: boolean;
   guildId: string;

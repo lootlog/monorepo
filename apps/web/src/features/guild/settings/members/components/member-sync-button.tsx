@@ -9,15 +9,16 @@ import { RefreshCw } from "lucide-react";
 import { useContext, type FC } from "react";
 import {
   type MemberResponseDto as GuildMember,
-  getLootsControllerFetchLootsByGuildIdQueryKey,
-  getMembersControllerGetGuildMembersQueryKey,
-  useMembersControllerRefreshMember,
+  getFetchLootsByGuildIdQueryKey,
+  getGetGuildMembersQueryKey,
+  useRefreshMember,
 } from "@lootlog/client/main";
 import { usePermissionRefreshInfo } from "@/hooks/utils/use-permission-refresh-info";
 import { useSuccessFlash } from "@/hooks/utils/use-success-flash";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useQueryClient } from "@tanstack/react-query";
 import { RefreshStatusContext } from "@/features/guild/settings/members/contexts/refresh-status-context";
+import { replaceCachedGuildMember } from "@/features/guild/settings/members/member-query-cache";
 import { toast } from "@lootlog/ui/lib/toast";
 
 import { useTranslation } from "react-i18next";
@@ -28,7 +29,7 @@ export type MemberSyncButtonProps = {
   className?: string;
   size?: "sm" | "lg";
   variant?: "ghost" | "chip";
-  onMemberUpdated?: (member: GuildMember | null) => void;
+  onMemberMissing?: () => void;
 };
 
 export const MemberSyncButton: FC<MemberSyncButtonProps> = ({
@@ -36,7 +37,7 @@ export const MemberSyncButton: FC<MemberSyncButtonProps> = ({
   className,
   size,
   variant,
-  onMemberUpdated,
+  onMemberMissing,
 }) => {
   const { t } = useTranslation();
   const guildId = useGuildId();
@@ -44,71 +45,54 @@ export const MemberSyncButton: FC<MemberSyncButtonProps> = ({
   const refreshStatusContext = useContext(RefreshStatusContext);
   const refreshed = useSuccessFlash();
 
-  const { mutate: refreshMember, isPending } =
-    useMembersControllerRefreshMember({
-      mutation: {
-        onSuccess: (data, variables) => {
-          const currentGuildId = String(variables.pathParams.guildId);
-          const memberId = String(variables.pathParams.discordId);
+  const { mutate: refreshMember, isPending } = useRefreshMember({
+    mutation: {
+      onSuccess: (data, variables) => {
+        const currentGuildId = String(variables.pathParams.guildId);
+        const memberId = String(variables.pathParams.discordId);
 
-          if (data) {
-            queryClient.setQueriesData(
-              {
-                queryKey: getMembersControllerGetGuildMembersQueryKey({
-                  guildId: currentGuildId,
-                }),
-              },
-              (oldData: GuildMember[] | undefined) => {
-                if (!oldData) {
-                  return oldData;
-                }
+        if (data) {
+          replaceCachedGuildMember(queryClient, currentGuildId, data);
 
-                return oldData.map((guildMember) =>
-                  guildMember.userId === memberId ? data : guildMember,
-                );
-              },
-            );
-            onMemberUpdated?.(data);
-
-            if (data.active) {
-              refreshed.flash();
-              toast.success(t("settings.members.refreshSuccess"));
-            } else {
-              toast.warning(t("settings.members.refreshAccessDisabled"));
-            }
+          if (data.active) {
+            refreshed.flash();
+            toast.success(t("settings.members.refreshSuccess"));
           } else {
-            onMemberUpdated?.(null);
-            toast.warning(t("settings.members.refreshNotFound"));
+            toast.warning(t("settings.members.refreshAccessDisabled"));
           }
+        } else {
+          onMemberMissing?.();
+          toast.warning(t("settings.members.refreshNotFound"));
+        }
 
-          if (refreshStatusContext) {
-            refreshStatusContext.markAsRefreshed([memberId]);
-          }
+        if (refreshStatusContext) {
+          refreshStatusContext.markAsRefreshed([memberId]);
+        }
 
-          void Promise.all([
-            queryClient.invalidateQueries({
-              queryKey: getMembersControllerGetGuildMembersQueryKey({
-                guildId: currentGuildId,
-              }),
+        void Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: getGetGuildMembersQueryKey({
+              guildId: currentGuildId,
             }),
-            queryClient.invalidateQueries({
-              queryKey: getLootsControllerFetchLootsByGuildIdQueryKey({
-                guildId: currentGuildId,
-              }),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: getFetchLootsByGuildIdQueryKey({
+              guildId: currentGuildId,
             }),
-          ]);
-        },
-        onError: (_error, variables) => {
-          const memberId = variables?.pathParams.discordId;
-
-          if (memberId && refreshStatusContext) {
-            refreshStatusContext.markAsFailed([memberId]);
-          }
-
-          toast.error(t("settings.members.refreshError"));
-        },
+          }),
+        ]);
       },
-    });
+      onError: (_error, variables) => {
+        const memberId = variables?.pathParams.discordId;
+
+        if (memberId && refreshStatusContext) {
+          refreshStatusContext.markAsFailed([memberId]);
+        }
+
+        toast.error(t("settings.members.refreshError"));
+      },
+    },
+  });
 
   const canRefresh = Boolean(member.globalUserId);
   const refreshReferenceAt = member.lastDiscordSyncAt;

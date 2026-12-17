@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { configureApiClients } from "@lootlog/client/transport";
 import {
-  getSettingsDocumentsControllerGetPreferencesQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
-  type SettingsDocumentsResponseDtoOutput,
+  getGetPreferencesQueryKey,
+  getGetUserPreferencesQueryKey,
+  type SettingsDocumentsResponseDto,
 } from "@lootlog/client/main";
 import {
   DEFAULT_ACTIVITY_FEED_SETTINGS,
@@ -21,7 +21,7 @@ afterEach(cleanup);
 
 const documents = (
   settings: ActivityFeedSettings,
-): SettingsDocumentsResponseDtoOutput => ({
+): SettingsDocumentsResponseDto => ({
   domains: {
     general: {
       effective: { activityFeed: settings },
@@ -52,11 +52,11 @@ it("keeps a queued change visible when an earlier save responds first", async ()
   });
 
   queryClient.setQueryData(
-    getUsersControllerGetUserPreferencesQueryKey(),
+    getGetUserPreferencesQueryKey(),
     createUserPreferences(),
   );
   queryClient.setQueryData(
-    getSettingsDocumentsControllerGetPreferencesQueryKey({
+    getGetPreferencesQueryKey({
       domains: "general",
     }),
     documents(DEFAULT_ACTIVITY_FEED_SETTINGS),

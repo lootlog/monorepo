@@ -1,4 +1,4 @@
-import type { BattlesListResponseDtoOutputBattlesItem } from "@lootlog/client/battlelog";
+import type { BattlesListResponseDtoBattlesItem } from "@lootlog/client/battlelog";
 import type { useBattleTableActions } from "@/features/user/battle-panel/battle-panel-battles-list/hooks/use-battle-table-actions";
 import { Button } from "@lootlog/ui/components/button";
 import { Separator } from "@lootlog/ui/components/separator";
@@ -16,7 +16,7 @@ export function DashboardRecentBattleActions({
   battle,
   actions,
 }: {
-  battle: BattlesListResponseDtoOutputBattlesItem;
+  battle: BattlesListResponseDtoBattlesItem;
   actions: ReturnType<typeof useBattleTableActions>;
 }) {
   const { t } = useTranslation();

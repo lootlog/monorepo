@@ -1,12 +1,12 @@
 import type {
-  GuildKillStatsResponseDtoOutputHourlyWeekdayItem,
-  GuildKillStatsResponseDtoOutputTimelinePointsItem,
+  GuildKillStatsResponseDtoHourlyWeekdayItem,
+  GuildKillStatsResponseDtoTimelinePointsItem,
 } from "@lootlog/client/main";
 import { maxBy } from "es-toolkit";
 
 export function summarizeKillRecords(
-  points: GuildKillStatsResponseDtoOutputTimelinePointsItem[],
-  cells: GuildKillStatsResponseDtoOutputHourlyWeekdayItem[],
+  points: GuildKillStatsResponseDtoTimelinePointsItem[],
+  cells: GuildKillStatsResponseDtoHourlyWeekdayItem[],
 ) {
   const best = maxBy(points, (point) => point.kills);
   const peak = maxBy(cells, (cell) => cell.kills);

@@ -33,6 +33,7 @@ const MAX_RECIPIENTS = 9;
 
 const isLootSplitPacket = (event: GameEvent | undefined) =>
   event?.loot !== undefined ||
+  event?.w !== undefined ||
   event?.chat?.channels?.system !== undefined ||
   event?.f?.init !== undefined ||
   event?.f?.m !== undefined;

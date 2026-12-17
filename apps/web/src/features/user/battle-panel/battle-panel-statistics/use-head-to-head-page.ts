@@ -16,7 +16,7 @@ import type {
   SearchWarrior,
 } from "@/lib/api/battlelog-types";
 import { coreTableFeatures } from "@/lib/tanstack-table-features";
-import { useBattlesControllerGetHeadToHead } from "@lootlog/client/battlelog";
+import { useGetHeadToHead } from "@lootlog/client/battlelog";
 import {
   functionalUpdate,
   useTable,
@@ -132,7 +132,7 @@ export function useHeadToHeadPage({
       : undefined;
 
   const { data, isLoading, isError, error, isFetching, refetch } =
-    useBattlesControllerGetHeadToHead(
+    useGetHeadToHead(
       buildHeadToHeadParams(queryState, {
         characterId: currentCharacterId,
         matchmaking,

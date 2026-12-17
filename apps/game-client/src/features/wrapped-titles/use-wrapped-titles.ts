@@ -1,6 +1,6 @@
 import {
-  useLootsControllerGetWrappedTitles,
-  type WrappedTitlesResponseDtoOutput,
+  useGetWrappedTitles,
+  type WrappedTitlesResponseDto,
 } from "@lootlog/client/main";
 import type { WrappedTitle } from "@lootlog/domain/wrapped";
 import { GameVersion } from "@lootlog/schema/game-version";
@@ -29,7 +29,7 @@ type TitleByAccountId = ReadonlyMap<string, WrappedTitle>;
 const NO_ACCOUNT_TITLES: TitleByAccountId = new Map();
 
 const titleByAccountIdOf = (
-  { titles }: WrappedTitlesResponseDtoOutput,
+  { titles }: WrappedTitlesResponseDto,
   gameVersion: GameVersion,
 ): TitleByAccountId =>
   new Map(
@@ -40,9 +40,7 @@ const titleByAccountIdOf = (
     ),
   );
 
-const refreshIntervalOf = (
-  response: WrappedTitlesResponseDtoOutput | undefined,
-) =>
+const refreshIntervalOf = (response: WrappedTitlesResponseDto | undefined) =>
   response?.titles.length === 0
     ? NO_TITLES_REFRESH_INTERVAL_MS
     : TITLES_REFRESH_INTERVAL_MS;
@@ -80,16 +78,15 @@ export const useWrappedTitles = () => {
   const gameVersion =
     useGameStore((state) => state.game?.gameVersion) ?? GameVersion.PL;
 
-  const { data: titleByAccountId = NO_ACCOUNT_TITLES } =
-    useLootsControllerGetWrappedTitles({
-      query: {
-        enabled: shown && (canvas || legacyTips !== null),
-        refetchInterval: (query) => refreshIntervalOf(query.state.data),
-        refetchOnWindowFocus: false,
-        select: (response) => titleByAccountIdOf(response, gameVersion),
-        staleTime: TITLES_REFRESH_INTERVAL_MS,
-      },
-    });
+  const { data: titleByAccountId = NO_ACCOUNT_TITLES } = useGetWrappedTitles({
+    query: {
+      enabled: shown && (canvas || legacyTips !== null),
+      refetchInterval: (query) => refreshIntervalOf(query.state.data),
+      refetchOnWindowFocus: false,
+      select: (response) => titleByAccountIdOf(response, gameVersion),
+      staleTime: TITLES_REFRESH_INTERVAL_MS,
+    },
+  });
 
   const targets = resolveWrappedTitleTargets(
     shown ? titleByAccountId : NO_ACCOUNT_TITLES,

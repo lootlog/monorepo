@@ -1,7 +1,4 @@
-import {
-  type CatalogControllerGetItemsParams,
-  useCatalogControllerGetItems,
-} from "@lootlog/client/catalog";
+import { type GetItemsParams, useGetItems } from "@lootlog/client/catalog";
 import {
   SOCKET_BONUSES,
   socketOptions,
@@ -21,10 +18,10 @@ export const socketItemsQuery = {
   ids: SOCKET_ITEM_IDS,
   gameVersion: WIKI_GAME_VERSION,
   limit: SOCKET_ITEM_IDS.length,
-} satisfies CatalogControllerGetItemsParams;
+} satisfies GetItemsParams;
 
 export const useSocketCatalog = (enabled = true) => {
-  const { data } = useCatalogControllerGetItems(socketItemsQuery, {
+  const { data } = useGetItems(socketItemsQuery, {
     query: { enabled },
   });
 

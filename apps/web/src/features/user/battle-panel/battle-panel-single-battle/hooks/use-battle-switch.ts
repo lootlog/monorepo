@@ -1,7 +1,7 @@
 import {
-  getBattlesControllerGetBattleQueryOptions,
-  getBattlesControllerGetBattleRawDataQueryOptions,
-  getBattlesControllerGetBattleTimelineQueryOptions,
+  getGetBattleQueryOptions,
+  getGetBattleRawDataQueryOptions,
+  getGetBattleTimelineQueryOptions,
 } from "@lootlog/client/battlelog";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -26,14 +26,12 @@ export const useBattleSwitch = () => {
 
   const loadBattle = (battleId: string) =>
     Promise.all([
+      queryClient.ensureQueryData(getGetBattleQueryOptions({ battleId })),
       queryClient.ensureQueryData(
-        getBattlesControllerGetBattleQueryOptions({ battleId }),
+        getGetBattleRawDataQueryOptions({ battleId }),
       ),
       queryClient.ensureQueryData(
-        getBattlesControllerGetBattleRawDataQueryOptions({ battleId }),
-      ),
-      queryClient.ensureQueryData(
-        getBattlesControllerGetBattleTimelineQueryOptions({ battleId }),
+        getGetBattleTimelineQueryOptions({ battleId }),
       ),
     ]);
 

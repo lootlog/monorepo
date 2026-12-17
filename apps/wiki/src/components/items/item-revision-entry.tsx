@@ -1,4 +1,4 @@
-import type { CatalogItemRevisionDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemRevisionDto } from "@lootlog/client/catalog";
 import { ItemImage } from "@lootlog/ui/components/item-image";
 import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { ArrowRight } from "lucide-react";
@@ -14,7 +14,7 @@ export function ItemRevisionEntry({
   rarity,
   elasticLevel,
 }: {
-  revision: CatalogItemRevisionDtoOutput;
+  revision: CatalogItemRevisionDto;
   rarity: string | null;
   elasticLevel: boolean;
 }) {

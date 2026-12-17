@@ -1,9 +1,9 @@
 import {
-  invalidateBattlesControllerGetBattle,
-  invalidateBattlesControllerGetDashboardBattles,
-  invalidatePublicBattlesControllerGetPublicBattle,
-  invalidatePublicBattlesControllerGetPublicBattleRaw,
-  invalidatePublicBattlesControllerGetPublicBattleTimeline,
+  invalidateGetBattle,
+  invalidateGetDashboardBattles,
+  invalidateGetPublicBattle,
+  invalidateGetPublicBattleRaw,
+  invalidateGetPublicBattleTimeline,
 } from "@lootlog/client/battlelog";
 import type { QueryClient } from "@tanstack/react-query";
 
@@ -12,19 +12,19 @@ export const createBattleVisibilityInvalidations = (
   battleIds: readonly string[],
 ) => {
   const invalidationPromises: Promise<unknown>[] = [
-    invalidateBattlesControllerGetDashboardBattles(queryClient),
+    invalidateGetDashboardBattles(queryClient),
   ];
 
   for (const battleId of battleIds) {
     invalidationPromises.push(
-      invalidateBattlesControllerGetBattle(queryClient, { battleId }),
-      invalidatePublicBattlesControllerGetPublicBattle(queryClient, {
+      invalidateGetBattle(queryClient, { battleId }),
+      invalidateGetPublicBattle(queryClient, {
         battleId,
       }),
-      invalidatePublicBattlesControllerGetPublicBattleRaw(queryClient, {
+      invalidateGetPublicBattleRaw(queryClient, {
         battleId,
       }),
-      invalidatePublicBattlesControllerGetPublicBattleTimeline(queryClient, {
+      invalidateGetPublicBattleTimeline(queryClient, {
         battleId,
       }),
     );

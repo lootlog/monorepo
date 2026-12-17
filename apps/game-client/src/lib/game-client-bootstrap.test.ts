@@ -1,10 +1,10 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, expect, it } from "vitest";
 import {
-  type GameClientBootstrapResponseDtoOutput,
-  getGuildsControllerGetGuildPermissionsQueryKey,
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
+  type GameClientBootstrapResponseDto,
+  getGetGuildPermissionsQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetUserPreferencesQueryKey,
 } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
 import { useGameStore } from "@/store/game.store";
@@ -26,7 +26,7 @@ const guild = {
   isAccessDataStale: false,
 };
 
-const bootstrap: GameClientBootstrapResponseDtoOutput = {
+const bootstrap: GameClientBootstrapResponseDto = {
   accessibleGuilds: [guild],
   guildPermissions: null,
   userPreferences: null,
@@ -60,8 +60,8 @@ it("leaves an unavailable part, and every later refetch, to the query's own endp
 
   const client = new QueryClient();
   const stop = startGameClientBootstrap(client);
-  const guildsKey = getUsersControllerGetCurrentUserAccessibleGuildsQueryKey();
-  const preferencesKey = getUsersControllerGetUserPreferencesQueryKey();
+  const guildsKey = getGetCurrentUserAccessibleGuildsQueryKey();
+  const preferencesKey = getGetUserPreferencesQueryKey();
 
   try {
     const startup = Promise.all([
@@ -102,11 +102,11 @@ it("answers a guild's permissions query only for guilds the bootstrap read", asy
   const client = new QueryClient();
   const stop = startGameClientBootstrap(client);
 
-  const readKey = getGuildsControllerGetGuildPermissionsQueryKey({
+  const readKey = getGetGuildPermissionsQueryKey({
     guildId: "guild-1",
   });
 
-  const failedKey = getGuildsControllerGetGuildPermissionsQueryKey({
+  const failedKey = getGetGuildPermissionsQueryKey({
     guildId: "guild-2",
   });
 

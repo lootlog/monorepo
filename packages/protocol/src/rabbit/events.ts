@@ -396,8 +396,6 @@ const canonicalRabbitEventSchemas = {
   [RabbitRoutingKey.GUILDS_BINGO_UPDATED]: BingoRealtimeUpdateSchema,
   [RabbitRoutingKey.GUILDS_TIMERS_UPDATE]: OrganizationScopedEvent,
   [RabbitRoutingKey.GUILDS_TIMERS_DELETE]: OrganizationScopedEvent,
-  [RabbitRoutingKey.GUILDS_RESERVATIONS_CREATE]: OrganizationScopedEvent,
-  [RabbitRoutingKey.GUILDS_RESERVATIONS_DELETE]: OrganizationScopedEvent,
   [RabbitRoutingKey.GUILDS_SEND_MESSAGE]: OrganizationScopedEvent,
   [RabbitRoutingKey.GUILDS_UPDATE_MESSAGE]: OrganizationScopedEvent,
   [RabbitRoutingKey.GUILDS_DELETE_MESSAGE]: OrganizationScopedEvent,

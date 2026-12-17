@@ -174,7 +174,6 @@ const persistedTimerSettings = Schema.Struct({
     ),
   ),
   timersFilters: optionalOrUndefined(timerFilters),
-  legacyTimersFilters: optionalOrUndefined(timerFilters),
   timerFiltersEnabled: optionalOrUndefined(Schema.Boolean),
   colorFiltersEnabled: optionalOrUndefined(Schema.Boolean),
   timersSortOrder: optionalOrUndefined(Schema.Literals(["asc", "desc"])),

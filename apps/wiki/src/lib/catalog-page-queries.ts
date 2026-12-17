@@ -1,13 +1,13 @@
 import { infiniteQueryOptions } from "@tanstack/react-query";
 import {
-  catalogControllerGetItems,
-  catalogControllerGetNpcs,
-  getCatalogControllerGetNpcsQueryKey,
-  type CatalogControllerGetItemsParams,
-  type CatalogControllerGetNpcsParams,
-  type CatalogItemDtoOutput,
-  type CatalogNpcDtoOutput,
-  getCatalogControllerGetItemsQueryKey,
+  getItems,
+  getNpcs,
+  getGetNpcsQueryKey,
+  type GetItemsParams,
+  type GetNpcsParams,
+  type CatalogItemDto,
+  type CatalogNpcDto,
+  getGetItemsQueryKey,
 } from "@lootlog/client/catalog";
 import type { NpcSearchParams } from "@/lib/npcs-search";
 import { catalogSlug } from "@lootlog/domain/catalog-slug";
@@ -40,7 +40,7 @@ export const itemPageQuery = (id: number) =>
     ids: [id],
     gameVersion: WIKI_GAME_VERSION,
     limit: 1,
-  }) satisfies CatalogControllerGetItemsParams;
+  }) satisfies GetItemsParams;
 
 export const npcPageQuery = (npcSlug: string) => {
   if (isNpcCatalogKey(npcSlug)) {
@@ -48,7 +48,7 @@ export const npcPageQuery = (npcSlug: string) => {
       keys: [npcSlug],
       gameVersion: WIKI_GAME_VERSION,
       limit: NPC_IDENTITIES,
-    } satisfies CatalogControllerGetNpcsParams;
+    } satisfies GetNpcsParams;
   }
 
   const segment = readPageSegment(npcSlug);
@@ -59,11 +59,11 @@ export const npcPageQuery = (npcSlug: string) => {
     ids: [segment.id],
     gameVersion: WIKI_GAME_VERSION,
     limit: NPC_IDENTITIES,
-  } satisfies CatalogControllerGetNpcsParams;
+  } satisfies GetNpcsParams;
 };
 
 export const findPageNpc = (
-  npcs: readonly CatalogNpcDtoOutput[],
+  npcs: readonly CatalogNpcDto[],
   npcSlug: string,
 ) => {
   const slug = readPageSegment(npcSlug)?.slug;
@@ -77,25 +77,22 @@ export const npcDropsQuery = (npcKey: string) =>
     gameVersion: WIKI_GAME_VERSION,
     sort: "lvl:desc",
     limit: NPC_DROPS_LIMIT,
-  }) satisfies CatalogControllerGetItemsParams;
+  }) satisfies GetItemsParams;
 
-export const relatedDropsSource = (item: CatalogItemDtoOutput) => {
+export const relatedDropsSource = (item: CatalogItemDto) => {
   const active = item.droppedBy.filter(({ retired }) => !retired);
   const sources = active.length > 0 ? active : item.droppedBy;
 
   return sources.length === 1 ? sources[0] : undefined;
 };
 
-export type ItemSearchParams = Omit<
-  CatalogControllerGetItemsParams,
-  "limit" | "offset"
->;
+export type ItemSearchParams = Omit<GetItemsParams, "limit" | "offset">;
 
 export const npcResultsQueryOptions = (params: NpcSearchParams) =>
   infiniteQueryOptions({
-    queryKey: [...getCatalogControllerGetNpcsQueryKey(params), "pages"],
+    queryKey: [...getGetNpcsQueryKey(params), "pages"],
     queryFn: ({ pageParam, signal }) =>
-      catalogControllerGetNpcs(
+      getNpcs(
         { ...params, limit: RESULTS_PAGE_SIZE, offset: pageParam },
         { signal },
       ),
@@ -105,9 +102,9 @@ export const npcResultsQueryOptions = (params: NpcSearchParams) =>
 
 export const itemResultsQueryOptions = (params: ItemSearchParams) =>
   infiniteQueryOptions({
-    queryKey: [...getCatalogControllerGetItemsQueryKey(params), "pages"],
+    queryKey: [...getGetItemsQueryKey(params), "pages"],
     queryFn: ({ pageParam, signal }) =>
-      catalogControllerGetItems(
+      getItems(
         { ...params, limit: RESULTS_PAGE_SIZE, offset: pageParam },
         { signal },
       ),

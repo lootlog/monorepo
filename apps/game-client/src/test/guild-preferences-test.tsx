@@ -3,11 +3,11 @@ import { onTestFinished, vi } from "vitest";
 import type { ReactNode } from "react";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
-  getUsersControllerGetUserPreferencesUrl,
-  type GuildResponseDtoOutput,
-  type UserPreferencesResponseDtoOutput,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetUserPreferencesQueryKey,
+  getGetUserPreferencesUrl,
+  type GuildResponseDto,
+  type UserPreferencesResponseDto,
 } from "@lootlog/client/main";
 import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance";
 import { queryClient } from "@/lib/query-client";
@@ -20,7 +20,7 @@ import {
 export const createTestGuild = (
   id: string,
   name: string,
-): GuildResponseDtoOutput => ({
+): GuildResponseDto => ({
   id,
   name,
   icon: null,
@@ -43,13 +43,13 @@ export const createGuildPreferencesTest = () => {
     mutations: { retry: false },
   });
 
-  const preferencesKey = getUsersControllerGetUserPreferencesQueryKey();
-  const guildsKey = getUsersControllerGetCurrentUserAccessibleGuildsQueryKey();
+  const preferencesKey = getGetUserPreferencesQueryKey();
+  const guildsKey = getGetCurrentUserAccessibleGuildsQueryKey();
 
   const setPreferences = (
-    overrides: Partial<UserPreferencesResponseDtoOutput> = {},
+    overrides: Partial<UserPreferencesResponseDto> = {},
   ) =>
-    queryClient.setQueryData<UserPreferencesResponseDtoOutput>(preferencesKey, {
+    queryClient.setQueryData<UserPreferencesResponseDto>(preferencesKey, {
       userId: "user",
       guildsOrder: [],
       hiddenGuildIds: [],
@@ -70,7 +70,7 @@ export const createGuildPreferencesTest = () => {
   const request = vi.fn<typeof fetch>().mockImplementation((input) => {
     const url = new URL(input instanceof Request ? input.url : String(input));
 
-    if (url.pathname !== getUsersControllerGetUserPreferencesUrl())
+    if (url.pathname !== getGetUserPreferencesUrl())
       throw new Error(`Unexpected HTTP request: ${url.pathname}`);
 
     return Promise.resolve(

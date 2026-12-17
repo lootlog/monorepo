@@ -18,31 +18,23 @@ const unauthorized = HttpErrorResponse.pipe(HttpApiSchema.status(401));
 const forbidden = HttpErrorResponse.pipe(HttpApiSchema.status(403));
 
 export class CatalogFactsGroup extends HttpApiGroup.make("CatalogFacts").add(
-  HttpApiEndpoint.post(
-    "CatalogFactsControllerPreview",
-    "/catalog/facts/preview",
-    {
-      payload: CatalogFactSubmissionRequest,
-      success: CatalogFactPreviewResponse,
-      error: [badRequest, unauthorized, forbidden],
-    },
-  )
-    .annotate(OpenApi.Identifier, "CatalogFactsController_preview")
+  HttpApiEndpoint.post("previewCatalogFacts", "/catalog/facts/preview", {
+    payload: CatalogFactSubmissionRequest,
+    success: CatalogFactPreviewResponse,
+    error: [badRequest, unauthorized, forbidden],
+  })
+    .annotate(OpenApi.Identifier, "previewCatalogFacts")
     .annotate(OpenApi.Summary, "Compare game facts with the catalog")
     .annotate(
       OpenApi.Description,
       "Show which submitted facts are new, already known, or change what the catalog shows, without saving them; catalog moderators only.",
     ),
-  HttpApiEndpoint.post(
-    "CatalogFactsControllerSubmit",
-    "/catalog/facts/submissions",
-    {
-      payload: CatalogFactSubmissionRequest,
-      success: CatalogFactSubmissionResponse,
-      error: [badRequest, unauthorized, forbidden],
-    },
-  )
-    .annotate(OpenApi.Identifier, "CatalogFactsController_submit")
+  HttpApiEndpoint.post("submitCatalogFacts", "/catalog/facts/submissions", {
+    payload: CatalogFactSubmissionRequest,
+    success: CatalogFactSubmissionResponse,
+    error: [badRequest, unauthorized, forbidden],
+  })
+    .annotate(OpenApi.Identifier, "submitCatalogFacts")
     .annotate(OpenApi.Summary, "Save game facts")
     .annotate(
       OpenApi.Description,

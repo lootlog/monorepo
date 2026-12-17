@@ -1,7 +1,13 @@
 import {
-  type CatalogControllerGetItemsCategoriesItem,
-  type CatalogControllerGetItemsParams,
-  CatalogControllerGetItemsSort,
+  type GetItemsCategoriesItem,
+  GetItemsDropSourceTypesItem,
+  GetItemsExcludedStatKeysItem,
+  GetItemsLegendaryBonusesItem,
+  type GetItemsParams,
+  GetItemsProfessionsItem,
+  GetItemsRaritiesItem,
+  GetItemsSort,
+  GetItemsStatKeysItem,
 } from "@lootlog/client/catalog";
 import { isEquippableItemType } from "@lootlog/domain/item-type";
 import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
@@ -71,7 +77,7 @@ export const activeScopeTab = (scope: ItemSearchScope): ItemScopeTab =>
 
 const SCOPE_CATEGORIES: Record<
   ItemSearchScope,
-  CatalogControllerGetItemsCategoriesItem[] | undefined
+  GetItemsCategoriesItem[] | undefined
 > = {
   equipment: ["equipment"],
   crafting: ["crafting"],
@@ -79,7 +85,7 @@ const SCOPE_CATEGORIES: Record<
   all: undefined,
 };
 
-export const SORT_OPTIONS = Object.values(CatalogControllerGetItemsSort);
+export const SORT_OPTIONS = Object.values(GetItemsSort);
 
 type SortOption = (typeof SORT_OPTIONS)[number];
 
@@ -137,6 +143,17 @@ export const splitList = (value: string) =>
     .split(",")
     .map((entry) => entry.trim())
     .filter(Boolean);
+
+const splitListOf = <Value extends string>(
+  values: Readonly<Record<string, Value>>,
+  value: string,
+) => {
+  const accepted = new Set<string>(Object.values(values));
+
+  return splitList(value).filter((entry): entry is Value =>
+    accepted.has(entry),
+  );
+};
 
 export const joinList = (values: readonly string[]) => values.join(",");
 
@@ -208,9 +225,7 @@ export const readLevel = (value: string) => {
   return Number.isInteger(level) && level > 0 ? level : undefined;
 };
 
-export const toCatalogParams = (
-  search: ItemsSearch,
-): CatalogControllerGetItemsParams => {
+export const toCatalogParams = (search: ItemsSearch): GetItemsParams => {
   const categories = SCOPE_CATEGORIES[effectiveScope(search)];
 
   return {
@@ -218,17 +233,20 @@ export const toCatalogParams = (
     search: search.query.trim() || undefined,
     categories,
     types: [...slotTypes(search.slot), ...splitList(search.types)],
-    professions: splitList(search.professions),
-    rarities: splitList(search.rarities),
+    professions: splitListOf(GetItemsProfessionsItem, search.professions),
+    rarities: splitListOf(GetItemsRaritiesItem, search.rarities),
     minLevel: search.minLevel,
     maxLevel: search.maxLevel,
-    statKeys: splitList(search.stats),
-    excludedStatKeys: splitList(search.withoutStats),
+    statKeys: splitListOf(GetItemsStatKeysItem, search.stats),
+    excludedStatKeys: splitListOf(
+      GetItemsExcludedStatKeysItem,
+      search.withoutStats,
+    ),
     eventItems: isEventOption(search.events) ? search.events : undefined,
     retiredItems: isEventOption(search.retired) ? search.retired : undefined,
     availableSince: findMargonemWorld(search.world)?.openedOn,
-    legendaryBonuses: splitList(search.bonuses),
-    dropSourceTypes: splitList(search.bosses),
+    legendaryBonuses: splitListOf(GetItemsLegendaryBonusesItem, search.bonuses),
+    dropSourceTypes: splitListOf(GetItemsDropSourceTypesItem, search.bosses),
     sort: effectiveSort(search),
   };
 };

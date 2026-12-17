@@ -2,12 +2,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { GameVersion } from "@lootlog/schema/game-version";
 import { useEffect, useRef } from "react";
 import {
-  characterAurasControllerGetAuras,
+  getAuras,
   type CharacterAurasResponseDto,
-  getCharacterAurasControllerGetAurasQueryKey,
-  getCharacterAurasControllerGetOwnAuraQueryKey,
+  getGetAurasQueryKey,
+  getGetOwnAuraQueryKey,
   type OwnCharacterAuraResponseDto,
-  useCharacterAurasControllerGetAuras,
+  useGetAuras,
 } from "@lootlog/client/main";
 import type {
   CharacterAuraId,
@@ -64,14 +64,14 @@ export const useCharacterAuras = () => {
   const { socket } = useSocket();
   const queryClient = useQueryClient();
 
-  const listKey = getCharacterAurasControllerGetAurasQueryKey();
+  const listKey = getGetAurasQueryKey();
 
-  const { data: list } = useCharacterAurasControllerGetAuras({
+  const { data: list } = useGetAuras({
     query: {
       queryKey: listKey,
       queryFn: async ({ signal }) =>
         (await readGameClientBootstrap("characterAuras", listKey)) ??
-        characterAurasControllerGetAuras({ signal }),
+        getAuras({ signal }),
       enabled: available,
       refetchInterval: AURAS_REFRESH_INTERVAL_MS,
       refetchOnWindowFocus: false,
@@ -85,7 +85,7 @@ export const useCharacterAuras = () => {
 
     const onChanged = (change: CharacterAurasChanged) => {
       queryClient.setQueryData<CharacterAurasResponseDto>(
-        getCharacterAurasControllerGetAurasQueryKey(),
+        getGetAurasQueryKey(),
         (current) => applyCharacterAuraChanges(current, change),
       );
 
@@ -95,7 +95,7 @@ export const useCharacterAuras = () => {
         ? { ...game.hero, gameVersion: game.gameVersion ?? GameVersion.PL }
         : undefined;
 
-      const ownKey = getCharacterAurasControllerGetOwnAuraQueryKey();
+      const ownKey = getGetOwnAuraQueryKey();
 
       const own = queryClient.getQueryData<OwnCharacterAuraResponseDto>(ownKey);
 

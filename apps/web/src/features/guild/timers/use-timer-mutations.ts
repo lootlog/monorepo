@@ -1,9 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  useTimersControllerCreateManualTimer,
-  useTimersControllerDeleteTimer,
-  useTimersControllerResetTimer,
-  useTimersControllerRestoreTimerFromHistory,
+  useCreateManualTimer as useCreateManualTimerMutation,
+  useDeleteTimer as useDeleteTimerMutation,
+  useResetTimer as useResetTimerMutation,
+  useRestoreTimerFromHistory,
   type TimerHistoryResponseDto,
   type TimerResponseDto,
 } from "@lootlog/client/main";
@@ -36,7 +36,7 @@ export const useResetTimer = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const guildId = useGuildId() ?? "";
-  const { mutateAsync, isPending } = useTimersControllerResetTimer();
+  const { mutateAsync, isPending } = useResetTimerMutation();
 
   const resetTimer = (timer: TimerResponseDto) =>
     mutateAsync({
@@ -66,7 +66,7 @@ export const useDeleteTimer = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const guildId = useGuildId() ?? "";
-  const { mutateAsync, isPending } = useTimersControllerDeleteTimer();
+  const { mutateAsync, isPending } = useDeleteTimerMutation();
 
   const deleteTimer = (timer: TimerResponseDto) =>
     mutateAsync({
@@ -97,8 +97,7 @@ export const useRestoreTimer = () => {
   const queryClient = useQueryClient();
   const guildId = useGuildId() ?? "";
 
-  const { mutate, isPending, variables } =
-    useTimersControllerRestoreTimerFromHistory();
+  const { mutate, isPending, variables } = useRestoreTimerFromHistory();
 
   const restoreTimer = (entry: TimerHistoryResponseDto) => {
     const undoesReset = entry.action === "RESET";
@@ -139,7 +138,7 @@ export const useCreateManualTimer = (onCreated: () => void) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
-  return useTimersControllerCreateManualTimer({
+  return useCreateManualTimerMutation({
     mutation: {
       onSuccess: (timer, { pathParams }) => {
         writeTimerToCache(queryClient, pathParams.guildId, timer);

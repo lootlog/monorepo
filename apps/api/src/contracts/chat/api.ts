@@ -16,39 +16,31 @@ import {
 } from "./schemas.js";
 
 export class ChatGroup extends HttpApiGroup.make("chat").add(
-  HttpApiEndpoint.get(
-    "ChatControllerGetChatMessages",
-    "/guilds/:guildId/chat-messages",
-    {
-      params: ChatOrganizationPath,
-      success: ChatMessagesResponse,
-      error: [
-        HttpErrorResponse.pipe(HttpApiSchema.status(403)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-      ],
-    },
-  )
+  HttpApiEndpoint.get("getChatMessages", "/guilds/:guildId/chat-messages", {
+    params: ChatOrganizationPath,
+    success: ChatMessagesResponse,
+    error: [
+      HttpErrorResponse.pipe(HttpApiSchema.status(403)),
+      HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+    ],
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "ChatController_getChatMessages")
+    .annotate(OpenApi.Identifier, "getChatMessages")
     .annotate(OpenApi.Summary, "Get chat messages"),
-  HttpApiEndpoint.post(
-    "ChatControllerSendChatMessage",
-    "/guilds/:guildId/chat-messages",
-    {
-      params: ChatOrganizationPath,
-      payload: SendChatMessageRequest,
-      success: ChatMessageResponse.pipe(HttpApiSchema.status(201)),
-      error: [
-        HttpErrorResponse.pipe(HttpApiSchema.status(403)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-      ],
-    },
-  )
+  HttpApiEndpoint.post("sendChatMessage", "/guilds/:guildId/chat-messages", {
+    params: ChatOrganizationPath,
+    payload: SendChatMessageRequest,
+    success: ChatMessageResponse.pipe(HttpApiSchema.status(201)),
+    error: [
+      HttpErrorResponse.pipe(HttpApiSchema.status(403)),
+      HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+    ],
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "ChatController_sendChatMessage")
+    .annotate(OpenApi.Identifier, "sendChatMessage")
     .annotate(OpenApi.Summary, "Send chat message"),
   HttpApiEndpoint.delete(
-    "ChatControllerClearChatMessages",
+    "clearChatMessages",
     "/guilds/:guildId/chat-messages",
     {
       params: ChatOrganizationPath,
@@ -60,10 +52,10 @@ export class ChatGroup extends HttpApiGroup.make("chat").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "ChatController_clearChatMessages")
+    .annotate(OpenApi.Identifier, "clearChatMessages")
     .annotate(OpenApi.Summary, "Clear chat messages"),
   HttpApiEndpoint.delete(
-    "ChatControllerDeleteChatMessage",
+    "deleteChatMessage",
     "/guilds/:guildId/chat-messages/:messageId",
     {
       params: ChatMessagePath,
@@ -75,6 +67,6 @@ export class ChatGroup extends HttpApiGroup.make("chat").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "ChatController_deleteChatMessage")
+    .annotate(OpenApi.Identifier, "deleteChatMessage")
     .annotate(OpenApi.Summary, "Delete chat message"),
 ) {}

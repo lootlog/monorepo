@@ -1,5 +1,5 @@
 import { MessageType } from "@/api/chat.api";
-import type { ChatMessageResponseDtoOutput } from "@lootlog/client/main";
+import type { ChatMessageResponseDto } from "@lootlog/client/main";
 import type { ChatReplyDraft } from "@/store/chat.store";
 
 const MAX_REPLY_SNIPPET_LENGTH = 72;
@@ -13,8 +13,8 @@ type ReplyableChatMessageType =
 type ReplyLike = Pick<ChatReplyDraft, "message" | "type">;
 
 export const canReplyToChatMessage = (
-  message: Pick<ChatMessageResponseDtoOutput, "type">,
-): message is Pick<ChatMessageResponseDtoOutput, "type"> & {
+  message: Pick<ChatMessageResponseDto, "type">,
+): message is Pick<ChatMessageResponseDto, "type"> & {
   type: ReplyableChatMessageType;
 } => {
   return (
@@ -37,15 +37,15 @@ export const getChatReplySnippet = (reply: ReplyLike) => {
 };
 
 const resolvedReplies = new WeakMap<
-  ChatMessageResponseDtoOutput,
-  ChatMessageResponseDtoOutput
+  ChatMessageResponseDto,
+  ChatMessageResponseDto
 >();
 
 export const resolveChatReplyNames = (
-  messages: ChatMessageResponseDtoOutput[],
-  messagesByGuildId: Record<string, ChatMessageResponseDtoOutput[]>,
+  messages: ChatMessageResponseDto[],
+  messagesByGuildId: Record<string, ChatMessageResponseDto[]>,
   membersByGuildId: Record<string, Record<string, { name: string }>>,
-): ChatMessageResponseDtoOutput[] => {
+): ChatMessageResponseDto[] => {
   const namesByGuild = new Map(
     Object.entries(messagesByGuildId).map(([guildId, history]) => [
       guildId,

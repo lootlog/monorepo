@@ -5,26 +5,26 @@ import {
   type MutateOptions,
 } from "@tanstack/react-query";
 import {
-  getUsersControllerGetUserPreferencesQueryKey,
-  useUsersControllerGetUserPreferences,
-  usersControllerGetUserPreferences,
-  usersControllerUpdateUserPreferences,
+  getGetUserPreferencesQueryKey,
+  useGetUserPreferences,
+  getUserPreferences,
+  updateUserPreferences,
   type UpdateUserPreferencesDto,
-  type UserPreferencesResponseDtoOutput,
+  type UserPreferencesResponseDto,
 } from "@lootlog/client/main";
 import { readGameClientBootstrap } from "@/lib/game-client-bootstrap";
 
-const MUTATION_KEY = ["usersControllerUpdateUserPreferences"];
+const MUTATION_KEY = ["updateUserPreferences"];
 
 export const useUserPreferences = (enabled = true) => {
-  const queryKey = getUsersControllerGetUserPreferencesQueryKey();
+  const queryKey = getGetUserPreferencesQueryKey();
 
-  return useUsersControllerGetUserPreferences({
+  return useGetUserPreferences({
     query: {
       queryKey,
       queryFn: async ({ signal }) =>
         (await readGameClientBootstrap("userPreferences", queryKey)) ??
-        usersControllerGetUserPreferences({ signal }),
+        getUserPreferences({ signal }),
       enabled,
       staleTime: 60_000,
       refetchOnMount: false,
@@ -35,12 +35,12 @@ export const useUserPreferences = (enabled = true) => {
 };
 
 export type UserPreferencesUpdater = (
-  current: UserPreferencesResponseDtoOutput | undefined,
+  current: UserPreferencesResponseDto | undefined,
 ) => UpdateUserPreferencesDto;
 
 export const useUpdateUserPreferences = () => {
   const queryClient = useQueryClient();
-  const queryKey = getUsersControllerGetUserPreferencesQueryKey();
+  const queryKey = getGetUserPreferencesQueryKey();
 
   const hasLaterUpdates = () =>
     queryClient.isMutating({ mutationKey: MUTATION_KEY }) > 1;
@@ -49,17 +49,17 @@ export const useUpdateUserPreferences = () => {
     mutationKey: MUTATION_KEY,
     scope: { id: "user-preferences" },
     mutationFn: (payload: UpdateUserPreferencesDto) =>
-      usersControllerUpdateUserPreferences(payload),
+      updateUserPreferences(payload),
     onMutate: async (payload) => {
       reportSettingsSave.saving();
 
       const previousData =
-        queryClient.getQueryData<UserPreferencesResponseDtoOutput>(queryKey);
+        queryClient.getQueryData<UserPreferencesResponseDto>(queryKey);
 
       if (previousData) {
         const { mutes: _mutes, ...personalPayload } = payload;
 
-        queryClient.setQueryData<UserPreferencesResponseDtoOutput>(queryKey, {
+        queryClient.setQueryData<UserPreferencesResponseDto>(queryKey, {
           ...previousData,
           ...personalPayload,
           chatAppearance: payload.chatAppearance
@@ -96,16 +96,14 @@ export const useUpdateUserPreferences = () => {
   const mutateFromCurrent = (
     updater: UserPreferencesUpdater,
     options?: MutateOptions<
-      UserPreferencesResponseDtoOutput,
+      UserPreferencesResponseDto,
       Error,
       UpdateUserPreferencesDto,
-      { previousData: UserPreferencesResponseDtoOutput | undefined }
+      { previousData: UserPreferencesResponseDto | undefined }
     >,
   ) =>
     mutation.mutate(
-      updater(
-        queryClient.getQueryData<UserPreferencesResponseDtoOutput>(queryKey),
-      ),
+      updater(queryClient.getQueryData<UserPreferencesResponseDto>(queryKey)),
       options,
     );
 

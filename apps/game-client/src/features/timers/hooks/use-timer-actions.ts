@@ -1,7 +1,7 @@
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 import {
-  timersControllerDeleteTimer,
-  timersControllerResetTimer,
+  deleteTimer as deleteTimerRequest,
+  resetTimer,
 } from "@lootlog/client/main";
 import { getApiErrorStringField } from "@lootlog/client/transport";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -153,7 +153,7 @@ export const useTimerActions = (
 
         const results = await Promise.allSettled(
           scopes.map(async (scope) => {
-            const result = await timersControllerResetTimer(scope, {
+            const result = await resetTimer(scope, {
               world: resetWorld,
               actorCharacter,
             });
@@ -213,7 +213,7 @@ export const useTimerActions = (
       timerKey: string;
       deleteWorld: string;
     }) =>
-      timersControllerDeleteTimer(
+      deleteTimerRequest(
         { guildId, timerIdentifier: timerKey },
         { world: deleteWorld },
       ),

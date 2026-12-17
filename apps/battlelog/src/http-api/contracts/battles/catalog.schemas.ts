@@ -6,19 +6,18 @@ import {
 import * as Schema from "effect/Schema";
 import { FiniteNumber } from "@lootlog/schema/http-scalars";
 
-export type BattlesListResponseDto_Output =
-  typeof BattlesListResponseDto_Output.Type;
+export type BattlesListResponseDto = typeof BattlesListResponseDto.Type;
 
-export const BattlesListResponseDto_Output = Schema.Struct({
+export const BattlesListResponseDto = Schema.Struct({
   battles: Schema.Array(Schema.Struct(BattleResponseFields)),
   pagination: BattlePagination,
   meta: BattleListMeta,
-}).annotate({ identifier: "BattlesListResponseDto_Output" });
+}).annotate({ identifier: "BattlesListResponseDto" });
 
-export type BattleCharactersResponseDto_Output =
-  typeof BattleCharactersResponseDto_Output.Type;
+export type BattleCharactersResponseDto =
+  typeof BattleCharactersResponseDto.Type;
 
-export const BattleCharactersResponseDto_Output = Schema.Struct({
+export const BattleCharactersResponseDto = Schema.Struct({
   characters: Schema.Array(
     Schema.Struct({
       id: Schema.String,
@@ -29,4 +28,4 @@ export const BattleCharactersResponseDto_Output = Schema.Struct({
       prof: Schema.NullOr(Schema.String),
     }),
   ),
-}).annotate({ identifier: "BattleCharactersResponseDto_Output" });
+}).annotate({ identifier: "BattleCharactersResponseDto" });

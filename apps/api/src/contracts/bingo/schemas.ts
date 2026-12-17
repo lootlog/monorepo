@@ -182,7 +182,7 @@ export const BingoLootCollectionEntry = Schema.Struct({
   npcConfigId: FiniteNumber,
   npcType: NpcTypeSchema,
   allowedRarities: Schema.Array(ItemRaritySchema),
-});
+}).annotate({ identifier: "BingoLootCollectionEntry" });
 
 export type BingoLootCollectionEntry = typeof BingoLootCollectionEntry.Type;
 

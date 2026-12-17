@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
-  characterAurasControllerUpdateOwnAura,
-  getCharacterAurasControllerGetAurasQueryKey,
-  getCharacterAurasControllerGetOwnAuraQueryKey,
+  updateOwnAura,
+  getGetAurasQueryKey,
+  getGetOwnAuraQueryKey,
 } from "@lootlog/client/main";
 import {
   CHARACTER_AURA_IDS,
@@ -53,7 +53,7 @@ export const CharacterAuraSettings = () => {
       character: HeroAuraCharacter;
       auraId: CharacterAuraId | null;
     }) =>
-      characterAurasControllerUpdateOwnAura({
+      updateOwnAura({
         gameVersion: character.gameVersion,
         gameAccountId: character.accountId,
         characterId: character.characterId,
@@ -61,14 +61,11 @@ export const CharacterAuraSettings = () => {
       }),
     onMutate: () => reportSettingsSave.saving(),
     onSuccess: (updated) => {
-      queryClient.setQueryData(
-        getCharacterAurasControllerGetOwnAuraQueryKey(),
-        updated,
-      );
+      queryClient.setQueryData(getGetOwnAuraQueryKey(), updated);
       reportSettingsSave.saved();
 
       return queryClient.invalidateQueries({
-        queryKey: getCharacterAurasControllerGetAurasQueryKey(),
+        queryKey: getGetAurasQueryKey(),
       });
     },
     onError: (_error, variables) =>

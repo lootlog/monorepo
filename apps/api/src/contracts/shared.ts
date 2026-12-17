@@ -14,7 +14,7 @@ export type StatusOk = typeof StatusOk.Type;
 
 export const StatusOk = Schema.Struct({
   status: Schema.Literal("OK"),
-}).annotate({ identifier: "StatusOkResponseDto_Output" });
+}).annotate({ identifier: "StatusOkResponseDto" });
 
 export const organizationSummaryFields = {
   id: Schema.String,
@@ -36,13 +36,13 @@ export const OrganizationSummary = Schema.Struct({
   reservationMaxAdvanceDays: FiniteNumber,
   reservationActiveLimitPerSpot: FiniteNumber,
   lootDrawExcludedNpcTypes: Schema.Array(NpcTypeSchema),
-}).annotate({ identifier: "GuildResponseDto_Output" });
+}).annotate({ identifier: "GuildResponseDto" });
 
 export type SuccessResponse = typeof SuccessResponse.Type;
 
 export const SuccessResponse = Schema.Struct({
   success: Schema.Boolean,
-}).annotate({ identifier: "SuccessResponseDto_Output" });
+}).annotate({ identifier: "SuccessResponseDto" });
 
 export const MemberSummary = Schema.Struct({
   id: FiniteNumber,

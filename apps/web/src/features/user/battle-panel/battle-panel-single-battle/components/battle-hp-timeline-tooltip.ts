@@ -1,7 +1,7 @@
 import { Schema, SchemaTransformation } from "effect";
 import { requiredWithFallback } from "@lootlog/schema/stored-value";
 import { CoercedFinite, readableEntries } from "@/lib/lenient-schema";
-import type { BattleTimelineResponseDtoOutputTimelineItem } from "@lootlog/client/battlelog";
+import type { BattleTimelineResponseDtoTimelineItem } from "@lootlog/client/battlelog";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 
 export type BattleHpTimelineTooltipDeltaKey =
@@ -57,7 +57,7 @@ type BattleHpTimelineTooltipLegendaryGroup = {
 };
 
 type BattleHpTimelineTooltipTurn = Pick<
-  BattleTimelineResponseDtoOutputTimelineItem,
+  BattleTimelineResponseDtoTimelineItem,
   "deltas" | "flags" | "hpByWarrior" | "teamHp" | "turn"
 >;
 

@@ -8,8 +8,8 @@ import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  useDocsControllerGetTrash,
-  useDocsControllerPurgeDocument,
+  useGetGuildDocumentTrash,
+  usePurgeGuildDocument,
 } from "@lootlog/client/main";
 import {
   guildDocsTrashQueryOptions,
@@ -39,7 +39,7 @@ export const GuildDocTrashDialog = ({
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
-  const trashQuery = useDocsControllerGetTrash(
+  const trashQuery = useGetGuildDocumentTrash(
     { guildId },
     {
       query: {
@@ -50,7 +50,7 @@ export const GuildDocTrashDialog = ({
   );
 
   const { restore: handleRestore, restoreDocument } = useGuildDocTrash();
-  const purgeDocument = useDocsControllerPurgeDocument();
+  const purgeDocument = usePurgeGuildDocument();
   const trashItems = trashQuery.data?.items ?? [];
   const isMutating = restoreDocument.isPending || purgeDocument.isPending;
 

@@ -1,4 +1,4 @@
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { hasItemStat } from "@lootlog/domain/item-stat";
 import type { ItemSearchParams } from "@/lib/catalog-page-queries";
 import { matchesAllWords } from "@/lib/highlight-segments";
@@ -28,10 +28,7 @@ const asksForGameOrigin = (params: ItemSearchParams) =>
   Boolean(params.dropSourceTypes?.length) ||
   params.availableSince !== undefined;
 
-const matchesCreatorItem = (
-  item: CatalogItemDtoOutput,
-  params: ItemSearchParams,
-) =>
+const matchesCreatorItem = (item: CatalogItemDto, params: ItemSearchParams) =>
   includesWhenListed(params.categories, "equipment") &&
   includesWhenListed(params.types, item.type) &&
   includesWhenListed(params.rarities, item.rarity) &&
@@ -47,13 +44,13 @@ const matchesCreatorItem = (
   !asksForGameOrigin(params) &&
   matchesAllWords(item.name, params.search ?? "");
 
-const byName = (a: CatalogItemDtoOutput, b: CatalogItemDtoOutput) =>
+const byName = (a: CatalogItemDto, b: CatalogItemDto) =>
   a.name.localeCompare(b.name, "pl");
 
 const CREATOR_ITEM_ORDER: Partial<
   Record<
     NonNullable<ItemSearchParams["sort"]>,
-    (a: CatalogItemDtoOutput, b: CatalogItemDtoOutput) => number
+    (a: CatalogItemDto, b: CatalogItemDto) => number
   >
 > = {
   "lvl:asc": (a, b) => a.lvl - b.lvl || byName(a, b),
@@ -61,11 +58,11 @@ const CREATOR_ITEM_ORDER: Partial<
   "name:desc": (a, b) => byName(b, a),
 };
 
-const byLevelDescending = (a: CatalogItemDtoOutput, b: CatalogItemDtoOutput) =>
+const byLevelDescending = (a: CatalogItemDto, b: CatalogItemDto) =>
   b.lvl - a.lvl || byName(a, b);
 
 export const creatorItemsMatching = (
-  items: readonly CatalogItemDtoOutput[],
+  items: readonly CatalogItemDto[],
   params: ItemSearchParams,
 ) =>
   items

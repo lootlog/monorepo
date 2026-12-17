@@ -1,8 +1,8 @@
-import type { UserPreferencesResponseDtoOutput } from "@lootlog/client/main";
+import type { UserPreferencesResponseDto } from "@lootlog/client/main";
 
 export const createUserPreferences = (
-  overrides: Partial<UserPreferencesResponseDtoOutput> = {},
-): UserPreferencesResponseDtoOutput => ({
+  overrides: Partial<UserPreferencesResponseDto> = {},
+): UserPreferencesResponseDto => ({
   userId: "user-1",
   guildsOrder: [],
   hiddenGuildIds: [],

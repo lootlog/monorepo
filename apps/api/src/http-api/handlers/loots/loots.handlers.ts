@@ -315,66 +315,66 @@ export const LootsHandlers = HttpApiBuilder.group(
   "loots",
   (handlers) =>
     handlers
-      .handle("LootsControllerFetchLootsByGuildId", ({ params, query }) =>
+      .handle("fetchLootsByGuildId", ({ params, query }) =>
         toRecordsHttpResponse(
           fetchLoots(optionalPathString(params.guildId), query),
         ),
       )
-      .handle("LootsControllerGetUserLootStats", ({ query }) =>
+      .handle("getUserLootStats", ({ query }) =>
         toRecordsHttpResponse(getUserLootStats(query)),
       )
-      .handle("LootsControllerGetUserWrapped", ({ params }) =>
+      .handle("getUserWrapped", ({ params }) =>
         toRecordsHttpResponse(getUserWrapped(params.year)),
       )
-      .handle("LootsControllerGetUserWrappedTitle", ({ params }) =>
+      .handle("getUserWrappedTitle", ({ params }) =>
         toRecordsHttpResponse(getUserWrappedTitle(params.year)),
       )
-      .handle("LootsControllerGetGuildWrapped", ({ params }) =>
+      .handle("getGuildWrapped", ({ params }) =>
         toRecordsHttpResponse(
           getGuildWrapped(optionalPathString(params.guildId), params.year),
         ),
       )
-      .handle("LootsControllerShareUserWrapped", ({ params, payload }) =>
+      .handle("shareUserWrapped", ({ params, payload }) =>
         toRecordsHttpResponse(shareUserWrapped(params.year, payload.style)),
       )
-      .handle("LootsControllerUnshareUserWrapped", ({ params }) =>
+      .handle("unshareUserWrapped", ({ params }) =>
         toRecordsHttpResponse(unshareUserWrapped(params.year)),
       )
-      .handle("LootsControllerShowUserWrappedTitle", ({ params, payload }) =>
+      .handle("showUserWrappedTitle", ({ params, payload }) =>
         toRecordsHttpResponse(showUserWrappedTitle(params.year, payload.shown)),
       )
-      .handle("LootsControllerGetWrappedTitles", () =>
+      .handle("getWrappedTitles", () =>
         toRecordsHttpResponse(getWrappedTitles()),
       )
-      .handle("LootsControllerGetLootStats", ({ params, query }) =>
+      .handle("getLootStats", ({ params, query }) =>
         toRecordsHttpResponse(
           getLootStats(optionalPathString(params.guildId), query),
         ),
       )
-      .handle("LootsControllerResolveLootItemByHid", ({ params, query }) =>
+      .handle("resolveLootItemByHid", ({ params, query }) =>
         toRecordsHttpResponse(
           resolveLootItem(optionalPathString(params.guildId), query),
         ),
       )
-      .handle("LootsControllerFetchLootById", ({ params }) =>
+      .handle("fetchLootById", ({ params }) =>
         toRecordsHttpResponse(
           fetchLoot(optionalPathString(params.guildId), params.lootId),
         ),
       )
-      .handle("LootsControllerDeleteLoot", ({ params }) =>
+      .handle("deleteLoot", ({ params }) =>
         toRecordsHttpResponse(
           archiveLoot(optionalPathString(params.guildId), params.lootId),
         ),
       )
-      .handle("LootsControllerCreateLoot", ({ payload }) =>
+      .handle("createLoot", ({ payload }) =>
         toRecordsHttpResponse(createLoot(payload)),
       )
-      .handle("LootsControllerGetComments", ({ params }) =>
+      .handle("getLootComments", ({ params }) =>
         toRecordsHttpResponse(
           getComments(optionalPathString(params.guildId), params.lootId),
         ),
       )
-      .handle("LootsControllerCreateComment", ({ params, payload }) =>
+      .handle("createLootComment", ({ params, payload }) =>
         toRecordsHttpResponse(
           createComment(
             optionalPathString(params.guildId),
@@ -383,12 +383,12 @@ export const LootsHandlers = HttpApiBuilder.group(
           ),
         ),
       )
-      .handle("LootsControllerGetDraws", ({ params }) =>
+      .handle("getLootDraws", ({ params }) =>
         toRecordsHttpResponse(
           getLootDraws(optionalPathString(params.guildId), params.lootId),
         ),
       )
-      .handle("LootsControllerCreateDraw", ({ params, payload }) =>
+      .handle("createLootDraw", ({ params, payload }) =>
         toRecordsHttpResponse(
           createLootDraw(
             optionalPathString(params.guildId),
@@ -397,7 +397,7 @@ export const LootsHandlers = HttpApiBuilder.group(
           ),
         ),
       )
-      .handle("LootsControllerVoidDraw", ({ params, payload }) =>
+      .handle("voidLootDraw", ({ params, payload }) =>
         toRecordsHttpResponse(
           voidLootDraw(
             optionalPathString(params.guildId),
@@ -407,17 +407,17 @@ export const LootsHandlers = HttpApiBuilder.group(
           ),
         ),
       )
-      .handle("LootsControllerLikeLoot", ({ params }) =>
+      .handle("likeLoot", ({ params }) =>
         toRecordsHttpResponse(
           setLootLike(optionalPathString(params.guildId), params.lootId, true),
         ),
       )
-      .handle("LootsControllerUnlikeLoot", ({ params }) =>
+      .handle("unlikeLoot", ({ params }) =>
         toRecordsHttpResponse(
           setLootLike(optionalPathString(params.guildId), params.lootId, false),
         ),
       )
-      .handle("LootsControllerUpdateLoot", ({ params, payload }) =>
+      .handle("updateLoot", ({ params, payload }) =>
         toRecordsHttpResponse(updateLoot(params.id, payload)),
       ),
 );

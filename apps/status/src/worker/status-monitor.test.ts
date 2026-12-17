@@ -207,6 +207,16 @@ describe("status worker monitor", () => {
     );
 
     expect(stalePayload?.stale).toBe(true);
+
+    const slowCronResponse = await handleStatusApiRequest(
+      new Request("https://status.lootlog.pl/api/status"),
+      { ...env, STATUS_STALE_AFTER_MINUTES: "30" },
+      { now: () => new Date("2026-12-09T18:15:00.000Z") },
+    );
+
+    expect(
+      parseInfrastructureStatusJson(await slowCronResponse.text())?.stale,
+    ).toBe(false);
   });
 
   it("routes /api/status to monitor and non-API requests to ASSETS", async () => {

@@ -51,10 +51,10 @@ export const runService = <E, R>(options: RunServiceOptions<E, R>): void => {
 
 export const healthGroup = () =>
   HttpApiGroup.make("health").add(
-    HttpApiEndpoint.get("HealthzControllerHealthCheck", "/healthz", {
+    HttpApiEndpoint.get("healthCheck", "/healthz", {
       success: HttpApiSchema.Empty(200),
     })
-      .annotate(OpenApi.Identifier, "HealthzController_healthCheck")
+      .annotate(OpenApi.Identifier, "healthCheck")
       .annotate(OpenApi.Summary, "Health check"),
   );
 

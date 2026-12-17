@@ -79,7 +79,7 @@ export const ChatMessageResponse = Schema.Struct({
   partyGathering: Schema.optionalKey(PartyGathering),
   replyTo: Schema.optionalKey(ChatReply),
   canDelete: Schema.Boolean,
-}).annotate({ identifier: "ChatMessageResponseDto_Output" });
+}).annotate({ identifier: "ChatMessageResponseDto" });
 
 export type SendChatMessageRequest = typeof SendChatMessageRequest.Type;
 
@@ -96,7 +96,7 @@ export type ChatMessageActionResponse = typeof ChatMessageActionResponse.Type;
 
 export const ChatMessageActionResponse = Schema.Struct({
   success: Schema.Boolean,
-}).annotate({ identifier: "ChatMessageActionResponseDto_Output" });
+}).annotate({ identifier: "ChatMessageActionResponseDto" });
 
 export type ChatOrganizationPath = typeof ChatOrganizationPath.Type;
 

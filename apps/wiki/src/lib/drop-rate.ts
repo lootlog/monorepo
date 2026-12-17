@@ -1,11 +1,11 @@
-import type { CatalogDropSourceDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogDropSourceDto } from "@lootlog/client/catalog";
 import {
   getSharedDropChance,
   isMultiRollType,
 } from "@lootlog/domain/loot-rolls";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 
-type DropRate = NonNullable<CatalogDropSourceDtoOutput["dropRate"]>;
+type DropRate = NonNullable<CatalogDropSourceDto["dropRate"]>;
 
 export const FULL_PARTY_SIZE = 10;
 

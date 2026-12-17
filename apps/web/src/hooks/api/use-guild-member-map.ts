@@ -1,6 +1,6 @@
 import {
-  useMembersControllerGetGuildMemberReferences,
-  type MemberReferenceResponseDtoOutput as GuildMemberReference,
+  useGetGuildMemberReferences,
+  type MemberReferenceResponseDto as GuildMemberReference,
 } from "@lootlog/client/main";
 
 const MEMBER_REFERENCES_PARAMS = { includeInactive: true };
@@ -35,7 +35,7 @@ const toDirectory = (
 });
 
 export const useGuildMemberDirectory = (guildId: string | undefined) => {
-  const { data } = useMembersControllerGetGuildMemberReferences(
+  const { data } = useGetGuildMemberReferences(
     { guildId: guildId ?? "" },
     MEMBER_REFERENCES_PARAMS,
     { query: { enabled: Boolean(guildId), select: toDirectory } },

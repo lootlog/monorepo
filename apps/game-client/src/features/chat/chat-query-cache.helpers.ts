@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import {
-  getChatControllerGetChatMessagesQueryKey,
-  type ChatMessageResponseDtoOutput as ChatMessageType,
+  getGetChatMessagesQueryKey,
+  type ChatMessageResponseDto as ChatMessageType,
 } from "@lootlog/client/main";
 
 type ChatMessagesCacheUpdater =
@@ -58,7 +58,7 @@ export const updateChatMessagesCache = ({
   queryClient: QueryClient;
   updater: ChatMessagesCacheUpdater;
 }) => {
-  const queryKey = getChatControllerGetChatMessagesQueryKey({ guildId });
+  const queryKey = getGetChatMessagesQueryKey({ guildId });
   const queryState = queryClient.getQueryState<ChatMessageType[]>(queryKey);
 
   if (

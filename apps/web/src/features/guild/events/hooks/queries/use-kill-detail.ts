@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import {
-  eventsRankingControllerGetKillDetail,
-  getEventsRankingControllerGetKillDetailQueryKey,
+  getEventKillDetail,
+  getGetEventKillDetailQueryKey,
   type KillDetailResponseDto,
   type KillDetailResponseDtoKill,
   type KillDetailResponseDtoKillPointsItem,
@@ -39,14 +39,14 @@ export const useKillDetail = ({
   killId,
 }: UseKillDetailOptions) => {
   return useQuery({
-    queryKey: getEventsRankingControllerGetKillDetailQueryKey({
+    queryKey: getGetEventKillDetailQueryKey({
       guildId,
       eventId,
       heroId,
       killId,
     }),
     queryFn: async ({ signal }) => {
-      const response = await eventsRankingControllerGetKillDetail(
+      const response = await getEventKillDetail(
         { guildId, eventId, heroId, killId },
         { signal },
       );

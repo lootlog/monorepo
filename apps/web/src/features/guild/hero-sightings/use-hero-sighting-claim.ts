@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  useHeroSightingsControllerClaimHeroSighting,
-  useHeroSightingsControllerUnclaimHeroSighting,
+  useClaimHeroSighting,
+  useUnclaimHeroSighting,
   type HeroSightingResponseDto,
 } from "@lootlog/client/main";
 import { isHeroSightingClaimedBy } from "@lootlog/domain/hero-sightings";
@@ -42,11 +42,11 @@ export const useHeroSightingClaim = (sighting: HeroSightingResponseDto) => {
     toast.error(t("heroSightings.claim.error"));
   };
 
-  const claim = useHeroSightingsControllerClaimHeroSighting({
+  const claim = useClaimHeroSighting({
     mutation: { onSuccess, onError },
   });
 
-  const unclaim = useHeroSightingsControllerUnclaimHeroSighting({
+  const unclaim = useUnclaimHeroSighting({
     mutation: { onSuccess, onError },
   });
 

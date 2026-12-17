@@ -55,20 +55,25 @@ const withIdentity = <A>(
   );
 
 export const getPreferences = (query: SettingsDocumentsQuery) =>
-  withIdentity("SettingsDocumentsControllerGetPreferences", (userId, data) =>
+  withIdentity("getPreferences", (userId, data) =>
     data.getPreferences(userId, query),
   );
 
 export const getGuildPreferences = (query: GuildSettingsDocumentsQuery) =>
-  withIdentity(
-    "SettingsDocumentsControllerGetGuildPreferences",
-    (userId, data) => data.getGuildPreferences(userId, query),
+  withIdentity("getGuildPreferences", (userId, data) =>
+    data.getGuildPreferences(userId, query),
   );
 
 export const patchPreferences = (payload: PatchSettingsDocuments) =>
-  withIdentity("SettingsDocumentsControllerPatchPreferences", (userId, data) =>
+  withIdentity("patchPreferences", (userId, data) =>
     data.patchPreferences(userId, payload),
   );
+
+const SETTINGS_REQUEST_ERROR_CODES = {
+  400: "INVALID_REQUEST",
+  403: "FORBIDDEN",
+  409: "CONFLICT",
+} as const satisfies Record<SettingsRequestError["status"], string>;
 
 type SettingsHttpFailure = SettingsAccessDenied | SettingsOperationError;
 
@@ -81,8 +86,7 @@ export const toSettingsHttpResponse = <A, R>(
       error.cause instanceof SettingsRequestError
         ? Effect.succeed(
             httpErrorResponse(error.cause.status, {
-              code:
-                error.cause.status === 403 ? "FORBIDDEN" : "INVALID_REQUEST",
+              code: SETTINGS_REQUEST_ERROR_CODES[error.cause.status],
               message: error.cause.message,
             }),
           )

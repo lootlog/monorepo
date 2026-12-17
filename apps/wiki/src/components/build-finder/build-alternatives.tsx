@@ -1,4 +1,4 @@
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { formatShare } from "@/components/fight/fight-stat-rows";
 import { t } from "@/i18n/messages";
@@ -13,7 +13,7 @@ type BuildAlternativesProps = {
   base: EquipmentSet;
   baseWinRate: number;
   alternatives: readonly BuildAlternative[];
-  itemsById: ReadonlyMap<number, CatalogItemDtoOutput>;
+  itemsById: ReadonlyMap<number, CatalogItemDto>;
 };
 
 export function BuildAlternatives({

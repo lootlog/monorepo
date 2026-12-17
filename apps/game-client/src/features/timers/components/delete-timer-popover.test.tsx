@@ -4,8 +4,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { Capability } from "@lootlog/schema/permissions";
 import {
-  getGuildsControllerGetGuildPermissionsQueryKey,
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
+  getGetGuildPermissionsQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
 } from "@lootlog/client/main";
 import { createTimerHttpFixture } from "@/test/timer-http-fixtures";
 import {
@@ -26,7 +26,7 @@ const setup = async (permissions: Capability[][] | null) => {
 
   onTestFinished(fixture.cleanup);
   fixture.queryClient.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
+    getGetCurrentUserAccessibleGuildsQueryKey(),
     [
       createTimerGuildFixture(),
       createTimerGuildFixture({ id: "guild-2", name: "Beta" }),
@@ -34,7 +34,7 @@ const setup = async (permissions: Capability[][] | null) => {
   );
   permissions?.forEach((data, index) =>
     fixture.queryClient.setQueryData(
-      getGuildsControllerGetGuildPermissionsQueryKey({
+      getGetGuildPermissionsQueryKey({
         guildId: `guild-${index + 1}`,
       }),
       data,

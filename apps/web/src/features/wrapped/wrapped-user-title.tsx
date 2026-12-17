@@ -1,4 +1,4 @@
-import { useLootsControllerGetUserWrappedTitle } from "@lootlog/client/main";
+import { useGetUserWrappedTitle } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import { useUserFeature } from "@/hooks/api/user/use-user-feature";
 import { WRAPPED_STALE_MS, WRAPPED_YEAR } from "./wrapped-year";
@@ -7,7 +7,7 @@ export const WrappedUserTitle = () => {
   const { t } = useTranslation();
   const hasWrapped = useUserFeature("wrapped") === true;
 
-  const title = useLootsControllerGetUserWrappedTitle(
+  const title = useGetUserWrappedTitle(
     { year: WRAPPED_YEAR },
     { query: { staleTime: WRAPPED_STALE_MS, enabled: hasWrapped } },
   ).data?.title;

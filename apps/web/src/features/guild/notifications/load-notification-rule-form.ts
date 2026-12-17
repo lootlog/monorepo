@@ -1,9 +1,9 @@
 import type { QueryClient } from "@tanstack/react-query";
 import {
-  getNotificationsGuildControllerGetGuildTargetsQueryOptions,
-  getNotificationsGuildControllerGetGuildRulesQueryOptions,
-  getGuildsControllerGetWorldsByGuildIdQueryOptions,
-  getRolesControllerGetGuildRolesQueryOptions,
+  getGetGuildTargetsQueryOptions,
+  getGetGuildRulesQueryOptions,
+  getGetWorldsByGuildIdQueryOptions,
+  getGetGuildRolesQueryOptions,
 } from "@lootlog/client/main";
 import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 
@@ -19,23 +19,23 @@ export const loadNotificationRuleForm = ({
   withRouteLoaderCancellation(abortController, async () => {
     void Promise.all([
       context.queryClient.prefetchQuery(
-        getNotificationsGuildControllerGetGuildTargetsQueryOptions({
+        getGetGuildTargetsQueryOptions({
           guildId: params.guildId,
         }),
       ),
       context.queryClient.prefetchQuery(
-        getNotificationsGuildControllerGetGuildRulesQueryOptions({
+        getGetGuildRulesQueryOptions({
           guildId: params.guildId,
         }),
       ),
       context.queryClient.prefetchQuery(
-        getGuildsControllerGetWorldsByGuildIdQueryOptions({
+        getGetWorldsByGuildIdQueryOptions({
           guildId: params.guildId,
         }),
       ),
     ]);
     await context.queryClient.ensureQueryData(
-      getRolesControllerGetGuildRolesQueryOptions({
+      getGetGuildRolesQueryOptions({
         guildId: params.guildId,
       }),
     );

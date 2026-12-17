@@ -16,9 +16,9 @@ import { toast } from "@lootlog/ui/lib/toast";
 import { cn } from "cn";
 import { Button } from "@lootlog/ui/components/button";
 import {
-  useNotificationsUserControllerCreateUserTarget,
-  useNotificationsUserControllerTriggerUserTargetTest,
-  useNotificationsUserControllerUpdateUserTarget,
+  useCreateUserTarget,
+  useTriggerUserTargetTest,
+  useUpdateUserTarget,
   type NotificationTargetWithTestTriggerResponseDto,
 } from "@lootlog/client/main";
 
@@ -74,7 +74,7 @@ export const DmTargetTile = ({ dmTarget }: DmTargetTileProps) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
-  const createUserTarget = useNotificationsUserControllerCreateUserTarget({
+  const createUserTarget = useCreateUserTarget({
     mutation: {
       onSuccess: async () => {
         await invalidateUserNotificationQueries(queryClient);
@@ -82,7 +82,7 @@ export const DmTargetTile = ({ dmTarget }: DmTargetTileProps) => {
     },
   });
 
-  const updateUserTarget = useNotificationsUserControllerUpdateUserTarget({
+  const updateUserTarget = useUpdateUserTarget({
     mutation: {
       onSuccess: async () => {
         await invalidateUserNotificationQueries(queryClient);
@@ -90,14 +90,13 @@ export const DmTargetTile = ({ dmTarget }: DmTargetTileProps) => {
     },
   });
 
-  const triggerUserTargetTest =
-    useNotificationsUserControllerTriggerUserTargetTest({
-      mutation: {
-        onSuccess: async () => {
-          await invalidateUserNotificationQueries(queryClient);
-        },
+  const triggerUserTargetTest = useTriggerUserTargetTest({
+    mutation: {
+      onSuccess: async () => {
+        await invalidateUserNotificationQueries(queryClient);
       },
-    });
+    },
+  });
 
   const {
     hasActiveDm,

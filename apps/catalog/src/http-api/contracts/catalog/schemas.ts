@@ -65,9 +65,9 @@ const CATALOG_LEGENDARY_BONUSES = [
 
 const CatalogLegendaryBonus = Schema.Literals(CATALOG_LEGENDARY_BONUSES);
 
-const CatalogDropSourceDto_Output = Schema.Struct({
+const CatalogDropSourceDto = Schema.Struct({
   key: Schema.String.annotate({
-    description: "The NPC's catalog key, as `CatalogNpcDto_Output.key`.",
+    description: "The NPC's catalog key, as `CatalogNpcDto.key`.",
   }),
   id: FiniteNumber,
   name: Schema.String,
@@ -106,10 +106,10 @@ const CatalogDropSourceDto_Output = Schema.Struct({
   }),
 }).annotate({
   description: "An NPC an item drops from",
-  identifier: "CatalogDropSourceDto_Output",
+  identifier: "CatalogDropSourceDto",
 });
 
-const CatalogItemRevisionDto_Output = Schema.Struct({
+const CatalogItemRevisionDto = Schema.Struct({
   name: Schema.String,
   icon: Schema.String,
   lvl: FiniteNumber.annotate({
@@ -130,10 +130,10 @@ const CatalogItemRevisionDto_Output = Schema.Struct({
   }),
 }).annotate({
   description: "A change the game made to an item",
-  identifier: "CatalogItemRevisionDto_Output",
+  identifier: "CatalogItemRevisionDto",
 });
 
-const CatalogItemDto_Output = Schema.Struct({
+const CatalogItemDto = Schema.Struct({
   id: FiniteNumber,
   name: Schema.String,
   icon: Schema.String,
@@ -141,8 +141,8 @@ const CatalogItemDto_Output = Schema.Struct({
   lvl: FiniteNumber,
   rarity: Schema.Union([Schema.String, Schema.Null]),
   type: Schema.Union([Schema.String, Schema.Null]),
-  droppedBy: Schema.Array(CatalogDropSourceDto_Output),
-  revisions: Schema.Array(CatalogItemRevisionDto_Output).annotate({
+  droppedBy: Schema.Array(CatalogDropSourceDto),
+  revisions: Schema.Array(CatalogItemRevisionDto).annotate({
     description:
       "The changes the game made to the item, oldest first, as Lootlog saw them in loots. Revisions looted side by side, as variants are, are no history and are left out. Lootlog recomputes them daily.",
   }),
@@ -159,27 +159,25 @@ const CatalogItemDto_Output = Schema.Struct({
   }),
 }).annotate({
   description: "A Margonem item in the public catalog",
-  identifier: "CatalogItemDto_Output",
+  identifier: "CatalogItemDto",
 });
 
-export type CatalogItemsResponseDto_Output =
-  typeof CatalogItemsResponseDto_Output.Type;
+export type CatalogItemsResponseDto = typeof CatalogItemsResponseDto.Type;
 
-export const CatalogItemsResponseDto_Output = Schema.Struct({
-  hits: Schema.Array(CatalogItemDto_Output),
+export const CatalogItemsResponseDto = Schema.Struct({
+  hits: Schema.Array(CatalogItemDto),
   estimatedTotalHits: FiniteNumber,
 }).annotate({
-  identifier: "CatalogItemsResponseDto_Output",
+  identifier: "CatalogItemsResponseDto",
 });
 
-export type CatalogControllerGetItemsQuery =
-  typeof CatalogControllerGetItemsQuery.Type;
+export type GetItemsQuery = typeof GetItemsQuery.Type;
 
 const CatalogGameVersion = GameVersionSchema.annotate({
   description: "Only entries of this game edition.",
 });
 
-export const CatalogControllerGetItemsQuery = Schema.Struct({
+export const GetItemsQuery = Schema.Struct({
   search: Schema.optionalKey(Schema.String),
   gameVersion: Schema.optionalKey(CatalogGameVersion),
   ids: Schema.optionalKey(Schema.Array(SafeInteger)),
@@ -268,7 +266,7 @@ export const CatalogControllerGetItemsQuery = Schema.Struct({
   offset: Schema.optionalKey(FiniteNumber.annotate({ default: 0 })),
 });
 
-const CatalogNpcDto_Output = Schema.Struct({
+const CatalogNpcDto = Schema.Struct({
   key: Schema.String.annotate({
     description: "Stable catalog key of the NPC, used to link its page.",
   }),
@@ -321,17 +319,16 @@ const CatalogNpcDto_Output = Schema.Struct({
   }),
 }).annotate({
   description: "A Margonem NPC in the public catalog",
-  identifier: "CatalogNpcDto_Output",
+  identifier: "CatalogNpcDto",
 });
 
-export type CatalogNpcsResponseDto_Output =
-  typeof CatalogNpcsResponseDto_Output.Type;
+export type CatalogNpcsResponseDto = typeof CatalogNpcsResponseDto.Type;
 
-export const CatalogNpcsResponseDto_Output = Schema.Struct({
-  hits: Schema.Array(CatalogNpcDto_Output),
+export const CatalogNpcsResponseDto = Schema.Struct({
+  hits: Schema.Array(CatalogNpcDto),
   estimatedTotalHits: FiniteNumber,
 }).annotate({
-  identifier: "CatalogNpcsResponseDto_Output",
+  identifier: "CatalogNpcsResponseDto",
 });
 
 const CatalogNpcSort = Schema.Literals([
@@ -345,21 +342,20 @@ const CatalogNpcSort = Schema.Literals([
     "The order of the NPCs, `lvl:desc` by default; NPCs of one level follow by type, strongest first (titan, colossus, hero, event hero, elite III, elite II, elite, common, then NPCs), then by name. `firstSeenOn:desc` lists first the NPCs Lootlog saw for the first time most recently; NPCs without a first sighting follow, and NPCs first seen at the same moment follow by type, strongest first. A `search` still ranks by how well a name matches before it.",
 });
 
-export type CatalogControllerGetNpcsQuery =
-  typeof CatalogControllerGetNpcsQuery.Type;
+export type GetNpcsQuery = typeof GetNpcsQuery.Type;
 
-export const CatalogControllerGetNpcsQuery = Schema.Struct({
+export const GetNpcsQuery = Schema.Struct({
   search: Schema.optionalKey(Schema.String),
   gameVersion: Schema.optionalKey(CatalogGameVersion),
   ids: Schema.optionalKey(
     Schema.Array(SafeInteger).annotate({
-      description: "NPC ids, as `CatalogNpcDto_Output.id`.",
+      description: "NPC ids, as `CatalogNpcDto.id`.",
     }),
   ),
   keys: Schema.optionalKey(
     Schema.Array(Schema.String).annotate({
       description:
-        "Catalog keys, as `CatalogNpcDto_Output.key`. A lookup by key ignores `search`.",
+        "Catalog keys, as `CatalogNpcDto.key`. A lookup by key ignores `search`.",
     }),
   ),
   types: Schema.optionalKey(Schema.Array(NpcTypeSchema)),
@@ -386,7 +382,7 @@ export const CatalogControllerGetNpcsQuery = Schema.Struct({
       Schema.isPattern(/^\d{4}-(?:0[1-9]|1[0-2])$/u),
     ).annotate({
       description:
-        "NPCs Lootlog saw for the first time in this month (`YYYY-MM`, UTC), as `CatalogNpcDto_Output.firstSeenOn`.",
+        "NPCs Lootlog saw for the first time in this month (`YYYY-MM`, UTC), as `CatalogNpcDto.firstSeenOn`.",
     }),
   ),
   sort: Schema.optionalKey(CatalogNpcSort),
@@ -394,10 +390,10 @@ export const CatalogControllerGetNpcsQuery = Schema.Struct({
   offset: Schema.optionalKey(FiniteNumber.annotate({ default: 0 })),
 });
 
-const CatalogEventDto_Output = Schema.Struct({
+const CatalogEventDto = Schema.Struct({
   slug: Schema.String.annotate({
     description:
-      "The event's slug, its name and year, such as `halloween-2026`; `CatalogControllerGetItemsQuery.event` lists its items.",
+      "The event's slug, its name and year, such as `halloween-2026`; `GetItemsQuery.event` lists its items.",
   }),
   name: Schema.String.annotate({
     description:
@@ -419,57 +415,53 @@ const CatalogEventDto_Output = Schema.Struct({
   }),
 }).annotate({
   description: "A Margonem event whose items are in the public catalog",
-  identifier: "CatalogEventDto_Output",
+  identifier: "CatalogEventDto",
 });
 
-export type CatalogEventsResponseDto_Output =
-  typeof CatalogEventsResponseDto_Output.Type;
+export type CatalogEventsResponseDto = typeof CatalogEventsResponseDto.Type;
 
-export const CatalogEventsResponseDto_Output = Schema.Struct({
-  events: Schema.Array(CatalogEventDto_Output).annotate({
+export const CatalogEventsResponseDto = Schema.Struct({
+  events: Schema.Array(CatalogEventDto).annotate({
     description:
       "The latest edition first, by the day it ends; events without a year last, by name.",
   }),
 }).annotate({
-  identifier: "CatalogEventsResponseDto_Output",
+  identifier: "CatalogEventsResponseDto",
 });
 
-export type CatalogControllerGetEventsQuery =
-  typeof CatalogControllerGetEventsQuery.Type;
+export type GetEventsQuery = typeof GetEventsQuery.Type;
 
-export const CatalogControllerGetEventsQuery = Schema.Struct({
+export const GetEventsQuery = Schema.Struct({
   gameVersion: Schema.optionalKey(CatalogGameVersion),
 });
 
-const CatalogIndexEntryDto_Output = Schema.Struct({
+const CatalogIndexEntryDto = Schema.Struct({
   id: SafeInteger,
   name: Schema.String,
 }).annotate({
   description:
     "A catalog entry by the id and name its links carry, such as `/items/41392-odzienie-dominujacego-czaru` on the wiki.",
-  identifier: "CatalogIndexEntryDto_Output",
+  identifier: "CatalogIndexEntryDto",
 });
 
-export type CatalogIndexResponseDto_Output =
-  typeof CatalogIndexResponseDto_Output.Type;
+export type CatalogIndexResponseDto = typeof CatalogIndexResponseDto.Type;
 
-export const CatalogIndexResponseDto_Output = Schema.Struct({
-  items: Schema.Array(CatalogIndexEntryDto_Output).annotate({
+export const CatalogIndexResponseDto = Schema.Struct({
+  items: Schema.Array(CatalogIndexEntryDto).annotate({
     description: "Every item, by id.",
   }),
-  npcs: Schema.Array(CatalogIndexEntryDto_Output).annotate({
+  npcs: Schema.Array(CatalogIndexEntryDto).annotate({
     description:
-      "Every NPC as it is now, once per monster, as `CatalogControllerGetNpcs` lists it; by id.",
+      "Every NPC as it is now, once per monster, as `getNpcs` lists it; by id.",
   }),
 }).annotate({
   description:
     "Every item and NPC of the public catalog, unlike its searches, which stop at 1000 hits",
-  identifier: "CatalogIndexResponseDto_Output",
+  identifier: "CatalogIndexResponseDto",
 });
 
-export type CatalogControllerGetIndexQuery =
-  typeof CatalogControllerGetIndexQuery.Type;
+export type GetCatalogIndexQuery = typeof GetCatalogIndexQuery.Type;
 
-export const CatalogControllerGetIndexQuery = Schema.Struct({
+export const GetCatalogIndexQuery = Schema.Struct({
   gameVersion: Schema.optionalKey(CatalogGameVersion),
 });

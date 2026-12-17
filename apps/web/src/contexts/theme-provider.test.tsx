@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 
 import {
-  getUserThemesControllerGetThemesQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
+  getGetThemesQueryKey,
+  getGetUserPreferencesQueryKey,
   type UserThemeResponseDto,
 } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -64,12 +64,12 @@ const setup = ({
     userThemes ? signedInSession : { data: null, error: null },
   );
   client.setQueryData(
-    getUsersControllerGetUserPreferencesQueryKey(),
+    getGetUserPreferencesQueryKey(),
     createUserPreferences({ theme }),
   );
 
   if (userThemes) {
-    client.setQueryData(getUserThemesControllerGetThemesQueryKey(), userThemes);
+    client.setQueryData(getGetThemesQueryKey(), userThemes);
   }
 
   return {

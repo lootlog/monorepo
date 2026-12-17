@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { configureApiClients } from "@lootlog/client/transport";
-import type { UserKillActivityResponseDtoOutput } from "@lootlog/client/main";
+import type { UserKillActivityResponseDto } from "@lootlog/client/main";
 import type { UserOnlineResponseDto } from "@lootlog/client/activity";
 // @vitest-environment happy-dom
 import {
@@ -24,7 +24,7 @@ const onlineDefaults: UserOnlineResponseDto = {
   days: [],
 };
 
-const killsDefaults: UserKillActivityResponseDtoOutput = {
+const killsDefaults: UserKillActivityResponseDto = {
   meta: {
     timezone: "Europe/Warsaw",
     generatedAt: "2026-09-06T12:00:00Z",
@@ -46,7 +46,7 @@ const killsDefaults: UserKillActivityResponseDtoOutput = {
 
 let onlineResponse: UserOnlineResponseDto | undefined;
 
-let killsResponse: UserKillActivityResponseDtoOutput | undefined;
+let killsResponse: UserKillActivityResponseDto | undefined;
 
 let onlineRequests: URL[];
 

@@ -4,8 +4,8 @@ import { StatsDetailPageSkeleton } from "@/features/guild/stats/stats-detail-pag
 import { StatsMobileListSkeleton } from "@/features/guild/stats/components/stats-mobile-list-skeleton";
 import { buildNpcKillersParams } from "@/features/guild/stats/utils/build-stats-query-params";
 import {
-  getKillsControllerGetNpcKillersQueryOptions,
-  getMembersControllerGetGuildMemberReferencesQueryOptions,
+  getGetNpcKillersQueryOptions,
+  getGetGuildMemberReferencesQueryOptions,
 } from "@lootlog/client/main";
 
 import { readStatsSettings } from "@/features/guild/stats/hooks/use-stats-settings";
@@ -41,7 +41,7 @@ export const Route = createFileRoute(
       try {
         const [npcKillers] = await Promise.all([
           context.queryClient.ensureQueryData(
-            getKillsControllerGetNpcKillersQueryOptions(
+            getGetNpcKillersQueryOptions(
               {
                 guildId: params.guildId,
                 npcId: params.npcId,
@@ -55,7 +55,7 @@ export const Route = createFileRoute(
             ),
           ),
           context.queryClient.ensureQueryData(
-            getMembersControllerGetGuildMemberReferencesQueryOptions(
+            getGetGuildMemberReferencesQueryOptions(
               { guildId: params.guildId },
               {
                 includeInactive: true,

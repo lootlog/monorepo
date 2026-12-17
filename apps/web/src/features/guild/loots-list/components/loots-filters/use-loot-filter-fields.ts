@@ -1,14 +1,11 @@
 import { useGuildWorld } from "@/hooks/context/use-guild-world";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import {
-  useLootsControllerResolveLootItemByHid,
-  type LootsControllerResolveLootItemByHidParams,
+  useResolveLootItemByHid,
+  type ResolveLootItemByHidParams,
 } from "@lootlog/client/main";
-import {
-  useCatalogControllerGetItems,
-  useCatalogControllerGetNpcs,
-} from "@lootlog/client/catalog";
-import { usePlayersControllerGetPlayers } from "@lootlog/client/search";
+import { useGetItems, useGetNpcs } from "@lootlog/client/catalog";
+import { useSearchPlayers } from "@lootlog/client/search";
 import { uniqBy } from "es-toolkit";
 import { useState } from "react";
 import { useDebounce } from "@lootlog/ui/hooks/use-debounce";
@@ -36,8 +33,9 @@ const getHidQueryState = (
 ) => {
   const parsedHid = parseItemHid(hid && world ? formatItemHid(hid, world) : "");
 
-  const queryParams: LootsControllerResolveLootItemByHidParams | undefined =
-    parsedHid ? { hid: parsedHid.hid, world: parsedHid.world } : undefined;
+  const queryParams: ResolveLootItemByHidParams | undefined = parsedHid
+    ? { hid: parsedHid.hid, world: parsedHid.world }
+    : undefined;
 
   return {
     queryParams,
@@ -135,19 +133,19 @@ export const useLootFilterFields = (
     search: items.debounced,
   };
 
-  const playersQuery = usePlayersControllerGetPlayers(playersSearchParams, {
+  const playersQuery = useSearchPlayers(playersSearchParams, {
     query: {
       enabled: players.debounced.length > 0,
     },
   });
 
-  const npcsQuery = useCatalogControllerGetNpcs(npcsSearchParams, {
+  const npcsQuery = useGetNpcs(npcsSearchParams, {
     query: {
       enabled: npcs.debounced.length > 0,
     },
   });
 
-  const itemsQuery = useCatalogControllerGetItems(itemsSearchParams, {
+  const itemsQuery = useGetItems(itemsSearchParams, {
     query: {
       enabled: items.debounced.length >= ITEM_SEARCH_MINIMUM_LENGTH,
     },
@@ -158,7 +156,7 @@ export const useLootFilterFields = (
     fallbackQueryParams: hidItemFallbackQueryParams,
   } = getHidQueryState(filters.hid, world);
 
-  const { data: hidItem } = useLootsControllerResolveLootItemByHid(
+  const { data: hidItem } = useResolveLootItemByHid(
     { guildId: guildId ?? "" },
     hidItemFallbackQueryParams,
     {

@@ -1,4 +1,4 @@
-import { usePublicWrappedControllerGetSharedWrapped } from "@lootlog/client/main";
+import { useGetSharedWrapped } from "@lootlog/client/main";
 import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { getRouteErrorStatus } from "@/lib/router/route-errors";
@@ -11,7 +11,7 @@ export const PublicWrappedPage = () => {
   const { t } = useTranslation();
   const { token } = useParams({ from: "/wrapped/$token" });
 
-  const query = usePublicWrappedControllerGetSharedWrapped(
+  const query = useGetSharedWrapped(
     { token },
     { query: { staleTime: WRAPPED_STALE_MS } },
   );

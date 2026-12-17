@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
-  getUsersControllerGetCurrentUserGuildsQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
+  getGetCurrentUserGuildsQueryKey,
+  getGetUserPreferencesQueryKey,
 } from "@lootlog/client/main";
 import { createUserPreferences } from "@/lib/testing/preferences";
 import { Schema } from "effect";
@@ -76,14 +76,8 @@ describe("ServerVisibilitySettings", () => {
       hiddenGuildIds: ["guild-2", "temporarily-unavailable"],
     });
 
-    client.setQueryData(
-      getUsersControllerGetCurrentUserGuildsQueryKey(),
-      guilds,
-    );
-    client.setQueryData(
-      getUsersControllerGetUserPreferencesQueryKey(),
-      preferences,
-    );
+    client.setQueryData(getGetCurrentUserGuildsQueryKey(), guilds);
+    client.setQueryData(getGetUserPreferencesQueryKey(), preferences);
     requests = [];
     onTestFinished(
       configureApiClients({

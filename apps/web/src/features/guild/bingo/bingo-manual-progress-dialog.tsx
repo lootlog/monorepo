@@ -1,8 +1,8 @@
 import {
-  getBingoControllerGetBoardQueryKey,
-  getBingoControllerListBoardsQueryKey,
-  useBingoControllerUpdateTileProgress,
-  useMembersControllerGetGuildMemberReferences,
+  getGetBingoBoardQueryKey,
+  getListBingoBoardsQueryKey,
+  useUpdateBingoTileProgress,
+  useGetGuildMemberReferences,
   type BingoBoardDetailResponseDtoTilesItem,
   type UpdateBingoTileProgressDto,
 } from "@lootlog/client/main";
@@ -51,9 +51,9 @@ export const BingoManualProgressDialog = ({
 }: BingoManualProgressDialogProps) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const updateProgress = useBingoControllerUpdateTileProgress();
+  const updateProgress = useUpdateBingoTileProgress();
 
-  const { data: members } = useMembersControllerGetGuildMemberReferences(
+  const { data: members } = useGetGuildMemberReferences(
     { guildId },
     { includeInactive: false },
     { query: { enabled: open && Boolean(guildId) } },
@@ -106,10 +106,10 @@ export const BingoManualProgressDialog = ({
 
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: getBingoControllerListBoardsQueryKey({ guildId }),
+          queryKey: getListBingoBoardsQueryKey({ guildId }),
         }),
         queryClient.invalidateQueries({
-          queryKey: getBingoControllerGetBoardQueryKey({ guildId, boardId }),
+          queryKey: getGetBingoBoardQueryKey({ guildId, boardId }),
         }),
       ]);
 

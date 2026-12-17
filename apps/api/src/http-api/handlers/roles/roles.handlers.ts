@@ -26,27 +26,23 @@ const rolesData = <A>(
   ) => Effect.Effect<A, OrganizationWorkspaceOperationError>,
 ) => Effect.flatMap(RolesData, operation);
 
-export const updateGuildRole = Effect.fn("RolesControllerUpdateGuildRole")(
-  function* (
-    guildId: string,
-    roleId: string,
-    payload: UpdateRolePermissionsRequest,
-  ) {
-    const access = yield* requireGuild(guildId, {
-      anyOf: AccessRequirement.ADMINISTER,
-    });
-
-    const value = yield* rolesData((service) =>
-      service.updateRole(access.discordId, access.guildId, roleId, payload),
-    );
-
-    return yield* decode(RoleResponse, value);
-  },
-);
-
-const getGuildRoles = Effect.fn("RolesControllerGetGuildRoles")(function* (
+export const updateGuildRole = Effect.fn("updateGuildRole")(function* (
   guildId: string,
+  roleId: string,
+  payload: UpdateRolePermissionsRequest,
 ) {
+  const access = yield* requireGuild(guildId, {
+    anyOf: AccessRequirement.ADMINISTER,
+  });
+
+  const value = yield* rolesData((service) =>
+    service.updateRole(access.discordId, access.guildId, roleId, payload),
+  );
+
+  return yield* decode(RoleResponse, value);
+});
+
+const getGuildRoles = Effect.fn("getGuildRoles")(function* (guildId: string) {
   const access = yield* requireGuild(guildId, [Capability.LOOTLOG_ACCESS]);
 
   const value = yield* rolesData((service) => service.getRoles(access.guildId));
@@ -75,10 +71,10 @@ export const RolesHandlers = HttpApiBuilder.group(
   "roles",
   (handlers) =>
     handlers
-      .handle("RolesControllerGetGuildRoles", ({ params }) =>
+      .handle("getGuildRoles", ({ params }) =>
         getGuildRolesFromPath(optionalPathString(params.guildId)),
       )
-      .handle("RolesControllerUpdateGuildRole", ({ params, payload }) =>
+      .handle("updateGuildRole", ({ params, payload }) =>
         updateGuildRoleFromPath(
           optionalPathString(params.guildId),
           params.roleId,

@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Bookmark, ExternalLink, Flag, LogOut, Palette } from "lucide-react";
-import { useCatalogReportsControllerGetViewer } from "@lootlog/client/catalog";
+import { useGetCatalogReportViewer } from "@lootlog/client/catalog";
 import { useLogout } from "@lootlog/client/auth-session";
 import {
   DropdownMenuContent,
@@ -21,7 +21,7 @@ export function WikiUserMenuContent({ user }: WikiUserMenuContentProps) {
   const { logout, isPending: isLogoutPending } = useLogout(authClient);
   const request = useSignedInCatalogRequest();
 
-  const viewer = useCatalogReportsControllerGetViewer({
+  const viewer = useGetCatalogReportViewer({
     query: { enabled: true },
     request,
   });

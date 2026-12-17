@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Tags } from "lucide-react";
 import {
-  type CatalogItemDtoOutput,
-  useCatalogReportsControllerGetViewer,
+  type CatalogItemDto,
+  useGetCatalogReportViewer,
 } from "@lootlog/client/catalog";
 import { Button } from "@lootlog/ui/components/button";
 import {
@@ -19,10 +19,7 @@ import { useSignedInCatalogRequest } from "@/hooks/use-signed-in-catalog-request
 import { t } from "@/i18n/messages";
 
 type ItemClassificationButtonProps = {
-  item: Pick<
-    CatalogItemDtoOutput,
-    "id" | "name" | "stat" | "event" | "retired"
-  >;
+  item: Pick<CatalogItemDto, "id" | "name" | "stat" | "event" | "retired">;
 };
 
 export function ItemClassificationButton({
@@ -32,7 +29,7 @@ export function ItemClassificationButton({
   const request = useSignedInCatalogRequest();
   const [open, setOpen] = useState(false);
 
-  const viewer = useCatalogReportsControllerGetViewer({
+  const viewer = useGetCatalogReportViewer({
     query: { enabled: session !== null },
     request,
   });

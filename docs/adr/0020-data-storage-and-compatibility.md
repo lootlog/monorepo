@@ -93,7 +93,6 @@ without inventing values.
 
 ### HTTP contracts
 
-- **`GlobalChatMessagesResponse`** (`apps/api/src/contracts/global-chat/schemas.ts`): nullable response parts such as `pinned` are inline structs (`Schema.Struct(X.fields)`), because OpenAPI 3.0 ignores `nullable` beside a `$ref` and generated clients would treat the value as non-null.
 - **`ClaimHeroSightingRequest`** (`apps/api/src/contracts/hero-sightings/schemas.ts`), **`MAX_MEMBER_ID`** (`apps/api/src/contracts/shared.ts`) and **`MAX_TIMER_NPC_ID`** (`apps/api/src/contracts/timers/schemas.ts`): ids backed by PostgreSQL `integer` columns are bounded in the request schema, so an oversized id fails validation with a 400 instead of failing the query with a 500.
 - **`EventWrappedHeroCoverageDto`** (`apps/api/src/events/wrapped/event-wrapped.model.ts`): event wrapped DTOs are type aliases, not interfaces, because the response schema allows extra JSON keys and only a type alias is assignable to that index signature.
 - **`EventsHandlers`** (`apps/api/src/http-api/handlers/events/events.handlers.ts`): the spread order of the handler groups is the route registration order, so it is kept when groups are added or moved.

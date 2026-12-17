@@ -1,7 +1,7 @@
 import type { KilledNpcType } from "@/constants/npc";
 import { formatLevel } from "@lootlog/domain/profession";
 import { StatsLeaderboardNpcMedia } from "@/components/common/stats-leaderboard-npc-media";
-import { useKillsControllerGetGuildTopNpcs } from "@lootlog/client/main";
+import { useGetGuildTopNpcs } from "@lootlog/client/main";
 import { ChevronLink } from "@lootlog/ui/components/chevron-link";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -42,15 +42,11 @@ export const TopNpcsCard = ({
     period,
   });
 
-  const { data, isLoading } = useKillsControllerGetGuildTopNpcs(
-    { guildId },
-    topNpcsParams,
-    {
-      query: {
-        enabled: Boolean(guildId),
-      },
+  const { data, isLoading } = useGetGuildTopNpcs({ guildId }, topNpcsParams, {
+    query: {
+      enabled: Boolean(guildId),
     },
-  );
+  });
 
   const topNpcs = data?.topNpcs?.slice(0, LEADERBOARD_SIZE) ?? [];
 

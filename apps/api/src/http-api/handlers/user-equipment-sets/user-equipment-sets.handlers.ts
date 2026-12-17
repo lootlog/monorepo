@@ -110,16 +110,14 @@ export const UserEquipmentSetsHandlers = HttpApiBuilder.group(
   "user-equipment-sets",
   (handlers) =>
     handlers
-      .handle("UserEquipmentSetsControllerGetSets", () =>
-        toHttpResponse(getUserEquipmentSets()),
-      )
-      .handle("UserEquipmentSetsControllerCreateSet", ({ payload }) =>
+      .handle("getEquipmentSets", () => toHttpResponse(getUserEquipmentSets()))
+      .handle("createEquipmentSet", ({ payload }) =>
         toHttpResponse(createUserEquipmentSet(payload)),
       )
-      .handle("UserEquipmentSetsControllerUpdateSet", ({ params, payload }) =>
+      .handle("updateEquipmentSet", ({ params, payload }) =>
         toHttpResponse(updateUserEquipmentSet(params.setId, payload)),
       )
-      .handle("UserEquipmentSetsControllerDeleteSet", ({ params }) =>
+      .handle("deleteEquipmentSet", ({ params }) =>
         toHttpResponse(deleteUserEquipmentSet(params.setId)),
       ),
 );

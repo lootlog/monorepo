@@ -4,8 +4,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import {
-  globalChatControllerGetMessages,
-  type GlobalChatControllerGetMessagesParams,
+  getGlobalChatMessages,
+  type GetGlobalChatMessagesParams,
   type GlobalChatMessageResponse,
 } from "@lootlog/client/main";
 import {
@@ -30,13 +30,13 @@ export const useGlobalChat = (channel: GlobalChatChannel) => {
   const query = useInfiniteQuery({
     queryKey,
     queryFn: ({ pageParam, signal }) => {
-      const params: GlobalChatControllerGetMessagesParams = {};
+      const params: GetGlobalChatMessagesParams = {};
 
       if (world !== undefined) params.world = world;
 
       if (pageParam) params.before = pageParam;
 
-      return globalChatControllerGetMessages(params, { signal });
+      return getGlobalChatMessages(params, { signal });
     },
     initialPageParam: "",
     getNextPageParam: (page) => page.nextCursor ?? undefined,

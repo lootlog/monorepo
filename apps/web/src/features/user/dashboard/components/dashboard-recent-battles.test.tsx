@@ -1,5 +1,5 @@
 import { configureApiClients } from "@lootlog/client/transport";
-import type { BattlesListResponseDtoOutput } from "@lootlog/client/battlelog";
+import type { BattlesListResponseDto } from "@lootlog/client/battlelog";
 import { createBattle, createBattleWarrior } from "@/lib/testing/battle";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
@@ -29,7 +29,7 @@ import { DashboardRecentBattles } from "./dashboard-recent-battles";
 
 afterEach(cleanup);
 
-function renderCard(battles: BattlesListResponseDtoOutput["battles"]) {
+function renderCard(battles: BattlesListResponseDto["battles"]) {
   const requests: URL[] = [];
   onTestFinished(
     configureApiClients({
@@ -40,7 +40,7 @@ function renderCard(battles: BattlesListResponseDtoOutput["battles"]) {
             new URL(input instanceof Request ? input.url : input.toString()),
           );
 
-          const response: BattlesListResponseDtoOutput = {
+          const response: BattlesListResponseDto = {
             battles,
             pagination: { size: 5, hasNext: false, hasPrev: false },
             meta: { performance: { queryTime: 0 } },

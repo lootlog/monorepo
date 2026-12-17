@@ -54,6 +54,9 @@ export const lootSplitStore = {
     };
   },
   getSnapshot: () => snapshot,
+  reset() {
+    setSnapshot(EMPTY_LOOT_SPLIT_STATE, Date.now());
+  },
   update(update: (state: LootSplitState) => LootSplitState) {
     const previous = snapshot.state;
     const next = update(previous);

@@ -1,11 +1,11 @@
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import {
-  getNotificationsGuildControllerGetAvailableGuildTargetsQueryKey,
-  getNotificationsGuildControllerGetAvailableGuildTargetsQueryOptions,
-  useNotificationsGuildControllerCreateGuildTarget,
-  useNotificationsGuildControllerGetAvailableGuildTargets,
-  useNotificationsGuildControllerUpdateGuildTarget,
+  getGetAvailableGuildTargetsQueryKey,
+  getGetAvailableGuildTargetsQueryOptions,
+  useCreateGuildTarget,
+  useGetAvailableGuildTargets,
+  useUpdateGuildTarget,
   type NotificationTargetResponseDto,
 } from "@lootlog/client/main";
 import { getApiErrorMessage } from "@lootlog/client/transport";
@@ -60,7 +60,7 @@ export const useNotificationTargetForm = ({
   const guildId = useGuildId();
   const queryClient = useQueryClient();
 
-  const createTarget = useNotificationsGuildControllerCreateGuildTarget({
+  const createTarget = useCreateGuildTarget({
     mutation: {
       onSuccess: async () => {
         if (!guildId) {
@@ -72,7 +72,7 @@ export const useNotificationTargetForm = ({
     },
   });
 
-  const updateTarget = useNotificationsGuildControllerUpdateGuildTarget({
+  const updateTarget = useUpdateGuildTarget({
     mutation: {
       onSuccess: async () => {
         if (!guildId) {
@@ -87,24 +87,20 @@ export const useNotificationTargetForm = ({
   const isCreateMode = mode === "create";
 
   const { data: availableChannelsResponse, isLoading: isLoadingChannels } =
-    useNotificationsGuildControllerGetAvailableGuildTargets(
+    useGetAvailableGuildTargets(
       { guildId: guildId ?? "" },
       {
-        query:
-          getNotificationsGuildControllerGetAvailableGuildTargetsQueryOptions(
-            { guildId: guildId ?? "" },
-            {
-              query: {
-                enabled: open && isCreateMode && Boolean(guildId),
-                queryKey:
-                  getNotificationsGuildControllerGetAvailableGuildTargetsQueryKey(
-                    {
-                      guildId: guildId ?? "",
-                    },
-                  ),
-              },
+        query: getGetAvailableGuildTargetsQueryOptions(
+          { guildId: guildId ?? "" },
+          {
+            query: {
+              enabled: open && isCreateMode && Boolean(guildId),
+              queryKey: getGetAvailableGuildTargetsQueryKey({
+                guildId: guildId ?? "",
+              }),
             },
-          ),
+          },
+        ),
       },
     );
 

@@ -3,11 +3,10 @@ import { BattlePanelSingleBattle } from "@/features/user/battle-panel/battle-pan
 import { BattlePanelSingleBattleSkeleton } from "@/features/user/battle-panel/battle-panel-single-battle/battle-panel-single-battle-skeleton";
 import { battlePanelSingleBattleSearchParams } from "@/features/user/battle-panel/battle-panel-search";
 import {
-  getBattlesControllerGetBattleQueryOptions,
-  getBattlesControllerGetBattleRawDataQueryOptions,
+  getGetBattleQueryOptions,
+  getGetBattleRawDataQueryOptions,
 } from "@lootlog/client/battlelog";
 import {
-  ignoreNotFound,
   rethrowNotFoundOrError,
   withRouteLoaderCancellation,
 } from "@/lib/router/route-errors";
@@ -29,20 +28,17 @@ export const Route = createFileRoute(
       }
 
       try {
-        const [battle] = await Promise.all([
-          context.queryClient.ensureQueryData(
-            getBattlesControllerGetBattleQueryOptions({
-              battleId: params.battleId,
-            }),
-          ),
-          context.queryClient
-            .ensureQueryData(
-              getBattlesControllerGetBattleRawDataQueryOptions({
-                battleId: params.battleId,
-              }),
-            )
-            .catch(ignoreNotFound),
-        ]);
+        const battle = await context.queryClient.ensureQueryData(
+          getGetBattleQueryOptions({
+            battleId: params.battleId,
+          }),
+        );
+
+        void context.queryClient.prefetchQuery(
+          getGetBattleRawDataQueryOptions({
+            battleId: params.battleId,
+          }),
+        );
 
         return { battle };
       } catch (error) {

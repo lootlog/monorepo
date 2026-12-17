@@ -1,5 +1,5 @@
 import {
-  useHeroSightingsControllerGetHeroSightingHistory,
+  useGetHeroSightingHistory,
   type HeroSightingResponseDtoHero,
   type TimerResponseDto,
 } from "@lootlog/client/main";
@@ -48,7 +48,7 @@ export const HeroSightingHistoryDialog = ({
     isError,
     isFetching,
     refetch,
-  } = useHeroSightingsControllerGetHeroSightingHistory(
+  } = useGetHeroSightingHistory(
     { guildId },
     { world: shown?.world ?? "", hero: shown?.hero.key ?? "" },
     { query: { enabled: isOpen && Boolean(guildId), staleTime: 15_000 } },

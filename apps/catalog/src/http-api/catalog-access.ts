@@ -11,7 +11,7 @@ import { HttpServerRequest } from "effect/http";
 import { HttpApiMiddleware, HttpApiSchema, OpenApi } from "effect/http-api";
 import { CatalogConfig } from "#src/config/catalog-config";
 
-const PUBLIC_OPERATIONS = new Set(["HealthzController_healthCheck"]);
+const PUBLIC_OPERATIONS = new Set(["healthCheck"]);
 
 export class CatalogAccess extends HttpApiMiddleware.Service<CatalogAccess>()(
   "@lootlog/catalog/CatalogAccess",

@@ -27,31 +27,31 @@ import {
 } from "#src/npcs/npcs.service";
 import { catalogIndexSettings } from "#src/projection/catalog-indexes";
 import type {
-  CatalogControllerGetEventsQuery,
-  CatalogControllerGetIndexQuery,
-  CatalogControllerGetItemsQuery,
-  CatalogControllerGetNpcsQuery,
-  CatalogEventsResponseDto_Output,
-  CatalogIndexResponseDto_Output,
-  CatalogItemsResponseDto_Output,
-  CatalogNpcsResponseDto_Output,
+  GetEventsQuery,
+  GetCatalogIndexQuery,
+  GetItemsQuery,
+  GetNpcsQuery,
+  CatalogEventsResponseDto,
+  CatalogIndexResponseDto,
+  CatalogItemsResponseDto,
+  CatalogNpcsResponseDto,
 } from "./contracts/catalog/schemas.js";
 
 type CatalogReadFailure = SearchOperationFailure | EffectDrizzleQueryError;
 
 export interface CatalogOperationsValue {
   readonly catalogItems: (
-    query: CatalogControllerGetItemsQuery,
-  ) => Effect.Effect<CatalogItemsResponseDto_Output, CatalogReadFailure>;
+    query: GetItemsQuery,
+  ) => Effect.Effect<CatalogItemsResponseDto, CatalogReadFailure>;
   readonly catalogNpcs: (
-    query: CatalogControllerGetNpcsQuery,
-  ) => Effect.Effect<CatalogNpcsResponseDto_Output, CatalogReadFailure>;
+    query: GetNpcsQuery,
+  ) => Effect.Effect<CatalogNpcsResponseDto, CatalogReadFailure>;
   readonly catalogEvents: (
-    query: CatalogControllerGetEventsQuery,
-  ) => Effect.Effect<CatalogEventsResponseDto_Output, CatalogReadFailure>;
+    query: GetEventsQuery,
+  ) => Effect.Effect<CatalogEventsResponseDto, CatalogReadFailure>;
   readonly catalogIndex: (
-    query: CatalogControllerGetIndexQuery,
-  ) => Effect.Effect<CatalogIndexResponseDto_Output, CatalogReadFailure>;
+    query: GetCatalogIndexQuery,
+  ) => Effect.Effect<CatalogIndexResponseDto, CatalogReadFailure>;
   readonly indexItems: (
     data: IndexItemsCommand,
   ) => Effect.Effect<void, CatalogWriteFailure>;

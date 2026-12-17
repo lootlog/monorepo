@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { MessageType } from "@/api/chat.api";
-import type { ChatMessageResponseDtoOutput as ChatMessageType } from "@lootlog/client/main";
+import type { ChatMessageResponseDto as ChatMessageType } from "@lootlog/client/main";
 import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance";
 import { createChatTestWrapper } from "../chat-test-wrapper";
 import { ChatNpcMessageView } from "./chat-npc-message-view";

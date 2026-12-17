@@ -1,4 +1,4 @@
-import { useUsersControllerGetUserLimits } from "@lootlog/client/main";
+import { useGetUserLimits } from "@lootlog/client/main";
 
 export const useUserLimits = () =>
-  useUsersControllerGetUserLimits({ query: { staleTime: 60_000 } });
+  useGetUserLimits({ query: { staleTime: 60_000 } });

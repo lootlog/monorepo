@@ -3,12 +3,12 @@ import { BearerSecurityMiddleware } from "#src/contracts/api-shared";
 import { LootlogApi } from "#src/http-api/lootlog-api";
 
 const PUBLIC_ENDPOINTS = [
-  "health.HealthzControllerHealthCheck",
-  "maps.MapsControllerGetMaps",
-  "public-guild-stats-card.PublicGuildStatsCardControllerGetStatsCard",
-  "public-wrapped.PublicWrappedControllerGetSharedWrapped",
-  "public-wrapped.PublicWrappedControllerGetSharedWrappedCard",
-  "user-themes.UserThemesControllerGetSharedTheme",
+  "health.healthCheck",
+  "maps.getMaps",
+  "public-guild-stats-card.getPublicGuildStatsCard",
+  "public-wrapped.getSharedWrapped",
+  "public-wrapped.getSharedWrappedCard",
+  "user-themes.getSharedTheme",
 ];
 
 test("requires bearer authentication outside the explicit public allowlist", () => {

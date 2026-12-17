@@ -1,9 +1,9 @@
 import { useState } from "react";
 import {
-  getUserThemesControllerGetThemesQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
-  useUserThemesControllerGetThemes,
-  useUsersControllerGetUserPreferences,
+  getGetThemesQueryKey,
+  getGetUserPreferencesQueryKey,
+  useGetThemes,
+  useGetUserPreferences,
 } from "@lootlog/client/main";
 import {
   readCachedCustomTheme,
@@ -27,10 +27,10 @@ export function UserTheme({
   const { session } = useSession();
   const isSignedIn = session !== null;
 
-  const { data: preferences } = useUsersControllerGetUserPreferences({
+  const { data: preferences } = useGetUserPreferences({
     query: {
       enabled: isSignedIn,
-      queryKey: getUsersControllerGetUserPreferencesQueryKey(),
+      queryKey: getGetUserPreferencesQueryKey(),
       retry: 1,
     },
   });
@@ -48,10 +48,10 @@ export function UserTheme({
 
   const customThemeId = readCustomThemeId(selection);
 
-  const { data: userThemes } = useUserThemesControllerGetThemes({
+  const { data: userThemes } = useGetThemes({
     query: {
       enabled: isSignedIn && customThemeId !== null,
-      queryKey: getUserThemesControllerGetThemesQueryKey(),
+      queryKey: getGetThemesQueryKey(),
       staleTime: 60_000,
     },
   });

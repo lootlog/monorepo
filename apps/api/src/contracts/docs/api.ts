@@ -21,38 +21,34 @@ import {
 } from "./schemas.js";
 
 export class DocsGroup extends HttpApiGroup.make("docs").add(
-  HttpApiEndpoint.get("DocsControllerGetDocuments", "/guilds/:guildId/docs", {
+  HttpApiEndpoint.get("getGuildDocuments", "/guilds/:guildId/docs", {
     params: DocumentOrganizationPath,
     success: DocumentListResponse,
     error: HttpErrorResponse.pipe(HttpApiSchema.status(403)),
   })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "DocsController_getDocuments")
+    .annotate(OpenApi.Identifier, "getGuildDocuments")
     .annotate(OpenApi.Summary, "Get guild documents")
     .annotate(OpenApi.Description, "Summaries without document content."),
-  HttpApiEndpoint.post(
-    "DocsControllerCreateDocument",
-    "/guilds/:guildId/docs",
-    {
-      params: DocumentOrganizationPath,
-      payload: CreateDocumentRequest,
-      success: DocumentResponse.pipe(HttpApiSchema.status(201)),
-      error: HttpErrorResponse.pipe(HttpApiSchema.status(409)),
-    },
-  )
+  HttpApiEndpoint.post("createGuildDocument", "/guilds/:guildId/docs", {
+    params: DocumentOrganizationPath,
+    payload: CreateDocumentRequest,
+    success: DocumentResponse.pipe(HttpApiSchema.status(201)),
+    error: HttpErrorResponse.pipe(HttpApiSchema.status(409)),
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "DocsController_createDocument")
+    .annotate(OpenApi.Identifier, "createGuildDocument")
     .annotate(OpenApi.Summary, "Create guild document")
     .annotate(OpenApi.Description, "The document starts empty."),
-  HttpApiEndpoint.get("DocsControllerGetTrash", "/guilds/:guildId/docs/trash", {
+  HttpApiEndpoint.get("getGuildDocumentTrash", "/guilds/:guildId/docs/trash", {
     params: DocumentOrganizationPath,
     success: DocumentTrashResponse,
   })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "DocsController_getTrash")
+    .annotate(OpenApi.Identifier, "getGuildDocumentTrash")
     .annotate(OpenApi.Summary, "Get deleted guild documents"),
   HttpApiEndpoint.get(
-    "DocsControllerGetHistory",
+    "getGuildDocumentHistory",
     "/guilds/:guildId/docs/:docId/history",
     {
       params: DocumentPath,
@@ -60,14 +56,14 @@ export class DocsGroup extends HttpApiGroup.make("docs").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "DocsController_getHistory")
+    .annotate(OpenApi.Identifier, "getGuildDocumentHistory")
     .annotate(OpenApi.Summary, "Get guild document history")
     .annotate(
       OpenApi.Description,
       "Version metadata only; read a snapshot for its content.",
     ),
   HttpApiEndpoint.get(
-    "DocsControllerGetHistorySnapshot",
+    "getGuildDocumentHistorySnapshot",
     "/guilds/:guildId/docs/:docId/history/:historyId",
     {
       params: DocumentHistoryPath,
@@ -75,39 +71,31 @@ export class DocsGroup extends HttpApiGroup.make("docs").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "DocsController_getHistorySnapshot")
+    .annotate(OpenApi.Identifier, "getGuildDocumentHistorySnapshot")
     .annotate(OpenApi.Summary, "Get guild document history snapshot"),
-  HttpApiEndpoint.get(
-    "DocsControllerGetDocument",
-    "/guilds/:guildId/docs/:docId",
-    {
-      params: DocumentPath,
-      success: DocumentResponse,
-    },
-  )
+  HttpApiEndpoint.get("getGuildDocument", "/guilds/:guildId/docs/:docId", {
+    params: DocumentPath,
+    success: DocumentResponse,
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "DocsController_getDocument")
+    .annotate(OpenApi.Identifier, "getGuildDocument")
     .annotate(OpenApi.Summary, "Get guild document")
     .annotate(OpenApi.Description, "Includes its current Lexical state."),
-  HttpApiEndpoint.put(
-    "DocsControllerUpdateDocument",
-    "/guilds/:guildId/docs/:docId",
-    {
-      params: DocumentPath,
-      payload: UpdateDocumentRequest,
-      success: DocumentResponse,
-      error: HttpErrorResponse.pipe(HttpApiSchema.status(409)),
-    },
-  )
+  HttpApiEndpoint.put("updateGuildDocument", "/guilds/:guildId/docs/:docId", {
+    params: DocumentPath,
+    payload: UpdateDocumentRequest,
+    success: DocumentResponse,
+    error: HttpErrorResponse.pipe(HttpApiSchema.status(409)),
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "DocsController_updateDocument")
+    .annotate(OpenApi.Identifier, "updateGuildDocument")
     .annotate(OpenApi.Summary, "Update guild document")
     .annotate(
       OpenApi.Description,
       "Save document title and Lexical state; fails with 409 when `baseVersion` is older than the current version",
     ),
   HttpApiEndpoint.delete(
-    "DocsControllerDeleteDocument",
+    "deleteGuildDocument",
     "/guilds/:guildId/docs/:docId",
     {
       params: DocumentPath,
@@ -115,14 +103,14 @@ export class DocsGroup extends HttpApiGroup.make("docs").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "DocsController_deleteDocument")
+    .annotate(OpenApi.Identifier, "deleteGuildDocument")
     .annotate(OpenApi.Summary, "Move guild document to trash")
     .annotate(
       OpenApi.Description,
       "Soft delete: the document can be restored until it is permanently deleted.",
     ),
   HttpApiEndpoint.post(
-    "DocsControllerRestoreDocument",
+    "restoreGuildDocument",
     "/guilds/:guildId/docs/:docId/restore",
     {
       params: DocumentPath,
@@ -130,10 +118,10 @@ export class DocsGroup extends HttpApiGroup.make("docs").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "DocsController_restoreDocument")
+    .annotate(OpenApi.Identifier, "restoreGuildDocument")
     .annotate(OpenApi.Summary, "Restore guild document"),
   HttpApiEndpoint.delete(
-    "DocsControllerPurgeDocument",
+    "purgeGuildDocument",
     "/guilds/:guildId/docs/:docId/purge",
     {
       params: DocumentPath,
@@ -141,7 +129,7 @@ export class DocsGroup extends HttpApiGroup.make("docs").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "DocsController_purgeDocument")
+    .annotate(OpenApi.Identifier, "purgeGuildDocument")
     .annotate(OpenApi.Summary, "Permanently delete guild document")
     .annotate(
       OpenApi.Description,

@@ -34,18 +34,6 @@ const ScoringClockTime = Schema.String.check(
   }),
 );
 
-const EventScoringState = JsonValue.annotate({
-  identifier: "EventMutationResponseDto__schema0",
-});
-
-const EventOverviewScoringState = JsonValue.annotate({
-  identifier: "EventOverviewResponseDto__schema0",
-});
-
-const KillScoringState = JsonValue.annotate({
-  identifier: "KillDetailResponseDto__schema0",
-});
-
 const EventHeroSummary = Schema.Struct({
   id: Schema.String,
   npcId: Schema.Union([FiniteNumber, Schema.Null]),
@@ -360,7 +348,7 @@ export type EventMutationResponse = typeof EventMutationResponse.Type;
 
 export const EventMutationResponse = Schema.Struct({
   ...eventResponseFields,
-  scoringRules: EventScoringState,
+  scoringRules: JsonValue,
   heroNpcs: Schema.Array(
     Schema.Struct({
       ...EventHeroSummary.fields,
@@ -373,7 +361,7 @@ export type EventOverviewResponse = typeof EventOverviewResponse.Type;
 
 export const EventOverviewResponse = Schema.Struct({
   ...eventResponseFields,
-  scoringRules: EventOverviewScoringState,
+  scoringRules: JsonValue,
   heroNpcs: Schema.Array(EventHeroSummary),
 }).annotate({ identifier: "EventOverviewResponseDto" });
 
@@ -430,18 +418,8 @@ export const EventWrappedResponse = Schema.Struct({
     totalUnassignedSeconds: FiniteNumber,
     coveragePercentage: FiniteNumber,
     avgMapsPerSpawnWindow: FiniteNumber,
-    bestHeroCoverage: Schema.Union([
-      Schema.StructWithRest(EventHeroCoverage, [
-        Schema.Record(Schema.String, JsonValue),
-      ]),
-      Schema.Null,
-    ]),
-    roughestHeroCoverage: Schema.Union([
-      Schema.StructWithRest(EventHeroCoverage, [
-        Schema.Record(Schema.String, JsonValue),
-      ]),
-      Schema.Null,
-    ]),
+    bestHeroCoverage: Schema.Union([EventHeroCoverage, Schema.Null]),
+    roughestHeroCoverage: Schema.Union([EventHeroCoverage, Schema.Null]),
   }),
   heroes: Schema.Array(
     Schema.Struct({
@@ -470,7 +448,7 @@ export const EventWrappedResponse = Schema.Struct({
       }),
     ),
   }),
-}).annotate({ identifier: "EventWrappedApiResponseDto_Output" });
+}).annotate({ identifier: "EventWrappedApiResponseDto" });
 
 export type EventMapsResponse = typeof EventMapsResponse.Type;
 
@@ -490,7 +468,7 @@ export const EventMapsResponse = Schema.Struct({
       maps: Schema.Array(EventMapAssignment),
     }),
   ),
-}).annotate({ identifier: "EventMapsResponseDto_Output" });
+}).annotate({ identifier: "EventMapsResponseDto" });
 
 export type AssignEventMemberRequest = typeof AssignEventMemberRequest.Type;
 
@@ -522,7 +500,7 @@ export const CreateEventMapRequest = EventMapDefinition.annotate({
 export type EventMapResponse = typeof EventMapResponse.Type;
 
 export const EventMapResponse = EventMapAssignment.annotate({
-  identifier: "EventMapResponseDto_Output",
+  identifier: "EventMapResponseDto",
 });
 
 export type CreateEventLocationRequest = typeof CreateEventLocationRequest.Type;
@@ -590,8 +568,7 @@ export const AcknowledgeExpiredParticipationConfirmationsResponse =
   Schema.Struct({
     acknowledgedCount: NonNegativeSafeInteger,
   }).annotate({
-    identifier:
-      "AcknowledgeExpiredParticipationConfirmationsResponseDto_Output",
+    identifier: "AcknowledgeExpiredParticipationConfirmationsResponseDto",
   });
 
 export type ConfirmParticipationForKillResponse =
@@ -600,7 +577,7 @@ export type ConfirmParticipationForKillResponse =
 export const ConfirmParticipationForKillResponse = Schema.Struct({
   success: Schema.Boolean,
   confirmedNow: Schema.Boolean,
-}).annotate({ identifier: "ConfirmParticipationForKillResponseDto_Output" });
+}).annotate({ identifier: "ConfirmParticipationForKillResponseDto" });
 
 type EventRankingEntryResponse = typeof EventRankingEntryResponse.Type;
 
@@ -702,7 +679,7 @@ export const EventKillDetailResponse = Schema.Struct({
         timeOnMapSeconds: FiniteNumber,
         afkPercentage: FiniteNumber,
         wasPresent: Schema.Boolean,
-        bonusBreakdown: Schema.optionalKey(KillScoringState),
+        bonusBreakdown: Schema.optionalKey(JsonValue),
         member: Schema.Struct({
           ...MemberSummary.fields,
           roles: Schema.Array(
@@ -730,7 +707,7 @@ export const EventKillDetailResponse = Schema.Struct({
   }),
   eventConfig: Schema.Struct({
     scoringMode: Schema.Literals(EVENT_SCORING_MODES),
-    scoringRules: KillScoringState,
+    scoringRules: JsonValue,
   }),
 }).annotate({ identifier: "KillDetailResponseDto" });
 
@@ -783,9 +760,7 @@ const CoverageGapResponse = EventCoverageGap.annotate({
 export type ActiveCoverageGapResponse = typeof ActiveCoverageGapResponse.Type;
 
 export const ActiveCoverageGapResponse = Schema.Union([
-  Schema.StructWithRest(EventCoverageGap, [
-    Schema.Record(Schema.String, JsonValue),
-  ]),
+  EventCoverageGap,
   Schema.Null,
 ]).annotate({ identifier: "NullableCoverageGapResponseDto" });
 

@@ -1,11 +1,11 @@
 import type {
   EventListItemResponseDto,
-  EventMapsResponseDtoOutput,
-  EventMapsResponseDtoOutputHeroNpcsItemMapsItemAssignedMembersItemRolesItem,
+  EventMapsResponseDto,
+  EventMapsResponseDtoHeroNpcsItemMapsItemAssignedMembersItemRolesItem,
   EventTimerResponseDto,
   EventOverviewResponseDtoHeroNpcsItem,
   EventRankingEntryResponseDto,
-  EventWrappedApiResponseDtoOutput,
+  EventWrappedApiResponseDto,
   KillTimelineMapResponseDto,
   KillTimelineMapResponseDtoAssignmentsItem,
   KillTimelineMapResponseDtoGapsItem,
@@ -13,7 +13,7 @@ import type {
 } from "@lootlog/client/main";
 
 type MemberRole =
-  EventMapsResponseDtoOutputHeroNpcsItemMapsItemAssignedMembersItemRolesItem;
+  EventMapsResponseDtoHeroNpcsItemMapsItemAssignedMembersItemRolesItem;
 
 export type Member = {
   id: number;
@@ -51,7 +51,7 @@ export type EventRanking = EventRankingEntryResponseDto;
 
 export type EventTimer = EventTimerResponseDto;
 
-export type EventMapsResponse = Omit<EventMapsResponseDtoOutput, "heroNpcs"> & {
+export type EventMapsResponse = Omit<EventMapsResponseDto, "heroNpcs"> & {
   heroNpcs: EventHeroNpc[];
 };
 
@@ -67,7 +67,7 @@ export type EventWrappedLeaderResult = {
   tiedWinnerCount: number;
 };
 
-export type EventWrapped = EventWrappedApiResponseDtoOutput;
+export type EventWrapped = EventWrappedApiResponseDto;
 
 export type MapAssignment = KillTimelineMapResponseDtoAssignmentsItem;
 

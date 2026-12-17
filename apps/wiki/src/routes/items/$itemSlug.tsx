@@ -6,9 +6,9 @@ import {
   redirect,
 } from "@tanstack/react-router";
 import {
-  type CatalogItemDtoOutput,
-  getCatalogControllerGetItemsQueryOptions,
-  useCatalogControllerGetItems,
+  type CatalogItemDto,
+  getGetItemsQueryOptions,
+  useGetItems,
 } from "@lootlog/client/catalog";
 import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
 import { itemIconUrl } from "@lootlog/domain/margonem-cdn";
@@ -91,9 +91,7 @@ export const Route = createFileRoute("/items/$itemSlug")({
     if (id === undefined) throw notFound();
 
     const data = await queryClient
-      .ensureQueryData(
-        getCatalogControllerGetItemsQueryOptions(itemPageQuery(id)),
-      )
+      .ensureQueryData(getGetItemsQueryOptions(itemPageQuery(id)))
       .catch(() => undefined);
 
     if (!data) return { item: undefined };
@@ -122,13 +120,11 @@ export const Route = createFileRoute("/items/$itemSlug")({
     await prefetchPageQueries(
       source
         ? queryClient.prefetchQuery(
-            getCatalogControllerGetItemsQueryOptions(npcDropsQuery(source.key)),
+            getGetItemsQueryOptions(npcDropsQuery(source.key)),
           )
         : Promise.resolve(),
       showsSocketItems
-        ? queryClient.prefetchQuery(
-            getCatalogControllerGetItemsQueryOptions(socketItemsQuery),
-          )
+        ? queryClient.prefetchQuery(getGetItemsQueryOptions(socketItemsQuery))
         : Promise.resolve(),
     );
 
@@ -188,7 +184,7 @@ const searchedUpgrade = ({
 });
 
 const craftedItem = (
-  item: CatalogItemDtoOutput,
+  item: CatalogItemDto,
   search: ItemPageSearch,
   characterLevel: number | null,
   symbols: Parameters<typeof keepFittingSymbol>[2],
@@ -226,10 +222,9 @@ function ItemRoute() {
   const id = readPageSegment(itemSlug)?.id;
   const { items: symbols } = useSocketCatalog(search.symbol !== undefined);
 
-  const { data, isError } = useCatalogControllerGetItems(
-    itemPageQuery(id ?? 0),
-    { query: { enabled: id !== undefined } },
-  );
+  const { data, isError } = useGetItems(itemPageQuery(id ?? 0), {
+    query: { enabled: id !== undefined },
+  });
 
   const item = data?.hits[0];
 

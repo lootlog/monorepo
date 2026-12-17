@@ -1,4 +1,4 @@
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { findSymbol, fusionGoldCost } from "@lootlog/domain/item-socket";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { itemStatValue } from "@lootlog/domain/item-stat";
@@ -19,7 +19,7 @@ import { legendaryBonusIcon } from "@/lib/legendary-bonuses";
 import { formatGold } from "@/lib/upgrade-cost-format";
 
 type ItemSocketSectionProps = {
-  item: CatalogItemDtoOutput;
+  item: CatalogItemDto;
   upgrade: ItemUpgrade;
   onChange: (upgrade: ItemUpgrade) => void;
 };

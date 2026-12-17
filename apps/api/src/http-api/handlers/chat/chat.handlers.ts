@@ -169,7 +169,7 @@ export const ChatHandlers = HttpApiBuilder.group(
   "chat",
   (handlers) =>
     handlers
-      .handle("ChatControllerGetChatMessages", ({ params }) =>
+      .handle("getChatMessages", ({ params }) =>
         declaredHttpFailure(
           Effect.flatMap(
             pathString(params.guildId, "guildId"),
@@ -177,14 +177,14 @@ export const ChatHandlers = HttpApiBuilder.group(
           ),
         ),
       )
-      .handle("ChatControllerSendChatMessage", ({ params, payload }) =>
+      .handle("sendChatMessage", ({ params, payload }) =>
         declaredHttpFailure(
           Effect.flatMap(pathString(params.guildId, "guildId"), (guildId) =>
             sendChatMessage(guildId, payload),
           ),
         ),
       )
-      .handle("ChatControllerClearChatMessages", ({ params }) =>
+      .handle("clearChatMessages", ({ params }) =>
         declaredHttpFailure(
           Effect.flatMap(
             pathString(params.guildId, "guildId"),
@@ -192,7 +192,7 @@ export const ChatHandlers = HttpApiBuilder.group(
           ),
         ),
       )
-      .handle("ChatControllerDeleteChatMessage", ({ params }) =>
+      .handle("deleteChatMessage", ({ params }) =>
         declaredHttpFailure(
           Effect.flatMap(pathString(params.guildId, "guildId"), (guildId) =>
             deleteChatMessage(guildId, params.messageId),

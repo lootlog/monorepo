@@ -18,36 +18,30 @@ import {
 export class UserEquipmentSetsGroup extends HttpApiGroup.make(
   "user-equipment-sets",
 ).add(
-  HttpApiEndpoint.get(
-    "UserEquipmentSetsControllerGetSets",
-    "/users/@me/equipment-sets",
-    { success: UserEquipmentSetsResponse },
-  )
+  HttpApiEndpoint.get("getEquipmentSets", "/users/@me/equipment-sets", {
+    success: UserEquipmentSetsResponse,
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "UserEquipmentSetsController_getSets")
+    .annotate(OpenApi.Identifier, "getEquipmentSets")
     .annotate(OpenApi.Summary, "Get saved equipment sets")
     .annotate(
       OpenApi.Description,
       "List the authenticated user's saved wiki equipment sets, own characters and opponents, oldest first",
     ),
-  HttpApiEndpoint.post(
-    "UserEquipmentSetsControllerCreateSet",
-    "/users/@me/equipment-sets",
-    {
-      payload: CreateUserEquipmentSetRequest,
-      success: UserEquipmentSetResponse.pipe(HttpApiSchema.status(201)),
-      error: HttpErrorResponse.pipe(HttpApiSchema.status(409)),
-    },
-  )
+  HttpApiEndpoint.post("createEquipmentSet", "/users/@me/equipment-sets", {
+    payload: CreateUserEquipmentSetRequest,
+    success: UserEquipmentSetResponse.pipe(HttpApiSchema.status(201)),
+    error: HttpErrorResponse.pipe(HttpApiSchema.status(409)),
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "UserEquipmentSetsController_createSet")
+    .annotate(OpenApi.Identifier, "createEquipmentSet")
     .annotate(OpenApi.Summary, "Save equipment set")
     .annotate(
       OpenApi.Description,
       "Save a wiki equipment set for the authenticated user; fails with 409 once the user has reached the equipment set limit",
     ),
   HttpApiEndpoint.patch(
-    "UserEquipmentSetsControllerUpdateSet",
+    "updateEquipmentSet",
     "/users/@me/equipment-sets/:setId",
     {
       params: UserEquipmentSetParams,
@@ -57,14 +51,14 @@ export class UserEquipmentSetsGroup extends HttpApiGroup.make(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "UserEquipmentSetsController_updateSet")
+    .annotate(OpenApi.Identifier, "updateEquipmentSet")
     .annotate(OpenApi.Summary, "Update saved equipment set")
     .annotate(
       OpenApi.Description,
       "Rename a saved equipment set or overwrite its contents",
     ),
   HttpApiEndpoint.delete(
-    "UserEquipmentSetsControllerDeleteSet",
+    "deleteEquipmentSet",
     "/users/@me/equipment-sets/:setId",
     {
       params: UserEquipmentSetParams,
@@ -73,6 +67,6 @@ export class UserEquipmentSetsGroup extends HttpApiGroup.make(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "UserEquipmentSetsController_deleteSet")
+    .annotate(OpenApi.Identifier, "deleteEquipmentSet")
     .annotate(OpenApi.Summary, "Delete saved equipment set"),
 ) {}

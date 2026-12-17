@@ -1,6 +1,6 @@
 import {
-  getBingoControllerGetBoardQueryOptions,
-  getBingoControllerListBoardsQueryOptions,
+  getGetBingoBoardQueryOptions,
+  getListBingoBoardsQueryOptions,
   type BingoBoardSummaryResponseDto,
 } from "@lootlog/client/main";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
@@ -34,7 +34,7 @@ export const BingoWindow = ({ isOpen }: BingoWindowProps) => {
   const [selectedBoardId, setSelectedBoardId] = useState<string | null>(null);
 
   const listQuery = useQuery({
-    ...getBingoControllerListBoardsQueryOptions({ guildId: guildId ?? "" }),
+    ...getListBingoBoardsQueryOptions({ guildId: guildId ?? "" }),
     enabled: Boolean(guildId),
   });
 
@@ -44,7 +44,7 @@ export const BingoWindow = ({ isOpen }: BingoWindowProps) => {
   useBingoSocket(guildId, activeBoard?.id);
 
   const detailQuery = useQuery({
-    ...getBingoControllerGetBoardQueryOptions({
+    ...getGetBingoBoardQueryOptions({
       guildId: guildId ?? "",
       boardId: activeBoard?.id ?? "",
     }),

@@ -262,6 +262,7 @@ describe("durable private online history queries and ingestion", () => {
                 serviceNamespace: "test",
                 databaseUrl: Redacted.make(harness.postgres.getConnectionUri()),
                 rabbitmqUri: Redacted.make("amqp://unused"),
+                redisUrl: Redacted.make("redis://unused"),
                 apiRpc: testRpcUpstream,
                 rpc: { port: 0, callerTokens: {} },
                 signatureSecret: Redacted.make(secret),

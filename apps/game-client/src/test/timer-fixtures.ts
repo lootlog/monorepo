@@ -1,7 +1,7 @@
 import type {
   TimerHistoryResponseDto,
   TimerResponseDto,
-  UserCurrentGuildResponseDtoOutput,
+  UserCurrentGuildResponseDto,
 } from "@lootlog/client/main";
 import { NpcType } from "@/api/npcs.api";
 import type { Timer } from "@/api/timers.api";
@@ -129,8 +129,8 @@ export const createTimerHistoryFixture = (
 });
 
 export const createTimerGuildFixture = (
-  overrides: Partial<UserCurrentGuildResponseDtoOutput> = {},
-): UserCurrentGuildResponseDtoOutput => ({
+  overrides: Partial<UserCurrentGuildResponseDto> = {},
+): UserCurrentGuildResponseDto => ({
   id: "guild-1",
   name: "Alpha",
   ownerId: "owner",

@@ -3,8 +3,8 @@ import { useLocalStorage } from "usehooks-ts";
 import { useState, type CSSProperties } from "react";
 import "./dashboard-activity.css";
 import { useTranslation } from "react-i18next";
-import { useKillsControllerGetUserKillActivity } from "@lootlog/client/main";
-import { useUsersActivityControllerGetOnline } from "@lootlog/client/activity";
+import { useGetUserKillActivity } from "@lootlog/client/main";
+import { useGetMyOnlineActivity } from "@lootlog/client/activity";
 import { AnimatedToggleGroup } from "@lootlog/ui/components/animated-toggle-group";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
@@ -34,11 +34,11 @@ export function DashboardActivity() {
     "--activity-weeks": Math.ceil((112 + calendarOffset(range.from)) / 7),
   };
 
-  const online = useUsersActivityControllerGetOnline(range, {
+  const online = useGetMyOnlineActivity(range, {
     query: { enabled: mode === "online", staleTime: 60_000 },
   });
 
-  const kills = useKillsControllerGetUserKillActivity(undefined, {
+  const kills = useGetUserKillActivity(undefined, {
     query: { enabled: mode === "kills", staleTime: 60_000 },
   });
 

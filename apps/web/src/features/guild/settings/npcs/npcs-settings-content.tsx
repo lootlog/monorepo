@@ -2,10 +2,7 @@ import { ResultsSurface } from "@/components/common/results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { ListTileSkeleton } from "@/components/common/list-tile-skeleton";
 import { useGuildId } from "@/hooks/context/use-guild-id";
-import {
-  useLootlogConfigControllerGetLootlogConfig,
-  NpcType,
-} from "@lootlog/client/main";
+import { useGetLootlogConfig, NpcType } from "@lootlog/client/main";
 import { SearchX, Settings2 } from "lucide-react";
 import { startTransition, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -24,7 +21,7 @@ export const NpcsSettingsContent = () => {
     isError,
     isFetching,
     refetch,
-  } = useLootlogConfigControllerGetLootlogConfig({ guildId });
+  } = useGetLootlogConfig({ guildId });
 
   const [searchValue, setSearchValue] = useState("");
   const normalizedSearchValue = searchValue.trim().toLowerCase();

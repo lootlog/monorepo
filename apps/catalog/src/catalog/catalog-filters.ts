@@ -1,6 +1,6 @@
 import { ELASTIC_LEVELS } from "@lootlog/domain/elastic-level";
 import { buildMeilisearchInFilter } from "@lootlog/meilisearch/query-builder";
-import type { CatalogControllerGetItemsQuery } from "#src/http-api/contracts/catalog/schemas";
+import type { GetItemsQuery } from "#src/http-api/contracts/catalog/schemas";
 
 const ITEM_TYPE = /^[A-Z_]+$/;
 
@@ -38,7 +38,7 @@ const flagFilter = (field: string, items: "only" | "exclude" | undefined) => {
 };
 
 export const itemFilters = (
-  query: CatalogControllerGetItemsQuery,
+  query: GetItemsQuery,
   monsterKey: string | undefined,
 ) => {
   const types = query.types?.filter((type) => ITEM_TYPE.test(type));

@@ -7,8 +7,8 @@ import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { cn } from "cn";
 import {
-  useDocsControllerGetHistory,
-  useDocsControllerGetHistorySnapshot,
+  useGetGuildDocumentHistory,
+  useGetGuildDocumentHistorySnapshot,
   type GuildDocumentHistoryResponseDtoItemsItem,
 } from "@lootlog/client/main";
 
@@ -40,7 +40,7 @@ export const GuildDocHistoryDialog = ({
     null,
   );
 
-  const historyQuery = useDocsControllerGetHistory(
+  const historyQuery = useGetGuildDocumentHistory(
     { guildId, docId },
     {
       query: {
@@ -59,7 +59,7 @@ export const GuildDocHistoryDialog = ({
     setSelectedHistoryId(firstHistoryId);
   }
 
-  const snapshotQuery = useDocsControllerGetHistorySnapshot(
+  const snapshotQuery = useGetGuildDocumentHistorySnapshot(
     {
       guildId,
       docId,

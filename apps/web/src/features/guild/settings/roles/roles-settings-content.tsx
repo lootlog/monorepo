@@ -2,7 +2,7 @@ import { ResultsSurface } from "@/components/common/results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { ListTileSkeleton } from "@/components/common/list-tile-skeleton";
 import { useGuildId } from "@/hooks/context/use-guild-id";
-import { useRolesControllerGetGuildRoles } from "@lootlog/client/main";
+import { useGetGuildRoles } from "@lootlog/client/main";
 import { Capability } from "@lootlog/schema/permissions";
 import { SearchX, Shield } from "lucide-react";
 import { Button } from "@lootlog/ui/components/button";
@@ -25,7 +25,7 @@ export const RolesSettingsContent = () => {
     isError,
     isFetching,
     refetch,
-  } = useRolesControllerGetGuildRoles({ guildId });
+  } = useGetGuildRoles({ guildId });
 
   const [searchValue, setSearchValue] = useState("");
   const normalizedSearchValue = searchValue.trim().toLowerCase();

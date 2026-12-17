@@ -85,88 +85,88 @@ export const makeBattlelogOperations = (
   return {
     battles: {
       createBattle: battlelogOperation(
-        "BattlesController_createBattle",
+        "createBattle",
         (data: CreateBattleInput, userId: string) =>
           battles.createBattle({ data, userId }),
       ),
       getDashboardBattles: battlelogOperation(
-        "BattlesController_getDashboardBattles",
+        "getDashboardBattles",
         (query: BattleListQuery, userId: string) =>
           battles
             .getDashboardBattles(query, userId)
             .pipe(Effect.map(normalizeBattlesListResponse)),
       ),
       getUserCharacters: battlelogOperation(
-        "BattlesController_getUserCharacters",
+        "getUserCharacters",
         (userId: string) => metadata.getUserCharacters(userId),
       ),
       getBattleAnalytics: battlelogOperation(
-        "BattlesController_getBattleAnalytics",
+        "getBattleAnalytics",
         (query: BattleAnalyticsCriteria, userId: string) =>
           analytics.getBattleAnalytics(query, userId),
       ),
       getAbyssSeasons: battlelogOperation(
-        "BattlesController_getAbyssSeasons",
+        "getAbyssSeasons",
         (query: AbyssSeasonsQuery, userId: string) =>
           analytics.getAbyssSeasons(query, userId),
       ),
       getCombatProfile: battlelogOperation(
-        "BattlesController_getCombatProfile",
+        "getCombatProfile",
         (query: BattleStatisticsQuery, userId: string) =>
           analytics.getCombatProfile(query, userId),
       ),
       getProfessionWinRate: battlelogOperation(
-        "BattlesController_getProfessionWinRate",
+        "getProfessionWinRate",
         (query: BattleStatisticsQuery, userId: string) =>
           analytics.calculateProfessionWinRate(query, userId),
       ),
       getHeadToHead: battlelogOperation(
-        "BattlesController_getHeadToHead",
+        "getHeadToHead",
         (query: BattleStatisticsQuery, userId: string) =>
           analytics.getHeadToHead(query, userId),
       ),
       getCurrentStreak: battlelogOperation(
-        "BattlesController_getCurrentStreak",
+        "getCurrentStreak",
         (query: BattleStatisticsQuery, userId: string) =>
           analytics.getCurrentStreak(query, userId),
       ),
       getBattleDuration: battlelogOperation(
-        "BattlesController_getBattleDuration",
+        "getBattleDuration",
         (query: BattleStatisticsQuery, userId: string) =>
           analytics.getBattleDurationStats(query, userId),
       ),
       getPhGrowth: battlelogOperation(
-        "BattlesController_getPhGrowth",
+        "getPhGrowth",
         (query: BattleStatisticsQuery, userId: string) =>
           analytics.getPhGrowthTimeSeries(query, userId),
       ),
       getRatingGrowth: battlelogOperation(
-        "BattlesController_getRatingGrowth",
+        "getRatingGrowth",
         (query: BattleStatisticsQuery, userId: string) =>
           analytics.getRatingGrowthTimeSeries(query, userId),
       ),
       getRatingDeltaByOpponent: battlelogOperation(
-        "BattlesController_getRatingDeltaByOpponent",
+        "getRatingDeltaByOpponent",
         (query: BattleStatisticsQuery, userId: string) =>
           analytics.getRatingDeltaByOpponent(query, userId),
       ),
       getPlayerVsPlayerBattles: battlelogOperation(
-        "BattlesController_getPlayerVsPlayerBattles",
+        "getPlayerVsPlayerBattles",
         (query: PlayerVsPlayerQuery, userId: string) =>
           analytics.getPlayerVsPlayerBattles(query, userId),
       ),
       searchWarriors: battlelogOperation(
-        "BattlesController_searchWarriors",
+        "searchWarriors",
         (query: string, userId: string) =>
           metadata.searchWarriors(query, userId),
       ),
       getBattleTimeline: battlelogOperation(
-        "BattlesController_getBattleTimeline",
+        "getBattleTimeline",
         (battleId: string, userId: string) =>
           withBattleId(battleId, (id) => battles.getBattleTimeline(id, userId)),
       ),
       getBattle: battlelogOperation(
-        "BattlesController_getBattle",
+        "getBattle",
         (battleId: string, userId: string) =>
           withBattleId(battleId, (id) =>
             battles
@@ -175,12 +175,12 @@ export const makeBattlelogOperations = (
           ),
       ),
       getBattleRawData: battlelogOperation(
-        "BattlesController_getBattleRawData",
+        "getBattleRawData",
         (battleId: string, userId: string) =>
           withBattleId(battleId, (id) => battles.getBattleRawData(id, userId)),
       ),
       updateBattle: battlelogOperation(
-        "BattlesController_updateBattle",
+        "updateBattle",
         (battleId: string, update: BattleUpdate, userId: string) =>
           withBattleId(battleId, (id) =>
             battles
@@ -192,7 +192,7 @@ export const makeBattlelogOperations = (
           ),
       ),
       deleteBattle: battlelogOperation(
-        "BattlesController_deleteBattle",
+        "deleteBattle",
         (battleId: string, userId: string) =>
           withBattleId(battleId, (id) =>
             battles
@@ -203,18 +203,18 @@ export const makeBattlelogOperations = (
     },
     weaponKills: {
       recordWeaponKills: battlelogOperation(
-        "WeaponKillsController_recordWeaponKills",
+        "recordWeaponKills",
         (data: RecordWeaponKillsInput, userId: string) =>
           weaponKills.recordWeaponKills(data, userId),
       ),
       getCharacterWeaponKills: battlelogOperation(
-        "WeaponKillsController_getCharacterWeaponKills",
+        "getCharacterWeaponKills",
         (query: WeaponKillsQuery) => weaponKills.getCharacterWeaponKills(query),
       ),
     },
     publicBattles: {
       getPublicBattle: battlelogOperation(
-        "PublicBattlesController_getPublicBattle",
+        "getPublicBattle",
         (battleId: string) =>
           withBattleId(battleId, (id) =>
             battles
@@ -223,7 +223,7 @@ export const makeBattlelogOperations = (
           ),
       ),
       getPublicBattleRaw: battlelogOperation(
-        "PublicBattlesController_getPublicBattleRaw",
+        "getPublicBattleRaw",
         (battleId: string) =>
           withBattleId(battleId, (id) =>
             battles
@@ -234,7 +234,7 @@ export const makeBattlelogOperations = (
           ),
       ),
       getPublicBattleTimeline: battlelogOperation(
-        "PublicBattlesController_getPublicBattleTimeline",
+        "getPublicBattleTimeline",
         (battleId: string) =>
           withBattleId(battleId, (id) =>
             battles

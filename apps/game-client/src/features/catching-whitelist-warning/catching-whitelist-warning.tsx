@@ -16,10 +16,6 @@ export const CatchingWhitelistWarning: FC = () => {
     (state) => state["catching-whitelist-warning"].open,
   );
 
-  const otherNoticeOpen = useWindowsStore(
-    (state) => state["backend-preferences-warning"].open,
-  );
-
   const setOpen = useWindowsStore((state) => state.setOpen);
 
   const { steps } = useSetupChecklist();
@@ -45,15 +41,14 @@ export const CatchingWhitelistWarning: FC = () => {
       checkedCharacterIdsRef.current.has(characterId) ||
       catchingStatus === undefined ||
       catchingStatus === "pending" ||
-      catchingStatus === "blocked" ||
-      otherNoticeOpen
+      catchingStatus === "blocked"
     )
       return;
 
     checkedCharacterIdsRef.current.add(characterId);
 
     if (!confirmed) setOpen("catching-whitelist-warning", true);
-  }, [catchingStatus, characterId, confirmed, otherNoticeOpen, setOpen]);
+  }, [catchingStatus, characterId, confirmed, setOpen]);
 
   const handleClose = () => {
     confirm(characterId);

@@ -1,4 +1,4 @@
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { cn } from "cn";
 import {
   isUpgradable,
@@ -18,7 +18,7 @@ import {
 import { formatNumber } from "@lootlog/domain/locale";
 
 type ItemUpgradeCostProps = {
-  item: CatalogItemDtoOutput;
+  item: CatalogItemDto;
   level: UpgradeLevel;
 };
 

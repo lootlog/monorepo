@@ -4,8 +4,8 @@ import {
   normalizeChatMentionName,
 } from "./chat-mentions.helpers";
 import type {
-  MemberSummaryResponseDtoOutput,
-  RoleResponseDtoOutput,
+  MemberSummaryResponseDto,
+  RoleResponseDto,
 } from "@lootlog/client/main";
 
 export type ActiveChatMention = {
@@ -89,7 +89,7 @@ const getMentionSuggestionEntries = <T>({
 };
 
 export const getChatMentionMemberSuggestions = (
-  members?: MemberSummaryResponseDtoOutput[],
+  members?: MemberSummaryResponseDto[],
 ): ChatMentionSuggestionEntry[] => {
   return getMentionSuggestionEntries({
     values: members ?? [],
@@ -99,7 +99,7 @@ export const getChatMentionMemberSuggestions = (
 };
 
 export const getChatMentionRoleSuggestions = (
-  roles?: RoleResponseDtoOutput[],
+  roles?: RoleResponseDto[],
 ): ChatMentionSuggestionEntry[] => {
   return getMentionSuggestionEntries({
     values: roles ?? [],

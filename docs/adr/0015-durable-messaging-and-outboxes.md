@@ -69,7 +69,6 @@ Work that only improves freshness stays best effort. This builds on
 - **`MargonemAccountVerifiedV1`** and **`GuildBanner`** (`packages/protocol/src/rabbit/events.ts`): verification facts may arrive late or twice, so consumers order them by `verifiedAt`. A missing banner from an older bot keeps the stored banner instead of clearing it.
 - **`decodeRabbitEvent`** (`packages/protocol/src/rabbit/events.ts`): returns the validated input rather than the decoded value, to preserve wire extension fields and object identity.
 - **`readActivityEventSignature`** (`packages/protocol/src/rabbit/activity-signature.ts`): accepts a list-valued header because AMQP may relay a header as a list.
-- **`LegacyReservationChanged`** (`packages/protocol/src/realtime/organization-events.ts`): `reservation.created` and `reservation.deleted` are still sent beside `reservation.changed` for clients that predate it.
 - **`NotificationGoingUpdate`** (`packages/schema/src/notification-going.ts`), Discord notification `files` (`packages/schema/src/notifications.ts`) and **`NpcPresenceReportSchema`** (`packages/schema/src/npc-presence.ts`): `npcId`, `files` and `map` are optional so payloads stored or sent before those fields stay valid; a bot without `files` support posts the message alone.
 
 ### Search projections

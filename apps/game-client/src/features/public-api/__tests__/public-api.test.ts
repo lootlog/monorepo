@@ -8,17 +8,17 @@ import { airTagReceiveController } from "@/features/air-tags/air-tag-receive-con
 import { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import type { AirTagTarget } from "@lootlog/schema/air-tag";
 import {
-  getMembersControllerGetGuildMembersSummaryQueryKey,
-  type UserCurrentGuildResponseDtoOutput,
+  getGetGuildMembersSummaryQueryKey,
+  type UserCurrentGuildResponseDto,
 } from "@lootlog/client/main";
 
 import type { Timer } from "@/api/timers.api";
 import type { ApiEventMap } from "@lootlog/game-client-api";
 
 const makeGuild = (
-  overrides?: Partial<UserCurrentGuildResponseDtoOutput>,
-): UserCurrentGuildResponseDtoOutput => {
-  const guild: UserCurrentGuildResponseDtoOutput = {
+  overrides?: Partial<UserCurrentGuildResponseDto>,
+): UserCurrentGuildResponseDto => {
+  const guild: UserCurrentGuildResponseDto = {
     id: "guild-1",
     name: "Test Guild",
     icon: "icon.png",
@@ -308,7 +308,7 @@ describe("Public API", () => {
       getPublicApi().subscribe("guilds:changed", listener);
 
       queryClient.setQueryData(
-        getMembersControllerGetGuildMembersSummaryQueryKey({
+        getGetGuildMembersSummaryQueryKey({
           guildId: "guild-1",
         }),
         [],

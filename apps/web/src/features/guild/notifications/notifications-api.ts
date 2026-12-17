@@ -1,11 +1,11 @@
 import {
-  getNotificationsGuildControllerGetGuildJobsQueryKey,
-  getNotificationsGuildControllerGetGuildRulesQueryKey,
-  getNotificationsGuildControllerGetGuildTargetsQueryKey,
-  invalidateNotificationsGuildControllerGetAvailableGuildTargets,
-  invalidateNotificationsGuildControllerGetGuildJobs,
-  invalidateNotificationsGuildControllerGetGuildRules,
-  invalidateNotificationsGuildControllerGetGuildTargets,
+  getGetGuildJobsQueryKey,
+  getGetGuildRulesQueryKey,
+  getGetGuildTargetsQueryKey,
+  invalidateGetAvailableGuildTargets,
+  invalidateGetGuildJobs,
+  invalidateGetGuildRules,
+  invalidateGetGuildTargets,
   type GuildNotificationRulesResponseDto,
   type NotificationJobsResponseDto,
   type NotificationTargetResponseDto,
@@ -19,13 +19,13 @@ export type GuildNotificationCacheSnapshot = {
 };
 
 const guildNotificationRulesCacheQueryKey = (guildId: string) =>
-  getNotificationsGuildControllerGetGuildRulesQueryKey({ guildId });
+  getGetGuildRulesQueryKey({ guildId });
 
 const guildNotificationTargetsCacheQueryKey = (guildId: string) =>
-  getNotificationsGuildControllerGetGuildTargetsQueryKey({ guildId });
+  getGetGuildTargetsQueryKey({ guildId });
 
 const guildNotificationJobsCacheQueryKey = (guildId: string) =>
-  getNotificationsGuildControllerGetGuildJobsQueryKey({ guildId });
+  getGetGuildJobsQueryKey({ guildId });
 
 export const refetchGuildJobsWhilePending = (query: {
   state: { data?: NotificationJobsResponseDto };
@@ -36,21 +36,18 @@ export const invalidateGuildNotificationQueries = async (
   guildId: string,
 ) => {
   await Promise.all([
-    invalidateNotificationsGuildControllerGetGuildTargets(queryClient, {
+    invalidateGetGuildTargets(queryClient, {
       guildId,
     }),
-    invalidateNotificationsGuildControllerGetGuildRules(queryClient, {
+    invalidateGetGuildRules(queryClient, {
       guildId,
     }),
-    invalidateNotificationsGuildControllerGetGuildJobs(queryClient, {
+    invalidateGetGuildJobs(queryClient, {
       guildId,
     }),
-    invalidateNotificationsGuildControllerGetAvailableGuildTargets(
-      queryClient,
-      {
-        guildId,
-      },
-    ),
+    invalidateGetAvailableGuildTargets(queryClient, {
+      guildId,
+    }),
   ]);
 };
 

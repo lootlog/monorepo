@@ -6,7 +6,7 @@ import {
 } from "@lootlog/ui/lib/list-tile";
 import { PermissionCategoryTooltip } from "@/features/guild/settings/components/permission-category-tooltip";
 import { discordRoleCssColor } from "@lootlog/domain/member-display-role";
-import type { RoleResponseDtoOutput as GuildRole } from "@lootlog/client/main";
+import type { RoleResponseDto as GuildRole } from "@lootlog/client/main";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import { getActivePermissionCategories } from "./active-permission-categories";

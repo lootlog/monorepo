@@ -23,9 +23,9 @@ import { UnsavedChangesBar } from "@/components/ui/unsaved-changes-bar";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  invalidateRolesControllerGetGuildRoles,
-  useRolesControllerUpdateGuildRole,
-  type RoleResponseDtoOutput as GuildRole,
+  invalidateGetGuildRoles,
+  useUpdateGuildRole,
+  type RoleResponseDto as GuildRole,
 } from "@lootlog/client/main";
 import {
   createRolesFormSchema,
@@ -57,8 +57,7 @@ export const RolesForm: FC<RolesFormProps> = ({ role }) => {
   const guildId = useGuildId();
   const queryClient = useQueryClient();
 
-  const { mutate: updateGuildRole, isPending } =
-    useRolesControllerUpdateGuildRole();
+  const { mutate: updateGuildRole, isPending } = useUpdateGuildRole();
 
   const { t, i18n } = useTranslation();
 
@@ -97,7 +96,7 @@ export const RolesForm: FC<RolesFormProps> = ({ role }) => {
       {
         onSuccess: async (response) => {
           if (guildId) {
-            await invalidateRolesControllerGetGuildRoles(queryClient, {
+            await invalidateGetGuildRoles(queryClient, {
               guildId,
             });
           }

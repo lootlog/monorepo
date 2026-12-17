@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { SearchTimersNpcResponseDtoOutput } from "@lootlog/client/main";
+import type { SearchTimersNpcResponseDto } from "@lootlog/client/main";
 import { AutocompleteSuggestions } from "@/components/ui/autocomplete-suggestions";
 import { getNpcTypeNames } from "@/constants/margonem";
 import { FormFieldError } from "@/components/form-field-error";
@@ -107,7 +107,7 @@ export function AddTimerForm(props: AddTimerFormProps) {
               onKeyDown={handleSearchKeyDown}
               onBlur={suggestions.closeAfterBlur}
             />
-            <AutocompleteSuggestions<SearchTimersNpcResponseDtoOutput>
+            <AutocompleteSuggestions<SearchTimersNpcResponseDto>
               items={npcResults ?? []}
               errorMessage={
                 showSuggestions && npcSearchFailed

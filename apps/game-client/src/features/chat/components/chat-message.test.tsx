@@ -2,8 +2,8 @@ import { fireEvent, render as renderUi, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { MessageType } from "@/api/chat.api";
 import type {
-  ChatMessageResponseDtoOutput as ChatMessageType,
-  MemberSummaryResponseDtoOutput as GuildMember,
+  ChatMessageResponseDto as ChatMessageType,
+  MemberSummaryResponseDto as GuildMember,
 } from "@lootlog/client/main";
 
 import type { ReactElement } from "react";

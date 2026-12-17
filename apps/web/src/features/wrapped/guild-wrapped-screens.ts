@@ -1,5 +1,5 @@
 import { formatWrappedCount } from "@lootlog/schema/wrapped-headline";
-import type { GuildWrappedResponseDtoOutput } from "@lootlog/client/main";
+import type { GuildWrappedResponseDto } from "@lootlog/client/main";
 import { compact } from "es-toolkit";
 import type { TFunction } from "i18next";
 import { formatDayMonth } from "./wrapped-format";
@@ -19,7 +19,7 @@ import {
 } from "./wrapped-screen";
 
 export type GuildWrappedStats = Pick<
-  GuildWrappedResponseDtoOutput,
+  GuildWrappedResponseDto,
   "year" | "loots" | "kills" | "awards" | "standing"
 >;
 

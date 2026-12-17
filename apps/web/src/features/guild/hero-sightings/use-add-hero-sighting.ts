@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useHeroSightingsControllerAddHeroSighting } from "@lootlog/client/main";
+import { useAddHeroSighting as useAddHeroSightingMutation } from "@lootlog/client/main";
 import { getApiErrorStringField } from "@lootlog/client/transport";
 import { toast } from "@lootlog/ui/lib/toast";
 import { useTranslation } from "react-i18next";
@@ -9,7 +9,7 @@ export const useAddHeroSighting = (onAdded: () => void) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
-  return useHeroSightingsControllerAddHeroSighting({
+  return useAddHeroSightingMutation({
     mutation: {
       onSuccess: (sighting, { pathParams }) => {
         writeHeroSightingToCache(queryClient, [pathParams.guildId], sighting);

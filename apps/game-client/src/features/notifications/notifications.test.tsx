@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { getUsersControllerGetCurrentUserAccessibleGuildsQueryKey } from "@lootlog/client/main";
+import { getGetCurrentUserAccessibleGuildsQueryKey } from "@lootlog/client/main";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createNotificationTest } from "@/test/notification-test";
 import { useSettingsStore } from "@/store/settings.store";
@@ -51,7 +51,7 @@ const seedOpenWindow = () => {
 beforeEach(() => {
   test = createNotificationTest();
   test.queryClient.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
+    getGetCurrentUserAccessibleGuildsQueryKey(),
     [],
   );
   useSettingsStore.setState({ animationEffectsEnabled: false });

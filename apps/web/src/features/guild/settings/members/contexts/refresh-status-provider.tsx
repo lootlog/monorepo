@@ -1,8 +1,8 @@
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useRefreshJobUpdates } from "@/hooks/utils/use-refresh-job-updates";
 import {
-  getMembersControllerGetGuildMembersQueryKey,
-  useGuildsControllerGetGuildById,
+  getGetGuildMembersQueryKey,
+  useGetGuildById,
 } from "@lootlog/client/main";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
@@ -21,7 +21,7 @@ export const RefreshStatusProvider = ({
   const queryClient = useQueryClient();
   const routeGuildId = useGuildId();
 
-  const { data: guild } = useGuildsControllerGetGuildById({
+  const { data: guild } = useGetGuildById({
     guildId: routeGuildId ?? "",
   });
 
@@ -71,7 +71,7 @@ export const RefreshStatusProvider = ({
 
   const invalidateMembers = (guildId: string) =>
     void queryClient.invalidateQueries({
-      queryKey: getMembersControllerGetGuildMembersQueryKey({ guildId }),
+      queryKey: getGetGuildMembersQueryKey({ guildId }),
     });
 
   useRefreshJobUpdates(

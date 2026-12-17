@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AbyssSeasonOpponents } from "@/features/user/battle-panel/battle-panel-abyss/abyss-season-opponents";
 import { loadAbyssSeasonRoute } from "@/features/user/battle-panel/battle-panel-abyss/abyss-season-route-loader";
 import { battlePanelHeadToHeadSearchParams } from "@/features/user/battle-panel/battle-panel-search";
-import { getBattlesControllerGetHeadToHeadQueryOptions } from "@lootlog/client/battlelog";
+import { getGetHeadToHeadQueryOptions } from "@lootlog/client/battlelog";
 import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 import { prefetchRouteQuery } from "@/lib/router/route-prefetch";
 import { buildHeadToHeadParams } from "@/features/user/battle-panel/battle-panel-request-params";
@@ -28,7 +28,7 @@ export const Route = createFileRoute(
       if (characterId && season) {
         void prefetchRouteQuery(
           context.queryClient,
-          getBattlesControllerGetHeadToHeadQueryOptions(
+          getGetHeadToHeadQueryOptions(
             buildHeadToHeadParams(search, {
               characterId,
               matchmaking: true,

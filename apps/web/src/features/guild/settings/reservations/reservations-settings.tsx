@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useGuildId } from "@/hooks/context/use-guild-id";
-import { useGuildsControllerGetGuildById } from "@lootlog/client/main";
+import { useGetGuildById } from "@lootlog/client/main";
 import { SettingsTabPage } from "@/components/common/settings-tab-page";
 import { ReservationsSettingsForm } from "./reservations-settings-form";
 import { ReservationSharingSettings } from "./reservation-sharing-settings";
@@ -9,7 +9,7 @@ export const ReservationsSettings = () => {
   const { t } = useTranslation();
   const guildId = useGuildId();
 
-  const { data: guild } = useGuildsControllerGetGuildById({
+  const { data: guild } = useGetGuildById({
     guildId: guildId ?? "",
   });
 

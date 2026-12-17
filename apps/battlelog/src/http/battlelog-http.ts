@@ -32,10 +32,10 @@ import {
 } from "#src/battles/weapon-kills/weapon-kills";
 import { BattlelogApi } from "../http-api/battlelog-api.js";
 import type {
-  BattlesControllerGetBattleAnalyticsQuery,
-  BattlesControllerGetCombatProfileQuery,
-  BattlesControllerGetDashboardBattlesQuery,
-  BattlesControllerGetPlayerVsPlayerBattlesQuery,
+  GetBattleAnalyticsQuery,
+  GetCombatProfileQuery,
+  GetDashboardBattlesQuery,
+  GetPlayerVsPlayerBattlesQuery,
 } from "../http-api/contracts/battles/endpoints.schemas.js";
 import {
   ApplicationError,
@@ -123,9 +123,7 @@ const publicOperation = <A>(
   run: (operations: BattlelogOperations) => Effect.Effect<A, OperationError>,
 ) => respond(Effect.flatMap(operations, run));
 
-const dashboardQuery = (
-  query: BattlesControllerGetDashboardBattlesQuery,
-): BattleListQuery => ({
+const dashboardQuery = (query: GetDashboardBattlesQuery): BattleListQuery => ({
   ...query,
   size: query.size ?? 20,
   sortOrder: query.sortOrder ?? "desc",
@@ -136,11 +134,11 @@ const dashboardQuery = (
 });
 
 const analyticsQuery = (
-  query: BattlesControllerGetBattleAnalyticsQuery,
+  query: GetBattleAnalyticsQuery,
 ): BattleAnalyticsCriteria => ({ ...query });
 
 const statisticsQuery = (
-  query: BattlesControllerGetCombatProfileQuery,
+  query: GetCombatProfileQuery,
 ): BattleStatisticsQuery => ({
   ...query,
   size: query.size ?? 20,
@@ -150,7 +148,7 @@ const statisticsQuery = (
 });
 
 const playerVsPlayerQuery = (
-  query: BattlesControllerGetPlayerVsPlayerBattlesQuery,
+  query: GetPlayerVsPlayerBattlesQuery,
 ): PlayerVsPlayerQuery => ({
   ...statisticsQuery(query),
   opponentId: query.opponentId,
@@ -159,31 +157,31 @@ const playerVsPlayerQuery = (
 
 const BattlelogHandlers = Layer.mergeAll(
   HttpApiBuilder.group(BattlelogApi, "health", (handlers) =>
-    handlers.handle("HealthzControllerHealthCheck", () => Effect.void),
+    handlers.handle("healthCheck", () => Effect.void),
   ),
   HttpApiBuilder.group(BattlelogApi, "battles", (handlers) =>
     handlers
-      .handleRaw("BattlesControllerCreateBattle", () =>
+      .handleRaw("createBattle", () =>
         secured(({ battles }, userId) =>
           withJsonBody(CreateBattleSchema, "error", (data: CreateBattleInput) =>
             battles.createBattle(data, userId),
           ),
         ),
       )
-      .handle("BattlesControllerGetDashboardBattles", ({ query }) =>
+      .handle("getDashboardBattles", ({ query }) =>
         secured(({ battles }, userId) =>
           battles.getDashboardBattles(dashboardQuery(query), userId),
         ),
       )
-      .handle("BattlesControllerGetUserCharacters", () =>
+      .handle("getUserCharacters", () =>
         secured(({ battles }, userId) => battles.getUserCharacters(userId)),
       )
-      .handle("BattlesControllerGetBattleAnalytics", ({ query }) =>
+      .handle("getBattleAnalytics", ({ query }) =>
         secured(({ battles }, userId) =>
           battles.getBattleAnalytics(analyticsQuery(query), userId),
         ),
       )
-      .handle("BattlesControllerGetAbyssSeasons", ({ query }) =>
+      .handle("getAbyssSeasons", ({ query }) =>
         secured(({ battles }, userId) =>
           battles.getAbyssSeasons(
             {
@@ -194,79 +192,79 @@ const BattlelogHandlers = Layer.mergeAll(
           ),
         ),
       )
-      .handle("BattlesControllerGetCombatProfile", ({ query }) =>
+      .handle("getCombatProfile", ({ query }) =>
         secured(({ battles }, userId) =>
           battles.getCombatProfile(statisticsQuery(query), userId),
         ),
       )
-      .handle("BattlesControllerGetProfessionWinRate", ({ query }) =>
+      .handle("getProfessionWinRate", ({ query }) =>
         secured(({ battles }, userId) =>
           battles.getProfessionWinRate(statisticsQuery(query), userId),
         ),
       )
-      .handle("BattlesControllerGetHeadToHead", ({ query }) =>
+      .handle("getHeadToHead", ({ query }) =>
         secured(({ battles }, userId) =>
           battles.getHeadToHead(statisticsQuery(query), userId),
         ),
       )
-      .handle("BattlesControllerGetCurrentStreak", ({ query }) =>
+      .handle("getCurrentStreak", ({ query }) =>
         secured(({ battles }, userId) =>
           battles.getCurrentStreak(statisticsQuery(query), userId),
         ),
       )
-      .handle("BattlesControllerGetBattleDuration", ({ query }) =>
+      .handle("getBattleDuration", ({ query }) =>
         secured(({ battles }, userId) =>
           battles.getBattleDuration(statisticsQuery(query), userId),
         ),
       )
-      .handle("BattlesControllerGetPhGrowth", ({ query }) =>
+      .handle("getPhGrowth", ({ query }) =>
         secured(({ battles }, userId) =>
           battles.getPhGrowth(statisticsQuery(query), userId),
         ),
       )
-      .handle("BattlesControllerGetRatingGrowth", ({ query }) =>
+      .handle("getRatingGrowth", ({ query }) =>
         secured(({ battles }, userId) =>
           battles.getRatingGrowth(statisticsQuery(query), userId),
         ),
       )
-      .handle("BattlesControllerGetRatingDeltaByOpponent", ({ query }) =>
+      .handle("getRatingDeltaByOpponent", ({ query }) =>
         secured(({ battles }, userId) =>
           battles.getRatingDeltaByOpponent(statisticsQuery(query), userId),
         ),
       )
-      .handle("BattlesControllerGetPlayerVsPlayerBattles", ({ query }) =>
+      .handle("getPlayerVsPlayerBattles", ({ query }) =>
         secured(({ battles }, userId) =>
           battles.getPlayerVsPlayerBattles(playerVsPlayerQuery(query), userId),
         ),
       )
-      .handle("BattlesControllerSearchWarriors", ({ query }) =>
+      .handle("searchWarriors", ({ query }) =>
         secured(({ battles }, userId) =>
           battles.searchWarriors(query.q ?? "", userId),
         ),
       )
-      .handle("BattlesControllerGetBattleTimeline", ({ params }) =>
+      .handle("getBattleTimeline", ({ params }) =>
         secured(({ battles }, userId) =>
           battles.getBattleTimeline(params.battleId, userId),
         ),
       )
-      .handle("BattlesControllerGetBattle", ({ params }) =>
+      .handle("getBattle", ({ params }) =>
         secured(({ battles }, userId) =>
           battles.getBattle(params.battleId, userId),
         ),
       )
-      .handle("BattlesControllerDeleteBattle", ({ params }) =>
+      .handle("deleteBattle", ({ params }) =>
         secured(({ battles }, userId) =>
           battles.deleteBattle(params.battleId, userId),
         ),
       )
-      .handleRaw("BattlesControllerUpdateBattle", ({ params }) =>
+      .handleRaw("updateBattle", ({ params }) =>
         secured(({ battles }, userId) =>
           withJsonBody(UpdateBattleSchema, "error", (data: BattleUpdate) =>
             battles.updateBattle(params.battleId, data, userId),
           ),
         ),
       )
-      .handle("BattlesControllerGetBattleRawData", ({ params }) =>
+      .handle("getBattleRawData", ({ params }) =>
         secured(({ battles }, userId) =>
           battles.getBattleRawData(params.battleId, userId),
         ),
@@ -274,7 +272,7 @@ const BattlelogHandlers = Layer.mergeAll(
   ),
   HttpApiBuilder.group(BattlelogApi, "weapon-kills", (handlers) =>
     handlers
-      .handleRaw("WeaponKillsControllerRecordWeaponKills", () =>
+      .handleRaw("recordWeaponKills", () =>
         secured(({ weaponKills }, userId) =>
           withJsonBody(
             RecordWeaponKillsSchema,
@@ -284,7 +282,7 @@ const BattlelogHandlers = Layer.mergeAll(
           ),
         ),
       )
-      .handle("WeaponKillsControllerGetCharacterWeaponKills", ({ params }) =>
+      .handle("getCharacterWeaponKills", ({ params }) =>
         secured(({ weaponKills }) =>
           weaponKills.getCharacterWeaponKills(params),
         ),
@@ -292,17 +290,17 @@ const BattlelogHandlers = Layer.mergeAll(
   ),
   HttpApiBuilder.group(BattlelogApi, "public-battles", (handlers) =>
     handlers
-      .handle("PublicBattlesControllerGetPublicBattle", ({ params }) =>
+      .handle("getPublicBattle", ({ params }) =>
         publicOperation(({ publicBattles }) =>
           publicBattles.getPublicBattle(params.battleId),
         ),
       )
-      .handle("PublicBattlesControllerGetPublicBattleRaw", ({ params }) =>
+      .handle("getPublicBattleRaw", ({ params }) =>
         publicOperation(({ publicBattles }) =>
           publicBattles.getPublicBattleRaw(params.battleId),
         ),
       )
-      .handle("PublicBattlesControllerGetPublicBattleTimeline", ({ params }) =>
+      .handle("getPublicBattleTimeline", ({ params }) =>
         publicOperation(({ publicBattles }) =>
           publicBattles.getPublicBattleTimeline(params.battleId),
         ),

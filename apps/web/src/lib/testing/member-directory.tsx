@@ -1,13 +1,13 @@
 import {
-  getMembersControllerGetGuildMemberReferencesQueryKey,
-  type MemberReferenceResponseDtoOutput,
+  getGetGuildMemberReferencesQueryKey,
+  type MemberReferenceResponseDto,
 } from "@lootlog/client/main";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
 import { createOrganizationTestWrapper } from "@/lib/testing/router";
 
 export const createMemberDirectoryTestWrapper = async (
-  members?: MemberReferenceResponseDtoOutput[],
+  members?: MemberReferenceResponseDto[],
 ) => {
   const OrganizationWrapper = await createOrganizationTestWrapper();
 
@@ -19,7 +19,7 @@ export const createMemberDirectoryTestWrapper = async (
 
   if (members)
     queryClient.setQueryData(
-      getMembersControllerGetGuildMemberReferencesQueryKey(
+      getGetGuildMemberReferencesQueryKey(
         { guildId: "guild-1" },
         { includeInactive: true },
       ),

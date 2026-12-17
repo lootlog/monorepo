@@ -5,7 +5,7 @@ import {
 import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
-import type { CombatProfileResponseDtoOutput } from "@lootlog/client/battlelog";
+import type { CombatProfileResponseDto } from "@lootlog/client/battlelog";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import {
   Award,
@@ -20,7 +20,7 @@ import { formatDuration } from "@/utils/date/format-duration";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 
 type CombatProfileOverviewProps = {
-  data: CombatProfileResponseDtoOutput | undefined;
+  data: CombatProfileResponseDto | undefined;
   isLoading: boolean;
   rated?: boolean;
 };

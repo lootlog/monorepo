@@ -6,20 +6,17 @@
  * OpenAPI spec version: 1.0
  */
 import { battlelogFetch } from '@lootlog/client/mutators';
-export interface BattleCreatedResponseDtoOutput {
+export interface BattleCreatedResponseDto {
   battleId: string;
 }
 
-/**
- * @nullable
- */
-export type HttpErrorResponseDetails = { [key: string]: unknown } | null;
+export type JsonValue = string | number | boolean | null | (JsonValue | null)[] | {[key: string]: JsonValue | null};
+
+export type HttpErrorResponseDetails = {[key: string]: JsonValue | null} | null;
 
 export interface HttpErrorResponse {
   code: string;
-  /** @nullable */
   message?: string | null;
-  /** @nullable */
   details?: HttpErrorResponseDetails;
 }
 
@@ -122,132 +119,92 @@ export interface CreateBattleDto {
   events: CreateBattleDtoEventsItem[];
 }
 
-/**
- * @nullable
- */
-export type BattlesListResponseDtoOutputBattlesItemStatisticsTopDamageDealer = {
+export type BattlesListResponseDtoBattlesItemStatisticsTopDamageDealer = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type BattlesListResponseDtoOutputBattlesItemStatisticsTopTank = {
+export type BattlesListResponseDtoBattlesItemStatisticsTopTank = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type BattlesListResponseDtoOutputBattlesItemStatisticsBestEfficiency = {
+export type BattlesListResponseDtoBattlesItemStatisticsBestEfficiency = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type BattlesListResponseDtoOutputBattlesItemStatisticsCriticalMaster = {
+export type BattlesListResponseDtoBattlesItemStatisticsCriticalMaster = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type BattlesListResponseDtoOutputBattlesItemStatisticsEvasionExpert = {
+export type BattlesListResponseDtoBattlesItemStatisticsEvasionExpert = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type BattlesListResponseDtoOutputBattlesItemStatisticsShieldWall = {
+export type BattlesListResponseDtoBattlesItemStatisticsShieldWall = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type BattlesListResponseDtoOutputBattlesItemStatisticsDamagePerTurn = {
+export type BattlesListResponseDtoBattlesItemStatisticsDamagePerTurn = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type BattlesListResponseDtoOutputBattlesItemStatisticsMostActive = {
+export type BattlesListResponseDtoBattlesItemStatisticsMostActive = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type BattlesListResponseDtoOutputBattlesItemStatisticsLegendaryWarrior = {
+export type BattlesListResponseDtoBattlesItemStatisticsLegendaryWarrior = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type BattlesListResponseDtoOutputBattlesItemStatisticsUntouchable = {
+export type BattlesListResponseDtoBattlesItemStatisticsUntouchable = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-export type BattlesListResponseDtoOutputBattlesItemStatistics = {
-  /** @nullable */
-  topDamageDealer: BattlesListResponseDtoOutputBattlesItemStatisticsTopDamageDealer;
-  /** @nullable */
-  topTank: BattlesListResponseDtoOutputBattlesItemStatisticsTopTank;
-  /** @nullable */
-  bestEfficiency: BattlesListResponseDtoOutputBattlesItemStatisticsBestEfficiency;
-  /** @nullable */
-  criticalMaster: BattlesListResponseDtoOutputBattlesItemStatisticsCriticalMaster;
-  /** @nullable */
-  evasionExpert: BattlesListResponseDtoOutputBattlesItemStatisticsEvasionExpert;
-  /** @nullable */
-  shieldWall: BattlesListResponseDtoOutputBattlesItemStatisticsShieldWall;
-  /** @nullable */
-  damagePerTurn: BattlesListResponseDtoOutputBattlesItemStatisticsDamagePerTurn;
-  /** @nullable */
-  mostActive: BattlesListResponseDtoOutputBattlesItemStatisticsMostActive;
-  /** @nullable */
-  legendaryWarrior: BattlesListResponseDtoOutputBattlesItemStatisticsLegendaryWarrior;
-  /** @nullable */
-  untouchable: BattlesListResponseDtoOutputBattlesItemStatisticsUntouchable;
+export type BattlesListResponseDtoBattlesItemStatistics = {
+  topDamageDealer: BattlesListResponseDtoBattlesItemStatisticsTopDamageDealer;
+  topTank: BattlesListResponseDtoBattlesItemStatisticsTopTank;
+  bestEfficiency: BattlesListResponseDtoBattlesItemStatisticsBestEfficiency;
+  criticalMaster: BattlesListResponseDtoBattlesItemStatisticsCriticalMaster;
+  evasionExpert: BattlesListResponseDtoBattlesItemStatisticsEvasionExpert;
+  shieldWall: BattlesListResponseDtoBattlesItemStatisticsShieldWall;
+  damagePerTurn: BattlesListResponseDtoBattlesItemStatisticsDamagePerTurn;
+  mostActive: BattlesListResponseDtoBattlesItemStatisticsMostActive;
+  legendaryWarrior: BattlesListResponseDtoBattlesItemStatisticsLegendaryWarrior;
+  untouchable: BattlesListResponseDtoBattlesItemStatisticsUntouchable;
 };
 
-export type BattlesListResponseDtoOutputBattlesItemWarriorsItemSpellsUsedMap = {[key: string]: number};
+export type BattlesListResponseDtoBattlesItemWarriorsItemSpellsUsedMap = {[key: string]: number};
 
-export type BattlesListResponseDtoOutputBattlesItemWarriorsItem = {
+export type BattlesListResponseDtoBattlesItemWarriorsItem = {
   battleId: string;
   originalId: string;
   name: string;
@@ -260,7 +217,7 @@ export type BattlesListResponseDtoOutputBattlesItemWarriorsItem = {
   steps: number;
   normalAttacks: number;
   spellsUsed: number;
-  spellsUsedMap: BattlesListResponseDtoOutputBattlesItemWarriorsItemSpellsUsedMap;
+  spellsUsedMap: BattlesListResponseDtoBattlesItemWarriorsItemSpellsUsedMap;
   isDead: boolean;
   surrendered: boolean;
   fled: boolean;
@@ -333,7 +290,7 @@ export type BattlesListResponseDtoOutputBattlesItemWarriorsItem = {
   ph: number;
 };
 
-export type BattlesListResponseDtoOutputBattlesItem = {
+export type BattlesListResponseDtoBattlesItem = {
   id: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
@@ -354,47 +311,29 @@ export type BattlesListResponseDtoOutputBattlesItem = {
   hasFlee: boolean;
   unfinished: boolean;
   matchmaking: boolean;
-  statistics: BattlesListResponseDtoOutputBattlesItemStatistics;
-  /** @nullable */
+  statistics: BattlesListResponseDtoBattlesItemStatistics;
   difficultyRank: number | null;
-  /** @nullable */
   result: number | null;
-  /** @nullable */
   ratingDelta: number | null;
-  /** @nullable */
   opponentLvl: number | null;
-  /** @nullable */
   opponentOplvl: number | null;
-  /** @nullable */
   opponentRating: number | null;
-  /** @nullable */
   rating: number | null;
-  /** @nullable */
   status: number | null;
-  /** @nullable */
   pointsGained: number | null;
-  /** @nullable */
   placementCur: number | null;
-  /** @nullable */
   placementMax: number | null;
-  /** @nullable */
   dailyStageId: number | null;
-  /** @nullable */
   dailyPointsCur: number | null;
-  /** @nullable */
   dailyPointsMax: number | null;
-  /** @nullable */
   dailyPointsStep: number | null;
-  /** @nullable */
   dailyRewardsLast: number | null;
-  /** @nullable */
   dailyRewardsCur: number | null;
-  /** @nullable */
   dailyRewardsMax: number | null;
-  warriors: BattlesListResponseDtoOutputBattlesItemWarriorsItem[];
+  warriors: BattlesListResponseDtoBattlesItemWarriorsItem[];
 };
 
-export type BattlesListResponseDtoOutputPagination = {
+export type BattlesListResponseDtoPagination = {
   size: number;
   hasNext: boolean;
   hasPrev: boolean;
@@ -403,39 +342,37 @@ export type BattlesListResponseDtoOutputPagination = {
   total?: number;
 };
 
-export type BattlesListResponseDtoOutputMetaPerformance = {
+export type BattlesListResponseDtoMetaPerformance = {
   queryTime: number;
   countTime?: number;
   totalItems?: number;
   estimatedTotal?: boolean;
 };
 
-export type BattlesListResponseDtoOutputMeta = {
-  performance: BattlesListResponseDtoOutputMetaPerformance;
+export type BattlesListResponseDtoMeta = {
+  performance: BattlesListResponseDtoMetaPerformance;
 };
 
-export interface BattlesListResponseDtoOutput {
-  battles: BattlesListResponseDtoOutputBattlesItem[];
-  pagination: BattlesListResponseDtoOutputPagination;
-  meta: BattlesListResponseDtoOutputMeta;
+export interface BattlesListResponseDto {
+  battles: BattlesListResponseDtoBattlesItem[];
+  pagination: BattlesListResponseDtoPagination;
+  meta: BattlesListResponseDtoMeta;
 }
 
-export type BattleCharactersResponseDtoOutputCharactersItem = {
+export type BattleCharactersResponseDtoCharactersItem = {
   id: string;
   name: string;
   world: string;
   icon: string;
-  /** @nullable */
   lvl: number | null;
-  /** @nullable */
   prof: string | null;
 };
 
-export interface BattleCharactersResponseDtoOutput {
-  characters: BattleCharactersResponseDtoOutputCharactersItem[];
+export interface BattleCharactersResponseDto {
+  characters: BattleCharactersResponseDtoCharactersItem[];
 }
 
-export interface BattleAnalyticsResponseDtoOutput {
+export interface BattleAnalyticsResponseDto {
   totalBattles: number;
   wins: number;
   losses: number;
@@ -443,7 +380,7 @@ export interface BattleAnalyticsResponseDtoOutput {
   totalPH: number;
 }
 
-export interface AbyssSeasonResponseDtoOutput {
+export interface AbyssSeasonResponseDto {
   id: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   startedAt: string;
@@ -454,13 +391,11 @@ export interface AbyssSeasonResponseDtoOutput {
   losses: number;
   winRate: number;
   totalRatingDelta: number;
-  /** @nullable */
   peakRating: number | null;
-  /** @nullable */
   totalPointsGained: number | null;
 }
 
-export type CombatProfileResponseDtoOutputSummary = {
+export type CombatProfileResponseDtoSummary = {
   totalBattles: number;
   wins: number;
   losses: number;
@@ -474,29 +409,28 @@ export type CombatProfileResponseDtoOutputSummary = {
   controlRate: number;
 };
 
-export type CombatProfileResponseDtoOutputDamageMixItem = {
+export type CombatProfileResponseDtoDamageMixItem = {
   key: string;
   label: string;
   value: number;
   share: number;
 };
 
-export type CombatProfileResponseDtoOutputMitigationMixItem = {
+export type CombatProfileResponseDtoMitigationMixItem = {
   key: string;
   label: string;
   value: number;
   share: number;
 };
 
-export type CombatProfileResponseDtoOutputSpellUsageItem = {
+export type CombatProfileResponseDtoSpellUsageItem = {
   spell: string;
-  /** @nullable */
   skillId: number | null;
   casts: number;
   share: number;
 };
 
-export type CombatProfileResponseDtoOutputMatchupByProfessionItem = {
+export type CombatProfileResponseDtoMatchupByProfessionItem = {
   prof: string;
   wins: number;
   losses: number;
@@ -504,7 +438,7 @@ export type CombatProfileResponseDtoOutputMatchupByProfessionItem = {
   winRate: number;
 };
 
-export type CombatProfileResponseDtoOutputPhTrendItem = {
+export type CombatProfileResponseDtoPhTrendItem = {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   date: string;
   value: number;
@@ -512,7 +446,7 @@ export type CombatProfileResponseDtoOutputPhTrendItem = {
   battleId: string;
 };
 
-export type CombatProfileResponseDtoOutputRatingTrendItem = {
+export type CombatProfileResponseDtoRatingTrendItem = {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   date: string;
   value: number;
@@ -520,7 +454,7 @@ export type CombatProfileResponseDtoOutputRatingTrendItem = {
   battleId: string;
 };
 
-export type CombatProfileResponseDtoOutputHighlightsItem = {
+export type CombatProfileResponseDtoHighlightsItem = {
   battleId: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
@@ -529,18 +463,18 @@ export type CombatProfileResponseDtoOutputHighlightsItem = {
   value: number;
 };
 
-export interface CombatProfileResponseDtoOutput {
-  summary: CombatProfileResponseDtoOutputSummary;
-  damageMix: CombatProfileResponseDtoOutputDamageMixItem[];
-  mitigationMix: CombatProfileResponseDtoOutputMitigationMixItem[];
-  spellUsage: CombatProfileResponseDtoOutputSpellUsageItem[];
-  matchupByProfession: CombatProfileResponseDtoOutputMatchupByProfessionItem[];
-  phTrend: CombatProfileResponseDtoOutputPhTrendItem[];
-  ratingTrend: CombatProfileResponseDtoOutputRatingTrendItem[];
-  highlights: CombatProfileResponseDtoOutputHighlightsItem[];
+export interface CombatProfileResponseDto {
+  summary: CombatProfileResponseDtoSummary;
+  damageMix: CombatProfileResponseDtoDamageMixItem[];
+  mitigationMix: CombatProfileResponseDtoMitigationMixItem[];
+  spellUsage: CombatProfileResponseDtoSpellUsageItem[];
+  matchupByProfession: CombatProfileResponseDtoMatchupByProfessionItem[];
+  phTrend: CombatProfileResponseDtoPhTrendItem[];
+  ratingTrend: CombatProfileResponseDtoRatingTrendItem[];
+  highlights: CombatProfileResponseDtoHighlightsItem[];
 }
 
-export interface ProfessionWinRateResponseDtoOutput {
+export interface ProfessionWinRateResponseDto {
   prof: string;
   wins: number;
   losses: number;
@@ -548,16 +482,16 @@ export interface ProfessionWinRateResponseDtoOutput {
   winRate: number;
 }
 
-export type HeadToHeadPaginatedResponseDtoOutputRecordsItemLastBattleResult = typeof HeadToHeadPaginatedResponseDtoOutputRecordsItemLastBattleResult[keyof typeof HeadToHeadPaginatedResponseDtoOutputRecordsItemLastBattleResult];
+export type HeadToHeadPaginatedResponseDtoRecordsItemLastBattleResult = typeof HeadToHeadPaginatedResponseDtoRecordsItemLastBattleResult[keyof typeof HeadToHeadPaginatedResponseDtoRecordsItemLastBattleResult];
 
 
-export const HeadToHeadPaginatedResponseDtoOutputRecordsItemLastBattleResult = {
+export const HeadToHeadPaginatedResponseDtoRecordsItemLastBattleResult = {
   won: 'won',
   lost: 'lost',
   flee: 'flee',
 } as const;
 
-export type HeadToHeadPaginatedResponseDtoOutputRecordsItemLastBattleUserWarrior = {
+export type HeadToHeadPaginatedResponseDtoRecordsItemLastBattleUserWarrior = {
   name: string;
   lvl: number;
   prof: string;
@@ -570,7 +504,7 @@ export type HeadToHeadPaginatedResponseDtoOutputRecordsItemLastBattleUserWarrior
   critWoundDamageTaken: number;
 };
 
-export type HeadToHeadPaginatedResponseDtoOutputRecordsItemLastBattleOpponentWarrior = {
+export type HeadToHeadPaginatedResponseDtoRecordsItemLastBattleOpponentWarrior = {
   name: string;
   lvl: number;
   prof: string;
@@ -583,15 +517,15 @@ export type HeadToHeadPaginatedResponseDtoOutputRecordsItemLastBattleOpponentWar
   critWoundDamageTaken: number;
 };
 
-export type HeadToHeadPaginatedResponseDtoOutputRecordsItem = {
+export type HeadToHeadPaginatedResponseDtoRecordsItem = {
   opponentId: string;
   opponentName: string;
   opponentIcon: string;
   opponentProf: string;
   opponentLvl: number;
-  lastBattleResult: HeadToHeadPaginatedResponseDtoOutputRecordsItemLastBattleResult;
-  lastBattleUserWarrior: HeadToHeadPaginatedResponseDtoOutputRecordsItemLastBattleUserWarrior;
-  lastBattleOpponentWarrior: HeadToHeadPaginatedResponseDtoOutputRecordsItemLastBattleOpponentWarrior;
+  lastBattleResult: HeadToHeadPaginatedResponseDtoRecordsItemLastBattleResult;
+  lastBattleUserWarrior: HeadToHeadPaginatedResponseDtoRecordsItemLastBattleUserWarrior;
+  lastBattleOpponentWarrior: HeadToHeadPaginatedResponseDtoRecordsItemLastBattleOpponentWarrior;
   wins: number;
   losses: number;
   totalBattles: number;
@@ -602,7 +536,7 @@ export type HeadToHeadPaginatedResponseDtoOutputRecordsItem = {
   avgRatingDelta?: number;
 };
 
-export type HeadToHeadPaginatedResponseDtoOutputPagination = {
+export type HeadToHeadPaginatedResponseDtoPagination = {
   size: number;
   hasNext: boolean;
   hasPrev: boolean;
@@ -611,73 +545,65 @@ export type HeadToHeadPaginatedResponseDtoOutputPagination = {
   total?: number;
 };
 
-export type HeadToHeadPaginatedResponseDtoOutputMetaPerformance = {
+export type HeadToHeadPaginatedResponseDtoMetaPerformance = {
   queryTime: number;
   countTime?: number;
   totalItems?: number;
   estimatedTotal?: boolean;
 };
 
-export type HeadToHeadPaginatedResponseDtoOutputMeta = {
-  performance: HeadToHeadPaginatedResponseDtoOutputMetaPerformance;
+export type HeadToHeadPaginatedResponseDtoMeta = {
+  performance: HeadToHeadPaginatedResponseDtoMetaPerformance;
 };
 
-export interface HeadToHeadPaginatedResponseDtoOutput {
-  records: HeadToHeadPaginatedResponseDtoOutputRecordsItem[];
-  pagination: HeadToHeadPaginatedResponseDtoOutputPagination;
-  meta: HeadToHeadPaginatedResponseDtoOutputMeta;
+export interface HeadToHeadPaginatedResponseDto {
+  records: HeadToHeadPaginatedResponseDtoRecordsItem[];
+  pagination: HeadToHeadPaginatedResponseDtoPagination;
+  meta: HeadToHeadPaginatedResponseDtoMeta;
 }
 
-export type StreakResponseDtoOutputCurrentType = typeof StreakResponseDtoOutputCurrentType[keyof typeof StreakResponseDtoOutputCurrentType];
+export type StreakResponseDtoCurrentType = typeof StreakResponseDtoCurrentType[keyof typeof StreakResponseDtoCurrentType];
 
 
-export const StreakResponseDtoOutputCurrentType = {
+export const StreakResponseDtoCurrentType = {
   wins: 'wins',
   losses: 'losses',
   none: 'none',
 } as const;
 
-export type StreakResponseDtoOutputCurrent = {
-  type: StreakResponseDtoOutputCurrentType;
+export type StreakResponseDtoCurrent = {
+  type: StreakResponseDtoCurrentType;
   count: number;
 };
 
-export type StreakResponseDtoOutputLongest = {
+export type StreakResponseDtoLongest = {
   wins: number;
   losses: number;
 };
 
-export interface StreakResponseDtoOutput {
-  current: StreakResponseDtoOutputCurrent;
-  longest: StreakResponseDtoOutputLongest;
+export interface StreakResponseDto {
+  current: StreakResponseDtoCurrent;
+  longest: StreakResponseDtoLongest;
 }
 
-/**
- * @nullable
- */
-export type BattleDurationStatsResponseDtoOutputFastest = {
+export type BattleDurationStatsResponseDtoFastest = {
   duration: number;
   battleId: string;
 } | null;
 
-/**
- * @nullable
- */
-export type BattleDurationStatsResponseDtoOutputLongest = {
+export type BattleDurationStatsResponseDtoLongest = {
   duration: number;
   battleId: string;
 } | null;
 
-export interface BattleDurationStatsResponseDtoOutput {
+export interface BattleDurationStatsResponseDto {
   avgWinDuration: number;
   avgLossDuration: number;
-  /** @nullable */
-  fastest: BattleDurationStatsResponseDtoOutputFastest;
-  /** @nullable */
-  longest: BattleDurationStatsResponseDtoOutputLongest;
+  fastest: BattleDurationStatsResponseDtoFastest;
+  longest: BattleDurationStatsResponseDtoLongest;
 }
 
-export interface PhGrowthDataPointResponseDtoOutput {
+export interface PhGrowthDataPointResponseDto {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   date: string;
   ph: number;
@@ -685,7 +611,7 @@ export interface PhGrowthDataPointResponseDtoOutput {
   battleId: string;
 }
 
-export interface RatingGrowthDataPointResponseDtoOutput {
+export interface RatingGrowthDataPointResponseDto {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   date: string;
   ratingDelta: number;
@@ -693,7 +619,7 @@ export interface RatingGrowthDataPointResponseDtoOutput {
   battleId: string;
 }
 
-export interface RatingDeltaByOpponentResponseDtoOutput {
+export interface RatingDeltaByOpponentResponseDto {
   opponentId: string;
   opponentName: string;
   opponentIcon: string;
@@ -708,7 +634,7 @@ export interface RatingDeltaByOpponentResponseDtoOutput {
   lastBattleDate: string;
 }
 
-export type PlayerVsPlayerPaginatedResponseDtoOutputBattlesItemUserWarrior = {
+export type PlayerVsPlayerPaginatedResponseDtoBattlesItemUserWarrior = {
   name: string;
   lvl: number;
   prof: string;
@@ -721,7 +647,7 @@ export type PlayerVsPlayerPaginatedResponseDtoOutputBattlesItemUserWarrior = {
   critWoundDamageTaken: number;
 };
 
-export type PlayerVsPlayerPaginatedResponseDtoOutputBattlesItemOpponentWarrior = {
+export type PlayerVsPlayerPaginatedResponseDtoBattlesItemOpponentWarrior = {
   name: string;
   lvl: number;
   prof: string;
@@ -734,7 +660,7 @@ export type PlayerVsPlayerPaginatedResponseDtoOutputBattlesItemOpponentWarrior =
   critWoundDamageTaken: number;
 };
 
-export type PlayerVsPlayerPaginatedResponseDtoOutputBattlesItem = {
+export type PlayerVsPlayerPaginatedResponseDtoBattlesItem = {
   battleId: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
@@ -743,17 +669,14 @@ export type PlayerVsPlayerPaginatedResponseDtoOutputBattlesItem = {
   loser: string;
   hasFlee: boolean;
   matchmaking: boolean;
-  /** @nullable */
   ratingDelta: number | null;
-  /** @nullable */
   userRating: number | null;
-  /** @nullable */
   opponentRating: number | null;
-  userWarrior: PlayerVsPlayerPaginatedResponseDtoOutputBattlesItemUserWarrior;
-  opponentWarrior: PlayerVsPlayerPaginatedResponseDtoOutputBattlesItemOpponentWarrior;
+  userWarrior: PlayerVsPlayerPaginatedResponseDtoBattlesItemUserWarrior;
+  opponentWarrior: PlayerVsPlayerPaginatedResponseDtoBattlesItemOpponentWarrior;
 };
 
-export type PlayerVsPlayerPaginatedResponseDtoOutputPagination = {
+export type PlayerVsPlayerPaginatedResponseDtoPagination = {
   size: number;
   hasNext: boolean;
   hasPrev: boolean;
@@ -762,39 +685,39 @@ export type PlayerVsPlayerPaginatedResponseDtoOutputPagination = {
   total?: number;
 };
 
-export type PlayerVsPlayerPaginatedResponseDtoOutputMetaPerformance = {
+export type PlayerVsPlayerPaginatedResponseDtoMetaPerformance = {
   queryTime: number;
   totalItems?: number;
 };
 
-export type PlayerVsPlayerPaginatedResponseDtoOutputMeta = {
-  performance: PlayerVsPlayerPaginatedResponseDtoOutputMetaPerformance;
+export type PlayerVsPlayerPaginatedResponseDtoMeta = {
+  performance: PlayerVsPlayerPaginatedResponseDtoMetaPerformance;
 };
 
-export interface PlayerVsPlayerPaginatedResponseDtoOutput {
-  battles: PlayerVsPlayerPaginatedResponseDtoOutputBattlesItem[];
-  pagination: PlayerVsPlayerPaginatedResponseDtoOutputPagination;
-  meta: PlayerVsPlayerPaginatedResponseDtoOutputMeta;
+export interface PlayerVsPlayerPaginatedResponseDto {
+  battles: PlayerVsPlayerPaginatedResponseDtoBattlesItem[];
+  pagination: PlayerVsPlayerPaginatedResponseDtoPagination;
+  meta: PlayerVsPlayerPaginatedResponseDtoMeta;
 }
 
-export type BattleWarriorsSearchResponseDtoOutputWarriorsItem = {
+export type BattleWarriorsSearchResponseDtoWarriorsItem = {
   name: string;
   icon: string;
   prof: string;
   lvl: number;
 };
 
-export interface BattleWarriorsSearchResponseDtoOutput {
-  warriors: BattleWarriorsSearchResponseDtoOutputWarriorsItem[];
+export interface BattleWarriorsSearchResponseDto {
+  warriors: BattleWarriorsSearchResponseDtoWarriorsItem[];
 }
 
-export type BattleTimelineResponseDtoOutputTimelineItemHpByWarrior = {[key: string]: number};
+export type BattleTimelineResponseDtoTimelineItemHpByWarrior = {[key: string]: number};
 
-export type BattleTimelineResponseDtoOutputTimelineItemTeamHp = {[key: string]: number};
+export type BattleTimelineResponseDtoTimelineItemTeamHp = {[key: string]: number};
 
-export type BattleTimelineResponseDtoOutputTimelineItemTeamHpDelta = {[key: string]: number};
+export type BattleTimelineResponseDtoTimelineItemTeamHpDelta = {[key: string]: number};
 
-export type BattleTimelineResponseDtoOutputTimelineItemDeltasByWarrior = {[key: string]: {
+export type BattleTimelineResponseDtoTimelineItemDeltasByWarrior = {[key: string]: {
   damageDealt: number;
   damageTaken: number;
   healingDone: number;
@@ -812,17 +735,17 @@ export type BattleTimelineResponseDtoOutputTimelineItemDeltasByWarrior = {[key: 
   controlTaken: number;
 }};
 
-export type BattleTimelineResponseDtoOutputTimelineItemDeltas = {
+export type BattleTimelineResponseDtoTimelineItemDeltas = {
   damage: number;
   healing: number;
   mitigation: number;
   resourcePressure: number;
   energyPressure: number;
   manaPressure: number;
-  byWarrior: BattleTimelineResponseDtoOutputTimelineItemDeltasByWarrior;
+  byWarrior: BattleTimelineResponseDtoTimelineItemDeltasByWarrior;
 };
 
-export type BattleTimelineResponseDtoOutputTimelineItemCumulative = {[key: string]: {
+export type BattleTimelineResponseDtoTimelineItemCumulative = {[key: string]: {
   damageDealt: number;
   damageTaken: number;
   healingDone: number;
@@ -840,43 +763,37 @@ export type BattleTimelineResponseDtoOutputTimelineItemCumulative = {[key: strin
   controlTaken: number;
 }};
 
-export type BattleTimelineResponseDtoOutputTimelineItemActionsItem = {
+export type BattleTimelineResponseDtoTimelineItemActionsItem = {
   actionType: string;
   param: string;
   category: string;
-  /** @nullable */
   actorId: string | null;
-  /** @nullable */
   targetId: string | null;
   value: number;
   handled: boolean;
 };
 
-export type BattleTimelineResponseDtoOutputTimelineItem = {
+export type BattleTimelineResponseDtoTimelineItem = {
   turn: number;
-  /** @nullable */
   attackerId: string | null;
-  /** @nullable */
   defenderId: string | null;
-  /** @nullable */
   attackerHpPercentage: number | null;
-  /** @nullable */
   defenderHpPercentage: number | null;
-  hpByWarrior: BattleTimelineResponseDtoOutputTimelineItemHpByWarrior;
-  teamHp: BattleTimelineResponseDtoOutputTimelineItemTeamHp;
-  teamHpDelta: BattleTimelineResponseDtoOutputTimelineItemTeamHpDelta;
-  deltas: BattleTimelineResponseDtoOutputTimelineItemDeltas;
-  cumulative: BattleTimelineResponseDtoOutputTimelineItemCumulative;
-  actions: BattleTimelineResponseDtoOutputTimelineItemActionsItem[];
+  hpByWarrior: BattleTimelineResponseDtoTimelineItemHpByWarrior;
+  teamHp: BattleTimelineResponseDtoTimelineItemTeamHp;
+  teamHpDelta: BattleTimelineResponseDtoTimelineItemTeamHpDelta;
+  deltas: BattleTimelineResponseDtoTimelineItemDeltas;
+  cumulative: BattleTimelineResponseDtoTimelineItemCumulative;
+  actions: BattleTimelineResponseDtoTimelineItemActionsItem[];
   flags: string[];
   labels: string[];
   significanceScore: number;
   reason: string;
 };
 
-export type BattleTimelineResponseDtoOutputWarriorsItemSpellsUsedMap = {[key: string]: number};
+export type BattleTimelineResponseDtoWarriorsItemSpellsUsedMap = {[key: string]: number};
 
-export type BattleTimelineResponseDtoOutputWarriorsItem = {
+export type BattleTimelineResponseDtoWarriorsItem = {
   battleId: string;
   originalId: string;
   name: string;
@@ -889,7 +806,7 @@ export type BattleTimelineResponseDtoOutputWarriorsItem = {
   steps: number;
   normalAttacks: number;
   spellsUsed: number;
-  spellsUsedMap: BattleTimelineResponseDtoOutputWarriorsItemSpellsUsedMap;
+  spellsUsedMap: BattleTimelineResponseDtoWarriorsItemSpellsUsedMap;
   isDead: boolean;
   surrendered: boolean;
   fled: boolean;
@@ -962,140 +879,100 @@ export type BattleTimelineResponseDtoOutputWarriorsItem = {
   ph: number;
 };
 
-export interface BattleTimelineResponseDtoOutput {
+export interface BattleTimelineResponseDto {
   battleId: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   generatedAt: string;
-  timeline: BattleTimelineResponseDtoOutputTimelineItem[];
-  warriors: BattleTimelineResponseDtoOutputWarriorsItem[];
+  timeline: BattleTimelineResponseDtoTimelineItem[];
+  warriors: BattleTimelineResponseDtoWarriorsItem[];
 }
 
-/**
- * @nullable
- */
-export type BattleResponseDtoOutputStatisticsTopDamageDealer = {
+export type BattleResponseDtoStatisticsTopDamageDealer = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type BattleResponseDtoOutputStatisticsTopTank = {
+export type BattleResponseDtoStatisticsTopTank = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type BattleResponseDtoOutputStatisticsBestEfficiency = {
+export type BattleResponseDtoStatisticsBestEfficiency = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type BattleResponseDtoOutputStatisticsCriticalMaster = {
+export type BattleResponseDtoStatisticsCriticalMaster = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type BattleResponseDtoOutputStatisticsEvasionExpert = {
+export type BattleResponseDtoStatisticsEvasionExpert = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type BattleResponseDtoOutputStatisticsShieldWall = {
+export type BattleResponseDtoStatisticsShieldWall = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type BattleResponseDtoOutputStatisticsDamagePerTurn = {
+export type BattleResponseDtoStatisticsDamagePerTurn = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type BattleResponseDtoOutputStatisticsMostActive = {
+export type BattleResponseDtoStatisticsMostActive = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type BattleResponseDtoOutputStatisticsLegendaryWarrior = {
+export type BattleResponseDtoStatisticsLegendaryWarrior = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type BattleResponseDtoOutputStatisticsUntouchable = {
+export type BattleResponseDtoStatisticsUntouchable = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-export type BattleResponseDtoOutputStatistics = {
-  /** @nullable */
-  topDamageDealer: BattleResponseDtoOutputStatisticsTopDamageDealer;
-  /** @nullable */
-  topTank: BattleResponseDtoOutputStatisticsTopTank;
-  /** @nullable */
-  bestEfficiency: BattleResponseDtoOutputStatisticsBestEfficiency;
-  /** @nullable */
-  criticalMaster: BattleResponseDtoOutputStatisticsCriticalMaster;
-  /** @nullable */
-  evasionExpert: BattleResponseDtoOutputStatisticsEvasionExpert;
-  /** @nullable */
-  shieldWall: BattleResponseDtoOutputStatisticsShieldWall;
-  /** @nullable */
-  damagePerTurn: BattleResponseDtoOutputStatisticsDamagePerTurn;
-  /** @nullable */
-  mostActive: BattleResponseDtoOutputStatisticsMostActive;
-  /** @nullable */
-  legendaryWarrior: BattleResponseDtoOutputStatisticsLegendaryWarrior;
-  /** @nullable */
-  untouchable: BattleResponseDtoOutputStatisticsUntouchable;
+export type BattleResponseDtoStatistics = {
+  topDamageDealer: BattleResponseDtoStatisticsTopDamageDealer;
+  topTank: BattleResponseDtoStatisticsTopTank;
+  bestEfficiency: BattleResponseDtoStatisticsBestEfficiency;
+  criticalMaster: BattleResponseDtoStatisticsCriticalMaster;
+  evasionExpert: BattleResponseDtoStatisticsEvasionExpert;
+  shieldWall: BattleResponseDtoStatisticsShieldWall;
+  damagePerTurn: BattleResponseDtoStatisticsDamagePerTurn;
+  mostActive: BattleResponseDtoStatisticsMostActive;
+  legendaryWarrior: BattleResponseDtoStatisticsLegendaryWarrior;
+  untouchable: BattleResponseDtoStatisticsUntouchable;
 };
 
-export type BattleResponseDtoOutputWarriorsItemSpellsUsedMap = {[key: string]: number};
+export type BattleResponseDtoWarriorsItemSpellsUsedMap = {[key: string]: number};
 
-export type BattleResponseDtoOutputWarriorsItem = {
+export type BattleResponseDtoWarriorsItem = {
   battleId: string;
   originalId: string;
   name: string;
@@ -1108,7 +985,7 @@ export type BattleResponseDtoOutputWarriorsItem = {
   steps: number;
   normalAttacks: number;
   spellsUsed: number;
-  spellsUsedMap: BattleResponseDtoOutputWarriorsItemSpellsUsedMap;
+  spellsUsedMap: BattleResponseDtoWarriorsItemSpellsUsedMap;
   isDead: boolean;
   surrendered: boolean;
   fled: boolean;
@@ -1181,7 +1058,7 @@ export type BattleResponseDtoOutputWarriorsItem = {
   ph: number;
 };
 
-export interface BattleResponseDtoOutput {
+export interface BattleResponseDto {
   id: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
@@ -1202,213 +1079,151 @@ export interface BattleResponseDtoOutput {
   hasFlee: boolean;
   unfinished: boolean;
   matchmaking: boolean;
-  statistics: BattleResponseDtoOutputStatistics;
-  /** @nullable */
+  statistics: BattleResponseDtoStatistics;
   difficultyRank: number | null;
-  /** @nullable */
   result: number | null;
-  /** @nullable */
   ratingDelta: number | null;
-  /** @nullable */
   opponentLvl: number | null;
-  /** @nullable */
   opponentOplvl: number | null;
-  /** @nullable */
   opponentRating: number | null;
-  /** @nullable */
   rating: number | null;
-  /** @nullable */
   status: number | null;
-  /** @nullable */
   pointsGained: number | null;
-  /** @nullable */
   placementCur: number | null;
-  /** @nullable */
   placementMax: number | null;
-  /** @nullable */
   dailyStageId: number | null;
-  /** @nullable */
   dailyPointsCur: number | null;
-  /** @nullable */
   dailyPointsMax: number | null;
-  /** @nullable */
   dailyPointsStep: number | null;
-  /** @nullable */
   dailyRewardsLast: number | null;
-  /** @nullable */
   dailyRewardsCur: number | null;
-  /** @nullable */
   dailyRewardsMax: number | null;
-  warriors: BattleResponseDtoOutputWarriorsItem[];
+  warriors: BattleResponseDtoWarriorsItem[];
 }
 
 export interface UpdateBattleDto {
   public: boolean;
 }
 
-export interface BattleDeletedResponseDtoOutput {
+export interface BattleDeletedResponseDto {
   message: string;
 }
 
-export type BattleRawResponseDtoOutputRawDataEventsItemActionsItem = {
+export type BattleRawResponseDtoRawDataEventsItemActionsItem = {
   actionType: string;
   param: string;
 };
 
-export type BattleRawResponseDtoOutputRawDataEventsItem = {
-  /** @nullable */
+export type BattleRawResponseDtoRawDataEventsItem = {
   attackerId: string | null;
-  /** @nullable */
   defenderId: string | null;
-  /** @nullable */
   attackerHpPercentage: number | null;
-  /** @nullable */
   defenderHpPercentage: number | null;
-  actions: BattleRawResponseDtoOutputRawDataEventsItemActionsItem[];
+  actions: BattleRawResponseDtoRawDataEventsItemActionsItem[];
 };
 
-export type BattleRawResponseDtoOutputRawData = {
+export type BattleRawResponseDtoRawData = {
   accountId: string;
   characterId: string;
   world: string;
   battleground?: string;
-  events: BattleRawResponseDtoOutputRawDataEventsItem[];
-  sourceEvents?: unknown[];
+  events: BattleRawResponseDtoRawDataEventsItem[];
+  sourceEvents?: (JsonValue | null)[];
 };
 
-export interface BattleRawResponseDtoOutput {
+export interface BattleRawResponseDto {
   battleId: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   timestamp: string;
-  rawData: BattleRawResponseDtoOutputRawData;
+  rawData: BattleRawResponseDtoRawData;
 }
 
-/**
- * @nullable
- */
-export type PublicBattleResponseDtoOutputStatisticsTopDamageDealer = {
+export type PublicBattleResponseDtoStatisticsTopDamageDealer = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type PublicBattleResponseDtoOutputStatisticsTopTank = {
+export type PublicBattleResponseDtoStatisticsTopTank = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type PublicBattleResponseDtoOutputStatisticsBestEfficiency = {
+export type PublicBattleResponseDtoStatisticsBestEfficiency = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type PublicBattleResponseDtoOutputStatisticsCriticalMaster = {
+export type PublicBattleResponseDtoStatisticsCriticalMaster = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type PublicBattleResponseDtoOutputStatisticsEvasionExpert = {
+export type PublicBattleResponseDtoStatisticsEvasionExpert = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type PublicBattleResponseDtoOutputStatisticsShieldWall = {
+export type PublicBattleResponseDtoStatisticsShieldWall = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type PublicBattleResponseDtoOutputStatisticsDamagePerTurn = {
+export type PublicBattleResponseDtoStatisticsDamagePerTurn = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type PublicBattleResponseDtoOutputStatisticsMostActive = {
+export type PublicBattleResponseDtoStatisticsMostActive = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type PublicBattleResponseDtoOutputStatisticsLegendaryWarrior = {
+export type PublicBattleResponseDtoStatisticsLegendaryWarrior = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-/**
- * @nullable
- */
-export type PublicBattleResponseDtoOutputStatisticsUntouchable = {
+export type PublicBattleResponseDtoStatisticsUntouchable = {
   warriorId: string;
   name: string;
   value: number;
   formattedValue?: string;
 } | null;
 
-export type PublicBattleResponseDtoOutputStatistics = {
-  /** @nullable */
-  topDamageDealer: PublicBattleResponseDtoOutputStatisticsTopDamageDealer;
-  /** @nullable */
-  topTank: PublicBattleResponseDtoOutputStatisticsTopTank;
-  /** @nullable */
-  bestEfficiency: PublicBattleResponseDtoOutputStatisticsBestEfficiency;
-  /** @nullable */
-  criticalMaster: PublicBattleResponseDtoOutputStatisticsCriticalMaster;
-  /** @nullable */
-  evasionExpert: PublicBattleResponseDtoOutputStatisticsEvasionExpert;
-  /** @nullable */
-  shieldWall: PublicBattleResponseDtoOutputStatisticsShieldWall;
-  /** @nullable */
-  damagePerTurn: PublicBattleResponseDtoOutputStatisticsDamagePerTurn;
-  /** @nullable */
-  mostActive: PublicBattleResponseDtoOutputStatisticsMostActive;
-  /** @nullable */
-  legendaryWarrior: PublicBattleResponseDtoOutputStatisticsLegendaryWarrior;
-  /** @nullable */
-  untouchable: PublicBattleResponseDtoOutputStatisticsUntouchable;
+export type PublicBattleResponseDtoStatistics = {
+  topDamageDealer: PublicBattleResponseDtoStatisticsTopDamageDealer;
+  topTank: PublicBattleResponseDtoStatisticsTopTank;
+  bestEfficiency: PublicBattleResponseDtoStatisticsBestEfficiency;
+  criticalMaster: PublicBattleResponseDtoStatisticsCriticalMaster;
+  evasionExpert: PublicBattleResponseDtoStatisticsEvasionExpert;
+  shieldWall: PublicBattleResponseDtoStatisticsShieldWall;
+  damagePerTurn: PublicBattleResponseDtoStatisticsDamagePerTurn;
+  mostActive: PublicBattleResponseDtoStatisticsMostActive;
+  legendaryWarrior: PublicBattleResponseDtoStatisticsLegendaryWarrior;
+  untouchable: PublicBattleResponseDtoStatisticsUntouchable;
 };
 
-export type PublicBattleResponseDtoOutputWarriorsItemSpellsUsedMap = {[key: string]: number};
+export type PublicBattleResponseDtoWarriorsItemSpellsUsedMap = {[key: string]: number};
 
-export type PublicBattleResponseDtoOutputWarriorsItem = {
+export type PublicBattleResponseDtoWarriorsItem = {
   battleId: string;
   originalId: string;
   name: string;
@@ -1421,7 +1236,7 @@ export type PublicBattleResponseDtoOutputWarriorsItem = {
   steps: number;
   normalAttacks: number;
   spellsUsed: number;
-  spellsUsedMap: PublicBattleResponseDtoOutputWarriorsItemSpellsUsedMap;
+  spellsUsedMap: PublicBattleResponseDtoWarriorsItemSpellsUsedMap;
   isDead: boolean;
   surrendered: boolean;
   fled: boolean;
@@ -1494,7 +1309,7 @@ export type PublicBattleResponseDtoOutputWarriorsItem = {
   ph: number;
 };
 
-export interface PublicBattleResponseDtoOutput {
+export interface PublicBattleResponseDto {
   id: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
@@ -1514,62 +1329,44 @@ export interface PublicBattleResponseDtoOutput {
   hasFlee: boolean;
   unfinished: boolean;
   matchmaking: boolean;
-  statistics: PublicBattleResponseDtoOutputStatistics;
-  /** @nullable */
+  statistics: PublicBattleResponseDtoStatistics;
   difficultyRank: number | null;
-  /** @nullable */
   result: number | null;
-  /** @nullable */
   ratingDelta: number | null;
-  /** @nullable */
   opponentLvl: number | null;
-  /** @nullable */
   opponentOplvl: number | null;
-  /** @nullable */
   opponentRating: number | null;
-  /** @nullable */
   rating: number | null;
-  /** @nullable */
   status: number | null;
-  /** @nullable */
   pointsGained: number | null;
-  /** @nullable */
   placementCur: number | null;
-  /** @nullable */
   placementMax: number | null;
-  /** @nullable */
   dailyStageId: number | null;
-  /** @nullable */
   dailyPointsCur: number | null;
-  /** @nullable */
   dailyPointsMax: number | null;
-  /** @nullable */
   dailyPointsStep: number | null;
-  /** @nullable */
   dailyRewardsLast: number | null;
-  /** @nullable */
   dailyRewardsCur: number | null;
-  /** @nullable */
   dailyRewardsMax: number | null;
-  warriors: PublicBattleResponseDtoOutputWarriorsItem[];
+  warriors: PublicBattleResponseDtoWarriorsItem[];
 }
 
-export type BattlesControllerGetDashboardBattlesParams = {
+export type GetDashboardBattlesParams = {
   cursor?: string;
   /**
    * @minimum 1
    * @maximum 100
    */
   size?: number;
-  sortOrder?: BattlesControllerGetDashboardBattlesSortOrder;
+  sortOrder?: GetDashboardBattlesSortOrder;
   includeTotal?: boolean;
   world?: string;
-  type?: BattlesControllerGetDashboardBattlesTypeItem[];
+  type?: GetDashboardBattlesTypeItem[];
   userId?: string;
   public?: boolean;
   characterId?: string[];
   search?: string;
-  result?: BattlesControllerGetDashboardBattlesResultItem[];
+  result?: GetDashboardBattlesResultItem[];
   ph?: boolean;
   matchmaking?: boolean;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
@@ -1588,35 +1385,35 @@ export type BattlesControllerGetDashboardBattlesParams = {
   maxLevel?: number;
 };
 
-export type BattlesControllerGetDashboardBattlesSortOrder = typeof BattlesControllerGetDashboardBattlesSortOrder[keyof typeof BattlesControllerGetDashboardBattlesSortOrder];
+export type GetDashboardBattlesSortOrder = typeof GetDashboardBattlesSortOrder[keyof typeof GetDashboardBattlesSortOrder];
 
 
-export const BattlesControllerGetDashboardBattlesSortOrder = {
+export const GetDashboardBattlesSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetDashboardBattlesTypeItem = typeof BattlesControllerGetDashboardBattlesTypeItem[keyof typeof BattlesControllerGetDashboardBattlesTypeItem];
+export type GetDashboardBattlesTypeItem = typeof GetDashboardBattlesTypeItem[keyof typeof GetDashboardBattlesTypeItem];
 
 
-export const BattlesControllerGetDashboardBattlesTypeItem = {
+export const GetDashboardBattlesTypeItem = {
   solo: 'solo',
   group: 'group',
 } as const;
 
-export type BattlesControllerGetDashboardBattlesResultItem = typeof BattlesControllerGetDashboardBattlesResultItem[keyof typeof BattlesControllerGetDashboardBattlesResultItem];
+export type GetDashboardBattlesResultItem = typeof GetDashboardBattlesResultItem[keyof typeof GetDashboardBattlesResultItem];
 
 
-export const BattlesControllerGetDashboardBattlesResultItem = {
+export const GetDashboardBattlesResultItem = {
   won: 'won',
   lost: 'lost',
   flee: 'flee',
 } as const;
 
-export type BattlesControllerGetBattleAnalyticsParams = {
+export type GetBattleAnalyticsParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetBattleAnalyticsPeriod;
+  period?: GetBattleAnalyticsPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -1635,10 +1432,10 @@ export type BattlesControllerGetBattleAnalyticsParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetBattleAnalyticsPeriod = typeof BattlesControllerGetBattleAnalyticsPeriod[keyof typeof BattlesControllerGetBattleAnalyticsPeriod];
+export type GetBattleAnalyticsPeriod = typeof GetBattleAnalyticsPeriod[keyof typeof GetBattleAnalyticsPeriod];
 
 
-export const BattlesControllerGetBattleAnalyticsPeriod = {
+export const GetBattleAnalyticsPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -1648,15 +1445,15 @@ export const BattlesControllerGetBattleAnalyticsPeriod = {
   '180d': '180d',
 } as const;
 
-export type BattlesControllerGetAbyssSeasonsParams = {
+export type GetAbyssSeasonsParams = {
   characterId: string;
   world?: string;
 };
 
-export type BattlesControllerGetCombatProfileParams = {
+export type GetCombatProfileParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetCombatProfilePeriod;
+  period?: GetCombatProfilePeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -1677,8 +1474,8 @@ export type BattlesControllerGetCombatProfileParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetCombatProfileSortBy;
-  sortOrder?: BattlesControllerGetCombatProfileSortOrder;
+  sortBy?: GetCombatProfileSortBy;
+  sortOrder?: GetCombatProfileSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -1690,10 +1487,10 @@ export type BattlesControllerGetCombatProfileParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetCombatProfilePeriod = typeof BattlesControllerGetCombatProfilePeriod[keyof typeof BattlesControllerGetCombatProfilePeriod];
+export type GetCombatProfilePeriod = typeof GetCombatProfilePeriod[keyof typeof GetCombatProfilePeriod];
 
 
-export const BattlesControllerGetCombatProfilePeriod = {
+export const GetCombatProfilePeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -1704,10 +1501,10 @@ export const BattlesControllerGetCombatProfilePeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetCombatProfileSortBy = typeof BattlesControllerGetCombatProfileSortBy[keyof typeof BattlesControllerGetCombatProfileSortBy];
+export type GetCombatProfileSortBy = typeof GetCombatProfileSortBy[keyof typeof GetCombatProfileSortBy];
 
 
-export const BattlesControllerGetCombatProfileSortBy = {
+export const GetCombatProfileSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -1717,18 +1514,18 @@ export const BattlesControllerGetCombatProfileSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetCombatProfileSortOrder = typeof BattlesControllerGetCombatProfileSortOrder[keyof typeof BattlesControllerGetCombatProfileSortOrder];
+export type GetCombatProfileSortOrder = typeof GetCombatProfileSortOrder[keyof typeof GetCombatProfileSortOrder];
 
 
-export const BattlesControllerGetCombatProfileSortOrder = {
+export const GetCombatProfileSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetProfessionWinRateParams = {
+export type GetProfessionWinRateParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetProfessionWinRatePeriod;
+  period?: GetProfessionWinRatePeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -1749,8 +1546,8 @@ export type BattlesControllerGetProfessionWinRateParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetProfessionWinRateSortBy;
-  sortOrder?: BattlesControllerGetProfessionWinRateSortOrder;
+  sortBy?: GetProfessionWinRateSortBy;
+  sortOrder?: GetProfessionWinRateSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -1762,10 +1559,10 @@ export type BattlesControllerGetProfessionWinRateParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetProfessionWinRatePeriod = typeof BattlesControllerGetProfessionWinRatePeriod[keyof typeof BattlesControllerGetProfessionWinRatePeriod];
+export type GetProfessionWinRatePeriod = typeof GetProfessionWinRatePeriod[keyof typeof GetProfessionWinRatePeriod];
 
 
-export const BattlesControllerGetProfessionWinRatePeriod = {
+export const GetProfessionWinRatePeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -1776,10 +1573,10 @@ export const BattlesControllerGetProfessionWinRatePeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetProfessionWinRateSortBy = typeof BattlesControllerGetProfessionWinRateSortBy[keyof typeof BattlesControllerGetProfessionWinRateSortBy];
+export type GetProfessionWinRateSortBy = typeof GetProfessionWinRateSortBy[keyof typeof GetProfessionWinRateSortBy];
 
 
-export const BattlesControllerGetProfessionWinRateSortBy = {
+export const GetProfessionWinRateSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -1789,18 +1586,18 @@ export const BattlesControllerGetProfessionWinRateSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetProfessionWinRateSortOrder = typeof BattlesControllerGetProfessionWinRateSortOrder[keyof typeof BattlesControllerGetProfessionWinRateSortOrder];
+export type GetProfessionWinRateSortOrder = typeof GetProfessionWinRateSortOrder[keyof typeof GetProfessionWinRateSortOrder];
 
 
-export const BattlesControllerGetProfessionWinRateSortOrder = {
+export const GetProfessionWinRateSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetHeadToHeadParams = {
+export type GetHeadToHeadParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetHeadToHeadPeriod;
+  period?: GetHeadToHeadPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -1821,8 +1618,8 @@ export type BattlesControllerGetHeadToHeadParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetHeadToHeadSortBy;
-  sortOrder?: BattlesControllerGetHeadToHeadSortOrder;
+  sortBy?: GetHeadToHeadSortBy;
+  sortOrder?: GetHeadToHeadSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -1834,10 +1631,10 @@ export type BattlesControllerGetHeadToHeadParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetHeadToHeadPeriod = typeof BattlesControllerGetHeadToHeadPeriod[keyof typeof BattlesControllerGetHeadToHeadPeriod];
+export type GetHeadToHeadPeriod = typeof GetHeadToHeadPeriod[keyof typeof GetHeadToHeadPeriod];
 
 
-export const BattlesControllerGetHeadToHeadPeriod = {
+export const GetHeadToHeadPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -1848,10 +1645,10 @@ export const BattlesControllerGetHeadToHeadPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetHeadToHeadSortBy = typeof BattlesControllerGetHeadToHeadSortBy[keyof typeof BattlesControllerGetHeadToHeadSortBy];
+export type GetHeadToHeadSortBy = typeof GetHeadToHeadSortBy[keyof typeof GetHeadToHeadSortBy];
 
 
-export const BattlesControllerGetHeadToHeadSortBy = {
+export const GetHeadToHeadSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -1861,18 +1658,18 @@ export const BattlesControllerGetHeadToHeadSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetHeadToHeadSortOrder = typeof BattlesControllerGetHeadToHeadSortOrder[keyof typeof BattlesControllerGetHeadToHeadSortOrder];
+export type GetHeadToHeadSortOrder = typeof GetHeadToHeadSortOrder[keyof typeof GetHeadToHeadSortOrder];
 
 
-export const BattlesControllerGetHeadToHeadSortOrder = {
+export const GetHeadToHeadSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetCurrentStreakParams = {
+export type GetCurrentStreakParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetCurrentStreakPeriod;
+  period?: GetCurrentStreakPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -1893,8 +1690,8 @@ export type BattlesControllerGetCurrentStreakParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetCurrentStreakSortBy;
-  sortOrder?: BattlesControllerGetCurrentStreakSortOrder;
+  sortBy?: GetCurrentStreakSortBy;
+  sortOrder?: GetCurrentStreakSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -1906,10 +1703,10 @@ export type BattlesControllerGetCurrentStreakParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetCurrentStreakPeriod = typeof BattlesControllerGetCurrentStreakPeriod[keyof typeof BattlesControllerGetCurrentStreakPeriod];
+export type GetCurrentStreakPeriod = typeof GetCurrentStreakPeriod[keyof typeof GetCurrentStreakPeriod];
 
 
-export const BattlesControllerGetCurrentStreakPeriod = {
+export const GetCurrentStreakPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -1920,10 +1717,10 @@ export const BattlesControllerGetCurrentStreakPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetCurrentStreakSortBy = typeof BattlesControllerGetCurrentStreakSortBy[keyof typeof BattlesControllerGetCurrentStreakSortBy];
+export type GetCurrentStreakSortBy = typeof GetCurrentStreakSortBy[keyof typeof GetCurrentStreakSortBy];
 
 
-export const BattlesControllerGetCurrentStreakSortBy = {
+export const GetCurrentStreakSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -1933,18 +1730,18 @@ export const BattlesControllerGetCurrentStreakSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetCurrentStreakSortOrder = typeof BattlesControllerGetCurrentStreakSortOrder[keyof typeof BattlesControllerGetCurrentStreakSortOrder];
+export type GetCurrentStreakSortOrder = typeof GetCurrentStreakSortOrder[keyof typeof GetCurrentStreakSortOrder];
 
 
-export const BattlesControllerGetCurrentStreakSortOrder = {
+export const GetCurrentStreakSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetBattleDurationParams = {
+export type GetBattleDurationParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetBattleDurationPeriod;
+  period?: GetBattleDurationPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -1965,8 +1762,8 @@ export type BattlesControllerGetBattleDurationParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetBattleDurationSortBy;
-  sortOrder?: BattlesControllerGetBattleDurationSortOrder;
+  sortBy?: GetBattleDurationSortBy;
+  sortOrder?: GetBattleDurationSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -1978,10 +1775,10 @@ export type BattlesControllerGetBattleDurationParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetBattleDurationPeriod = typeof BattlesControllerGetBattleDurationPeriod[keyof typeof BattlesControllerGetBattleDurationPeriod];
+export type GetBattleDurationPeriod = typeof GetBattleDurationPeriod[keyof typeof GetBattleDurationPeriod];
 
 
-export const BattlesControllerGetBattleDurationPeriod = {
+export const GetBattleDurationPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -1992,10 +1789,10 @@ export const BattlesControllerGetBattleDurationPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetBattleDurationSortBy = typeof BattlesControllerGetBattleDurationSortBy[keyof typeof BattlesControllerGetBattleDurationSortBy];
+export type GetBattleDurationSortBy = typeof GetBattleDurationSortBy[keyof typeof GetBattleDurationSortBy];
 
 
-export const BattlesControllerGetBattleDurationSortBy = {
+export const GetBattleDurationSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -2005,18 +1802,18 @@ export const BattlesControllerGetBattleDurationSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetBattleDurationSortOrder = typeof BattlesControllerGetBattleDurationSortOrder[keyof typeof BattlesControllerGetBattleDurationSortOrder];
+export type GetBattleDurationSortOrder = typeof GetBattleDurationSortOrder[keyof typeof GetBattleDurationSortOrder];
 
 
-export const BattlesControllerGetBattleDurationSortOrder = {
+export const GetBattleDurationSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetPhGrowthParams = {
+export type GetPhGrowthParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetPhGrowthPeriod;
+  period?: GetPhGrowthPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -2037,8 +1834,8 @@ export type BattlesControllerGetPhGrowthParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetPhGrowthSortBy;
-  sortOrder?: BattlesControllerGetPhGrowthSortOrder;
+  sortBy?: GetPhGrowthSortBy;
+  sortOrder?: GetPhGrowthSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -2050,10 +1847,10 @@ export type BattlesControllerGetPhGrowthParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetPhGrowthPeriod = typeof BattlesControllerGetPhGrowthPeriod[keyof typeof BattlesControllerGetPhGrowthPeriod];
+export type GetPhGrowthPeriod = typeof GetPhGrowthPeriod[keyof typeof GetPhGrowthPeriod];
 
 
-export const BattlesControllerGetPhGrowthPeriod = {
+export const GetPhGrowthPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -2064,10 +1861,10 @@ export const BattlesControllerGetPhGrowthPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetPhGrowthSortBy = typeof BattlesControllerGetPhGrowthSortBy[keyof typeof BattlesControllerGetPhGrowthSortBy];
+export type GetPhGrowthSortBy = typeof GetPhGrowthSortBy[keyof typeof GetPhGrowthSortBy];
 
 
-export const BattlesControllerGetPhGrowthSortBy = {
+export const GetPhGrowthSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -2077,18 +1874,18 @@ export const BattlesControllerGetPhGrowthSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetPhGrowthSortOrder = typeof BattlesControllerGetPhGrowthSortOrder[keyof typeof BattlesControllerGetPhGrowthSortOrder];
+export type GetPhGrowthSortOrder = typeof GetPhGrowthSortOrder[keyof typeof GetPhGrowthSortOrder];
 
 
-export const BattlesControllerGetPhGrowthSortOrder = {
+export const GetPhGrowthSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetRatingGrowthParams = {
+export type GetRatingGrowthParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetRatingGrowthPeriod;
+  period?: GetRatingGrowthPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -2109,8 +1906,8 @@ export type BattlesControllerGetRatingGrowthParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetRatingGrowthSortBy;
-  sortOrder?: BattlesControllerGetRatingGrowthSortOrder;
+  sortBy?: GetRatingGrowthSortBy;
+  sortOrder?: GetRatingGrowthSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -2122,10 +1919,10 @@ export type BattlesControllerGetRatingGrowthParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetRatingGrowthPeriod = typeof BattlesControllerGetRatingGrowthPeriod[keyof typeof BattlesControllerGetRatingGrowthPeriod];
+export type GetRatingGrowthPeriod = typeof GetRatingGrowthPeriod[keyof typeof GetRatingGrowthPeriod];
 
 
-export const BattlesControllerGetRatingGrowthPeriod = {
+export const GetRatingGrowthPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -2136,10 +1933,10 @@ export const BattlesControllerGetRatingGrowthPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetRatingGrowthSortBy = typeof BattlesControllerGetRatingGrowthSortBy[keyof typeof BattlesControllerGetRatingGrowthSortBy];
+export type GetRatingGrowthSortBy = typeof GetRatingGrowthSortBy[keyof typeof GetRatingGrowthSortBy];
 
 
-export const BattlesControllerGetRatingGrowthSortBy = {
+export const GetRatingGrowthSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -2149,18 +1946,18 @@ export const BattlesControllerGetRatingGrowthSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetRatingGrowthSortOrder = typeof BattlesControllerGetRatingGrowthSortOrder[keyof typeof BattlesControllerGetRatingGrowthSortOrder];
+export type GetRatingGrowthSortOrder = typeof GetRatingGrowthSortOrder[keyof typeof GetRatingGrowthSortOrder];
 
 
-export const BattlesControllerGetRatingGrowthSortOrder = {
+export const GetRatingGrowthSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetRatingDeltaByOpponentParams = {
+export type GetRatingDeltaByOpponentParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetRatingDeltaByOpponentPeriod;
+  period?: GetRatingDeltaByOpponentPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -2181,8 +1978,8 @@ export type BattlesControllerGetRatingDeltaByOpponentParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetRatingDeltaByOpponentSortBy;
-  sortOrder?: BattlesControllerGetRatingDeltaByOpponentSortOrder;
+  sortBy?: GetRatingDeltaByOpponentSortBy;
+  sortOrder?: GetRatingDeltaByOpponentSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -2194,10 +1991,10 @@ export type BattlesControllerGetRatingDeltaByOpponentParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetRatingDeltaByOpponentPeriod = typeof BattlesControllerGetRatingDeltaByOpponentPeriod[keyof typeof BattlesControllerGetRatingDeltaByOpponentPeriod];
+export type GetRatingDeltaByOpponentPeriod = typeof GetRatingDeltaByOpponentPeriod[keyof typeof GetRatingDeltaByOpponentPeriod];
 
 
-export const BattlesControllerGetRatingDeltaByOpponentPeriod = {
+export const GetRatingDeltaByOpponentPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -2208,10 +2005,10 @@ export const BattlesControllerGetRatingDeltaByOpponentPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetRatingDeltaByOpponentSortBy = typeof BattlesControllerGetRatingDeltaByOpponentSortBy[keyof typeof BattlesControllerGetRatingDeltaByOpponentSortBy];
+export type GetRatingDeltaByOpponentSortBy = typeof GetRatingDeltaByOpponentSortBy[keyof typeof GetRatingDeltaByOpponentSortBy];
 
 
-export const BattlesControllerGetRatingDeltaByOpponentSortBy = {
+export const GetRatingDeltaByOpponentSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -2221,18 +2018,18 @@ export const BattlesControllerGetRatingDeltaByOpponentSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetRatingDeltaByOpponentSortOrder = typeof BattlesControllerGetRatingDeltaByOpponentSortOrder[keyof typeof BattlesControllerGetRatingDeltaByOpponentSortOrder];
+export type GetRatingDeltaByOpponentSortOrder = typeof GetRatingDeltaByOpponentSortOrder[keyof typeof GetRatingDeltaByOpponentSortOrder];
 
 
-export const BattlesControllerGetRatingDeltaByOpponentSortOrder = {
+export const GetRatingDeltaByOpponentSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetPlayerVsPlayerBattlesParams = {
+export type GetPlayerVsPlayerBattlesParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetPlayerVsPlayerBattlesPeriod;
+  period?: GetPlayerVsPlayerBattlesPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -2253,8 +2050,8 @@ export type BattlesControllerGetPlayerVsPlayerBattlesParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetPlayerVsPlayerBattlesSortBy;
-  sortOrder?: BattlesControllerGetPlayerVsPlayerBattlesSortOrder;
+  sortBy?: GetPlayerVsPlayerBattlesSortBy;
+  sortOrder?: GetPlayerVsPlayerBattlesSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -2268,10 +2065,10 @@ export type BattlesControllerGetPlayerVsPlayerBattlesParams = {
   excludeBattleId?: string;
 };
 
-export type BattlesControllerGetPlayerVsPlayerBattlesPeriod = typeof BattlesControllerGetPlayerVsPlayerBattlesPeriod[keyof typeof BattlesControllerGetPlayerVsPlayerBattlesPeriod];
+export type GetPlayerVsPlayerBattlesPeriod = typeof GetPlayerVsPlayerBattlesPeriod[keyof typeof GetPlayerVsPlayerBattlesPeriod];
 
 
-export const BattlesControllerGetPlayerVsPlayerBattlesPeriod = {
+export const GetPlayerVsPlayerBattlesPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -2282,10 +2079,10 @@ export const BattlesControllerGetPlayerVsPlayerBattlesPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetPlayerVsPlayerBattlesSortBy = typeof BattlesControllerGetPlayerVsPlayerBattlesSortBy[keyof typeof BattlesControllerGetPlayerVsPlayerBattlesSortBy];
+export type GetPlayerVsPlayerBattlesSortBy = typeof GetPlayerVsPlayerBattlesSortBy[keyof typeof GetPlayerVsPlayerBattlesSortBy];
 
 
-export const BattlesControllerGetPlayerVsPlayerBattlesSortBy = {
+export const GetPlayerVsPlayerBattlesSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -2295,40 +2092,40 @@ export const BattlesControllerGetPlayerVsPlayerBattlesSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetPlayerVsPlayerBattlesSortOrder = typeof BattlesControllerGetPlayerVsPlayerBattlesSortOrder[keyof typeof BattlesControllerGetPlayerVsPlayerBattlesSortOrder];
+export type GetPlayerVsPlayerBattlesSortOrder = typeof GetPlayerVsPlayerBattlesSortOrder[keyof typeof GetPlayerVsPlayerBattlesSortOrder];
 
 
-export const BattlesControllerGetPlayerVsPlayerBattlesSortOrder = {
+export const GetPlayerVsPlayerBattlesSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerSearchWarriorsParams = {
+export type SearchWarriorsParams = {
   q: string;
 };
 
-export type BattlesControllerGetBattleTimelinePathParameters = {
+export type GetBattleTimelinePathParameters = {
  battleId: string,
  }
-export type BattlesControllerGetBattlePathParameters = {
+export type GetBattlePathParameters = {
  battleId: string,
  }
-export type BattlesControllerUpdateBattlePathParameters = {
+export type UpdateBattlePathParameters = {
  battleId: string,
  }
-export type BattlesControllerDeleteBattlePathParameters = {
+export type DeleteBattlePathParameters = {
  battleId: string,
  }
-export type BattlesControllerGetBattleRawDataPathParameters = {
+export type GetBattleRawDataPathParameters = {
  battleId: string,
  }
-export type PublicBattlesControllerGetPublicBattlePathParameters = {
+export type GetPublicBattlePathParameters = {
  battleId: string,
  }
-export type PublicBattlesControllerGetPublicBattleRawPathParameters = {
+export type GetPublicBattleRawPathParameters = {
  battleId: string,
  }
-export type PublicBattlesControllerGetPublicBattleTimelinePathParameters = {
+export type GetPublicBattleTimelinePathParameters = {
  battleId: string,
  }
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
@@ -2357,7 +2154,7 @@ const jsonRequestOptions = <Method extends string>(method: Method, body: unknown
   body: JSON.stringify(body),
 });
 
-export const getBattlesControllerCreateBattleUrl = () => {
+export const getCreateBattleUrl = () => {
 
 
 
@@ -2368,19 +2165,19 @@ export const getBattlesControllerCreateBattleUrl = () => {
 /**
  * @summary Create a battle
  */
-export const battlesControllerCreateBattle = async (createBattleDto: CreateBattleDto, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleCreatedResponseDtoOutput> => {
+export const createBattle = async (createBattleDto: CreateBattleDto, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleCreatedResponseDto> => {
 
-  return battlelogFetch<BattleCreatedResponseDtoOutput>(getBattlesControllerCreateBattleUrl(),
+  return battlelogFetch<BattleCreatedResponseDto>(getCreateBattleUrl(),
   {
     ...options,
     ...jsonRequestOptions('POST', createBattleDto, options?.headers)
   },
-  (v): v is BattleCreatedResponseDtoOutput => matches_BattleCreatedResponseDto_Output(v)
+  (v): v is BattleCreatedResponseDto => matches_BattleCreatedResponseDto(v)
 );}
 
 
 
-export const getBattlesControllerGetDashboardBattlesUrl = (params?: BattlesControllerGetDashboardBattlesParams,) => {
+export const getGetDashboardBattlesUrl = (params?: GetDashboardBattlesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2406,21 +2203,21 @@ export const getBattlesControllerGetDashboardBattlesUrl = (params?: BattlesContr
 /**
  * @summary Get authenticated user battles
  */
-export const battlesControllerGetDashboardBattles = async (params?: BattlesControllerGetDashboardBattlesParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattlesListResponseDtoOutput> => {
+export const getDashboardBattles = async (params?: GetDashboardBattlesParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattlesListResponseDto> => {
 
-  return battlelogFetch<BattlesListResponseDtoOutput>(getBattlesControllerGetDashboardBattlesUrl(params),
+  return battlelogFetch<BattlesListResponseDto>(getGetDashboardBattlesUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is BattlesListResponseDtoOutput => matches_BattlesListResponseDto_Output(v)
+  (v): v is BattlesListResponseDto => matches_BattlesListResponseDto(v)
 );}
 
 
 
-export const getBattlesControllerGetUserCharactersUrl = () => {
+export const getGetUserCharactersUrl = () => {
 
 
 
@@ -2431,21 +2228,21 @@ export const getBattlesControllerGetUserCharactersUrl = () => {
 /**
  * @summary Get authenticated user battle characters
  */
-export const battlesControllerGetUserCharacters = async ( options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleCharactersResponseDtoOutput> => {
+export const getUserCharacters = async ( options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleCharactersResponseDto> => {
 
-  return battlelogFetch<BattleCharactersResponseDtoOutput>(getBattlesControllerGetUserCharactersUrl(),
+  return battlelogFetch<BattleCharactersResponseDto>(getGetUserCharactersUrl(),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is BattleCharactersResponseDtoOutput => matches_BattleCharactersResponseDto_Output(v)
+  (v): v is BattleCharactersResponseDto => matches_BattleCharactersResponseDto(v)
 );}
 
 
 
-export const getBattlesControllerGetBattleAnalyticsUrl = (params?: BattlesControllerGetBattleAnalyticsParams,) => {
+export const getGetBattleAnalyticsUrl = (params?: GetBattleAnalyticsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2463,21 +2260,21 @@ export const getBattlesControllerGetBattleAnalyticsUrl = (params?: BattlesContro
 /**
  * @summary Get authenticated user battle analytics
  */
-export const battlesControllerGetBattleAnalytics = async (params?: BattlesControllerGetBattleAnalyticsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleAnalyticsResponseDtoOutput> => {
+export const getBattleAnalytics = async (params?: GetBattleAnalyticsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleAnalyticsResponseDto> => {
 
-  return battlelogFetch<BattleAnalyticsResponseDtoOutput>(getBattlesControllerGetBattleAnalyticsUrl(params),
+  return battlelogFetch<BattleAnalyticsResponseDto>(getGetBattleAnalyticsUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is BattleAnalyticsResponseDtoOutput => matches_BattleAnalyticsResponseDto_Output(v)
+  (v): v is BattleAnalyticsResponseDto => matches_BattleAnalyticsResponseDto(v)
 );}
 
 
 
-export const getBattlesControllerGetAbyssSeasonsUrl = (params: BattlesControllerGetAbyssSeasonsParams,) => {
+export const getGetAbyssSeasonsUrl = (params: GetAbyssSeasonsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2495,21 +2292,21 @@ export const getBattlesControllerGetAbyssSeasonsUrl = (params: BattlesController
 /**
  * @summary Get authenticated user Abyss seasons
  */
-export const battlesControllerGetAbyssSeasons = async (params: BattlesControllerGetAbyssSeasonsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<AbyssSeasonResponseDtoOutput[]> => {
+export const getAbyssSeasons = async (params: GetAbyssSeasonsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<AbyssSeasonResponseDto[]> => {
 
-  return battlelogFetch<AbyssSeasonResponseDtoOutput[]>(getBattlesControllerGetAbyssSeasonsUrl(params),
+  return battlelogFetch<AbyssSeasonResponseDto[]>(getGetAbyssSeasonsUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is AbyssSeasonResponseDtoOutput[] => (Array.isArray(v) && v.every((item: unknown) => matches_AbyssSeasonResponseDto_Output(item)))
+  (v): v is AbyssSeasonResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_AbyssSeasonResponseDto(item)))
 );}
 
 
 
-export const getBattlesControllerGetCombatProfileUrl = (params?: BattlesControllerGetCombatProfileParams,) => {
+export const getGetCombatProfileUrl = (params?: GetCombatProfileParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2527,21 +2324,21 @@ export const getBattlesControllerGetCombatProfileUrl = (params?: BattlesControll
 /**
  * @summary Get combat profile statistics
  */
-export const battlesControllerGetCombatProfile = async (params?: BattlesControllerGetCombatProfileParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<CombatProfileResponseDtoOutput> => {
+export const getCombatProfile = async (params?: GetCombatProfileParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<CombatProfileResponseDto> => {
 
-  return battlelogFetch<CombatProfileResponseDtoOutput>(getBattlesControllerGetCombatProfileUrl(params),
+  return battlelogFetch<CombatProfileResponseDto>(getGetCombatProfileUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is CombatProfileResponseDtoOutput => matches_CombatProfileResponseDto_Output(v)
+  (v): v is CombatProfileResponseDto => matches_CombatProfileResponseDto(v)
 );}
 
 
 
-export const getBattlesControllerGetProfessionWinRateUrl = (params?: BattlesControllerGetProfessionWinRateParams,) => {
+export const getGetProfessionWinRateUrl = (params?: GetProfessionWinRateParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2559,21 +2356,21 @@ export const getBattlesControllerGetProfessionWinRateUrl = (params?: BattlesCont
 /**
  * @summary Get profession win rate statistics
  */
-export const battlesControllerGetProfessionWinRate = async (params?: BattlesControllerGetProfessionWinRateParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<ProfessionWinRateResponseDtoOutput[]> => {
+export const getProfessionWinRate = async (params?: GetProfessionWinRateParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<ProfessionWinRateResponseDto[]> => {
 
-  return battlelogFetch<ProfessionWinRateResponseDtoOutput[]>(getBattlesControllerGetProfessionWinRateUrl(params),
+  return battlelogFetch<ProfessionWinRateResponseDto[]>(getGetProfessionWinRateUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is ProfessionWinRateResponseDtoOutput[] => (Array.isArray(v) && v.every((item: unknown) => matches_ProfessionWinRateResponseDto_Output(item)))
+  (v): v is ProfessionWinRateResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_ProfessionWinRateResponseDto(item)))
 );}
 
 
 
-export const getBattlesControllerGetHeadToHeadUrl = (params?: BattlesControllerGetHeadToHeadParams,) => {
+export const getGetHeadToHeadUrl = (params?: GetHeadToHeadParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2591,21 +2388,21 @@ export const getBattlesControllerGetHeadToHeadUrl = (params?: BattlesControllerG
 /**
  * @summary Get head-to-head statistics
  */
-export const battlesControllerGetHeadToHead = async (params?: BattlesControllerGetHeadToHeadParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<HeadToHeadPaginatedResponseDtoOutput> => {
+export const getHeadToHead = async (params?: GetHeadToHeadParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<HeadToHeadPaginatedResponseDto> => {
 
-  return battlelogFetch<HeadToHeadPaginatedResponseDtoOutput>(getBattlesControllerGetHeadToHeadUrl(params),
+  return battlelogFetch<HeadToHeadPaginatedResponseDto>(getGetHeadToHeadUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is HeadToHeadPaginatedResponseDtoOutput => matches_HeadToHeadPaginatedResponseDto_Output(v)
+  (v): v is HeadToHeadPaginatedResponseDto => matches_HeadToHeadPaginatedResponseDto(v)
 );}
 
 
 
-export const getBattlesControllerGetCurrentStreakUrl = (params?: BattlesControllerGetCurrentStreakParams,) => {
+export const getGetCurrentStreakUrl = (params?: GetCurrentStreakParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2623,21 +2420,21 @@ export const getBattlesControllerGetCurrentStreakUrl = (params?: BattlesControll
 /**
  * @summary Get current battle streak statistics
  */
-export const battlesControllerGetCurrentStreak = async (params?: BattlesControllerGetCurrentStreakParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<StreakResponseDtoOutput> => {
+export const getCurrentStreak = async (params?: GetCurrentStreakParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<StreakResponseDto> => {
 
-  return battlelogFetch<StreakResponseDtoOutput>(getBattlesControllerGetCurrentStreakUrl(params),
+  return battlelogFetch<StreakResponseDto>(getGetCurrentStreakUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is StreakResponseDtoOutput => matches_StreakResponseDto_Output(v)
+  (v): v is StreakResponseDto => matches_StreakResponseDto(v)
 );}
 
 
 
-export const getBattlesControllerGetBattleDurationUrl = (params?: BattlesControllerGetBattleDurationParams,) => {
+export const getGetBattleDurationUrl = (params?: GetBattleDurationParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2655,21 +2452,21 @@ export const getBattlesControllerGetBattleDurationUrl = (params?: BattlesControl
 /**
  * @summary Get battle duration statistics
  */
-export const battlesControllerGetBattleDuration = async (params?: BattlesControllerGetBattleDurationParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleDurationStatsResponseDtoOutput> => {
+export const getBattleDuration = async (params?: GetBattleDurationParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleDurationStatsResponseDto> => {
 
-  return battlelogFetch<BattleDurationStatsResponseDtoOutput>(getBattlesControllerGetBattleDurationUrl(params),
+  return battlelogFetch<BattleDurationStatsResponseDto>(getGetBattleDurationUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is BattleDurationStatsResponseDtoOutput => matches_BattleDurationStatsResponseDto_Output(v)
+  (v): v is BattleDurationStatsResponseDto => matches_BattleDurationStatsResponseDto(v)
 );}
 
 
 
-export const getBattlesControllerGetPhGrowthUrl = (params?: BattlesControllerGetPhGrowthParams,) => {
+export const getGetPhGrowthUrl = (params?: GetPhGrowthParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2687,21 +2484,21 @@ export const getBattlesControllerGetPhGrowthUrl = (params?: BattlesControllerGet
 /**
  * @summary Get PH growth statistics
  */
-export const battlesControllerGetPhGrowth = async (params?: BattlesControllerGetPhGrowthParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<PhGrowthDataPointResponseDtoOutput[]> => {
+export const getPhGrowth = async (params?: GetPhGrowthParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<PhGrowthDataPointResponseDto[]> => {
 
-  return battlelogFetch<PhGrowthDataPointResponseDtoOutput[]>(getBattlesControllerGetPhGrowthUrl(params),
+  return battlelogFetch<PhGrowthDataPointResponseDto[]>(getGetPhGrowthUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is PhGrowthDataPointResponseDtoOutput[] => (Array.isArray(v) && v.every((item: unknown) => matches_PhGrowthDataPointResponseDto_Output(item)))
+  (v): v is PhGrowthDataPointResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_PhGrowthDataPointResponseDto(item)))
 );}
 
 
 
-export const getBattlesControllerGetRatingGrowthUrl = (params?: BattlesControllerGetRatingGrowthParams,) => {
+export const getGetRatingGrowthUrl = (params?: GetRatingGrowthParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2719,21 +2516,21 @@ export const getBattlesControllerGetRatingGrowthUrl = (params?: BattlesControlle
 /**
  * @summary Get rating growth statistics
  */
-export const battlesControllerGetRatingGrowth = async (params?: BattlesControllerGetRatingGrowthParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<RatingGrowthDataPointResponseDtoOutput[]> => {
+export const getRatingGrowth = async (params?: GetRatingGrowthParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<RatingGrowthDataPointResponseDto[]> => {
 
-  return battlelogFetch<RatingGrowthDataPointResponseDtoOutput[]>(getBattlesControllerGetRatingGrowthUrl(params),
+  return battlelogFetch<RatingGrowthDataPointResponseDto[]>(getGetRatingGrowthUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is RatingGrowthDataPointResponseDtoOutput[] => (Array.isArray(v) && v.every((item: unknown) => matches_RatingGrowthDataPointResponseDto_Output(item)))
+  (v): v is RatingGrowthDataPointResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_RatingGrowthDataPointResponseDto(item)))
 );}
 
 
 
-export const getBattlesControllerGetRatingDeltaByOpponentUrl = (params?: BattlesControllerGetRatingDeltaByOpponentParams,) => {
+export const getGetRatingDeltaByOpponentUrl = (params?: GetRatingDeltaByOpponentParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2751,21 +2548,21 @@ export const getBattlesControllerGetRatingDeltaByOpponentUrl = (params?: Battles
 /**
  * @summary Get rating delta by opponent statistics
  */
-export const battlesControllerGetRatingDeltaByOpponent = async (params?: BattlesControllerGetRatingDeltaByOpponentParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<RatingDeltaByOpponentResponseDtoOutput[]> => {
+export const getRatingDeltaByOpponent = async (params?: GetRatingDeltaByOpponentParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<RatingDeltaByOpponentResponseDto[]> => {
 
-  return battlelogFetch<RatingDeltaByOpponentResponseDtoOutput[]>(getBattlesControllerGetRatingDeltaByOpponentUrl(params),
+  return battlelogFetch<RatingDeltaByOpponentResponseDto[]>(getGetRatingDeltaByOpponentUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is RatingDeltaByOpponentResponseDtoOutput[] => (Array.isArray(v) && v.every((item: unknown) => matches_RatingDeltaByOpponentResponseDto_Output(item)))
+  (v): v is RatingDeltaByOpponentResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_RatingDeltaByOpponentResponseDto(item)))
 );}
 
 
 
-export const getBattlesControllerGetPlayerVsPlayerBattlesUrl = (params: BattlesControllerGetPlayerVsPlayerBattlesParams,) => {
+export const getGetPlayerVsPlayerBattlesUrl = (params: GetPlayerVsPlayerBattlesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2783,21 +2580,21 @@ export const getBattlesControllerGetPlayerVsPlayerBattlesUrl = (params: BattlesC
 /**
  * @summary Get player-vs-player battles
  */
-export const battlesControllerGetPlayerVsPlayerBattles = async (params: BattlesControllerGetPlayerVsPlayerBattlesParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<PlayerVsPlayerPaginatedResponseDtoOutput> => {
+export const getPlayerVsPlayerBattles = async (params: GetPlayerVsPlayerBattlesParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<PlayerVsPlayerPaginatedResponseDto> => {
 
-  return battlelogFetch<PlayerVsPlayerPaginatedResponseDtoOutput>(getBattlesControllerGetPlayerVsPlayerBattlesUrl(params),
+  return battlelogFetch<PlayerVsPlayerPaginatedResponseDto>(getGetPlayerVsPlayerBattlesUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is PlayerVsPlayerPaginatedResponseDtoOutput => matches_PlayerVsPlayerPaginatedResponseDto_Output(v)
+  (v): v is PlayerVsPlayerPaginatedResponseDto => matches_PlayerVsPlayerPaginatedResponseDto(v)
 );}
 
 
 
-export const getBattlesControllerSearchWarriorsUrl = (params: BattlesControllerSearchWarriorsParams,) => {
+export const getSearchWarriorsUrl = (params: SearchWarriorsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2815,21 +2612,21 @@ export const getBattlesControllerSearchWarriorsUrl = (params: BattlesControllerS
 /**
  * @summary Search warriors for authenticated user
  */
-export const battlesControllerSearchWarriors = async (params: BattlesControllerSearchWarriorsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleWarriorsSearchResponseDtoOutput> => {
+export const searchWarriors = async (params: SearchWarriorsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleWarriorsSearchResponseDto> => {
 
-  return battlelogFetch<BattleWarriorsSearchResponseDtoOutput>(getBattlesControllerSearchWarriorsUrl(params),
+  return battlelogFetch<BattleWarriorsSearchResponseDto>(getSearchWarriorsUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is BattleWarriorsSearchResponseDtoOutput => matches_BattleWarriorsSearchResponseDto_Output(v)
+  (v): v is BattleWarriorsSearchResponseDto => matches_BattleWarriorsSearchResponseDto(v)
 );}
 
 
 
-export const getBattlesControllerGetBattleTimelineUrl = ({ battleId }: BattlesControllerGetBattleTimelinePathParameters,) => {
+export const getGetBattleTimelineUrl = ({ battleId }: GetBattleTimelinePathParameters,) => {
 
 
 
@@ -2840,21 +2637,21 @@ export const getBattlesControllerGetBattleTimelineUrl = ({ battleId }: BattlesCo
 /**
  * @summary Get computed battle timeline
  */
-export const battlesControllerGetBattleTimeline = async ({ battleId }: BattlesControllerGetBattleTimelinePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleTimelineResponseDtoOutput> => {
+export const getBattleTimeline = async ({ battleId }: GetBattleTimelinePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleTimelineResponseDto> => {
 
-  return battlelogFetch<BattleTimelineResponseDtoOutput>(getBattlesControllerGetBattleTimelineUrl({ battleId }),
+  return battlelogFetch<BattleTimelineResponseDto>(getGetBattleTimelineUrl({ battleId }),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is BattleTimelineResponseDtoOutput => matches_BattleTimelineResponseDto_Output(v)
+  (v): v is BattleTimelineResponseDto => matches_BattleTimelineResponseDto(v)
 );}
 
 
 
-export const getBattlesControllerGetBattleUrl = ({ battleId }: BattlesControllerGetBattlePathParameters,) => {
+export const getGetBattleUrl = ({ battleId }: GetBattlePathParameters,) => {
 
 
 
@@ -2865,21 +2662,21 @@ export const getBattlesControllerGetBattleUrl = ({ battleId }: BattlesController
 /**
  * @summary Get a battle
  */
-export const battlesControllerGetBattle = async ({ battleId }: BattlesControllerGetBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleResponseDtoOutput> => {
+export const getBattle = async ({ battleId }: GetBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleResponseDto> => {
 
-  return battlelogFetch<BattleResponseDtoOutput>(getBattlesControllerGetBattleUrl({ battleId }),
+  return battlelogFetch<BattleResponseDto>(getGetBattleUrl({ battleId }),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is BattleResponseDtoOutput => matches_BattleResponseDto_Output(v)
+  (v): v is BattleResponseDto => matches_BattleResponseDto(v)
 );}
 
 
 
-export const getBattlesControllerUpdateBattleUrl = ({ battleId }: BattlesControllerUpdateBattlePathParameters,) => {
+export const getUpdateBattleUrl = ({ battleId }: UpdateBattlePathParameters,) => {
 
 
 
@@ -2890,20 +2687,20 @@ export const getBattlesControllerUpdateBattleUrl = ({ battleId }: BattlesControl
 /**
  * @summary Update battle visibility
  */
-export const battlesControllerUpdateBattle = async ({ battleId }: BattlesControllerUpdateBattlePathParameters,
-    updateBattleDto: UpdateBattleDto, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleResponseDtoOutput> => {
+export const updateBattle = async ({ battleId }: UpdateBattlePathParameters,
+    updateBattleDto: UpdateBattleDto, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleResponseDto> => {
 
-  return battlelogFetch<BattleResponseDtoOutput>(getBattlesControllerUpdateBattleUrl({ battleId }),
+  return battlelogFetch<BattleResponseDto>(getUpdateBattleUrl({ battleId }),
   {
     ...options,
     ...jsonRequestOptions('PATCH', updateBattleDto, options?.headers)
   },
-  (v): v is BattleResponseDtoOutput => matches_BattleResponseDto_Output(v)
+  (v): v is BattleResponseDto => matches_BattleResponseDto(v)
 );}
 
 
 
-export const getBattlesControllerDeleteBattleUrl = ({ battleId }: BattlesControllerDeleteBattlePathParameters,) => {
+export const getDeleteBattleUrl = ({ battleId }: DeleteBattlePathParameters,) => {
 
 
 
@@ -2914,21 +2711,21 @@ export const getBattlesControllerDeleteBattleUrl = ({ battleId }: BattlesControl
 /**
  * @summary Delete a battle
  */
-export const battlesControllerDeleteBattle = async ({ battleId }: BattlesControllerDeleteBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleDeletedResponseDtoOutput> => {
+export const deleteBattle = async ({ battleId }: DeleteBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleDeletedResponseDto> => {
 
-  return battlelogFetch<BattleDeletedResponseDtoOutput>(getBattlesControllerDeleteBattleUrl({ battleId }),
+  return battlelogFetch<BattleDeletedResponseDto>(getDeleteBattleUrl({ battleId }),
   {
     ...options,
     method: 'DELETE'
 
 
   },
-  (v): v is BattleDeletedResponseDtoOutput => matches_BattleDeletedResponseDto_Output(v)
+  (v): v is BattleDeletedResponseDto => matches_BattleDeletedResponseDto(v)
 );}
 
 
 
-export const getBattlesControllerGetBattleRawDataUrl = ({ battleId }: BattlesControllerGetBattleRawDataPathParameters,) => {
+export const getGetBattleRawDataUrl = ({ battleId }: GetBattleRawDataPathParameters,) => {
 
 
 
@@ -2939,21 +2736,21 @@ export const getBattlesControllerGetBattleRawDataUrl = ({ battleId }: BattlesCon
 /**
  * @summary Get raw battle payload
  */
-export const battlesControllerGetBattleRawData = async ({ battleId }: BattlesControllerGetBattleRawDataPathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleRawResponseDtoOutput> => {
+export const getBattleRawData = async ({ battleId }: GetBattleRawDataPathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleRawResponseDto> => {
 
-  return battlelogFetch<BattleRawResponseDtoOutput>(getBattlesControllerGetBattleRawDataUrl({ battleId }),
+  return battlelogFetch<BattleRawResponseDto>(getGetBattleRawDataUrl({ battleId }),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is BattleRawResponseDtoOutput => matches_BattleRawResponseDto_Output(v)
+  (v): v is BattleRawResponseDto => matches_BattleRawResponseDto(v)
 );}
 
 
 
-export const getPublicBattlesControllerGetPublicBattleUrl = ({ battleId }: PublicBattlesControllerGetPublicBattlePathParameters,) => {
+export const getGetPublicBattleUrl = ({ battleId }: GetPublicBattlePathParameters,) => {
 
 
 
@@ -2964,21 +2761,21 @@ export const getPublicBattlesControllerGetPublicBattleUrl = ({ battleId }: Publi
 /**
  * @summary Get a public battle
  */
-export const publicBattlesControllerGetPublicBattle = async ({ battleId }: PublicBattlesControllerGetPublicBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<PublicBattleResponseDtoOutput> => {
+export const getPublicBattle = async ({ battleId }: GetPublicBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<PublicBattleResponseDto> => {
 
-  return battlelogFetch<PublicBattleResponseDtoOutput>(getPublicBattlesControllerGetPublicBattleUrl({ battleId }),
+  return battlelogFetch<PublicBattleResponseDto>(getGetPublicBattleUrl({ battleId }),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is PublicBattleResponseDtoOutput => matches_PublicBattleResponseDto_Output(v)
+  (v): v is PublicBattleResponseDto => matches_PublicBattleResponseDto(v)
 );}
 
 
 
-export const getPublicBattlesControllerGetPublicBattleRawUrl = ({ battleId }: PublicBattlesControllerGetPublicBattleRawPathParameters,) => {
+export const getGetPublicBattleRawUrl = ({ battleId }: GetPublicBattleRawPathParameters,) => {
 
 
 
@@ -2989,21 +2786,21 @@ export const getPublicBattlesControllerGetPublicBattleRawUrl = ({ battleId }: Pu
 /**
  * @summary Get raw payload for a public battle
  */
-export const publicBattlesControllerGetPublicBattleRaw = async ({ battleId }: PublicBattlesControllerGetPublicBattleRawPathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleRawResponseDtoOutput> => {
+export const getPublicBattleRaw = async ({ battleId }: GetPublicBattleRawPathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleRawResponseDto> => {
 
-  return battlelogFetch<BattleRawResponseDtoOutput>(getPublicBattlesControllerGetPublicBattleRawUrl({ battleId }),
+  return battlelogFetch<BattleRawResponseDto>(getGetPublicBattleRawUrl({ battleId }),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is BattleRawResponseDtoOutput => matches_BattleRawResponseDto_Output(v)
+  (v): v is BattleRawResponseDto => matches_BattleRawResponseDto(v)
 );}
 
 
 
-export const getPublicBattlesControllerGetPublicBattleTimelineUrl = ({ battleId }: PublicBattlesControllerGetPublicBattleTimelinePathParameters,) => {
+export const getGetPublicBattleTimelineUrl = ({ battleId }: GetPublicBattleTimelinePathParameters,) => {
 
 
 
@@ -3014,37 +2811,38 @@ export const getPublicBattlesControllerGetPublicBattleTimelineUrl = ({ battleId 
 /**
  * @summary Get computed timeline for a public battle
  */
-export const publicBattlesControllerGetPublicBattleTimeline = async ({ battleId }: PublicBattlesControllerGetPublicBattleTimelinePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleTimelineResponseDtoOutput> => {
+export const getPublicBattleTimeline = async ({ battleId }: GetPublicBattleTimelinePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleTimelineResponseDto> => {
 
-  return battlelogFetch<BattleTimelineResponseDtoOutput>(getPublicBattlesControllerGetPublicBattleTimelineUrl({ battleId }),
+  return battlelogFetch<BattleTimelineResponseDto>(getGetPublicBattleTimelineUrl({ battleId }),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is BattleTimelineResponseDtoOutput => matches_BattleTimelineResponseDto_Output(v)
+  (v): v is BattleTimelineResponseDto => matches_BattleTimelineResponseDto(v)
 );}
 
 function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }
 
-function matches_BattleCreatedResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["battleId"] === "string") }
-function matches_BattlesListResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["battles"]) && v["battles"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["createdAt"] === "string" && typeof item["updatedAt"] === "string" && typeof item["public"] === "boolean" && typeof item["userId"] === "string" && typeof item["accountId"] === "string" && typeof item["characterId"] === "string" && typeof item["world"] === "string" && Number.isFinite(item["duration"]) && typeof item["type"] === "string" && typeof item["winner"] === "string" && typeof item["loser"] === "string" && Number.isFinite(item["winningTeam"]) && Number.isFinite(item["losingTeam"]) && Number.isFinite(item["honorPoints"]) && typeof item["hasFlee"] === "boolean" && typeof item["unfinished"] === "boolean" && typeof item["matchmaking"] === "boolean" && (isResponseObject(item["statistics"]) && (item["statistics"]["topDamageDealer"] === null || (isResponseObject(item["statistics"]["topDamageDealer"]) && typeof item["statistics"]["topDamageDealer"]["warriorId"] === "string" && typeof item["statistics"]["topDamageDealer"]["name"] === "string" && Number.isFinite(item["statistics"]["topDamageDealer"]["value"]) && (item["statistics"]["topDamageDealer"]["formattedValue"] === undefined || typeof item["statistics"]["topDamageDealer"]["formattedValue"] === "string"))) && (item["statistics"]["topTank"] === null || (isResponseObject(item["statistics"]["topTank"]) && typeof item["statistics"]["topTank"]["warriorId"] === "string" && typeof item["statistics"]["topTank"]["name"] === "string" && Number.isFinite(item["statistics"]["topTank"]["value"]) && (item["statistics"]["topTank"]["formattedValue"] === undefined || typeof item["statistics"]["topTank"]["formattedValue"] === "string"))) && (item["statistics"]["bestEfficiency"] === null || (isResponseObject(item["statistics"]["bestEfficiency"]) && typeof item["statistics"]["bestEfficiency"]["warriorId"] === "string" && typeof item["statistics"]["bestEfficiency"]["name"] === "string" && Number.isFinite(item["statistics"]["bestEfficiency"]["value"]) && (item["statistics"]["bestEfficiency"]["formattedValue"] === undefined || typeof item["statistics"]["bestEfficiency"]["formattedValue"] === "string"))) && (item["statistics"]["criticalMaster"] === null || (isResponseObject(item["statistics"]["criticalMaster"]) && typeof item["statistics"]["criticalMaster"]["warriorId"] === "string" && typeof item["statistics"]["criticalMaster"]["name"] === "string" && Number.isFinite(item["statistics"]["criticalMaster"]["value"]) && (item["statistics"]["criticalMaster"]["formattedValue"] === undefined || typeof item["statistics"]["criticalMaster"]["formattedValue"] === "string"))) && (item["statistics"]["evasionExpert"] === null || (isResponseObject(item["statistics"]["evasionExpert"]) && typeof item["statistics"]["evasionExpert"]["warriorId"] === "string" && typeof item["statistics"]["evasionExpert"]["name"] === "string" && Number.isFinite(item["statistics"]["evasionExpert"]["value"]) && (item["statistics"]["evasionExpert"]["formattedValue"] === undefined || typeof item["statistics"]["evasionExpert"]["formattedValue"] === "string"))) && (item["statistics"]["shieldWall"] === null || (isResponseObject(item["statistics"]["shieldWall"]) && typeof item["statistics"]["shieldWall"]["warriorId"] === "string" && typeof item["statistics"]["shieldWall"]["name"] === "string" && Number.isFinite(item["statistics"]["shieldWall"]["value"]) && (item["statistics"]["shieldWall"]["formattedValue"] === undefined || typeof item["statistics"]["shieldWall"]["formattedValue"] === "string"))) && (item["statistics"]["damagePerTurn"] === null || (isResponseObject(item["statistics"]["damagePerTurn"]) && typeof item["statistics"]["damagePerTurn"]["warriorId"] === "string" && typeof item["statistics"]["damagePerTurn"]["name"] === "string" && Number.isFinite(item["statistics"]["damagePerTurn"]["value"]) && (item["statistics"]["damagePerTurn"]["formattedValue"] === undefined || typeof item["statistics"]["damagePerTurn"]["formattedValue"] === "string"))) && (item["statistics"]["mostActive"] === null || (isResponseObject(item["statistics"]["mostActive"]) && typeof item["statistics"]["mostActive"]["warriorId"] === "string" && typeof item["statistics"]["mostActive"]["name"] === "string" && Number.isFinite(item["statistics"]["mostActive"]["value"]) && (item["statistics"]["mostActive"]["formattedValue"] === undefined || typeof item["statistics"]["mostActive"]["formattedValue"] === "string"))) && (item["statistics"]["legendaryWarrior"] === null || (isResponseObject(item["statistics"]["legendaryWarrior"]) && typeof item["statistics"]["legendaryWarrior"]["warriorId"] === "string" && typeof item["statistics"]["legendaryWarrior"]["name"] === "string" && Number.isFinite(item["statistics"]["legendaryWarrior"]["value"]) && (item["statistics"]["legendaryWarrior"]["formattedValue"] === undefined || typeof item["statistics"]["legendaryWarrior"]["formattedValue"] === "string"))) && (item["statistics"]["untouchable"] === null || (isResponseObject(item["statistics"]["untouchable"]) && typeof item["statistics"]["untouchable"]["warriorId"] === "string" && typeof item["statistics"]["untouchable"]["name"] === "string" && Number.isFinite(item["statistics"]["untouchable"]["value"]) && (item["statistics"]["untouchable"]["formattedValue"] === undefined || typeof item["statistics"]["untouchable"]["formattedValue"] === "string")))) && (item["difficultyRank"] === null || Number.isFinite(item["difficultyRank"])) && (item["result"] === null || Number.isFinite(item["result"])) && (item["ratingDelta"] === null || Number.isFinite(item["ratingDelta"])) && (item["opponentLvl"] === null || Number.isFinite(item["opponentLvl"])) && (item["opponentOplvl"] === null || Number.isFinite(item["opponentOplvl"])) && (item["opponentRating"] === null || Number.isFinite(item["opponentRating"])) && (item["rating"] === null || Number.isFinite(item["rating"])) && (item["status"] === null || Number.isFinite(item["status"])) && (item["pointsGained"] === null || Number.isFinite(item["pointsGained"])) && (item["placementCur"] === null || Number.isFinite(item["placementCur"])) && (item["placementMax"] === null || Number.isFinite(item["placementMax"])) && (item["dailyStageId"] === null || Number.isFinite(item["dailyStageId"])) && (item["dailyPointsCur"] === null || Number.isFinite(item["dailyPointsCur"])) && (item["dailyPointsMax"] === null || Number.isFinite(item["dailyPointsMax"])) && (item["dailyPointsStep"] === null || Number.isFinite(item["dailyPointsStep"])) && (item["dailyRewardsLast"] === null || Number.isFinite(item["dailyRewardsLast"])) && (item["dailyRewardsCur"] === null || Number.isFinite(item["dailyRewardsCur"])) && (item["dailyRewardsMax"] === null || Number.isFinite(item["dailyRewardsMax"])) && (Array.isArray(item["warriors"]) && item["warriors"].every((item: unknown) => (isResponseObject(item) && typeof item["battleId"] === "string" && typeof item["originalId"] === "string" && typeof item["name"] === "string" && Number.isFinite(item["lvl"]) && typeof item["prof"] === "string" && typeof item["icon"] === "string" && Number.isFinite(item["team"]) && Number.isFinite(item["turns"]) && Number.isFinite(item["turnsLost"]) && Number.isFinite(item["steps"]) && Number.isFinite(item["normalAttacks"]) && Number.isFinite(item["spellsUsed"]) && (isResponseObject(item["spellsUsedMap"]) && Object.values(item["spellsUsedMap"]).every((item) => Number.isFinite(item))) && typeof item["isDead"] === "boolean" && typeof item["surrendered"] === "boolean" && typeof item["fled"] === "boolean" && Number.isFinite(item["maxHp"]) && Number.isFinite(item["damageDealt"]) && Number.isFinite(item["distanceDamage"]) && Number.isFinite(item["meleeDamage"]) && Number.isFinite(item["auxiliaryDamage"]) && Number.isFinite(item["fireDamage"]) && Number.isFinite(item["frostDamage"]) && Number.isFinite(item["lightningDamage"]) && Number.isFinite(item["thirdAttDamage"]) && Number.isFinite(item["damageDealtAfterDefensive"]) && Number.isFinite(item["damageDealtAfterDefensivePercentage"]) && Number.isFinite(item["damageTaken"]) && Number.isFinite(item["distanceDamageTaken"]) && Number.isFinite(item["meleeDamageTaken"]) && Number.isFinite(item["auxiliaryDamageTaken"]) && Number.isFinite(item["fireDamageTaken"]) && Number.isFinite(item["frostDamageTaken"]) && Number.isFinite(item["lightningDamageTaken"]) && Number.isFinite(item["thirdAttDamageTaken"]) && Number.isFinite(item["flatDamageTaken"]) && Number.isFinite(item["rageDamageDealt"]) && Number.isFinite(item["trueDamageDealt"]) && Number.isFinite(item["trueDamageTaken"]) && Number.isFinite(item["stigmaDamageDealt"]) && Number.isFinite(item["stigmaDamageTaken"]) && Number.isFinite(item["passiveHealing"]) && Number.isFinite(item["activeHealing"]) && Number.isFinite(item["armorPierces"]) && Number.isFinite(item["criticalHits"]) && Number.isFinite(item["reducedArmor"]) && Number.isFinite(item["reducedPoisonResistance"]) && Number.isFinite(item["magicResistanceDestroyed"]) && Number.isFinite(item["evasions"]) && Number.isFinite(item["attacksEvaded"]) && Number.isFinite(item["counters"]) && Number.isFinite(item["fastArrows"]) && Number.isFinite(item["blocks"]) && Number.isFinite(item["attacksBlocked"]) && Number.isFinite(item["blockedDamage"]) && Number.isFinite(item["woundDamageTaken"]) && Number.isFinite(item["poisonDamageTaken"]) && Number.isFinite(item["injureDamageTaken"]) && Number.isFinite(item["injures"]) && Number.isFinite(item["critWoundDamageTaken"]) && Number.isFinite(item["firePassiveDamageTaken"]) && Number.isFinite(item["lightningPassiveDamageTaken"]) && Number.isFinite(item["destroyedEnergy"]) && Number.isFinite(item["destroyedMana"]) && Number.isFinite(item["regeneratedEnergy"]) && Number.isFinite(item["regeneratedMana"]) && Number.isFinite(item["reflectedDamage"]) && Number.isFinite(item["reflectedDamageTaken"]) && Number.isFinite(item["legbons"]) && Number.isFinite(item["legbonCurse"]) && Number.isFinite(item["legbonCleanse"]) && Number.isFinite(item["legbonLastheal"]) && Number.isFinite(item["legbonLasthealValue"]) && Number.isFinite(item["legbonGlare"]) && Number.isFinite(item["legbonHolytouch"]) && Number.isFinite(item["legbonHolytouchValue"]) && Number.isFinite(item["legbonCritredValue"]) && Number.isFinite(item["legbonFacadeValue"]) && Number.isFinite(item["legbonPunctureValue"]) && Number.isFinite(item["legbonVerycrit"]) && Number.isFinite(item["legbonAnguish"]) && Number.isFinite(item["legbonAnguishDamageTaken"]) && Number.isFinite(item["ph"]))))))) && (isResponseObject(v["pagination"]) && Number.isFinite(v["pagination"]["size"]) && typeof v["pagination"]["hasNext"] === "boolean" && typeof v["pagination"]["hasPrev"] === "boolean" && (v["pagination"]["nextCursor"] === undefined || typeof v["pagination"]["nextCursor"] === "string") && (v["pagination"]["previousCursor"] === undefined || typeof v["pagination"]["previousCursor"] === "string") && (v["pagination"]["total"] === undefined || Number.isFinite(v["pagination"]["total"]))) && (isResponseObject(v["meta"]) && (isResponseObject(v["meta"]["performance"]) && Number.isFinite(v["meta"]["performance"]["queryTime"]) && (v["meta"]["performance"]["countTime"] === undefined || Number.isFinite(v["meta"]["performance"]["countTime"])) && (v["meta"]["performance"]["totalItems"] === undefined || Number.isFinite(v["meta"]["performance"]["totalItems"])) && (v["meta"]["performance"]["estimatedTotal"] === undefined || typeof v["meta"]["performance"]["estimatedTotal"] === "boolean")))) }
-function matches_BattleCharactersResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["characters"]) && v["characters"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["name"] === "string" && typeof item["world"] === "string" && typeof item["icon"] === "string" && (item["lvl"] === null || Number.isFinite(item["lvl"])) && (item["prof"] === null || typeof item["prof"] === "string"))))) }
-function matches_BattleAnalyticsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["totalBattles"]) && Number.isFinite(v["wins"]) && Number.isFinite(v["losses"]) && Number.isFinite(v["winRatio"]) && Number.isFinite(v["totalPH"])) }
-function matches_AbyssSeasonResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["startedAt"] === "string" && typeof v["endedAt"] === "string" && Number.isFinite(v["totalBattles"]) && Number.isFinite(v["wins"]) && Number.isFinite(v["losses"]) && Number.isFinite(v["winRate"]) && Number.isFinite(v["totalRatingDelta"]) && (v["peakRating"] === null || Number.isFinite(v["peakRating"])) && (v["totalPointsGained"] === null || Number.isFinite(v["totalPointsGained"]))) }
-function matches_CombatProfileResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (isResponseObject(v["summary"]) && Number.isFinite(v["summary"]["totalBattles"]) && Number.isFinite(v["summary"]["wins"]) && Number.isFinite(v["summary"]["losses"]) && Number.isFinite(v["summary"]["winRate"]) && Number.isFinite(v["summary"]["totalPH"]) && Number.isFinite(v["summary"]["totalRatingDelta"]) && Number.isFinite(v["summary"]["avgTurns"]) && Number.isFinite(v["summary"]["avgDuration"]) && Number.isFinite(v["summary"]["damagePerTurn"]) && Number.isFinite(v["summary"]["mitigationRate"]) && Number.isFinite(v["summary"]["controlRate"])) && (Array.isArray(v["damageMix"]) && v["damageMix"].every((item: unknown) => (isResponseObject(item) && typeof item["key"] === "string" && typeof item["label"] === "string" && Number.isFinite(item["value"]) && Number.isFinite(item["share"])))) && (Array.isArray(v["mitigationMix"]) && v["mitigationMix"].every((item: unknown) => (isResponseObject(item) && typeof item["key"] === "string" && typeof item["label"] === "string" && Number.isFinite(item["value"]) && Number.isFinite(item["share"])))) && (Array.isArray(v["spellUsage"]) && v["spellUsage"].every((item: unknown) => (isResponseObject(item) && typeof item["spell"] === "string" && (item["skillId"] === null || Number.isFinite(item["skillId"])) && Number.isFinite(item["casts"]) && Number.isFinite(item["share"])))) && (Array.isArray(v["matchupByProfession"]) && v["matchupByProfession"].every((item: unknown) => (isResponseObject(item) && typeof item["prof"] === "string" && Number.isFinite(item["wins"]) && Number.isFinite(item["losses"]) && Number.isFinite(item["totalBattles"]) && Number.isFinite(item["winRate"])))) && (Array.isArray(v["phTrend"]) && v["phTrend"].every((item: unknown) => (isResponseObject(item) && typeof item["date"] === "string" && Number.isFinite(item["value"]) && Number.isFinite(item["cumulativeValue"]) && typeof item["battleId"] === "string"))) && (Array.isArray(v["ratingTrend"]) && v["ratingTrend"].every((item: unknown) => (isResponseObject(item) && typeof item["date"] === "string" && Number.isFinite(item["value"]) && Number.isFinite(item["cumulativeValue"]) && typeof item["battleId"] === "string"))) && (Array.isArray(v["highlights"]) && v["highlights"].every((item: unknown) => (isResponseObject(item) && typeof item["battleId"] === "string" && typeof item["createdAt"] === "string" && typeof item["type"] === "string" && typeof item["label"] === "string" && Number.isFinite(item["value"]))))) }
-function matches_ProfessionWinRateResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["prof"] === "string" && Number.isFinite(v["wins"]) && Number.isFinite(v["losses"]) && Number.isFinite(v["totalBattles"]) && Number.isFinite(v["winRate"])) }
-function matches_HeadToHeadPaginatedResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["records"]) && v["records"].every((item: unknown) => (isResponseObject(item) && typeof item["opponentId"] === "string" && typeof item["opponentName"] === "string" && typeof item["opponentIcon"] === "string" && typeof item["opponentProf"] === "string" && Number.isFinite(item["opponentLvl"]) && (item["lastBattleResult"] === "won" || item["lastBattleResult"] === "lost" || item["lastBattleResult"] === "flee") && (isResponseObject(item["lastBattleUserWarrior"]) && typeof item["lastBattleUserWarrior"]["name"] === "string" && Number.isFinite(item["lastBattleUserWarrior"]["lvl"]) && typeof item["lastBattleUserWarrior"]["prof"] === "string" && typeof item["lastBattleUserWarrior"]["icon"] === "string" && Number.isFinite(item["lastBattleUserWarrior"]["fireDamage"]) && Number.isFinite(item["lastBattleUserWarrior"]["frostDamage"]) && Number.isFinite(item["lastBattleUserWarrior"]["lightningDamage"]) && Number.isFinite(item["lastBattleUserWarrior"]["poisonDamageTaken"]) && Number.isFinite(item["lastBattleUserWarrior"]["woundDamageTaken"]) && Number.isFinite(item["lastBattleUserWarrior"]["critWoundDamageTaken"])) && (isResponseObject(item["lastBattleOpponentWarrior"]) && typeof item["lastBattleOpponentWarrior"]["name"] === "string" && Number.isFinite(item["lastBattleOpponentWarrior"]["lvl"]) && typeof item["lastBattleOpponentWarrior"]["prof"] === "string" && typeof item["lastBattleOpponentWarrior"]["icon"] === "string" && Number.isFinite(item["lastBattleOpponentWarrior"]["fireDamage"]) && Number.isFinite(item["lastBattleOpponentWarrior"]["frostDamage"]) && Number.isFinite(item["lastBattleOpponentWarrior"]["lightningDamage"]) && Number.isFinite(item["lastBattleOpponentWarrior"]["poisonDamageTaken"]) && Number.isFinite(item["lastBattleOpponentWarrior"]["woundDamageTaken"]) && Number.isFinite(item["lastBattleOpponentWarrior"]["critWoundDamageTaken"])) && Number.isFinite(item["wins"]) && Number.isFinite(item["losses"]) && Number.isFinite(item["totalBattles"]) && Number.isFinite(item["winRate"]) && typeof item["lastBattleDate"] === "string" && (item["totalRatingDelta"] === undefined || Number.isFinite(item["totalRatingDelta"])) && (item["avgRatingDelta"] === undefined || Number.isFinite(item["avgRatingDelta"]))))) && (isResponseObject(v["pagination"]) && Number.isFinite(v["pagination"]["size"]) && typeof v["pagination"]["hasNext"] === "boolean" && typeof v["pagination"]["hasPrev"] === "boolean" && (v["pagination"]["nextCursor"] === undefined || typeof v["pagination"]["nextCursor"] === "string") && (v["pagination"]["previousCursor"] === undefined || typeof v["pagination"]["previousCursor"] === "string") && (v["pagination"]["total"] === undefined || Number.isFinite(v["pagination"]["total"]))) && (isResponseObject(v["meta"]) && (isResponseObject(v["meta"]["performance"]) && Number.isFinite(v["meta"]["performance"]["queryTime"]) && (v["meta"]["performance"]["countTime"] === undefined || Number.isFinite(v["meta"]["performance"]["countTime"])) && (v["meta"]["performance"]["totalItems"] === undefined || Number.isFinite(v["meta"]["performance"]["totalItems"])) && (v["meta"]["performance"]["estimatedTotal"] === undefined || typeof v["meta"]["performance"]["estimatedTotal"] === "boolean")))) }
-function matches_StreakResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (isResponseObject(v["current"]) && (v["current"]["type"] === "wins" || v["current"]["type"] === "losses" || v["current"]["type"] === "none") && Number.isFinite(v["current"]["count"])) && (isResponseObject(v["longest"]) && Number.isFinite(v["longest"]["wins"]) && Number.isFinite(v["longest"]["losses"]))) }
-function matches_BattleDurationStatsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["avgWinDuration"]) && Number.isFinite(v["avgLossDuration"]) && (v["fastest"] === null || (isResponseObject(v["fastest"]) && Number.isFinite(v["fastest"]["duration"]) && typeof v["fastest"]["battleId"] === "string")) && (v["longest"] === null || (isResponseObject(v["longest"]) && Number.isFinite(v["longest"]["duration"]) && typeof v["longest"]["battleId"] === "string"))) }
-function matches_PhGrowthDataPointResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["date"] === "string" && Number.isFinite(v["ph"]) && Number.isFinite(v["cumulativePh"]) && typeof v["battleId"] === "string") }
-function matches_RatingGrowthDataPointResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["date"] === "string" && Number.isFinite(v["ratingDelta"]) && Number.isFinite(v["rating"]) && typeof v["battleId"] === "string") }
-function matches_RatingDeltaByOpponentResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["opponentId"] === "string" && typeof v["opponentName"] === "string" && typeof v["opponentIcon"] === "string" && typeof v["opponentProf"] === "string" && Number.isFinite(v["opponentLvl"]) && Number.isFinite(v["totalRatingDelta"]) && Number.isFinite(v["wins"]) && Number.isFinite(v["losses"]) && Number.isFinite(v["totalBattles"]) && Number.isFinite(v["avgRatingDelta"]) && typeof v["lastBattleDate"] === "string") }
-function matches_PlayerVsPlayerPaginatedResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["battles"]) && v["battles"].every((item: unknown) => (isResponseObject(item) && typeof item["battleId"] === "string" && typeof item["createdAt"] === "string" && Number.isFinite(item["duration"]) && typeof item["winner"] === "string" && typeof item["loser"] === "string" && typeof item["hasFlee"] === "boolean" && typeof item["matchmaking"] === "boolean" && (item["ratingDelta"] === null || Number.isFinite(item["ratingDelta"])) && (item["userRating"] === null || Number.isFinite(item["userRating"])) && (item["opponentRating"] === null || Number.isFinite(item["opponentRating"])) && (isResponseObject(item["userWarrior"]) && typeof item["userWarrior"]["name"] === "string" && Number.isFinite(item["userWarrior"]["lvl"]) && typeof item["userWarrior"]["prof"] === "string" && typeof item["userWarrior"]["icon"] === "string" && Number.isFinite(item["userWarrior"]["fireDamage"]) && Number.isFinite(item["userWarrior"]["frostDamage"]) && Number.isFinite(item["userWarrior"]["lightningDamage"]) && Number.isFinite(item["userWarrior"]["poisonDamageTaken"]) && Number.isFinite(item["userWarrior"]["woundDamageTaken"]) && Number.isFinite(item["userWarrior"]["critWoundDamageTaken"])) && (isResponseObject(item["opponentWarrior"]) && typeof item["opponentWarrior"]["name"] === "string" && Number.isFinite(item["opponentWarrior"]["lvl"]) && typeof item["opponentWarrior"]["prof"] === "string" && typeof item["opponentWarrior"]["icon"] === "string" && Number.isFinite(item["opponentWarrior"]["fireDamage"]) && Number.isFinite(item["opponentWarrior"]["frostDamage"]) && Number.isFinite(item["opponentWarrior"]["lightningDamage"]) && Number.isFinite(item["opponentWarrior"]["poisonDamageTaken"]) && Number.isFinite(item["opponentWarrior"]["woundDamageTaken"]) && Number.isFinite(item["opponentWarrior"]["critWoundDamageTaken"]))))) && (isResponseObject(v["pagination"]) && Number.isFinite(v["pagination"]["size"]) && typeof v["pagination"]["hasNext"] === "boolean" && typeof v["pagination"]["hasPrev"] === "boolean" && (v["pagination"]["nextCursor"] === undefined || typeof v["pagination"]["nextCursor"] === "string") && (v["pagination"]["previousCursor"] === undefined || typeof v["pagination"]["previousCursor"] === "string") && (v["pagination"]["total"] === undefined || Number.isFinite(v["pagination"]["total"]))) && (isResponseObject(v["meta"]) && (isResponseObject(v["meta"]["performance"]) && Number.isFinite(v["meta"]["performance"]["queryTime"]) && (v["meta"]["performance"]["totalItems"] === undefined || Number.isFinite(v["meta"]["performance"]["totalItems"]))))) }
-function matches_BattleWarriorsSearchResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["warriors"]) && v["warriors"].every((item: unknown) => (isResponseObject(item) && typeof item["name"] === "string" && typeof item["icon"] === "string" && typeof item["prof"] === "string" && Number.isFinite(item["lvl"]))))) }
-function matches_BattleTimelineResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["battleId"] === "string" && typeof v["generatedAt"] === "string" && (Array.isArray(v["timeline"]) && v["timeline"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["turn"]) && (item["attackerId"] === null || typeof item["attackerId"] === "string") && (item["defenderId"] === null || typeof item["defenderId"] === "string") && (item["attackerHpPercentage"] === null || Number.isFinite(item["attackerHpPercentage"])) && (item["defenderHpPercentage"] === null || Number.isFinite(item["defenderHpPercentage"])) && (isResponseObject(item["hpByWarrior"]) && Object.values(item["hpByWarrior"]).every((item) => Number.isFinite(item))) && (isResponseObject(item["teamHp"]) && Object.values(item["teamHp"]).every((item) => Number.isFinite(item))) && (isResponseObject(item["teamHpDelta"]) && Object.values(item["teamHpDelta"]).every((item) => Number.isFinite(item))) && (isResponseObject(item["deltas"]) && Number.isFinite(item["deltas"]["damage"]) && Number.isFinite(item["deltas"]["healing"]) && Number.isFinite(item["deltas"]["mitigation"]) && Number.isFinite(item["deltas"]["resourcePressure"]) && Number.isFinite(item["deltas"]["energyPressure"]) && Number.isFinite(item["deltas"]["manaPressure"]) && (isResponseObject(item["deltas"]["byWarrior"]) && Object.values(item["deltas"]["byWarrior"]).every((item) => (isResponseObject(item) && Number.isFinite(item["damageDealt"]) && Number.isFinite(item["damageTaken"]) && Number.isFinite(item["healingDone"]) && Number.isFinite(item["healingReceived"]) && Number.isFinite(item["mitigation"]) && Number.isFinite(item["resourceDelta"]) && Number.isFinite(item["resourcePressure"]) && Number.isFinite(item["energyPressure"]) && Number.isFinite(item["manaPressure"]) && Number.isFinite(item["absorbGained"]) && Number.isFinite(item["absorbSpent"]) && Number.isFinite(item["magicAbsorbGained"]) && Number.isFinite(item["magicAbsorbSpent"]) && Number.isFinite(item["controlApplied"]) && Number.isFinite(item["controlTaken"]))))) && (isResponseObject(item["cumulative"]) && Object.values(item["cumulative"]).every((item) => (isResponseObject(item) && Number.isFinite(item["damageDealt"]) && Number.isFinite(item["damageTaken"]) && Number.isFinite(item["healingDone"]) && Number.isFinite(item["healingReceived"]) && Number.isFinite(item["mitigation"]) && Number.isFinite(item["resourceDelta"]) && Number.isFinite(item["resourcePressure"]) && Number.isFinite(item["energyPressure"]) && Number.isFinite(item["manaPressure"]) && Number.isFinite(item["absorbGained"]) && Number.isFinite(item["absorbSpent"]) && Number.isFinite(item["magicAbsorbGained"]) && Number.isFinite(item["magicAbsorbSpent"]) && Number.isFinite(item["controlApplied"]) && Number.isFinite(item["controlTaken"])))) && (Array.isArray(item["actions"]) && item["actions"].every((item: unknown) => (isResponseObject(item) && typeof item["actionType"] === "string" && typeof item["param"] === "string" && typeof item["category"] === "string" && (item["actorId"] === null || typeof item["actorId"] === "string") && (item["targetId"] === null || typeof item["targetId"] === "string") && Number.isFinite(item["value"]) && typeof item["handled"] === "boolean"))) && (Array.isArray(item["flags"]) && item["flags"].every((item: unknown) => typeof item === "string")) && (Array.isArray(item["labels"]) && item["labels"].every((item: unknown) => typeof item === "string")) && Number.isFinite(item["significanceScore"]) && typeof item["reason"] === "string"))) && (Array.isArray(v["warriors"]) && v["warriors"].every((item: unknown) => (isResponseObject(item) && typeof item["battleId"] === "string" && typeof item["originalId"] === "string" && typeof item["name"] === "string" && Number.isFinite(item["lvl"]) && typeof item["prof"] === "string" && typeof item["icon"] === "string" && Number.isFinite(item["team"]) && Number.isFinite(item["turns"]) && Number.isFinite(item["turnsLost"]) && Number.isFinite(item["steps"]) && Number.isFinite(item["normalAttacks"]) && Number.isFinite(item["spellsUsed"]) && (isResponseObject(item["spellsUsedMap"]) && Object.values(item["spellsUsedMap"]).every((item) => Number.isFinite(item))) && typeof item["isDead"] === "boolean" && typeof item["surrendered"] === "boolean" && typeof item["fled"] === "boolean" && Number.isFinite(item["maxHp"]) && Number.isFinite(item["damageDealt"]) && Number.isFinite(item["distanceDamage"]) && Number.isFinite(item["meleeDamage"]) && Number.isFinite(item["auxiliaryDamage"]) && Number.isFinite(item["fireDamage"]) && Number.isFinite(item["frostDamage"]) && Number.isFinite(item["lightningDamage"]) && Number.isFinite(item["thirdAttDamage"]) && Number.isFinite(item["damageDealtAfterDefensive"]) && Number.isFinite(item["damageDealtAfterDefensivePercentage"]) && Number.isFinite(item["damageTaken"]) && Number.isFinite(item["distanceDamageTaken"]) && Number.isFinite(item["meleeDamageTaken"]) && Number.isFinite(item["auxiliaryDamageTaken"]) && Number.isFinite(item["fireDamageTaken"]) && Number.isFinite(item["frostDamageTaken"]) && Number.isFinite(item["lightningDamageTaken"]) && Number.isFinite(item["thirdAttDamageTaken"]) && Number.isFinite(item["flatDamageTaken"]) && Number.isFinite(item["rageDamageDealt"]) && Number.isFinite(item["trueDamageDealt"]) && Number.isFinite(item["trueDamageTaken"]) && Number.isFinite(item["stigmaDamageDealt"]) && Number.isFinite(item["stigmaDamageTaken"]) && Number.isFinite(item["passiveHealing"]) && Number.isFinite(item["activeHealing"]) && Number.isFinite(item["armorPierces"]) && Number.isFinite(item["criticalHits"]) && Number.isFinite(item["reducedArmor"]) && Number.isFinite(item["reducedPoisonResistance"]) && Number.isFinite(item["magicResistanceDestroyed"]) && Number.isFinite(item["evasions"]) && Number.isFinite(item["attacksEvaded"]) && Number.isFinite(item["counters"]) && Number.isFinite(item["fastArrows"]) && Number.isFinite(item["blocks"]) && Number.isFinite(item["attacksBlocked"]) && Number.isFinite(item["blockedDamage"]) && Number.isFinite(item["woundDamageTaken"]) && Number.isFinite(item["poisonDamageTaken"]) && Number.isFinite(item["injureDamageTaken"]) && Number.isFinite(item["injures"]) && Number.isFinite(item["critWoundDamageTaken"]) && Number.isFinite(item["firePassiveDamageTaken"]) && Number.isFinite(item["lightningPassiveDamageTaken"]) && Number.isFinite(item["destroyedEnergy"]) && Number.isFinite(item["destroyedMana"]) && Number.isFinite(item["regeneratedEnergy"]) && Number.isFinite(item["regeneratedMana"]) && Number.isFinite(item["reflectedDamage"]) && Number.isFinite(item["reflectedDamageTaken"]) && Number.isFinite(item["legbons"]) && Number.isFinite(item["legbonCurse"]) && Number.isFinite(item["legbonCleanse"]) && Number.isFinite(item["legbonLastheal"]) && Number.isFinite(item["legbonLasthealValue"]) && Number.isFinite(item["legbonGlare"]) && Number.isFinite(item["legbonHolytouch"]) && Number.isFinite(item["legbonHolytouchValue"]) && Number.isFinite(item["legbonCritredValue"]) && Number.isFinite(item["legbonFacadeValue"]) && Number.isFinite(item["legbonPunctureValue"]) && Number.isFinite(item["legbonVerycrit"]) && Number.isFinite(item["legbonAnguish"]) && Number.isFinite(item["legbonAnguishDamageTaken"]) && Number.isFinite(item["ph"]))))) }
-function matches_BattleResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string" && typeof v["public"] === "boolean" && typeof v["userId"] === "string" && typeof v["accountId"] === "string" && typeof v["characterId"] === "string" && typeof v["world"] === "string" && Number.isFinite(v["duration"]) && typeof v["type"] === "string" && typeof v["winner"] === "string" && typeof v["loser"] === "string" && Number.isFinite(v["winningTeam"]) && Number.isFinite(v["losingTeam"]) && Number.isFinite(v["honorPoints"]) && typeof v["hasFlee"] === "boolean" && typeof v["unfinished"] === "boolean" && typeof v["matchmaking"] === "boolean" && (isResponseObject(v["statistics"]) && (v["statistics"]["topDamageDealer"] === null || (isResponseObject(v["statistics"]["topDamageDealer"]) && typeof v["statistics"]["topDamageDealer"]["warriorId"] === "string" && typeof v["statistics"]["topDamageDealer"]["name"] === "string" && Number.isFinite(v["statistics"]["topDamageDealer"]["value"]) && (v["statistics"]["topDamageDealer"]["formattedValue"] === undefined || typeof v["statistics"]["topDamageDealer"]["formattedValue"] === "string"))) && (v["statistics"]["topTank"] === null || (isResponseObject(v["statistics"]["topTank"]) && typeof v["statistics"]["topTank"]["warriorId"] === "string" && typeof v["statistics"]["topTank"]["name"] === "string" && Number.isFinite(v["statistics"]["topTank"]["value"]) && (v["statistics"]["topTank"]["formattedValue"] === undefined || typeof v["statistics"]["topTank"]["formattedValue"] === "string"))) && (v["statistics"]["bestEfficiency"] === null || (isResponseObject(v["statistics"]["bestEfficiency"]) && typeof v["statistics"]["bestEfficiency"]["warriorId"] === "string" && typeof v["statistics"]["bestEfficiency"]["name"] === "string" && Number.isFinite(v["statistics"]["bestEfficiency"]["value"]) && (v["statistics"]["bestEfficiency"]["formattedValue"] === undefined || typeof v["statistics"]["bestEfficiency"]["formattedValue"] === "string"))) && (v["statistics"]["criticalMaster"] === null || (isResponseObject(v["statistics"]["criticalMaster"]) && typeof v["statistics"]["criticalMaster"]["warriorId"] === "string" && typeof v["statistics"]["criticalMaster"]["name"] === "string" && Number.isFinite(v["statistics"]["criticalMaster"]["value"]) && (v["statistics"]["criticalMaster"]["formattedValue"] === undefined || typeof v["statistics"]["criticalMaster"]["formattedValue"] === "string"))) && (v["statistics"]["evasionExpert"] === null || (isResponseObject(v["statistics"]["evasionExpert"]) && typeof v["statistics"]["evasionExpert"]["warriorId"] === "string" && typeof v["statistics"]["evasionExpert"]["name"] === "string" && Number.isFinite(v["statistics"]["evasionExpert"]["value"]) && (v["statistics"]["evasionExpert"]["formattedValue"] === undefined || typeof v["statistics"]["evasionExpert"]["formattedValue"] === "string"))) && (v["statistics"]["shieldWall"] === null || (isResponseObject(v["statistics"]["shieldWall"]) && typeof v["statistics"]["shieldWall"]["warriorId"] === "string" && typeof v["statistics"]["shieldWall"]["name"] === "string" && Number.isFinite(v["statistics"]["shieldWall"]["value"]) && (v["statistics"]["shieldWall"]["formattedValue"] === undefined || typeof v["statistics"]["shieldWall"]["formattedValue"] === "string"))) && (v["statistics"]["damagePerTurn"] === null || (isResponseObject(v["statistics"]["damagePerTurn"]) && typeof v["statistics"]["damagePerTurn"]["warriorId"] === "string" && typeof v["statistics"]["damagePerTurn"]["name"] === "string" && Number.isFinite(v["statistics"]["damagePerTurn"]["value"]) && (v["statistics"]["damagePerTurn"]["formattedValue"] === undefined || typeof v["statistics"]["damagePerTurn"]["formattedValue"] === "string"))) && (v["statistics"]["mostActive"] === null || (isResponseObject(v["statistics"]["mostActive"]) && typeof v["statistics"]["mostActive"]["warriorId"] === "string" && typeof v["statistics"]["mostActive"]["name"] === "string" && Number.isFinite(v["statistics"]["mostActive"]["value"]) && (v["statistics"]["mostActive"]["formattedValue"] === undefined || typeof v["statistics"]["mostActive"]["formattedValue"] === "string"))) && (v["statistics"]["legendaryWarrior"] === null || (isResponseObject(v["statistics"]["legendaryWarrior"]) && typeof v["statistics"]["legendaryWarrior"]["warriorId"] === "string" && typeof v["statistics"]["legendaryWarrior"]["name"] === "string" && Number.isFinite(v["statistics"]["legendaryWarrior"]["value"]) && (v["statistics"]["legendaryWarrior"]["formattedValue"] === undefined || typeof v["statistics"]["legendaryWarrior"]["formattedValue"] === "string"))) && (v["statistics"]["untouchable"] === null || (isResponseObject(v["statistics"]["untouchable"]) && typeof v["statistics"]["untouchable"]["warriorId"] === "string" && typeof v["statistics"]["untouchable"]["name"] === "string" && Number.isFinite(v["statistics"]["untouchable"]["value"]) && (v["statistics"]["untouchable"]["formattedValue"] === undefined || typeof v["statistics"]["untouchable"]["formattedValue"] === "string")))) && (v["difficultyRank"] === null || Number.isFinite(v["difficultyRank"])) && (v["result"] === null || Number.isFinite(v["result"])) && (v["ratingDelta"] === null || Number.isFinite(v["ratingDelta"])) && (v["opponentLvl"] === null || Number.isFinite(v["opponentLvl"])) && (v["opponentOplvl"] === null || Number.isFinite(v["opponentOplvl"])) && (v["opponentRating"] === null || Number.isFinite(v["opponentRating"])) && (v["rating"] === null || Number.isFinite(v["rating"])) && (v["status"] === null || Number.isFinite(v["status"])) && (v["pointsGained"] === null || Number.isFinite(v["pointsGained"])) && (v["placementCur"] === null || Number.isFinite(v["placementCur"])) && (v["placementMax"] === null || Number.isFinite(v["placementMax"])) && (v["dailyStageId"] === null || Number.isFinite(v["dailyStageId"])) && (v["dailyPointsCur"] === null || Number.isFinite(v["dailyPointsCur"])) && (v["dailyPointsMax"] === null || Number.isFinite(v["dailyPointsMax"])) && (v["dailyPointsStep"] === null || Number.isFinite(v["dailyPointsStep"])) && (v["dailyRewardsLast"] === null || Number.isFinite(v["dailyRewardsLast"])) && (v["dailyRewardsCur"] === null || Number.isFinite(v["dailyRewardsCur"])) && (v["dailyRewardsMax"] === null || Number.isFinite(v["dailyRewardsMax"])) && (Array.isArray(v["warriors"]) && v["warriors"].every((item: unknown) => (isResponseObject(item) && typeof item["battleId"] === "string" && typeof item["originalId"] === "string" && typeof item["name"] === "string" && Number.isFinite(item["lvl"]) && typeof item["prof"] === "string" && typeof item["icon"] === "string" && Number.isFinite(item["team"]) && Number.isFinite(item["turns"]) && Number.isFinite(item["turnsLost"]) && Number.isFinite(item["steps"]) && Number.isFinite(item["normalAttacks"]) && Number.isFinite(item["spellsUsed"]) && (isResponseObject(item["spellsUsedMap"]) && Object.values(item["spellsUsedMap"]).every((item) => Number.isFinite(item))) && typeof item["isDead"] === "boolean" && typeof item["surrendered"] === "boolean" && typeof item["fled"] === "boolean" && Number.isFinite(item["maxHp"]) && Number.isFinite(item["damageDealt"]) && Number.isFinite(item["distanceDamage"]) && Number.isFinite(item["meleeDamage"]) && Number.isFinite(item["auxiliaryDamage"]) && Number.isFinite(item["fireDamage"]) && Number.isFinite(item["frostDamage"]) && Number.isFinite(item["lightningDamage"]) && Number.isFinite(item["thirdAttDamage"]) && Number.isFinite(item["damageDealtAfterDefensive"]) && Number.isFinite(item["damageDealtAfterDefensivePercentage"]) && Number.isFinite(item["damageTaken"]) && Number.isFinite(item["distanceDamageTaken"]) && Number.isFinite(item["meleeDamageTaken"]) && Number.isFinite(item["auxiliaryDamageTaken"]) && Number.isFinite(item["fireDamageTaken"]) && Number.isFinite(item["frostDamageTaken"]) && Number.isFinite(item["lightningDamageTaken"]) && Number.isFinite(item["thirdAttDamageTaken"]) && Number.isFinite(item["flatDamageTaken"]) && Number.isFinite(item["rageDamageDealt"]) && Number.isFinite(item["trueDamageDealt"]) && Number.isFinite(item["trueDamageTaken"]) && Number.isFinite(item["stigmaDamageDealt"]) && Number.isFinite(item["stigmaDamageTaken"]) && Number.isFinite(item["passiveHealing"]) && Number.isFinite(item["activeHealing"]) && Number.isFinite(item["armorPierces"]) && Number.isFinite(item["criticalHits"]) && Number.isFinite(item["reducedArmor"]) && Number.isFinite(item["reducedPoisonResistance"]) && Number.isFinite(item["magicResistanceDestroyed"]) && Number.isFinite(item["evasions"]) && Number.isFinite(item["attacksEvaded"]) && Number.isFinite(item["counters"]) && Number.isFinite(item["fastArrows"]) && Number.isFinite(item["blocks"]) && Number.isFinite(item["attacksBlocked"]) && Number.isFinite(item["blockedDamage"]) && Number.isFinite(item["woundDamageTaken"]) && Number.isFinite(item["poisonDamageTaken"]) && Number.isFinite(item["injureDamageTaken"]) && Number.isFinite(item["injures"]) && Number.isFinite(item["critWoundDamageTaken"]) && Number.isFinite(item["firePassiveDamageTaken"]) && Number.isFinite(item["lightningPassiveDamageTaken"]) && Number.isFinite(item["destroyedEnergy"]) && Number.isFinite(item["destroyedMana"]) && Number.isFinite(item["regeneratedEnergy"]) && Number.isFinite(item["regeneratedMana"]) && Number.isFinite(item["reflectedDamage"]) && Number.isFinite(item["reflectedDamageTaken"]) && Number.isFinite(item["legbons"]) && Number.isFinite(item["legbonCurse"]) && Number.isFinite(item["legbonCleanse"]) && Number.isFinite(item["legbonLastheal"]) && Number.isFinite(item["legbonLasthealValue"]) && Number.isFinite(item["legbonGlare"]) && Number.isFinite(item["legbonHolytouch"]) && Number.isFinite(item["legbonHolytouchValue"]) && Number.isFinite(item["legbonCritredValue"]) && Number.isFinite(item["legbonFacadeValue"]) && Number.isFinite(item["legbonPunctureValue"]) && Number.isFinite(item["legbonVerycrit"]) && Number.isFinite(item["legbonAnguish"]) && Number.isFinite(item["legbonAnguishDamageTaken"]) && Number.isFinite(item["ph"]))))) }
-function matches_BattleDeletedResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["message"] === "string") }
-function matches_BattleRawResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["battleId"] === "string" && typeof v["timestamp"] === "string" && (isResponseObject(v["rawData"]) && typeof v["rawData"]["accountId"] === "string" && typeof v["rawData"]["characterId"] === "string" && typeof v["rawData"]["world"] === "string" && (v["rawData"]["battleground"] === undefined || typeof v["rawData"]["battleground"] === "string") && (Array.isArray(v["rawData"]["events"]) && v["rawData"]["events"].every((item: unknown) => (isResponseObject(item) && (item["attackerId"] === null || typeof item["attackerId"] === "string") && (item["defenderId"] === null || typeof item["defenderId"] === "string") && (item["attackerHpPercentage"] === null || Number.isFinite(item["attackerHpPercentage"])) && (item["defenderHpPercentage"] === null || Number.isFinite(item["defenderHpPercentage"])) && (Array.isArray(item["actions"]) && item["actions"].every((item: unknown) => (isResponseObject(item) && typeof item["actionType"] === "string" && typeof item["param"] === "string")))))) && (v["rawData"]["sourceEvents"] === undefined || (Array.isArray(v["rawData"]["sourceEvents"]) && v["rawData"]["sourceEvents"].every((item: unknown) => item !== undefined))))) }
-function matches_PublicBattleResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string" && typeof v["public"] === "boolean" && typeof v["accountId"] === "string" && typeof v["characterId"] === "string" && typeof v["world"] === "string" && Number.isFinite(v["duration"]) && typeof v["type"] === "string" && typeof v["winner"] === "string" && typeof v["loser"] === "string" && Number.isFinite(v["winningTeam"]) && Number.isFinite(v["losingTeam"]) && Number.isFinite(v["honorPoints"]) && typeof v["hasFlee"] === "boolean" && typeof v["unfinished"] === "boolean" && typeof v["matchmaking"] === "boolean" && (isResponseObject(v["statistics"]) && (v["statistics"]["topDamageDealer"] === null || (isResponseObject(v["statistics"]["topDamageDealer"]) && typeof v["statistics"]["topDamageDealer"]["warriorId"] === "string" && typeof v["statistics"]["topDamageDealer"]["name"] === "string" && Number.isFinite(v["statistics"]["topDamageDealer"]["value"]) && (v["statistics"]["topDamageDealer"]["formattedValue"] === undefined || typeof v["statistics"]["topDamageDealer"]["formattedValue"] === "string"))) && (v["statistics"]["topTank"] === null || (isResponseObject(v["statistics"]["topTank"]) && typeof v["statistics"]["topTank"]["warriorId"] === "string" && typeof v["statistics"]["topTank"]["name"] === "string" && Number.isFinite(v["statistics"]["topTank"]["value"]) && (v["statistics"]["topTank"]["formattedValue"] === undefined || typeof v["statistics"]["topTank"]["formattedValue"] === "string"))) && (v["statistics"]["bestEfficiency"] === null || (isResponseObject(v["statistics"]["bestEfficiency"]) && typeof v["statistics"]["bestEfficiency"]["warriorId"] === "string" && typeof v["statistics"]["bestEfficiency"]["name"] === "string" && Number.isFinite(v["statistics"]["bestEfficiency"]["value"]) && (v["statistics"]["bestEfficiency"]["formattedValue"] === undefined || typeof v["statistics"]["bestEfficiency"]["formattedValue"] === "string"))) && (v["statistics"]["criticalMaster"] === null || (isResponseObject(v["statistics"]["criticalMaster"]) && typeof v["statistics"]["criticalMaster"]["warriorId"] === "string" && typeof v["statistics"]["criticalMaster"]["name"] === "string" && Number.isFinite(v["statistics"]["criticalMaster"]["value"]) && (v["statistics"]["criticalMaster"]["formattedValue"] === undefined || typeof v["statistics"]["criticalMaster"]["formattedValue"] === "string"))) && (v["statistics"]["evasionExpert"] === null || (isResponseObject(v["statistics"]["evasionExpert"]) && typeof v["statistics"]["evasionExpert"]["warriorId"] === "string" && typeof v["statistics"]["evasionExpert"]["name"] === "string" && Number.isFinite(v["statistics"]["evasionExpert"]["value"]) && (v["statistics"]["evasionExpert"]["formattedValue"] === undefined || typeof v["statistics"]["evasionExpert"]["formattedValue"] === "string"))) && (v["statistics"]["shieldWall"] === null || (isResponseObject(v["statistics"]["shieldWall"]) && typeof v["statistics"]["shieldWall"]["warriorId"] === "string" && typeof v["statistics"]["shieldWall"]["name"] === "string" && Number.isFinite(v["statistics"]["shieldWall"]["value"]) && (v["statistics"]["shieldWall"]["formattedValue"] === undefined || typeof v["statistics"]["shieldWall"]["formattedValue"] === "string"))) && (v["statistics"]["damagePerTurn"] === null || (isResponseObject(v["statistics"]["damagePerTurn"]) && typeof v["statistics"]["damagePerTurn"]["warriorId"] === "string" && typeof v["statistics"]["damagePerTurn"]["name"] === "string" && Number.isFinite(v["statistics"]["damagePerTurn"]["value"]) && (v["statistics"]["damagePerTurn"]["formattedValue"] === undefined || typeof v["statistics"]["damagePerTurn"]["formattedValue"] === "string"))) && (v["statistics"]["mostActive"] === null || (isResponseObject(v["statistics"]["mostActive"]) && typeof v["statistics"]["mostActive"]["warriorId"] === "string" && typeof v["statistics"]["mostActive"]["name"] === "string" && Number.isFinite(v["statistics"]["mostActive"]["value"]) && (v["statistics"]["mostActive"]["formattedValue"] === undefined || typeof v["statistics"]["mostActive"]["formattedValue"] === "string"))) && (v["statistics"]["legendaryWarrior"] === null || (isResponseObject(v["statistics"]["legendaryWarrior"]) && typeof v["statistics"]["legendaryWarrior"]["warriorId"] === "string" && typeof v["statistics"]["legendaryWarrior"]["name"] === "string" && Number.isFinite(v["statistics"]["legendaryWarrior"]["value"]) && (v["statistics"]["legendaryWarrior"]["formattedValue"] === undefined || typeof v["statistics"]["legendaryWarrior"]["formattedValue"] === "string"))) && (v["statistics"]["untouchable"] === null || (isResponseObject(v["statistics"]["untouchable"]) && typeof v["statistics"]["untouchable"]["warriorId"] === "string" && typeof v["statistics"]["untouchable"]["name"] === "string" && Number.isFinite(v["statistics"]["untouchable"]["value"]) && (v["statistics"]["untouchable"]["formattedValue"] === undefined || typeof v["statistics"]["untouchable"]["formattedValue"] === "string")))) && (v["difficultyRank"] === null || Number.isFinite(v["difficultyRank"])) && (v["result"] === null || Number.isFinite(v["result"])) && (v["ratingDelta"] === null || Number.isFinite(v["ratingDelta"])) && (v["opponentLvl"] === null || Number.isFinite(v["opponentLvl"])) && (v["opponentOplvl"] === null || Number.isFinite(v["opponentOplvl"])) && (v["opponentRating"] === null || Number.isFinite(v["opponentRating"])) && (v["rating"] === null || Number.isFinite(v["rating"])) && (v["status"] === null || Number.isFinite(v["status"])) && (v["pointsGained"] === null || Number.isFinite(v["pointsGained"])) && (v["placementCur"] === null || Number.isFinite(v["placementCur"])) && (v["placementMax"] === null || Number.isFinite(v["placementMax"])) && (v["dailyStageId"] === null || Number.isFinite(v["dailyStageId"])) && (v["dailyPointsCur"] === null || Number.isFinite(v["dailyPointsCur"])) && (v["dailyPointsMax"] === null || Number.isFinite(v["dailyPointsMax"])) && (v["dailyPointsStep"] === null || Number.isFinite(v["dailyPointsStep"])) && (v["dailyRewardsLast"] === null || Number.isFinite(v["dailyRewardsLast"])) && (v["dailyRewardsCur"] === null || Number.isFinite(v["dailyRewardsCur"])) && (v["dailyRewardsMax"] === null || Number.isFinite(v["dailyRewardsMax"])) && (Array.isArray(v["warriors"]) && v["warriors"].every((item: unknown) => (isResponseObject(item) && typeof item["battleId"] === "string" && typeof item["originalId"] === "string" && typeof item["name"] === "string" && Number.isFinite(item["lvl"]) && typeof item["prof"] === "string" && typeof item["icon"] === "string" && Number.isFinite(item["team"]) && Number.isFinite(item["turns"]) && Number.isFinite(item["turnsLost"]) && Number.isFinite(item["steps"]) && Number.isFinite(item["normalAttacks"]) && Number.isFinite(item["spellsUsed"]) && (isResponseObject(item["spellsUsedMap"]) && Object.values(item["spellsUsedMap"]).every((item) => Number.isFinite(item))) && typeof item["isDead"] === "boolean" && typeof item["surrendered"] === "boolean" && typeof item["fled"] === "boolean" && Number.isFinite(item["maxHp"]) && Number.isFinite(item["damageDealt"]) && Number.isFinite(item["distanceDamage"]) && Number.isFinite(item["meleeDamage"]) && Number.isFinite(item["auxiliaryDamage"]) && Number.isFinite(item["fireDamage"]) && Number.isFinite(item["frostDamage"]) && Number.isFinite(item["lightningDamage"]) && Number.isFinite(item["thirdAttDamage"]) && Number.isFinite(item["damageDealtAfterDefensive"]) && Number.isFinite(item["damageDealtAfterDefensivePercentage"]) && Number.isFinite(item["damageTaken"]) && Number.isFinite(item["distanceDamageTaken"]) && Number.isFinite(item["meleeDamageTaken"]) && Number.isFinite(item["auxiliaryDamageTaken"]) && Number.isFinite(item["fireDamageTaken"]) && Number.isFinite(item["frostDamageTaken"]) && Number.isFinite(item["lightningDamageTaken"]) && Number.isFinite(item["thirdAttDamageTaken"]) && Number.isFinite(item["flatDamageTaken"]) && Number.isFinite(item["rageDamageDealt"]) && Number.isFinite(item["trueDamageDealt"]) && Number.isFinite(item["trueDamageTaken"]) && Number.isFinite(item["stigmaDamageDealt"]) && Number.isFinite(item["stigmaDamageTaken"]) && Number.isFinite(item["passiveHealing"]) && Number.isFinite(item["activeHealing"]) && Number.isFinite(item["armorPierces"]) && Number.isFinite(item["criticalHits"]) && Number.isFinite(item["reducedArmor"]) && Number.isFinite(item["reducedPoisonResistance"]) && Number.isFinite(item["magicResistanceDestroyed"]) && Number.isFinite(item["evasions"]) && Number.isFinite(item["attacksEvaded"]) && Number.isFinite(item["counters"]) && Number.isFinite(item["fastArrows"]) && Number.isFinite(item["blocks"]) && Number.isFinite(item["attacksBlocked"]) && Number.isFinite(item["blockedDamage"]) && Number.isFinite(item["woundDamageTaken"]) && Number.isFinite(item["poisonDamageTaken"]) && Number.isFinite(item["injureDamageTaken"]) && Number.isFinite(item["injures"]) && Number.isFinite(item["critWoundDamageTaken"]) && Number.isFinite(item["firePassiveDamageTaken"]) && Number.isFinite(item["lightningPassiveDamageTaken"]) && Number.isFinite(item["destroyedEnergy"]) && Number.isFinite(item["destroyedMana"]) && Number.isFinite(item["regeneratedEnergy"]) && Number.isFinite(item["regeneratedMana"]) && Number.isFinite(item["reflectedDamage"]) && Number.isFinite(item["reflectedDamageTaken"]) && Number.isFinite(item["legbons"]) && Number.isFinite(item["legbonCurse"]) && Number.isFinite(item["legbonCleanse"]) && Number.isFinite(item["legbonLastheal"]) && Number.isFinite(item["legbonLasthealValue"]) && Number.isFinite(item["legbonGlare"]) && Number.isFinite(item["legbonHolytouch"]) && Number.isFinite(item["legbonHolytouchValue"]) && Number.isFinite(item["legbonCritredValue"]) && Number.isFinite(item["legbonFacadeValue"]) && Number.isFinite(item["legbonPunctureValue"]) && Number.isFinite(item["legbonVerycrit"]) && Number.isFinite(item["legbonAnguish"]) && Number.isFinite(item["legbonAnguishDamageTaken"]) && Number.isFinite(item["ph"]))))) }
+function matches_BattleCreatedResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["battleId"] === "string") }
+function matches_BattlesListResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["battles"]) && v["battles"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["createdAt"] === "string" && typeof item["updatedAt"] === "string" && typeof item["public"] === "boolean" && typeof item["userId"] === "string" && typeof item["accountId"] === "string" && typeof item["characterId"] === "string" && typeof item["world"] === "string" && Number.isFinite(item["duration"]) && typeof item["type"] === "string" && typeof item["winner"] === "string" && typeof item["loser"] === "string" && Number.isFinite(item["winningTeam"]) && Number.isFinite(item["losingTeam"]) && Number.isFinite(item["honorPoints"]) && typeof item["hasFlee"] === "boolean" && typeof item["unfinished"] === "boolean" && typeof item["matchmaking"] === "boolean" && (isResponseObject(item["statistics"]) && ((isResponseObject(item["statistics"]["topDamageDealer"]) && typeof item["statistics"]["topDamageDealer"]["warriorId"] === "string" && typeof item["statistics"]["topDamageDealer"]["name"] === "string" && Number.isFinite(item["statistics"]["topDamageDealer"]["value"]) && (item["statistics"]["topDamageDealer"]["formattedValue"] === undefined || typeof item["statistics"]["topDamageDealer"]["formattedValue"] === "string")) || item["statistics"]["topDamageDealer"] === null) && ((isResponseObject(item["statistics"]["topTank"]) && typeof item["statistics"]["topTank"]["warriorId"] === "string" && typeof item["statistics"]["topTank"]["name"] === "string" && Number.isFinite(item["statistics"]["topTank"]["value"]) && (item["statistics"]["topTank"]["formattedValue"] === undefined || typeof item["statistics"]["topTank"]["formattedValue"] === "string")) || item["statistics"]["topTank"] === null) && ((isResponseObject(item["statistics"]["bestEfficiency"]) && typeof item["statistics"]["bestEfficiency"]["warriorId"] === "string" && typeof item["statistics"]["bestEfficiency"]["name"] === "string" && Number.isFinite(item["statistics"]["bestEfficiency"]["value"]) && (item["statistics"]["bestEfficiency"]["formattedValue"] === undefined || typeof item["statistics"]["bestEfficiency"]["formattedValue"] === "string")) || item["statistics"]["bestEfficiency"] === null) && ((isResponseObject(item["statistics"]["criticalMaster"]) && typeof item["statistics"]["criticalMaster"]["warriorId"] === "string" && typeof item["statistics"]["criticalMaster"]["name"] === "string" && Number.isFinite(item["statistics"]["criticalMaster"]["value"]) && (item["statistics"]["criticalMaster"]["formattedValue"] === undefined || typeof item["statistics"]["criticalMaster"]["formattedValue"] === "string")) || item["statistics"]["criticalMaster"] === null) && ((isResponseObject(item["statistics"]["evasionExpert"]) && typeof item["statistics"]["evasionExpert"]["warriorId"] === "string" && typeof item["statistics"]["evasionExpert"]["name"] === "string" && Number.isFinite(item["statistics"]["evasionExpert"]["value"]) && (item["statistics"]["evasionExpert"]["formattedValue"] === undefined || typeof item["statistics"]["evasionExpert"]["formattedValue"] === "string")) || item["statistics"]["evasionExpert"] === null) && ((isResponseObject(item["statistics"]["shieldWall"]) && typeof item["statistics"]["shieldWall"]["warriorId"] === "string" && typeof item["statistics"]["shieldWall"]["name"] === "string" && Number.isFinite(item["statistics"]["shieldWall"]["value"]) && (item["statistics"]["shieldWall"]["formattedValue"] === undefined || typeof item["statistics"]["shieldWall"]["formattedValue"] === "string")) || item["statistics"]["shieldWall"] === null) && ((isResponseObject(item["statistics"]["damagePerTurn"]) && typeof item["statistics"]["damagePerTurn"]["warriorId"] === "string" && typeof item["statistics"]["damagePerTurn"]["name"] === "string" && Number.isFinite(item["statistics"]["damagePerTurn"]["value"]) && (item["statistics"]["damagePerTurn"]["formattedValue"] === undefined || typeof item["statistics"]["damagePerTurn"]["formattedValue"] === "string")) || item["statistics"]["damagePerTurn"] === null) && ((isResponseObject(item["statistics"]["mostActive"]) && typeof item["statistics"]["mostActive"]["warriorId"] === "string" && typeof item["statistics"]["mostActive"]["name"] === "string" && Number.isFinite(item["statistics"]["mostActive"]["value"]) && (item["statistics"]["mostActive"]["formattedValue"] === undefined || typeof item["statistics"]["mostActive"]["formattedValue"] === "string")) || item["statistics"]["mostActive"] === null) && ((isResponseObject(item["statistics"]["legendaryWarrior"]) && typeof item["statistics"]["legendaryWarrior"]["warriorId"] === "string" && typeof item["statistics"]["legendaryWarrior"]["name"] === "string" && Number.isFinite(item["statistics"]["legendaryWarrior"]["value"]) && (item["statistics"]["legendaryWarrior"]["formattedValue"] === undefined || typeof item["statistics"]["legendaryWarrior"]["formattedValue"] === "string")) || item["statistics"]["legendaryWarrior"] === null) && ((isResponseObject(item["statistics"]["untouchable"]) && typeof item["statistics"]["untouchable"]["warriorId"] === "string" && typeof item["statistics"]["untouchable"]["name"] === "string" && Number.isFinite(item["statistics"]["untouchable"]["value"]) && (item["statistics"]["untouchable"]["formattedValue"] === undefined || typeof item["statistics"]["untouchable"]["formattedValue"] === "string")) || item["statistics"]["untouchable"] === null)) && (Number.isFinite(item["difficultyRank"]) || item["difficultyRank"] === null) && (Number.isFinite(item["result"]) || item["result"] === null) && (Number.isFinite(item["ratingDelta"]) || item["ratingDelta"] === null) && (Number.isFinite(item["opponentLvl"]) || item["opponentLvl"] === null) && (Number.isFinite(item["opponentOplvl"]) || item["opponentOplvl"] === null) && (Number.isFinite(item["opponentRating"]) || item["opponentRating"] === null) && (Number.isFinite(item["rating"]) || item["rating"] === null) && (Number.isFinite(item["status"]) || item["status"] === null) && (Number.isFinite(item["pointsGained"]) || item["pointsGained"] === null) && (Number.isFinite(item["placementCur"]) || item["placementCur"] === null) && (Number.isFinite(item["placementMax"]) || item["placementMax"] === null) && (Number.isFinite(item["dailyStageId"]) || item["dailyStageId"] === null) && (Number.isFinite(item["dailyPointsCur"]) || item["dailyPointsCur"] === null) && (Number.isFinite(item["dailyPointsMax"]) || item["dailyPointsMax"] === null) && (Number.isFinite(item["dailyPointsStep"]) || item["dailyPointsStep"] === null) && (Number.isFinite(item["dailyRewardsLast"]) || item["dailyRewardsLast"] === null) && (Number.isFinite(item["dailyRewardsCur"]) || item["dailyRewardsCur"] === null) && (Number.isFinite(item["dailyRewardsMax"]) || item["dailyRewardsMax"] === null) && (Array.isArray(item["warriors"]) && item["warriors"].every((item: unknown) => (isResponseObject(item) && typeof item["battleId"] === "string" && typeof item["originalId"] === "string" && typeof item["name"] === "string" && Number.isFinite(item["lvl"]) && typeof item["prof"] === "string" && typeof item["icon"] === "string" && Number.isFinite(item["team"]) && Number.isFinite(item["turns"]) && Number.isFinite(item["turnsLost"]) && Number.isFinite(item["steps"]) && Number.isFinite(item["normalAttacks"]) && Number.isFinite(item["spellsUsed"]) && (isResponseObject(item["spellsUsedMap"]) && Object.values(item["spellsUsedMap"]).every((item) => Number.isFinite(item))) && typeof item["isDead"] === "boolean" && typeof item["surrendered"] === "boolean" && typeof item["fled"] === "boolean" && Number.isFinite(item["maxHp"]) && Number.isFinite(item["damageDealt"]) && Number.isFinite(item["distanceDamage"]) && Number.isFinite(item["meleeDamage"]) && Number.isFinite(item["auxiliaryDamage"]) && Number.isFinite(item["fireDamage"]) && Number.isFinite(item["frostDamage"]) && Number.isFinite(item["lightningDamage"]) && Number.isFinite(item["thirdAttDamage"]) && Number.isFinite(item["damageDealtAfterDefensive"]) && Number.isFinite(item["damageDealtAfterDefensivePercentage"]) && Number.isFinite(item["damageTaken"]) && Number.isFinite(item["distanceDamageTaken"]) && Number.isFinite(item["meleeDamageTaken"]) && Number.isFinite(item["auxiliaryDamageTaken"]) && Number.isFinite(item["fireDamageTaken"]) && Number.isFinite(item["frostDamageTaken"]) && Number.isFinite(item["lightningDamageTaken"]) && Number.isFinite(item["thirdAttDamageTaken"]) && Number.isFinite(item["flatDamageTaken"]) && Number.isFinite(item["rageDamageDealt"]) && Number.isFinite(item["trueDamageDealt"]) && Number.isFinite(item["trueDamageTaken"]) && Number.isFinite(item["stigmaDamageDealt"]) && Number.isFinite(item["stigmaDamageTaken"]) && Number.isFinite(item["passiveHealing"]) && Number.isFinite(item["activeHealing"]) && Number.isFinite(item["armorPierces"]) && Number.isFinite(item["criticalHits"]) && Number.isFinite(item["reducedArmor"]) && Number.isFinite(item["reducedPoisonResistance"]) && Number.isFinite(item["magicResistanceDestroyed"]) && Number.isFinite(item["evasions"]) && Number.isFinite(item["attacksEvaded"]) && Number.isFinite(item["counters"]) && Number.isFinite(item["fastArrows"]) && Number.isFinite(item["blocks"]) && Number.isFinite(item["attacksBlocked"]) && Number.isFinite(item["blockedDamage"]) && Number.isFinite(item["woundDamageTaken"]) && Number.isFinite(item["poisonDamageTaken"]) && Number.isFinite(item["injureDamageTaken"]) && Number.isFinite(item["injures"]) && Number.isFinite(item["critWoundDamageTaken"]) && Number.isFinite(item["firePassiveDamageTaken"]) && Number.isFinite(item["lightningPassiveDamageTaken"]) && Number.isFinite(item["destroyedEnergy"]) && Number.isFinite(item["destroyedMana"]) && Number.isFinite(item["regeneratedEnergy"]) && Number.isFinite(item["regeneratedMana"]) && Number.isFinite(item["reflectedDamage"]) && Number.isFinite(item["reflectedDamageTaken"]) && Number.isFinite(item["legbons"]) && Number.isFinite(item["legbonCurse"]) && Number.isFinite(item["legbonCleanse"]) && Number.isFinite(item["legbonLastheal"]) && Number.isFinite(item["legbonLasthealValue"]) && Number.isFinite(item["legbonGlare"]) && Number.isFinite(item["legbonHolytouch"]) && Number.isFinite(item["legbonHolytouchValue"]) && Number.isFinite(item["legbonCritredValue"]) && Number.isFinite(item["legbonFacadeValue"]) && Number.isFinite(item["legbonPunctureValue"]) && Number.isFinite(item["legbonVerycrit"]) && Number.isFinite(item["legbonAnguish"]) && Number.isFinite(item["legbonAnguishDamageTaken"]) && Number.isFinite(item["ph"]))))))) && (isResponseObject(v["pagination"]) && Number.isFinite(v["pagination"]["size"]) && typeof v["pagination"]["hasNext"] === "boolean" && typeof v["pagination"]["hasPrev"] === "boolean" && (v["pagination"]["nextCursor"] === undefined || typeof v["pagination"]["nextCursor"] === "string") && (v["pagination"]["previousCursor"] === undefined || typeof v["pagination"]["previousCursor"] === "string") && (v["pagination"]["total"] === undefined || Number.isFinite(v["pagination"]["total"]))) && (isResponseObject(v["meta"]) && (isResponseObject(v["meta"]["performance"]) && Number.isFinite(v["meta"]["performance"]["queryTime"]) && (v["meta"]["performance"]["countTime"] === undefined || Number.isFinite(v["meta"]["performance"]["countTime"])) && (v["meta"]["performance"]["totalItems"] === undefined || Number.isFinite(v["meta"]["performance"]["totalItems"])) && (v["meta"]["performance"]["estimatedTotal"] === undefined || typeof v["meta"]["performance"]["estimatedTotal"] === "boolean")))) }
+function matches_BattleCharactersResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["characters"]) && v["characters"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["name"] === "string" && typeof item["world"] === "string" && typeof item["icon"] === "string" && (Number.isFinite(item["lvl"]) || item["lvl"] === null) && (typeof item["prof"] === "string" || item["prof"] === null))))) }
+function matches_BattleAnalyticsResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["totalBattles"]) && Number.isFinite(v["wins"]) && Number.isFinite(v["losses"]) && Number.isFinite(v["winRatio"]) && Number.isFinite(v["totalPH"])) }
+function matches_AbyssSeasonResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["startedAt"] === "string" && typeof v["endedAt"] === "string" && Number.isFinite(v["totalBattles"]) && Number.isFinite(v["wins"]) && Number.isFinite(v["losses"]) && Number.isFinite(v["winRate"]) && Number.isFinite(v["totalRatingDelta"]) && (Number.isFinite(v["peakRating"]) || v["peakRating"] === null) && (Number.isFinite(v["totalPointsGained"]) || v["totalPointsGained"] === null)) }
+function matches_CombatProfileResponseDto(v: unknown): boolean { return (isResponseObject(v) && (isResponseObject(v["summary"]) && Number.isFinite(v["summary"]["totalBattles"]) && Number.isFinite(v["summary"]["wins"]) && Number.isFinite(v["summary"]["losses"]) && Number.isFinite(v["summary"]["winRate"]) && Number.isFinite(v["summary"]["totalPH"]) && Number.isFinite(v["summary"]["totalRatingDelta"]) && Number.isFinite(v["summary"]["avgTurns"]) && Number.isFinite(v["summary"]["avgDuration"]) && Number.isFinite(v["summary"]["damagePerTurn"]) && Number.isFinite(v["summary"]["mitigationRate"]) && Number.isFinite(v["summary"]["controlRate"])) && (Array.isArray(v["damageMix"]) && v["damageMix"].every((item: unknown) => (isResponseObject(item) && typeof item["key"] === "string" && typeof item["label"] === "string" && Number.isFinite(item["value"]) && Number.isFinite(item["share"])))) && (Array.isArray(v["mitigationMix"]) && v["mitigationMix"].every((item: unknown) => (isResponseObject(item) && typeof item["key"] === "string" && typeof item["label"] === "string" && Number.isFinite(item["value"]) && Number.isFinite(item["share"])))) && (Array.isArray(v["spellUsage"]) && v["spellUsage"].every((item: unknown) => (isResponseObject(item) && typeof item["spell"] === "string" && (Number.isFinite(item["skillId"]) || item["skillId"] === null) && Number.isFinite(item["casts"]) && Number.isFinite(item["share"])))) && (Array.isArray(v["matchupByProfession"]) && v["matchupByProfession"].every((item: unknown) => (isResponseObject(item) && typeof item["prof"] === "string" && Number.isFinite(item["wins"]) && Number.isFinite(item["losses"]) && Number.isFinite(item["totalBattles"]) && Number.isFinite(item["winRate"])))) && (Array.isArray(v["phTrend"]) && v["phTrend"].every((item: unknown) => (isResponseObject(item) && typeof item["date"] === "string" && Number.isFinite(item["value"]) && Number.isFinite(item["cumulativeValue"]) && typeof item["battleId"] === "string"))) && (Array.isArray(v["ratingTrend"]) && v["ratingTrend"].every((item: unknown) => (isResponseObject(item) && typeof item["date"] === "string" && Number.isFinite(item["value"]) && Number.isFinite(item["cumulativeValue"]) && typeof item["battleId"] === "string"))) && (Array.isArray(v["highlights"]) && v["highlights"].every((item: unknown) => (isResponseObject(item) && typeof item["battleId"] === "string" && typeof item["createdAt"] === "string" && typeof item["type"] === "string" && typeof item["label"] === "string" && Number.isFinite(item["value"]))))) }
+function matches_ProfessionWinRateResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["prof"] === "string" && Number.isFinite(v["wins"]) && Number.isFinite(v["losses"]) && Number.isFinite(v["totalBattles"]) && Number.isFinite(v["winRate"])) }
+function matches_HeadToHeadPaginatedResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["records"]) && v["records"].every((item: unknown) => (isResponseObject(item) && typeof item["opponentId"] === "string" && typeof item["opponentName"] === "string" && typeof item["opponentIcon"] === "string" && typeof item["opponentProf"] === "string" && Number.isFinite(item["opponentLvl"]) && (item["lastBattleResult"] === "won" || item["lastBattleResult"] === "lost" || item["lastBattleResult"] === "flee") && (isResponseObject(item["lastBattleUserWarrior"]) && typeof item["lastBattleUserWarrior"]["name"] === "string" && Number.isFinite(item["lastBattleUserWarrior"]["lvl"]) && typeof item["lastBattleUserWarrior"]["prof"] === "string" && typeof item["lastBattleUserWarrior"]["icon"] === "string" && Number.isFinite(item["lastBattleUserWarrior"]["fireDamage"]) && Number.isFinite(item["lastBattleUserWarrior"]["frostDamage"]) && Number.isFinite(item["lastBattleUserWarrior"]["lightningDamage"]) && Number.isFinite(item["lastBattleUserWarrior"]["poisonDamageTaken"]) && Number.isFinite(item["lastBattleUserWarrior"]["woundDamageTaken"]) && Number.isFinite(item["lastBattleUserWarrior"]["critWoundDamageTaken"])) && (isResponseObject(item["lastBattleOpponentWarrior"]) && typeof item["lastBattleOpponentWarrior"]["name"] === "string" && Number.isFinite(item["lastBattleOpponentWarrior"]["lvl"]) && typeof item["lastBattleOpponentWarrior"]["prof"] === "string" && typeof item["lastBattleOpponentWarrior"]["icon"] === "string" && Number.isFinite(item["lastBattleOpponentWarrior"]["fireDamage"]) && Number.isFinite(item["lastBattleOpponentWarrior"]["frostDamage"]) && Number.isFinite(item["lastBattleOpponentWarrior"]["lightningDamage"]) && Number.isFinite(item["lastBattleOpponentWarrior"]["poisonDamageTaken"]) && Number.isFinite(item["lastBattleOpponentWarrior"]["woundDamageTaken"]) && Number.isFinite(item["lastBattleOpponentWarrior"]["critWoundDamageTaken"])) && Number.isFinite(item["wins"]) && Number.isFinite(item["losses"]) && Number.isFinite(item["totalBattles"]) && Number.isFinite(item["winRate"]) && typeof item["lastBattleDate"] === "string" && (item["totalRatingDelta"] === undefined || Number.isFinite(item["totalRatingDelta"])) && (item["avgRatingDelta"] === undefined || Number.isFinite(item["avgRatingDelta"]))))) && (isResponseObject(v["pagination"]) && Number.isFinite(v["pagination"]["size"]) && typeof v["pagination"]["hasNext"] === "boolean" && typeof v["pagination"]["hasPrev"] === "boolean" && (v["pagination"]["nextCursor"] === undefined || typeof v["pagination"]["nextCursor"] === "string") && (v["pagination"]["previousCursor"] === undefined || typeof v["pagination"]["previousCursor"] === "string") && (v["pagination"]["total"] === undefined || Number.isFinite(v["pagination"]["total"]))) && (isResponseObject(v["meta"]) && (isResponseObject(v["meta"]["performance"]) && Number.isFinite(v["meta"]["performance"]["queryTime"]) && (v["meta"]["performance"]["countTime"] === undefined || Number.isFinite(v["meta"]["performance"]["countTime"])) && (v["meta"]["performance"]["totalItems"] === undefined || Number.isFinite(v["meta"]["performance"]["totalItems"])) && (v["meta"]["performance"]["estimatedTotal"] === undefined || typeof v["meta"]["performance"]["estimatedTotal"] === "boolean")))) }
+function matches_StreakResponseDto(v: unknown): boolean { return (isResponseObject(v) && (isResponseObject(v["current"]) && (v["current"]["type"] === "wins" || v["current"]["type"] === "losses" || v["current"]["type"] === "none") && Number.isFinite(v["current"]["count"])) && (isResponseObject(v["longest"]) && Number.isFinite(v["longest"]["wins"]) && Number.isFinite(v["longest"]["losses"]))) }
+function matches_BattleDurationStatsResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["avgWinDuration"]) && Number.isFinite(v["avgLossDuration"]) && ((isResponseObject(v["fastest"]) && Number.isFinite(v["fastest"]["duration"]) && typeof v["fastest"]["battleId"] === "string") || v["fastest"] === null) && ((isResponseObject(v["longest"]) && Number.isFinite(v["longest"]["duration"]) && typeof v["longest"]["battleId"] === "string") || v["longest"] === null)) }
+function matches_PhGrowthDataPointResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["date"] === "string" && Number.isFinite(v["ph"]) && Number.isFinite(v["cumulativePh"]) && typeof v["battleId"] === "string") }
+function matches_RatingGrowthDataPointResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["date"] === "string" && Number.isFinite(v["ratingDelta"]) && Number.isFinite(v["rating"]) && typeof v["battleId"] === "string") }
+function matches_RatingDeltaByOpponentResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["opponentId"] === "string" && typeof v["opponentName"] === "string" && typeof v["opponentIcon"] === "string" && typeof v["opponentProf"] === "string" && Number.isFinite(v["opponentLvl"]) && Number.isFinite(v["totalRatingDelta"]) && Number.isFinite(v["wins"]) && Number.isFinite(v["losses"]) && Number.isFinite(v["totalBattles"]) && Number.isFinite(v["avgRatingDelta"]) && typeof v["lastBattleDate"] === "string") }
+function matches_PlayerVsPlayerPaginatedResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["battles"]) && v["battles"].every((item: unknown) => (isResponseObject(item) && typeof item["battleId"] === "string" && typeof item["createdAt"] === "string" && Number.isFinite(item["duration"]) && typeof item["winner"] === "string" && typeof item["loser"] === "string" && typeof item["hasFlee"] === "boolean" && typeof item["matchmaking"] === "boolean" && (Number.isFinite(item["ratingDelta"]) || item["ratingDelta"] === null) && (Number.isFinite(item["userRating"]) || item["userRating"] === null) && (Number.isFinite(item["opponentRating"]) || item["opponentRating"] === null) && (isResponseObject(item["userWarrior"]) && typeof item["userWarrior"]["name"] === "string" && Number.isFinite(item["userWarrior"]["lvl"]) && typeof item["userWarrior"]["prof"] === "string" && typeof item["userWarrior"]["icon"] === "string" && Number.isFinite(item["userWarrior"]["fireDamage"]) && Number.isFinite(item["userWarrior"]["frostDamage"]) && Number.isFinite(item["userWarrior"]["lightningDamage"]) && Number.isFinite(item["userWarrior"]["poisonDamageTaken"]) && Number.isFinite(item["userWarrior"]["woundDamageTaken"]) && Number.isFinite(item["userWarrior"]["critWoundDamageTaken"])) && (isResponseObject(item["opponentWarrior"]) && typeof item["opponentWarrior"]["name"] === "string" && Number.isFinite(item["opponentWarrior"]["lvl"]) && typeof item["opponentWarrior"]["prof"] === "string" && typeof item["opponentWarrior"]["icon"] === "string" && Number.isFinite(item["opponentWarrior"]["fireDamage"]) && Number.isFinite(item["opponentWarrior"]["frostDamage"]) && Number.isFinite(item["opponentWarrior"]["lightningDamage"]) && Number.isFinite(item["opponentWarrior"]["poisonDamageTaken"]) && Number.isFinite(item["opponentWarrior"]["woundDamageTaken"]) && Number.isFinite(item["opponentWarrior"]["critWoundDamageTaken"]))))) && (isResponseObject(v["pagination"]) && Number.isFinite(v["pagination"]["size"]) && typeof v["pagination"]["hasNext"] === "boolean" && typeof v["pagination"]["hasPrev"] === "boolean" && (v["pagination"]["nextCursor"] === undefined || typeof v["pagination"]["nextCursor"] === "string") && (v["pagination"]["previousCursor"] === undefined || typeof v["pagination"]["previousCursor"] === "string") && (v["pagination"]["total"] === undefined || Number.isFinite(v["pagination"]["total"]))) && (isResponseObject(v["meta"]) && (isResponseObject(v["meta"]["performance"]) && Number.isFinite(v["meta"]["performance"]["queryTime"]) && (v["meta"]["performance"]["totalItems"] === undefined || Number.isFinite(v["meta"]["performance"]["totalItems"]))))) }
+function matches_BattleWarriorsSearchResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["warriors"]) && v["warriors"].every((item: unknown) => (isResponseObject(item) && typeof item["name"] === "string" && typeof item["icon"] === "string" && typeof item["prof"] === "string" && Number.isFinite(item["lvl"]))))) }
+function matches_BattleTimelineResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["battleId"] === "string" && typeof v["generatedAt"] === "string" && (Array.isArray(v["timeline"]) && v["timeline"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["turn"]) && (typeof item["attackerId"] === "string" || item["attackerId"] === null) && (typeof item["defenderId"] === "string" || item["defenderId"] === null) && (Number.isFinite(item["attackerHpPercentage"]) || item["attackerHpPercentage"] === null) && (Number.isFinite(item["defenderHpPercentage"]) || item["defenderHpPercentage"] === null) && (isResponseObject(item["hpByWarrior"]) && Object.values(item["hpByWarrior"]).every((item) => Number.isFinite(item))) && (isResponseObject(item["teamHp"]) && Object.values(item["teamHp"]).every((item) => Number.isFinite(item))) && (isResponseObject(item["teamHpDelta"]) && Object.values(item["teamHpDelta"]).every((item) => Number.isFinite(item))) && (isResponseObject(item["deltas"]) && Number.isFinite(item["deltas"]["damage"]) && Number.isFinite(item["deltas"]["healing"]) && Number.isFinite(item["deltas"]["mitigation"]) && Number.isFinite(item["deltas"]["resourcePressure"]) && Number.isFinite(item["deltas"]["energyPressure"]) && Number.isFinite(item["deltas"]["manaPressure"]) && (isResponseObject(item["deltas"]["byWarrior"]) && Object.values(item["deltas"]["byWarrior"]).every((item) => (isResponseObject(item) && Number.isFinite(item["damageDealt"]) && Number.isFinite(item["damageTaken"]) && Number.isFinite(item["healingDone"]) && Number.isFinite(item["healingReceived"]) && Number.isFinite(item["mitigation"]) && Number.isFinite(item["resourceDelta"]) && Number.isFinite(item["resourcePressure"]) && Number.isFinite(item["energyPressure"]) && Number.isFinite(item["manaPressure"]) && Number.isFinite(item["absorbGained"]) && Number.isFinite(item["absorbSpent"]) && Number.isFinite(item["magicAbsorbGained"]) && Number.isFinite(item["magicAbsorbSpent"]) && Number.isFinite(item["controlApplied"]) && Number.isFinite(item["controlTaken"]))))) && (isResponseObject(item["cumulative"]) && Object.values(item["cumulative"]).every((item) => (isResponseObject(item) && Number.isFinite(item["damageDealt"]) && Number.isFinite(item["damageTaken"]) && Number.isFinite(item["healingDone"]) && Number.isFinite(item["healingReceived"]) && Number.isFinite(item["mitigation"]) && Number.isFinite(item["resourceDelta"]) && Number.isFinite(item["resourcePressure"]) && Number.isFinite(item["energyPressure"]) && Number.isFinite(item["manaPressure"]) && Number.isFinite(item["absorbGained"]) && Number.isFinite(item["absorbSpent"]) && Number.isFinite(item["magicAbsorbGained"]) && Number.isFinite(item["magicAbsorbSpent"]) && Number.isFinite(item["controlApplied"]) && Number.isFinite(item["controlTaken"])))) && (Array.isArray(item["actions"]) && item["actions"].every((item: unknown) => (isResponseObject(item) && typeof item["actionType"] === "string" && typeof item["param"] === "string" && typeof item["category"] === "string" && (typeof item["actorId"] === "string" || item["actorId"] === null) && (typeof item["targetId"] === "string" || item["targetId"] === null) && Number.isFinite(item["value"]) && typeof item["handled"] === "boolean"))) && (Array.isArray(item["flags"]) && item["flags"].every((item: unknown) => typeof item === "string")) && (Array.isArray(item["labels"]) && item["labels"].every((item: unknown) => typeof item === "string")) && Number.isFinite(item["significanceScore"]) && typeof item["reason"] === "string"))) && (Array.isArray(v["warriors"]) && v["warriors"].every((item: unknown) => (isResponseObject(item) && typeof item["battleId"] === "string" && typeof item["originalId"] === "string" && typeof item["name"] === "string" && Number.isFinite(item["lvl"]) && typeof item["prof"] === "string" && typeof item["icon"] === "string" && Number.isFinite(item["team"]) && Number.isFinite(item["turns"]) && Number.isFinite(item["turnsLost"]) && Number.isFinite(item["steps"]) && Number.isFinite(item["normalAttacks"]) && Number.isFinite(item["spellsUsed"]) && (isResponseObject(item["spellsUsedMap"]) && Object.values(item["spellsUsedMap"]).every((item) => Number.isFinite(item))) && typeof item["isDead"] === "boolean" && typeof item["surrendered"] === "boolean" && typeof item["fled"] === "boolean" && Number.isFinite(item["maxHp"]) && Number.isFinite(item["damageDealt"]) && Number.isFinite(item["distanceDamage"]) && Number.isFinite(item["meleeDamage"]) && Number.isFinite(item["auxiliaryDamage"]) && Number.isFinite(item["fireDamage"]) && Number.isFinite(item["frostDamage"]) && Number.isFinite(item["lightningDamage"]) && Number.isFinite(item["thirdAttDamage"]) && Number.isFinite(item["damageDealtAfterDefensive"]) && Number.isFinite(item["damageDealtAfterDefensivePercentage"]) && Number.isFinite(item["damageTaken"]) && Number.isFinite(item["distanceDamageTaken"]) && Number.isFinite(item["meleeDamageTaken"]) && Number.isFinite(item["auxiliaryDamageTaken"]) && Number.isFinite(item["fireDamageTaken"]) && Number.isFinite(item["frostDamageTaken"]) && Number.isFinite(item["lightningDamageTaken"]) && Number.isFinite(item["thirdAttDamageTaken"]) && Number.isFinite(item["flatDamageTaken"]) && Number.isFinite(item["rageDamageDealt"]) && Number.isFinite(item["trueDamageDealt"]) && Number.isFinite(item["trueDamageTaken"]) && Number.isFinite(item["stigmaDamageDealt"]) && Number.isFinite(item["stigmaDamageTaken"]) && Number.isFinite(item["passiveHealing"]) && Number.isFinite(item["activeHealing"]) && Number.isFinite(item["armorPierces"]) && Number.isFinite(item["criticalHits"]) && Number.isFinite(item["reducedArmor"]) && Number.isFinite(item["reducedPoisonResistance"]) && Number.isFinite(item["magicResistanceDestroyed"]) && Number.isFinite(item["evasions"]) && Number.isFinite(item["attacksEvaded"]) && Number.isFinite(item["counters"]) && Number.isFinite(item["fastArrows"]) && Number.isFinite(item["blocks"]) && Number.isFinite(item["attacksBlocked"]) && Number.isFinite(item["blockedDamage"]) && Number.isFinite(item["woundDamageTaken"]) && Number.isFinite(item["poisonDamageTaken"]) && Number.isFinite(item["injureDamageTaken"]) && Number.isFinite(item["injures"]) && Number.isFinite(item["critWoundDamageTaken"]) && Number.isFinite(item["firePassiveDamageTaken"]) && Number.isFinite(item["lightningPassiveDamageTaken"]) && Number.isFinite(item["destroyedEnergy"]) && Number.isFinite(item["destroyedMana"]) && Number.isFinite(item["regeneratedEnergy"]) && Number.isFinite(item["regeneratedMana"]) && Number.isFinite(item["reflectedDamage"]) && Number.isFinite(item["reflectedDamageTaken"]) && Number.isFinite(item["legbons"]) && Number.isFinite(item["legbonCurse"]) && Number.isFinite(item["legbonCleanse"]) && Number.isFinite(item["legbonLastheal"]) && Number.isFinite(item["legbonLasthealValue"]) && Number.isFinite(item["legbonGlare"]) && Number.isFinite(item["legbonHolytouch"]) && Number.isFinite(item["legbonHolytouchValue"]) && Number.isFinite(item["legbonCritredValue"]) && Number.isFinite(item["legbonFacadeValue"]) && Number.isFinite(item["legbonPunctureValue"]) && Number.isFinite(item["legbonVerycrit"]) && Number.isFinite(item["legbonAnguish"]) && Number.isFinite(item["legbonAnguishDamageTaken"]) && Number.isFinite(item["ph"]))))) }
+function matches_BattleResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string" && typeof v["public"] === "boolean" && typeof v["userId"] === "string" && typeof v["accountId"] === "string" && typeof v["characterId"] === "string" && typeof v["world"] === "string" && Number.isFinite(v["duration"]) && typeof v["type"] === "string" && typeof v["winner"] === "string" && typeof v["loser"] === "string" && Number.isFinite(v["winningTeam"]) && Number.isFinite(v["losingTeam"]) && Number.isFinite(v["honorPoints"]) && typeof v["hasFlee"] === "boolean" && typeof v["unfinished"] === "boolean" && typeof v["matchmaking"] === "boolean" && (isResponseObject(v["statistics"]) && ((isResponseObject(v["statistics"]["topDamageDealer"]) && typeof v["statistics"]["topDamageDealer"]["warriorId"] === "string" && typeof v["statistics"]["topDamageDealer"]["name"] === "string" && Number.isFinite(v["statistics"]["topDamageDealer"]["value"]) && (v["statistics"]["topDamageDealer"]["formattedValue"] === undefined || typeof v["statistics"]["topDamageDealer"]["formattedValue"] === "string")) || v["statistics"]["topDamageDealer"] === null) && ((isResponseObject(v["statistics"]["topTank"]) && typeof v["statistics"]["topTank"]["warriorId"] === "string" && typeof v["statistics"]["topTank"]["name"] === "string" && Number.isFinite(v["statistics"]["topTank"]["value"]) && (v["statistics"]["topTank"]["formattedValue"] === undefined || typeof v["statistics"]["topTank"]["formattedValue"] === "string")) || v["statistics"]["topTank"] === null) && ((isResponseObject(v["statistics"]["bestEfficiency"]) && typeof v["statistics"]["bestEfficiency"]["warriorId"] === "string" && typeof v["statistics"]["bestEfficiency"]["name"] === "string" && Number.isFinite(v["statistics"]["bestEfficiency"]["value"]) && (v["statistics"]["bestEfficiency"]["formattedValue"] === undefined || typeof v["statistics"]["bestEfficiency"]["formattedValue"] === "string")) || v["statistics"]["bestEfficiency"] === null) && ((isResponseObject(v["statistics"]["criticalMaster"]) && typeof v["statistics"]["criticalMaster"]["warriorId"] === "string" && typeof v["statistics"]["criticalMaster"]["name"] === "string" && Number.isFinite(v["statistics"]["criticalMaster"]["value"]) && (v["statistics"]["criticalMaster"]["formattedValue"] === undefined || typeof v["statistics"]["criticalMaster"]["formattedValue"] === "string")) || v["statistics"]["criticalMaster"] === null) && ((isResponseObject(v["statistics"]["evasionExpert"]) && typeof v["statistics"]["evasionExpert"]["warriorId"] === "string" && typeof v["statistics"]["evasionExpert"]["name"] === "string" && Number.isFinite(v["statistics"]["evasionExpert"]["value"]) && (v["statistics"]["evasionExpert"]["formattedValue"] === undefined || typeof v["statistics"]["evasionExpert"]["formattedValue"] === "string")) || v["statistics"]["evasionExpert"] === null) && ((isResponseObject(v["statistics"]["shieldWall"]) && typeof v["statistics"]["shieldWall"]["warriorId"] === "string" && typeof v["statistics"]["shieldWall"]["name"] === "string" && Number.isFinite(v["statistics"]["shieldWall"]["value"]) && (v["statistics"]["shieldWall"]["formattedValue"] === undefined || typeof v["statistics"]["shieldWall"]["formattedValue"] === "string")) || v["statistics"]["shieldWall"] === null) && ((isResponseObject(v["statistics"]["damagePerTurn"]) && typeof v["statistics"]["damagePerTurn"]["warriorId"] === "string" && typeof v["statistics"]["damagePerTurn"]["name"] === "string" && Number.isFinite(v["statistics"]["damagePerTurn"]["value"]) && (v["statistics"]["damagePerTurn"]["formattedValue"] === undefined || typeof v["statistics"]["damagePerTurn"]["formattedValue"] === "string")) || v["statistics"]["damagePerTurn"] === null) && ((isResponseObject(v["statistics"]["mostActive"]) && typeof v["statistics"]["mostActive"]["warriorId"] === "string" && typeof v["statistics"]["mostActive"]["name"] === "string" && Number.isFinite(v["statistics"]["mostActive"]["value"]) && (v["statistics"]["mostActive"]["formattedValue"] === undefined || typeof v["statistics"]["mostActive"]["formattedValue"] === "string")) || v["statistics"]["mostActive"] === null) && ((isResponseObject(v["statistics"]["legendaryWarrior"]) && typeof v["statistics"]["legendaryWarrior"]["warriorId"] === "string" && typeof v["statistics"]["legendaryWarrior"]["name"] === "string" && Number.isFinite(v["statistics"]["legendaryWarrior"]["value"]) && (v["statistics"]["legendaryWarrior"]["formattedValue"] === undefined || typeof v["statistics"]["legendaryWarrior"]["formattedValue"] === "string")) || v["statistics"]["legendaryWarrior"] === null) && ((isResponseObject(v["statistics"]["untouchable"]) && typeof v["statistics"]["untouchable"]["warriorId"] === "string" && typeof v["statistics"]["untouchable"]["name"] === "string" && Number.isFinite(v["statistics"]["untouchable"]["value"]) && (v["statistics"]["untouchable"]["formattedValue"] === undefined || typeof v["statistics"]["untouchable"]["formattedValue"] === "string")) || v["statistics"]["untouchable"] === null)) && (Number.isFinite(v["difficultyRank"]) || v["difficultyRank"] === null) && (Number.isFinite(v["result"]) || v["result"] === null) && (Number.isFinite(v["ratingDelta"]) || v["ratingDelta"] === null) && (Number.isFinite(v["opponentLvl"]) || v["opponentLvl"] === null) && (Number.isFinite(v["opponentOplvl"]) || v["opponentOplvl"] === null) && (Number.isFinite(v["opponentRating"]) || v["opponentRating"] === null) && (Number.isFinite(v["rating"]) || v["rating"] === null) && (Number.isFinite(v["status"]) || v["status"] === null) && (Number.isFinite(v["pointsGained"]) || v["pointsGained"] === null) && (Number.isFinite(v["placementCur"]) || v["placementCur"] === null) && (Number.isFinite(v["placementMax"]) || v["placementMax"] === null) && (Number.isFinite(v["dailyStageId"]) || v["dailyStageId"] === null) && (Number.isFinite(v["dailyPointsCur"]) || v["dailyPointsCur"] === null) && (Number.isFinite(v["dailyPointsMax"]) || v["dailyPointsMax"] === null) && (Number.isFinite(v["dailyPointsStep"]) || v["dailyPointsStep"] === null) && (Number.isFinite(v["dailyRewardsLast"]) || v["dailyRewardsLast"] === null) && (Number.isFinite(v["dailyRewardsCur"]) || v["dailyRewardsCur"] === null) && (Number.isFinite(v["dailyRewardsMax"]) || v["dailyRewardsMax"] === null) && (Array.isArray(v["warriors"]) && v["warriors"].every((item: unknown) => (isResponseObject(item) && typeof item["battleId"] === "string" && typeof item["originalId"] === "string" && typeof item["name"] === "string" && Number.isFinite(item["lvl"]) && typeof item["prof"] === "string" && typeof item["icon"] === "string" && Number.isFinite(item["team"]) && Number.isFinite(item["turns"]) && Number.isFinite(item["turnsLost"]) && Number.isFinite(item["steps"]) && Number.isFinite(item["normalAttacks"]) && Number.isFinite(item["spellsUsed"]) && (isResponseObject(item["spellsUsedMap"]) && Object.values(item["spellsUsedMap"]).every((item) => Number.isFinite(item))) && typeof item["isDead"] === "boolean" && typeof item["surrendered"] === "boolean" && typeof item["fled"] === "boolean" && Number.isFinite(item["maxHp"]) && Number.isFinite(item["damageDealt"]) && Number.isFinite(item["distanceDamage"]) && Number.isFinite(item["meleeDamage"]) && Number.isFinite(item["auxiliaryDamage"]) && Number.isFinite(item["fireDamage"]) && Number.isFinite(item["frostDamage"]) && Number.isFinite(item["lightningDamage"]) && Number.isFinite(item["thirdAttDamage"]) && Number.isFinite(item["damageDealtAfterDefensive"]) && Number.isFinite(item["damageDealtAfterDefensivePercentage"]) && Number.isFinite(item["damageTaken"]) && Number.isFinite(item["distanceDamageTaken"]) && Number.isFinite(item["meleeDamageTaken"]) && Number.isFinite(item["auxiliaryDamageTaken"]) && Number.isFinite(item["fireDamageTaken"]) && Number.isFinite(item["frostDamageTaken"]) && Number.isFinite(item["lightningDamageTaken"]) && Number.isFinite(item["thirdAttDamageTaken"]) && Number.isFinite(item["flatDamageTaken"]) && Number.isFinite(item["rageDamageDealt"]) && Number.isFinite(item["trueDamageDealt"]) && Number.isFinite(item["trueDamageTaken"]) && Number.isFinite(item["stigmaDamageDealt"]) && Number.isFinite(item["stigmaDamageTaken"]) && Number.isFinite(item["passiveHealing"]) && Number.isFinite(item["activeHealing"]) && Number.isFinite(item["armorPierces"]) && Number.isFinite(item["criticalHits"]) && Number.isFinite(item["reducedArmor"]) && Number.isFinite(item["reducedPoisonResistance"]) && Number.isFinite(item["magicResistanceDestroyed"]) && Number.isFinite(item["evasions"]) && Number.isFinite(item["attacksEvaded"]) && Number.isFinite(item["counters"]) && Number.isFinite(item["fastArrows"]) && Number.isFinite(item["blocks"]) && Number.isFinite(item["attacksBlocked"]) && Number.isFinite(item["blockedDamage"]) && Number.isFinite(item["woundDamageTaken"]) && Number.isFinite(item["poisonDamageTaken"]) && Number.isFinite(item["injureDamageTaken"]) && Number.isFinite(item["injures"]) && Number.isFinite(item["critWoundDamageTaken"]) && Number.isFinite(item["firePassiveDamageTaken"]) && Number.isFinite(item["lightningPassiveDamageTaken"]) && Number.isFinite(item["destroyedEnergy"]) && Number.isFinite(item["destroyedMana"]) && Number.isFinite(item["regeneratedEnergy"]) && Number.isFinite(item["regeneratedMana"]) && Number.isFinite(item["reflectedDamage"]) && Number.isFinite(item["reflectedDamageTaken"]) && Number.isFinite(item["legbons"]) && Number.isFinite(item["legbonCurse"]) && Number.isFinite(item["legbonCleanse"]) && Number.isFinite(item["legbonLastheal"]) && Number.isFinite(item["legbonLasthealValue"]) && Number.isFinite(item["legbonGlare"]) && Number.isFinite(item["legbonHolytouch"]) && Number.isFinite(item["legbonHolytouchValue"]) && Number.isFinite(item["legbonCritredValue"]) && Number.isFinite(item["legbonFacadeValue"]) && Number.isFinite(item["legbonPunctureValue"]) && Number.isFinite(item["legbonVerycrit"]) && Number.isFinite(item["legbonAnguish"]) && Number.isFinite(item["legbonAnguishDamageTaken"]) && Number.isFinite(item["ph"]))))) }
+function matches_BattleDeletedResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["message"] === "string") }
+function matches_BattleRawResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["battleId"] === "string" && typeof v["timestamp"] === "string" && (isResponseObject(v["rawData"]) && typeof v["rawData"]["accountId"] === "string" && typeof v["rawData"]["characterId"] === "string" && typeof v["rawData"]["world"] === "string" && (v["rawData"]["battleground"] === undefined || typeof v["rawData"]["battleground"] === "string") && (Array.isArray(v["rawData"]["events"]) && v["rawData"]["events"].every((item: unknown) => (isResponseObject(item) && (typeof item["attackerId"] === "string" || item["attackerId"] === null) && (typeof item["defenderId"] === "string" || item["defenderId"] === null) && (Number.isFinite(item["attackerHpPercentage"]) || item["attackerHpPercentage"] === null) && (Number.isFinite(item["defenderHpPercentage"]) || item["defenderHpPercentage"] === null) && (Array.isArray(item["actions"]) && item["actions"].every((item: unknown) => (isResponseObject(item) && typeof item["actionType"] === "string" && typeof item["param"] === "string")))))) && (v["rawData"]["sourceEvents"] === undefined || (Array.isArray(v["rawData"]["sourceEvents"]) && v["rawData"]["sourceEvents"].every((item: unknown) => matches_JsonValue(item)))))) }
+function matches_JsonValue(v: unknown): boolean { return (typeof v === "string" || Number.isFinite(v) || typeof v === "boolean" || v === null || (Array.isArray(v) && v.every((item: unknown) => matches_JsonValue(item))) || (isResponseObject(v) && Object.values(v).every((item) => matches_JsonValue(item)))) }
+function matches_PublicBattleResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string" && typeof v["public"] === "boolean" && typeof v["accountId"] === "string" && typeof v["characterId"] === "string" && typeof v["world"] === "string" && Number.isFinite(v["duration"]) && typeof v["type"] === "string" && typeof v["winner"] === "string" && typeof v["loser"] === "string" && Number.isFinite(v["winningTeam"]) && Number.isFinite(v["losingTeam"]) && Number.isFinite(v["honorPoints"]) && typeof v["hasFlee"] === "boolean" && typeof v["unfinished"] === "boolean" && typeof v["matchmaking"] === "boolean" && (isResponseObject(v["statistics"]) && ((isResponseObject(v["statistics"]["topDamageDealer"]) && typeof v["statistics"]["topDamageDealer"]["warriorId"] === "string" && typeof v["statistics"]["topDamageDealer"]["name"] === "string" && Number.isFinite(v["statistics"]["topDamageDealer"]["value"]) && (v["statistics"]["topDamageDealer"]["formattedValue"] === undefined || typeof v["statistics"]["topDamageDealer"]["formattedValue"] === "string")) || v["statistics"]["topDamageDealer"] === null) && ((isResponseObject(v["statistics"]["topTank"]) && typeof v["statistics"]["topTank"]["warriorId"] === "string" && typeof v["statistics"]["topTank"]["name"] === "string" && Number.isFinite(v["statistics"]["topTank"]["value"]) && (v["statistics"]["topTank"]["formattedValue"] === undefined || typeof v["statistics"]["topTank"]["formattedValue"] === "string")) || v["statistics"]["topTank"] === null) && ((isResponseObject(v["statistics"]["bestEfficiency"]) && typeof v["statistics"]["bestEfficiency"]["warriorId"] === "string" && typeof v["statistics"]["bestEfficiency"]["name"] === "string" && Number.isFinite(v["statistics"]["bestEfficiency"]["value"]) && (v["statistics"]["bestEfficiency"]["formattedValue"] === undefined || typeof v["statistics"]["bestEfficiency"]["formattedValue"] === "string")) || v["statistics"]["bestEfficiency"] === null) && ((isResponseObject(v["statistics"]["criticalMaster"]) && typeof v["statistics"]["criticalMaster"]["warriorId"] === "string" && typeof v["statistics"]["criticalMaster"]["name"] === "string" && Number.isFinite(v["statistics"]["criticalMaster"]["value"]) && (v["statistics"]["criticalMaster"]["formattedValue"] === undefined || typeof v["statistics"]["criticalMaster"]["formattedValue"] === "string")) || v["statistics"]["criticalMaster"] === null) && ((isResponseObject(v["statistics"]["evasionExpert"]) && typeof v["statistics"]["evasionExpert"]["warriorId"] === "string" && typeof v["statistics"]["evasionExpert"]["name"] === "string" && Number.isFinite(v["statistics"]["evasionExpert"]["value"]) && (v["statistics"]["evasionExpert"]["formattedValue"] === undefined || typeof v["statistics"]["evasionExpert"]["formattedValue"] === "string")) || v["statistics"]["evasionExpert"] === null) && ((isResponseObject(v["statistics"]["shieldWall"]) && typeof v["statistics"]["shieldWall"]["warriorId"] === "string" && typeof v["statistics"]["shieldWall"]["name"] === "string" && Number.isFinite(v["statistics"]["shieldWall"]["value"]) && (v["statistics"]["shieldWall"]["formattedValue"] === undefined || typeof v["statistics"]["shieldWall"]["formattedValue"] === "string")) || v["statistics"]["shieldWall"] === null) && ((isResponseObject(v["statistics"]["damagePerTurn"]) && typeof v["statistics"]["damagePerTurn"]["warriorId"] === "string" && typeof v["statistics"]["damagePerTurn"]["name"] === "string" && Number.isFinite(v["statistics"]["damagePerTurn"]["value"]) && (v["statistics"]["damagePerTurn"]["formattedValue"] === undefined || typeof v["statistics"]["damagePerTurn"]["formattedValue"] === "string")) || v["statistics"]["damagePerTurn"] === null) && ((isResponseObject(v["statistics"]["mostActive"]) && typeof v["statistics"]["mostActive"]["warriorId"] === "string" && typeof v["statistics"]["mostActive"]["name"] === "string" && Number.isFinite(v["statistics"]["mostActive"]["value"]) && (v["statistics"]["mostActive"]["formattedValue"] === undefined || typeof v["statistics"]["mostActive"]["formattedValue"] === "string")) || v["statistics"]["mostActive"] === null) && ((isResponseObject(v["statistics"]["legendaryWarrior"]) && typeof v["statistics"]["legendaryWarrior"]["warriorId"] === "string" && typeof v["statistics"]["legendaryWarrior"]["name"] === "string" && Number.isFinite(v["statistics"]["legendaryWarrior"]["value"]) && (v["statistics"]["legendaryWarrior"]["formattedValue"] === undefined || typeof v["statistics"]["legendaryWarrior"]["formattedValue"] === "string")) || v["statistics"]["legendaryWarrior"] === null) && ((isResponseObject(v["statistics"]["untouchable"]) && typeof v["statistics"]["untouchable"]["warriorId"] === "string" && typeof v["statistics"]["untouchable"]["name"] === "string" && Number.isFinite(v["statistics"]["untouchable"]["value"]) && (v["statistics"]["untouchable"]["formattedValue"] === undefined || typeof v["statistics"]["untouchable"]["formattedValue"] === "string")) || v["statistics"]["untouchable"] === null)) && (Number.isFinite(v["difficultyRank"]) || v["difficultyRank"] === null) && (Number.isFinite(v["result"]) || v["result"] === null) && (Number.isFinite(v["ratingDelta"]) || v["ratingDelta"] === null) && (Number.isFinite(v["opponentLvl"]) || v["opponentLvl"] === null) && (Number.isFinite(v["opponentOplvl"]) || v["opponentOplvl"] === null) && (Number.isFinite(v["opponentRating"]) || v["opponentRating"] === null) && (Number.isFinite(v["rating"]) || v["rating"] === null) && (Number.isFinite(v["status"]) || v["status"] === null) && (Number.isFinite(v["pointsGained"]) || v["pointsGained"] === null) && (Number.isFinite(v["placementCur"]) || v["placementCur"] === null) && (Number.isFinite(v["placementMax"]) || v["placementMax"] === null) && (Number.isFinite(v["dailyStageId"]) || v["dailyStageId"] === null) && (Number.isFinite(v["dailyPointsCur"]) || v["dailyPointsCur"] === null) && (Number.isFinite(v["dailyPointsMax"]) || v["dailyPointsMax"] === null) && (Number.isFinite(v["dailyPointsStep"]) || v["dailyPointsStep"] === null) && (Number.isFinite(v["dailyRewardsLast"]) || v["dailyRewardsLast"] === null) && (Number.isFinite(v["dailyRewardsCur"]) || v["dailyRewardsCur"] === null) && (Number.isFinite(v["dailyRewardsMax"]) || v["dailyRewardsMax"] === null) && (Array.isArray(v["warriors"]) && v["warriors"].every((item: unknown) => (isResponseObject(item) && typeof item["battleId"] === "string" && typeof item["originalId"] === "string" && typeof item["name"] === "string" && Number.isFinite(item["lvl"]) && typeof item["prof"] === "string" && typeof item["icon"] === "string" && Number.isFinite(item["team"]) && Number.isFinite(item["turns"]) && Number.isFinite(item["turnsLost"]) && Number.isFinite(item["steps"]) && Number.isFinite(item["normalAttacks"]) && Number.isFinite(item["spellsUsed"]) && (isResponseObject(item["spellsUsedMap"]) && Object.values(item["spellsUsedMap"]).every((item) => Number.isFinite(item))) && typeof item["isDead"] === "boolean" && typeof item["surrendered"] === "boolean" && typeof item["fled"] === "boolean" && Number.isFinite(item["maxHp"]) && Number.isFinite(item["damageDealt"]) && Number.isFinite(item["distanceDamage"]) && Number.isFinite(item["meleeDamage"]) && Number.isFinite(item["auxiliaryDamage"]) && Number.isFinite(item["fireDamage"]) && Number.isFinite(item["frostDamage"]) && Number.isFinite(item["lightningDamage"]) && Number.isFinite(item["thirdAttDamage"]) && Number.isFinite(item["damageDealtAfterDefensive"]) && Number.isFinite(item["damageDealtAfterDefensivePercentage"]) && Number.isFinite(item["damageTaken"]) && Number.isFinite(item["distanceDamageTaken"]) && Number.isFinite(item["meleeDamageTaken"]) && Number.isFinite(item["auxiliaryDamageTaken"]) && Number.isFinite(item["fireDamageTaken"]) && Number.isFinite(item["frostDamageTaken"]) && Number.isFinite(item["lightningDamageTaken"]) && Number.isFinite(item["thirdAttDamageTaken"]) && Number.isFinite(item["flatDamageTaken"]) && Number.isFinite(item["rageDamageDealt"]) && Number.isFinite(item["trueDamageDealt"]) && Number.isFinite(item["trueDamageTaken"]) && Number.isFinite(item["stigmaDamageDealt"]) && Number.isFinite(item["stigmaDamageTaken"]) && Number.isFinite(item["passiveHealing"]) && Number.isFinite(item["activeHealing"]) && Number.isFinite(item["armorPierces"]) && Number.isFinite(item["criticalHits"]) && Number.isFinite(item["reducedArmor"]) && Number.isFinite(item["reducedPoisonResistance"]) && Number.isFinite(item["magicResistanceDestroyed"]) && Number.isFinite(item["evasions"]) && Number.isFinite(item["attacksEvaded"]) && Number.isFinite(item["counters"]) && Number.isFinite(item["fastArrows"]) && Number.isFinite(item["blocks"]) && Number.isFinite(item["attacksBlocked"]) && Number.isFinite(item["blockedDamage"]) && Number.isFinite(item["woundDamageTaken"]) && Number.isFinite(item["poisonDamageTaken"]) && Number.isFinite(item["injureDamageTaken"]) && Number.isFinite(item["injures"]) && Number.isFinite(item["critWoundDamageTaken"]) && Number.isFinite(item["firePassiveDamageTaken"]) && Number.isFinite(item["lightningPassiveDamageTaken"]) && Number.isFinite(item["destroyedEnergy"]) && Number.isFinite(item["destroyedMana"]) && Number.isFinite(item["regeneratedEnergy"]) && Number.isFinite(item["regeneratedMana"]) && Number.isFinite(item["reflectedDamage"]) && Number.isFinite(item["reflectedDamageTaken"]) && Number.isFinite(item["legbons"]) && Number.isFinite(item["legbonCurse"]) && Number.isFinite(item["legbonCleanse"]) && Number.isFinite(item["legbonLastheal"]) && Number.isFinite(item["legbonLasthealValue"]) && Number.isFinite(item["legbonGlare"]) && Number.isFinite(item["legbonHolytouch"]) && Number.isFinite(item["legbonHolytouchValue"]) && Number.isFinite(item["legbonCritredValue"]) && Number.isFinite(item["legbonFacadeValue"]) && Number.isFinite(item["legbonPunctureValue"]) && Number.isFinite(item["legbonVerycrit"]) && Number.isFinite(item["legbonAnguish"]) && Number.isFinite(item["legbonAnguishDamageTaken"]) && Number.isFinite(item["ph"]))))) }

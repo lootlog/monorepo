@@ -111,7 +111,7 @@ const TimerNpcSearchResult = Schema.Struct({
   icon: Schema.String,
   latestRespBaseSeconds: Schema.Union([FiniteNumber, Schema.Null]),
   latestRespawnRandomness: Schema.Union([FiniteNumber, Schema.Null]),
-}).annotate({ identifier: "SearchTimersNpcResponseDto_Output" });
+}).annotate({ identifier: "SearchTimersNpcResponseDto" });
 
 export type CreateAutoTimerRequest = typeof CreateAutoTimerRequest.Type;
 
@@ -209,7 +209,7 @@ export const CreateAutoTimerResponse = Schema.Struct({
       ]),
     }),
   ),
-}).annotate({ identifier: "CreateAutoTimerResponseDto_Output" });
+}).annotate({ identifier: "CreateAutoTimerResponseDto" });
 
 export type ResetTimerRequest = typeof ResetTimerRequest.Type;
 

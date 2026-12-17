@@ -129,12 +129,12 @@ export const recordsDataLayer = (services: RecordsServices) => {
   return RecordsData.layer({
     createKill: (caller, payload) =>
       lootOperation(
-        "KillsController_createKill",
+        "createKill",
         services.createKill(caller.discordId, payload),
       ),
     getGuildKillStats: (caller, query) =>
       lootOperation(
-        "KillsController_getGuildKillStats",
+        "getGuildKillStats",
         services.guildKillQueries.getGuildKillStats(
           caller.guild.id,
           caller.accessPolicy,
@@ -146,22 +146,22 @@ export const recordsDataLayer = (services: RecordsServices) => {
       lootOperation("users.feed", services.userFeed(caller.discordId, query)),
     getUserKillAnalytics: (caller, query) =>
       lootOperation(
-        "KillsController_getUserKillAnalytics",
+        "getUserKillAnalytics",
         services.userKillQueries.getUserKillAnalytics(caller.discordId, query),
       ),
     getUserKillActivity: (caller, query) =>
       lootOperation(
-        "KillsController_getUserKillActivity",
+        "getUserKillActivity",
         services.userKillQueries.getUserKillActivity(caller.discordId, query),
       ),
     getUserKillCharacters: (caller) =>
       lootOperation(
-        "KillsController_getUserKillCharacters",
+        "getUserKillCharacters",
         services.userKillQueries.getUserKillCharacters(caller.discordId),
       ),
     getUserKillStats: (caller, query) =>
       lootOperation(
-        "KillsController_getUserKillStats",
+        "getUserKillStats",
         services.userKillQueries.getUserKillStats(
           caller.discordId,
           mutableNpcTypes(query),
@@ -169,7 +169,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
       ),
     getUserNpcKills: (caller, query) =>
       lootOperation(
-        "KillsController_getUserNpcKills",
+        "getUserNpcKills",
         services.userKillQueries.getUserNpcKills(
           caller.discordId,
           mutableNpcTypes(query),
@@ -177,7 +177,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
       ),
     getGuildTopNpcs: (caller, query) =>
       lootOperation(
-        "KillsController_getGuildTopNpcs",
+        "getGuildTopNpcs",
         services.guildKillQueries.getGuildTopNpcs(
           caller.guild.id,
           caller.accessPolicy,
@@ -187,7 +187,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
       ),
     getGuildTopKillersByType: (caller, query) =>
       lootOperation(
-        "KillsController_getGuildTopKillersByType",
+        "getGuildTopKillersByType",
         services.guildKillQueries.getGuildTopKillersByType(
           caller.guild.id,
           caller.accessPolicy,
@@ -198,7 +198,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
       ),
     getNpcKillers: (caller, npcId, query) =>
       lootOperation(
-        "KillsController_getNpcKillers",
+        "getNpcKillers",
         services.guildKillQueries.getNpcKillers(
           caller.guild.id,
           caller.accessPolicy,
@@ -211,7 +211,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
       ),
     getMemberKills: (caller, memberId, query) =>
       lootOperation(
-        "KillsController_getMemberKills",
+        "getMemberKills",
         services.memberKillQuery(
           caller.guild.id,
           memberId,
@@ -222,7 +222,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
       ),
     fetchLoots: (caller, query) =>
       lootOperation(
-        "LootsController_fetchLootsByGuildId",
+        "fetchLootsByGuildId",
         services.loots.fetchLootsByGuildId(
           caller.guild,
           caller.accessPolicy,
@@ -242,7 +242,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
       ),
     getLootStats: (caller, query) =>
       lootOperation(
-        "LootsController_getLootStats",
+        "getLootStats",
         services.lootStats.getLootStatsEffect(
           caller.guild.id,
           caller.accessPolicy,
@@ -265,26 +265,26 @@ export const recordsDataLayer = (services: RecordsServices) => {
       ),
     getUserLootStats: (caller, query) =>
       lootOperation(
-        "LootsController_getUserLootStats",
+        "getUserLootStats",
         services.userLootStats(caller.discordId, query),
       ),
     getUserWrapped: (caller, year) =>
       wrappedOperation(
-        "LootsController_getUserWrapped",
+        "getUserWrapped",
         caller,
         year,
         services.userWrapped.get(caller, year),
       ),
     getUserWrappedTitle: (caller, year) =>
       wrappedOperation(
-        "LootsController_getUserWrappedTitle",
+        "getUserWrappedTitle",
         caller,
         year,
         services.userWrapped.title(caller, year),
       ),
     getGuildWrapped: (caller, year) =>
       wrappedOperation(
-        "LootsController_getGuildWrapped",
+        "getGuildWrapped",
         caller,
         year,
         services.guildWrapped(
@@ -296,21 +296,21 @@ export const recordsDataLayer = (services: RecordsServices) => {
       ),
     shareUserWrapped: (caller, year, style) =>
       wrappedOperation(
-        "LootsController_shareUserWrapped",
+        "shareUserWrapped",
         caller,
         year,
         services.userWrapped.share(caller, year, style),
       ),
     unshareUserWrapped: (caller, year) =>
       wrappedOperation(
-        "LootsController_unshareUserWrapped",
+        "unshareUserWrapped",
         caller,
         year,
         services.userWrapped.unshare(caller, year),
       ),
     showUserWrappedTitle: (caller, year, shown) =>
       wrappedOperation(
-        "LootsController_showUserWrappedTitle",
+        "showUserWrappedTitle",
         caller,
         year,
         Effect.tap(
@@ -320,14 +320,14 @@ export const recordsDataLayer = (services: RecordsServices) => {
       ),
     getWrappedTitles: (caller) =>
       lootOperation(
-        "LootsController_getWrappedTitles",
+        "getWrappedTitles",
         Effect.flatMap(services.wrappedTitlesShownTo(caller.userId), (shown) =>
           shown ? services.wrappedTitles.list : Effect.succeed({ titles: [] }),
         ),
       ),
     resolveLootItem: (caller, query) =>
       lootOperation(
-        "LootsController_resolveLootItemByHid",
+        "resolveLootItemByHid",
         services.loots.resolveLootItemByHid(
           caller.guild,
           caller.accessPolicy,
@@ -337,7 +337,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
       ),
     fetchLoot: (caller, lootId) =>
       lootOperation(
-        "LootsController_fetchLootById",
+        "fetchLootById",
         services.loots.fetchLootById(
           caller.guild,
           caller.accessPolicy,
@@ -354,7 +354,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
       ),
     archiveLoot: (caller, lootId) =>
       lootOperation(
-        "LootsController_deleteLoot",
+        "deleteLoot",
         services.loots
           .archiveLoot({
             discordId: caller.discordId,
@@ -370,7 +370,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
         Effect.forkDetach,
         Effect.andThen(
           lootOperation(
-            "LootsController_createLoot",
+            "createLoot",
             services.lootSubmissionAcceptance.accept({
               discordId: caller.discordId,
               submission: {
@@ -385,7 +385,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
       ),
     getComments: (caller, lootId) =>
       lootOperation(
-        "LootsController_getComments",
+        "getLootComments",
         services.loots.getComments({
           lootId,
           guild: caller.guild,
@@ -399,7 +399,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
       ),
     createComment: (caller, lootId, payload) =>
       lootOperation(
-        "LootsController_createComment",
+        "createLootComment",
         services.loots.createComment({
           discordId: caller.discordId,
           lootId,
@@ -415,7 +415,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
       ),
     getDraws: (caller, lootId) =>
       lootOperation(
-        "LootsController_getDraws",
+        "getLootDraws",
         services.loots.getDraws({
           lootId,
           guild: caller.guild,
@@ -429,7 +429,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
       ),
     createDraw: (caller, lootId, payload) =>
       lootOperation(
-        "LootsController_createDraw",
+        "createLootDraw",
         services.loots.createDraw({
           discordId: caller.discordId,
           lootId,
@@ -445,7 +445,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
       ),
     voidDraw: (caller, lootId, drawId, payload) =>
       lootOperation(
-        "LootsController_voidDraw",
+        "voidLootDraw",
         services.loots.voidDraw({
           discordId: caller.discordId,
           lootId,
@@ -462,7 +462,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
       ),
     setLike: (caller, lootId, liked) =>
       lootOperation(
-        liked ? "LootsController_likeLoot" : "LootsController_unlikeLoot",
+        liked ? "likeLoot" : "unlikeLoot",
         services.loots
           .setLike({
             discordId: caller.discordId,
@@ -480,7 +480,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
       ),
     updateLoot: (caller, lootId, payload) =>
       lootOperation(
-        "LootsController_updateLoot",
+        "updateLoot",
         services.lootAllocation.confirmFromChat({
           actorDiscordId: caller.discordId,
           lootId,

@@ -44,10 +44,6 @@ describe("organization workspace response boundaries", () => {
   const richReservation = {
     ...reservation,
     endsAt: "2026-09-03T10:30:00.000Z",
-    editingConstraints: {
-      ...reservation.editingConstraints,
-      futureRule: { dates: [date, null], enabled: false },
-    },
     privateField: "stripped",
   };
 
@@ -62,7 +58,7 @@ describe("organization workspace response boundaries", () => {
     availableUntil: date,
     activeReservationCount: 1,
     hasPartnerReservations: true,
-    currentReservation: { ...richReservation, futureField: { date } },
+    currentReservation: richReservation,
     nextReservation: null,
   };
 
@@ -73,7 +69,7 @@ describe("organization workspace response boundaries", () => {
     invitePath: "/reservation-sharing/invitations/token-a",
   };
 
-  it("preserves dates, nullable values, open fields and stripping in reservation projections", () => {
+  it("preserves dates, nullable values and stripping in reservation projections", () => {
     expect(
       Effect.runSync(Schema.decodeEffect(ReservationBoundary)(richReservation)),
     ).toEqual(
@@ -99,12 +95,7 @@ describe("organization workspace response boundaries", () => {
   it.each([
     { ...spot, availableUntil: "2026-09-03T10:00:00+02:00" },
     { ...spot, currentReservation: undefined },
-    {
-      ...spot,
-      nextReservation: { ...richReservation, futureField: undefined },
-    },
-    { ...spot, nextReservation: { ...richReservation, futureField: () => 1 } },
-  ])("rejects malformed nullable and open reservation spot fields", (value) => {
+  ])("rejects malformed nullable reservation spot fields", (value) => {
     expect(
       Exit.isFailure(
         Effect.runSyncExit(decodeDomainJson(ReservationSpotsResponse, [value])),
@@ -175,11 +166,6 @@ describe("organization workspace response boundaries", () => {
     ).toBe(true);
   });
 
-  const constraintsWithFunction = {
-    ...reservation.editingConstraints,
-    bad: () => 1,
-  };
-
   it.each([
     { ...reservation, endsAt: new Date(Number.NaN) },
     { ...reservation, id: 1.5 },
@@ -190,7 +176,6 @@ describe("organization workspace response boundaries", () => {
         reservationMaxAdvanceDays: 0,
       },
     },
-    { ...reservation, editingConstraints: constraintsWithFunction },
   ])(
     "keeps malformed reservation output as an operation error",
     async (value) => {

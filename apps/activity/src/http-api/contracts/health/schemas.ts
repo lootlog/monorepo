@@ -1,8 +1,8 @@
 import * as Schema from "effect/Schema";
 
-export type HealthzControllerCheck200 = typeof HealthzControllerCheck200.Type;
+export type HealthCheck200 = typeof HealthCheck200.Type;
 
-export const HealthzControllerCheck200 = Schema.Struct({
+export const HealthCheck200 = Schema.Struct({
   status: Schema.optionalKey(Schema.String.annotate({ examples: ["ok"] })),
   info: Schema.optionalKey(
     Schema.Union([
@@ -32,18 +32,18 @@ const DatabaseDown = Schema.Struct({
   database: Schema.Struct({ status: Schema.Literal("down") }),
 });
 
-export type ReadyzControllerCheck200 = typeof ReadyzControllerCheck200.Type;
+export type ReadinessCheck200 = typeof ReadinessCheck200.Type;
 
-export const ReadyzControllerCheck200 = Schema.Struct({
+export const ReadinessCheck200 = Schema.Struct({
   status: Schema.Literal("ok"),
   info: DatabaseUp,
   error: Schema.Null,
   details: DatabaseUp,
 });
 
-export type ReadyzControllerCheck503 = typeof ReadyzControllerCheck503.Type;
+export type ReadinessCheck503 = typeof ReadinessCheck503.Type;
 
-export const ReadyzControllerCheck503 = Schema.Struct({
+export const ReadinessCheck503 = Schema.Struct({
   status: Schema.Literal("error"),
   info: Schema.Null,
   error: DatabaseDown,

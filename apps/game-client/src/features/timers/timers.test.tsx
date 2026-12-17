@@ -11,8 +11,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
-  getGuildsControllerGetGuildPermissionsQueryKey,
-  getGuildsControllerGetWorldsByGuildIdQueryKey,
+  getGetGuildPermissionsQueryKey,
+  getGetWorldsByGuildIdQueryKey,
 } from "@lootlog/client/main";
 import { Capability } from "@lootlog/schema/permissions";
 import { queryKeys } from "@/lib/query-keys";
@@ -22,7 +22,6 @@ import {
   DEFAULT_TIMERS_FILTERS,
   TIMERS_STORAGE_KEY,
 } from "@/store/timers.store";
-import { useGameStore } from "@/store/game.store";
 import { useWindowsStore } from "@/store/windows.store";
 import { useSettingsStore } from "@/store/settings.store";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
@@ -102,7 +101,7 @@ it.each([
       setTestRuntimeGame({ hero: { characterId: "101" }, world: "luvia" });
       useSettingsStore.setState({ allowWorldSelection: selectWorld });
 
-      const worldsKey = getGuildsControllerGetWorldsByGuildIdQueryKey({
+      const worldsKey = getGetWorldsByGuildIdQueryKey({
         guildId: "guild-1",
       });
 
@@ -168,7 +167,7 @@ it("closes the add timer overlay with Escape and keeps the window open", async (
 it("offers no manual timer to a member who cannot write timers", () => {
   mountTimers((fixture) =>
     fixture.queryClient.setQueryData(
-      getGuildsControllerGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
+      getGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
       [Capability.LOOTLOG_TIMERS_READ],
     ),
   );
@@ -372,69 +371,6 @@ it.each([
     expect(screen.getByLabelText("Poziom do")).toHaveValue(300);
   },
 );
-
-it("migrates all legacy timer filters once, after the character is known", async () => {
-  const legacyFilters = {
-    "guild-1": { ...DEFAULT_TIMERS_FILTERS, minLvl: 50, maxLvl: 100 },
-    "guild-2": { ...DEFAULT_TIMERS_FILTERS, minLvl: 200, maxLvl: 250 },
-    global: { ...DEFAULT_TIMERS_FILTERS, minLvl: 70, maxLvl: 180 },
-  };
-
-  mountTimers(() => {
-    localStorage.setItem(
-      TIMERS_STORAGE_KEY,
-      JSON.stringify({
-        version: 6,
-        state: {
-          timersFilters: legacyFilters,
-          timerFiltersEnabled: true,
-          pinnedTimers: { "guild-1": ["kept"] },
-        },
-      }),
-    );
-    void useTimersStore.persist.rehydrate();
-    useGameStore.getState().clearGame();
-  });
-  fireEvent.change(screen.getByLabelText("Poziom od"), {
-    target: { value: "200" },
-  });
-  expect(useTimersStore.getState().legacyTimersFilters).toEqual(legacyFilters);
-  expect(useTimersStore.getState().timersFilters).toEqual({});
-
-  act(() => setTestRuntimeGame({ world: "gefion" }));
-  expect(screen.getByLabelText("Poziom od")).toHaveValue(50);
-  expect(screen.getByLabelText("Poziom do")).toHaveValue(100);
-  expect(useTimersStore.getState().legacyTimersFilters).toEqual({});
-  expect(useTimersStore.getState().pinnedTimers).toEqual({
-    "guild-1": ["kept"],
-  });
-
-  act(() => {
-    useSettingsStore.setState({
-      guildIdByCharId: { "101": "guild-1", "102": "guild-2" },
-    });
-    setTestRuntimeGame({ hero: { characterId: "102" }, world: "gefion" });
-  });
-  expect(screen.getByLabelText("Poziom od")).toHaveValue(0);
-  expect(screen.getByLabelText("Poziom do")).toHaveValue(300);
-  act(() => {
-    useSettingsStore.setState({ guildIdByCharId: { "101": "guild-2" } });
-    setTestRuntimeGame({ world: "gefion" });
-  });
-  expect(screen.getByLabelText("Poziom od")).toHaveValue(200);
-  expect(screen.getByLabelText("Poziom do")).toHaveValue(250);
-  act(() =>
-    useTimersStore.setState((state) => ({
-      generalConfig: { ...state.generalConfig, timersGrouping: true },
-    })),
-  );
-  expect(screen.getByLabelText("Poziom od")).toHaveValue(70);
-  expect(screen.getByLabelText("Poziom do")).toHaveValue(180);
-  await act(async () => {
-    await useTimersStore.persist.rehydrate();
-  });
-  expect(screen.getByLabelText("Poziom do")).toHaveValue(180);
-});
 
 it("isolates timer level filters across accounts, game worlds and viewed worlds", () => {
   mountTimers((fixture) => {

@@ -1,6 +1,5 @@
 import { omit } from "es-toolkit";
 import { isObjectRecord } from "@lootlog/schema/records";
-import { Option, Schema } from "effect";
 import { useGameStore } from "@/store/game.store";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
@@ -9,10 +8,6 @@ import { createChangedOnlyStorage } from "./changed-only-storage";
 import type { MessageType } from "@/api/chat.api";
 
 const STORAGE_KEY = storageKey("ll:chat:state");
-
-const decodeLegacySelectedGuild = Schema.decodeUnknownOption(
-  Schema.fromJsonString(Schema.String),
-);
 
 export type ChatFilter = "all" | "normal" | "reports";
 
@@ -159,35 +154,6 @@ const getChatCharacterKey = () => {
   return `${hero?.accountId ?? ""}:${hero?.characterId ?? ""}`;
 };
 
-const legacySelectedGuildByCharacter = new Map<string, string>();
-
-const readLegacySelectedGuild = (key: string): string => {
-  try {
-    return Option.getOrElse(
-      decodeLegacySelectedGuild(
-        localStorage.getItem(storageKey(`ll:chat:selected-guild:${key}`)) ??
-          '""',
-      ),
-      () => "",
-    );
-  } catch {
-    return "";
-  }
-};
-
 export const getSelectedChatGuildId = (
   state: Pick<ChatState, "selectedGuildByCharacter"> = useChatStore.getState(),
-): string => {
-  const key = getChatCharacterKey();
-  const selected = state.selectedGuildByCharacter[key];
-
-  if (selected !== undefined) return selected;
-  let legacy = legacySelectedGuildByCharacter.get(key);
-
-  if (legacy === undefined) {
-    legacy = readLegacySelectedGuild(key);
-    legacySelectedGuildByCharacter.set(key, legacy);
-  }
-
-  return legacy;
-};
+): string => state.selectedGuildByCharacter[getChatCharacterKey()] ?? "";

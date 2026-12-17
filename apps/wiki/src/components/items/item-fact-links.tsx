@@ -1,5 +1,5 @@
 import { linkOptions } from "@tanstack/react-router";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { itemEventSlug } from "@lootlog/domain/item-events";
 import { hasItemStat } from "@lootlog/domain/item-stat";
 import type { UpgradeLevel } from "@lootlog/domain/item-upgrade";
@@ -28,7 +28,7 @@ export function ItemFactLinks({
   upgrade,
 }: {
   item: Pick<
-    CatalogItemDtoOutput,
+    CatalogItemDto,
     "stat" | "type" | "rarity" | "droppedBy" | "event" | "retired"
   >;
   level: number;

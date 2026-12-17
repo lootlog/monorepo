@@ -10,12 +10,12 @@ import { Schema } from "effect";
 import { getUserNotificationsErrorMessage } from "@/lib/user-notifications/get-user-notifications-error-message";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import {
-  getGuildsControllerGetWorldsByGuildIdQueryOptions,
-  useNotificationsUserControllerCreateWatchedItem,
+  getGetWorldsByGuildIdQueryOptions,
+  useCreateWatchedItem,
   type WatchedItemResponseDto,
 } from "@lootlog/client/main";
 
-import { useCatalogControllerGetItems } from "@lootlog/client/catalog";
+import { useGetItems } from "@lootlog/client/catalog";
 
 const WatchFormFields = Schema.Struct({
   guildIds: Schema.mutable(Schema.Array(Schema.String)),
@@ -88,7 +88,7 @@ export function useWatchItemForm({
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
-  const createWatchedItem = useNotificationsUserControllerCreateWatchedItem({
+  const createWatchedItem = useCreateWatchedItem({
     mutation: {
       onSuccess: async () => {
         await invalidateUserNotificationQueries(queryClient);
@@ -129,7 +129,7 @@ export function useWatchItemForm({
 
   const worldQueries = useQueries({
     queries: selectedGuildIds.map((guildId) =>
-      getGuildsControllerGetWorldsByGuildIdQueryOptions({ guildId }),
+      getGetWorldsByGuildIdQueryOptions({ guildId }),
     ),
   });
 
@@ -139,7 +139,7 @@ export function useWatchItemForm({
 
   const itemSearchParams = { limit: 10, search: itemSearchValue };
 
-  const itemSearchQuery = useCatalogControllerGetItems(itemSearchParams, {
+  const itemSearchQuery = useGetItems(itemSearchParams, {
     query: {
       enabled: itemSearchValue.length >= 2,
     },

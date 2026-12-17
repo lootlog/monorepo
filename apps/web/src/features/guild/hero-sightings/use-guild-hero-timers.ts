@@ -1,5 +1,5 @@
 import { useQueries } from "@tanstack/react-query";
-import { getTimersControllerGetHeroTimersQueryOptions } from "@lootlog/client/main";
+import { getGetHeroTimersQueryOptions } from "@lootlog/client/main";
 import { useGuildWorldScope } from "@/hooks/context/use-guild-world-scope";
 
 export const useGuildHeroTimers = () => {
@@ -7,7 +7,7 @@ export const useGuildHeroTimers = () => {
 
   return useQueries({
     queries: (worlds ?? []).map((timersWorld) =>
-      getTimersControllerGetHeroTimersQueryOptions(
+      getGetHeroTimersQueryOptions(
         { guildId: guildId ?? "" },
         { world: timersWorld },
         { query: { enabled: Boolean(guildId), staleTime: 60_000 } },

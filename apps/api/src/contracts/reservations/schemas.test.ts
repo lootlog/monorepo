@@ -3,7 +3,6 @@ import { Schema } from "effect";
 import {
   CreateReservationRequest,
   ReservationResponse,
-  ReservationSpotsResponse,
   UpdateReservationRequest,
 } from "./schemas.js";
 
@@ -31,39 +30,11 @@ const reservation = {
     reservationMinDurationMinutes: 30,
     reservationTimeGranularityMinutes: 15,
     reservationMaxAdvanceDays: 7,
-    future: { allowed: true },
   },
-  future: { calendar: true },
 };
 
 describe("reservation contracts", () => {
-  it("preserves extension fields on spot projections and editing constraints, while stripping them on reservation details", () => {
-    const details = Schema.decodeSync(ReservationResponse)(reservation);
-    expect(details).not.toHaveProperty("future");
-    expect(details.editingConstraints).toMatchObject({
-      future: { allowed: true },
-    });
-
-    const spots = Schema.decodeSync(ReservationSpotsResponse)([
-      {
-        id: "spot",
-        name: "Spot",
-        level: 100,
-        images: [],
-        maps: [],
-        isPinned: false,
-        isAvailableNow: false,
-        availableUntil: null,
-        activeReservationCount: 1,
-        hasPartnerReservations: false,
-        currentReservation: reservation,
-        nextReservation: null,
-      },
-    ]);
-
-    expect(spots[0]?.currentReservation).toHaveProperty("future", {
-      calendar: true,
-    });
+  it("rejects editing limits outside the allowed range", () => {
     expect(() =>
       Schema.decodeSync(ReservationResponse)({
         ...reservation,

@@ -6,7 +6,7 @@ import { SETTINGS_CATALOG } from "@lootlog/domain/settings-documents";
 import type { TimerCountdownMode } from "@lootlog/domain/timers";
 import { isObjectRecord } from "@lootlog/schema/records";
 import { decodeTimerSettings } from "@lootlog/schema/timer-settings";
-import { useSettingsDocumentsControllerGetPreferences } from "@lootlog/client/main";
+import { useGetPreferences } from "@lootlog/client/main";
 
 const params = { domains: "timers,appearance" };
 
@@ -14,7 +14,7 @@ const GENERAL_DEFAULTS =
   SETTINGS_CATALOG.timers.fields.generalConfig.defaultValue;
 
 export const useTimerDisplaySettings = () => {
-  const { data } = useSettingsDocumentsControllerGetPreferences(params, {
+  const { data } = useGetPreferences(params, {
     query: { staleTime: 60_000, retry: false },
   });
 

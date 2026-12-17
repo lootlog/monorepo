@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import type { ChatMessage } from "@/api/chat.api";
-import { getChatControllerGetChatMessagesQueryKey } from "@lootlog/client/main";
+import { getGetChatMessagesQueryKey } from "@lootlog/client/main";
 import {
   applyChatAccessPolicy,
   applyCurrentChatAccess,
@@ -11,8 +11,7 @@ import {
   retainChatAccessPolicy,
 } from "./chat-access-policy";
 
-const key = (guildId: string) =>
-  getChatControllerGetChatMessagesQueryKey({ guildId });
+const key = (guildId: string) => getGetChatMessagesQueryKey({ guildId });
 
 const message = (
   guildId: string,

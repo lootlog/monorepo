@@ -10,7 +10,6 @@ import {
 } from "#src/members/member-response.schema";
 import { decodeDomainJson } from "../../domain-json.schema.js";
 import {
-  NullableMemberRefreshJobResponse,
   MemberRefreshJobResponse,
   MemberResponse,
 } from "#src/contracts/members/schemas";
@@ -363,53 +362,5 @@ describe("member response projections", () => {
         ),
       ).toBe(true);
     }
-  });
-
-  it("preserves additional nested dates and null in the open refresh job contract", async () => {
-    const response = await Effect.runPromise(
-      decodeDomainJson(NullableMemberRefreshJobResponse, {
-        id: 1,
-        guildId: "guild-a",
-        status: "PENDING",
-        totalMembers: 4,
-        processedMembers: 0,
-        failedMembers: 0,
-        createdAt: member.updatedAt,
-        nextAvailableAt: member.updatedAt,
-        metadata: { observedAt: member.updatedAt },
-      }),
-    );
-
-    expect(response?.metadata).toEqual({
-      observedAt: member.updatedAt.toISOString(),
-    });
-    expect(
-      await Effect.runPromise(
-        decodeDomainJson(NullableMemberRefreshJobResponse, null),
-      ),
-    ).toBeNull();
-  });
-
-  it("retains additional nested date fields on the open member response", async () => {
-    const layer = provideServices(
-      makeAuthorization(),
-      makeData({
-        refreshMember: () =>
-          Effect.succeed({
-            ...member,
-            metadata: { observedAt: member.updatedAt },
-          }),
-      }),
-    );
-
-    const response = await Effect.runPromise(
-      refreshGuildMember("guild-a", "discord-member").pipe(
-        Effect.provide(layer),
-      ),
-    );
-
-    expect(response?.metadata).toEqual({
-      observedAt: member.updatedAt.toISOString(),
-    });
   });
 });

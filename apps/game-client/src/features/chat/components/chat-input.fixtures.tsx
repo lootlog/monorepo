@@ -2,15 +2,15 @@ import { fireEvent, render as renderUi, screen } from "@testing-library/react";
 import { Capability } from "@lootlog/schema/permissions";
 import { afterEach, beforeEach, vi } from "vitest";
 import {
-  type ChatMessageResponseDtoOutput,
-  type MemberSummaryResponseDtoOutput,
+  type ChatMessageResponseDto,
+  type MemberSummaryResponseDto,
   type NullableMemberResponseDto,
-  type RoleResponseDtoOutput,
-  getChatControllerGetChatMessagesQueryKey,
-  getGuildsControllerGetGuildPermissionsQueryKey,
-  getMembersControllerGetMeQueryKey,
-  getMembersControllerGetGuildMembersSummaryQueryKey,
-  getRolesControllerGetGuildRolesQueryKey,
+  type RoleResponseDto,
+  getGetChatMessagesQueryKey,
+  getGetGuildPermissionsQueryKey,
+  getGetCurrentMemberQueryKey,
+  getGetGuildMembersSummaryQueryKey,
+  getGetGuildRolesQueryKey,
 } from "@lootlog/client/main";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactElement } from "react";
@@ -30,11 +30,11 @@ export const clearRequest = vi.fn<typeof fetch>();
 
 export const mockScrollIntoView = vi.fn<HTMLElement["scrollIntoView"]>();
 
-export const chatQueryKey = getChatControllerGetChatMessagesQueryKey({
+export const chatQueryKey = getGetChatMessagesQueryKey({
   guildId: "guild-1",
 });
 
-const createRaidTeamRole = (): RoleResponseDtoOutput => ({
+const createRaidTeamRole = (): RoleResponseDto => ({
   id: "role-1",
   guildId: "guild-1",
   name: "Raid Team",
@@ -43,7 +43,7 @@ const createRaidTeamRole = (): RoleResponseDtoOutput => ({
   permissions: [],
 });
 
-const createGuildMembers = (): MemberSummaryResponseDtoOutput[] => [
+const createGuildMembers = (): MemberSummaryResponseDto[] => [
   { id: 1, userId: "user-1", name: "Raider", color: 0x12ab34 },
   { id: 2, userId: "user-2", name: "Hero", color: null },
 ];
@@ -70,8 +70,8 @@ const createCurrentMember = (): NullableMemberResponseDto => ({
 type ChatInputFixture = {
   messages: string[];
   queryClient: QueryClient;
-  guildMembers: MemberSummaryResponseDtoOutput[];
-  guildRoles: RoleResponseDtoOutput[];
+  guildMembers: MemberSummaryResponseDto[];
+  guildRoles: RoleResponseDto[];
   currentMember: NullableMemberResponseDto;
   guildPermissions: Capability[];
 };
@@ -94,19 +94,19 @@ export const render = (ui: ReactElement) => {
   const guild = { guildId: "guild-1" };
   const { queryClient } = chatInputFixture;
   queryClient.setQueryData(
-    getGuildsControllerGetGuildPermissionsQueryKey(guild),
+    getGetGuildPermissionsQueryKey(guild),
     chatInputFixture.guildPermissions,
   );
   queryClient.setQueryData(
-    getMembersControllerGetMeQueryKey(guild),
+    getGetCurrentMemberQueryKey(guild),
     chatInputFixture.currentMember,
   );
   queryClient.setQueryData(
-    getMembersControllerGetGuildMembersSummaryQueryKey(guild),
+    getGetGuildMembersSummaryQueryKey(guild),
     chatInputFixture.guildMembers,
   );
   queryClient.setQueryData(
-    getRolesControllerGetGuildRolesQueryKey(guild),
+    getGetGuildRolesQueryKey(guild),
     chatInputFixture.guildRoles,
   );
 
@@ -143,7 +143,7 @@ export const setPlainEditorSelection = ({
   fireEvent(document, new Event("selectionchange"));
 };
 
-export const createSentMessageResponse = (): ChatMessageResponseDtoOutput => ({
+export const createSentMessageResponse = (): ChatMessageResponseDto => ({
   id: "message-sent-1",
   guildId: "guild-1",
   message: "hello",

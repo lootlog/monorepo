@@ -1,50 +1,69 @@
+import { Button } from "@lootlog/ui/components/button";
 import { RouteErrorState } from "@/components/router/route-error-state";
+import { RouteRetryButton } from "@/components/router/route-retry-button";
 import { PublicBattleSkeleton } from "@/features/public-battle/public-battle-skeleton";
+import { getReplayRetry } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-detail-log";
 import { BattleDetailView } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-detail-view";
 import {
-  usePublicBattlesControllerGetPublicBattle,
-  usePublicBattlesControllerGetPublicBattleRaw,
-  usePublicBattlesControllerGetPublicBattleTimeline,
+  useGetPublicBattle,
+  useGetPublicBattleRaw,
+  useGetPublicBattleTimeline,
 } from "@lootlog/client/battlelog";
+import { getApiErrorStatus } from "@lootlog/client/transport";
 import {
   getRouteErrorMessage,
   getRouteErrorStatus,
   normalizeRouteErrorStatus,
 } from "@/lib/router/route-errors";
-import { useParams } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 
 export const PublicBattle = () => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
   const { id: battleId } = useParams({ from: "/battles/$id" });
 
   const {
     data: battle,
     isLoading: isBattleLoading,
     error: battleError,
-  } = usePublicBattlesControllerGetPublicBattle({ battleId });
+    refetch,
+  } = useGetPublicBattle({ battleId });
 
-  const {
-    data: rawBattle,
-    isLoading: isRawBattleLoading,
-    error: rawBattleError,
-  } = usePublicBattlesControllerGetPublicBattleRaw({ battleId });
+  const rawBattleQuery = useGetPublicBattleRaw({ battleId });
 
   const { data: timeline, isPending: isTimelinePending } =
-    usePublicBattlesControllerGetPublicBattleTimeline({ battleId });
+    useGetPublicBattleTimeline({ battleId });
 
-  if (isBattleLoading || isRawBattleLoading) {
+  if (isBattleLoading) {
     return <PublicBattleSkeleton />;
   }
 
-  const isTimelineUnavailable = getRouteErrorStatus(rawBattleError) === 404;
+  if (battleError || !battle) {
+    const status = normalizeRouteErrorStatus(getRouteErrorStatus(battleError));
 
-  const error = battleError ?? (isTimelineUnavailable ? null : rawBattleError);
-
-  if (error || !battle) {
     return (
       <div className="flex min-h-dvh bg-background">
         <RouteErrorState
-          status={normalizeRouteErrorStatus(getRouteErrorStatus(error))}
-          details={getRouteErrorMessage(error)}
+          status={status}
+          details={getRouteErrorMessage(battleError)}
+          primaryAction={
+            status === 404 ? undefined : (
+              <RouteRetryButton
+                onRetry={async () => {
+                  await refetch();
+                }}
+              />
+            )
+          }
+          secondaryAction={
+            <Button
+              variant="outline"
+              onClick={() => void navigate({ to: "/@me" })}
+            >
+              {t("common.routeErrors.actions.goToDashboard")}
+            </Button>
+          }
         />
       </div>
     );
@@ -56,8 +75,9 @@ export const PublicBattle = () => {
         battle={battle}
         battleId={battleId}
         isTimelinePending={isTimelinePending}
-        isTimelineUnavailable={isTimelineUnavailable}
-        rawBattle={rawBattle?.rawData}
+        isTimelineUnavailable={getApiErrorStatus(rawBattleQuery.error) === 404}
+        rawBattle={rawBattleQuery.data?.rawData}
+        replayRetry={getReplayRetry(rawBattleQuery)}
         timeline={timeline}
       />
     </div>

@@ -16,14 +16,13 @@ import {
   buildCurrentCharacterPayload,
   getGuildNamesById,
 } from "@/lib/api/generated-helpers";
-import { usePartyReadyRoomControllerApply } from "@lootlog/client/main";
+import { useApplyToReadyRoom } from "@lootlog/client/main";
 
 import {
   type StoredNotification,
   useNotificationsStore,
 } from "@/store/notifications.store";
 import { useReadyRoomsCache } from "@/features/party-finder/hooks/use-ready-rooms-cache";
-import { useSettingsStore } from "@/store/settings.store";
 import { useWindowsStore } from "@/store/windows.store";
 import type { NotificationsSettings } from "@lootlog/schema/account-preferences";
 import type { NpcTypeColors } from "@lootlog/schema/npc-appearance";
@@ -70,7 +69,7 @@ export const NotificationsList: FC<NotificationsListProps> = ({
   const { isReady: isMutesReady, mutes } = useCurrentUserNotificationMutes();
 
   const { isPending: isJoiningReadyRoom, mutate: applyToReadyRoom } =
-    usePartyReadyRoomControllerApply();
+    useApplyToReadyRoom();
 
   const { mergeProjection: mergeReadyRoomProjection } = useReadyRoomsCache();
 
@@ -97,10 +96,6 @@ export const NotificationsList: FC<NotificationsListProps> = ({
       removeNotification: state.removeNotification,
       resumeNotificationAutoHide: state.resumeNotificationAutoHide,
     })),
-  );
-
-  const animationEffectsEnabled = useSettingsStore(
-    (state) => state.animationEffectsEnabled,
   );
 
   const motionEnabled = useAnimationEffects();
@@ -295,7 +290,7 @@ export const NotificationsList: FC<NotificationsListProps> = ({
         }
         autoHideState={notificationAutoHideByListKey[notification.listKey]}
         categorySettings={categorySettings}
-        animationEffectsEnabled={animationEffectsEnabled}
+        animationEffectsEnabled={motionEnabled}
         isJoiningReadyRoom={isJoiningReadyRoom}
         isMutesReady={isMutesReady}
         mutes={mutes}

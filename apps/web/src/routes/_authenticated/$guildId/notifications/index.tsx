@@ -1,8 +1,8 @@
 import {
-  getNotificationsGuildControllerGetGuildJobsQueryOptions,
-  getNotificationsGuildControllerGetGuildRulesQueryOptions,
-  getNotificationsGuildControllerGetGuildTargetsQueryOptions,
-  getGuildsControllerGetGuildDiscordSyncStatusQueryOptions,
+  getGetGuildJobsQueryOptions,
+  getGetGuildRulesQueryOptions,
+  getGetGuildTargetsQueryOptions,
+  getGetGuildDiscordSyncStatusQueryOptions,
 } from "@lootlog/client/main";
 
 import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
@@ -19,25 +19,25 @@ export const Route = createFileRoute("/_authenticated/$guildId/notifications/")(
         void Promise.all([
           prefetchRouteQuery(
             context.queryClient,
-            getNotificationsGuildControllerGetGuildTargetsQueryOptions({
+            getGetGuildTargetsQueryOptions({
               guildId: params.guildId,
             }),
           ),
           prefetchRouteQuery(
             context.queryClient,
-            getNotificationsGuildControllerGetGuildRulesQueryOptions({
+            getGetGuildRulesQueryOptions({
               guildId: params.guildId,
             }),
           ),
           prefetchRouteQuery(
             context.queryClient,
-            getNotificationsGuildControllerGetGuildJobsQueryOptions({
+            getGetGuildJobsQueryOptions({
               guildId: params.guildId,
             }),
           ),
           prefetchRouteQuery(
             context.queryClient,
-            getGuildsControllerGetGuildDiscordSyncStatusQueryOptions({
+            getGetGuildDiscordSyncStatusQueryOptions({
               guildId: params.guildId,
             }),
           ),

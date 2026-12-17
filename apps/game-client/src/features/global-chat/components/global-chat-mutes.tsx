@@ -1,7 +1,7 @@
 import { UserX, Volume2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useGlobalChatControllerGetMutes } from "@lootlog/client/main";
+import { useGetGlobalChatMutes } from "@lootlog/client/main";
 import { AsyncContent } from "@/components/async-content";
 import { format } from "@/utils/local-date";
 import { IconButton } from "@/components/ui/icon-button";
@@ -17,7 +17,7 @@ import { EmptyState } from "@/components/empty-state";
 export const GlobalChatMutes = () => {
   const { t } = useTranslation("globalChat");
   const [open, setOpen] = useState(false);
-  const mutes = useGlobalChatControllerGetMutes({ query: { enabled: open } });
+  const mutes = useGetGlobalChatMutes({ query: { enabled: open } });
   const unmute = useGlobalChatUnmute();
 
   return (

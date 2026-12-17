@@ -1,7 +1,4 @@
-import {
-  type CatalogControllerGetNpcsParams,
-  CatalogControllerGetNpcsSort,
-} from "@lootlog/client/catalog";
+import { type GetNpcsParams, GetNpcsSort } from "@lootlog/client/catalog";
 import { isCatalogMonth } from "@/lib/catalog-days";
 import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
 import { joinList, readLevel, splitList } from "@/lib/items-search";
@@ -29,7 +26,7 @@ export type NpcsSearch = {
   sort: string;
 };
 
-export const NPC_SORT_OPTIONS = Object.values(CatalogControllerGetNpcsSort);
+export const NPC_SORT_OPTIONS = Object.values(GetNpcsSort);
 
 type NpcSortOption = (typeof NPC_SORT_OPTIONS)[number];
 
@@ -136,7 +133,7 @@ export const toNpcCatalogParams = (search: NpcsSearch) => {
     maxLevel: search.maxLevel,
     firstSeenMonth: search.firstSeen || undefined,
     sort: sort === DEFAULT_NPC_SORT ? undefined : sort,
-  } satisfies CatalogControllerGetNpcsParams;
+  } satisfies GetNpcsParams;
 };
 
 export type NpcSearchParams = ReturnType<typeof toNpcCatalogParams>;

@@ -3,8 +3,8 @@ import type { QueryClient } from "@tanstack/react-query";
 import { useMatches } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import type { Battle } from "@/lib/api/battlelog-types";
-import { getBattlesControllerGetBattleQueryKey } from "@lootlog/client/battlelog";
-import { getGuildsControllerGetGuildByIdQueryKey } from "@lootlog/client/main";
+import { getGetBattleQueryKey } from "@lootlog/client/battlelog";
+import { getGetGuildByIdQueryKey } from "@lootlog/client/main";
 import { resolveAppNavigation } from "@/navigation/app-navigation";
 
 type DocumentTitleUpdaterProps = {
@@ -49,11 +49,11 @@ export function DocumentTitleUpdater({
   const battleId = getBattleIdFromMatches(matches);
 
   const guildQueryKey = guildId
-    ? getGuildsControllerGetGuildByIdQueryKey({ guildId })
+    ? getGetGuildByIdQueryKey({ guildId })
     : undefined;
 
   const battleQueryKey = battleId
-    ? getBattlesControllerGetBattleQueryKey({ battleId })
+    ? getGetBattleQueryKey({ battleId })
     : undefined;
 
   const guildQueryKeyHash = guildQueryKey ? JSON.stringify(guildQueryKey) : "";

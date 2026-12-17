@@ -1,4 +1,4 @@
-import { useGuildsControllerGetWorldsByGuildId } from "@lootlog/client/main";
+import { useGetWorldsByGuildId } from "@lootlog/client/main";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useGuildWorld } from "@/hooks/context/use-guild-world";
 
@@ -7,7 +7,7 @@ export const useGuildWorldScope = ({ enabled = true } = {}) => {
   const { world } = useGuildWorld();
   const readsAllWorlds = world === null;
 
-  const worldsQuery = useGuildsControllerGetWorldsByGuildId(
+  const worldsQuery = useGetWorldsByGuildId(
     { guildId: guildId ?? "" },
     { query: { enabled: enabled && Boolean(guildId) && readsAllWorlds } },
   );

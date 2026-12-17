@@ -1,39 +1,39 @@
-openapi: 3.0.0
+openapi: 3.1.0
 info:
   title: Battle Log API
   version: "1.0"
   description: Margonem battle logs, public battle links and battle statistics.
-  contact: {}
 paths:
   /healthz:
     get:
       tags:
         - health
-      operationId: HealthzController_healthCheck
+      operationId: healthCheck
       parameters: []
+      security: []
       responses:
         "200":
-          description: ""
+          description: <No Content>
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -43,19 +43,19 @@ paths:
     post:
       tags:
         - battles
-      operationId: BattlesController_createBattle
+      operationId: createBattle
       parameters: []
       security:
         - bearer: []
       responses:
         "201":
-          description: ""
+          description: BattleCreatedResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BattleCreatedResponseDto_Output"
+                $ref: "#/components/schemas/BattleCreatedResponseDto"
         "400":
-          description: ""
+          description: HttpErrorResponse | RequestValidationError
           content:
             application/json:
               schema:
@@ -63,7 +63,7 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -71,19 +71,19 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "503":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -99,7 +99,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getDashboardBattles
+      operationId: getDashboardBattles
       parameters:
         - name: cursor
           in: query
@@ -109,10 +109,10 @@ paths:
         - name: size
           in: query
           schema:
+            default: 20
             type: number
             minimum: 1
             maximum: 100
-            default: 20
           required: false
         - name: sortOrder
           in: query
@@ -125,7 +125,7 @@ paths:
           required: false
         - name: includeTotal
           in: query
-          schema: &a1
+          schema:
             type: boolean
           required: false
         - name: world
@@ -150,7 +150,8 @@ paths:
           required: false
         - name: public
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: characterId
           in: query
@@ -177,11 +178,13 @@ paths:
           required: false
         - name: ph
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: matchmaking
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: startDate
           in: query
@@ -215,13 +218,13 @@ paths:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: BattlesListResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BattlesListResponseDto_Output"
+                $ref: "#/components/schemas/BattlesListResponseDto"
         "400":
-          description: ""
+          description: HttpErrorResponse | RequestValidationError
           content:
             application/json:
               schema:
@@ -229,7 +232,7 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -237,13 +240,13 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -253,25 +256,25 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getUserCharacters
+      operationId: getUserCharacters
       parameters: []
       security:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: BattleCharactersResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BattleCharactersResponseDto_Output"
+                $ref: "#/components/schemas/BattleCharactersResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -279,13 +282,13 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -295,7 +298,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getBattleAnalytics
+      operationId: getBattleAnalytics
       parameters:
         - name: characterId
           in: query
@@ -350,29 +353,31 @@ paths:
           required: false
         - name: ph
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: matchmaking
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
       security:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: BattleAnalyticsResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BattleAnalyticsResponseDto_Output"
+                $ref: "#/components/schemas/BattleAnalyticsResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -380,19 +385,19 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -402,7 +407,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getAbyssSeasons
+      operationId: getAbyssSeasons
       parameters:
         - name: characterId
           in: query
@@ -418,21 +423,21 @@ paths:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: Success
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/AbyssSeasonResponseDto_Output"
+                  $ref: "#/components/schemas/AbyssSeasonResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -440,19 +445,19 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -462,7 +467,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getCombatProfile
+      operationId: getCombatProfile
       parameters:
         - name: characterId
           in: query
@@ -553,7 +558,8 @@ paths:
           required: false
         - name: includeTotal
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: search
           in: query
@@ -569,29 +575,31 @@ paths:
           required: false
         - name: ph
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: matchmaking
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
       security:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: CombatProfileResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CombatProfileResponseDto_Output"
+                $ref: "#/components/schemas/CombatProfileResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -599,19 +607,19 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -621,7 +629,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getProfessionWinRate
+      operationId: getProfessionWinRate
       parameters:
         - name: characterId
           in: query
@@ -712,7 +720,8 @@ paths:
           required: false
         - name: includeTotal
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: search
           in: query
@@ -728,31 +737,33 @@ paths:
           required: false
         - name: ph
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: matchmaking
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
       security:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: Success
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/ProfessionWinRateResponseDto_Output"
+                  $ref: "#/components/schemas/ProfessionWinRateResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -760,19 +771,19 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -782,7 +793,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getHeadToHead
+      operationId: getHeadToHead
       parameters:
         - name: characterId
           in: query
@@ -873,7 +884,8 @@ paths:
           required: false
         - name: includeTotal
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: search
           in: query
@@ -889,29 +901,31 @@ paths:
           required: false
         - name: ph
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: matchmaking
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
       security:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: HeadToHeadPaginatedResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/HeadToHeadPaginatedResponseDto_Output"
+                $ref: "#/components/schemas/HeadToHeadPaginatedResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -919,19 +933,19 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -941,7 +955,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getCurrentStreak
+      operationId: getCurrentStreak
       parameters:
         - name: characterId
           in: query
@@ -1032,7 +1046,8 @@ paths:
           required: false
         - name: includeTotal
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: search
           in: query
@@ -1048,29 +1063,31 @@ paths:
           required: false
         - name: ph
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: matchmaking
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
       security:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: StreakResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/StreakResponseDto_Output"
+                $ref: "#/components/schemas/StreakResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -1078,19 +1095,19 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -1100,7 +1117,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getBattleDuration
+      operationId: getBattleDuration
       parameters:
         - name: characterId
           in: query
@@ -1191,7 +1208,8 @@ paths:
           required: false
         - name: includeTotal
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: search
           in: query
@@ -1207,29 +1225,31 @@ paths:
           required: false
         - name: ph
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: matchmaking
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
       security:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: BattleDurationStatsResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BattleDurationStatsResponseDto_Output"
+                $ref: "#/components/schemas/BattleDurationStatsResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -1237,19 +1257,19 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -1259,7 +1279,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getPhGrowth
+      operationId: getPhGrowth
       parameters:
         - name: characterId
           in: query
@@ -1350,7 +1370,8 @@ paths:
           required: false
         - name: includeTotal
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: search
           in: query
@@ -1366,31 +1387,33 @@ paths:
           required: false
         - name: ph
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: matchmaking
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
       security:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: Success
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/PhGrowthDataPointResponseDto_Output"
+                  $ref: "#/components/schemas/PhGrowthDataPointResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -1398,19 +1421,19 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -1420,7 +1443,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getRatingGrowth
+      operationId: getRatingGrowth
       parameters:
         - name: characterId
           in: query
@@ -1511,7 +1534,8 @@ paths:
           required: false
         - name: includeTotal
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: search
           in: query
@@ -1527,31 +1551,33 @@ paths:
           required: false
         - name: ph
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: matchmaking
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
       security:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: Success
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/RatingGrowthDataPointResponseDto_Output"
+                  $ref: "#/components/schemas/RatingGrowthDataPointResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -1559,19 +1585,19 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -1581,7 +1607,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getRatingDeltaByOpponent
+      operationId: getRatingDeltaByOpponent
       parameters:
         - name: characterId
           in: query
@@ -1672,7 +1698,8 @@ paths:
           required: false
         - name: includeTotal
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: search
           in: query
@@ -1688,31 +1715,33 @@ paths:
           required: false
         - name: ph
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: matchmaking
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
       security:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: Success
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/RatingDeltaByOpponentResponseDto_Output"
+                  $ref: "#/components/schemas/RatingDeltaByOpponentResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -1720,19 +1749,19 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -1742,7 +1771,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getPlayerVsPlayerBattles
+      operationId: getPlayerVsPlayerBattles
       parameters:
         - name: characterId
           in: query
@@ -1833,7 +1862,8 @@ paths:
           required: false
         - name: includeTotal
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: search
           in: query
@@ -1849,11 +1879,13 @@ paths:
           required: false
         - name: ph
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: matchmaking
           in: query
-          schema: *a1
+          schema:
+            type: boolean
           required: false
         - name: opponentId
           in: query
@@ -1869,19 +1901,19 @@ paths:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: PlayerVsPlayerPaginatedResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PlayerVsPlayerPaginatedResponseDto_Output"
+                $ref: "#/components/schemas/PlayerVsPlayerPaginatedResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -1889,19 +1921,19 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -1911,7 +1943,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_searchWarriors
+      operationId: searchWarriors
       parameters:
         - name: q
           in: query
@@ -1922,19 +1954,19 @@ paths:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: BattleWarriorsSearchResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BattleWarriorsSearchResponseDto_Output"
+                $ref: "#/components/schemas/BattleWarriorsSearchResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -1942,13 +1974,13 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -1958,7 +1990,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getBattleTimeline
+      operationId: getBattleTimeline
       parameters:
         - name: battleId
           in: path
@@ -1969,19 +2001,19 @@ paths:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: BattleTimelineResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BattleTimelineResponseDto_Output"
+                $ref: "#/components/schemas/BattleTimelineResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -1989,7 +2021,7 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -1997,13 +2029,13 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -2013,7 +2045,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getBattle
+      operationId: getBattle
       parameters:
         - name: battleId
           in: path
@@ -2024,19 +2056,19 @@ paths:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: BattleResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BattleResponseDto_Output"
+                $ref: "#/components/schemas/BattleResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -2044,7 +2076,7 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -2052,22 +2084,22 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
       summary: Get a battle
-    patch:
+    delete:
       tags:
         - battles
-      operationId: BattlesController_updateBattle
+      operationId: deleteBattle
       parameters:
         - name: battleId
           in: path
@@ -2078,19 +2110,19 @@ paths:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: BattleDeletedResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BattleResponseDto_Output"
+                $ref: "#/components/schemas/BattleDeletedResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -2098,7 +2130,7 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -2106,13 +2138,67 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      summary: Delete a battle
+    patch:
+      tags:
+        - battles
+      operationId: updateBattle
+      parameters:
+        - name: battleId
+          in: path
+          schema:
+            type: string
+          required: true
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: BattleResponseDto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BattleResponseDto"
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -2124,65 +2210,11 @@ paths:
             schema:
               $ref: "#/components/schemas/UpdateBattleDto"
         required: true
-    delete:
-      tags:
-        - battles
-      operationId: BattlesController_deleteBattle
-      parameters:
-        - name: battleId
-          in: path
-          schema:
-            type: string
-          required: true
-      security:
-        - bearer: []
-      responses:
-        "200":
-          description: ""
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/BattleDeletedResponseDto_Output"
-        "400":
-          description: ""
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RequestValidationError"
-        "401":
-          description: ""
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "403":
-          description: ""
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "404":
-          description: ""
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HttpErrorResponse"
-        "429":
-          description: ""
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HttpErrorResponse"
-      summary: Delete a battle
   /battles/{battleId}/raw:
     get:
       tags:
         - battles
-      operationId: BattlesController_getBattleRawData
+      operationId: getBattleRawData
       parameters:
         - name: battleId
           in: path
@@ -2193,19 +2225,19 @@ paths:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: BattleRawResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BattleRawResponseDto_Output"
+                $ref: "#/components/schemas/BattleRawResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -2213,7 +2245,7 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -2221,13 +2253,13 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -2237,25 +2269,25 @@ paths:
     post:
       tags:
         - weapon-kills
-      operationId: WeaponKillsController_recordWeaponKills
+      operationId: recordWeaponKills
       parameters: []
       security:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: WeaponKillsDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/WeaponKillsDto_Output"
+                $ref: "#/components/schemas/WeaponKillsDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -2263,13 +2295,13 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -2286,7 +2318,7 @@ paths:
     get:
       tags:
         - weapon-kills
-      operationId: WeaponKillsController_getCharacterWeaponKills
+      operationId: getCharacterWeaponKills
       parameters:
         - name: world
           in: path
@@ -2302,19 +2334,19 @@ paths:
         - bearer: []
       responses:
         "200":
-          description: ""
+          description: CharacterWeaponKillsResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CharacterWeaponKillsResponseDto_Output"
+                $ref: "#/components/schemas/CharacterWeaponKillsResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -2322,13 +2354,13 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -2338,46 +2370,47 @@ paths:
     get:
       tags:
         - public-battles
-      operationId: PublicBattlesController_getPublicBattle
+      operationId: getPublicBattle
       parameters:
         - name: battleId
           in: path
           schema:
             type: string
           required: true
+      security: []
       responses:
         "200":
-          description: ""
+          description: PublicBattleResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PublicBattleResponseDto_Output"
+                $ref: "#/components/schemas/PublicBattleResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -2387,46 +2420,47 @@ paths:
     get:
       tags:
         - public-battles
-      operationId: PublicBattlesController_getPublicBattleRaw
+      operationId: getPublicBattleRaw
       parameters:
         - name: battleId
           in: path
           schema:
             type: string
           required: true
+      security: []
       responses:
         "200":
-          description: ""
+          description: BattleRawResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BattleRawResponseDto_Output"
+                $ref: "#/components/schemas/BattleRawResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -2436,46 +2470,47 @@ paths:
     get:
       tags:
         - public-battles
-      operationId: PublicBattlesController_getPublicBattleTimeline
+      operationId: getPublicBattleTimeline
       parameters:
         - name: battleId
           in: path
           schema:
             type: string
           required: true
+      security: []
       responses:
         "200":
-          description: ""
+          description: BattleTimelineResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BattleTimelineResponseDto_Output"
+                $ref: "#/components/schemas/BattleTimelineResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -2513,26 +2548,46 @@ components:
                 required:
                   - path
                   - message
+                additionalProperties: false
           required:
             - issues
+          additionalProperties: false
       required:
         - code
         - message
         - details
+      additionalProperties: false
     HttpErrorResponse:
       type: object
       properties:
         code:
           type: string
         message:
-          nullable: true
-          type: string
+          anyOf:
+            - type: string
+            - type: "null"
         details:
-          nullable: true
-          type: object
+          anyOf:
+            - type: object
+              additionalProperties:
+                $ref: "#/components/schemas/JsonValue"
+            - type: "null"
       required:
         - code
-    BattleTimelineResponseDto_Output:
+      additionalProperties: false
+    JsonValue:
+      anyOf:
+        - type: string
+        - type: number
+        - type: boolean
+        - type: "null"
+        - type: array
+          items:
+            $ref: "#/components/schemas/JsonValue"
+        - type: object
+          additionalProperties:
+            $ref: "#/components/schemas/JsonValue"
+    BattleTimelineResponseDto:
       type: object
       properties:
         battleId:
@@ -2549,17 +2604,21 @@ components:
               turn:
                 type: number
               attackerId:
-                nullable: true
-                type: string
+                anyOf:
+                  - type: string
+                  - type: "null"
               defenderId:
-                nullable: true
-                type: string
+                anyOf:
+                  - type: string
+                  - type: "null"
               attackerHpPercentage:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               defenderHpPercentage:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               hpByWarrior:
                 type: object
                 additionalProperties:
@@ -2638,6 +2697,7 @@ components:
                         - magicAbsorbSpent
                         - controlApplied
                         - controlTaken
+                      additionalProperties: false
                 required:
                   - damage
                   - healing
@@ -2646,6 +2706,7 @@ components:
                   - energyPressure
                   - manaPressure
                   - byWarrior
+                additionalProperties: false
               cumulative:
                 type: object
                 additionalProperties:
@@ -2697,6 +2758,7 @@ components:
                     - magicAbsorbSpent
                     - controlApplied
                     - controlTaken
+                  additionalProperties: false
               actions:
                 type: array
                 items:
@@ -2709,11 +2771,13 @@ components:
                     category:
                       type: string
                     actorId:
-                      nullable: true
-                      type: string
+                      anyOf:
+                        - type: string
+                        - type: "null"
                     targetId:
-                      nullable: true
-                      type: string
+                      anyOf:
+                        - type: string
+                        - type: "null"
                     value:
                       type: number
                     handled:
@@ -2726,6 +2790,7 @@ components:
                     - targetId
                     - value
                     - handled
+                  additionalProperties: false
               flags:
                 type: array
                 items:
@@ -2754,6 +2819,7 @@ components:
               - labels
               - significanceScore
               - reason
+            additionalProperties: false
         warriors:
           type: array
           items:
@@ -3011,12 +3077,14 @@ components:
               - legbonAnguish
               - legbonAnguishDamageTaken
               - ph
+            additionalProperties: false
       required:
         - battleId
         - generatedAt
         - timeline
         - warriors
-    BattleRawResponseDto_Output:
+      additionalProperties: false
+    BattleRawResponseDto:
       type: object
       properties:
         battleId:
@@ -3042,17 +3110,21 @@ components:
                 type: object
                 properties:
                   attackerId:
-                    nullable: true
-                    type: string
+                    anyOf:
+                      - type: string
+                      - type: "null"
                   defenderId:
-                    nullable: true
-                    type: string
+                    anyOf:
+                      - type: string
+                      - type: "null"
                   attackerHpPercentage:
-                    nullable: true
-                    type: number
+                    anyOf:
+                      - type: number
+                      - type: "null"
                   defenderHpPercentage:
-                    nullable: true
-                    type: number
+                    anyOf:
+                      - type: number
+                      - type: "null"
                   actions:
                     type: array
                     items:
@@ -3065,25 +3137,30 @@ components:
                       required:
                         - actionType
                         - param
+                      additionalProperties: false
                 required:
                   - attackerId
                   - defenderId
                   - attackerHpPercentage
                   - defenderHpPercentage
                   - actions
+                additionalProperties: false
             sourceEvents:
               type: array
-              items: {}
+              items:
+                $ref: "#/components/schemas/JsonValue"
           required:
             - accountId
             - characterId
             - world
             - events
+          additionalProperties: false
       required:
         - battleId
         - timestamp
         - rawData
-    PublicBattleResponseDto_Output:
+      additionalProperties: false
+    PublicBattleResponseDto:
       type: object
       properties:
         id:
@@ -3128,165 +3205,185 @@ components:
           type: object
           properties:
             topDamageDealer:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
             topTank:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
             bestEfficiency:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
             criticalMaster:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
             evasionExpert:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
             shieldWall:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
             damagePerTurn:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
             mostActive:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
             legendaryWarrior:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
             untouchable:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
           required:
             - topDamageDealer
             - topTank
@@ -3298,60 +3395,79 @@ components:
             - mostActive
             - legendaryWarrior
             - untouchable
+          additionalProperties: false
         difficultyRank:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         result:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         ratingDelta:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         opponentLvl:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         opponentOplvl:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         opponentRating:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         rating:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         status:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         pointsGained:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         placementCur:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         placementMax:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         dailyStageId:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         dailyPointsCur:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         dailyPointsMax:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         dailyPointsStep:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         dailyRewardsLast:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         dailyRewardsCur:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         dailyRewardsMax:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         warriors:
           type: array
           items:
@@ -3609,6 +3725,7 @@ components:
               - legbonAnguish
               - legbonAnguishDamageTaken
               - ph
+            additionalProperties: false
       required:
         - id
         - createdAt
@@ -3647,16 +3764,18 @@ components:
         - dailyRewardsCur
         - dailyRewardsMax
         - warriors
-    CharacterWeaponKillsResponseDto_Output:
+      additionalProperties: false
+    CharacterWeaponKillsResponseDto:
       type: object
       properties:
         weapons:
           type: array
           items:
-            $ref: "#/components/schemas/WeaponKillsDto_Output"
+            $ref: "#/components/schemas/WeaponKillsDto"
       required:
         - weapons
-    WeaponKillsDto_Output:
+      additionalProperties: false
+    WeaponKillsDto:
       type: object
       properties:
         itemId:
@@ -3666,6 +3785,7 @@ components:
       required:
         - itemId
         - kills
+      additionalProperties: false
     RecordWeaponKillsDto:
       type: object
       properties:
@@ -3705,8 +3825,10 @@ components:
                         - account
                         - nick
                         - icon
+                      additionalProperties: false
                 required:
                   - members
+                additionalProperties: false
               f:
                 type: object
                 properties:
@@ -3746,6 +3868,8 @@ components:
                         - prof
                         - icon
                         - team
+                      additionalProperties: false
+                additionalProperties: false
               ev:
                 type: number
               match_summary:
@@ -3798,6 +3922,7 @@ components:
                       - rewards_last
                       - rewards_cur
                       - rewards_max
+                    additionalProperties: false
                 required:
                   - difficulty_rank
                   - result
@@ -3807,10 +3932,12 @@ components:
                   - opponent_rating
                   - rating
                   - status
+                additionalProperties: false
               matchmaking_state:
                 type: number
             required:
               - f
+            additionalProperties: false
           minItems: 1
       required:
         - accountId
@@ -3818,7 +3945,8 @@ components:
         - world
         - weaponItemId
         - events
-    BattleResponseDto_Output:
+      additionalProperties: false
+    BattleResponseDto:
       type: object
       properties:
         id:
@@ -3865,165 +3993,185 @@ components:
           type: object
           properties:
             topDamageDealer:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
             topTank:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
             bestEfficiency:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
             criticalMaster:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
             evasionExpert:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
             shieldWall:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
             damagePerTurn:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
             mostActive:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
             legendaryWarrior:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
             untouchable:
-              nullable: true
-              type: object
-              properties:
-                warriorId:
-                  type: string
-                name:
-                  type: string
-                value:
-                  type: number
-                formattedValue:
-                  type: string
-              required:
-                - warriorId
-                - name
-                - value
+              anyOf:
+                - type: object
+                  properties:
+                    warriorId:
+                      type: string
+                    name:
+                      type: string
+                    value:
+                      type: number
+                    formattedValue:
+                      type: string
+                  required:
+                    - warriorId
+                    - name
+                    - value
+                  additionalProperties: false
+                - type: "null"
           required:
             - topDamageDealer
             - topTank
@@ -4035,60 +4183,79 @@ components:
             - mostActive
             - legendaryWarrior
             - untouchable
+          additionalProperties: false
         difficultyRank:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         result:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         ratingDelta:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         opponentLvl:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         opponentOplvl:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         opponentRating:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         rating:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         status:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         pointsGained:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         placementCur:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         placementMax:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         dailyStageId:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         dailyPointsCur:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         dailyPointsMax:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         dailyPointsStep:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         dailyRewardsLast:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         dailyRewardsCur:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         dailyRewardsMax:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         warriors:
           type: array
           items:
@@ -4346,6 +4513,7 @@ components:
               - legbonAnguish
               - legbonAnguishDamageTaken
               - ph
+            additionalProperties: false
       required:
         - id
         - createdAt
@@ -4385,6 +4553,7 @@ components:
         - dailyRewardsCur
         - dailyRewardsMax
         - warriors
+      additionalProperties: false
     UpdateBattleDto:
       type: object
       properties:
@@ -4392,14 +4561,16 @@ components:
           type: boolean
       required:
         - public
-    BattleDeletedResponseDto_Output:
+      additionalProperties: false
+    BattleDeletedResponseDto:
       type: object
       properties:
         message:
           type: string
       required:
         - message
-    BattleWarriorsSearchResponseDto_Output:
+      additionalProperties: false
+    BattleWarriorsSearchResponseDto:
       type: object
       properties:
         warriors:
@@ -4420,9 +4591,11 @@ components:
               - icon
               - prof
               - lvl
+            additionalProperties: false
       required:
         - warriors
-    PlayerVsPlayerPaginatedResponseDto_Output:
+      additionalProperties: false
+    PlayerVsPlayerPaginatedResponseDto:
       type: object
       properties:
         battles:
@@ -4447,14 +4620,17 @@ components:
               matchmaking:
                 type: boolean
               ratingDelta:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               userRating:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               opponentRating:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               userWarrior:
                 type: object
                 properties:
@@ -4489,6 +4665,7 @@ components:
                   - poisonDamageTaken
                   - woundDamageTaken
                   - critWoundDamageTaken
+                additionalProperties: false
               opponentWarrior:
                 type: object
                 properties:
@@ -4523,6 +4700,7 @@ components:
                   - poisonDamageTaken
                   - woundDamageTaken
                   - critWoundDamageTaken
+                additionalProperties: false
             required:
               - battleId
               - createdAt
@@ -4536,6 +4714,7 @@ components:
               - opponentRating
               - userWarrior
               - opponentWarrior
+            additionalProperties: false
         pagination:
           type: object
           properties:
@@ -4555,6 +4734,7 @@ components:
             - size
             - hasNext
             - hasPrev
+          additionalProperties: false
         meta:
           type: object
           properties:
@@ -4567,13 +4747,16 @@ components:
                   type: number
               required:
                 - queryTime
+              additionalProperties: false
           required:
             - performance
+          additionalProperties: false
       required:
         - battles
         - pagination
         - meta
-    RatingDeltaByOpponentResponseDto_Output:
+      additionalProperties: false
+    RatingDeltaByOpponentResponseDto:
       type: object
       properties:
         opponentId:
@@ -4612,7 +4795,8 @@ components:
         - totalBattles
         - avgRatingDelta
         - lastBattleDate
-    RatingGrowthDataPointResponseDto_Output:
+      additionalProperties: false
+    RatingGrowthDataPointResponseDto:
       type: object
       properties:
         date:
@@ -4630,7 +4814,8 @@ components:
         - ratingDelta
         - rating
         - battleId
-    PhGrowthDataPointResponseDto_Output:
+      additionalProperties: false
+    PhGrowthDataPointResponseDto:
       type: object
       properties:
         date:
@@ -4648,7 +4833,8 @@ components:
         - ph
         - cumulativePh
         - battleId
-    BattleDurationStatsResponseDto_Output:
+      additionalProperties: false
+    BattleDurationStatsResponseDto:
       type: object
       properties:
         avgWinDuration:
@@ -4656,33 +4842,38 @@ components:
         avgLossDuration:
           type: number
         fastest:
-          nullable: true
-          type: object
-          properties:
-            duration:
-              type: number
-            battleId:
-              type: string
-          required:
-            - duration
-            - battleId
+          anyOf:
+            - type: object
+              properties:
+                duration:
+                  type: number
+                battleId:
+                  type: string
+              required:
+                - duration
+                - battleId
+              additionalProperties: false
+            - type: "null"
         longest:
-          nullable: true
-          type: object
-          properties:
-            duration:
-              type: number
-            battleId:
-              type: string
-          required:
-            - duration
-            - battleId
+          anyOf:
+            - type: object
+              properties:
+                duration:
+                  type: number
+                battleId:
+                  type: string
+              required:
+                - duration
+                - battleId
+              additionalProperties: false
+            - type: "null"
       required:
         - avgWinDuration
         - avgLossDuration
         - fastest
         - longest
-    StreakResponseDto_Output:
+      additionalProperties: false
+    StreakResponseDto:
       type: object
       properties:
         current:
@@ -4699,6 +4890,7 @@ components:
           required:
             - type
             - count
+          additionalProperties: false
         longest:
           type: object
           properties:
@@ -4709,10 +4901,12 @@ components:
           required:
             - wins
             - losses
+          additionalProperties: false
       required:
         - current
         - longest
-    HeadToHeadPaginatedResponseDto_Output:
+      additionalProperties: false
+    HeadToHeadPaginatedResponseDto:
       type: object
       properties:
         records:
@@ -4770,6 +4964,7 @@ components:
                   - poisonDamageTaken
                   - woundDamageTaken
                   - critWoundDamageTaken
+                additionalProperties: false
               lastBattleOpponentWarrior:
                 type: object
                 properties:
@@ -4804,6 +4999,7 @@ components:
                   - poisonDamageTaken
                   - woundDamageTaken
                   - critWoundDamageTaken
+                additionalProperties: false
               wins:
                 type: number
               losses:
@@ -4834,6 +5030,7 @@ components:
               - totalBattles
               - winRate
               - lastBattleDate
+            additionalProperties: false
         pagination:
           type: object
           properties:
@@ -4853,6 +5050,7 @@ components:
             - size
             - hasNext
             - hasPrev
+          additionalProperties: false
         meta:
           type: object
           properties:
@@ -4869,13 +5067,16 @@ components:
                   type: boolean
               required:
                 - queryTime
+              additionalProperties: false
           required:
             - performance
+          additionalProperties: false
       required:
         - records
         - pagination
         - meta
-    ProfessionWinRateResponseDto_Output:
+      additionalProperties: false
+    ProfessionWinRateResponseDto:
       type: object
       properties:
         prof:
@@ -4894,7 +5095,8 @@ components:
         - losses
         - totalBattles
         - winRate
-    CombatProfileResponseDto_Output:
+      additionalProperties: false
+    CombatProfileResponseDto:
       type: object
       properties:
         summary:
@@ -4934,6 +5136,7 @@ components:
             - damagePerTurn
             - mitigationRate
             - controlRate
+          additionalProperties: false
         damageMix:
           type: array
           items:
@@ -4952,6 +5155,7 @@ components:
               - label
               - value
               - share
+            additionalProperties: false
         mitigationMix:
           type: array
           items:
@@ -4970,6 +5174,7 @@ components:
               - label
               - value
               - share
+            additionalProperties: false
         spellUsage:
           type: array
           items:
@@ -4978,8 +5183,9 @@ components:
               spell:
                 type: string
               skillId:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               casts:
                 type: number
               share:
@@ -4989,6 +5195,7 @@ components:
               - skillId
               - casts
               - share
+            additionalProperties: false
         matchupByProfession:
           type: array
           items:
@@ -5010,6 +5217,7 @@ components:
               - losses
               - totalBattles
               - winRate
+            additionalProperties: false
         phTrend:
           type: array
           items:
@@ -5030,6 +5238,7 @@ components:
               - value
               - cumulativeValue
               - battleId
+            additionalProperties: false
         ratingTrend:
           type: array
           items:
@@ -5050,6 +5259,7 @@ components:
               - value
               - cumulativeValue
               - battleId
+            additionalProperties: false
         highlights:
           type: array
           items:
@@ -5073,6 +5283,7 @@ components:
               - type
               - label
               - value
+            additionalProperties: false
       required:
         - summary
         - damageMix
@@ -5082,7 +5293,8 @@ components:
         - phTrend
         - ratingTrend
         - highlights
-    AbyssSeasonResponseDto_Output:
+      additionalProperties: false
+    AbyssSeasonResponseDto:
       type: object
       properties:
         id:
@@ -5106,11 +5318,13 @@ components:
         totalRatingDelta:
           type: number
         peakRating:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         totalPointsGained:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
       required:
         - id
         - startedAt
@@ -5122,7 +5336,8 @@ components:
         - totalRatingDelta
         - peakRating
         - totalPointsGained
-    BattleAnalyticsResponseDto_Output:
+      additionalProperties: false
+    BattleAnalyticsResponseDto:
       type: object
       properties:
         totalBattles:
@@ -5141,7 +5356,8 @@ components:
         - losses
         - winRatio
         - totalPH
-    BattleCharactersResponseDto_Output:
+      additionalProperties: false
+    BattleCharactersResponseDto:
       type: object
       properties:
         characters:
@@ -5158,11 +5374,13 @@ components:
               icon:
                 type: string
               lvl:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               prof:
-                nullable: true
-                type: string
+                anyOf:
+                  - type: string
+                  - type: "null"
             required:
               - id
               - name
@@ -5170,9 +5388,11 @@ components:
               - icon
               - lvl
               - prof
+            additionalProperties: false
       required:
         - characters
-    BattlesListResponseDto_Output:
+      additionalProperties: false
+    BattlesListResponseDto:
       type: object
       properties:
         battles:
@@ -5224,165 +5444,185 @@ components:
                 type: object
                 properties:
                   topDamageDealer:
-                    nullable: true
-                    type: object
-                    properties:
-                      warriorId:
-                        type: string
-                      name:
-                        type: string
-                      value:
-                        type: number
-                      formattedValue:
-                        type: string
-                    required:
-                      - warriorId
-                      - name
-                      - value
+                    anyOf:
+                      - type: object
+                        properties:
+                          warriorId:
+                            type: string
+                          name:
+                            type: string
+                          value:
+                            type: number
+                          formattedValue:
+                            type: string
+                        required:
+                          - warriorId
+                          - name
+                          - value
+                        additionalProperties: false
+                      - type: "null"
                   topTank:
-                    nullable: true
-                    type: object
-                    properties:
-                      warriorId:
-                        type: string
-                      name:
-                        type: string
-                      value:
-                        type: number
-                      formattedValue:
-                        type: string
-                    required:
-                      - warriorId
-                      - name
-                      - value
+                    anyOf:
+                      - type: object
+                        properties:
+                          warriorId:
+                            type: string
+                          name:
+                            type: string
+                          value:
+                            type: number
+                          formattedValue:
+                            type: string
+                        required:
+                          - warriorId
+                          - name
+                          - value
+                        additionalProperties: false
+                      - type: "null"
                   bestEfficiency:
-                    nullable: true
-                    type: object
-                    properties:
-                      warriorId:
-                        type: string
-                      name:
-                        type: string
-                      value:
-                        type: number
-                      formattedValue:
-                        type: string
-                    required:
-                      - warriorId
-                      - name
-                      - value
+                    anyOf:
+                      - type: object
+                        properties:
+                          warriorId:
+                            type: string
+                          name:
+                            type: string
+                          value:
+                            type: number
+                          formattedValue:
+                            type: string
+                        required:
+                          - warriorId
+                          - name
+                          - value
+                        additionalProperties: false
+                      - type: "null"
                   criticalMaster:
-                    nullable: true
-                    type: object
-                    properties:
-                      warriorId:
-                        type: string
-                      name:
-                        type: string
-                      value:
-                        type: number
-                      formattedValue:
-                        type: string
-                    required:
-                      - warriorId
-                      - name
-                      - value
+                    anyOf:
+                      - type: object
+                        properties:
+                          warriorId:
+                            type: string
+                          name:
+                            type: string
+                          value:
+                            type: number
+                          formattedValue:
+                            type: string
+                        required:
+                          - warriorId
+                          - name
+                          - value
+                        additionalProperties: false
+                      - type: "null"
                   evasionExpert:
-                    nullable: true
-                    type: object
-                    properties:
-                      warriorId:
-                        type: string
-                      name:
-                        type: string
-                      value:
-                        type: number
-                      formattedValue:
-                        type: string
-                    required:
-                      - warriorId
-                      - name
-                      - value
+                    anyOf:
+                      - type: object
+                        properties:
+                          warriorId:
+                            type: string
+                          name:
+                            type: string
+                          value:
+                            type: number
+                          formattedValue:
+                            type: string
+                        required:
+                          - warriorId
+                          - name
+                          - value
+                        additionalProperties: false
+                      - type: "null"
                   shieldWall:
-                    nullable: true
-                    type: object
-                    properties:
-                      warriorId:
-                        type: string
-                      name:
-                        type: string
-                      value:
-                        type: number
-                      formattedValue:
-                        type: string
-                    required:
-                      - warriorId
-                      - name
-                      - value
+                    anyOf:
+                      - type: object
+                        properties:
+                          warriorId:
+                            type: string
+                          name:
+                            type: string
+                          value:
+                            type: number
+                          formattedValue:
+                            type: string
+                        required:
+                          - warriorId
+                          - name
+                          - value
+                        additionalProperties: false
+                      - type: "null"
                   damagePerTurn:
-                    nullable: true
-                    type: object
-                    properties:
-                      warriorId:
-                        type: string
-                      name:
-                        type: string
-                      value:
-                        type: number
-                      formattedValue:
-                        type: string
-                    required:
-                      - warriorId
-                      - name
-                      - value
+                    anyOf:
+                      - type: object
+                        properties:
+                          warriorId:
+                            type: string
+                          name:
+                            type: string
+                          value:
+                            type: number
+                          formattedValue:
+                            type: string
+                        required:
+                          - warriorId
+                          - name
+                          - value
+                        additionalProperties: false
+                      - type: "null"
                   mostActive:
-                    nullable: true
-                    type: object
-                    properties:
-                      warriorId:
-                        type: string
-                      name:
-                        type: string
-                      value:
-                        type: number
-                      formattedValue:
-                        type: string
-                    required:
-                      - warriorId
-                      - name
-                      - value
+                    anyOf:
+                      - type: object
+                        properties:
+                          warriorId:
+                            type: string
+                          name:
+                            type: string
+                          value:
+                            type: number
+                          formattedValue:
+                            type: string
+                        required:
+                          - warriorId
+                          - name
+                          - value
+                        additionalProperties: false
+                      - type: "null"
                   legendaryWarrior:
-                    nullable: true
-                    type: object
-                    properties:
-                      warriorId:
-                        type: string
-                      name:
-                        type: string
-                      value:
-                        type: number
-                      formattedValue:
-                        type: string
-                    required:
-                      - warriorId
-                      - name
-                      - value
+                    anyOf:
+                      - type: object
+                        properties:
+                          warriorId:
+                            type: string
+                          name:
+                            type: string
+                          value:
+                            type: number
+                          formattedValue:
+                            type: string
+                        required:
+                          - warriorId
+                          - name
+                          - value
+                        additionalProperties: false
+                      - type: "null"
                   untouchable:
-                    nullable: true
-                    type: object
-                    properties:
-                      warriorId:
-                        type: string
-                      name:
-                        type: string
-                      value:
-                        type: number
-                      formattedValue:
-                        type: string
-                    required:
-                      - warriorId
-                      - name
-                      - value
+                    anyOf:
+                      - type: object
+                        properties:
+                          warriorId:
+                            type: string
+                          name:
+                            type: string
+                          value:
+                            type: number
+                          formattedValue:
+                            type: string
+                        required:
+                          - warriorId
+                          - name
+                          - value
+                        additionalProperties: false
+                      - type: "null"
                 required:
                   - topDamageDealer
                   - topTank
@@ -5394,60 +5634,79 @@ components:
                   - mostActive
                   - legendaryWarrior
                   - untouchable
+                additionalProperties: false
               difficultyRank:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               result:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               ratingDelta:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               opponentLvl:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               opponentOplvl:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               opponentRating:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               rating:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               status:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               pointsGained:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               placementCur:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               placementMax:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               dailyStageId:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               dailyPointsCur:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               dailyPointsMax:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               dailyPointsStep:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               dailyRewardsLast:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               dailyRewardsCur:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               dailyRewardsMax:
-                nullable: true
-                type: number
+                anyOf:
+                  - type: number
+                  - type: "null"
               warriors:
                 type: array
                 items:
@@ -5705,6 +5964,7 @@ components:
                     - legbonAnguish
                     - legbonAnguishDamageTaken
                     - ph
+                  additionalProperties: false
             required:
               - id
               - createdAt
@@ -5744,6 +6004,7 @@ components:
               - dailyRewardsCur
               - dailyRewardsMax
               - warriors
+            additionalProperties: false
         pagination:
           type: object
           properties:
@@ -5763,6 +6024,7 @@ components:
             - size
             - hasNext
             - hasPrev
+          additionalProperties: false
         meta:
           type: object
           properties:
@@ -5779,19 +6041,23 @@ components:
                   type: boolean
               required:
                 - queryTime
+              additionalProperties: false
           required:
             - performance
+          additionalProperties: false
       required:
         - battles
         - pagination
         - meta
-    BattleCreatedResponseDto_Output:
+      additionalProperties: false
+    BattleCreatedResponseDto:
       type: object
       properties:
         battleId:
           type: string
       required:
         - battleId
+      additionalProperties: false
     CreateBattleDto:
       type: object
       properties:
@@ -5835,8 +6101,10 @@ components:
                         - account
                         - nick
                         - icon
+                      additionalProperties: false
                 required:
                   - members
+                additionalProperties: false
               f:
                 type: object
                 properties:
@@ -5876,6 +6144,8 @@ components:
                         - prof
                         - icon
                         - team
+                      additionalProperties: false
+                additionalProperties: false
               ev:
                 type: number
               match_summary:
@@ -5928,6 +6198,7 @@ components:
                       - rewards_last
                       - rewards_cur
                       - rewards_max
+                    additionalProperties: false
                 required:
                   - difficulty_rank
                   - result
@@ -5937,20 +6208,28 @@ components:
                   - opponent_rating
                   - rating
                   - status
+                additionalProperties: false
               matchmaking_state:
                 type: number
             required:
               - f
+            additionalProperties: false
           minItems: 1
       required:
         - accountId
         - characterId
         - world
         - events
+      additionalProperties: false
   securitySchemes:
     bearer:
       type: http
-      scheme: bearer
+      scheme: Bearer
       bearerFormat: JWT
-tags: []
+security: []
+tags:
+  - name: health
+  - name: battles
+  - name: weapon-kills
+  - name: public-battles
 servers: []

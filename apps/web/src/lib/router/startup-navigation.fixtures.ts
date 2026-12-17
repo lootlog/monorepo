@@ -6,7 +6,7 @@ import { handleWebApiError } from "@/lib/configure-api-clients";
 import { loadOrganizationRoute } from "@/lib/router/organization-loader";
 import { useAuthRecoveryStore } from "@/store/auth-recovery.store";
 import type {
-  GuildResponseDtoOutput,
+  GuildResponseDto,
   NullableMemberResponseDto,
 } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -55,7 +55,7 @@ const sessionFor = (userId: string): SessionData => ({
   },
 });
 
-export const guildFor = (id: string): GuildResponseDtoOutput => ({
+export const guildFor = (id: string): GuildResponseDto => ({
   id,
   name: `Organization ${id}`,
   ownerId: "owner",

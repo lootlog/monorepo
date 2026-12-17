@@ -2,13 +2,13 @@ import { WeeklyActivityHeatmap } from "@/components/common/activity-heatmap/week
 import { formatIsoWeekday } from "@/components/common/kill-analytics/format-statistics-date";
 import { summarizeActivityDistributions } from "@/components/common/kill-analytics/summarize-activity-distributions";
 import { BandSection } from "@lootlog/ui/components/band-section";
-import type { GuildKillStatsResponseDtoOutputHourlyWeekdayItem } from "@lootlog/client/main";
+import type { GuildKillStatsResponseDtoHourlyWeekdayItem } from "@lootlog/client/main";
 import { maxBy } from "es-toolkit";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
 type KillStatsActivityProps = {
-  cells: GuildKillStatsResponseDtoOutputHourlyWeekdayItem[];
+  cells: GuildKillStatsResponseDtoHourlyWeekdayItem[];
   title?: string;
 };
 

@@ -19,7 +19,7 @@ import {
   InlineSearchSuggestions,
 } from "@/components/common/inline-search-suggestions";
 import { CharacterAvatar } from "@/components/filters/character-avatar";
-import { useBattlesControllerSearchWarriors } from "@lootlog/client/battlelog";
+import { useSearchWarriors } from "@lootlog/client/battlelog";
 import type { SearchWarrior } from "@/lib/api/battlelog-types";
 import { useTranslation } from "react-i18next";
 
@@ -44,15 +44,14 @@ export const WarriorSearchFilter = ({
   const anchor = useComboboxAnchor();
   const { t } = useTranslation();
 
-  const { data: searchResponse, isFetching } =
-    useBattlesControllerSearchWarriors(
-      { q: debouncedQuery },
-      {
-        query: {
-          enabled: debouncedQuery.length >= MINIMUM_SEARCH_LENGTH,
-        },
+  const { data: searchResponse, isFetching } = useSearchWarriors(
+    { q: debouncedQuery },
+    {
+      query: {
+        enabled: debouncedQuery.length >= MINIMUM_SEARCH_LENGTH,
       },
-    );
+    },
+  );
 
   const searchResults =
     searchQuery.trim().length >= MINIMUM_SEARCH_LENGTH

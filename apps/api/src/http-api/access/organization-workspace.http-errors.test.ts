@@ -146,7 +146,7 @@ describe("organization workspace HTTP error responses", () => {
 
     const response = await respondThroughApi(services, (client) =>
       client.roles
-        .RolesControllerGetGuildRoles({
+        .getGuildRoles({
           params: { guildId: "guild-a" },
           responseMode: "response-only",
         })

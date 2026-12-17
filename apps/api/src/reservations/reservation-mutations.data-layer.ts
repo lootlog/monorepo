@@ -65,7 +65,6 @@ export const makeReservationMutationsDataLayer = (
       const deletePersisted = (options: {
         readonly reservation: Reservation;
         readonly audienceGuildIds: string[];
-        readonly actorDiscordId: string;
       }) =>
         cancelReminder(database, ports, options.reservation.id).pipe(
           Effect.andThen(
@@ -78,7 +77,6 @@ export const makeReservationMutationsDataLayer = (
               sourceGuildId: options.reservation.guildId,
               audienceGuildIds: options.audienceGuildIds,
               reservation: options.reservation,
-              actorDiscordId: options.actorDiscordId,
             }),
           ),
           Effect.asVoid,
@@ -123,9 +121,7 @@ export const makeReservationMutationsDataLayer = (
                 });
               }
 
-              const isOwned =
-                reservation.createdByUserId === context.userId ||
-                reservation.legacyCreatedByDiscordId === context.discordId;
+              const isOwned = reservation.createdByUserId === context.userId;
 
               const canModerateSource =
                 reservation.guildId === context.guildId &&
@@ -148,8 +144,6 @@ export const makeReservationMutationsDataLayer = (
               yield* deletePersisted({
                 reservation,
                 audienceGuildIds,
-                actorDiscordId:
-                  reservation.legacyCreatedByDiscordId ?? context.discordId,
               });
             }),
           ),
@@ -166,7 +160,6 @@ export const makeReservationMutationsDataLayer = (
                 reservationId,
                 guildIds,
                 userId,
-                discordId,
               });
 
               if (!reservation) {
@@ -181,8 +174,6 @@ export const makeReservationMutationsDataLayer = (
                   database,
                   reservation.guildId,
                 ),
-                actorDiscordId:
-                  reservation.legacyCreatedByDiscordId ?? discordId,
               });
             }),
           ),

@@ -19,7 +19,7 @@ import {
 } from "@tanstack/react-router";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
-  getTimersControllerGetTimersQueryKey,
+  getGetTimersQueryKey,
   type TimerResponseDto,
 } from "@lootlog/client/main";
 import type { UpdateTimerSettingsPayload } from "@lootlog/schema/timer-settings";
@@ -219,10 +219,7 @@ it("recovers from initial and background failures without losing the last loaded
 
   await act(async () => {
     await client.invalidateQueries({
-      queryKey: getTimersControllerGetTimersQueryKey(
-        { guildId: "one" },
-        { world: "tempest" },
-      ),
+      queryKey: getGetTimersQueryKey({ guildId: "one" }, { world: "tempest" }),
     });
   });
   await screen.findByRole("alert");

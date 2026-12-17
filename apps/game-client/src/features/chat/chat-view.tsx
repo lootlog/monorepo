@@ -13,9 +13,9 @@ import { OrganizationAnnouncementsBanner } from "@/features/organization-announc
 import { useChatGuildData } from "./hooks/use-chat-guild-data";
 import { getGuildIds, getGuildNamesById } from "@/lib/api/generated-helpers";
 import {
-  type ChatMessageResponseDtoOutput as ChatMessageType,
-  type MemberSummaryResponseDtoOutput as GuildMember,
-  useChatControllerDeleteChatMessage,
+  type ChatMessageResponseDto as ChatMessageType,
+  type MemberSummaryResponseDto as GuildMember,
+  useDeleteChatMessage,
 } from "@lootlog/client/main";
 import { updateChatMessagesCache } from "./chat-query-cache.helpers";
 import { useChatStore } from "@/store/chat.store";
@@ -335,7 +335,7 @@ export const ChatView = ({
     ReadonlySet<string>
   >(() => new Set());
 
-  const { mutate: deleteChatMessage } = useChatControllerDeleteChatMessage({
+  const { mutate: deleteChatMessage } = useDeleteChatMessage({
     mutation: {
       onMutate: ({ pathParams }) => {
         setDeletingMessageIds(

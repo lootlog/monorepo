@@ -12,7 +12,7 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import type { UserFeedResponseDtoOutput } from "@lootlog/client/main";
+import type { UserFeedResponseDto } from "@lootlog/client/main";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, it } from "vitest";
 import "@/i18n/config";
@@ -20,7 +20,7 @@ import { LiveFeedEventRow } from "./live-feed-event-row";
 import { groupFeedItems } from "./live-feed-state";
 import { feedKill } from "./live-feed-test-data";
 
-type FeedItem = UserFeedResponseDtoOutput["items"][number];
+type FeedItem = UserFeedResponseDto["items"][number];
 
 const feedLoot = {
   id: "loot:42",

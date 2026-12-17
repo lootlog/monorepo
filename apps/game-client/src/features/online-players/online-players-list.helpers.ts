@@ -1,7 +1,7 @@
 import type { MargonemCharacter } from "@/api/characters.api";
 import type { PlayerPresence } from "@/lib/online-players-presence";
 import { getFixedT } from "@/i18n/get-fixed-t";
-import type { MemberSummaryResponseDtoOutput } from "@lootlog/client/main";
+import type { MemberSummaryResponseDto } from "@lootlog/client/main";
 import type { ProfessionShortname } from "@lootlog/domain/profession";
 
 export type OnlinePlayerAccountEntry = {
@@ -9,10 +9,7 @@ export type OnlinePlayerAccountEntry = {
   presence: PlayerPresence;
 };
 
-export type GuildMembersByUserId = Record<
-  string,
-  MemberSummaryResponseDtoOutput
->;
+export type GuildMembersByUserId = Record<string, MemberSummaryResponseDto>;
 
 export const MIN_ONLINE_PLAYER_LEVEL = 0;
 

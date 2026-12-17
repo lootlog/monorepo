@@ -245,41 +245,41 @@ export const TimersHandlers = HttpApiBuilder.group(
   "timers",
   (handlers) =>
     handlers
-      .handle("TimersControllerGetAllTimers", ({ query }) =>
+      .handle("getAllTimers", ({ query }) =>
         toHttpResponse(getAllTimers(query.world)),
       )
-      .handle("TimersControllerGetRecentTimerHistory", ({ query }) =>
+      .handle("getRecentTimerHistory", ({ query }) =>
         toHttpResponse(
           getRecentTimerHistory(query.guildId, query.world, query.limit),
         ),
       )
-      .handle("TimersControllerGetTimers", ({ params, query }) =>
+      .handle("getTimers", ({ params, query }) =>
         toHttpResponse(
           Effect.flatMap(pathString(params.guildId, "guildId"), (guildId) =>
             getGuildTimers(guildId, query.world),
           ),
         ),
       )
-      .handle("TimersControllerGetHeroTimers", ({ params, query }) =>
+      .handle("getHeroTimers", ({ params, query }) =>
         toHttpResponse(getGuildHeroTimers(params.guildId, query.world)),
       )
-      .handle("TimersControllerSearchNpcsWithTimerData", ({ params, query }) =>
+      .handle("searchNpcsWithTimerData", ({ params, query }) =>
         toHttpResponse(searchTimerNpcs(params.guildId, query)),
       )
-      .handle("TimersControllerCreateAutoTimer", ({ payload }) =>
+      .handle("createAutoTimer", ({ payload }) =>
         toHttpResponse(createAutoTimer(payload)),
       )
-      .handle("TimersControllerResetTimer", ({ params, payload }) =>
+      .handle("resetTimer", ({ params, payload }) =>
         toHttpResponse(
           resetGuildTimer(params.guildId, params.timerIdentifier, payload),
         ),
       )
-      .handle("TimersControllerDeleteTimer", ({ params, query }) =>
+      .handle("deleteTimer", ({ params, query }) =>
         toHttpResponse(
           deleteGuildTimer(params.guildId, params.timerIdentifier, query.world),
         ),
       )
-      .handle("TimersControllerGetTimerHistory", ({ params, query }) =>
+      .handle("getTimerHistory", ({ params, query }) =>
         toHttpResponse(
           getGuildTimerHistory(
             params.guildId,
@@ -289,7 +289,7 @@ export const TimersHandlers = HttpApiBuilder.group(
           ),
         ),
       )
-      .handle("TimersControllerRestoreTimerFromHistory", ({ params }) =>
+      .handle("restoreTimerFromHistory", ({ params }) =>
         toHttpResponse(
           restoreGuildTimer(
             params.guildId,
@@ -297,7 +297,7 @@ export const TimersHandlers = HttpApiBuilder.group(
           ),
         ),
       )
-      .handle("TimersControllerCreateManualTimer", ({ params, payload }) =>
+      .handle("createManualTimer", ({ params, payload }) =>
         toHttpResponse(createManualGuildTimer(params.guildId, payload)),
       ),
 );

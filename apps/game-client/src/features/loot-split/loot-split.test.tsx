@@ -33,6 +33,7 @@ vi.stubGlobal("Engine", createNativeRuntime());
 const { AppContent } = await import("@/app-content");
 
 afterEach(() => {
+  lootSplitStore.reset();
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -268,6 +269,32 @@ it("shares the hero's choices with the split's other participants and shows thei
   act(() => view.unmount());
 });
 
+it("does not share an accept the server refused with a warning", async () => {
+  const { view, receivePacket, sendCommand, sentChoices } = await setup();
+
+  await receivePacket(
+    groupLoot({
+      [HERO]: { nick: "Tester", prof: "w" },
+      "365": { nick: "Knoper S", prof: "h" },
+    }),
+  );
+  await waitFor(() => expect(sentChoices()).toHaveLength(1));
+
+  await sendCommand("loot&want=1200653658,1200653660&not=&must=&final=1");
+  await receivePacket({ w: "Nie masz miejsca w torbach" });
+  await sendCommand("loot&want=1200653660&not=1200653658&must=&final=0");
+  await receivePacket({
+    loot: { source: "fight", states: { "1200653658": 0, "1200653660": 1 } },
+  });
+
+  await waitFor(() => expect(sentChoices()).toHaveLength(2));
+  expect(sentChoices()[1]).toMatchObject({
+    choices: { "1200653658": 0, "1200653660": 1 },
+    accepted: false,
+  });
+  act(() => view.unmount());
+});
+
 it("keeps a solo loot to itself", async () => {
   const { view, receivePacket, sentChoices } = await setup();
 
@@ -365,7 +392,7 @@ it("tells the fight's players when the hero's loot filter took the drop, and sho
     groupLoot(
       {
         [HERO]: { nick: "Tester", prof: "w" },
-        "365": { nick: "Knoper S", prof: "h" },
+        "16051": { nick: "definitely not safe", prof: "w" },
       },
       { "1200900001": item("71b0", "Przepaska zaklinacza sępów", "w") },
     ),
@@ -376,7 +403,7 @@ it("tells the fight's players when the hero's loot filter took the drop, and sho
       type: "loot-split.auto-accepted",
       data: {
         world: "luvia",
-        sender: { characterId: "365", name: "Knoper S" },
+        sender: { characterId: "16051", name: "definitely not safe" },
         sentAt: 1,
       },
     }),
@@ -387,7 +414,7 @@ it("tells the fight's players when the hero's loot filter took the drop, and sho
   await waitFor(() =>
     expect(
       screen.getByTitle("Zaakceptowane przez filtr łupów"),
-    ).toHaveTextContent("Knoper S"),
+    ).toHaveTextContent("definitely not safe"),
   );
   expect(split).not.toHaveTextContent("Bez danych");
   act(() => view.unmount());

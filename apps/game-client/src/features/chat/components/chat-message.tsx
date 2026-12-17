@@ -3,8 +3,8 @@ import { cn } from "cn";
 import type { FC } from "react";
 import { MessageType } from "@/api/chat.api";
 import type {
-  ChatMessageResponseDtoOutput as ChatMessageType,
-  MemberSummaryResponseDtoOutput as GuildMember,
+  ChatMessageResponseDto as ChatMessageType,
+  MemberSummaryResponseDto as GuildMember,
 } from "@lootlog/client/main";
 
 import type { ChatAppearanceSettings } from "@lootlog/schema/chat-appearance";

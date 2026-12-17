@@ -1,10 +1,10 @@
 import { TooltipTrigger } from "@/components/ui/tooltip";
-import type { ChatMessageResponseDtoOutputCharacterData } from "@lootlog/client/main";
+import type { ChatMessageResponseDtoCharacterData } from "@lootlog/client/main";
 import type { FC, ReactElement } from "react";
 import { useChatPopups } from "./chat-popups-context";
 
 type ChatCharacterTooltipProps = {
-  character: ChatMessageResponseDtoOutputCharacterData;
+  character: ChatMessageResponseDtoCharacterData;
   children: ReactElement;
 };
 

@@ -8,7 +8,7 @@ import {
 } from "@/lib/last-organization";
 import { useAuthRecoveryStore } from "@/store/auth-recovery.store";
 import {
-  getGuildsControllerGetGuildByIdQueryKey,
+  getGetGuildByIdQueryKey,
   getListPinnedEventsQueryKey,
 } from "@lootlog/client/main";
 import { onlineManager } from "@tanstack/react-query";
@@ -60,7 +60,7 @@ it("rechecks stale organization access before restoring a signed-in user", async
   await router.preloadRoute({ to: "/$guildId", params: { guildId: "42" } });
   accessRevoked = true;
   await queryClient.invalidateQueries({
-    queryKey: getGuildsControllerGetGuildByIdQueryKey({ guildId: "42" }),
+    queryKey: getGetGuildByIdQueryKey({ guildId: "42" }),
   });
   await router.load();
   expect(router.state.location.pathname).toBe("/@me");

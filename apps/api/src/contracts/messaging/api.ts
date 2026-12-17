@@ -16,7 +16,7 @@ import {
 } from "./schemas.js";
 
 export class MessagingGroup extends HttpApiGroup.make("messaging").add(
-  HttpApiEndpoint.post("MessagingControllerSendNotification", "/messaging", {
+  HttpApiEndpoint.post("sendNotification", "/messaging", {
     payload: SendNotificationRequest,
     success: SentNotificationResponse.pipe(HttpApiSchema.status(201)),
     error: [
@@ -29,10 +29,10 @@ export class MessagingGroup extends HttpApiGroup.make("messaging").add(
     ],
   })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "MessagingController_sendNotification")
+    .annotate(OpenApi.Identifier, "sendNotification")
     .annotate(OpenApi.Summary, "Send notification"),
   HttpApiEndpoint.post(
-    "MessagingControllerVolunteer",
+    "volunteerForNotification",
     "/messaging/:notificationId/volunteer",
     {
       params: NotificationPath,
@@ -46,14 +46,14 @@ export class MessagingGroup extends HttpApiGroup.make("messaging").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "MessagingController_volunteer")
+    .annotate(OpenApi.Identifier, "volunteerForNotification")
     .annotate(OpenApi.Summary, "Volunteer for NPC notification")
     .annotate(
       OpenApi.Description,
       "Send a volunteer request to the notification creator",
     ),
   HttpApiEndpoint.put(
-    "MessagingControllerGoing",
+    "markNotificationGoing",
     "/messaging/:notificationId/going",
     {
       params: NotificationPath,
@@ -70,7 +70,7 @@ export class MessagingGroup extends HttpApiGroup.make("messaging").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "MessagingController_going")
+    .annotate(OpenApi.Identifier, "markNotificationGoing")
     .annotate(OpenApi.Summary, "Answer an NPC notification with going")
     .annotate(
       OpenApi.Description,

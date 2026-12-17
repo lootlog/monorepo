@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { getCatalogControllerGetItemsQueryOptions } from "@lootlog/client/catalog";
+import { getGetItemsQueryOptions } from "@lootlog/client/catalog";
 import { socketItemsQuery } from "@/hooks/use-socket-items";
 import type { BuildSettings } from "./build-settings";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
@@ -114,7 +114,7 @@ export const runBuildSearch = async (
 
   const symbols = settings.equipment
     ? await context.queryClient
-        .fetchQuery(getCatalogControllerGetItemsQueryOptions(socketItemsQuery))
+        .fetchQuery(getGetItemsQueryOptions(socketItemsQuery))
         .then(({ hits }) => hits)
         .catch(() => null)
     : [];

@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import {
-  invalidateLootsControllerGetComments,
-  useLootsControllerCreateComment,
-  useLootsControllerGetComments,
+  invalidateGetLootComments,
+  useCreateLootComment,
+  useGetLootComments,
 } from "@lootlog/client/main";
 
 export const LOOT_COMMENT_MAX_LENGTH = 256;
@@ -14,19 +14,19 @@ export const useLootComments = (lootId: number, enabled = true) => {
   const queryClient = useQueryClient();
   const [value, setValue] = useState("");
 
-  const commentsQuery = useLootsControllerGetComments(
+  const commentsQuery = useGetLootComments(
     { guildId: guildId ?? "", lootId },
     { query: { enabled: enabled && !!guildId && !!lootId } },
   );
 
-  const { mutate: createComment, isPending } = useLootsControllerCreateComment({
+  const { mutate: createComment, isPending } = useCreateLootComment({
     mutation: {
       onSuccess: async () => {
         if (!guildId) {
           return;
         }
 
-        await invalidateLootsControllerGetComments(queryClient, {
+        await invalidateGetLootComments(queryClient, {
           guildId,
           lootId,
         });

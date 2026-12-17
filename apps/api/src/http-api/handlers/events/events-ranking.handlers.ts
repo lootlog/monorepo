@@ -111,25 +111,21 @@ export const eventRankingHandlers = (
             ),
           ),
       ),
-    EventsRankingControllerGetEventHeroStats: ({ params }) =>
-      event(
-        "EventsRankingControllerGetEventHeroStats",
-        read,
-        params,
-        (caller, eventId) =>
-          operations.ranking
-            .getEventHeroStats(
-              caller.guild,
-              eventId,
-              [...caller.roles],
-              caller.accessPolicy,
-            )
-            .pipe(
-              Effect.map((values) =>
-                values.map((value) =>
-                  encodeUnknownResponse(EventHeroStatsResponse, value),
-                ),
+    getEventHeroStats: ({ params }) =>
+      event("getEventHeroStats", read, params, (caller, eventId) =>
+        operations.ranking
+          .getEventHeroStats(
+            caller.guild,
+            eventId,
+            [...caller.roles],
+            caller.accessPolicy,
+          )
+          .pipe(
+            Effect.map((values) =>
+              values.map((value) =>
+                encodeUnknownResponse(EventHeroStatsResponse, value),
               ),
             ),
+          ),
       ),
   }) satisfies EventEndpointHandlers;

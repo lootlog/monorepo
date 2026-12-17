@@ -6,7 +6,7 @@ import { useUpdateUserPreferences } from "@/hooks/api/user/use-user-preferences"
 import { useUserThemes } from "@/hooks/api/user/use-user-themes";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
-import { useUsersControllerGetUserPreferences } from "@lootlog/client/main";
+import { useGetUserPreferences } from "@lootlog/client/main";
 import type { CustomThemeDefinition } from "@lootlog/schema/custom-theme";
 import {
   resolveStoredSelection,
@@ -39,14 +39,12 @@ export const ThemeProvider: FC<ThemeProviderProps> = ({ children }) => {
   const { t } = useTranslation();
   const updatePreferences = useUpdateUserPreferences();
 
-  const { data: preferences, isLoading } = useUsersControllerGetUserPreferences(
-    {
-      query: {
-        enabled: !!session?.user,
-        retry: 1,
-      },
+  const { data: preferences, isLoading } = useGetUserPreferences({
+    query: {
+      enabled: !!session?.user,
+      retry: 1,
     },
-  );
+  });
 
   const [localSelection, setLocalSelection] = useState<ThemeSelection>(() =>
     resolveStoredSelection(localStorage.getItem(THEME_STORAGE_KEY)),

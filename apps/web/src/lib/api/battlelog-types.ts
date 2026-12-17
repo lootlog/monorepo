@@ -1,44 +1,44 @@
 import type {
-  BattleDurationStatsResponseDtoOutput,
-  BattleRawResponseDtoOutputRawData,
-  BattleResponseDtoOutput,
-  BattleResponseDtoOutputWarriorsItem,
-  BattleWarriorsSearchResponseDtoOutputWarriorsItem,
-  BattlesControllerGetDashboardBattlesParams,
-  BattlesListResponseDtoOutput,
-  BattlesListResponseDtoOutputBattlesItem,
-  BattlesListResponseDtoOutputBattlesItemWarriorsItem,
-  AbyssSeasonResponseDtoOutput,
-  HeadToHeadPaginatedResponseDtoOutputRecordsItem,
-  PlayerVsPlayerPaginatedResponseDtoOutputBattlesItem,
-  PublicBattleResponseDtoOutput,
-  StreakResponseDtoOutput,
+  BattleDurationStatsResponseDto,
+  BattleRawResponseDtoRawData,
+  BattleResponseDto,
+  BattleResponseDtoWarriorsItem,
+  BattleWarriorsSearchResponseDtoWarriorsItem,
+  GetDashboardBattlesParams,
+  BattlesListResponseDto,
+  BattlesListResponseDtoBattlesItem,
+  BattlesListResponseDtoBattlesItemWarriorsItem,
+  AbyssSeasonResponseDto,
+  HeadToHeadPaginatedResponseDtoRecordsItem,
+  PlayerVsPlayerPaginatedResponseDtoBattlesItem,
+  PublicBattleResponseDto,
+  StreakResponseDto,
 } from "@lootlog/client/battlelog";
 
 export type Battle =
-  | BattleResponseDtoOutput
-  | BattlesListResponseDtoOutputBattlesItem
-  | PublicBattleResponseDtoOutput;
+  | BattleResponseDto
+  | BattlesListResponseDtoBattlesItem
+  | PublicBattleResponseDto;
 
 export type BattleWarrior =
-  | BattleResponseDtoOutputWarriorsItem
-  | BattlesListResponseDtoOutputBattlesItemWarriorsItem;
+  | BattleResponseDtoWarriorsItem
+  | BattlesListResponseDtoBattlesItemWarriorsItem;
 
-export type BattleListResponse = BattlesListResponseDtoOutput;
+export type BattleListResponse = BattlesListResponseDto;
 
-export type BattleListParams = BattlesControllerGetDashboardBattlesParams;
+export type BattleListParams = GetDashboardBattlesParams;
 
-export type AbyssSeason = AbyssSeasonResponseDtoOutput;
+export type AbyssSeason = AbyssSeasonResponseDto;
 
-export type BattleDurationStats = BattleDurationStatsResponseDtoOutput;
+export type BattleDurationStats = BattleDurationStatsResponseDto;
 
-export type HeadToHeadRecord = HeadToHeadPaginatedResponseDtoOutputRecordsItem;
+export type HeadToHeadRecord = HeadToHeadPaginatedResponseDtoRecordsItem;
 
 export type PlayerVsPlayerBattle =
-  PlayerVsPlayerPaginatedResponseDtoOutputBattlesItem;
+  PlayerVsPlayerPaginatedResponseDtoBattlesItem;
 
-export type RawBattle = BattleRawResponseDtoOutputRawData;
+export type RawBattle = BattleRawResponseDtoRawData;
 
-export type SearchWarrior = BattleWarriorsSearchResponseDtoOutputWarriorsItem;
+export type SearchWarrior = BattleWarriorsSearchResponseDtoWarriorsItem;
 
-export type Streak = StreakResponseDtoOutput;
+export type Streak = StreakResponseDto;

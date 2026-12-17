@@ -1,7 +1,7 @@
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import {
-  getTimersControllerGetTimersQueryOptions,
-  timersControllerGetTimers,
+  getGetTimersQueryOptions,
+  getTimers,
   type TimerResponseDto,
 } from "@lootlog/client/main";
 import { useGuildWorldScope } from "@/hooks/context/use-guild-world-scope";
@@ -24,7 +24,7 @@ export const useGuildTimers = (removeTimerAfterMs: number) => {
     queries: (worlds ?? []).map((timersWorld) => {
       const params = { world: timersWorld };
 
-      const options = getTimersControllerGetTimersQueryOptions(
+      const options = getGetTimersQueryOptions(
         { guildId: queryGuildId },
         params,
         { query: { enabled: Boolean(guildId), staleTime: 15_000 } },
@@ -34,7 +34,7 @@ export const useGuildTimers = (removeTimerAfterMs: number) => {
         ...options,
         queryFn: async ({ signal }: { signal: AbortSignal }) =>
           keepOverdueTimers(
-            await timersControllerGetTimers({ guildId: queryGuildId }, params, {
+            await getTimers({ guildId: queryGuildId }, params, {
               signal,
             }),
             queryClient.getQueryData<TimerResponseDto[]>(options.queryKey),

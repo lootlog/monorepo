@@ -39,9 +39,9 @@ import {
 import { usePartyCommand } from "@/features/command/hooks/use-party-command";
 import { getGuildPermissionsQueryOptions } from "@/hooks/api/guild-permissions-query";
 import {
-  useChatControllerClearChatMessages,
-  useChatControllerSendChatMessage,
-  type ChatMessageResponseDtoOutput,
+  useClearChatMessages,
+  useSendChatMessage,
+  type ChatMessageResponseDto,
 } from "@lootlog/client/main";
 import { buildChatCharacterData } from "@/lib/api/generated-helpers";
 import { useGameStore } from "@/store/game.store";
@@ -109,10 +109,10 @@ export function useChatInputController({
   const world = useGameStore((state) => state.game?.world ?? "unknown");
 
   const { mutateAsync: sendChatMessage, isPending: isSendingMessage } =
-    useChatControllerSendChatMessage();
+    useSendChatMessage();
 
   const { mutateAsync: clearChatMessages, isPending: isClearingChat } =
-    useChatControllerClearChatMessages();
+    useClearChatMessages();
 
   const { isCreatingNotificationMessage, startNotificationMessage } =
     useNotificationChatOrchestration();
@@ -505,7 +505,7 @@ export function useChatInputController({
         updateChatMessagesCache({
           guildId: selectedGuildId,
           queryClient,
-          updater: (old: ChatMessageResponseDtoOutput[] | undefined) =>
+          updater: (old: ChatMessageResponseDto[] | undefined) =>
             upsertChatMessage(old, response),
         });
         completeSubmission();

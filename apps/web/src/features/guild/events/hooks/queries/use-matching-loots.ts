@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import {
-  getLootsControllerFetchLootsByGuildIdQueryKey,
-  lootsControllerFetchLootsByGuildId,
-  type LootsControllerFetchLootsByGuildIdParams,
+  getFetchLootsByGuildIdQueryKey,
+  fetchLootsByGuildId,
+  type FetchLootsByGuildIdParams,
 } from "@lootlog/client/main";
 
 const MATCHING_LOOTS_TIME_WINDOW_MS = 5 * 60 * 1000;
@@ -48,15 +48,12 @@ export const useMatchingLoots = ({
     world,
     createdAtMin,
     createdAtMax,
-  } satisfies LootsControllerFetchLootsByGuildIdParams;
+  } satisfies FetchLootsByGuildIdParams;
 
   return useQuery({
-    queryKey: getLootsControllerFetchLootsByGuildIdQueryKey(
-      { guildId },
-      params,
-    ),
+    queryKey: getFetchLootsByGuildIdQueryKey({ guildId }, params),
     queryFn: ({ signal }) =>
-      lootsControllerFetchLootsByGuildId({ guildId }, params, { signal }),
+      fetchLootsByGuildId({ guildId }, params, { signal }),
     select: (page) => page.items,
     enabled: enabled && isValidParams,
     placeholderData: undefined,

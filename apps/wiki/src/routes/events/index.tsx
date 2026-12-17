@@ -1,8 +1,8 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { groupBy, orderBy } from "es-toolkit";
 import {
-  getCatalogControllerGetEventsQueryOptions,
-  useCatalogControllerGetEvents,
+  getGetEventsQueryOptions,
+  useGetEvents,
 } from "@lootlog/client/catalog";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { ArticleSection } from "@/components/article/article-section";
@@ -29,9 +29,7 @@ export const Route = createFileRoute("/events/")({
   component: EventsRoute,
   loader: ({ context: { queryClient } }) =>
     prefetchPageQueries(
-      queryClient.prefetchQuery(
-        getCatalogControllerGetEventsQueryOptions(WIKI_EVENTS_QUERY),
-      ),
+      queryClient.prefetchQuery(getGetEventsQueryOptions(WIKI_EVENTS_QUERY)),
     ),
   head: () =>
     wikiPageHead({
@@ -44,7 +42,7 @@ export const Route = createFileRoute("/events/")({
 const HERO_TRACKERS_SECTION = "hero-trackers";
 
 function EventsRoute() {
-  const { data, isError } = useCatalogControllerGetEvents(WIKI_EVENTS_QUERY);
+  const { data, isError } = useGetEvents(WIKI_EVENTS_QUERY);
 
   const sections = orderBy(
     Object.entries(

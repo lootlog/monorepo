@@ -5,7 +5,7 @@ import { SettingsListError } from "@/components/common/settings-list-error";
 import { NpcSettingsDetailSkeleton } from "./npc-settings-detail-skeleton";
 import { NPC_RARITY_CONFIG } from "@/features/guild/settings/npcs/npc-rarity-config";
 import { NpcsForm } from "@/features/guild/settings/npcs/npcs-form";
-import { useLootlogConfigControllerGetLootlogConfig } from "@lootlog/client/main";
+import { useGetLootlogConfig } from "@lootlog/client/main";
 import { useParams } from "@tanstack/react-router";
 import { Gem, Settings2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -24,7 +24,7 @@ export const NpcSettingsDetailPage = () => {
     isError,
     isFetching,
     refetch,
-  } = useLootlogConfigControllerGetLootlogConfig({
+  } = useGetLootlogConfig({
     guildId,
   });
 

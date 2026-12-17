@@ -17,8 +17,8 @@ import {
 } from "@lootlog/schema/chat-appearance";
 import type { NpcTypeColors } from "@lootlog/schema/npc-appearance";
 import type {
-  ChatMessageResponseDtoOutput,
-  MemberSummaryResponseDtoOutput as GuildMember,
+  ChatMessageResponseDto,
+  MemberSummaryResponseDto as GuildMember,
 } from "@lootlog/client/main";
 import { EmptyState } from "@/components/empty-state";
 import type { useChatGuildData } from "../hooks/use-chat-guild-data";
@@ -51,10 +51,10 @@ export type ChatTranscriptProps = {
   membersByGuildId: ChatGuildData["membersByGuildId"];
   mentionContextsByGuildId: ChatGuildData["mentionContextsByGuildId"];
   onReplyToMessage: (
-    message: ChatMessageResponseDtoOutput,
+    message: ChatMessageResponseDto,
     member?: GuildMember,
   ) => void;
-  onDeleteMessage?: (message: ChatMessageResponseDtoOutput) => void;
+  onDeleteMessage?: (message: ChatMessageResponseDto) => void;
   deletingMessageIds?: ReadonlySet<string>;
   renderables: ChatRenderableMessage[];
   selectedGuildId: string;

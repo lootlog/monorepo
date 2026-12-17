@@ -1,13 +1,13 @@
 import { upperFirst } from "es-toolkit";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import type { UserLootStatsResponseDtoOutputMonstersItem } from "@lootlog/client/main";
+import type { UserLootStatsResponseDtoMonstersItem } from "@lootlog/client/main";
 import { StatsLeaderboardRow } from "@/components/common/stats-leaderboard-row";
 import { StatsLeaderboardSection } from "@/components/common/stats-leaderboard-section";
 import { StatsLeaderboardNpcMedia } from "@/components/common/stats-leaderboard-npc-media";
 
 type StatisticsMonsterLegendsProps = {
-  monsters?: UserLootStatsResponseDtoOutputMonstersItem[];
+  monsters?: UserLootStatsResponseDtoMonstersItem[];
   isLoading: boolean;
   size: number;
   actions?: ReactNode;

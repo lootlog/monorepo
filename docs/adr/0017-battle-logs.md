@@ -57,7 +57,7 @@ compatibility contract.
 ### HTTP contract
 
 - **`withJsonBody`** and raw handlers (`apps/battlelog/src/http/battlelog-http.ts`): battle creation, battle update, weapon-kill recording and internal user-data deletion check authentication or the cleanup credential before decoding the body, and decode with domain schemas that normalize incomplete warrior snapshots the published DTO cannot describe.
-- **`WeaponKillsControllerRecordWeaponKills`** (`apps/battlelog/src/http/battlelog-http.ts`): decodes with `onExcessProperty: "ignore"`, because clients loaded before the account proof was dropped still send `battleKey` and `margonemAccountProof`, and their kills must still count.
+- **`RecordWeaponKills`** (`apps/battlelog/src/http/battlelog-http.ts`): decodes with `onExcessProperty: "ignore"`, because clients loaded before the account proof was dropped still send `battleKey` and `margonemAccountProof`, and their kills must still count.
 - **`PublicBattleResponseSchema`** (`apps/battlelog/src/battles/catalog/battle-response.ts`): omits `userId`, because public links are read without signing in and must not reveal the uploader.
 - **`OptionalWarriorsRecordSchema`** (`apps/battlelog/src/battles/submission/create-battle.ts`): an incomplete warriors record decodes to a missing key rather than an undefined value, because raw battle responses encode events as JSON values.
 - **Optional response fields** (`apps/battlelog/src/battles/analytics/battle-analytics-paging.service.ts`, `apps/battlelog/src/battles/analytics/pagination.service.ts`, `packages/battle-processor/src/statistics.ts`): are spread only when present (`...(cond && {...})`), because the contracts declare optional keys and reject a key present with an undefined value.

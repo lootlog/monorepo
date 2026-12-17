@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { getGuildsControllerGetGuildAnnouncementQueryKey } from "@lootlog/client/main";
+import { getGetGuildAnnouncementQueryKey } from "@lootlog/client/main";
 import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
 import { installFakeGameChat } from "@/test/game-chat-runtime";
 import {
@@ -42,7 +42,7 @@ describe("organization announcement chat line", () => {
         ["guild-3", announcement("Ukryta organizacja")],
       ] as const)
         harness.queryClient.setQueryData(
-          getGuildsControllerGetGuildAnnouncementQueryKey({ guildId }),
+          getGetGuildAnnouncementQueryKey({ guildId }),
           value,
         );
 

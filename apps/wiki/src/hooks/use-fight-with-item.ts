@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { getCatalogControllerGetItemsQueryOptions } from "@lootlog/client/catalog";
+import { getGetItemsQueryOptions } from "@lootlog/client/catalog";
 import type { ItemUpgrade } from "@lootlog/domain/item-upgrade";
 import { catalogItemsParams } from "@/hooks/use-catalog-items-by-id";
 import { useTestItems } from "@/hooks/use-test-items";
@@ -25,9 +25,7 @@ export const useFightWithItem = () => {
     const { hits } =
       params.ids.length === 0
         ? { hits: [] }
-        : await queryClient.fetchQuery(
-            getCatalogControllerGetItemsQueryOptions(params),
-          );
+        : await queryClient.fetchQuery(getGetItemsQueryOptions(params));
 
     const types = new Map(
       [...hits, ...testItems.map(testItemCatalogItem)].map((item) => [

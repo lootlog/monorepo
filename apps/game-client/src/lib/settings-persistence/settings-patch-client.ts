@@ -5,10 +5,10 @@ import { useGameStore } from "@/store/game.store";
 import { getCharacterSettingsScopeId } from "@lootlog/domain/settings-documents";
 import type { SettingsDomain } from "@lootlog/schema/settings-documents";
 import {
-  getUsersControllerGetUserPreferencesQueryKey,
-  settingsDocumentsControllerPatchPreferences,
+  getGetUserPreferencesQueryKey,
+  patchPreferences,
   type SettingsDocumentsContextDto,
-  type UserPreferencesResponseDtoOutput,
+  type UserPreferencesResponseDto,
 } from "@lootlog/client/main";
 import type { QueryKey } from "@tanstack/react-query";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
@@ -39,8 +39,8 @@ const getCurrentSettingsContext = (): SettingsDocumentsContext => {
 };
 
 const getCurrentUserId = () =>
-  queryClient.getQueryData<UserPreferencesResponseDtoOutput>(
-    getUsersControllerGetUserPreferencesQueryKey(),
+  queryClient.getQueryData<UserPreferencesResponseDto>(
+    getGetUserPreferencesQueryKey(),
   )?.userId;
 
 export const getCurrentSettingsDocumentsQueryKey = () =>
@@ -175,7 +175,7 @@ const applyServerDocuments = (
 export const settingsPatchQueue = createSettingsPatchQueue({
   send: async (operations, { keepalive }) =>
     decodeSettingsDocuments(
-      await settingsDocumentsControllerPatchPreferences(
+      await patchPreferences(
         { operations, context: getPatchContext(operations) },
         { keepalive },
       ),

@@ -5,8 +5,8 @@ import {
   redirect,
 } from "@tanstack/react-router";
 import {
-  getGuildsControllerGetGuildPermissionsQueryKey,
-  getGuildsControllerGetGuildPermissionsQueryOptions,
+  getGetGuildPermissionsQueryKey,
+  getGetGuildPermissionsQueryOptions,
 } from "@lootlog/client/main";
 import { LootsListPage } from "@/features/guild/loots-list/loots-list";
 import { LootsListPageSkeleton } from "@/features/guild/loots-list/loots-list-page-skeleton";
@@ -60,11 +60,11 @@ export const Route = createFileRoute("/_authenticated/$guildId/")({
     const permissions = await withRouteLoaderCancellation(abortController, () =>
       ensureRouteQueryData(
         context.queryClient,
-        getGuildsControllerGetGuildPermissionsQueryOptions(
+        getGetGuildPermissionsQueryOptions(
           { guildId: params.guildId },
           {
             query: {
-              queryKey: getGuildsControllerGetGuildPermissionsQueryKey({
+              queryKey: getGetGuildPermissionsQueryKey({
                 guildId: params.guildId,
               }),
               staleTime: 30_000,

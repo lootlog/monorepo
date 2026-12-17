@@ -1,22 +1,22 @@
 import {
-  killsControllerCreateKill,
+  createKill as createKillRequest,
   type CreateKillDto,
-  type CreateKillResponseDtoOutput,
+  type CreateKillResponseDto,
 } from "@lootlog/client/main";
 import {
-  battlesControllerCreateBattle,
-  weaponKillsControllerRecordWeaponKills,
+  createBattle as createBattleRequest,
+  recordWeaponKills as recordWeaponKillsRequest,
   type CreateBattleDto,
-  type BattleCreatedResponseDtoOutput,
+  type BattleCreatedResponseDto,
   type RecordWeaponKillsDto,
-  type WeaponKillsDtoOutput,
+  type WeaponKillsDto,
 } from "@lootlog/client/battlelog";
 import { runSingleLoggedAction } from "@/lib/logs/log-actions";
 import { GAME_EVENT_RETRY_OPTIONS } from "@/api/retry-policy";
 
 export async function createKill(
   params: CreateKillDto,
-): Promise<CreateKillResponseDtoOutput> {
+): Promise<CreateKillResponseDto> {
   const response = await runSingleLoggedAction({
     actionType: "create_kill",
     actionPayload: params,
@@ -25,7 +25,7 @@ export async function createKill(
       endpoint: "/kills",
       payload: params,
     },
-    execute: () => killsControllerCreateKill(params),
+    execute: () => createKillRequest(params),
     retry: GAME_EVENT_RETRY_OPTIONS,
   });
 
@@ -38,7 +38,7 @@ export type CreateBattleOptions = CreateBattleDto & {
 
 export async function createBattle(
   options: CreateBattleOptions,
-): Promise<BattleCreatedResponseDtoOutput> {
+): Promise<BattleCreatedResponseDto> {
   const { events, ...battleContext } = options;
 
   const response = await runSingleLoggedAction({
@@ -52,7 +52,7 @@ export async function createBattle(
       endpoint: "/battles",
       payload: options,
     },
-    execute: () => battlesControllerCreateBattle(options),
+    execute: () => createBattleRequest(options),
     retry: GAME_EVENT_RETRY_OPTIONS,
   });
 
@@ -61,7 +61,7 @@ export async function createBattle(
 
 export function recordWeaponKills(
   options: RecordWeaponKillsDto,
-): Promise<WeaponKillsDtoOutput> {
+): Promise<WeaponKillsDto> {
   const { events, ...killsContext } = options;
 
   return runSingleLoggedAction({
@@ -72,7 +72,7 @@ export function recordWeaponKills(
       endpoint: "/weapon-kills",
       payload: options,
     },
-    execute: () => weaponKillsControllerRecordWeaponKills(options),
+    execute: () => recordWeaponKillsRequest(options),
     retry: GAME_EVENT_RETRY_OPTIONS,
   });
 }

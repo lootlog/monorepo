@@ -52,8 +52,6 @@ export const RabbitRoutingKey = {
   GUILDS_PARTY_GATHERING_CANCEL: "guilds.party-gathering.cancel",
   GUILDS_PARTY_GATHERING_UPDATED: "guilds.party-gathering.updated",
   GUILDS_RESERVATIONS_CHANGED_V2: "guilds.reservations.v2.changed",
-  GUILDS_RESERVATIONS_CREATE: "guilds.reservations.create",
-  GUILDS_RESERVATIONS_DELETE: "guilds.reservations.delete",
   GUILDS_SEND_MESSAGE: "guilds.send.message",
   GUILDS_TIMERS_DELETE: "guilds.timers.delete",
   GUILDS_TIMERS_UPDATE: "guilds.timers.update",

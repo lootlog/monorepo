@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import {
-  getHeroSightingsControllerGetHeroSightingHistoryQueryKey,
-  getHeroSightingsControllerGetHeroSightingsQueryKey,
+  getGetHeroSightingHistoryQueryKey,
+  getGetHeroSightingsQueryKey,
   type HeroSightingResponseDto,
 } from "@lootlog/client/main";
 import {
@@ -20,12 +20,10 @@ const decodeHistoryParameters = Schema.decodeUnknownOption(
 
 const getHeroSightingPaths = (organizationIds: readonly string[]) => ({
   board: organizationIds.map(
-    (guildId) =>
-      getHeroSightingsControllerGetHeroSightingsQueryKey({ guildId })[0],
+    (guildId) => getGetHeroSightingsQueryKey({ guildId })[0],
   ),
   history: organizationIds.map(
-    (guildId) =>
-      getHeroSightingsControllerGetHeroSightingHistoryQueryKey({ guildId })[0],
+    (guildId) => getGetHeroSightingHistoryQueryKey({ guildId })[0],
   ),
 });
 

@@ -1,8 +1,8 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import {
-  getGuildsControllerGetGuildPermissionsQueryKey,
-  getGuildsControllerGetGuildPermissionsQueryOptions,
+  getGetGuildPermissionsQueryKey,
+  getGetGuildPermissionsQueryOptions,
 } from "@lootlog/client/main";
 import { canManageGuild } from "@/lib/guild-permissions";
 import {
@@ -26,18 +26,17 @@ export const loadGuildSettings = ({
   preload: boolean;
 }) =>
   withRouteLoaderCancellation(abortController, async () => {
-    const permissionsQueryOptions =
-      getGuildsControllerGetGuildPermissionsQueryOptions(
-        { guildId: params.guildId },
-        {
-          query: {
-            queryKey: getGuildsControllerGetGuildPermissionsQueryKey({
-              guildId: params.guildId,
-            }),
-            staleTime: 30_000,
-          },
+    const permissionsQueryOptions = getGetGuildPermissionsQueryOptions(
+      { guildId: params.guildId },
+      {
+        query: {
+          queryKey: getGetGuildPermissionsQueryKey({
+            guildId: params.guildId,
+          }),
+          staleTime: 30_000,
         },
-      );
+      },
+    );
 
     if (preload) {
       void prefetchRouteQuery(context.queryClient, permissionsQueryOptions);

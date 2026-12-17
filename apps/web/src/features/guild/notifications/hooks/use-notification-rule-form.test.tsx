@@ -6,8 +6,8 @@ import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
-  getNotificationsGuildControllerGetGuildRulesQueryKey,
-  getTimersControllerSearchNpcsWithTimerDataQueryKey,
+  getGetGuildRulesQueryKey,
+  getSearchNpcsWithTimerDataQueryKey,
   type NotificationRuleResponseDto,
 } from "@lootlog/client/main";
 import {
@@ -288,7 +288,7 @@ it("preserves edited fields and refreshes untouched fields across rule refetches
 
   act(() => {
     client.setQueryData(
-      getNotificationsGuildControllerGetGuildRulesQueryKey({
+      getGetGuildRulesQueryKey({
         guildId: "test-org",
       }),
       {
@@ -393,7 +393,7 @@ it("lets a recovered NPC search replace a failed selected-label lookup", async (
     );
     expect(
       client.getQueryState(
-        getTimersControllerSearchNpcsWithTimerDataQueryKey(
+        getSearchNpcsWithTimerDataQueryKey(
           { guildId: "test-org" },
           { npcIds: [1], templateIds: [], world: undefined, limit: 50 },
         ),

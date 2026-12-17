@@ -1,21 +1,21 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  getUserEquipmentSetsControllerGetSetsQueryKey,
-  getUsersControllerGetUserLimitsQueryKey,
-  useUserEquipmentSetsControllerCreateSet,
-  useUserEquipmentSetsControllerDeleteSet,
-  useUserEquipmentSetsControllerGetSets,
-  useUserEquipmentSetsControllerUpdateSet,
-  useUsersControllerGetUserLimits,
+  getGetEquipmentSetsQueryKey,
+  getGetUserLimitsQueryKey,
+  useCreateEquipmentSet,
+  useDeleteEquipmentSet,
+  useGetEquipmentSets,
+  useUpdateEquipmentSet,
+  useGetUserLimits,
 } from "@lootlog/client/main";
 
 export const useSavedEquipmentSets = () => {
-  const sets = useUserEquipmentSetsControllerGetSets({
-    query: { queryKey: getUserEquipmentSetsControllerGetSetsQueryKey() },
+  const sets = useGetEquipmentSets({
+    query: { queryKey: getGetEquipmentSetsQueryKey() },
   });
 
-  const limits = useUsersControllerGetUserLimits({
-    query: { queryKey: getUsersControllerGetUserLimitsQueryKey() },
+  const limits = useGetUserLimits({
+    query: { queryKey: getGetUserLimitsQueryKey() },
   });
 
   return {
@@ -32,13 +32,13 @@ export const useSavedEquipmentSetMutations = () => {
   const mutation = {
     onSettled: () =>
       queryClient.invalidateQueries({
-        queryKey: getUserEquipmentSetsControllerGetSetsQueryKey(),
+        queryKey: getGetEquipmentSetsQueryKey(),
       }),
   };
 
   return {
-    create: useUserEquipmentSetsControllerCreateSet({ mutation }),
-    update: useUserEquipmentSetsControllerUpdateSet({ mutation }),
-    remove: useUserEquipmentSetsControllerDeleteSet({ mutation }),
+    create: useCreateEquipmentSet({ mutation }),
+    update: useUpdateEquipmentSet({ mutation }),
+    remove: useDeleteEquipmentSet({ mutation }),
   };
 };

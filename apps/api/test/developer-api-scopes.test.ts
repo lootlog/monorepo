@@ -47,28 +47,22 @@ const api = HttpApi.make("DeveloperScopeProof")
       .add(
         HttpApiEndpoint.get("timers", "/timers", {
           success: Schema.Unknown,
-        }).annotate(OpenApi.Identifier, "TimersController_getAllTimers"),
+        }).annotate(OpenApi.Identifier, "getAllTimers"),
         HttpApiEndpoint.get("feed", "/feed", {
           success: Schema.Unknown,
-        }).annotate(OpenApi.Identifier, "UsersController_getUserFeed"),
+        }).annotate(OpenApi.Identifier, "getUserFeed"),
         HttpApiEndpoint.post("write", "/write", {
           success: Schema.Unknown,
-        }).annotate(OpenApi.Identifier, "TimersController_createAutoTimer"),
+        }).annotate(OpenApi.Identifier, "createAutoTimer"),
         HttpApiEndpoint.get("preferences", "/preferences", {
           success: Schema.Unknown,
-        }).annotate(
-          OpenApi.Identifier,
-          "SettingsDocumentsController_getPreferences",
-        ),
+        }).annotate(OpenApi.Identifier, "getPreferences"),
         HttpApiEndpoint.patch("patchPreferences", "/preferences", {
           success: Schema.Unknown,
-        }).annotate(
-          OpenApi.Identifier,
-          "SettingsDocumentsController_patchPreferences",
-        ),
+        }).annotate(OpenApi.Identifier, "patchPreferences"),
         HttpApiEndpoint.get("personal", "/personal", {
           success: Schema.Unknown,
-        }).annotate(OpenApi.Identifier, "UsersController_getUserKillStats"),
+        }).annotate(OpenApi.Identifier, "getUserKillStats"),
       )
       .middleware(BearerSecurityMiddleware),
   )

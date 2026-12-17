@@ -6,8 +6,8 @@ import { SearchConfig } from "#src/config/search-config";
 import { makePlayersModule, PLAYERS_INDEX } from "#src/players/players.service";
 import type { IndexPlayersCommand } from "#src/players/index-players-command";
 import type {
-  PlayersControllerGetPlayersQuery,
-  PlayerHitDto_Output,
+  SearchPlayersQuery,
+  PlayerHitDto,
 } from "./contracts/players/schemas.js";
 
 export const searchIndexSettings = {
@@ -19,11 +19,8 @@ export const searchIndexSettings = {
 
 export interface SearchOperationsValue {
   readonly searchPlayers: (
-    query: PlayersControllerGetPlayersQuery,
-  ) => Effect.Effect<
-    ReadonlyArray<PlayerHitDto_Output>,
-    SearchOperationFailure
-  >;
+    query: SearchPlayersQuery,
+  ) => Effect.Effect<ReadonlyArray<PlayerHitDto>, SearchOperationFailure>;
   readonly indexPlayers: (
     data: IndexPlayersCommand,
   ) => Effect.Effect<void, SearchOperationFailure>;

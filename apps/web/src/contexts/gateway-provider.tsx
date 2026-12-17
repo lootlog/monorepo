@@ -14,8 +14,8 @@ import {
 } from "@/lib/gateway-client";
 import { useUser } from "@/hooks/api/user/use-user";
 import {
-  invalidateUsersControllerGetCurrentUserAccessibleGuilds,
-  useUsersControllerGetCurrentUserAccessibleGuilds,
+  invalidateGetCurrentUserAccessibleGuilds,
+  useGetCurrentUserAccessibleGuilds,
 } from "@lootlog/client/main";
 import { useQueryClient } from "@tanstack/react-query";
 import { LootUnreadProvider } from "./loot-unread-provider";
@@ -41,7 +41,7 @@ export const GatewayProvider: React.FC<Props> = ({ children }) => {
   useKillStatsUpdates(socket);
   const queryClient = useQueryClient();
   const { user } = useUser();
-  const { data: guilds } = useUsersControllerGetCurrentUserAccessibleGuilds();
+  const { data: guilds } = useGetCurrentUserAccessibleGuilds();
   const connected = useSyncExternalStore(subscribeConnection, isConnected);
   const [joined, setJoined] = useState(false);
 
@@ -67,7 +67,7 @@ export const GatewayProvider: React.FC<Props> = ({ children }) => {
   const handlePermissionsUpdated = useEffectEvent(
     (data: GatewayAccessUpdate) => {
       void reconcileEventPolicyQueries(queryClient, data.accessPolicyChanges);
-      void invalidateUsersControllerGetCurrentUserAccessibleGuilds(queryClient);
+      void invalidateGetCurrentUserAccessibleGuilds(queryClient);
     },
   );
 

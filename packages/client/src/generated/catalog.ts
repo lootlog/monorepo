@@ -50,23 +50,20 @@ export interface RequestValidationError {
   details: RequestValidationErrorDetails;
 }
 
-/**
- * @nullable
- */
-export type HttpErrorResponseDetails = { [key: string]: unknown } | null;
+export type JsonValue = string | number | boolean | null | (JsonValue | null)[] | {[key: string]: JsonValue | null};
+
+export type HttpErrorResponseDetails = {[key: string]: JsonValue | null} | null;
 
 export interface HttpErrorResponse {
   code: string;
-  /** @nullable */
   message?: string | null;
-  /** @nullable */
   details?: HttpErrorResponseDetails;
 }
 
-export type CatalogItemClassificationDtoOutputGameVersion = typeof CatalogItemClassificationDtoOutputGameVersion[keyof typeof CatalogItemClassificationDtoOutputGameVersion];
+export type CatalogItemClassificationDtoGameVersion = typeof CatalogItemClassificationDtoGameVersion[keyof typeof CatalogItemClassificationDtoGameVersion];
 
 
-export const CatalogItemClassificationDtoOutputGameVersion = {
+export const CatalogItemClassificationDtoGameVersion = {
   en: 'en',
   pl: 'pl',
 } as const;
@@ -74,8 +71,8 @@ export const CatalogItemClassificationDtoOutputGameVersion = {
 /**
  * An item's classification as the catalog now lists it
  */
-export interface CatalogItemClassificationDtoOutput {
-  gameVersion: CatalogItemClassificationDtoOutputGameVersion;
+export interface CatalogItemClassificationDto {
+  gameVersion: CatalogItemClassificationDtoGameVersion;
   /**
      * @minimum 1
      * @maximum 9007199254740991
@@ -137,42 +134,19 @@ export interface GameMapFact {
      * @maximum 9007199254740991
      */
   mapId: number;
-  /**
-     * @minimum 1
-     * @maximum 9007199254740991
-     * @nullable
-     */
   parentMapId: number | null;
   /** @maxLength 200 */
   name: string;
   /** @maxLength 300 */
   file: string;
-  /**
-     * @maxLength 300
-     * @nullable
-     */
   background: string | null;
   /**
      * @minimum -9007199254740991
      * @maximum 9007199254740991
      */
   pvp: number;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     * @nullable
-     */
   minLevel: number | null;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     * @nullable
-     */
   maxLevel: number | null;
-  /**
-     * @maxLength 200
-     * @nullable
-     */
   respawnMapName: string | null;
 }
 
@@ -198,10 +172,6 @@ export interface GameGatewayFact {
      * @maximum 9007199254740991
      */
   toMapId: number;
-  /**
-     * @maxLength 200
-     * @nullable
-     */
   toMapName: string | null;
   /**
      * @minimum 0
@@ -214,17 +184,7 @@ export interface GameGatewayFact {
      */
   y: number;
   requiresKey: boolean;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     * @nullable
-     */
   minLevel: number | null;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     * @nullable
-     */
   maxLevel: number | null;
 }
 
@@ -248,29 +208,10 @@ export interface GameNpcFact {
   npcId: number;
   /** @maxLength 200 */
   name: string;
-  /**
-     * `null` for an elastic NPC, whose level follows the hero's level.
-     * @minimum 0
-     * @maximum 9007199254740991
-     * @nullable
-     */
+  /** `null` for an elastic NPC, whose level follows the hero's level. */
   level: number | null;
-  /**
-     * @maxLength 1
-     * @nullable
-     */
   profession: string | null;
-  /**
-     * @minimum -9007199254740991
-     * @maximum 9007199254740991
-     * @nullable
-     */
   margonemType: number | null;
-  /**
-     * @minimum -9007199254740991
-     * @maximum 9007199254740991
-     * @nullable
-     */
   warriorType: number | null;
   elastic: boolean;
 }
@@ -307,10 +248,6 @@ export interface GameNpcPlacementFact {
      * @maximum 9007199254740991
      */
   y: number;
-  /**
-     * @maxLength 300
-     * @nullable
-     */
   icon: string | null;
 }
 
@@ -338,51 +275,17 @@ export interface GameMonsterStatsFact {
      * @maximum 9007199254740991
      */
   level: number;
-  /**
-     * @maxLength 1
-     * @nullable
-     */
   profession: string | null;
-  /**
-     * @minimum -9007199254740991
-     * @maximum 9007199254740991
-     * @nullable
-     */
   warriorType: number | null;
   /**
      * @minimum 0
      * @maximum 9007199254740991
      */
   hp: number;
-  /**
-     * @minimum -9007199254740991
-     * @maximum 9007199254740991
-     * @nullable
-     */
   armor: number | null;
-  /**
-     * @minimum -9007199254740991
-     * @maximum 9007199254740991
-     * @nullable
-     */
   fireResistance: number | null;
-  /**
-     * @minimum -9007199254740991
-     * @maximum 9007199254740991
-     * @nullable
-     */
   frostResistance: number | null;
-  /**
-     * @minimum -9007199254740991
-     * @maximum 9007199254740991
-     * @nullable
-     */
   lightningResistance: number | null;
-  /**
-     * @minimum -9007199254740991
-     * @maximum 9007199254740991
-     * @nullable
-     */
   poisonResistance: number | null;
 }
 
@@ -454,23 +357,8 @@ export interface GameDialogTransitionFact {
      * @pattern ^\d+(?:\.\d+)?$
      */
   optionId: string;
-  /**
-     * @maxLength 40
-     * @nullable
-     * @pattern ^\d+$
-     */
   nextNodeId: string | null;
-  /**
-     * @minimum 1
-     * @maximum 9007199254740991
-     * @nullable
-     */
   shopId: number | null;
-  /**
-     * @minimum 1
-     * @maximum 9007199254740991
-     * @nullable
-     */
   teleportMapId: number | null;
 }
 
@@ -509,19 +397,9 @@ export interface GameShopFact {
      * @maximum 9007199254740991
      */
   shopId: number;
-  /**
-     * @minimum 1
-     * @maximum 9007199254740991
-     * @nullable
-     */
   npcId: number | null;
   /** @maxLength 20 */
   currency: string;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     * @nullable
-     */
   buyBackPercent: number | null;
   /** @maxItems 500 */
   offers: GameShopFactOffersItem[];
@@ -620,10 +498,10 @@ export interface CatalogFactSubmissionRequest {
   facts: ObservedGameFact[];
 }
 
-export type CatalogFactPreviewDtoOutputKind = typeof CatalogFactPreviewDtoOutputKind[keyof typeof CatalogFactPreviewDtoOutputKind];
+export type CatalogFactPreviewDtoKind = typeof CatalogFactPreviewDtoKind[keyof typeof CatalogFactPreviewDtoKind];
 
 
-export const CatalogFactPreviewDtoOutputKind = {
+export const CatalogFactPreviewDtoKind = {
   MAP: 'MAP',
   GATEWAY: 'GATEWAY',
   NPC: 'NPC',
@@ -639,27 +517,27 @@ export const CatalogFactPreviewDtoOutputKind = {
 /**
  * `NEW` when the catalog knows nothing about the subject, `SAME` when it already shows this, `CHANGED` when this replaces what it shows, `OLDER` when the catalog shows something observed later.
  */
-export type CatalogFactPreviewDtoOutputStatus = typeof CatalogFactPreviewDtoOutputStatus[keyof typeof CatalogFactPreviewDtoOutputStatus];
+export type CatalogFactPreviewDtoStatus = typeof CatalogFactPreviewDtoStatus[keyof typeof CatalogFactPreviewDtoStatus];
 
 
-export const CatalogFactPreviewDtoOutputStatus = {
+export const CatalogFactPreviewDtoStatus = {
   NEW: 'NEW',
   SAME: 'SAME',
   CHANGED: 'CHANGED',
   OLDER: 'OLDER',
 } as const;
 
-export interface CatalogFactPreviewDtoOutput {
+export interface CatalogFactPreviewDto {
   /**
      * Position of the fact in the submitted list; repeated facts are previewed once, at their first position.
      * @minimum 0
      * @maximum 9007199254740991
      */
   factIndex: number;
-  kind: CatalogFactPreviewDtoOutputKind;
+  kind: CatalogFactPreviewDtoKind;
   subject: string;
   /** `NEW` when the catalog knows nothing about the subject, `SAME` when it already shows this, `CHANGED` when this replaces what it shows, `OLDER` when the catalog shows something observed later. */
-  status: CatalogFactPreviewDtoOutputStatus;
+  status: CatalogFactPreviewDtoStatus;
   /** What the catalog shows for the subject now, when it differs from the fact. */
   current: GameMapFact | GameGatewayFact | GameNpcFact | GameNpcPlacementFact | GameMonsterStatsFact | GameDialogNodeFact | GameDialogTransitionFact | GameShopFact | GameItemFact | GameDropFact | null;
 }
@@ -668,7 +546,7 @@ export interface CatalogFactPreviewResponse {
   /** Whether this recording was imported before with this extractor version. */
   alreadyImported: boolean;
   /** One entry per distinct submitted fact, in submission order. */
-  facts: CatalogFactPreviewDtoOutput[];
+  facts: CatalogFactPreviewDto[];
 }
 
 /**
@@ -694,34 +572,34 @@ export interface ReviewCatalogReportsRequest {
   status: ReviewCatalogReportsRequestStatus;
 }
 
-export type CatalogReportedSubjectDtoOutputSubjectType = typeof CatalogReportedSubjectDtoOutputSubjectType[keyof typeof CatalogReportedSubjectDtoOutputSubjectType];
+export type CatalogReportedSubjectDtoSubjectType = typeof CatalogReportedSubjectDtoSubjectType[keyof typeof CatalogReportedSubjectDtoSubjectType];
 
 
-export const CatalogReportedSubjectDtoOutputSubjectType = {
+export const CatalogReportedSubjectDtoSubjectType = {
   ITEM: 'ITEM',
   NPC: 'NPC',
 } as const;
 
-export type CatalogReportedSubjectDtoOutputGameVersion = typeof CatalogReportedSubjectDtoOutputGameVersion[keyof typeof CatalogReportedSubjectDtoOutputGameVersion];
+export type CatalogReportedSubjectDtoGameVersion = typeof CatalogReportedSubjectDtoGameVersion[keyof typeof CatalogReportedSubjectDtoGameVersion];
 
 
-export const CatalogReportedSubjectDtoOutputGameVersion = {
+export const CatalogReportedSubjectDtoGameVersion = {
   en: 'en',
   pl: 'pl',
 } as const;
 
-export type CatalogReportDtoOutputSubjectType = typeof CatalogReportDtoOutputSubjectType[keyof typeof CatalogReportDtoOutputSubjectType];
+export type CatalogReportDtoSubjectType = typeof CatalogReportDtoSubjectType[keyof typeof CatalogReportDtoSubjectType];
 
 
-export const CatalogReportDtoOutputSubjectType = {
+export const CatalogReportDtoSubjectType = {
   ITEM: 'ITEM',
   NPC: 'NPC',
 } as const;
 
-export type CatalogReportDtoOutputGameVersion = typeof CatalogReportDtoOutputGameVersion[keyof typeof CatalogReportDtoOutputGameVersion];
+export type CatalogReportDtoGameVersion = typeof CatalogReportDtoGameVersion[keyof typeof CatalogReportDtoGameVersion];
 
 
-export const CatalogReportDtoOutputGameVersion = {
+export const CatalogReportDtoGameVersion = {
   en: 'en',
   pl: 'pl',
 } as const;
@@ -729,10 +607,10 @@ export const CatalogReportDtoOutputGameVersion = {
 /**
  * What is wrong: `NOT_IN_GAME` for an entry players cannot get, such as a test item; `WRONG_DETAILS` for its name, level, type or statistics; `WRONG_DROPS` for the NPCs an item drops from or the items an NPC drops; `WRONG_LOCATIONS` for the maps an NPC is fought on; `OTHER`, which needs a comment.
  */
-export type CatalogReportDtoOutputReason = typeof CatalogReportDtoOutputReason[keyof typeof CatalogReportDtoOutputReason];
+export type CatalogReportDtoReason = typeof CatalogReportDtoReason[keyof typeof CatalogReportDtoReason];
 
 
-export const CatalogReportDtoOutputReason = {
+export const CatalogReportDtoReason = {
   NOT_IN_GAME: 'NOT_IN_GAME',
   WRONG_DETAILS: 'WRONG_DETAILS',
   WRONG_DROPS: 'WRONG_DROPS',
@@ -743,10 +621,10 @@ export const CatalogReportDtoOutputReason = {
 /**
  * `OPEN` until a moderator reviews it; `RESOLVED` when the report was right, `REJECTED` when it was not. A moderator may open a reviewed report again.
  */
-export type CatalogReportDtoOutputStatus = typeof CatalogReportDtoOutputStatus[keyof typeof CatalogReportDtoOutputStatus];
+export type CatalogReportDtoStatus = typeof CatalogReportDtoStatus[keyof typeof CatalogReportDtoStatus];
 
 
-export const CatalogReportDtoOutputStatus = {
+export const CatalogReportDtoStatus = {
   OPEN: 'OPEN',
   RESOLVED: 'RESOLVED',
   REJECTED: 'REJECTED',
@@ -755,10 +633,10 @@ export const CatalogReportDtoOutputStatus = {
 /**
  * A report that a catalog page shows something wrong
  */
-export interface CatalogReportDtoOutput {
+export interface CatalogReportDto {
   id: string;
-  subjectType: CatalogReportDtoOutputSubjectType;
-  gameVersion: CatalogReportDtoOutputGameVersion;
+  subjectType: CatalogReportDtoSubjectType;
+  gameVersion: CatalogReportDtoGameVersion;
   /**
      * The item or NPC id the page shows.
      * @minimum 1
@@ -766,46 +644,37 @@ export interface CatalogReportDtoOutput {
      */
   subjectId: number;
   /** What is wrong: `NOT_IN_GAME` for an entry players cannot get, such as a test item; `WRONG_DETAILS` for its name, level, type or statistics; `WRONG_DROPS` for the NPCs an item drops from or the items an NPC drops; `WRONG_LOCATIONS` for the maps an NPC is fought on; `OTHER`, which needs a comment. */
-  reason: CatalogReportDtoOutputReason;
-  /** @nullable */
+  reason: CatalogReportDtoReason;
   comment: string | null;
   /** `OPEN` until a moderator reviews it; `RESOLVED` when the report was right, `REJECTED` when it was not. A moderator may open a reviewed report again. */
-  status: CatalogReportDtoOutputStatus;
+  status: CatalogReportDtoStatus;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-     */
   reviewedAt: string | null;
 }
 
 /**
  * A catalog page and its reports
  */
-export interface CatalogReportedSubjectDtoOutput {
-  subjectType: CatalogReportedSubjectDtoOutputSubjectType;
-  gameVersion: CatalogReportedSubjectDtoOutputGameVersion;
+export interface CatalogReportedSubjectDto {
+  subjectType: CatalogReportedSubjectDtoSubjectType;
+  gameVersion: CatalogReportedSubjectDtoGameVersion;
   /**
      * The item or NPC id the page shows.
      * @minimum 1
      * @maximum 9007199254740991
      */
   subjectId: number;
-  /**
-     * The page's current name; `null` once the catalog lost it.
-     * @nullable
-     */
+  /** The page's current name; `null` once the catalog lost it. */
   name: string | null;
-  /** @nullable */
   icon: string | null;
   /** The page's reports of the requested status, newest first. */
-  reports: CatalogReportDtoOutput[];
+  reports: CatalogReportDto[];
 }
 
-export interface CatalogReportsResponseDtoOutput {
+export interface CatalogReportsResponseDto {
   /** Pages with reports of the requested status, the most reported first, then the most recently reported. */
-  subjects: CatalogReportedSubjectDtoOutput[];
+  subjects: CatalogReportedSubjectDto[];
   /**
      * Pages with reports of the requested status.
      * @minimum 0
@@ -821,7 +690,7 @@ export interface CatalogReportViewerResponse {
 
 export interface CatalogOwnReportResponse {
   /** The caller's open report about the page, if any. */
-  report: CatalogReportDtoOutput | null;
+  report: CatalogReportDto | null;
 }
 
 export type CreateCatalogReportRequestSubjectType = typeof CreateCatalogReportRequestSubjectType[keyof typeof CreateCatalogReportRequestSubjectType];
@@ -872,7 +741,7 @@ export interface CreateCatalogReportRequest {
 /**
  * A catalog entry by the id and name its links carry, such as `/items/41392-odzienie-dominujacego-czaru` on the wiki.
  */
-export interface CatalogIndexEntryDtoOutput {
+export interface CatalogIndexEntryDto {
   /**
      * @minimum -9007199254740991
      * @maximum 9007199254740991
@@ -884,53 +753,45 @@ export interface CatalogIndexEntryDtoOutput {
 /**
  * Every item and NPC of the public catalog, unlike its searches, which stop at 1000 hits
  */
-export interface CatalogIndexResponseDtoOutput {
+export interface CatalogIndexResponseDto {
   /** Every item, by id. */
-  items: CatalogIndexEntryDtoOutput[];
-  /** Every NPC as it is now, once per monster, as `CatalogControllerGetNpcs` lists it; by id. */
-  npcs: CatalogIndexEntryDtoOutput[];
+  items: CatalogIndexEntryDto[];
+  /** Every NPC as it is now, once per monster, as `getNpcs` lists it; by id. */
+  npcs: CatalogIndexEntryDto[];
 }
 
 /**
  * The boss that pictures the event: the strongest titan, colossus, or hero that drops its highest-level boss item, or else the strongest monster its highest-level item drops from; none when Lootlog has not seen either drop.
- * @nullable
  */
-export type CatalogEventDtoOutputBoss = {
+export type CatalogEventDtoBoss = {
   name: string;
-  /** @nullable */
   icon: string | null;
 } | null;
 
 /**
  * A Margonem event whose items are in the public catalog
  */
-export interface CatalogEventDtoOutput {
-  /** The event's slug, its name and year, such as `halloween-2026`; `CatalogControllerGetItemsQuery.event` lists its items. */
+export interface CatalogEventDto {
+  /** The event's slug, its name and year, such as `halloween-2026`; `GetItemsQuery.event` lists its items. */
   slug: string;
   /** The event as the game writes it, such as `Halloween 2026 r.`. */
   name: string;
-  /**
-     * The year its name gives; none for an event without one.
-     * @nullable
-     */
+  /** The year its name gives; none for an event without one. */
   year: number | null;
   itemCount: number;
-  /**
-     * The boss that pictures the event: the strongest titan, colossus, or hero that drops its highest-level boss item, or else the strongest monster its highest-level item drops from; none when Lootlog has not seen either drop.
-     * @nullable
-     */
-  boss: CatalogEventDtoOutputBoss;
+  /** The boss that pictures the event: the strongest titan, colossus, or hero that drops its highest-level boss item, or else the strongest monster its highest-level item drops from; none when Lootlog has not seen either drop. */
+  boss: CatalogEventDtoBoss;
 }
 
-export interface CatalogEventsResponseDtoOutput {
+export interface CatalogEventsResponseDto {
   /** The latest edition first, by the day it ends; events without a year last, by name. */
-  events: CatalogEventDtoOutput[];
+  events: CatalogEventDto[];
 }
 
-export type CatalogNpcDtoOutputType = typeof CatalogNpcDtoOutputType[keyof typeof CatalogNpcDtoOutputType];
+export type CatalogNpcDtoType = typeof CatalogNpcDtoType[keyof typeof CatalogNpcDtoType];
 
 
-export const CatalogNpcDtoOutputType = {
+export const CatalogNpcDtoType = {
   COMMON: 'COMMON',
   ELITE: 'ELITE',
   ELITE2: 'ELITE2',
@@ -943,30 +804,30 @@ export const CatalogNpcDtoOutputType = {
   NPC: 'NPC',
 } as const;
 
-export type CatalogNpcDtoOutputGameVersion = typeof CatalogNpcDtoOutputGameVersion[keyof typeof CatalogNpcDtoOutputGameVersion];
+export type CatalogNpcDtoGameVersion = typeof CatalogNpcDtoGameVersion[keyof typeof CatalogNpcDtoGameVersion];
 
 
-export const CatalogNpcDtoOutputGameVersion = {
+export const CatalogNpcDtoGameVersion = {
   en: 'en',
   pl: 'pl',
 } as const;
 
-export type CatalogNpcDtoOutputLocationsItemTilesItem = {
+export type CatalogNpcDtoLocationsItemTilesItem = {
   /** The tile's column. */
   x: number;
   /** The tile's row. */
   y: number;
 };
 
-export type CatalogNpcDtoOutputLocationsItem = {
+export type CatalogNpcDtoLocationsItem = {
   map: string;
   /** The share of the NPC's latest recorded fights on the map, from 0 to 1, rounded to a hundredth. */
   share: number;
   /** Map tiles where Game clients reported the NPC when it was killed, ordered by column and row; at most the 100 most reported. A second-tier elite placed at random fills its spawn area. Empty until a Game client reports the map's tiles. */
-  tiles: CatalogNpcDtoOutputLocationsItemTilesItem[];
+  tiles: CatalogNpcDtoLocationsItemTilesItem[];
 };
 
-export type CatalogNpcDtoOutputFormerLevelsItem = {
+export type CatalogNpcDtoFormerLevelsItem = {
   lvl: number;
   /** The UTC day, as `YYYY-MM-DD`, its next level was first recorded. */
   until: string;
@@ -975,7 +836,7 @@ export type CatalogNpcDtoOutputFormerLevelsItem = {
 /**
  * A Margonem NPC in the public catalog
  */
-export interface CatalogNpcDtoOutput {
+export interface CatalogNpcDto {
   /** Stable catalog key of the NPC, used to link its page. */
   key: string;
   id: number;
@@ -984,31 +845,28 @@ export interface CatalogNpcDtoOutput {
   lvl: number;
   /** The NPC's profession as Margonem writes it, such as `w`; empty for most monsters. */
   prof: string;
-  type: CatalogNpcDtoOutputType;
-  gameVersion: CatalogNpcDtoOutputGameVersion;
+  type: CatalogNpcDtoType;
+  gameVersion: CatalogNpcDtoGameVersion;
   /** Maps the NPC is fought on, most fought first, from its latest 1000 recorded fights; maps under 1% of them are left out. Lootlog recomputes them daily, so an NPC first seen today may have none yet. */
-  locations: CatalogNpcDtoOutputLocationsItem[];
+  locations: CatalogNpcDtoLocationsItem[];
   /** Levels the NPC had before the game changed it, oldest first. Lootlog recomputes them daily from recorded fights and leaves out NPCs whose level follows the player's. */
-  formerLevels: CatalogNpcDtoOutputFormerLevelsItem[];
-  /**
-     * The day (`YYYY-MM-DD`, UTC) a loot of the NPC first reached Lootlog, under any of its catalog identities. Margonem adds an NPC to every world at once, so it dates the NPC's arrival in the game for NPCs added since Lootlog records them; `null` for an NPC without a recorded first sighting.
-     * @nullable
-     */
+  formerLevels: CatalogNpcDtoFormerLevelsItem[];
+  /** The day (`YYYY-MM-DD`, UTC) a loot of the NPC first reached Lootlog, under any of its catalog identities. Margonem adds an NPC to every world at once, so it dates the NPC's arrival in the game for NPCs added since Lootlog records them; `null` for an NPC without a recorded first sighting. */
   firstSeenOn: string | null;
 }
 
-export interface CatalogNpcsResponseDtoOutput {
-  hits: CatalogNpcDtoOutput[];
+export interface CatalogNpcsResponseDto {
+  hits: CatalogNpcDto[];
   estimatedTotalHits: number;
 }
 
 /**
  * `PARTY` when the rolls per kill come from the parties the kills reported; `LOOTS` while too few did, estimated from the parties of recorded loots, which counts every member as a survivor and favours larger parties.
  */
-export type CatalogDropSourceDtoOutputDropRateBasis = typeof CatalogDropSourceDtoOutputDropRateBasis[keyof typeof CatalogDropSourceDtoOutputDropRateBasis];
+export type CatalogDropSourceDtoDropRateBasis = typeof CatalogDropSourceDtoDropRateBasis[keyof typeof CatalogDropSourceDtoDropRateBasis];
 
 
-export const CatalogDropSourceDtoOutputDropRateBasis = {
+export const CatalogDropSourceDtoDropRateBasis = {
   PARTY: 'PARTY',
   LOOTS: 'LOOTS',
 } as const;
@@ -1016,19 +874,18 @@ export const CatalogDropSourceDtoOutputDropRateBasis = {
 /**
  * `PERSONAL` when every party member gets a loot of their own over the items of their profession, as from colossi; `SHARED` when the party shares the rolls.
  */
-export type CatalogDropSourceDtoOutputDropRateLootMode = typeof CatalogDropSourceDtoOutputDropRateLootMode[keyof typeof CatalogDropSourceDtoOutputDropRateLootMode];
+export type CatalogDropSourceDtoDropRateLootMode = typeof CatalogDropSourceDtoDropRateLootMode[keyof typeof CatalogDropSourceDtoDropRateLootMode];
 
 
-export const CatalogDropSourceDtoOutputDropRateLootMode = {
+export const CatalogDropSourceDtoDropRateLootMode = {
   SHARED: 'SHARED',
   PERSONAL: 'PERSONAL',
 } as const;
 
 /**
  * How often the boss drops the item, counted by the Organizations whose loot settings keep its rarity, from their hourly kill counts on. Lootlog recomputes it daily and gives none for other NPCs or under 100 such kills.
- * @nullable
  */
-export type CatalogDropSourceDtoOutputDropRate = {
+export type CatalogDropSourceDtoDropRate = {
   /** Copies of the item those kills dropped. */
   drops: number;
   /** Kills that could have recorded the drop. */
@@ -1036,38 +893,32 @@ export type CatalogDropSourceDtoOutputDropRate = {
   /** Times those kills rolled the boss's loot for someone who could get the item: Margonem rolls a shared loot once per two survivors (5.5 times for 10 on average), and a personal loot once per party member whose profession wears the item. `drops / rolls` is the chance of one roll. */
   rolls: number;
   /** `PARTY` when the rolls per kill come from the parties the kills reported; `LOOTS` while too few did, estimated from the parties of recorded loots, which counts every member as a survivor and favours larger parties. */
-  basis: CatalogDropSourceDtoOutputDropRateBasis;
+  basis: CatalogDropSourceDtoDropRateBasis;
   /** `PERSONAL` when every party member gets a loot of their own over the items of their profession, as from colossi; `SHARED` when the party shares the rolls. */
-  lootMode: CatalogDropSourceDtoOutputDropRateLootMode;
+  lootMode: CatalogDropSourceDtoDropRateLootMode;
 } | null;
 
 /**
  * An NPC an item drops from
  */
-export interface CatalogDropSourceDtoOutput {
-  /** The NPC's catalog key, as `CatalogNpcDto_Output.key`. */
+export interface CatalogDropSourceDto {
+  /** The NPC's catalog key, as `CatalogNpcDto.key`. */
   key: string;
   id: number;
   name: string;
-  /** @nullable */
   lvl: number | null;
-  /** @nullable */
   icon: string | null;
-  /** @nullable */
   type: string | null;
   /** Whether the NPC no longer drops the item: Lootlog has recorded its loot far too often since the item's last drop for the gap to be chance. */
   retired: boolean;
-  /**
-     * How often the boss drops the item, counted by the Organizations whose loot settings keep its rarity, from their hourly kill counts on. Lootlog recomputes it daily and gives none for other NPCs or under 100 such kills.
-     * @nullable
-     */
-  dropRate: CatalogDropSourceDtoOutputDropRate;
+  /** How often the boss drops the item, counted by the Organizations whose loot settings keep its rarity, from their hourly kill counts on. Lootlog recomputes it daily and gives none for other NPCs or under 100 such kills. */
+  dropRate: CatalogDropSourceDtoDropRate;
 }
 
 /**
  * A change the game made to an item
  */
-export interface CatalogItemRevisionDtoOutput {
+export interface CatalogItemRevisionDto {
   name: string;
   icon: string;
   /** The level both revisions have; an elastic item's change is shown at one of its levels. */
@@ -1085,19 +936,17 @@ export interface CatalogItemRevisionDtoOutput {
 /**
  * A Margonem item in the public catalog
  */
-export interface CatalogItemDtoOutput {
+export interface CatalogItemDto {
   id: number;
   name: string;
   icon: string;
   stat: string;
   lvl: number;
-  /** @nullable */
   rarity: string | null;
-  /** @nullable */
   type: string | null;
-  droppedBy: CatalogDropSourceDtoOutput[];
+  droppedBy: CatalogDropSourceDto[];
   /** The changes the game made to the item, oldest first, as Lootlog saw them in loots. Revisions looted side by side, as variants are, are no history and are left out. Lootlog recomputes them daily. */
-  revisions: CatalogItemRevisionDtoOutput[];
+  revisions: CatalogItemRevisionDto[];
   /** Whether the item takes the level of the character who loots it, so `lvl` and `stat` describe one of its levels. */
   elasticLevel: boolean;
   /** Whether the item comes from an event; older event items carry no event label in `stat`. */
@@ -1106,35 +955,43 @@ export interface CatalogItemDtoOutput {
   retired: boolean;
 }
 
-export interface CatalogItemsResponseDtoOutput {
-  hits: CatalogItemDtoOutput[];
+export interface CatalogItemsResponseDto {
+  hits: CatalogItemDto[];
   estimatedTotalHits: number;
 }
 
-export type CatalogControllerGetItemsParams = {
+export type GetItemsParams = {
   search?: string;
   /** Only entries of this game edition. */
-  gameVersion?: CatalogControllerGetItemsGameVersion;
+  gameVersion?: GetItemsGameVersion;
   /**
    * @items.minimum -9007199254740991
    * @items.maximum 9007199254740991
    */
   ids?: number[];
-  rarities?: string[];
+  rarities?: GetItemsRaritiesItem[];
+  /** Item types, such as `ONE_HAND_WEAPON`. */
   types?: string[];
   /** Items of any of these categories: `equipment` for wearable gear, `crafting` for equipment-slot items meant only as crafting ingredients, and `other` for non-equippable items such as keys, bags and consumables. */
-  categories?: CatalogControllerGetItemsCategoriesItem[];
-  professions?: string[];
+  categories?: GetItemsCategoriesItem[];
+  /** Items any of these professions can use. */
+  professions?: GetItemsProfessionsItem[];
+  /** Items of at least this level; elastic items match any range reaching into levels 40 to 300. */
   minLevel?: number;
+  /** Items of at most this level; elastic items match any range reaching into levels 40 to 300. */
   maxLevel?: number;
-  statKeys?: string[];
-  excludedStatKeys?: string[];
+  /** Items that have every one of these stats; `socket_content` keeps the items with a socket for a symbol. */
+  statKeys?: GetItemsStatKeysItem[];
+  /** Items that have none of these stats. `etiquette` leaves out only the event items the game labels; `eventItems` leaves out every one. */
+  excludedStatKeys?: GetItemsExcludedStatKeysItem[];
   /** `only` keeps event items and `exclude` leaves them out, whether or not the game labels them with their event. */
-  eventItems?: CatalogControllerGetItemsEventItems;
+  eventItems?: GetItemsEventItems;
   /** `only` keeps the items the game no longer gives out and `exclude` leaves them out. */
-  retiredItems?: CatalogControllerGetItemsRetiredItems;
-  legendaryBonuses?: string[];
-  dropSourceTypes?: string[];
+  retiredItems?: GetItemsRetiredItems;
+  /** Items with any of these legendary bonuses. */
+  legendaryBonuses?: GetItemsLegendaryBonusesItem[];
+  /** Items that drop from an NPC of any of these types. */
+  dropSourceTypes?: GetItemsDropSourceTypesItem[];
   /** Items of the event with this slug: its name and year, such as `wakacje-2026`. */
   event?: string;
   /** Items that drop from the NPC with this catalog key. */
@@ -1145,48 +1002,147 @@ export type CatalogControllerGetItemsParams = {
    */
   availableSince?: string;
   /** `id:desc` lists the items Margonem added most recently first. `changedOn:desc` lists first the items the game changed most recently, by the day their latest revision was first looted; items without a change follow. `attackSpeed:desc` lists first the items that add the most attack speed to a character with at least 100 agility: their own attack speed plus 0.002 for each point of agility or all attributes. `upgradedAttackSpeed:desc` ranks the same attack speed with each item upgraded to +5 and given the +5 bonus that adds the most of it: attack speed on weapons, agility or all attributes on other pieces. */
-  sort?: CatalogControllerGetItemsSort;
+  sort?: GetItemsSort;
   limit?: number;
   offset?: number;
 };
 
-export type CatalogControllerGetItemsGameVersion = typeof CatalogControllerGetItemsGameVersion[keyof typeof CatalogControllerGetItemsGameVersion];
+export type GetItemsGameVersion = typeof GetItemsGameVersion[keyof typeof GetItemsGameVersion];
 
 
-export const CatalogControllerGetItemsGameVersion = {
+export const GetItemsGameVersion = {
   en: 'en',
   pl: 'pl',
 } as const;
 
-export type CatalogControllerGetItemsCategoriesItem = typeof CatalogControllerGetItemsCategoriesItem[keyof typeof CatalogControllerGetItemsCategoriesItem];
+export type GetItemsRaritiesItem = typeof GetItemsRaritiesItem[keyof typeof GetItemsRaritiesItem];
 
 
-export const CatalogControllerGetItemsCategoriesItem = {
+export const GetItemsRaritiesItem = {
+  UNIQUE: 'UNIQUE',
+  HEROIC: 'HEROIC',
+  LEGENDARY: 'LEGENDARY',
+  UPGRADED: 'UPGRADED',
+} as const;
+
+export type GetItemsCategoriesItem = typeof GetItemsCategoriesItem[keyof typeof GetItemsCategoriesItem];
+
+
+export const GetItemsCategoriesItem = {
   equipment: 'equipment',
   crafting: 'crafting',
   other: 'other',
 } as const;
 
-export type CatalogControllerGetItemsEventItems = typeof CatalogControllerGetItemsEventItems[keyof typeof CatalogControllerGetItemsEventItems];
+export type GetItemsProfessionsItem = typeof GetItemsProfessionsItem[keyof typeof GetItemsProfessionsItem];
 
 
-export const CatalogControllerGetItemsEventItems = {
+export const GetItemsProfessionsItem = {
+  w: 'w',
+  p: 'p',
+  h: 'h',
+  m: 'm',
+  b: 'b',
+  t: 't',
+} as const;
+
+export type GetItemsStatKeysItem = typeof GetItemsStatKeysItem[keyof typeof GetItemsStatKeysItem];
+
+
+export const GetItemsStatKeysItem = {
+  legbon: 'legbon',
+  hp: 'hp',
+  crit: 'crit',
+  critval: 'critval',
+  evade: 'evade',
+  sa: 'sa',
+  pierce: 'pierce',
+  blok: 'blok',
+  absorb: 'absorb',
+  heal: 'heal',
+  energybon: 'energybon',
+  manabon: 'manabon',
+  etiquette: 'etiquette',
+  socket_content: 'socket_content',
+} as const;
+
+export type GetItemsExcludedStatKeysItem = typeof GetItemsExcludedStatKeysItem[keyof typeof GetItemsExcludedStatKeysItem];
+
+
+export const GetItemsExcludedStatKeysItem = {
+  legbon: 'legbon',
+  hp: 'hp',
+  crit: 'crit',
+  critval: 'critval',
+  evade: 'evade',
+  sa: 'sa',
+  pierce: 'pierce',
+  blok: 'blok',
+  absorb: 'absorb',
+  heal: 'heal',
+  energybon: 'energybon',
+  manabon: 'manabon',
+  etiquette: 'etiquette',
+  socket_content: 'socket_content',
+} as const;
+
+export type GetItemsEventItems = typeof GetItemsEventItems[keyof typeof GetItemsEventItems];
+
+
+export const GetItemsEventItems = {
   only: 'only',
   exclude: 'exclude',
 } as const;
 
-export type CatalogControllerGetItemsRetiredItems = typeof CatalogControllerGetItemsRetiredItems[keyof typeof CatalogControllerGetItemsRetiredItems];
+export type GetItemsRetiredItems = typeof GetItemsRetiredItems[keyof typeof GetItemsRetiredItems];
 
 
-export const CatalogControllerGetItemsRetiredItems = {
+export const GetItemsRetiredItems = {
   only: 'only',
   exclude: 'exclude',
 } as const;
 
-export type CatalogControllerGetItemsSort = typeof CatalogControllerGetItemsSort[keyof typeof CatalogControllerGetItemsSort];
+export type GetItemsLegendaryBonusesItem = typeof GetItemsLegendaryBonusesItem[keyof typeof GetItemsLegendaryBonusesItem];
 
 
-export const CatalogControllerGetItemsSort = {
+export const GetItemsLegendaryBonusesItem = {
+  anguish: 'anguish',
+  cleanse: 'cleanse',
+  critred: 'critred',
+  curse: 'curse',
+  dmgred: 'dmgred',
+  facade: 'facade',
+  frenzy: 'frenzy',
+  glare: 'glare',
+  holytouch: 'holytouch',
+  lastheal: 'lastheal',
+  puncture: 'puncture',
+  pushback: 'pushback',
+  resgain: 'resgain',
+  retaliation: 'retaliation',
+  verycrit: 'verycrit',
+} as const;
+
+export type GetItemsDropSourceTypesItem = typeof GetItemsDropSourceTypesItem[keyof typeof GetItemsDropSourceTypesItem];
+
+
+export const GetItemsDropSourceTypesItem = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export type GetItemsSort = typeof GetItemsSort[keyof typeof GetItemsSort];
+
+
+export const GetItemsSort = {
   relevance: 'relevance',
   'id:desc': 'id:desc',
   'changedOn:desc': 'changedOn:desc',
@@ -1198,43 +1154,73 @@ export const CatalogControllerGetItemsSort = {
   'upgradedAttackSpeed:desc': 'upgradedAttackSpeed:desc',
 } as const;
 
-export type CatalogControllerGetNpcsParams = {
+export type GetNpcsParams = {
   search?: string;
   /** Only entries of this game edition. */
-  gameVersion?: CatalogControllerGetNpcsGameVersion;
+  gameVersion?: GetNpcsGameVersion;
   /**
+   * NPC ids, as `CatalogNpcDto.id`.
    * @items.minimum -9007199254740991
    * @items.maximum 9007199254740991
    */
   ids?: number[];
+  /** Catalog keys, as `CatalogNpcDto.key`. A lookup by key ignores `search`. */
   keys?: string[];
-  types?: string[];
-  bossOrigins?: string[];
+  types?: GetNpcsTypesItem[];
+  /** Titans and colossi of any of these origins only: `REGULAR` for the bosses of the regular game, `HERO_TRACKERS` for the heroes fought as colossi in their hideouts during Tropiciele Herosów, `EVENT` for the bosses of every other event. NPCs of other types are not narrowed. */
+  bossOrigins?: GetNpcsBossOriginsItem[];
+  /** NPCs of at least this level; an NPC whose level follows the player's has none and is left out. */
   minLevel?: number;
+  /** NPCs of at most this level; an NPC whose level follows the player's has none and is left out. */
   maxLevel?: number;
   /**
-   * NPCs Lootlog saw for the first time in this month (`YYYY-MM`, UTC), as `CatalogNpcDto_Output.firstSeenOn`.
+   * NPCs Lootlog saw for the first time in this month (`YYYY-MM`, UTC), as `CatalogNpcDto.firstSeenOn`.
    * @pattern ^\d{4}-(?:0[1-9]|1[0-2])$
    */
   firstSeenMonth?: string;
   /** The order of the NPCs, `lvl:desc` by default; NPCs of one level follow by type, strongest first (titan, colossus, hero, event hero, elite III, elite II, elite, common, then NPCs), then by name. `firstSeenOn:desc` lists first the NPCs Lootlog saw for the first time most recently; NPCs without a first sighting follow, and NPCs first seen at the same moment follow by type, strongest first. A `search` still ranks by how well a name matches before it. */
-  sort?: CatalogControllerGetNpcsSort;
+  sort?: GetNpcsSort;
   limit?: number;
   offset?: number;
 };
 
-export type CatalogControllerGetNpcsGameVersion = typeof CatalogControllerGetNpcsGameVersion[keyof typeof CatalogControllerGetNpcsGameVersion];
+export type GetNpcsGameVersion = typeof GetNpcsGameVersion[keyof typeof GetNpcsGameVersion];
 
 
-export const CatalogControllerGetNpcsGameVersion = {
+export const GetNpcsGameVersion = {
   en: 'en',
   pl: 'pl',
 } as const;
 
-export type CatalogControllerGetNpcsSort = typeof CatalogControllerGetNpcsSort[keyof typeof CatalogControllerGetNpcsSort];
+export type GetNpcsTypesItem = typeof GetNpcsTypesItem[keyof typeof GetNpcsTypesItem];
 
 
-export const CatalogControllerGetNpcsSort = {
+export const GetNpcsTypesItem = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export type GetNpcsBossOriginsItem = typeof GetNpcsBossOriginsItem[keyof typeof GetNpcsBossOriginsItem];
+
+
+export const GetNpcsBossOriginsItem = {
+  REGULAR: 'REGULAR',
+  HERO_TRACKERS: 'HERO_TRACKERS',
+  EVENT: 'EVENT',
+} as const;
+
+export type GetNpcsSort = typeof GetNpcsSort[keyof typeof GetNpcsSort];
+
+
+export const GetNpcsSort = {
   'lvl:desc': 'lvl:desc',
   'lvl:asc': 'lvl:asc',
   'name:asc': 'name:asc',
@@ -1242,35 +1228,35 @@ export const CatalogControllerGetNpcsSort = {
   'firstSeenOn:desc': 'firstSeenOn:desc',
 } as const;
 
-export type CatalogControllerGetEventsParams = {
+export type GetEventsParams = {
   /** Only entries of this game edition. */
-  gameVersion?: CatalogControllerGetEventsGameVersion;
+  gameVersion?: GetEventsGameVersion;
 };
 
-export type CatalogControllerGetEventsGameVersion = typeof CatalogControllerGetEventsGameVersion[keyof typeof CatalogControllerGetEventsGameVersion];
+export type GetEventsGameVersion = typeof GetEventsGameVersion[keyof typeof GetEventsGameVersion];
 
 
-export const CatalogControllerGetEventsGameVersion = {
+export const GetEventsGameVersion = {
   en: 'en',
   pl: 'pl',
 } as const;
 
-export type CatalogControllerGetIndexParams = {
+export type GetCatalogIndexParams = {
   /** Only entries of this game edition. */
-  gameVersion?: CatalogControllerGetIndexGameVersion;
+  gameVersion?: GetCatalogIndexGameVersion;
 };
 
-export type CatalogControllerGetIndexGameVersion = typeof CatalogControllerGetIndexGameVersion[keyof typeof CatalogControllerGetIndexGameVersion];
+export type GetCatalogIndexGameVersion = typeof GetCatalogIndexGameVersion[keyof typeof GetCatalogIndexGameVersion];
 
 
-export const CatalogControllerGetIndexGameVersion = {
+export const GetCatalogIndexGameVersion = {
   en: 'en',
   pl: 'pl',
 } as const;
 
-export type CatalogReportsControllerListParams = {
+export type ListCatalogReportsParams = {
   /** `OPEN` until a moderator reviews it; `RESOLVED` when the report was right, `REJECTED` when it was not. A moderator may open a reviewed report again. */
-  status?: CatalogReportsControllerListStatus;
+  status?: ListCatalogReportsStatus;
   /**
    * @minimum 1
    * @maximum 100
@@ -1283,47 +1269,48 @@ export type CatalogReportsControllerListParams = {
   offset?: number;
 };
 
-export type CatalogReportsControllerListStatus = typeof CatalogReportsControllerListStatus[keyof typeof CatalogReportsControllerListStatus];
+export type ListCatalogReportsStatus = typeof ListCatalogReportsStatus[keyof typeof ListCatalogReportsStatus];
 
 
-export const CatalogReportsControllerListStatus = {
+export const ListCatalogReportsStatus = {
   OPEN: 'OPEN',
   RESOLVED: 'RESOLVED',
   REJECTED: 'REJECTED',
 } as const;
 
-export type CatalogReportsControllerGetOwnParams = {
-  subjectType: CatalogReportsControllerGetOwnSubjectType;
-  gameVersion: CatalogReportsControllerGetOwnGameVersion;
+export type GetOwnCatalogReportsParams = {
+  subjectType: GetOwnCatalogReportsSubjectType;
+  gameVersion: GetOwnCatalogReportsGameVersion;
   /**
+   * The item or NPC id the page shows.
    * @minimum 1
    * @maximum 9007199254740991
    */
   subjectId: number;
 };
 
-export type CatalogReportsControllerGetOwnSubjectType = typeof CatalogReportsControllerGetOwnSubjectType[keyof typeof CatalogReportsControllerGetOwnSubjectType];
+export type GetOwnCatalogReportsSubjectType = typeof GetOwnCatalogReportsSubjectType[keyof typeof GetOwnCatalogReportsSubjectType];
 
 
-export const CatalogReportsControllerGetOwnSubjectType = {
+export const GetOwnCatalogReportsSubjectType = {
   ITEM: 'ITEM',
   NPC: 'NPC',
 } as const;
 
-export type CatalogReportsControllerGetOwnGameVersion = typeof CatalogReportsControllerGetOwnGameVersion[keyof typeof CatalogReportsControllerGetOwnGameVersion];
+export type GetOwnCatalogReportsGameVersion = typeof GetOwnCatalogReportsGameVersion[keyof typeof GetOwnCatalogReportsGameVersion];
 
 
-export const CatalogReportsControllerGetOwnGameVersion = {
+export const GetOwnCatalogReportsGameVersion = {
   en: 'en',
   pl: 'pl',
 } as const;
 
-export type CatalogReportsControllerWithdrawPathParameters = {
+export type WithdrawCatalogReportPathParameters = {
  reportId: string,
  }
-export type CatalogClassificationControllerUpdateItemPathParameters = {
+export type UpdateItemClassificationPathParameters = {
  gameVersion: 'en' | 'pl',
-    itemId: string,
+    itemId: number,
  }
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -1364,7 +1351,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getHealthzControllerHealthCheckUrl = () => {
+export const getHealthCheckUrl = () => {
 
 
 
@@ -1375,9 +1362,9 @@ export const getHealthzControllerHealthCheckUrl = () => {
 /**
  * @summary Health check
  */
-export const healthzControllerHealthCheck = async ( options?: Parameters<typeof catalogFetch>[1]): Promise<void> => {
+export const healthCheck = async ( options?: Parameters<typeof catalogFetch>[1]): Promise<void> => {
 
-  return catalogFetch<void>(getHealthzControllerHealthCheckUrl(),
+  return catalogFetch<void>(getHealthCheckUrl(),
   {
     ...options,
     method: 'GET'
@@ -1391,69 +1378,69 @@ export const healthzControllerHealthCheck = async ( options?: Parameters<typeof 
 
 
 
-export const getHealthzControllerHealthCheckQueryKey = () => {
+export const getHealthCheckQueryKey = () => {
     return [
     `/healthz`
     ] as const;
     }
 
 
-export const getHealthzControllerHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export const getHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getHealthzControllerHealthCheckQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getHealthCheckQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof healthzControllerHealthCheck>>> = ({ signal }) => healthzControllerHealthCheck({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof healthCheck>>> = ({ signal }) => healthCheck({ signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type HealthzControllerHealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthzControllerHealthCheck>>>
-export type HealthzControllerHealthCheckQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthCheck>>>
+export type HealthCheckQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Health check */
-export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>> & Pick<
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof healthzControllerHealthCheck>>,
+          Awaited<ReturnType<typeof healthCheck>>,
           TError,
-          Awaited<ReturnType<typeof healthzControllerHealthCheck>>
+          Awaited<ReturnType<typeof healthCheck>>
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Health check */
-export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>> & Pick<
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof healthzControllerHealthCheck>>,
+          Awaited<ReturnType<typeof healthCheck>>,
           TError,
-          Awaited<ReturnType<typeof healthzControllerHealthCheck>>
+          Awaited<ReturnType<typeof healthCheck>>
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Health check */
-export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Health check */
-export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getHealthzControllerHealthCheckQueryOptions(options)
+  const queryOptions = getHealthCheckQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -1461,12 +1448,12 @@ export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeo
 }
 
 /** @summary Health check */
-export const prefetchHealthzControllerHealthCheckQuery = async <TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export const prefetchHealthCheckQuery = async <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getHealthzControllerHealthCheckQueryOptions(options)
+  const queryOptions = getHealthCheckQueryOptions(options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -1474,35 +1461,35 @@ export const prefetchHealthzControllerHealthCheckQuery = async <TData = Awaited<
 }
 
 /**
- * @summary Invalidates the {@link useHealthzControllerHealthCheck} query
+ * @summary Invalidates the {@link useHealthCheck} query
  */
-export const invalidateHealthzControllerHealthCheck = async (
+export const invalidateHealthCheck = async (
  queryClient: QueryClient,  options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getHealthzControllerHealthCheckQueryKey() }, options);
+  await queryClient.invalidateQueries({ queryKey: getHealthCheckQueryKey() }, options);
 
   return queryClient;
 }
 
 /** @summary Health check */
-export const useSetHealthzControllerHealthCheckQueryData = () => {
+export const useSetHealthCheckQueryData = () => {
   const queryClient = useQueryClient();
-  return (updater: Awaited<ReturnType<typeof healthzControllerHealthCheck>> | undefined | ((old: Awaited<ReturnType<typeof healthzControllerHealthCheck>> | undefined) => Awaited<ReturnType<typeof healthzControllerHealthCheck>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof healthzControllerHealthCheck>>>({ exact: $exactMatch, queryKey: getHealthzControllerHealthCheckQueryKey() }, updater);
+  return (updater: Awaited<ReturnType<typeof healthCheck>> | undefined | ((old: Awaited<ReturnType<typeof healthCheck>> | undefined) => Awaited<ReturnType<typeof healthCheck>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof healthCheck>>>({ exact: $exactMatch, queryKey: getHealthCheckQueryKey() }, updater);
   };
 }
 
 /** @summary Health check */
-export const useGetHealthzControllerHealthCheckQueryData = () => {
+export const useGetHealthCheckQueryData = () => {
   const queryClient = useQueryClient();
   return () =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof healthzControllerHealthCheck>>>(getHealthzControllerHealthCheckQueryKey());
+    queryClient.getQueryData<Awaited<ReturnType<typeof healthCheck>>>(getHealthCheckQueryKey());
 }
 
 
 
-export const getCatalogControllerGetItemsUrl = (params?: CatalogControllerGetItemsParams,) => {
+export const getGetItemsUrl = (params?: GetItemsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -1528,85 +1515,85 @@ export const getCatalogControllerGetItemsUrl = (params?: CatalogControllerGetIte
 /**
  * @summary List items in the public catalog
  */
-export const catalogControllerGetItems = async (params?: CatalogControllerGetItemsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogItemsResponseDtoOutput> => {
+export const getItems = async (params?: GetItemsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogItemsResponseDto> => {
 
-  return catalogFetch<CatalogItemsResponseDtoOutput>(getCatalogControllerGetItemsUrl(params),
+  return catalogFetch<CatalogItemsResponseDto>(getGetItemsUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is CatalogItemsResponseDtoOutput => matches_CatalogItemsResponseDto_Output(v)
+  (v): v is CatalogItemsResponseDto => matches_CatalogItemsResponseDto(v)
 );}
 
 
 
 
 
-export const getCatalogControllerGetItemsQueryKey = (params?: CatalogControllerGetItemsParams,) => {
+export const getGetItemsQueryKey = (params?: GetItemsParams,) => {
     return [
     `/catalog/items`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getCatalogControllerGetItemsQueryOptions = <TData = Awaited<ReturnType<typeof catalogControllerGetItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: CatalogControllerGetItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetItems>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export const getGetItemsQueryOptions = <TData = Awaited<ReturnType<typeof getItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: GetItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItems>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getCatalogControllerGetItemsQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetItemsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof catalogControllerGetItems>>> = ({ signal }) => catalogControllerGetItems(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getItems>>> = ({ signal }) => getItems(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetItems>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getItems>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type CatalogControllerGetItemsQueryResult = NonNullable<Awaited<ReturnType<typeof catalogControllerGetItems>>>
-export type CatalogControllerGetItemsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetItemsQueryResult = NonNullable<Awaited<ReturnType<typeof getItems>>>
+export type GetItemsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary List items in the public catalog */
-export function useCatalogControllerGetItems<TData = Awaited<ReturnType<typeof catalogControllerGetItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: undefined |  CatalogControllerGetItemsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetItems>>, TError, TData>> & Pick<
+export function useGetItems<TData = Awaited<ReturnType<typeof getItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: undefined |  GetItemsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItems>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof catalogControllerGetItems>>,
+          Awaited<ReturnType<typeof getItems>>,
           TError,
-          Awaited<ReturnType<typeof catalogControllerGetItems>>
+          Awaited<ReturnType<typeof getItems>>
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List items in the public catalog */
-export function useCatalogControllerGetItems<TData = Awaited<ReturnType<typeof catalogControllerGetItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: CatalogControllerGetItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetItems>>, TError, TData>> & Pick<
+export function useGetItems<TData = Awaited<ReturnType<typeof getItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItems>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof catalogControllerGetItems>>,
+          Awaited<ReturnType<typeof getItems>>,
           TError,
-          Awaited<ReturnType<typeof catalogControllerGetItems>>
+          Awaited<ReturnType<typeof getItems>>
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List items in the public catalog */
-export function useCatalogControllerGetItems<TData = Awaited<ReturnType<typeof catalogControllerGetItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: CatalogControllerGetItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetItems>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export function useGetItems<TData = Awaited<ReturnType<typeof getItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItems>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List items in the public catalog */
-export function useCatalogControllerGetItems<TData = Awaited<ReturnType<typeof catalogControllerGetItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: CatalogControllerGetItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetItems>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export function useGetItems<TData = Awaited<ReturnType<typeof getItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItems>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getCatalogControllerGetItemsQueryOptions(params,options)
+  const queryOptions = getGetItemsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -1614,12 +1601,12 @@ export function useCatalogControllerGetItems<TData = Awaited<ReturnType<typeof c
 }
 
 /** @summary List items in the public catalog */
-export const prefetchCatalogControllerGetItemsQuery = async <TData = Awaited<ReturnType<typeof catalogControllerGetItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params?: CatalogControllerGetItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetItems>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export const prefetchGetItemsQuery = async <TData = Awaited<ReturnType<typeof getItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params?: GetItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItems>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getCatalogControllerGetItemsQueryOptions(params,options)
+  const queryOptions = getGetItemsQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -1627,35 +1614,35 @@ export const prefetchCatalogControllerGetItemsQuery = async <TData = Awaited<Ret
 }
 
 /**
- * @summary Invalidates the {@link useCatalogControllerGetItems} query
+ * @summary Invalidates the {@link useGetItems} query
  */
-export const invalidateCatalogControllerGetItems = async (
- queryClient: QueryClient, params?: CatalogControllerGetItemsParams, options?: InvalidateOptions
+export const invalidateGetItems = async (
+ queryClient: QueryClient, params?: GetItemsParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getCatalogControllerGetItemsQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetItemsQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /** @summary List items in the public catalog */
-export const useSetCatalogControllerGetItemsQueryData = () => {
+export const useSetGetItemsQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: CatalogControllerGetItemsParams | undefined,updater: Awaited<ReturnType<typeof catalogControllerGetItems>> | undefined | ((old: Awaited<ReturnType<typeof catalogControllerGetItems>> | undefined) => Awaited<ReturnType<typeof catalogControllerGetItems>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof catalogControllerGetItems>>>({ exact: $exactMatch, queryKey: getCatalogControllerGetItemsQueryKey(params) }, updater);
+  return (params: GetItemsParams | undefined,updater: Awaited<ReturnType<typeof getItems>> | undefined | ((old: Awaited<ReturnType<typeof getItems>> | undefined) => Awaited<ReturnType<typeof getItems>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getItems>>>({ exact: $exactMatch, queryKey: getGetItemsQueryKey(params) }, updater);
   };
 }
 
 /** @summary List items in the public catalog */
-export const useGetCatalogControllerGetItemsQueryData = () => {
+export const useGetGetItemsQueryData = () => {
   const queryClient = useQueryClient();
-  return (params?: CatalogControllerGetItemsParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof catalogControllerGetItems>>>(getCatalogControllerGetItemsQueryKey(params));
+  return (params?: GetItemsParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getItems>>>(getGetItemsQueryKey(params));
 }
 
 
 
-export const getCatalogControllerGetNpcsUrl = (params?: CatalogControllerGetNpcsParams,) => {
+export const getGetNpcsUrl = (params?: GetNpcsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -1681,85 +1668,85 @@ export const getCatalogControllerGetNpcsUrl = (params?: CatalogControllerGetNpcs
 /**
  * @summary List NPCs in the public catalog
  */
-export const catalogControllerGetNpcs = async (params?: CatalogControllerGetNpcsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogNpcsResponseDtoOutput> => {
+export const getNpcs = async (params?: GetNpcsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogNpcsResponseDto> => {
 
-  return catalogFetch<CatalogNpcsResponseDtoOutput>(getCatalogControllerGetNpcsUrl(params),
+  return catalogFetch<CatalogNpcsResponseDto>(getGetNpcsUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is CatalogNpcsResponseDtoOutput => matches_CatalogNpcsResponseDto_Output(v)
+  (v): v is CatalogNpcsResponseDto => matches_CatalogNpcsResponseDto(v)
 );}
 
 
 
 
 
-export const getCatalogControllerGetNpcsQueryKey = (params?: CatalogControllerGetNpcsParams,) => {
+export const getGetNpcsQueryKey = (params?: GetNpcsParams,) => {
     return [
     `/catalog/npcs`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getCatalogControllerGetNpcsQueryOptions = <TData = Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: CatalogControllerGetNpcsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export const getGetNpcsQueryOptions = <TData = Awaited<ReturnType<typeof getNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: GetNpcsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNpcs>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getCatalogControllerGetNpcsQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetNpcsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof catalogControllerGetNpcs>>> = ({ signal }) => catalogControllerGetNpcs(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNpcs>>> = ({ signal }) => getNpcs(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNpcs>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type CatalogControllerGetNpcsQueryResult = NonNullable<Awaited<ReturnType<typeof catalogControllerGetNpcs>>>
-export type CatalogControllerGetNpcsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetNpcsQueryResult = NonNullable<Awaited<ReturnType<typeof getNpcs>>>
+export type GetNpcsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary List NPCs in the public catalog */
-export function useCatalogControllerGetNpcs<TData = Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: undefined |  CatalogControllerGetNpcsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError, TData>> & Pick<
+export function useGetNpcs<TData = Awaited<ReturnType<typeof getNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: undefined |  GetNpcsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNpcs>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof catalogControllerGetNpcs>>,
+          Awaited<ReturnType<typeof getNpcs>>,
           TError,
-          Awaited<ReturnType<typeof catalogControllerGetNpcs>>
+          Awaited<ReturnType<typeof getNpcs>>
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List NPCs in the public catalog */
-export function useCatalogControllerGetNpcs<TData = Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: CatalogControllerGetNpcsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError, TData>> & Pick<
+export function useGetNpcs<TData = Awaited<ReturnType<typeof getNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetNpcsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNpcs>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof catalogControllerGetNpcs>>,
+          Awaited<ReturnType<typeof getNpcs>>,
           TError,
-          Awaited<ReturnType<typeof catalogControllerGetNpcs>>
+          Awaited<ReturnType<typeof getNpcs>>
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List NPCs in the public catalog */
-export function useCatalogControllerGetNpcs<TData = Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: CatalogControllerGetNpcsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export function useGetNpcs<TData = Awaited<ReturnType<typeof getNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetNpcsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNpcs>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List NPCs in the public catalog */
-export function useCatalogControllerGetNpcs<TData = Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: CatalogControllerGetNpcsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export function useGetNpcs<TData = Awaited<ReturnType<typeof getNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetNpcsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNpcs>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getCatalogControllerGetNpcsQueryOptions(params,options)
+  const queryOptions = getGetNpcsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -1767,12 +1754,12 @@ export function useCatalogControllerGetNpcs<TData = Awaited<ReturnType<typeof ca
 }
 
 /** @summary List NPCs in the public catalog */
-export const prefetchCatalogControllerGetNpcsQuery = async <TData = Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params?: CatalogControllerGetNpcsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetNpcs>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export const prefetchGetNpcsQuery = async <TData = Awaited<ReturnType<typeof getNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params?: GetNpcsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNpcs>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getCatalogControllerGetNpcsQueryOptions(params,options)
+  const queryOptions = getGetNpcsQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -1780,35 +1767,35 @@ export const prefetchCatalogControllerGetNpcsQuery = async <TData = Awaited<Retu
 }
 
 /**
- * @summary Invalidates the {@link useCatalogControllerGetNpcs} query
+ * @summary Invalidates the {@link useGetNpcs} query
  */
-export const invalidateCatalogControllerGetNpcs = async (
- queryClient: QueryClient, params?: CatalogControllerGetNpcsParams, options?: InvalidateOptions
+export const invalidateGetNpcs = async (
+ queryClient: QueryClient, params?: GetNpcsParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getCatalogControllerGetNpcsQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetNpcsQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /** @summary List NPCs in the public catalog */
-export const useSetCatalogControllerGetNpcsQueryData = () => {
+export const useSetGetNpcsQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: CatalogControllerGetNpcsParams | undefined,updater: Awaited<ReturnType<typeof catalogControllerGetNpcs>> | undefined | ((old: Awaited<ReturnType<typeof catalogControllerGetNpcs>> | undefined) => Awaited<ReturnType<typeof catalogControllerGetNpcs>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof catalogControllerGetNpcs>>>({ exact: $exactMatch, queryKey: getCatalogControllerGetNpcsQueryKey(params) }, updater);
+  return (params: GetNpcsParams | undefined,updater: Awaited<ReturnType<typeof getNpcs>> | undefined | ((old: Awaited<ReturnType<typeof getNpcs>> | undefined) => Awaited<ReturnType<typeof getNpcs>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getNpcs>>>({ exact: $exactMatch, queryKey: getGetNpcsQueryKey(params) }, updater);
   };
 }
 
 /** @summary List NPCs in the public catalog */
-export const useGetCatalogControllerGetNpcsQueryData = () => {
+export const useGetGetNpcsQueryData = () => {
   const queryClient = useQueryClient();
-  return (params?: CatalogControllerGetNpcsParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof catalogControllerGetNpcs>>>(getCatalogControllerGetNpcsQueryKey(params));
+  return (params?: GetNpcsParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getNpcs>>>(getGetNpcsQueryKey(params));
 }
 
 
 
-export const getCatalogControllerGetEventsUrl = (params?: CatalogControllerGetEventsParams,) => {
+export const getGetEventsUrl = (params?: GetEventsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -1826,85 +1813,85 @@ export const getCatalogControllerGetEventsUrl = (params?: CatalogControllerGetEv
 /**
  * @summary List events in the public catalog
  */
-export const catalogControllerGetEvents = async (params?: CatalogControllerGetEventsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogEventsResponseDtoOutput> => {
+export const getEvents = async (params?: GetEventsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogEventsResponseDto> => {
 
-  return catalogFetch<CatalogEventsResponseDtoOutput>(getCatalogControllerGetEventsUrl(params),
+  return catalogFetch<CatalogEventsResponseDto>(getGetEventsUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is CatalogEventsResponseDtoOutput => matches_CatalogEventsResponseDto_Output(v)
+  (v): v is CatalogEventsResponseDto => matches_CatalogEventsResponseDto(v)
 );}
 
 
 
 
 
-export const getCatalogControllerGetEventsQueryKey = (params?: CatalogControllerGetEventsParams,) => {
+export const getGetEventsQueryKey = (params?: GetEventsParams,) => {
     return [
     `/catalog/events`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getCatalogControllerGetEventsQueryOptions = <TData = Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: CatalogControllerGetEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export const getGetEventsQueryOptions = <TData = Awaited<ReturnType<typeof getEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: GetEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvents>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getCatalogControllerGetEventsQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetEventsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof catalogControllerGetEvents>>> = ({ signal }) => catalogControllerGetEvents(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEvents>>> = ({ signal }) => getEvents(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type CatalogControllerGetEventsQueryResult = NonNullable<Awaited<ReturnType<typeof catalogControllerGetEvents>>>
-export type CatalogControllerGetEventsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetEventsQueryResult = NonNullable<Awaited<ReturnType<typeof getEvents>>>
+export type GetEventsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary List events in the public catalog */
-export function useCatalogControllerGetEvents<TData = Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: undefined |  CatalogControllerGetEventsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError, TData>> & Pick<
+export function useGetEvents<TData = Awaited<ReturnType<typeof getEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: undefined |  GetEventsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvents>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof catalogControllerGetEvents>>,
+          Awaited<ReturnType<typeof getEvents>>,
           TError,
-          Awaited<ReturnType<typeof catalogControllerGetEvents>>
+          Awaited<ReturnType<typeof getEvents>>
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List events in the public catalog */
-export function useCatalogControllerGetEvents<TData = Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: CatalogControllerGetEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError, TData>> & Pick<
+export function useGetEvents<TData = Awaited<ReturnType<typeof getEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvents>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof catalogControllerGetEvents>>,
+          Awaited<ReturnType<typeof getEvents>>,
           TError,
-          Awaited<ReturnType<typeof catalogControllerGetEvents>>
+          Awaited<ReturnType<typeof getEvents>>
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List events in the public catalog */
-export function useCatalogControllerGetEvents<TData = Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: CatalogControllerGetEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export function useGetEvents<TData = Awaited<ReturnType<typeof getEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvents>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List events in the public catalog */
-export function useCatalogControllerGetEvents<TData = Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: CatalogControllerGetEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export function useGetEvents<TData = Awaited<ReturnType<typeof getEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvents>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getCatalogControllerGetEventsQueryOptions(params,options)
+  const queryOptions = getGetEventsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -1912,12 +1899,12 @@ export function useCatalogControllerGetEvents<TData = Awaited<ReturnType<typeof 
 }
 
 /** @summary List events in the public catalog */
-export const prefetchCatalogControllerGetEventsQuery = async <TData = Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params?: CatalogControllerGetEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetEvents>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export const prefetchGetEventsQuery = async <TData = Awaited<ReturnType<typeof getEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params?: GetEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvents>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getCatalogControllerGetEventsQueryOptions(params,options)
+  const queryOptions = getGetEventsQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -1925,35 +1912,35 @@ export const prefetchCatalogControllerGetEventsQuery = async <TData = Awaited<Re
 }
 
 /**
- * @summary Invalidates the {@link useCatalogControllerGetEvents} query
+ * @summary Invalidates the {@link useGetEvents} query
  */
-export const invalidateCatalogControllerGetEvents = async (
- queryClient: QueryClient, params?: CatalogControllerGetEventsParams, options?: InvalidateOptions
+export const invalidateGetEvents = async (
+ queryClient: QueryClient, params?: GetEventsParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getCatalogControllerGetEventsQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetEventsQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /** @summary List events in the public catalog */
-export const useSetCatalogControllerGetEventsQueryData = () => {
+export const useSetGetEventsQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: CatalogControllerGetEventsParams | undefined,updater: Awaited<ReturnType<typeof catalogControllerGetEvents>> | undefined | ((old: Awaited<ReturnType<typeof catalogControllerGetEvents>> | undefined) => Awaited<ReturnType<typeof catalogControllerGetEvents>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof catalogControllerGetEvents>>>({ exact: $exactMatch, queryKey: getCatalogControllerGetEventsQueryKey(params) }, updater);
+  return (params: GetEventsParams | undefined,updater: Awaited<ReturnType<typeof getEvents>> | undefined | ((old: Awaited<ReturnType<typeof getEvents>> | undefined) => Awaited<ReturnType<typeof getEvents>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getEvents>>>({ exact: $exactMatch, queryKey: getGetEventsQueryKey(params) }, updater);
   };
 }
 
 /** @summary List events in the public catalog */
-export const useGetCatalogControllerGetEventsQueryData = () => {
+export const useGetGetEventsQueryData = () => {
   const queryClient = useQueryClient();
-  return (params?: CatalogControllerGetEventsParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof catalogControllerGetEvents>>>(getCatalogControllerGetEventsQueryKey(params));
+  return (params?: GetEventsParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getEvents>>>(getGetEventsQueryKey(params));
 }
 
 
 
-export const getCatalogControllerGetIndexUrl = (params?: CatalogControllerGetIndexParams,) => {
+export const getGetCatalogIndexUrl = (params?: GetCatalogIndexParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -1971,85 +1958,85 @@ export const getCatalogControllerGetIndexUrl = (params?: CatalogControllerGetInd
 /**
  * @summary List every item and NPC in the public catalog
  */
-export const catalogControllerGetIndex = async (params?: CatalogControllerGetIndexParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogIndexResponseDtoOutput> => {
+export const getCatalogIndex = async (params?: GetCatalogIndexParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogIndexResponseDto> => {
 
-  return catalogFetch<CatalogIndexResponseDtoOutput>(getCatalogControllerGetIndexUrl(params),
+  return catalogFetch<CatalogIndexResponseDto>(getGetCatalogIndexUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is CatalogIndexResponseDtoOutput => matches_CatalogIndexResponseDto_Output(v)
+  (v): v is CatalogIndexResponseDto => matches_CatalogIndexResponseDto(v)
 );}
 
 
 
 
 
-export const getCatalogControllerGetIndexQueryKey = (params?: CatalogControllerGetIndexParams,) => {
+export const getGetCatalogIndexQueryKey = (params?: GetCatalogIndexParams,) => {
     return [
     `/catalog/index`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getCatalogControllerGetIndexQueryOptions = <TData = Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: CatalogControllerGetIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export const getGetCatalogIndexQueryOptions = <TData = Awaited<ReturnType<typeof getCatalogIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: GetCatalogIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCatalogIndex>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getCatalogControllerGetIndexQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetCatalogIndexQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof catalogControllerGetIndex>>> = ({ signal }) => catalogControllerGetIndex(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCatalogIndex>>> = ({ signal }) => getCatalogIndex(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCatalogIndex>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type CatalogControllerGetIndexQueryResult = NonNullable<Awaited<ReturnType<typeof catalogControllerGetIndex>>>
-export type CatalogControllerGetIndexQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetCatalogIndexQueryResult = NonNullable<Awaited<ReturnType<typeof getCatalogIndex>>>
+export type GetCatalogIndexQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary List every item and NPC in the public catalog */
-export function useCatalogControllerGetIndex<TData = Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: undefined |  CatalogControllerGetIndexParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError, TData>> & Pick<
+export function useGetCatalogIndex<TData = Awaited<ReturnType<typeof getCatalogIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: undefined |  GetCatalogIndexParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCatalogIndex>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof catalogControllerGetIndex>>,
+          Awaited<ReturnType<typeof getCatalogIndex>>,
           TError,
-          Awaited<ReturnType<typeof catalogControllerGetIndex>>
+          Awaited<ReturnType<typeof getCatalogIndex>>
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List every item and NPC in the public catalog */
-export function useCatalogControllerGetIndex<TData = Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: CatalogControllerGetIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError, TData>> & Pick<
+export function useGetCatalogIndex<TData = Awaited<ReturnType<typeof getCatalogIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetCatalogIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCatalogIndex>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof catalogControllerGetIndex>>,
+          Awaited<ReturnType<typeof getCatalogIndex>>,
           TError,
-          Awaited<ReturnType<typeof catalogControllerGetIndex>>
+          Awaited<ReturnType<typeof getCatalogIndex>>
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List every item and NPC in the public catalog */
-export function useCatalogControllerGetIndex<TData = Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: CatalogControllerGetIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export function useGetCatalogIndex<TData = Awaited<ReturnType<typeof getCatalogIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetCatalogIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCatalogIndex>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List every item and NPC in the public catalog */
-export function useCatalogControllerGetIndex<TData = Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: CatalogControllerGetIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export function useGetCatalogIndex<TData = Awaited<ReturnType<typeof getCatalogIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetCatalogIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCatalogIndex>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getCatalogControllerGetIndexQueryOptions(params,options)
+  const queryOptions = getGetCatalogIndexQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -2057,12 +2044,12 @@ export function useCatalogControllerGetIndex<TData = Awaited<ReturnType<typeof c
 }
 
 /** @summary List every item and NPC in the public catalog */
-export const prefetchCatalogControllerGetIndexQuery = async <TData = Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params?: CatalogControllerGetIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogControllerGetIndex>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export const prefetchGetCatalogIndexQuery = async <TData = Awaited<ReturnType<typeof getCatalogIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params?: GetCatalogIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCatalogIndex>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getCatalogControllerGetIndexQueryOptions(params,options)
+  const queryOptions = getGetCatalogIndexQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -2070,35 +2057,35 @@ export const prefetchCatalogControllerGetIndexQuery = async <TData = Awaited<Ret
 }
 
 /**
- * @summary Invalidates the {@link useCatalogControllerGetIndex} query
+ * @summary Invalidates the {@link useGetCatalogIndex} query
  */
-export const invalidateCatalogControllerGetIndex = async (
- queryClient: QueryClient, params?: CatalogControllerGetIndexParams, options?: InvalidateOptions
+export const invalidateGetCatalogIndex = async (
+ queryClient: QueryClient, params?: GetCatalogIndexParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getCatalogControllerGetIndexQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetCatalogIndexQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /** @summary List every item and NPC in the public catalog */
-export const useSetCatalogControllerGetIndexQueryData = () => {
+export const useSetGetCatalogIndexQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: CatalogControllerGetIndexParams | undefined,updater: Awaited<ReturnType<typeof catalogControllerGetIndex>> | undefined | ((old: Awaited<ReturnType<typeof catalogControllerGetIndex>> | undefined) => Awaited<ReturnType<typeof catalogControllerGetIndex>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof catalogControllerGetIndex>>>({ exact: $exactMatch, queryKey: getCatalogControllerGetIndexQueryKey(params) }, updater);
+  return (params: GetCatalogIndexParams | undefined,updater: Awaited<ReturnType<typeof getCatalogIndex>> | undefined | ((old: Awaited<ReturnType<typeof getCatalogIndex>> | undefined) => Awaited<ReturnType<typeof getCatalogIndex>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getCatalogIndex>>>({ exact: $exactMatch, queryKey: getGetCatalogIndexQueryKey(params) }, updater);
   };
 }
 
 /** @summary List every item and NPC in the public catalog */
-export const useGetCatalogControllerGetIndexQueryData = () => {
+export const useGetGetCatalogIndexQueryData = () => {
   const queryClient = useQueryClient();
-  return (params?: CatalogControllerGetIndexParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof catalogControllerGetIndex>>>(getCatalogControllerGetIndexQueryKey(params));
+  return (params?: GetCatalogIndexParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getCatalogIndex>>>(getGetCatalogIndexQueryKey(params));
 }
 
 
 
-export const getCatalogReportsControllerCreateUrl = () => {
+export const getCreateCatalogReportUrl = () => {
 
 
 
@@ -2110,29 +2097,29 @@ export const getCatalogReportsControllerCreateUrl = () => {
  * Report that a catalog page shows something wrong. A User keeps one open report per page: reporting it again replaces the reason and comment.
  * @summary Report a catalog page
  */
-export const catalogReportsControllerCreate = async (createCatalogReportRequest: CreateCatalogReportRequest, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogReportDtoOutput> => {
+export const createCatalogReport = async (createCatalogReportRequest: CreateCatalogReportRequest, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogReportDto> => {
 
-  return catalogFetch<CatalogReportDtoOutput>(getCatalogReportsControllerCreateUrl(),
+  return catalogFetch<CatalogReportDto>(getCreateCatalogReportUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createCatalogReportRequest)
   },
-  (v): v is CatalogReportDtoOutput => matches_CatalogReportDto_Output(v)
+  (v): v is CatalogReportDto => matches_CatalogReportDto(v)
 );}
 
 
 
 
 
-export const getCatalogReportsControllerCreateMutationKey = () => ['catalogReportsControllerCreate'] as const;
+export const getCreateCatalogReportMutationKey = () => ['createCatalogReport'] as const;
 
-export const getCatalogReportsControllerCreateMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogReportsControllerCreate>>, TError,CatalogReportsControllerCreateMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof catalogReportsControllerCreate>>, TError,CatalogReportsControllerCreateMutationVariables, TContext> => {
+export const getCreateCatalogReportMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCatalogReport>>, TError,CreateCatalogReportMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCatalogReport>>, TError,CreateCatalogReportMutationVariables, TContext> => {
 
-const mutationKey = getCatalogReportsControllerCreateMutationKey();
+const mutationKey = getCreateCatalogReportMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -2142,10 +2129,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof catalogReportsControllerCreate>>, CatalogReportsControllerCreateMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCatalogReport>>, CreateCatalogReportMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  catalogReportsControllerCreate(data,requestOptions)
+          return  createCatalogReport(data,requestOptions)
         }
 
 
@@ -2155,27 +2142,27 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type CatalogReportsControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof catalogReportsControllerCreate>>>
-    export type CatalogReportsControllerCreateMutationBody = BodyType<CreateCatalogReportRequest>
-    export type CatalogReportsControllerCreateMutationError = ErrorType<HttpErrorResponse | RequestValidationError>
-    export type CatalogReportsControllerCreateMutationVariables = {data: BodyType<CreateCatalogReportRequest>}
+    export type CreateCatalogReportMutationResult = NonNullable<Awaited<ReturnType<typeof createCatalogReport>>>
+    export type CreateCatalogReportMutationBody = BodyType<CreateCatalogReportRequest>
+    export type CreateCatalogReportMutationError = ErrorType<HttpErrorResponse | RequestValidationError>
+    export type CreateCatalogReportMutationVariables = {data: BodyType<CreateCatalogReportRequest>}
 
     /**
  * Report that a catalog page shows something wrong. A User keeps one open report per page: reporting it again replaces the reason and comment.
  * @summary Report a catalog page
  */
-export const useCatalogReportsControllerCreate = <TError = ErrorType<HttpErrorResponse | RequestValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogReportsControllerCreate>>, TError,CatalogReportsControllerCreateMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
+export const useCreateCatalogReport = <TError = ErrorType<HttpErrorResponse | RequestValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCatalogReport>>, TError,CreateCatalogReportMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof catalogReportsControllerCreate>>,
+        Awaited<ReturnType<typeof createCatalogReport>>,
         TError,
-        CatalogReportsControllerCreateMutationVariables,
+        CreateCatalogReportMutationVariables,
         TContext
       > => {
-      return useMutation(getCatalogReportsControllerCreateMutationOptions(options), queryClient);
+      return useMutation(getCreateCatalogReportMutationOptions(options), queryClient);
     }
 
-export const getCatalogReportsControllerListUrl = (params?: CatalogReportsControllerListParams,) => {
+export const getListCatalogReportsUrl = (params?: ListCatalogReportsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2194,61 +2181,61 @@ export const getCatalogReportsControllerListUrl = (params?: CatalogReportsContro
  * List the pages with reports of one status and their reports; catalog moderators only.
  * @summary List reported catalog pages
  */
-export const catalogReportsControllerList = async (params?: CatalogReportsControllerListParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogReportsResponseDtoOutput> => {
+export const listCatalogReports = async (params?: ListCatalogReportsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogReportsResponseDto> => {
 
-  return catalogFetch<CatalogReportsResponseDtoOutput>(getCatalogReportsControllerListUrl(params),
+  return catalogFetch<CatalogReportsResponseDto>(getListCatalogReportsUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is CatalogReportsResponseDtoOutput => matches_CatalogReportsResponseDto_Output(v)
+  (v): v is CatalogReportsResponseDto => matches_CatalogReportsResponseDto(v)
 );}
 
 
 
 
 
-export const getCatalogReportsControllerListQueryKey = (params?: CatalogReportsControllerListParams,) => {
+export const getListCatalogReportsQueryKey = (params?: ListCatalogReportsParams,) => {
     return [
     `/catalog/reports`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getCatalogReportsControllerListQueryOptions = <TData = Awaited<ReturnType<typeof catalogReportsControllerList>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: CatalogReportsControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerList>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export const getListCatalogReportsQueryOptions = <TData = Awaited<ReturnType<typeof listCatalogReports>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: ListCatalogReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogReports>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getCatalogReportsControllerListQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getListCatalogReportsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof catalogReportsControllerList>>> = ({ signal }) => catalogReportsControllerList(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCatalogReports>>> = ({ signal }) => listCatalogReports(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCatalogReports>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type CatalogReportsControllerListQueryResult = NonNullable<Awaited<ReturnType<typeof catalogReportsControllerList>>>
-export type CatalogReportsControllerListQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type ListCatalogReportsQueryResult = NonNullable<Awaited<ReturnType<typeof listCatalogReports>>>
+export type ListCatalogReportsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /**
  * List the pages with reports of one status and their reports; catalog moderators only.
  * @summary List reported catalog pages
  */
-export function useCatalogReportsControllerList<TData = Awaited<ReturnType<typeof catalogReportsControllerList>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: undefined |  CatalogReportsControllerListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerList>>, TError, TData>> & Pick<
+export function useListCatalogReports<TData = Awaited<ReturnType<typeof listCatalogReports>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: undefined |  ListCatalogReportsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogReports>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof catalogReportsControllerList>>,
+          Awaited<ReturnType<typeof listCatalogReports>>,
           TError,
-          Awaited<ReturnType<typeof catalogReportsControllerList>>
+          Awaited<ReturnType<typeof listCatalogReports>>
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
@@ -2257,12 +2244,12 @@ export function useCatalogReportsControllerList<TData = Awaited<ReturnType<typeo
  * List the pages with reports of one status and their reports; catalog moderators only.
  * @summary List reported catalog pages
  */
-export function useCatalogReportsControllerList<TData = Awaited<ReturnType<typeof catalogReportsControllerList>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: CatalogReportsControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerList>>, TError, TData>> & Pick<
+export function useListCatalogReports<TData = Awaited<ReturnType<typeof listCatalogReports>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: ListCatalogReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogReports>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof catalogReportsControllerList>>,
+          Awaited<ReturnType<typeof listCatalogReports>>,
           TError,
-          Awaited<ReturnType<typeof catalogReportsControllerList>>
+          Awaited<ReturnType<typeof listCatalogReports>>
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
@@ -2271,20 +2258,20 @@ export function useCatalogReportsControllerList<TData = Awaited<ReturnType<typeo
  * List the pages with reports of one status and their reports; catalog moderators only.
  * @summary List reported catalog pages
  */
-export function useCatalogReportsControllerList<TData = Awaited<ReturnType<typeof catalogReportsControllerList>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: CatalogReportsControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerList>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export function useListCatalogReports<TData = Awaited<ReturnType<typeof listCatalogReports>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: ListCatalogReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogReports>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * List the pages with reports of one status and their reports; catalog moderators only.
  * @summary List reported catalog pages
  */
-export function useCatalogReportsControllerList<TData = Awaited<ReturnType<typeof catalogReportsControllerList>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: CatalogReportsControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerList>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export function useListCatalogReports<TData = Awaited<ReturnType<typeof listCatalogReports>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: ListCatalogReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogReports>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getCatalogReportsControllerListQueryOptions(params,options)
+  const queryOptions = getListCatalogReportsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -2295,12 +2282,12 @@ export function useCatalogReportsControllerList<TData = Awaited<ReturnType<typeo
  * List the pages with reports of one status and their reports; catalog moderators only.
  * @summary List reported catalog pages
  */
-export const prefetchCatalogReportsControllerListQuery = async <TData = Awaited<ReturnType<typeof catalogReportsControllerList>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params?: CatalogReportsControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerList>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export const prefetchListCatalogReportsQuery = async <TData = Awaited<ReturnType<typeof listCatalogReports>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params?: ListCatalogReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogReports>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getCatalogReportsControllerListQueryOptions(params,options)
+  const queryOptions = getListCatalogReportsQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -2308,13 +2295,13 @@ export const prefetchCatalogReportsControllerListQuery = async <TData = Awaited<
 }
 
 /**
- * @summary Invalidates the {@link useCatalogReportsControllerList} query
+ * @summary Invalidates the {@link useListCatalogReports} query
  */
-export const invalidateCatalogReportsControllerList = async (
- queryClient: QueryClient, params?: CatalogReportsControllerListParams, options?: InvalidateOptions
+export const invalidateListCatalogReports = async (
+ queryClient: QueryClient, params?: ListCatalogReportsParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getCatalogReportsControllerListQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getListCatalogReportsQueryKey(params) }, options);
 
   return queryClient;
 }
@@ -2323,10 +2310,10 @@ export const invalidateCatalogReportsControllerList = async (
  * List the pages with reports of one status and their reports; catalog moderators only.
  * @summary List reported catalog pages
  */
-export const useSetCatalogReportsControllerListQueryData = () => {
+export const useSetListCatalogReportsQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: CatalogReportsControllerListParams | undefined,updater: Awaited<ReturnType<typeof catalogReportsControllerList>> | undefined | ((old: Awaited<ReturnType<typeof catalogReportsControllerList>> | undefined) => Awaited<ReturnType<typeof catalogReportsControllerList>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof catalogReportsControllerList>>>({ exact: $exactMatch, queryKey: getCatalogReportsControllerListQueryKey(params) }, updater);
+  return (params: ListCatalogReportsParams | undefined,updater: Awaited<ReturnType<typeof listCatalogReports>> | undefined | ((old: Awaited<ReturnType<typeof listCatalogReports>> | undefined) => Awaited<ReturnType<typeof listCatalogReports>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof listCatalogReports>>>({ exact: $exactMatch, queryKey: getListCatalogReportsQueryKey(params) }, updater);
   };
 }
 
@@ -2334,15 +2321,15 @@ export const useSetCatalogReportsControllerListQueryData = () => {
  * List the pages with reports of one status and their reports; catalog moderators only.
  * @summary List reported catalog pages
  */
-export const useGetCatalogReportsControllerListQueryData = () => {
+export const useGetListCatalogReportsQueryData = () => {
   const queryClient = useQueryClient();
-  return (params?: CatalogReportsControllerListParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof catalogReportsControllerList>>>(getCatalogReportsControllerListQueryKey(params));
+  return (params?: ListCatalogReportsParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof listCatalogReports>>>(getListCatalogReportsQueryKey(params));
 }
 
 
 
-export const getCatalogReportsControllerGetOwnUrl = (params: CatalogReportsControllerGetOwnParams,) => {
+export const getGetOwnCatalogReportsUrl = (params: GetOwnCatalogReportsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2360,9 +2347,9 @@ export const getCatalogReportsControllerGetOwnUrl = (params: CatalogReportsContr
 /**
  * @summary Get your open report about a catalog page
  */
-export const catalogReportsControllerGetOwn = async (params: CatalogReportsControllerGetOwnParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogOwnReportResponse> => {
+export const getOwnCatalogReports = async (params: GetOwnCatalogReportsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogOwnReportResponse> => {
 
-  return catalogFetch<CatalogOwnReportResponse>(getCatalogReportsControllerGetOwnUrl(params),
+  return catalogFetch<CatalogOwnReportResponse>(getGetOwnCatalogReportsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2376,69 +2363,69 @@ export const catalogReportsControllerGetOwn = async (params: CatalogReportsContr
 
 
 
-export const getCatalogReportsControllerGetOwnQueryKey = (params?: CatalogReportsControllerGetOwnParams,) => {
+export const getGetOwnCatalogReportsQueryKey = (params?: GetOwnCatalogReportsParams,) => {
     return [
     `/catalog/reports/own`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getCatalogReportsControllerGetOwnQueryOptions = <TData = Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params: CatalogReportsControllerGetOwnParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export const getGetOwnCatalogReportsQueryOptions = <TData = Awaited<ReturnType<typeof getOwnCatalogReports>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params: GetOwnCatalogReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnCatalogReports>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getCatalogReportsControllerGetOwnQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetOwnCatalogReportsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>> = ({ signal }) => catalogReportsControllerGetOwn(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOwnCatalogReports>>> = ({ signal }) => getOwnCatalogReports(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOwnCatalogReports>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type CatalogReportsControllerGetOwnQueryResult = NonNullable<Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>>
-export type CatalogReportsControllerGetOwnQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetOwnCatalogReportsQueryResult = NonNullable<Awaited<ReturnType<typeof getOwnCatalogReports>>>
+export type GetOwnCatalogReportsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get your open report about a catalog page */
-export function useCatalogReportsControllerGetOwn<TData = Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: CatalogReportsControllerGetOwnParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError, TData>> & Pick<
+export function useGetOwnCatalogReports<TData = Awaited<ReturnType<typeof getOwnCatalogReports>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: GetOwnCatalogReportsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnCatalogReports>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>,
+          Awaited<ReturnType<typeof getOwnCatalogReports>>,
           TError,
-          Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>
+          Awaited<ReturnType<typeof getOwnCatalogReports>>
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get your open report about a catalog page */
-export function useCatalogReportsControllerGetOwn<TData = Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: CatalogReportsControllerGetOwnParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError, TData>> & Pick<
+export function useGetOwnCatalogReports<TData = Awaited<ReturnType<typeof getOwnCatalogReports>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: GetOwnCatalogReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnCatalogReports>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>,
+          Awaited<ReturnType<typeof getOwnCatalogReports>>,
           TError,
-          Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>
+          Awaited<ReturnType<typeof getOwnCatalogReports>>
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get your open report about a catalog page */
-export function useCatalogReportsControllerGetOwn<TData = Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: CatalogReportsControllerGetOwnParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export function useGetOwnCatalogReports<TData = Awaited<ReturnType<typeof getOwnCatalogReports>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: GetOwnCatalogReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnCatalogReports>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get your open report about a catalog page */
-export function useCatalogReportsControllerGetOwn<TData = Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: CatalogReportsControllerGetOwnParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export function useGetOwnCatalogReports<TData = Awaited<ReturnType<typeof getOwnCatalogReports>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: GetOwnCatalogReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnCatalogReports>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getCatalogReportsControllerGetOwnQueryOptions(params,options)
+  const queryOptions = getGetOwnCatalogReportsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -2446,12 +2433,12 @@ export function useCatalogReportsControllerGetOwn<TData = Awaited<ReturnType<typ
 }
 
 /** @summary Get your open report about a catalog page */
-export const prefetchCatalogReportsControllerGetOwnQuery = async <TData = Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params: CatalogReportsControllerGetOwnParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export const prefetchGetOwnCatalogReportsQuery = async <TData = Awaited<ReturnType<typeof getOwnCatalogReports>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params: GetOwnCatalogReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnCatalogReports>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getCatalogReportsControllerGetOwnQueryOptions(params,options)
+  const queryOptions = getGetOwnCatalogReportsQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -2459,35 +2446,35 @@ export const prefetchCatalogReportsControllerGetOwnQuery = async <TData = Awaite
 }
 
 /**
- * @summary Invalidates the {@link useCatalogReportsControllerGetOwn} query
+ * @summary Invalidates the {@link useGetOwnCatalogReports} query
  */
-export const invalidateCatalogReportsControllerGetOwn = async (
- queryClient: QueryClient, params: CatalogReportsControllerGetOwnParams, options?: InvalidateOptions
+export const invalidateGetOwnCatalogReports = async (
+ queryClient: QueryClient, params: GetOwnCatalogReportsParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getCatalogReportsControllerGetOwnQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetOwnCatalogReportsQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /** @summary Get your open report about a catalog page */
-export const useSetCatalogReportsControllerGetOwnQueryData = () => {
+export const useSetGetOwnCatalogReportsQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: CatalogReportsControllerGetOwnParams | undefined,updater: Awaited<ReturnType<typeof catalogReportsControllerGetOwn>> | undefined | ((old: Awaited<ReturnType<typeof catalogReportsControllerGetOwn>> | undefined) => Awaited<ReturnType<typeof catalogReportsControllerGetOwn>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>>({ exact: $exactMatch, queryKey: getCatalogReportsControllerGetOwnQueryKey(params) }, updater);
+  return (params: GetOwnCatalogReportsParams | undefined,updater: Awaited<ReturnType<typeof getOwnCatalogReports>> | undefined | ((old: Awaited<ReturnType<typeof getOwnCatalogReports>> | undefined) => Awaited<ReturnType<typeof getOwnCatalogReports>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getOwnCatalogReports>>>({ exact: $exactMatch, queryKey: getGetOwnCatalogReportsQueryKey(params) }, updater);
   };
 }
 
 /** @summary Get your open report about a catalog page */
-export const useGetCatalogReportsControllerGetOwnQueryData = () => {
+export const useGetGetOwnCatalogReportsQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: CatalogReportsControllerGetOwnParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof catalogReportsControllerGetOwn>>>(getCatalogReportsControllerGetOwnQueryKey(params));
+  return (params: GetOwnCatalogReportsParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getOwnCatalogReports>>>(getGetOwnCatalogReportsQueryKey(params));
 }
 
 
 
-export const getCatalogReportsControllerWithdrawUrl = ({ reportId }: CatalogReportsControllerWithdrawPathParameters,) => {
+export const getWithdrawCatalogReportUrl = ({ reportId }: WithdrawCatalogReportPathParameters,) => {
 
 
 
@@ -2499,9 +2486,9 @@ export const getCatalogReportsControllerWithdrawUrl = ({ reportId }: CatalogRepo
  * Remove the caller's own report while no moderator has reviewed it.
  * @summary Withdraw your open report
  */
-export const catalogReportsControllerWithdraw = async ({ reportId }: CatalogReportsControllerWithdrawPathParameters, options?: Parameters<typeof catalogFetch>[1]): Promise<void> => {
+export const withdrawCatalogReport = async ({ reportId }: WithdrawCatalogReportPathParameters, options?: Parameters<typeof catalogFetch>[1]): Promise<void> => {
 
-  return catalogFetch<void>(getCatalogReportsControllerWithdrawUrl({ reportId }),
+  return catalogFetch<void>(getWithdrawCatalogReportUrl({ reportId }),
   {
     ...options,
     method: 'DELETE'
@@ -2515,13 +2502,13 @@ export const catalogReportsControllerWithdraw = async ({ reportId }: CatalogRepo
 
 
 
-export const getCatalogReportsControllerWithdrawMutationKey = () => ['catalogReportsControllerWithdraw'] as const;
+export const getWithdrawCatalogReportMutationKey = () => ['withdrawCatalogReport'] as const;
 
-export const getCatalogReportsControllerWithdrawMutationOptions = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogReportsControllerWithdraw>>, TError,CatalogReportsControllerWithdrawMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof catalogReportsControllerWithdraw>>, TError,CatalogReportsControllerWithdrawMutationVariables, TContext> => {
+export const getWithdrawCatalogReportMutationOptions = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawCatalogReport>>, TError,WithdrawCatalogReportMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof withdrawCatalogReport>>, TError,WithdrawCatalogReportMutationVariables, TContext> => {
 
-const mutationKey = getCatalogReportsControllerWithdrawMutationKey();
+const mutationKey = getWithdrawCatalogReportMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -2531,10 +2518,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof catalogReportsControllerWithdraw>>, CatalogReportsControllerWithdrawMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof withdrawCatalogReport>>, WithdrawCatalogReportMutationVariables> = (props) => {
           const {pathParams} = props ?? {};
 
-          return  catalogReportsControllerWithdraw(pathParams,requestOptions)
+          return  withdrawCatalogReport(pathParams,requestOptions)
         }
 
 
@@ -2544,27 +2531,27 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type CatalogReportsControllerWithdrawMutationResult = NonNullable<Awaited<ReturnType<typeof catalogReportsControllerWithdraw>>>
+    export type WithdrawCatalogReportMutationResult = NonNullable<Awaited<ReturnType<typeof withdrawCatalogReport>>>
 
-    export type CatalogReportsControllerWithdrawMutationError = ErrorType<RequestValidationError | HttpErrorResponse>
-    export type CatalogReportsControllerWithdrawMutationVariables = {pathParams: CatalogReportsControllerWithdrawPathParameters}
+    export type WithdrawCatalogReportMutationError = ErrorType<RequestValidationError | HttpErrorResponse>
+    export type WithdrawCatalogReportMutationVariables = {pathParams: WithdrawCatalogReportPathParameters}
 
     /**
  * Remove the caller's own report while no moderator has reviewed it.
  * @summary Withdraw your open report
  */
-export const useCatalogReportsControllerWithdraw = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogReportsControllerWithdraw>>, TError,CatalogReportsControllerWithdrawMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
+export const useWithdrawCatalogReport = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawCatalogReport>>, TError,WithdrawCatalogReportMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof catalogReportsControllerWithdraw>>,
+        Awaited<ReturnType<typeof withdrawCatalogReport>>,
         TError,
-        CatalogReportsControllerWithdrawMutationVariables,
+        WithdrawCatalogReportMutationVariables,
         TContext
       > => {
-      return useMutation(getCatalogReportsControllerWithdrawMutationOptions(options), queryClient);
+      return useMutation(getWithdrawCatalogReportMutationOptions(options), queryClient);
     }
 
-export const getCatalogReportsControllerGetViewerUrl = () => {
+export const getGetCatalogReportViewerUrl = () => {
 
 
 
@@ -2575,9 +2562,9 @@ export const getCatalogReportsControllerGetViewerUrl = () => {
 /**
  * @summary Get what the caller may do with reports
  */
-export const catalogReportsControllerGetViewer = async ( options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogReportViewerResponse> => {
+export const getCatalogReportViewer = async ( options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogReportViewerResponse> => {
 
-  return catalogFetch<CatalogReportViewerResponse>(getCatalogReportsControllerGetViewerUrl(),
+  return catalogFetch<CatalogReportViewerResponse>(getGetCatalogReportViewerUrl(),
   {
     ...options,
     method: 'GET'
@@ -2591,69 +2578,69 @@ export const catalogReportsControllerGetViewer = async ( options?: Parameters<ty
 
 
 
-export const getCatalogReportsControllerGetViewerQueryKey = () => {
+export const getGetCatalogReportViewerQueryKey = () => {
     return [
     `/catalog/reports/viewer`
     ] as const;
     }
 
 
-export const getCatalogReportsControllerGetViewerQueryOptions = <TData = Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export const getGetCatalogReportViewerQueryOptions = <TData = Awaited<ReturnType<typeof getCatalogReportViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCatalogReportViewer>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getCatalogReportsControllerGetViewerQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetCatalogReportViewerQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>> = ({ signal }) => catalogReportsControllerGetViewer({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCatalogReportViewer>>> = ({ signal }) => getCatalogReportViewer({ signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCatalogReportViewer>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type CatalogReportsControllerGetViewerQueryResult = NonNullable<Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>>
-export type CatalogReportsControllerGetViewerQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetCatalogReportViewerQueryResult = NonNullable<Awaited<ReturnType<typeof getCatalogReportViewer>>>
+export type GetCatalogReportViewerQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get what the caller may do with reports */
-export function useCatalogReportsControllerGetViewer<TData = Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError, TData>> & Pick<
+export function useGetCatalogReportViewer<TData = Awaited<ReturnType<typeof getCatalogReportViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCatalogReportViewer>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>,
+          Awaited<ReturnType<typeof getCatalogReportViewer>>,
           TError,
-          Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>
+          Awaited<ReturnType<typeof getCatalogReportViewer>>
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get what the caller may do with reports */
-export function useCatalogReportsControllerGetViewer<TData = Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError, TData>> & Pick<
+export function useGetCatalogReportViewer<TData = Awaited<ReturnType<typeof getCatalogReportViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCatalogReportViewer>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>,
+          Awaited<ReturnType<typeof getCatalogReportViewer>>,
           TError,
-          Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>
+          Awaited<ReturnType<typeof getCatalogReportViewer>>
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get what the caller may do with reports */
-export function useCatalogReportsControllerGetViewer<TData = Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export function useGetCatalogReportViewer<TData = Awaited<ReturnType<typeof getCatalogReportViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCatalogReportViewer>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get what the caller may do with reports */
-export function useCatalogReportsControllerGetViewer<TData = Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export function useGetCatalogReportViewer<TData = Awaited<ReturnType<typeof getCatalogReportViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCatalogReportViewer>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getCatalogReportsControllerGetViewerQueryOptions(options)
+  const queryOptions = getGetCatalogReportViewerQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -2661,12 +2648,12 @@ export function useCatalogReportsControllerGetViewer<TData = Awaited<ReturnType<
 }
 
 /** @summary Get what the caller may do with reports */
-export const prefetchCatalogReportsControllerGetViewerQuery = async <TData = Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
+export const prefetchGetCatalogReportViewerQuery = async <TData = Awaited<ReturnType<typeof getCatalogReportViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCatalogReportViewer>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getCatalogReportsControllerGetViewerQueryOptions(options)
+  const queryOptions = getGetCatalogReportViewerQueryOptions(options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -2674,35 +2661,35 @@ export const prefetchCatalogReportsControllerGetViewerQuery = async <TData = Awa
 }
 
 /**
- * @summary Invalidates the {@link useCatalogReportsControllerGetViewer} query
+ * @summary Invalidates the {@link useGetCatalogReportViewer} query
  */
-export const invalidateCatalogReportsControllerGetViewer = async (
+export const invalidateGetCatalogReportViewer = async (
  queryClient: QueryClient,  options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getCatalogReportsControllerGetViewerQueryKey() }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetCatalogReportViewerQueryKey() }, options);
 
   return queryClient;
 }
 
 /** @summary Get what the caller may do with reports */
-export const useSetCatalogReportsControllerGetViewerQueryData = () => {
+export const useSetGetCatalogReportViewerQueryData = () => {
   const queryClient = useQueryClient();
-  return (updater: Awaited<ReturnType<typeof catalogReportsControllerGetViewer>> | undefined | ((old: Awaited<ReturnType<typeof catalogReportsControllerGetViewer>> | undefined) => Awaited<ReturnType<typeof catalogReportsControllerGetViewer>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>>({ exact: $exactMatch, queryKey: getCatalogReportsControllerGetViewerQueryKey() }, updater);
+  return (updater: Awaited<ReturnType<typeof getCatalogReportViewer>> | undefined | ((old: Awaited<ReturnType<typeof getCatalogReportViewer>> | undefined) => Awaited<ReturnType<typeof getCatalogReportViewer>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getCatalogReportViewer>>>({ exact: $exactMatch, queryKey: getGetCatalogReportViewerQueryKey() }, updater);
   };
 }
 
 /** @summary Get what the caller may do with reports */
-export const useGetCatalogReportsControllerGetViewerQueryData = () => {
+export const useGetGetCatalogReportViewerQueryData = () => {
   const queryClient = useQueryClient();
   return () =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof catalogReportsControllerGetViewer>>>(getCatalogReportsControllerGetViewerQueryKey());
+    queryClient.getQueryData<Awaited<ReturnType<typeof getCatalogReportViewer>>>(getGetCatalogReportViewerQueryKey());
 }
 
 
 
-export const getCatalogReportsControllerReviewUrl = () => {
+export const getReviewCatalogReportUrl = () => {
 
 
 
@@ -2714,9 +2701,9 @@ export const getCatalogReportsControllerReviewUrl = () => {
  * Set the status of reports, resolving, rejecting or opening them again; catalog moderators only. Opening a report again conflicts when its reporter has opened another about the same page since.
  * @summary Review catalog reports
  */
-export const catalogReportsControllerReview = async (reviewCatalogReportsRequest: ReviewCatalogReportsRequest, options?: Parameters<typeof catalogFetch>[1]): Promise<void> => {
+export const reviewCatalogReport = async (reviewCatalogReportsRequest: ReviewCatalogReportsRequest, options?: Parameters<typeof catalogFetch>[1]): Promise<void> => {
 
-  return catalogFetch<void>(getCatalogReportsControllerReviewUrl(),
+  return catalogFetch<void>(getReviewCatalogReportUrl(),
   {
     ...options,
     method: 'POST',
@@ -2730,13 +2717,13 @@ export const catalogReportsControllerReview = async (reviewCatalogReportsRequest
 
 
 
-export const getCatalogReportsControllerReviewMutationKey = () => ['catalogReportsControllerReview'] as const;
+export const getReviewCatalogReportMutationKey = () => ['reviewCatalogReport'] as const;
 
-export const getCatalogReportsControllerReviewMutationOptions = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogReportsControllerReview>>, TError,CatalogReportsControllerReviewMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof catalogReportsControllerReview>>, TError,CatalogReportsControllerReviewMutationVariables, TContext> => {
+export const getReviewCatalogReportMutationOptions = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewCatalogReport>>, TError,ReviewCatalogReportMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewCatalogReport>>, TError,ReviewCatalogReportMutationVariables, TContext> => {
 
-const mutationKey = getCatalogReportsControllerReviewMutationKey();
+const mutationKey = getReviewCatalogReportMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -2746,10 +2733,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof catalogReportsControllerReview>>, CatalogReportsControllerReviewMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewCatalogReport>>, ReviewCatalogReportMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  catalogReportsControllerReview(data,requestOptions)
+          return  reviewCatalogReport(data,requestOptions)
         }
 
 
@@ -2759,27 +2746,27 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type CatalogReportsControllerReviewMutationResult = NonNullable<Awaited<ReturnType<typeof catalogReportsControllerReview>>>
-    export type CatalogReportsControllerReviewMutationBody = BodyType<ReviewCatalogReportsRequest>
-    export type CatalogReportsControllerReviewMutationError = ErrorType<RequestValidationError | HttpErrorResponse>
-    export type CatalogReportsControllerReviewMutationVariables = {data: BodyType<ReviewCatalogReportsRequest>}
+    export type ReviewCatalogReportMutationResult = NonNullable<Awaited<ReturnType<typeof reviewCatalogReport>>>
+    export type ReviewCatalogReportMutationBody = BodyType<ReviewCatalogReportsRequest>
+    export type ReviewCatalogReportMutationError = ErrorType<RequestValidationError | HttpErrorResponse>
+    export type ReviewCatalogReportMutationVariables = {data: BodyType<ReviewCatalogReportsRequest>}
 
     /**
  * Set the status of reports, resolving, rejecting or opening them again; catalog moderators only. Opening a report again conflicts when its reporter has opened another about the same page since.
  * @summary Review catalog reports
  */
-export const useCatalogReportsControllerReview = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogReportsControllerReview>>, TError,CatalogReportsControllerReviewMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
+export const useReviewCatalogReport = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewCatalogReport>>, TError,ReviewCatalogReportMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof catalogReportsControllerReview>>,
+        Awaited<ReturnType<typeof reviewCatalogReport>>,
         TError,
-        CatalogReportsControllerReviewMutationVariables,
+        ReviewCatalogReportMutationVariables,
         TContext
       > => {
-      return useMutation(getCatalogReportsControllerReviewMutationOptions(options), queryClient);
+      return useMutation(getReviewCatalogReportMutationOptions(options), queryClient);
     }
 
-export const getCatalogFactsControllerPreviewUrl = () => {
+export const getPreviewCatalogFactsUrl = () => {
 
 
 
@@ -2791,9 +2778,9 @@ export const getCatalogFactsControllerPreviewUrl = () => {
  * Show which submitted facts are new, already known, or change what the catalog shows, without saving them; catalog moderators only.
  * @summary Compare game facts with the catalog
  */
-export const catalogFactsControllerPreview = async (catalogFactSubmissionRequest: CatalogFactSubmissionRequest, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogFactPreviewResponse> => {
+export const previewCatalogFacts = async (catalogFactSubmissionRequest: CatalogFactSubmissionRequest, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogFactPreviewResponse> => {
 
-  return catalogFetch<CatalogFactPreviewResponse>(getCatalogFactsControllerPreviewUrl(),
+  return catalogFetch<CatalogFactPreviewResponse>(getPreviewCatalogFactsUrl(),
   {
     ...options,
     method: 'POST',
@@ -2807,13 +2794,13 @@ export const catalogFactsControllerPreview = async (catalogFactSubmissionRequest
 
 
 
-export const getCatalogFactsControllerPreviewMutationKey = () => ['catalogFactsControllerPreview'] as const;
+export const getPreviewCatalogFactsMutationKey = () => ['previewCatalogFacts'] as const;
 
-export const getCatalogFactsControllerPreviewMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogFactsControllerPreview>>, TError,CatalogFactsControllerPreviewMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof catalogFactsControllerPreview>>, TError,CatalogFactsControllerPreviewMutationVariables, TContext> => {
+export const getPreviewCatalogFactsMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewCatalogFacts>>, TError,PreviewCatalogFactsMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof previewCatalogFacts>>, TError,PreviewCatalogFactsMutationVariables, TContext> => {
 
-const mutationKey = getCatalogFactsControllerPreviewMutationKey();
+const mutationKey = getPreviewCatalogFactsMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -2823,10 +2810,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof catalogFactsControllerPreview>>, CatalogFactsControllerPreviewMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewCatalogFacts>>, PreviewCatalogFactsMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  catalogFactsControllerPreview(data,requestOptions)
+          return  previewCatalogFacts(data,requestOptions)
         }
 
 
@@ -2836,27 +2823,27 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type CatalogFactsControllerPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof catalogFactsControllerPreview>>>
-    export type CatalogFactsControllerPreviewMutationBody = BodyType<CatalogFactSubmissionRequest>
-    export type CatalogFactsControllerPreviewMutationError = ErrorType<HttpErrorResponse | RequestValidationError>
-    export type CatalogFactsControllerPreviewMutationVariables = {data: BodyType<CatalogFactSubmissionRequest>}
+    export type PreviewCatalogFactsMutationResult = NonNullable<Awaited<ReturnType<typeof previewCatalogFacts>>>
+    export type PreviewCatalogFactsMutationBody = BodyType<CatalogFactSubmissionRequest>
+    export type PreviewCatalogFactsMutationError = ErrorType<HttpErrorResponse | RequestValidationError>
+    export type PreviewCatalogFactsMutationVariables = {data: BodyType<CatalogFactSubmissionRequest>}
 
     /**
  * Show which submitted facts are new, already known, or change what the catalog shows, without saving them; catalog moderators only.
  * @summary Compare game facts with the catalog
  */
-export const useCatalogFactsControllerPreview = <TError = ErrorType<HttpErrorResponse | RequestValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogFactsControllerPreview>>, TError,CatalogFactsControllerPreviewMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
+export const usePreviewCatalogFacts = <TError = ErrorType<HttpErrorResponse | RequestValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewCatalogFacts>>, TError,PreviewCatalogFactsMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof catalogFactsControllerPreview>>,
+        Awaited<ReturnType<typeof previewCatalogFacts>>,
         TError,
-        CatalogFactsControllerPreviewMutationVariables,
+        PreviewCatalogFactsMutationVariables,
         TContext
       > => {
-      return useMutation(getCatalogFactsControllerPreviewMutationOptions(options), queryClient);
+      return useMutation(getPreviewCatalogFactsMutationOptions(options), queryClient);
     }
 
-export const getCatalogFactsControllerSubmitUrl = () => {
+export const getSubmitCatalogFactsUrl = () => {
 
 
 
@@ -2868,9 +2855,9 @@ export const getCatalogFactsControllerSubmitUrl = () => {
  * Save facts read from a recording; catalog moderators only. A recording already imported with the same extractor version changes nothing.
  * @summary Save game facts
  */
-export const catalogFactsControllerSubmit = async (catalogFactSubmissionRequest: CatalogFactSubmissionRequest, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogFactSubmissionResponse> => {
+export const submitCatalogFacts = async (catalogFactSubmissionRequest: CatalogFactSubmissionRequest, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogFactSubmissionResponse> => {
 
-  return catalogFetch<CatalogFactSubmissionResponse>(getCatalogFactsControllerSubmitUrl(),
+  return catalogFetch<CatalogFactSubmissionResponse>(getSubmitCatalogFactsUrl(),
   {
     ...options,
     method: 'POST',
@@ -2884,13 +2871,13 @@ export const catalogFactsControllerSubmit = async (catalogFactSubmissionRequest:
 
 
 
-export const getCatalogFactsControllerSubmitMutationKey = () => ['catalogFactsControllerSubmit'] as const;
+export const getSubmitCatalogFactsMutationKey = () => ['submitCatalogFacts'] as const;
 
-export const getCatalogFactsControllerSubmitMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogFactsControllerSubmit>>, TError,CatalogFactsControllerSubmitMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof catalogFactsControllerSubmit>>, TError,CatalogFactsControllerSubmitMutationVariables, TContext> => {
+export const getSubmitCatalogFactsMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitCatalogFacts>>, TError,SubmitCatalogFactsMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitCatalogFacts>>, TError,SubmitCatalogFactsMutationVariables, TContext> => {
 
-const mutationKey = getCatalogFactsControllerSubmitMutationKey();
+const mutationKey = getSubmitCatalogFactsMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -2900,10 +2887,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof catalogFactsControllerSubmit>>, CatalogFactsControllerSubmitMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitCatalogFacts>>, SubmitCatalogFactsMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  catalogFactsControllerSubmit(data,requestOptions)
+          return  submitCatalogFacts(data,requestOptions)
         }
 
 
@@ -2913,27 +2900,27 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type CatalogFactsControllerSubmitMutationResult = NonNullable<Awaited<ReturnType<typeof catalogFactsControllerSubmit>>>
-    export type CatalogFactsControllerSubmitMutationBody = BodyType<CatalogFactSubmissionRequest>
-    export type CatalogFactsControllerSubmitMutationError = ErrorType<HttpErrorResponse | RequestValidationError>
-    export type CatalogFactsControllerSubmitMutationVariables = {data: BodyType<CatalogFactSubmissionRequest>}
+    export type SubmitCatalogFactsMutationResult = NonNullable<Awaited<ReturnType<typeof submitCatalogFacts>>>
+    export type SubmitCatalogFactsMutationBody = BodyType<CatalogFactSubmissionRequest>
+    export type SubmitCatalogFactsMutationError = ErrorType<HttpErrorResponse | RequestValidationError>
+    export type SubmitCatalogFactsMutationVariables = {data: BodyType<CatalogFactSubmissionRequest>}
 
     /**
  * Save facts read from a recording; catalog moderators only. A recording already imported with the same extractor version changes nothing.
  * @summary Save game facts
  */
-export const useCatalogFactsControllerSubmit = <TError = ErrorType<HttpErrorResponse | RequestValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogFactsControllerSubmit>>, TError,CatalogFactsControllerSubmitMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
+export const useSubmitCatalogFacts = <TError = ErrorType<HttpErrorResponse | RequestValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitCatalogFacts>>, TError,SubmitCatalogFactsMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof catalogFactsControllerSubmit>>,
+        Awaited<ReturnType<typeof submitCatalogFacts>>,
         TError,
-        CatalogFactsControllerSubmitMutationVariables,
+        SubmitCatalogFactsMutationVariables,
         TContext
       > => {
-      return useMutation(getCatalogFactsControllerSubmitMutationOptions(options), queryClient);
+      return useMutation(getSubmitCatalogFactsMutationOptions(options), queryClient);
     }
 
-export const getCatalogClassificationControllerUpdateItemUrl = ({ gameVersion, itemId }: CatalogClassificationControllerUpdateItemPathParameters,) => {
+export const getUpdateItemClassificationUrl = ({ gameVersion, itemId }: UpdateItemClassificationPathParameters,) => {
 
 
 
@@ -2945,30 +2932,30 @@ export const getCatalogClassificationControllerUpdateItemUrl = ({ gameVersion, i
  * Set whether an item comes from an event and whether players can no longer get it, and list it that way at once; catalog moderators only.
  * @summary Classify a catalog item
  */
-export const catalogClassificationControllerUpdateItem = async ({ gameVersion, itemId }: CatalogClassificationControllerUpdateItemPathParameters,
-    updateCatalogItemClassificationRequest: UpdateCatalogItemClassificationRequest, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogItemClassificationDtoOutput> => {
+export const updateItemClassification = async ({ gameVersion, itemId }: UpdateItemClassificationPathParameters,
+    updateCatalogItemClassificationRequest: UpdateCatalogItemClassificationRequest, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogItemClassificationDto> => {
 
-  return catalogFetch<CatalogItemClassificationDtoOutput>(getCatalogClassificationControllerUpdateItemUrl({ gameVersion, itemId }),
+  return catalogFetch<CatalogItemClassificationDto>(getUpdateItemClassificationUrl({ gameVersion, itemId }),
   {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateCatalogItemClassificationRequest)
   },
-  (v): v is CatalogItemClassificationDtoOutput => matches_CatalogItemClassificationDto_Output(v)
+  (v): v is CatalogItemClassificationDto => matches_CatalogItemClassificationDto(v)
 );}
 
 
 
 
 
-export const getCatalogClassificationControllerUpdateItemMutationKey = () => ['catalogClassificationControllerUpdateItem'] as const;
+export const getUpdateItemClassificationMutationKey = () => ['updateItemClassification'] as const;
 
-export const getCatalogClassificationControllerUpdateItemMutationOptions = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogClassificationControllerUpdateItem>>, TError,CatalogClassificationControllerUpdateItemMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof catalogClassificationControllerUpdateItem>>, TError,CatalogClassificationControllerUpdateItemMutationVariables, TContext> => {
+export const getUpdateItemClassificationMutationOptions = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateItemClassification>>, TError,UpdateItemClassificationMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateItemClassification>>, TError,UpdateItemClassificationMutationVariables, TContext> => {
 
-const mutationKey = getCatalogClassificationControllerUpdateItemMutationKey();
+const mutationKey = getUpdateItemClassificationMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -2978,10 +2965,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof catalogClassificationControllerUpdateItem>>, CatalogClassificationControllerUpdateItemMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateItemClassification>>, UpdateItemClassificationMutationVariables> = (props) => {
           const {pathParams,data} = props ?? {};
 
-          return  catalogClassificationControllerUpdateItem(pathParams,data,requestOptions)
+          return  updateItemClassification(pathParams,data,requestOptions)
         }
 
 
@@ -2991,54 +2978,54 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type CatalogClassificationControllerUpdateItemMutationResult = NonNullable<Awaited<ReturnType<typeof catalogClassificationControllerUpdateItem>>>
-    export type CatalogClassificationControllerUpdateItemMutationBody = BodyType<UpdateCatalogItemClassificationRequest>
-    export type CatalogClassificationControllerUpdateItemMutationError = ErrorType<RequestValidationError | HttpErrorResponse>
-    export type CatalogClassificationControllerUpdateItemMutationVariables = {pathParams: CatalogClassificationControllerUpdateItemPathParameters;data: BodyType<UpdateCatalogItemClassificationRequest>}
+    export type UpdateItemClassificationMutationResult = NonNullable<Awaited<ReturnType<typeof updateItemClassification>>>
+    export type UpdateItemClassificationMutationBody = BodyType<UpdateCatalogItemClassificationRequest>
+    export type UpdateItemClassificationMutationError = ErrorType<RequestValidationError | HttpErrorResponse>
+    export type UpdateItemClassificationMutationVariables = {pathParams: UpdateItemClassificationPathParameters;data: BodyType<UpdateCatalogItemClassificationRequest>}
 
     /**
  * Set whether an item comes from an event and whether players can no longer get it, and list it that way at once; catalog moderators only.
  * @summary Classify a catalog item
  */
-export const useCatalogClassificationControllerUpdateItem = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogClassificationControllerUpdateItem>>, TError,CatalogClassificationControllerUpdateItemMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
+export const useUpdateItemClassification = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateItemClassification>>, TError,UpdateItemClassificationMutationVariables, TContext>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof catalogClassificationControllerUpdateItem>>,
+        Awaited<ReturnType<typeof updateItemClassification>>,
         TError,
-        CatalogClassificationControllerUpdateItemMutationVariables,
+        UpdateItemClassificationMutationVariables,
         TContext
       > => {
-      return useMutation(getCatalogClassificationControllerUpdateItemMutationOptions(options), queryClient);
+      return useMutation(getUpdateItemClassificationMutationOptions(options), queryClient);
     }
 
 function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }
 
-function matches_CatalogItemsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["hits"]) && v["hits"].every((item: unknown) => matches_CatalogItemDto_Output(item))) && Number.isFinite(v["estimatedTotalHits"])) }
-function matches_CatalogItemDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["id"]) && typeof v["name"] === "string" && typeof v["icon"] === "string" && typeof v["stat"] === "string" && Number.isFinite(v["lvl"]) && (v["rarity"] === null || typeof v["rarity"] === "string") && (v["type"] === null || typeof v["type"] === "string") && (Array.isArray(v["droppedBy"]) && v["droppedBy"].every((item: unknown) => matches_CatalogDropSourceDto_Output(item))) && (Array.isArray(v["revisions"]) && v["revisions"].every((item: unknown) => matches_CatalogItemRevisionDto_Output(item))) && typeof v["elasticLevel"] === "boolean" && typeof v["event"] === "boolean" && typeof v["retired"] === "boolean") }
-function matches_CatalogDropSourceDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["key"] === "string" && Number.isFinite(v["id"]) && typeof v["name"] === "string" && (v["lvl"] === null || Number.isFinite(v["lvl"])) && (v["icon"] === null || typeof v["icon"] === "string") && (v["type"] === null || typeof v["type"] === "string") && typeof v["retired"] === "boolean" && (v["dropRate"] === null || (isResponseObject(v["dropRate"]) && Number.isFinite(v["dropRate"]["drops"]) && Number.isFinite(v["dropRate"]["kills"]) && Number.isFinite(v["dropRate"]["rolls"]) && (v["dropRate"]["basis"] === "PARTY" || v["dropRate"]["basis"] === "LOOTS") && (v["dropRate"]["lootMode"] === "SHARED" || v["dropRate"]["lootMode"] === "PERSONAL")))) }
-function matches_CatalogItemRevisionDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["name"] === "string" && typeof v["icon"] === "string" && Number.isFinite(v["lvl"]) && typeof v["stat"] === "string" && typeof v["previousName"] === "string" && typeof v["previousIcon"] === "string" && typeof v["previousStat"] === "string" && typeof v["changedAfter"] === "string" && typeof v["changedBy"] === "string") }
-function matches_CatalogNpcsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["hits"]) && v["hits"].every((item: unknown) => matches_CatalogNpcDto_Output(item))) && Number.isFinite(v["estimatedTotalHits"])) }
-function matches_CatalogNpcDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["key"] === "string" && Number.isFinite(v["id"]) && typeof v["name"] === "string" && typeof v["icon"] === "string" && Number.isFinite(v["lvl"]) && typeof v["prof"] === "string" && (v["type"] === "COMMON" || v["type"] === "ELITE" || v["type"] === "ELITE2" || v["type"] === "ELITE3" || v["type"] === "HERO" || v["type"] === "EVENT_HERO" || v["type"] === "COLOSSUS" || v["type"] === "TITAN" || v["type"] === "HERO_TRACKER" || v["type"] === "NPC") && (v["gameVersion"] === "en" || v["gameVersion"] === "pl") && (Array.isArray(v["locations"]) && v["locations"].every((item: unknown) => (isResponseObject(item) && typeof item["map"] === "string" && Number.isFinite(item["share"]) && (Array.isArray(item["tiles"]) && item["tiles"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["x"]) && Number.isFinite(item["y"]))))))) && (Array.isArray(v["formerLevels"]) && v["formerLevels"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["lvl"]) && typeof item["until"] === "string"))) && (v["firstSeenOn"] === null || typeof v["firstSeenOn"] === "string")) }
-function matches_CatalogEventsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["events"]) && v["events"].every((item: unknown) => matches_CatalogEventDto_Output(item)))) }
-function matches_CatalogEventDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["slug"] === "string" && typeof v["name"] === "string" && (v["year"] === null || Number.isFinite(v["year"])) && Number.isFinite(v["itemCount"]) && (v["boss"] === null || (isResponseObject(v["boss"]) && typeof v["boss"]["name"] === "string" && (v["boss"]["icon"] === null || typeof v["boss"]["icon"] === "string")))) }
-function matches_CatalogIndexResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["items"]) && v["items"].every((item: unknown) => matches_CatalogIndexEntryDto_Output(item))) && (Array.isArray(v["npcs"]) && v["npcs"].every((item: unknown) => matches_CatalogIndexEntryDto_Output(item)))) }
-function matches_CatalogIndexEntryDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["id"]) && typeof v["name"] === "string") }
-function matches_CatalogReportDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && (v["subjectType"] === "ITEM" || v["subjectType"] === "NPC") && (v["gameVersion"] === "en" || v["gameVersion"] === "pl") && Number.isInteger(v["subjectId"]) && (v["reason"] === "NOT_IN_GAME" || v["reason"] === "WRONG_DETAILS" || v["reason"] === "WRONG_DROPS" || v["reason"] === "WRONG_LOCATIONS" || v["reason"] === "OTHER") && (v["comment"] === null || typeof v["comment"] === "string") && (v["status"] === "OPEN" || v["status"] === "RESOLVED" || v["status"] === "REJECTED") && typeof v["createdAt"] === "string" && (v["reviewedAt"] === null || typeof v["reviewedAt"] === "string")) }
-function matches_CatalogReportsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["subjects"]) && v["subjects"].every((item: unknown) => matches_CatalogReportedSubjectDto_Output(item))) && Number.isInteger(v["total"])) }
-function matches_CatalogReportedSubjectDto_Output(v: unknown): boolean { return (isResponseObject(v) && (v["subjectType"] === "ITEM" || v["subjectType"] === "NPC") && (v["gameVersion"] === "en" || v["gameVersion"] === "pl") && Number.isInteger(v["subjectId"]) && (v["name"] === null || typeof v["name"] === "string") && (v["icon"] === null || typeof v["icon"] === "string") && (Array.isArray(v["reports"]) && v["reports"].every((item: unknown) => matches_CatalogReportDto_Output(item)))) }
-function matches_CatalogOwnReportResponse(v: unknown): boolean { return (isResponseObject(v) && (v["report"] === null || matches_CatalogReportDto_Output(v["report"]))) }
+function matches_CatalogItemsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["hits"]) && v["hits"].every((item: unknown) => matches_CatalogItemDto(item))) && Number.isFinite(v["estimatedTotalHits"])) }
+function matches_CatalogItemDto(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["id"]) && typeof v["name"] === "string" && typeof v["icon"] === "string" && typeof v["stat"] === "string" && Number.isFinite(v["lvl"]) && (typeof v["rarity"] === "string" || v["rarity"] === null) && (typeof v["type"] === "string" || v["type"] === null) && (Array.isArray(v["droppedBy"]) && v["droppedBy"].every((item: unknown) => matches_CatalogDropSourceDto(item))) && (Array.isArray(v["revisions"]) && v["revisions"].every((item: unknown) => matches_CatalogItemRevisionDto(item))) && typeof v["elasticLevel"] === "boolean" && typeof v["event"] === "boolean" && typeof v["retired"] === "boolean") }
+function matches_CatalogDropSourceDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["key"] === "string" && Number.isFinite(v["id"]) && typeof v["name"] === "string" && (Number.isFinite(v["lvl"]) || v["lvl"] === null) && (typeof v["icon"] === "string" || v["icon"] === null) && (typeof v["type"] === "string" || v["type"] === null) && typeof v["retired"] === "boolean" && ((isResponseObject(v["dropRate"]) && Number.isFinite(v["dropRate"]["drops"]) && Number.isFinite(v["dropRate"]["kills"]) && Number.isFinite(v["dropRate"]["rolls"]) && (v["dropRate"]["basis"] === "PARTY" || v["dropRate"]["basis"] === "LOOTS") && (v["dropRate"]["lootMode"] === "SHARED" || v["dropRate"]["lootMode"] === "PERSONAL")) || v["dropRate"] === null)) }
+function matches_CatalogItemRevisionDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["name"] === "string" && typeof v["icon"] === "string" && Number.isFinite(v["lvl"]) && typeof v["stat"] === "string" && typeof v["previousName"] === "string" && typeof v["previousIcon"] === "string" && typeof v["previousStat"] === "string" && typeof v["changedAfter"] === "string" && typeof v["changedBy"] === "string") }
+function matches_CatalogNpcsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["hits"]) && v["hits"].every((item: unknown) => matches_CatalogNpcDto(item))) && Number.isFinite(v["estimatedTotalHits"])) }
+function matches_CatalogNpcDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["key"] === "string" && Number.isFinite(v["id"]) && typeof v["name"] === "string" && typeof v["icon"] === "string" && Number.isFinite(v["lvl"]) && typeof v["prof"] === "string" && (v["type"] === "COMMON" || v["type"] === "ELITE" || v["type"] === "ELITE2" || v["type"] === "ELITE3" || v["type"] === "HERO" || v["type"] === "EVENT_HERO" || v["type"] === "COLOSSUS" || v["type"] === "TITAN" || v["type"] === "HERO_TRACKER" || v["type"] === "NPC") && (v["gameVersion"] === "en" || v["gameVersion"] === "pl") && (Array.isArray(v["locations"]) && v["locations"].every((item: unknown) => (isResponseObject(item) && typeof item["map"] === "string" && Number.isFinite(item["share"]) && (Array.isArray(item["tiles"]) && item["tiles"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["x"]) && Number.isFinite(item["y"]))))))) && (Array.isArray(v["formerLevels"]) && v["formerLevels"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["lvl"]) && typeof item["until"] === "string"))) && (typeof v["firstSeenOn"] === "string" || v["firstSeenOn"] === null)) }
+function matches_CatalogEventsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["events"]) && v["events"].every((item: unknown) => matches_CatalogEventDto(item)))) }
+function matches_CatalogEventDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["slug"] === "string" && typeof v["name"] === "string" && (Number.isFinite(v["year"]) || v["year"] === null) && Number.isFinite(v["itemCount"]) && ((isResponseObject(v["boss"]) && typeof v["boss"]["name"] === "string" && (typeof v["boss"]["icon"] === "string" || v["boss"]["icon"] === null)) || v["boss"] === null)) }
+function matches_CatalogIndexResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["items"]) && v["items"].every((item: unknown) => matches_CatalogIndexEntryDto(item))) && (Array.isArray(v["npcs"]) && v["npcs"].every((item: unknown) => matches_CatalogIndexEntryDto(item)))) }
+function matches_CatalogIndexEntryDto(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["id"]) && typeof v["name"] === "string") }
+function matches_CatalogReportDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && (v["subjectType"] === "ITEM" || v["subjectType"] === "NPC") && (v["gameVersion"] === "en" || v["gameVersion"] === "pl") && Number.isInteger(v["subjectId"]) && (v["reason"] === "NOT_IN_GAME" || v["reason"] === "WRONG_DETAILS" || v["reason"] === "WRONG_DROPS" || v["reason"] === "WRONG_LOCATIONS" || v["reason"] === "OTHER") && (typeof v["comment"] === "string" || v["comment"] === null) && (v["status"] === "OPEN" || v["status"] === "RESOLVED" || v["status"] === "REJECTED") && typeof v["createdAt"] === "string" && (typeof v["reviewedAt"] === "string" || v["reviewedAt"] === null)) }
+function matches_CatalogReportsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["subjects"]) && v["subjects"].every((item: unknown) => matches_CatalogReportedSubjectDto(item))) && Number.isInteger(v["total"])) }
+function matches_CatalogReportedSubjectDto(v: unknown): boolean { return (isResponseObject(v) && (v["subjectType"] === "ITEM" || v["subjectType"] === "NPC") && (v["gameVersion"] === "en" || v["gameVersion"] === "pl") && Number.isInteger(v["subjectId"]) && (typeof v["name"] === "string" || v["name"] === null) && (typeof v["icon"] === "string" || v["icon"] === null) && (Array.isArray(v["reports"]) && v["reports"].every((item: unknown) => matches_CatalogReportDto(item)))) }
+function matches_CatalogOwnReportResponse(v: unknown): boolean { return (isResponseObject(v) && (matches_CatalogReportDto(v["report"]) || v["report"] === null)) }
 function matches_CatalogReportViewerResponse(v: unknown): boolean { return (isResponseObject(v) && typeof v["canModerate"] === "boolean") }
-function matches_CatalogFactPreviewResponse(v: unknown): boolean { return (isResponseObject(v) && typeof v["alreadyImported"] === "boolean" && (Array.isArray(v["facts"]) && v["facts"].every((item: unknown) => matches_CatalogFactPreviewDto_Output(item)))) }
-function matches_CatalogFactPreviewDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["factIndex"]) && (v["kind"] === "MAP" || v["kind"] === "GATEWAY" || v["kind"] === "NPC" || v["kind"] === "NPC_PLACEMENT" || v["kind"] === "MONSTER_STATS" || v["kind"] === "DIALOG_NODE" || v["kind"] === "DIALOG_TRANSITION" || v["kind"] === "SHOP" || v["kind"] === "ITEM" || v["kind"] === "DROP") && typeof v["subject"] === "string" && (v["status"] === "NEW" || v["status"] === "SAME" || v["status"] === "CHANGED" || v["status"] === "OLDER") && (v["current"] === null || (matches_GameMapFact(v["current"]) || matches_GameGatewayFact(v["current"]) || matches_GameNpcFact(v["current"]) || matches_GameNpcPlacementFact(v["current"]) || matches_GameMonsterStatsFact(v["current"]) || matches_GameDialogNodeFact(v["current"]) || matches_GameDialogTransitionFact(v["current"]) || matches_GameShopFact(v["current"]) || matches_GameItemFact(v["current"]) || matches_GameDropFact(v["current"])))) }
-function matches_GameMapFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "MAP") && Number.isInteger(v["mapId"]) && (v["parentMapId"] === null || Number.isInteger(v["parentMapId"])) && typeof v["name"] === "string" && typeof v["file"] === "string" && (v["background"] === null || typeof v["background"] === "string") && Number.isInteger(v["pvp"]) && (v["minLevel"] === null || Number.isInteger(v["minLevel"])) && (v["maxLevel"] === null || Number.isInteger(v["maxLevel"])) && (v["respawnMapName"] === null || typeof v["respawnMapName"] === "string")) }
-function matches_GameGatewayFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "GATEWAY") && Number.isInteger(v["fromMapId"]) && Number.isInteger(v["toMapId"]) && (v["toMapName"] === null || typeof v["toMapName"] === "string") && Number.isInteger(v["x"]) && Number.isInteger(v["y"]) && typeof v["requiresKey"] === "boolean" && (v["minLevel"] === null || Number.isInteger(v["minLevel"])) && (v["maxLevel"] === null || Number.isInteger(v["maxLevel"]))) }
-function matches_GameNpcFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "NPC") && Number.isInteger(v["npcId"]) && typeof v["name"] === "string" && (v["level"] === null || Number.isInteger(v["level"])) && (v["profession"] === null || typeof v["profession"] === "string") && (v["margonemType"] === null || Number.isInteger(v["margonemType"])) && (v["warriorType"] === null || Number.isInteger(v["warriorType"])) && typeof v["elastic"] === "boolean") }
-function matches_GameNpcPlacementFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "NPC_PLACEMENT") && Number.isInteger(v["mapId"]) && Number.isInteger(v["npcId"]) && Number.isInteger(v["x"]) && Number.isInteger(v["y"]) && (v["icon"] === null || typeof v["icon"] === "string")) }
-function matches_GameMonsterStatsFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "MONSTER_STATS") && Number.isInteger(v["npcId"]) && typeof v["name"] === "string" && Number.isInteger(v["level"]) && (v["profession"] === null || typeof v["profession"] === "string") && (v["warriorType"] === null || Number.isInteger(v["warriorType"])) && Number.isInteger(v["hp"]) && (v["armor"] === null || Number.isInteger(v["armor"])) && (v["fireResistance"] === null || Number.isInteger(v["fireResistance"])) && (v["frostResistance"] === null || Number.isInteger(v["frostResistance"])) && (v["lightningResistance"] === null || Number.isInteger(v["lightningResistance"])) && (v["poisonResistance"] === null || Number.isInteger(v["poisonResistance"]))) }
+function matches_CatalogFactPreviewResponse(v: unknown): boolean { return (isResponseObject(v) && typeof v["alreadyImported"] === "boolean" && (Array.isArray(v["facts"]) && v["facts"].every((item: unknown) => matches_CatalogFactPreviewDto(item)))) }
+function matches_CatalogFactPreviewDto(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["factIndex"]) && (v["kind"] === "MAP" || v["kind"] === "GATEWAY" || v["kind"] === "NPC" || v["kind"] === "NPC_PLACEMENT" || v["kind"] === "MONSTER_STATS" || v["kind"] === "DIALOG_NODE" || v["kind"] === "DIALOG_TRANSITION" || v["kind"] === "SHOP" || v["kind"] === "ITEM" || v["kind"] === "DROP") && typeof v["subject"] === "string" && (v["status"] === "NEW" || v["status"] === "SAME" || v["status"] === "CHANGED" || v["status"] === "OLDER") && (matches_GameMapFact(v["current"]) || matches_GameGatewayFact(v["current"]) || matches_GameNpcFact(v["current"]) || matches_GameNpcPlacementFact(v["current"]) || matches_GameMonsterStatsFact(v["current"]) || matches_GameDialogNodeFact(v["current"]) || matches_GameDialogTransitionFact(v["current"]) || matches_GameShopFact(v["current"]) || matches_GameItemFact(v["current"]) || matches_GameDropFact(v["current"]) || v["current"] === null)) }
+function matches_GameMapFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "MAP") && Number.isInteger(v["mapId"]) && (Number.isInteger(v["parentMapId"]) || v["parentMapId"] === null) && typeof v["name"] === "string" && typeof v["file"] === "string" && (typeof v["background"] === "string" || v["background"] === null) && Number.isInteger(v["pvp"]) && (Number.isInteger(v["minLevel"]) || v["minLevel"] === null) && (Number.isInteger(v["maxLevel"]) || v["maxLevel"] === null) && (typeof v["respawnMapName"] === "string" || v["respawnMapName"] === null)) }
+function matches_GameGatewayFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "GATEWAY") && Number.isInteger(v["fromMapId"]) && Number.isInteger(v["toMapId"]) && (typeof v["toMapName"] === "string" || v["toMapName"] === null) && Number.isInteger(v["x"]) && Number.isInteger(v["y"]) && typeof v["requiresKey"] === "boolean" && (Number.isInteger(v["minLevel"]) || v["minLevel"] === null) && (Number.isInteger(v["maxLevel"]) || v["maxLevel"] === null)) }
+function matches_GameNpcFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "NPC") && Number.isInteger(v["npcId"]) && typeof v["name"] === "string" && (Number.isInteger(v["level"]) || v["level"] === null) && (typeof v["profession"] === "string" || v["profession"] === null) && (Number.isInteger(v["margonemType"]) || v["margonemType"] === null) && (Number.isInteger(v["warriorType"]) || v["warriorType"] === null) && typeof v["elastic"] === "boolean") }
+function matches_GameNpcPlacementFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "NPC_PLACEMENT") && Number.isInteger(v["mapId"]) && Number.isInteger(v["npcId"]) && Number.isInteger(v["x"]) && Number.isInteger(v["y"]) && (typeof v["icon"] === "string" || v["icon"] === null)) }
+function matches_GameMonsterStatsFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "MONSTER_STATS") && Number.isInteger(v["npcId"]) && typeof v["name"] === "string" && Number.isInteger(v["level"]) && (typeof v["profession"] === "string" || v["profession"] === null) && (Number.isInteger(v["warriorType"]) || v["warriorType"] === null) && Number.isInteger(v["hp"]) && (Number.isInteger(v["armor"]) || v["armor"] === null) && (Number.isInteger(v["fireResistance"]) || v["fireResistance"] === null) && (Number.isInteger(v["frostResistance"]) || v["frostResistance"] === null) && (Number.isInteger(v["lightningResistance"]) || v["lightningResistance"] === null) && (Number.isInteger(v["poisonResistance"]) || v["poisonResistance"] === null)) }
 function matches_GameDialogNodeFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "DIALOG_NODE") && Number.isInteger(v["npcId"]) && typeof v["nodeId"] === "string" && typeof v["speaker"] === "string" && typeof v["text"] === "string" && (Array.isArray(v["options"]) && v["options"].every((item: unknown) => (isResponseObject(item) && typeof item["optionId"] === "string" && typeof item["text"] === "string" && Number.isInteger(item["flags"]))))) }
-function matches_GameDialogTransitionFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "DIALOG_TRANSITION") && Number.isInteger(v["npcId"]) && typeof v["optionId"] === "string" && (v["nextNodeId"] === null || typeof v["nextNodeId"] === "string") && (v["shopId"] === null || Number.isInteger(v["shopId"])) && (v["teleportMapId"] === null || Number.isInteger(v["teleportMapId"]))) }
-function matches_GameShopFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "SHOP") && Number.isInteger(v["shopId"]) && (v["npcId"] === null || Number.isInteger(v["npcId"])) && typeof v["currency"] === "string" && (v["buyBackPercent"] === null || Number.isInteger(v["buyBackPercent"])) && (Array.isArray(v["offers"]) && v["offers"].every((item: unknown) => (isResponseObject(item) && Number.isInteger(item["itemId"]) && Number.isInteger(item["price"]) && Number.isInteger(item["quantity"]))))) }
+function matches_GameDialogTransitionFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "DIALOG_TRANSITION") && Number.isInteger(v["npcId"]) && typeof v["optionId"] === "string" && (typeof v["nextNodeId"] === "string" || v["nextNodeId"] === null) && (Number.isInteger(v["shopId"]) || v["shopId"] === null) && (Number.isInteger(v["teleportMapId"]) || v["teleportMapId"] === null)) }
+function matches_GameShopFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "SHOP") && Number.isInteger(v["shopId"]) && (Number.isInteger(v["npcId"]) || v["npcId"] === null) && typeof v["currency"] === "string" && (Number.isInteger(v["buyBackPercent"]) || v["buyBackPercent"] === null) && (Array.isArray(v["offers"]) && v["offers"].every((item: unknown) => (isResponseObject(item) && Number.isInteger(item["itemId"]) && Number.isInteger(item["price"]) && Number.isInteger(item["quantity"]))))) }
 function matches_GameItemFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "ITEM") && Number.isInteger(v["itemId"]) && typeof v["name"] === "string" && typeof v["icon"] === "string" && Number.isInteger(v["itemClass"]) && typeof v["stat"] === "string" && Number.isInteger(v["price"]) && typeof v["currency"] === "string") }
 function matches_GameDropFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "DROP") && Number.isInteger(v["itemId"]) && (Array.isArray(v["npcIds"]) && v["npcIds"].every((item: unknown) => Number.isInteger(item)))) }
 function matches_CatalogFactSubmissionResponse(v: unknown): boolean { return (isResponseObject(v) && typeof v["submissionId"] === "string" && typeof v["alreadyImported"] === "boolean" && Number.isInteger(v["newVariants"]) && Number.isInteger(v["confirmedVariants"])) }
-function matches_CatalogItemClassificationDto_Output(v: unknown): boolean { return (isResponseObject(v) && (v["gameVersion"] === "en" || v["gameVersion"] === "pl") && Number.isInteger(v["itemId"]) && typeof v["event"] === "boolean" && typeof v["retired"] === "boolean") }
+function matches_CatalogItemClassificationDto(v: unknown): boolean { return (isResponseObject(v) && (v["gameVersion"] === "en" || v["gameVersion"] === "pl") && Number.isInteger(v["itemId"]) && typeof v["event"] === "boolean" && typeof v["retired"] === "boolean") }

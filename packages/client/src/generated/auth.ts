@@ -50,16 +50,13 @@ export interface RequestValidationError {
   details: RequestValidationErrorDetails;
 }
 
-/**
- * @nullable
- */
-export type HttpErrorResponseDetails = { [key: string]: unknown } | null;
+export type JsonValue = string | number | boolean | null | (JsonValue | null)[] | {[key: string]: JsonValue | null};
+
+export type HttpErrorResponseDetails = {[key: string]: JsonValue | null} | null;
 
 export interface HttpErrorResponse {
   code: string;
-  /** @nullable */
   message?: string | null;
-  /** @nullable */
   details?: HttpErrorResponseDetails;
 }
 
@@ -76,15 +73,15 @@ export interface ReauthenticationRequiredEncoded {
   requiresReauth: true;
 }
 
-export type AuthControllerVerify200Status = typeof AuthControllerVerify200Status[keyof typeof AuthControllerVerify200Status];
+export type VerifySession200Status = typeof VerifySession200Status[keyof typeof VerifySession200Status];
 
 
-export const AuthControllerVerify200Status = {
+export const VerifySession200Status = {
   OK: 'OK',
 } as const;
 
-export type AuthControllerVerify200 = {
-  status: AuthControllerVerify200Status;
+export type VerifySession200 = {
+  status: VerifySession200Status;
 };
 
 export type ApiKeysListApiKeys200KeysItemMode = typeof ApiKeysListApiKeys200KeysItemMode[keyof typeof ApiKeysListApiKeys200KeysItemMode];
@@ -105,10 +102,8 @@ export type ApiKeysListApiKeys200KeysItem = {
   personalData: boolean;
   id: string;
   name: string;
-  /** @nullable */
   start: string | null;
   createdAt: string;
-  /** @nullable */
   expiresAt: string | null;
 };
 
@@ -124,9 +119,6 @@ export const ApiKeysCreateApiKeyBodyMode = {
   'read-write': 'read-write',
 } as const;
 
-/**
- * @nullable
- */
 export type ApiKeysCreateApiKeyBodyExpiresIn = typeof ApiKeysCreateApiKeyBodyExpiresIn[keyof typeof ApiKeysCreateApiKeyBodyExpiresIn] | null;
 
 
@@ -145,7 +137,6 @@ export type ApiKeysCreateApiKeyBody = {
   mode: ApiKeysCreateApiKeyBodyMode;
   personalData: boolean;
   name: string;
-  /** @nullable */
   expiresIn: ApiKeysCreateApiKeyBodyExpiresIn;
 };
 
@@ -167,10 +158,8 @@ export type ApiKeysCreateApiKey200 = {
   personalData: boolean;
   id: string;
   name: string;
-  /** @nullable */
   start: string | null;
   createdAt: string;
-  /** @nullable */
   expiresAt: string | null;
   key: string;
 };
@@ -200,10 +189,8 @@ export type ApiKeysRenameApiKey200 = {
   personalData: boolean;
   id: string;
   name: string;
-  /** @nullable */
   start: string | null;
   createdAt: string;
-  /** @nullable */
   expiresAt: string | null;
 };
 
@@ -253,7 +240,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getHealthzControllerHealthCheckUrl = () => {
+export const getHealthCheckUrl = () => {
 
 
 
@@ -264,9 +251,9 @@ export const getHealthzControllerHealthCheckUrl = () => {
 /**
  * @summary Health check
  */
-export const healthzControllerHealthCheck = async ( options?: Parameters<typeof authFetch>[1]): Promise<void> => {
+export const healthCheck = async ( options?: Parameters<typeof authFetch>[1]): Promise<void> => {
 
-  return authFetch<void>(getHealthzControllerHealthCheckUrl(),
+  return authFetch<void>(getHealthCheckUrl(),
   {
     ...options,
     method: 'GET'
@@ -280,69 +267,69 @@ export const healthzControllerHealthCheck = async ( options?: Parameters<typeof 
 
 
 
-export const getHealthzControllerHealthCheckQueryKey = () => {
+export const getHealthCheckQueryKey = () => {
     return [
     `/healthz`
     ] as const;
     }
 
 
-export const getHealthzControllerHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
+export const getHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getHealthzControllerHealthCheckQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getHealthCheckQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof healthzControllerHealthCheck>>> = ({ signal }) => healthzControllerHealthCheck({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof healthCheck>>> = ({ signal }) => healthCheck({ signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type HealthzControllerHealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthzControllerHealthCheck>>>
-export type HealthzControllerHealthCheckQueryError = ErrorType<RequestValidationError>
+export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthCheck>>>
+export type HealthCheckQueryError = ErrorType<RequestValidationError>
 
 
 /** @summary Health check */
-export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>> & Pick<
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof healthzControllerHealthCheck>>,
+          Awaited<ReturnType<typeof healthCheck>>,
           TError,
-          Awaited<ReturnType<typeof healthzControllerHealthCheck>>
+          Awaited<ReturnType<typeof healthCheck>>
         > , 'initialData'
       >, request?: SecondParameter<typeof authFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Health check */
-export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>> & Pick<
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof healthzControllerHealthCheck>>,
+          Awaited<ReturnType<typeof healthCheck>>,
           TError,
-          Awaited<ReturnType<typeof healthzControllerHealthCheck>>
+          Awaited<ReturnType<typeof healthCheck>>
         > , 'initialData'
       >, request?: SecondParameter<typeof authFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Health check */
-export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Health check */
-export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getHealthzControllerHealthCheckQueryOptions(options)
+  const queryOptions = getHealthCheckQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -350,12 +337,12 @@ export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeo
 }
 
 /** @summary Health check */
-export const prefetchHealthzControllerHealthCheckQuery = async <TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError>>(
- queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
+export const prefetchHealthCheckQuery = async <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError>>(
+ queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getHealthzControllerHealthCheckQueryOptions(options)
+  const queryOptions = getHealthCheckQueryOptions(options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -363,35 +350,35 @@ export const prefetchHealthzControllerHealthCheckQuery = async <TData = Awaited<
 }
 
 /**
- * @summary Invalidates the {@link useHealthzControllerHealthCheck} query
+ * @summary Invalidates the {@link useHealthCheck} query
  */
-export const invalidateHealthzControllerHealthCheck = async (
+export const invalidateHealthCheck = async (
  queryClient: QueryClient,  options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getHealthzControllerHealthCheckQueryKey() }, options);
+  await queryClient.invalidateQueries({ queryKey: getHealthCheckQueryKey() }, options);
 
   return queryClient;
 }
 
 /** @summary Health check */
-export const useSetHealthzControllerHealthCheckQueryData = () => {
+export const useSetHealthCheckQueryData = () => {
   const queryClient = useQueryClient();
-  return (updater: Awaited<ReturnType<typeof healthzControllerHealthCheck>> | undefined | ((old: Awaited<ReturnType<typeof healthzControllerHealthCheck>> | undefined) => Awaited<ReturnType<typeof healthzControllerHealthCheck>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof healthzControllerHealthCheck>>>({ exact: $exactMatch, queryKey: getHealthzControllerHealthCheckQueryKey() }, updater);
+  return (updater: Awaited<ReturnType<typeof healthCheck>> | undefined | ((old: Awaited<ReturnType<typeof healthCheck>> | undefined) => Awaited<ReturnType<typeof healthCheck>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof healthCheck>>>({ exact: $exactMatch, queryKey: getHealthCheckQueryKey() }, updater);
   };
 }
 
 /** @summary Health check */
-export const useGetHealthzControllerHealthCheckQueryData = () => {
+export const useGetHealthCheckQueryData = () => {
   const queryClient = useQueryClient();
   return () =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof healthzControllerHealthCheck>>>(getHealthzControllerHealthCheckQueryKey());
+    queryClient.getQueryData<Awaited<ReturnType<typeof healthCheck>>>(getHealthCheckQueryKey());
 }
 
 
 
-export const getAuthControllerVerifyUrl = () => {
+export const getVerifySessionUrl = () => {
 
 
 
@@ -402,85 +389,85 @@ export const getAuthControllerVerifyUrl = () => {
 /**
  * @summary Verify request identity
  */
-export const authControllerVerify = async ( options?: Parameters<typeof authFetch>[1]): Promise<AuthControllerVerify200> => {
+export const verifySession = async ( options?: Parameters<typeof authFetch>[1]): Promise<VerifySession200> => {
 
-  return authFetch<AuthControllerVerify200>(getAuthControllerVerifyUrl(),
+  return authFetch<VerifySession200>(getVerifySessionUrl(),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is AuthControllerVerify200 => (isResponseObject(v) && (v["status"] === "OK"))
+  (v): v is VerifySession200 => (isResponseObject(v) && (v["status"] === "OK"))
 );}
 
 
 
 
 
-export const getAuthControllerVerifyQueryKey = () => {
+export const getVerifySessionQueryKey = () => {
     return [
     `/auth/verify`
     ] as const;
     }
 
 
-export const getAuthControllerVerifyQueryOptions = <TData = Awaited<ReturnType<typeof authControllerVerify>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerVerify>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
+export const getVerifySessionQueryOptions = <TData = Awaited<ReturnType<typeof verifySession>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verifySession>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getAuthControllerVerifyQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getVerifySessionQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerVerify>>> = ({ signal }) => authControllerVerify({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof verifySession>>> = ({ signal }) => verifySession({ signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerVerify>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof verifySession>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type AuthControllerVerifyQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerVerify>>>
-export type AuthControllerVerifyQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type VerifySessionQueryResult = NonNullable<Awaited<ReturnType<typeof verifySession>>>
+export type VerifySessionQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Verify request identity */
-export function useAuthControllerVerify<TData = Awaited<ReturnType<typeof authControllerVerify>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerVerify>>, TError, TData>> & Pick<
+export function useVerifySession<TData = Awaited<ReturnType<typeof verifySession>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof verifySession>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authControllerVerify>>,
+          Awaited<ReturnType<typeof verifySession>>,
           TError,
-          Awaited<ReturnType<typeof authControllerVerify>>
+          Awaited<ReturnType<typeof verifySession>>
         > , 'initialData'
       >, request?: SecondParameter<typeof authFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Verify request identity */
-export function useAuthControllerVerify<TData = Awaited<ReturnType<typeof authControllerVerify>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerVerify>>, TError, TData>> & Pick<
+export function useVerifySession<TData = Awaited<ReturnType<typeof verifySession>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verifySession>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authControllerVerify>>,
+          Awaited<ReturnType<typeof verifySession>>,
           TError,
-          Awaited<ReturnType<typeof authControllerVerify>>
+          Awaited<ReturnType<typeof verifySession>>
         > , 'initialData'
       >, request?: SecondParameter<typeof authFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Verify request identity */
-export function useAuthControllerVerify<TData = Awaited<ReturnType<typeof authControllerVerify>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerVerify>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
+export function useVerifySession<TData = Awaited<ReturnType<typeof verifySession>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verifySession>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Verify request identity */
-export function useAuthControllerVerify<TData = Awaited<ReturnType<typeof authControllerVerify>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerVerify>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
+export function useVerifySession<TData = Awaited<ReturnType<typeof verifySession>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verifySession>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getAuthControllerVerifyQueryOptions(options)
+  const queryOptions = getVerifySessionQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -488,12 +475,12 @@ export function useAuthControllerVerify<TData = Awaited<ReturnType<typeof authCo
 }
 
 /** @summary Verify request identity */
-export const prefetchAuthControllerVerifyQuery = async <TData = Awaited<ReturnType<typeof authControllerVerify>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerVerify>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
+export const prefetchVerifySessionQuery = async <TData = Awaited<ReturnType<typeof verifySession>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verifySession>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getAuthControllerVerifyQueryOptions(options)
+  const queryOptions = getVerifySessionQueryOptions(options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -501,35 +488,35 @@ export const prefetchAuthControllerVerifyQuery = async <TData = Awaited<ReturnTy
 }
 
 /**
- * @summary Invalidates the {@link useAuthControllerVerify} query
+ * @summary Invalidates the {@link useVerifySession} query
  */
-export const invalidateAuthControllerVerify = async (
+export const invalidateVerifySession = async (
  queryClient: QueryClient,  options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getAuthControllerVerifyQueryKey() }, options);
+  await queryClient.invalidateQueries({ queryKey: getVerifySessionQueryKey() }, options);
 
   return queryClient;
 }
 
 /** @summary Verify request identity */
-export const useSetAuthControllerVerifyQueryData = () => {
+export const useSetVerifySessionQueryData = () => {
   const queryClient = useQueryClient();
-  return (updater: Awaited<ReturnType<typeof authControllerVerify>> | undefined | ((old: Awaited<ReturnType<typeof authControllerVerify>> | undefined) => Awaited<ReturnType<typeof authControllerVerify>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof authControllerVerify>>>({ exact: $exactMatch, queryKey: getAuthControllerVerifyQueryKey() }, updater);
+  return (updater: Awaited<ReturnType<typeof verifySession>> | undefined | ((old: Awaited<ReturnType<typeof verifySession>> | undefined) => Awaited<ReturnType<typeof verifySession>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof verifySession>>>({ exact: $exactMatch, queryKey: getVerifySessionQueryKey() }, updater);
   };
 }
 
 /** @summary Verify request identity */
-export const useGetAuthControllerVerifyQueryData = () => {
+export const useGetVerifySessionQueryData = () => {
   const queryClient = useQueryClient();
   return () =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof authControllerVerify>>>(getAuthControllerVerifyQueryKey());
+    queryClient.getQueryData<Awaited<ReturnType<typeof verifySession>>>(getVerifySessionQueryKey());
 }
 
 
 
-export const getAuthControllerGetScopesUrl = () => {
+export const getGetMyScopesUrl = () => {
 
 
 
@@ -540,9 +527,9 @@ export const getAuthControllerGetScopesUrl = () => {
 /**
  * @summary Get scopes for the current user
  */
-export const authControllerGetScopes = async ( options?: Parameters<typeof authFetch>[1]): Promise<string[]> => {
+export const getMyScopes = async ( options?: Parameters<typeof authFetch>[1]): Promise<string[]> => {
 
-  return authFetch<string[]>(getAuthControllerGetScopesUrl(),
+  return authFetch<string[]>(getGetMyScopesUrl(),
   {
     ...options,
     method: 'GET'
@@ -556,69 +543,69 @@ export const authControllerGetScopes = async ( options?: Parameters<typeof authF
 
 
 
-export const getAuthControllerGetScopesQueryKey = () => {
+export const getGetMyScopesQueryKey = () => {
     return [
     `/auth/@me/scopes`
     ] as const;
     }
 
 
-export const getAuthControllerGetScopesQueryOptions = <TData = Awaited<ReturnType<typeof authControllerGetScopes>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetScopes>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
+export const getGetMyScopesQueryOptions = <TData = Awaited<ReturnType<typeof getMyScopes>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyScopes>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getAuthControllerGetScopesQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetMyScopesQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerGetScopes>>> = ({ signal }) => authControllerGetScopes({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyScopes>>> = ({ signal }) => getMyScopes({ signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerGetScopes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyScopes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type AuthControllerGetScopesQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerGetScopes>>>
-export type AuthControllerGetScopesQueryError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>
+export type GetMyScopesQueryResult = NonNullable<Awaited<ReturnType<typeof getMyScopes>>>
+export type GetMyScopesQueryError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>
 
 
 /** @summary Get scopes for the current user */
-export function useAuthControllerGetScopes<TData = Awaited<ReturnType<typeof authControllerGetScopes>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetScopes>>, TError, TData>> & Pick<
+export function useGetMyScopes<TData = Awaited<ReturnType<typeof getMyScopes>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyScopes>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authControllerGetScopes>>,
+          Awaited<ReturnType<typeof getMyScopes>>,
           TError,
-          Awaited<ReturnType<typeof authControllerGetScopes>>
+          Awaited<ReturnType<typeof getMyScopes>>
         > , 'initialData'
       >, request?: SecondParameter<typeof authFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get scopes for the current user */
-export function useAuthControllerGetScopes<TData = Awaited<ReturnType<typeof authControllerGetScopes>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetScopes>>, TError, TData>> & Pick<
+export function useGetMyScopes<TData = Awaited<ReturnType<typeof getMyScopes>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyScopes>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authControllerGetScopes>>,
+          Awaited<ReturnType<typeof getMyScopes>>,
           TError,
-          Awaited<ReturnType<typeof authControllerGetScopes>>
+          Awaited<ReturnType<typeof getMyScopes>>
         > , 'initialData'
       >, request?: SecondParameter<typeof authFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get scopes for the current user */
-export function useAuthControllerGetScopes<TData = Awaited<ReturnType<typeof authControllerGetScopes>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetScopes>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
+export function useGetMyScopes<TData = Awaited<ReturnType<typeof getMyScopes>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyScopes>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get scopes for the current user */
-export function useAuthControllerGetScopes<TData = Awaited<ReturnType<typeof authControllerGetScopes>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetScopes>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
+export function useGetMyScopes<TData = Awaited<ReturnType<typeof getMyScopes>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyScopes>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getAuthControllerGetScopesQueryOptions(options)
+  const queryOptions = getGetMyScopesQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -626,12 +613,12 @@ export function useAuthControllerGetScopes<TData = Awaited<ReturnType<typeof aut
 }
 
 /** @summary Get scopes for the current user */
-export const prefetchAuthControllerGetScopesQuery = async <TData = Awaited<ReturnType<typeof authControllerGetScopes>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
- queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetScopes>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
+export const prefetchGetMyScopesQuery = async <TData = Awaited<ReturnType<typeof getMyScopes>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
+ queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyScopes>>, TError, TData>>, request?: SecondParameter<typeof authFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getAuthControllerGetScopesQueryOptions(options)
+  const queryOptions = getGetMyScopesQueryOptions(options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -639,30 +626,30 @@ export const prefetchAuthControllerGetScopesQuery = async <TData = Awaited<Retur
 }
 
 /**
- * @summary Invalidates the {@link useAuthControllerGetScopes} query
+ * @summary Invalidates the {@link useGetMyScopes} query
  */
-export const invalidateAuthControllerGetScopes = async (
+export const invalidateGetMyScopes = async (
  queryClient: QueryClient,  options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getAuthControllerGetScopesQueryKey() }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetMyScopesQueryKey() }, options);
 
   return queryClient;
 }
 
 /** @summary Get scopes for the current user */
-export const useSetAuthControllerGetScopesQueryData = () => {
+export const useSetGetMyScopesQueryData = () => {
   const queryClient = useQueryClient();
-  return (updater: Awaited<ReturnType<typeof authControllerGetScopes>> | undefined | ((old: Awaited<ReturnType<typeof authControllerGetScopes>> | undefined) => Awaited<ReturnType<typeof authControllerGetScopes>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof authControllerGetScopes>>>({ exact: $exactMatch, queryKey: getAuthControllerGetScopesQueryKey() }, updater);
+  return (updater: Awaited<ReturnType<typeof getMyScopes>> | undefined | ((old: Awaited<ReturnType<typeof getMyScopes>> | undefined) => Awaited<ReturnType<typeof getMyScopes>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getMyScopes>>>({ exact: $exactMatch, queryKey: getGetMyScopesQueryKey() }, updater);
   };
 }
 
 /** @summary Get scopes for the current user */
-export const useGetAuthControllerGetScopesQueryData = () => {
+export const useGetGetMyScopesQueryData = () => {
   const queryClient = useQueryClient();
   return () =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof authControllerGetScopes>>>(getAuthControllerGetScopesQueryKey());
+    queryClient.getQueryData<Awaited<ReturnType<typeof getMyScopes>>>(getGetMyScopesQueryKey());
 }
 
 
@@ -684,7 +671,7 @@ export const apiKeysListApiKeys = async ( options?: Parameters<typeof authFetch>
 
 
   },
-  (v): v is ApiKeysListApiKeys200 => (isResponseObject(v) && (Array.isArray(v["keys"]) && v["keys"].every((item: unknown) => (isResponseObject(item) && (Array.isArray(item["organizationIds"]) && item["organizationIds"].every((item: unknown) => typeof item === "string")) && (item["mode"] === "read" || item["mode"] === "read-write") && typeof item["personalData"] === "boolean" && typeof item["id"] === "string" && typeof item["name"] === "string" && (item["start"] === null || typeof item["start"] === "string") && typeof item["createdAt"] === "string" && (item["expiresAt"] === null || typeof item["expiresAt"] === "string")))))
+  (v): v is ApiKeysListApiKeys200 => (isResponseObject(v) && (Array.isArray(v["keys"]) && v["keys"].every((item: unknown) => (isResponseObject(item) && (Array.isArray(item["organizationIds"]) && item["organizationIds"].every((item: unknown) => typeof item === "string")) && (item["mode"] === "read" || item["mode"] === "read-write") && typeof item["personalData"] === "boolean" && typeof item["id"] === "string" && typeof item["name"] === "string" && (typeof item["start"] === "string" || item["start"] === null) && typeof item["createdAt"] === "string" && (typeof item["expiresAt"] === "string" || item["expiresAt"] === null)))))
 );}
 
 
@@ -812,7 +799,7 @@ export const apiKeysCreateApiKey = async (apiKeysCreateApiKeyBody: ApiKeysCreate
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(apiKeysCreateApiKeyBody)
   },
-  (v): v is ApiKeysCreateApiKey200 => (isResponseObject(v) && (Array.isArray(v["organizationIds"]) && v["organizationIds"].every((item: unknown) => typeof item === "string")) && (v["mode"] === "read" || v["mode"] === "read-write") && typeof v["personalData"] === "boolean" && typeof v["id"] === "string" && typeof v["name"] === "string" && (v["start"] === null || typeof v["start"] === "string") && typeof v["createdAt"] === "string" && (v["expiresAt"] === null || typeof v["expiresAt"] === "string") && typeof v["key"] === "string")
+  (v): v is ApiKeysCreateApiKey200 => (isResponseObject(v) && (Array.isArray(v["organizationIds"]) && v["organizationIds"].every((item: unknown) => typeof item === "string")) && (v["mode"] === "read" || v["mode"] === "read-write") && typeof v["personalData"] === "boolean" && typeof v["id"] === "string" && typeof v["name"] === "string" && (typeof v["start"] === "string" || v["start"] === null) && typeof v["createdAt"] === "string" && (typeof v["expiresAt"] === "string" || v["expiresAt"] === null) && typeof v["key"] === "string")
 );}
 
 
@@ -882,7 +869,7 @@ export const apiKeysRenameApiKey = async ({ id }: ApiKeysRenameApiKeyPathParamet
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(apiKeysRenameApiKeyBody)
   },
-  (v): v is ApiKeysRenameApiKey200 => (isResponseObject(v) && (Array.isArray(v["organizationIds"]) && v["organizationIds"].every((item: unknown) => typeof item === "string")) && (v["mode"] === "read" || v["mode"] === "read-write") && typeof v["personalData"] === "boolean" && typeof v["id"] === "string" && typeof v["name"] === "string" && (v["start"] === null || typeof v["start"] === "string") && typeof v["createdAt"] === "string" && (v["expiresAt"] === null || typeof v["expiresAt"] === "string"))
+  (v): v is ApiKeysRenameApiKey200 => (isResponseObject(v) && (Array.isArray(v["organizationIds"]) && v["organizationIds"].every((item: unknown) => typeof item === "string")) && (v["mode"] === "read" || v["mode"] === "read-write") && typeof v["personalData"] === "boolean" && typeof v["id"] === "string" && typeof v["name"] === "string" && (typeof v["start"] === "string" || v["start"] === null) && typeof v["createdAt"] === "string" && (typeof v["expiresAt"] === "string" || v["expiresAt"] === null))
 );}
 
 

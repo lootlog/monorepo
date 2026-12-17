@@ -18,103 +18,79 @@ import {
 } from "./schemas.js";
 
 export class UserThemesGroup extends HttpApiGroup.make("user-themes").add(
-  HttpApiEndpoint.get("UserThemesControllerGetThemes", "/users/@me/themes", {
+  HttpApiEndpoint.get("getThemes", "/users/@me/themes", {
     success: UserThemesResponse,
   })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "UserThemesController_getThemes")
+    .annotate(OpenApi.Identifier, "getThemes")
     .annotate(OpenApi.Summary, "Get user themes"),
-  HttpApiEndpoint.post("UserThemesControllerCreateTheme", "/users/@me/themes", {
+  HttpApiEndpoint.post("createTheme", "/users/@me/themes", {
     payload: CreateUserThemeRequest,
     success: UserThemeResponse.pipe(HttpApiSchema.status(201)),
     error: HttpErrorResponse.pipe(HttpApiSchema.status(409)),
   })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "UserThemesController_createTheme")
+    .annotate(OpenApi.Identifier, "createTheme")
     .annotate(OpenApi.Summary, "Create user theme")
     .annotate(
       OpenApi.Description,
       "Create a web theme for the authenticated user; fails with 409 once the user has reached the theme limit",
     ),
-  HttpApiEndpoint.get(
-    "UserThemesControllerGetTheme",
-    "/users/@me/themes/:themeId",
-    {
-      params: UserThemeParams,
-      success: UserThemeResponse,
-      error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-    },
-  )
+  HttpApiEndpoint.get("getTheme", "/users/@me/themes/:themeId", {
+    params: UserThemeParams,
+    success: UserThemeResponse,
+    error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "UserThemesController_getTheme")
+    .annotate(OpenApi.Identifier, "getTheme")
     .annotate(OpenApi.Summary, "Get user theme"),
-  HttpApiEndpoint.patch(
-    "UserThemesControllerUpdateTheme",
-    "/users/@me/themes/:themeId",
-    {
-      params: UserThemeParams,
-      payload: UpdateUserThemeRequest,
-      success: UserThemeResponse,
-      error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-    },
-  )
+  HttpApiEndpoint.patch("updateTheme", "/users/@me/themes/:themeId", {
+    params: UserThemeParams,
+    payload: UpdateUserThemeRequest,
+    success: UserThemeResponse,
+    error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "UserThemesController_updateTheme")
+    .annotate(OpenApi.Identifier, "updateTheme")
     .annotate(OpenApi.Summary, "Update user theme"),
-  HttpApiEndpoint.delete(
-    "UserThemesControllerDeleteTheme",
-    "/users/@me/themes/:themeId",
-    {
-      params: UserThemeParams,
-      success: SuccessResponse,
-      error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-    },
-  )
+  HttpApiEndpoint.delete("deleteTheme", "/users/@me/themes/:themeId", {
+    params: UserThemeParams,
+    success: SuccessResponse,
+    error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "UserThemesController_deleteTheme")
+    .annotate(OpenApi.Identifier, "deleteTheme")
     .annotate(OpenApi.Summary, "Delete user theme")
     .annotate(
       OpenApi.Description,
       "Delete one of the user's themes; a user who had it selected falls back to its base theme",
     ),
-  HttpApiEndpoint.post(
-    "UserThemesControllerShareTheme",
-    "/users/@me/themes/:themeId/share",
-    {
-      params: UserThemeParams,
-      success: UserThemeResponse,
-      error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-    },
-  )
+  HttpApiEndpoint.post("shareTheme", "/users/@me/themes/:themeId/share", {
+    params: UserThemeParams,
+    success: UserThemeResponse,
+    error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "UserThemesController_shareTheme")
+    .annotate(OpenApi.Identifier, "shareTheme")
     .annotate(OpenApi.Summary, "Share user theme")
     .annotate(
       OpenApi.Description,
       "Create a share link token for the theme, or return the existing one",
     ),
-  HttpApiEndpoint.delete(
-    "UserThemesControllerUnshareTheme",
-    "/users/@me/themes/:themeId/share",
-    {
-      params: UserThemeParams,
-      success: UserThemeResponse,
-      error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-    },
-  )
+  HttpApiEndpoint.delete("unshareTheme", "/users/@me/themes/:themeId/share", {
+    params: UserThemeParams,
+    success: UserThemeResponse,
+    error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "UserThemesController_unshareTheme")
+    .annotate(OpenApi.Identifier, "unshareTheme")
     .annotate(OpenApi.Summary, "Stop sharing user theme"),
-  HttpApiEndpoint.get(
-    "UserThemesControllerGetSharedTheme",
-    "/public/themes/:shareToken",
-    {
-      params: SharedUserThemeParams,
-      success: SharedUserThemeResponse,
-      error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-    },
-  )
-    .annotate(OpenApi.Identifier, "UserThemesController_getSharedTheme")
+  HttpApiEndpoint.get("getSharedTheme", "/public/themes/:shareToken", {
+    params: SharedUserThemeParams,
+    success: SharedUserThemeResponse,
+    error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+  })
+    .annotate(OpenApi.Identifier, "getSharedTheme")
     .annotate(OpenApi.Summary, "Get shared theme")
     .annotate(
       OpenApi.Description,

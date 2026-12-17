@@ -4,6 +4,7 @@ import {
   reauthenticationRequiredResponse,
 } from "@lootlog/protocol/http/errors";
 import {
+  type MapTemplateNameTaken,
   type StoredMapTemplate,
   MapTemplateNotFound,
   MapTemplatesPersistenceError,
@@ -128,6 +129,7 @@ const deleteMapTemplate = Effect.fn("deleteMapTemplate")(function* (
 });
 
 type MapTemplatesHttpFailure =
+  | MapTemplateNameTaken
   | MapTemplateNotFound
   | MapTemplatesAccessDenied
   | MapTemplatesPersistenceError
@@ -137,6 +139,7 @@ const toHttpResponse = <A, R>(
   effect: Effect.Effect<A, MapTemplatesHttpFailure, R>,
 ) =>
   Effect.catchTags(effect, {
+    MapTemplateNameTaken: statusCodeResponse,
     MapTemplateNotFound: statusCodeResponse,
     MapTemplatesAccessDenied: statusCodeResponse,
     ReauthenticationRequired: reauthenticationRequiredResponse,
@@ -148,18 +151,18 @@ export const MapTemplatesHandlers = HttpApiBuilder.group(
   "map-templates",
   (handlers) =>
     handlers
-      .handle("MapTemplatesControllerGetTemplates", ({ params }) =>
+      .handle("getMapTemplates", ({ params }) =>
         toHttpResponse(getMapTemplates(params.guildId)),
       )
-      .handle("MapTemplatesControllerCreateTemplate", ({ params, payload }) =>
+      .handle("createMapTemplate", ({ params, payload }) =>
         toHttpResponse(createMapTemplate(params.guildId, payload)),
       )
-      .handle("MapTemplatesControllerUpdateTemplate", ({ params, payload }) =>
+      .handle("updateMapTemplate", ({ params, payload }) =>
         toHttpResponse(
           updateMapTemplate(params.guildId, params.templateId, payload),
         ),
       )
-      .handle("MapTemplatesControllerDeleteTemplate", ({ params }) =>
+      .handle("deleteMapTemplate", ({ params }) =>
         toHttpResponse(deleteMapTemplate(params.guildId, params.templateId)),
       ),
 );

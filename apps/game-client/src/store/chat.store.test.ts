@@ -1,4 +1,3 @@
-import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { storageKey } from "@/lib/storage-key";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
@@ -18,46 +17,12 @@ const reply = (guildId: string): ChatReplyDraft => ({
 });
 
 describe("organization composer state", () => {
-  it("preserves the prior per-character top selector and routes reply focus through that selector", () => {
-    setTestRuntimeGame({
-      hero: {
-        accountId: "migration-account",
-        characterId: "migration-character",
-      },
-    });
-
-    const key = storageKey(
-      "ll:chat:selected-guild:migration-account:migration-character",
-    );
-
-    localStorage.setItem(key, JSON.stringify("old-organization"));
-    expect(getSelectedChatGuildId()).toBe("old-organization");
+  it("routes reply focus through the per-character top selector", () => {
+    expect(getSelectedChatGuildId()).toBe("");
     useChatStore.getState().setCommandGuildId("command-target");
     useChatStore.getState().setReplyDraft(reply("reply-organization"));
     expect(getSelectedChatGuildId()).toBe("reply-organization");
     expect(useChatStore.getState().commandGuildId).toBe("command-target");
-    localStorage.removeItem(key);
-  });
-  it("ignores a prior per-character selector that is not a stored string", () => {
-    for (const [index, stored] of [
-      "{",
-      "7",
-      "null",
-      '["guild"]',
-      "old-organization",
-    ].entries()) {
-      setTestRuntimeGame({
-        hero: { accountId: "legacy-account", characterId: `legacy-${index}` },
-      });
-
-      const key = storageKey(
-        `ll:chat:selected-guild:legacy-account:legacy-${index}`,
-      );
-
-      localStorage.setItem(key, stored);
-      expect(getSelectedChatGuildId()).toBe("");
-      localStorage.removeItem(key);
-    }
   });
   it("keeps independent drafts and replies through presentation changes and clears only the submitted reply", () => {
     const state = useChatStore.getState();

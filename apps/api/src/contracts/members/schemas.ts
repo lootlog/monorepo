@@ -34,12 +34,7 @@ export const MemberProfile = Schema.Struct({
 export type NullableMemberResponse = typeof NullableMemberResponse.Type;
 
 export const NullableMemberResponse = Schema.Union([
-  Schema.StructWithRest(MemberProfile, [
-    Schema.Record(
-      Schema.String,
-      Schema.Json.annotate({ expected: "JSON value" }),
-    ),
-  ]),
+  MemberProfile,
   Schema.Null,
 ]).annotate({ identifier: "NullableMemberResponseDto" });
 
@@ -73,7 +68,7 @@ export const MemberLootlogConfigSummaryResponse = Schema.Struct({
       ]),
     }),
   ),
-}).annotate({ identifier: "MemberLootlogConfigSummaryResponseDto_Output" });
+}).annotate({ identifier: "MemberLootlogConfigSummaryResponseDto" });
 
 type MemberReferenceResponse = typeof MemberReferenceResponse.Type;
 
@@ -97,7 +92,7 @@ const MemberReferenceResponse = Schema.Struct({
   ),
   joinedAt: Schema.NullOr(DateTimeString),
   active: Schema.Boolean,
-}).annotate({ identifier: "MemberReferenceResponseDto_Output" });
+}).annotate({ identifier: "MemberReferenceResponseDto" });
 
 type MemberSummaryResponse = typeof MemberSummaryResponse.Type;
 
@@ -107,7 +102,7 @@ const MemberSummaryResponse = Schema.Struct({
   name: Schema.String,
   avatar: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
   color: Schema.optionalKey(Schema.Union([FiniteNumber, Schema.Null])),
-}).annotate({ identifier: "MemberSummaryResponseDto_Output" });
+}).annotate({ identifier: "MemberSummaryResponseDto" });
 
 export type MemberRefreshJobResponse = typeof MemberRefreshJobResponse.Type;
 
@@ -127,12 +122,7 @@ export type NullableMemberRefreshJobResponse =
   typeof NullableMemberRefreshJobResponse.Type;
 
 export const NullableMemberRefreshJobResponse = Schema.Union([
-  Schema.StructWithRest(Schema.Struct(MemberRefreshJobResponse.fields), [
-    Schema.Record(
-      Schema.String,
-      Schema.Json.annotate({ expected: "JSON value" }),
-    ),
-  ]),
+  MemberRefreshJobResponse,
   Schema.Null,
 ]).annotate({ identifier: "NullableMemberRefreshJobResponseDto" });
 
@@ -147,13 +137,13 @@ export type MemberPath = typeof MemberPath.Type;
 
 export const MemberPath = Schema.Struct({
   discordId: Schema.String.annotate({ examples: ["user_123"] }),
-  guildId: Schema.Json.annotate({ expected: "JSON value" }),
+  guildId: Schema.String.annotate({ examples: ["guild_123"] }),
 });
 
 export type MemberOrganizationPath = typeof MemberOrganizationPath.Type;
 
 export const MemberOrganizationPath = Schema.Struct({
-  guildId: Schema.Json.annotate({ expected: "JSON value" }),
+  guildId: Schema.String.annotate({ examples: ["guild_123"] }),
 });
 
 export type MembersQuery = typeof MembersQuery.Type;
@@ -178,5 +168,5 @@ export type MemberRefreshJobPath = typeof MemberRefreshJobPath.Type;
 
 export const MemberRefreshJobPath = Schema.Struct({
   jobId: FiniteNumber,
-  guildId: Schema.Json.annotate({ expected: "JSON value" }),
+  guildId: Schema.String.annotate({ examples: ["guild_123"] }),
 });

@@ -1,4 +1,4 @@
-import type { GuildKillStatsResponseDtoOutputTimeline } from "@lootlog/client/main";
+import type { GuildKillStatsResponseDtoTimeline } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import { ChartSection } from "@/components/common/chart-section";
 import { KillAnalyticsTrend } from "@/components/common/kill-analytics/kill-analytics-trend";
@@ -6,7 +6,7 @@ import { formatStatisticsDate } from "@/components/common/kill-analytics/format-
 import { formatNumber } from "@lootlog/domain/locale";
 
 type KillStatsTimelineProps = {
-  data?: GuildKillStatsResponseDtoOutputTimeline;
+  data?: GuildKillStatsResponseDtoTimeline;
   isLoading?: boolean;
 };
 

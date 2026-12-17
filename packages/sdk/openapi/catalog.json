@@ -1,10 +1,9 @@
 {
-  "openapi": "3.0.0",
+  "openapi": "3.1.0",
   "info": {
     "title": "Catalog API",
     "version": "1.0",
-    "description": "Margonem items and NPCs as Lootlog observed them",
-    "contact": {}
+    "description": "Margonem items and NPCs as Lootlog observed them"
   },
   "servers": [
     {
@@ -15,7 +14,7 @@
     "/catalog/items": {
       "get": {
         "tags": ["Catalog"],
-        "operationId": "CatalogController_getItems",
+        "operationId": "getItems",
         "parameters": [
           {
             "name": "search",
@@ -46,9 +45,7 @@
                 "maximum": 9007199254740991
               }
             },
-            "required": false,
-            "style": "form",
-            "explode": true
+            "required": false
           },
           {
             "name": "rarities",
@@ -56,12 +53,11 @@
             "schema": {
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "enum": ["UNIQUE", "HEROIC", "LEGENDARY", "UPGRADED"]
               }
             },
-            "required": false,
-            "style": "form",
-            "explode": true
+            "required": false
           },
           {
             "name": "types",
@@ -70,11 +66,10 @@
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "Item types, such as `ONE_HAND_WEAPON`."
             },
-            "required": false,
-            "style": "form",
-            "explode": true
+            "required": false
           },
           {
             "name": "categories",
@@ -95,18 +90,19 @@
             "schema": {
               "type": "array",
               "items": {
-                "type": "string"
-              }
+                "type": "string",
+                "enum": ["w", "p", "h", "m", "b", "t"]
+              },
+              "description": "Items any of these professions can use."
             },
-            "required": false,
-            "style": "form",
-            "explode": true
+            "required": false
           },
           {
             "name": "minLevel",
             "in": "query",
             "schema": {
-              "type": "number"
+              "type": "number",
+              "description": "Items of at least this level; elastic items match any range reaching into levels 40 to 300."
             },
             "required": false
           },
@@ -114,7 +110,8 @@
             "name": "maxLevel",
             "in": "query",
             "schema": {
-              "type": "number"
+              "type": "number",
+              "description": "Items of at most this level; elastic items match any range reaching into levels 40 to 300."
             },
             "required": false
           },
@@ -124,12 +121,27 @@
             "schema": {
               "type": "array",
               "items": {
-                "type": "string"
-              }
+                "type": "string",
+                "enum": [
+                  "legbon",
+                  "hp",
+                  "crit",
+                  "critval",
+                  "evade",
+                  "sa",
+                  "pierce",
+                  "blok",
+                  "absorb",
+                  "heal",
+                  "energybon",
+                  "manabon",
+                  "etiquette",
+                  "socket_content"
+                ]
+              },
+              "description": "Items that have every one of these stats; `socket_content` keeps the items with a socket for a symbol."
             },
-            "required": false,
-            "style": "form",
-            "explode": true
+            "required": false
           },
           {
             "name": "excludedStatKeys",
@@ -137,12 +149,27 @@
             "schema": {
               "type": "array",
               "items": {
-                "type": "string"
-              }
+                "type": "string",
+                "enum": [
+                  "legbon",
+                  "hp",
+                  "crit",
+                  "critval",
+                  "evade",
+                  "sa",
+                  "pierce",
+                  "blok",
+                  "absorb",
+                  "heal",
+                  "energybon",
+                  "manabon",
+                  "etiquette",
+                  "socket_content"
+                ]
+              },
+              "description": "Items that have none of these stats. `etiquette` leaves out only the event items the game labels; `eventItems` leaves out every one."
             },
-            "required": false,
-            "style": "form",
-            "explode": true
+            "required": false
           },
           {
             "name": "eventItems",
@@ -170,12 +197,28 @@
             "schema": {
               "type": "array",
               "items": {
-                "type": "string"
-              }
+                "type": "string",
+                "enum": [
+                  "anguish",
+                  "cleanse",
+                  "critred",
+                  "curse",
+                  "dmgred",
+                  "facade",
+                  "frenzy",
+                  "glare",
+                  "holytouch",
+                  "lastheal",
+                  "puncture",
+                  "pushback",
+                  "resgain",
+                  "retaliation",
+                  "verycrit"
+                ]
+              },
+              "description": "Items with any of these legendary bonuses."
             },
-            "required": false,
-            "style": "form",
-            "explode": true
+            "required": false
           },
           {
             "name": "dropSourceTypes",
@@ -183,12 +226,23 @@
             "schema": {
               "type": "array",
               "items": {
-                "type": "string"
-              }
+                "type": "string",
+                "enum": [
+                  "COMMON",
+                  "ELITE",
+                  "ELITE2",
+                  "ELITE3",
+                  "HERO",
+                  "EVENT_HERO",
+                  "COLOSSUS",
+                  "TITAN",
+                  "HERO_TRACKER",
+                  "NPC"
+                ]
+              },
+              "description": "Items that drop from an NPC of any of these types."
             },
-            "required": false,
-            "style": "form",
-            "explode": true
+            "required": false
           },
           {
             "name": "event",
@@ -257,19 +311,24 @@
             "required": false
           }
         ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "CatalogItemsResponseDto",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CatalogItemsResponseDto_Output"
+                  "$ref": "#/components/schemas/CatalogItemsResponseDto"
                 }
               }
             }
           },
           "400": {
-            "description": "",
+            "description": "RequestValidationError",
             "content": {
               "application/json": {
                 "schema": {
@@ -279,7 +338,7 @@
             }
           },
           "401": {
-            "description": "",
+            "description": "HttpErrorResponse",
             "content": {
               "application/json": {
                 "schema": {
@@ -296,7 +355,7 @@
             }
           },
           "403": {
-            "description": "",
+            "description": "HttpErrorResponse",
             "content": {
               "application/json": {
                 "schema": {
@@ -306,7 +365,7 @@
             }
           },
           "429": {
-            "description": "",
+            "description": "HttpErrorResponse",
             "content": {
               "application/json": {
                 "schema": {
@@ -316,7 +375,7 @@
             }
           },
           "503": {
-            "description": "",
+            "description": "HttpErrorResponse",
             "content": {
               "application/json": {
                 "schema": {
@@ -327,11 +386,6 @@
           }
         },
         "summary": "List items in the public catalog",
-        "security": [
-          {
-            "apiKey": []
-          }
-        ],
         "x-lootlog-access": "read",
         "x-lootlog-data": "public"
       }
@@ -339,7 +393,7 @@
     "/catalog/npcs": {
       "get": {
         "tags": ["Catalog"],
-        "operationId": "CatalogController_getNpcs",
+        "operationId": "getNpcs",
         "parameters": [
           {
             "name": "search",
@@ -368,11 +422,10 @@
                 "type": "integer",
                 "minimum": -9007199254740991,
                 "maximum": 9007199254740991
-              }
+              },
+              "description": "NPC ids, as `CatalogNpcDto.id`."
             },
-            "required": false,
-            "style": "form",
-            "explode": true
+            "required": false
           },
           {
             "name": "keys",
@@ -381,11 +434,10 @@
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "Catalog keys, as `CatalogNpcDto.key`. A lookup by key ignores `search`."
             },
-            "required": false,
-            "style": "form",
-            "explode": true
+            "required": false
           },
           {
             "name": "types",
@@ -393,12 +445,22 @@
             "schema": {
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "enum": [
+                  "COMMON",
+                  "ELITE",
+                  "ELITE2",
+                  "ELITE3",
+                  "HERO",
+                  "EVENT_HERO",
+                  "COLOSSUS",
+                  "TITAN",
+                  "HERO_TRACKER",
+                  "NPC"
+                ]
               }
             },
-            "required": false,
-            "style": "form",
-            "explode": true
+            "required": false
           },
           {
             "name": "bossOrigins",
@@ -406,18 +468,19 @@
             "schema": {
               "type": "array",
               "items": {
-                "type": "string"
-              }
+                "type": "string",
+                "enum": ["REGULAR", "HERO_TRACKERS", "EVENT"]
+              },
+              "description": "Titans and colossi of any of these origins only: `REGULAR` for the bosses of the regular game, `HERO_TRACKERS` for the heroes fought as colossi in their hideouts during Tropiciele Herosów, `EVENT` for the bosses of every other event. NPCs of other types are not narrowed."
             },
-            "required": false,
-            "style": "form",
-            "explode": true
+            "required": false
           },
           {
             "name": "minLevel",
             "in": "query",
             "schema": {
-              "type": "number"
+              "type": "number",
+              "description": "NPCs of at least this level; an NPC whose level follows the player's has none and is left out."
             },
             "required": false
           },
@@ -425,7 +488,8 @@
             "name": "maxLevel",
             "in": "query",
             "schema": {
-              "type": "number"
+              "type": "number",
+              "description": "NPCs of at most this level; an NPC whose level follows the player's has none and is left out."
             },
             "required": false
           },
@@ -435,7 +499,7 @@
             "schema": {
               "type": "string",
               "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$",
-              "description": "NPCs Lootlog saw for the first time in this month (`YYYY-MM`, UTC), as `CatalogNpcDto_Output.firstSeenOn`."
+              "description": "NPCs Lootlog saw for the first time in this month (`YYYY-MM`, UTC), as `CatalogNpcDto.firstSeenOn`."
             },
             "required": false
           },
@@ -474,19 +538,24 @@
             "required": false
           }
         ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "CatalogNpcsResponseDto",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CatalogNpcsResponseDto_Output"
+                  "$ref": "#/components/schemas/CatalogNpcsResponseDto"
                 }
               }
             }
           },
           "400": {
-            "description": "",
+            "description": "RequestValidationError",
             "content": {
               "application/json": {
                 "schema": {
@@ -496,7 +565,7 @@
             }
           },
           "401": {
-            "description": "",
+            "description": "HttpErrorResponse",
             "content": {
               "application/json": {
                 "schema": {
@@ -513,7 +582,7 @@
             }
           },
           "403": {
-            "description": "",
+            "description": "HttpErrorResponse",
             "content": {
               "application/json": {
                 "schema": {
@@ -523,7 +592,7 @@
             }
           },
           "429": {
-            "description": "",
+            "description": "HttpErrorResponse",
             "content": {
               "application/json": {
                 "schema": {
@@ -533,7 +602,7 @@
             }
           },
           "503": {
-            "description": "",
+            "description": "HttpErrorResponse",
             "content": {
               "application/json": {
                 "schema": {
@@ -544,11 +613,6 @@
           }
         },
         "summary": "List NPCs in the public catalog",
-        "security": [
-          {
-            "apiKey": []
-          }
-        ],
         "x-lootlog-access": "read",
         "x-lootlog-data": "public"
       }
@@ -556,7 +620,7 @@
     "/catalog/events": {
       "get": {
         "tags": ["Catalog"],
-        "operationId": "CatalogController_getEvents",
+        "operationId": "getEvents",
         "parameters": [
           {
             "name": "gameVersion",
@@ -569,19 +633,24 @@
             "required": false
           }
         ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "CatalogEventsResponseDto",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CatalogEventsResponseDto_Output"
+                  "$ref": "#/components/schemas/CatalogEventsResponseDto"
                 }
               }
             }
           },
           "400": {
-            "description": "",
+            "description": "RequestValidationError",
             "content": {
               "application/json": {
                 "schema": {
@@ -591,7 +660,7 @@
             }
           },
           "401": {
-            "description": "",
+            "description": "HttpErrorResponse",
             "content": {
               "application/json": {
                 "schema": {
@@ -608,7 +677,7 @@
             }
           },
           "403": {
-            "description": "",
+            "description": "HttpErrorResponse",
             "content": {
               "application/json": {
                 "schema": {
@@ -618,7 +687,7 @@
             }
           },
           "429": {
-            "description": "",
+            "description": "HttpErrorResponse",
             "content": {
               "application/json": {
                 "schema": {
@@ -628,7 +697,7 @@
             }
           },
           "503": {
-            "description": "",
+            "description": "HttpErrorResponse",
             "content": {
               "application/json": {
                 "schema": {
@@ -639,11 +708,6 @@
           }
         },
         "summary": "List events in the public catalog",
-        "security": [
-          {
-            "apiKey": []
-          }
-        ],
         "x-lootlog-access": "read",
         "x-lootlog-data": "public"
       }
@@ -651,7 +715,7 @@
     "/catalog/index": {
       "get": {
         "tags": ["Catalog"],
-        "operationId": "CatalogController_getIndex",
+        "operationId": "getCatalogIndex",
         "parameters": [
           {
             "name": "gameVersion",
@@ -664,19 +728,24 @@
             "required": false
           }
         ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Every item and NPC of the public catalog, unlike its searches, which stop at 1000 hits",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CatalogIndexResponseDto_Output"
+                  "$ref": "#/components/schemas/CatalogIndexResponseDto"
                 }
               }
             }
           },
           "400": {
-            "description": "",
+            "description": "RequestValidationError",
             "content": {
               "application/json": {
                 "schema": {
@@ -686,7 +755,7 @@
             }
           },
           "401": {
-            "description": "",
+            "description": "HttpErrorResponse",
             "content": {
               "application/json": {
                 "schema": {
@@ -703,7 +772,7 @@
             }
           },
           "403": {
-            "description": "",
+            "description": "HttpErrorResponse",
             "content": {
               "application/json": {
                 "schema": {
@@ -713,7 +782,7 @@
             }
           },
           "429": {
-            "description": "",
+            "description": "HttpErrorResponse",
             "content": {
               "application/json": {
                 "schema": {
@@ -723,7 +792,7 @@
             }
           },
           "503": {
-            "description": "",
+            "description": "HttpErrorResponse",
             "content": {
               "application/json": {
                 "schema": {
@@ -734,11 +803,6 @@
           }
         },
         "summary": "List every item and NPC in the public catalog",
-        "security": [
-          {
-            "apiKey": []
-          }
-        ],
         "x-lootlog-access": "read",
         "x-lootlog-data": "public"
       }
@@ -753,22 +817,23 @@
       }
     },
     "schemas": {
-      "CatalogItemsResponseDto_Output": {
+      "CatalogItemsResponseDto": {
         "type": "object",
         "properties": {
           "hits": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CatalogItemDto_Output"
+              "$ref": "#/components/schemas/CatalogItemDto"
             }
           },
           "estimatedTotalHits": {
             "type": "number"
           }
         },
-        "required": ["hits", "estimatedTotalHits"]
+        "required": ["hits", "estimatedTotalHits"],
+        "additionalProperties": false
       },
-      "CatalogItemDto_Output": {
+      "CatalogItemDto": {
         "type": "object",
         "properties": {
           "id": {
@@ -787,23 +852,35 @@
             "type": "number"
           },
           "rarity": {
-            "nullable": true,
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "type": {
-            "nullable": true,
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "droppedBy": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CatalogDropSourceDto_Output"
+              "$ref": "#/components/schemas/CatalogDropSourceDto"
             }
           },
           "revisions": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CatalogItemRevisionDto_Output"
+              "$ref": "#/components/schemas/CatalogItemRevisionDto"
             },
             "description": "The changes the game made to the item, oldest first, as Lootlog saw them in loots. Revisions looted side by side, as variants are, are no history and are left out. Lootlog recomputes them daily."
           },
@@ -834,14 +911,15 @@
           "event",
           "retired"
         ],
+        "additionalProperties": false,
         "description": "A Margonem item in the public catalog"
       },
-      "CatalogDropSourceDto_Output": {
+      "CatalogDropSourceDto": {
         "type": "object",
         "properties": {
           "key": {
             "type": "string",
-            "description": "The NPC's catalog key, as `CatalogNpcDto_Output.key`."
+            "description": "The NPC's catalog key, as `CatalogNpcDto.key`."
           },
           "id": {
             "type": "number"
@@ -850,51 +928,75 @@
             "type": "string"
           },
           "lvl": {
-            "nullable": true,
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "icon": {
-            "nullable": true,
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "type": {
-            "nullable": true,
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "retired": {
             "type": "boolean",
             "description": "Whether the NPC no longer drops the item: Lootlog has recorded its loot far too often since the item's last drop for the gap to be chance."
           },
           "dropRate": {
-            "description": "How often the boss drops the item, counted by the Organizations whose loot settings keep its rarity, from their hourly kill counts on. Lootlog recomputes it daily and gives none for other NPCs or under 100 such kills.",
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "drops": {
-                "type": "number",
-                "description": "Copies of the item those kills dropped."
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "drops": {
+                    "type": "number",
+                    "description": "Copies of the item those kills dropped."
+                  },
+                  "kills": {
+                    "type": "number",
+                    "description": "Kills that could have recorded the drop."
+                  },
+                  "rolls": {
+                    "type": "number",
+                    "description": "Times those kills rolled the boss's loot for someone who could get the item: Margonem rolls a shared loot once per two survivors (5.5 times for 10 on average), and a personal loot once per party member whose profession wears the item. `drops / rolls` is the chance of one roll."
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": ["PARTY", "LOOTS"],
+                    "description": "`PARTY` when the rolls per kill come from the parties the kills reported; `LOOTS` while too few did, estimated from the parties of recorded loots, which counts every member as a survivor and favours larger parties."
+                  },
+                  "lootMode": {
+                    "type": "string",
+                    "enum": ["SHARED", "PERSONAL"],
+                    "description": "`PERSONAL` when every party member gets a loot of their own over the items of their profession, as from colossi; `SHARED` when the party shares the rolls."
+                  }
+                },
+                "required": ["drops", "kills", "rolls", "basis", "lootMode"],
+                "additionalProperties": false
               },
-              "kills": {
-                "type": "number",
-                "description": "Kills that could have recorded the drop."
-              },
-              "rolls": {
-                "type": "number",
-                "description": "Times those kills rolled the boss's loot for someone who could get the item: Margonem rolls a shared loot once per two survivors (5.5 times for 10 on average), and a personal loot once per party member whose profession wears the item. `drops / rolls` is the chance of one roll."
-              },
-              "basis": {
-                "type": "string",
-                "enum": ["PARTY", "LOOTS"],
-                "description": "`PARTY` when the rolls per kill come from the parties the kills reported; `LOOTS` while too few did, estimated from the parties of recorded loots, which counts every member as a survivor and favours larger parties."
-              },
-              "lootMode": {
-                "type": "string",
-                "enum": ["SHARED", "PERSONAL"],
-                "description": "`PERSONAL` when every party member gets a loot of their own over the items of their profession, as from colossi; `SHARED` when the party shares the rolls."
+              {
+                "type": "null"
               }
-            },
-            "required": ["drops", "kills", "rolls", "basis", "lootMode"],
-            "additionalProperties": false
+            ],
+            "description": "How often the boss drops the item, counted by the Organizations whose loot settings keep its rarity, from their hourly kill counts on. Lootlog recomputes it daily and gives none for other NPCs or under 100 such kills."
           }
         },
         "required": [
@@ -907,9 +1009,10 @@
           "retired",
           "dropRate"
         ],
+        "additionalProperties": false,
         "description": "An NPC an item drops from"
       },
-      "CatalogItemRevisionDto_Output": {
+      "CatalogItemRevisionDto": {
         "type": "object",
         "properties": {
           "name": {
@@ -954,6 +1057,7 @@
           "changedAfter",
           "changedBy"
         ],
+        "additionalProperties": false,
         "description": "A change the game made to an item"
       },
       "RequestValidationError": {
@@ -993,14 +1097,17 @@
                       "type": "string"
                     }
                   },
-                  "required": ["path", "message"]
+                  "required": ["path", "message"],
+                  "additionalProperties": false
                 }
               }
             },
-            "required": ["issues"]
+            "required": ["issues"],
+            "additionalProperties": false
           }
         },
-        "required": ["code", "message", "details"]
+        "required": ["code", "message", "details"],
+        "additionalProperties": false
       },
       "HttpErrorResponse": {
         "type": "object",
@@ -1009,32 +1116,77 @@
             "type": "string"
           },
           "message": {
-            "nullable": true,
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "details": {
-            "nullable": true,
-            "type": "object"
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
-        "required": ["code"]
+        "required": ["code"],
+        "additionalProperties": false
       },
-      "CatalogNpcsResponseDto_Output": {
+      "JsonValue": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonValue"
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            }
+          }
+        ]
+      },
+      "CatalogNpcsResponseDto": {
         "type": "object",
         "properties": {
           "hits": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CatalogNpcDto_Output"
+              "$ref": "#/components/schemas/CatalogNpcDto"
             }
           },
           "estimatedTotalHits": {
             "type": "number"
           }
         },
-        "required": ["hits", "estimatedTotalHits"]
+        "required": ["hits", "estimatedTotalHits"],
+        "additionalProperties": false
       },
-      "CatalogNpcDto_Output": {
+      "CatalogNpcDto": {
         "type": "object",
         "properties": {
           "key": {
@@ -1102,12 +1254,14 @@
                         "description": "The tile's row."
                       }
                     },
-                    "required": ["x", "y"]
+                    "required": ["x", "y"],
+                    "additionalProperties": false
                   },
                   "description": "Map tiles where Game clients reported the NPC when it was killed, ordered by column and row; at most the 100 most reported. A second-tier elite placed at random fills its spawn area. Empty until a Game client reports the map's tiles."
                 }
               },
-              "required": ["map", "share", "tiles"]
+              "required": ["map", "share", "tiles"],
+              "additionalProperties": false
             },
             "description": "Maps the NPC is fought on, most fought first, from its latest 1000 recorded fights; maps under 1% of them are left out. Lootlog recomputes them daily, so an NPC first seen today may have none yet."
           },
@@ -1124,14 +1278,21 @@
                   "description": "The UTC day, as `YYYY-MM-DD`, its next level was first recorded."
                 }
               },
-              "required": ["lvl", "until"]
+              "required": ["lvl", "until"],
+              "additionalProperties": false
             },
             "description": "Levels the NPC had before the game changed it, oldest first. Lootlog recomputes them daily from recorded fights and leaves out NPCs whose level follows the player's."
           },
           "firstSeenOn": {
-            "description": "The day (`YYYY-MM-DD`, UTC) a loot of the NPC first reached Lootlog, under any of its catalog identities. Margonem adds an NPC to every world at once, so it dates the NPC's arrival in the game for NPCs added since Lootlog records them; `null` for an NPC without a recorded first sighting.",
-            "nullable": true,
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day (`YYYY-MM-DD`, UTC) a loot of the NPC first reached Lootlog, under any of its catalog identities. Margonem adds an NPC to every world at once, so it dates the NPC's arrival in the game for NPCs added since Lootlog records them; `null` for an NPC without a recorded first sighting."
           }
         },
         "required": [
@@ -1147,82 +1308,104 @@
           "formerLevels",
           "firstSeenOn"
         ],
+        "additionalProperties": false,
         "description": "A Margonem NPC in the public catalog"
       },
-      "CatalogEventsResponseDto_Output": {
+      "CatalogEventsResponseDto": {
         "type": "object",
         "properties": {
           "events": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CatalogEventDto_Output"
+              "$ref": "#/components/schemas/CatalogEventDto"
             },
             "description": "The latest edition first, by the day it ends; events without a year last, by name."
           }
         },
-        "required": ["events"]
+        "required": ["events"],
+        "additionalProperties": false
       },
-      "CatalogEventDto_Output": {
+      "CatalogEventDto": {
         "type": "object",
         "properties": {
           "slug": {
             "type": "string",
-            "description": "The event's slug, its name and year, such as `halloween-2026`; `CatalogControllerGetItemsQuery.event` lists its items."
+            "description": "The event's slug, its name and year, such as `halloween-2026`; `GetItemsQuery.event` lists its items."
           },
           "name": {
             "type": "string",
             "description": "The event as the game writes it, such as `Halloween 2026 r.`."
           },
           "year": {
-            "description": "The year its name gives; none for an event without one.",
-            "nullable": true,
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The year its name gives; none for an event without one."
           },
           "itemCount": {
             "type": "number"
           },
           "boss": {
-            "description": "The boss that pictures the event: the strongest titan, colossus, or hero that drops its highest-level boss item, or else the strongest monster its highest-level item drops from; none when Lootlog has not seen either drop.",
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "name": {
-                "type": "string"
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "icon": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": ["name", "icon"],
+                "additionalProperties": false
               },
-              "icon": {
-                "nullable": true,
-                "type": "string"
+              {
+                "type": "null"
               }
-            },
-            "required": ["name", "icon"],
-            "additionalProperties": false
+            ],
+            "description": "The boss that pictures the event: the strongest titan, colossus, or hero that drops its highest-level boss item, or else the strongest monster its highest-level item drops from; none when Lootlog has not seen either drop."
           }
         },
         "required": ["slug", "name", "year", "itemCount", "boss"],
+        "additionalProperties": false,
         "description": "A Margonem event whose items are in the public catalog"
       },
-      "CatalogIndexResponseDto_Output": {
+      "CatalogIndexResponseDto": {
         "type": "object",
         "properties": {
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CatalogIndexEntryDto_Output"
+              "$ref": "#/components/schemas/CatalogIndexEntryDto"
             },
             "description": "Every item, by id."
           },
           "npcs": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CatalogIndexEntryDto_Output"
+              "$ref": "#/components/schemas/CatalogIndexEntryDto"
             },
-            "description": "Every NPC as it is now, once per monster, as `CatalogControllerGetNpcs` lists it; by id."
+            "description": "Every NPC as it is now, once per monster, as `getNpcs` lists it; by id."
           }
         },
         "required": ["items", "npcs"],
+        "additionalProperties": false,
         "description": "Every item and NPC of the public catalog, unlike its searches, which stop at 1000 hits"
       },
-      "CatalogIndexEntryDto_Output": {
+      "CatalogIndexEntryDto": {
         "type": "object",
         "properties": {
           "id": {
@@ -1235,6 +1418,7 @@
           }
         },
         "required": ["id", "name"],
+        "additionalProperties": false,
         "description": "A catalog entry by the id and name its links carry, such as `/items/41392-odzienie-dominujacego-czaru` on the wiki."
       }
     }

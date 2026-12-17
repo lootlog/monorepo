@@ -3,7 +3,7 @@ import {
   type BingoTilePreset,
 } from "@lootlog/domain/bingo";
 import type {
-  BingoBoardDetailResponseDtoLootCollectionItem,
+  BingoLootCollectionEntry,
   BingoBoardDetailResponseDtoTilesItemCondition,
   ReplaceBingoTilesDtoTilesItem,
 } from "@lootlog/client/main";
@@ -31,7 +31,7 @@ import {
 type BingoTileEditorDialogProps = {
   readonly guildId: string;
   readonly boardId: string;
-  readonly lootCollection: ReadonlyArray<BingoBoardDetailResponseDtoLootCollectionItem> | null;
+  readonly lootCollection: ReadonlyArray<BingoLootCollectionEntry> | null;
   readonly open: boolean;
   readonly row: number;
   readonly col: number;

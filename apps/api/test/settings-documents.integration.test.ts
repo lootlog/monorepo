@@ -1,17 +1,25 @@
 import { afterAll, beforeAll, expect, it } from "bun:test";
 import { Client } from "pg";
 import { Effect, Layer, ManagedRuntime } from "effect";
-import { ApiDatabaseLive } from "#src/database/drizzle/database";
+import { ApiDatabase, ApiDatabaseLive } from "#src/database/drizzle/database";
+import {
+  guildTable,
+  memberTable,
+} from "#src/database/drizzle/organization.schema";
 import { SettingsDocumentsRepository } from "#src/settings-documents/settings-documents.repository";
 import { makeSettingsDocuments } from "#src/settings-documents/settings-documents.service";
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
 import { waitForLockWaiters } from "./lock-waiter-fixtures.js";
+import {
+  createGuildFixture,
+  createMemberFixture,
+} from "./organization-fixtures.js";
 
 const client = new Client({ connectionString: requireIsolatedTestDatabase() });
 
 const runtime = ManagedRuntime.make(
   SettingsDocumentsRepository.layerDatabase.pipe(
-    Layer.provide(ApiDatabaseLive),
+    Layer.provideMerge(ApiDatabaseLive),
   ),
 );
 
@@ -236,4 +244,52 @@ it("rejects a settings patch based on a stale read", async () => {
   );
 
   expect(stored.domains.general?.effective.allowWorldSelection).toBe(false);
+});
+
+it("grants guild settings only for Organizations that are operational", async () => {
+  const userId = crypto.randomUUID();
+  const operationalGuildId = crypto.randomUUID();
+  const suspendedGuildId = crypto.randomUUID();
+  const inactiveGuildId = crypto.randomUUID();
+  const guildIds = [operationalGuildId, suspendedGuildId, inactiveGuildId];
+
+  await runtime.runPromise(
+    Effect.gen(function* () {
+      const db = yield* ApiDatabase;
+
+      yield* db.insert(guildTable).values([
+        createGuildFixture({ id: operationalGuildId }),
+        createGuildFixture({
+          id: suspendedGuildId,
+          suspendedAt: new Date(0),
+          suspendedReason: "Terms violation",
+        }),
+        createGuildFixture({ id: inactiveGuildId, active: false }),
+      ]);
+      yield* db.insert(memberTable).values(
+        guildIds.map((guildId) => {
+          const { id: _id, ...member } = createMemberFixture({
+            guildId,
+            userId: `discord-${userId}`,
+            globalUserId: userId,
+          });
+
+          return member;
+        }),
+      );
+    }),
+  );
+
+  const repository = await runtime.runPromise(SettingsDocumentsRepository);
+
+  const access = await Promise.all(
+    guildIds.map((guildId) =>
+      runtime.runPromise(repository.hasActiveGuildMembership(userId, guildId)),
+    ),
+  );
+
+  expect(access).toEqual([true, false, false]);
+  await expect(
+    runtime.runPromise(repository.findActiveGuildMemberships(userId, guildIds)),
+  ).resolves.toEqual([operationalGuildId]);
 });

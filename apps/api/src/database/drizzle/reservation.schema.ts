@@ -21,16 +21,11 @@ export const reservationTable = pgTable(
     spotName: text("spotName").notNull(),
     startsAt: timestamp("startsAt", { mode: "date", precision: 3 }).notNull(),
     endsAt: timestamp("endsAt", { mode: "date", precision: 3 }).notNull(),
-    createdByUserId: text("createdByUserId"),
+    createdByUserId: text("createdByUserId").notNull(),
     authorDisplayName: text("authorDisplayName").notNull(),
     authorAvatarUrl: text("authorAvatarUrl"),
     reminderMinutesBefore: integer("reminderMinutesBefore"),
     comment: text("comment"),
-    legacyReservationId: text("reservationId"),
-    legacyCreatedDate: timestamp("createdDate", { mode: "date", precision: 3 }),
-    legacyFromDate: timestamp("fromDate", { mode: "date", precision: 3 }),
-    legacyToDate: timestamp("toDate", { mode: "date", precision: 3 }),
-    legacyCreatedByDiscordId: text("createdBy"),
     createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
       .defaultNow()
       .notNull(),

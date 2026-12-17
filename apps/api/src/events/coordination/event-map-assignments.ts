@@ -134,177 +134,171 @@ export const makeEventMapAssignments = (
     );
 
   return {
-    assignMember: Effect.fn("EventsAssignmentController_assignMember")(
-      function* (
-        guild: { id: string },
-        eventId: string,
-        mapId: string,
-        memberId: number,
-      ) {
-        const scoped = yield* scopedMap(guild.id, eventId, mapId);
+    assignMember: Effect.fn("assignEventMember")(function* (
+      guild: { id: string },
+      eventId: string,
+      mapId: string,
+      memberId: number,
+    ) {
+      const scoped = yield* scopedMap(guild.id, eventId, mapId);
 
-        if (!scoped) return yield* new ResourceNotFoundError("Map not found");
-        const [current] = yield* hydrateMaps([scoped.map]);
+      if (!scoped) return yield* new ResourceNotFoundError("Map not found");
+      const [current] = yield* hydrateMaps([scoped.map]);
 
-        if (!current) return yield* new ResourceNotFoundError("Map not found");
-        const members = current.assignedMembers;
+      if (!current) return yield* new ResourceNotFoundError("Map not found");
+      const members = current.assignedMembers;
 
-        if (members.some(({ id }) => id === memberId)) return current;
+      if (members.some(({ id }) => id === memberId)) return current;
 
-        const memberRows = yield* query(
-          "events.assignments.member",
-          database
-            .select({ id: memberTable.id })
-            .from(memberTable)
-            .where(
-              and(
-                eq(memberTable.id, memberId),
-                eq(memberTable.guildId, guild.id),
-                eq(memberTable.active, true),
-              ),
-            )
-            .limit(1),
+      const memberRows = yield* query(
+        "events.assignments.member",
+        database
+          .select({ id: memberTable.id })
+          .from(memberTable)
+          .where(
+            and(
+              eq(memberTable.id, memberId),
+              eq(memberTable.guildId, guild.id),
+              eq(memberTable.active, true),
+            ),
+          )
+          .limit(1),
+      );
+
+      if (!memberRows[0])
+        return yield* new ResourceNotFoundError("Member not found");
+
+      const effectiveNpcId = getEventHeroNpcId(scoped.hero);
+
+      const timer = yield* timers.getEventRespawnTimer({
+        guildId: guild.id,
+        world: scoped.event.world,
+        npcId: effectiveNpcId,
+        npcName: scoped.hero.npcName,
+      });
+
+      const now = new Date(yield* Clock.currentTimeMillis);
+
+      const availability = getMapAssignmentAvailability({
+        assignmentTimeoutMinutes: scoped.event.assignmentTimeoutMinutes,
+        now,
+        timer,
+      });
+
+      if (!availability.allowed)
+        return yield* new InvalidRequestError(
+          ASSIGNMENT_UNAVAILABLE_MESSAGES[availability.reason],
         );
+      const cap = scoped.event.mapAssignmentCap;
 
-        if (!memberRows[0])
-          return yield* new ResourceNotFoundError("Member not found");
-
-        const effectiveNpcId = getEventHeroNpcId(scoped.hero);
-
-        const timer = yield* timers.getEventRespawnTimer({
-          guildId: guild.id,
-          world: scoped.event.world,
-          npcId: effectiveNpcId,
-          npcName: scoped.hero.npcName,
-        });
-
-        const now = new Date(yield* Clock.currentTimeMillis);
-
-        const availability = getMapAssignmentAvailability({
-          assignmentTimeoutMinutes: scoped.event.assignmentTimeoutMinutes,
-          now,
-          timer,
-        });
-
-        if (!availability.allowed)
-          return yield* new InvalidRequestError(
-            ASSIGNMENT_UNAVAILABLE_MESSAGES[availability.reason],
-          );
-        const cap = scoped.event.mapAssignmentCap;
-
-        if (cap && cap > 0 && members.length >= cap)
-          return yield* new InvalidRequestError(
-            `Map assignment limit reached (${cap} members max)`,
-          );
-        const wasUnassigned = members.length === 0;
-        yield* query(
-          "events.assignments.assign.transaction",
-          database.transaction((transaction) =>
-            Effect.gen(function* () {
-              yield* transaction
-                .insert(eventMapToMemberTable)
-                .values({ A: mapId, B: memberId })
-                .onConflictDoNothing();
-
-              const openAssignments = yield* transaction
-                .select({ id: eventMapAssignmentHistoryTable.id })
-                .from(eventMapAssignmentHistoryTable)
-                .where(
-                  and(
-                    eq(eventMapAssignmentHistoryTable.mapId, mapId),
-                    eq(eventMapAssignmentHistoryTable.memberId, memberId),
-                    isNull(eventMapAssignmentHistoryTable.unassignedAt),
-                  ),
-                )
-                .limit(1);
-
-              if (!openAssignments[0])
-                yield* transaction
-                  .insert(eventMapAssignmentHistoryTable)
-                  .values({
-                    id: Bun.randomUUIDv7(),
-                    mapId,
-                    heroNpcId: scoped.hero.id,
-                    memberId,
-                    assignedAt: now,
-                  });
-            }),
-          ),
+      if (cap && cap > 0 && members.length >= cap)
+        return yield* new InvalidRequestError(
+          `Map assignment limit reached (${cap} members max)`,
         );
+      const wasUnassigned = members.length === 0;
+      yield* query(
+        "events.assignments.assign.transaction",
+        database.transaction((transaction) =>
+          Effect.gen(function* () {
+            yield* transaction
+              .insert(eventMapToMemberTable)
+              .values({ A: mapId, B: memberId })
+              .onConflictDoNothing();
 
-        if (wasUnassigned) {
-          yield* closeGap(mapId, "UNASSIGNED", now);
-          yield* openGap(mapId, scoped.hero.id, "UNCOVERED", now);
-          yield* bestEffort(
-            publisher.publish(RabbitRoutingKey.PRESENCE_CHECK_REQUEST, {
-              guildId: guild.id,
-              mapName: scoped.map.mapName,
-            }),
-            "events.assignments.publishPresenceCheck",
-          );
-        }
+            const openAssignments = yield* transaction
+              .select({ id: eventMapAssignmentHistoryTable.id })
+              .from(eventMapAssignmentHistoryTable)
+              .where(
+                and(
+                  eq(eventMapAssignmentHistoryTable.mapId, mapId),
+                  eq(eventMapAssignmentHistoryTable.memberId, memberId),
+                  isNull(eventMapAssignmentHistoryTable.unassignedAt),
+                ),
+              )
+              .limit(1);
 
-        const updated = yield* hydratedMap(mapId);
-        yield* invalidate(guild.id, eventId);
-        yield* publishStatus(guild.id, eventId, mapId, scoped.hero.npcLvl);
+            if (!openAssignments[0])
+              yield* transaction.insert(eventMapAssignmentHistoryTable).values({
+                id: Bun.randomUUIDv7(),
+                mapId,
+                heroNpcId: scoped.hero.id,
+                memberId,
+                assignedAt: now,
+              });
+          }),
+        ),
+      );
 
-        return updated;
-      },
-    ),
-
-    unassignMember: Effect.fn("EventsAssignmentController_unassignMember")(
-      function* (
-        guild: { id: string },
-        eventId: string,
-        mapId: string,
-        memberId?: number,
-      ) {
-        const scoped = yield* scopedMap(guild.id, eventId, mapId);
-
-        if (!scoped) return yield* new ResourceNotFoundError("Map not found");
-        const now = new Date(yield* Clock.currentTimeMillis);
-        yield* query(
-          "events.assignments.unassign.transaction",
-          database.transaction((transaction) =>
-            Effect.gen(function* () {
-              yield* transaction
-                .delete(eventMapToMemberTable)
-                .where(
-                  and(
-                    eq(eventMapToMemberTable.A, mapId),
-                    memberId === undefined
-                      ? undefined
-                      : eq(eventMapToMemberTable.B, memberId),
-                  ),
-                );
-              yield* transaction
-                .update(eventMapAssignmentHistoryTable)
-                .set({ unassignedAt: now })
-                .where(
-                  and(
-                    eq(eventMapAssignmentHistoryTable.mapId, mapId),
-                    memberId === undefined
-                      ? undefined
-                      : eq(eventMapAssignmentHistoryTable.memberId, memberId),
-                    isNull(eventMapAssignmentHistoryTable.unassignedAt),
-                  ),
-                );
-            }),
-          ),
+      if (wasUnassigned) {
+        yield* closeGap(mapId, "UNASSIGNED", now);
+        yield* openGap(mapId, scoped.hero.id, "UNCOVERED", now);
+        yield* bestEffort(
+          publisher.publish(RabbitRoutingKey.PRESENCE_CHECK_REQUEST, {
+            guildId: guild.id,
+            mapName: scoped.map.mapName,
+          }),
+          "events.assignments.publishPresenceCheck",
         );
-        const updated = yield* hydratedMap(mapId);
+      }
 
-        if (updated && updated.assignedMembers.length === 0) {
-          yield* openGap(mapId, scoped.hero.id, "UNASSIGNED", now);
-          yield* closeGap(mapId, "UNCOVERED", now);
-        }
+      const updated = yield* hydratedMap(mapId);
+      yield* invalidate(guild.id, eventId);
+      yield* publishStatus(guild.id, eventId, mapId, scoped.hero.npcLvl);
 
-        yield* invalidate(guild.id, eventId);
-        yield* publishStatus(guild.id, eventId, mapId, scoped.hero.npcLvl);
+      return updated;
+    }),
 
-        return updated;
-      },
-    ),
+    unassignMember: Effect.fn("unassignEventMember")(function* (
+      guild: { id: string },
+      eventId: string,
+      mapId: string,
+      memberId?: number,
+    ) {
+      const scoped = yield* scopedMap(guild.id, eventId, mapId);
+
+      if (!scoped) return yield* new ResourceNotFoundError("Map not found");
+      const now = new Date(yield* Clock.currentTimeMillis);
+      yield* query(
+        "events.assignments.unassign.transaction",
+        database.transaction((transaction) =>
+          Effect.gen(function* () {
+            yield* transaction
+              .delete(eventMapToMemberTable)
+              .where(
+                and(
+                  eq(eventMapToMemberTable.A, mapId),
+                  memberId === undefined
+                    ? undefined
+                    : eq(eventMapToMemberTable.B, memberId),
+                ),
+              );
+            yield* transaction
+              .update(eventMapAssignmentHistoryTable)
+              .set({ unassignedAt: now })
+              .where(
+                and(
+                  eq(eventMapAssignmentHistoryTable.mapId, mapId),
+                  memberId === undefined
+                    ? undefined
+                    : eq(eventMapAssignmentHistoryTable.memberId, memberId),
+                  isNull(eventMapAssignmentHistoryTable.unassignedAt),
+                ),
+              );
+          }),
+        ),
+      );
+      const updated = yield* hydratedMap(mapId);
+
+      if (updated && updated.assignedMembers.length === 0) {
+        yield* openGap(mapId, scoped.hero.id, "UNASSIGNED", now);
+        yield* closeGap(mapId, "UNCOVERED", now);
+      }
+
+      yield* invalidate(guild.id, eventId);
+      yield* publishStatus(guild.id, eventId, mapId, scoped.hero.npcLvl);
+
+      return updated;
+    }),
   };
 };
 

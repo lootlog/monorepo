@@ -1,12 +1,12 @@
 import { type FormEvent, useId, useState } from "react";
 import {
-  type CatalogReportDtoOutput,
-  type CatalogReportDtoOutputReason,
-  type CatalogReportsControllerGetOwnParams,
+  type CatalogReportDto,
+  type CatalogReportDtoReason,
+  type GetOwnCatalogReportsParams,
   type CreateCatalogReportRequest,
-  getCatalogReportsControllerGetOwnQueryKey,
-  useCatalogReportsControllerCreate,
-  useCatalogReportsControllerWithdraw,
+  getGetOwnCatalogReportsQueryKey,
+  useCreateCatalogReport,
+  useWithdrawCatalogReport,
 } from "@lootlog/client/catalog";
 import { getApiErrorStatus } from "@lootlog/client/transport";
 import { Button } from "@lootlog/ui/components/button";
@@ -25,8 +25,8 @@ import {
 import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 type ReportFormProps = {
-  subject: CatalogReportsControllerGetOwnParams;
-  report: CatalogReportDtoOutput | null;
+  subject: GetOwnCatalogReportsParams;
+  report: CatalogReportDto | null;
   onDone: () => void;
 };
 
@@ -37,14 +37,14 @@ export function ReportForm({ subject, report, onDone }: ReportFormProps) {
   const commentId = useId();
   const reasons = REPORT_REASONS[subject.subjectType];
 
-  const [reason, setReason] = useState<CatalogReportDtoOutputReason>(
+  const [reason, setReason] = useState<CatalogReportDtoReason>(
     report?.reason ?? reasons[0],
   );
 
   const [comment, setComment] = useState(report?.comment ?? "");
-  const ownKey = getCatalogReportsControllerGetOwnQueryKey(subject);
+  const ownKey = getGetOwnCatalogReportsQueryKey(subject);
 
-  const create = useCatalogReportsControllerCreate({
+  const create = useCreateCatalogReport({
     request,
     mutation: {
       onSuccess: (saved) => {
@@ -54,7 +54,7 @@ export function ReportForm({ subject, report, onDone }: ReportFormProps) {
     },
   });
 
-  const withdraw = useCatalogReportsControllerWithdraw({
+  const withdraw = useWithdrawCatalogReport({
     request,
     mutation: {
       onSuccess: () => {

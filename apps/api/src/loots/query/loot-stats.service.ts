@@ -131,7 +131,7 @@ export class LootStatsService {
         ),
     }).pipe(
       Effect.map(({ value, computedAt }) => ({ ...value, computedAt })),
-      withAdapterSpan("LootsController_getLootStats", "loot-stats"),
+      withAdapterSpan("getLootStats", "loot-stats"),
     );
   }
 

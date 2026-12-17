@@ -20,31 +20,7 @@ import {
   PositiveSafeInteger,
 } from "@lootlog/schema/http-scalars";
 
-const NotificationTargetMetadata = JsonValue.annotate({
-  identifier: "NotificationTargetResponseDto__schema0",
-});
-
-const OrganizationNotificationRuleMetadata = JsonValue.annotate({
-  identifier: "GuildNotificationRulesResponseDto__schema0",
-});
-
-const NotificationRuleMetadata = JsonValue.annotate({
-  identifier: "NotificationRuleResponseDto__schema0",
-});
-
-const NotificationJobMetadata = JsonValue.annotate({
-  identifier: "NotificationJobsResponseDto__schema0",
-});
-
-const NotificationTargetTestMetadata = JsonValue.annotate({
-  identifier: "NotificationTargetWithTestTriggerResponseDto__schema0",
-});
-
-const WatchedItemMetadata = JsonValue.annotate({
-  identifier: "WatchedItemResponseDto__schema0",
-});
-
-const notificationTargetFields = (metadata: Schema.Codec<Schema.Json>) => ({
+const notificationTargetFields = {
   id: SafeInteger,
   ownerType: NotificationOwnerTypeSchema,
   ownerId: Schema.String,
@@ -53,7 +29,7 @@ const notificationTargetFields = (metadata: Schema.Codec<Schema.Json>) => ({
   externalId: Schema.String,
   displayName: Schema.Union([Schema.String, Schema.Null]),
   guildName: Schema.Union([Schema.String, Schema.Null]),
-  metadata,
+  metadata: JsonValue,
   active: Schema.Boolean,
   canSend: Schema.Boolean,
   lastSyncedAt: Schema.Union([DateTimeString, Schema.Null]),
@@ -61,10 +37,10 @@ const notificationTargetFields = (metadata: Schema.Codec<Schema.Json>) => ({
   lastDeliveryError: Schema.Union([Schema.String, Schema.Null]),
   createdAt: DateTimeString,
   updatedAt: DateTimeString,
-});
+};
 
 export const NotificationTargetResponse = Schema.Struct(
-  notificationTargetFields(NotificationTargetMetadata),
+  notificationTargetFields,
 ).annotate({ identifier: "NotificationTargetResponseDto" });
 
 export type NotificationTargetResponse = typeof NotificationTargetResponse.Type;
@@ -102,12 +78,7 @@ export const AvailableOrganizationNotificationTargetsResponse = Schema.Struct({
       updatedAt: DateTimeString,
     }),
   ),
-  syncState: Schema.Union([
-    Schema.StructWithRest(Schema.Struct(DiscordGuildSyncStateResponse.fields), [
-      Schema.Record(Schema.String, JsonValue),
-    ]),
-    Schema.Null,
-  ]),
+  syncState: Schema.Union([DiscordGuildSyncStateResponse, Schema.Null]),
 }).annotate({ identifier: "GuildAvailableNotificationTargetsResponseDto" });
 
 export type AvailableOrganizationNotificationTargetsResponse =
@@ -147,20 +118,20 @@ const notificationRuleFields = {
   world: Schema.Union([Schema.String, Schema.Null]),
   name: Schema.Union([Schema.String, Schema.Null]),
   filters: Schema.Union([
-    Schema.StructWithRest(
-      Schema.Struct({
-        guildIds: Schema.optionalKey(Schema.Array(Schema.String)),
-        world: Schema.optionalKey(Schema.String),
-        npcId: Schema.optionalKey(Schema.Union([SafeInteger, Schema.Null])),
-        npcIds: Schema.optionalKey(Schema.Array(SafeInteger)),
-        npcTemplateIds: Schema.optionalKey(Schema.Array(SafeInteger)),
-        itemId: Schema.optionalKey(Schema.Union([SafeInteger, Schema.Null])),
-        itemIds: Schema.optionalKey(Schema.Array(SafeInteger)),
-        npcLevelMin: Schema.optionalKey(SafeInteger),
-        npcLevelMax: Schema.optionalKey(SafeInteger),
-      }),
-      [Schema.Record(Schema.String, JsonValue)],
-    ),
+    Schema.Struct({
+      guildIds: Schema.optionalKey(Schema.Array(Schema.String)),
+      world: Schema.optionalKey(Schema.String),
+      npcId: Schema.optionalKey(Schema.Union([SafeInteger, Schema.Null])),
+      npcIds: Schema.optionalKey(Schema.Array(SafeInteger)),
+      npcTemplateIds: Schema.optionalKey(Schema.Array(SafeInteger)),
+      itemId: Schema.optionalKey(Schema.Union([SafeInteger, Schema.Null])),
+      itemIds: Schema.optionalKey(Schema.Array(SafeInteger)),
+      npcLevelMin: Schema.optionalKey(SafeInteger),
+      npcLevelMax: Schema.optionalKey(SafeInteger),
+      rarities: Schema.optionalKey(Schema.Array(Schema.String)),
+      npcTypes: Schema.optionalKey(Schema.Array(Schema.String)),
+      createThread: Schema.optionalKey(Schema.Boolean),
+    }),
     Schema.Null,
   ]),
   contentTemplate: Schema.Union([Schema.String, Schema.Null]),
@@ -189,24 +160,22 @@ const notificationRuleFields = {
   updatedAt: DateTimeString,
 };
 
-const notificationRuleResponseFields = (
-  metadata: Schema.Codec<Schema.Json>,
-) => ({
+const notificationRuleResponseFields = {
   ...notificationRuleFields,
   targets: Schema.Array(
     Schema.Struct({
       ruleId: SafeInteger,
       targetId: SafeInteger,
       createdAt: DateTimeString,
-      target: Schema.Struct(notificationTargetFields(metadata)),
+      target: Schema.Struct(notificationTargetFields),
     }),
   ),
-});
+};
 
 export const OrganizationNotificationRulesResponse = Schema.Struct({
   items: Schema.Array(
     Schema.Struct({
-      ...notificationRuleResponseFields(OrganizationNotificationRuleMetadata),
+      ...notificationRuleResponseFields,
       testTrigger: NotificationTestQuota,
     }),
   ),
@@ -411,7 +380,7 @@ export type CreateNotificationRuleRequest =
   typeof CreateNotificationRuleRequest.Type;
 
 export const NotificationRuleResponse = Schema.Struct(
-  notificationRuleResponseFields(NotificationRuleMetadata),
+  notificationRuleResponseFields,
 ).annotate({ identifier: "NotificationRuleResponseDto" });
 
 export type NotificationRuleResponse = typeof NotificationRuleResponse.Type;
@@ -458,67 +427,60 @@ const NotificationJob = Schema.Struct({
   sourceEntityId: Schema.Union([Schema.String, Schema.Null]),
   sourceEventId: Schema.Union([Schema.String, Schema.Null]),
   payloadSnapshot: Schema.Union([
-    Schema.StructWithRest(
-      Schema.Struct({
-        title: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        message: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        content: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        allowedMentions: Schema.optionalKey(
-          Schema.Struct({
-            parse: Schema.optionalKey(
-              Schema.Array(Schema.Literals(["roles", "users", "everyone"])),
-            ),
-            roles: Schema.optionalKey(Schema.Array(Schema.String)),
-            users: Schema.optionalKey(Schema.Array(Schema.String)),
-            repliedUser: Schema.optionalKey(Schema.Boolean),
-          }),
-        ),
-        ruleId: Schema.optionalKey(Schema.Union([SafeInteger, Schema.Null])),
-        ruleName: Schema.optionalKey(
-          Schema.Union([Schema.String, Schema.Null]),
-        ),
-        triggerType: Schema.optionalKey(
-          Schema.Union([NotificationTriggerTypeSchema, Schema.Null]),
-        ),
-        world: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        npcId: Schema.optionalKey(Schema.Union([SafeInteger, Schema.Null])),
-        npcName: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-        timerKey: Schema.optionalKey(
-          Schema.Union([Schema.String, Schema.Null]),
-        ),
-        minSpawnTime: Schema.optionalKey(
-          Schema.Union([DateTimeWithOffsetString, Schema.Null]),
-        ),
-        maxSpawnTime: Schema.optionalKey(
-          Schema.Union([DateTimeWithOffsetString, Schema.Null]),
-        ),
-        scheduledFor: Schema.optionalKey(
-          Schema.Union([DateTimeWithOffsetString, Schema.Null]),
-        ),
-        scheduleStrategy: Schema.optionalKey(
-          Schema.Union([
-            Schema.Literals(["SPAWN_WINDOW_RELATIVE", "FIXED_DATETIME"]),
-            Schema.Null,
-          ]),
-        ),
-        scheduleAnchor: Schema.optionalKey(
-          Schema.Union([
-            Schema.Literals(["MIN_SPAWN", "MAX_SPAWN"]),
-            Schema.Null,
-          ]),
-        ),
-        scheduleOffsetMinutes: Schema.optionalKey(
-          Schema.Union([SafeInteger, Schema.Null]),
-        ),
-        contentTemplate: Schema.optionalKey(
-          Schema.Union([Schema.String, Schema.Null]),
-        ),
-        testTriggeredAt: Schema.optionalKey(
-          Schema.Union([DateTimeWithOffsetString, Schema.Null]),
-        ),
-      }),
-      [Schema.Record(Schema.String, JsonValue)],
-    ),
+    Schema.Struct({
+      title: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+      message: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+      content: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+      allowedMentions: Schema.optionalKey(
+        Schema.Struct({
+          parse: Schema.optionalKey(
+            Schema.Array(Schema.Literals(["roles", "users", "everyone"])),
+          ),
+          roles: Schema.optionalKey(Schema.Array(Schema.String)),
+          users: Schema.optionalKey(Schema.Array(Schema.String)),
+          repliedUser: Schema.optionalKey(Schema.Boolean),
+        }),
+      ),
+      ruleId: Schema.optionalKey(Schema.Union([SafeInteger, Schema.Null])),
+      ruleName: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+      triggerType: Schema.optionalKey(
+        Schema.Union([NotificationTriggerTypeSchema, Schema.Null]),
+      ),
+      world: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+      npcId: Schema.optionalKey(Schema.Union([SafeInteger, Schema.Null])),
+      npcName: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+      timerKey: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+      minSpawnTime: Schema.optionalKey(
+        Schema.Union([DateTimeWithOffsetString, Schema.Null]),
+      ),
+      maxSpawnTime: Schema.optionalKey(
+        Schema.Union([DateTimeWithOffsetString, Schema.Null]),
+      ),
+      scheduledFor: Schema.optionalKey(
+        Schema.Union([DateTimeWithOffsetString, Schema.Null]),
+      ),
+      scheduleStrategy: Schema.optionalKey(
+        Schema.Union([
+          Schema.Literals(["SPAWN_WINDOW_RELATIVE", "FIXED_DATETIME"]),
+          Schema.Null,
+        ]),
+      ),
+      scheduleAnchor: Schema.optionalKey(
+        Schema.Union([
+          Schema.Literals(["MIN_SPAWN", "MAX_SPAWN"]),
+          Schema.Null,
+        ]),
+      ),
+      scheduleOffsetMinutes: Schema.optionalKey(
+        Schema.Union([SafeInteger, Schema.Null]),
+      ),
+      contentTemplate: Schema.optionalKey(
+        Schema.Union([Schema.String, Schema.Null]),
+      ),
+      testTriggeredAt: Schema.optionalKey(
+        Schema.Union([DateTimeWithOffsetString, Schema.Null]),
+      ),
+    }),
     Schema.Null,
   ]),
   attemptCount: SafeInteger,
@@ -529,7 +491,7 @@ const NotificationJob = Schema.Struct({
   createdAt: DateTimeString,
   updatedAt: DateTimeString,
   rule: Schema.Struct(notificationRuleFields),
-  target: Schema.Struct(notificationTargetFields(NotificationJobMetadata)),
+  target: Schema.Struct(notificationTargetFields),
 });
 
 export const NotificationJobsResponse = Schema.Struct({
@@ -540,7 +502,7 @@ export const NotificationJobsResponse = Schema.Struct({
 export type NotificationJobsResponse = typeof NotificationJobsResponse.Type;
 
 const NotificationTargetTestResponse = Schema.Struct({
-  ...notificationTargetFields(NotificationTargetTestMetadata),
+  ...notificationTargetFields,
   testTrigger: NotificationTestQuota,
 }).annotate({ identifier: "NotificationTargetWithTestTriggerResponseDto" });
 
@@ -558,24 +520,18 @@ export const WatchedItemResponse = Schema.Struct({
   createdAt: DateTimeString,
   updatedAt: DateTimeString,
   itemSnapshot: Schema.Union([
-    Schema.StructWithRest(
-      Schema.Struct({
-        name: Schema.String,
-        icon: Schema.String,
-        rarity: Schema.Union([Schema.String, Schema.Null]),
-        lvl: Schema.Union([SafeInteger, Schema.Null]),
-        type: Schema.Union([Schema.String, Schema.Null]),
-        stat: Schema.String,
-      }),
-      [Schema.Record(Schema.String, JsonValue)],
-    ),
+    Schema.Struct({
+      name: Schema.String,
+      icon: Schema.String,
+      rarity: Schema.Union([Schema.String, Schema.Null]),
+      lvl: Schema.Union([SafeInteger, Schema.Null]),
+      type: Schema.Union([Schema.String, Schema.Null]),
+      stat: Schema.String,
+    }),
     Schema.Null,
   ]),
   notificationRule: Schema.Union([
-    Schema.StructWithRest(
-      Schema.Struct(notificationRuleResponseFields(WatchedItemMetadata)),
-      [Schema.Record(Schema.String, JsonValue)],
-    ),
+    Schema.Struct(notificationRuleResponseFields),
     Schema.Null,
   ]),
 }).annotate({ identifier: "WatchedItemResponseDto" });

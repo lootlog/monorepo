@@ -20,10 +20,10 @@ import {
 } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
-  getUsersControllerGetCurrentUserGuildsQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
-  type UserCurrentGuildResponseDtoOutput,
-  type UserPreferencesResponseDtoOutput,
+  getGetCurrentUserGuildsQueryKey,
+  getGetUserPreferencesQueryKey,
+  type UserCurrentGuildResponseDto,
+  type UserPreferencesResponseDto,
 } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
 import { Toaster } from "@lootlog/ui/components/sonner";
@@ -39,7 +39,7 @@ import { GuildsSelector } from "./guilds-selector";
 
 await initializeTestTranslations();
 
-const guilds: UserCurrentGuildResponseDtoOutput[] = ["Alpha", "Beta"].map(
+const guilds: UserCurrentGuildResponseDto[] = ["Alpha", "Beta"].map(
   (name, index) => ({
     id: `guild-${index + 1}`,
     name,
@@ -51,13 +51,13 @@ const guilds: UserCurrentGuildResponseDtoOutput[] = ["Alpha", "Beta"].map(
   }),
 );
 
-const preferencesKey = getUsersControllerGetUserPreferencesQueryKey();
+const preferencesKey = getGetUserPreferencesQueryKey();
 
-const guildsKey = getUsersControllerGetCurrentUserGuildsQueryKey();
+const guildsKey = getGetCurrentUserGuildsQueryKey();
 
-let preferences: UserPreferencesResponseDtoOutput;
+let preferences: UserPreferencesResponseDto;
 
-let serverGuilds: UserCurrentGuildResponseDtoOutput[];
+let serverGuilds: UserCurrentGuildResponseDto[];
 
 let refreshedServerGuilds: boolean;
 

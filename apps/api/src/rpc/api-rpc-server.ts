@@ -302,7 +302,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
           getMemberIdentity(lookup).pipe(withInternalGuilds),
         getUserLimits: ({ userId }) => plansUnavailable(plans.limits(userId)),
         getUserAccessibleGuilds: (actor) =>
-          asMember(actor, api.users.UsersControllerGetCurrentUserGuilds()).pipe(
+          asMember(actor, api.users.getCurrentUserGuilds()).pipe(
             Effect.catchTags({
               RpcForbiddenError: () => Effect.fail(new RpcUnavailableError()),
               RpcNotFoundError: () => Effect.fail(new RpcUnavailableError()),
@@ -334,7 +334,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         listGuildTimers: ({ guildId, world, ...actor }) =>
           asMember(
             actor,
-            api.timers.TimersControllerGetTimers({
+            api.timers.getTimers({
               params: { guildId },
               query: defined({ world }),
             }),
@@ -342,7 +342,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         getGuildKillStats: ({ guildId, period, npcTypes, ...actor }) =>
           asMember(
             actor,
-            api.kills.KillsControllerGetGuildKillStats({
+            api.kills.getGuildKillStats({
               params: { guildId },
               query: defined({ period, npcTypes }),
             }),
@@ -350,7 +350,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         getGuildTopKilledNpcs: ({ guildId, limit, search, period, ...actor }) =>
           asMember(
             actor,
-            api.kills.KillsControllerGetGuildTopNpcs({
+            api.kills.getGuildTopNpcs({
               params: { guildId },
               query: defined({ limit, search, period }),
             }),
@@ -358,7 +358,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         getNpcKillers: ({ guildId, npcId, limit, period, ...actor }) =>
           asMember(
             actor,
-            api.kills.KillsControllerGetNpcKillers({
+            api.kills.getNpcKillers({
               params: { guildId, npcId: String(npcId) },
               query: defined({ limit, period }),
             }),
@@ -374,7 +374,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         }) =>
           asMember(
             actor,
-            api.loots.LootsControllerFetchLootsByGuildId({
+            api.loots.fetchLootsByGuildId({
               params: { guildId },
               query: defined({ limit, players, npcs, rarities, itemNames }),
             }),
@@ -382,7 +382,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         listGuildMembersSummary: ({ guildId, ...actor }) =>
           asMember(
             actor,
-            api.members.MembersControllerGetGuildMembersSummary({
+            api.members.getGuildMembersSummary({
               params: { guildId },
             }),
           ),
@@ -439,14 +439,11 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
             api.reservations.listReservationSpots({ params: { guildId } }),
           ),
         listGuildBingoBoards: ({ guildId, ...actor }) =>
-          asMember(
-            actor,
-            api.bingo.BingoControllerListBoards({ params: { guildId } }),
-          ),
+          asMember(actor, api.bingo.listBingoBoards({ params: { guildId } })),
         getGuildBingoBoard: ({ guildId, boardId, ...actor }) =>
           asMember(
             actor,
-            api.bingo.BingoControllerGetBoard({ params: { guildId, boardId } }),
+            api.bingo.getBingoBoard({ params: { guildId, boardId } }),
           ),
         getGuildStatsCard: ({ guildId }) =>
           Effect.tryPromise({
@@ -488,7 +485,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         listGuildDocs: ({ guildId, ...actor }) =>
           asMember(
             actor,
-            api.docs.DocsControllerGetDocuments({ params: { guildId } }).pipe(
+            api.docs.getGuildDocuments({ params: { guildId } }).pipe(
               Effect.map(({ items }) =>
                 items.map((doc) => ({
                   id: doc.id,
@@ -502,22 +499,20 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         getGuildDoc: ({ guildId, docId, ...actor }) =>
           asMember(
             actor,
-            api.docs
-              .DocsControllerGetDocument({ params: { guildId, docId } })
-              .pipe(
-                Effect.map((doc) => ({
-                  id: doc.id,
-                  title: doc.title,
-                  updatedAt: doc.updatedAt,
-                  updatedByName: doc.updatedBy.name,
-                  contentText: extractLexicalPlainText(doc.content),
-                })),
-              ),
+            api.docs.getGuildDocument({ params: { guildId, docId } }).pipe(
+              Effect.map((doc) => ({
+                id: doc.id,
+                title: doc.title,
+                updatedAt: doc.updatedAt,
+                updatedByName: doc.updatedBy.name,
+                contentText: extractLexicalPlainText(doc.content),
+              })),
+            ),
           ),
         listUserWatchedItems: (actor) =>
           asMember(
             actor,
-            api.notifications.NotificationsUserControllerGetWatchedItems().pipe(
+            api.notifications.getWatchedItems().pipe(
               Effect.map((items) =>
                 items.map((item) => ({
                   id: item.id,
@@ -539,12 +534,10 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
           asMemberMutation(
             actor,
             (guildId
-              ? api.notifications.NotificationsUserControllerQuickAddWatchedItem(
-                  {
-                    payload: { itemId, itemName, world, guildId },
-                  },
-                )
-              : api.notifications.NotificationsUserControllerCreateWatchedItem({
+              ? api.notifications.quickAddWatchedItem({
+                  payload: { itemId, itemName, world, guildId },
+                })
+              : api.notifications.createWatchedItem({
                   payload: { itemId, itemName, world, guildIds: [] },
                 })
             ).pipe(
@@ -561,7 +554,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
           asMemberMutation(
             actor,
             api.notifications
-              .NotificationsUserControllerDeleteWatchedItem({
+              .deleteWatchedItem({
                 params: { watchedItemId },
               })
               .pipe(Effect.as({ success: true })),
@@ -569,26 +562,24 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         listGuildRoles: ({ guildId, ...actor }) =>
           asMember(
             actor,
-            api.roles
-              .RolesControllerGetGuildRoles({ params: { guildId } })
-              .pipe(
-                Effect.map((roles) =>
-                  roles.map((role) => ({
-                    id: role.id,
-                    name: role.name,
-                    color: role.color ?? null,
-                    permissions: [...role.permissions],
-                    lvlRangeFrom: role.lvlRangeFrom ?? null,
-                    lvlRangeTo: role.lvlRangeTo ?? null,
-                  })),
-                ),
+            api.roles.getGuildRoles({ params: { guildId } }).pipe(
+              Effect.map((roles) =>
+                roles.map((role) => ({
+                  id: role.id,
+                  name: role.name,
+                  color: role.color ?? null,
+                  permissions: [...role.permissions],
+                  lvlRangeFrom: role.lvlRangeFrom ?? null,
+                  lvlRangeTo: role.lvlRangeTo ?? null,
+                })),
               ),
+            ),
           ),
         listGuildNotificationTargets: ({ guildId, ...actor }) =>
           asMember(
             actor,
             api.notifications
-              .NotificationsGuildControllerGetGuildTargets({
+              .getGuildTargets({
                 params: { guildId },
               })
               .pipe(
@@ -606,7 +597,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         getGuildBingoBoardImage: ({ guildId, boardId, ...actor }) =>
           asMember(
             actor,
-            api.bingo.BingoControllerGetBoard({ params: { guildId, boardId } }),
+            api.bingo.getBingoBoard({ params: { guildId, boardId } }),
           ).pipe(
             Effect.flatMap((detail) =>
               renderBingoBoardPng({
@@ -639,7 +630,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         }) =>
           asMemberMutation(
             actor,
-            api.bingo.BingoControllerUpdateTileProgress({
+            api.bingo.updateBingoTileProgress({
               params: { guildId, boardId, tileId },
               payload: { memberId, completed },
             }),
@@ -679,7 +670,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         resetGuildTimer: ({ guildId, timerKey, world, ...actor }) =>
           asMemberMutation(
             actor,
-            api.timers.TimersControllerResetTimer({
+            api.timers.resetTimer({
               params: { guildId, timerIdentifier: timerKey },
               payload: { world },
             }),
@@ -688,7 +679,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
           asMemberMutation(
             actor,
             api.timers
-              .TimersControllerDeleteTimer({
+              .deleteTimer({
                 params: { guildId, timerIdentifier: timerKey },
                 query: { world },
               })
@@ -766,7 +757,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
           asMemberMutation(
             actor,
             api.events
-              .EventsAssignmentControllerSelfAssignMember({
+              .selfAssignEventMember({
                 params: { guildId, eventId, mapId },
               })
               .pipe(Effect.as({ success: true })),
@@ -775,7 +766,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
           asMemberMutation(
             actor,
             api.events
-              .EventsAssignmentControllerSelfUnassignMember({
+              .selfUnassignEventMember({
                 params: { guildId, eventId, mapId },
               })
               .pipe(Effect.as({ success: true })),

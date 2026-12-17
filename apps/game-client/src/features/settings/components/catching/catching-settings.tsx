@@ -2,9 +2,9 @@ import { Button } from "@/components/ui/button";
 import { SettingsSection } from "@/features/settings/components/shared/settings-section";
 import { SettingsTabLayout } from "@/features/settings/components/shared/settings-tab-layout";
 import {
-  getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey,
-  userLootlogConfigControllerCreateOrUpdateLootlogCharacterConfig,
-  type UserLootlogConfigAccountResponseDtoOutput,
+  getGetUserLootlogConfigByAccountIdQueryKey,
+  createOrUpdateLootlogCharacterConfig,
+  type UserLootlogConfigAccountResponseDto,
 } from "@lootlog/client/main";
 import { SettingsCharacterPicker } from "@/features/settings/components/shared/settings-character-picker";
 import { useCharacterList } from "@/hooks/api/use-character-list";
@@ -28,10 +28,9 @@ export const CatchingSettings = () => {
   const queryClient = useQueryClient();
   const accountId = useGameStore((state) => state.game?.hero.accountId ?? "");
 
-  const queryKey =
-    getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey({
-      accountId,
-    });
+  const queryKey = getGetUserLootlogConfigByAccountIdQueryKey({
+    accountId,
+  });
 
   const { data: characterList } = useCharacterList();
 
@@ -76,7 +75,7 @@ export const CatchingSettings = () => {
     }) => {
       const results = await Promise.allSettled(
         targetCharacterIds.map(async (characterId) => {
-          await userLootlogConfigControllerCreateOrUpdateLootlogCharacterConfig(
+          await createOrUpdateLootlogCharacterConfig(
             { accountId },
             {
               characterId,
@@ -105,15 +104,13 @@ export const CatchingSettings = () => {
       await queryClient.cancelQueries({ queryKey });
 
       const previousData =
-        queryClient.getQueryData<UserLootlogConfigAccountResponseDtoOutput>(
-          queryKey,
-        );
+        queryClient.getQueryData<UserLootlogConfigAccountResponseDto>(queryKey);
 
       const fallbackConfig = previousData
         ? Object.values(previousData)[0]
         : undefined;
 
-      queryClient.setQueryData<UserLootlogConfigAccountResponseDtoOutput>(
+      queryClient.setQueryData<UserLootlogConfigAccountResponseDto>(
         queryKey,
         (currentData) => {
           const nextData = { ...currentData };

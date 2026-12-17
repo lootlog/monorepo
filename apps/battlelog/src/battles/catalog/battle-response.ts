@@ -1,3 +1,4 @@
+import { JsonValue } from "@lootlog/schema/http-scalars";
 import { CursorPaginationSchema } from "#src/battles/analytics/pagination";
 import { DateTimeString } from "#src/battles/battle-response-types";
 import { Schema, Struct } from "effect";
@@ -215,7 +216,7 @@ const BattleRawPayloadResponseSchema = Schema.Struct({
   world: Schema.String,
   battleground: Schema.optionalKey(Schema.String),
   events: Schema.Array(ParsedBattleMoveResponseSchema),
-  sourceEvents: Schema.optionalKey(Schema.Array(Schema.Json)),
+  sourceEvents: Schema.optionalKey(Schema.Array(JsonValue)),
 });
 
 const BattleRawResponseSchema = Schema.Struct({

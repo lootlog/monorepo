@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { BattlePanelBattlesList } from "@/features/user/battle-panel/battle-panel-battles-list/battle-panel-battles-list";
 import { BattlePanelBattlesSkeleton } from "@/features/user/battle-panel/battle-panel-battles-list/battle-panel-battles-skeleton";
 import {
-  getBattlesControllerGetDashboardBattlesQueryOptions,
-  getBattlesControllerGetUserCharactersQueryOptions,
+  getGetDashboardBattlesQueryOptions,
+  getGetUserCharactersQueryOptions,
 } from "@lootlog/client/battlelog";
 import { battlePanelBattlesSearchParams } from "@/features/user/battle-panel/battle-panel-search";
 import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
@@ -19,11 +19,11 @@ export const Route = createFileRoute("/_authenticated/@me/battle-panel/")({
       await Promise.all([
         ensureRouteQueryData(
           context.queryClient,
-          getBattlesControllerGetUserCharactersQueryOptions(),
+          getGetUserCharactersQueryOptions(),
         ),
         ensureRouteQueryData(
           context.queryClient,
-          getBattlesControllerGetDashboardBattlesQueryOptions(
+          getGetDashboardBattlesQueryOptions(
             buildDashboardBattlesParams(search),
           ),
         ),

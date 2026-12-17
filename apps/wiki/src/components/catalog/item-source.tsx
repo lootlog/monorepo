@@ -1,11 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { Skull } from "lucide-react";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { TruncatedText } from "@/components/truncated-text";
 import { t } from "@/i18n/messages";
 import { npcPageParams } from "@/lib/catalog-links";
 
-export function ItemSource({ item }: { item: CatalogItemDtoOutput }) {
+export function ItemSource({ item }: { item: CatalogItemDto }) {
   const source =
     item.droppedBy.find(({ retired }) => !retired) ?? item.droppedBy[0];
 

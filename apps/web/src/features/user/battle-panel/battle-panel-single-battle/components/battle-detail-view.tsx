@@ -21,7 +21,7 @@ import {
   BATTLE_DETAIL_RAIL_CLASS_NAME,
   getBattleDetailGridClassName,
 } from "./battle-detail-layout";
-import { BattleDetailLog } from "./battle-detail-log";
+import { BattleDetailLog, type ReplayRetry } from "./battle-detail-log";
 import { BattleDetailSummary } from "./battle-detail-summary";
 import { BattleReplayDialog } from "../replay/battle-replay-dialog";
 import {
@@ -46,6 +46,7 @@ const getBattleCharacterId = (battle: Battle | undefined) =>
 
 type BattleDetailViewLayoutProps = BattleDetailViewProps & {
   actions?: ReactNode;
+  replayRetry?: ReplayRetry;
   showVisibility?: boolean;
 };
 
@@ -56,6 +57,7 @@ export function BattleDetailView({
   isTimelinePending,
   isTimelineUnavailable,
   rawBattle,
+  replayRetry,
   showVisibility = false,
   sideContent,
   timeline,
@@ -149,6 +151,7 @@ export function BattleDetailView({
       hideHeading={panels.includes("log")}
       isUnavailable={isTimelineUnavailable}
       rawBattle={rawBattle}
+      replayRetry={replayRetry}
       scrollToSelectedTurnRequestId={getScrollToTurnRequestId(
         scrollTargetTurn,
         selectedTurnNumber,

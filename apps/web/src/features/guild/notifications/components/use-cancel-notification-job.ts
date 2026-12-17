@@ -1,5 +1,5 @@
 import { useGuildId } from "@/hooks/context/use-guild-id";
-import { useNotificationsGuildControllerCancelGuildJob } from "@lootlog/client/main";
+import { useCancelGuildJob } from "@lootlog/client/main";
 import { getApiErrorMessage } from "@lootlog/client/transport";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -16,7 +16,7 @@ export const useCancelNotificationJob = () => {
   const guildId = useGuildId();
   const queryClient = useQueryClient();
 
-  const cancelGuildJob = useNotificationsGuildControllerCancelGuildJob<
+  const cancelGuildJob = useCancelGuildJob<
     unknown,
     GuildNotificationCacheSnapshot | undefined
   >({

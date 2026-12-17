@@ -1,6 +1,6 @@
 import {
-  useUsersControllerGetCurrentUserGuilds,
-  type UserFeedResponseDtoOutput,
+  useGetCurrentUserGuilds,
+  type UserFeedResponseDto,
 } from "@lootlog/client/main";
 import {
   Avatar,
@@ -18,11 +18,11 @@ import { Link } from "@tanstack/react-router";
 const VISIBLE_ORGANIZATIONS = 3;
 
 type Props = {
-  organizations: UserFeedResponseDtoOutput["items"][number]["guild"][];
+  organizations: UserFeedResponseDto["items"][number]["guild"][];
 };
 
 export const LiveFeedOrganizations = ({ organizations }: Props) => {
-  const { data: guilds } = useUsersControllerGetCurrentUserGuilds({
+  const { data: guilds } = useGetCurrentUserGuilds({
     query: { enabled: false },
   });
 

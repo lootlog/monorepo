@@ -2,18 +2,18 @@ import { reportSettingsSave } from "@/lib/settings-persistence/settings-save-sta
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useGameStore } from "@/store/game.store";
 import {
-  getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey,
-  userLootlogConfigControllerCreateOrUpdateLootlogCharacterConfig,
+  getGetUserLootlogConfigByAccountIdQueryKey,
+  createOrUpdateLootlogCharacterConfig,
   type CreateOrUpdateLootlogCharacterConfigDto,
-  type UserLootlogConfigAccountResponseDtoOutput,
+  type UserLootlogConfigAccountResponseDto,
 } from "@lootlog/client/main";
 
 export const LOOTLOG_CHARACTERS_CONFIG_MUTATION_KEY = [
-  "userLootlogConfigControllerCreateOrUpdateLootlogCharacterConfig",
+  "createOrUpdateLootlogCharacterConfig",
 ];
 
 export type LootlogCharacterConfigUpdater = (
-  current: UserLootlogConfigAccountResponseDtoOutput | undefined,
+  current: UserLootlogConfigAccountResponseDto | undefined,
 ) => CreateOrUpdateLootlogCharacterConfigDto;
 
 export const useUpdateLootlogCharactersConfig = () => {
@@ -21,7 +21,7 @@ export const useUpdateLootlogCharactersConfig = () => {
   const queryClient = useQueryClient();
 
   const queryKey = accountId
-    ? getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey({
+    ? getGetUserLootlogConfigByAccountIdQueryKey({
         accountId,
       })
     : ["user-lootlog-config", "unavailable"];
@@ -39,14 +39,11 @@ export const useUpdateLootlogCharactersConfig = () => {
         throw new Error("Canonical game identity is unavailable");
       }
 
-      return userLootlogConfigControllerCreateOrUpdateLootlogCharacterConfig(
-        { accountId },
-        options,
-      );
+      return createOrUpdateLootlogCharacterConfig({ accountId }, options);
     },
     onSuccess: (data) => {
       if (!hasLaterUpdates()) {
-        queryClient.setQueryData<UserLootlogConfigAccountResponseDtoOutput>(
+        queryClient.setQueryData<UserLootlogConfigAccountResponseDto>(
           queryKey,
           (current) => ({ ...current, [data.characterId]: data }),
         );
@@ -58,9 +55,7 @@ export const useUpdateLootlogCharactersConfig = () => {
       reportSettingsSave.saving();
 
       const previousData =
-        queryClient.getQueryData<UserLootlogConfigAccountResponseDtoOutput>(
-          queryKey,
-        );
+        queryClient.getQueryData<UserLootlogConfigAccountResponseDto>(queryKey);
 
       if (previousData) {
         queryClient.setQueryData(queryKey, {
@@ -93,9 +88,7 @@ export const useUpdateLootlogCharactersConfig = () => {
   const mutateFromCurrent = (updater: LootlogCharacterConfigUpdater) =>
     mutation.mutate(
       updater(
-        queryClient.getQueryData<UserLootlogConfigAccountResponseDtoOutput>(
-          queryKey,
-        ),
+        queryClient.getQueryData<UserLootlogConfigAccountResponseDto>(queryKey),
       ),
     );
 

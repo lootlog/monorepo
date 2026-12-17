@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getBingoControllerGetBoardQueryOptions } from "@lootlog/client/main";
+import { getGetBingoBoardQueryOptions } from "@lootlog/client/main";
 import { BingoDetailPage } from "@/features/guild/bingo/bingo-detail-page";
 import { BingoDetailSkeleton } from "@/features/guild/bingo/bingo-detail-skeleton";
 import { parseBingoBoardSearch } from "@/features/guild/bingo/bingo-board-search";
@@ -45,7 +45,7 @@ export const Route = createFileRoute(
       try {
         const { board } = await ensureRouteQueryData(
           context.queryClient,
-          getBingoControllerGetBoardQueryOptions({
+          getGetBingoBoardQueryOptions({
             guildId: params.guildId,
             boardId: params.boardId,
           }),

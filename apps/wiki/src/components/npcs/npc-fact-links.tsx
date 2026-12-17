@@ -1,8 +1,5 @@
 import { linkOptions } from "@tanstack/react-router";
-import {
-  type CatalogNpcDtoOutput,
-  useCatalogControllerGetItems,
-} from "@lootlog/client/catalog";
+import { type CatalogNpcDto, useGetItems } from "@lootlog/client/catalog";
 import { itemEventSlug } from "@lootlog/domain/item-events";
 import { type FactGroup, FactLinks } from "@/components/article/fact-links";
 import { t } from "@/i18n/messages";
@@ -16,9 +13,9 @@ const SIMILAR_LEVELS = 15;
 export function NpcFactLinks({
   npc,
 }: {
-  npc: Pick<CatalogNpcDtoOutput, "key" | "lvl" | "type" | "icon">;
+  npc: Pick<CatalogNpcDto, "key" | "lvl" | "type" | "icon">;
 }) {
-  const { data } = useCatalogControllerGetItems(npcDropsQuery(npc.key));
+  const { data } = useGetItems(npcDropsQuery(npc.key));
   const kind = npcKindOf(npc);
   const minLevel = Math.max(1, npc.lvl - SIMILAR_LEVELS);
   const maxLevel = npc.lvl + SIMILAR_LEVELS;

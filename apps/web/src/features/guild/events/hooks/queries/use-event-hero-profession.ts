@@ -1,4 +1,4 @@
-import { useEventsRankingControllerGetEventHeroStats } from "@lootlog/client/main";
+import { useGetEventHeroStats } from "@lootlog/client/main";
 
 type UseEventHeroProfessionOptions = {
   guildId: string;
@@ -11,7 +11,7 @@ export const useEventHeroProfession = ({
   eventId,
   heroId,
 }: UseEventHeroProfessionOptions) => {
-  const { data: heroStats } = useEventsRankingControllerGetEventHeroStats(
+  const { data: heroStats } = useGetEventHeroStats(
     { guildId, eventId },
     {
       query: {

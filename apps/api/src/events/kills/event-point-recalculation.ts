@@ -83,7 +83,7 @@ export const makeEventPointRecalculation =
       );
 
       return { success: true };
-    }).pipe(Effect.withSpan("EventsController_recalculateEventPoints"));
+    }).pipe(Effect.withSpan("recalculateEventPoints"));
 
 export type EventPointRecalculation = ReturnType<
   typeof makeEventPointRecalculation

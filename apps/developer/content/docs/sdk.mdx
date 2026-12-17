@@ -62,14 +62,11 @@ Each service has its own entry point: `@lootlog/sdk/main`,
 Function names follow the operation IDs in the reference.
 
 ```ts
-import {
-  timersControllerGetTimers,
-  usersControllerGetCurrentUserGuilds,
-} from "@lootlog/sdk/main";
+import { getTimers, getCurrentUserGuilds } from "@lootlog/sdk/main";
 
-const [organization] = await usersControllerGetCurrentUserGuilds();
+const [organization] = await getCurrentUserGuilds();
 
-const timers = await timersControllerGetTimers(
+const timers = await getTimers(
   { guildId: organization.id },
   { world: "fobos" },
 );
@@ -81,7 +78,7 @@ for (const timer of timers)
 Pass `{ signal }` as the last argument to cancel a read with an
 `AbortController`.
 
-The public stats card operation `publicGuildStatsCardControllerGetStatsCard`
+The public stats card operation `getPublicGuildStatsCard`
 returns a PNG as a `Blob`. Use `await card.arrayBuffer()` to read the bytes.
 If you typed a wrapper as `Promise<void>`, change it to `Promise<Blob>` or
 await the call and discard its result.
@@ -92,12 +89,12 @@ Lists return `{ items, nextCursor }`. Pass the cursor back with the same
 filters until it is `null`:
 
 ```ts
-import { lootsControllerFetchLootsByGuildId } from "@lootlog/sdk/main";
+import { fetchLootsByGuildId } from "@lootlog/sdk/main";
 
 let cursor: string | undefined;
 
 do {
-  const page = await lootsControllerFetchLootsByGuildId(
+  const page = await fetchLootsByGuildId(
     { guildId: organization.id },
     { world: "fobos", limit: 100, cursor },
   );
@@ -114,10 +111,7 @@ A failed request throws an `Error` with the response `status` and the parsed
 
 ```ts
 try {
-  await timersControllerGetTimers(
-    { guildId: organization.id },
-    { world: "fobos" },
-  );
+  await getTimers({ guildId: organization.id }, { world: "fobos" });
 } catch (error) {
   const status = (error as { status?: number }).status;
 

@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { CatalogItemTile } from "@/components/catalog/catalog-item-tile";
 import { ItemNameLink } from "@/components/catalog/item-name-link";
@@ -13,7 +13,7 @@ import {
 export function ItemLinkGrid({
   items,
 }: {
-  items: readonly CatalogItemDtoOutput[] | undefined;
+  items: readonly CatalogItemDto[] | undefined;
 }) {
   return (
     <ul

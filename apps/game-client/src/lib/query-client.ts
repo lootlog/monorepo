@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import { getUsersControllerGetCurrentUserAccessibleGuildsQueryKey } from "@lootlog/client/main";
+import { getGetCurrentUserAccessibleGuildsQueryKey } from "@lootlog/client/main";
 import { shouldRetryQuery } from "@lootlog/client/transport";
 
 const ACCESSIBLE_GUILDS_CACHE_TIME = 1000 * 60 * 5;
@@ -20,10 +20,7 @@ export const queryClient = new QueryClient({
   },
 });
 
-queryClient.setQueryDefaults(
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
-  {
-    gcTime: ACCESSIBLE_GUILDS_CACHE_TIME,
-    staleTime: ACCESSIBLE_GUILDS_CACHE_TIME,
-  },
-);
+queryClient.setQueryDefaults(getGetCurrentUserAccessibleGuildsQueryKey(), {
+  gcTime: ACCESSIBLE_GUILDS_CACHE_TIME,
+  staleTime: ACCESSIBLE_GUILDS_CACHE_TIME,
+});

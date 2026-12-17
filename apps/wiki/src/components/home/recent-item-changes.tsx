@@ -1,4 +1,4 @@
-import { useCatalogControllerGetItems } from "@lootlog/client/catalog";
+import { useGetItems } from "@lootlog/client/catalog";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { TooltipProvider } from "@lootlog/ui/components/tooltip";
 import { t } from "@/i18n/messages";
@@ -14,7 +14,7 @@ import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 const ITEMS_SHOWN = 12;
 
 export function RecentItemChanges() {
-  const { data, isError } = useCatalogControllerGetItems({
+  const { data, isError } = useGetItems({
     gameVersion: WIKI_GAME_VERSION,
     sort: "changedOn:desc",
     limit: ITEMS_SHOWN,

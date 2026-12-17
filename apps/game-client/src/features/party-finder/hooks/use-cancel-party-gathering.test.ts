@@ -10,7 +10,7 @@ import {
   readSeededReadyRoomCache,
   seedReadyRoomCache,
 } from "@/features/party-finder/ready-room-fixtures";
-import { getChatControllerGetChatMessagesQueryKey } from "@lootlog/client/main";
+import { getGetChatMessagesQueryKey } from "@lootlog/client/main";
 
 const requests: Request[] = [];
 
@@ -107,7 +107,7 @@ describe("useCancelPartyGathering", () => {
       defaultOptions: { mutations: { retry: false } },
     });
 
-    const chatQueryKey = getChatControllerGetChatMessagesQueryKey({
+    const chatQueryKey = getGetChatMessagesQueryKey({
       guildId: "guild-1",
     });
 

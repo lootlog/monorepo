@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import type { CatalogNpcDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogNpcDto } from "@lootlog/client/catalog";
 import { Button } from "@lootlog/ui/components/button";
 import { cn } from "cn";
 import { t } from "@/i18n/messages";
@@ -9,7 +9,7 @@ const SHOWN_LOCATIONS = 12;
 
 const LISTED_TILES = 12;
 
-type Location = CatalogNpcDtoOutput["locations"][number];
+type Location = CatalogNpcDto["locations"][number];
 
 type Tile = Location["tiles"][number];
 
@@ -46,7 +46,7 @@ const describeSpawnTiles = (tiles: Tile[] | undefined, randomArea: boolean) => {
   return randomArea ? describeSpawnArea(tiles) : describeFixedSpawns(tiles);
 };
 
-export function NpcLocations({ npc }: { npc: CatalogNpcDtoOutput }) {
+export function NpcLocations({ npc }: { npc: CatalogNpcDto }) {
   const { locations } = npc;
   const randomArea = npc.type === "ELITE2";
   const [expanded, setExpanded] = useState(false);

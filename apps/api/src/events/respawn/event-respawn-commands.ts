@@ -104,185 +104,181 @@ export const makeEventRespawnCommands = (
       publisher.publish(routingKey, payload),
     );
 
-  const open = Effect.fn("EventsMonitoringController_openRespawnWindow")(
-    function* (
+  const open = Effect.fn("openRespawnWindow")(function* (
+    guild: { id: string },
+    eventId: string,
+    heroId: string,
+    data: OpenRespawnWindowRequest,
+    actorMemberId: number,
+  ) {
+    const heroRows = yield* query(
+      "events.respawn.open.hero",
+      queryEventHero(database, guild.id, eventId, heroId),
+    );
+
+    const row = heroRows[0];
+
+    if (!row) return yield* new ResourceNotFoundError("Hero not found");
+
+    const minSpawnTime = new Date(data.minSpawnTime);
+    const maxSpawnTime = new Date(data.maxSpawnTime);
+
+    const timer = yield* timers.openEventRespawnTimer({
+      guildId: guild.id,
+      world: row.event.world,
+      npcId: getEventHeroNpcId(row.hero),
+      npcName: row.hero.npcName,
+      npcIcon: row.hero.npcIcon ?? null,
+      minSpawnTime,
+      maxSpawnTime,
+      createdById: actorMemberId,
+      isUsingSyntheticId: row.hero.npcId === null,
+    });
+
+    const maps = yield* query(
+      "events.respawn.open.maps",
+      database
+        .select()
+        .from(eventMapTable)
+        .where(eq(eventMapTable.heroNpcId, heroId)),
+    );
+
+    const assignments =
+      maps.length === 0
+        ? []
+        : yield* query(
+            "events.respawn.open.assignments",
+            database
+              .select({ mapId: eventMapToMemberTable.A })
+              .from(eventMapToMemberTable)
+              .innerJoin(
+                eventMapTable,
+                eq(eventMapTable.id, eventMapToMemberTable.A),
+              )
+              .innerJoin(
+                memberTable,
+                eq(memberTable.id, eventMapToMemberTable.B),
+              )
+              .where(
+                and(
+                  eq(eventMapTable.heroNpcId, heroId),
+                  eq(memberTable.active, true),
+                ),
+              ),
+          );
+
+    const assignedMapIds = new Set(assignments.map(({ mapId }) => mapId));
+
+    const windowOpenedAt =
+      timer.windowOpenedAt ?? new Date(yield* Clock.currentTimeMillis);
+
+    yield* Effect.forEach(
+      maps,
+      (map) =>
+        openGap(
+          map.id,
+          heroId,
+          assignedMapIds.has(map.id) ? "UNCOVERED" : "UNASSIGNED",
+          windowOpenedAt,
+        ),
+      { concurrency: 1, discard: true },
+    );
+    yield* invalidate(guild.id, eventId);
+    yield* Effect.all(
+      [
+        publish(RabbitRoutingKey.EVENT_RESPAWN_WINDOW_OPENED, {
+          guildId: guild.id,
+          eventId,
+          heroId,
+          heroNpcLvl: row.hero.npcLvl,
+        }),
+        Effect.forEach(
+          maps,
+          (map) =>
+            publish(RabbitRoutingKey.EVENT_MAP_STATUS_UPDATE, {
+              guildId: guild.id,
+              eventId,
+              mapId: map.id,
+              heroNpcLvl: row.hero.npcLvl,
+            }),
+          { concurrency: "unbounded", discard: true },
+        ),
+      ],
+      { concurrency: "unbounded", discard: true },
+    );
+
+    return { success: true, minSpawnTime, maxSpawnTime };
+  });
+
+  return {
+    open,
+
+    close: Effect.fn("closeRespawnWindow")(function* (
       guild: { id: string },
       eventId: string,
       heroId: string,
-      data: OpenRespawnWindowRequest,
+      data: CloseRespawnWindowRequest,
       actorMemberId: number,
     ) {
       const heroRows = yield* query(
-        "events.respawn.open.hero",
+        "events.respawn.close.hero",
         queryEventHero(database, guild.id, eventId, heroId),
       );
 
       const row = heroRows[0];
 
-      if (!row) return yield* new ResourceNotFoundError("Hero not found");
+      if (!row) {
+        return yield* new ResourceNotFoundError("Hero not found");
+      }
 
-      const minSpawnTime = new Date(data.minSpawnTime);
-      const maxSpawnTime = new Date(data.maxSpawnTime);
-
-      const timer = yield* timers.openEventRespawnTimer({
+      const timerLookup = {
         guildId: guild.id,
         world: row.event.world,
         npcId: getEventHeroNpcId(row.hero),
         npcName: row.hero.npcName,
-        npcIcon: row.hero.npcIcon ?? null,
-        minSpawnTime,
-        maxSpawnTime,
-        createdById: actorMemberId,
-        isUsingSyntheticId: row.hero.npcId === null,
+      };
+
+      const timer = yield* timers.getEventRespawnTimer(timerLookup);
+
+      if (timer) {
+        yield* manualKill.record({
+          guildId: guild.id,
+          hero: row.hero,
+          event: row.event,
+          timer,
+        });
+        yield* timers.closeEventRespawnTimer(timerLookup);
+      }
+
+      yield* invalidate(guild.id, eventId);
+      yield* publish(RabbitRoutingKey.EVENT_RESPAWN_WINDOW_CLOSED, {
+        guildId: guild.id,
+        eventId,
+        heroId,
+        heroNpcLvl: row.hero.npcLvl,
       });
 
-      const maps = yield* query(
-        "events.respawn.open.maps",
-        database
-          .select()
-          .from(eventMapTable)
-          .where(eq(eventMapTable.heroNpcId, heroId)),
-      );
-
-      const assignments =
-        maps.length === 0
-          ? []
-          : yield* query(
-              "events.respawn.open.assignments",
-              database
-                .select({ mapId: eventMapToMemberTable.A })
-                .from(eventMapToMemberTable)
-                .innerJoin(
-                  eventMapTable,
-                  eq(eventMapTable.id, eventMapToMemberTable.A),
-                )
-                .innerJoin(
-                  memberTable,
-                  eq(memberTable.id, eventMapToMemberTable.B),
-                )
-                .where(
-                  and(
-                    eq(eventMapTable.heroNpcId, heroId),
-                    eq(memberTable.active, true),
-                  ),
-                ),
-            );
-
-      const assignedMapIds = new Set(assignments.map(({ mapId }) => mapId));
-
-      const windowOpenedAt =
-        timer.windowOpenedAt ?? new Date(yield* Clock.currentTimeMillis);
-
-      yield* Effect.forEach(
-        maps,
-        (map) =>
-          openGap(
-            map.id,
-            heroId,
-            assignedMapIds.has(map.id) ? "UNCOVERED" : "UNASSIGNED",
-            windowOpenedAt,
-          ),
-        { concurrency: 1, discard: true },
-      );
-      yield* invalidate(guild.id, eventId);
-      yield* Effect.all(
-        [
-          publish(RabbitRoutingKey.EVENT_RESPAWN_WINDOW_OPENED, {
-            guildId: guild.id,
-            eventId,
-            heroId,
-            heroNpcLvl: row.hero.npcLvl,
-          }),
-          Effect.forEach(
-            maps,
-            (map) =>
-              publish(RabbitRoutingKey.EVENT_MAP_STATUS_UPDATE, {
-                guildId: guild.id,
-                eventId,
-                mapId: map.id,
-                heroNpcLvl: row.hero.npcLvl,
-              }),
-            { concurrency: "unbounded", discard: true },
-          ),
-        ],
-        { concurrency: "unbounded", discard: true },
-      );
-
-      return { success: true, minSpawnTime, maxSpawnTime };
-    },
-  );
-
-  return {
-    open,
-
-    close: Effect.fn("EventsMonitoringController_closeRespawnWindow")(
-      function* (
-        guild: { id: string },
-        eventId: string,
-        heroId: string,
-        data: CloseRespawnWindowRequest,
-        actorMemberId: number,
-      ) {
-        const heroRows = yield* query(
-          "events.respawn.close.hero",
-          queryEventHero(database, guild.id, eventId, heroId),
-        );
-
-        const row = heroRows[0];
-
-        if (!row) {
-          return yield* new ResourceNotFoundError("Hero not found");
-        }
-
-        const timerLookup = {
-          guildId: guild.id,
-          world: row.event.world,
-          npcId: getEventHeroNpcId(row.hero),
-          npcName: row.hero.npcName,
-        };
-
-        const timer = yield* timers.getEventRespawnTimer(timerLookup);
-
-        if (timer) {
-          yield* manualKill.record({
-            guildId: guild.id,
-            hero: row.hero,
-            event: row.event,
-            timer,
-          });
-          yield* timers.closeEventRespawnTimer(timerLookup);
-        }
-
-        yield* invalidate(guild.id, eventId);
-        yield* publish(RabbitRoutingKey.EVENT_RESPAWN_WINDOW_CLOSED, {
-          guildId: guild.id,
-          eventId,
-          heroId,
-          heroNpcLvl: row.hero.npcLvl,
-        });
-
-        if (data.createNewWindow) {
-          if (!data.newMinSpawnTime || !data.newMaxSpawnTime) {
-            return yield* new InvalidRequestError(
-              "Missing spawn window bounds for new window",
-            );
-          }
-
-          yield* open(
-            guild,
-            eventId,
-            heroId,
-            {
-              minSpawnTime: data.newMinSpawnTime,
-              maxSpawnTime: data.newMaxSpawnTime,
-            },
-            actorMemberId,
+      if (data.createNewWindow) {
+        if (!data.newMinSpawnTime || !data.newMaxSpawnTime) {
+          return yield* new InvalidRequestError(
+            "Missing spawn window bounds for new window",
           );
         }
 
-        return { success: true };
-      },
-    ),
+        yield* open(
+          guild,
+          eventId,
+          heroId,
+          {
+            minSpawnTime: data.newMinSpawnTime,
+            maxSpawnTime: data.newMaxSpawnTime,
+          },
+          actorMemberId,
+        );
+      }
+
+      return { success: true };
+    }),
   };
 };
 

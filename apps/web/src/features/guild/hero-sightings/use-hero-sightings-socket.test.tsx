@@ -2,7 +2,7 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
-  useHeroSightingsControllerGetHeroSightings,
+  useGetHeroSightings,
   type HeroSightingResponseDto,
 } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -80,10 +80,7 @@ const mount = () => {
         guilds: [{ id: "one", vanityUrl: "alias" }],
       });
 
-      return useHeroSightingsControllerGetHeroSightings(
-        { guildId: "alias" },
-        { world: "tempest" },
-      );
+      return useGetHeroSightings({ guildId: "alias" }, { world: "tempest" });
     },
     {
       wrapper: ({ children }: PropsWithChildren) =>

@@ -1,14 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  getUsersControllerGetUserPreferencesQueryKey,
-  useUsersControllerGetUserPreferences,
-  usersControllerUpdateUserPreferences,
+  getGetUserPreferencesQueryKey,
+  useGetUserPreferences,
+  updateUserPreferences,
   type UpdateUserPreferencesDto,
-  type UserPreferencesResponseDtoOutput,
+  type UserPreferencesResponseDto,
 } from "@lootlog/client/main";
 
 export const useUserPreferences = () =>
-  useUsersControllerGetUserPreferences({
+  useGetUserPreferences({
     query: {
       refetchOnWindowFocus: true,
       retry: false,
@@ -17,26 +17,26 @@ export const useUserPreferences = () =>
   });
 
 type UserPreferencesUpdater = (
-  current: UserPreferencesResponseDtoOutput | undefined,
+  current: UserPreferencesResponseDto | undefined,
 ) => UpdateUserPreferencesDto;
 
 export const useUpdateUserPreferences = () => {
   const queryClient = useQueryClient();
-  const queryKey = getUsersControllerGetUserPreferencesQueryKey();
+  const queryKey = getGetUserPreferencesQueryKey();
 
   const mutation = useMutation({
-    mutationKey: ["usersControllerUpdateUserPreferences"],
+    mutationKey: ["updateUserPreferences"],
     scope: { id: "user-preferences" },
     mutationFn: (payload: UpdateUserPreferencesDto) =>
-      usersControllerUpdateUserPreferences(payload),
+      updateUserPreferences(payload),
     onMutate: async (payload) => {
       await queryClient.cancelQueries({ queryKey });
 
       const previousData =
-        queryClient.getQueryData<UserPreferencesResponseDtoOutput>(queryKey);
+        queryClient.getQueryData<UserPreferencesResponseDto>(queryKey);
 
       if (previousData) {
-        queryClient.setQueryData<UserPreferencesResponseDtoOutput>(queryKey, {
+        queryClient.setQueryData<UserPreferencesResponseDto>(queryKey, {
           ...previousData,
           ...payload,
           chatAppearance: payload.chatAppearance
@@ -74,9 +74,7 @@ export const useUpdateUserPreferences = () => {
     options?: Parameters<typeof mutation.mutate>[1],
   ) =>
     mutation.mutate(
-      updater(
-        queryClient.getQueryData<UserPreferencesResponseDtoOutput>(queryKey),
-      ),
+      updater(queryClient.getQueryData<UserPreferencesResponseDto>(queryKey)),
       options,
     );
 

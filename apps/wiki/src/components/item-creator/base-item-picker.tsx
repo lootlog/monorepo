@@ -1,9 +1,6 @@
 import { keepPreviousData } from "@tanstack/react-query";
 import { useState } from "react";
-import {
-  type CatalogItemDtoOutput,
-  useCatalogControllerGetItems,
-} from "@lootlog/client/catalog";
+import { type CatalogItemDto, useGetItems } from "@lootlog/client/catalog";
 import { CREATED_ITEM_TYPES } from "@lootlog/domain/item-creation";
 import { CommandDialog, CommandList } from "@lootlog/ui/components/command";
 import { useDebounce } from "@lootlog/ui/hooks/use-debounce";
@@ -24,7 +21,7 @@ const HITS = 40;
 type BaseItemPickerProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onPick: (item: CatalogItemDtoOutput) => void;
+  onPick: (item: CatalogItemDto) => void;
 };
 
 export function BaseItemPicker({
@@ -37,7 +34,7 @@ export function BaseItemPicker({
   const debouncedQuery = useDebounce(query.trim(), 150);
 
   const { data, isPending, isError, isFetching, isPlaceholderData } =
-    useCatalogControllerGetItems(
+    useGetItems(
       {
         ...toCatalogParams({
           ...EMPTY_ITEMS_SEARCH,

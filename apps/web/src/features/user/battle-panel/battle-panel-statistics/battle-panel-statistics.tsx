@@ -1,7 +1,7 @@
 import type { Period } from "@lootlog/schema/http-scalars";
 import { isLevelRangeActive } from "@/features/user/battle-panel/components/battle-panel-filter-state";
 import { startTransition, useEffect } from "react";
-import { useBattlesControllerGetUserCharacters } from "@lootlog/client/battlelog";
+import { useGetUserCharacters } from "@lootlog/client/battlelog";
 import { StatisticsFilterToolbar } from "./components/statistics-filter-toolbar";
 import { StatisticsStackedFilters } from "./components/statistics-stacked-filters";
 import { FilterBar } from "@/components/common/filter-bar";
@@ -20,7 +20,7 @@ import { Swords } from "lucide-react";
 
 export function BattlePanelStatistics() {
   const { t } = useTranslation();
-  const charactersQuery = useBattlesControllerGetUserCharacters();
+  const charactersQuery = useGetUserCharacters();
 
   const { data: charactersResponse, isLoading: isLoadingCharacters } =
     charactersQuery;

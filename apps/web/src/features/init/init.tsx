@@ -7,8 +7,8 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { ROUTES } from "@/config/routes";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  useGuildsControllerGetGuildById,
-  invalidateUsersControllerGetCurrentUserAccessibleGuilds,
+  useGetGuildById,
+  invalidateGetCurrentUserAccessibleGuilds,
 } from "@lootlog/client/main";
 import { getApiErrorStatus, shouldRetryQuery } from "@lootlog/client/transport";
 import { Button } from "@lootlog/ui/components/button";
@@ -32,7 +32,7 @@ export const Init: React.FC = () => {
     isError,
     isPaused,
     refetch,
-  } = useGuildsControllerGetGuildById(
+  } = useGetGuildById(
     { guildId: guildId ?? "" },
     {
       query: {
@@ -58,7 +58,7 @@ export const Init: React.FC = () => {
     let cancelled = false;
 
     void Promise.allSettled([
-      invalidateUsersControllerGetCurrentUserAccessibleGuilds(queryClient),
+      invalidateGetCurrentUserAccessibleGuilds(queryClient),
       refreshCurrentUserGuilds(queryClient),
     ])
       .then(async () => {

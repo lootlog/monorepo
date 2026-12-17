@@ -1,6 +1,6 @@
 import { useQueries } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { getHeroSightingsControllerGetHeroSightingHistoryQueryOptions } from "@lootlog/client/main";
+import { getGetHeroSightingHistoryQueryOptions } from "@lootlog/client/main";
 import { AsyncContent } from "@/components/async-content";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { HeroSightingHistoryEntry } from "@/features/hero-sightings/components/hero-sighting-history-entry";
@@ -33,7 +33,7 @@ export function HeroSightingHistory({
 
   const histories = useQueries({
     queries: guildIds.map((guildId) =>
-      getHeroSightingsControllerGetHeroSightingHistoryQueryOptions(
+      getGetHeroSightingHistoryQueryOptions(
         { guildId },
         { world: row.world, hero: row.hero.key },
       ),

@@ -1,5 +1,5 @@
 import { configureApiClients } from "@lootlog/client/transport";
-import type { GuildResponseDtoOutput } from "@lootlog/client/main";
+import type { GuildResponseDto } from "@lootlog/client/main";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -42,14 +42,14 @@ const guildFixture = {
   reservationMaxAdvanceDays: 7,
   reservationActiveLimitPerSpot: 1,
   lootDrawExcludedNpcTypes: ["HERO", "EVENT_HERO", "TITAN"],
-} satisfies GuildResponseDtoOutput;
+} satisfies GuildResponseDto;
 
 const renderForm = async (
   save: (init?: RequestInit) => Promise<Response>,
   vanityUrl = "",
-  savedGuild?: GuildResponseDtoOutput,
+  savedGuild?: GuildResponseDto,
 ) => {
-  let guild: GuildResponseDtoOutput = { ...guildFixture, vanityUrl };
+  let guild: GuildResponseDto = { ...guildFixture, vanityUrl };
 
   const restoreClient = configureApiClients({
     main: {

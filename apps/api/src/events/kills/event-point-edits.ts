@@ -72,206 +72,200 @@ export const makeEventPointEdits = (
     );
 
   return {
-    updateRanking: Effect.fn("EventsRankingController_updateRankingPoints")(
-      function* (
-        guild: { id: string },
-        eventId: string,
-        rankingId: string,
-        data: UpdateRankingPointsRequest,
-        userId: string,
-      ) {
-        const scoped = yield* query(
-          "events.points.updateRanking.find",
-          database
-            .select({ ranking: eventRankingTable })
-            .from(eventRankingTable)
-            .innerJoin(eventTable, eq(eventTable.id, eventRankingTable.eventId))
-            .where(
-              and(
-                eq(eventRankingTable.id, rankingId),
-                eq(eventTable.id, eventId),
-                eq(eventTable.guildId, guild.id),
-              ),
-            )
-            .limit(1),
-        );
-
-        const ranking = scoped[0]?.ranking;
-
-        if (!ranking)
-          return yield* new ResourceNotFoundError("Ranking not found");
-        const delta = roundPoints(data.pointsDelta);
-
-        if (delta === 0) return ranking;
-        const totalPoints = roundPoints(ranking.totalPoints + delta);
-
-        const manualAdjustmentPoints = roundPoints(
-          ranking.manualAdjustmentPoints + delta,
-        );
-
-        const manualPoints = yield* query(
-          "events.points.updateRanking.manualKillPoints",
-          database
-            .select({
-              confirmationDeadlineAt:
-                eventKillPointTable.confirmationDeadlineAt,
-              confirmedAt: eventKillPointTable.confirmedAt,
-            })
-            .from(eventKillPointTable)
-            .innerJoin(
-              eventHeroKillTable,
-              eq(eventHeroKillTable.id, eventKillPointTable.killId),
-            )
-            .innerJoin(
-              eventHeroNpcTable,
-              eq(eventHeroNpcTable.id, eventHeroKillTable.heroNpcId),
-            )
-            .where(
-              and(
-                eq(eventKillPointTable.memberId, ranking.memberId),
-                ne(eventKillPointTable.manualAdjustmentPoints, 0),
-                eq(eventHeroNpcTable.eventId, eventId),
-                eq(eventHeroNpcTable.npcName, ranking.heroNpcName),
-              ),
+    updateRanking: Effect.fn("updateRankingPoints")(function* (
+      guild: { id: string },
+      eventId: string,
+      rankingId: string,
+      data: UpdateRankingPointsRequest,
+      userId: string,
+    ) {
+      const scoped = yield* query(
+        "events.points.updateRanking.find",
+        database
+          .select({ ranking: eventRankingTable })
+          .from(eventRankingTable)
+          .innerJoin(eventTable, eq(eventTable.id, eventRankingTable.eventId))
+          .where(
+            and(
+              eq(eventRankingTable.id, rankingId),
+              eq(eventTable.id, eventId),
+              eq(eventTable.guildId, guild.id),
             ),
-        );
+          )
+          .limit(1),
+      );
 
-        const updated = yield* query(
-          "events.points.updateRanking.transaction",
-          database.transaction((transaction) =>
-            Effect.gen(function* () {
+      const ranking = scoped[0]?.ranking;
+
+      if (!ranking)
+        return yield* new ResourceNotFoundError("Ranking not found");
+      const delta = roundPoints(data.pointsDelta);
+
+      if (delta === 0) return ranking;
+      const totalPoints = roundPoints(ranking.totalPoints + delta);
+
+      const manualAdjustmentPoints = roundPoints(
+        ranking.manualAdjustmentPoints + delta,
+      );
+
+      const manualPoints = yield* query(
+        "events.points.updateRanking.manualKillPoints",
+        database
+          .select({
+            confirmationDeadlineAt: eventKillPointTable.confirmationDeadlineAt,
+            confirmedAt: eventKillPointTable.confirmedAt,
+          })
+          .from(eventKillPointTable)
+          .innerJoin(
+            eventHeroKillTable,
+            eq(eventHeroKillTable.id, eventKillPointTable.killId),
+          )
+          .innerJoin(
+            eventHeroNpcTable,
+            eq(eventHeroNpcTable.id, eventHeroKillTable.heroNpcId),
+          )
+          .where(
+            and(
+              eq(eventKillPointTable.memberId, ranking.memberId),
+              ne(eventKillPointTable.manualAdjustmentPoints, 0),
+              eq(eventHeroNpcTable.eventId, eventId),
+              eq(eventHeroNpcTable.npcName, ranking.heroNpcName),
+            ),
+          ),
+      );
+
+      const updated = yield* query(
+        "events.points.updateRanking.transaction",
+        database.transaction((transaction) =>
+          Effect.gen(function* () {
+            yield* transaction.insert(eventPointsEditHistoryTable).values({
+              id: Bun.randomUUIDv7(),
+              rankingId,
+              previousPoints: ranking.totalPoints,
+              newPoints: totalPoints,
+              editType: "RANKING",
+              editedByUserId: userId,
+              comment: normalizeComment(data.comment),
+            });
+
+            const rows = yield* transaction
+              .update(eventRankingTable)
+              .set({
+                totalPoints,
+                manualAdjustmentPoints,
+                pointsModified:
+                  manualAdjustmentPoints !== 0 ||
+                  manualPoints.some(isKillPointCountedInRanking),
+                updatedAt: new Date(yield* Clock.currentTimeMillis),
+              })
+              .where(eq(eventRankingTable.id, rankingId))
+              .returning();
+
+            return rows[0];
+          }),
+        ),
+      );
+
+      yield* afterEdit(guild.id, eventId);
+
+      return updated;
+    }),
+
+    updateKillPoint: Effect.fn("updateEventKillPoint")(function* (
+      guild: { id: string },
+      eventId: string,
+      killId: string,
+      killPointId: string,
+      data: UpdateKillPointRequest,
+      userId: string,
+    ) {
+      const scoped = yield* query(
+        "events.points.updateKillPoint.find",
+        selectEventKillPoints(database)
+          .innerJoin(eventTable, eq(eventTable.id, eventHeroNpcTable.eventId))
+          .where(
+            and(
+              eq(eventKillPointTable.id, killPointId),
+              eq(eventHeroKillTable.id, killId),
+              eq(eventTable.id, eventId),
+              eq(eventTable.guildId, guild.id),
+            ),
+          )
+          .limit(1),
+      );
+
+      const row = scoped[0];
+
+      if (!row) return yield* new ResourceNotFoundError("Kill point not found");
+      const delta = roundPoints(data.pointsDelta);
+
+      if (delta === 0)
+        return { ...row.point, kill: { ...row.kill, heroNpc: row.hero } };
+      const points = roundPoints(row.point.points + delta);
+
+      const manualAdjustmentPoints = roundPoints(
+        row.point.manualAdjustmentPoints + delta,
+      );
+
+      const rankingRows = isKillPointCountedInRanking(row.point)
+        ? yield* query(
+            "events.points.updateKillPoint.ranking",
+            database
+              .select()
+              .from(eventRankingTable)
+              .where(
+                and(
+                  eq(eventRankingTable.eventId, eventId),
+                  eq(eventRankingTable.memberId, row.point.memberId),
+                  eq(eventRankingTable.heroNpcName, row.hero.npcName),
+                ),
+              )
+              .limit(1),
+          )
+        : [];
+
+      const updated = yield* query(
+        "events.points.updateKillPoint.transaction",
+        database.transaction((transaction) =>
+          Effect.gen(function* () {
+            const pointsRows = yield* transaction
+              .update(eventKillPointTable)
+              .set({ points, manualAdjustmentPoints })
+              .where(eq(eventKillPointTable.id, killPointId))
+              .returning();
+
+            const ranking = rankingRows[0];
+
+            if (ranking) {
+              const rankingPoints = roundPoints(ranking.totalPoints + delta);
+              yield* transaction
+                .update(eventRankingTable)
+                .set({
+                  totalPoints: rankingPoints,
+                  pointsModified: true,
+                  updatedAt: new Date(yield* Clock.currentTimeMillis),
+                })
+                .where(eq(eventRankingTable.id, ranking.id));
               yield* transaction.insert(eventPointsEditHistoryTable).values({
                 id: Bun.randomUUIDv7(),
-                rankingId,
+                rankingId: ranking.id,
                 previousPoints: ranking.totalPoints,
-                newPoints: totalPoints,
-                editType: "RANKING",
+                newPoints: rankingPoints,
+                editType: "KILL_POINT",
                 editedByUserId: userId,
                 comment: normalizeComment(data.comment),
               });
+            }
 
-              const rows = yield* transaction
-                .update(eventRankingTable)
-                .set({
-                  totalPoints,
-                  manualAdjustmentPoints,
-                  pointsModified:
-                    manualAdjustmentPoints !== 0 ||
-                    manualPoints.some(isKillPointCountedInRanking),
-                  updatedAt: new Date(yield* Clock.currentTimeMillis),
-                })
-                .where(eq(eventRankingTable.id, rankingId))
-                .returning();
+            return pointsRows[0];
+          }),
+        ),
+      );
 
-              return rows[0];
-            }),
-          ),
-        );
+      yield* afterEdit(guild.id, eventId);
 
-        yield* afterEdit(guild.id, eventId);
-
-        return updated;
-      },
-    ),
-
-    updateKillPoint: Effect.fn("EventsRankingController_updateKillPoint")(
-      function* (
-        guild: { id: string },
-        eventId: string,
-        killId: string,
-        killPointId: string,
-        data: UpdateKillPointRequest,
-        userId: string,
-      ) {
-        const scoped = yield* query(
-          "events.points.updateKillPoint.find",
-          selectEventKillPoints(database)
-            .innerJoin(eventTable, eq(eventTable.id, eventHeroNpcTable.eventId))
-            .where(
-              and(
-                eq(eventKillPointTable.id, killPointId),
-                eq(eventHeroKillTable.id, killId),
-                eq(eventTable.id, eventId),
-                eq(eventTable.guildId, guild.id),
-              ),
-            )
-            .limit(1),
-        );
-
-        const row = scoped[0];
-
-        if (!row)
-          return yield* new ResourceNotFoundError("Kill point not found");
-        const delta = roundPoints(data.pointsDelta);
-
-        if (delta === 0)
-          return { ...row.point, kill: { ...row.kill, heroNpc: row.hero } };
-        const points = roundPoints(row.point.points + delta);
-
-        const manualAdjustmentPoints = roundPoints(
-          row.point.manualAdjustmentPoints + delta,
-        );
-
-        const rankingRows = isKillPointCountedInRanking(row.point)
-          ? yield* query(
-              "events.points.updateKillPoint.ranking",
-              database
-                .select()
-                .from(eventRankingTable)
-                .where(
-                  and(
-                    eq(eventRankingTable.eventId, eventId),
-                    eq(eventRankingTable.memberId, row.point.memberId),
-                    eq(eventRankingTable.heroNpcName, row.hero.npcName),
-                  ),
-                )
-                .limit(1),
-            )
-          : [];
-
-        const updated = yield* query(
-          "events.points.updateKillPoint.transaction",
-          database.transaction((transaction) =>
-            Effect.gen(function* () {
-              const pointsRows = yield* transaction
-                .update(eventKillPointTable)
-                .set({ points, manualAdjustmentPoints })
-                .where(eq(eventKillPointTable.id, killPointId))
-                .returning();
-
-              const ranking = rankingRows[0];
-
-              if (ranking) {
-                const rankingPoints = roundPoints(ranking.totalPoints + delta);
-                yield* transaction
-                  .update(eventRankingTable)
-                  .set({
-                    totalPoints: rankingPoints,
-                    pointsModified: true,
-                    updatedAt: new Date(yield* Clock.currentTimeMillis),
-                  })
-                  .where(eq(eventRankingTable.id, ranking.id));
-                yield* transaction.insert(eventPointsEditHistoryTable).values({
-                  id: Bun.randomUUIDv7(),
-                  rankingId: ranking.id,
-                  previousPoints: ranking.totalPoints,
-                  newPoints: rankingPoints,
-                  editType: "KILL_POINT",
-                  editedByUserId: userId,
-                  comment: normalizeComment(data.comment),
-                });
-              }
-
-              return pointsRows[0];
-            }),
-          ),
-        );
-
-        yield* afterEdit(guild.id, eventId);
-
-        return updated;
-      },
-    ),
+      return updated;
+    }),
   };
 };
 

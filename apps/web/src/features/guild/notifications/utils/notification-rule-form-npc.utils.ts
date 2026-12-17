@@ -1,5 +1,5 @@
 import { partition } from "es-toolkit";
-import type { SearchTimersNpcResponseDtoOutput } from "@lootlog/client/main";
+import type { SearchTimersNpcResponseDto } from "@lootlog/client/main";
 
 type ManualNpcIdsParseResult = {
   ids: string[];
@@ -12,10 +12,7 @@ const TEMPLATE_NPC_SELECTION_PREFIX = "template:";
 
 const MANUAL_NPC_SELECTION_PATTERN = /^(template:)?(\d+)$/;
 
-type TimerNpcHit = Pick<
-  SearchTimersNpcResponseDtoOutput,
-  "npcId" | "templateId"
->;
+type TimerNpcHit = Pick<SearchTimersNpcResponseDto, "npcId" | "templateId">;
 
 export const toTemplateNpcSelection = (templateId: number) =>
   `${TEMPLATE_NPC_SELECTION_PREFIX}${templateId}`;

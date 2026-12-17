@@ -11,7 +11,7 @@ import {
 import { isApiError } from "@lootlog/client/transport";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { partyReadyRoomControllerActive } from "@lootlog/client/main";
+import { getActiveReadyRoom } from "@lootlog/client/main";
 import { useSocket } from "@/contexts/socket-context";
 import type { AccessUpdate } from "@/lib/socket";
 import { useGameStore } from "@/store/game.store";
@@ -48,7 +48,7 @@ export function useActivePartyGatherings() {
         queryClient.getQueryData<ActivePartyGatheringsCache>(queryKey) ?? {};
 
       const snapshot = decodeGatherings(
-        await partyReadyRoomControllerActive({ world }, { signal }),
+        await getActiveReadyRoom({ world }, { signal }),
       );
 
       const current =

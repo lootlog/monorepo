@@ -38,7 +38,7 @@ import { useTranslation } from "react-i18next";
 import { getNotificationSettingsKey } from "@/features/notifications/utils/get-notification-settings-key";
 import { getNotificationAutoHideDeadlineMs } from "@/features/notifications/notification-auto-hide";
 import { getCountdownRingEasing } from "@/lib/countdown-ring-easing";
-import type { MemberSummaryResponseDtoOutput } from "@lootlog/client/main";
+import type { MemberSummaryResponseDto } from "@lootlog/client/main";
 import type {
   NotificationMutes,
   NotificationMutesPatch,
@@ -50,7 +50,7 @@ type AutoHideHoldSource = "focus" | "menu" | "pointer";
 
 type SingleNotificationProps = {
   guildNamesById: Record<string, string>;
-  guildMember?: MemberSummaryResponseDtoOutput;
+  guildMember?: MemberSummaryResponseDto;
   notification: StoredNotification;
   autoHideState?: NotificationAutoHideState;
   categorySettings?: NotificationSettings;

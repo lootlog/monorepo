@@ -10,14 +10,14 @@ export const FactsHandlers = HttpApiBuilder.group(
   "CatalogFacts",
   (handlers) =>
     handlers
-      .handle("CatalogFactsControllerPreview", ({ payload }) =>
+      .handle("previewCatalogFacts", ({ payload }) =>
         Effect.gen(function* () {
           const facts = yield* CatalogFacts;
 
           return yield* facts.preview(yield* forwardedCatalogCaller, payload);
         }).pipe(Effect.catch(applicationErrorHttpResponse)),
       )
-      .handle("CatalogFactsControllerSubmit", ({ payload }) =>
+      .handle("submitCatalogFacts", ({ payload }) =>
         Effect.gen(function* () {
           const facts = yield* CatalogFacts;
 

@@ -46,20 +46,17 @@ export interface RequestValidationError {
   details: RequestValidationErrorDetails;
 }
 
-/**
- * @nullable
- */
-export type HttpErrorResponseDetails = { [key: string]: unknown } | null;
+export type JsonValue = string | number | boolean | null | (JsonValue | null)[] | {[key: string]: JsonValue | null};
+
+export type HttpErrorResponseDetails = {[key: string]: JsonValue | null} | null;
 
 export interface HttpErrorResponse {
   code: string;
-  /** @nullable */
   message?: string | null;
-  /** @nullable */
   details?: HttpErrorResponseDetails;
 }
 
-export interface PlayerHitDtoOutput {
+export interface PlayerHitDto {
   id: string;
   name: string;
   lvl: number;
@@ -70,7 +67,11 @@ export interface PlayerHitDtoOutput {
   world: string;
 }
 
-export type PlayersControllerGetPlayersParams = {
+export type SearchPlayersParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
   limit?: number;
   search?: string | string[];
   world?: string;
@@ -95,7 +96,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getHealthzControllerHealthCheckUrl = () => {
+export const getHealthCheckUrl = () => {
 
 
 
@@ -106,9 +107,9 @@ export const getHealthzControllerHealthCheckUrl = () => {
 /**
  * @summary Health check
  */
-export const healthzControllerHealthCheck = async ( options?: Parameters<typeof searchFetch>[1]): Promise<void> => {
+export const healthCheck = async ( options?: Parameters<typeof searchFetch>[1]): Promise<void> => {
 
-  return searchFetch<void>(getHealthzControllerHealthCheckUrl(),
+  return searchFetch<void>(getHealthCheckUrl(),
   {
     ...options,
     method: 'GET'
@@ -122,69 +123,69 @@ export const healthzControllerHealthCheck = async ( options?: Parameters<typeof 
 
 
 
-export const getHealthzControllerHealthCheckQueryKey = () => {
+export const getHealthCheckQueryKey = () => {
     return [
     `/healthz`
     ] as const;
     }
 
 
-export const getHealthzControllerHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
+export const getHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getHealthzControllerHealthCheckQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getHealthCheckQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof healthzControllerHealthCheck>>> = ({ signal }) => healthzControllerHealthCheck({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof healthCheck>>> = ({ signal }) => healthCheck({ signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type HealthzControllerHealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthzControllerHealthCheck>>>
-export type HealthzControllerHealthCheckQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthCheck>>>
+export type HealthCheckQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Health check */
-export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>> & Pick<
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof healthzControllerHealthCheck>>,
+          Awaited<ReturnType<typeof healthCheck>>,
           TError,
-          Awaited<ReturnType<typeof healthzControllerHealthCheck>>
+          Awaited<ReturnType<typeof healthCheck>>
         > , 'initialData'
       >, request?: SecondParameter<typeof searchFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Health check */
-export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>> & Pick<
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof healthzControllerHealthCheck>>,
+          Awaited<ReturnType<typeof healthCheck>>,
           TError,
-          Awaited<ReturnType<typeof healthzControllerHealthCheck>>
+          Awaited<ReturnType<typeof healthCheck>>
         > , 'initialData'
       >, request?: SecondParameter<typeof searchFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Health check */
-export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Health check */
-export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getHealthzControllerHealthCheckQueryOptions(options)
+  const queryOptions = getHealthCheckQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -192,12 +193,12 @@ export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeo
 }
 
 /** @summary Health check */
-export const prefetchHealthzControllerHealthCheckQuery = async <TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
+export const prefetchHealthCheckQuery = async <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getHealthzControllerHealthCheckQueryOptions(options)
+  const queryOptions = getHealthCheckQueryOptions(options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -205,35 +206,35 @@ export const prefetchHealthzControllerHealthCheckQuery = async <TData = Awaited<
 }
 
 /**
- * @summary Invalidates the {@link useHealthzControllerHealthCheck} query
+ * @summary Invalidates the {@link useHealthCheck} query
  */
-export const invalidateHealthzControllerHealthCheck = async (
+export const invalidateHealthCheck = async (
  queryClient: QueryClient,  options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getHealthzControllerHealthCheckQueryKey() }, options);
+  await queryClient.invalidateQueries({ queryKey: getHealthCheckQueryKey() }, options);
 
   return queryClient;
 }
 
 /** @summary Health check */
-export const useSetHealthzControllerHealthCheckQueryData = () => {
+export const useSetHealthCheckQueryData = () => {
   const queryClient = useQueryClient();
-  return (updater: Awaited<ReturnType<typeof healthzControllerHealthCheck>> | undefined | ((old: Awaited<ReturnType<typeof healthzControllerHealthCheck>> | undefined) => Awaited<ReturnType<typeof healthzControllerHealthCheck>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof healthzControllerHealthCheck>>>({ exact: $exactMatch, queryKey: getHealthzControllerHealthCheckQueryKey() }, updater);
+  return (updater: Awaited<ReturnType<typeof healthCheck>> | undefined | ((old: Awaited<ReturnType<typeof healthCheck>> | undefined) => Awaited<ReturnType<typeof healthCheck>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof healthCheck>>>({ exact: $exactMatch, queryKey: getHealthCheckQueryKey() }, updater);
   };
 }
 
 /** @summary Health check */
-export const useGetHealthzControllerHealthCheckQueryData = () => {
+export const useGetHealthCheckQueryData = () => {
   const queryClient = useQueryClient();
   return () =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof healthzControllerHealthCheck>>>(getHealthzControllerHealthCheckQueryKey());
+    queryClient.getQueryData<Awaited<ReturnType<typeof healthCheck>>>(getHealthCheckQueryKey());
 }
 
 
 
-export const getPlayersControllerGetPlayersUrl = (params?: PlayersControllerGetPlayersParams,) => {
+export const getSearchPlayersUrl = (params?: SearchPlayersParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -259,85 +260,85 @@ export const getPlayersControllerGetPlayersUrl = (params?: PlayersControllerGetP
 /**
  * @summary Search players by name
  */
-export const playersControllerGetPlayers = async (params?: PlayersControllerGetPlayersParams, options?: Parameters<typeof searchFetch>[1]): Promise<PlayerHitDtoOutput[]> => {
+export const searchPlayers = async (params?: SearchPlayersParams, options?: Parameters<typeof searchFetch>[1]): Promise<PlayerHitDto[]> => {
 
-  return searchFetch<PlayerHitDtoOutput[]>(getPlayersControllerGetPlayersUrl(params),
+  return searchFetch<PlayerHitDto[]>(getSearchPlayersUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is PlayerHitDtoOutput[] => (Array.isArray(v) && v.every((item: unknown) => matches_PlayerHitDto_Output(item)))
+  (v): v is PlayerHitDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_PlayerHitDto(item)))
 );}
 
 
 
 
 
-export const getPlayersControllerGetPlayersQueryKey = (params?: PlayersControllerGetPlayersParams,) => {
+export const getSearchPlayersQueryKey = (params?: SearchPlayersParams,) => {
     return [
     `/players`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getPlayersControllerGetPlayersQueryOptions = <TData = Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: PlayersControllerGetPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
+export const getSearchPlayersQueryOptions = <TData = Awaited<ReturnType<typeof searchPlayers>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: SearchPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPlayers>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getPlayersControllerGetPlayersQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getSearchPlayersQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof playersControllerGetPlayers>>> = ({ signal }) => playersControllerGetPlayers(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchPlayers>>> = ({ signal }) => searchPlayers(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchPlayers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type PlayersControllerGetPlayersQueryResult = NonNullable<Awaited<ReturnType<typeof playersControllerGetPlayers>>>
-export type PlayersControllerGetPlayersQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type SearchPlayersQueryResult = NonNullable<Awaited<ReturnType<typeof searchPlayers>>>
+export type SearchPlayersQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Search players by name */
-export function usePlayersControllerGetPlayers<TData = Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: undefined |  PlayersControllerGetPlayersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError, TData>> & Pick<
+export function useSearchPlayers<TData = Awaited<ReturnType<typeof searchPlayers>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: undefined |  SearchPlayersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPlayers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof playersControllerGetPlayers>>,
+          Awaited<ReturnType<typeof searchPlayers>>,
           TError,
-          Awaited<ReturnType<typeof playersControllerGetPlayers>>
+          Awaited<ReturnType<typeof searchPlayers>>
         > , 'initialData'
       >, request?: SecondParameter<typeof searchFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Search players by name */
-export function usePlayersControllerGetPlayers<TData = Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: PlayersControllerGetPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError, TData>> & Pick<
+export function useSearchPlayers<TData = Awaited<ReturnType<typeof searchPlayers>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: SearchPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPlayers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof playersControllerGetPlayers>>,
+          Awaited<ReturnType<typeof searchPlayers>>,
           TError,
-          Awaited<ReturnType<typeof playersControllerGetPlayers>>
+          Awaited<ReturnType<typeof searchPlayers>>
         > , 'initialData'
       >, request?: SecondParameter<typeof searchFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Search players by name */
-export function usePlayersControllerGetPlayers<TData = Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: PlayersControllerGetPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
+export function useSearchPlayers<TData = Awaited<ReturnType<typeof searchPlayers>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: SearchPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPlayers>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Search players by name */
-export function usePlayersControllerGetPlayers<TData = Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: PlayersControllerGetPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
+export function useSearchPlayers<TData = Awaited<ReturnType<typeof searchPlayers>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: SearchPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPlayers>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getPlayersControllerGetPlayersQueryOptions(params,options)
+  const queryOptions = getSearchPlayersQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -345,12 +346,12 @@ export function usePlayersControllerGetPlayers<TData = Awaited<ReturnType<typeof
 }
 
 /** @summary Search players by name */
-export const prefetchPlayersControllerGetPlayersQuery = async <TData = Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params?: PlayersControllerGetPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof playersControllerGetPlayers>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
+export const prefetchSearchPlayersQuery = async <TData = Awaited<ReturnType<typeof searchPlayers>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params?: SearchPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPlayers>>, TError, TData>>, request?: SecondParameter<typeof searchFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getPlayersControllerGetPlayersQueryOptions(params,options)
+  const queryOptions = getSearchPlayersQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -358,32 +359,32 @@ export const prefetchPlayersControllerGetPlayersQuery = async <TData = Awaited<R
 }
 
 /**
- * @summary Invalidates the {@link usePlayersControllerGetPlayers} query
+ * @summary Invalidates the {@link useSearchPlayers} query
  */
-export const invalidatePlayersControllerGetPlayers = async (
- queryClient: QueryClient, params?: PlayersControllerGetPlayersParams, options?: InvalidateOptions
+export const invalidateSearchPlayers = async (
+ queryClient: QueryClient, params?: SearchPlayersParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getPlayersControllerGetPlayersQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getSearchPlayersQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /** @summary Search players by name */
-export const useSetPlayersControllerGetPlayersQueryData = () => {
+export const useSetSearchPlayersQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: PlayersControllerGetPlayersParams | undefined,updater: Awaited<ReturnType<typeof playersControllerGetPlayers>> | undefined | ((old: Awaited<ReturnType<typeof playersControllerGetPlayers>> | undefined) => Awaited<ReturnType<typeof playersControllerGetPlayers>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof playersControllerGetPlayers>>>({ exact: $exactMatch, queryKey: getPlayersControllerGetPlayersQueryKey(params) }, updater);
+  return (params: SearchPlayersParams | undefined,updater: Awaited<ReturnType<typeof searchPlayers>> | undefined | ((old: Awaited<ReturnType<typeof searchPlayers>> | undefined) => Awaited<ReturnType<typeof searchPlayers>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof searchPlayers>>>({ exact: $exactMatch, queryKey: getSearchPlayersQueryKey(params) }, updater);
   };
 }
 
 /** @summary Search players by name */
-export const useGetPlayersControllerGetPlayersQueryData = () => {
+export const useGetSearchPlayersQueryData = () => {
   const queryClient = useQueryClient();
-  return (params?: PlayersControllerGetPlayersParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof playersControllerGetPlayers>>>(getPlayersControllerGetPlayersQueryKey(params));
+  return (params?: SearchPlayersParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof searchPlayers>>>(getSearchPlayersQueryKey(params));
 }
 
 function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }
 
-function matches_PlayerHitDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["name"] === "string" && Number.isFinite(v["lvl"]) && typeof v["prof"] === "string" && typeof v["icon"] === "string" && Number.isFinite(v["characterId"]) && Number.isFinite(v["accountId"]) && typeof v["world"] === "string") }
+function matches_PlayerHitDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["name"] === "string" && Number.isFinite(v["lvl"]) && typeof v["prof"] === "string" && typeof v["icon"] === "string" && Number.isFinite(v["characterId"]) && Number.isFinite(v["accountId"]) && typeof v["world"] === "string") }

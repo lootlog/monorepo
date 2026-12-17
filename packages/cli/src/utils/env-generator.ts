@@ -216,6 +216,7 @@ const getDatabaseName = (
   for (const databaseName of [
     "activityLog",
     "battleLog",
+    "catalog",
     "lootlog",
     "users",
   ] as const) {

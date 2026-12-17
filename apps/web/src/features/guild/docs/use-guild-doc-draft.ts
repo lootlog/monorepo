@@ -6,8 +6,8 @@ import { toast } from "@lootlog/ui/lib/toast";
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import {
-  useDocsControllerGetDocument,
-  useDocsControllerUpdateDocument,
+  useGetGuildDocument,
+  useUpdateGuildDocument,
 } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import {
@@ -51,14 +51,14 @@ export const useGuildDocDraft = () => {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [trashConfirmOpen, setTrashConfirmOpen] = useState(false);
 
-  const documentQuery = useDocsControllerGetDocument(
+  const documentQuery = useGetGuildDocument(
     { guildId, docId },
     {
       query: guildDocDetailQueryOptions(guildId, docId),
     },
   );
 
-  const updateDocument = useDocsControllerUpdateDocument();
+  const updateDocument = useUpdateGuildDocument();
 
   const { confirmBeforeTrash, deleteDocument, moveToTrash } =
     useGuildDocTrash();

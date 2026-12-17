@@ -1,6 +1,6 @@
 import type {
   CreateNotificationRuleDtoTriggerType,
-  RoleResponseDtoOutput as GuildRole,
+  RoleResponseDto as GuildRole,
 } from "@lootlog/client/main";
 import {
   $createTextNode,

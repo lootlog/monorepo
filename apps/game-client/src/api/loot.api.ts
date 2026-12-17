@@ -1,8 +1,8 @@
 import {
-  lootsControllerCreateLoot,
-  lootsControllerUpdateLoot,
+  createLoot as createLootRequest,
+  updateLoot as updateLootRequest,
   type CreateLootDto,
-  type CreateLootResponseDtoOutput,
+  type CreateLootResponseDto,
   type LootShareResponseDto,
   type UpdateLootDto,
 } from "@lootlog/client/main";
@@ -17,7 +17,7 @@ import { requireLocation } from "./require-location";
 export async function createLoot(
   options: CreateLootDto,
   debugContext: LootCreateDebugContext,
-): Promise<CreateLootResponseDtoOutput> {
+): Promise<CreateLootResponseDto> {
   const { mapPlayersSnapshot: _mapPlayersSnapshot, ...loggedOptions } = options;
   let attempt = 0;
 
@@ -44,7 +44,7 @@ export async function createLoot(
       });
 
       try {
-        const requestResponse = await lootsControllerCreateLoot(options);
+        const requestResponse = await createLootRequest(options);
 
         logLootCreateDebug("http-success", {
           ...debugContext,
@@ -80,6 +80,6 @@ export function updateLoot({
       endpoint: `/loots/${id}`,
       payload: rest,
     },
-    execute: () => lootsControllerUpdateLoot({ id }, rest),
+    execute: () => updateLootRequest({ id }, rest),
   });
 }

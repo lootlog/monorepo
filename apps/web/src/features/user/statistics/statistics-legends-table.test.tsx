@@ -6,7 +6,7 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import type { UserLootStatsResponseDtoOutputLegendsItem } from "@lootlog/client/main";
+import type { UserLootStatsResponseDtoLegendsItem } from "@lootlog/client/main";
 import { useState } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import "@/i18n/config";
@@ -17,7 +17,7 @@ import type { StatisticsSortValue } from "./statistics-sort";
 function SortedLegendsTable({
   legends,
 }: {
-  legends: UserLootStatsResponseDtoOutputLegendsItem[];
+  legends: UserLootStatsResponseDtoLegendsItem[];
 }) {
   const [sort, setSort] = useState<StatisticsSortValue>({
     field: "legends",
@@ -57,7 +57,7 @@ let nextId = 1;
 const legend = (
   name: string,
   counts: { count: number; caught: number; npcKills: number },
-): UserLootStatsResponseDtoOutputLegendsItem => ({
+): UserLootStatsResponseDtoLegendsItem => ({
   itemId: nextId++,
   name,
   icon: "legend.png",

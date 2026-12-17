@@ -284,41 +284,37 @@ export const PartyReadyRoomHandlers = HttpApiBuilder.group(
   "party-ready-room",
   (handlers) =>
     handlers
-      .handle("PartyReadyRoomControllerActive", ({ query }) =>
+      .handle("getActiveReadyRoom", ({ query }) =>
         orDieHttpFailure(activeReadyRooms(query.world)),
       )
-      .handle("PartyReadyRoomControllerList", () =>
-        orDieHttpFailure(listReadyRooms()),
-      )
-      .handle("PartyReadyRoomControllerCreate", ({ payload }) =>
+      .handle("listReadyRooms", () => orDieHttpFailure(listReadyRooms()))
+      .handle("createReadyRoom", ({ payload }) =>
         orDieHttpFailure(createReadyRoom(payload)),
       )
-      .handle("PartyReadyRoomControllerGet", ({ params }) =>
+      .handle("getReadyRoom", ({ params }) =>
         orDieHttpFailure(getReadyRoom(params.notificationId)),
       )
-      .handle("PartyReadyRoomControllerApply", ({ params, payload }) =>
+      .handle("applyToReadyRoom", ({ params, payload }) =>
         orDieHttpFailure(applyToReadyRoom(params.notificationId, payload)),
       )
-      .handle("PartyReadyRoomControllerWithdraw", ({ params, payload }) =>
+      .handle("withdrawFromReadyRoom", ({ params, payload }) =>
         orDieHttpFailure(withdrawFromReadyRoom(params.notificationId, payload)),
       )
-      .handle("PartyReadyRoomControllerRemove", ({ params, payload }) =>
+      .handle("removeFromReadyRoom", ({ params, payload }) =>
         orDieHttpFailure(removeFromReadyRoom(params.notificationId, payload)),
       )
-      .handle(
-        "PartyReadyRoomControllerResolveInvitationTargets",
-        ({ params, payload }) =>
-          orDieHttpFailure(
-            resolveReadyRoomInvitationTargets(params.notificationId, payload),
-          ),
+      .handle("resolveReadyRoomInvitationTargets", ({ params, payload }) =>
+        orDieHttpFailure(
+          resolveReadyRoomInvitationTargets(params.notificationId, payload),
+        ),
       )
-      .handle("PartyReadyRoomControllerObserveParty", ({ params, payload }) =>
+      .handle("observeReadyRoomParty", ({ params, payload }) =>
         orDieHttpFailure(observeReadyRoomParty(params.notificationId, payload)),
       )
-      .handle("PartyReadyRoomControllerCancel", ({ params, payload }) =>
+      .handle("cancelReadyRoom", ({ params, payload }) =>
         orDieHttpFailure(cancelReadyRoom(params.notificationId, payload)),
       )
-      .handle("PartyReadyRoomControllerExtend", ({ params, payload }) =>
+      .handle("extendReadyRoom", ({ params, payload }) =>
         orDieHttpFailure(extendReadyRoom(params.notificationId, payload)),
       ),
 );

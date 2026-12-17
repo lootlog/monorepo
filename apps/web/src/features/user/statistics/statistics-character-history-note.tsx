@@ -1,10 +1,10 @@
 import { Info } from "lucide-react";
-import type { UserKillAnalyticsResponseDtoOutput } from "@lootlog/client/main";
+import type { UserKillAnalyticsResponseDto } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import { formatStatisticsDateHour } from "@/components/common/kill-analytics/format-statistics-date";
 
 type StatisticsCharacterHistoryNoteProps = {
-  meta: UserKillAnalyticsResponseDtoOutput["meta"] | undefined;
+  meta: UserKillAnalyticsResponseDto["meta"] | undefined;
 };
 
 export function StatisticsCharacterHistoryNote({

@@ -1,14 +1,14 @@
 import {
-  getUsersControllerGetCurrentUserGuildsQueryKey,
-  usersControllerRefreshCurrentUserGuilds,
+  getGetCurrentUserGuildsQueryKey,
+  refreshCurrentUserGuilds as refreshCurrentUserGuildsRequest,
 } from "@lootlog/client/main";
 import type { QueryClient } from "@tanstack/react-query";
 
 export const refreshCurrentUserGuilds = async (queryClient: QueryClient) => {
-  const queryKey = getUsersControllerGetCurrentUserGuildsQueryKey();
+  const queryKey = getGetCurrentUserGuildsQueryKey();
 
   await queryClient.cancelQueries({ queryKey });
-  const guilds = await usersControllerRefreshCurrentUserGuilds();
+  const guilds = await refreshCurrentUserGuildsRequest();
   queryClient.setQueryData(queryKey, guilds);
 
   return guilds;

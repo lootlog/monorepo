@@ -1,12 +1,12 @@
 import {
-  useUsersControllerGetUserPreferences,
-  type UsersControllerGetUserPreferencesQueryResult,
+  useGetUserPreferences,
+  type GetUserPreferencesQueryResult,
 } from "@lootlog/client/main";
 import { useSession, type SessionData } from "@/hooks/auth/use-session";
 
 type SessionUser = NonNullable<SessionData>["user"];
 
-type UserPreferences = UsersControllerGetUserPreferencesQueryResult;
+type UserPreferences = GetUserPreferencesQueryResult;
 
 type User = SessionUser & {
   preferences?: UserPreferences;
@@ -16,7 +16,7 @@ export const useUser = () => {
   const { data: session, isPending: sessionPending } = useSession();
 
   const { data: preferences, isLoading: preferencesLoading } =
-    useUsersControllerGetUserPreferences({
+    useGetUserPreferences({
       query: {
         enabled: !!session?.user,
         retry: 1,

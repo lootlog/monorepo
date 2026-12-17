@@ -1,4 +1,4 @@
-import { getLootsControllerGetUserWrappedQueryOptions } from "@lootlog/client/main";
+import { getGetUserWrappedQueryOptions } from "@lootlog/client/main";
 import { createFileRoute } from "@tanstack/react-router";
 import { WrappedPage } from "@/features/wrapped/wrapped-page";
 import { WRAPPED_YEAR } from "@/features/wrapped/wrapped-year";
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_authenticated/@me/wrapped")({
     withRouteLoaderCancellation(abortController, async () => {
       void prefetchRouteQuery(
         context.queryClient,
-        getLootsControllerGetUserWrappedQueryOptions({ year: WRAPPED_YEAR }),
+        getGetUserWrappedQueryOptions({ year: WRAPPED_YEAR }),
       ).catch(() => undefined);
 
       await loadWrappedTranslations();

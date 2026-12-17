@@ -1,6 +1,6 @@
 import {
-  getTimersControllerGetRecentTimerHistoryQueryKey,
-  getTimersControllerGetTimerHistoryQueryKey,
+  getGetRecentTimerHistoryQueryKey,
+  getGetTimerHistoryQueryKey,
 } from "./generated/main";
 import type { TimerIdentity } from "@lootlog/domain/timers";
 import type { QueryClient } from "@tanstack/react-query";
@@ -10,8 +10,8 @@ export const invalidateTimerHistory = async (
   { guildId, world, timerKey }: TimerIdentity,
 ) => {
   const queryKeys = [
-    getTimersControllerGetRecentTimerHistoryQueryKey({ guildId, world }),
-    getTimersControllerGetTimerHistoryQueryKey(
+    getGetRecentTimerHistoryQueryKey({ guildId, world }),
+    getGetTimerHistoryQueryKey(
       { guildId, timerIdentifier: timerKey },
       { world },
     ),

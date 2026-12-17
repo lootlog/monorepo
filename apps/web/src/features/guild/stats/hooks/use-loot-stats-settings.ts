@@ -1,6 +1,6 @@
 import { createQueryFilters } from "@/hooks/create-query-filters";
 import { useGuildWorld } from "@/hooks/context/use-guild-world";
-import type { LootsControllerGetLootStatsPeriod as LootStatsPeriod } from "@lootlog/client/main";
+import type { GetLootStatsPeriod as LootStatsPeriod } from "@lootlog/client/main";
 import { lootStatsSearchParams } from "../stats-search";
 
 export const DEFAULT_LOOT_STATS_PERIOD: LootStatsPeriod = "7d";

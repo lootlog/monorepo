@@ -1,4 +1,4 @@
-import type { RoleResponseDtoOutput as GuildRole } from "@lootlog/client/main";
+import type { RoleResponseDto as GuildRole } from "@lootlog/client/main";
 import { discordRoleCssColor } from "@lootlog/domain/member-display-role";
 import { TextLink } from "@lootlog/ui/components/text-link";
 import type { ReactNode } from "react";

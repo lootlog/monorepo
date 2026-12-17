@@ -1,6 +1,6 @@
 import { useChatSendError } from "@/features/chat/hooks/use-chat-send-error";
 import { CHAT_INPUT_MAX_LENGTH } from "@/features/chat/chat.constants";
-import { useChatControllerSendChatMessage } from "@lootlog/client/main";
+import { useSendChatMessage } from "@lootlog/client/main";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { MessageType } from "@/api/chat.api";
@@ -20,7 +20,7 @@ export const useChatQuickActions = () => {
   const queryClient = useQueryClient();
   const reportSendError = useChatSendError();
   const { visibleGuilds, areVisibleGuildsResolved } = useLootlogGuilds();
-  const { mutateAsync: send, isPending } = useChatControllerSendChatMessage();
+  const { mutateAsync: send, isPending } = useSendChatMessage();
 
   const { startNotificationMessage, isCreatingNotificationMessage } =
     useNotificationChatOrchestration();

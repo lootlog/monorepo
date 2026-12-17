@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { getTimersControllerGetTimersQueryKey } from "@lootlog/client/main";
+import { getGetTimersQueryKey } from "@lootlog/client/main";
 import {
   removeTimerFromCollection,
   upsertTimerInCollection,
@@ -70,9 +70,7 @@ export const useTimersSocket = ({ socket, guilds }: Options) => {
       const guild = guilds?.find((entry) => entry.id === guildId);
       const ids = guild?.vanityUrl ? [guildId, guild.vanityUrl] : [guildId];
 
-      return ids.map(
-        (id) => getTimersControllerGetTimersQueryKey({ guildId: id })[0],
-      );
+      return ids.map((id) => getGetTimersQueryKey({ guildId: id })[0]);
     };
 
     const reconcile = () => {

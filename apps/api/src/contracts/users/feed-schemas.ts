@@ -16,6 +16,6 @@ export const UserFeedResponse = Schema.Struct({
   generatedAt: Schema.String,
   windowStart: Schema.String,
   items: Schema.Array(UserFeedItem),
-}).annotate({ identifier: "UserFeedResponseDto_Output" });
+}).annotate({ identifier: "UserFeedResponseDto" });
 
 export type UserFeedResponse = typeof UserFeedResponse.Type;

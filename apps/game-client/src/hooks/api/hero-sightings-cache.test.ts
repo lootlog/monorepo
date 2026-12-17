@@ -1,6 +1,6 @@
 import { beforeEach, expect, it } from "vitest";
 import {
-  getHeroSightingsControllerGetHeroSightingHistoryQueryKey,
+  getGetHeroSightingHistoryQueryKey,
   type HeroSightingResponseDto,
 } from "@lootlog/client/main";
 import { queryKeys } from "@/lib/query-keys";
@@ -50,7 +50,7 @@ it("does not start a partial list for a world that was never loaded", () => {
 
 it("refreshes the hero's history only in the Lootlog whose sighting changed", () => {
   const historyKey = (guildId: string) =>
-    getHeroSightingsControllerGetHeroSightingHistoryQueryKey(
+    getGetHeroSightingHistoryQueryKey(
       { guildId },
       { world: "luvia", hero: "tepeyollotl" },
     );

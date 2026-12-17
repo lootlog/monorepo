@@ -1,14 +1,14 @@
 import { Period } from "@lootlog/schema/http-scalars";
 import { FilterPanelField } from "@/components/filters/filter-panel-field";
 import { PeriodSelector } from "@/components/filters/period-selector";
-import type { LootsControllerGetLootStatsPeriod } from "@lootlog/client/main";
+import type { GetLootStatsPeriod } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import { LootStatsExcludeColossus } from "./loot-stats-exclude-colossus";
 
 type LootStatsStackedFiltersProps = {
-  period: LootsControllerGetLootStatsPeriod;
+  period: GetLootStatsPeriod;
   excludeColossus: boolean;
-  onPeriodChange: (value: LootsControllerGetLootStatsPeriod) => void;
+  onPeriodChange: (value: GetLootStatsPeriod) => void;
   onExcludeColossusChange: (value: boolean) => void;
 };
 

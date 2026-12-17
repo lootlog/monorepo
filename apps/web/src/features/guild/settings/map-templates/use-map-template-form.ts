@@ -2,11 +2,11 @@ import { useGuildId } from "@/hooks/context/use-guild-id";
 import { filterAvailableGameMaps } from "@/utils/filter-available-game-maps";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import {
-  invalidateMapTemplatesControllerGetTemplates,
-  useMapTemplatesControllerCreateTemplate,
-  useMapTemplatesControllerUpdateTemplate,
-  useMapsControllerGetMaps,
-  type GameMapResponseDtoOutput,
+  invalidateGetMapTemplates,
+  useCreateMapTemplate,
+  useUpdateMapTemplate,
+  useGetMaps,
+  type GameMapResponseDto,
   type MapTemplateResponseDto,
 } from "@lootlog/client/main";
 import { getApiErrorStatus } from "@lootlog/client/transport";
@@ -33,7 +33,7 @@ type MapTemplateFormProps =
 const createFormSchema = (t: (key: string) => string) =>
   Schema.toStandardSchemaV1(
     Schema.Struct({
-      name: Schema.String.check(
+      name: Schema.Trim.check(
         Schema.isMinLength(1, {
           message: t("settings.mapTemplates.form.nameRequired"),
         }),
@@ -58,17 +58,17 @@ export const useMapTemplateForm = ({
   const { t } = useTranslation();
   const guildId = useGuildId();
   const queryClient = useQueryClient();
-  const { data: gameMaps } = useMapsControllerGetMaps();
+  const { data: gameMaps } = useGetMaps();
 
   const { mutate: createTemplate, isPending: isCreating } =
-    useMapTemplatesControllerCreateTemplate({
+    useCreateMapTemplate({
       mutation: {
         onSuccess: async () => {
           if (!guildId) {
             return;
           }
 
-          await invalidateMapTemplatesControllerGetTemplates(queryClient, {
+          await invalidateGetMapTemplates(queryClient, {
             guildId,
           });
         },
@@ -76,14 +76,14 @@ export const useMapTemplateForm = ({
     });
 
   const { mutate: updateTemplate, isPending: isUpdating } =
-    useMapTemplatesControllerUpdateTemplate({
+    useUpdateMapTemplate({
       mutation: {
         onSuccess: async () => {
           if (!guildId) {
             return;
           }
 
-          await invalidateMapTemplatesControllerGetTemplates(queryClient, {
+          await invalidateGetMapTemplates(queryClient, {
             guildId,
           });
         },
@@ -124,10 +124,7 @@ export const useMapTemplateForm = ({
     onOpenChange(isOpen);
   };
 
-  const handleToggleMap = (
-    gameMap: GameMapResponseDtoOutput,
-    checked: boolean,
-  ) => {
+  const handleToggleMap = (gameMap: GameMapResponseDto, checked: boolean) => {
     const currentMaps = form.getValues("maps");
 
     if (checked) {
@@ -152,10 +149,10 @@ export const useMapTemplateForm = ({
   };
 
   const onSubmit = (data: FormData) => {
-    const payload = { name: data.name.trim(), maps: data.maps };
+    const payload = { name: data.name, maps: data.maps };
 
     const errorHandler = (cause: unknown) => {
-      if (getApiErrorStatus(cause) === 400) {
+      if (getApiErrorStatus(cause) === 409) {
         toast.error(t("settings.mapTemplates.toasts.duplicateName"));
       } else {
         toast.error(

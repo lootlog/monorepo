@@ -9,14 +9,14 @@ import {
 // oxlint-disable-next-line react-doctor/prefer-dynamic-import -- this chart module is itself the lazily loaded chunk
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts";
 import { useTranslation } from "react-i18next";
-import type { LootStatsResponseDtoOutputTopNpcsItem } from "@lootlog/client/main";
+import type { LootStatsResponseDtoTopNpcsItem } from "@lootlog/client/main";
 import { LOOT_RARITY_COLORS } from "@lootlog/ui/lib/item-rarity-colors";
 import { getLootRarityChartConfig } from "./loot-rarity-chart-config";
 import { ChartSection } from "@/components/common/chart-section";
 import { CHART_SERIES_ANIMATION } from "@/lib/motion";
 
 type LootTopNpcsChartProps = {
-  data?: LootStatsResponseDtoOutputTopNpcsItem[];
+  data?: LootStatsResponseDtoTopNpcsItem[];
   isLoading?: boolean;
 };
 

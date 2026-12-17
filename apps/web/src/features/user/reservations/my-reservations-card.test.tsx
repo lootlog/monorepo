@@ -11,7 +11,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
   getListMyReservationsQueryKey,
-  getUsersControllerGetCurrentUserGuildsQueryKey,
+  getGetCurrentUserGuildsQueryKey,
 } from "@lootlog/client/main";
 import { createOrganizationTestWrapper } from "@/lib/testing/router";
 import "@/i18n/config";
@@ -29,7 +29,7 @@ async function renderCard(client: QueryClient) {
   restoreClient = configureApiClients({
     main: { baseUrl: "https://api.test" },
   });
-  client.setQueryData(getUsersControllerGetCurrentUserGuildsQueryKey(), []);
+  client.setQueryData(getGetCurrentUserGuildsQueryKey(), []);
   const Wrapper = await createOrganizationTestWrapper("/@me");
 
   return render(

@@ -1,11 +1,12 @@
+import { getReplayRetry } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-detail-log";
 import { BattleDetailView } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-detail-view";
 import { BattlePanelSingleBattleActions } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-panel-single-battle-actions";
 import { getRecentOpponentBattleContext } from "@/features/user/battle-panel/battle-panel-single-battle/components/recent-opponent-battle-context";
 import { RecentOpponentBattlesSection } from "@/features/user/battle-panel/battle-panel-single-battle/components/recent-opponent-battles-section";
 import {
-  useBattlesControllerGetBattle,
-  useBattlesControllerGetBattleRawData,
-  useBattlesControllerGetBattleTimeline,
+  useGetBattle,
+  useGetBattleRawData,
+  useGetBattleTimeline,
 } from "@lootlog/client/battlelog";
 import { getApiErrorStatus } from "@lootlog/client/transport";
 import { useParams } from "@tanstack/react-router";
@@ -15,15 +16,13 @@ export const BattlePanelSingleBattle = () => {
     from: "/_authenticated/@me/battle-panel/battles_/$battleId",
   });
 
-  const { data: battle } = useBattlesControllerGetBattle({ battleId });
+  const { data: battle } = useGetBattle({ battleId });
 
-  const { data: rawBattle, error: rawBattleError } =
-    useBattlesControllerGetBattleRawData({
-      battleId,
-    });
+  const rawBattleQuery = useGetBattleRawData({ battleId });
 
-  const { data: timeline, isPending: isTimelinePending } =
-    useBattlesControllerGetBattleTimeline({ battleId });
+  const { data: timeline, isPending: isTimelinePending } = useGetBattleTimeline(
+    { battleId },
+  );
 
   const shouldShowRecentOpponentBattles =
     getRecentOpponentBattleContext(battle) !== null;
@@ -36,8 +35,9 @@ export const BattlePanelSingleBattle = () => {
       battle={battle}
       battleId={battleId}
       isTimelinePending={isTimelinePending}
-      isTimelineUnavailable={getApiErrorStatus(rawBattleError) === 404}
-      rawBattle={rawBattle?.rawData}
+      isTimelineUnavailable={getApiErrorStatus(rawBattleQuery.error) === 404}
+      rawBattle={rawBattleQuery.data?.rawData}
+      replayRetry={getReplayRetry(rawBattleQuery)}
       showVisibility
       sideContent={
         shouldShowRecentOpponentBattles ? (

@@ -18,7 +18,7 @@ import {
 import * as UsersModule from "@lootlog/client/main";
 import type {
   UpdateUserPreferencesDto,
-  UserPreferencesResponseDtoOutput,
+  UserPreferencesResponseDto,
 } from "@lootlog/client/main";
 
 import {
@@ -37,9 +37,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const respond = vi.fn<() => Promise<UserPreferencesResponseDtoOutput>>();
+const respond = vi.fn<() => Promise<UserPreferencesResponseDto>>();
 
-const createTestUserPreferences = (): UserPreferencesResponseDtoOutput => ({
+const createTestUserPreferences = (): UserPreferencesResponseDto => ({
   userId: "user-1",
   guildsOrder: ["guild-1"],
   hiddenGuildIds: [],
@@ -106,7 +106,7 @@ describe("useUpdateUserPreferences", () => {
   });
 
   it("optimistically merges a partial chat appearance patch", async () => {
-    const deferred = Promise.withResolvers<UserPreferencesResponseDtoOutput>();
+    const deferred = Promise.withResolvers<UserPreferencesResponseDto>();
     const previousData = createTestUserPreferences();
 
     const payload: UpdateUserPreferencesDto = {
@@ -115,7 +115,7 @@ describe("useUpdateUserPreferences", () => {
 
     respond.mockReturnValue(deferred.promise);
     queryClient.setQueryData(
-      UsersModule.getUsersControllerGetUserPreferencesQueryKey(),
+      UsersModule.getGetUserPreferencesQueryKey(),
       previousData,
     );
 
@@ -126,10 +126,9 @@ describe("useUpdateUserPreferences", () => {
     act(() => result.current.mutate(payload));
 
     await waitFor(() => {
-      const optimistic =
-        queryClient.getQueryData<UserPreferencesResponseDtoOutput>(
-          UsersModule.getUsersControllerGetUserPreferencesQueryKey(),
-        );
+      const optimistic = queryClient.getQueryData<UserPreferencesResponseDto>(
+        UsersModule.getGetUserPreferencesQueryKey(),
+      );
 
       expect(optimistic?.chatAppearance).toEqual({
         ...previousData.chatAppearance,
@@ -149,7 +148,7 @@ describe("useUpdateUserPreferences", () => {
 
   it("keeps saved preferences on focus until they are explicitly invalidated", async () => {
     const preferences = createTestUserPreferences();
-    const queryKey = UsersModule.getUsersControllerGetUserPreferencesQueryKey();
+    const queryKey = UsersModule.getGetUserPreferencesQueryKey();
     queryClient.setQueryData(queryKey, preferences, {
       updatedAt: fixedNow.getTime() - 120_000,
     });
@@ -175,17 +174,15 @@ describe("useUpdateUserPreferences", () => {
   });
 
   it("derives a queued update from the optimistic cache and keeps it past the earlier response", async () => {
-    const firstDeferred =
-      Promise.withResolvers<UserPreferencesResponseDtoOutput>();
+    const firstDeferred = Promise.withResolvers<UserPreferencesResponseDto>();
 
-    const secondDeferred =
-      Promise.withResolvers<UserPreferencesResponseDtoOutput>();
+    const secondDeferred = Promise.withResolvers<UserPreferencesResponseDto>();
 
     const previousData = createTestUserPreferences();
-    const queryKey = UsersModule.getUsersControllerGetUserPreferencesQueryKey();
+    const queryKey = UsersModule.getGetUserPreferencesQueryKey();
 
     const readHiddenGuildIds = () =>
-      queryClient.getQueryData<UserPreferencesResponseDtoOutput>(queryKey)
+      queryClient.getQueryData<UserPreferencesResponseDto>(queryKey)
         ?.hiddenGuildIds;
 
     respond
@@ -232,7 +229,7 @@ describe("useUpdateUserPreferences", () => {
 
     respond.mockRejectedValue(new Error("Request failed"));
     queryClient.setQueryData(
-      UsersModule.getUsersControllerGetUserPreferencesQueryKey(),
+      UsersModule.getGetUserPreferencesQueryKey(),
       previousData,
     );
 
@@ -246,8 +243,8 @@ describe("useUpdateUserPreferences", () => {
 
     await waitFor(() => {
       expect(
-        queryClient.getQueryData<UserPreferencesResponseDtoOutput>(
-          UsersModule.getUsersControllerGetUserPreferencesQueryKey(),
+        queryClient.getQueryData<UserPreferencesResponseDto>(
+          UsersModule.getGetUserPreferencesQueryKey(),
         ),
       ).toEqual(previousData);
     });
@@ -258,7 +255,7 @@ describe("useUpdateUserPreferences", () => {
   it("replaces the cache with the server response after success", async () => {
     const previousData = createTestUserPreferences();
 
-    const serverData: UserPreferencesResponseDtoOutput = {
+    const serverData: UserPreferencesResponseDto = {
       ...previousData,
       theme: "updated",
       mutes: {
@@ -269,7 +266,7 @@ describe("useUpdateUserPreferences", () => {
 
     respond.mockResolvedValue(serverData);
     queryClient.setQueryData(
-      UsersModule.getUsersControllerGetUserPreferencesQueryKey(),
+      UsersModule.getGetUserPreferencesQueryKey(),
       previousData,
     );
 
@@ -285,17 +282,16 @@ describe("useUpdateUserPreferences", () => {
 
     await waitFor(() => {
       expect(
-        queryClient.getQueryData<UserPreferencesResponseDtoOutput>(
-          UsersModule.getUsersControllerGetUserPreferencesQueryKey(),
+        queryClient.getQueryData<UserPreferencesResponseDto>(
+          UsersModule.getGetUserPreferencesQueryKey(),
         ),
       ).toEqual(serverData);
     });
 
     expect(result.current.isSuccess).toBe(true);
     expect(
-      queryClient.getQueryState(
-        UsersModule.getUsersControllerGetUserPreferencesQueryKey(),
-      )?.isInvalidated,
+      queryClient.getQueryState(UsersModule.getGetUserPreferencesQueryKey())
+        ?.isInvalidated,
     ).toBe(false);
     expect(respond).toHaveBeenCalledTimes(1);
   });

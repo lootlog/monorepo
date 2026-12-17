@@ -15,7 +15,7 @@ import {
   type Loot,
 } from "@/lib/loots/loot-types";
 import {
-  useUsersControllerGetCurrentUserAccessibleGuilds,
+  useGetCurrentUserAccessibleGuilds,
   type LootPageResponseDto,
 } from "@lootlog/client/main";
 import {
@@ -103,7 +103,7 @@ export const useLiveLootList = () => {
   const { world } = useGuildWorld();
   const { socket, connected } = useGateway();
   const queryClient = useQueryClient();
-  const { data: guilds } = useUsersControllerGetCurrentUserAccessibleGuilds();
+  const { data: guilds } = useGetCurrentUserAccessibleGuilds();
   const { filters, hasActiveFilters, clearFilters } = useLootsFilters();
 
   const reconciliationRef = useRef<ReturnType<

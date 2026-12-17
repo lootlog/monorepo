@@ -1,7 +1,7 @@
 import type { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import type {
-  ChatMessageResponseDtoOutputCharacterData as ChatCharacter,
-  ChatMessageResponseDtoOutputNpc as ChatNpc,
+  ChatMessageResponseDtoCharacterData as ChatCharacter,
+  ChatMessageResponseDtoNpc as ChatNpc,
 } from "@lootlog/client/main";
 import { createContext, useContext } from "react";
 

@@ -1,13 +1,13 @@
 import {
-  useKillsControllerGetUserKillCharacters,
-  type UserKillCharactersResponseDtoOutputCharactersItem,
+  useGetUserKillCharacters,
+  type UserKillCharactersResponseDtoCharactersItem,
 } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import type { SelectableCharacter } from "@/components/filters/character-details";
 import { CharacterSelector } from "@/components/filters/character-selector";
 import { useBattleCharacters } from "@/components/filters/use-battle-characters";
 
-type StatisticsCharacter = UserKillCharactersResponseDtoOutputCharactersItem;
+type StatisticsCharacter = UserKillCharactersResponseDtoCharactersItem;
 
 type StatisticsCharacterSelectProps = {
   characterId: string | undefined;
@@ -28,7 +28,7 @@ export function StatisticsCharacterSelect({
   const { t } = useTranslation();
 
   const tracked =
-    useKillsControllerGetUserKillCharacters({
+    useGetUserKillCharacters({
       query: { staleTime: 60_000 },
     }).data?.characters ?? [];
 

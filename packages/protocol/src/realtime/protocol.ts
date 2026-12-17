@@ -52,7 +52,6 @@ import {
   type ChatMessagesCleared,
   type ChatMessageUpdated,
   type HeroSightingUpdated,
-  type LegacyReservationChanged,
   type MemberRefreshJobUpdated,
   type NotificationSent,
   type PartyGatheringCancelled,
@@ -553,8 +552,6 @@ export const ServerEvent = Schema.Union([
   serverEvent("hero-sighting.updated", OrganizationEvent),
   serverEvent("loot-settings.changed", LootSettingsChanged),
   serverEvent("bingo.updated", BingoRealtimeUpdateSchema),
-  serverEvent("reservation.created", OrganizationEvent),
-  serverEvent("reservation.deleted", OrganizationEvent),
   serverEvent("reservation.changed", ReservationChangedEventV2),
   serverEvent("notification.sent", OrganizationEvent),
   serverEvent("notification.going", OrganizationEvent),
@@ -620,8 +617,6 @@ type OrganizationEventPayloads = EveryUnreadPayload<{
   "timer.created": TimerUpdated;
   "timer.deleted": TimerDeleted;
   "hero-sighting.updated": HeroSightingUpdated;
-  "reservation.created": LegacyReservationChanged;
-  "reservation.deleted": LegacyReservationChanged;
   "notification.sent": NotificationSent;
   "notification.going": CanonicalRabbitEvent<
     typeof RabbitRoutingKey.GUILDS_NOTIFICATIONS_GOING

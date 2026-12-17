@@ -9,10 +9,7 @@ import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import { Swords, Plus, Pencil, Info } from "lucide-react";
 import { toast } from "@lootlog/ui/lib/toast";
-import {
-  useEventsAssignmentControllerAddHero,
-  useEventsAssignmentControllerUpdateHero,
-} from "@lootlog/client/main";
+import { useAddEventHero, useUpdateEventHero } from "@lootlog/client/main";
 import { invalidateEventDetailQueries } from "../../hooks/mutations/invalidate-event-queries";
 import { getApiErrorStringField } from "@lootlog/client/transport";
 
@@ -45,7 +42,7 @@ export const HeroManageDialog = ({
   const npcIdInputId = useId();
   const npcNameInputId = useId();
 
-  const addHero = useEventsAssignmentControllerAddHero({
+  const addHero = useAddEventHero({
     mutation: {
       onSuccess: () => {
         invalidateEventDetailQueries(queryClient, guildId, eventId);
@@ -53,7 +50,7 @@ export const HeroManageDialog = ({
     },
   });
 
-  const updateHero = useEventsAssignmentControllerUpdateHero({
+  const updateHero = useUpdateEventHero({
     mutation: {
       onSuccess: () => {
         invalidateEventDetailQueries(queryClient, guildId, eventId);

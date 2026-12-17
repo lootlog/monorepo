@@ -2,7 +2,7 @@ import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { useBattleTableActions } from "@/features/user/battle-panel/battle-panel-battles-list/hooks/use-battle-table-actions";
 import { BattleTableDeleteDialogs } from "@/features/user/battle-panel/battle-panel-battles-list/components/battle-table-delete-dialogs";
 import { DashboardRecentBattleActions } from "./dashboard-recent-battle-actions";
-import { useBattlesControllerGetDashboardBattles } from "@lootlog/client/battlelog";
+import { useGetDashboardBattles } from "@lootlog/client/battlelog";
 import { Link } from "@tanstack/react-router";
 import { Swords } from "lucide-react";
 import { BandSection } from "@lootlog/ui/components/band-section";
@@ -30,10 +30,9 @@ export function DashboardRecentBattles() {
 
   const now = useMinuteTimestamp();
 
-  const query = useBattlesControllerGetDashboardBattles(
-    DASHBOARD_RECENT_BATTLES_PARAMS,
-    { query: { staleTime: 60_000 } },
-  );
+  const query = useGetDashboardBattles(DASHBOARD_RECENT_BATTLES_PARAMS, {
+    query: { staleTime: 60_000 },
+  });
 
   return (
     <BandSection

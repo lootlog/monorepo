@@ -3,6 +3,7 @@ import { Context, Effect, Layer, Schema } from "effect";
 import { and, asc, eq } from "drizzle-orm";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import { mapTemplateTable } from "#src/database/drizzle/map-template.schema";
+import { isUniqueViolation } from "#src/database/drizzle/postgres-error-code";
 import type { CreateMapTemplate } from "./map-template.schema.js";
 
 export type StoredMapTemplate = {
@@ -19,6 +20,14 @@ export class MapTemplateNotFound extends TaggedErrorClass<
 >()("MapTemplateNotFound", {
   status: Schema.Literal(404),
   code: Schema.Literal("MAP_TEMPLATE_NOT_FOUND"),
+}) {}
+
+export class MapTemplateNameTaken extends TaggedErrorClass<
+  MapTemplateNameTaken,
+  { readonly brand: unique symbol }
+>()("MapTemplateNameTaken", {
+  status: Schema.Literal(409),
+  code: Schema.Literal("MAP_TEMPLATE_NAME_TAKEN"),
 }) {}
 
 export class MapTemplatesPersistenceError extends TaggedErrorClass<
@@ -40,12 +49,18 @@ export class MapTemplatesData extends Context.Service<
     readonly create: (
       guildId: string,
       payload: CreateMapTemplate,
-    ) => Effect.Effect<StoredMapTemplate, MapTemplatesPersistenceError>;
+    ) => Effect.Effect<
+      StoredMapTemplate,
+      MapTemplateNameTaken | MapTemplatesPersistenceError
+    >;
     readonly update: (
       guildId: string,
       templateId: string,
       payload: CreateMapTemplate,
-    ) => Effect.Effect<StoredMapTemplate | null, MapTemplatesPersistenceError>;
+    ) => Effect.Effect<
+      StoredMapTemplate | null,
+      MapTemplateNameTaken | MapTemplatesPersistenceError
+    >;
     readonly delete: (
       guildId: string,
       templateId: string,
@@ -57,6 +72,14 @@ export class MapTemplatesData extends Context.Service<
     Effect.map(ApiDatabase, (database) => {
       const persistenceError = (cause: unknown) =>
         new MapTemplatesPersistenceError({ cause });
+
+      const writeError = (cause: unknown) =>
+        isUniqueViolation(cause)
+          ? new MapTemplateNameTaken({
+              status: 409,
+              code: "MAP_TEMPLATE_NAME_TAKEN",
+            })
+          : persistenceError(cause);
 
       return MapTemplatesData.of({
         findMany: (guildId) =>
@@ -84,7 +107,11 @@ export class MapTemplatesData extends Context.Service<
                       persistenceError("Map template insert returned no row"),
                     ),
               ),
-              Effect.mapError(persistenceError),
+              Effect.mapError((error) =>
+                error instanceof MapTemplatesPersistenceError
+                  ? error
+                  : writeError(error),
+              ),
             ),
         update: (guildId, templateId, payload) =>
           database
@@ -100,7 +127,7 @@ export class MapTemplatesData extends Context.Service<
             .pipe(
               Effect.mapBoth({
                 onSuccess: (rows) => rows[0] ?? null,
-                onFailure: persistenceError,
+                onFailure: writeError,
               }),
             ),
         delete: (guildId, templateId) =>

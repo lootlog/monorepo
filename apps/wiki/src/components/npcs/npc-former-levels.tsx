@@ -1,11 +1,11 @@
-import type { CatalogNpcDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogNpcDto } from "@lootlog/client/catalog";
 import { t } from "@/i18n/messages";
 import { formatCatalogDay } from "@/lib/catalog-days";
 
 export function NpcFormerLevels({
   formerLevels,
 }: {
-  formerLevels: CatalogNpcDtoOutput["formerLevels"] | undefined;
+  formerLevels: CatalogNpcDto["formerLevels"] | undefined;
 }) {
   if (!formerLevels?.length) return null;
 

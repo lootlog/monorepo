@@ -1,4 +1,4 @@
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { ItemTileDetails } from "@lootlog/ui/components/item-tile-details";
 import type { ItemDisplayValue } from "@lootlog/ui/components/item-stat-utils";
@@ -9,7 +9,7 @@ import { t } from "@/i18n/messages";
 import { ITEM_TILE_LABELS } from "@/lib/item-options";
 
 type ItemPageTooltipProps = {
-  item: CatalogItemDtoOutput;
+  item: CatalogItemDto;
   stat: string;
   renderStat: (displayValue: ItemDisplayValue) => ReactNode;
   footerNote?: ReactNode;

@@ -2,10 +2,7 @@ import { MessageType } from "@/api/chat.api";
 import { ActivePartyGatheringError } from "@/features/party-finder/active-party-gathering-error";
 import { NotificationChatPublishError } from "@/features/chat/hooks/use-notification-chat-orchestration";
 import { useSendChatMessage } from "@/hooks/api/use-send-chat-message";
-import {
-  useMessagingControllerSendNotification,
-  usePartyReadyRoomControllerCreate,
-} from "@lootlog/client/main";
+import { useSendNotification, useCreateReadyRoom } from "@lootlog/client/main";
 
 import { decodePartyReadyRoomProjection } from "@lootlog/schema/party-ready-room";
 import { buildCurrentCharacterPayload } from "@/lib/api/generated-helpers";
@@ -72,11 +69,9 @@ export const usePartyGatheringOrchestration = () => {
   const [isSendingNpcNotification, setIsSendingNpcNotification] =
     useState(false);
 
-  const { mutateAsync: createPartyGatheringAsync } =
-    usePartyReadyRoomControllerCreate();
+  const { mutateAsync: createPartyGatheringAsync } = useCreateReadyRoom();
 
-  const { mutateAsync: createNotificationAsync } =
-    useMessagingControllerSendNotification();
+  const { mutateAsync: createNotificationAsync } = useSendNotification();
 
   const { mutateAsync: sendChatMessageAsync } = useSendChatMessage();
   const queryClient = useQueryClient();

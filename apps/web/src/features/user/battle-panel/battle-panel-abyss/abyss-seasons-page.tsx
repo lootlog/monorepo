@@ -7,8 +7,8 @@ import {
 } from "@/features/user/battle-panel/battle-panel-search";
 import { BattleCharacterSelect } from "@/features/user/battle-panel/components/battle-character-select";
 import {
-  useBattlesControllerGetAbyssSeasons,
-  useBattlesControllerGetUserCharacters,
+  useGetAbyssSeasons,
+  useGetUserCharacters,
 } from "@lootlog/client/battlelog";
 import { Swords } from "lucide-react";
 import { useSearchParamsState } from "@/lib/router/search-params";
@@ -23,13 +23,13 @@ export function AbyssSeasonsPage() {
     battlePanelAbyssSearchParams,
   );
 
-  const characters = useBattlesControllerGetUserCharacters().data?.characters;
+  const characters = useGetUserCharacters().data?.characters;
 
   const characterId =
     normalizeBattlePanelCharacterId(queryState.characterId) ??
     characters?.[0]?.id;
 
-  const seasonsQuery = useBattlesControllerGetAbyssSeasons(
+  const seasonsQuery = useGetAbyssSeasons(
     { characterId: characterId ?? "" },
     { query: { enabled: Boolean(characterId) } },
   );

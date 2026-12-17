@@ -8,18 +8,13 @@ import { DetailNotFound } from "@/components/common/detail-not-found";
 import { SettingsListError } from "@/components/common/settings-list-error";
 import { MemberSettingsDetailSkeleton } from "./member-settings-detail-skeleton";
 import { RefreshCw, UserRoundX } from "lucide-react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { getMemberColor } from "@/utils/get-member-color";
 import { MemberIdentity } from "@/components/common/member-identity";
 import { getDiscordAvatarUrl } from "@lootlog/domain/discord-avatar";
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
-import {
-  useGuildsControllerGetGuildById,
-  useMembersControllerGetGuildMembers,
-  type MemberResponseDto as GuildMember,
-} from "@lootlog/client/main";
+import { useGetGuildById, useGetGuildMembers } from "@lootlog/client/main";
 
 import { isMemberOnlineInGame } from "@/features/guild/settings/members/member-game-presence.utils";
 import { isMemberOnlineOnWeb } from "@/lib/web-presence";
@@ -44,14 +39,14 @@ export const MemberSettingsDetailPageContent = () => {
     isError,
     isFetching,
     refetch,
-  } = useMembersControllerGetGuildMembers(
+  } = useGetGuildMembers(
     { guildId },
     {
       includeInactive: true,
     },
   );
 
-  const { data: guild } = useGuildsControllerGetGuildById({ guildId });
+  const { data: guild } = useGetGuildById({ guildId });
   const { data: accessPolicy } = useGuildPermissions();
   const resolvedGuildId = guild?.id ?? undefined;
 
@@ -61,36 +56,16 @@ export const MemberSettingsDetailPageContent = () => {
     memberActivityStatsByDiscordIdAndSource,
   } = useMemberActivity(resolvedGuildId);
 
-  const queryMember =
+  const member =
     members?.find((member) => String(member.id) === memberId) ?? null;
 
-  const [updatedMember, setUpdatedMember] = useState<GuildMember | null>(null);
-  const member = updatedMember ?? queryMember;
-
   const canManageMembers = canManageGuild(accessPolicy);
-
-  const [previousMemberId, setPreviousMemberId] = useState(memberId);
-
-  if (previousMemberId !== memberId) {
-    setPreviousMemberId(memberId);
-    setUpdatedMember(null);
-  }
 
   const handleBack = () => {
     navigate({
       to: "/$guildId/settings/members",
       params: { guildId },
     });
-  };
-
-  const handleMemberUpdated = (nextMember: GuildMember | null) => {
-    if (!nextMember) {
-      handleBack();
-
-      return;
-    }
-
-    setUpdatedMember(nextMember);
   };
 
   if (members && !member) {
@@ -176,16 +151,9 @@ export const MemberSettingsDetailPageContent = () => {
           <MemberSyncButton
             member={member}
             {...DETAIL_BAR_BUTTON}
-            onMemberUpdated={handleMemberUpdated}
+            onMemberMissing={handleBack}
           />
-          {canManageMembers && (
-            <MemberDeactivationButton
-              member={member}
-              onDeactivated={(updatedMember) =>
-                handleMemberUpdated(updatedMember)
-              }
-            />
-          )}
+          {canManageMembers && <MemberDeactivationButton member={member} />}
         </>
       }
     >

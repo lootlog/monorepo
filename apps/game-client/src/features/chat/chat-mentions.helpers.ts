@@ -1,10 +1,10 @@
 import { discordRoleColorHex } from "@lootlog/domain/member-display-role";
 import { isEqual } from "es-toolkit";
 import type {
-  ChatMessageResponseDtoOutput,
-  MemberSummaryResponseDtoOutput,
+  ChatMessageResponseDto,
+  MemberSummaryResponseDto,
   NullableMemberResponseDto,
-  RoleResponseDtoOutput,
+  RoleResponseDto,
 } from "@lootlog/client/main";
 
 const MENTION_BOUNDARY_PATTERN = /[\s.,!?;:()[\]{}"'`<>/\\|]/;
@@ -84,12 +84,12 @@ const getNormalizedMentionColorsByName = <T extends NamedMentionValue>(
 };
 
 const getChatMentionMemberColorsByName = (
-  members?: MemberSummaryResponseDtoOutput[],
+  members?: MemberSummaryResponseDto[],
 ) => {
   return getNormalizedMentionColorsByName(members);
 };
 
-const getChatMentionRoleColorsByName = (roles?: RoleResponseDtoOutput[]) => {
+const getChatMentionRoleColorsByName = (roles?: RoleResponseDto[]) => {
   return getNormalizedMentionColorsByName(roles);
 };
 
@@ -336,8 +336,8 @@ const getChatMentionMemberNames = ({
   members,
   messages,
 }: {
-  members?: MemberSummaryResponseDtoOutput[];
-  messages?: ChatMessageResponseDtoOutput[];
+  members?: MemberSummaryResponseDto[];
+  messages?: ChatMessageResponseDto[];
 }) => {
   return getUniqueChatMentionNames([
     ...(members?.map((member) => member.name) ?? []),
@@ -347,7 +347,7 @@ const getChatMentionMemberNames = ({
   ]);
 };
 
-const getChatMentionRoleNames = (roles?: RoleResponseDtoOutput[]) => {
+const getChatMentionRoleNames = (roles?: RoleResponseDto[]) => {
   return getUniqueChatMentionNames((roles ?? []).map((role) => role.name));
 };
 
@@ -381,9 +381,9 @@ export const buildChatMentionContext = ({
 }: {
   currentCharacterNick: string;
   currentMember?: NullableMemberResponseDto | null;
-  members?: MemberSummaryResponseDtoOutput[];
-  messages?: ChatMessageResponseDtoOutput[];
-  roles?: RoleResponseDtoOutput[];
+  members?: MemberSummaryResponseDto[];
+  messages?: ChatMessageResponseDto[];
+  roles?: RoleResponseDto[];
 }): ChatMentionContext => {
   const memberColorsByName = getChatMentionMemberColorsByName(members);
   const roleColorsByName = getChatMentionRoleColorsByName(roles);

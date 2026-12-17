@@ -48,7 +48,6 @@
     "@types/bun": "catalog:",
     "@types/node": "catalog:",
     "testcontainers": "^12.2.2",
-    "typescript": "catalog:",
-    "yaml": "catalog:"
+    "typescript": "catalog:"
   }
 }

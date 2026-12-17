@@ -1,6 +1,6 @@
 import { selectAccessibleGuilds } from "#src/members/member-access-query";
 import { Capability } from "@lootlog/schema/permissions";
-import { and, eq, inArray, or, type SQL } from "drizzle-orm";
+import { and, eq, inArray, type SQL } from "drizzle-orm";
 import { Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import { guildTable } from "#src/database/drizzle/organization.schema";
@@ -72,7 +72,6 @@ export const findOwnedReservation = (
     readonly reservationId: number;
     readonly guildIds: string[];
     readonly userId: string;
-    readonly discordId: string;
   },
 ) =>
   options.guildIds.length === 0
@@ -80,8 +79,5 @@ export const findOwnedReservation = (
     : findReservationWithGuild(database, [
         eq(reservationTable.id, options.reservationId),
         inArray(reservationTable.guildId, options.guildIds),
-        or(
-          eq(reservationTable.createdByUserId, options.userId),
-          eq(reservationTable.legacyCreatedByDiscordId, options.discordId),
-        ),
+        eq(reservationTable.createdByUserId, options.userId),
       ]);

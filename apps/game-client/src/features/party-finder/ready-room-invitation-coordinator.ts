@@ -2,7 +2,7 @@ import type {
   PartyReadyRoomInvitationTarget,
   PartyReadyRoomOrganizerProjection,
 } from "@lootlog/schema/party-ready-room";
-import { partyReadyRoomControllerResolveInvitationTargets } from "@lootlog/client/main";
+import { resolveReadyRoomInvitationTargets } from "@lootlog/client/main";
 import { getCurrentReadyRoomCharacterIdentity } from "@/features/party-finder/ready-room-character-identity";
 import { useGlobalStore } from "@/store/global.store";
 import {
@@ -176,13 +176,11 @@ async function executeInvitationIntent(
     }, READY_ROOM_INVITATION_TIMEOUT_MS);
   });
 
-  let response: Awaited<
-    ReturnType<typeof partyReadyRoomControllerResolveInvitationTargets>
-  >;
+  let response: Awaited<ReturnType<typeof resolveReadyRoomInvitationTargets>>;
 
   try {
     response = await Promise.race([
-      partyReadyRoomControllerResolveInvitationTargets(
+      resolveReadyRoomInvitationTargets(
         { notificationId: intent.notificationId },
         { participantIds },
         { signal: abortController.signal },

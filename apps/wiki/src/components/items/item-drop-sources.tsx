@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { sortBy } from "es-toolkit";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { cn } from "cn";
 import { ArticleSection } from "@/components/article/article-section";
 import { DropRateMethod } from "@/components/catalog/drop-rate-method";
@@ -16,7 +16,7 @@ import { npcKindColorStyle, npcKindOf } from "@/lib/npc-types";
 export function ItemDropSources({
   sources,
 }: {
-  sources: CatalogItemDtoOutput["droppedBy"];
+  sources: CatalogItemDto["droppedBy"];
 }) {
   return (
     <ArticleSection
