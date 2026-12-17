@@ -1,5 +1,13 @@
 import { Package, Skull, Users, type LucideIcon } from "lucide-react";
 import type { useLootFiltersSidebar } from "./use-loot-filters-sidebar";
+import { cn } from "cn";
+import type { useLootFilterFields } from "./use-loot-filter-fields";
+import { SIDEBAR_CATEGORY_CLASS } from "@/components/layout/sidebar-nav/sidebar-category";
+
+export const LOOT_FILTER_CATEGORY_CLASS = cn(
+  SIDEBAR_CATEGORY_CLASS,
+  "flex items-center gap-2 text-foreground/90",
+);
 
 export type LootFiltersState = ReturnType<typeof useLootFiltersSidebar>;
 
@@ -24,7 +32,7 @@ export const LOOT_FILTER_SECTIONS: ReadonlyArray<{
 ];
 
 export const getLootFilterSectionState = (
-  state: LootFiltersState,
+  state: ReturnType<typeof useLootFilterFields>,
   key: LootFilterSectionKey,
 ) => {
   switch (key) {

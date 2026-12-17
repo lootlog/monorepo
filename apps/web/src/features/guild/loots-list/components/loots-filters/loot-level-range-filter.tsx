@@ -1,6 +1,6 @@
 import { LevelRangeFilter } from "@/components/filters/level-range-filter";
 import { useTranslation } from "react-i18next";
-import { toLevelFilterValue } from "./use-loot-filters-sidebar";
+import { toLevelFilterValue } from "./use-loot-filter-fields";
 
 type LootLevelRangeFilterProps = {
   min: number | undefined;

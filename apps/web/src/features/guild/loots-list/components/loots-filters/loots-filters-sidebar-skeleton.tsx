@@ -16,6 +16,7 @@ export const LootsFiltersSidebarSkeleton = () => (
       <Skeleton className="h-8 w-24 rounded-lg" />
       <Skeleton className="h-8 w-16 rounded-lg" />
       <Skeleton className="h-8 w-16 rounded-lg" />
+      <Skeleton className="h-8 w-full rounded-lg" />
     </div>
 
     {PILL_WIDTHS.map((pills, sectionIndex) => (

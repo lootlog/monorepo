@@ -4,8 +4,8 @@ export default {
   date: "2026-12-17",
   type: "improvement",
   surfaces: ["web"],
-  title: "Prostszy panel filtrów łupów",
+  title: "Własne ikony i kolejność filtrów łupów",
   summary:
-    "W każdej sekcji od razu wyszukasz potwora, przedmiot lub gracza po nazwie. Wszystkie sekcje są stale rozwinięte. Cały panel zwiniesz do paska ikon przyciskiem obok szybkich filtrów.",
+    "Przyciskiem „Utwórz filtr” zapiszesz zestaw warunków z własną nazwą i ikoną. Skróty możesz przestawiać, a własne filtry edytować i usuwać. W każdej sekcji od razu wyszukasz potwora, przedmiot lub gracza po nazwie.",
   docs: "loot-list",
 } satisfies ChangelogEntry;

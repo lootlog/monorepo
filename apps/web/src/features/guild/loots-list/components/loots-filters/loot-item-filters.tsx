@@ -17,10 +17,10 @@ import {
 } from "@lootlog/ui/lib/item-rarity-colors";
 import { FilterPills } from "@lootlog/ui/components/filter-pills";
 import { LootLevelRangeFilter } from "./loot-level-range-filter";
-import type { useLootFiltersSidebar } from "./use-loot-filters-sidebar";
+import type { useLootFilterFields } from "./use-loot-filter-fields";
 
 type Props = Pick<
-  ReturnType<typeof useLootFiltersSidebar>,
+  ReturnType<typeof useLootFilterFields>,
   | "t"
   | "rarityOptions"
   | "filters"
