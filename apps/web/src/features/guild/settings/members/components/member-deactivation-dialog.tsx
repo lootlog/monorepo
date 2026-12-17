@@ -9,13 +9,13 @@ import {
 
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
+import { replaceCachedGuildMember } from "@/features/guild/settings/members/member-query-cache";
 import type { ComponentProps } from "react";
 
 type MemberDeactivationDialogProps = {
   guildId: string;
   member: Pick<GuildMember, "userId" | "name">;
   onClose: () => void;
-  onDeactivated?: (member: GuildMember) => void;
   finalFocus?: ComponentProps<typeof ConfirmDialog>["finalFocus"];
 };
 
@@ -23,7 +23,6 @@ export const MemberDeactivationDialog = ({
   guildId,
   member,
   onClose,
-  onDeactivated,
   finalFocus,
 }: MemberDeactivationDialogProps) => {
   const { t } = useTranslation();
@@ -35,7 +34,7 @@ export const MemberDeactivationDialog = ({
         const currentGuildId = variables.pathParams.guildId;
 
         onClose();
-        onDeactivated?.(data);
+        replaceCachedGuildMember(queryClient, currentGuildId, data);
         toast.success(t("settings.members.deactivateSuccess"));
 
         void Promise.all([

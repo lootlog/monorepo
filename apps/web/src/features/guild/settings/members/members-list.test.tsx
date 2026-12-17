@@ -65,12 +65,7 @@ function MemberList({ list }: { list: boolean }) {
           guildId="guild-1"
         />
       ) : (
-        data[0] && (
-          <MemberDeactivationButton
-            member={data[0]}
-            onDeactivated={() => undefined}
-          />
-        )
+        data[0] && <MemberDeactivationButton member={data[0]} />
       )}
     </div>
   );

@@ -8,14 +8,12 @@ import { MemberDeactivationDialog } from "./member-deactivation-dialog";
 
 export type MemberDeactivationButtonProps = {
   member: GuildMember;
-  onDeactivated: (member: GuildMember) => void;
   size?: "sm";
   className?: string;
 };
 
 export const MemberDeactivationButton = ({
   member,
-  onDeactivated,
   size,
   className,
 }: MemberDeactivationButtonProps) => {
@@ -48,7 +46,6 @@ export const MemberDeactivationButton = ({
           guildId={target.guildId}
           member={target.member}
           onClose={() => setTarget(null)}
-          onDeactivated={onDeactivated}
           finalFocus={buttonRef}
         />
       )}

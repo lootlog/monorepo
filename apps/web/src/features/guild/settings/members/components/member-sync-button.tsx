@@ -18,6 +18,7 @@ import { useSuccessFlash } from "@/hooks/utils/use-success-flash";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useQueryClient } from "@tanstack/react-query";
 import { RefreshStatusContext } from "@/features/guild/settings/members/contexts/refresh-status-context";
+import { replaceCachedGuildMember } from "@/features/guild/settings/members/member-query-cache";
 import { toast } from "@lootlog/ui/lib/toast";
 
 import { useTranslation } from "react-i18next";
@@ -28,7 +29,7 @@ export type MemberSyncButtonProps = {
   className?: string;
   size?: "sm";
   variant?: "default" | "secondary" | "outline" | "ghost";
-  onMemberUpdated?: (member: GuildMember | null) => void;
+  onMemberMissing?: () => void;
 };
 
 export const MemberSyncButton: FC<MemberSyncButtonProps> = ({
@@ -36,7 +37,7 @@ export const MemberSyncButton: FC<MemberSyncButtonProps> = ({
   className,
   size,
   variant = "secondary",
-  onMemberUpdated,
+  onMemberMissing,
 }) => {
   const { t } = useTranslation();
   const guildId = useGuildId();
@@ -52,23 +53,7 @@ export const MemberSyncButton: FC<MemberSyncButtonProps> = ({
           const memberId = String(variables.pathParams.discordId);
 
           if (data) {
-            queryClient.setQueriesData(
-              {
-                queryKey: getMembersControllerGetGuildMembersQueryKey({
-                  guildId: currentGuildId,
-                }),
-              },
-              (oldData: GuildMember[] | undefined) => {
-                if (!oldData) {
-                  return oldData;
-                }
-
-                return oldData.map((guildMember) =>
-                  guildMember.userId === memberId ? data : guildMember,
-                );
-              },
-            );
-            onMemberUpdated?.(data);
+            replaceCachedGuildMember(queryClient, currentGuildId, data);
 
             if (data.active) {
               refreshed.flash();
@@ -77,7 +62,7 @@ export const MemberSyncButton: FC<MemberSyncButtonProps> = ({
               toast.warning(t("settings.members.refreshAccessDisabled"));
             }
           } else {
-            onMemberUpdated?.(null);
+            onMemberMissing?.();
             toast.warning(t("settings.members.refreshNotFound"));
           }
 
