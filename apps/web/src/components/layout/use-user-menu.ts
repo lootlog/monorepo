@@ -7,18 +7,6 @@ import { useGlobalContext } from "@/hooks/context/use-global-context";
 import { useGateway } from "@/hooks/utils/use-gateway";
 import type { LiveSignal } from "@/components/layout/user-signal-avatar";
 
-export const SIGNAL_LABEL_COLOR: Record<LiveSignal, string> = {
-  live: "text-sidebar-foreground/60",
-  connecting: "text-sidebar-foreground/60",
-  offline: "text-signal-timer",
-};
-
-export const SIGNAL_DOT_COLOR: Record<LiveSignal, string> = {
-  live: "bg-signal-live",
-  connecting: "bg-muted-foreground animate-pulse motion-reduce:animate-none",
-  offline: "bg-signal-timer",
-};
-
 export const useUserMenu = () => {
   const { t } = useTranslation();
   const { user, isPending } = useUser();

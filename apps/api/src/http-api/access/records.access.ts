@@ -3,6 +3,7 @@ import type {
   UserWrappedGameTitleResponse,
   UserWrappedResponse,
   UserWrappedShareResponse,
+  UserWrappedTitleResponse,
   WrappedTitlesResponse,
 } from "#src/contracts/loots/wrapped-schemas";
 import type { WrappedStyle } from "@lootlog/schema/wrapped";
@@ -214,6 +215,10 @@ export class RecordsData extends Context.Service<
       caller: AuthenticatedCaller,
       year: number,
     ) => DataEffect<UserWrappedResponse>;
+    readonly getUserWrappedTitle: (
+      caller: AuthenticatedCaller,
+      year: number,
+    ) => DataEffect<UserWrappedTitleResponse>;
     readonly getGuildWrapped: (
       caller: AuthorizedGuildCaller,
       year: number,

@@ -10,6 +10,7 @@ import {
   type UserWrappedGameTitleResponse,
   type UserWrappedResponse,
   type UserWrappedShareResponse,
+  type UserWrappedTitleResponse,
   type WrappedTitle,
 } from "#src/contracts/loots/wrapped-schemas";
 import type { ApiDatabase } from "#src/database/drizzle/database";
@@ -224,6 +225,21 @@ export const makeUserWrappedOperations = (
 
   return {
     get,
+    title: Effect.fn("wrapped.title")(function* (
+      caller: WrappedCaller,
+      year: number,
+    ) {
+      const [row] = yield* database
+        .select({ title: userWrappedTable.title })
+        .from(userWrappedTable)
+        .where(ownRow(caller, year));
+
+      const response: UserWrappedTitleResponse = {
+        title: row ? Option.getOrNull(decodeWrappedTitle(row.title)) : null,
+      };
+
+      return response;
+    }),
     share: Effect.fn("wrapped.share")(function* (
       caller: WrappedCaller,
       year: number,

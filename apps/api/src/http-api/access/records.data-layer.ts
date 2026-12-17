@@ -275,6 +275,13 @@ export const recordsDataLayer = (services: RecordsServices) => {
         year,
         services.userWrapped.get(caller, year),
       ),
+    getUserWrappedTitle: (caller, year) =>
+      wrappedOperation(
+        "LootsController_getUserWrappedTitle",
+        caller,
+        year,
+        services.userWrapped.title(caller, year),
+      ),
     getGuildWrapped: (caller, year) =>
       wrappedOperation(
         "LootsController_getGuildWrapped",

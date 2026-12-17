@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,20 +14,17 @@ import { cn } from "cn";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { UserSignalAvatar } from "@/components/layout/user-signal-avatar";
-import {
-  SIGNAL_DOT_COLOR,
-  SIGNAL_LABEL_COLOR,
-  useUserMenu,
-} from "@/components/layout/use-user-menu";
+import { useUserMenu } from "@/components/layout/use-user-menu";
+import { UserStatusLine } from "@/components/layout/user-status-line";
+import { UserSignalNotice } from "@/components/layout/user-signal-notice";
 import { PUBLIC_SITE_ORIGINS } from "@lootlog/domain/public-sites";
 
 const BAR_GRID =
   "grid h-14 w-full grid-cols-[4rem_minmax(0,1fr)_2.75rem] items-center";
 
-const AVATAR_CELL =
-  "flex h-full items-center justify-center border-r border-solid border-sidebar-border";
+const AVATAR_CELL = "flex h-full items-center justify-center";
 
-export const UserMenu = () => {
+export const UserMenu = ({ title }: { title: ReactNode }) => {
   const { t } = useTranslation();
   const { setOpenMobile } = useSidebar();
 
@@ -76,15 +74,7 @@ export const UserMenu = () => {
               <span className="truncate text-sm font-semibold leading-none">
                 {user.name}
               </span>
-              <span
-                role="status"
-                className={cn(
-                  "truncate text-xs leading-none transition-colors",
-                  SIGNAL_LABEL_COLOR[signal],
-                )}
-              >
-                {t(`layout.userMenu.${signal}`)}
-              </span>
+              <UserStatusLine signal={signal} title={title} />
             </span>
             <ChevronUp
               aria-hidden="true"
@@ -118,23 +108,7 @@ export const UserMenu = () => {
               )}
             </div>
           </div>
-          <div className="flex gap-2.5 rounded-lg bg-muted/40 px-3 py-2.5">
-            <span
-              aria-hidden="true"
-              className={cn(
-                "mt-1 size-1.5 shrink-0 rounded-full",
-                SIGNAL_DOT_COLOR[signal],
-              )}
-            />
-            <div className="flex min-w-0 flex-col gap-1">
-              <span className="text-xs font-semibold leading-none">
-                {t(`layout.userMenu.${signal}`)}
-              </span>
-              <span className="text-xs leading-snug text-muted-foreground">
-                {t(`layout.userMenu.${signal}Description`)}
-              </span>
-            </div>
-          </div>
+          <UserSignalNotice signal={signal} />
         </div>
         <DropdownMenuSeparator className="m-0" />
         <div className="flex flex-col gap-0.5 p-1.5">

@@ -3841,6 +3841,60 @@ paths:
                 $ref: "#/components/schemas/HttpErrorResponse"
       description: "Loots, kills, teammates, PvP and online time of the authenticated user for one calendar year in Europe/Warsaw. The result is stored: it is recomputed at most once a day while the year lasts and stays fixed once computed after the year ended. pvp and online are null when the user has none or their service did not answer. Loots are those of fights that a character registered by the user took part in, each counted once however many Organizations recorded it, limited to loots their Organizations let them read. legends leave out blessings, upgrades and consumables. legendsCaught and legendsToOthers follow the loot share; a legend without a known receiver counts in neither. Kills cover the tracked NPC types since kill history began, so trackedSince may be later than the start of the year. Teammates are other accounts met in those loots. Days, months, weekdays and hours are local to Europe/Warsaw."
       summary: Get the personal year in review
+  /users/@me/wrapped/{year}/title:
+    get:
+      tags:
+        - loots
+      operationId: LootsController_getUserWrappedTitle
+      parameters:
+        - name: year
+          in: path
+          schema:
+            type: number
+          required: true
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: UserWrappedTitleResponseDto_Output
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserWrappedTitleResponseDto_Output"
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: The title of the year from the last stored year in review of the authenticated user, without computing it. title is null until the user opens their year in review for that year.
+      summary: Get the stored title of the year
   /users/@me/wrapped/{year}/share:
     put:
       tags:
@@ -30037,6 +30091,85 @@ components:
             - circle
       required:
         - style
+      additionalProperties: false
+    UserWrappedTitleResponseDto_Output:
+      type: object
+      properties:
+        title:
+          nullable: true
+          type: string
+          enum:
+            - uniqueCollector
+            - loneWolf
+            - almostLegend
+            - privateSponsor
+            - afterMidnight
+            - closedCircle
+            - sponsor
+            - balanced
+            - legendVault
+            - oneSitting
+            - resident
+            - stickyFingers
+            - inseparable
+            - globetrotter
+            - witness
+            - earlyBird
+            - punchingBag
+            - pvpTerror
+            - untouchable
+            - regular
+            - unstoppable
+            - shieldWall
+            - nineLives
+            - oneLegend
+            - collector
+            - heroicWardrobe
+            - legendMagnet
+            - dayOfGlory
+            - weekendShift
+            - nightmare
+            - favouriteTarget
+            - calendarChosen
+            - drought
+            - artillery
+            - mower
+            - giantSlayer
+            - nightShift
+            - brawler
+            - attendance
+            - oneManArmy
+            - marathon
+            - thirdDegree
+            - bestiary
+            - volunteer
+            - strawFire
+            - harvester
+            - titanTerror
+            - secondJob
+            - seasonalHunter
+            - noDayOff
+            - everybodyKnows
+            - noWitnesses
+            - sisyphus
+            - colossusBane
+            - heroShadow
+            - passingThrough
+            - onHolidays
+            - slowLearner
+            - longFast
+            - troubleSeeker
+            - fullWardrobe
+            - unlucky
+            - workhorse
+            - partySoul
+            - curiousOfWorld
+            - likeClockwork
+            - oneMoreRound
+            - everyParty
+            - wanderer
+      required:
+        - title
       additionalProperties: false
     UserWrappedResponseDto_Output:
       type: object
