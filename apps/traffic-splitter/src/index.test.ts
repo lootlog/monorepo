@@ -486,6 +486,24 @@ describe("traffic splitter", () => {
       );
     });
 
+    it("serves the web app for a battle link with a malformed id", async () => {
+      const upstreamFetch = createUpstream(Response.json(publicBattle));
+
+      const response = await routeRequest(
+        new Request("https://dev.lootlog.pl/battles/%E0%A4%A", {
+          headers: { "user-agent": discordBot },
+        }),
+        environment,
+        upstreamFetch,
+      );
+
+      expect(response.status).toBe(200);
+      expect(upstreamFetch).toHaveBeenCalledOnce();
+      expect(upstreamFetch.mock.calls[0]?.[0].url).toBe(
+        `${environment.WEB_ORIGIN}/battles/%E0%A4%A`,
+      );
+    });
+
     it("falls back to the web app when the battle is not public", async () => {
       const upstreamFetch = createUpstream(new Response(null, { status: 404 }));
 

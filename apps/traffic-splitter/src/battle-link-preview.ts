@@ -28,7 +28,13 @@ type PreviewBattle = typeof PreviewBattle.Type;
 export function getPreviewBattleId(requestUrl: URL): string | null {
   const battleId = publicBattlePathPattern.exec(requestUrl.pathname)?.[1];
 
-  return battleId ? decodeURIComponent(battleId) : null;
+  if (!battleId) return null;
+
+  try {
+    return decodeURIComponent(battleId);
+  } catch {
+    return null;
+  }
 }
 
 function formatTeam(warriors: PreviewBattle["warriors"]): string {
