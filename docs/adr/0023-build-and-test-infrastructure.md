@@ -55,7 +55,16 @@ never touch a developer's real databases.
 ### CI and deployment targets
 
 - **`packagesWithScript`** (`scripts/deployment-targets.mjs`): test suites and producers are derived from package scripts, so a new suite or producer is never skipped for lack of a manual listing.
-- **`isolatedWorkspacePackages`** (`scripts/deployment-targets.mjs`): `@lootlog/api`, `@lootlog/game-client` and `@lootlog/web` each get a dedicated CI runner, because each suite saturates a runner on its own; other packages share one.
+- **`isolatedWorkspaceTestShards`** (`scripts/deployment-targets.mjs`): `@lootlog/api`, `@lootlog/game-client` and `@lootlog/web` each get a runner for lint, typecheck, end-to-end tests and build, and separate runners for their unit tests, because each suite saturates a runner on its own. Vitest suites split by `--shard`, which Turbo passes only to the `test` task and never to the builds it depends on; other packages share one runner.
+- **API unit tests** (`apps/api/package.json`): `bun test` runs files in `--parallel` workers with `--no-isolate`, the same shared global per process that a serial run has, so parallelism changes timing but not what a file can observe.
+- **Integration tests** (`.github/workflows/ci.yml`): each package with `test:integration` gets its own runner, because its testcontainers stack competes with any other suite's on one runner until 5s test timeouts expire.
+- **Installed dependencies cache** (`.github/actions/setup-bun`): CI restores the whole installed tree for an exact lockfile match, which skips the link step. Bun never removes packages a newer lockfile dropped, so the tree has no fallback key; a miss restores the package cache instead. Only `main` saves either cache, from a clean install, because Actions storage is shared and pull request entries serve only their own branch.
+- **Development deployments** (`.github/workflows/dev-deploy.yml`): Cloudflare deployments run without a Turbo cache, because a deployed target is always affected and its cache entry only grew with each commit.
+
+### Container images
+
+- **`prune-production-dependencies.sh`** (`docker/`): the production install keeps only the packages its entry point reaches, because workspace manifests and optional peers pull in packages a service never loads. Bundling the entry point into a throwaway directory lists them and fails the image build when a static import does not resolve. The bundle ignores dead-code annotations, because a module that tree shaking drops is still imported by the unbundled runtime. Packages with native binaries stay, because their loaders require them through computed paths. Inside the packages that stay, TypeScript sources, declarations, source maps and documentation go, because the runtime loads only compiled JavaScript.
+- **Runtime layer order** (`docker/*.Dockerfile`): dependencies are copied before application code and before the commit argument, so a commit that changes only code reuses the dependency layer in the registry and on nodes. The package upgrade follows the commit argument and so never comes from cache.
 
 ### API test infrastructure
 
@@ -71,4 +80,5 @@ never touch a developer's real databases.
 - Game client and extension output must pass browser and store checks that bundlers do not enforce; the build checks are the guard.
 - Generated OpenAPI documents and clients must be deterministic across processes.
 - New tests rely on the infrastructure guard and disposable boundaries, never on local `.env` services.
-- Adding a heavy test suite may need its own CI runner in `isolatedWorkspacePackages`.
+- Adding a heavy test suite may need its own CI runners in `isolatedWorkspaceTestShards`.
+- A runtime dependency that the entry point loads only through a computed specifier, or that reads its own TypeScript, declaration or map files, needs an exception in `prune-production-dependencies.sh`.
