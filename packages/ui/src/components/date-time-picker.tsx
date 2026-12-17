@@ -147,7 +147,10 @@ export function DateTimePicker({
             {value ? format(value, "PPP HH:mm", { locale }) : placeholder}
           </span>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="start">
+        <PopoverContent
+          className="max-h-(--available-height) w-auto max-w-(--available-width) overflow-auto overscroll-contain p-0"
+          align="start"
+        >
           <Calendar
             mode="single"
             selected={value}

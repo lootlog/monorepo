@@ -1,4 +1,5 @@
 import type { ReservationSettings } from "@lootlog/domain/reservations";
+import { addDays, startOfDay } from "@/utils/date/calendar-days";
 import {
   ceilDateToReservationStep,
   floorDateToReservationStep,
@@ -6,26 +7,44 @@ import {
 } from "./reservation-settings";
 import type { ReservationRange } from "./types";
 
-type ReservationInterval = Pick<ReservationRange, "startsAt" | "endsAt">;
+export const startHours = {
+  any: [0, 24],
+  morning: [6, 12],
+  afternoon: [12, 18],
+  evening: [18, 24],
+  night: [0, 6],
+} as const;
 
-type NearestFreeReservationOptions = {
-  intervals: ReservationInterval[];
+export type ReservationPeriod = keyof typeof startHours;
+
+type SearchWindowOptions = {
   now: Date;
   settings: ReservationSettings;
 };
 
-type NearestFreeReservationSearchWindowOptions = Omit<
-  NearestFreeReservationOptions,
-  "intervals"
->;
+type SearchOptions = SearchWindowOptions & {
+  intervals: Pick<ReservationRange, "startsAt" | "endsAt">[];
+  durationMinutes: number;
+  period: ReservationPeriod;
+  weekdays: readonly number[];
+};
+
+export function getReservationDurationOptions(settings: ReservationSettings) {
+  const step = settings.reservationTimeGranularityMinutes;
+  const min = Math.ceil(settings.reservationMinDurationMinutes / step) * step;
+  const max = Math.floor(settings.reservationMaxDurationMinutes / step) * step;
+
+  return [...new Set([min, 60, 90, 120, 180, max])]
+    .filter(
+      (minutes) => minutes >= min && minutes <= max && minutes % step === 0,
+    )
+    .sort((a, b) => a - b);
+}
 
 const addMinutes = (date: Date, minutes: number) =>
   new Date(date.getTime() + minutes * 60_000);
 
-export function getNearestFreeReservationSearchWindow({
-  now,
-  settings,
-}: NearestFreeReservationSearchWindowOptions) {
+function getSearchBounds({ now, settings }: SearchWindowOptions) {
   const from = ceilDateToReservationStep(now, settings);
 
   const latestStartsAt = floorDateToReservationStep(
@@ -33,44 +52,67 @@ export function getNearestFreeReservationSearchWindow({
     settings,
   );
 
+  return { from, latestStartsAt };
+}
+
+export function getNearestFreeReservationSearchWindow(
+  options: SearchWindowOptions,
+) {
+  const { from, latestStartsAt } = getSearchBounds(options);
+
   return {
     from,
-    to: addMinutes(latestStartsAt, settings.reservationMinDurationMinutes),
+    to: addMinutes(
+      latestStartsAt,
+      options.settings.reservationMaxDurationMinutes,
+    ),
   };
 }
 
-export function findNearestFreeReservationRange({
+export function findFreeReservationRanges({
   intervals,
   now,
   settings,
-}: NearestFreeReservationOptions): ReservationRange | null {
-  const searchWindow = getNearestFreeReservationSearchWindow({ now, settings });
-  const durationMinutes = settings.reservationMinDurationMinutes;
-  const latestStartsAt = addMinutes(searchWindow.to, -durationMinutes);
-  let candidateStartsAt = searchWindow.from;
+  durationMinutes,
+  period,
+  weekdays,
+}: SearchOptions): ReservationRange[] {
+  if (!getReservationDurationOptions(settings).includes(durationMinutes))
+    return [];
 
-  const sortedIntervals = intervals
+  const { from, latestStartsAt } = getSearchBounds({ now, settings });
+  const [firstHour, endHour] = startHours[period];
+
+  const sorted = intervals
     .slice()
-    .sort((left, right) => left.startsAt.getTime() - right.startsAt.getTime());
+    .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
 
-  for (const interval of sortedIntervals) {
-    if (interval.endsAt <= candidateStartsAt) continue;
+  const ranges: ReservationRange[] = [];
 
-    const candidateEndsAt = addMinutes(candidateStartsAt, durationMinutes);
+  for (
+    let day = startOfDay(from);
+    day <= latestStartsAt && ranges.length < 3;
+    day = addDays(day, 1)
+  ) {
+    if (weekdays.length && !weekdays.includes(day.getDay() || 7)) continue;
 
-    if (interval.startsAt >= candidateEndsAt) {
-      return { startsAt: candidateStartsAt, endsAt: candidateEndsAt };
+    const start = new Date(day).setHours(firstHour);
+    const end = new Date(day).setHours(endHour);
+    let startsAt = new Date(Math.max(start, from.getTime()));
+
+    for (const interval of sorted) {
+      if (interval.endsAt <= startsAt) continue;
+
+      if (interval.startsAt >= addMinutes(startsAt, durationMinutes)) break;
+      startsAt = ceilDateToReservationStep(interval.endsAt, settings);
+
+      if (startsAt.getTime() >= end) break;
     }
 
-    candidateStartsAt = ceilDateToReservationStep(interval.endsAt, settings);
-
-    if (candidateStartsAt > latestStartsAt) return null;
+    if (startsAt.getTime() < end && startsAt <= latestStartsAt) {
+      ranges.push({ startsAt, endsAt: addMinutes(startsAt, durationMinutes) });
+    }
   }
 
-  if (candidateStartsAt > latestStartsAt) return null;
-
-  return {
-    startsAt: candidateStartsAt,
-    endsAt: addMinutes(candidateStartsAt, durationMinutes),
-  };
+  return ranges;
 }

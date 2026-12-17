@@ -1,107 +1,100 @@
 import { describe, expect, it } from "vitest";
-import type { ReservationSettings } from "@lootlog/domain/reservations";
+import { DEFAULT_RESERVATION_SETTINGS as settings } from "@lootlog/domain/reservations";
 import {
-  findNearestFreeReservationRange,
-  getNearestFreeReservationSearchWindow,
+  findFreeReservationRanges,
+  getReservationDurationOptions,
 } from "./find-nearest-free-reservation-range";
 
-const settings = {
-  reservationMaxDurationMinutes: 180,
-  reservationMinDurationMinutes: 30,
-  reservationTimeGranularityMinutes: 15,
-  reservationMaxAdvanceDays: 7,
-  reservationActiveLimitPerSpot: 3,
-} satisfies ReservationSettings;
+const at = (day: number, hour: number, minute = 0) =>
+  new Date(2026, 0, day, hour, minute);
 
-const now = new Date(2026, 0, 1, 12, 7, 30, 0);
+const search = {
+  settings,
+  now: at(1, 12, 7),
+  durationMinutes: 120,
+  period: "any",
+  weekdays: [],
+} as const;
 
-describe("findNearestFreeReservationRange", () => {
-  it("returns the nearest grid-aligned range when the calendar is empty", () => {
+describe("findFreeReservationRanges", () => {
+  it("skips short gaps, merges overlaps and offers one full session per day", () => {
     expect(
-      findNearestFreeReservationRange({ intervals: [], now, settings }),
-    ).toEqual({
-      startsAt: new Date(2026, 0, 1, 12, 15),
-      endsAt: new Date(2026, 0, 1, 12, 45),
-    });
-  });
-
-  it("continues after an active reservation and aligns its end to the grid", () => {
-    expect(
-      findNearestFreeReservationRange({
+      findFreeReservationRanges({
+        ...search,
         intervals: [
-          {
-            startsAt: new Date(2026, 0, 1, 12, 0),
-            endsAt: new Date(2026, 0, 1, 13, 7),
-          },
+          { startsAt: at(1, 14), endsAt: at(1, 15, 7) },
+          { startsAt: at(1, 12, 45), endsAt: at(1, 14, 30) },
+          { startsAt: at(1, 17, 15), endsAt: at(2, 7) },
         ],
-        now,
-        settings,
       }),
-    ).toEqual({
-      startsAt: new Date(2026, 0, 1, 13, 15),
-      endsAt: new Date(2026, 0, 1, 13, 45),
-    });
+    ).toEqual([
+      { startsAt: at(1, 15, 15), endsAt: at(1, 17, 15) },
+      { startsAt: at(2, 7), endsAt: at(2, 9) },
+      { startsAt: at(3, 0), endsAt: at(3, 2) },
+    ]);
   });
 
-  it("allows a range that ends exactly when another reservation starts", () => {
+  it("allows an evening start to finish after midnight without overlapping a night booking", () => {
     expect(
-      findNearestFreeReservationRange({
+      findFreeReservationRanges({
+        ...search,
+        period: "evening",
         intervals: [
-          {
-            startsAt: new Date(2026, 0, 1, 12, 45),
-            endsAt: new Date(2026, 0, 1, 13, 15),
-          },
+          { startsAt: at(1, 18), endsAt: at(1, 23) },
+          { startsAt: at(2, 0, 30), endsAt: at(2, 1) },
+          { startsAt: at(2, 17), endsAt: at(2, 23) },
         ],
-        now,
-        settings,
+      })[0],
+    ).toEqual({ startsAt: at(2, 23), endsAt: at(3, 1) });
+  });
+
+  it("filters by start day across weeks even when a session ends on Monday", () => {
+    expect(
+      findFreeReservationRanges({
+        ...search,
+        period: "evening",
+        weekdays: [7],
+        settings: { ...settings, reservationMaxAdvanceDays: 17 },
+        intervals: [{ startsAt: at(4, 17), endsAt: at(4, 23) }],
       }),
-    ).toEqual({
-      startsAt: new Date(2026, 0, 1, 12, 15),
-      endsAt: new Date(2026, 0, 1, 12, 45),
-    });
+    ).toEqual([
+      { startsAt: at(4, 23), endsAt: at(5, 1) },
+      { startsAt: at(11, 18), endsAt: at(11, 20) },
+    ]);
   });
 
-  it("skips consecutive and overlapping reservations", () => {
+  it("never shifts a morning session to noon or past the last permitted start", () => {
     expect(
-      findNearestFreeReservationRange({
-        intervals: [
-          {
-            startsAt: new Date(2026, 0, 1, 12, 45),
-            endsAt: new Date(2026, 0, 1, 14, 0),
-          },
-          {
-            startsAt: new Date(2026, 0, 1, 12, 0),
-            endsAt: new Date(2026, 0, 1, 13, 0),
-          },
-        ],
-        now,
-        settings,
-      }),
-    ).toEqual({
-      startsAt: new Date(2026, 0, 1, 14, 0),
-      endsAt: new Date(2026, 0, 1, 14, 30),
-    });
-  });
-
-  it("returns null when no minimum-duration range fits before the limit", () => {
-    expect(
-      findNearestFreeReservationRange({
-        intervals: [
-          {
-            startsAt: new Date(2026, 0, 1, 12, 0),
-            endsAt: new Date(2026, 0, 2, 12, 30),
-          },
-        ],
-        now: new Date(2026, 0, 1, 12, 0),
+      findFreeReservationRanges({
+        ...search,
+        period: "morning",
         settings: { ...settings, reservationMaxAdvanceDays: 1 },
+        intervals: [{ startsAt: at(2, 6), endsAt: at(2, 11, 55) }],
       }),
-    ).toBeNull();
+    ).toEqual([]);
   });
 
-  it("builds a bounded API window covering the latest possible range", () => {
-    expect(getNearestFreeReservationSearchWindow({ now, settings })).toEqual({
-      from: new Date(2026, 0, 1, 12, 15),
-      to: new Date(2026, 0, 8, 12, 30),
-    });
+  it("includes the last allowed start but checks conflicts beyond it", () => {
+    const intervals = [{ startsAt: at(1, 12), endsAt: at(8, 12) }];
+    expect(findFreeReservationRanges({ ...search, intervals })).toEqual([
+      { startsAt: at(8, 12), endsAt: at(8, 14) },
+    ]);
+    expect(
+      findFreeReservationRanges({
+        ...search,
+        intervals: [...intervals, { startsAt: at(8, 13), endsAt: at(8, 15) }],
+      }),
+    ).toEqual([]);
+  });
+
+  it("offers only durations that can be saved on the organization's grid", () => {
+    expect(
+      getReservationDurationOptions({
+        ...settings,
+        reservationMinDurationMinutes: 45,
+        reservationMaxDurationMinutes: 250,
+        reservationTimeGranularityMinutes: 60,
+      }),
+    ).toEqual([60, 120, 180, 240]);
   });
 });

@@ -48,7 +48,6 @@ type ScheduleHeaderProps = {
   settingsHref?: string;
   canManageReservationSettings: boolean;
   canReserve: boolean;
-  isFindingNearestFreeSlot: boolean;
   onPrevious: () => void;
   onNext: () => void;
   onToday: () => void;
@@ -104,7 +103,6 @@ export function ScheduleHeader({
   settingsHref,
   canManageReservationSettings,
   canReserve,
-  isFindingNearestFreeSlot,
   onPrevious,
   onNext,
   onToday,
@@ -156,7 +154,6 @@ export function ScheduleHeader({
             <ScheduleIconButton
               label={t("reservations.schedule.header.findNearestSlot")}
               size="icon"
-              loading={isFindingNearestFreeSlot}
               onClick={onFindNearestFreeSlot}
             >
               <WandSparkles />
@@ -251,7 +248,6 @@ export function ScheduleHeader({
                   type="button"
                   variant="outline"
                   size="sm"
-                  loading={isFindingNearestFreeSlot}
                   icon=<WandSparkles />
                   aria-label={t("reservations.schedule.header.findNearestSlot")}
                   onClick={onFindNearestFreeSlot}

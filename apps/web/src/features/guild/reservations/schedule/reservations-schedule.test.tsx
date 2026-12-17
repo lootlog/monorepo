@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { Storage as MemoryStorage } from "happy-dom";
 import { Capability } from "@lootlog/schema/permissions";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
 import { sessionQueryOptions } from "@/hooks/auth/use-session-query";
@@ -30,7 +31,9 @@ import { createTopBarSlots } from "@/lib/testing/top-bar-slots";
 import { createSpot } from "../reservation-spot.fixture";
 import { ReservationsSchedule } from "./reservations-schedule";
 
-await initializeTestTranslations();
+await initializeTestTranslations({
+  "reservations.schedule.infoDialog.values.minutes": "{{minutes}} min",
+});
 
 const now = new Date(2026, 0, 1, 12, 7, 30);
 
@@ -71,6 +74,7 @@ let client: QueryClient;
 const nativeMatchMedia = window.matchMedia.bind(window);
 
 beforeEach(() => {
+  vi.stubGlobal("localStorage", new MemoryStorage());
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(now);
   vi.stubGlobal("matchMedia", (query: string) => {
@@ -105,7 +109,25 @@ const renderSchedule = async (
     },
   });
   client.setQueryData(sessionQueryOptions.queryKey, {
-    data: null,
+    data: {
+      user: {
+        id: "user-viewer",
+        discordId: "discord-1",
+        name: "Viewer",
+        email: "viewer@example.test",
+        emailVerified: true,
+        createdAt: new Date(0),
+        updatedAt: new Date(0),
+      },
+      session: {
+        id: "session-1",
+        userId: "user-viewer",
+        token: "fixture-token",
+        expiresAt: new Date("2099-01-01"),
+        createdAt: new Date(0),
+        updatedAt: new Date(0),
+      },
+    },
     error: null,
   });
   restoreClient = configureApiClients({
@@ -270,64 +292,99 @@ const swipe = async (direction: -1 | 1) => {
 };
 
 describe("ReservationsSchedule nearest free slot", () => {
-  it("ignores partner reservations while finding the nearest local range", async () => {
+  it("filters local availability by weekday and submits only the selected Sunday evening", async () => {
     const { requests, writes } = await renderSchedule(async () => [
       interval(new Date(2026, 0, 1, 12), new Date(2026, 0, 2, 9), false, 2),
       interval(new Date(2026, 0, 1, 12, 30), new Date(2026, 0, 1, 13)),
     ]);
 
     fireEvent.click(action());
-    await screen.findByRole("dialog");
+    await screen.findByRole("button", { name: /czwartek.*13:00.*15:00/i });
     expect(requests[requests.length - 1]?.searchParams.get("from")).toBe(
       new Date(2026, 0, 1, 12, 15).toISOString(),
     );
     expect(requests[requests.length - 1]?.searchParams.get("to")).toBe(
-      new Date(2026, 0, 8, 12, 30).toISOString(),
+      new Date(2026, 0, 8, 15).toISOString(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "90 min" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /nearestFreeSlot.evening/ }),
     );
     fireEvent.click(
-      screen.getByRole("button", {
+      screen.getByRole("button", { name: /nearestFreeSlot.weekend/ }),
+    );
+    expect(
+      screen.queryByRole("button", { name: /czwartek.*18:00/i }),
+    ).toBeNull();
+    await screen.findByRole("button", { name: /sobota.*18:00.*19:30/i });
+    fireEvent.click(screen.getByRole("button", { name: /^sobota$/i }));
+    expect(screen.queryByRole("button", { name: /sobota.*18:00/i })).toBeNull();
+    fireEvent.click(
+      await screen.findByRole("button", { name: /niedziela.*18:00.*19:30/i }),
+    );
+    expect(requests).toHaveLength(2);
+    expect(writes).toHaveLength(0);
+    fireEvent.click(
+      await screen.findByRole("button", {
         name: "reservations.schedule.dialog.submit",
       }),
     );
     await waitFor(() => expect(writes).toHaveLength(1));
     expect(JSON.parse(writes[0] ?? "")).toMatchObject({
-      startsAt: new Date(2026, 0, 1, 13).toISOString(),
-      endsAt: new Date(2026, 0, 1, 13, 30).toISOString(),
+      startsAt: new Date(2026, 0, 4, 18).toISOString(),
+      endsAt: new Date(2026, 0, 4, 19, 30).toISOString(),
     });
   });
-  it("shows distinct feedback for no availability and request failures", async () => {
+  it("restores filters after reopening but refreshes availability and lets the player reset them", async () => {
+    let booked = false;
+    await renderSchedule(async () =>
+      booked
+        ? [interval(new Date(2026, 0, 4, 18), new Date(2026, 0, 4, 20))]
+        : [],
+    );
+    fireEvent.click(action());
+    fireEvent.click(await screen.findByRole("button", { name: "90 min" }));
+    fireEvent.click(screen.getByRole("button", { name: /^niedziela$/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /nearestFreeSlot.evening/ }),
+    );
+    await screen.findByRole("button", { name: /niedziela.*18:00.*19:30/i });
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    booked = true;
+    fireEvent.click(action());
+    await screen.findByRole("button", { name: /niedziela.*20:00.*21:30/i });
+    expect(
+      screen.queryByRole("button", { name: /czwartek.*18:00/i }),
+    ).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: /nearestFreeSlot.reset/ }),
+    );
+    expect(
+      screen.getByRole("button", { name: /czwartek.*12:15.*14:15/i }),
+    ).toBeTruthy();
+  });
+
+  it("lets players retry a failed lookup and distinguish a fully booked calendar", async () => {
     let count = 0;
     await renderSchedule(async () =>
       ++count === 1
-        ? [interval(now, new Date(2026, 0, 8, 13))]
-        : Response.json({ message: "offline" }, { status: 503 }),
+        ? Response.json({ message: "offline" }, { status: 503 })
+        : [interval(now, new Date(2026, 0, 8, 13))],
     );
     fireEvent.click(action());
+    await screen.findByText("reservations.schedule.nearestFreeSlot.error");
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "reservations.schedule.nearestFreeSlot.retry",
+      }),
+    );
     await screen.findByText(
       "reservations.schedule.nearestFreeSlot.unavailable",
     );
-    expect(screen.queryByRole("dialog")).toBeNull();
-    fireEvent.click(action());
-    await screen.findByText("reservations.schedule.nearestFreeSlot.error");
-  });
-  it("prevents duplicate availability requests while one is pending", async () => {
-    let resolveRequest: ((response: CalendarItems) => void) | undefined;
-    let count = 0;
-    await renderSchedule(() => {
-      count += 1;
-
-      return new Promise<CalendarItems | Response>((resolve) => {
-        resolveRequest = resolve;
-      });
-    });
-    const button = action();
-    fireEvent.click(button);
-    fireEvent.click(button);
-    await waitFor(() => expect(count).toBe(1));
-    expect(button.disabled).toBe(true);
-    resolveRequest?.([]);
-    await screen.findByRole("dialog");
-    expect(button.disabled).toBe(false);
+    expect(
+      screen.queryByText("reservations.schedule.nearestFreeSlot.error"),
+    ).toBeNull();
   });
   it("moves exactly one day on swipe and keeps prior week data available", async () => {
     const { requests } = await renderSchedule(async () => []);
