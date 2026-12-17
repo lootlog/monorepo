@@ -26,7 +26,7 @@ const renderMark = () =>
       highlighted={false}
       mark={{
         entryId: 1,
-        expiresAt: performance.now() + 3_000,
+        expiresAt: 3_000,
         forMe: false,
         senderName: "Borsuk",
         type: "caution",
@@ -36,6 +36,7 @@ const renderMark = () =>
   );
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["performance"] });
   animate.mockClear();
   Object.defineProperty(Element.prototype, "animate", {
     configurable: true,
@@ -45,6 +46,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   preferReducedMotion(false);
   useSettingsStore.setState(useSettingsStore.getInitialState(), true);
 });

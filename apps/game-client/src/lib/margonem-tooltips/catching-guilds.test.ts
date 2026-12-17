@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Other } from "@lootlog/margonem/others";
 import {
   getOtherCatchingGuildsTarget,
@@ -8,6 +8,17 @@ import { useOnlineCharacterOwnersStore } from "@/store/online-character-owners.s
 import { useSettingsStore } from "@/store/settings.store";
 import { useGameStore } from "@/store/game.store";
 import { appendCatchingGuildsTooltipSection } from "./catching-guilds";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 const createOther = (): Other => ({
   d: {
@@ -162,7 +173,7 @@ describe("appendCatchingGuildsTooltipSection", () => {
         { id: "guild-1", name: "Alpha <One>" },
         { id: "guild-2", name: "Beta & Co" },
       ],
-      Date.now(),
+      fixedNow.getTime(),
     );
 
     const result = appendCatchingGuildsTooltipSection({
@@ -182,7 +193,7 @@ describe("appendCatchingGuildsTooltipSection", () => {
     const store = useCharacterTooltipCatchingGuildsStore.getState();
     store.setShiftPressed(true);
     setOnlineOwner();
-    store.setSuccess(getTarget(), [], Date.now());
+    store.setSuccess(getTarget(), [], fixedNow.getTime());
 
     expect(
       appendCatchingGuildsTooltipSection({

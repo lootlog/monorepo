@@ -6,7 +6,15 @@ import {
 } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi, onTestFinished } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vitest";
 import * as UsersModule from "@lootlog/client/main";
 import type {
   UpdateUserPreferencesDto,
@@ -17,6 +25,17 @@ import {
   useUpdateUserPreferences,
   useUserPreferences,
 } from "./use-user-preferences";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 const respond = vi.fn<() => Promise<UserPreferencesResponseDtoOutput>>();
 
@@ -132,7 +151,7 @@ describe("useUpdateUserPreferences", () => {
     const preferences = createTestUserPreferences();
     const queryKey = UsersModule.getUsersControllerGetUserPreferencesQueryKey();
     queryClient.setQueryData(queryKey, preferences, {
-      updatedAt: Date.now() - 120_000,
+      updatedAt: fixedNow.getTime() - 120_000,
     });
     respond.mockResolvedValue({ ...preferences, hiddenGuildIds: ["guild-1"] });
 

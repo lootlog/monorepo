@@ -5,6 +5,17 @@ import { useLogsStore } from "@/store/logs.store";
 import { ChatEventProcessor } from "./chat-event-processor";
 import type { GameEvent } from "@lootlog/margonem/game-events";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 const fetchImplementation = vi.fn<typeof globalThis.fetch>();
 
 const shareResponse = (share: Record<string, string[]>) =>
@@ -15,7 +26,7 @@ const createChatEvent = (message: string): GameEvent => ({
     channels: {
       system: {
         archivedIds: [],
-        msg: [{ id: 1, ts: Date.now(), msg: message }],
+        msg: [{ id: 1, ts: fixedNow.getTime(), msg: message }],
       },
     },
   },

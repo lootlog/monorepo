@@ -11,6 +11,17 @@ import {
 import { AirTagMinimapController } from "./air-tag-minimap-controller";
 import { airTagReceiveController } from "./air-tag-receive-controller";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 const DRAW_EVENT = "call_draw_add_to_renderer";
 
 const RED_MAP = { id: 7, name: "Ithan", visibility: 30, pvp: 2 };
@@ -24,7 +35,7 @@ const target = (overrides: Partial<AirTagTarget>): AirTagTarget => ({
   lvl: 250,
   prof: "m",
   clan: { id: 5, name: "Rivals" },
-  observedAt: Date.now(),
+  observedAt: fixedNow.getTime(),
   ...overrides,
 });
 
@@ -41,7 +52,7 @@ const report = (targets: AirTagTarget[]) => {
         epochId: "epoch",
         epochStartedAt: 1,
         revision: 1,
-        serverTime: Date.now(),
+        serverTime: fixedNow.getTime(),
         targets,
       },
     ],
