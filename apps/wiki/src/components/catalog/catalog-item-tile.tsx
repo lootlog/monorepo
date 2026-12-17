@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { ItemTile } from "@lootlog/ui/components/item-tile";
 import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { itemPageLink } from "@/lib/catalog-links";
@@ -11,7 +11,7 @@ import {
 } from "@lootlog/domain/item-upgrade";
 
 type CatalogItemTileProps = {
-  item: CatalogItemDtoOutput;
+  item: CatalogItemDto;
   upgrade?: ItemUpgrade;
 };
 

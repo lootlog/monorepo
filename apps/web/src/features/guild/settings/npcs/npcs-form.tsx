@@ -14,7 +14,7 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { NPC_RARITY_CONFIG } from "@/features/guild/settings/npcs/npc-rarity-config";
 import {
-  type LootlogConfigNpcResponseDtoOutput as LootlogConfigNpc,
+  type LootlogConfigNpcResponseDto as LootlogConfigNpc,
   invalidateGetLootlogConfig,
   useUpdateLootlogConfigNpc,
 } from "@lootlog/client/main";

@@ -2,8 +2,8 @@ import { isPlainObject } from "es-toolkit";
 import { useGameStore } from "@/store/game.store";
 import type {
   CreatePartyGatheringDtoCharacter,
-  GuildResponseDtoOutput,
-  MemberSummaryResponseDtoOutput,
+  GuildResponseDto,
+  MemberSummaryResponseDto,
   MemberResponseDto,
   TimerResponseDto,
 } from "@lootlog/client/main";
@@ -11,7 +11,7 @@ import type { Npc } from "@/api/npcs.api";
 import type { GuildMember } from "@/types/guild-member";
 
 export type GuildIdentity = Pick<
-  GuildResponseDtoOutput,
+  GuildResponseDto,
   "id" | "name" | "icon" | "vanityUrl"
 >;
 
@@ -78,18 +78,16 @@ export const getGuildNamesById = (guilds?: GuildIdentity[]) => {
   return guildNamesById;
 };
 
-const EMPTY_GUILD_MEMBERS_BY_USER_ID: Record<
-  string,
-  MemberSummaryResponseDtoOutput
-> = {};
+const EMPTY_GUILD_MEMBERS_BY_USER_ID: Record<string, MemberSummaryResponseDto> =
+  {};
 
 const guildMembersByUserIdCache = new WeakMap<
-  MemberSummaryResponseDtoOutput[],
-  Record<string, MemberSummaryResponseDtoOutput>
+  MemberSummaryResponseDto[],
+  Record<string, MemberSummaryResponseDto>
 >();
 
 export const mapGuildMembersByUserId = (
-  members?: MemberSummaryResponseDtoOutput[],
+  members?: MemberSummaryResponseDto[],
 ) => {
   if (!members) return EMPTY_GUILD_MEMBERS_BY_USER_ID;
   const cachedMembersByUserId = guildMembersByUserIdCache.get(members);
@@ -97,7 +95,7 @@ export const mapGuildMembersByUserId = (
   if (cachedMembersByUserId) return cachedMembersByUserId;
 
   const membersByUserId = members.reduce<
-    Record<string, MemberSummaryResponseDtoOutput>
+    Record<string, MemberSummaryResponseDto>
   >((result, member) => {
     result[member.userId] = member;
 

@@ -6,7 +6,7 @@ import {
   useCreateMapTemplate,
   useUpdateMapTemplate,
   useGetMaps,
-  type GameMapResponseDtoOutput,
+  type GameMapResponseDto,
   type MapTemplateResponseDto,
 } from "@lootlog/client/main";
 import { getApiErrorStatus } from "@lootlog/client/transport";
@@ -124,10 +124,7 @@ export const useMapTemplateForm = ({
     onOpenChange(isOpen);
   };
 
-  const handleToggleMap = (
-    gameMap: GameMapResponseDtoOutput,
-    checked: boolean,
-  ) => {
+  const handleToggleMap = (gameMap: GameMapResponseDto, checked: boolean) => {
     const currentMaps = form.getValues("maps");
 
     if (checked) {

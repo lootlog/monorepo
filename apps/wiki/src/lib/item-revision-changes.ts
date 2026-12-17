@@ -1,5 +1,5 @@
 import { parseItemStatEntries } from "@lootlog/domain/item-stat";
-import type { CatalogItemRevisionDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemRevisionDto } from "@lootlog/client/catalog";
 import {
   type ItemDisplayValue,
   mapStatsToDisplaySections,
@@ -25,7 +25,7 @@ const displayValues = (stat: string) =>
 export const findStatRevisions = ({
   previousStat,
   stat,
-}: Pick<CatalogItemRevisionDtoOutput, "previousStat" | "stat">) => {
+}: Pick<CatalogItemRevisionDto, "previousStat" | "stat">) => {
   const before = displayValues(previousStat);
   const after = displayValues(stat);
 
@@ -46,7 +46,7 @@ export const findStatRevisions = ({
   );
 };
 
-export const countRevisionChanges = (revision: CatalogItemRevisionDtoOutput) =>
+export const countRevisionChanges = (revision: CatalogItemRevisionDto) =>
   findStatRevisions(revision).length +
   Number(revision.previousName !== revision.name) +
   Number(revision.previousIcon !== revision.icon);
@@ -61,7 +61,7 @@ const toDate = (day: string) => new Date(`${day}T00:00:00Z`);
 export const formatRevisionDays = ({
   changedAfter,
   changedBy,
-}: Pick<CatalogItemRevisionDtoOutput, "changedAfter" | "changedBy">) =>
+}: Pick<CatalogItemRevisionDto, "changedAfter" | "changedBy">) =>
   changedAfter === changedBy
     ? dayFormat.format(toDate(changedBy))
     : dayFormat.formatRange(toDate(changedAfter), toDate(changedBy));

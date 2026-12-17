@@ -9,7 +9,7 @@ import {
   getGetCurrentUserAccessibleGuildsQueryKey,
   getGetUserPreferencesQueryKey,
   type PatchSettingsDocumentsDto,
-  type SettingsDocumentsResponseDtoOutput,
+  type SettingsDocumentsResponseDto,
 } from "@lootlog/client/main";
 import {
   DEFAULT_ACTIVITY_FEED_SETTINGS,
@@ -46,7 +46,7 @@ let storedSettings: ActivityFeedSettings = DEFAULT_ACTIVITY_FEED_SETTINGS;
 
 let intersect: (visible: boolean) => void = () => undefined;
 
-const settingsDocuments = (): SettingsDocumentsResponseDtoOutput => ({
+const settingsDocuments = (): SettingsDocumentsResponseDto => ({
   domains: {
     general: {
       effective: { activityFeed: storedSettings },

@@ -1,6 +1,10 @@
 import { BattleListMeta, BattlePagination } from "../shared.js";
 import * as Schema from "effect/Schema";
-import { DateTimeString, FiniteNumber } from "@lootlog/schema/http-scalars";
+import {
+  DateTimeString,
+  FiniteNumber,
+  JsonValue,
+} from "@lootlog/schema/http-scalars";
 
 const PlayerVsPlayerWarrior = Schema.Struct({
   name: Schema.String,
@@ -15,21 +19,19 @@ const PlayerVsPlayerWarrior = Schema.Struct({
   critWoundDamageTaken: FiniteNumber,
 });
 
-export type BattleAnalyticsResponseDto_Output =
-  typeof BattleAnalyticsResponseDto_Output.Type;
+export type BattleAnalyticsResponseDto = typeof BattleAnalyticsResponseDto.Type;
 
-export const BattleAnalyticsResponseDto_Output = Schema.Struct({
+export const BattleAnalyticsResponseDto = Schema.Struct({
   totalBattles: FiniteNumber,
   wins: FiniteNumber,
   losses: FiniteNumber,
   winRatio: FiniteNumber,
   totalPH: FiniteNumber,
-}).annotate({ identifier: "BattleAnalyticsResponseDto_Output" });
+}).annotate({ identifier: "BattleAnalyticsResponseDto" });
 
-export type AbyssSeasonResponseDto_Output =
-  typeof AbyssSeasonResponseDto_Output.Type;
+export type AbyssSeasonResponseDto = typeof AbyssSeasonResponseDto.Type;
 
-export const AbyssSeasonResponseDto_Output = Schema.Struct({
+export const AbyssSeasonResponseDto = Schema.Struct({
   id: Schema.String,
   startedAt: DateTimeString,
   endedAt: DateTimeString,
@@ -40,12 +42,11 @@ export const AbyssSeasonResponseDto_Output = Schema.Struct({
   totalRatingDelta: FiniteNumber,
   peakRating: Schema.Union([FiniteNumber, Schema.Null]),
   totalPointsGained: Schema.Union([FiniteNumber, Schema.Null]),
-}).annotate({ identifier: "AbyssSeasonResponseDto_Output" });
+}).annotate({ identifier: "AbyssSeasonResponseDto" });
 
-export type CombatProfileResponseDto_Output =
-  typeof CombatProfileResponseDto_Output.Type;
+export type CombatProfileResponseDto = typeof CombatProfileResponseDto.Type;
 
-export const CombatProfileResponseDto_Output = Schema.Struct({
+export const CombatProfileResponseDto = Schema.Struct({
   summary: Schema.Struct({
     totalBattles: FiniteNumber,
     wins: FiniteNumber,
@@ -117,23 +118,23 @@ export const CombatProfileResponseDto_Output = Schema.Struct({
       value: FiniteNumber,
     }),
   ),
-}).annotate({ identifier: "CombatProfileResponseDto_Output" });
+}).annotate({ identifier: "CombatProfileResponseDto" });
 
-export type ProfessionWinRateResponseDto_Output =
-  typeof ProfessionWinRateResponseDto_Output.Type;
+export type ProfessionWinRateResponseDto =
+  typeof ProfessionWinRateResponseDto.Type;
 
-export const ProfessionWinRateResponseDto_Output = Schema.Struct({
+export const ProfessionWinRateResponseDto = Schema.Struct({
   prof: Schema.String,
   wins: FiniteNumber,
   losses: FiniteNumber,
   totalBattles: FiniteNumber,
   winRate: FiniteNumber,
-}).annotate({ identifier: "ProfessionWinRateResponseDto_Output" });
+}).annotate({ identifier: "ProfessionWinRateResponseDto" });
 
-export type HeadToHeadPaginatedResponseDto_Output =
-  typeof HeadToHeadPaginatedResponseDto_Output.Type;
+export type HeadToHeadPaginatedResponseDto =
+  typeof HeadToHeadPaginatedResponseDto.Type;
 
-export const HeadToHeadPaginatedResponseDto_Output = Schema.Struct({
+export const HeadToHeadPaginatedResponseDto = Schema.Struct({
   records: Schema.Array(
     Schema.Struct({
       opponentId: Schema.String,
@@ -155,11 +156,11 @@ export const HeadToHeadPaginatedResponseDto_Output = Schema.Struct({
   ),
   pagination: BattlePagination,
   meta: BattleListMeta,
-}).annotate({ identifier: "HeadToHeadPaginatedResponseDto_Output" });
+}).annotate({ identifier: "HeadToHeadPaginatedResponseDto" });
 
-export type StreakResponseDto_Output = typeof StreakResponseDto_Output.Type;
+export type StreakResponseDto = typeof StreakResponseDto.Type;
 
-export const StreakResponseDto_Output = Schema.Struct({
+export const StreakResponseDto = Schema.Struct({
   current: Schema.Struct({
     type: Schema.Literals(["wins", "losses", "none"]),
     count: FiniteNumber,
@@ -168,12 +169,12 @@ export const StreakResponseDto_Output = Schema.Struct({
     wins: FiniteNumber,
     losses: FiniteNumber,
   }),
-}).annotate({ identifier: "StreakResponseDto_Output" });
+}).annotate({ identifier: "StreakResponseDto" });
 
-export type BattleDurationStatsResponseDto_Output =
-  typeof BattleDurationStatsResponseDto_Output.Type;
+export type BattleDurationStatsResponseDto =
+  typeof BattleDurationStatsResponseDto.Type;
 
-export const BattleDurationStatsResponseDto_Output = Schema.Struct({
+export const BattleDurationStatsResponseDto = Schema.Struct({
   avgWinDuration: FiniteNumber,
   avgLossDuration: FiniteNumber,
   fastest: Schema.Union([
@@ -182,12 +183,7 @@ export const BattleDurationStatsResponseDto_Output = Schema.Struct({
         duration: FiniteNumber,
         battleId: Schema.String,
       }),
-      [
-        Schema.Record(
-          Schema.String,
-          Schema.Json.annotate({ expected: "JSON value" }),
-        ),
-      ],
+      [Schema.Record(Schema.String, JsonValue)],
     ),
     Schema.Null,
   ]),
@@ -197,41 +193,36 @@ export const BattleDurationStatsResponseDto_Output = Schema.Struct({
         duration: FiniteNumber,
         battleId: Schema.String,
       }),
-      [
-        Schema.Record(
-          Schema.String,
-          Schema.Json.annotate({ expected: "JSON value" }),
-        ),
-      ],
+      [Schema.Record(Schema.String, JsonValue)],
     ),
     Schema.Null,
   ]),
-}).annotate({ identifier: "BattleDurationStatsResponseDto_Output" });
+}).annotate({ identifier: "BattleDurationStatsResponseDto" });
 
-export type PhGrowthDataPointResponseDto_Output =
-  typeof PhGrowthDataPointResponseDto_Output.Type;
+export type PhGrowthDataPointResponseDto =
+  typeof PhGrowthDataPointResponseDto.Type;
 
-export const PhGrowthDataPointResponseDto_Output = Schema.Struct({
+export const PhGrowthDataPointResponseDto = Schema.Struct({
   date: DateTimeString,
   ph: FiniteNumber,
   cumulativePh: FiniteNumber,
   battleId: Schema.String,
-}).annotate({ identifier: "PhGrowthDataPointResponseDto_Output" });
+}).annotate({ identifier: "PhGrowthDataPointResponseDto" });
 
-export type RatingGrowthDataPointResponseDto_Output =
-  typeof RatingGrowthDataPointResponseDto_Output.Type;
+export type RatingGrowthDataPointResponseDto =
+  typeof RatingGrowthDataPointResponseDto.Type;
 
-export const RatingGrowthDataPointResponseDto_Output = Schema.Struct({
+export const RatingGrowthDataPointResponseDto = Schema.Struct({
   date: DateTimeString,
   ratingDelta: FiniteNumber,
   rating: FiniteNumber,
   battleId: Schema.String,
-}).annotate({ identifier: "RatingGrowthDataPointResponseDto_Output" });
+}).annotate({ identifier: "RatingGrowthDataPointResponseDto" });
 
-export type RatingDeltaByOpponentResponseDto_Output =
-  typeof RatingDeltaByOpponentResponseDto_Output.Type;
+export type RatingDeltaByOpponentResponseDto =
+  typeof RatingDeltaByOpponentResponseDto.Type;
 
-export const RatingDeltaByOpponentResponseDto_Output = Schema.Struct({
+export const RatingDeltaByOpponentResponseDto = Schema.Struct({
   opponentId: Schema.String,
   opponentName: Schema.String,
   opponentIcon: Schema.String,
@@ -243,12 +234,12 @@ export const RatingDeltaByOpponentResponseDto_Output = Schema.Struct({
   totalBattles: FiniteNumber,
   avgRatingDelta: FiniteNumber,
   lastBattleDate: DateTimeString,
-}).annotate({ identifier: "RatingDeltaByOpponentResponseDto_Output" });
+}).annotate({ identifier: "RatingDeltaByOpponentResponseDto" });
 
-export type PlayerVsPlayerPaginatedResponseDto_Output =
-  typeof PlayerVsPlayerPaginatedResponseDto_Output.Type;
+export type PlayerVsPlayerPaginatedResponseDto =
+  typeof PlayerVsPlayerPaginatedResponseDto.Type;
 
-export const PlayerVsPlayerPaginatedResponseDto_Output = Schema.Struct({
+export const PlayerVsPlayerPaginatedResponseDto = Schema.Struct({
   battles: Schema.Array(
     Schema.Struct({
       battleId: Schema.String,
@@ -272,12 +263,12 @@ export const PlayerVsPlayerPaginatedResponseDto_Output = Schema.Struct({
       totalItems: Schema.optionalKey(FiniteNumber),
     }),
   }),
-}).annotate({ identifier: "PlayerVsPlayerPaginatedResponseDto_Output" });
+}).annotate({ identifier: "PlayerVsPlayerPaginatedResponseDto" });
 
-export type BattleWarriorsSearchResponseDto_Output =
-  typeof BattleWarriorsSearchResponseDto_Output.Type;
+export type BattleWarriorsSearchResponseDto =
+  typeof BattleWarriorsSearchResponseDto.Type;
 
-export const BattleWarriorsSearchResponseDto_Output = Schema.Struct({
+export const BattleWarriorsSearchResponseDto = Schema.Struct({
   warriors: Schema.Array(
     Schema.Struct({
       name: Schema.String,
@@ -286,4 +277,4 @@ export const BattleWarriorsSearchResponseDto_Output = Schema.Struct({
       lvl: FiniteNumber,
     }),
   ),
-}).annotate({ identifier: "BattleWarriorsSearchResponseDto_Output" });
+}).annotate({ identifier: "BattleWarriorsSearchResponseDto" });

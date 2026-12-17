@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type {
-  CatalogItemDtoOutput,
-  CatalogNpcDtoOutput,
-} from "@lootlog/client/catalog";
+import type { CatalogItemDto, CatalogNpcDto } from "@lootlog/client/catalog";
 import { NO_UPGRADE } from "@lootlog/domain/item-upgrade";
 import { itemLinkPreview, npcLinkPreview } from "./link-preview";
 
@@ -21,7 +18,7 @@ const item = (
   name: string,
   rarity: string,
   droppedBy: ReturnType<typeof source>[],
-): CatalogItemDtoOutput => ({
+): CatalogItemDto => ({
   id: 1,
   name,
   icon: "",
@@ -36,7 +33,7 @@ const item = (
   retired: false,
 });
 
-const npc: CatalogNpcDtoOutput = {
+const npc: CatalogNpcDto = {
   key: "pl_template_Tanroth",
   id: 1,
   name: "Tanroth",

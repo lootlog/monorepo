@@ -2,17 +2,17 @@ import { Unauthorized } from "../errors.js";
 import { HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api";
 import { BearerSecurityMiddleware } from "@lootlog/protocol/http/bearer-security";
 import {
-  CharacterWeaponKillsResponseDto_Output,
+  CharacterWeaponKillsResponseDto,
   RecordWeaponKillsDto,
   GetCharacterWeaponKillsPathParams,
-  WeaponKillsDto_Output,
+  WeaponKillsDto,
 } from "./schemas.js";
 
 export class WeaponKillsGroup extends HttpApiGroup.make("weapon-kills").add(
   HttpApiEndpoint.post("recordWeaponKills", "/weapon-kills", {
     payload: RecordWeaponKillsDto,
     error: Unauthorized,
-    success: WeaponKillsDto_Output,
+    success: WeaponKillsDto,
   })
     .middleware(BearerSecurityMiddleware)
     .annotate(OpenApi.Identifier, "recordWeaponKills")
@@ -27,7 +27,7 @@ export class WeaponKillsGroup extends HttpApiGroup.make("weapon-kills").add(
     {
       params: GetCharacterWeaponKillsPathParams,
       error: Unauthorized,
-      success: CharacterWeaponKillsResponseDto_Output,
+      success: CharacterWeaponKillsResponseDto,
     },
   )
     .middleware(BearerSecurityMiddleware)

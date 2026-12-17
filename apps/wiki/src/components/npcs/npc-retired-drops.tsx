@@ -1,4 +1,4 @@
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import {
   Collapsible,
   CollapsibleContent,
@@ -10,7 +10,7 @@ import { t } from "@/i18n/messages";
 export function NpcRetiredDrops({
   items,
 }: {
-  items: readonly CatalogItemDtoOutput[];
+  items: readonly CatalogItemDto[];
 }) {
   return (
     <Collapsible className="flex flex-col gap-3 border-t border-border/50 pt-4">

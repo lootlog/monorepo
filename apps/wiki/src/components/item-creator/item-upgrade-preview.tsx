@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardContent } from "@lootlog/ui/components/section-card-content";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
@@ -16,7 +16,7 @@ import { UpgradeSelect } from "@/components/common/upgrade-select";
 import { t } from "@/i18n/messages";
 
 type ItemUpgradePreviewProps = {
-  item: CatalogItemDtoOutput;
+  item: CatalogItemDto;
   upgrade: ItemUpgrade;
   onChange: (upgrade: ItemUpgrade) => void;
 };

@@ -1,4 +1,4 @@
-import type { RoleResponseDtoOutput as GuildRole } from "@lootlog/client/main";
+import type { RoleResponseDto as GuildRole } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import { NotificationDiscordMessage } from "./notification-discord-message";
 

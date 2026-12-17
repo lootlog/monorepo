@@ -4,7 +4,7 @@ import {
   createManualTimer as createManualTimerRequest,
   createAutoTimer as createAutoTimerRequest,
   getAllTimers,
-  type CreateAutoTimerResponseDtoOutput,
+  type CreateAutoTimerResponseDto,
   type CreateManualTimerDto,
   type CreateTimerFromGameClientDto,
   type TimerResponseDto,
@@ -46,7 +46,7 @@ type CreateTimerOptions = {
   actorCharacter?: ReturnType<typeof buildCurrentTimerActorCharacterPayload>;
 };
 
-export type CreateAutoTimerResponse = CreateAutoTimerResponseDtoOutput;
+export type CreateAutoTimerResponse = CreateAutoTimerResponseDto;
 
 export function createAutoTimer(
   timer: CreateTimerOptions,

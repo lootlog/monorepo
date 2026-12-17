@@ -3,7 +3,7 @@ import { configureApiClients } from "@lootlog/client/transport";
 import {
   getGetPreferencesQueryKey,
   getGetUserPreferencesQueryKey,
-  type SettingsDocumentsResponseDtoOutput,
+  type SettingsDocumentsResponseDto,
 } from "@lootlog/client/main";
 import {
   DEFAULT_ACTIVITY_FEED_SETTINGS,
@@ -21,7 +21,7 @@ afterEach(cleanup);
 
 const documents = (
   settings: ActivityFeedSettings,
-): SettingsDocumentsResponseDtoOutput => ({
+): SettingsDocumentsResponseDto => ({
   domains: {
     general: {
       effective: { activityFeed: settings },

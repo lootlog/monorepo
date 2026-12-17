@@ -46,8 +46,10 @@ apps/landing/src/styles/landing.css size-limit-exempt
 AGENTS.md size-limit-exempt
 
 # The events HTTP API group declares every endpoint of one contract group in
-# one HttpApiGroup chain, so it stays whole
+# one HttpApiGroup chain, and its schemas describe that one contract, so both
+# stay whole
 apps/api/src/contracts/events/api.ts size-limit-exempt
+apps/api/src/contracts/events/schemas.ts size-limit-exempt
 
 # The skill importer emits one complete table per profession and one Polish tooltip dictionary.
 apps/wiki/src/lib/skills/trees/*.ts size-limit-exempt

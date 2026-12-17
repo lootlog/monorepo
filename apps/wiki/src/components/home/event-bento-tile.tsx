@@ -1,14 +1,14 @@
 import type {
-  CatalogEventDtoOutput,
-  CatalogItemsResponseDtoOutput,
+  CatalogEventDto,
+  CatalogItemsResponseDto,
 } from "@lootlog/client/catalog";
 import { NpcPortrait } from "@/components/common/npc-portrait";
 import { eventSubtitle } from "@/lib/item-events";
 import { NewItemsCard } from "./new-items-card";
 
 type EventBentoTileProps = {
-  event: CatalogEventDtoOutput;
-  equipment: CatalogItemsResponseDtoOutput;
+  event: CatalogEventDto;
+  equipment: CatalogItemsResponseDto;
   itemLimit: number;
 };
 

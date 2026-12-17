@@ -3,7 +3,7 @@ import {
   getGetBingoBoardQueryKey,
   invalidateGetLootlogConfig,
   useUpdateLootlogConfigNpc,
-  type BingoBoardDetailResponseDtoLootCollectionItem,
+  type BingoLootCollectionEntry,
   type BingoBoardDetailResponseDtoTilesItemCondition,
 } from "@lootlog/client/main";
 import { Capability } from "@lootlog/schema/permissions";
@@ -23,7 +23,7 @@ type BingoLootCollectionWarningProps = {
   readonly guildId: string;
   readonly boardId: string;
   readonly condition: BingoBoardDetailResponseDtoTilesItemCondition;
-  readonly lootCollection: ReadonlyArray<BingoBoardDetailResponseDtoLootCollectionItem>;
+  readonly lootCollection: ReadonlyArray<BingoLootCollectionEntry>;
 };
 
 export const BingoLootCollectionWarning = ({

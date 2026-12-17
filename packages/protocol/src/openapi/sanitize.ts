@@ -30,14 +30,30 @@ function stripTypedObjectAdditionalProperties(value: unknown) {
 
   if (!Predicate.isObject(value)) return;
 
-  if (
-    Object.hasOwn(value, "properties") &&
-    Object.hasOwn(value, "additionalProperties")
-  ) {
+  if (Object.hasOwn(value, "properties")) {
     delete value.additionalProperties;
+
+    if (Array.isArray(value.allOf)) {
+      const declared = value.allOf.filter(
+        (member) => !isAdditionalPropertiesOnly(member),
+      );
+
+      if (declared.length === 0) delete value.allOf;
+      else value.allOf = declared;
+    }
   }
 
   Object.values(value).forEach(stripTypedObjectAdditionalProperties);
+}
+
+function isAdditionalPropertiesOnly(value: unknown) {
+  return (
+    Predicate.isObject(value) &&
+    Object.keys(value).every((key) =>
+      ["type", "additionalProperties"].includes(key),
+    ) &&
+    Object.hasOwn(value, "additionalProperties")
+  );
 }
 
 function stripUnsupportedOpenApiKeywords(value: unknown) {

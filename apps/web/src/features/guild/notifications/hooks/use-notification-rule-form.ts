@@ -19,7 +19,7 @@ import {
   useUpdateGuildRule,
   useGetGuildRoles,
   useGetWorldsByGuildId,
-  type SearchTimersNpcResponseDtoOutput,
+  type SearchTimersNpcResponseDto,
   type SearchNpcsWithTimerDataParams,
   useSearchNpcsWithTimerData,
 } from "@lootlog/client/main";
@@ -91,7 +91,7 @@ export type NotificationNpcOption = {
   npc?: {
     name: string;
     icon: string;
-    type: SearchTimersNpcResponseDtoOutput["type"];
+    type: SearchTimersNpcResponseDto["type"];
     lvl: number;
     npcId: number;
   };
@@ -99,7 +99,7 @@ export type NotificationNpcOption = {
 
 const toNpcOption = (
   value: string,
-  timer: SearchTimersNpcResponseDtoOutput | undefined,
+  timer: SearchTimersNpcResponseDto | undefined,
   t: TFunction,
 ): NotificationNpcOption => {
   const { isTemplate, id } = parseNotificationRuleNpcSelection(value);
@@ -135,8 +135,8 @@ const toNpcOption = (
 };
 
 const getNpcOptions = (
-  selected: { values: string[]; timers?: SearchTimersNpcResponseDtoOutput[] },
-  searched: SearchTimersNpcResponseDtoOutput[],
+  selected: { values: string[]; timers?: SearchTimersNpcResponseDto[] },
+  searched: SearchTimersNpcResponseDto[],
   isAllWorlds: boolean,
   t: TFunction,
 ) => {

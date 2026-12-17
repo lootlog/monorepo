@@ -146,7 +146,7 @@ export { LootStatsBody };
 export const LootStatsResponse = Schema.Struct({
   ...LootStatsBody.fields,
   computedAt: DateTimeString,
-}).annotate({ identifier: "LootStatsResponseDto_Output" });
+}).annotate({ identifier: "LootStatsResponseDto" });
 
 export type UserLootStatsQuery = typeof UserLootStatsQuery.Type;
 
@@ -205,14 +205,14 @@ export const UserLootStatsResponse = Schema.Struct({
       caught: FiniteNumber,
     }),
   ),
-}).annotate({ identifier: "UserLootStatsResponseDto_Output" });
+}).annotate({ identifier: "UserLootStatsResponseDto" });
 
 export type ResolvedLootItemResponse = typeof ResolvedLootItemResponse.Type;
 
 export const ResolvedLootItemResponse = Schema.Union([
   LootItem,
   Schema.Null,
-]).annotate({ identifier: "NullableLootItemResponseDto_Output" });
+]).annotate({ identifier: "NullableLootItemResponseDto" });
 
 export type LootDetailResponse = typeof LootDetailResponse.Type;
 
@@ -346,7 +346,7 @@ export const CreateLootResponse = Schema.Struct({
       ]),
     }),
   ),
-}).annotate({ identifier: "CreateLootResponseDto_Output" });
+}).annotate({ identifier: "CreateLootResponseDto" });
 
 export type LootCommentResponse = typeof LootCommentResponse.Type;
 
@@ -393,7 +393,7 @@ export const UpdateLootShareRequest = Schema.Struct({
 export type LootShareResponse = typeof LootShareResponse.Type;
 
 export const LootShareResponse = LootShare.annotate({
-  identifier: "LootShareResponseDto_Output",
+  identifier: "LootShareResponseDto",
 });
 
 export type LootOrganizationPath = typeof LootOrganizationPath.Type;

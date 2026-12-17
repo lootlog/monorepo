@@ -1,4 +1,4 @@
-import type { CatalogDropSourceDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogDropSourceDto } from "@lootlog/client/catalog";
 import { Button } from "@lootlog/ui/components/button";
 import {
   Popover,
@@ -24,7 +24,7 @@ export function ItemDropRate({
   npcType,
   className,
 }: {
-  rate: CatalogDropSourceDtoOutput["dropRate"];
+  rate: CatalogDropSourceDto["dropRate"];
   npcType: string | null;
   className?: string;
 }) {

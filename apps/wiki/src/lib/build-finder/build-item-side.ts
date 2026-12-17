@@ -1,18 +1,18 @@
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { itemForCharacter } from "@lootlog/domain/elastic-level";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { type ItemUpgrade, reforgeItem } from "@lootlog/domain/item-upgrade";
 import type { BuildSlotId } from "./build-pool";
 
 export type BuildItemSide = {
-  item: CatalogItemDtoOutput | undefined;
+  item: CatalogItemDto | undefined;
   upgrade: ItemUpgrade | undefined;
 };
 
 export const buildItemSide = (
   set: EquipmentSet,
   slotId: BuildSlotId,
-  itemsById: ReadonlyMap<number, CatalogItemDtoOutput>,
+  itemsById: ReadonlyMap<number, CatalogItemDto>,
 ): BuildItemSide => {
   const itemId = set.items[slotId];
   const item = itemId === undefined ? undefined : itemsById.get(itemId);

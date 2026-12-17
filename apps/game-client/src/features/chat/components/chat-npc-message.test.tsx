@@ -13,9 +13,9 @@ import {
 import { describe, expect, it, vi } from "vitest";
 import { MessageType } from "@/api/chat.api";
 import type {
-  ChatMessageResponseDtoOutput as ChatMessageType,
-  MemberSummaryResponseDtoOutput as GuildMember,
-  SettingsDocumentsResponseDtoOutput,
+  ChatMessageResponseDto as ChatMessageType,
+  MemberSummaryResponseDto as GuildMember,
+  SettingsDocumentsResponseDto,
 } from "@lootlog/client/main";
 
 import { ChatNpcMessage } from "./chat-npc-message";
@@ -88,7 +88,7 @@ describe("ChatNpcMessage", () => {
     const user = userEvent.setup();
     const harness = createGuildPreferencesTest();
 
-    const settingsDocuments: SettingsDocumentsResponseDtoOutput = {
+    const settingsDocuments: SettingsDocumentsResponseDto = {
       domains: {
         chat: {
           effective: { hiddenNpcTypes: [] },

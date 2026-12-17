@@ -1,9 +1,9 @@
 import { CharacterTile } from "@/components/character-tile";
-import type { ChatMessageResponseDtoOutputCharacterData } from "@lootlog/client/main";
+import type { ChatMessageResponseDtoCharacterData } from "@lootlog/client/main";
 import type { FC } from "react";
 
 type ChatCharacterTooltipContentProps = {
-  character: ChatMessageResponseDtoOutputCharacterData;
+  character: ChatMessageResponseDtoCharacterData;
 };
 
 export const ChatCharacterTooltipContent: FC<

@@ -8,7 +8,7 @@ import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 // oxlint-disable-next-line react-doctor/prefer-dynamic-import -- this chart module is itself the lazily loaded chunk
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid } from "recharts";
 import { useTranslation } from "react-i18next";
-import type { LootStatsResponseDtoOutputTimelineItem } from "@lootlog/client/main";
+import type { LootStatsResponseDtoTimelineItem } from "@lootlog/client/main";
 import { LOOT_RARITY_COLORS } from "@lootlog/ui/lib/item-rarity-colors";
 import { getLootRarityChartConfig } from "./loot-rarity-chart-config";
 import { ChartSection } from "@/components/common/chart-section";
@@ -35,7 +35,7 @@ const tooltipHourFormatter = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
 });
 
 type LootTimelineChartProps = {
-  data?: LootStatsResponseDtoOutputTimelineItem[];
+  data?: LootStatsResponseDtoTimelineItem[];
   hourly?: boolean;
   isLoading?: boolean;
 };

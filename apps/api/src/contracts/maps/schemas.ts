@@ -6,7 +6,7 @@ type GameMapResponse = typeof GameMapResponse.Type;
 const GameMapResponse = Schema.Struct({
   id: FiniteNumber,
   name: Schema.String,
-}).annotate({ identifier: "GameMapResponseDto_Output" });
+}).annotate({ identifier: "GameMapResponseDto" });
 
 export type GameMapsResponse = typeof GameMapsResponse.Type;
 

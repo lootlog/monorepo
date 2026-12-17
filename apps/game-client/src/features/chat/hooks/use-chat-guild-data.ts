@@ -14,10 +14,10 @@ import {
   getCurrentMember,
   getGetGuildRolesQueryKey,
   getGuildRoles,
-  type ChatMessageResponseDtoOutput as ChatMessageType,
-  type MemberSummaryResponseDtoOutput as GuildMember,
+  type ChatMessageResponseDto as ChatMessageType,
+  type MemberSummaryResponseDto as GuildMember,
   type NullableMemberResponseDto,
-  type RoleResponseDtoOutput,
+  type RoleResponseDto,
 } from "@lootlog/client/main";
 
 import {
@@ -48,7 +48,7 @@ type MentionContextInput = {
   currentMember?: NullableMemberResponseDto | null;
   members?: GuildMember[];
   messages?: ChatMessageType[];
-  roles?: RoleResponseDtoOutput[];
+  roles?: RoleResponseDto[];
 };
 
 type MentionContextCacheEntry = MentionContextInput & {

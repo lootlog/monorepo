@@ -12,18 +12,6 @@ const DocumentTitle = NonEmptyString.check(
   }),
 );
 
-const DocumentContent = JsonValue.annotate({
-  identifier: "GuildDocumentResponseDto__schema0",
-});
-
-const DocumentHistoryContent = JsonValue.annotate({
-  identifier: "GuildDocumentHistorySnapshotResponseDto__schema0",
-});
-
-const UpdatedDocumentContent = JsonValue.annotate({
-  identifier: "UpdateGuildDocumentDto__schema0",
-});
-
 const DocumentAuthor = Schema.Struct({
   memberId: Schema.String,
   name: Schema.Union([Schema.String, Schema.Null]),
@@ -76,7 +64,7 @@ export type DocumentResponse = typeof DocumentResponse.Type;
 
 export const DocumentResponse = Schema.Struct({
   ...DocumentSummary.fields,
-  content: DocumentContent,
+  content: JsonValue,
 }).annotate({ identifier: "GuildDocumentResponseDto" });
 
 export type DocumentTrashResponse = typeof DocumentTrashResponse.Type;
@@ -103,13 +91,13 @@ export type DocumentHistorySnapshotResponse =
 
 export const DocumentHistorySnapshotResponse = Schema.Struct({
   ...DocumentHistoryEntry.fields,
-  content: DocumentHistoryContent,
+  content: JsonValue,
 }).annotate({ identifier: "GuildDocumentHistorySnapshotResponseDto" });
 
 export type UpdateDocumentRequest = typeof UpdateDocumentRequest.Type;
 
 export const UpdateDocumentRequest = Schema.Struct({
-  content: UpdatedDocumentContent,
+  content: JsonValue,
   title: DocumentTitle,
   baseVersion: Schema.optionalKey(
     FiniteNumber.annotate({

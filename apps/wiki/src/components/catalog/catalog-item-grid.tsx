@@ -1,6 +1,6 @@
 import type {
-  CatalogDropSourceDtoOutput,
-  CatalogItemDtoOutput,
+  CatalogDropSourceDto,
+  CatalogItemDto,
 } from "@lootlog/client/catalog";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { TooltipProvider } from "@lootlog/ui/components/tooltip";
@@ -17,7 +17,7 @@ import type { AttackSpeedRanking } from "./item-attack-speed";
 import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 type CatalogItemGridProps = {
-  items: readonly CatalogItemDtoOutput[] | undefined;
+  items: readonly CatalogItemDto[] | undefined;
   isError: boolean;
   placeholders: number;
   emptyLabel: string;
@@ -25,7 +25,7 @@ type CatalogItemGridProps = {
   highlight?: string;
   maxLevel?: number;
   attackSpeed?: AttackSpeedRanking;
-  dropRateOf?: Pick<CatalogDropSourceDtoOutput, "name" | "type">;
+  dropRateOf?: Pick<CatalogDropSourceDto, "name" | "type">;
   isStale?: boolean;
   appendedFrom?: number;
 };

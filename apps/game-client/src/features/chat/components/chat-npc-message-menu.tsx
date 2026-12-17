@@ -1,5 +1,5 @@
 import { ContextMenuItem } from "@/components/ui/context-menu";
-import type { ChatMessageResponseDtoOutputNpc as ChatNpc } from "@lootlog/client/main";
+import type { ChatMessageResponseDtoNpc as ChatNpc } from "@lootlog/client/main";
 import { Copy, MapPin } from "lucide-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";

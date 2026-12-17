@@ -8,10 +8,10 @@ import {
 import {
   CatalogOwnReportQuery,
   CatalogOwnReportResponse,
-  CatalogReportDto_Output,
+  CatalogReportDto,
   CatalogReportParams,
   CatalogReportsQuery,
-  CatalogReportsResponseDto_Output,
+  CatalogReportsResponseDto,
   CatalogReportViewerResponse,
   CreateCatalogReportRequest,
   ReviewCatalogReportsRequest,
@@ -33,7 +33,7 @@ export class CatalogReportsGroup extends HttpApiGroup.make("CatalogReports")
   .add(
     HttpApiEndpoint.post("createCatalogReport", "/catalog/reports", {
       payload: CreateCatalogReportRequest,
-      success: CatalogReportDto_Output.pipe(HttpApiSchema.status(201)),
+      success: CatalogReportDto.pipe(HttpApiSchema.status(201)),
       error: [badRequest, unauthorized, notFound, rateLimited],
     })
       .annotate(OpenApi.Identifier, "createCatalogReport")
@@ -74,7 +74,7 @@ export class CatalogReportsGroup extends HttpApiGroup.make("CatalogReports")
   .add(
     HttpApiEndpoint.get("listCatalogReports", "/catalog/reports", {
       query: CatalogReportsQuery,
-      success: CatalogReportsResponseDto_Output,
+      success: CatalogReportsResponseDto,
       error: [unauthorized, forbidden],
     })
       .annotate(OpenApi.Identifier, "listCatalogReports")

@@ -1,5 +1,5 @@
 import { Swords } from "lucide-react";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import type { ItemUpgrade } from "@lootlog/domain/item-upgrade";
 import { Button } from "@lootlog/ui/components/button";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
@@ -11,7 +11,7 @@ export function FightWithItemButton({
   item,
   upgrade,
 }: {
-  item: CatalogItemDtoOutput;
+  item: CatalogItemDto;
   upgrade: ItemUpgrade;
 }) {
   const { set } = useEquipmentSet();

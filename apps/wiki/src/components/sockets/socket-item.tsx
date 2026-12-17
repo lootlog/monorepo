@@ -1,10 +1,10 @@
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { CatalogItemTile } from "@/components/catalog/catalog-item-tile";
 import { ItemNameLink } from "@/components/catalog/item-name-link";
 
 type SocketItemProps = {
-  item: CatalogItemDtoOutput | undefined;
+  item: CatalogItemDto | undefined;
   detail?: string;
 };
 

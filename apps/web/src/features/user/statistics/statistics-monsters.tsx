@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { upperFirst } from "es-toolkit";
 import { type ColumnDef, useTable } from "@tanstack/react-table";
 import { formatLevel } from "@lootlog/domain/profession";
-import type { UserKillAnalyticsResponseDtoOutput } from "@lootlog/client/main";
+import type { UserKillAnalyticsResponseDto } from "@lootlog/client/main";
 import { SearchX, Skull } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useMediaQuery } from "usehooks-ts";
@@ -38,7 +38,7 @@ import {
 } from "./statistics-sort";
 import { formatNumber } from "@lootlog/domain/locale";
 
-type Npc = UserKillAnalyticsResponseDtoOutput["npcs"][number];
+type Npc = UserKillAnalyticsResponseDto["npcs"][number];
 
 const SORT_COLUMNS: readonly StatisticsSortColumn[] = [
   ["kills", STATS_TABLE_COUNT_COLUMN_ID],

@@ -1,6 +1,6 @@
 import { upperFirst } from "es-toolkit";
 import { useTranslation } from "react-i18next";
-import type { UserKillAnalyticsResponseDtoOutput } from "@lootlog/client/main";
+import type { UserKillAnalyticsResponseDto } from "@lootlog/client/main";
 import { StatsLeaderboardRow } from "@/components/common/stats-leaderboard-row";
 import { StatsLeaderboardSection } from "@/components/common/stats-leaderboard-section";
 import type { StatisticsSearch } from "./statistics-search";
@@ -13,7 +13,7 @@ const shareFormatter = new Intl.NumberFormat(PRODUCT_LOCALE, {
 });
 
 type StatisticsWorldsSectionProps = {
-  worlds: UserKillAnalyticsResponseDtoOutput["worlds"];
+  worlds: UserKillAnalyticsResponseDto["worlds"];
   search: StatisticsSearch;
 };
 

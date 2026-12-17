@@ -15,10 +15,10 @@ import {
 import { Spinner } from "@lootlog/ui/components/spinner";
 import { ItemImage } from "@lootlog/ui/components/item-image";
 import { resolveItemRarity } from "@lootlog/domain/item-rarity";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { cn } from "cn";
 
-type GameItem = CatalogItemDtoOutput;
+type GameItem = CatalogItemDto;
 
 type WatchedItemSelectorProps = {
   disabled?: boolean;

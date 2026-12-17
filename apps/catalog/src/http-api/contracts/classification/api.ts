@@ -6,7 +6,7 @@ import {
   OpenApi,
 } from "effect/http-api";
 import {
-  CatalogItemClassificationDto_Output,
+  CatalogItemClassificationDto,
   CatalogItemClassificationParams,
   UpdateCatalogItemClassificationRequest,
 } from "./schemas.js";
@@ -20,7 +20,7 @@ export class CatalogClassificationGroup extends HttpApiGroup.make(
     {
       params: CatalogItemClassificationParams,
       payload: UpdateCatalogItemClassificationRequest,
-      success: CatalogItemClassificationDto_Output,
+      success: CatalogItemClassificationDto,
       error: [
         HttpErrorResponse.pipe(HttpApiSchema.status(401)),
         HttpErrorResponse.pipe(HttpApiSchema.status(403)),

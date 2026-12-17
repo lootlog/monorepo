@@ -1,10 +1,7 @@
 import { keepPreviousData } from "@tanstack/react-query";
 import { cn } from "cn";
 import { useState } from "react";
-import {
-  type CatalogItemDtoOutput,
-  useGetItems,
-} from "@lootlog/client/catalog";
+import { type CatalogItemDto, useGetItems } from "@lootlog/client/catalog";
 import { CommandDialog, CommandList } from "@lootlog/ui/components/command";
 import { useDebounce } from "@lootlog/ui/hooks/use-debounce";
 import { ItemPickerInput } from "@/components/common/item-picker-input";
@@ -144,7 +141,7 @@ export function SetItemPicker({
     },
   });
 
-  const pick = (item: CatalogItemDtoOutput) => {
+  const pick = (item: CatalogItemDto) => {
     equip(item);
     onOpenChange(false);
   };

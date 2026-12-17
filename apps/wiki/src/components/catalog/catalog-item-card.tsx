@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import type {
-  CatalogDropSourceDtoOutput,
-  CatalogItemDtoOutput,
+  CatalogDropSourceDto,
+  CatalogItemDto,
 } from "@lootlog/client/catalog";
 import { CompareButton } from "@/components/comparison/compare-button";
 import { EquipButton } from "@/components/equipment/equip-button";
@@ -29,12 +29,12 @@ import { ITEM_ROW_CLASS } from "@/lib/item-list-layout";
 import { LIST_TILE_HOVER_CLASS } from "@lootlog/ui/lib/list-tile";
 
 type CatalogItemCardProps = {
-  item: CatalogItemDtoOutput;
+  item: CatalogItemDto;
   showSource?: boolean;
   highlight?: string;
   maxLevel?: number;
   attackSpeed?: AttackSpeedRanking;
-  dropRateOf?: Pick<CatalogDropSourceDtoOutput, "name" | "type">;
+  dropRateOf?: Pick<CatalogDropSourceDto, "name" | "type">;
 };
 
 export function CatalogItemCard({

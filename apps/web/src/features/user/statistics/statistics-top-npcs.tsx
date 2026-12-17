@@ -2,7 +2,7 @@ import { upperFirst } from "es-toolkit";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { formatLevel } from "@lootlog/domain/profession";
-import type { UserKillAnalyticsResponseDtoOutput } from "@lootlog/client/main";
+import type { UserKillAnalyticsResponseDto } from "@lootlog/client/main";
 import { ChevronLink } from "@lootlog/ui/components/chevron-link";
 import { StatsLeaderboardRow } from "@/components/common/stats-leaderboard-row";
 import { StatsLeaderboardSection } from "@/components/common/stats-leaderboard-section";
@@ -12,7 +12,7 @@ import type { StatisticsSearch } from "./statistics-search";
 export const STATISTICS_PREVIEW_SIZE = 5;
 
 type StatisticsTopNpcsProps = {
-  npcs: UserKillAnalyticsResponseDtoOutput["npcs"];
+  npcs: UserKillAnalyticsResponseDto["npcs"];
   search: StatisticsSearch;
 };
 

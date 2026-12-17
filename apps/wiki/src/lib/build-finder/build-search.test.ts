@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import {
   EMPTY_EQUIPMENT_SET,
   type EquipmentSet,
@@ -30,7 +30,7 @@ const item = (
   stat: string,
   lvl = 50,
   professions = "w",
-): CatalogItemDtoOutput => ({
+): CatalogItemDto => ({
   id,
   name: `item ${id}`,
   icon: "",
@@ -192,10 +192,7 @@ const EQUIPMENT_ONLY: SearchOptions = {
   runs: 60,
 };
 
-type Pool = readonly (readonly [
-  BuildSlotId,
-  readonly CatalogItemDtoOutput[],
-])[];
+type Pool = readonly (readonly [BuildSlotId, readonly CatalogItemDto[]])[];
 
 const search = (
   set: EquipmentSet,

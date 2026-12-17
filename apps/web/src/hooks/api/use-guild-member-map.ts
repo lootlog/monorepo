@@ -1,6 +1,6 @@
 import {
   useGetGuildMemberReferences,
-  type MemberReferenceResponseDtoOutput as GuildMemberReference,
+  type MemberReferenceResponseDto as GuildMemberReference,
 } from "@lootlog/client/main";
 
 const MEMBER_REFERENCES_PARAMS = { includeInactive: true };

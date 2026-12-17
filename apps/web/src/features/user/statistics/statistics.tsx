@@ -39,7 +39,7 @@ export function Statistics() {
 
   const analytics = useGetUserKillAnalytics(
     {
-      days: ({ 7: "7", 30: "30", 90: "90", 365: "365" } as const)[search.days],
+      days: search.days,
       world: search.world,
       characterId: search.characterId,
       npcType: isMonsters ? search.npcType : undefined,

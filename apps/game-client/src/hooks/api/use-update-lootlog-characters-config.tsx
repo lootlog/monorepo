@@ -5,7 +5,7 @@ import {
   getGetUserLootlogConfigByAccountIdQueryKey,
   createOrUpdateLootlogCharacterConfig,
   type CreateOrUpdateLootlogCharacterConfigDto,
-  type UserLootlogConfigAccountResponseDtoOutput,
+  type UserLootlogConfigAccountResponseDto,
 } from "@lootlog/client/main";
 
 export const LOOTLOG_CHARACTERS_CONFIG_MUTATION_KEY = [
@@ -13,7 +13,7 @@ export const LOOTLOG_CHARACTERS_CONFIG_MUTATION_KEY = [
 ];
 
 export type LootlogCharacterConfigUpdater = (
-  current: UserLootlogConfigAccountResponseDtoOutput | undefined,
+  current: UserLootlogConfigAccountResponseDto | undefined,
 ) => CreateOrUpdateLootlogCharacterConfigDto;
 
 export const useUpdateLootlogCharactersConfig = () => {
@@ -43,7 +43,7 @@ export const useUpdateLootlogCharactersConfig = () => {
     },
     onSuccess: (data) => {
       if (!hasLaterUpdates()) {
-        queryClient.setQueryData<UserLootlogConfigAccountResponseDtoOutput>(
+        queryClient.setQueryData<UserLootlogConfigAccountResponseDto>(
           queryKey,
           (current) => ({ ...current, [data.characterId]: data }),
         );
@@ -55,9 +55,7 @@ export const useUpdateLootlogCharactersConfig = () => {
       reportSettingsSave.saving();
 
       const previousData =
-        queryClient.getQueryData<UserLootlogConfigAccountResponseDtoOutput>(
-          queryKey,
-        );
+        queryClient.getQueryData<UserLootlogConfigAccountResponseDto>(queryKey);
 
       if (previousData) {
         queryClient.setQueryData(queryKey, {
@@ -90,9 +88,7 @@ export const useUpdateLootlogCharactersConfig = () => {
   const mutateFromCurrent = (updater: LootlogCharacterConfigUpdater) =>
     mutation.mutate(
       updater(
-        queryClient.getQueryData<UserLootlogConfigAccountResponseDtoOutput>(
-          queryKey,
-        ),
+        queryClient.getQueryData<UserLootlogConfigAccountResponseDto>(queryKey),
       ),
     );
 

@@ -6,8 +6,8 @@ import {
   getGetCurrentUserAccessibleGuildsQueryKey,
   getGetUserPreferencesQueryKey,
   getGetUserPreferencesUrl,
-  type GuildResponseDtoOutput,
-  type UserPreferencesResponseDtoOutput,
+  type GuildResponseDto,
+  type UserPreferencesResponseDto,
 } from "@lootlog/client/main";
 import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance";
 import { queryClient } from "@/lib/query-client";
@@ -20,7 +20,7 @@ import {
 export const createTestGuild = (
   id: string,
   name: string,
-): GuildResponseDtoOutput => ({
+): GuildResponseDto => ({
   id,
   name,
   icon: null,
@@ -47,9 +47,9 @@ export const createGuildPreferencesTest = () => {
   const guildsKey = getGetCurrentUserAccessibleGuildsQueryKey();
 
   const setPreferences = (
-    overrides: Partial<UserPreferencesResponseDtoOutput> = {},
+    overrides: Partial<UserPreferencesResponseDto> = {},
   ) =>
-    queryClient.setQueryData<UserPreferencesResponseDtoOutput>(preferencesKey, {
+    queryClient.setQueryData<UserPreferencesResponseDto>(preferencesKey, {
       userId: "user",
       guildsOrder: [],
       hiddenGuildIds: [],

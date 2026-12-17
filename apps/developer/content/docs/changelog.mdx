@@ -125,6 +125,22 @@ operations also got a clearer name:
 | `catalogReportsControllerWithdraw`                      | `withdrawCatalogReport`             |
 | `partyReadyRoomControllerWithdraw`                      | `withdrawFromReadyRoom`             |
 
+The published OpenAPI documents are OpenAPI 3.1. Nullable values are
+`anyOf` with `{ "type": "null" }` instead of `nullable: true`. Generated types follow
+the schema names: the `Output` suffix is gone (`BattleResponseDtoOutput` is
+now `BattleResponseDto`), every free-form JSON value is one `JsonValue` type,
+and nested types such as `LootItemResponseDto`, `LootNpcResponseDto` and
+`BingoLootCollectionEntry` are named schemas. The `TimerNpcResponseDto`,
+`TimerActorCharacterResponseDto`, `TimerHistoryActorCharacterResponseDto`,
+`LootSubmissionResponseDto`, `LootSubmissionMemberResponseDto`,
+`NotificationAllowedMentionsResponseDto` and
+`NotificationJobPayloadSnapshotResponseDto` aliases are removed; use the
+property type of the parent response instead.
+
+Query and path parameters are typed by the value the API accepts: numbers are
+numbers (`limit: 20`, `days: 30`), flags are booleans and filters with fixed
+values are enums. Pass the value itself instead of its string form.
+
 ## 2026-12-15 — Catalog NPCs of one level by type
 
 `GET /public/catalog/npcs` orders NPCs that tie on the requested sort by

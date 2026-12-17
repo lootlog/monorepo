@@ -1,7 +1,7 @@
 import { TEST_THEME_CONTEXT } from "@/lib/testing/theme-context";
 import { createTopBarSlots } from "@/lib/testing/top-bar-slots";
 import { configureApiClients } from "@lootlog/client/transport";
-import type { UserKillAnalyticsResponseDtoOutput } from "@lootlog/client/main";
+import type { UserKillAnalyticsResponseDto } from "@lootlog/client/main";
 // @vitest-environment happy-dom
 import {
   cleanup,
@@ -28,7 +28,7 @@ afterEach(cleanup);
 
 function renderStatistics(
   url: string,
-  response?: UserKillAnalyticsResponseDtoOutput,
+  response?: UserKillAnalyticsResponseDto,
 ) {
   const requests: URL[] = [];
   const lootRequests: URL[] = [];
@@ -210,7 +210,7 @@ it("restores URL filters, keeps them while changing tabs, narrows only the monst
 });
 
 it("does not present unavailable dated history as zero kills", async () => {
-  const response: UserKillAnalyticsResponseDtoOutput = {
+  const response: UserKillAnalyticsResponseDto = {
     meta: {
       timezone: "Europe/Warsaw",
       generatedAt: "2026-09-06T12:00:00Z",
@@ -265,7 +265,7 @@ it("does not present unavailable dated history as zero kills", async () => {
 });
 
 it("narrows to a character on its world, says when its history starts, and drops it for another world", async () => {
-  const response: UserKillAnalyticsResponseDtoOutput = {
+  const response: UserKillAnalyticsResponseDto = {
     meta: {
       timezone: "Europe/Warsaw",
       generatedAt: "2026-09-06T12:00:00Z",

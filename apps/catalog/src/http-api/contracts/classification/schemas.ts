@@ -23,7 +23,7 @@ export const UpdateCatalogItemClassificationRequest = Schema.Struct({
 export type UpdateCatalogItemClassificationRequest =
   typeof UpdateCatalogItemClassificationRequest.Type;
 
-export const CatalogItemClassificationDto_Output = Schema.Struct({
+export const CatalogItemClassificationDto = Schema.Struct({
   gameVersion: GameVersionSchema,
   itemId: PositiveSafeInteger,
   event: Schema.Boolean.annotate({
@@ -35,8 +35,8 @@ export const CatalogItemClassificationDto_Output = Schema.Struct({
   }),
 }).annotate({
   description: "An item's classification as the catalog now lists it",
-  identifier: "CatalogItemClassificationDto_Output",
+  identifier: "CatalogItemClassificationDto",
 });
 
-export type CatalogItemClassificationDto_Output =
-  typeof CatalogItemClassificationDto_Output.Type;
+export type CatalogItemClassificationDto =
+  typeof CatalogItemClassificationDto.Type;

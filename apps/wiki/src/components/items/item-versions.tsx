@@ -1,13 +1,10 @@
-import {
-  type CatalogItemDtoOutput,
-  useGetItems,
-} from "@lootlog/client/catalog";
+import { type CatalogItemDto, useGetItems } from "@lootlog/client/catalog";
 import { ArticleSection } from "@/components/article/article-section";
 import { ItemLinkGrid } from "@/components/items/item-link-grid";
 import { t } from "@/i18n/messages";
 import { itemSeriesQuery, otherItemVersions } from "@/lib/item-series";
 
-export function ItemVersions({ item }: { item: CatalogItemDtoOutput }) {
+export function ItemVersions({ item }: { item: CatalogItemDto }) {
   const { data } = useGetItems(itemSeriesQuery(item.name));
   const versions = data && otherItemVersions(item, data.hits);
 

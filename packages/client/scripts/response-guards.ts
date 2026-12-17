@@ -104,9 +104,6 @@ export const addResponseGuards = (filePath: string, input: JsonObject) => {
   const check = (schema: JsonValue | undefined, value: string): string => {
     if (!isJsonObject(schema)) throw new Error("Missing response schema");
 
-    if (schema.nullable)
-      return `(${value} === null || ${check({ ...schema, nullable: false }, value)})`;
-
     if (Predicate.isString(schema.$ref)) {
       const key = schema.$ref.replace(/^#\/components\/schemas\//, "");
 
@@ -124,11 +121,17 @@ export const addResponseGuards = (filePath: string, input: JsonObject) => {
       return `${name}(${value})`;
     }
 
+    if (schema.const !== undefined)
+      return `${value} === ${javascriptLiteral(schema.const)}`;
+
     if (Array.isArray(schema.enum))
       return `(${schema.enum.map((item) => `${value} === ${javascriptLiteral(item)}`).join(" || ")})`;
 
     if (Array.isArray(schema.anyOf))
       return checkComposition(schema, value, "anyOf", schema.anyOf);
+
+    if (Array.isArray(schema.oneOf))
+      return checkComposition(schema, value, "anyOf", schema.oneOf);
 
     if (Array.isArray(schema.allOf))
       return checkComposition(schema, value, "allOf", schema.allOf);
@@ -137,7 +140,9 @@ export const addResponseGuards = (filePath: string, input: JsonObject) => {
       case "object":
         return checkObject(schema, value);
       case "array":
-        return `(Array.isArray(${value}) && ${value}.every((item: unknown) => ${check(schema.items, "item")}))`;
+        return schema.items === undefined
+          ? `Array.isArray(${value})`
+          : `(Array.isArray(${value}) && ${value}.every((item: unknown) => ${check(schema.items, "item")}))`;
       case "integer":
         return `Number.isInteger(${value})`;
       case "number":
@@ -148,10 +153,12 @@ export const addResponseGuards = (filePath: string, input: JsonObject) => {
           : `typeof ${value} === "string"`;
       case "boolean":
         return `typeof ${value} === "boolean"`;
+      case "null":
+        return `${value} === null`;
       default:
         if (
           Object.keys(schema).every((key) =>
-            ["description", "example", "nullable"].includes(key),
+            ["description", "examples", "title", "default"].includes(key),
           )
         )
           return `${value} !== undefined`;

@@ -25,7 +25,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   invalidateGetGuildRoles,
   useUpdateGuildRole,
-  type RoleResponseDtoOutput as GuildRole,
+  type RoleResponseDto as GuildRole,
 } from "@lootlog/client/main";
 import {
   createRolesFormSchema,

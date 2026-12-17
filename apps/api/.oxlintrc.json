@@ -188,33 +188,6 @@
       }
     },
     {
-      "files": ["src/openapi/generate-effect-openapi.ts"],
-      "rules": {
-        "anti-slop/no-unsafe-dictionary-type": [
-          "error",
-          {
-            "boundaryTypes": ["JsonObject"]
-          }
-        ],
-        "anti-slop/no-unknown-parameters": [
-          "error",
-          {
-            "boundaryFunctions": [
-              "replaceReferences",
-              "normalizeNullableSchemas"
-            ]
-          }
-        ],
-        "anti-slop/no-runtime-typeof": [
-          "error",
-          {
-            "allowInTypeGuards": true,
-            "boundaryFunctions": ["replaceReferences"]
-          }
-        ]
-      }
-    },
-    {
       "files": ["src/notifications/notification-test-content.ts"],
       "rules": {
         "anti-slop/no-unknown-parameters": [

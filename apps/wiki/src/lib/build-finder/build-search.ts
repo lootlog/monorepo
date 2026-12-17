@@ -1,5 +1,5 @@
 import { groupBy, orderBy, pick, sum, uniq, uniqBy } from "es-toolkit";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import {
   type EquipmentSet,
   encodeEquipmentSet,
@@ -75,29 +75,29 @@ const RARE_SOURCES = {
   withoutColossi: ["COLOSSUS"],
 } as const;
 
-const isOnlyFrom = (item: CatalogItemDtoOutput, sources: readonly string[]) =>
+const isOnlyFrom = (item: CatalogItemDto, sources: readonly string[]) =>
   item.droppedBy.length > 0 &&
   item.droppedBy.every(({ type }) => type !== null && sources.includes(type));
 
 const AVAILABILITY_TIERS = [
   {
     availability: "withoutTitans",
-    isRare: (item: CatalogItemDtoOutput) =>
+    isRare: (item: CatalogItemDto) =>
       isOnlyFrom(item, RARE_SOURCES.withoutTitans),
   },
   {
     availability: "withoutHeroes",
-    isRare: (item: CatalogItemDtoOutput) =>
+    isRare: (item: CatalogItemDto) =>
       isOnlyFrom(item, RARE_SOURCES.withoutHeroes),
   },
   {
     availability: "withoutColossi",
-    isRare: (item: CatalogItemDtoOutput) =>
+    isRare: (item: CatalogItemDto) =>
       isOnlyFrom(item, RARE_SOURCES.withoutColossi),
   },
   {
     availability: "withoutEvents",
-    isRare: (item: CatalogItemDtoOutput) => item.event,
+    isRare: (item: CatalogItemDto) => item.event,
   },
 ] as const;
 
@@ -363,7 +363,7 @@ export const findBuild = async (
   const equipped = (
     set: EquipmentSet,
     slotId: BuildSlotId,
-    item: CatalogItemDtoOutput,
+    item: CatalogItemDto,
     upgrade: ItemUpgrade,
   ) => {
     const reforges = itemReforges(itemForCharacter(item, set.level));
@@ -380,7 +380,7 @@ export const findBuild = async (
   const withItem = (
     set: EquipmentSet,
     slotId: BuildSlotId,
-    item: CatalogItemDtoOutput,
+    item: CatalogItemDto,
   ) => {
     if (
       slotId === "secondary" &&
@@ -947,7 +947,7 @@ export const findBuild = async (
   const alternativeTo = async (
     searcher: Searcher,
     found: EquipmentSet,
-    isRare: (item: CatalogItemDtoOutput) => boolean,
+    isRare: (item: CatalogItemDto) => boolean,
   ) => {
     const isAllowed = (set: EquipmentSet, slotId: BuildSlotId) => {
       const item = itemsById.get(set.items[slotId] ?? Number.NaN);

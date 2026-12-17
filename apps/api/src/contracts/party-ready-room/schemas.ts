@@ -52,7 +52,7 @@ const readyRoomFields = {
 };
 
 export const PartyReadyRoomResponse = Schema.Struct(readyRoomFields).annotate({
-  identifier: "PartyReadyRoomProjectionDto_Output",
+  identifier: "PartyReadyRoomProjectionDto",
 });
 
 export type PartyReadyRoomResponse = typeof PartyReadyRoomResponse.Type;
@@ -137,7 +137,7 @@ export const PartyReadyRoomUpdateResponse = Schema.Struct({
   projection: Schema.optionalKey(Schema.Struct(readyRoomFields)),
   notificationId: Schema.optionalKey(Schema.String),
   revision: Schema.optionalKey(PositiveSafeInteger),
-}).annotate({ identifier: "PartyReadyRoomClientUpdateDto_Output" });
+}).annotate({ identifier: "PartyReadyRoomClientUpdateDto" });
 
 export type PartyReadyRoomUpdateResponse =
   typeof PartyReadyRoomUpdateResponse.Type;
@@ -181,7 +181,7 @@ export const PartyInvitationTargetsResponse = Schema.Struct({
   targets: Schema.Array(
     Schema.Struct({ participantId: Schema.String, characterId: Schema.String }),
   ),
-}).annotate({ identifier: "PartyReadyRoomInvitationTargetsDto_Output" });
+}).annotate({ identifier: "PartyReadyRoomInvitationTargetsDto" });
 
 export type PartyInvitationTargetsResponse =
   typeof PartyInvitationTargetsResponse.Type;

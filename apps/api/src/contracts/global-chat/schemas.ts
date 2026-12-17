@@ -24,7 +24,7 @@ const GlobalChatViewer = Schema.Struct({
 export const GlobalChatMessagesResponse = Schema.Struct({
   messages: Schema.Array(GlobalChatMessageResponse),
   nextCursor: Schema.NullOr(Schema.String),
-  pinned: Schema.NullOr(Schema.Struct(GlobalChatMessageResponse.fields)),
+  pinned: Schema.NullOr(GlobalChatMessageResponse),
   viewer: GlobalChatViewer,
 }).annotate({ identifier: "GlobalChatMessagesResponse" });
 

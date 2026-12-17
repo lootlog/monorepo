@@ -1,4 +1,4 @@
-import type { RoleResponseDtoOutput as GuildRole } from "@lootlog/client/main";
+import type { RoleResponseDto as GuildRole } from "@lootlog/client/main";
 import { $getSelection, $isRangeSelection, $isTextNode } from "lexical";
 
 import { serializeTemplateEditorValue } from "./notification-template-editor.utils";

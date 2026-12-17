@@ -1,5 +1,5 @@
 import { Crown } from "lucide-react";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import {
   Table,
   TableBody,
@@ -23,7 +23,7 @@ import { ComparedItemHeader } from "./compared-item-header";
 import { Hint } from "@/components/common/hint";
 
 type ItemComparisonTableProps = {
-  items: ReadonlyArray<{ item: CatalogItemDtoOutput; upgrade: ItemUpgrade }>;
+  items: ReadonlyArray<{ item: CatalogItemDto; upgrade: ItemUpgrade }>;
 };
 
 export function ItemComparisonTable({ items }: ItemComparisonTableProps) {

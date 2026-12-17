@@ -14,8 +14,8 @@ import {
   getGetGuildMembersSummaryQueryKey,
   getGetCurrentUserAccessibleGuildsQueryKey,
   getGetUserPreferencesQueryKey,
-  type MemberSummaryResponseDtoOutput,
-  type UserPreferencesResponseDtoOutput,
+  type MemberSummaryResponseDto,
+  type UserPreferencesResponseDto,
 } from "@lootlog/client/main";
 import { createTestGuild } from "@/test/guild-preferences-test";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
@@ -61,7 +61,7 @@ const initialPresences = () => [
   person("Scout", 80, "h", "11", "discord-1", "Torneg"),
 ];
 
-const preferences: UserPreferencesResponseDtoOutput = {
+const preferences: UserPreferencesResponseDto = {
   userId: "user",
   guildsOrder: [],
   hiddenGuildIds: [],
@@ -110,7 +110,7 @@ describe("OnlinePlayersList", () => {
     );
   });
 
-  const setMembers = (members: MemberSummaryResponseDtoOutput[]) => {
+  const setMembers = (members: MemberSummaryResponseDto[]) => {
     for (const guildId of ["guild-1", "guild-2"])
       harness.queryClient.setQueryData(
         getGetGuildMembersSummaryQueryKey({ guildId }),

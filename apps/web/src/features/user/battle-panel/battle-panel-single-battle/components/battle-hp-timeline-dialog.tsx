@@ -1,4 +1,4 @@
-import type { BattleTimelineResponseDtoOutput } from "@lootlog/client/battlelog";
+import type { BattleTimelineResponseDto } from "@lootlog/client/battlelog";
 import { getBattleHpTimelineEventLayerCounts } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-event-markers";
 import { BattleHpTimelineLayerControls } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-layer-controls";
 import { buildLegendaryBonusMarkerGroups } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-legendary-markers";
@@ -26,8 +26,8 @@ import { useTranslation } from "react-i18next";
 import type { BattleHpTimelineGroupSelection } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-group-series";
 
 type BattleHpTimelineDialogProps = {
-  timeline: BattleTimelineResponseDtoOutput["timeline"];
-  warriors: BattleTimelineResponseDtoOutput["warriors"];
+  timeline: BattleTimelineResponseDto["timeline"];
+  warriors: BattleTimelineResponseDto["warriors"];
   characterId: string | null;
   groupSelection: BattleHpTimelineGroupSelection | null;
   warriorPicker: ReactNode;

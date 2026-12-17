@@ -16,14 +16,14 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubResultsTableViewport } from "@/lib/testing/viewport";
 
-import type { MemberReferenceResponseDtoOutput } from "@lootlog/client/main";
+import type { MemberReferenceResponseDto } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
 import type { EventRanking } from "@/lib/api/event-types";
 import { EventRankingTable } from "./event-ranking-table";
 
 const mocks = vi.hoisted(() => ({
   fetch: vi.fn(),
-  memberReferences: new Array<MemberReferenceResponseDtoOutput>(),
+  memberReferences: new Array<MemberReferenceResponseDto>(),
 }));
 
 const isMemberReferencesRequest = (input: RequestInfo | URL) =>

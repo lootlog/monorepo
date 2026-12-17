@@ -7,7 +7,7 @@ import {
   discordProfileWebUrl,
   openDiscordProfile,
 } from "@/lib/discord-profile";
-import type { MemberReferenceResponseDtoOutput as GuildMemberReference } from "@lootlog/client/main";
+import type { MemberReferenceResponseDto as GuildMemberReference } from "@lootlog/client/main";
 import { discordRoleCssColor } from "@lootlog/domain/member-display-role";
 import { Button } from "@lootlog/ui/components/button";
 import { buttonVariants } from "@lootlog/ui/lib/button-variants";

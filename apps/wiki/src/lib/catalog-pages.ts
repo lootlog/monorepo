@@ -1,6 +1,6 @@
 import {
   type GetItemsParams,
-  type CatalogItemDtoOutput,
+  type CatalogItemDto,
   getItems,
 } from "@lootlog/client/catalog";
 
@@ -15,10 +15,10 @@ export const readCatalogItems = async (
     isEnough = () => false,
   }: {
     signal: AbortSignal;
-    isEnough?: (items: readonly CatalogItemDtoOutput[]) => boolean;
+    isEnough?: (items: readonly CatalogItemDto[]) => boolean;
   },
 ) => {
-  const items: CatalogItemDtoOutput[] = [];
+  const items: CatalogItemDto[] = [];
   let total = CATALOG_MAX_HITS;
 
   while (items.length < Math.min(total, CATALOG_MAX_HITS) && !isEnough(items)) {

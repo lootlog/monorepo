@@ -20,30 +20,6 @@ import {
   PositiveSafeInteger,
 } from "@lootlog/schema/http-scalars";
 
-const NotificationTargetMetadata = JsonValue.annotate({
-  identifier: "NotificationTargetResponseDto__schema0",
-});
-
-const OrganizationNotificationRuleMetadata = JsonValue.annotate({
-  identifier: "GuildNotificationRulesResponseDto__schema0",
-});
-
-const NotificationRuleMetadata = JsonValue.annotate({
-  identifier: "NotificationRuleResponseDto__schema0",
-});
-
-const NotificationJobMetadata = JsonValue.annotate({
-  identifier: "NotificationJobsResponseDto__schema0",
-});
-
-const NotificationTargetTestMetadata = JsonValue.annotate({
-  identifier: "NotificationTargetWithTestTriggerResponseDto__schema0",
-});
-
-const WatchedItemMetadata = JsonValue.annotate({
-  identifier: "WatchedItemResponseDto__schema0",
-});
-
 const notificationTargetFields = (metadata: Schema.Codec<Schema.Json>) => ({
   id: SafeInteger,
   ownerType: NotificationOwnerTypeSchema,
@@ -64,7 +40,7 @@ const notificationTargetFields = (metadata: Schema.Codec<Schema.Json>) => ({
 });
 
 export const NotificationTargetResponse = Schema.Struct(
-  notificationTargetFields(NotificationTargetMetadata),
+  notificationTargetFields(JsonValue),
 ).annotate({ identifier: "NotificationTargetResponseDto" });
 
 export type NotificationTargetResponse = typeof NotificationTargetResponse.Type;
@@ -158,6 +134,9 @@ const notificationRuleFields = {
         itemIds: Schema.optionalKey(Schema.Array(SafeInteger)),
         npcLevelMin: Schema.optionalKey(SafeInteger),
         npcLevelMax: Schema.optionalKey(SafeInteger),
+        rarities: Schema.optionalKey(Schema.Array(Schema.String)),
+        npcTypes: Schema.optionalKey(Schema.Array(Schema.String)),
+        createThread: Schema.optionalKey(Schema.Boolean),
       }),
       [Schema.Record(Schema.String, JsonValue)],
     ),
@@ -206,7 +185,7 @@ const notificationRuleResponseFields = (
 export const OrganizationNotificationRulesResponse = Schema.Struct({
   items: Schema.Array(
     Schema.Struct({
-      ...notificationRuleResponseFields(OrganizationNotificationRuleMetadata),
+      ...notificationRuleResponseFields(JsonValue),
       testTrigger: NotificationTestQuota,
     }),
   ),
@@ -411,7 +390,7 @@ export type CreateNotificationRuleRequest =
   typeof CreateNotificationRuleRequest.Type;
 
 export const NotificationRuleResponse = Schema.Struct(
-  notificationRuleResponseFields(NotificationRuleMetadata),
+  notificationRuleResponseFields(JsonValue),
 ).annotate({ identifier: "NotificationRuleResponseDto" });
 
 export type NotificationRuleResponse = typeof NotificationRuleResponse.Type;
@@ -529,7 +508,7 @@ const NotificationJob = Schema.Struct({
   createdAt: DateTimeString,
   updatedAt: DateTimeString,
   rule: Schema.Struct(notificationRuleFields),
-  target: Schema.Struct(notificationTargetFields(NotificationJobMetadata)),
+  target: Schema.Struct(notificationTargetFields(JsonValue)),
 });
 
 export const NotificationJobsResponse = Schema.Struct({
@@ -540,7 +519,7 @@ export const NotificationJobsResponse = Schema.Struct({
 export type NotificationJobsResponse = typeof NotificationJobsResponse.Type;
 
 const NotificationTargetTestResponse = Schema.Struct({
-  ...notificationTargetFields(NotificationTargetTestMetadata),
+  ...notificationTargetFields(JsonValue),
   testTrigger: NotificationTestQuota,
 }).annotate({ identifier: "NotificationTargetWithTestTriggerResponseDto" });
 
@@ -573,7 +552,7 @@ export const WatchedItemResponse = Schema.Struct({
   ]),
   notificationRule: Schema.Union([
     Schema.StructWithRest(
-      Schema.Struct(notificationRuleResponseFields(WatchedItemMetadata)),
+      Schema.Struct(notificationRuleResponseFields(JsonValue)),
       [Schema.Record(Schema.String, JsonValue)],
     ),
     Schema.Null,

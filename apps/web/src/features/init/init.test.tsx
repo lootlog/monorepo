@@ -4,8 +4,8 @@ import { initializeTestTranslations } from "@/lib/testing/i18n";
 import {
   getGetCurrentUserAccessibleGuildsQueryKey,
   getGetCurrentUserGuildsQueryKey,
-  type GuildResponseDtoOutput,
-  type UserCurrentGuildResponseDtoOutput,
+  type GuildResponseDto,
+  type UserCurrentGuildResponseDto,
 } from "@lootlog/client/main";
 import {
   configureApiClients,
@@ -53,7 +53,7 @@ const guild = {
   reservationMaxAdvanceDays: 7,
   reservationActiveLimitPerSpot: 1,
   lootDrawExcludedNpcTypes: ["HERO", "EVENT_HERO", "TITAN"],
-} satisfies GuildResponseDtoOutput;
+} satisfies GuildResponseDto;
 
 const refreshedGuilds = [
   {
@@ -64,7 +64,7 @@ const refreshedGuilds = [
     hasLootlogAccess: true,
     isAccessDataStale: false,
   },
-] satisfies UserCurrentGuildResponseDtoOutput[];
+] satisfies UserCurrentGuildResponseDto[];
 
 const renderInit = async (
   fetchGuild: NonNullable<ApiServiceConfig["fetch"]>,

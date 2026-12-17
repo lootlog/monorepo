@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  type CatalogReportDtoOutputStatus,
-  CatalogReportDtoOutputStatus as ReportStatus,
+  type CatalogReportDtoStatus,
+  CatalogReportDtoStatus as ReportStatus,
   getListCatalogReportsQueryKey,
   useListCatalogReports,
   useReviewCatalogReport,
@@ -28,7 +28,7 @@ const STATUSES = Object.values(ReportStatus);
 export function ModerationQueue() {
   const queryClient = useQueryClient();
   const request = useSignedInCatalogRequest();
-  const [status, setStatus] = useState<CatalogReportDtoOutputStatus>("OPEN");
+  const [status, setStatus] = useState<CatalogReportDtoStatus>("OPEN");
   const [offset, setOffset] = useState(0);
   const params = { status, limit: PAGE_SIZE, offset };
 
@@ -38,7 +38,7 @@ export function ModerationQueue() {
 
   const [reviewing, setReviewing] = useState<{
     key: string;
-    status: CatalogReportDtoOutputStatus;
+    status: CatalogReportDtoStatus;
   }>();
 
   const review = useReviewCatalogReport({

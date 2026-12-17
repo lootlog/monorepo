@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
 import type { BattleMastery } from "@lootlog/domain/battle-mastery";
@@ -14,7 +14,7 @@ export type EquipEvent = {
 type EquipmentSetContextValue = {
   set: EquipmentSet;
   lastEquip: EquipEvent | null;
-  equip: (item: CatalogItemDtoOutput, upgrade?: ItemUpgrade) => void;
+  equip: (item: CatalogItemDto, upgrade?: ItemUpgrade) => void;
   upgrade: (slot: EquipmentSlotId, upgrade: ItemUpgrade) => void;
   unequip: (slot: EquipmentSlotId) => void;
   clear: () => void;

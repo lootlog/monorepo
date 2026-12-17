@@ -57,7 +57,7 @@ const CatalogFactPreviewStatus = Schema.Literals([
 
 const CatalogFactKind = Schema.Literals(GAME_FACT_KINDS);
 
-const CatalogFactPreviewDto_Output = Schema.Struct({
+const CatalogFactPreviewDto = Schema.Struct({
   factIndex: NonNegativeSafeInteger.annotate({
     description:
       "Position of the fact in the submitted list; repeated facts are previewed once, at their first position.",
@@ -69,14 +69,14 @@ const CatalogFactPreviewDto_Output = Schema.Struct({
     description:
       "What the catalog shows for the subject now, when it differs from the fact.",
   }),
-}).annotate({ identifier: "CatalogFactPreviewDto_Output" });
+}).annotate({ identifier: "CatalogFactPreviewDto" });
 
 export const CatalogFactPreviewResponse = Schema.Struct({
   alreadyImported: Schema.Boolean.annotate({
     description:
       "Whether this recording was imported before with this extractor version.",
   }),
-  facts: Schema.Array(CatalogFactPreviewDto_Output).annotate({
+  facts: Schema.Array(CatalogFactPreviewDto).annotate({
     description: "One entry per distinct submitted fact, in submission order.",
   }),
 }).annotate({ identifier: "CatalogFactPreviewResponse" });

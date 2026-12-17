@@ -4,7 +4,7 @@ export type RefreshStatsCardResponse = typeof RefreshStatsCardResponse.Type;
 
 export const RefreshStatsCardResponse = Schema.Struct({
   nextRefreshAt: Schema.String,
-}).annotate({ identifier: "RefreshStatsCardResponseDto_Output" });
+}).annotate({ identifier: "RefreshStatsCardResponseDto" });
 
 export type StatsCardOrganizationPath = typeof StatsCardOrganizationPath.Type;
 

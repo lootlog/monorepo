@@ -7,7 +7,7 @@ import { ChevronLink } from "@lootlog/ui/components/chevron-link";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import {
   useGetUserKillAnalytics,
-  type UserKillAnalyticsResponseDtoOutput,
+  type UserKillAnalyticsResponseDto,
 } from "@lootlog/client/main";
 import {
   useGetMyOnlineActivity,
@@ -53,7 +53,7 @@ const summarizeOnline = (
 };
 
 const summarizeWeek = (
-  data: UserKillAnalyticsResponseDtoOutput | undefined,
+  data: UserKillAnalyticsResponseDto | undefined,
   today: string,
 ) => {
   if (data === undefined || data.meta.coverage === "unavailable") return null;
@@ -73,7 +73,7 @@ export function DashboardToday() {
   const range = calendarRange(new Date(now), 7);
 
   const week = useGetUserKillAnalytics(
-    { days: "7" },
+    { days: 7 },
     { query: { staleTime: 60_000 } },
   );
 

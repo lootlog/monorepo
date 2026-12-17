@@ -22,7 +22,8 @@
     "./realtime/access-policy": "./src/realtime/access-policy.ts",
     "./realtime/codec": "./src/realtime/codec.ts",
     "./realtime/organization-events": "./src/realtime/organization-events.ts",
-    "./rabbit/activity-signature": "./src/rabbit/activity-signature.ts"
+    "./rabbit/activity-signature": "./src/rabbit/activity-signature.ts",
+    "./openapi/document": "./src/openapi/document.ts"
   },
   "scripts": {
     "lint": "oxlint src test --deny-warnings && effect-tsgo diagnostics --project tsconfig.json --severity error,warning --strict",
@@ -31,7 +32,8 @@
   },
   "dependencies": {
     "@lootlog/schema": "workspace:*",
-    "effect": "catalog:"
+    "effect": "catalog:",
+    "yaml": "catalog:"
   },
   "devDependencies": {
     "@effect/tsgo": "0.76.0",

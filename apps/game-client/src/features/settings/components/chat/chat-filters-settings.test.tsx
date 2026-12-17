@@ -4,7 +4,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { SettingsDocumentsResponseDtoOutput } from "@lootlog/client/main";
+import type { SettingsDocumentsResponseDto } from "@lootlog/client/main";
 import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
 import { ChatFiltersSettings } from "./chat-filters-settings";
 
@@ -12,7 +12,7 @@ let harness: ReturnType<typeof createGuildPreferencesTest>;
 
 const patchRequest = vi.fn<typeof fetch>();
 
-const settingsDocuments: SettingsDocumentsResponseDtoOutput = {
+const settingsDocuments: SettingsDocumentsResponseDto = {
   domains: {
     chat: {
       effective: { hiddenNpcTypes: ["TITAN"] },

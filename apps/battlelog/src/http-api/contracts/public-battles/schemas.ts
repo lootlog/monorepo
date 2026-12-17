@@ -1,8 +1,8 @@
 import * as Schema from "effect/Schema";
 import {
-  BattleRawResponseDto_Output,
-  BattleTimelineResponseDto_Output,
-  PublicBattleResponseDto_Output,
+  BattleRawResponseDto,
+  BattleTimelineResponseDto,
+  PublicBattleResponseDto,
 } from "../shared.js";
 
 export type GetPublicBattlePathParams = typeof GetPublicBattlePathParams.Type;
@@ -13,7 +13,7 @@ export const GetPublicBattlePathParams = Schema.Struct({
 
 export type GetPublicBattle200 = typeof GetPublicBattle200.Type;
 
-export const GetPublicBattle200 = PublicBattleResponseDto_Output;
+export const GetPublicBattle200 = PublicBattleResponseDto;
 
 export type GetPublicBattleRawPathParams =
   typeof GetPublicBattleRawPathParams.Type;
@@ -24,7 +24,7 @@ export const GetPublicBattleRawPathParams = Schema.Struct({
 
 export type GetPublicBattleRaw200 = typeof GetPublicBattleRaw200.Type;
 
-export const GetPublicBattleRaw200 = BattleRawResponseDto_Output;
+export const GetPublicBattleRaw200 = BattleRawResponseDto;
 
 export type GetPublicBattleTimelinePathParams =
   typeof GetPublicBattleTimelinePathParams.Type;
@@ -35,4 +35,4 @@ export const GetPublicBattleTimelinePathParams = Schema.Struct({
 
 export type GetPublicBattleTimeline200 = typeof GetPublicBattleTimeline200.Type;
 
-export const GetPublicBattleTimeline200 = BattleTimelineResponseDto_Output;
+export const GetPublicBattleTimeline200 = BattleTimelineResponseDto;

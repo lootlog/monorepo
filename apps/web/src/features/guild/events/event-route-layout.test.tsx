@@ -12,7 +12,7 @@ import {
 import {
   getListEventMapsQueryKey,
   getGetCurrentUserAccessibleGuildsQueryKey,
-  type UserCurrentGuildResponseDtoOutput,
+  type UserCurrentGuildResponseDto,
 } from "@lootlog/client/main";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { createTestGateway } from "@/lib/testing/gateway";
@@ -44,7 +44,7 @@ it.each(["guild-1", "guild-alias"])(
         hasLootlogAccess: true,
         isAccessDataStale: false,
       },
-    ] satisfies UserCurrentGuildResponseDtoOutput[]);
+    ] satisfies UserCurrentGuildResponseDto[]);
 
     const mapsKey = getListEventMapsQueryKey({
       guildId: routeGuildId,

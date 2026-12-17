@@ -1,10 +1,10 @@
-import type { UserLootStatsResponseDtoOutputLegendsItem } from "@lootlog/client/main";
+import type { UserLootStatsResponseDtoLegendsItem } from "@lootlog/client/main";
 import { ItemTile } from "@/components/tiles/item-tile";
 
 export function StatisticsLegendItem({
   legend,
 }: {
-  legend: UserLootStatsResponseDtoOutputLegendsItem;
+  legend: UserLootStatsResponseDtoLegendsItem;
 }) {
   return (
     <span className="flex w-8 shrink-0 items-center justify-center">

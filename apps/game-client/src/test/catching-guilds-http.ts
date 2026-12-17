@@ -1,7 +1,7 @@
 import { configureApiClients } from "@lootlog/client/transport";
 import type {
   UserLootlogPlayersCatchingGuildsRequestDto,
-  UserLootlogPlayersCatchingGuildsResponseDtoOutput,
+  UserLootlogPlayersCatchingGuildsResponseDto,
 } from "@lootlog/client/main";
 import { onTestFinished, vi } from "vitest";
 import { Schema } from "effect";
@@ -26,7 +26,7 @@ export function createCatchingGuildsHttp() {
       (
         body: UserLootlogPlayersCatchingGuildsRequestDto,
         options: { signal: AbortSignal },
-      ) => Promise<UserLootlogPlayersCatchingGuildsResponseDtoOutput>
+      ) => Promise<UserLootlogPlayersCatchingGuildsResponseDto>
     >();
 
   const restore = configureApiClients({

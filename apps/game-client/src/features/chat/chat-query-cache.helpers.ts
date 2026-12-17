@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import {
   getGetChatMessagesQueryKey,
-  type ChatMessageResponseDtoOutput as ChatMessageType,
+  type ChatMessageResponseDto as ChatMessageType,
 } from "@lootlog/client/main";
 
 type ChatMessagesCacheUpdater =

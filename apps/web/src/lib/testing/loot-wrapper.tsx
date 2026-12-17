@@ -11,7 +11,7 @@ import {
   getGetGuildPermissionsQueryKey,
   getGetUserTargetsQueryKey,
   getGetWatchedItemsQueryKey,
-  type GuildResponseDtoOutput,
+  type GuildResponseDto,
 } from "@lootlog/client/main";
 import { createOrganizationTestWrapper } from "./router";
 
@@ -27,7 +27,7 @@ export async function createLootTestWrapper({
   client.setQueryData(getGetUserTargetsQueryKey(), []);
   client.setQueryData(getGetWatchedItemsQueryKey(), []);
 
-  const guild: GuildResponseDtoOutput = {
+  const guild: GuildResponseDto = {
     id: "guild-1",
     name: "Guild",
     ownerId: "owner",

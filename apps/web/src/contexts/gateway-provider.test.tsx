@@ -3,7 +3,7 @@
 import {
   getGetCurrentUserAccessibleGuildsQueryKey,
   getGetUserPreferencesQueryKey,
-  type UserCurrentGuildResponseDtoOutput,
+  type UserCurrentGuildResponseDto,
 } from "@lootlog/client/main";
 import type { RealtimeWebSocket } from "@lootlog/client/realtime";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -315,7 +315,7 @@ it("refreshes full Organization DTOs after permissions change while keeping an a
     publicStatsCardEnabled: true,
     hasLootlogAccess: true,
     isAccessDataStale: false,
-  } satisfies UserCurrentGuildResponseDtoOutput;
+  } satisfies UserCurrentGuildResponseDto;
 
   const fetchGuilds = vi.fn(async () => Response.json([guild]));
   onTestFinished(

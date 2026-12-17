@@ -2,7 +2,7 @@ import type { BonusKey } from "@lootlog/domain/item-creation";
 import type {
   GetItemsSort,
   GetNpcsSort,
-  CatalogNpcDtoOutputType,
+  CatalogNpcDtoType,
 } from "@lootlog/client/catalog";
 import { createTranslationLookup } from "@lootlog/ui/i18n/translation-lookup";
 import npcType from "@lootlog/ui/i18n/translations/npc-type.json";
@@ -120,7 +120,7 @@ const messages = {
   itemRarity,
   itemType,
   npc,
-  npcTypes: npcType satisfies Record<CatalogNpcDtoOutputType, string>,
+  npcTypes: npcType satisfies Record<CatalogNpcDtoType, string>,
   linkPreview,
   items,
   npcs,

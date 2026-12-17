@@ -4,7 +4,7 @@ import { NpcType } from "@/api/npcs.api";
 import { Message } from "@/components/ui/message";
 import { cn } from "cn";
 import { format } from "@/utils/local-date";
-import type { ChatMessageResponseDtoOutput as ChatMessageType } from "@lootlog/client/main";
+import type { ChatMessageResponseDto as ChatMessageType } from "@lootlog/client/main";
 import {
   CHAT_APPEARANCE_READABLE_PRESET,
   type ChatAppearanceSettings,

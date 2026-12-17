@@ -1,7 +1,7 @@
 import { type FormEvent, useId, useState } from "react";
 import {
-  type CatalogReportDtoOutput,
-  type CatalogReportDtoOutputReason,
+  type CatalogReportDto,
+  type CatalogReportDtoReason,
   type GetOwnCatalogReportsParams,
   type CreateCatalogReportRequest,
   getGetOwnCatalogReportsQueryKey,
@@ -26,7 +26,7 @@ import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 
 type ReportFormProps = {
   subject: GetOwnCatalogReportsParams;
-  report: CatalogReportDtoOutput | null;
+  report: CatalogReportDto | null;
   onDone: () => void;
 };
 
@@ -37,7 +37,7 @@ export function ReportForm({ subject, report, onDone }: ReportFormProps) {
   const commentId = useId();
   const reasons = REPORT_REASONS[subject.subjectType];
 
-  const [reason, setReason] = useState<CatalogReportDtoOutputReason>(
+  const [reason, setReason] = useState<CatalogReportDtoReason>(
     report?.reason ?? reasons[0],
   );
 

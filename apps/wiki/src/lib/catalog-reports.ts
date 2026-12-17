@@ -1,6 +1,6 @@
 import type {
-  CatalogReportDtoOutputReason,
-  CatalogReportDtoOutputSubjectType,
+  CatalogReportDtoReason,
+  CatalogReportDtoSubjectType,
 } from "@lootlog/client/catalog";
 
 export const REPORT_REASONS = {
@@ -13,8 +13,8 @@ export const REPORT_REASONS = {
     "OTHER",
   ],
 } as const satisfies Record<
-  CatalogReportDtoOutputSubjectType,
-  ReadonlyArray<CatalogReportDtoOutputReason>
+  CatalogReportDtoSubjectType,
+  ReadonlyArray<CatalogReportDtoReason>
 >;
 
 export const REPORT_COMMENT_MAX_LENGTH = 500;

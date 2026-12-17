@@ -1,7 +1,7 @@
 import {
   getGetCurrentUserAccessibleGuildsQueryKey,
   getCurrentMember,
-  type UserCurrentGuildResponseDtoOutput,
+  type UserCurrentGuildResponseDto,
 } from "@lootlog/client/main";
 import {
   type ApiError,
@@ -57,7 +57,7 @@ const reauthenticationQueries = {
 const confirmOrganizationAccess = (guildId: string | null) => {
   const probeGuildId =
     guildId ??
-    queryClient.getQueryData<UserCurrentGuildResponseDtoOutput[]>(
+    queryClient.getQueryData<UserCurrentGuildResponseDto[]>(
       getGetCurrentUserAccessibleGuildsQueryKey(),
     )?.[0]?.id;
 

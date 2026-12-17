@@ -1,9 +1,9 @@
 import * as Schema from "effect/Schema";
 import { FiniteNumber, PageSize } from "@lootlog/schema/http-scalars";
 
-export type PlayerHitDto_Output = typeof PlayerHitDto_Output.Type;
+export type PlayerHitDto = typeof PlayerHitDto.Type;
 
-export const PlayerHitDto_Output = Schema.Struct({
+export const PlayerHitDto = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
   lvl: FiniteNumber,
@@ -13,7 +13,7 @@ export const PlayerHitDto_Output = Schema.Struct({
   accountId: FiniteNumber,
   world: Schema.String,
 }).annotate({
-  identifier: "PlayerHitDto_Output",
+  identifier: "PlayerHitDto",
 });
 
 export type SearchPlayersQuery = typeof SearchPlayersQuery.Type;
@@ -28,4 +28,4 @@ export const SearchPlayersQuery = Schema.Struct({
 
 export type SearchPlayers200 = typeof SearchPlayers200.Type;
 
-export const SearchPlayers200 = Schema.Array(PlayerHitDto_Output);
+export const SearchPlayers200 = Schema.Array(PlayerHitDto);

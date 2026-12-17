@@ -8,8 +8,8 @@ import type {
   PlayerPresenceResponse,
 } from "@/lib/online-players-presence";
 import type {
-  MemberSummaryResponseDtoOutput,
-  UserCurrentGuildResponseDtoOutput,
+  MemberSummaryResponseDto,
+  UserCurrentGuildResponseDto,
 } from "@lootlog/client/main";
 import type { AirTagTarget } from "@lootlog/schema/air-tag";
 import type {
@@ -38,7 +38,7 @@ export const mapAirTags = (targets: readonly AirTagTarget[]): PublicAirTag[] =>
 
 const toPublicOnlinePlayer = (
   presence: PlayerPresence,
-  member: MemberSummaryResponseDtoOutput | undefined,
+  member: MemberSummaryResponseDto | undefined,
 ): PublicOnlinePlayer | undefined => {
   const { player } = presence;
 
@@ -62,7 +62,7 @@ const toPublicOnlinePlayer = (
 
 export const mapOnlinePlayers = (
   players: PlayerPresenceResponse,
-  membersByDiscordId?: Readonly<Record<string, MemberSummaryResponseDtoOutput>>,
+  membersByDiscordId?: Readonly<Record<string, MemberSummaryResponseDto>>,
 ): PublicOnlinePlayers =>
   Object.entries(players)
     .flatMap(([discordId, presences]) =>
@@ -146,10 +146,7 @@ const mapTimer = (timer: Timer): PublicTimer => {
 export const mapGuilds = (
   data:
     | ReadonlyArray<
-        Pick<
-          UserCurrentGuildResponseDtoOutput,
-          "id" | "name" | "icon" | "vanityUrl"
-        >
+        Pick<UserCurrentGuildResponseDto, "id" | "name" | "icon" | "vanityUrl">
       >
     | undefined,
 ): PublicGuild[] | undefined => {

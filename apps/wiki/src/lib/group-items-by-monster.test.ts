@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { groupItemsByMonster } from "./group-items-by-monster";
 
 const source = (name: string, type: string) => ({
@@ -16,7 +16,7 @@ const source = (name: string, type: string) => ({
 const item = (
   id: number,
   droppedBy: ReturnType<typeof source>[],
-): CatalogItemDtoOutput => ({
+): CatalogItemDto => ({
   id,
   name: `Item ${id}`,
   icon: "",

@@ -9,16 +9,16 @@ import { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import type { AirTagTarget } from "@lootlog/schema/air-tag";
 import {
   getGetGuildMembersSummaryQueryKey,
-  type UserCurrentGuildResponseDtoOutput,
+  type UserCurrentGuildResponseDto,
 } from "@lootlog/client/main";
 
 import type { Timer } from "@/api/timers.api";
 import type { ApiEventMap } from "@lootlog/game-client-api";
 
 const makeGuild = (
-  overrides?: Partial<UserCurrentGuildResponseDtoOutput>,
-): UserCurrentGuildResponseDtoOutput => {
-  const guild: UserCurrentGuildResponseDtoOutput = {
+  overrides?: Partial<UserCurrentGuildResponseDto>,
+): UserCurrentGuildResponseDto => {
+  const guild: UserCurrentGuildResponseDto = {
     id: "guild-1",
     name: "Test Guild",
     icon: "icon.png",

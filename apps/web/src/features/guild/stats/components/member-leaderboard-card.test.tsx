@@ -3,7 +3,7 @@
 import { createOrganizationTestWrapper } from "@/lib/testing/router";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
 import { sessionQueryOptions } from "@/hooks/auth/use-session-query";
-import type { GuildKillStatsResponseDtoOutputMemberRankingItem } from "@lootlog/client/main";
+import type { GuildKillStatsResponseDtoMemberRankingItem } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -19,7 +19,7 @@ const VIEWER_DISCORD_ID = "discord-viewer";
 const createMember = (
   place: number,
   memberUserId = `discord-${place}`,
-): GuildKillStatsResponseDtoOutputMemberRankingItem => ({
+): GuildKillStatsResponseDtoMemberRankingItem => ({
   member: {
     id: place,
     name: `Member ${place}`,

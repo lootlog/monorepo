@@ -1,4 +1,4 @@
-import type { UserCurrentGuildResponseDtoOutput as Guild } from "@lootlog/client/main";
+import type { UserCurrentGuildResponseDto as Guild } from "@lootlog/client/main";
 import { cn } from "cn";
 import {
   Avatar,

@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { CatalogItemTile } from "@/components/catalog/catalog-item-tile";
 import { ItemNameLink } from "@/components/catalog/item-name-link";
 import { t } from "@/i18n/messages";
@@ -10,7 +10,7 @@ import {
 import { ITEM_ROW_CLASS } from "@/lib/item-list-layout";
 import { LIST_TILE_HOVER_CLASS } from "@lootlog/ui/lib/list-tile";
 
-export function ItemChangeCard({ item }: { item: CatalogItemDtoOutput }) {
+export function ItemChangeCard({ item }: { item: CatalogItemDto }) {
   const latest = item.revisions.at(-1);
 
   if (!latest) return null;

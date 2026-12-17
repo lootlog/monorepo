@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { configureApiClients } from "@lootlog/client/transport";
 import { loadBuildPool, withoutDominated } from "./build-pool";
 
@@ -10,7 +10,7 @@ const item = (
   rarity: string | null,
   lvl: number,
   stat: string,
-): CatalogItemDtoOutput => ({
+): CatalogItemDto => ({
   id,
   name: `item ${id}`,
   icon: "",

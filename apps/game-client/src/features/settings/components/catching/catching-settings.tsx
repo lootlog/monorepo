@@ -4,7 +4,7 @@ import { SettingsTabLayout } from "@/features/settings/components/shared/setting
 import {
   getGetUserLootlogConfigByAccountIdQueryKey,
   createOrUpdateLootlogCharacterConfig,
-  type UserLootlogConfigAccountResponseDtoOutput,
+  type UserLootlogConfigAccountResponseDto,
 } from "@lootlog/client/main";
 import { SettingsCharacterPicker } from "@/features/settings/components/shared/settings-character-picker";
 import { useCharacterList } from "@/hooks/api/use-character-list";
@@ -104,15 +104,13 @@ export const CatchingSettings = () => {
       await queryClient.cancelQueries({ queryKey });
 
       const previousData =
-        queryClient.getQueryData<UserLootlogConfigAccountResponseDtoOutput>(
-          queryKey,
-        );
+        queryClient.getQueryData<UserLootlogConfigAccountResponseDto>(queryKey);
 
       const fallbackConfig = previousData
         ? Object.values(previousData)[0]
         : undefined;
 
-      queryClient.setQueryData<UserLootlogConfigAccountResponseDtoOutput>(
+      queryClient.setQueryData<UserLootlogConfigAccountResponseDto>(
         queryKey,
         (currentData) => {
           const nextData = { ...currentData };

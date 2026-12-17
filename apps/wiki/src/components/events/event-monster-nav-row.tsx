@@ -1,10 +1,10 @@
-import type { CatalogDropSourceDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogDropSourceDto } from "@lootlog/client/catalog";
 import { EventMonsterPill } from "./event-monster-pill";
 
 type EventMonsterNavRowProps = {
   label: string;
   monsters: readonly {
-    monster: CatalogDropSourceDtoOutput;
+    monster: CatalogDropSourceDto;
     sectionId: string;
   }[];
   showLevel: boolean;

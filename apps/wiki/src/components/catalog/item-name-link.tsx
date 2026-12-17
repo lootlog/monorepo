@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { LOOT_RARITY_TEXT_CLASS } from "@lootlog/ui/lib/item-rarity-colors";
 import { cn } from "cn";
@@ -9,7 +9,7 @@ import { itemPageLink } from "@/lib/catalog-links";
 import { type ItemUpgrade, NO_UPGRADE } from "@lootlog/domain/item-upgrade";
 
 type ItemNameLinkProps = {
-  item: CatalogItemDtoOutput;
+  item: CatalogItemDto;
   upgrade?: ItemUpgrade;
   highlight: string;
 };

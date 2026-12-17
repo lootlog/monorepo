@@ -9,7 +9,7 @@ import {
   useUpdateEventLocation,
   useGetMapTemplates,
   useGetMaps,
-  type GameMapResponseDtoOutput,
+  type GameMapResponseDto,
   type MapTemplateResponseDto,
 } from "@lootlog/client/main";
 import { getApiErrorStatus } from "@lootlog/client/transport";
@@ -188,7 +188,7 @@ export function useMapManageDialog({
     ? filterAvailableGameMaps(gameMaps, addedMapIds, searchQuery)
     : [];
 
-  const handleAddMapFromGame = async (gameMap: GameMapResponseDtoOutput) => {
+  const handleAddMapFromGame = async (gameMap: GameMapResponseDto) => {
     if (isAdding) return;
     setIsAddingMap(true);
     await addMap

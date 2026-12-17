@@ -1,22 +1,22 @@
 import { groupBy } from "es-toolkit";
 import type {
-  CatalogDropSourceDtoOutput,
-  CatalogItemDtoOutput,
+  CatalogDropSourceDto,
+  CatalogItemDto,
 } from "@lootlog/client/catalog";
 
 type MonsterItem = {
-  monster: CatalogDropSourceDtoOutput | undefined;
-  item: CatalogItemDtoOutput;
+  monster: CatalogDropSourceDto | undefined;
+  item: CatalogItemDto;
 };
 
 export const monsterIdentity = ({
   name,
   type,
-}: Pick<CatalogDropSourceDtoOutput, "name" | "type">) => `${name}|${type}`;
+}: Pick<CatalogDropSourceDto, "name" | "type">) => `${name}|${type}`;
 
 export const isRetiredDropOf = (
-  item: Pick<CatalogItemDtoOutput, "droppedBy">,
-  monster: Pick<CatalogDropSourceDtoOutput, "name" | "type">,
+  item: Pick<CatalogItemDto, "droppedBy">,
+  monster: Pick<CatalogDropSourceDto, "name" | "type">,
 ) =>
   item.droppedBy.some(
     (source) =>
@@ -24,8 +24,8 @@ export const isRetiredDropOf = (
   );
 
 export const groupItemsByMonster = (
-  items: readonly CatalogItemDtoOutput[],
-  isMonster: (source: CatalogDropSourceDtoOutput) => boolean = () => true,
+  items: readonly CatalogItemDto[],
+  isMonster: (source: CatalogDropSourceDto) => boolean = () => true,
 ) => {
   const pairs = items.flatMap((item): MonsterItem[] => {
     const monsters = item.droppedBy.filter(isMonster);

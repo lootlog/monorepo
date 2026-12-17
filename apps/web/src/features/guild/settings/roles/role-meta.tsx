@@ -1,5 +1,5 @@
 import { MetaItem } from "@/components/common/meta-item";
-import type { RoleResponseDtoOutput as GuildRole } from "@lootlog/client/main";
+import type { RoleResponseDto as GuildRole } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 
 export const RoleMeta = ({ role }: { role: GuildRole }) => {

@@ -6,7 +6,7 @@ import {
   redirect,
 } from "@tanstack/react-router";
 import {
-  type CatalogItemDtoOutput,
+  type CatalogItemDto,
   getGetItemsQueryOptions,
   useGetItems,
 } from "@lootlog/client/catalog";
@@ -184,7 +184,7 @@ const searchedUpgrade = ({
 });
 
 const craftedItem = (
-  item: CatalogItemDtoOutput,
+  item: CatalogItemDto,
   search: ItemPageSearch,
   characterLevel: number | null,
   symbols: Parameters<typeof keepFittingSymbol>[2],

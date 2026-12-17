@@ -7,7 +7,7 @@ import {
 import { itemStatValue } from "@lootlog/domain/item-stat";
 import { getNpcTypeStrengthRank } from "@lootlog/domain/npc-type";
 import type { DropSource } from "#src/items/item-drops";
-import type { CatalogEventsResponseDto_Output } from "#src/http-api/contracts/catalog/schemas";
+import type { CatalogEventsResponseDto } from "#src/http-api/contracts/catalog/schemas";
 
 type EventItem = { stat: string; droppedBy?: DropSource[] } | undefined;
 
@@ -38,7 +38,7 @@ export const toCatalogEvents = (
     highestLevel: EventItem;
     highestLevelBoss: EventItem;
   }>,
-): CatalogEventsResponseDto_Output["events"] => {
+): CatalogEventsResponseDto["events"] => {
   const events = counts.flatMap(([slug, itemCount], index) => {
     const { highestLevel: item, highestLevelBoss } = eventItems[index] ?? {};
 

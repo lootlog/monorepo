@@ -16,7 +16,7 @@ import {
 import { DEFAULT_NPC_TYPE_COLORS } from "@lootlog/schema/npc-appearance";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { SettingsDocumentsResponseDtoOutput } from "@lootlog/client/main";
+import type { SettingsDocumentsResponseDto } from "@lootlog/client/main";
 import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
 import { useSettingsStore } from "@/store/settings.store";
 
@@ -24,7 +24,7 @@ let harness: ReturnType<typeof createGuildPreferencesTest>;
 
 const patchRequest = vi.fn<typeof fetch>();
 
-const settingsDocuments: SettingsDocumentsResponseDtoOutput = {
+const settingsDocuments: SettingsDocumentsResponseDto = {
   domains: {
     appearance: {
       effective: {

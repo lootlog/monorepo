@@ -1,4 +1,4 @@
-import type { MemberReferenceResponseDtoOutputRolesItem as MemberRole } from "@lootlog/client/main";
+import type { MemberReferenceResponseDtoRolesItem as MemberRole } from "@lootlog/client/main";
 import { discordRoleCssColor } from "@lootlog/domain/member-display-role";
 import { useTranslation } from "react-i18next";
 

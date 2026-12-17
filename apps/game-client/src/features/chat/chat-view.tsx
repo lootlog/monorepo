@@ -13,8 +13,8 @@ import { OrganizationAnnouncementsBanner } from "@/features/organization-announc
 import { useChatGuildData } from "./hooks/use-chat-guild-data";
 import { getGuildIds, getGuildNamesById } from "@/lib/api/generated-helpers";
 import {
-  type ChatMessageResponseDtoOutput as ChatMessageType,
-  type MemberSummaryResponseDtoOutput as GuildMember,
+  type ChatMessageResponseDto as ChatMessageType,
+  type MemberSummaryResponseDto as GuildMember,
   useDeleteChatMessage,
 } from "@lootlog/client/main";
 import { updateChatMessagesCache } from "./chat-query-cache.helpers";

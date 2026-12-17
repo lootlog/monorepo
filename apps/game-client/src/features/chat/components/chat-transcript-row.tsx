@@ -1,7 +1,7 @@
 import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance";
 import type {
-  ChatMessageResponseDtoOutput as ChatMessageType,
-  MemberSummaryResponseDtoOutput as GuildMember,
+  ChatMessageResponseDto as ChatMessageType,
+  MemberSummaryResponseDto as GuildMember,
 } from "@lootlog/client/main";
 import { memo } from "react";
 import type { ChatMentionContext } from "../chat-mentions.helpers";

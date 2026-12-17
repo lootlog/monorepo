@@ -8,7 +8,7 @@ import {
   getGetUserPreferencesQueryKey,
   patchPreferences,
   type SettingsDocumentsContextDto,
-  type UserPreferencesResponseDtoOutput,
+  type UserPreferencesResponseDto,
 } from "@lootlog/client/main";
 import type { QueryKey } from "@tanstack/react-query";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
@@ -39,7 +39,7 @@ const getCurrentSettingsContext = (): SettingsDocumentsContext => {
 };
 
 const getCurrentUserId = () =>
-  queryClient.getQueryData<UserPreferencesResponseDtoOutput>(
+  queryClient.getQueryData<UserPreferencesResponseDto>(
     getGetUserPreferencesQueryKey(),
   )?.userId;
 

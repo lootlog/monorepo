@@ -35,7 +35,7 @@ it("refreshes personal statistics on the user's own kill hints only, coalesced, 
   const socket = gateway.socket;
   const totals = ["/users/@me/stats/kills", { world: "alpha" }];
   const activity = ["/users/@me/stats/kills/activity", { from: "2026-01-01" }];
-  const analytics = ["/users/@me/stats/kills/analytics", { days: "30" }];
+  const analytics = ["/users/@me/stats/kills/analytics", { days: 30 }];
   const npcs = ["/users/@me/kills/npcs"];
   const feed = ["/users/@me/feed"];
 

@@ -4,13 +4,13 @@ import {
   getListReadyRoomsQueryKey,
   getGetAllTimersQueryKey,
   getGetCurrentUserAccessibleGuildsQueryKey,
-  type UserCurrentGuildResponseDtoOutput,
+  type UserCurrentGuildResponseDto,
 } from "@lootlog/client/main";
 import type { Timer } from "@/api/timers.api";
 
 export const queryKeys = {
   guilds: () =>
-    queryOptions<UserCurrentGuildResponseDtoOutput[]>({
+    queryOptions<UserCurrentGuildResponseDto[]>({
       queryKey: getGetCurrentUserAccessibleGuildsQueryKey(),
     }).queryKey,
   timers: (world?: string) =>

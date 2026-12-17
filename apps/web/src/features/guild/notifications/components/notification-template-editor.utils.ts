@@ -11,7 +11,7 @@ import {
 import {
   CreateNotificationRuleDtoTriggerType as NotificationTriggerType,
   type CreateNotificationRuleDtoTriggerType,
-  type RoleResponseDtoOutput as GuildRole,
+  type RoleResponseDto as GuildRole,
 } from "@lootlog/client/main";
 import { discordRoleCssColor } from "@lootlog/domain/member-display-role";
 import {

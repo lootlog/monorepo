@@ -4,7 +4,7 @@ import {
   useGetUserPreferences,
   updateUserPreferences,
   type UpdateUserPreferencesDto,
-  type UserPreferencesResponseDtoOutput,
+  type UserPreferencesResponseDto,
 } from "@lootlog/client/main";
 
 export const useUserPreferences = () =>
@@ -17,7 +17,7 @@ export const useUserPreferences = () =>
   });
 
 type UserPreferencesUpdater = (
-  current: UserPreferencesResponseDtoOutput | undefined,
+  current: UserPreferencesResponseDto | undefined,
 ) => UpdateUserPreferencesDto;
 
 export const useUpdateUserPreferences = () => {
@@ -33,10 +33,10 @@ export const useUpdateUserPreferences = () => {
       await queryClient.cancelQueries({ queryKey });
 
       const previousData =
-        queryClient.getQueryData<UserPreferencesResponseDtoOutput>(queryKey);
+        queryClient.getQueryData<UserPreferencesResponseDto>(queryKey);
 
       if (previousData) {
-        queryClient.setQueryData<UserPreferencesResponseDtoOutput>(queryKey, {
+        queryClient.setQueryData<UserPreferencesResponseDto>(queryKey, {
           ...previousData,
           ...payload,
           chatAppearance: payload.chatAppearance
@@ -74,9 +74,7 @@ export const useUpdateUserPreferences = () => {
     options?: Parameters<typeof mutation.mutate>[1],
   ) =>
     mutation.mutate(
-      updater(
-        queryClient.getQueryData<UserPreferencesResponseDtoOutput>(queryKey),
-      ),
+      updater(queryClient.getQueryData<UserPreferencesResponseDto>(queryKey)),
       options,
     );
 

@@ -1,4 +1,4 @@
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { itemForCharacter } from "@lootlog/domain/elastic-level";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
@@ -23,8 +23,8 @@ import { useCatalogItemsById } from "@/hooks/use-catalog-items-by-id";
 type WornItemIssue = ItemRequirementIssue | "hands";
 
 export type WornItem = {
-  item: CatalogItemDtoOutput;
-  dropped: CatalogItemDtoOutput;
+  item: CatalogItemDto;
+  dropped: CatalogItemDto;
   upgrade: ItemUpgrade;
   issues: readonly WornItemIssue[];
 };
@@ -34,7 +34,7 @@ export const useSetCatalogItems = (set: EquipmentSet) =>
 
 export type SetItems = {
   set: EquipmentSet;
-  itemsById: ReadonlyMap<number, CatalogItemDtoOutput>;
+  itemsById: ReadonlyMap<number, CatalogItemDto>;
   symbols: Parameters<typeof keepFittingSymbol>[2];
 };
 

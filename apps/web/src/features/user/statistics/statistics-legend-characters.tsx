@@ -4,7 +4,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@lootlog/ui/components/popover";
-import type { UserLootStatsResponseDtoOutputLegendsItem } from "@lootlog/client/main";
+import type { UserLootStatsResponseDtoLegendsItem } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 
 const VISIBLE_CHARACTERS = 2;
@@ -12,7 +12,7 @@ const VISIBLE_CHARACTERS = 2;
 const showNames = (names: string) => names;
 
 type StatisticsLegendCharactersProps = {
-  characters: UserLootStatsResponseDtoOutputLegendsItem["caughtBy"];
+  characters: UserLootStatsResponseDtoLegendsItem["caughtBy"];
   label?: (names: string) => string;
   className?: string;
 };

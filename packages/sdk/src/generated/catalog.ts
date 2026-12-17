@@ -9,10 +9,10 @@ import { catalogFetch } from '@lootlog/client/mutators';
 /**
  * `PARTY` when the rolls per kill come from the parties the kills reported; `LOOTS` while too few did, estimated from the parties of recorded loots, which counts every member as a survivor and favours larger parties.
  */
-export type CatalogDropSourceDtoOutputDropRateBasis = typeof CatalogDropSourceDtoOutputDropRateBasis[keyof typeof CatalogDropSourceDtoOutputDropRateBasis];
+export type CatalogDropSourceDtoDropRateBasis = typeof CatalogDropSourceDtoDropRateBasis[keyof typeof CatalogDropSourceDtoDropRateBasis];
 
 
-export const CatalogDropSourceDtoOutputDropRateBasis = {
+export const CatalogDropSourceDtoDropRateBasis = {
   PARTY: 'PARTY',
   LOOTS: 'LOOTS',
 } as const;
@@ -20,19 +20,18 @@ export const CatalogDropSourceDtoOutputDropRateBasis = {
 /**
  * `PERSONAL` when every party member gets a loot of their own over the items of their profession, as from colossi; `SHARED` when the party shares the rolls.
  */
-export type CatalogDropSourceDtoOutputDropRateLootMode = typeof CatalogDropSourceDtoOutputDropRateLootMode[keyof typeof CatalogDropSourceDtoOutputDropRateLootMode];
+export type CatalogDropSourceDtoDropRateLootMode = typeof CatalogDropSourceDtoDropRateLootMode[keyof typeof CatalogDropSourceDtoDropRateLootMode];
 
 
-export const CatalogDropSourceDtoOutputDropRateLootMode = {
+export const CatalogDropSourceDtoDropRateLootMode = {
   SHARED: 'SHARED',
   PERSONAL: 'PERSONAL',
 } as const;
 
 /**
  * How often the boss drops the item, counted by the Organizations whose loot settings keep its rarity, from their hourly kill counts on. Lootlog recomputes it daily and gives none for other NPCs or under 100 such kills.
- * @nullable
  */
-export type CatalogDropSourceDtoOutputDropRate = {
+export type CatalogDropSourceDtoDropRate = {
   /** Copies of the item those kills dropped. */
   drops: number;
   /** Kills that could have recorded the drop. */
@@ -40,38 +39,32 @@ export type CatalogDropSourceDtoOutputDropRate = {
   /** Times those kills rolled the boss's loot for someone who could get the item: Margonem rolls a shared loot once per two survivors (5.5 times for 10 on average), and a personal loot once per party member whose profession wears the item. `drops / rolls` is the chance of one roll. */
   rolls: number;
   /** `PARTY` when the rolls per kill come from the parties the kills reported; `LOOTS` while too few did, estimated from the parties of recorded loots, which counts every member as a survivor and favours larger parties. */
-  basis: CatalogDropSourceDtoOutputDropRateBasis;
+  basis: CatalogDropSourceDtoDropRateBasis;
   /** `PERSONAL` when every party member gets a loot of their own over the items of their profession, as from colossi; `SHARED` when the party shares the rolls. */
-  lootMode: CatalogDropSourceDtoOutputDropRateLootMode;
+  lootMode: CatalogDropSourceDtoDropRateLootMode;
 } | null;
 
 /**
  * An NPC an item drops from
  */
-export interface CatalogDropSourceDtoOutput {
-  /** The NPC's catalog key, as `CatalogNpcDto_Output.key`. */
+export interface CatalogDropSourceDto {
+  /** The NPC's catalog key, as `CatalogNpcDto.key`. */
   key: string;
   id: number;
   name: string;
-  /** @nullable */
   lvl: number | null;
-  /** @nullable */
   icon: string | null;
-  /** @nullable */
   type: string | null;
   /** Whether the NPC no longer drops the item: Lootlog has recorded its loot far too often since the item's last drop for the gap to be chance. */
   retired: boolean;
-  /**
-     * How often the boss drops the item, counted by the Organizations whose loot settings keep its rarity, from their hourly kill counts on. Lootlog recomputes it daily and gives none for other NPCs or under 100 such kills.
-     * @nullable
-     */
-  dropRate: CatalogDropSourceDtoOutputDropRate;
+  /** How often the boss drops the item, counted by the Organizations whose loot settings keep its rarity, from their hourly kill counts on. Lootlog recomputes it daily and gives none for other NPCs or under 100 such kills. */
+  dropRate: CatalogDropSourceDtoDropRate;
 }
 
 /**
  * A change the game made to an item
  */
-export interface CatalogItemRevisionDtoOutput {
+export interface CatalogItemRevisionDto {
   name: string;
   icon: string;
   /** The level both revisions have; an elastic item's change is shown at one of its levels. */
@@ -89,19 +82,17 @@ export interface CatalogItemRevisionDtoOutput {
 /**
  * A Margonem item in the public catalog
  */
-export interface CatalogItemDtoOutput {
+export interface CatalogItemDto {
   id: number;
   name: string;
   icon: string;
   stat: string;
   lvl: number;
-  /** @nullable */
   rarity: string | null;
-  /** @nullable */
   type: string | null;
-  droppedBy: CatalogDropSourceDtoOutput[];
+  droppedBy: CatalogDropSourceDto[];
   /** The changes the game made to the item, oldest first, as Lootlog saw them in loots. Revisions looted side by side, as variants are, are no history and are left out. Lootlog recomputes them daily. */
-  revisions: CatalogItemRevisionDtoOutput[];
+  revisions: CatalogItemRevisionDto[];
   /** Whether the item takes the level of the character who loots it, so `lvl` and `stat` describe one of its levels. */
   elasticLevel: boolean;
   /** Whether the item comes from an event; older event items carry no event label in `stat`. */
@@ -110,8 +101,8 @@ export interface CatalogItemDtoOutput {
   retired: boolean;
 }
 
-export interface CatalogItemsResponseDtoOutput {
-  hits: CatalogItemDtoOutput[];
+export interface CatalogItemsResponseDto {
+  hits: CatalogItemDto[];
   estimatedTotalHits: number;
 }
 
@@ -137,23 +128,20 @@ export interface RequestValidationError {
   details: RequestValidationErrorDetails;
 }
 
-/**
- * @nullable
- */
-export type HttpErrorResponseDetails = { [key: string]: unknown } | null;
+export type JsonValue = string | number | boolean | null | (JsonValue | null)[] | {[key: string]: JsonValue | null};
+
+export type HttpErrorResponseDetails = {[key: string]: JsonValue | null} | null;
 
 export interface HttpErrorResponse {
   code: string;
-  /** @nullable */
   message?: string | null;
-  /** @nullable */
   details?: HttpErrorResponseDetails;
 }
 
-export type CatalogNpcDtoOutputType = typeof CatalogNpcDtoOutputType[keyof typeof CatalogNpcDtoOutputType];
+export type CatalogNpcDtoType = typeof CatalogNpcDtoType[keyof typeof CatalogNpcDtoType];
 
 
-export const CatalogNpcDtoOutputType = {
+export const CatalogNpcDtoType = {
   COMMON: 'COMMON',
   ELITE: 'ELITE',
   ELITE2: 'ELITE2',
@@ -166,30 +154,30 @@ export const CatalogNpcDtoOutputType = {
   NPC: 'NPC',
 } as const;
 
-export type CatalogNpcDtoOutputGameVersion = typeof CatalogNpcDtoOutputGameVersion[keyof typeof CatalogNpcDtoOutputGameVersion];
+export type CatalogNpcDtoGameVersion = typeof CatalogNpcDtoGameVersion[keyof typeof CatalogNpcDtoGameVersion];
 
 
-export const CatalogNpcDtoOutputGameVersion = {
+export const CatalogNpcDtoGameVersion = {
   en: 'en',
   pl: 'pl',
 } as const;
 
-export type CatalogNpcDtoOutputLocationsItemTilesItem = {
+export type CatalogNpcDtoLocationsItemTilesItem = {
   /** The tile's column. */
   x: number;
   /** The tile's row. */
   y: number;
 };
 
-export type CatalogNpcDtoOutputLocationsItem = {
+export type CatalogNpcDtoLocationsItem = {
   map: string;
   /** The share of the NPC's latest recorded fights on the map, from 0 to 1, rounded to a hundredth. */
   share: number;
   /** Map tiles where Game clients reported the NPC when it was killed, ordered by column and row; at most the 100 most reported. A second-tier elite placed at random fills its spawn area. Empty until a Game client reports the map's tiles. */
-  tiles: CatalogNpcDtoOutputLocationsItemTilesItem[];
+  tiles: CatalogNpcDtoLocationsItemTilesItem[];
 };
 
-export type CatalogNpcDtoOutputFormerLevelsItem = {
+export type CatalogNpcDtoFormerLevelsItem = {
   lvl: number;
   /** The UTC day, as `YYYY-MM-DD`, its next level was first recorded. */
   until: string;
@@ -198,7 +186,7 @@ export type CatalogNpcDtoOutputFormerLevelsItem = {
 /**
  * A Margonem NPC in the public catalog
  */
-export interface CatalogNpcDtoOutput {
+export interface CatalogNpcDto {
   /** Stable catalog key of the NPC, used to link its page. */
   key: string;
   id: number;
@@ -207,64 +195,53 @@ export interface CatalogNpcDtoOutput {
   lvl: number;
   /** The NPC's profession as Margonem writes it, such as `w`; empty for most monsters. */
   prof: string;
-  type: CatalogNpcDtoOutputType;
-  gameVersion: CatalogNpcDtoOutputGameVersion;
+  type: CatalogNpcDtoType;
+  gameVersion: CatalogNpcDtoGameVersion;
   /** Maps the NPC is fought on, most fought first, from its latest 1000 recorded fights; maps under 1% of them are left out. Lootlog recomputes them daily, so an NPC first seen today may have none yet. */
-  locations: CatalogNpcDtoOutputLocationsItem[];
+  locations: CatalogNpcDtoLocationsItem[];
   /** Levels the NPC had before the game changed it, oldest first. Lootlog recomputes them daily from recorded fights and leaves out NPCs whose level follows the player's. */
-  formerLevels: CatalogNpcDtoOutputFormerLevelsItem[];
-  /**
-     * The day (`YYYY-MM-DD`, UTC) a loot of the NPC first reached Lootlog, under any of its catalog identities. Margonem adds an NPC to every world at once, so it dates the NPC's arrival in the game for NPCs added since Lootlog records them; `null` for an NPC without a recorded first sighting.
-     * @nullable
-     */
+  formerLevels: CatalogNpcDtoFormerLevelsItem[];
+  /** The day (`YYYY-MM-DD`, UTC) a loot of the NPC first reached Lootlog, under any of its catalog identities. Margonem adds an NPC to every world at once, so it dates the NPC's arrival in the game for NPCs added since Lootlog records them; `null` for an NPC without a recorded first sighting. */
   firstSeenOn: string | null;
 }
 
-export interface CatalogNpcsResponseDtoOutput {
-  hits: CatalogNpcDtoOutput[];
+export interface CatalogNpcsResponseDto {
+  hits: CatalogNpcDto[];
   estimatedTotalHits: number;
 }
 
 /**
  * The boss that pictures the event: the strongest titan, colossus, or hero that drops its highest-level boss item, or else the strongest monster its highest-level item drops from; none when Lootlog has not seen either drop.
- * @nullable
  */
-export type CatalogEventDtoOutputBoss = {
+export type CatalogEventDtoBoss = {
   name: string;
-  /** @nullable */
   icon: string | null;
 } | null;
 
 /**
  * A Margonem event whose items are in the public catalog
  */
-export interface CatalogEventDtoOutput {
+export interface CatalogEventDto {
   /** The event's slug, its name and year, such as `halloween-2026`; `GetItemsQuery.event` lists its items. */
   slug: string;
   /** The event as the game writes it, such as `Halloween 2026 r.`. */
   name: string;
-  /**
-     * The year its name gives; none for an event without one.
-     * @nullable
-     */
+  /** The year its name gives; none for an event without one. */
   year: number | null;
   itemCount: number;
-  /**
-     * The boss that pictures the event: the strongest titan, colossus, or hero that drops its highest-level boss item, or else the strongest monster its highest-level item drops from; none when Lootlog has not seen either drop.
-     * @nullable
-     */
-  boss: CatalogEventDtoOutputBoss;
+  /** The boss that pictures the event: the strongest titan, colossus, or hero that drops its highest-level boss item, or else the strongest monster its highest-level item drops from; none when Lootlog has not seen either drop. */
+  boss: CatalogEventDtoBoss;
 }
 
-export interface CatalogEventsResponseDtoOutput {
+export interface CatalogEventsResponseDto {
   /** The latest edition first, by the day it ends; events without a year last, by name. */
-  events: CatalogEventDtoOutput[];
+  events: CatalogEventDto[];
 }
 
 /**
  * A catalog entry by the id and name its links carry, such as `/items/41392-odzienie-dominujacego-czaru` on the wiki.
  */
-export interface CatalogIndexEntryDtoOutput {
+export interface CatalogIndexEntryDto {
   /**
      * @minimum -9007199254740991
      * @maximum 9007199254740991
@@ -276,11 +253,11 @@ export interface CatalogIndexEntryDtoOutput {
 /**
  * Every item and NPC of the public catalog, unlike its searches, which stop at 1000 hits
  */
-export interface CatalogIndexResponseDtoOutput {
+export interface CatalogIndexResponseDto {
   /** Every item, by id. */
-  items: CatalogIndexEntryDtoOutput[];
+  items: CatalogIndexEntryDto[];
   /** Every NPC as it is now, once per monster, as `getNpcs` lists it; by id. */
-  npcs: CatalogIndexEntryDtoOutput[];
+  npcs: CatalogIndexEntryDto[];
 }
 
 export type GetItemsParams = {
@@ -292,21 +269,29 @@ export type GetItemsParams = {
    * @items.maximum 9007199254740991
    */
   ids?: number[];
-  rarities?: string[];
+  rarities?: GetItemsRaritiesItem[];
+  /** Item types, such as `ONE_HAND_WEAPON`. */
   types?: string[];
   /** Items of any of these categories: `equipment` for wearable gear, `crafting` for equipment-slot items meant only as crafting ingredients, and `other` for non-equippable items such as keys, bags and consumables. */
   categories?: GetItemsCategoriesItem[];
-  professions?: string[];
+  /** Items any of these professions can use. */
+  professions?: GetItemsProfessionsItem[];
+  /** Items of at least this level; elastic items match any range reaching into levels 40 to 300. */
   minLevel?: number;
+  /** Items of at most this level; elastic items match any range reaching into levels 40 to 300. */
   maxLevel?: number;
-  statKeys?: string[];
-  excludedStatKeys?: string[];
+  /** Items that have every one of these stats; `socket_content` keeps the items with a socket for a symbol. */
+  statKeys?: GetItemsStatKeysItem[];
+  /** Items that have none of these stats. `etiquette` leaves out only the event items the game labels; `eventItems` leaves out every one. */
+  excludedStatKeys?: GetItemsExcludedStatKeysItem[];
   /** `only` keeps event items and `exclude` leaves them out, whether or not the game labels them with their event. */
   eventItems?: GetItemsEventItems;
   /** `only` keeps the items the game no longer gives out and `exclude` leaves them out. */
   retiredItems?: GetItemsRetiredItems;
-  legendaryBonuses?: string[];
-  dropSourceTypes?: string[];
+  /** Items with any of these legendary bonuses. */
+  legendaryBonuses?: GetItemsLegendaryBonusesItem[];
+  /** Items that drop from an NPC of any of these types. */
+  dropSourceTypes?: GetItemsDropSourceTypesItem[];
   /** Items of the event with this slug: its name and year, such as `wakacje-2026`. */
   event?: string;
   /** Items that drop from the NPC with this catalog key. */
@@ -330,6 +315,16 @@ export const GetItemsGameVersion = {
   pl: 'pl',
 } as const;
 
+export type GetItemsRaritiesItem = typeof GetItemsRaritiesItem[keyof typeof GetItemsRaritiesItem];
+
+
+export const GetItemsRaritiesItem = {
+  UNIQUE: 'UNIQUE',
+  HEROIC: 'HEROIC',
+  LEGENDARY: 'LEGENDARY',
+  UPGRADED: 'UPGRADED',
+} as const;
+
 export type GetItemsCategoriesItem = typeof GetItemsCategoriesItem[keyof typeof GetItemsCategoriesItem];
 
 
@@ -337,6 +332,58 @@ export const GetItemsCategoriesItem = {
   equipment: 'equipment',
   crafting: 'crafting',
   other: 'other',
+} as const;
+
+export type GetItemsProfessionsItem = typeof GetItemsProfessionsItem[keyof typeof GetItemsProfessionsItem];
+
+
+export const GetItemsProfessionsItem = {
+  w: 'w',
+  p: 'p',
+  h: 'h',
+  m: 'm',
+  b: 'b',
+  t: 't',
+} as const;
+
+export type GetItemsStatKeysItem = typeof GetItemsStatKeysItem[keyof typeof GetItemsStatKeysItem];
+
+
+export const GetItemsStatKeysItem = {
+  legbon: 'legbon',
+  hp: 'hp',
+  crit: 'crit',
+  critval: 'critval',
+  evade: 'evade',
+  sa: 'sa',
+  pierce: 'pierce',
+  blok: 'blok',
+  absorb: 'absorb',
+  heal: 'heal',
+  energybon: 'energybon',
+  manabon: 'manabon',
+  etiquette: 'etiquette',
+  socket_content: 'socket_content',
+} as const;
+
+export type GetItemsExcludedStatKeysItem = typeof GetItemsExcludedStatKeysItem[keyof typeof GetItemsExcludedStatKeysItem];
+
+
+export const GetItemsExcludedStatKeysItem = {
+  legbon: 'legbon',
+  hp: 'hp',
+  crit: 'crit',
+  critval: 'critval',
+  evade: 'evade',
+  sa: 'sa',
+  pierce: 'pierce',
+  blok: 'blok',
+  absorb: 'absorb',
+  heal: 'heal',
+  energybon: 'energybon',
+  manabon: 'manabon',
+  etiquette: 'etiquette',
+  socket_content: 'socket_content',
 } as const;
 
 export type GetItemsEventItems = typeof GetItemsEventItems[keyof typeof GetItemsEventItems];
@@ -353,6 +400,43 @@ export type GetItemsRetiredItems = typeof GetItemsRetiredItems[keyof typeof GetI
 export const GetItemsRetiredItems = {
   only: 'only',
   exclude: 'exclude',
+} as const;
+
+export type GetItemsLegendaryBonusesItem = typeof GetItemsLegendaryBonusesItem[keyof typeof GetItemsLegendaryBonusesItem];
+
+
+export const GetItemsLegendaryBonusesItem = {
+  anguish: 'anguish',
+  cleanse: 'cleanse',
+  critred: 'critred',
+  curse: 'curse',
+  dmgred: 'dmgred',
+  facade: 'facade',
+  frenzy: 'frenzy',
+  glare: 'glare',
+  holytouch: 'holytouch',
+  lastheal: 'lastheal',
+  puncture: 'puncture',
+  pushback: 'pushback',
+  resgain: 'resgain',
+  retaliation: 'retaliation',
+  verycrit: 'verycrit',
+} as const;
+
+export type GetItemsDropSourceTypesItem = typeof GetItemsDropSourceTypesItem[keyof typeof GetItemsDropSourceTypesItem];
+
+
+export const GetItemsDropSourceTypesItem = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
 } as const;
 
 export type GetItemsSort = typeof GetItemsSort[keyof typeof GetItemsSort];
@@ -375,17 +459,22 @@ export type GetNpcsParams = {
   /** Only entries of this game edition. */
   gameVersion?: GetNpcsGameVersion;
   /**
+   * NPC ids, as `CatalogNpcDto.id`.
    * @items.minimum -9007199254740991
    * @items.maximum 9007199254740991
    */
   ids?: number[];
+  /** Catalog keys, as `CatalogNpcDto.key`. A lookup by key ignores `search`. */
   keys?: string[];
-  types?: string[];
-  bossOrigins?: string[];
+  types?: GetNpcsTypesItem[];
+  /** Titans and colossi of any of these origins only: `REGULAR` for the bosses of the regular game, `HERO_TRACKERS` for the heroes fought as colossi in their hideouts during Tropiciele Herosów, `EVENT` for the bosses of every other event. NPCs of other types are not narrowed. */
+  bossOrigins?: GetNpcsBossOriginsItem[];
+  /** NPCs of at least this level; an NPC whose level follows the player's has none and is left out. */
   minLevel?: number;
+  /** NPCs of at most this level; an NPC whose level follows the player's has none and is left out. */
   maxLevel?: number;
   /**
-   * NPCs Lootlog saw for the first time in this month (`YYYY-MM`, UTC), as `CatalogNpcDto_Output.firstSeenOn`.
+   * NPCs Lootlog saw for the first time in this month (`YYYY-MM`, UTC), as `CatalogNpcDto.firstSeenOn`.
    * @pattern ^\d{4}-(?:0[1-9]|1[0-2])$
    */
   firstSeenMonth?: string;
@@ -401,6 +490,31 @@ export type GetNpcsGameVersion = typeof GetNpcsGameVersion[keyof typeof GetNpcsG
 export const GetNpcsGameVersion = {
   en: 'en',
   pl: 'pl',
+} as const;
+
+export type GetNpcsTypesItem = typeof GetNpcsTypesItem[keyof typeof GetNpcsTypesItem];
+
+
+export const GetNpcsTypesItem = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export type GetNpcsBossOriginsItem = typeof GetNpcsBossOriginsItem[keyof typeof GetNpcsBossOriginsItem];
+
+
+export const GetNpcsBossOriginsItem = {
+  REGULAR: 'REGULAR',
+  HERO_TRACKERS: 'HERO_TRACKERS',
+  EVENT: 'EVENT',
 } as const;
 
 export type GetNpcsSort = typeof GetNpcsSort[keyof typeof GetNpcsSort];
@@ -466,16 +580,16 @@ export const getGetItemsUrl = (params?: GetItemsParams,) => {
 /**
  * @summary List items in the public catalog
  */
-export const getItems = async (params?: GetItemsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogItemsResponseDtoOutput> => {
+export const getItems = async (params?: GetItemsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogItemsResponseDto> => {
 
-  return catalogFetch<CatalogItemsResponseDtoOutput>(getGetItemsUrl(params),
+  return catalogFetch<CatalogItemsResponseDto>(getGetItemsUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is CatalogItemsResponseDtoOutput => matches_CatalogItemsResponseDto_Output(v)
+  (v): v is CatalogItemsResponseDto => matches_CatalogItemsResponseDto(v)
 );}
 
 
@@ -506,16 +620,16 @@ export const getGetNpcsUrl = (params?: GetNpcsParams,) => {
 /**
  * @summary List NPCs in the public catalog
  */
-export const getNpcs = async (params?: GetNpcsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogNpcsResponseDtoOutput> => {
+export const getNpcs = async (params?: GetNpcsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogNpcsResponseDto> => {
 
-  return catalogFetch<CatalogNpcsResponseDtoOutput>(getGetNpcsUrl(params),
+  return catalogFetch<CatalogNpcsResponseDto>(getGetNpcsUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is CatalogNpcsResponseDtoOutput => matches_CatalogNpcsResponseDto_Output(v)
+  (v): v is CatalogNpcsResponseDto => matches_CatalogNpcsResponseDto(v)
 );}
 
 
@@ -538,16 +652,16 @@ export const getGetEventsUrl = (params?: GetEventsParams,) => {
 /**
  * @summary List events in the public catalog
  */
-export const getEvents = async (params?: GetEventsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogEventsResponseDtoOutput> => {
+export const getEvents = async (params?: GetEventsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogEventsResponseDto> => {
 
-  return catalogFetch<CatalogEventsResponseDtoOutput>(getGetEventsUrl(params),
+  return catalogFetch<CatalogEventsResponseDto>(getGetEventsUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is CatalogEventsResponseDtoOutput => matches_CatalogEventsResponseDto_Output(v)
+  (v): v is CatalogEventsResponseDto => matches_CatalogEventsResponseDto(v)
 );}
 
 
@@ -570,27 +684,27 @@ export const getGetCatalogIndexUrl = (params?: GetCatalogIndexParams,) => {
 /**
  * @summary List every item and NPC in the public catalog
  */
-export const getCatalogIndex = async (params?: GetCatalogIndexParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogIndexResponseDtoOutput> => {
+export const getCatalogIndex = async (params?: GetCatalogIndexParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogIndexResponseDto> => {
 
-  return catalogFetch<CatalogIndexResponseDtoOutput>(getGetCatalogIndexUrl(params),
+  return catalogFetch<CatalogIndexResponseDto>(getGetCatalogIndexUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is CatalogIndexResponseDtoOutput => matches_CatalogIndexResponseDto_Output(v)
+  (v): v is CatalogIndexResponseDto => matches_CatalogIndexResponseDto(v)
 );}
 
 function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }
 
-function matches_CatalogItemsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["hits"]) && v["hits"].every((item: unknown) => matches_CatalogItemDto_Output(item))) && Number.isFinite(v["estimatedTotalHits"])) }
-function matches_CatalogItemDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["id"]) && typeof v["name"] === "string" && typeof v["icon"] === "string" && typeof v["stat"] === "string" && Number.isFinite(v["lvl"]) && (v["rarity"] === null || typeof v["rarity"] === "string") && (v["type"] === null || typeof v["type"] === "string") && (Array.isArray(v["droppedBy"]) && v["droppedBy"].every((item: unknown) => matches_CatalogDropSourceDto_Output(item))) && (Array.isArray(v["revisions"]) && v["revisions"].every((item: unknown) => matches_CatalogItemRevisionDto_Output(item))) && typeof v["elasticLevel"] === "boolean" && typeof v["event"] === "boolean" && typeof v["retired"] === "boolean") }
-function matches_CatalogDropSourceDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["key"] === "string" && Number.isFinite(v["id"]) && typeof v["name"] === "string" && (v["lvl"] === null || Number.isFinite(v["lvl"])) && (v["icon"] === null || typeof v["icon"] === "string") && (v["type"] === null || typeof v["type"] === "string") && typeof v["retired"] === "boolean" && (v["dropRate"] === null || (isResponseObject(v["dropRate"]) && Number.isFinite(v["dropRate"]["drops"]) && Number.isFinite(v["dropRate"]["kills"]) && Number.isFinite(v["dropRate"]["rolls"]) && (v["dropRate"]["basis"] === "PARTY" || v["dropRate"]["basis"] === "LOOTS") && (v["dropRate"]["lootMode"] === "SHARED" || v["dropRate"]["lootMode"] === "PERSONAL")))) }
-function matches_CatalogItemRevisionDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["name"] === "string" && typeof v["icon"] === "string" && Number.isFinite(v["lvl"]) && typeof v["stat"] === "string" && typeof v["previousName"] === "string" && typeof v["previousIcon"] === "string" && typeof v["previousStat"] === "string" && typeof v["changedAfter"] === "string" && typeof v["changedBy"] === "string") }
-function matches_CatalogNpcsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["hits"]) && v["hits"].every((item: unknown) => matches_CatalogNpcDto_Output(item))) && Number.isFinite(v["estimatedTotalHits"])) }
-function matches_CatalogNpcDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["key"] === "string" && Number.isFinite(v["id"]) && typeof v["name"] === "string" && typeof v["icon"] === "string" && Number.isFinite(v["lvl"]) && typeof v["prof"] === "string" && (v["type"] === "COMMON" || v["type"] === "ELITE" || v["type"] === "ELITE2" || v["type"] === "ELITE3" || v["type"] === "HERO" || v["type"] === "EVENT_HERO" || v["type"] === "COLOSSUS" || v["type"] === "TITAN" || v["type"] === "HERO_TRACKER" || v["type"] === "NPC") && (v["gameVersion"] === "en" || v["gameVersion"] === "pl") && (Array.isArray(v["locations"]) && v["locations"].every((item: unknown) => (isResponseObject(item) && typeof item["map"] === "string" && Number.isFinite(item["share"]) && (Array.isArray(item["tiles"]) && item["tiles"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["x"]) && Number.isFinite(item["y"]))))))) && (Array.isArray(v["formerLevels"]) && v["formerLevels"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["lvl"]) && typeof item["until"] === "string"))) && (v["firstSeenOn"] === null || typeof v["firstSeenOn"] === "string")) }
-function matches_CatalogEventsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["events"]) && v["events"].every((item: unknown) => matches_CatalogEventDto_Output(item)))) }
-function matches_CatalogEventDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["slug"] === "string" && typeof v["name"] === "string" && (v["year"] === null || Number.isFinite(v["year"])) && Number.isFinite(v["itemCount"]) && (v["boss"] === null || (isResponseObject(v["boss"]) && typeof v["boss"]["name"] === "string" && (v["boss"]["icon"] === null || typeof v["boss"]["icon"] === "string")))) }
-function matches_CatalogIndexResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["items"]) && v["items"].every((item: unknown) => matches_CatalogIndexEntryDto_Output(item))) && (Array.isArray(v["npcs"]) && v["npcs"].every((item: unknown) => matches_CatalogIndexEntryDto_Output(item)))) }
-function matches_CatalogIndexEntryDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["id"]) && typeof v["name"] === "string") }
+function matches_CatalogItemsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["hits"]) && v["hits"].every((item: unknown) => matches_CatalogItemDto(item))) && Number.isFinite(v["estimatedTotalHits"])) }
+function matches_CatalogItemDto(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["id"]) && typeof v["name"] === "string" && typeof v["icon"] === "string" && typeof v["stat"] === "string" && Number.isFinite(v["lvl"]) && (typeof v["rarity"] === "string" || v["rarity"] === null) && (typeof v["type"] === "string" || v["type"] === null) && (Array.isArray(v["droppedBy"]) && v["droppedBy"].every((item: unknown) => matches_CatalogDropSourceDto(item))) && (Array.isArray(v["revisions"]) && v["revisions"].every((item: unknown) => matches_CatalogItemRevisionDto(item))) && typeof v["elasticLevel"] === "boolean" && typeof v["event"] === "boolean" && typeof v["retired"] === "boolean") }
+function matches_CatalogDropSourceDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["key"] === "string" && Number.isFinite(v["id"]) && typeof v["name"] === "string" && (Number.isFinite(v["lvl"]) || v["lvl"] === null) && (typeof v["icon"] === "string" || v["icon"] === null) && (typeof v["type"] === "string" || v["type"] === null) && typeof v["retired"] === "boolean" && ((isResponseObject(v["dropRate"]) && Number.isFinite(v["dropRate"]["drops"]) && Number.isFinite(v["dropRate"]["kills"]) && Number.isFinite(v["dropRate"]["rolls"]) && (v["dropRate"]["basis"] === "PARTY" || v["dropRate"]["basis"] === "LOOTS") && (v["dropRate"]["lootMode"] === "SHARED" || v["dropRate"]["lootMode"] === "PERSONAL")) || v["dropRate"] === null)) }
+function matches_CatalogItemRevisionDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["name"] === "string" && typeof v["icon"] === "string" && Number.isFinite(v["lvl"]) && typeof v["stat"] === "string" && typeof v["previousName"] === "string" && typeof v["previousIcon"] === "string" && typeof v["previousStat"] === "string" && typeof v["changedAfter"] === "string" && typeof v["changedBy"] === "string") }
+function matches_CatalogNpcsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["hits"]) && v["hits"].every((item: unknown) => matches_CatalogNpcDto(item))) && Number.isFinite(v["estimatedTotalHits"])) }
+function matches_CatalogNpcDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["key"] === "string" && Number.isFinite(v["id"]) && typeof v["name"] === "string" && typeof v["icon"] === "string" && Number.isFinite(v["lvl"]) && typeof v["prof"] === "string" && (v["type"] === "COMMON" || v["type"] === "ELITE" || v["type"] === "ELITE2" || v["type"] === "ELITE3" || v["type"] === "HERO" || v["type"] === "EVENT_HERO" || v["type"] === "COLOSSUS" || v["type"] === "TITAN" || v["type"] === "HERO_TRACKER" || v["type"] === "NPC") && (v["gameVersion"] === "en" || v["gameVersion"] === "pl") && (Array.isArray(v["locations"]) && v["locations"].every((item: unknown) => (isResponseObject(item) && typeof item["map"] === "string" && Number.isFinite(item["share"]) && (Array.isArray(item["tiles"]) && item["tiles"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["x"]) && Number.isFinite(item["y"]))))))) && (Array.isArray(v["formerLevels"]) && v["formerLevels"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["lvl"]) && typeof item["until"] === "string"))) && (typeof v["firstSeenOn"] === "string" || v["firstSeenOn"] === null)) }
+function matches_CatalogEventsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["events"]) && v["events"].every((item: unknown) => matches_CatalogEventDto(item)))) }
+function matches_CatalogEventDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["slug"] === "string" && typeof v["name"] === "string" && (Number.isFinite(v["year"]) || v["year"] === null) && Number.isFinite(v["itemCount"]) && ((isResponseObject(v["boss"]) && typeof v["boss"]["name"] === "string" && (typeof v["boss"]["icon"] === "string" || v["boss"]["icon"] === null)) || v["boss"] === null)) }
+function matches_CatalogIndexResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["items"]) && v["items"].every((item: unknown) => matches_CatalogIndexEntryDto(item))) && (Array.isArray(v["npcs"]) && v["npcs"].every((item: unknown) => matches_CatalogIndexEntryDto(item)))) }
+function matches_CatalogIndexEntryDto(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["id"]) && typeof v["name"] === "string") }

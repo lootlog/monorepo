@@ -12,7 +12,7 @@ import {
   getGetGuildPermissionsQueryKey,
   getGetCurrentUserAccessibleGuildsQueryKey,
   getGetUserPreferencesQueryKey,
-  type ChatMessageResponseDtoOutput,
+  type ChatMessageResponseDto,
 } from "@lootlog/client/main";
 import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -57,7 +57,7 @@ const type = async (text: string) => {
   return user;
 };
 
-const sentMessage = (guildId: string): ChatMessageResponseDtoOutput => ({
+const sentMessage = (guildId: string): ChatMessageResponseDto => ({
   id: `message-${guildId}`,
   guildId,
   message: "hello",

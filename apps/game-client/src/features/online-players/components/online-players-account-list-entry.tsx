@@ -13,7 +13,7 @@ import {
   PLAYER_RELATION_FILLS,
   type PlayerRelation,
 } from "@/lib/player-relation";
-import type { MemberSummaryResponseDtoOutput } from "@lootlog/client/main";
+import type { MemberSummaryResponseDto } from "@lootlog/client/main";
 import { useGameStore } from "@/store/game.store";
 import {
   inviteCharacterToFriends,
@@ -29,7 +29,7 @@ import { useOnlinePlayerTooltipHandle } from "./online-players-popups-context";
 
 type OnlinePlayersAccountListEntryProps = {
   presence: PlayerPresence;
-  guildMember?: MemberSummaryResponseDtoOutput;
+  guildMember?: MemberSummaryResponseDto;
 };
 
 const getHighlightFill = (

@@ -1,7 +1,7 @@
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import {
   useSearchNpcsWithTimerData,
-  type SearchTimersNpcResponseDtoOutput,
+  type SearchTimersNpcResponseDto,
 } from "@lootlog/client/main";
 import {
   buildManualTimerRequest,
@@ -73,8 +73,9 @@ export const useTimerAddForm = (onClose: () => void) => {
   const { t } = useTranslation();
   const { guildId, world, worlds } = useGuildWorldScope();
 
-  const [pickedNpc, setPickedNpc] =
-    useState<SearchTimersNpcResponseDtoOutput | null>(null);
+  const [pickedNpc, setPickedNpc] = useState<SearchTimersNpcResponseDto | null>(
+    null,
+  );
 
   const form = useForm<TimerAddFormValues>({
     resolver: createResolver(t, world === null),
@@ -112,7 +113,7 @@ export const useTimerAddForm = (onClose: () => void) => {
 
   const { mutate, isPending } = useCreateManualTimer(close);
 
-  const pickNpc = (npc: SearchTimersNpcResponseDtoOutput) => {
+  const pickNpc = (npc: SearchTimersNpcResponseDto) => {
     setPickedNpc(npc);
     form.reset(
       {

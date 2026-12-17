@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { ArrowRight, Ban, CornerDownRight, Lock } from "lucide-react";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import {
   type ItemUpgrade,
   NO_UPGRADE,
@@ -33,7 +33,7 @@ export type BuildChangeRerun = {
   onExclude: (item: ExcludedItem) => void;
 };
 
-const tileItem = (item: CatalogItemDtoOutput, upgrade: ItemUpgrade) => ({
+const tileItem = (item: CatalogItemDto, upgrade: ItemUpgrade) => ({
   icon: item.icon,
   name: item.name,
   rarity: resolveItemRarity(item.rarity),

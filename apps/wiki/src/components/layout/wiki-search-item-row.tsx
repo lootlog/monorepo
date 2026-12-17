@@ -1,4 +1,4 @@
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { CommandItem } from "@lootlog/ui/components/command";
 import { ItemImage } from "@lootlog/ui/components/item-image";
@@ -15,7 +15,7 @@ export function WikiSearchItemRow({
   className,
   onSelect,
 }: {
-  item: CatalogItemDtoOutput;
+  item: CatalogItemDto;
   query: string;
   disabled: boolean;
   className: string;

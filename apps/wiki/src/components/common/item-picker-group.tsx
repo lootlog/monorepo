@@ -1,15 +1,15 @@
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { CommandGroup } from "@lootlog/ui/components/command";
 import { ItemPickerRow } from "./item-picker-row";
 
 type ItemPickerGroupProps = {
   heading?: string;
-  items: ReadonlyArray<CatalogItemDtoOutput>;
+  items: ReadonlyArray<CatalogItemDto>;
   query: string;
   wornId?: number;
   showsType: boolean;
   disabled: boolean;
-  onPick: (item: CatalogItemDtoOutput) => void;
+  onPick: (item: CatalogItemDto) => void;
 };
 
 export function ItemPickerGroup({

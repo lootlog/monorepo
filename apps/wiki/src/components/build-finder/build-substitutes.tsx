@@ -1,5 +1,5 @@
 import { groupBy } from "es-toolkit";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { formatShare } from "@/components/fight/fight-stat-rows";
 import { t } from "@/i18n/messages";
@@ -11,7 +11,7 @@ import { BuildItemChangeList } from "./build-item-change-list";
 type BuildSubstitutesProps = {
   base: EquipmentSet;
   matchups: readonly BuildMatchup[];
-  itemsById: ReadonlyMap<number, CatalogItemDtoOutput>;
+  itemsById: ReadonlyMap<number, CatalogItemDto>;
 };
 
 const swapsOf = ({ substitute }: BuildMatchup) =>

@@ -1,5 +1,5 @@
 import { configureApiClients } from "@lootlog/client/transport";
-import type { UserKillAnalyticsResponseDtoOutput } from "@lootlog/client/main";
+import type { UserKillAnalyticsResponseDto } from "@lootlog/client/main";
 import type { UserOnlineResponseDto } from "@lootlog/client/activity";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
@@ -38,7 +38,7 @@ const online: UserOnlineResponseDto = {
   days: [],
 };
 
-const analyticsDefaults: UserKillAnalyticsResponseDtoOutput = {
+const analyticsDefaults: UserKillAnalyticsResponseDto = {
   meta: {
     timezone: "Europe/Warsaw",
     generatedAt: "2026-09-06T12:00:00Z",
@@ -85,7 +85,7 @@ function renderToday({
   analytics,
   onlineResponse = online,
 }: {
-  analytics: Array<UserKillAnalyticsResponseDtoOutput | undefined>;
+  analytics: Array<UserKillAnalyticsResponseDto | undefined>;
   onlineResponse?: UserOnlineResponseDto;
 }) {
   onTestFinished(

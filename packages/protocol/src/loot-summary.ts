@@ -31,7 +31,7 @@ export const LootItemResponse = Schema.Struct({
   rarity: Schema.NullOr(ItemRaritySchema),
   lvl: FiniteNumber,
   prof: Schema.Array(ProfessionSchema),
-});
+}).annotate({ identifier: "LootItemResponseDto" });
 
 export const LootPlayerResponse = Schema.Struct({
   id: Schema.Union([Schema.String, FiniteNumber]),
@@ -42,7 +42,7 @@ export const LootPlayerResponse = Schema.Struct({
   characterId: Schema.NullOr(FiniteNumber),
   accountId: Schema.NullOr(FiniteNumber),
   hpp: Schema.NullOr(FiniteNumber),
-});
+}).annotate({ identifier: "LootPlayerResponseDto" });
 
 export const LootStandingDrawResponse = Schema.Struct({
   drawId: FiniteNumber,
@@ -65,7 +65,7 @@ export const LootNpcResponse = Schema.Struct({
   icon: Schema.NullOr(Schema.String),
   type: Schema.NullOr(NpcTypeSchema),
   margonemType: Schema.NullOr(FiniteNumber),
-});
+}).annotate({ identifier: "LootNpcResponseDto" });
 
 export const LootShareResponse = Schema.Record(
   Schema.String,

@@ -5,7 +5,7 @@ import { Effect } from "effect";
 import { chunk, maxBy } from "es-toolkit";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import type {
-  CatalogItemClassificationDto_Output,
+  CatalogItemClassificationDto,
   CatalogItemClassificationParams,
 } from "#src/http-api/contracts/classification/schemas";
 import {
@@ -128,7 +128,7 @@ export const makeItemClassificationModule = (write: CatalogWrite) => {
             gameVersion,
             itemId,
             ...classifyItem(latest.stat, decision),
-          } satisfies CatalogItemClassificationDto_Output;
+          } satisfies CatalogItemClassificationDto;
         }),
       );
     });

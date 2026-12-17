@@ -5,8 +5,9 @@ import {
 } from "@tanstack/react-query";
 import {
   type GetItemsParams,
-  type CatalogDropSourceDtoOutput,
-  type CatalogItemDtoOutput,
+  GetItemsDropSourceTypesItem,
+  type CatalogDropSourceDto,
+  type CatalogItemDto,
   getGetItemsQueryKey,
   getGetItemsQueryOptions,
   useGetItems,
@@ -20,7 +21,11 @@ import {
 } from "@/lib/group-items-by-monster";
 import { npcKindOf } from "@/lib/npc-types";
 
-const PERMANENT_BOSS_KINDS = ["HERO", "TITAN", "COLOSSUS"];
+const PERMANENT_BOSS_KINDS = [
+  GetItemsDropSourceTypesItem.HERO,
+  GetItemsDropSourceTypesItem.TITAN,
+  GetItemsDropSourceTypesItem.COLOSSUS,
+];
 
 const LATEST_BOSS_ITEMS = {
   gameVersion: WIKI_GAME_VERSION,
@@ -32,11 +37,11 @@ const LATEST_BOSS_ITEMS = {
 
 const NEW_BOSSES_SHOWN = 6;
 
-export type NewBoss = CatalogDropSourceDtoOutput;
+export type NewBoss = CatalogDropSourceDto;
 
-const newBossesOf = (items: readonly CatalogItemDtoOutput[]) =>
+const newBossesOf = (items: readonly CatalogItemDto[]) =>
   groupItemsByMonster(items, (source) =>
-    PERMANENT_BOSS_KINDS.includes(npcKindOf(source) ?? ""),
+    PERMANENT_BOSS_KINDS.some((kind) => kind === npcKindOf(source)),
   )
     .flatMap(({ monster }) => (monster ? [monster] : []))
     .slice(0, NEW_BOSSES_SHOWN);

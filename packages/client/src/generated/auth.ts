@@ -50,16 +50,13 @@ export interface RequestValidationError {
   details: RequestValidationErrorDetails;
 }
 
-/**
- * @nullable
- */
-export type HttpErrorResponseDetails = { [key: string]: unknown } | null;
+export type JsonValue = string | number | boolean | null | (JsonValue | null)[] | {[key: string]: JsonValue | null};
+
+export type HttpErrorResponseDetails = {[key: string]: JsonValue | null} | null;
 
 export interface HttpErrorResponse {
   code: string;
-  /** @nullable */
   message?: string | null;
-  /** @nullable */
   details?: HttpErrorResponseDetails;
 }
 
@@ -105,10 +102,8 @@ export type ApiKeysListApiKeys200KeysItem = {
   personalData: boolean;
   id: string;
   name: string;
-  /** @nullable */
   start: string | null;
   createdAt: string;
-  /** @nullable */
   expiresAt: string | null;
 };
 
@@ -124,9 +119,6 @@ export const ApiKeysCreateApiKeyBodyMode = {
   'read-write': 'read-write',
 } as const;
 
-/**
- * @nullable
- */
 export type ApiKeysCreateApiKeyBodyExpiresIn = typeof ApiKeysCreateApiKeyBodyExpiresIn[keyof typeof ApiKeysCreateApiKeyBodyExpiresIn] | null;
 
 
@@ -145,7 +137,6 @@ export type ApiKeysCreateApiKeyBody = {
   mode: ApiKeysCreateApiKeyBodyMode;
   personalData: boolean;
   name: string;
-  /** @nullable */
   expiresIn: ApiKeysCreateApiKeyBodyExpiresIn;
 };
 
@@ -167,10 +158,8 @@ export type ApiKeysCreateApiKey200 = {
   personalData: boolean;
   id: string;
   name: string;
-  /** @nullable */
   start: string | null;
   createdAt: string;
-  /** @nullable */
   expiresAt: string | null;
   key: string;
 };
@@ -200,10 +189,8 @@ export type ApiKeysRenameApiKey200 = {
   personalData: boolean;
   id: string;
   name: string;
-  /** @nullable */
   start: string | null;
   createdAt: string;
-  /** @nullable */
   expiresAt: string | null;
 };
 
@@ -684,7 +671,7 @@ export const apiKeysListApiKeys = async ( options?: Parameters<typeof authFetch>
 
 
   },
-  (v): v is ApiKeysListApiKeys200 => (isResponseObject(v) && (Array.isArray(v["keys"]) && v["keys"].every((item: unknown) => (isResponseObject(item) && (Array.isArray(item["organizationIds"]) && item["organizationIds"].every((item: unknown) => typeof item === "string")) && (item["mode"] === "read" || item["mode"] === "read-write") && typeof item["personalData"] === "boolean" && typeof item["id"] === "string" && typeof item["name"] === "string" && (item["start"] === null || typeof item["start"] === "string") && typeof item["createdAt"] === "string" && (item["expiresAt"] === null || typeof item["expiresAt"] === "string")))))
+  (v): v is ApiKeysListApiKeys200 => (isResponseObject(v) && (Array.isArray(v["keys"]) && v["keys"].every((item: unknown) => (isResponseObject(item) && (Array.isArray(item["organizationIds"]) && item["organizationIds"].every((item: unknown) => typeof item === "string")) && (item["mode"] === "read" || item["mode"] === "read-write") && typeof item["personalData"] === "boolean" && typeof item["id"] === "string" && typeof item["name"] === "string" && (typeof item["start"] === "string" || item["start"] === null) && typeof item["createdAt"] === "string" && (typeof item["expiresAt"] === "string" || item["expiresAt"] === null)))))
 );}
 
 
@@ -812,7 +799,7 @@ export const apiKeysCreateApiKey = async (apiKeysCreateApiKeyBody: ApiKeysCreate
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(apiKeysCreateApiKeyBody)
   },
-  (v): v is ApiKeysCreateApiKey200 => (isResponseObject(v) && (Array.isArray(v["organizationIds"]) && v["organizationIds"].every((item: unknown) => typeof item === "string")) && (v["mode"] === "read" || v["mode"] === "read-write") && typeof v["personalData"] === "boolean" && typeof v["id"] === "string" && typeof v["name"] === "string" && (v["start"] === null || typeof v["start"] === "string") && typeof v["createdAt"] === "string" && (v["expiresAt"] === null || typeof v["expiresAt"] === "string") && typeof v["key"] === "string")
+  (v): v is ApiKeysCreateApiKey200 => (isResponseObject(v) && (Array.isArray(v["organizationIds"]) && v["organizationIds"].every((item: unknown) => typeof item === "string")) && (v["mode"] === "read" || v["mode"] === "read-write") && typeof v["personalData"] === "boolean" && typeof v["id"] === "string" && typeof v["name"] === "string" && (typeof v["start"] === "string" || v["start"] === null) && typeof v["createdAt"] === "string" && (typeof v["expiresAt"] === "string" || v["expiresAt"] === null) && typeof v["key"] === "string")
 );}
 
 
@@ -882,7 +869,7 @@ export const apiKeysRenameApiKey = async ({ id }: ApiKeysRenameApiKeyPathParamet
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(apiKeysRenameApiKeyBody)
   },
-  (v): v is ApiKeysRenameApiKey200 => (isResponseObject(v) && (Array.isArray(v["organizationIds"]) && v["organizationIds"].every((item: unknown) => typeof item === "string")) && (v["mode"] === "read" || v["mode"] === "read-write") && typeof v["personalData"] === "boolean" && typeof v["id"] === "string" && typeof v["name"] === "string" && (v["start"] === null || typeof v["start"] === "string") && typeof v["createdAt"] === "string" && (v["expiresAt"] === null || typeof v["expiresAt"] === "string"))
+  (v): v is ApiKeysRenameApiKey200 => (isResponseObject(v) && (Array.isArray(v["organizationIds"]) && v["organizationIds"].every((item: unknown) => typeof item === "string")) && (v["mode"] === "read" || v["mode"] === "read-write") && typeof v["personalData"] === "boolean" && typeof v["id"] === "string" && typeof v["name"] === "string" && (typeof v["start"] === "string" || v["start"] === null) && typeof v["createdAt"] === "string" && (typeof v["expiresAt"] === "string" || v["expiresAt"] === null))
 );}
 
 

@@ -4,7 +4,7 @@ import { onTestFinished, vi } from "vitest";
 import { createRealtimeTest } from "@/test/realtime-test";
 import {
   getGetUserPreferencesQueryKey,
-  type UserPreferencesResponseDtoOutput,
+  type UserPreferencesResponseDto,
 } from "@lootlog/client/main";
 import {
   accountPreferenceValues,
@@ -42,7 +42,7 @@ export const createNotificationTest = () => {
     autoHideTimeout: 30,
   };
 
-  const userPreferences: UserPreferencesResponseDtoOutput = {
+  const userPreferences: UserPreferencesResponseDto = {
     userId: "user",
     guildsOrder: [],
     hiddenGuildIds: [],

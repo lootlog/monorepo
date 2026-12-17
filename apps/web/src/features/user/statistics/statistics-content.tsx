@@ -1,4 +1,4 @@
-import type { UserKillAnalyticsResponseDtoOutput } from "@lootlog/client/main";
+import type { UserKillAnalyticsResponseDto } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import { BarChart3 } from "lucide-react";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
@@ -8,7 +8,7 @@ import { StatisticsMonsters } from "./statistics-monsters";
 import type { StatisticsSearch, StatisticsTab } from "./statistics-search";
 
 export type StatisticsTabProps = {
-  data: UserKillAnalyticsResponseDtoOutput;
+  data: UserKillAnalyticsResponseDto;
   search: StatisticsSearch;
 };
 

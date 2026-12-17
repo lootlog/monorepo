@@ -4,7 +4,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   getGetUserPreferencesQueryKey,
-  type UserPreferencesResponseDtoOutput,
+  type UserPreferencesResponseDto,
 } from "@lootlog/client/main";
 import {
   accountPreferenceValues,
@@ -88,7 +88,7 @@ const prepare = () => {
           }),
         }),
       );
-      test.queryClient.setQueryData<UserPreferencesResponseDtoOutput>(
+      test.queryClient.setQueryData<UserPreferencesResponseDto>(
         getGetUserPreferencesQueryKey(),
         {
           userId: "user",

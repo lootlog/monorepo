@@ -34,10 +34,10 @@ import type {
   GetCatalogIndexQuery,
   GetItemsQuery,
   GetNpcsQuery,
-  CatalogEventsResponseDto_Output,
-  CatalogIndexResponseDto_Output,
-  CatalogItemsResponseDto_Output,
-  CatalogNpcsResponseDto_Output,
+  CatalogEventsResponseDto,
+  CatalogIndexResponseDto,
+  CatalogItemsResponseDto,
+  CatalogNpcsResponseDto,
 } from "#src/http-api/contracts/catalog/schemas";
 import {
   EVENT_HEADLINE_BOSS_TYPES,
@@ -66,7 +66,7 @@ type CatalogItemDocument = {
   droppedBy?: DropSource[];
   retiredDropMonsterKeys?: string[];
   dropRates?: ItemDropRate[];
-  revisions?: CatalogItemsResponseDto_Output["hits"][number]["revisions"];
+  revisions?: CatalogItemsResponseDto["hits"][number]["revisions"];
   observedLevels?: number[];
   event?: boolean;
   retired?: boolean;
@@ -80,10 +80,10 @@ type CatalogNpcDocument = {
   icon: string;
   lvl: number;
   prof: string;
-  type: CatalogNpcsResponseDto_Output["hits"][number]["type"];
-  gameVersion: CatalogNpcsResponseDto_Output["hits"][number]["gameVersion"];
+  type: CatalogNpcsResponseDto["hits"][number]["type"];
+  gameVersion: CatalogNpcsResponseDto["hits"][number]["gameVersion"];
   locations?: ReadonlyArray<typeof CatalogMonsterLocation.Type>;
-  formerLevels?: CatalogNpcsResponseDto_Output["hits"][number]["formerLevels"];
+  formerLevels?: CatalogNpcsResponseDto["hits"][number]["formerLevels"];
   current?: boolean;
   monsterKey: string;
   firstSeenAt?: number | null;
@@ -349,7 +349,7 @@ export const makeCatalogModule = (
           ),
         }),
       ),
-    } satisfies CatalogItemsResponseDto_Output;
+    } satisfies CatalogItemsResponseDto;
   });
 
   const npcOrder = (sort: GetNpcsQuery["sort"]) => {
@@ -470,7 +470,7 @@ export const makeCatalogModule = (
             monsterFirstSeenAt: monsterFirstSeen.get(npc.monsterKey) ?? null,
           }),
       ),
-    } satisfies CatalogNpcsResponseDto_Output;
+    } satisfies CatalogNpcsResponseDto;
   });
 
   const getNpcs = Effect.fn("Catalog.npcs")(function* (query: GetNpcsQuery) {
@@ -539,7 +539,7 @@ export const makeCatalogModule = (
       hits: collapseByNameAndType([...response.hits, ...currentIdentities]).map(
         toCatalogNpc,
       ),
-    } satisfies CatalogNpcsResponseDto_Output;
+    } satisfies CatalogNpcsResponseDto;
   });
 
   const getEvents = Effect.fn("Catalog.events")(function* (
@@ -604,7 +604,7 @@ export const makeCatalogModule = (
           highestLevelBoss,
         })),
       ),
-    } satisfies CatalogEventsResponseDto_Output;
+    } satisfies CatalogEventsResponseDto;
   });
 
   const getIndex = Effect.fn("Catalog.index")(function* (
@@ -628,7 +628,7 @@ export const makeCatalogModule = (
         ["id"],
         ["asc"],
       ),
-    } satisfies CatalogIndexResponseDto_Output;
+    } satisfies CatalogIndexResponseDto;
   });
 
   return { getItems, getNpcs, getEvents, getIndex };

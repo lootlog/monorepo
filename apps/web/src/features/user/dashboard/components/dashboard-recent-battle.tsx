@@ -10,7 +10,7 @@ import {
   LIST_TILE_RULE_CLASS,
   LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
-import type { BattlesListResponseDtoOutputBattlesItem } from "@lootlog/client/battlelog";
+import type { BattlesListResponseDtoBattlesItem } from "@lootlog/client/battlelog";
 import {
   getBattleResult,
   getBattleTeams,
@@ -22,7 +22,7 @@ export function DashboardRecentBattle({
   now,
   actions,
 }: {
-  battle: BattlesListResponseDtoOutputBattlesItem;
+  battle: BattlesListResponseDtoBattlesItem;
   now: number;
   actions: ReactNode;
 }) {

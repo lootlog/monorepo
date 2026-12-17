@@ -1,8 +1,8 @@
 import { useSharedContextMenuTarget } from "@/components/common/shared-context-menu-registry";
 import { getMemberColorHex } from "@/utils/member-color";
 import type {
-  ChatMessageResponseDtoOutput as ChatMessageType,
-  MemberSummaryResponseDtoOutput as GuildMember,
+  ChatMessageResponseDto as ChatMessageType,
+  MemberSummaryResponseDto as GuildMember,
 } from "@lootlog/client/main";
 
 import type { ChatAppearanceSettings } from "@lootlog/schema/chat-appearance";

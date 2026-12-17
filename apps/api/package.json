@@ -31,7 +31,7 @@
     "test:debug": "bun --conditions=development test --inspect-brk src",
     "test:e2e": "bun --conditions=development test --preload ./test/bun.e2e.setup.ts --max-concurrency 1 .e2e.test.",
     "test:watch": "bun --conditions=development test --timeout=30000 --watch --path-ignore-patterns=dist --path-ignore-patterns='**/*.integration.*' --path-ignore-patterns='**/*.e2e.*'",
-    "openapi:generate": "bun --conditions=development src/openapi/generate-effect-openapi.ts",
+    "openapi:generate": "bun --conditions=development src/openapi/generate-openapi.ts",
     "db:generate": "drizzle-kit generate --config drizzle.config.ts",
     "db:pull": "bunx drizzle-kit pull --config drizzle.config.ts",
     "db:migrate:dev": "bun src/database/drizzle/migrate.ts",
@@ -79,7 +79,6 @@
     "drizzle-kit": "catalog:",
     "pg": "^8.23.1",
     "testcontainers": "^12.2.2",
-    "typescript": "catalog:",
-    "yaml": "catalog:"
+    "typescript": "catalog:"
   }
 }

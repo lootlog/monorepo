@@ -4,8 +4,8 @@ import { migrate } from "drizzle-orm/effect-pglite/migrator";
 import { afterAll, beforeAll, expect, it } from "bun:test";
 import { Effect, ManagedRuntime, Schema } from "effect";
 import {
-  HeadToHeadPaginatedResponseDto_Output,
-  PlayerVsPlayerPaginatedResponseDto_Output,
+  HeadToHeadPaginatedResponseDto,
+  PlayerVsPlayerPaginatedResponseDto,
 } from "#src/http-api/contracts/battles/analytics.schemas";
 import { relations } from "#src/database/relations";
 import { battles, battleWarriors, userCharacters } from "#src/database/schema";
@@ -240,7 +240,7 @@ it("shares cached opponent aggregates and PvP counts across forward and backward
 
     expect(() =>
       Schema.encodeUnknownSync(
-        Schema.toCodecJson(HeadToHeadPaginatedResponseDto_Output),
+        Schema.toCodecJson(HeadToHeadPaginatedResponseDto),
       )(page),
     ).not.toThrow();
   }
@@ -248,7 +248,7 @@ it("shares cached opponent aggregates and PvP counts across forward and backward
   for (const page of [pvpFirst, pvpNext]) {
     expect(() =>
       Schema.encodeUnknownSync(
-        Schema.toCodecJson(PlayerVsPlayerPaginatedResponseDto_Output),
+        Schema.toCodecJson(PlayerVsPlayerPaginatedResponseDto),
       )(page),
     ).not.toThrow();
   }

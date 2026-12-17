@@ -5,8 +5,8 @@ import {
   getGetNpcsQueryKey,
   type GetItemsParams,
   type GetNpcsParams,
-  type CatalogItemDtoOutput,
-  type CatalogNpcDtoOutput,
+  type CatalogItemDto,
+  type CatalogNpcDto,
   getGetItemsQueryKey,
 } from "@lootlog/client/catalog";
 import type { NpcSearchParams } from "@/lib/npcs-search";
@@ -63,7 +63,7 @@ export const npcPageQuery = (npcSlug: string) => {
 };
 
 export const findPageNpc = (
-  npcs: readonly CatalogNpcDtoOutput[],
+  npcs: readonly CatalogNpcDto[],
   npcSlug: string,
 ) => {
   const slug = readPageSegment(npcSlug)?.slug;
@@ -79,7 +79,7 @@ export const npcDropsQuery = (npcKey: string) =>
     limit: NPC_DROPS_LIMIT,
   }) satisfies GetItemsParams;
 
-export const relatedDropsSource = (item: CatalogItemDtoOutput) => {
+export const relatedDropsSource = (item: CatalogItemDto) => {
   const active = item.droppedBy.filter(({ retired }) => !retired);
   const sources = active.length > 0 ? active : item.droppedBy;
 

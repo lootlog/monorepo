@@ -4,7 +4,7 @@ import {
   LIST_TILE_RULE_CLASS,
   LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
-import type { LootlogConfigNpcResponseDtoOutput as LootlogConfigNpc } from "@lootlog/client/main";
+import type { LootlogConfigNpcResponseDto as LootlogConfigNpc } from "@lootlog/client/main";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import { Gem } from "lucide-react";

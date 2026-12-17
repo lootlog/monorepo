@@ -178,39 +178,9 @@
           {
             "boundaryFunctions": [
               "stripTypedObjectAdditionalProperties",
+              "isAdditionalPropertiesOnly",
               "stripUnsupportedOpenApiKeywords",
               "ensurePathParameters"
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["packages/schema/src/openapi-compatibility.ts"],
-      "rules": {
-        "anti-slop/no-unsafe-dictionary-type": [
-          "error",
-          {
-            "boundaryTypes": ["JsonObject"]
-          }
-        ],
-        "anti-slop/no-unknown-parameters": [
-          "error",
-          {
-            "boundaryFunctions": [
-              "normalizeSchema",
-              "setOpenApiCompatibilityValue",
-              "preserveOpenApi30Contract"
-            ]
-          }
-        ],
-        "anti-slop/no-runtime-typeof": [
-          "error",
-          {
-            "allowInTypeGuards": true,
-            "boundaryFunctions": [
-              "normalizeSchemaAnnotations",
-              "normalizeOperation"
             ]
           }
         ]

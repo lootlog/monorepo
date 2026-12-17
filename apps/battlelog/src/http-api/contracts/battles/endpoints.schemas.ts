@@ -1,33 +1,33 @@
 import * as Schema from "effect/Schema";
 import {
-  BattleRawResponseDto_Output,
-  BattleResponseDto_Output,
-  BattleTimelineResponseDto_Output,
+  BattleRawResponseDto,
+  BattleResponseDto,
+  BattleTimelineResponseDto,
 } from "../shared.js";
 import {
-  BattleCreatedResponseDto_Output,
+  BattleCreatedResponseDto,
   CreateBattleDto,
 } from "./creation.schemas.js";
 import {
-  BattleCharactersResponseDto_Output,
-  BattlesListResponseDto_Output,
+  BattleCharactersResponseDto,
+  BattlesListResponseDto,
 } from "./catalog.schemas.js";
 import {
-  AbyssSeasonResponseDto_Output,
-  BattleAnalyticsResponseDto_Output,
-  BattleDurationStatsResponseDto_Output,
-  BattleWarriorsSearchResponseDto_Output,
-  CombatProfileResponseDto_Output,
-  HeadToHeadPaginatedResponseDto_Output,
-  PhGrowthDataPointResponseDto_Output,
-  PlayerVsPlayerPaginatedResponseDto_Output,
-  ProfessionWinRateResponseDto_Output,
-  RatingDeltaByOpponentResponseDto_Output,
-  RatingGrowthDataPointResponseDto_Output,
-  StreakResponseDto_Output,
+  AbyssSeasonResponseDto,
+  BattleAnalyticsResponseDto,
+  BattleDurationStatsResponseDto,
+  BattleWarriorsSearchResponseDto,
+  CombatProfileResponseDto,
+  HeadToHeadPaginatedResponseDto,
+  PhGrowthDataPointResponseDto,
+  PlayerVsPlayerPaginatedResponseDto,
+  ProfessionWinRateResponseDto,
+  RatingDeltaByOpponentResponseDto,
+  RatingGrowthDataPointResponseDto,
+  StreakResponseDto,
 } from "./analytics.schemas.js";
 import {
-  BattleDeletedResponseDto_Output,
+  BattleDeletedResponseDto,
   UpdateBattleDto,
 } from "./mutations.schemas.js";
 import {
@@ -75,7 +75,7 @@ export const CreateBattleRequestJson = CreateBattleDto;
 
 export type CreateBattle201 = typeof CreateBattle201.Type;
 
-export const CreateBattle201 = BattleCreatedResponseDto_Output;
+export const CreateBattle201 = BattleCreatedResponseDto;
 
 export type GetDashboardBattlesQuery = typeof GetDashboardBattlesQuery.Type;
 
@@ -138,11 +138,11 @@ export const GetDashboardBattlesQuery = Schema.Struct({
 
 export type GetDashboardBattles200 = typeof GetDashboardBattles200.Type;
 
-export const GetDashboardBattles200 = BattlesListResponseDto_Output;
+export const GetDashboardBattles200 = BattlesListResponseDto;
 
 export type GetUserCharacters200 = typeof GetUserCharacters200.Type;
 
-export const GetUserCharacters200 = BattleCharactersResponseDto_Output;
+export const GetUserCharacters200 = BattleCharactersResponseDto;
 
 export type GetBattleAnalyticsQuery = typeof GetBattleAnalyticsQuery.Type;
 
@@ -162,7 +162,7 @@ export const GetBattleAnalyticsQuery = Schema.Struct({
 
 export type GetBattleAnalytics200 = typeof GetBattleAnalytics200.Type;
 
-export const GetBattleAnalytics200 = BattleAnalyticsResponseDto_Output;
+export const GetBattleAnalytics200 = BattleAnalyticsResponseDto;
 
 export type GetAbyssSeasonsQuery = typeof GetAbyssSeasonsQuery.Type;
 
@@ -173,7 +173,7 @@ export const GetAbyssSeasonsQuery = Schema.Struct({
 
 export type GetAbyssSeasons200 = typeof GetAbyssSeasons200.Type;
 
-export const GetAbyssSeasons200 = Schema.Array(AbyssSeasonResponseDto_Output);
+export const GetAbyssSeasons200 = Schema.Array(AbyssSeasonResponseDto);
 
 export type GetCombatProfileQuery = typeof GetCombatProfileQuery.Type;
 
@@ -183,7 +183,7 @@ export const GetCombatProfileQuery = Schema.Struct({
 
 export type GetCombatProfile200 = typeof GetCombatProfile200.Type;
 
-export const GetCombatProfile200 = CombatProfileResponseDto_Output;
+export const GetCombatProfile200 = CombatProfileResponseDto;
 
 export type GetProfessionWinRateQuery = typeof GetProfessionWinRateQuery.Type;
 
@@ -194,7 +194,7 @@ export const GetProfessionWinRateQuery = Schema.Struct({
 export type GetProfessionWinRate200 = typeof GetProfessionWinRate200.Type;
 
 export const GetProfessionWinRate200 = Schema.Array(
-  ProfessionWinRateResponseDto_Output,
+  ProfessionWinRateResponseDto,
 );
 
 export type GetHeadToHeadQuery = typeof GetHeadToHeadQuery.Type;
@@ -205,7 +205,7 @@ export const GetHeadToHeadQuery = Schema.Struct({
 
 export type GetHeadToHead200 = typeof GetHeadToHead200.Type;
 
-export const GetHeadToHead200 = HeadToHeadPaginatedResponseDto_Output;
+export const GetHeadToHead200 = HeadToHeadPaginatedResponseDto;
 
 export type GetCurrentStreakQuery = typeof GetCurrentStreakQuery.Type;
 
@@ -215,7 +215,7 @@ export const GetCurrentStreakQuery = Schema.Struct({
 
 export type GetCurrentStreak200 = typeof GetCurrentStreak200.Type;
 
-export const GetCurrentStreak200 = StreakResponseDto_Output;
+export const GetCurrentStreak200 = StreakResponseDto;
 
 export type GetBattleDurationQuery = typeof GetBattleDurationQuery.Type;
 
@@ -225,7 +225,7 @@ export const GetBattleDurationQuery = Schema.Struct({
 
 export type GetBattleDuration200 = typeof GetBattleDuration200.Type;
 
-export const GetBattleDuration200 = BattleDurationStatsResponseDto_Output;
+export const GetBattleDuration200 = BattleDurationStatsResponseDto;
 
 export type GetPhGrowthQuery = typeof GetPhGrowthQuery.Type;
 
@@ -235,7 +235,7 @@ export const GetPhGrowthQuery = Schema.Struct({
 
 export type GetPhGrowth200 = typeof GetPhGrowth200.Type;
 
-export const GetPhGrowth200 = Schema.Array(PhGrowthDataPointResponseDto_Output);
+export const GetPhGrowth200 = Schema.Array(PhGrowthDataPointResponseDto);
 
 export type GetRatingGrowthQuery = typeof GetRatingGrowthQuery.Type;
 
@@ -246,7 +246,7 @@ export const GetRatingGrowthQuery = Schema.Struct({
 export type GetRatingGrowth200 = typeof GetRatingGrowth200.Type;
 
 export const GetRatingGrowth200 = Schema.Array(
-  RatingGrowthDataPointResponseDto_Output,
+  RatingGrowthDataPointResponseDto,
 );
 
 export type GetRatingDeltaByOpponentQuery =
@@ -260,7 +260,7 @@ export type GetRatingDeltaByOpponent200 =
   typeof GetRatingDeltaByOpponent200.Type;
 
 export const GetRatingDeltaByOpponent200 = Schema.Array(
-  RatingDeltaByOpponentResponseDto_Output,
+  RatingDeltaByOpponentResponseDto,
 );
 
 export type GetPlayerVsPlayerBattlesQuery =
@@ -275,8 +275,7 @@ export const GetPlayerVsPlayerBattlesQuery = Schema.Struct({
 export type GetPlayerVsPlayerBattles200 =
   typeof GetPlayerVsPlayerBattles200.Type;
 
-export const GetPlayerVsPlayerBattles200 =
-  PlayerVsPlayerPaginatedResponseDto_Output;
+export const GetPlayerVsPlayerBattles200 = PlayerVsPlayerPaginatedResponseDto;
 
 export type SearchWarriorsQuery = typeof SearchWarriorsQuery.Type;
 
@@ -286,7 +285,7 @@ export const SearchWarriorsQuery = Schema.Struct({
 
 export type SearchWarriors200 = typeof SearchWarriors200.Type;
 
-export const SearchWarriors200 = BattleWarriorsSearchResponseDto_Output;
+export const SearchWarriors200 = BattleWarriorsSearchResponseDto;
 
 export type GetBattleTimelinePathParams =
   typeof GetBattleTimelinePathParams.Type;
@@ -297,7 +296,7 @@ export const GetBattleTimelinePathParams = Schema.Struct({
 
 export type GetBattleTimeline200 = typeof GetBattleTimeline200.Type;
 
-export const GetBattleTimeline200 = BattleTimelineResponseDto_Output;
+export const GetBattleTimeline200 = BattleTimelineResponseDto;
 
 export type GetBattlePathParams = typeof GetBattlePathParams.Type;
 
@@ -307,7 +306,7 @@ export const GetBattlePathParams = Schema.Struct({
 
 export type GetBattle200 = typeof GetBattle200.Type;
 
-export const GetBattle200 = BattleResponseDto_Output;
+export const GetBattle200 = BattleResponseDto;
 
 export type DeleteBattlePathParams = typeof DeleteBattlePathParams.Type;
 
@@ -317,7 +316,7 @@ export const DeleteBattlePathParams = Schema.Struct({
 
 export type DeleteBattle200 = typeof DeleteBattle200.Type;
 
-export const DeleteBattle200 = BattleDeletedResponseDto_Output;
+export const DeleteBattle200 = BattleDeletedResponseDto;
 
 export type UpdateBattlePathParams = typeof UpdateBattlePathParams.Type;
 
@@ -331,7 +330,7 @@ export const UpdateBattleRequestJson = UpdateBattleDto;
 
 export type UpdateBattle200 = typeof UpdateBattle200.Type;
 
-export const UpdateBattle200 = BattleResponseDto_Output;
+export const UpdateBattle200 = BattleResponseDto;
 
 export type GetBattleRawDataPathParams = typeof GetBattleRawDataPathParams.Type;
 
@@ -341,4 +340,4 @@ export const GetBattleRawDataPathParams = Schema.Struct({
 
 export type GetBattleRawData200 = typeof GetBattleRawData200.Type;
 
-export const GetBattleRawData200 = BattleRawResponseDto_Output;
+export const GetBattleRawData200 = BattleRawResponseDto;

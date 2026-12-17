@@ -3,7 +3,7 @@
 import { initializeTestTranslations } from "@/lib/testing/i18n";
 import { createOrganizationTestRouter } from "@/lib/testing/router";
 import { configureApiClients } from "@lootlog/client/transport";
-import type { RoleResponseDtoOutput } from "@lootlog/client/main";
+import type { RoleResponseDto } from "@lootlog/client/main";
 import { Capability } from "@lootlog/schema/permissions";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
@@ -37,14 +37,14 @@ const role = {
   ],
   lvlRangeFrom: 0,
   lvlRangeTo: 500,
-} satisfies RoleResponseDtoOutput;
+} satisfies RoleResponseDto;
 
-let refetchRole: (next: RoleResponseDtoOutput) => void = () => {};
+let refetchRole: (next: RoleResponseDto) => void = () => {};
 
 const RefetchedRolesForm = ({
   initialRole,
 }: {
-  initialRole: RoleResponseDtoOutput;
+  initialRole: RoleResponseDto;
 }) => {
   const [currentRole, setCurrentRole] = useState(initialRole);
 
@@ -55,7 +55,7 @@ const RefetchedRolesForm = ({
   return <RolesForm role={currentRole} />;
 };
 
-const renderForm = async (initialRole: RoleResponseDtoOutput = role) => {
+const renderForm = async (initialRole: RoleResponseDto = role) => {
   const save = vi.fn((_input: RequestInfo | URL, _init?: RequestInit) =>
     Promise.resolve(Response.json(initialRole)),
   );

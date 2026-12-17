@@ -13,7 +13,7 @@ import {
   validateManualTimerForm,
 } from "@lootlog/domain/manual-timers";
 import {
-  type SearchTimersNpcResponseDtoOutput,
+  type SearchTimersNpcResponseDto,
   useSearchNpcsWithTimerData,
 } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
@@ -100,7 +100,7 @@ export function useAddTimerForm({
   const [searchQuery, setSearchQuery] = useState("");
   const [customDatesEnabled, setCustomDatesEnabled] = useState(false);
 
-  const selectedNpcRef = useRef<SearchTimersNpcResponseDtoOutput | null>(null);
+  const selectedNpcRef = useRef<SearchTimersNpcResponseDto | null>(null);
   const debouncedSearch = useDebounce(searchQuery, 300);
 
   const selectedGuildId = resolveTargetGuildId(guildId);
@@ -141,7 +141,7 @@ export function useAddTimerForm({
     },
   });
 
-  const handleNpcSelect = (npc: SearchTimersNpcResponseDtoOutput) => {
+  const handleNpcSelect = (npc: SearchTimersNpcResponseDto) => {
     const { minDuration, maxDuration } = manualTimerDurationsFromRespawn(npc);
 
     setValue("name", npc.name);

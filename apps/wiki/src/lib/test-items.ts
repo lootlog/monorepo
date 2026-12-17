@@ -1,4 +1,4 @@
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import {
   type BonusKey,
   bonusBudget,
@@ -153,7 +153,7 @@ const isCreatedItemType = (
 ): type is CreatedItemType =>
   CREATED_ITEM_TYPES.some((known) => known === type);
 
-export const isCreatableItem = (item: Pick<CatalogItemDtoOutput, "type">) =>
+export const isCreatableItem = (item: Pick<CatalogItemDto, "type">) =>
   isCreatedItemType(item.type);
 
 const fittingOrigin = (item: CreatedItem) =>
@@ -167,7 +167,7 @@ export type BaseItemDraft = {
 };
 
 export const draftFromCatalogItem = (
-  base: CatalogItemDtoOutput,
+  base: CatalogItemDto,
 ): BaseItemDraft | undefined => {
   if (!isCreatedItemType(base.type)) return undefined;
 
@@ -202,7 +202,7 @@ export const toCatalogItem = ({
   name: string;
   icon: string;
   item: CreatedItem;
-}): CatalogItemDtoOutput => ({
+}): CatalogItemDto => ({
   id,
   name,
   icon: testItemIcon(icon, item.type),

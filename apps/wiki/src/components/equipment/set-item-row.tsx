@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import type { ItemUpgrade } from "@lootlog/domain/item-upgrade";
 import { CatalogItemTile } from "@/components/catalog/catalog-item-tile";
 import { ItemNameLink } from "@/components/catalog/item-name-link";
 
 type SetItemRowProps = {
-  item: CatalogItemDtoOutput;
+  item: CatalogItemDto;
   upgrade: ItemUpgrade;
   detail: ReactNode;
   children: ReactNode;

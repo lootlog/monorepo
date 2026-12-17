@@ -1,5 +1,5 @@
 import { ItemImage } from "@lootlog/ui/components/item-image";
-import type { LootStatsResponseDtoOutputTopItemsItem } from "@lootlog/client/main";
+import type { LootStatsResponseDtoTopItemsItem } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import {
   LEADERBOARD_SIZE,
@@ -8,7 +8,7 @@ import {
 import { StatsLeaderboardRow } from "@/components/common/stats-leaderboard-row";
 
 type LootTopItemsProps = {
-  data?: LootStatsResponseDtoOutputTopItemsItem[];
+  data?: LootStatsResponseDtoTopItemsItem[];
   isLoading?: boolean;
 };
 

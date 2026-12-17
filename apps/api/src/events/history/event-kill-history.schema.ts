@@ -30,9 +30,7 @@ const KillHistoryMemberPoint = Schema.Struct({
   points: FiniteNumber,
   basePoints: FiniteNumber,
   manualAdjustmentPoints: Schema.NullOr(FiniteNumber),
-  bonusBreakdown: JsonValue.annotate({
-    identifier: "KillHistoryBonusBreakdown",
-  }),
+  bonusBreakdown: JsonValue,
   trackingDurationSeconds: Schema.NullOr(FiniteNumber),
   trackingDurationPercentage: Schema.NullOr(FiniteNumber),
 }).annotate({ identifier: "KillHistoryMemberPoint" });

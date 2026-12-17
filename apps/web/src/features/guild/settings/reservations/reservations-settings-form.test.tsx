@@ -1,5 +1,5 @@
 import { configureApiClients } from "@lootlog/client/transport";
-import type { GuildResponseDtoOutput } from "@lootlog/client/main";
+import type { GuildResponseDto } from "@lootlog/client/main";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -40,7 +40,7 @@ const guild = {
   reservationMaxAdvanceDays: 7,
   reservationActiveLimitPerSpot: 1,
   lootDrawExcludedNpcTypes: [],
-} satisfies GuildResponseDtoOutput;
+} satisfies GuildResponseDto;
 
 const renderForm = async () => {
   const save = vi.fn(() => Promise.resolve(Response.json(guild)));

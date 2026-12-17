@@ -2,7 +2,7 @@ import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import { StatsTileNumber } from "@lootlog/ui/components/stats-tile-number";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
-import type { LootStatsResponseDtoOutputOverview } from "@lootlog/client/main";
+import type { LootStatsResponseDtoOverview } from "@lootlog/client/main";
 import { Crown, Layers, Package, Sword } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PRODUCT_LOCALE, formatNumber } from "@lootlog/domain/locale";
@@ -13,7 +13,7 @@ const percentFormatter = new Intl.NumberFormat(PRODUCT_LOCALE, {
 });
 
 type LootOverviewCardsProps = {
-  data?: LootStatsResponseDtoOutputOverview;
+  data?: LootStatsResponseDtoOverview;
   caughtLegendaryItems?: number;
   isLoading?: boolean;
 };

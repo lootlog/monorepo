@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, expect, it } from "vitest";
 import {
-  type GameClientBootstrapResponseDtoOutput,
+  type GameClientBootstrapResponseDto,
   getGetGuildPermissionsQueryKey,
   getGetCurrentUserAccessibleGuildsQueryKey,
   getGetUserPreferencesQueryKey,
@@ -26,7 +26,7 @@ const guild = {
   isAccessDataStale: false,
 };
 
-const bootstrap: GameClientBootstrapResponseDtoOutput = {
+const bootstrap: GameClientBootstrapResponseDto = {
   accessibleGuilds: [guild],
   guildPermissions: null,
   userPreferences: null,

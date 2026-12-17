@@ -7,7 +7,7 @@ import type {
   UserGameAccountPreferences,
 } from "@lootlog/schema/account-preferences";
 import { SETTINGS_DOMAINS } from "@lootlog/schema/settings-documents";
-import type { UserPreferencesResponseDtoOutput } from "@lootlog/client/main";
+import type { UserPreferencesResponseDto } from "@lootlog/client/main";
 import { getCurrentSettingsDocumentsQueryKey } from "@/lib/settings-persistence/settings-patch-client";
 import {
   getSettingsDocumentsQueryKey,
@@ -124,7 +124,7 @@ export const soundSettingValues = (settings: SoundSettingValuesInput) => ({
 });
 
 export const userPreferenceValues = (
-  preferences: Partial<UserPreferencesResponseDtoOutput>,
+  preferences: Partial<UserPreferencesResponseDto>,
 ) => ({
   "notifications.mutes": preferences.mutes,
   ...Object.fromEntries(

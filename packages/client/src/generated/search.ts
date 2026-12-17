@@ -46,20 +46,17 @@ export interface RequestValidationError {
   details: RequestValidationErrorDetails;
 }
 
-/**
- * @nullable
- */
-export type HttpErrorResponseDetails = { [key: string]: unknown } | null;
+export type JsonValue = string | number | boolean | null | (JsonValue | null)[] | {[key: string]: JsonValue | null};
+
+export type HttpErrorResponseDetails = {[key: string]: JsonValue | null} | null;
 
 export interface HttpErrorResponse {
   code: string;
-  /** @nullable */
   message?: string | null;
-  /** @nullable */
   details?: HttpErrorResponseDetails;
 }
 
-export interface PlayerHitDtoOutput {
+export interface PlayerHitDto {
   id: string;
   name: string;
   lvl: number;
@@ -263,16 +260,16 @@ export const getSearchPlayersUrl = (params?: SearchPlayersParams,) => {
 /**
  * @summary Search players by name
  */
-export const searchPlayers = async (params?: SearchPlayersParams, options?: Parameters<typeof searchFetch>[1]): Promise<PlayerHitDtoOutput[]> => {
+export const searchPlayers = async (params?: SearchPlayersParams, options?: Parameters<typeof searchFetch>[1]): Promise<PlayerHitDto[]> => {
 
-  return searchFetch<PlayerHitDtoOutput[]>(getSearchPlayersUrl(params),
+  return searchFetch<PlayerHitDto[]>(getSearchPlayersUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is PlayerHitDtoOutput[] => (Array.isArray(v) && v.every((item: unknown) => matches_PlayerHitDto_Output(item)))
+  (v): v is PlayerHitDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_PlayerHitDto(item)))
 );}
 
 
@@ -390,4 +387,4 @@ export const useGetSearchPlayersQueryData = () => {
 
 function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }
 
-function matches_PlayerHitDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["name"] === "string" && Number.isFinite(v["lvl"]) && typeof v["prof"] === "string" && typeof v["icon"] === "string" && Number.isFinite(v["characterId"]) && Number.isFinite(v["accountId"]) && typeof v["world"] === "string") }
+function matches_PlayerHitDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["name"] === "string" && Number.isFinite(v["lvl"]) && typeof v["prof"] === "string" && typeof v["icon"] === "string" && Number.isFinite(v["characterId"]) && Number.isFinite(v["accountId"]) && typeof v["world"] === "string") }

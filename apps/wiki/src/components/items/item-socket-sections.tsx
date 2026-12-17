@@ -1,4 +1,4 @@
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import {
   findChest,
   findComponent,
@@ -13,7 +13,7 @@ import { ItemSocketSection } from "./item-socket-section";
 import { ItemSymbolSection } from "./item-symbol-section";
 
 type ItemSocketSectionsProps = {
-  item: CatalogItemDtoOutput;
+  item: CatalogItemDto;
   upgrade: ItemUpgrade;
   onChange: (upgrade: ItemUpgrade) => void;
 };

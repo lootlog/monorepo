@@ -25,7 +25,7 @@ export const LootlogConfigResponse = Schema.Union([
     [Schema.Record(Schema.String, JsonValue)],
   ),
   Schema.Null,
-]).annotate({ identifier: "NullableLootlogConfigResponseDto_Output" });
+]).annotate({ identifier: "NullableLootlogConfigResponseDto" });
 
 export type UpdateNpcLootlogConfigRequest =
   typeof UpdateNpcLootlogConfigRequest.Type;
@@ -40,7 +40,7 @@ export type NpcLootlogConfigResponse = typeof NpcLootlogConfigResponse.Type;
 
 export const NpcLootlogConfigResponse = Schema.Struct(
   npcLootlogConfigFields,
-).annotate({ identifier: "LootlogConfigNpcResponseDto_Output" });
+).annotate({ identifier: "LootlogConfigNpcResponseDto" });
 
 export type LootlogConfigOrganizationPath =
   typeof LootlogConfigOrganizationPath.Type;

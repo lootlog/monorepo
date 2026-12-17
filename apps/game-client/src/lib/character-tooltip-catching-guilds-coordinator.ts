@@ -2,7 +2,7 @@ import { isRetryableApiFailure } from "@lootlog/client/transport";
 import {
   getPlayersCatchingGuilds,
   type UserLootlogPlayersCatchingGuildsRequestDtoPlayersItem,
-  type UserLootlogPlayersCatchingGuildsResponseDtoOutput,
+  type UserLootlogPlayersCatchingGuildsResponseDto,
 } from "@lootlog/client/main";
 
 import { pruneByRecency } from "@/lib/prune-by-recency";
@@ -31,7 +31,7 @@ type FailedActivation = {
 type FetchPlayersCatchingGuilds = (
   players: UserLootlogPlayersCatchingGuildsRequestDtoPlayersItem[],
   signal: AbortSignal,
-) => Promise<UserLootlogPlayersCatchingGuildsResponseDtoOutput>;
+) => Promise<UserLootlogPlayersCatchingGuildsResponseDto>;
 
 type CoordinatorDependencies = {
   fetchPlayersCatchingGuilds: FetchPlayersCatchingGuilds;
@@ -317,7 +317,7 @@ export class CharacterTooltipCatchingGuildsCoordinator {
   private async fetchWithRetry(
     players: UserLootlogPlayersCatchingGuildsRequestDtoPlayersItem[],
     lifecycleGeneration: number,
-  ): Promise<UserLootlogPlayersCatchingGuildsResponseDtoOutput> {
+  ): Promise<UserLootlogPlayersCatchingGuildsResponseDto> {
     try {
       return await this.fetchAttempt(players);
     } catch (error) {
@@ -340,7 +340,7 @@ export class CharacterTooltipCatchingGuildsCoordinator {
 
   private async fetchAttempt(
     players: UserLootlogPlayersCatchingGuildsRequestDtoPlayersItem[],
-  ): Promise<UserLootlogPlayersCatchingGuildsResponseDtoOutput> {
+  ): Promise<UserLootlogPlayersCatchingGuildsResponseDto> {
     const abortController = new AbortController();
     this.activeAbortControllers.add(abortController);
 

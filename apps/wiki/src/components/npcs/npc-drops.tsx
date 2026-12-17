@@ -1,4 +1,4 @@
-import { type CatalogNpcDtoOutput, useGetItems } from "@lootlog/client/catalog";
+import { type CatalogNpcDto, useGetItems } from "@lootlog/client/catalog";
 import { partition } from "es-toolkit";
 import { CatalogItemGrid } from "@/components/catalog/catalog-item-grid";
 import { DropRateMethod } from "@/components/catalog/drop-rate-method";
@@ -12,7 +12,7 @@ import { isRetiredDropOf, monsterIdentity } from "@/lib/group-items-by-monster";
 export function NpcDrops({
   npc,
 }: {
-  npc: Pick<CatalogNpcDtoOutput, "key" | "name" | "type">;
+  npc: Pick<CatalogNpcDto, "key" | "name" | "type">;
 }) {
   const { data, isError } = useGetItems(npcDropsQuery(npc.key));
 

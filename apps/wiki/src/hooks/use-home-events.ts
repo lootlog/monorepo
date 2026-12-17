@@ -1,7 +1,7 @@
 import { type QueryClient, useQueries } from "@tanstack/react-query";
 import {
   type GetItemsParams,
-  type CatalogEventDtoOutput,
+  type CatalogEventDto,
   getGetEventsQueryOptions,
   getGetItemsQueryOptions,
   useGetEvents,
@@ -23,7 +23,7 @@ const equipmentItemsOptions = (slug: string) =>
     limit: 64,
   } satisfies GetItemsParams);
 
-const candidateEvents = (events: readonly CatalogEventDtoOutput[]) =>
+const candidateEvents = (events: readonly CatalogEventDto[]) =>
   events
     .filter(({ name }) => !isHeroTrackersEvent(name))
     .slice(0, HOME_EVENT_CANDIDATES);

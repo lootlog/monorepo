@@ -32,7 +32,7 @@ import {
   getGetGuildByIdQueryKey,
   invalidateGetGuildById,
   useUpdateGuildConfig,
-  type GuildResponseDtoOutput,
+  type GuildResponseDto,
 } from "@lootlog/client/main";
 import {
   createReservationsSettingsFormSchema,
@@ -41,7 +41,7 @@ import {
 import { ReservationNumberField } from "./reservation-number-field";
 
 type ReservationsSettingsFormProps = {
-  guild: GuildResponseDtoOutput;
+  guild: GuildResponseDto;
 };
 
 export const ReservationsSettingsForm = ({

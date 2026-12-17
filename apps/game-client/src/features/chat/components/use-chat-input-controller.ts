@@ -41,7 +41,7 @@ import { getGuildPermissionsQueryOptions } from "@/hooks/api/guild-permissions-q
 import {
   useClearChatMessages,
   useSendChatMessage,
-  type ChatMessageResponseDtoOutput,
+  type ChatMessageResponseDto,
 } from "@lootlog/client/main";
 import { buildChatCharacterData } from "@/lib/api/generated-helpers";
 import { useGameStore } from "@/store/game.store";
@@ -505,7 +505,7 @@ export function useChatInputController({
         updateChatMessagesCache({
           guildId: selectedGuildId,
           queryClient,
-          updater: (old: ChatMessageResponseDtoOutput[] | undefined) =>
+          updater: (old: ChatMessageResponseDto[] | undefined) =>
             upsertChatMessage(old, response),
         });
         completeSubmission();

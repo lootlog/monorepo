@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import type { CatalogItemDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { CommandItem } from "@lootlog/ui/components/command";
 import { ItemTile } from "@lootlog/ui/components/item-tile";
@@ -15,7 +15,7 @@ import { t } from "@/i18n/messages";
 import { ITEM_TILE_LABELS } from "@/lib/item-options";
 
 type ItemPickerRowProps = {
-  item: CatalogItemDtoOutput;
+  item: CatalogItemDto;
   value: string;
   query: string;
   isWorn: boolean;

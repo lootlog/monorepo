@@ -2,7 +2,7 @@ import {
   getGetUserLootlogConfigByAccountIdQueryKey,
   useGetUserLootlogConfigByAccountId,
   getUserLootlogConfigByAccountId,
-  type UserLootlogConfigAccountResponseDtoOutput,
+  type UserLootlogConfigAccountResponseDto,
 } from "@lootlog/client/main";
 import { LOOTLOG_CHARACTERS_CONFIG_MUTATION_KEY } from "@/hooks/api/use-update-lootlog-characters-config";
 import { readGameClientBootstrap } from "@/lib/game-client-bootstrap";
@@ -62,9 +62,7 @@ export const getFreshCharacterCatchingGuildIds = (
   });
 
   const state =
-    queryClient.getQueryState<UserLootlogConfigAccountResponseDtoOutput>(
-      queryKey,
-    );
+    queryClient.getQueryState<UserLootlogConfigAccountResponseDto>(queryKey);
 
   if (
     state?.status !== "success" ||

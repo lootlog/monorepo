@@ -1,4 +1,4 @@
-import type { LootlogConfigNpcResponseDtoOutputAllowedRaritiesItem as LootlogConfigNpcAllowedRarity } from "@lootlog/client/main";
+import type { LootlogConfigNpcResponseDtoAllowedRaritiesItem as LootlogConfigNpcAllowedRarity } from "@lootlog/client/main";
 import { Crown, Sparkles, Swords, type LucideIcon } from "lucide-react";
 import {
   LOOT_RARITY_SURFACE_CLASS,

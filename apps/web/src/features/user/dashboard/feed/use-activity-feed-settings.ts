@@ -3,7 +3,7 @@ import {
   getGetPreferencesQueryKey,
   patchPreferences,
   useGetPreferences,
-  type SettingsDocumentsResponseDtoOutput,
+  type SettingsDocumentsResponseDto,
 } from "@lootlog/client/main";
 import {
   parseActivityFeedSettings,
@@ -17,13 +17,13 @@ const params = { domains: "general" };
 
 const MUTATION_KEY = ["activityFeedSettings"];
 
-const readSettings = (data: SettingsDocumentsResponseDtoOutput | undefined) =>
+const readSettings = (data: SettingsDocumentsResponseDto | undefined) =>
   parseActivityFeedSettings(data?.domains.general?.effective.activityFeed);
 
 const withSettings = (
-  data: SettingsDocumentsResponseDtoOutput,
+  data: SettingsDocumentsResponseDto,
   settings: ActivityFeedSettings,
-): SettingsDocumentsResponseDtoOutput => {
+): SettingsDocumentsResponseDto => {
   const general = data.domains.general;
 
   if (!general) return data;
@@ -79,7 +79,7 @@ export function useActivityFeedSettings() {
       await queryClient.cancelQueries({ queryKey });
 
       const previous =
-        queryClient.getQueryData<SettingsDocumentsResponseDtoOutput>(queryKey);
+        queryClient.getQueryData<SettingsDocumentsResponseDto>(queryKey);
 
       if (previous)
         queryClient.setQueryData(

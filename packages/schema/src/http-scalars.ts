@@ -35,7 +35,17 @@ export const NonEmptyString = Schema.String.check(
   }),
 );
 
-export const JsonValue = Schema.Json.annotate({ expected: "JSON value" });
+export const JsonValue: Schema.Codec<Schema.Json> = Schema.Union([
+  Schema.String,
+  Schema.Finite,
+  Schema.Boolean,
+  Schema.Null,
+  Schema.Array(Schema.suspend((): Schema.Codec<Schema.Json> => JsonValue)),
+  Schema.Record(
+    Schema.String,
+    Schema.suspend((): Schema.Codec<Schema.Json> => JsonValue),
+  ),
+]).annotate({ identifier: "JsonValue", expected: "JSON value" });
 
 const boundedInteger = (minimum: number, maximum: number) =>
   Schema.Number.check(Schema.isInt().annotate({ expected: "an integer" }))

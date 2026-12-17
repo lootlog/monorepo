@@ -1,4 +1,4 @@
-import type { LootStatsResponseDtoOutputTopContributorsItem } from "@lootlog/client/main";
+import type { LootStatsResponseDtoTopContributorsItem } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import { MemberIdentity } from "@/components/common/member-identity";
 import { getDiscordAvatarUrl } from "@lootlog/domain/discord-avatar";
@@ -10,7 +10,7 @@ import { StatsLeaderboardRow } from "@/components/common/stats-leaderboard-row";
 import { useIsViewer } from "@/hooks/auth/use-is-viewer";
 
 type LootTopContributorsProps = {
-  data?: LootStatsResponseDtoOutputTopContributorsItem[];
+  data?: LootStatsResponseDtoTopContributorsItem[];
   isLoading?: boolean;
 };
 

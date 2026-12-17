@@ -10,7 +10,7 @@ import {
   getUserPreferences,
   updateUserPreferences,
   type UpdateUserPreferencesDto,
-  type UserPreferencesResponseDtoOutput,
+  type UserPreferencesResponseDto,
 } from "@lootlog/client/main";
 import { readGameClientBootstrap } from "@/lib/game-client-bootstrap";
 
@@ -35,7 +35,7 @@ export const useUserPreferences = (enabled = true) => {
 };
 
 export type UserPreferencesUpdater = (
-  current: UserPreferencesResponseDtoOutput | undefined,
+  current: UserPreferencesResponseDto | undefined,
 ) => UpdateUserPreferencesDto;
 
 export const useUpdateUserPreferences = () => {
@@ -54,12 +54,12 @@ export const useUpdateUserPreferences = () => {
       reportSettingsSave.saving();
 
       const previousData =
-        queryClient.getQueryData<UserPreferencesResponseDtoOutput>(queryKey);
+        queryClient.getQueryData<UserPreferencesResponseDto>(queryKey);
 
       if (previousData) {
         const { mutes: _mutes, ...personalPayload } = payload;
 
-        queryClient.setQueryData<UserPreferencesResponseDtoOutput>(queryKey, {
+        queryClient.setQueryData<UserPreferencesResponseDto>(queryKey, {
           ...previousData,
           ...personalPayload,
           chatAppearance: payload.chatAppearance
@@ -96,16 +96,14 @@ export const useUpdateUserPreferences = () => {
   const mutateFromCurrent = (
     updater: UserPreferencesUpdater,
     options?: MutateOptions<
-      UserPreferencesResponseDtoOutput,
+      UserPreferencesResponseDto,
       Error,
       UpdateUserPreferencesDto,
-      { previousData: UserPreferencesResponseDtoOutput | undefined }
+      { previousData: UserPreferencesResponseDto | undefined }
     >,
   ) =>
     mutation.mutate(
-      updater(
-        queryClient.getQueryData<UserPreferencesResponseDtoOutput>(queryKey),
-      ),
+      updater(queryClient.getQueryData<UserPreferencesResponseDto>(queryKey)),
       options,
     );
 

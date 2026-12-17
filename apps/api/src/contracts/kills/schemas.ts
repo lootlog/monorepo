@@ -93,7 +93,7 @@ export type CreateKillResponse = typeof CreateKillResponse.Type;
 export const CreateKillResponse = Schema.Struct({
   updated: FiniteNumber,
   deduplicated: Schema.optionalKey(Schema.Boolean),
-}).annotate({ identifier: "CreateKillResponseDto_Output" });
+}).annotate({ identifier: "CreateKillResponseDto" });
 
 export type GuildKillStatsResponse = typeof GuildKillStatsResponse.Type;
 
@@ -132,7 +132,7 @@ export { GuildKillStatsBody };
 export const GuildKillStatsResponse = Schema.Struct({
   ...GuildKillStatsBody.fields,
   computedAt: DateTimeString,
-}).annotate({ identifier: "GuildKillStatsResponseDto_Output" });
+}).annotate({ identifier: "GuildKillStatsResponseDto" });
 
 export type UserKillStatsResponse = typeof UserKillStatsResponse.Type;
 
@@ -153,14 +153,14 @@ export const UserKillStatsResponse = Schema.Struct({
       totalKills: FiniteNumber,
     }),
   ),
-}).annotate({ identifier: "UserKillStatsResponseDto_Output" });
+}).annotate({ identifier: "UserKillStatsResponseDto" });
 
 export type UserNpcKillsResponse = typeof UserNpcKillsResponse.Type;
 
 export const UserNpcKillsResponse = Schema.Struct({
   ...Page(KilledNpcSummary).fields,
   total: KillPageTotal,
-}).annotate({ identifier: "UserNpcKillsResponseDto_Output" });
+}).annotate({ identifier: "UserNpcKillsResponseDto" });
 
 export type NpcType = typeof NpcType.Type;
 
@@ -196,7 +196,7 @@ export const GuildTopNpcsResponse = Schema.Struct({
       uniqueKills: FiniteNumber,
     }),
   ),
-}).annotate({ identifier: "GuildTopNpcsResponseDto_Output" });
+}).annotate({ identifier: "GuildTopNpcsResponseDto" });
 
 export type GuildTopKillersByTypeResponse =
   typeof GuildTopKillersByTypeResponse.Type;
@@ -205,7 +205,7 @@ export const GuildTopKillersByTypeResponse = Schema.Struct({
   TITAN: Schema.optionalKey(Schema.Array(RankedKiller)),
   HERO: Schema.optionalKey(Schema.Array(RankedKiller)),
   EVENT_HERO: Schema.optionalKey(Schema.Array(RankedKiller)),
-}).annotate({ identifier: "GuildTopKillersByTypeResponseDto_Output" });
+}).annotate({ identifier: "GuildTopKillersByTypeResponseDto" });
 
 export type NpcKillersResponse = typeof NpcKillersResponse.Type;
 
@@ -232,7 +232,7 @@ export const NpcKillersResponse = Schema.Struct({
       participationCount: FiniteNumber,
     }),
   ),
-}).annotate({ identifier: "NpcKillersResponseDto_Output" });
+}).annotate({ identifier: "NpcKillersResponseDto" });
 
 export type MemberKillsResponse = typeof MemberKillsResponse.Type;
 
@@ -251,7 +251,7 @@ export const MemberKillsResponse = Schema.Struct({
   npcs: Schema.Array(KilledNpcSummary),
   total: KillPageTotal,
   nextCursor: Schema.NullOr(Schema.String),
-}).annotate({ identifier: "MemberKillsResponseDto_Output" });
+}).annotate({ identifier: "MemberKillsResponseDto" });
 
 export type KillOrganizationPath = typeof KillOrganizationPath.Type;
 

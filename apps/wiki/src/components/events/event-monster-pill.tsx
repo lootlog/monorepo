@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import type { CatalogDropSourceDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogDropSourceDto } from "@lootlog/client/catalog";
 import { FILTER_PILL_CLASS } from "@lootlog/ui/lib/filter-pill";
 import { toggleVariants } from "@lootlog/ui/lib/toggle-variants";
 import { cn } from "cn";
@@ -8,7 +8,7 @@ import { npcPageParams } from "@/lib/catalog-links";
 import { npcLevel } from "@/lib/npc-summary";
 
 type EventMonsterPillProps = {
-  monster: CatalogDropSourceDtoOutput;
+  monster: CatalogDropSourceDto;
   sectionId?: string;
   showLevel?: boolean;
 };

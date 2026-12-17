@@ -59,7 +59,7 @@ const CatalogReportSubjectFields = {
   }),
 };
 
-export const CatalogReportDto_Output = Schema.Struct({
+export const CatalogReportDto = Schema.Struct({
   id: Schema.String,
   ...CatalogReportSubjectFields,
   reason: CatalogReportReason,
@@ -69,10 +69,10 @@ export const CatalogReportDto_Output = Schema.Struct({
   reviewedAt: Schema.NullOr(DateTimeString),
 }).annotate({
   description: "A report that a catalog page shows something wrong",
-  identifier: "CatalogReportDto_Output",
+  identifier: "CatalogReportDto",
 });
 
-export type CatalogReportDto_Output = typeof CatalogReportDto_Output.Type;
+export type CatalogReportDto = typeof CatalogReportDto.Type;
 
 export const CreateCatalogReportRequest = Schema.Struct({
   ...CatalogReportSubjectFields,
@@ -87,7 +87,7 @@ export const CatalogOwnReportQuery = Schema.Struct(CatalogReportSubjectFields);
 export type CatalogOwnReportQuery = typeof CatalogOwnReportQuery.Type;
 
 export const CatalogOwnReportResponse = Schema.Struct({
-  report: Schema.NullOr(CatalogReportDto_Output).annotate({
+  report: Schema.NullOr(CatalogReportDto).annotate({
     description: "The caller's open report about the page, if any.",
   }),
 }).annotate({ identifier: "CatalogOwnReportResponse" });
@@ -110,22 +110,22 @@ export const CatalogReportsQuery = Schema.Struct({
 
 export type CatalogReportsQuery = typeof CatalogReportsQuery.Type;
 
-const CatalogReportedSubjectDto_Output = Schema.Struct({
+const CatalogReportedSubjectDto = Schema.Struct({
   ...CatalogReportSubjectFields,
   name: Schema.NullOr(Schema.String).annotate({
     description: "The page's current name; `null` once the catalog lost it.",
   }),
   icon: Schema.NullOr(Schema.String),
-  reports: Schema.Array(CatalogReportDto_Output).annotate({
+  reports: Schema.Array(CatalogReportDto).annotate({
     description: "The page's reports of the requested status, newest first.",
   }),
 }).annotate({
   description: "A catalog page and its reports",
-  identifier: "CatalogReportedSubjectDto_Output",
+  identifier: "CatalogReportedSubjectDto",
 });
 
-export const CatalogReportsResponseDto_Output = Schema.Struct({
-  subjects: Schema.Array(CatalogReportedSubjectDto_Output).annotate({
+export const CatalogReportsResponseDto = Schema.Struct({
+  subjects: Schema.Array(CatalogReportedSubjectDto).annotate({
     description:
       "Pages with reports of the requested status, the most reported first, then the most recently reported.",
   }),
@@ -133,11 +133,10 @@ export const CatalogReportsResponseDto_Output = Schema.Struct({
     description: "Pages with reports of the requested status.",
   }),
 }).annotate({
-  identifier: "CatalogReportsResponseDto_Output",
+  identifier: "CatalogReportsResponseDto",
 });
 
-export type CatalogReportsResponseDto_Output =
-  typeof CatalogReportsResponseDto_Output.Type;
+export type CatalogReportsResponseDto = typeof CatalogReportsResponseDto.Type;
 
 export const ReviewCatalogReportsRequest = Schema.Struct({
   reportIds: Schema.Array(Schema.String.check(Schema.isUUID())).check(

@@ -6,7 +6,7 @@ import { createChatMessage } from "@/test/chat-fixtures";
 import { updateChatMessagesCache } from "@/features/chat/chat-query-cache.helpers";
 import { upsertChatMessage } from "@/features/chat/chat.helpers";
 import {
-  type ChatMessageResponseDtoOutput as ChatMessageType,
+  type ChatMessageResponseDto as ChatMessageType,
   getGetChatMessagesQueryKey,
 } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";

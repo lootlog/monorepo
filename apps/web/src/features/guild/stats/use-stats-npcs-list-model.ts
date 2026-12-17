@@ -5,7 +5,7 @@ import { getOffsetPagination } from "./utils/offset-pagination";
 
 import {
   useGetGuildTopNpcs,
-  type GuildTopNpcsResponseDtoOutputTopNpcsItem,
+  type GuildTopNpcsResponseDtoTopNpcsItem,
 } from "@lootlog/client/main";
 
 import { useStatsSettings } from "./hooks/use-stats-settings";
@@ -66,7 +66,7 @@ export const useStatsNpcsListModel = () => {
 
   const paginatedData = topNpcs.slice(cursor, cursor + ITEMS_PER_PAGE);
 
-  const handleRowClick = (npc: GuildTopNpcsResponseDtoOutputTopNpcsItem) => {
+  const handleRowClick = (npc: GuildTopNpcsResponseDtoTopNpcsItem) => {
     navigate({
       to: "/$guildId/stats/npcs/$npcId",
       params: { guildId, npcId: String(npc.npcId) },

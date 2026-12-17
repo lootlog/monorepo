@@ -8,7 +8,7 @@ import {
   showCharacterProfile,
   startPrivateMessage,
 } from "@/lib/margonem-runtime/adapters/character-action-runtime-adapter";
-import type { ChatMessageResponseDtoOutput as ChatMessageType } from "@lootlog/client/main";
+import type { ChatMessageResponseDto as ChatMessageType } from "@lootlog/client/main";
 import {
   Copy,
   MessageCircle,

@@ -4,9 +4,9 @@ import {
   shareUserWrapped,
   showUserWrappedTitle,
   unshareUserWrapped,
-  type UserWrappedGameTitleResponseDtoOutput,
-  type UserWrappedResponseDtoOutput,
-  type UserWrappedShareResponseDtoOutput,
+  type UserWrappedGameTitleResponseDto,
+  type UserWrappedResponseDto,
+  type UserWrappedShareResponseDto,
 } from "@lootlog/client/main";
 import { toast } from "@lootlog/ui/lib/toast";
 import { useTranslation } from "react-i18next";
@@ -20,13 +20,11 @@ export const useWrappedShare = (year: number) => {
   const queryKey = getGetUserWrappedQueryKey({ year });
 
   const writeShare = async (
-    share:
-      | UserWrappedShareResponseDtoOutput
-      | UserWrappedGameTitleResponseDtoOutput,
+    share: UserWrappedShareResponseDto | UserWrappedGameTitleResponseDto,
   ) => {
     await queryClient.cancelQueries({ queryKey });
 
-    queryClient.setQueryData<UserWrappedResponseDtoOutput>(
+    queryClient.setQueryData<UserWrappedResponseDto>(
       queryKey,
       (wrapped) => wrapped && { ...wrapped, ...share },
     );

@@ -12,7 +12,7 @@ import {
 } from "@/features/user/battle-panel/components/battle-panel-active-filter-helpers";
 import {
   useGetPlayerVsPlayerBattles,
-  type PlayerVsPlayerPaginatedResponseDtoOutput,
+  type PlayerVsPlayerPaginatedResponseDto,
 } from "@lootlog/client/battlelog";
 import { useParams } from "@tanstack/react-router";
 import { useTable } from "@tanstack/react-table";
@@ -38,7 +38,7 @@ const getPlayerVsPlayerRequestIds = (
 });
 
 const getPlayerVsPlayerTableView = (
-  data: PlayerVsPlayerPaginatedResponseDtoOutput | undefined,
+  data: PlayerVsPlayerPaginatedResponseDto | undefined,
   opponentNameCandidate: string | undefined,
   opponentNameFallback: string,
 ) => ({

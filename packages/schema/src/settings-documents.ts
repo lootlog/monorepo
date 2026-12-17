@@ -129,14 +129,14 @@ const SettingsDomainResolutionResponseSchema = Schema.Struct({
 
 export const SettingsDocumentsResponseSchema = Schema.Struct({
   domains: Schema.Record(Schema.String, SettingsDomainResolutionResponseSchema),
-}).annotate({ identifier: "SettingsDocumentsResponseDto_Output" });
+}).annotate({ identifier: "SettingsDocumentsResponseDto" });
 
 export type SettingsDocumentsResponse =
   typeof SettingsDocumentsResponseSchema.Type;
 
 export const GuildSettingsDocumentsResponseSchema = Schema.Struct({
   guilds: Schema.Record(Schema.String, SettingsDocumentsResponseSchema),
-}).annotate({ identifier: "GuildSettingsDocumentsResponseDto_Output" });
+}).annotate({ identifier: "GuildSettingsDocumentsResponseDto" });
 
 export type GuildSettingsDocumentsResponse =
   typeof GuildSettingsDocumentsResponseSchema.Type;

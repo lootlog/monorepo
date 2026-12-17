@@ -19,7 +19,7 @@ import { Switch } from "@lootlog/ui/components/switch";
 import { API_URL } from "@/config/api";
 import {
   useRefreshGuildStatsCard,
-  type GuildResponseDtoOutput,
+  type GuildResponseDto,
 } from "@lootlog/client/main";
 
 import type { GeneralFormValues } from "./general-form.schema";
@@ -28,7 +28,7 @@ import { toast } from "@lootlog/ui/lib/toast";
 
 type StatsCardSettingsSectionProps = {
   form: UseFormReturn<GeneralFormValues>;
-  guild: GuildResponseDtoOutput;
+  guild: GuildResponseDto;
 };
 
 export const StatsCardSettingsSection = ({

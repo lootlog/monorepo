@@ -16,7 +16,7 @@ export const MemberRole = Schema.Struct({
 });
 
 export const RoleResponse = MemberRole.annotate({
-  identifier: "RoleResponseDto_Output",
+  identifier: "RoleResponseDto",
 });
 
 export type UpdateRolePermissionsRequest =
@@ -42,7 +42,7 @@ export const UpdateRolePermissionsRequest = Schema.Struct({
 export type RoleOrganizationPath = typeof RoleOrganizationPath.Type;
 
 export const RoleOrganizationPath = Schema.Struct({
-  guildId: Schema.Json.annotate({ expected: "JSON value" }),
+  guildId: Schema.String.annotate({ examples: ["guild_123"] }),
 });
 
 export type RolesResponse = typeof RolesResponse.Type;
@@ -53,5 +53,5 @@ export type RolePath = typeof RolePath.Type;
 
 export const RolePath = Schema.Struct({
   roleId: Schema.String.annotate({ examples: ["role_123"] }),
-  guildId: Schema.Json.annotate({ expected: "JSON value" }),
+  guildId: Schema.String.annotate({ examples: ["guild_123"] }),
 });

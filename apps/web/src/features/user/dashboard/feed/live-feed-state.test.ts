@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { UserFeedResponseDtoOutput } from "@lootlog/client/main";
+import type { UserFeedResponseDto } from "@lootlog/client/main";
 import { DEFAULT_ACTIVITY_FEED_SETTINGS } from "@lootlog/domain/activity-feed";
 import { feedKill } from "./live-feed-test-data";
 import {
@@ -26,7 +26,7 @@ const lootAt = (
     lootId: id,
     additionalItemsCount: 0,
     items: [],
-  }) satisfies UserFeedResponseDtoOutput["items"][number];
+  }) satisfies UserFeedResponseDto["items"][number];
 
 beforeEach(() => {
   vi.useFakeTimers();

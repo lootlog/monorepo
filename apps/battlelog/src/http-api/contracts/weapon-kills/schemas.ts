@@ -22,19 +22,19 @@ export const RecordWeaponKillsDto = Schema.Struct({
   events: CreateBattleDto.fields.events,
 }).annotate({ identifier: "RecordWeaponKillsDto" });
 
-export type WeaponKillsDto_Output = typeof WeaponKillsDto_Output.Type;
+export type WeaponKillsDto = typeof WeaponKillsDto.Type;
 
-export const WeaponKillsDto_Output = Schema.Struct({
+export const WeaponKillsDto = Schema.Struct({
   itemId: Schema.String,
   kills: FiniteNumber,
-}).annotate({ identifier: "WeaponKillsDto_Output" });
+}).annotate({ identifier: "WeaponKillsDto" });
 
-export type CharacterWeaponKillsResponseDto_Output =
-  typeof CharacterWeaponKillsResponseDto_Output.Type;
+export type CharacterWeaponKillsResponseDto =
+  typeof CharacterWeaponKillsResponseDto.Type;
 
-export const CharacterWeaponKillsResponseDto_Output = Schema.Struct({
-  weapons: Schema.Array(WeaponKillsDto_Output),
-}).annotate({ identifier: "CharacterWeaponKillsResponseDto_Output" });
+export const CharacterWeaponKillsResponseDto = Schema.Struct({
+  weapons: Schema.Array(WeaponKillsDto),
+}).annotate({ identifier: "CharacterWeaponKillsResponseDto" });
 
 export type GetCharacterWeaponKillsPathParams =
   typeof GetCharacterWeaponKillsPathParams.Type;

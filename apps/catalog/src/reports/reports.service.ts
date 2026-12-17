@@ -38,10 +38,10 @@ import {
 } from "#src/database/schema";
 import type {
   CatalogOwnReportQuery,
-  CatalogReportDto_Output,
+  CatalogReportDto,
   CatalogReportSubjectType,
   CatalogReportsQuery,
-  CatalogReportsResponseDto_Output,
+  CatalogReportsResponseDto,
   CreateCatalogReportRequest,
   ReviewCatalogReportsRequest,
 } from "#src/http-api/contracts/reports/schemas";
@@ -54,7 +54,7 @@ type ReportRow = typeof catalogReportTable.$inferSelect;
 
 type Subject = {
   readonly subjectType: CatalogReportSubjectType;
-  readonly gameVersion: CatalogReportDto_Output["gameVersion"];
+  readonly gameVersion: CatalogReportDto["gameVersion"];
   readonly subjectId: number;
 };
 
@@ -72,7 +72,7 @@ const matchesSubject = (subject: Subject) =>
 
 const isOpen = sql`${catalogReportTable.status} = 'OPEN'`;
 
-const toReport = (row: ReportRow): CatalogReportDto_Output => ({
+const toReport = (row: ReportRow): CatalogReportDto => ({
   id: row.id,
   subjectType: row.subjectType,
   gameVersion: row.gameVersion,
@@ -170,7 +170,7 @@ export const makeReportsModule = (database: CatalogDatabaseValue) => {
     caller: CatalogCaller,
     request: CreateCatalogReportRequest,
   ): Effect.Effect<
-    CatalogReportDto_Output,
+    CatalogReportDto,
     | EffectDrizzleQueryError
     | InvalidRequestError
     | RateLimitedError
@@ -272,7 +272,7 @@ export const makeReportsModule = (database: CatalogDatabaseValue) => {
     caller: CatalogCaller,
     query: CatalogReportsQuery,
   ): Effect.Effect<
-    CatalogReportsResponseDto_Output,
+    CatalogReportsResponseDto,
     EffectDrizzleQueryError | PermissionDeniedError
   > =>
     Effect.gen(function* () {

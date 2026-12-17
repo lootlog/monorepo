@@ -1,4 +1,4 @@
-import type { SearchTimersNpcResponseDtoOutput } from "@lootlog/client/main";
+import type { SearchTimersNpcResponseDto } from "@lootlog/client/main";
 import { formatLevel } from "@lootlog/domain/profession";
 import {
   Combobox,
@@ -15,10 +15,10 @@ type TimerNpcNameFieldProps = Pick<
   "id" | "aria-describedby" | "aria-invalid" | "placeholder" | "onBlur"
 > & {
   value: string;
-  npcs: readonly SearchTimersNpcResponseDtoOutput[];
+  npcs: readonly SearchTimersNpcResponseDto[];
   suggestionsLabel: string;
   onChange: (name: string) => void;
-  onPickNpc: (npc: SearchTimersNpcResponseDtoOutput) => void;
+  onPickNpc: (npc: SearchTimersNpcResponseDto) => void;
 };
 
 export const TimerNpcNameField = ({
@@ -34,7 +34,7 @@ export const TimerNpcNameField = ({
     filteredItems={npcs}
     value={null}
     inputValue={value}
-    itemToStringLabel={(npc: SearchTimersNpcResponseDtoOutput) => npc.name}
+    itemToStringLabel={(npc: SearchTimersNpcResponseDto) => npc.name}
     onInputValueChange={(nextValue, details) => {
       if (details.reason === "input-change") onChange(nextValue);
     }}

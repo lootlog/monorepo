@@ -1,4 +1,4 @@
-import type { CatalogNpcDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogNpcDto } from "@lootlog/client/catalog";
 import type { ReactNode } from "react";
 import { t } from "@/i18n/messages";
 import { formatCatalogDay } from "@/lib/catalog-days";
@@ -6,7 +6,7 @@ import { npcProfession } from "@/lib/npc-summary";
 
 type Fact = { label: string; value: ReactNode };
 
-export function NpcFacts({ npc }: { npc: CatalogNpcDtoOutput }) {
+export function NpcFacts({ npc }: { npc: CatalogNpcDto }) {
   const profession = npcProfession(npc.prof);
 
   const facts: Fact[] = [

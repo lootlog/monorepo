@@ -1,9 +1,8 @@
-openapi: 3.0.0
+openapi: 3.1.0
 info:
   title: Catalog API
   version: "1.0"
   description: Margonem items and NPCs as Lootlog observed them
-  contact: {}
 paths:
   /healthz:
     get:
@@ -11,17 +10,18 @@ paths:
         - health
       operationId: healthCheck
       parameters: []
+      security: []
       responses:
         "200":
-          description: ""
+          description: <No Content>
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -29,13 +29,13 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -70,26 +70,26 @@ paths:
               minimum: -9007199254740991
               maximum: 9007199254740991
           required: false
-          style: form
-          explode: true
         - name: rarities
           in: query
           schema:
             type: array
             items:
               type: string
+              enum:
+                - UNIQUE
+                - HEROIC
+                - LEGENDARY
+                - UPGRADED
           required: false
-          style: form
-          explode: true
         - name: types
           in: query
           schema:
             type: array
             items:
               type: string
+            description: Item types, such as `ONE_HAND_WEAPON`.
           required: false
-          style: form
-          explode: true
         - name: categories
           in: query
           schema:
@@ -108,18 +108,26 @@ paths:
             type: array
             items:
               type: string
+              enum:
+                - w
+                - p
+                - h
+                - m
+                - b
+                - t
+            description: Items any of these professions can use.
           required: false
-          style: form
-          explode: true
         - name: minLevel
           in: query
           schema:
             type: number
+            description: Items of at least this level; elastic items match any range reaching into levels 40 to 300.
           required: false
         - name: maxLevel
           in: query
           schema:
             type: number
+            description: Items of at most this level; elastic items match any range reaching into levels 40 to 300.
           required: false
         - name: statKeys
           in: query
@@ -127,18 +135,46 @@ paths:
             type: array
             items:
               type: string
+              enum:
+                - legbon
+                - hp
+                - crit
+                - critval
+                - evade
+                - sa
+                - pierce
+                - blok
+                - absorb
+                - heal
+                - energybon
+                - manabon
+                - etiquette
+                - socket_content
+            description: Items that have every one of these stats; `socket_content` keeps the items with a socket for a symbol.
           required: false
-          style: form
-          explode: true
         - name: excludedStatKeys
           in: query
           schema:
             type: array
             items:
               type: string
+              enum:
+                - legbon
+                - hp
+                - crit
+                - critval
+                - evade
+                - sa
+                - pierce
+                - blok
+                - absorb
+                - heal
+                - energybon
+                - manabon
+                - etiquette
+                - socket_content
+            description: Items that have none of these stats. `etiquette` leaves out only the event items the game labels; `eventItems` leaves out every one.
           required: false
-          style: form
-          explode: true
         - name: eventItems
           in: query
           schema:
@@ -163,18 +199,43 @@ paths:
             type: array
             items:
               type: string
+              enum:
+                - anguish
+                - cleanse
+                - critred
+                - curse
+                - dmgred
+                - facade
+                - frenzy
+                - glare
+                - holytouch
+                - lastheal
+                - puncture
+                - pushback
+                - resgain
+                - retaliation
+                - verycrit
+            description: Items with any of these legendary bonuses.
           required: false
-          style: form
-          explode: true
         - name: dropSourceTypes
           in: query
           schema:
             type: array
             items:
               type: string
+              enum:
+                - COMMON
+                - ELITE
+                - ELITE2
+                - ELITE3
+                - HERO
+                - EVENT_HERO
+                - COLOSSUS
+                - TITAN
+                - HERO_TRACKER
+                - NPC
+            description: Items that drop from an NPC of any of these types.
           required: false
-          style: form
-          explode: true
         - name: event
           in: query
           schema:
@@ -222,21 +283,22 @@ paths:
             type: number
             default: 0
           required: false
+      security: []
       responses:
         "200":
-          description: ""
+          description: CatalogItemsResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CatalogItemsResponseDto_Output"
+                $ref: "#/components/schemas/CatalogItemsResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -244,19 +306,19 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "503":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -290,52 +352,64 @@ paths:
               type: integer
               minimum: -9007199254740991
               maximum: 9007199254740991
+            description: NPC ids, as `CatalogNpcDto.id`.
           required: false
-          style: form
-          explode: true
         - name: keys
           in: query
           schema:
             type: array
             items:
               type: string
+            description: Catalog keys, as `CatalogNpcDto.key`. A lookup by key ignores `search`.
           required: false
-          style: form
-          explode: true
         - name: types
           in: query
           schema:
             type: array
             items:
               type: string
+              enum:
+                - COMMON
+                - ELITE
+                - ELITE2
+                - ELITE3
+                - HERO
+                - EVENT_HERO
+                - COLOSSUS
+                - TITAN
+                - HERO_TRACKER
+                - NPC
           required: false
-          style: form
-          explode: true
         - name: bossOrigins
           in: query
           schema:
             type: array
             items:
               type: string
+              enum:
+                - REGULAR
+                - HERO_TRACKERS
+                - EVENT
+            description: "Titans and colossi of any of these origins only: `REGULAR` for the bosses of the regular game, `HERO_TRACKERS` for the heroes fought as colossi in their hideouts during Tropiciele Herosów, `EVENT` for the bosses of every other event. NPCs of other types are not narrowed."
           required: false
-          style: form
-          explode: true
         - name: minLevel
           in: query
           schema:
             type: number
+            description: NPCs of at least this level; an NPC whose level follows the player's has none and is left out.
           required: false
         - name: maxLevel
           in: query
           schema:
             type: number
+            description: NPCs of at most this level; an NPC whose level follows the player's has none and is left out.
           required: false
         - name: firstSeenMonth
           in: query
           schema:
             type: string
             pattern: ^\d{4}-(?:0[1-9]|1[0-2])$
-            description: NPCs Lootlog saw for the first time in this month (`YYYY-MM`, UTC), as `CatalogNpcDto_Output.firstSeenOn`.
+            description: NPCs Lootlog saw for the first time in this month (`YYYY-MM`, UTC), as `CatalogNpcDto.firstSeenOn`.
           required: false
         - name: sort
           in: query
@@ -361,21 +435,22 @@ paths:
             type: number
             default: 0
           required: false
+      security: []
       responses:
         "200":
-          description: ""
+          description: CatalogNpcsResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CatalogNpcsResponseDto_Output"
+                $ref: "#/components/schemas/CatalogNpcsResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -383,19 +458,19 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "503":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -416,21 +491,22 @@ paths:
               - pl
             description: Only entries of this game edition.
           required: false
+      security: []
       responses:
         "200":
-          description: ""
+          description: CatalogEventsResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CatalogEventsResponseDto_Output"
+                $ref: "#/components/schemas/CatalogEventsResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -438,19 +514,19 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "503":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -471,21 +547,22 @@ paths:
               - pl
             description: Only entries of this game edition.
           required: false
+      security: []
       responses:
         "200":
-          description: ""
+          description: Every item and NPC of the public catalog, unlike its searches, which stop at 1000 hits
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CatalogIndexResponseDto_Output"
+                $ref: "#/components/schemas/CatalogIndexResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -493,19 +570,19 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "503":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -517,15 +594,16 @@ paths:
         - CatalogReports
       operationId: createCatalogReport
       parameters: []
+      security: []
       responses:
         "201":
-          description: ""
+          description: A report that a catalog page shows something wrong
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CatalogReportDto_Output"
+                $ref: "#/components/schemas/CatalogReportDto"
         "400":
-          description: ""
+          description: HttpErrorResponse | RequestValidationError
           content:
             application/json:
               schema:
@@ -533,7 +611,7 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -542,19 +620,19 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -601,21 +679,22 @@ paths:
             maximum: 9007199254740991
             default: 0
           required: false
+      security: []
       responses:
         "200":
-          description: ""
+          description: CatalogReportsResponseDto
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CatalogReportsResponseDto_Output"
+                $ref: "#/components/schemas/CatalogReportsResponseDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -624,7 +703,7 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -632,7 +711,7 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -667,22 +746,24 @@ paths:
             type: integer
             minimum: 1
             maximum: 9007199254740991
+            description: The item or NPC id the page shows.
           required: true
+      security: []
       responses:
         "200":
-          description: ""
+          description: CatalogOwnReportResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/CatalogOwnReportResponse"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -691,13 +772,13 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -716,17 +797,18 @@ paths:
             pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$
             format: uuid
           required: true
+      security: []
       responses:
         "204":
-          description: ""
+          description: <No Content>
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -735,19 +817,19 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -760,21 +842,22 @@ paths:
         - CatalogReports
       operationId: getCatalogReportViewer
       parameters: []
+      security: []
       responses:
         "200":
-          description: ""
+          description: CatalogReportViewerResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/CatalogReportViewerResponse"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -783,13 +866,13 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -801,17 +884,18 @@ paths:
         - CatalogReports
       operationId: reviewCatalogReport
       parameters: []
+      security: []
       responses:
         "204":
-          description: ""
+          description: <No Content>
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -820,7 +904,7 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -828,19 +912,19 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "409":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -859,15 +943,16 @@ paths:
         - CatalogFacts
       operationId: previewCatalogFacts
       parameters: []
+      security: []
       responses:
         "200":
-          description: ""
+          description: CatalogFactPreviewResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/CatalogFactPreviewResponse"
         "400":
-          description: ""
+          description: HttpErrorResponse | RequestValidationError
           content:
             application/json:
               schema:
@@ -875,7 +960,7 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -884,7 +969,7 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -892,7 +977,7 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -911,15 +996,16 @@ paths:
         - CatalogFacts
       operationId: submitCatalogFacts
       parameters: []
+      security: []
       responses:
         "200":
-          description: ""
+          description: CatalogFactSubmissionResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/CatalogFactSubmissionResponse"
         "400":
-          description: ""
+          description: HttpErrorResponse | RequestValidationError
           content:
             application/json:
               schema:
@@ -927,7 +1013,7 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -936,7 +1022,7 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -944,7 +1030,7 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -974,24 +1060,26 @@ paths:
         - name: itemId
           in: path
           schema:
-            type: string
-            pattern: ^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[Ee][+-]?\d+)?$
+            type: integer
+            minimum: 1
+            maximum: 9007199254740991
           required: true
+      security: []
       responses:
         "200":
-          description: ""
+          description: An item's classification as the catalog now lists it
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CatalogItemClassificationDto_Output"
+                $ref: "#/components/schemas/CatalogItemClassificationDto"
         "400":
-          description: ""
+          description: RequestValidationError
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RequestValidationError"
         "401":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -1000,7 +1088,7 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "403":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -1008,13 +1096,13 @@ paths:
                   - $ref: "#/components/schemas/HttpErrorResponse"
                   - $ref: "#/components/schemas/HttpErrorResponse"
         "404":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
-          description: ""
+          description: HttpErrorResponse
           content:
             application/json:
               schema:
@@ -1059,26 +1147,46 @@ components:
                 required:
                   - path
                   - message
+                additionalProperties: false
           required:
             - issues
+          additionalProperties: false
       required:
         - code
         - message
         - details
+      additionalProperties: false
     HttpErrorResponse:
       type: object
       properties:
         code:
           type: string
         message:
-          nullable: true
-          type: string
+          anyOf:
+            - type: string
+            - type: "null"
         details:
-          nullable: true
-          type: object
+          anyOf:
+            - type: object
+              additionalProperties:
+                $ref: "#/components/schemas/JsonValue"
+            - type: "null"
       required:
         - code
-    CatalogItemClassificationDto_Output:
+      additionalProperties: false
+    JsonValue:
+      anyOf:
+        - type: string
+        - type: number
+        - type: boolean
+        - type: "null"
+        - type: array
+          items:
+            $ref: "#/components/schemas/JsonValue"
+        - type: object
+          additionalProperties:
+            $ref: "#/components/schemas/JsonValue"
+    CatalogItemClassificationDto:
       type: object
       properties:
         gameVersion:
@@ -1101,6 +1209,7 @@ components:
         - itemId
         - event
         - retired
+      additionalProperties: false
       description: An item's classification as the catalog now lists it
     UpdateCatalogItemClassificationRequest:
       type: object
@@ -1114,6 +1223,7 @@ components:
       required:
         - event
         - retired
+      additionalProperties: false
     CatalogFactSubmissionResponse:
       type: object
       properties:
@@ -1137,6 +1247,7 @@ components:
         - alreadyImported
         - newVariants
         - confirmedVariants
+      additionalProperties: false
     CatalogFactSubmissionRequest:
       type: object
       properties:
@@ -1175,6 +1286,7 @@ components:
         - world
         - extractorVersion
         - facts
+      additionalProperties: false
     ObservedGameFact:
       type: object
       properties:
@@ -1197,6 +1309,7 @@ components:
       required:
         - observedAt
         - fact
+      additionalProperties: false
     GameDropFact:
       type: object
       properties:
@@ -1220,6 +1333,7 @@ components:
         - kind
         - itemId
         - npcIds
+      additionalProperties: false
       description: An item dropped after a fight against these NPC templates.
     GameItemFact:
       type: object
@@ -1262,6 +1376,7 @@ components:
         - stat
         - price
         - currency
+      additionalProperties: false
       description: An item template.
     GameShopFact:
       type: object
@@ -1275,18 +1390,20 @@ components:
           minimum: 1
           maximum: 9007199254740991
         npcId:
-          nullable: true
-          type: integer
-          minimum: 1
-          maximum: 9007199254740991
+          anyOf:
+            - type: integer
+              minimum: 1
+              maximum: 9007199254740991
+            - type: "null"
         currency:
           type: string
           maxLength: 20
         buyBackPercent:
-          nullable: true
-          type: integer
-          minimum: 0
-          maximum: 9007199254740991
+          anyOf:
+            - type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            - type: "null"
         offers:
           type: array
           items:
@@ -1308,6 +1425,7 @@ components:
               - itemId
               - price
               - quantity
+            additionalProperties: false
           maxItems: 500
       required:
         - kind
@@ -1316,6 +1434,7 @@ components:
         - currency
         - buyBackPercent
         - offers
+      additionalProperties: false
       description: A shop's offer.
     GameDialogTransitionFact:
       type: object
@@ -1333,20 +1452,23 @@ components:
           maxLength: 40
           pattern: ^\d+(?:\.\d+)?$
         nextNodeId:
-          nullable: true
-          type: string
-          maxLength: 40
-          pattern: ^\d+$
+          anyOf:
+            - type: string
+              maxLength: 40
+              pattern: ^\d+$
+            - type: "null"
         shopId:
-          nullable: true
-          type: integer
-          minimum: 1
-          maximum: 9007199254740991
+          anyOf:
+            - type: integer
+              minimum: 1
+              maximum: 9007199254740991
+            - type: "null"
         teleportMapId:
-          nullable: true
-          type: integer
-          minimum: 1
-          maximum: 9007199254740991
+          anyOf:
+            - type: integer
+              minimum: 1
+              maximum: 9007199254740991
+            - type: "null"
       required:
         - kind
         - npcId
@@ -1354,6 +1476,7 @@ components:
         - nextNodeId
         - shopId
         - teleportMapId
+      additionalProperties: false
       description: Where choosing a dialog option leads; every target `null` ends the talk.
     GameDialogNodeFact:
       type: object
@@ -1397,6 +1520,7 @@ components:
               - optionId
               - text
               - flags
+            additionalProperties: false
           maxItems: 64
       required:
         - kind
@@ -1405,6 +1529,7 @@ components:
         - speaker
         - text
         - options
+      additionalProperties: false
       description: One step of an NPC talk, its text kept as the game sends it, with [SEX=…|…] and [NICK] placeholders.
     GameMonsterStatsFact:
       type: object
@@ -1425,43 +1550,50 @@ components:
           minimum: 0
           maximum: 9007199254740991
         profession:
-          nullable: true
-          type: string
-          maxLength: 1
+          anyOf:
+            - type: string
+              maxLength: 1
+            - type: "null"
         warriorType:
-          nullable: true
-          type: integer
-          minimum: -9007199254740991
-          maximum: 9007199254740991
+          anyOf:
+            - type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            - type: "null"
         hp:
           type: integer
           minimum: 0
           maximum: 9007199254740991
         armor:
-          nullable: true
-          type: integer
-          minimum: -9007199254740991
-          maximum: 9007199254740991
+          anyOf:
+            - type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            - type: "null"
         fireResistance:
-          nullable: true
-          type: integer
-          minimum: -9007199254740991
-          maximum: 9007199254740991
+          anyOf:
+            - type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            - type: "null"
         frostResistance:
-          nullable: true
-          type: integer
-          minimum: -9007199254740991
-          maximum: 9007199254740991
+          anyOf:
+            - type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            - type: "null"
         lightningResistance:
-          nullable: true
-          type: integer
-          minimum: -9007199254740991
-          maximum: 9007199254740991
+          anyOf:
+            - type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            - type: "null"
         poisonResistance:
-          nullable: true
-          type: integer
-          minimum: -9007199254740991
-          maximum: 9007199254740991
+          anyOf:
+            - type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            - type: "null"
       required:
         - kind
         - npcId
@@ -1475,6 +1607,7 @@ components:
         - frostResistance
         - lightningResistance
         - poisonResistance
+      additionalProperties: false
       description: A monster's statistics as a fight reveals them.
     GameNpcPlacementFact:
       type: object
@@ -1500,9 +1633,10 @@ components:
           minimum: 0
           maximum: 9007199254740991
         icon:
-          nullable: true
-          type: string
-          maxLength: 300
+          anyOf:
+            - type: string
+              maxLength: 300
+            - type: "null"
       required:
         - kind
         - mapId
@@ -1510,6 +1644,7 @@ components:
         - x
         - y
         - icon
+      additionalProperties: false
       description: An NPC standing on a map tile.
     GameNpcFact:
       type: object
@@ -1527,25 +1662,29 @@ components:
           type: string
           maxLength: 200
         level:
+          anyOf:
+            - type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            - type: "null"
           description: "`null` for an elastic NPC, whose level follows the hero's level."
-          nullable: true
-          type: integer
-          minimum: 0
-          maximum: 9007199254740991
         profession:
-          nullable: true
-          type: string
-          maxLength: 1
+          anyOf:
+            - type: string
+              maxLength: 1
+            - type: "null"
         margonemType:
-          nullable: true
-          type: integer
-          minimum: -9007199254740991
-          maximum: 9007199254740991
+          anyOf:
+            - type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            - type: "null"
         warriorType:
-          nullable: true
-          type: integer
-          minimum: -9007199254740991
-          maximum: 9007199254740991
+          anyOf:
+            - type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            - type: "null"
         elastic:
           type: boolean
       required:
@@ -1557,6 +1696,7 @@ components:
         - margonemType
         - warriorType
         - elastic
+      additionalProperties: false
       description: An NPC template.
     GameGatewayFact:
       type: object
@@ -1574,9 +1714,10 @@ components:
           minimum: 1
           maximum: 9007199254740991
         toMapName:
-          nullable: true
-          type: string
-          maxLength: 200
+          anyOf:
+            - type: string
+              maxLength: 200
+            - type: "null"
         x:
           type: integer
           minimum: 0
@@ -1588,15 +1729,17 @@ components:
         requiresKey:
           type: boolean
         minLevel:
-          nullable: true
-          type: integer
-          minimum: 0
-          maximum: 9007199254740991
+          anyOf:
+            - type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            - type: "null"
         maxLevel:
-          nullable: true
-          type: integer
-          minimum: 0
-          maximum: 9007199254740991
+          anyOf:
+            - type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            - type: "null"
       required:
         - kind
         - fromMapId
@@ -1607,6 +1750,7 @@ components:
         - requiresKey
         - minLevel
         - maxLevel
+      additionalProperties: false
       description: A passage on one map tile leading to another map.
     GameMapFact:
       type: object
@@ -1620,10 +1764,11 @@ components:
           minimum: 1
           maximum: 9007199254740991
         parentMapId:
-          nullable: true
-          type: integer
-          minimum: 1
-          maximum: 9007199254740991
+          anyOf:
+            - type: integer
+              minimum: 1
+              maximum: 9007199254740991
+            - type: "null"
         name:
           type: string
           maxLength: 200
@@ -1631,27 +1776,31 @@ components:
           type: string
           maxLength: 300
         background:
-          nullable: true
-          type: string
-          maxLength: 300
+          anyOf:
+            - type: string
+              maxLength: 300
+            - type: "null"
         pvp:
           type: integer
           minimum: -9007199254740991
           maximum: 9007199254740991
         minLevel:
-          nullable: true
-          type: integer
-          minimum: 0
-          maximum: 9007199254740991
+          anyOf:
+            - type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            - type: "null"
         maxLevel:
-          nullable: true
-          type: integer
-          minimum: 0
-          maximum: 9007199254740991
+          anyOf:
+            - type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            - type: "null"
         respawnMapName:
-          nullable: true
-          type: string
-          maxLength: 200
+          anyOf:
+            - type: string
+              maxLength: 200
+            - type: "null"
       required:
         - kind
         - mapId
@@ -1663,6 +1812,7 @@ components:
         - minLevel
         - maxLevel
         - respawnMapName
+      additionalProperties: false
       description: A map as the game describes it on entering.
     CatalogFactPreviewResponse:
       type: object
@@ -1673,12 +1823,13 @@ components:
         facts:
           type: array
           items:
-            $ref: "#/components/schemas/CatalogFactPreviewDto_Output"
+            $ref: "#/components/schemas/CatalogFactPreviewDto"
           description: One entry per distinct submitted fact, in submission order.
       required:
         - alreadyImported
         - facts
-    CatalogFactPreviewDto_Output:
+      additionalProperties: false
+    CatalogFactPreviewDto:
       type: object
       properties:
         factIndex:
@@ -1710,8 +1861,6 @@ components:
             - OLDER
           description: "`NEW` when the catalog knows nothing about the subject, `SAME` when it already shows this, `CHANGED` when this replaces what it shows, `OLDER` when the catalog shows something observed later."
         current:
-          description: What the catalog shows for the subject now, when it differs from the fact.
-          nullable: true
           anyOf:
             - $ref: "#/components/schemas/GameMapFact"
             - $ref: "#/components/schemas/GameGatewayFact"
@@ -1723,12 +1872,15 @@ components:
             - $ref: "#/components/schemas/GameShopFact"
             - $ref: "#/components/schemas/GameItemFact"
             - $ref: "#/components/schemas/GameDropFact"
+            - type: "null"
+          description: What the catalog shows for the subject now, when it differs from the fact.
       required:
         - factIndex
         - kind
         - subject
         - status
         - current
+      additionalProperties: false
     ReviewCatalogReportsRequest:
       type: object
       properties:
@@ -1750,13 +1902,14 @@ components:
       required:
         - reportIds
         - status
-    CatalogReportsResponseDto_Output:
+      additionalProperties: false
+    CatalogReportsResponseDto:
       type: object
       properties:
         subjects:
           type: array
           items:
-            $ref: "#/components/schemas/CatalogReportedSubjectDto_Output"
+            $ref: "#/components/schemas/CatalogReportedSubjectDto"
           description: Pages with reports of the requested status, the most reported first, then the most recently reported.
         total:
           type: integer
@@ -1766,7 +1919,8 @@ components:
       required:
         - subjects
         - total
-    CatalogReportedSubjectDto_Output:
+      additionalProperties: false
+    CatalogReportedSubjectDto:
       type: object
       properties:
         subjectType:
@@ -1785,16 +1939,18 @@ components:
           maximum: 9007199254740991
           description: The item or NPC id the page shows.
         name:
+          anyOf:
+            - type: string
+            - type: "null"
           description: The page's current name; `null` once the catalog lost it.
-          nullable: true
-          type: string
         icon:
-          nullable: true
-          type: string
+          anyOf:
+            - type: string
+            - type: "null"
         reports:
           type: array
           items:
-            $ref: "#/components/schemas/CatalogReportDto_Output"
+            $ref: "#/components/schemas/CatalogReportDto"
           description: The page's reports of the requested status, newest first.
       required:
         - subjectType
@@ -1803,8 +1959,9 @@ components:
         - name
         - icon
         - reports
+      additionalProperties: false
       description: A catalog page and its reports
-    CatalogReportDto_Output:
+    CatalogReportDto:
       type: object
       properties:
         id:
@@ -1834,8 +1991,9 @@ components:
             - OTHER
           description: "What is wrong: `NOT_IN_GAME` for an entry players cannot get, such as a test item; `WRONG_DETAILS` for its name, level, type or statistics; `WRONG_DROPS` for the NPCs an item drops from or the items an NPC drops; `WRONG_LOCATIONS` for the maps an NPC is fought on; `OTHER`, which needs a comment."
         comment:
-          nullable: true
-          type: string
+          anyOf:
+            - type: string
+            - type: "null"
         status:
           type: string
           enum:
@@ -1848,10 +2006,11 @@ components:
           format: date-time
           pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
         reviewedAt:
-          nullable: true
-          type: string
-          format: date-time
-          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+          anyOf:
+            - type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+            - type: "null"
       required:
         - id
         - subjectType
@@ -1862,6 +2021,7 @@ components:
         - status
         - createdAt
         - reviewedAt
+      additionalProperties: false
       description: A report that a catalog page shows something wrong
     CatalogReportViewerResponse:
       type: object
@@ -1871,15 +2031,18 @@ components:
           description: Whether the caller may review reports.
       required:
         - canModerate
+      additionalProperties: false
     CatalogOwnReportResponse:
       type: object
       properties:
         report:
+          anyOf:
+            - $ref: "#/components/schemas/CatalogReportDto"
+            - type: "null"
           description: The caller's open report about the page, if any.
-          nullable: true
-          $ref: "#/components/schemas/CatalogReportDto_Output"
       required:
         - report
+      additionalProperties: false
     CreateCatalogReportRequest:
       type: object
       properties:
@@ -1915,24 +2078,26 @@ components:
         - gameVersion
         - subjectId
         - reason
-    CatalogIndexResponseDto_Output:
+      additionalProperties: false
+    CatalogIndexResponseDto:
       type: object
       properties:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/CatalogIndexEntryDto_Output"
+            $ref: "#/components/schemas/CatalogIndexEntryDto"
           description: Every item, by id.
         npcs:
           type: array
           items:
-            $ref: "#/components/schemas/CatalogIndexEntryDto_Output"
+            $ref: "#/components/schemas/CatalogIndexEntryDto"
           description: Every NPC as it is now, once per monster, as `getNpcs` lists it; by id.
       required:
         - items
         - npcs
+      additionalProperties: false
       description: Every item and NPC of the public catalog, unlike its searches, which stop at 1000 hits
-    CatalogIndexEntryDto_Output:
+    CatalogIndexEntryDto:
       type: object
       properties:
         id:
@@ -1944,18 +2109,20 @@ components:
       required:
         - id
         - name
+      additionalProperties: false
       description: A catalog entry by the id and name its links carry, such as `/items/41392-odzienie-dominujacego-czaru` on the wiki.
-    CatalogEventsResponseDto_Output:
+    CatalogEventsResponseDto:
       type: object
       properties:
         events:
           type: array
           items:
-            $ref: "#/components/schemas/CatalogEventDto_Output"
+            $ref: "#/components/schemas/CatalogEventDto"
           description: The latest edition first, by the day it ends; events without a year last, by name.
       required:
         - events
-    CatalogEventDto_Output:
+      additionalProperties: false
+    CatalogEventDto:
       type: object
       properties:
         slug:
@@ -1965,45 +2132,50 @@ components:
           type: string
           description: The event as the game writes it, such as `Halloween 2026 r.`.
         year:
+          anyOf:
+            - type: number
+            - type: "null"
           description: The year its name gives; none for an event without one.
-          nullable: true
-          type: number
         itemCount:
           type: number
         boss:
+          anyOf:
+            - type: object
+              properties:
+                name:
+                  type: string
+                icon:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+              required:
+                - name
+                - icon
+              additionalProperties: false
+            - type: "null"
           description: "The boss that pictures the event: the strongest titan, colossus, or hero that drops its highest-level boss item, or else the strongest monster its highest-level item drops from; none when Lootlog has not seen either drop."
-          nullable: true
-          type: object
-          properties:
-            name:
-              type: string
-            icon:
-              nullable: true
-              type: string
-          required:
-            - name
-            - icon
-          additionalProperties: false
       required:
         - slug
         - name
         - year
         - itemCount
         - boss
+      additionalProperties: false
       description: A Margonem event whose items are in the public catalog
-    CatalogNpcsResponseDto_Output:
+    CatalogNpcsResponseDto:
       type: object
       properties:
         hits:
           type: array
           items:
-            $ref: "#/components/schemas/CatalogNpcDto_Output"
+            $ref: "#/components/schemas/CatalogNpcDto"
         estimatedTotalHits:
           type: number
       required:
         - hits
         - estimatedTotalHits
-    CatalogNpcDto_Output:
+      additionalProperties: false
+    CatalogNpcDto:
       type: object
       properties:
         key:
@@ -2062,11 +2234,13 @@ components:
                   required:
                     - x
                     - y
+                  additionalProperties: false
                 description: Map tiles where Game clients reported the NPC when it was killed, ordered by column and row; at most the 100 most reported. A second-tier elite placed at random fills its spawn area. Empty until a Game client reports the map's tiles.
             required:
               - map
               - share
               - tiles
+            additionalProperties: false
           description: Maps the NPC is fought on, most fought first, from its latest 1000 recorded fights; maps under 1% of them are left out. Lootlog recomputes them daily, so an NPC first seen today may have none yet.
         formerLevels:
           type: array
@@ -2081,11 +2255,13 @@ components:
             required:
               - lvl
               - until
+            additionalProperties: false
           description: Levels the NPC had before the game changed it, oldest first. Lootlog recomputes them daily from recorded fights and leaves out NPCs whose level follows the player's.
         firstSeenOn:
+          anyOf:
+            - type: string
+            - type: "null"
           description: The day (`YYYY-MM-DD`, UTC) a loot of the NPC first reached Lootlog, under any of its catalog identities. Margonem adds an NPC to every world at once, so it dates the NPC's arrival in the game for NPCs added since Lootlog records them; `null` for an NPC without a recorded first sighting.
-          nullable: true
-          type: string
       required:
         - key
         - id
@@ -2098,20 +2274,22 @@ components:
         - locations
         - formerLevels
         - firstSeenOn
+      additionalProperties: false
       description: A Margonem NPC in the public catalog
-    CatalogItemsResponseDto_Output:
+    CatalogItemsResponseDto:
       type: object
       properties:
         hits:
           type: array
           items:
-            $ref: "#/components/schemas/CatalogItemDto_Output"
+            $ref: "#/components/schemas/CatalogItemDto"
         estimatedTotalHits:
           type: number
       required:
         - hits
         - estimatedTotalHits
-    CatalogItemDto_Output:
+      additionalProperties: false
+    CatalogItemDto:
       type: object
       properties:
         id:
@@ -2125,19 +2303,21 @@ components:
         lvl:
           type: number
         rarity:
-          nullable: true
-          type: string
+          anyOf:
+            - type: string
+            - type: "null"
         type:
-          nullable: true
-          type: string
+          anyOf:
+            - type: string
+            - type: "null"
         droppedBy:
           type: array
           items:
-            $ref: "#/components/schemas/CatalogDropSourceDto_Output"
+            $ref: "#/components/schemas/CatalogDropSourceDto"
         revisions:
           type: array
           items:
-            $ref: "#/components/schemas/CatalogItemRevisionDto_Output"
+            $ref: "#/components/schemas/CatalogItemRevisionDto"
           description: The changes the game made to the item, oldest first, as Lootlog saw them in loots. Revisions looted side by side, as variants are, are no history and are left out. Lootlog recomputes them daily.
         elasticLevel:
           type: boolean
@@ -2161,8 +2341,9 @@ components:
         - elasticLevel
         - event
         - retired
+      additionalProperties: false
       description: A Margonem item in the public catalog
-    CatalogItemRevisionDto_Output:
+    CatalogItemRevisionDto:
       type: object
       properties:
         name:
@@ -2196,62 +2377,67 @@ components:
         - previousStat
         - changedAfter
         - changedBy
+      additionalProperties: false
       description: A change the game made to an item
-    CatalogDropSourceDto_Output:
+    CatalogDropSourceDto:
       type: object
       properties:
         key:
           type: string
-          description: The NPC's catalog key, as `CatalogNpcDto_Output.key`.
+          description: The NPC's catalog key, as `CatalogNpcDto.key`.
         id:
           type: number
         name:
           type: string
         lvl:
-          nullable: true
-          type: number
+          anyOf:
+            - type: number
+            - type: "null"
         icon:
-          nullable: true
-          type: string
+          anyOf:
+            - type: string
+            - type: "null"
         type:
-          nullable: true
-          type: string
+          anyOf:
+            - type: string
+            - type: "null"
         retired:
           type: boolean
           description: "Whether the NPC no longer drops the item: Lootlog has recorded its loot far too often since the item's last drop for the gap to be chance."
         dropRate:
+          anyOf:
+            - type: object
+              properties:
+                drops:
+                  type: number
+                  description: Copies of the item those kills dropped.
+                kills:
+                  type: number
+                  description: Kills that could have recorded the drop.
+                rolls:
+                  type: number
+                  description: "Times those kills rolled the boss's loot for someone who could get the item: Margonem rolls a shared loot once per two survivors (5.5 times for 10 on average), and a personal loot once per party member whose profession wears the item. `drops / rolls` is the chance of one roll."
+                basis:
+                  type: string
+                  enum:
+                    - PARTY
+                    - LOOTS
+                  description: "`PARTY` when the rolls per kill come from the parties the kills reported; `LOOTS` while too few did, estimated from the parties of recorded loots, which counts every member as a survivor and favours larger parties."
+                lootMode:
+                  type: string
+                  enum:
+                    - SHARED
+                    - PERSONAL
+                  description: "`PERSONAL` when every party member gets a loot of their own over the items of their profession, as from colossi; `SHARED` when the party shares the rolls."
+              required:
+                - drops
+                - kills
+                - rolls
+                - basis
+                - lootMode
+              additionalProperties: false
+            - type: "null"
           description: How often the boss drops the item, counted by the Organizations whose loot settings keep its rarity, from their hourly kill counts on. Lootlog recomputes it daily and gives none for other NPCs or under 100 such kills.
-          nullable: true
-          type: object
-          properties:
-            drops:
-              type: number
-              description: Copies of the item those kills dropped.
-            kills:
-              type: number
-              description: Kills that could have recorded the drop.
-            rolls:
-              type: number
-              description: "Times those kills rolled the boss's loot for someone who could get the item: Margonem rolls a shared loot once per two survivors (5.5 times for 10 on average), and a personal loot once per party member whose profession wears the item. `drops / rolls` is the chance of one roll."
-            basis:
-              type: string
-              enum:
-                - PARTY
-                - LOOTS
-              description: "`PARTY` when the rolls per kill come from the parties the kills reported; `LOOTS` while too few did, estimated from the parties of recorded loots, which counts every member as a survivor and favours larger parties."
-            lootMode:
-              type: string
-              enum:
-                - SHARED
-                - PERSONAL
-              description: "`PERSONAL` when every party member gets a loot of their own over the items of their profession, as from colossi; `SHARED` when the party shares the rolls."
-          required:
-            - drops
-            - kills
-            - rolls
-            - basis
-            - lootMode
-          additionalProperties: false
       required:
         - key
         - id
@@ -2261,6 +2447,14 @@ components:
         - type
         - retired
         - dropRate
+      additionalProperties: false
       description: An NPC an item drops from
-tags: []
+  securitySchemes: {}
+security: []
+tags:
+  - name: health
+  - name: Catalog
+  - name: CatalogReports
+  - name: CatalogFacts
+  - name: CatalogClassification
 servers: []

@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import {
-  type ChatMessageResponseDtoOutput as ChatMessage,
+  type ChatMessageResponseDto as ChatMessage,
   getGetChatMessagesQueryKey,
 } from "@lootlog/client/main";
 

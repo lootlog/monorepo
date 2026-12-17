@@ -1,6 +1,6 @@
 import {
   sendChatMessage as sendChatMessageRequest,
-  type ChatMessageResponseDtoOutput,
+  type ChatMessageResponseDto,
   SendMessageDtoType,
   type SendMessageDtoCharacterData,
   type SendMessageDtoNpc,
@@ -20,7 +20,7 @@ export type ChatCharacterData = SendMessageDtoCharacterData;
 
 type ChatNpc = SendMessageDtoNpc;
 
-export type ChatMessage = ChatMessageResponseDtoOutput;
+export type ChatMessage = ChatMessageResponseDto;
 
 export type SendChatMessageOptions = {
   message: string;

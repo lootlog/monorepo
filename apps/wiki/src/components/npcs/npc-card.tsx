@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import type { CatalogNpcDtoOutput } from "@lootlog/client/catalog";
+import type { CatalogNpcDto } from "@lootlog/client/catalog";
 import { NPC_TYPE_TEXT_CLASS } from "@lootlog/ui/lib/npc-type-colors";
 import { cn } from "cn";
 import { History, MapPin } from "lucide-react";
@@ -17,7 +17,7 @@ import { ITEM_ROW_CLASS } from "@/lib/item-list-layout";
 import { LIST_TILE_HOVER_CLASS } from "@lootlog/ui/lib/list-tile";
 
 type NpcCardProps = {
-  npc: CatalogNpcDtoOutput;
+  npc: CatalogNpcDto;
   highlight?: string;
 };
 
