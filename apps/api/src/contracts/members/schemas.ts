@@ -1,10 +1,6 @@
 import * as Schema from "effect/Schema";
 import { MemberRole } from "#src/contracts/roles/schemas";
-import {
-  DateTimeString,
-  FiniteNumber,
-  JsonValue,
-} from "@lootlog/schema/http-scalars";
+import { DateTimeString, FiniteNumber } from "@lootlog/schema/http-scalars";
 
 export const MemberProfile = Schema.Struct({
   id: FiniteNumber,
@@ -38,9 +34,7 @@ export const MemberProfile = Schema.Struct({
 export type NullableMemberResponse = typeof NullableMemberResponse.Type;
 
 export const NullableMemberResponse = Schema.Union([
-  Schema.StructWithRest(MemberProfile, [
-    Schema.Record(Schema.String, JsonValue),
-  ]),
+  MemberProfile,
   Schema.Null,
 ]).annotate({ identifier: "NullableMemberResponseDto" });
 
@@ -128,9 +122,7 @@ export type NullableMemberRefreshJobResponse =
   typeof NullableMemberRefreshJobResponse.Type;
 
 export const NullableMemberRefreshJobResponse = Schema.Union([
-  Schema.StructWithRest(Schema.Struct(MemberRefreshJobResponse.fields), [
-    Schema.Record(Schema.String, JsonValue),
-  ]),
+  MemberRefreshJobResponse,
   Schema.Null,
 ]).annotate({ identifier: "NullableMemberRefreshJobResponseDto" });
 

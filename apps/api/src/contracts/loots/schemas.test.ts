@@ -2,40 +2,11 @@ import { describe, expect, it } from "bun:test";
 import { Schema } from "effect";
 import {
   CreateLootCommentRequest,
-  LootDetailResponse,
-  LootResponse,
   LootsQuery,
   LootStatsQuery,
 } from "./schemas.js";
 
-const loot = {
-  id: 1,
-  uniqueId: "loot-1",
-  world: "test",
-  source: "FIGHT",
-  location: "Map",
-  items: [],
-  players: [],
-  mapPlayersSnapshot: null,
-  npcs: [],
-  lootShare: {},
-  createdAt: "2026-01-01T00:00:00Z",
-  updatedAt: "2026-01-01T00:00:00Z",
-  commentsCount: 0,
-  likes: [],
-  standingDraws: [],
-} satisfies LootResponse;
-
 describe("loot contracts", () => {
-  it("preserves nullable detail metadata while stripping extra list fields", () => {
-    const withMetadata = { ...loot, metadata: { revision: 2 } };
-    expect(Schema.decodeSync(LootDetailResponse)(withMetadata)).toEqual(
-      withMetadata,
-    );
-    expect(Schema.decodeSync(LootResponse)(withMetadata)).toEqual(loot);
-    expect(Schema.decodeSync(LootDetailResponse)(null)).toBeNull();
-  });
-
   it("preserves numeric filter bounds and does not coerce input strings", () => {
     const query = {
       limit: 100,

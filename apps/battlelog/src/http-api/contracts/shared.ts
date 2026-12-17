@@ -111,15 +111,12 @@ const BattleTimelineDeltas = Schema.Struct({
 });
 
 const NullableBattleStatisticEntry = Schema.Union([
-  Schema.StructWithRest(
-    Schema.Struct({
-      warriorId: Schema.String,
-      name: Schema.String,
-      value: FiniteNumber,
-      formattedValue: Schema.optionalKey(Schema.String),
-    }),
-    [Schema.Record(Schema.String, JsonValue)],
-  ),
+  Schema.Struct({
+    warriorId: Schema.String,
+    name: Schema.String,
+    value: FiniteNumber,
+    formattedValue: Schema.optionalKey(Schema.String),
+  }),
   Schema.Null,
 ]);
 

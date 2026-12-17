@@ -1,6 +1,5 @@
 import * as Schema from "effect/Schema";
 import {
-  JsonValue,
   FiniteNumber,
   PositiveSafeInteger,
 } from "@lootlog/schema/http-scalars";
@@ -17,13 +16,10 @@ const npcLootlogConfigFields = {
 export type LootlogConfigResponse = typeof LootlogConfigResponse.Type;
 
 export const LootlogConfigResponse = Schema.Union([
-  Schema.StructWithRest(
-    Schema.Struct({
-      id: Schema.String,
-      npcs: Schema.Array(Schema.Struct(npcLootlogConfigFields)),
-    }),
-    [Schema.Record(Schema.String, JsonValue)],
-  ),
+  Schema.Struct({
+    id: Schema.String,
+    npcs: Schema.Array(Schema.Struct(npcLootlogConfigFields)),
+  }),
   Schema.Null,
 ]).annotate({ identifier: "NullableLootlogConfigResponseDto" });
 

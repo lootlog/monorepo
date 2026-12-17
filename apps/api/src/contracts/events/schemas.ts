@@ -418,18 +418,8 @@ export const EventWrappedResponse = Schema.Struct({
     totalUnassignedSeconds: FiniteNumber,
     coveragePercentage: FiniteNumber,
     avgMapsPerSpawnWindow: FiniteNumber,
-    bestHeroCoverage: Schema.Union([
-      Schema.StructWithRest(EventHeroCoverage, [
-        Schema.Record(Schema.String, JsonValue),
-      ]),
-      Schema.Null,
-    ]),
-    roughestHeroCoverage: Schema.Union([
-      Schema.StructWithRest(EventHeroCoverage, [
-        Schema.Record(Schema.String, JsonValue),
-      ]),
-      Schema.Null,
-    ]),
+    bestHeroCoverage: Schema.Union([EventHeroCoverage, Schema.Null]),
+    roughestHeroCoverage: Schema.Union([EventHeroCoverage, Schema.Null]),
   }),
   heroes: Schema.Array(
     Schema.Struct({
@@ -770,9 +760,7 @@ const CoverageGapResponse = EventCoverageGap.annotate({
 export type ActiveCoverageGapResponse = typeof ActiveCoverageGapResponse.Type;
 
 export const ActiveCoverageGapResponse = Schema.Union([
-  Schema.StructWithRest(EventCoverageGap, [
-    Schema.Record(Schema.String, JsonValue),
-  ]),
+  EventCoverageGap,
   Schema.Null,
 ]).annotate({ identifier: "NullableCoverageGapResponseDto" });
 

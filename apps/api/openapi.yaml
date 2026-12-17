@@ -19080,10 +19080,7 @@ components:
               required:
                 - totalParticipations
                 - participationsByType
-              allOf:
-                - type: object
-                  additionalProperties:
-                    $ref: "#/components/schemas/JsonValue"
+              additionalProperties: false
             - type: "null"
         npcs:
           type: array
@@ -19185,10 +19182,7 @@ components:
                 - npcIcon
                 - uniqueGuildKills
                 - totalMemberParticipations
-              allOf:
-                - type: object
-                  additionalProperties:
-                    $ref: "#/components/schemas/JsonValue"
+              additionalProperties: false
             - type: "null"
         killers:
           type: array
@@ -20571,10 +20565,7 @@ components:
             - startedAt
             - endedAt
             - durationSeconds
-          allOf:
-            - type: object
-              additionalProperties:
-                $ref: "#/components/schemas/JsonValue"
+          additionalProperties: false
         - type: "null"
     HeroCoverageGapResponseDto:
       type: object
@@ -22134,10 +22125,7 @@ components:
                     - mapCount
                     - totalKills
                     - coveragePercentage
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
             roughestHeroCoverage:
               anyOf:
@@ -22164,10 +22152,7 @@ components:
                     - mapCount
                     - totalKills
                     - coveragePercentage
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
           required:
             - totalWindowCount
@@ -24723,10 +24708,7 @@ components:
                 - lvl
                 - type
                 - stat
-              allOf:
-                - type: object
-                  additionalProperties:
-                    $ref: "#/components/schemas/JsonValue"
+              additionalProperties: false
             - type: "null"
         notificationRule:
           anyOf:
@@ -24826,10 +24808,7 @@ components:
                             type: string
                         createThread:
                           type: boolean
-                      allOf:
-                        - type: object
-                          additionalProperties:
-                            $ref: "#/components/schemas/JsonValue"
+                      additionalProperties: false
                     - type: "null"
                 contentTemplate:
                   anyOf:
@@ -25039,10 +25018,7 @@ components:
                 - createdAt
                 - updatedAt
                 - targets
-              allOf:
-                - type: object
-                  additionalProperties:
-                    $ref: "#/components/schemas/JsonValue"
+              additionalProperties: false
             - type: "null"
       required:
         - id
@@ -25297,10 +25273,7 @@ components:
                             format: date-time
                             pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
                           - type: "null"
-                    allOf:
-                      - type: object
-                        additionalProperties:
-                          $ref: "#/components/schemas/JsonValue"
+                    additionalProperties: false
                   - type: "null"
               attemptCount:
                 type: integer
@@ -25429,10 +25402,7 @@ components:
                               type: string
                           createThread:
                             type: boolean
-                        allOf:
-                          - type: object
-                            additionalProperties:
-                              $ref: "#/components/schemas/JsonValue"
+                        additionalProperties: false
                       - type: "null"
                   contentTemplate:
                     anyOf:
@@ -25827,10 +25797,7 @@ components:
                             format: date-time
                             pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
                           - type: "null"
-                    allOf:
-                      - type: object
-                        additionalProperties:
-                          $ref: "#/components/schemas/JsonValue"
+                    additionalProperties: false
                   - type: "null"
               attemptCount:
                 type: integer
@@ -25959,10 +25926,7 @@ components:
                               type: string
                           createThread:
                             type: boolean
-                        allOf:
-                          - type: object
-                            additionalProperties:
-                              $ref: "#/components/schemas/JsonValue"
+                        additionalProperties: false
                       - type: "null"
                   contentTemplate:
                     anyOf:
@@ -26274,10 +26238,7 @@ components:
                     type: string
                 createThread:
                   type: boolean
-              allOf:
-                - type: object
-                  additionalProperties:
-                    $ref: "#/components/schemas/JsonValue"
+              additionalProperties: false
             - type: "null"
         contentTemplate:
           anyOf:
@@ -27088,10 +27049,7 @@ components:
                           type: string
                       createThread:
                         type: boolean
-                    allOf:
-                      - type: object
-                        additionalProperties:
-                          $ref: "#/components/schemas/JsonValue"
+                    additionalProperties: false
                   - type: "null"
               contentTemplate:
                 anyOf:
@@ -27450,86 +27408,85 @@ components:
             additionalProperties: false
         syncState:
           anyOf:
-            - type: object
-              properties:
-                guildId:
-                  type: string
-                status:
-                  type: string
-                  enum:
-                    - SYNCED
-                    - SYNCING
-                    - FAILED
-                    - STALE
-                    - NOT_FOUND
-                hasRequiredPermissions:
-                  type: boolean
-                requiredPermissions:
-                  type: array
-                  items:
-                    type: string
-                grantedPermissions:
-                  type: array
-                  items:
-                    type: string
-                missingPermissions:
-                  type: array
-                  items:
-                    type: string
-                channelCount:
-                  type: integer
-                  minimum: -9007199254740991
-                  maximum: 9007199254740991
-                selectableChannelCount:
-                  type: integer
-                  minimum: -9007199254740991
-                  maximum: 9007199254740991
-                lastAttemptAt:
-                  anyOf:
-                    - type: string
-                      format: date-time
-                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-                    - type: "null"
-                lastSuccessAt:
-                  anyOf:
-                    - type: string
-                      format: date-time
-                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-                    - type: "null"
-                lastError:
-                  anyOf:
-                    - type: string
-                    - type: "null"
-                createdAt:
-                  type: string
-                  format: date-time
-                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-                updatedAt:
-                  type: string
-                  format: date-time
-                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-              required:
-                - guildId
-                - status
-                - hasRequiredPermissions
-                - requiredPermissions
-                - grantedPermissions
-                - missingPermissions
-                - channelCount
-                - selectableChannelCount
-                - lastAttemptAt
-                - lastSuccessAt
-                - lastError
-                - createdAt
-                - updatedAt
-              allOf:
-                - type: object
-                  additionalProperties:
-                    $ref: "#/components/schemas/JsonValue"
+            - $ref: "#/components/schemas/DiscordGuildSyncStateResponseDto"
             - type: "null"
       required:
         - channels
         - syncState
+      additionalProperties: false
+    DiscordGuildSyncStateResponseDto:
+      type: object
+      properties:
+        guildId:
+          type: string
+        status:
+          type: string
+          enum:
+            - SYNCED
+            - SYNCING
+            - FAILED
+            - STALE
+            - NOT_FOUND
+        hasRequiredPermissions:
+          type: boolean
+        requiredPermissions:
+          type: array
+          items:
+            type: string
+        grantedPermissions:
+          type: array
+          items:
+            type: string
+        missingPermissions:
+          type: array
+          items:
+            type: string
+        channelCount:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        selectableChannelCount:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        lastAttemptAt:
+          anyOf:
+            - type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+            - type: "null"
+        lastSuccessAt:
+          anyOf:
+            - type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+            - type: "null"
+        lastError:
+          anyOf:
+            - type: string
+            - type: "null"
+        createdAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+        updatedAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+      required:
+        - guildId
+        - status
+        - hasRequiredPermissions
+        - requiredPermissions
+        - grantedPermissions
+        - missingPermissions
+        - channelCount
+        - selectableChannelCount
+        - lastAttemptAt
+        - lastSuccessAt
+        - lastError
+        - createdAt
+        - updatedAt
       additionalProperties: false
     AcceptReservationShareInvitationResponseDto:
       type: object
@@ -27784,10 +27741,7 @@ components:
                 - reservationMinDurationMinutes
                 - reservationTimeGranularityMinutes
                 - reservationMaxAdvanceDays
-              allOf:
-                - type: object
-                  additionalProperties:
-                    $ref: "#/components/schemas/JsonValue"
+              additionalProperties: false
             - type: "null"
         reminderMinutesBefore:
           anyOf:
@@ -27941,10 +27895,7 @@ components:
                       - reservationMinDurationMinutes
                       - reservationTimeGranularityMinutes
                       - reservationMaxAdvanceDays
-                    allOf:
-                      - type: object
-                        additionalProperties:
-                          $ref: "#/components/schemas/JsonValue"
+                    additionalProperties: false
                   - type: "null"
               reminderMinutesBefore:
                 anyOf:
@@ -28102,10 +28053,7 @@ components:
                       - reservationMinDurationMinutes
                       - reservationTimeGranularityMinutes
                       - reservationMaxAdvanceDays
-                    allOf:
-                      - type: object
-                        additionalProperties:
-                          $ref: "#/components/schemas/JsonValue"
+                    additionalProperties: false
                   - type: "null"
               reminderMinutesBefore:
                 anyOf:
@@ -28285,10 +28233,7 @@ components:
                           - reservationMinDurationMinutes
                           - reservationTimeGranularityMinutes
                           - reservationMaxAdvanceDays
-                        allOf:
-                          - type: object
-                            additionalProperties:
-                              $ref: "#/components/schemas/JsonValue"
+                        additionalProperties: false
                       - type: "null"
                   reminderMinutesBefore:
                     anyOf:
@@ -28314,10 +28259,7 @@ components:
                   - canCancel
                   - editingConstraints
                   - reminderMinutesBefore
-                allOf:
-                  - type: object
-                    additionalProperties:
-                      $ref: "#/components/schemas/JsonValue"
+                additionalProperties: false
               - type: "null"
           nextReservation:
             anyOf:
@@ -28416,10 +28358,7 @@ components:
                           - reservationMinDurationMinutes
                           - reservationTimeGranularityMinutes
                           - reservationMaxAdvanceDays
-                        allOf:
-                          - type: object
-                            additionalProperties:
-                              $ref: "#/components/schemas/JsonValue"
+                        additionalProperties: false
                       - type: "null"
                   reminderMinutesBefore:
                     anyOf:
@@ -28445,10 +28384,7 @@ components:
                   - canCancel
                   - editingConstraints
                   - reminderMinutesBefore
-                allOf:
-                  - type: object
-                    additionalProperties:
-                      $ref: "#/components/schemas/JsonValue"
+                additionalProperties: false
               - type: "null"
         required:
           - id
@@ -29052,10 +28988,7 @@ components:
           required:
             - id
             - npcs
-          allOf:
-            - type: object
-              additionalProperties:
-                $ref: "#/components/schemas/JsonValue"
+          additionalProperties: false
         - type: "null"
     LootShareResponseDto:
       type: object
@@ -29754,10 +29687,7 @@ components:
             - commentsCount
             - likes
             - standingDraws
-          allOf:
-            - type: object
-              additionalProperties:
-                $ref: "#/components/schemas/JsonValue"
+          additionalProperties: false
         - type: "null"
     LootStandingDrawDto:
       type: object
@@ -33881,80 +33811,6 @@ components:
         - text
         - enabled
       additionalProperties: false
-    DiscordGuildSyncStateResponseDto:
-      type: object
-      properties:
-        guildId:
-          type: string
-        status:
-          type: string
-          enum:
-            - SYNCED
-            - SYNCING
-            - FAILED
-            - STALE
-            - NOT_FOUND
-        hasRequiredPermissions:
-          type: boolean
-        requiredPermissions:
-          type: array
-          items:
-            type: string
-        grantedPermissions:
-          type: array
-          items:
-            type: string
-        missingPermissions:
-          type: array
-          items:
-            type: string
-        channelCount:
-          type: integer
-          minimum: -9007199254740991
-          maximum: 9007199254740991
-        selectableChannelCount:
-          type: integer
-          minimum: -9007199254740991
-          maximum: 9007199254740991
-        lastAttemptAt:
-          anyOf:
-            - type: string
-              format: date-time
-              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-            - type: "null"
-        lastSuccessAt:
-          anyOf:
-            - type: string
-              format: date-time
-              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-            - type: "null"
-        lastError:
-          anyOf:
-            - type: string
-            - type: "null"
-        createdAt:
-          type: string
-          format: date-time
-          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-        updatedAt:
-          type: string
-          format: date-time
-          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-      required:
-        - guildId
-        - status
-        - hasRequiredPermissions
-        - requiredPermissions
-        - grantedPermissions
-        - missingPermissions
-        - channelCount
-        - selectableChannelCount
-        - lastAttemptAt
-        - lastSuccessAt
-        - lastError
-        - createdAt
-        - updatedAt
-      additionalProperties: false
     GuildResponseDto:
       type: object
       properties:
@@ -34123,52 +33979,7 @@ components:
       additionalProperties: false
     NullableMemberRefreshJobResponseDto:
       anyOf:
-        - type: object
-          properties:
-            id:
-              type: number
-            guildId:
-              type: string
-            status:
-              type: string
-              enum:
-                - PENDING
-                - PROCESSING
-                - COMPLETED
-                - FAILED
-            totalMembers:
-              type: number
-            processedMembers:
-              type: number
-            failedMembers:
-              type: number
-            createdAt:
-              type: string
-              format: date-time
-              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-            nextAvailableAt:
-              type: string
-              format: date-time
-              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-            completedAt:
-              anyOf:
-                - type: string
-                  format: date-time
-                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-                - type: "null"
-          required:
-            - id
-            - guildId
-            - status
-            - totalMembers
-            - processedMembers
-            - failedMembers
-            - createdAt
-            - nextAvailableAt
-          allOf:
-            - type: object
-              additionalProperties:
-                $ref: "#/components/schemas/JsonValue"
+        - $ref: "#/components/schemas/MemberRefreshJobResponseDto"
         - type: "null"
     MemberSummaryResponseDto:
       type: object
@@ -34624,10 +34435,7 @@ components:
             - active
             - roles
             - updatedAt
-          allOf:
-            - type: object
-              additionalProperties:
-                $ref: "#/components/schemas/JsonValue"
+          additionalProperties: false
         - type: "null"
     GameClientBootstrapResponseDto:
       type: object
@@ -34640,131 +34448,7 @@ components:
             - type: "null"
         userPreferences:
           anyOf:
-            - type: object
-              properties:
-                userId:
-                  type: string
-                guildsOrder:
-                  type: array
-                  items:
-                    type: string
-                hiddenGuildIds:
-                  type: array
-                  items:
-                    type: string
-                theme:
-                  type: string
-                chatAppearance:
-                  type: object
-                  properties:
-                    npcLayout:
-                      type: string
-                      enum:
-                        - tile
-                        - inline
-                        - text
-                    fontScalePercent:
-                      type: number
-                      minimum: 70
-                      maximum: 150
-                    messageGapPx:
-                      type: number
-                      minimum: 0
-                      maximum: 16
-                    showTimestamp:
-                      type: boolean
-                    showGuildLabel:
-                      type: boolean
-                    showNpcAvatar:
-                      type: boolean
-                    showNpcLevel:
-                      type: boolean
-                    showNpcLocationAndCoordinates:
-                      type: boolean
-                  required:
-                    - npcLayout
-                    - fontScalePercent
-                    - messageGapPx
-                    - showTimestamp
-                    - showGuildLabel
-                    - showNpcAvatar
-                    - showNpcLevel
-                    - showNpcLocationAndCoordinates
-                  additionalProperties: false
-                mutes:
-                  type: object
-                  properties:
-                    players:
-                      type: array
-                      items:
-                        type: object
-                        properties:
-                          discordId:
-                            type: string
-                            minLength: 1
-                          displayName:
-                            type: string
-                        required:
-                          - discordId
-                          - displayName
-                        additionalProperties: false
-                    npcs:
-                      type: array
-                      items:
-                        type: object
-                        properties:
-                          npcKey:
-                            type: string
-                            minLength: 1
-                          npcId:
-                            type: integer
-                            minimum: -9007199254740991
-                            maximum: 9007199254740991
-                          name:
-                            type: string
-                            minLength: 1
-                          npcType:
-                            type: string
-                            enum:
-                              - ELITE2
-                              - HERO
-                              - EVENT_HERO
-                              - COLOSSUS
-                              - TITAN
-                              - HERO_TRACKER
-                          lvl:
-                            type: integer
-                            minimum: 1
-                            maximum: 9007199254740991
-                          prof:
-                            anyOf:
-                              - type: string
-                              - type: "null"
-                          icon:
-                            anyOf:
-                              - type: string
-                              - type: "null"
-                        required:
-                          - npcKey
-                          - npcId
-                          - name
-                          - npcType
-                          - lvl
-                          - prof
-                          - icon
-                        additionalProperties: false
-                  required:
-                    - players
-                    - npcs
-                  additionalProperties: false
-              required:
-                - userId
-                - guildsOrder
-                - hiddenGuildIds
-                - theme
-                - chatAppearance
-                - mutes
-              additionalProperties: false
+            - $ref: "#/components/schemas/UserPreferencesResponseDto"
             - type: "null"
         lootlogConfig:
           anyOf:
@@ -34791,103 +34475,11 @@ components:
             - type: "null"
         settingsDocuments:
           anyOf:
-            - type: object
-              properties:
-                domains:
-                  type: object
-                  additionalProperties:
-                    type: object
-                    properties:
-                      effective:
-                        type: object
-                      layers:
-                        type: array
-                        items:
-                          type: object
-                          properties:
-                            scope:
-                              type: object
-                              properties:
-                                type:
-                                  type: string
-                                  enum:
-                                    - USER
-                                    - GAME_ACCOUNT
-                                    - CHARACTER
-                                    - GUILD
-                                id:
-                                  type: string
-                                  minLength: 1
-                              required:
-                                - type
-                                - id
-                              additionalProperties: false
-                            overrides:
-                              type: object
-                            schemaVersion:
-                              type: integer
-                              minimum: 1
-                              maximum: 9007199254740991
-                            updatedAt:
-                              type: string
-                              format: date-time
-                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-                          required:
-                            - scope
-                            - overrides
-                          additionalProperties: false
-                      sources:
-                        type: object
-                        additionalProperties:
-                          anyOf:
-                            - type: string
-                              enum:
-                                - DEFAULT
-                            - type: object
-                              properties:
-                                type:
-                                  type: string
-                                  enum:
-                                    - USER
-                                    - GAME_ACCOUNT
-                                    - CHARACTER
-                                    - GUILD
-                                id:
-                                  type: string
-                                  minLength: 1
-                              required:
-                                - type
-                                - id
-                              additionalProperties: false
-                      schemaVersion:
-                        type: integer
-                        minimum: 1
-                        maximum: 9007199254740991
-                      updatedAt:
-                        type: string
-                        format: date-time
-                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-                    required:
-                      - effective
-                      - layers
-                      - sources
-                      - schemaVersion
-                    additionalProperties: false
-              required:
-                - domains
-              additionalProperties: false
+            - $ref: "#/components/schemas/SettingsDocumentsResponseDto"
             - type: "null"
         guildTimerDocuments:
           anyOf:
-            - type: object
-              properties:
-                guilds:
-                  type: object
-                  additionalProperties:
-                    $ref: "#/components/schemas/SettingsDocumentsResponseDto"
-              required:
-                - guilds
-              additionalProperties: false
+            - $ref: "#/components/schemas/GuildSettingsDocumentsResponseDto"
             - type: "null"
         guildPermissions:
           anyOf:
@@ -34941,49 +34533,11 @@ components:
             - type: "null"
         characterAura:
           anyOf:
-            - type: object
-              properties:
-                auras:
-                  type: array
-                  items:
-                    $ref: "#/components/schemas/CharacterAuraResponseDto"
-                canChange:
-                  type: boolean
-                personalAuraIds:
-                  type: array
-                  items:
-                    type: string
-                    enum:
-                      - skyborne
-                      - joker
-                      - nightowl
-                      - sunder
-                      - fortyfour
-                      - thirteenth
-                      - ninepins
-                      - threefaces
-                      - twineyes
-                      - tulipwind
-                canGrant:
-                  type: boolean
-              required:
-                - auras
-                - canChange
-                - personalAuraIds
-                - canGrant
-              additionalProperties: false
+            - $ref: "#/components/schemas/OwnCharacterAuraResponseDto"
             - type: "null"
         characterAuras:
           anyOf:
-            - type: object
-              properties:
-                auras:
-                  type: array
-                  items:
-                    $ref: "#/components/schemas/CharacterAuraResponseDto"
-              required:
-                - auras
-              additionalProperties: false
+            - $ref: "#/components/schemas/CharacterAurasResponseDto"
             - type: "null"
       required:
         - accessibleGuilds
@@ -34995,50 +34549,6 @@ components:
         - organizationAnnouncements
         - characterAura
         - characterAuras
-      additionalProperties: false
-    UserCurrentGuildResponseDto:
-      type: object
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        icon:
-          anyOf:
-            - type: string
-            - type: "null"
-        vanityUrl:
-          anyOf:
-            - type: string
-            - type: "null"
-        ownerId:
-          type: string
-        publicStatsCardEnabled:
-          type: boolean
-        hasLootlogAccess:
-          type: boolean
-        isAccessDataStale:
-          type: boolean
-      required:
-        - id
-        - name
-        - ownerId
-        - publicStatsCardEnabled
-        - hasLootlogAccess
-        - isAccessDataStale
-      additionalProperties: false
-    UserFeaturesResponseDto:
-      type: object
-      properties:
-        features:
-          type: array
-          items:
-            type: string
-            enum:
-              - wrapped
-              - wrappedTitles
-      required:
-        - features
       additionalProperties: false
     UserPreferencesResponseDto:
       type: object
@@ -35165,6 +34675,50 @@ components:
         - theme
         - chatAppearance
         - mutes
+      additionalProperties: false
+    UserCurrentGuildResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        icon:
+          anyOf:
+            - type: string
+            - type: "null"
+        vanityUrl:
+          anyOf:
+            - type: string
+            - type: "null"
+        ownerId:
+          type: string
+        publicStatsCardEnabled:
+          type: boolean
+        hasLootlogAccess:
+          type: boolean
+        isAccessDataStale:
+          type: boolean
+      required:
+        - id
+        - name
+        - ownerId
+        - publicStatsCardEnabled
+        - hasLootlogAccess
+        - isAccessDataStale
+      additionalProperties: false
+    UserFeaturesResponseDto:
+      type: object
+      properties:
+        features:
+          type: array
+          items:
+            type: string
+            enum:
+              - wrapped
+              - wrappedTitles
+      required:
+        - features
       additionalProperties: false
     UpdateUserPreferencesDto:
       type: object

@@ -26,27 +26,23 @@ export type GameClientBootstrapQuery = typeof GameClientBootstrapQuery.Type;
 
 export const GameClientBootstrapResponse = Schema.Struct({
   accessibleGuilds: Schema.NullOr(CurrentOrganizationsResponse),
-  userPreferences: Schema.NullOr(Schema.Struct(UserPreferencesResponse.fields)),
+  userPreferences: Schema.NullOr(UserPreferencesResponse),
   lootlogConfig: Schema.NullOr(
     Schema.Record(
       AccountLootlogConfigResponse.key,
       AccountLootlogConfigResponse.value,
     ),
   ),
-  settingsDocuments: Schema.NullOr(
-    Schema.Struct(SettingsDocumentsResponseSchema.fields),
-  ),
-  guildTimerDocuments: Schema.NullOr(
-    Schema.Struct(GuildSettingsDocumentsResponseSchema.fields),
-  ),
+  settingsDocuments: Schema.NullOr(SettingsDocumentsResponseSchema),
+  guildTimerDocuments: Schema.NullOr(GuildSettingsDocumentsResponseSchema),
   guildPermissions: Schema.NullOr(
     Schema.Record(Schema.String, OrganizationCapabilitiesResponse),
   ),
   organizationAnnouncements: Schema.NullOr(
     Schema.Record(Schema.String, OrganizationAnnouncementResponse),
   ),
-  characterAura: Schema.NullOr(Schema.Struct(OwnCharacterAuraResponse.fields)),
-  characterAuras: Schema.NullOr(Schema.Struct(CharacterAurasResponse.fields)),
+  characterAura: Schema.NullOr(OwnCharacterAuraResponse),
+  characterAuras: Schema.NullOr(CharacterAurasResponse),
 }).annotate({ identifier: "GameClientBootstrapResponseDto" });
 
 export type GameClientBootstrapResponse =

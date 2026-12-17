@@ -141,6 +141,16 @@ Query and path parameters are typed by the value the API accepts: numbers are
 numbers (`limit: 20`, `days: 30`), flags are booleans and filters with fixed
 values are enums. Pass the value itself instead of its string form.
 
+Response objects are closed: a response carries only the fields its schema
+declares. `getCurrentMember`, `refreshCurrentMember` and `refreshMember` no
+longer return `discordDisplayName`, `username`, `globalAvatar`, `joinedAt` and
+`createdAt`, `getLatestRefreshJob` no longer returns `requestedBy` and
+`updatedAt`, and `getLootlogConfig` no longer returns `createdAt` and
+`updatedAt`. A nullable object now refers to its named schema, so the
+`syncState` of `getAvailableGuildTargets` is
+`DiscordGuildSyncStateResponseDto` and the refresh job is
+`MemberRefreshJobResponseDto`.
+
 ## 2026-12-15 — Catalog NPCs of one level by type
 
 `GET /public/catalog/npcs` orders NPCs that tie on the requested sort by

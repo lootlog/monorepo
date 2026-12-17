@@ -1,10 +1,6 @@
 import { BattleListMeta, BattlePagination } from "../shared.js";
 import * as Schema from "effect/Schema";
-import {
-  DateTimeString,
-  FiniteNumber,
-  JsonValue,
-} from "@lootlog/schema/http-scalars";
+import { DateTimeString, FiniteNumber } from "@lootlog/schema/http-scalars";
 
 const PlayerVsPlayerWarrior = Schema.Struct({
   name: Schema.String,
@@ -178,23 +174,17 @@ export const BattleDurationStatsResponseDto = Schema.Struct({
   avgWinDuration: FiniteNumber,
   avgLossDuration: FiniteNumber,
   fastest: Schema.Union([
-    Schema.StructWithRest(
-      Schema.Struct({
-        duration: FiniteNumber,
-        battleId: Schema.String,
-      }),
-      [Schema.Record(Schema.String, JsonValue)],
-    ),
+    Schema.Struct({
+      duration: FiniteNumber,
+      battleId: Schema.String,
+    }),
     Schema.Null,
   ]),
   longest: Schema.Union([
-    Schema.StructWithRest(
-      Schema.Struct({
-        duration: FiniteNumber,
-        battleId: Schema.String,
-      }),
-      [Schema.Record(Schema.String, JsonValue)],
-    ),
+    Schema.Struct({
+      duration: FiniteNumber,
+      battleId: Schema.String,
+    }),
     Schema.Null,
   ]),
 }).annotate({ identifier: "BattleDurationStatsResponseDto" });

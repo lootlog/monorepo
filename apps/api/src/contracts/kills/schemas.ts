@@ -2,7 +2,6 @@ import * as Schema from "effect/Schema";
 import {
   PageSize,
   NonEmptyString,
-  JsonValue,
   DateTimeString,
   FiniteNumber,
   NpcLevelRange,
@@ -211,19 +210,16 @@ export type NpcKillersResponse = typeof NpcKillersResponse.Type;
 
 export const NpcKillersResponse = Schema.Struct({
   npc: Schema.Union([
-    Schema.StructWithRest(
-      Schema.Struct({
-        npcId: FiniteNumber,
-        npcName: Schema.String,
-        npcType: Schema.String,
-        npcLvl: FiniteNumber,
-        npcProf: Schema.Union([Schema.String, Schema.Null]),
-        npcIcon: Schema.Union([Schema.String, Schema.Null]),
-        uniqueGuildKills: FiniteNumber,
-        totalMemberParticipations: FiniteNumber,
-      }),
-      [Schema.Record(Schema.String, JsonValue)],
-    ),
+    Schema.Struct({
+      npcId: FiniteNumber,
+      npcName: Schema.String,
+      npcType: Schema.String,
+      npcLvl: FiniteNumber,
+      npcProf: Schema.Union([Schema.String, Schema.Null]),
+      npcIcon: Schema.Union([Schema.String, Schema.Null]),
+      uniqueGuildKills: FiniteNumber,
+      totalMemberParticipations: FiniteNumber,
+    }),
     Schema.Null,
   ]),
   killers: Schema.Array(
@@ -239,13 +235,10 @@ export type MemberKillsResponse = typeof MemberKillsResponse.Type;
 export const MemberKillsResponse = Schema.Struct({
   member: Schema.NullOr(MemberSummary),
   overview: Schema.Union([
-    Schema.StructWithRest(
-      Schema.Struct({
-        totalParticipations: FiniteNumber,
-        participationsByType: Schema.Record(Schema.String, FiniteNumber),
-      }),
-      [Schema.Record(Schema.String, JsonValue)],
-    ),
+    Schema.Struct({
+      totalParticipations: FiniteNumber,
+      participationsByType: Schema.Record(Schema.String, FiniteNumber),
+    }),
     Schema.Null,
   ]),
   npcs: Schema.Array(KilledNpcSummary),

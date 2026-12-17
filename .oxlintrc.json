@@ -178,7 +178,6 @@
           {
             "boundaryFunctions": [
               "stripTypedObjectAdditionalProperties",
-              "isAdditionalPropertiesOnly",
               "stripUnsupportedOpenApiKeywords",
               "ensurePathParameters"
             ]

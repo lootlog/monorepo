@@ -1,5 +1,4 @@
 import { Schema } from "effect";
-import { JsonValue } from "@lootlog/schema/http-scalars";
 import {
   MyReservationsResponse,
   ReservationResponse,
@@ -13,32 +12,20 @@ import {
   ReservationSharesResponse,
 } from "#src/contracts/reservation-sharing/schemas";
 import { DomainDateTime } from "#src/shared/schema/response-codecs";
-import { DomainJsonValue } from "../../domain-json.schema.js";
-
-const DomainJson = Schema.flip(DomainJsonValue).pipe(
-  Schema.decodeTo(JsonValue),
-);
 
 export const ReservationBoundary = Schema.Struct({
   ...ReservationResponse.fields,
   startsAt: DomainDateTime,
   endsAt: DomainDateTime,
   createdAt: DomainDateTime,
-  editingConstraints: Schema.flip(DomainJsonValue).pipe(
-    Schema.decodeTo(ReservationResponse.fields.editingConstraints),
-  ),
 });
-
-const OpenReservationBoundary = Schema.StructWithRest(ReservationBoundary, [
-  Schema.Record(Schema.String, DomainJson),
-]);
 
 export const ReservationSpotsBoundary = Schema.Array(
   Schema.Struct({
     ...ReservationSpotsResponse.value.fields,
     availableUntil: Schema.NullOr(DomainDateTime),
-    currentReservation: Schema.NullOr(OpenReservationBoundary),
-    nextReservation: Schema.NullOr(OpenReservationBoundary),
+    currentReservation: Schema.NullOr(ReservationBoundary),
+    nextReservation: Schema.NullOr(ReservationBoundary),
   }),
 );
 

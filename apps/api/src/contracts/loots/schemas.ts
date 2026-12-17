@@ -12,7 +12,6 @@ import {
   PageSize,
   PageCursor,
   Page,
-  JsonValue,
   NonEmptyString,
   DateTimeWithOffsetString,
   DateTimeString,
@@ -217,7 +216,7 @@ export const ResolvedLootItemResponse = Schema.Union([
 export type LootDetailResponse = typeof LootDetailResponse.Type;
 
 export const LootDetailResponse = Schema.Union([
-  Schema.StructWithRest(LootRecord, [Schema.Record(Schema.String, JsonValue)]),
+  LootRecord,
   Schema.Null,
 ]).annotate({ identifier: "NullableLootResponseDto" });
 

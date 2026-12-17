@@ -3,10 +3,7 @@ import { AccessRequirement } from "@lootlog/domain/access-policy";
 import { describe, expect, it } from "bun:test";
 import { Effect, Layer, Schema } from "effect";
 import { decodeDomainJson } from "../../domain-json.schema.js";
-import {
-  LootlogConfigResponse,
-  NpcLootlogConfigResponse,
-} from "#src/contracts/lootlog-config/schemas";
+import { NpcLootlogConfigResponse } from "#src/contracts/lootlog-config/schemas";
 import { LootlogConfigData } from "#src/lootlog-config/lootlog-config-data";
 import {
   getLootlogConfig,
@@ -161,31 +158,32 @@ describe("lootlog configuration response conversion", () => {
     expect(response?.npcs[0]?.npcType).toBe("HERO_TRACKER");
   });
 
-  it("retains conversion of dates and nulls in open configuration fields", async () => {
-    const withExtraColumn = {
-      ...config,
-      extra: { dates: [new Date(1), null] },
-    };
+  it("returns the configuration without database columns, or null when there is none", async () => {
+    const responses = [];
 
-    for (const source of [null, withExtraColumn]) {
+    for (const source of [null, config]) {
       const layer = provideServices(
         makeData({ get: () => Effect.succeed(source) }),
         authorization,
       );
 
-      const response = await Effect.runPromise(
-        getLootlogConfig("guild-a").pipe(Effect.provide(layer)),
-      );
-
-      expect(response).toEqual(
+      responses.push(
         await Effect.runPromise(
-          decodeDomainJson(LootlogConfigResponse, source),
+          getLootlogConfig("guild-a").pipe(Effect.provide(layer)),
         ),
       );
     }
+
+    expect(responses).toEqual([
+      null,
+      {
+        id: "guild-a",
+        npcs: [{ id: 1, npcType: "HERO", allowedRarities: ["LEGENDARY"] }],
+      },
+    ]);
   });
 
-  it("rejects malformed NPC fields and non-JSON open fields", async () => {
+  it("rejects malformed NPC fields", async () => {
     const layer = provideServices(
       makeData({ updateNpc: () => Effect.succeed({ ...npc, id: Number.NaN }) }),
       authorization,
@@ -210,21 +208,6 @@ describe("lootlog configuration response conversion", () => {
       );
 
       expect(exit._tag).toBe("Failure");
-    }
-
-    for (const extra of [undefined, 1n]) {
-      const withExtraColumn = { ...config, extra };
-
-      const layer = provideServices(
-        makeData({ get: () => Effect.succeed(withExtraColumn) }),
-        authorization,
-      );
-
-      const error = await Effect.runPromise(
-        Effect.flip(getLootlogConfig("guild-a").pipe(Effect.provide(layer))),
-      );
-
-      expect(error._tag).toBe("LootlogConfigOperationError");
     }
   });
 });

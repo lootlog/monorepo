@@ -20176,14 +20176,7 @@
               "roles",
               "updatedAt"
             ],
-            "allOf": [
-              {
-                "type": "object",
-                "additionalProperties": {
-                  "$ref": "#/components/schemas/JsonValue"
-                }
-              }
-            ]
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -20690,68 +20683,7 @@
       "NullableMemberRefreshJobResponseDto": {
         "anyOf": [
           {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "number"
-              },
-              "guildId": {
-                "type": "string"
-              },
-              "status": {
-                "type": "string",
-                "enum": ["PENDING", "PROCESSING", "COMPLETED", "FAILED"]
-              },
-              "totalMembers": {
-                "type": "number"
-              },
-              "processedMembers": {
-                "type": "number"
-              },
-              "failedMembers": {
-                "type": "number"
-              },
-              "createdAt": {
-                "type": "string",
-                "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-              },
-              "nextAvailableAt": {
-                "type": "string",
-                "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-              },
-              "completedAt": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "format": "date-time",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              }
-            },
-            "required": [
-              "id",
-              "guildId",
-              "status",
-              "totalMembers",
-              "processedMembers",
-              "failedMembers",
-              "createdAt",
-              "nextAvailableAt"
-            ],
-            "allOf": [
-              {
-                "type": "object",
-                "additionalProperties": {
-                  "$ref": "#/components/schemas/JsonValue"
-                }
-              }
-            ]
+            "$ref": "#/components/schemas/MemberRefreshJobResponseDto"
           },
           {
             "type": "null"
@@ -23376,14 +23308,7 @@
               "likes",
               "standingDraws"
             ],
-            "allOf": [
-              {
-                "type": "object",
-                "additionalProperties": {
-                  "$ref": "#/components/schemas/JsonValue"
-                }
-              }
-            ]
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -23881,14 +23806,7 @@
               }
             },
             "required": ["id", "npcs"],
-            "allOf": [
-              {
-                "type": "object",
-                "additionalProperties": {
-                  "$ref": "#/components/schemas/JsonValue"
-                }
-              }
-            ]
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -24486,14 +24404,7 @@
                             "reservationTimeGranularityMinutes",
                             "reservationMaxAdvanceDays"
                           ],
-                          "allOf": [
-                            {
-                              "type": "object",
-                              "additionalProperties": {
-                                "$ref": "#/components/schemas/JsonValue"
-                              }
-                            }
-                          ]
+                          "additionalProperties": false
                         },
                         {
                           "type": "null"
@@ -24528,14 +24439,7 @@
                     "editingConstraints",
                     "reminderMinutesBefore"
                   ],
-                  "allOf": [
-                    {
-                      "type": "object",
-                      "additionalProperties": {
-                        "$ref": "#/components/schemas/JsonValue"
-                      }
-                    }
-                  ]
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -24686,14 +24590,7 @@
                             "reservationTimeGranularityMinutes",
                             "reservationMaxAdvanceDays"
                           ],
-                          "allOf": [
-                            {
-                              "type": "object",
-                              "additionalProperties": {
-                                "$ref": "#/components/schemas/JsonValue"
-                              }
-                            }
-                          ]
+                          "additionalProperties": false
                         },
                         {
                           "type": "null"
@@ -24728,14 +24625,7 @@
                     "editingConstraints",
                     "reminderMinutesBefore"
                   ],
-                  "allOf": [
-                    {
-                      "type": "object",
-                      "additionalProperties": {
-                        "$ref": "#/components/schemas/JsonValue"
-                      }
-                    }
-                  ]
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -24902,14 +24792,7 @@
                         "reservationTimeGranularityMinutes",
                         "reservationMaxAdvanceDays"
                       ],
-                      "allOf": [
-                        {
-                          "type": "object",
-                          "additionalProperties": {
-                            "$ref": "#/components/schemas/JsonValue"
-                          }
-                        }
-                      ]
+                      "additionalProperties": false
                     },
                     {
                       "type": "null"
@@ -25105,14 +24988,7 @@
                   "reservationTimeGranularityMinutes",
                   "reservationMaxAdvanceDays"
                 ],
-                "allOf": [
-                  {
-                    "type": "object",
-                    "additionalProperties": {
-                      "$ref": "#/components/schemas/JsonValue"
-                    }
-                  }
-                ]
+                "additionalProperties": false
               },
               {
                 "type": "null"
@@ -25323,14 +25199,7 @@
                         "reservationTimeGranularityMinutes",
                         "reservationMaxAdvanceDays"
                       ],
-                      "allOf": [
-                        {
-                          "type": "object",
-                          "additionalProperties": {
-                            "$ref": "#/components/schemas/JsonValue"
-                          }
-                        }
-                      ]
+                      "additionalProperties": false
                     },
                     {
                       "type": "null"
@@ -25860,120 +25729,7 @@
           "syncState": {
             "anyOf": [
               {
-                "type": "object",
-                "properties": {
-                  "guildId": {
-                    "type": "string"
-                  },
-                  "status": {
-                    "type": "string",
-                    "enum": [
-                      "SYNCED",
-                      "SYNCING",
-                      "FAILED",
-                      "STALE",
-                      "NOT_FOUND"
-                    ]
-                  },
-                  "hasRequiredPermissions": {
-                    "type": "boolean"
-                  },
-                  "requiredPermissions": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "grantedPermissions": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "missingPermissions": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "channelCount": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
-                  },
-                  "selectableChannelCount": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
-                  },
-                  "lastAttemptAt": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "format": "date-time",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "lastSuccessAt": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "format": "date-time",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "lastError": {
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "createdAt": {
-                    "type": "string",
-                    "format": "date-time",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                  },
-                  "updatedAt": {
-                    "type": "string",
-                    "format": "date-time",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                  }
-                },
-                "required": [
-                  "guildId",
-                  "status",
-                  "hasRequiredPermissions",
-                  "requiredPermissions",
-                  "grantedPermissions",
-                  "missingPermissions",
-                  "channelCount",
-                  "selectableChannelCount",
-                  "lastAttemptAt",
-                  "lastSuccessAt",
-                  "lastError",
-                  "createdAt",
-                  "updatedAt"
-                ],
-                "allOf": [
-                  {
-                    "type": "object",
-                    "additionalProperties": {
-                      "$ref": "#/components/schemas/JsonValue"
-                    }
-                  }
-                ]
+                "$ref": "#/components/schemas/DiscordGuildSyncStateResponseDto"
               },
               {
                 "type": "null"
@@ -25982,6 +25738,109 @@
           }
         },
         "required": ["channels", "syncState"],
+        "additionalProperties": false
+      },
+      "DiscordGuildSyncStateResponseDto": {
+        "type": "object",
+        "properties": {
+          "guildId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["SYNCED", "SYNCING", "FAILED", "STALE", "NOT_FOUND"]
+          },
+          "hasRequiredPermissions": {
+            "type": "boolean"
+          },
+          "requiredPermissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "grantedPermissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "missingPermissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "channelCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "selectableChannelCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "lastAttemptAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastSuccessAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastError": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+          }
+        },
+        "required": [
+          "guildId",
+          "status",
+          "hasRequiredPermissions",
+          "requiredPermissions",
+          "grantedPermissions",
+          "missingPermissions",
+          "channelCount",
+          "selectableChannelCount",
+          "lastAttemptAt",
+          "lastSuccessAt",
+          "lastError",
+          "createdAt",
+          "updatedAt"
+        ],
         "additionalProperties": false
       },
       "SuccessResponseDto": {
@@ -26167,14 +26026,7 @@
                           "type": "boolean"
                         }
                       },
-                      "allOf": [
-                        {
-                          "type": "object",
-                          "additionalProperties": {
-                            "$ref": "#/components/schemas/JsonValue"
-                          }
-                        }
-                      ]
+                      "additionalProperties": false
                     },
                     {
                       "type": "null"
@@ -26733,14 +26585,7 @@
                     "type": "boolean"
                   }
                 },
-                "allOf": [
-                  {
-                    "type": "object",
-                    "additionalProperties": {
-                      "$ref": "#/components/schemas/JsonValue"
-                    }
-                  }
-                ]
+                "additionalProperties": false
               },
               {
                 "type": "null"
@@ -27765,14 +27610,7 @@
                           ]
                         }
                       },
-                      "allOf": [
-                        {
-                          "type": "object",
-                          "additionalProperties": {
-                            "$ref": "#/components/schemas/JsonValue"
-                          }
-                        }
-                      ]
+                      "additionalProperties": false
                     },
                     {
                       "type": "null"
@@ -27984,14 +27822,7 @@
                               "type": "boolean"
                             }
                           },
-                          "allOf": [
-                            {
-                              "type": "object",
-                              "additionalProperties": {
-                                "$ref": "#/components/schemas/JsonValue"
-                              }
-                            }
-                          ]
+                          "additionalProperties": false
                         },
                         {
                           "type": "null"
@@ -28638,14 +28469,7 @@
                           ]
                         }
                       },
-                      "allOf": [
-                        {
-                          "type": "object",
-                          "additionalProperties": {
-                            "$ref": "#/components/schemas/JsonValue"
-                          }
-                        }
-                      ]
+                      "additionalProperties": false
                     },
                     {
                       "type": "null"
@@ -28857,14 +28681,7 @@
                               "type": "boolean"
                             }
                           },
-                          "allOf": [
-                            {
-                              "type": "object",
-                              "additionalProperties": {
-                                "$ref": "#/components/schemas/JsonValue"
-                              }
-                            }
-                          ]
+                          "additionalProperties": false
                         },
                         {
                           "type": "null"
@@ -29453,14 +29270,7 @@
                   }
                 },
                 "required": ["name", "icon", "rarity", "lvl", "type", "stat"],
-                "allOf": [
-                  {
-                    "type": "object",
-                    "additionalProperties": {
-                      "$ref": "#/components/schemas/JsonValue"
-                    }
-                  }
-                ]
+                "additionalProperties": false
               },
               {
                 "type": "null"
@@ -29617,14 +29427,7 @@
                             "type": "boolean"
                           }
                         },
-                        "allOf": [
-                          {
-                            "type": "object",
-                            "additionalProperties": {
-                              "$ref": "#/components/schemas/JsonValue"
-                            }
-                          }
-                        ]
+                        "additionalProperties": false
                       },
                       {
                         "type": "null"
@@ -29944,14 +29747,7 @@
                   "updatedAt",
                   "targets"
                 ],
-                "allOf": [
-                  {
-                    "type": "object",
-                    "additionalProperties": {
-                      "$ref": "#/components/schemas/JsonValue"
-                    }
-                  }
-                ]
+                "additionalProperties": false
               },
               {
                 "type": "null"
@@ -33119,14 +32915,7 @@
                       "totalKills",
                       "coveragePercentage"
                     ],
-                    "allOf": [
-                      {
-                        "type": "object",
-                        "additionalProperties": {
-                          "$ref": "#/components/schemas/JsonValue"
-                        }
-                      }
-                    ]
+                    "additionalProperties": false
                   },
                   {
                     "type": "null"
@@ -33172,14 +32961,7 @@
                       "totalKills",
                       "coveragePercentage"
                     ],
-                    "allOf": [
-                      {
-                        "type": "object",
-                        "additionalProperties": {
-                          "$ref": "#/components/schemas/JsonValue"
-                        }
-                      }
-                    ]
+                    "additionalProperties": false
                   },
                   {
                     "type": "null"
@@ -35314,14 +35096,7 @@
               "endedAt",
               "durationSeconds"
             ],
-            "allOf": [
-              {
-                "type": "object",
-                "additionalProperties": {
-                  "$ref": "#/components/schemas/JsonValue"
-                }
-              }
-            ]
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -37075,14 +36850,7 @@
                   "uniqueGuildKills",
                   "totalMemberParticipations"
                 ],
-                "allOf": [
-                  {
-                    "type": "object",
-                    "additionalProperties": {
-                      "$ref": "#/components/schemas/JsonValue"
-                    }
-                  }
-                ]
+                "additionalProperties": false
               },
               {
                 "type": "null"
@@ -37138,14 +36906,7 @@
                   }
                 },
                 "required": ["totalParticipations", "participationsByType"],
-                "allOf": [
-                  {
-                    "type": "object",
-                    "additionalProperties": {
-                      "$ref": "#/components/schemas/JsonValue"
-                    }
-                  }
-                ]
+                "additionalProperties": false
               },
               {
                 "type": "null"

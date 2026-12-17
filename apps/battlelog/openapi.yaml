@@ -3220,10 +3220,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
             topTank:
               anyOf:
@@ -3241,10 +3238,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
             bestEfficiency:
               anyOf:
@@ -3262,10 +3256,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
             criticalMaster:
               anyOf:
@@ -3283,10 +3274,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
             evasionExpert:
               anyOf:
@@ -3304,10 +3292,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
             shieldWall:
               anyOf:
@@ -3325,10 +3310,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
             damagePerTurn:
               anyOf:
@@ -3346,10 +3328,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
             mostActive:
               anyOf:
@@ -3367,10 +3346,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
             legendaryWarrior:
               anyOf:
@@ -3388,10 +3364,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
             untouchable:
               anyOf:
@@ -3409,10 +3382,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
           required:
             - topDamageDealer
@@ -4038,10 +4008,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
             topTank:
               anyOf:
@@ -4059,10 +4026,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
             bestEfficiency:
               anyOf:
@@ -4080,10 +4044,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
             criticalMaster:
               anyOf:
@@ -4101,10 +4062,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
             evasionExpert:
               anyOf:
@@ -4122,10 +4080,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
             shieldWall:
               anyOf:
@@ -4143,10 +4098,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
             damagePerTurn:
               anyOf:
@@ -4164,10 +4116,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
             mostActive:
               anyOf:
@@ -4185,10 +4134,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
             legendaryWarrior:
               anyOf:
@@ -4206,10 +4152,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
             untouchable:
               anyOf:
@@ -4227,10 +4170,7 @@ components:
                     - warriorId
                     - name
                     - value
-                  allOf:
-                    - type: object
-                      additionalProperties:
-                        $ref: "#/components/schemas/JsonValue"
+                  additionalProperties: false
                 - type: "null"
           required:
             - topDamageDealer
@@ -4912,10 +4852,7 @@ components:
               required:
                 - duration
                 - battleId
-              allOf:
-                - type: object
-                  additionalProperties:
-                    $ref: "#/components/schemas/JsonValue"
+              additionalProperties: false
             - type: "null"
         longest:
           anyOf:
@@ -4928,10 +4865,7 @@ components:
               required:
                 - duration
                 - battleId
-              allOf:
-                - type: object
-                  additionalProperties:
-                    $ref: "#/components/schemas/JsonValue"
+              additionalProperties: false
             - type: "null"
       required:
         - avgWinDuration
@@ -5525,10 +5459,7 @@ components:
                           - warriorId
                           - name
                           - value
-                        allOf:
-                          - type: object
-                            additionalProperties:
-                              $ref: "#/components/schemas/JsonValue"
+                        additionalProperties: false
                       - type: "null"
                   topTank:
                     anyOf:
@@ -5546,10 +5477,7 @@ components:
                           - warriorId
                           - name
                           - value
-                        allOf:
-                          - type: object
-                            additionalProperties:
-                              $ref: "#/components/schemas/JsonValue"
+                        additionalProperties: false
                       - type: "null"
                   bestEfficiency:
                     anyOf:
@@ -5567,10 +5495,7 @@ components:
                           - warriorId
                           - name
                           - value
-                        allOf:
-                          - type: object
-                            additionalProperties:
-                              $ref: "#/components/schemas/JsonValue"
+                        additionalProperties: false
                       - type: "null"
                   criticalMaster:
                     anyOf:
@@ -5588,10 +5513,7 @@ components:
                           - warriorId
                           - name
                           - value
-                        allOf:
-                          - type: object
-                            additionalProperties:
-                              $ref: "#/components/schemas/JsonValue"
+                        additionalProperties: false
                       - type: "null"
                   evasionExpert:
                     anyOf:
@@ -5609,10 +5531,7 @@ components:
                           - warriorId
                           - name
                           - value
-                        allOf:
-                          - type: object
-                            additionalProperties:
-                              $ref: "#/components/schemas/JsonValue"
+                        additionalProperties: false
                       - type: "null"
                   shieldWall:
                     anyOf:
@@ -5630,10 +5549,7 @@ components:
                           - warriorId
                           - name
                           - value
-                        allOf:
-                          - type: object
-                            additionalProperties:
-                              $ref: "#/components/schemas/JsonValue"
+                        additionalProperties: false
                       - type: "null"
                   damagePerTurn:
                     anyOf:
@@ -5651,10 +5567,7 @@ components:
                           - warriorId
                           - name
                           - value
-                        allOf:
-                          - type: object
-                            additionalProperties:
-                              $ref: "#/components/schemas/JsonValue"
+                        additionalProperties: false
                       - type: "null"
                   mostActive:
                     anyOf:
@@ -5672,10 +5585,7 @@ components:
                           - warriorId
                           - name
                           - value
-                        allOf:
-                          - type: object
-                            additionalProperties:
-                              $ref: "#/components/schemas/JsonValue"
+                        additionalProperties: false
                       - type: "null"
                   legendaryWarrior:
                     anyOf:
@@ -5693,10 +5603,7 @@ components:
                           - warriorId
                           - name
                           - value
-                        allOf:
-                          - type: object
-                            additionalProperties:
-                              $ref: "#/components/schemas/JsonValue"
+                        additionalProperties: false
                       - type: "null"
                   untouchable:
                     anyOf:
@@ -5714,10 +5621,7 @@ components:
                           - warriorId
                           - name
                           - value
-                        allOf:
-                          - type: object
-                            additionalProperties:
-                              $ref: "#/components/schemas/JsonValue"
+                        additionalProperties: false
                       - type: "null"
                 required:
                   - topDamageDealer
