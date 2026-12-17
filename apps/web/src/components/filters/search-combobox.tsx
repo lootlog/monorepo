@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Search, type LucideIcon } from "lucide-react";
+import { CircleAlert, Search, SearchX, X, type LucideIcon } from "lucide-react";
 import { Button } from "@lootlog/ui/components/button";
 import {
   Combobox,
@@ -11,6 +11,11 @@ import {
   ComboboxList,
   ComboboxTrigger,
 } from "@lootlog/ui/components/combobox";
+import { EmptyMedia } from "@lootlog/ui/components/empty";
+import {
+  InputGroupAddon,
+  InputGroupButton,
+} from "@lootlog/ui/components/input-group";
 import { Spinner } from "@lootlog/ui/components/spinner";
 import { cn } from "cn";
 import { FilterChipButton } from "@lootlog/ui/components/filter-chip-button";
@@ -32,12 +37,10 @@ type SearchComboboxProps = {
   onSearchChange: (value: string) => void;
   placeholder: string;
   searchPlaceholder: string;
-  emptyMessage?: string;
   errorMessage?: string;
   loading?: boolean;
   minimumSearchLength?: number;
-  icon?: LucideIcon;
-  className?: string;
+  promptIcon: LucideIcon;
 };
 
 const getTriggerLabel = ({
@@ -56,26 +59,6 @@ const getTriggerLabel = ({
   return first ?? placeholder;
 };
 
-const getEmptyLabel = ({
-  errorMessage,
-  searchLength,
-  minimumSearchLength,
-  emptyMessage,
-  promptMessage,
-}: {
-  errorMessage?: string;
-  searchLength: number;
-  minimumSearchLength: number;
-  emptyMessage: string;
-  promptMessage: string;
-}) => {
-  if (errorMessage) return errorMessage;
-
-  if (searchLength < minimumSearchLength) return promptMessage;
-
-  return emptyMessage;
-};
-
 export const SearchCombobox = ({
   options,
   selected,
@@ -84,21 +67,22 @@ export const SearchCombobox = ({
   onSearchChange,
   placeholder,
   searchPlaceholder,
-  emptyMessage,
   errorMessage,
   loading = false,
   minimumSearchLength = 1,
-  icon: Icon = Search,
-  className,
+  promptIcon: PromptIcon,
 }: SearchComboboxProps) => {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [isHovered, setIsHovered] = useState(false);
 
   const trimmedSearch = searchValue.trim();
   const meetsMinimumLength = trimmedSearch.length >= minimumSearchLength;
-  const visibleOptions = errorMessage || !meetsMinimumLength ? [] : options;
   const isSearching = loading && meetsMinimumLength;
+  const error = meetsMinimumLength && !loading ? errorMessage : undefined;
+
+  const visibleOptions =
+    meetsMinimumLength && !loading && !error ? options : [];
 
   const itemValues = visibleOptions.map((option) => option.value);
   const labels = new Map(options.map((option) => [option.value, option.label]));
@@ -112,26 +96,31 @@ export const SearchCombobox = ({
     }),
   });
 
-  const emptyLabel = getEmptyLabel({
-    errorMessage,
-    searchLength: trimmedSearch.length,
-    minimumSearchLength,
-    emptyMessage: emptyMessage ?? t("common.noResults"),
-    promptMessage:
-      minimumSearchLength > 1
+  const statusLabel = () => {
+    if (!meetsMinimumLength) {
+      return minimumSearchLength > 1
         ? t("common.searchMinimumCharacters", { count: minimumSearchLength })
-        : t("common.startTypingToSearch"),
-  });
+        : t("common.startTypingToSearch");
+    }
+
+    if (isSearching) return t("ui.searchCombobox.searching");
+
+    return error ?? t("common.noResults");
+  };
+
+  const StatusIcon = error
+    ? CircleAlert
+    : meetsMinimumLength
+      ? SearchX
+      : PromptIcon;
 
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
+    <div className="flex flex-col gap-2">
       <Combobox
         multiple
         value={selected}
         items={itemValues}
         filteredItems={itemValues}
-        open={open}
-        onOpenChange={setOpen}
         inputValue={searchValue}
         onInputValueChange={(nextValue, details) => {
           if (details.reason === "input-change") onSearchChange(nextValue);
@@ -149,7 +138,7 @@ export const SearchCombobox = ({
               aria-label={placeholder}
               className="w-full justify-between gap-2 px-3 font-normal hover:border-foreground/20 hover:bg-foreground/[0.04] hover:text-foreground data-popup-open:border-ring"
             >
-              <Icon
+              <Search
                 className="size-4 shrink-0 text-muted-foreground"
                 aria-hidden="true"
               />
@@ -165,61 +154,81 @@ export const SearchCombobox = ({
           </ThemeInteractiveFrame>
         </div>
         <ComboboxContent
-          className="w-(--anchor-width) min-w-72 max-w-[min(24rem,calc(100vw-2rem))] border-border"
+          className="flex w-(--anchor-width) min-w-[min(18rem,var(--available-width))] max-w-[min(24rem,var(--available-width))] flex-col"
           align="start"
           onWheel={(event) => event.stopPropagation()}
         >
-          <ComboboxInput
-            showTrigger={false}
-            placeholder={searchPlaceholder}
-            aria-label={searchPlaceholder}
-          />
-          {isSearching ? (
-            <div
-              role="status"
-              className="flex items-center gap-2 px-3 py-3 text-sm text-muted-foreground"
+          <div className="shrink-0 p-2 pb-1">
+            <ComboboxInput
+              ref={inputRef}
+              showTrigger={false}
+              placeholder={searchPlaceholder}
+              aria-label={searchPlaceholder}
             >
-              <Spinner className="size-4" />
-              {t("ui.searchCombobox.searching")}
+              <InputGroupAddon>
+                <Search aria-hidden="true" />
+              </InputGroupAddon>
+              {searchValue && (
+                <InputGroupButton
+                  size="icon-xs"
+                  aria-label={t("loots.searchBar.clear")}
+                  onClick={() => {
+                    onSearchChange("");
+                    inputRef.current?.focus();
+                  }}
+                >
+                  <X aria-hidden="true" />
+                </InputGroupButton>
+              )}
+            </ComboboxInput>
+          </div>
+          <ComboboxEmpty className="flex min-h-0 overflow-y-auto p-0">
+            <div className="flex min-h-28 flex-col items-center justify-center gap-2 px-4 py-3 text-balance">
+              <EmptyMedia
+                variant="icon"
+                aria-hidden="true"
+                className={cn(
+                  "mb-0 size-9",
+                  error && "bg-destructive/10 text-destructive",
+                )}
+              >
+                {isSearching ? <Spinner className="size-5" /> : <StatusIcon />}
+              </EmptyMedia>
+              <span className={cn(error && "text-destructive")}>
+                {statusLabel()}
+              </span>
             </div>
-          ) : (
-            <ComboboxEmpty
-              role={errorMessage ? "alert" : undefined}
-              className={cn(errorMessage && "text-destructive")}
-            >
-              {emptyLabel}
-            </ComboboxEmpty>
-          )}
-          <ComboboxList className={cn(isSearching && "hidden")}>
+          </ComboboxEmpty>
+          <ComboboxList className="min-h-0 p-1.5">
             {visibleOptions.map((option) => (
               <ComboboxItem
                 key={option.value}
                 value={option.value}
-                className="min-h-12 gap-3 px-2"
+                className="min-h-13 gap-2.5 py-1.5 pl-2 data-selected:bg-primary/10"
               >
                 {option.icon ? (
                   <span
                     aria-hidden="true"
-                    className="flex w-8 shrink-0 items-center justify-center"
+                    className="flex w-10 shrink-0 items-center justify-center"
                   >
                     {option.icon}
                   </span>
                 ) : null}
-                <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                  <span className="truncate text-sm font-medium">
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-tight">
+                  <span className="wrap-anywhere text-sm/5 font-medium">
                     {option.label}
                   </span>
-                  {option.description ? (
-                    <span className="truncate text-xs text-muted-foreground">
-                      {option.description}
+                  {(option.description || option.meta) && (
+                    <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                      <span className="truncate">{option.description}</span>
+                      {option.meta && (
+                        <span className="shrink-0 tabular-nums">
+                          {option.meta}
+                        </span>
+                      )}
                     </span>
-                  ) : null}
+                  )}
                 </span>
-                {option.meta ? (
-                  <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                    {option.meta}
-                  </span>
-                ) : null}
               </ComboboxItem>
             ))}
           </ComboboxList>

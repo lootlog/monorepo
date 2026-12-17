@@ -20,10 +20,15 @@ import { useTranslation } from "react-i18next";
 
 const DEFAULT_DEBOUNCE_MS = 500;
 
-const getEntitySearchParams = (
-  search: string,
-  world: string | null | undefined,
-) => (search.length > 0 ? { search, world: world || "" } : undefined);
+export const ITEM_SEARCH_MINIMUM_LENGTH = 2;
+
+const useNameSearch = () => {
+  const [value, setValue] = useState("");
+  const query = value.trim();
+  const debounced = useDebounce(query, DEFAULT_DEBOUNCE_MS);
+
+  return { value, setValue, debounced, pending: query !== debounced };
+};
 
 const getHidQueryState = (
   hid: string | null | undefined,
@@ -112,57 +117,39 @@ export const useLootFilterFields = (
   const guildId = useGuildId();
 
   const levelRanges = getLootLevelRanges(filters);
-  const [playersSearchValue, setPlayersSearchValue] = useState("");
+  const players = useNameSearch();
+  const npcs = useNameSearch();
+  const items = useNameSearch();
 
-  const debouncedPlayersSearchValue = useDebounce(
-    playersSearchValue,
-    DEFAULT_DEBOUNCE_MS,
-  );
-
-  const [npcsSearchValue, setNpcsSearchValue] = useState("");
-
-  const debouncedNpcsSearchValue = useDebounce(
-    npcsSearchValue,
-    DEFAULT_DEBOUNCE_MS,
-  );
-
-  const [itemsSearchValue, setItemsSearchValue] = useState("");
-
-  const debouncedItemsSearchValue = useDebounce(
-    itemsSearchValue,
-    DEFAULT_DEBOUNCE_MS,
-  );
-
-  const playersSearchParams = getEntitySearchParams(
-    debouncedPlayersSearchValue,
-    world,
-  );
+  const playersSearchParams = players.debounced
+    ? { search: players.debounced, world: world || "" }
+    : undefined;
 
   const npcsSearchParams =
-    debouncedNpcsSearchValue.length > 0
-      ? { search: debouncedNpcsSearchValue, limit: 10 }
+    npcs.debounced.length > 0
+      ? { search: npcs.debounced, limit: 10 }
       : undefined;
 
   const itemsSearchParams = {
     limit: 10,
-    search: debouncedItemsSearchValue,
+    search: items.debounced,
   };
 
   const playersQuery = usePlayersControllerGetPlayers(playersSearchParams, {
     query: {
-      enabled: debouncedPlayersSearchValue.length > 0,
+      enabled: players.debounced.length > 0,
     },
   });
 
   const npcsQuery = useCatalogControllerGetNpcs(npcsSearchParams, {
     query: {
-      enabled: debouncedNpcsSearchValue.length > 0,
+      enabled: npcs.debounced.length > 0,
     },
   });
 
   const itemsQuery = useCatalogControllerGetItems(itemsSearchParams, {
     query: {
-      enabled: debouncedItemsSearchValue.length >= 2,
+      enabled: items.debounced.length >= ITEM_SEARCH_MINIMUM_LENGTH,
     },
   });
 
@@ -185,15 +172,11 @@ export const useLootFilterFields = (
   const npcHits = uniqueByName(npcsQuery.data?.hits);
   const itemHits = uniqueByName(itemsQuery.data?.hits);
 
-  const isPlayersSearching =
-    playersSearchValue !== debouncedPlayersSearchValue ||
-    playersQuery.isFetching;
+  const isPlayersSearching = players.pending || playersQuery.isFetching;
 
-  const isNpcsSearching =
-    npcsSearchValue !== debouncedNpcsSearchValue || npcsQuery.isFetching;
+  const isNpcsSearching = npcs.pending || npcsQuery.isFetching;
 
-  const isItemsSearching =
-    itemsSearchValue !== debouncedItemsSearchValue || itemsQuery.isFetching;
+  const isItemsSearching = items.pending || itemsQuery.isFetching;
 
   const {
     npcActiveFilterCount,
@@ -230,8 +213,8 @@ export const useLootFilterFields = (
     npcTypeOptions,
     updateFilters,
     npcHits,
-    npcsSearchValue,
-    setNpcsSearchValue,
+    npcsSearchValue: npcs.value,
+    setNpcsSearchValue: npcs.setValue,
     isNpcsSearching,
     npcsSearchError: npcsQuery.isError,
     levelRanges,
@@ -239,15 +222,15 @@ export const useLootFilterFields = (
     rarityOptions,
     professionOptions,
     itemHits,
-    itemsSearchValue,
-    setItemsSearchValue,
+    itemsSearchValue: items.value,
+    setItemsSearchValue: items.setValue,
     isItemsSearching,
     itemsSearchError: itemsQuery.isError,
     hidItem,
     playerActiveFilterCount,
     playerHits,
-    playersSearchValue,
-    setPlayersSearchValue,
+    playersSearchValue: players.value,
+    setPlayersSearchValue: players.setValue,
     isPlayersSearching,
     playersSearchError: playersQuery.isError,
   };

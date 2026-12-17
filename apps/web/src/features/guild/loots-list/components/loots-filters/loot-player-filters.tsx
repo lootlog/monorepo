@@ -1,3 +1,4 @@
+import { Users } from "lucide-react";
 import { PlayerSearchTile } from "@/components/tiles/player-search-tile";
 import {
   SearchCombobox,
@@ -57,6 +58,7 @@ export const LootPlayerFilters = ({
   return (
     <>
       <SearchCombobox
+        promptIcon={Users}
         options={playerOptions}
         selected={filters.players}
         onSelectedChange={(values) => updateFilters({ players: values })}
