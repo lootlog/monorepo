@@ -10,7 +10,7 @@ import {
 } from "@/features/notifications/utils/get-notification-settings-key";
 import {
   useCurrentUserNotificationMutes,
-  useUpdateNotificationMutes,
+  updateNotificationMutes,
 } from "@/lib/settings-persistence/use-notification-mutes";
 import {
   buildCurrentCharacterPayload,
@@ -25,7 +25,6 @@ import {
 import { useReadyRoomsCache } from "@/features/party-finder/hooks/use-ready-rooms-cache";
 import { useSettingsStore } from "@/store/settings.store";
 import { useWindowsStore } from "@/store/windows.store";
-import type { NotificationMutesPatch } from "@lootlog/schema/user-preferences";
 import type { NotificationsSettings } from "@lootlog/schema/account-preferences";
 import type { NpcTypeColors } from "@lootlog/schema/npc-appearance";
 import { decodePartyReadyRoomProjection } from "@lootlog/schema/party-ready-room";
@@ -69,8 +68,6 @@ export const NotificationsList: FC<NotificationsListProps> = ({
   const manualRemovalTimeoutsRef = useRef(new Map<string, number>());
   const membersByGuildId = useNotificationGuildMembers(visibleNotifications);
   const { isReady: isMutesReady, mutes } = useCurrentUserNotificationMutes();
-
-  const { mutate: updateMutes } = useUpdateNotificationMutes();
 
   const { isPending: isJoiningReadyRoom, mutate: applyToReadyRoom } =
     usePartyReadyRoomControllerApply();
@@ -215,10 +212,6 @@ export const NotificationsList: FC<NotificationsListProps> = ({
     [removeNotification],
   );
 
-  const handleUpdateMutes = (mutesPatch: NotificationMutesPatch) => {
-    updateMutes(mutesPatch);
-  };
-
   const handleJoinReadyRoom = (notification: StoredNotification) => {
     const reportJoinFailure = () =>
       showRuntimeMessage(getFixedT("chat")("gatherings.applyFailed"));
@@ -310,7 +303,7 @@ export const NotificationsList: FC<NotificationsListProps> = ({
         onPauseAutoHide={pauseNotificationAutoHide}
         onRemoveNotification={handleRemoveNotification}
         onResumeAutoHide={resumeNotificationAutoHide}
-        onUpdateMutes={handleUpdateMutes}
+        onUpdateMutes={updateNotificationMutes}
         showCloseButton={notificationsCount > 1}
       />
     );
