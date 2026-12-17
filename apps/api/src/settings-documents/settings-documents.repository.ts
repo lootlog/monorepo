@@ -24,7 +24,11 @@ import {
   Predicate,
 } from "effect";
 import { ApiDatabase } from "../database/drizzle/database.js";
-import { memberTable } from "../database/drizzle/organization.schema.js";
+import {
+  guildTable,
+  memberTable,
+} from "../database/drizzle/organization.schema.js";
+import { operationalGuild } from "../guilds/organization-operational.js";
 import { userSettingDocumentTable } from "../database/drizzle/user.schema.js";
 import { applySettingsPatch } from "@lootlog/domain/settings-resolver";
 
@@ -335,11 +339,13 @@ export class SettingsDocumentsRepository extends Context.Service<
           database
             .select({ id: memberTable.id })
             .from(memberTable)
+            .innerJoin(guildTable, eq(guildTable.id, memberTable.guildId))
             .where(
               and(
                 eq(memberTable.globalUserId, userId),
                 eq(memberTable.guildId, guildId),
                 eq(memberTable.active, true),
+                operationalGuild,
               ),
             )
             .limit(1)
@@ -355,11 +361,13 @@ export class SettingsDocumentsRepository extends Context.Service<
             : database
                 .select({ guildId: memberTable.guildId })
                 .from(memberTable)
+                .innerJoin(guildTable, eq(guildTable.id, memberTable.guildId))
                 .where(
                   and(
                     eq(memberTable.globalUserId, userId),
                     inArray(memberTable.guildId, [...guildIds]),
                     eq(memberTable.active, true),
+                    operationalGuild,
                   ),
                 )
                 .pipe(
