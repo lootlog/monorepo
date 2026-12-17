@@ -21,7 +21,7 @@ describe("realtime Dragonfly integration: presence offline claims", () => {
 
   test("offline claims serialize with reconnect and retain expired-session delivery through a restart", async () => {
     await using redis = await openStore();
-    let now = Date.now();
+    let now = Date.parse("2026-12-01T12:00:00.000Z");
     const offline = recorder<GameCharacterOffline>();
 
     const claims = interceptScript(
@@ -79,7 +79,7 @@ describe("realtime Dragonfly integration: presence offline claims", () => {
     let reconnecting: Promise<unknown> | undefined;
 
     try {
-      let now = Date.now();
+      let now = Date.parse("2026-12-01T12:00:00.000Z");
       let pauseReconnect = false;
       const offline = recorder<GameCharacterOffline>();
 
@@ -157,7 +157,7 @@ describe("realtime Dragonfly integration: presence offline claims", () => {
 
   test("offline grouped claims preserve replacement departures and reconnect cancellation for each character", async () => {
     await using redis = await openStore();
-    let now = Date.now();
+    let now = Date.parse("2026-12-01T12:00:00.000Z");
     const offline = recorder<GameCharacterOffline>();
 
     const claims = interceptScript(
@@ -228,7 +228,7 @@ describe("realtime Dragonfly integration: presence offline claims", () => {
 
   test("a later exit of a character supersedes its pending departure and an earlier one cannot replace it", async () => {
     await using redis = await openStore();
-    const start = Date.now();
+    const start = Date.parse("2026-12-01T12:00:00.000Z");
     let now = start;
     const offline = recorder<GameCharacterOffline>();
 

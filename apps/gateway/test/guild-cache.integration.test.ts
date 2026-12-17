@@ -1,4 +1,11 @@
-import { describe, expect, test } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  setSystemTime,
+  test,
+} from "bun:test";
 import { Effect } from "effect";
 import type { RedisScriptReply } from "#src/platform/redis-store";
 import { makeGuildStore } from "#src/guilds/guild-store";
@@ -11,6 +18,12 @@ import {
   openStore,
   waitFor,
 } from "./realtime-redis-fixtures.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 describe("realtime Dragonfly integration: guild cache", () => {
   useDragonfly();
@@ -114,7 +127,7 @@ describe("realtime Dragonfly integration: guild cache", () => {
         if (cacheState === "populated") {
           await first.store.command.set(
             cacheKey,
-            JSON.stringify({ guilds, cachedAt: Date.now() - 700_000 }),
+            JSON.stringify({ guilds, cachedAt: fixedNow.getTime() - 700_000 }),
             "EX",
             900,
           );

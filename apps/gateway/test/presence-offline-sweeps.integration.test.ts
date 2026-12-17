@@ -50,7 +50,7 @@ describe("realtime Dragonfly integration: presence offline sweeps", () => {
   test("an expired sweeper lease cannot recreate a departure already delivered by its successor", async () => {
     await using redis = await openStore();
     const { store } = redis;
-    let now = Date.now();
+    let now = Date.parse("2026-12-01T12:00:00.000Z");
     const offline = recorder<GameCharacterOffline>();
 
     const successor = presenceStore({
@@ -103,7 +103,7 @@ describe("realtime Dragonfly integration: presence offline sweeps", () => {
   test("offline sweeps share bounded Organization work, drain a backlog in bounded batches, and reject a lease lost during a read", async () => {
     await using redis = await openStore();
     const { store } = redis;
-    const now = Date.now();
+    const now = Date.parse("2026-12-01T12:00:00.000Z");
     const offline = recorder<GameCharacterOffline>();
     const readStarted = Promise.withResolvers<void>();
     const resumeRead = Promise.withResolvers<void>();
@@ -214,7 +214,7 @@ describe("realtime Dragonfly integration: presence offline sweeps", () => {
 
   test("invalid-record cleanup keeps a departure rewritten after it was read", async () => {
     await using redis = await openStore();
-    const now = Date.now();
+    const now = Date.parse("2026-12-01T12:00:00.000Z");
     const offline = recorder<GameCharacterOffline>();
 
     const drops = interceptScript(
@@ -249,7 +249,7 @@ describe("realtime Dragonfly integration: presence offline sweeps", () => {
 
   test("an offline sweep that loses its lease before renewing it publishes no captured outbox record", async () => {
     await using redis = await openStore();
-    const now = Date.now();
+    const now = Date.parse("2026-12-01T12:00:00.000Z");
     const offline = recorder<GameCharacterOffline>();
 
     const renewals = interceptScript(
@@ -289,7 +289,7 @@ describe("realtime Dragonfly integration: presence offline sweeps", () => {
 
   test("an offline sweep stops publishing once an acknowledgement finds its lease lost", async () => {
     await using redis = await openStore();
-    const now = Date.now();
+    const now = Date.parse("2026-12-01T12:00:00.000Z");
     const offline = recorder<GameCharacterOffline>();
 
     const acknowledgements = interceptScript(
