@@ -11,7 +11,6 @@ import type { SessionData } from "./session.js";
 describe("RealtimeHub federation", () => {
   test.each([
     ["organization.chat", "chat.cleared"],
-    ["organization.reservations", "reservation.created"],
     ["organization.notifications", "party-gathering.updated"],
     ["event.coordination", "event.ranking-updated"],
   ] as const)(
@@ -109,7 +108,7 @@ describe("RealtimeHub federation", () => {
 
     const event = {
       v: 1,
-      type: "reservation.created",
+      type: "chat.cleared",
       data: { organizationId: "organization-1", payload: {} },
     } as const;
 

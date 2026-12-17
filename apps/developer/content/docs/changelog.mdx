@@ -16,6 +16,11 @@ call and discard the result. Use `await card.arrayBuffer()` to read the PNG.
 In realtime subscribers, check `event.type` to narrow the payload to the
 fields for that event. The WebSocket message format is unchanged.
 
+The `organization.reservations` topic no longer sends `reservation.created`
+or `reservation.deleted`. Listen to `reservation.changed`: its `action` is
+`created`, `updated`, `deleted` or `sharing-changed`, and
+`audienceGuildIds` lists the Organizations that show the reservation.
+
 ## 2026-12-15 — Catalog NPCs of one level by type
 
 `GET /public/catalog/npcs` orders NPCs that tie on the requested sort by

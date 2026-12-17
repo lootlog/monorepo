@@ -427,14 +427,6 @@ export const gatewayBridgeRoutes = ({
         { v: 1, type: "bingo.updated", data },
         messageId,
       ),
-    [RabbitRoutingKey.GUILDS_RESERVATIONS_CREATE]: organizationRoute(
-      "organization.reservations",
-      "reservation.created",
-    ),
-    [RabbitRoutingKey.GUILDS_RESERVATIONS_DELETE]: organizationRoute(
-      "organization.reservations",
-      "reservation.deleted",
-    ),
     [RabbitRoutingKey.GUILDS_SEND_MESSAGE]: organizationRoute(
       "organization.chat",
       "chat.created",

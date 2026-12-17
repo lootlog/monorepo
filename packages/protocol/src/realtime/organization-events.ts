@@ -233,20 +233,6 @@ export const HeroSightingUpdated = Schema.Struct({
 
 export type HeroSightingUpdated = typeof HeroSightingUpdated.Encoded;
 
-export const LegacyReservationChanged = Schema.Struct({
-  guildId: NonEmptyString,
-  reservation: Schema.Struct({
-    id: FiniteNumber,
-    reservationId: Schema.String,
-    createdDate: DateTimeString,
-    fromDate: DateTimeString,
-    toDate: DateTimeString,
-    createdBy: Schema.String,
-  }),
-});
-
-export type LegacyReservationChanged = typeof LegacyReservationChanged.Encoded;
-
 const GameCharacter = Schema.Struct({
   lvl: FiniteNumber,
   nick: NonEmptyString,

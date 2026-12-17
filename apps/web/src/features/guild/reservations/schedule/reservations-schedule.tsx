@@ -46,10 +46,7 @@ import {
   startOfWeek,
 } from "@/utils/date/calendar-days";
 
-type ReservationChangedPayload = GatewayClientEvents[
-  | "reservation.changed"
-  | "reservation.created"
-  | "reservation.deleted"];
+type ReservationChangedPayload = GatewayClientEvents["reservation.changed"];
 
 const resolveSpotName = (
   spots: { id: string; name: string }[] | undefined,
@@ -148,11 +145,9 @@ export function ReservationsSchedule() {
     if (!organizationId || !guildId) return;
 
     const refresh = (payload: ReservationChangedPayload) => {
-      if ("audienceGuildIds" in payload) {
-        if (!payload.audienceGuildIds.includes(organizationId)) return;
+      if (!payload.audienceGuildIds.includes(organizationId)) return;
 
-        if (payload.spotId && payload.spotId !== spotId) return;
-      } else if (payload.guildId !== organizationId) return;
+      if (payload.spotId && payload.spotId !== spotId) return;
       void invalidateReservationQueries(queryClient, guildId, spotId);
     };
 
@@ -163,14 +158,10 @@ export function ReservationsSchedule() {
 
     socket.on("join", rejoin);
     socket.on("reservation.changed", refresh);
-    socket.on("reservation.created", refresh);
-    socket.on("reservation.deleted", refresh);
 
     return () => {
       socket.off("join", rejoin);
       socket.off("reservation.changed", refresh);
-      socket.off("reservation.created", refresh);
-      socket.off("reservation.deleted", refresh);
     };
   }, [organizationId, guildId, queryClient, socket, spotId]);
 

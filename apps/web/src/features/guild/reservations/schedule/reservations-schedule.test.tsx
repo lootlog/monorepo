@@ -495,29 +495,6 @@ it.each(["guild-1", "organization-alias"])(
     expect(requests).toHaveLength(initialRequests + 1);
 
     revision = 3;
-    act(() =>
-      gateway.deliver({
-        v: 1,
-        type: "reservation.created",
-        data: {
-          organizationId: "guild-1",
-          payload: {
-            guildId: "guild-1",
-            reservation: {
-              id: 3,
-              reservationId: "driady",
-              createdDate: "2026-01-01T00:00:00.000Z",
-              fromDate: "2026-01-01T00:00:00.000Z",
-              toDate: "2026-01-01T01:00:00.000Z",
-              createdBy: "discord-1",
-            },
-          },
-        },
-      }),
-    );
-    await waitFor(() => expect(latestIds()).toEqual([3]));
-
-    revision = 4;
     act(() => {
       gateway.setConnectionState("disconnected");
       gateway.setConnectionState("connected");
@@ -532,6 +509,6 @@ it.each(["guild-1", "organization-alias"])(
         },
       });
     });
-    await waitFor(() => expect(latestIds()).toEqual([4]));
+    await waitFor(() => expect(latestIds()).toEqual([3]));
   },
 );

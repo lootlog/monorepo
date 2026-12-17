@@ -251,13 +251,11 @@ export const updateOwnedReservation = (
       sourceGuildId: updated.guildId,
       audienceGuildIds,
       reservation: updated,
-      actorDiscordId: reservation.legacyCreatedByDiscordId ?? options.discordId,
     });
 
     return presentReservation(updated, {
       guildId: null,
       userId: options.userId,
-      discordId: options.discordId,
       canModerateCurrentGuild: false,
     });
   });

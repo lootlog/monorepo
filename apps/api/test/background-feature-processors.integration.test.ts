@@ -63,6 +63,7 @@ describe("background feature processors against migrated PostgreSQL", () => {
             guildId,
             spotId: `spot-${index}`,
             spotName: "Spot",
+            createdByUserId: "user-1",
             authorDisplayName: "User",
             startsAt: new Date(endsAt.getTime() - 60_000),
             endsAt,

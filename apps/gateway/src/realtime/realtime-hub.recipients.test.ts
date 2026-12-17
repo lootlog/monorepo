@@ -204,7 +204,7 @@ test("expired API key sockets cannot receive responses or user-targeted events",
   hub.register(target.socket);
   await hub.publishToUser(target.socket.data.userId, {
     v: 1,
-    type: "reservation.created",
+    type: "chat.cleared",
     data: { organizationId: "123", payload: {} },
   });
   expect(target.sent).toHaveLength(0);
@@ -236,13 +236,13 @@ test("API key user-targeted organization events stay inside selected current org
   hub.register(target.socket);
   await hub.publishToUser(target.socket.data.userId, {
     v: 1,
-    type: "reservation.created",
+    type: "chat.cleared",
     data: { organizationId: "456", payload: {} },
   });
   expect(target.sent).toHaveLength(0);
   await hub.publishToUser(target.socket.data.userId, {
     v: 1,
-    type: "reservation.created",
+    type: "chat.cleared",
     data: { organizationId: "123", payload: {} },
   });
   expect(target.sent).toHaveLength(1);
