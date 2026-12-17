@@ -22,6 +22,7 @@ import ui from "./translations/ui.json";
 import docs from "./translations/docs.json";
 import heroSightings from "./translations/hero-sightings.json";
 import bingo from "./translations/bingo.json";
+import wrappedTitles from "@lootlog/domain/wrapped-title-names.json";
 
 i18n.use(initReactI18next).init({
   resources: {
@@ -48,6 +49,7 @@ i18n.use(initReactI18next).init({
         docs,
         heroSightings,
         bingo,
+        wrappedTitles,
       },
     },
   },
@@ -94,10 +96,7 @@ export const loadAuthenticatedTranslations = deferTranslations(async () => {
 });
 
 export const loadWrappedTranslations = deferTranslations(async () => {
-  const [wrapped, wrappedTitles] = await Promise.all([
-    import("./translations/wrapped.json"),
-    import("@lootlog/domain/wrapped-title-names.json"),
-  ]);
+  const wrapped = await import("./translations/wrapped.json");
 
-  return { wrapped: wrapped.default, wrappedTitles: wrappedTitles.default };
+  return { wrapped: wrapped.default };
 });

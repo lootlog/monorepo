@@ -59,6 +59,14 @@ const getUserWrapped = Effect.fn("loots.getUserWrapped")(function* (
   return yield* data((service) => service.getUserWrapped(caller, year));
 });
 
+const getUserWrappedTitle = Effect.fn("loots.getUserWrappedTitle")(function* (
+  year: number,
+) {
+  const caller = yield* requireCaller;
+
+  return yield* data((service) => service.getUserWrappedTitle(caller, year));
+});
+
 const getGuildWrapped = Effect.fn("loots.getGuildWrapped")(function* (
   guildId: string | undefined,
   year: number,
@@ -317,6 +325,9 @@ export const LootsHandlers = HttpApiBuilder.group(
       )
       .handle("LootsControllerGetUserWrapped", ({ params }) =>
         toRecordsHttpResponse(getUserWrapped(params.year)),
+      )
+      .handle("LootsControllerGetUserWrappedTitle", ({ params }) =>
+        toRecordsHttpResponse(getUserWrappedTitle(params.year)),
       )
       .handle("LootsControllerGetGuildWrapped", ({ params }) =>
         toRecordsHttpResponse(

@@ -16,7 +16,12 @@ import { GlobalModals } from "@/components/common/global-modals";
 import { InfrastructureStatusBanner } from "@/components/common/infrastructure-status-banner";
 import { getRouteErrorStatus } from "@/lib/router/route-errors";
 
-export const AppLayout = ({ announcement }: { announcement: ReactNode }) => {
+type AppLayoutProps = {
+  announcement: ReactNode;
+  userTitle: ReactNode;
+};
+
+export const AppLayout = ({ announcement, userTitle }: AppLayoutProps) => {
   const pathname = usePresentedPathname();
 
   const guildRouteMatch = useMatches({
@@ -76,7 +81,11 @@ export const AppLayout = ({ announcement }: { announcement: ReactNode }) => {
         className="relative min-h-0 flex-1 md:overflow-hidden"
         style={sidebarStyle}
       >
-        <AppSidebar compact={isCompactSidebar} navigation={sidebarNavigation} />
+        <AppSidebar
+          compact={isCompactSidebar}
+          navigation={sidebarNavigation}
+          userTitle={userTitle}
+        />
         {isStandaloneRoute ? (
           <StandaloneShell>
             <Outlet />

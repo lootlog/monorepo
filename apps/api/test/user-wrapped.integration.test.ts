@@ -120,7 +120,11 @@ const operationsWith = async (
       }),
   );
 
-  return { asked, get: operations.get(owner, ENDED_YEAR) };
+  return {
+    asked,
+    get: operations.get(owner, ENDED_YEAR),
+    title: operations.title(owner, ENDED_YEAR),
+  };
 };
 
 describe("User year in review against migrated PostgreSQL", () => {
@@ -210,6 +214,22 @@ describe("User year in review against migrated PostgreSQL", () => {
     expect(shared.payload.loots.legendRank).toBeNull();
     expect(shared.payload.loots.organizationLegendRank).toBeNull();
     expect(shared.payload.roster.characters).toEqual([]);
+  });
+
+  it("reads the stored title without ever computing the year in review", async () => {
+    const wrapped = await operationsWith([
+      { payload: payloadWith({ pvp, online }), unavailableSections: [] },
+    ]);
+
+    expect(await runtime.runPromise(wrapped.title)).toEqual({ title: null });
+    expect(wrapped.asked).toHaveLength(0);
+
+    const computed = await runtime.runPromise(wrapped.get);
+
+    expect(await runtime.runPromise(wrapped.title)).toEqual({
+      title: computed.title,
+    });
+    expect(wrapped.asked).toHaveLength(1);
   });
 
   it("computes once when several first reads arrive together", async () => {
