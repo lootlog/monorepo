@@ -317,7 +317,7 @@ const openSplit = (
     ),
     views: {
       [context.heroId]: {
-        choices: toChoices(loot.states),
+        choices: toChoices(loot.states ?? {}),
         accepted: false,
         autoAccept: null,
       },

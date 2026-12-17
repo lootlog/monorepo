@@ -1,8 +1,18 @@
-import type { GameEvent } from "@lootlog/margonem/game-events";
+import {
+  type GamePacket,
+  decodeGameEvent,
+} from "@/lib/margonem-runtime/decode-game-event";
+
+import {
+  type GameEvent,
+  resolveNpcEventIcon,
+} from "@lootlog/margonem/game-events";
 import type { GameNpc } from "@lootlog/margonem/npcs";
 import type { SandboxWorld } from "./world";
 
-export function applyGameEvent(world: SandboxWorld, event: GameEvent): void {
+export function applyGameEvent(world: SandboxWorld, packet: GamePacket): void {
+  const event = decodeGameEvent(packet);
+
   if (event.town) applyTown(world, event.town);
 
   if (event.h) applyHero(world, event.h);
@@ -117,21 +127,28 @@ function composeNpc(
   entry: NonNullable<GameEvent["npcs"]>[number],
 ): GameNpc | null {
   const existing = world.npcs[String(entry.id)];
-  const template = world.npcTemplates.get(entry.tpl);
-  const icon = world.npcIcons.get(entry.icon.id) ?? existing?.icon;
+  const tpl = entry.tpl ?? existing?.tpl;
+  const x = entry.x ?? existing?.x;
+  const y = entry.y ?? existing?.y;
+
+  if (tpl === undefined || x === undefined || y === undefined) return null;
+  const template = world.npcTemplates.get(tpl);
+
+  const icon =
+    resolveNpcEventIcon(entry.icon, world.npcIcons) ?? existing?.icon;
 
   if (!template || icon === undefined) {
     if (!existing) return null;
 
-    return { ...existing, x: entry.x, y: entry.y };
+    return { ...existing, x, y };
   }
 
   return {
     id: entry.id,
-    tpl: entry.tpl,
+    tpl,
     icon,
-    x: entry.x,
-    y: entry.y,
+    x,
+    y,
     nick: template.nick,
     prof: template.prof ?? "",
     type: template.type ?? 0,

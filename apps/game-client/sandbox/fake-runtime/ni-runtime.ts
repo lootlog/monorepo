@@ -1,4 +1,4 @@
-import type { GameEvent } from "@lootlog/margonem/game-events";
+import type { GamePacket } from "@/lib/margonem-runtime/decode-game-event";
 import { applyGameEvent } from "./apply-event";
 import { logSandbox } from "./sandbox-log";
 import type { SandboxWorld } from "./world";
@@ -35,7 +35,7 @@ export function createNiEngine(world: SandboxWorld) {
 
   return {
     communication: {
-      parseJSON(data: GameEvent) {
+      parseJSON(data: GamePacket) {
         applyGameEvent(world, data);
       },
       send: logOutbound,

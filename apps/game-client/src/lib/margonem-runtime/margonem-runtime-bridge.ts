@@ -1,4 +1,4 @@
-import type { GameEvent } from "@lootlog/margonem/game-events";
+import { decodeGameEvent, isGamePacket } from "./decode-game-event";
 import { isString } from "es-toolkit";
 import { createDiagnosticsReport } from "@/lib/diagnostics-report";
 import {
@@ -351,26 +351,21 @@ export class MargonemRuntimeBridge {
     payload: unknown,
     intent: RuntimeIntent | null,
   ): RuntimeEventEnvelope | null {
-    let event: GameEvent;
+    let packet: unknown = payload;
 
     if (typeof payload === "string") {
       try {
-        // SAFETY: native Communication successData/parseJSON supplies game packets.
-        // This is a source-contract view, not full validation: addon interference
-        // remains untrusted and downstream parsers discriminate the fields they read.
-        event = JSON.parse(payload) as GameEvent;
+        packet = JSON.parse(payload);
       } catch {
         return null;
       }
-    } else if (payload && typeof payload === "object") {
-      // SAFETY: preserve native packet identity under the same source-contract
-      // assumption above; field parsers must still handle untrusted addon values.
-      event = payload as GameEvent;
-    } else {
-      return null;
     }
 
+    if (!isGamePacket(packet)) return null;
+
     this.sequence += 1;
+    const event = decodeGameEvent(packet);
+
     const facts = parseRuntimeFacts(event);
 
     return Object.freeze({

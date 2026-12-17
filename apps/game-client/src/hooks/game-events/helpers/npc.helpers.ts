@@ -3,7 +3,10 @@ import type { GameEvent } from "@lootlog/margonem/game-events";
 import type { NpcTpl } from "@lootlog/margonem/npc-tpl-manager";
 
 export const composeNpcFromEvent = (
-  { killSeconds: _killSeconds, ...npc }: NonNullable<GameEvent["npcs"]>[number],
+  {
+    killSeconds: _killSeconds,
+    ...npc
+  }: NonNullable<GameEvent["npcs"]>[number] & { x: number; y: number },
   tpl: Omit<NpcTpl, "id">,
   icon: string,
   location: string,

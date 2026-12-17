@@ -24,37 +24,9 @@ import type {
   RuntimePartyMember,
 } from "./runtime.types";
 
-type AppliedNpcEntry = Readonly<{
-  actions?: number;
-  group?: number;
-  grp?: number;
-  icon?: string | Readonly<{ id: number }>;
-  id: number;
-  killSeconds?: number;
-  level?: number;
-  lvl?: number;
-  nick?: string;
-  prof?: string;
-  resp_rand?: number;
-  tpl?: number;
-  type?: number;
-  warrior_type?: number;
-  wt?: number;
-  x?: number;
-  y?: number;
-}>;
+type AppliedNpcEntry = NonNullable<GameEvent["npcs"]>[number];
 
-type NpcTemplate = Readonly<{
-  elasticLevelFactor?: number;
-  id: number;
-  isHeroFromEvent?: boolean;
-  level?: number;
-  nick: string;
-  prof?: string;
-  resp_rand?: number;
-  type?: number;
-  warrior_type?: number;
-}>;
+type NpcTemplate = Readonly<NonNullable<GameEvent["npc_tpls"]>[number]>;
 
 const withHeroTrackerDefaults = (
   template: NpcTemplate | undefined,

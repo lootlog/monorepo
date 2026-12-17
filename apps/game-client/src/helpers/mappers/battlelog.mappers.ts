@@ -2,33 +2,16 @@ import type {
   CreateBattleDtoEventsItem,
   CreateBattleDtoEventsItemFW,
 } from "@lootlog/client/battlelog";
-import type { GameEvent, W } from "@lootlog/margonem/game-events";
+import {
+  type GameEvent,
+  isCompleteBattleWarrior,
+} from "@lootlog/margonem/game-events";
 
 type CapturedBattleEvent = GameEvent & { f: NonNullable<GameEvent["f"]> };
 
 const isCapturedBattleEvent = (
   event: GameEvent,
 ): event is CapturedBattleEvent => event.f !== undefined;
-
-const mapBattleWarriorToPayload = ({
-  icon,
-  lvl,
-  name,
-  originalId,
-  prof,
-  team,
-}: W[string]): CreateBattleDtoEventsItemFW[string] => ({
-  icon,
-  lvl,
-  name,
-  originalId,
-  prof,
-  team,
-});
-
-const isCompleteBattleWarrior = (
-  warrior: Partial<CreateBattleDtoEventsItemFW[string]>,
-): boolean => Object.values(warrior).every((value) => value !== undefined);
 
 export const mapBattleEventsToPayload = (
   events: GameEvent[],
@@ -41,11 +24,9 @@ export const mapBattleEventsToPayload = (
   const result = capturedEvents.map((event) => {
     const fightWarriors: CreateBattleDtoEventsItemFW = {};
     Object.entries(event.f.w ?? {}).forEach(([key, warrior]) => {
-      const entry = mapBattleWarriorToPayload(warrior);
-
-      if (!isCompleteBattleWarrior(entry)) return;
-
-      fightWarriors[key] = entry;
+      if (!isCompleteBattleWarrior(warrior)) return;
+      const { icon, lvl, name, originalId, prof, team } = warrior;
+      fightWarriors[key] = { icon, lvl, name, originalId, prof, team };
     });
 
     const f = {

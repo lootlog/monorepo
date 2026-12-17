@@ -8,9 +8,9 @@ export type Item = {
   name: string;
   pr: number;
   prc: string;
-  st: number;
+  st?: number;
   stat: string;
-  own: number;
+  own?: number;
   cl: number;
   tpl: number;
   loc: "g" | "l" | "k";

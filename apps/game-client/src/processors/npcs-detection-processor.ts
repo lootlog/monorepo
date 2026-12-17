@@ -4,7 +4,10 @@ import {
   useNpcDetectorStore,
 } from "@/store/npc-detector.store";
 import { useWindowsStore } from "@/store/windows.store";
-import type { GameEvent } from "@lootlog/margonem/game-events";
+import {
+  type GameEvent,
+  resolveNpcEventIcon,
+} from "@lootlog/margonem/game-events";
 import type { RuntimeNpc } from "@/lib/margonem-runtime/runtime.types";
 import { useNpcsStore } from "@/store/npcs.store";
 import { useGameStore } from "@/store/game.store";
@@ -264,19 +267,12 @@ export class NpcsDetectionProcessor {
   } | null {
     const runtimeNpc = useNpcsStore.getState().getNpc(npc.id);
 
-    const tpl =
-      getNpcTplFromEvent(templatesById, npc.tpl) ??
-      (runtimeNpc
-        ? {
-            icon: runtimeNpc.icon,
-            lvl: runtimeNpc.level,
-            nick: runtimeNpc.name,
-            prof: runtimeNpc.profession,
-            type: runtimeNpc.type,
-            wt: runtimeNpc.weight,
-            isHeroFromEvent: runtimeNpc.isHeroFromEvent,
-          }
-        : undefined);
+    const x = npc.x ?? runtimeNpc?.x;
+    const y = npc.y ?? runtimeNpc?.y;
+
+    if (x === undefined || y === undefined) return null;
+
+    const tpl = resolveEventTemplate(npc.tpl, templatesById, runtimeNpc);
 
     if (!tpl) return null;
 
@@ -296,12 +292,13 @@ export class NpcsDetectionProcessor {
           )
         : undefined;
 
-    const icon = iconsById.get(npc.icon.id) ?? runtimeNpc?.icon ?? "";
+    const icon =
+      resolveNpcEventIcon(npc.icon, iconsById) ?? runtimeNpc?.icon ?? "";
 
     return {
       composedNpc: {
         ...composeNpcFromEvent(
-          npc,
+          { ...npc, x, y },
           tpl,
           icon,
           useGameStore.getState().game?.map.name ?? "",
@@ -563,3 +560,26 @@ export class NpcsDetectionProcessor {
 }
 
 export const npcsDetectionProcessor = new NpcsDetectionProcessor();
+
+function resolveEventTemplate(
+  templateId: number | undefined,
+  templatesById: EventNpcTemplatesById,
+  runtimeNpc: RuntimeNpc | undefined,
+) {
+  return (
+    (templateId === undefined
+      ? undefined
+      : getNpcTplFromEvent(templatesById, templateId)) ??
+    (runtimeNpc
+      ? {
+          icon: runtimeNpc.icon,
+          lvl: runtimeNpc.level,
+          nick: runtimeNpc.name,
+          prof: runtimeNpc.profession,
+          type: runtimeNpc.type,
+          wt: runtimeNpc.weight,
+          isHeroFromEvent: runtimeNpc.isHeroFromEvent,
+        }
+      : undefined)
+  );
+}

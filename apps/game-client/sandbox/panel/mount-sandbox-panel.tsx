@@ -1,6 +1,6 @@
+import type { GamePacket } from "@/lib/margonem-runtime/decode-game-event";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import type { GameEvent } from "@lootlog/margonem/game-events";
 import { useWindowsStore, type WindowId } from "@/store/windows.store";
 import type { SandboxRuntime } from "../fake-runtime/install";
 import { SANDBOX_SCENARIOS } from "../scenarios";
@@ -10,7 +10,7 @@ import "./sandbox-panel.css";
 export type SandboxController = {
   interface: SandboxRuntime["interface"];
   world: SandboxRuntime["world"];
-  emit: (event: GameEvent) => void;
+  emit: (event: GamePacket) => void;
   run: (scenarioId: string) => boolean;
   scenarios: () => string[];
   openWindow: (id: WindowId) => void;

@@ -8,7 +8,7 @@ export type PartyMember = {
   id: number;
   name: string;
   icon: string;
-  hpp: number;
+  hpp?: number;
   prof: string;
   lvl: number;
   accountId: number;
@@ -20,7 +20,7 @@ export type Npc = {
   templateId: number | null;
   name: string;
   icon: string;
-  hpp: number;
+  hpp?: number;
   prof: string;
   lvl: number;
   wt: number;
@@ -58,7 +58,7 @@ export const getBattleParticipants = (
           lvl: value.lvl,
           wt: value.wt,
           location: game?.map.name ?? "",
-          type: value.type ?? 2,
+          type: value.type,
         });
 
         return;

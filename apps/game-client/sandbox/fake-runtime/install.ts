@@ -1,4 +1,4 @@
-import type { GameEvent } from "@lootlog/margonem/game-events";
+import type { GamePacket } from "@/lib/margonem-runtime/decode-game-event";
 import { seedMargonemCharacterList } from "./character-list";
 import { createNiEngine } from "./ni-runtime";
 import { logSandbox } from "./sandbox-log";
@@ -10,7 +10,7 @@ import {
 } from "./world";
 
 type SandboxRuntimeWindow = Window & {
-  Engine?: { communication: { parseJSON: (event: GameEvent) => void } };
+  Engine?: { communication: { parseJSON: (event: GamePacket) => void } };
   successData?: (payload: string) => void;
   _g?: (command: string) => void;
   getCookie?: (name: string) => string | undefined;
@@ -21,7 +21,7 @@ type SandboxRuntimeWindow = Window & {
 export type SandboxRuntime = {
   interface: SandboxInterface;
   world: SandboxWorld;
-  emit: (event: GameEvent) => void;
+  emit: (event: GamePacket) => void;
 };
 
 function readCookie(name: string): string | undefined {
@@ -55,7 +55,7 @@ export function installSandboxRuntime(
     Object.assign(runtimeWindow, createSiGlobals(world));
   }
 
-  const emit = (event: GameEvent) => {
+  const emit = (event: GamePacket) => {
     logSandbox("inbound", Object.keys(event).join(", "));
 
     if (runtimeInterface === "ni") {

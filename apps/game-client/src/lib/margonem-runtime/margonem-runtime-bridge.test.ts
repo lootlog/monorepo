@@ -143,6 +143,36 @@ describe("MargonemRuntimeBridge", () => {
     bridge.cleanup();
   });
 
+  it("isolates malformed addon fields while keeping valid packet facts and native calls", () => {
+    const original = vi.fn<RuntimeFunction>();
+    runtimeWindow.successData = original;
+    const bridge = new MargonemRuntimeBridge({ interface: "si" });
+    const applied = vi.fn<RuntimeEventHandler>();
+    bridge.subscribeApplied(applied);
+    bridge.install();
+
+    const packet = {
+      town: { name: 12 },
+      npcs_del: [null],
+      h: { stasis: 1 },
+      f: { m: [42] },
+    };
+
+    runtimeWindow.successData?.(packet);
+    runtimeWindow.successData?.(JSON.stringify(packet));
+    runtimeWindow.successData?.("[]");
+    runtimeWindow.successData?.("false");
+    expect(original).toHaveBeenCalledTimes(4);
+    expect(applied).toHaveBeenCalledTimes(2);
+
+    for (const [envelope] of applied.mock.calls) {
+      expect(envelope.facts.map(({ kind }) => kind)).toEqual(["afk"]);
+      expect(envelope.raw).toEqual({ h: packet.h });
+    }
+
+    bridge.cleanup();
+  });
+
   it("delivers distinct applied packets that share an event id", () => {
     const firstEvent = Object.freeze({
       ev: 1_785_091_976.123,

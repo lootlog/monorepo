@@ -19,7 +19,7 @@ export type ChatEventMsg = {
 };
 
 type ChatEventChannel = {
-  archivedIds: string[];
+  archivedIds?: string[];
   msg: ChatEventMsg[];
 };
 

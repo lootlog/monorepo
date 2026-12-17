@@ -1,11 +1,13 @@
+import {
+  type GamePacket,
+  isGamePacket,
+} from "@/lib/margonem-runtime/decode-game-event";
 import { useState } from "react";
-import type { GameEvent } from "@lootlog/margonem/game-events";
-import { isObjectRecord } from "@lootlog/schema/records";
 
 export function RawEventForm({
   onEmit,
 }: {
-  onEmit: (event: GameEvent) => void;
+  onEmit: (event: GamePacket) => void;
 }) {
   const [value, setValue] = useState('{\n  "h": { "x": 20, "y": 12 }\n}');
   const [error, setError] = useState<string | null>(null);
@@ -14,16 +16,14 @@ export function RawEventForm({
     try {
       const event: unknown = JSON.parse(value);
 
-      if (!isObjectRecord(event)) {
+      if (!isGamePacket(event)) {
         setError("A game packet must be a JSON object");
 
         return;
       }
 
       setError(null);
-      // SAFETY: the sandbox forwards arbitrary packets exactly like the native
-      // seam; Lootlog's parsers discriminate the fields they read.
-      onEmit(event as GameEvent);
+      onEmit(event);
     } catch (parseError) {
       setError(parseError instanceof Error ? parseError.message : "Bad JSON");
     }
