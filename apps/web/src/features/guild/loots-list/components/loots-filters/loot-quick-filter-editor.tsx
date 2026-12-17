@@ -10,7 +10,13 @@ import {
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import { QuickFilterPill } from "@lootlog/ui/components/quick-filter-pill";
-import { Bookmark } from "lucide-react";
+import {
+  QUICK_FILTER_COLORS,
+  type QuickFilterColor,
+  isQuickFilterColor,
+} from "./quick-filter-colors";
+import { cn } from "cn";
+import { Bookmark, Check } from "lucide-react";
 import {
   isQuickFilterIcon,
   QUICK_FILTER_ICONS,
@@ -41,11 +47,19 @@ const levelRange = (min: string, max: string) =>
   min || max ? `${min || "…"}–${max || "…"}` : "";
 
 export const LootQuickFilterEditor = ({ state, editingId, onClose }: Props) => {
-  const { fields, save, isEmpty, isDuplicate, initialLabel, initialIcon } =
-    useQuickFilterDraft(state, editingId);
+  const {
+    fields,
+    save,
+    isEmpty,
+    isDuplicate,
+    initialLabel,
+    initialIcon,
+    initialColor,
+  } = useQuickFilterDraft(state, editingId);
 
   const { t, filters } = fields;
   const [name, setName] = useState(initialLabel);
+  const [color, setColor] = useState<QuickFilterColor>(initialColor);
   const [icon, setIcon] = useState<QuickFilterIcon>(initialIcon);
   const id = useId();
   const formId = useId();
@@ -97,7 +111,7 @@ export const LootQuickFilterEditor = ({ state, editingId, onClose }: Props) => {
 
                 if (!canSave) return;
 
-                save(name, icon);
+                save(name, icon, color);
                 onClose();
               }}
             >
@@ -147,9 +161,58 @@ export const LootQuickFilterEditor = ({ state, editingId, onClose }: Props) => {
                   })}
                 </div>
               </fieldset>
+              <fieldset>
+                <legend className="mb-1 text-sm font-medium">
+                  {t("loots.filtersPanel.editor.color")}
+                </legend>
+                <div className="grid grid-cols-9">
+                  {Object.keys(QUICK_FILTER_COLORS)
+                    .filter(isQuickFilterColor)
+                    .map((key) => {
+                      const label = t(
+                        `loots.filtersPanel.editor.colors.${key}`,
+                      );
+
+                      return (
+                        <label
+                          key={key}
+                          title={label}
+                          className={cn(
+                            "flex h-9 cursor-pointer items-center justify-center",
+                            key === "default"
+                              ? "[--primary:var(--muted-foreground)]"
+                              : QUICK_FILTER_COLORS[key],
+                          )}
+                        >
+                          <input
+                            type="radio"
+                            name={`${id}-color`}
+                            aria-label={label}
+                            checked={color === key}
+                            value={key}
+                            onChange={() => setColor(key)}
+                            className="peer sr-only"
+                          />
+                          <span className="flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground ring-offset-2 ring-offset-background hover:ring-1 hover:ring-primary peer-checked:ring-2 peer-checked:ring-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-foreground">
+                            {color === key && (
+                              <Check
+                                aria-hidden="true"
+                                className="size-3.5"
+                                strokeWidth={3}
+                              />
+                            )}
+                          </span>
+                        </label>
+                      );
+                    })}
+                </div>
+              </fieldset>
               <section
                 aria-label={t("loots.filtersPanel.editor.preview")}
-                className="flex items-center justify-between gap-3 rounded-lg bg-sidebar p-3"
+                className={cn(
+                  "flex items-center justify-between gap-3 rounded-lg bg-sidebar p-3",
+                  QUICK_FILTER_COLORS[color],
+                )}
               >
                 <div className="min-w-0 space-y-1">
                   <p className="text-xs text-muted-foreground">
@@ -171,7 +234,13 @@ export const LootQuickFilterEditor = ({ state, editingId, onClose }: Props) => {
                     {t("loots.filtersPanel.editor.collapsed")}
                   </p>
                   <span className="flex size-8 items-center justify-center text-muted-foreground">
-                    <Icon aria-hidden="true" className="size-4" />
+                    <Icon
+                      aria-hidden="true"
+                      className={cn(
+                        "size-4",
+                        color !== "default" && "text-primary",
+                      )}
+                    />
                   </span>
                 </div>
               </section>

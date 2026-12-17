@@ -5,6 +5,7 @@ import {
   type LootsFilters,
 } from "@/hooks/use-loots-filters";
 import type { LootFiltersState } from "./loot-filter-sections";
+import type { QuickFilterColor } from "./quick-filter-colors";
 import type { QuickFilterIcon } from "./quick-filter-icons";
 import { useLootFilterFields } from "./use-loot-filter-fields";
 import { quickFilterConditions } from "./use-loot-filters-sidebar";
@@ -36,10 +37,14 @@ export const useQuickFilterDraft = (
       isEqual(quickFilterConditions(filter.filters), conditions),
   );
 
-  const save = (label: string, icon: QuickFilterIcon) => {
+  const save = (
+    label: string,
+    icon: QuickFilterIcon,
+    color: QuickFilterColor,
+  ) => {
     if (isEmpty || isDuplicate || !label.trim()) return;
 
-    state.saveQuickFilter(editingId, label.trim(), icon, conditions);
+    state.saveQuickFilter(editingId, label.trim(), icon, color, conditions);
   };
 
   const initialIcon: QuickFilterIcon =
@@ -52,5 +57,7 @@ export const useQuickFilterDraft = (
     isDuplicate,
     initialLabel: original?.label ?? "",
     initialIcon,
+    initialColor:
+      original && !original.isDefault ? original.color : ("default" as const),
   };
 };

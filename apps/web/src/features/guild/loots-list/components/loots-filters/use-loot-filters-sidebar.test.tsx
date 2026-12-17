@@ -120,7 +120,8 @@ it("edits a legacy shortcut without changing the live selection and restores its
     );
     expect(result.current.state.filters.itemLevelMax).toBe("");
     expect(result.current.state.filters.npcLevelMin).toBe("200");
-    act(() => result.current.draft.save("Ada 150", "heart"));
+    expect(result.current.draft.initialColor).toBe("default");
+    act(() => result.current.draft.save("Ada 150", "heart", "orange"));
     act(() =>
       result.current.state.moveQuickFilter("custom-1", "default-legendary"),
     );
@@ -134,6 +135,7 @@ it("edits a legacy shortcut without changing the live selection and restores its
       id: "custom-1",
       label: "Ada 150",
       iconKey: "heart",
+      color: "orange",
       filters: { players: ["Ada"], itemLevelMax: "150" },
     });
 

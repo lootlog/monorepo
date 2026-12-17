@@ -1,3 +1,8 @@
+import { isAppearanceNpcType } from "@lootlog/schema/npc-appearance";
+import {
+  NPC_TYPE_PILL_CLASS,
+  npcTypeColorStyle,
+} from "@lootlog/ui/lib/npc-type-colors";
 import { Skull } from "lucide-react";
 import { formatLevel } from "@lootlog/domain/profession";
 import { NpcSearchTile } from "@/components/tiles/npc-search-tile";
@@ -69,7 +74,15 @@ export const LootNpcFilters = ({
 
       <FilterPills
         label={t("loots.filtersPanel.npcSection.npcTypesLabel")}
-        options={npcTypeOptions}
+        options={npcTypeOptions.map((option) =>
+          isAppearanceNpcType(option.value)
+            ? {
+                ...option,
+                style: npcTypeColorStyle(option.value),
+                className: `${NPC_TYPE_PILL_CLASS} aria-pressed:text-foreground`,
+              }
+            : option,
+        )}
         value={filters.npcTypes}
         onValueChange={(npcTypes) => updateFilters({ npcTypes })}
       />
