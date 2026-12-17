@@ -22,6 +22,7 @@ export function KeySecretCard({
 }) {
   const { state, copy } = useClipboardCopy();
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- moves DOM focus to the secret heading when the card appears
   useEffect(() => {
     headingRef.current?.focus();
   }, [headingRef]);

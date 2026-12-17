@@ -128,6 +128,7 @@ export const useMapPings = () => {
   const showHint = useRejectedPingHint();
   const { t } = useTranslation("pings");
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- registers the map ping controller with Margonem's map
   useEffect(() => {
     if (!active) {
       return;
@@ -149,6 +150,7 @@ export const useMapPings = () => {
     };
   }, [active]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears map pings when the socket is not joined
   useEffect(() => {
     if (enabled && connected && joined) {
       return;
@@ -157,6 +159,7 @@ export const useMapPings = () => {
     mapPingController.clear();
   }, [connected, enabled, joined]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listener for map pings
   useEffect(() => {
     if (!enabled || !connected || !joined || !socket || !isNewInterface) {
       return;

@@ -16,6 +16,7 @@ export const WhatsNewSettingsTab = () => {
 
   const [unreadOnOpen] = useState(unreadIds);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- marks the changelog read in local storage while the tab is on screen
   useEffect(() => {
     markAllSeen();
   });

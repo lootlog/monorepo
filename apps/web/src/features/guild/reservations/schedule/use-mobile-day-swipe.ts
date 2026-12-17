@@ -8,6 +8,7 @@ const getIsMobileDaySwipeEnabled = () =>
 export function useMobileDaySwipe() {
   const [isEnabled, setIsEnabled] = useState(getIsMobileDaySwipeEnabled);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- media query listener that enables day swiping on small screens
   useEffect(() => {
     const mediaQueryList = window.matchMedia(MOBILE_DAY_SWIPE_MEDIA_QUERY);
     const updateMatchState = () => setIsEnabled(mediaQueryList.matches);

@@ -23,6 +23,7 @@ export const BattlePingMarkers = () => {
     (mark) => mark.type === BATTLE_QUICK_FIGHT_TYPE,
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- highlights Margonem's quick fight button while it is called
   useEffect(() => {
     if (!quickFightCalled) return;
 

@@ -115,6 +115,7 @@ export const useGuildWorldFromUrl = () => {
     });
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- moves a world from the URL into storage and removes it from the router location
   useEffect(() => {
     if (!urlWorld) return;
 

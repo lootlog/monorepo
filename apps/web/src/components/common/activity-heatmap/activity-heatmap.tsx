@@ -54,6 +54,7 @@ export function ActivityHeatmap({
   const selected = days.find((day) => day.date === selectedDate);
   const activeIndex = Math.min(focused ?? days.length - 1, days.length - 1);
   const lastDate = days[days.length - 1]?.date;
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- ResizeObserver that keeps the heatmap scrolled to the latest day
   useEffect(() => {
     const element = scroller.current;
 

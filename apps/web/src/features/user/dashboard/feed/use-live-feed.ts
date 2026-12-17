@@ -59,6 +59,7 @@ export function useLiveFeed({ filters, paused, ready }: LiveFeedOptions) {
   >(undefined);
 
   // oxlint-disable-next-line react-doctor/effect-needs-cleanup -- Cleanup also removes every socket listener and invalidates pending fetches.
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- owns the live feed controller: socket listeners, fetches and access refresh timers
   useEffect(() => {
     if (!ready) return;
     let generation = 0;
@@ -190,9 +191,11 @@ export function useLiveFeed({ filters, paused, ready }: LiveFeedOptions) {
       socket.off("access.updated", handlePermissions);
     };
   }, [socket, queryClient, hasNoGuilds, ready]);
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- pushes the pause state into the live feed controller
   useEffect(() => {
     controlsRef.current?.setPaused(paused);
   }, [paused]);
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- restarts the live feed controller when the URL filters change
   useEffect(() => {
     if (appliedFiltersKey.current === filtersKey) return;
     appliedFiltersKey.current = filtersKey;

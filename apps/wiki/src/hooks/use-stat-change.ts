@@ -18,6 +18,7 @@ export const useStatChange = (total: number, isLoaded: boolean) => {
   const target = settled ?? total;
   const value = useAnimatedNumber(target);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that hides the stat change badge
   useEffect(() => {
     if (change.amount === 0) return;
 

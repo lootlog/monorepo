@@ -7,6 +7,7 @@ import { BattleLogSearchToolbar } from "./battle-log-search-toolbar";
 import {
   useDeferredValue,
   useEffect,
+  useEffectEvent,
   useId,
   useRef,
   useState,
@@ -53,7 +54,6 @@ export const BattleLog: FC<BattleLogProps> = ({
   const deferredQuery = useDeferredValue(searchQuery);
   const [activeSearchMatchIndex, setActiveSearchMatchIndex] = useState(-1);
   const toolbarRef = useRef<HTMLDivElement>(null);
-  const turnFocusHandlerRef = useRef(onTurnFocus);
 
   const { events } = rawBattle;
 
@@ -113,17 +113,16 @@ export const BattleLog: FC<BattleLogProps> = ({
 
   const activeSearchTurn = searchMatchTurns[currentMatchIndex] ?? null;
 
-  useEffect(() => {
-    turnFocusHandlerRef.current = onTurnFocus;
-  }, [onTurnFocus]);
+  const focusTurn = useEffectEvent((turn: number) => onTurnFocus?.(turn));
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- publishes the settled deferred search match to the separate battle timeline
   useEffect(() => {
     if (activeSearchTurn === null || activeSearchTurn === undefined) {
       return;
     }
 
     // oxlint-disable-next-line react-doctor/no-pass-live-state-to-parent, react-doctor/no-prop-callback-in-effect -- The log owns deferred search; a completed match publishes a focus request to the separate timeline, including deferred results that are unavailable in the input event.
-    turnFocusHandlerRef.current?.(activeSearchTurn);
+    focusTurn(activeSearchTurn);
   }, [activeSearchTurn]);
 
   const handleSearchQueryChange = (query: string) => {

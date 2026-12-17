@@ -77,29 +77,12 @@ export function DateTimePicker({
 }: DateTimePickerProps) {
   const [open, setOpen] = React.useState(false);
 
-  const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(
-    value,
-  );
+  const [timeDraft, setTimeDraft] = React.useState(getCurrentTimeValue);
 
-  const [timeValue, setTimeValue] = React.useState<string>(
-    value ? format(value, "HH:mm") : getCurrentTimeValue(),
-  );
-
-  React.useEffect(() => {
-    setSelectedDate(value);
-
-    if (value) {
-      setTimeValue(format(value, "HH:mm"));
-
-      return;
-    }
-
-    setTimeValue(getCurrentTimeValue());
-  }, [value]);
+  const timeValue = value ? format(value, "HH:mm") : timeDraft;
 
   const handleDateSelect = (date: Date | undefined) => {
     if (!date) {
-      setSelectedDate(undefined);
       onChange?.(undefined);
 
       return;
@@ -108,33 +91,30 @@ export function DateTimePicker({
     const [hours, minutes] = timeValue.split(":").map(Number);
     const newDate = new Date(date);
     newDate.setHours(hours ?? 0, minutes ?? 0, 0, 0);
-    setSelectedDate(newDate);
     onChange?.(newDate);
   };
 
   const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newTime = e.target.value;
-    setTimeValue(newTime);
+    setTimeDraft(newTime);
 
-    if (selectedDate) {
+    if (value) {
       const [hours, minutes] = newTime.split(":").map(Number);
-      const newDate = new Date(selectedDate);
+      const newDate = new Date(value);
       newDate.setHours(hours ?? 0, minutes ?? 0, 0, 0);
-      setSelectedDate(newDate);
       onChange?.(newDate);
     }
   };
 
   const handleClear = () => {
-    setSelectedDate(undefined);
-    setTimeValue(getCurrentTimeValue());
+    setTimeDraft(getCurrentTimeValue());
     onChange?.(undefined);
     setOpen(false);
   };
 
   const disabledDays = getDisabledDays(disabled, min, max);
 
-  const selectedDay = selectedDate ? format(selectedDate, "yyyy-MM-dd") : null;
+  const selectedDay = value ? format(value, "yyyy-MM-dd") : null;
 
   const minTime =
     min && selectedDay === format(min, "yyyy-MM-dd")
@@ -156,7 +136,7 @@ export function DateTimePicker({
               size={size}
               className={cn(
                 "min-w-0 flex-1 justify-start text-left font-normal",
-                !selectedDate && "text-muted-foreground",
+                !value && "text-muted-foreground",
                 className,
               )}
             />
@@ -164,15 +144,13 @@ export function DateTimePicker({
         >
           <CalendarIcon data-icon="inline-start" />
           <span className="truncate">
-            {selectedDate
-              ? format(selectedDate, "PPP HH:mm", { locale })
-              : placeholder}
+            {value ? format(value, "PPP HH:mm", { locale }) : placeholder}
           </span>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">
           <Calendar
             mode="single"
-            selected={selectedDate}
+            selected={value}
             onSelect={handleDateSelect}
             autoFocus
             disabled={disabledDays}
@@ -193,7 +171,7 @@ export function DateTimePicker({
           </div>
         </PopoverContent>
       </Popover>
-      {selectedDate && !required && (
+      {value && !required && (
         <Button
           type="button"
           variant="ghost"

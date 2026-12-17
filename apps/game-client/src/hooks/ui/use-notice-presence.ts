@@ -23,6 +23,7 @@ export const useNoticePresence = (
     shownAt: number;
   }>({ phase: active ? "shown" : "hidden", shownAt: 0 });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timers that move the notice through its show and hide phases
   useEffect(() => {
     const { phase, shownAt } = presence;
 

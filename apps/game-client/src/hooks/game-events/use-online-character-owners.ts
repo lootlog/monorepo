@@ -129,6 +129,7 @@ export function useOnlineCharacterOwners(): void {
   const requestIdRef = useRef(0);
   const hydrationRef = useRef<OwnersHydration | null>(null);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- publishes guild members to the owners store and keeps them for presence callbacks
   useEffect(() => {
     guildMembersByUserIdRef.current = guildMembersByUserId;
 
@@ -138,6 +139,7 @@ export function useOnlineCharacterOwners(): void {
       .setGuildMembers(guildMembersByUserId);
   }, [active, guildMembersByUserId]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- requests the online character owners over the socket when the scope changes
   useEffect(() => {
     const cached = hydrationRef.current;
 
@@ -194,6 +196,7 @@ export function useOnlineCharacterOwners(): void {
     socket,
   ]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- invalidates in-flight owner requests on unmount
   useEffect(
     () => () => {
       requestIdRef.current += 1;
@@ -202,6 +205,7 @@ export function useOnlineCharacterOwners(): void {
     [],
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- players presence subscription that updates the owners store
   useEffect(() => {
     if (!shiftGuildId || !socket || !connected || !joined || !selectedWorld)
       return;

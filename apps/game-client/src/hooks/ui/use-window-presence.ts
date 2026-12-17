@@ -71,6 +71,7 @@ export const useWindowPresence = (isOpen: boolean) => {
   const { entryAnimationCompleted, entryAnimationStarted, retainedForExit } =
     currentPresenceState;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that drops the closed window after its exit animation
   useEffect(() => {
     if (isOpen || !animationEffectsEnabled || !retainedForExit) return;
 
@@ -83,6 +84,7 @@ export const useWindowPresence = (isOpen: boolean) => {
     return () => window.clearTimeout(timeoutId);
   }, [animationEffectsEnabled, isOpen, retainedForExit]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- starts the window entry animation on the next animation frame
   useEffect(() => {
     if (
       !isOpen ||
@@ -118,6 +120,7 @@ export const useWindowPresence = (isOpen: boolean) => {
     phase = entryAnimationStarted ? "enter" : "preparing";
   }
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that completes the window entry animation
   useEffect(() => {
     if (phase !== "enter") return;
 

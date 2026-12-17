@@ -66,6 +66,7 @@ export const useSortableList = ({
   const idsRef = useRef(ids);
   const onReorderRef = useRef(onReorder);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keeps the latest ids and reorder callback for the document drag listeners
   useEffect(() => {
     idsRef.current = ids;
     onReorderRef.current = onReorder;
@@ -98,10 +99,12 @@ export const useSortableList = ({
 
   const finishDragRef = useRef(finishDrag);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keeps the latest finish handler for the document drag listeners
   useEffect(() => {
     finishDragRef.current = finishDrag;
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- document pointer, key and blur listeners while a row is dragged
   useEffect(() => {
     if (!dragState) return;
 
@@ -172,6 +175,7 @@ export const useSortableList = ({
     };
   }, [dragState, disabled]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the dragged row's inline transform on unmount
   useEffect(
     () => () => {
       const session = sessionRef.current;

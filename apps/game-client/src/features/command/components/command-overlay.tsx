@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { releaseWindowFocus } from "@/components/draggable-window/use-draggable-window-frame";
+import { releaseWindowFocus } from "@/components/draggable-window/use-mobile-frame-lifecycle";
 import { useMobileMode } from "@/hooks/ui/use-mobile-mode";
 import { useWindowPresence } from "@/hooks/ui/use-window-presence";
 import { useWindowsStore } from "@/store/windows.store";
@@ -42,12 +42,14 @@ export const CommandOverlay: FC<CommandOverlayProps> = ({
 
   const clearFocusRequest = useWindowsStore((state) => state.clearFocusRequest);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- takes the pending focus request from the windows store and remembers where focus returns
   useLayoutEffect(() => {
     if (!focusRequest) return;
     returnFocusRef.current = focusRequest.returnFocusTo;
     clearFocusRequest("command");
   }, [clearFocusRequest, focusRequest]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- returns DOM focus when the overlay starts its exit
   useLayoutEffect(() => {
     const element = overlayRef.current;
 
@@ -56,6 +58,7 @@ export const CommandOverlay: FC<CommandOverlayProps> = ({
     releaseWindowFocus(element, returnFocusRef.current);
   }, [phase]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- returns DOM focus when the overlay unmounts
   useLayoutEffect(() => {
     const element = overlayRef.current;
 
@@ -75,6 +78,7 @@ export const CommandOverlay: FC<CommandOverlayProps> = ({
     onDismiss();
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- document pointerdown listener that dismisses the overlay on outside presses
   useEffect(() => {
     if (!open) return;
 

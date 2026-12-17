@@ -57,6 +57,7 @@ export const LootsFiltersSidebar = ({
 
   const collapseButton = useRef<HTMLButtonElement>(null);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- moves DOM focus and scroll to the requested filter section
   useEffect(() => {
     if (initialSection) {
       const trigger = sectionTriggers.current.get(initialSection);

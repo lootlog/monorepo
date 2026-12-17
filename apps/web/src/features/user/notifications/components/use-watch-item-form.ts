@@ -176,6 +176,7 @@ export function useWatchItemForm({
     setItemSearchValue("");
   };
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears a world the loaded server list no longer offers from the form store
   useEffect(() => {
     if (
       selectedWorld &&

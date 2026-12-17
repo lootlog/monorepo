@@ -20,6 +20,7 @@ export const useInfiniteScrollSentinel = <TSentinel extends Element>({
   const scrollsDocument = usePageScrollsDocument();
   const root = scrollsDocument ? null : scrollElement;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- IntersectionObserver that fetches the next page when the sentinel nears the viewport
   useEffect(() => {
     const sentinel = sentinelRef.current;
 

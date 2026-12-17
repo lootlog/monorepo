@@ -70,10 +70,12 @@ export const ChatInputEditorPlugin: FC<ChatInputEditorPluginProps> = ({
   const [editor] = useLexicalComposerContext();
   const previousTextRef = useRef(message);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- sets the Lexical editor editable mode
   useEffect(() => {
     editor.setEditable(!disabled);
   }, [disabled, editor]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- writes an outside message change into the Lexical editor
   useEffect(() => {
     const editorText = editor
       .getEditorState()
@@ -119,6 +121,7 @@ export const ChatInputEditorPlugin: FC<ChatInputEditorPluginProps> = ({
     });
   }, [caretIndex, editor, hiddenPrefix, message]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- Lexical update listener that reports text and caret changes
   useEffect(() => {
     return editor.registerUpdateListener(({ editorState, tags }) => {
       editorState.read(() => {
@@ -145,6 +148,7 @@ export const ChatInputEditorPlugin: FC<ChatInputEditorPluginProps> = ({
     });
   }, [editor, onCaretChange, onChange]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- registers the Lexical backspace-at-start command
   useEffect(() => {
     if (!onBackspaceAtStart) return;
 
@@ -171,6 +175,7 @@ export const ChatInputEditorPlugin: FC<ChatInputEditorPluginProps> = ({
     );
   }, [editor, onBackspaceAtStart]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- DOM keydown listener for word deletion
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (

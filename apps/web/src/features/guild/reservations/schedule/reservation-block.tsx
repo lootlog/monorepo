@@ -48,6 +48,7 @@ export function ReservationBlock({
     onContextMenuOpenChange?.(false);
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- tells the schedule the block's context menu closed when the block unmounts
   useEffect(() => () => notifyContextMenuClosedOnUnmount(), []);
   const durationMinutes = Math.round(segment.durationHours * 60);
   const showStackedTime = durationMinutes >= 45;

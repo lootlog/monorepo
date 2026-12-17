@@ -155,6 +155,7 @@ export const OnlinePlayersList: FC<OnlinePlayersListProps> = ({
     (state) => state.initializeCharacterFilters,
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- initializes the persisted per-character filters in their store for the current scope
   useEffect(() => {
     if (filterScope) initializeCharacterFilters(filterScope);
   }, [filterScope, legacyFiltersByGuildId, initializeCharacterFilters]);

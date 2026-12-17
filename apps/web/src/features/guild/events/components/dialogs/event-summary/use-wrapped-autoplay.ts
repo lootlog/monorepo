@@ -29,13 +29,10 @@ export const useWrappedAutoplay = ({
   const [isUserPaused, setIsUserPaused] = useState(false);
   const [isInteractionActive, setIsInteractionActive] = useState(false);
   const isInteractionPaused = interactionEnabled && isInteractionActive;
-  const elapsedMillisecondsRef = useRef(0);
+  const elapsedRef = useRef({ slideId: activeSlideId, milliseconds: 0 });
   const advance = useEffectEvent(onAdvance);
 
-  useEffect(() => {
-    elapsedMillisecondsRef.current = 0;
-  }, [activeSlideId]);
-
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- selection, visibility, pointer and focus listeners that pause autoplay while the viewer interacts
   useEffect(() => {
     if (!interactionEnabled) {
       return;
@@ -129,24 +126,33 @@ export const useWrappedAutoplay = ({
     };
   }, [interactionEnabled, stageRef]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- animation frame clock that advances the slide progress and the slide
   useEffect(() => {
     if (!enabled || isUserPaused || isInteractionPaused) {
       return;
     }
 
-    const startedAt = performance.now() - elapsedMillisecondsRef.current;
+    const resumedMilliseconds =
+      elapsedRef.current.slideId === activeSlideId
+        ? elapsedRef.current.milliseconds
+        : 0;
+
+    const startedAt = performance.now() - resumedMilliseconds;
     let animationFrameId = 0;
 
     const updateProgress = (timestamp: number) => {
       const elapsedMilliseconds = timestamp - startedAt;
-      elapsedMillisecondsRef.current = elapsedMilliseconds;
+      elapsedRef.current = {
+        slideId: activeSlideId,
+        milliseconds: elapsedMilliseconds,
+      };
       setSlideProgress({
         slideId: activeSlideId,
         value: Math.min(elapsedMilliseconds / SLIDE_DURATION_MS, 1),
       });
 
       if (elapsedMilliseconds >= SLIDE_DURATION_MS) {
-        elapsedMillisecondsRef.current = 0;
+        elapsedRef.current = { slideId: activeSlideId, milliseconds: 0 };
         setSlideProgress({ slideId: activeSlideId, value: 0 });
         advance();
 
@@ -162,7 +168,7 @@ export const useWrappedAutoplay = ({
   }, [activeSlideId, enabled, isInteractionPaused, isUserPaused]);
 
   const reset = () => {
-    elapsedMillisecondsRef.current = 0;
+    elapsedRef.current = { slideId: activeSlideId, milliseconds: 0 };
     setSlideProgress({ slideId: activeSlideId, value: 0 });
   };
 

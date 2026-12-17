@@ -285,6 +285,7 @@ export const SingleNotification = memo(function SingleNotification({
     receivedAtMs: notification.receivedAtMs,
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- runs the auto-hide bar animation on the DOM element
   useEffect(() => {
     const bar = autoHideBarRef.current;
     const row = rowRef.current;

@@ -33,6 +33,7 @@ export const useScrollToNowIndicator = (
     });
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scrolls the schedule to the now indicator when it appears
   useEffect(() => {
     const nowIndicator = nowRef.current;
 

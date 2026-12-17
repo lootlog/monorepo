@@ -28,6 +28,7 @@ export function useTimerNpcPresence(
   const world = timer.world;
   const guildIdsKey = guildIds.join(",");
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- retains the NPC presence sources of the timer guilds while mounted
   useEffect(() => {
     if (!socket) return;
 

@@ -12,6 +12,7 @@ export function HorizontalMenu({
   useHorizontalWheelScroll(viewportRef);
   const listRef = useRef<HTMLUListElement>(null);
   const highlightRef = useRef<HTMLLIElement>(null);
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- positions the active-link highlight and scrolls it into view as the list resizes
   useLayoutEffect(() => {
     const list = listRef.current;
     const highlight = highlightRef.current;

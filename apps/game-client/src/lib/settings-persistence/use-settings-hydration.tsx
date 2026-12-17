@@ -262,8 +262,10 @@ export const useSettingsHydration = () => {
   const importedRef = useRef(false);
   const seededAccountsRef = useRef<Set<string>>(new Set());
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- pagehide listener that flushes pending settings writes
   useEffect(() => flushSettingsOnPageHide(), []);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- imports the server settings documents into the settings stores once they load
   useEffect(() => {
     if (!documents.data || !areGuildsFetched || areGuildsFetching) return;
 
@@ -305,6 +307,7 @@ export const useSettingsHydration = () => {
     guildIds,
   ]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- applies the guild timer documents to the timer settings stores
   useEffect(() => {
     if (!guildDocuments) return;
 
@@ -313,6 +316,7 @@ export const useSettingsHydration = () => {
     }
   }, [guildDocuments]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- seeds the server settings documents from local settings once per account
   useEffect(() => {
     if (
       !gameInitialized ||
@@ -362,6 +366,7 @@ export const useSettingsHydration = () => {
     guildIds,
   ]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- flushes NPC detections held until the account settings loaded
   useEffect(() => {
     if (!gameInitialized || !accountId || !documents.isFetched) return;
     npcsDetectionProcessor.flushPending(accountId);

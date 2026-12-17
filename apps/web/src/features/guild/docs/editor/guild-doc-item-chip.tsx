@@ -43,6 +43,7 @@ export const GuildDocItemChip = ({ item, nodeKey }: GuildDocItemChipProps) => {
 
   const lootItem = lootItemQuery.data;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- backfills the item snapshot into the Lexical node once the item loads
   useEffect(() => {
     if (!editable || !lootItem) {
       return;

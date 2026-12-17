@@ -10,7 +10,7 @@ import {
 } from "@/features/notifications/utils/get-notification-settings-key";
 import {
   useCurrentUserNotificationMutes,
-  useUpdateNotificationMutes,
+  updateNotificationMutes,
 } from "@/lib/settings-persistence/use-notification-mutes";
 import {
   buildCurrentCharacterPayload,
@@ -25,7 +25,6 @@ import {
 import { useReadyRoomsCache } from "@/features/party-finder/hooks/use-ready-rooms-cache";
 import { useSettingsStore } from "@/store/settings.store";
 import { useWindowsStore } from "@/store/windows.store";
-import type { NotificationMutesPatch } from "@lootlog/schema/user-preferences";
 import type { NotificationsSettings } from "@lootlog/schema/account-preferences";
 import type { NpcTypeColors } from "@lootlog/schema/npc-appearance";
 import { decodePartyReadyRoomProjection } from "@lootlog/schema/party-ready-room";
@@ -69,8 +68,6 @@ export const NotificationsList: FC<NotificationsListProps> = ({
   const manualRemovalTimeoutsRef = useRef(new Map<string, number>());
   const membersByGuildId = useNotificationGuildMembers(visibleNotifications);
   const { isReady: isMutesReady, mutes } = useCurrentUserNotificationMutes();
-
-  const { mutate: updateMutes } = useUpdateNotificationMutes();
 
   const { isPending: isJoiningReadyRoom, mutate: applyToReadyRoom } =
     usePartyReadyRoomControllerApply();
@@ -121,6 +118,7 @@ export const NotificationsList: FC<NotificationsListProps> = ({
     .map((notification) => notification.listKey)
     .join("\n");
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- animates rows in the DOM from their previous positions after layout
   useLayoutEffect(() => {
     const listContent = listContentRef.current;
     const viewport = scrollViewportRef.current;
@@ -166,6 +164,7 @@ export const NotificationsList: FC<NotificationsListProps> = ({
     previousRowTopsRef.current = nextRowTops;
   }, [motionEnabled, renderedListKeys]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scrolls the list to the top when a new notification animates in
   useEffect(() => {
     if (latestNotificationAnimationCycle === 0) return;
     scrollViewportRef.current?.scrollTo({
@@ -174,6 +173,7 @@ export const NotificationsList: FC<NotificationsListProps> = ({
     });
   }, [latestNotificationAnimationCycle]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- animation frame and timer that stage a bulk render after the first paint
   useEffect(() => {
     if (!shouldStageBulkRender) {
       return;
@@ -196,6 +196,7 @@ export const NotificationsList: FC<NotificationsListProps> = ({
     };
   }, [latestNotificationAnimationCycle, shouldStageBulkRender]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears pending manual removal timers on unmount and removes their notifications
   useEffect(
     () => () => {
       for (const [
@@ -210,16 +211,6 @@ export const NotificationsList: FC<NotificationsListProps> = ({
     },
     [removeNotification],
   );
-
-  const updateMutesRef = useRef(updateMutes);
-
-  useEffect(() => {
-    updateMutesRef.current = updateMutes;
-  }, [updateMutes]);
-
-  const handleUpdateMutes = (mutesPatch: NotificationMutesPatch) => {
-    updateMutesRef.current(mutesPatch);
-  };
 
   const handleJoinReadyRoom = (notification: StoredNotification) => {
     const reportJoinFailure = () =>
@@ -312,7 +303,7 @@ export const NotificationsList: FC<NotificationsListProps> = ({
         onPauseAutoHide={pauseNotificationAutoHide}
         onRemoveNotification={handleRemoveNotification}
         onResumeAutoHide={resumeNotificationAutoHide}
-        onUpdateMutes={handleUpdateMutes}
+        onUpdateMutes={updateNotificationMutes}
         showCloseButton={notificationsCount > 1}
       />
     );

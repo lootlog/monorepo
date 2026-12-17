@@ -8,6 +8,7 @@ type EventOverviewRailProps = {
 };
 
 const useRailVisibleHeight = (rail: HTMLElement | null) => {
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scroll listener and ResizeObserver that set the visible rail height custom property
   useLayoutEffect(() => {
     const scroller = rail?.closest<HTMLElement>(
       "[data-slot=scroll-area-viewport]",

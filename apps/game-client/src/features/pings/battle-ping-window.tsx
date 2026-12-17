@@ -50,10 +50,12 @@ export const BattlePingWindow = () => {
   const visible = open && hasHistory;
   const now = useNow(1_000, visible) - performance.timeOrigin;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- opens the battle ping window in its store when a fight ping arrives
   useEffect(() => {
     if (fightPinged) setOpen("battle-pings", true);
   }, [fightPinged, setOpen]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the highlighted warrior when the window hides
   useEffect(() => {
     if (!visible) return;
 

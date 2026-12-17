@@ -25,6 +25,7 @@ export function useNpcListExitingRows({
   const [exitingNpcRows, setExitingNpcRows] = useState<ExitingNpcRow[]>([]);
   const previousNpcsRef = useRef(npcs ?? []);
   const previousVisibleRangeRef = useRef({ startIndex: 0, endIndex: 0 });
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keeps removed visible rows on screen for their exit animation
   useLayoutEffect(() => {
     const currentNpcIds = new Set((npcs ?? []).map((npc) => npc.id));
     const previousNpcs = previousNpcsRef.current;
@@ -65,6 +66,7 @@ export function useNpcListExitingRows({
     previousVisibleRangeRef.current = { startIndex, endIndex };
   }, [animationEffectsEnabled, endIndex, npcs, startIndex]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that drops exited rows after their animation
   useEffect(() => {
     if (exitingNpcRows.length === 0) return;
 

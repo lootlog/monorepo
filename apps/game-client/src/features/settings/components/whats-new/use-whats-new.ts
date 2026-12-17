@@ -31,6 +31,7 @@ export const useWhatsNew = () => {
 
   const unreadIds = getUnreadIds(GAME_CLIENT_CHANGES, seenIds);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- records the first-visit baseline in local storage so entries shipped before it never count as unread
   useEffect(() => {
     if (seenIds === null) setSeenIds(markStoredSeen);
   }, [seenIds, setSeenIds]);

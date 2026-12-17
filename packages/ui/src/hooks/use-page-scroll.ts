@@ -61,6 +61,7 @@ export const useDocumentScrollListener = (onScroll: () => void) => {
   const scrollsDocument = usePageScrollsDocument();
   const handleScroll = useEffectEvent(onScroll);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- window scroll listener while the document is the scroller
   useEffect(() => {
     if (!scrollsDocument) return;
 
@@ -100,6 +101,7 @@ export const usePageVirtualizer = <TItemElement extends Element>({
   const scrollsDocument = usePageScrollsDocument() || alwaysScrollsDocument;
   const [scrollMargin, setScrollMargin] = useState(0);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- ResizeObserver that measures the list offset inside its scroller
   useLayoutEffect(() => {
     const list = listRef?.current ?? viewport;
 

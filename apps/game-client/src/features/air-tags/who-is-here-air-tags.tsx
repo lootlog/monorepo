@@ -11,6 +11,7 @@ export function WhoIsHereAirTags() {
   const { t } = useTranslation("settings");
   const { enemies, host, now } = useWhoIsHereAirTagEnemies();
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- refreshes Margonem's who-is-here scroll container when the rows change
   useEffect(() => {
     refreshWhoIsHereScroll();
   }, [enemies.length]);

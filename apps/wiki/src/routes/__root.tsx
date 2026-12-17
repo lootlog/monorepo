@@ -113,6 +113,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     };
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- adds maximum-scale to the viewport meta tag on iOS once the document is available
   useEffect(preventIosFocusZoom, []);
 
   return (

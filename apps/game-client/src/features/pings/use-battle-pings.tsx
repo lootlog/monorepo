@@ -118,6 +118,7 @@ export const useBattlePings = () => {
   const showHint = useRejectedPingHint();
   const { t } = useTranslation("pings");
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- battle store subscription that clears battle pings when the fight ends
   useEffect(() => {
     if (!online) {
       battlePingStore.clear();
@@ -149,6 +150,7 @@ export const useBattlePings = () => {
     });
   }, [online]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listener for battle pings
   useEffect(() => {
     if (!online || !socket) {
       return;

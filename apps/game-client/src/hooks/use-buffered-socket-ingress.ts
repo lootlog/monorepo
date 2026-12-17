@@ -94,6 +94,7 @@ export const useBufferedSocketIngress = <
 
   const flushPendingItemsRef = useRef<() => void>(() => undefined);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keeps the latest gate, filters and batch handlers for the socket listeners and flushes
   useEffect(() => {
     isReadyRef.current = isReady;
     isPayloadAllowedRef.current = isPayloadAllowed;
@@ -143,6 +144,7 @@ export const useBufferedSocketIngress = <
     };
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- drops buffered payloads and cancels that belong to the previous Margonem account
   useEffect(() => {
     if (
       previousAccountIdRef.current !== null &&
@@ -155,6 +157,7 @@ export const useBufferedSocketIngress = <
     previousAccountIdRef.current = accountId ?? null;
   }, [accountId]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway access listener that discards buffered payloads the new policy forbids
   useEffect(() => {
     const handlePermissionsUpdated = (data?: AccessUpdate) => {
       if (data && isPayloadAllowedRef.current) {
@@ -178,6 +181,7 @@ export const useBufferedSocketIngress = <
     };
   }, [socket]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listener that buffers payloads until the consumer is ready
   useEffect(() => {
     if (!socket || !connected) {
       return;
@@ -221,6 +225,7 @@ export const useBufferedSocketIngress = <
     };
   }, [connected, event, maxPendingItems, socket]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listener for cancel events that drops matching payloads
   useEffect(() => {
     if (
       !cancelOptions.cancelEvent ||
@@ -284,6 +289,7 @@ export const useBufferedSocketIngress = <
     socket,
   ]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- flushes the buffered payloads once the consumer becomes ready
   useEffect(() => {
     if (!isReady || pendingItemsRef.current.length === 0) {
       return;

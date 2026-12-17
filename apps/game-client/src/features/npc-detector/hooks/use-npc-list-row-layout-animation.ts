@@ -29,6 +29,7 @@ export function useNpcListRowLayoutAnimation({
   );
 
   const previousNpcIndexByIdRef = useRef(initialNpcIndexById);
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- animates moved rows in the DOM after layout
   useLayoutEffect(() => {
     const currentNpcIndexById = new Map(
       (npcs ?? []).map((npc, index) => [npc.id, index]),
@@ -97,6 +98,7 @@ export function useNpcListRowLayoutAnimation({
     rowStride,
   ]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- cancels the row animations on unmount
   useLayoutEffect(
     () => () => {
       rowLayoutAnimations.forEach((animation) => {

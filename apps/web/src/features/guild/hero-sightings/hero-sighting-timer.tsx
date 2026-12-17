@@ -45,6 +45,7 @@ export const HeroSightingTimer = ({
   const { t } = useTranslation();
   const [now, setNow] = useState(Date.now);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- second clock subscription that ticks the sighting age
   useEffect(() => subscribeToSecondClock(() => setNow(Date.now())), []);
 
   const liveTimer = timer ?? (lastTimer?.deletedAt ? undefined : lastTimer);

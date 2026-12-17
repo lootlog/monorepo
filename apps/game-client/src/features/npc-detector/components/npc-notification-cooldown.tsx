@@ -25,6 +25,7 @@ export const NpcNotificationCooldown = ({
   const [remainingMs, setRemainingMs] = useState(() => getRemainingMs(endsAt));
   const secondsLeft = Math.max(1, Math.ceil(remainingMs / 1000));
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that ticks the cooldown label each second
   useEffect(() => {
     let timeoutId: number | undefined;
 
@@ -48,6 +49,7 @@ export const NpcNotificationCooldown = ({
     };
   }, [endsAt]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- runs the cooldown ring animation on the SVG element
   useEffect(() => {
     const ring = ringRef.current;
 

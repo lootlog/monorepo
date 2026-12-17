@@ -23,6 +23,7 @@ function App() {
   const userId = session.data?.user.id ?? null;
   const reauthRequired = useReauthenticationStore((state) => state.required);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the login-website flag in its store once a session appears
   useEffect(() => {
     if (userId !== null)
       useLoginWebsiteStore.setState({ websiteOpened: false });
@@ -32,6 +33,7 @@ function App() {
     extension ? userId : undefined,
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- disposes the previous user's socket, sound playback, caches and runtime state before switching users
   useEffect(() => {
     if (
       session.isPending ||

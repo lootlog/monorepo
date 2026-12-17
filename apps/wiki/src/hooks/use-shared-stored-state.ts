@@ -55,6 +55,7 @@ export const useSharedStoredState = <Value>(
   const hasReadInitialValue = useRef(false);
   const { empty } = options;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- reads the shared-link URL and local storage once after hydration, which the server render cannot see
   useEffect(() => {
     if (hasReadInitialValue.current) return;
 
@@ -62,6 +63,7 @@ export const useSharedStoredState = <Value>(
     setValue(readInitialValue(options));
   }, [options]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- writes the edited value to local storage
   useEffect(() => {
     if (value !== null) writeStoredValue(options, value);
   }, [value, options]);

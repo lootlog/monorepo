@@ -20,6 +20,7 @@ export const HeroTimerCountdownContent = ({ timer }: { timer: EventTimer }) => {
     getHeroTimerCountdownState(timer, Date.now()),
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- second clock subscription that ticks the countdown until it expires
   useEffect(() => {
     const unsubscribe = subscribeToSecondClock(() => {
       const nextCountdownState = getHeroTimerCountdownState(timer, Date.now());

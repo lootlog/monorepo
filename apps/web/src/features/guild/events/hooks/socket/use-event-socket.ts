@@ -92,6 +92,7 @@ export const useEventSocket = (options?: UseEventSocketOptions) => {
     },
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners for event map, hero, ranking and respawn updates
   useEffect(() => {
     if (!guildId || !routeGuildId || !eventId) {
       return;

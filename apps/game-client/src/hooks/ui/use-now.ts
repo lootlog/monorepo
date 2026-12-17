@@ -73,6 +73,7 @@ const subscribe = (periodMs: number, listener: ClockListener) => {
 export const useNow = (periodMs: number, enabled = true): number => {
   const [now, setNow] = useState(Date.now);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- shared clock subscription that ticks the current time
   useEffect(() => {
     if (!enabled) return;
 

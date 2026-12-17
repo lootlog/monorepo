@@ -25,6 +25,7 @@ export function usePartyReadyRoomSync(): void {
   const hasJoined = useRef(joined);
   const lastIdentity = useRef(`${world ?? ""}:${characterId ?? ""}`);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- invalidates the ready room caches after a rejoin or character switch
   useEffect(() => {
     const identity = `${world ?? ""}:${characterId ?? ""}`;
     const rejoined = joined && !wasJoined.current && hasJoined.current;
@@ -43,6 +44,7 @@ export function usePartyReadyRoomSync(): void {
     });
   }, [queryClient, world, characterId, joined]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway access listener that clears ready room caches
   useEffect(() => {
     if (!socket) return;
 

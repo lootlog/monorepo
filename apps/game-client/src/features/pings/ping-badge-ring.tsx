@@ -23,6 +23,7 @@ export const PingBadgeRing: FC<PingBadgeRingProps> = ({
   const durationMs = countdown?.durationMs;
   const expiresAt = countdown?.expiresAt;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- runs the ping ring countdown animation on the SVG element
   useEffect(() => {
     const ring = ringRef.current;
 

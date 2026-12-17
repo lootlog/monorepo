@@ -83,6 +83,7 @@ export const useNotificationGoingSocket = () => {
     }
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners for notification going updates
   useEffect(() => {
     if (!connected || !joined || !socket) return;
 

@@ -78,6 +78,7 @@ export function DocumentTitleUpdater({
     organizationName: cachedGuildName,
   }).documentTitle;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- query cache subscription that refreshes the title when the guild query changes
   useEffect(() => {
     if (!guildQueryKeyHash) {
       return undefined;
@@ -94,6 +95,7 @@ export function DocumentTitleUpdater({
     });
   }, [guildQueryKeyHash, queryClient]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- query cache subscription that refreshes the title when the battle query changes
   useEffect(() => {
     if (!battleQueryKeyHash) {
       return undefined;
@@ -113,6 +115,7 @@ export function DocumentTitleUpdater({
     });
   }, [battleQueryKeyHash, queryClient]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- writes the document title
   useEffect(() => {
     document.title = title;
   }, [title]);

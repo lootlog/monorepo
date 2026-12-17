@@ -38,6 +38,7 @@ export const CatchingWhitelistWarning: FC = () => {
   const checkedCharacterIdsRef = useRef(new Set<string>());
   const confirmed = isConfirmed(characterId);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- opens the whitelist warning window in its store once per character after the status loads
   useEffect(() => {
     if (
       !characterId ||
