@@ -106,22 +106,36 @@ export const getGuildTimersDocumentsQueryKey = (guildIds: readonly string[]) =>
 export const GUILD_TIMERS_DOCUMENTS_QUERY_KEY_PREFIX =
   getSettingsDocumentsControllerGetGuildPreferencesQueryKey();
 
+export const splitSettingsPath = (key: string) => {
+  const separatorIndex = key.indexOf(".");
+  const prefix = key.slice(0, separatorIndex);
+  const domain = SETTINGS_DOMAINS.find((candidate) => candidate === prefix);
+
+  if (!domain || separatorIndex < 0)
+    throw new Error(`Unknown settings domain in ${key}`);
+
+  return { domain, field: key.slice(separatorIndex + 1) };
+};
+
 export type SettingsKeyParts<TKey extends ServerSettingsCatalogKey> =
   TKey extends `${infer TDomain extends SettingsDomain}.${infer TField}`
     ? { domain: TDomain; field: TField }
     : never;
 
+const matchesSettingsKey = <TKey extends ServerSettingsCatalogKey>(
+  parts: ReturnType<typeof splitSettingsPath>,
+  key: TKey,
+): parts is SettingsKeyParts<TKey> => `${parts.domain}.${parts.field}` === key;
+
 export const splitSettingsKey = <TKey extends ServerSettingsCatalogKey>(
   key: TKey,
 ): SettingsKeyParts<TKey> => {
-  const separatorIndex = key.indexOf(".");
+  const parts = splitSettingsPath(key);
 
-  // SAFETY: catalog keys are `${domain}.${field}` literals, so the split
-  // always yields a catalog domain followed by its field path.
-  return {
-    domain: key.slice(0, separatorIndex),
-    field: key.slice(separatorIndex + 1),
-  } as SettingsKeyParts<TKey>;
+  if (!matchesSettingsKey(parts, key))
+    throw new Error(`Invalid setting: ${key}`);
+
+  return parts;
 };
 
 const getFieldDefinition = (
@@ -154,18 +168,6 @@ export const getDefaultSettingsScopeType = (
   return "USER";
 };
 
-export const getSettingsDefaultValue = <TKey extends ServerSettingsCatalogKey>(
-  key: TKey,
-): SettingsCatalogValue<TKey> => {
-  const { domain, field } = splitSettingsKey(key);
-
-  // SAFETY: the catalog default for `${domain}.${field}` is typed by
-  // SettingsCatalogValue; structuredClone keeps callers from mutating it.
-  return structuredClone(
-    getFieldDefinition(domain, field)?.defaultValue,
-  ) as SettingsCatalogValue<TKey>;
-};
-
 export const selectSettingsDomain = (
   documents: SettingsDocuments | undefined,
   domain: SettingsDomain,
@@ -176,15 +178,29 @@ export const selectSettingsValue = <TKey extends ServerSettingsCatalogKey>(
   key: TKey,
 ): SettingsCatalogValue<TKey> => {
   const { domain, field } = splitSettingsKey(key);
+  const definition = getFieldDefinition(domain, field);
+
+  if (!definition) throw new Error(`Unknown setting: ${key}`);
+
+  const isValid = (value: unknown): value is SettingsCatalogValue<TKey> =>
+    definition.isValid(value);
+
   const effective = selectSettingsDomain(documents, domain)?.effective;
   const value = effective ? getPath(effective, field) : undefined;
 
-  if (value === undefined) return getSettingsDefaultValue(key);
+  if (value !== undefined && isValid(value)) return value;
 
-  // SAFETY: the API resolves `effective` through the catalog validator for
-  // every field, so a present value already has the field's declared shape.
-  return value as SettingsCatalogValue<TKey>;
+  const fallback = definition.defaultValue;
+
+  if (!isValid(fallback))
+    throw new Error(`Invalid default for setting: ${key}`);
+
+  return structuredClone(fallback);
 };
+
+export const getSettingsDefaultValue = <TKey extends ServerSettingsCatalogKey>(
+  key: TKey,
+) => selectSettingsValue(undefined, key);
 
 export const selectSettingsSource = (
   documents: SettingsDocuments | undefined,
@@ -286,16 +302,15 @@ export const mergeSettingsDocuments = (
 export const memoizeByDocuments = <TResult>(
   project: (documents: SettingsDocuments) => TResult,
 ) => {
-  const cache = new WeakMap<SettingsDocuments, TResult>();
+  const cache = new WeakMap<SettingsDocuments, { value: TResult }>();
 
   return (documents: SettingsDocuments): TResult => {
-    if (cache.has(documents)) {
-      // SAFETY: `has` proves an entry for this key was stored.
-      return cache.get(documents) as TResult;
-    }
+    const cached = cache.get(documents);
+
+    if (cached) return cached.value;
 
     const result = project(documents);
-    cache.set(documents, result);
+    cache.set(documents, { value: result });
 
     return result;
   };

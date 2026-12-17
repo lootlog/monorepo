@@ -11,6 +11,7 @@ import type { UserPreferencesResponseDtoOutput } from "@lootlog/client/main";
 import { getCurrentSettingsDocumentsQueryKey } from "@/lib/settings-persistence/settings-patch-client";
 import {
   getSettingsDocumentsQueryKey,
+  splitSettingsPath,
   type SettingsDocumentsContext,
   type SettingsDocuments,
 } from "@/lib/settings-persistence/settings-documents";
@@ -54,9 +55,7 @@ export const createSettingsDocuments = (
 
   for (const [key, value] of Object.entries(values)) {
     if (value === undefined) continue;
-    const separatorIndex = key.indexOf(".");
-    const domain = key.slice(0, separatorIndex);
-    const field = key.slice(separatorIndex + 1);
+    const { domain, field } = splitSettingsPath(key);
     const resolution = domains[domain];
 
     if (!resolution) throw new Error(`Unknown settings domain in ${key}`);
@@ -147,13 +146,12 @@ export const applySettingsDocumentValues = (
 
   for (const [key, value] of Object.entries(values)) {
     if (value === undefined) continue;
-    const domain = key.slice(0, key.indexOf("."));
+    const { domain, field } = splitSettingsPath(key);
     const current = domains[domain];
     const incoming = patch.domains[domain];
 
     if (!current || !incoming) continue;
     const effective = structuredClone(current.effective);
-    const field = key.slice(key.indexOf(".") + 1);
     setPath(effective, field, structuredClone(value));
 
     const storedField = Object.keys(incoming.sources).find(
