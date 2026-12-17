@@ -1,6 +1,5 @@
 {
   "apps/activity/src/http/activity-http.test.ts": 2,
-  "apps/api/test/loot-detail-load.integration.test.ts": 2,
   "apps/api/test/member-sync-concurrency.integration.test.ts": 2,
   "apps/api/test/settings-documents.integration.test.ts": 2,
   "apps/battlelog/src/database/battle-read-budget.integration.test.ts": 2,
