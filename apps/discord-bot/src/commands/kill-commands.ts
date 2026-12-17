@@ -21,9 +21,8 @@ import {
   MAX_AUTOCOMPLETE_CHOICES,
   openInLootlog,
   npcTypeColor,
+  pingInPublic,
   rankedLines,
-  VISIBILITY_OPTION,
-  type CommandInvocation,
   type SlashCommand,
 } from "./slash-command.js";
 
@@ -119,12 +118,6 @@ export const rankingCommand: SlashCommand = {
       };
     }),
 };
-
-const pingInPublic = (invocation: CommandInvocation, target: string) =>
-  target !== invocation.discordId &&
-  invocation.options.boolean(VISIBILITY_OPTION) === true
-    ? { content: `<@${target}>`, pings: [target] }
-    : {};
 
 export const statisticsCommand: SlashCommand = {
   definition: guildCommand("statystyki", COMMAND_TEXT.statistics.description)

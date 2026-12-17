@@ -153,6 +153,16 @@ const apiWeb = HttpRouter.toWebHandler(
           () => Effect.fail(new RpcNotFoundError()),
           () => rpcOverrides.listGuildLoots,
         ),
+        listGuildMembersSummary: record(
+          "api.listGuildMembersSummary",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.listGuildMembersSummary,
+        ),
+        getGuildMemberLootSummary: record(
+          "api.getGuildMemberLootSummary",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.getGuildMemberLootSummary,
+        ),
       }),
     }),
     HttpServer.layerServices,
@@ -808,5 +818,265 @@ describe("slash commands", () => {
     expect(description(boardReply)).toContain("🟩🟨🔒⬛⬜");
     expect(description(rankingReply)).toContain("Borys");
     expect(description(rankingReply)).toContain(`<@${discordId}>`);
+  });
+
+  it("ranks /pasozyt by fewest kills per legendary and falls back to heroics when no legendaries dropped", async () => {
+    rpcOverrides = {
+      getMemberIdentity: () =>
+        Effect.succeed({ userId: "user-1", memberId: 1 }),
+      getGuildKillStats: () =>
+        Effect.succeed({
+          overview: { guildUniqueKills: 500 },
+          memberRanking: [
+            {
+              member: { name: "Grinder", userId: "discord-2" },
+              totalParticipations: 400,
+              participationsByType: {},
+            },
+            {
+              member: { name: "Fart", userId: discordId },
+              totalParticipations: 30,
+              participationsByType: {},
+            },
+          ],
+        }),
+      getGuildMemberLootSummary: () =>
+        Effect.succeed({
+          members: [
+            {
+              memberId: 1,
+              userId: discordId,
+              name: "Fart",
+              avatar: null,
+              totalLoots: 12,
+              legendaryLoots: 2,
+              heroicLoots: 3,
+              lastNotableLoot: null,
+            },
+            {
+              memberId: 2,
+              userId: "discord-2",
+              name: "Grinder",
+              avatar: null,
+              totalLoots: 50,
+              legendaryLoots: 2,
+              heroicLoots: 10,
+              lastNotableLoot: null,
+            },
+            {
+              memberId: 3,
+              userId: "discord-3",
+              name: "ZeroKills",
+              avatar: null,
+              totalLoots: 5,
+              legendaryLoots: 5,
+              heroicLoots: 0,
+              lastNotableLoot: null,
+            },
+          ],
+        }),
+    };
+
+    const legendaryReply = await invoke("pasozyt", {
+      strings: { okres: "7d" },
+    });
+
+    const legendaryBody = description(legendaryReply) ?? "";
+
+    expect(legendaryBody.indexOf(`<@${discordId}>`)).toBeGreaterThan(-1);
+    expect(legendaryBody.indexOf(`<@${discordId}>`)).toBeLessThan(
+      legendaryBody.indexOf("Grinder"),
+    );
+    expect(legendaryBody).toContain("`15` bić/legę");
+    expect(legendaryBody).not.toContain("ZeroKills");
+
+    rpcOverrides = {
+      ...rpcOverrides,
+      getGuildMemberLootSummary: () =>
+        Effect.succeed({
+          members: [
+            {
+              memberId: 1,
+              userId: discordId,
+              name: "Fart",
+              avatar: null,
+              totalLoots: 10,
+              legendaryLoots: 0,
+              heroicLoots: 5,
+              lastNotableLoot: null,
+            },
+            {
+              memberId: 2,
+              userId: "discord-2",
+              name: "Grinder",
+              avatar: null,
+              totalLoots: 20,
+              legendaryLoots: 0,
+              heroicLoots: 4,
+              lastNotableLoot: null,
+            },
+          ],
+        }),
+    };
+
+    const heroicReply = await invoke("pasozyt");
+    const heroicBody = description(heroicReply) ?? "";
+
+    expect(heroicBody).toContain(COMMAND_TEXT.parasite.subtitleHeroicFallback);
+    expect(heroicBody).toContain("`6` bić/herosa");
+  });
+
+  it("ranks /pechowiec by highest kills among members with zero legendaries", async () => {
+    rpcOverrides = {
+      getMemberIdentity: () =>
+        Effect.succeed({ userId: "user-1", memberId: 1 }),
+      getGuildKillStats: () =>
+        Effect.succeed({
+          overview: { guildUniqueKills: 900 },
+          memberRanking: [
+            {
+              member: { name: "Szczesciarz", userId: "discord-2" },
+              totalParticipations: 900,
+              participationsByType: {},
+            },
+            {
+              member: { name: "Susza", userId: "discord-3" },
+              totalParticipations: 650,
+              participationsByType: {},
+            },
+            {
+              member: { name: "Ja", userId: discordId },
+              totalParticipations: 120,
+              participationsByType: {},
+            },
+          ],
+        }),
+      getGuildMemberLootSummary: () =>
+        Effect.succeed({
+          members: [
+            {
+              memberId: 2,
+              userId: "discord-2",
+              name: "Szczesciarz",
+              avatar: null,
+              totalLoots: 30,
+              legendaryLoots: 1,
+              heroicLoots: 4,
+              lastNotableLoot: null,
+            },
+          ],
+        }),
+    };
+
+    const reply = await invoke("pechowiec", { strings: { okres: "30d" } });
+    const body = description(reply) ?? "";
+
+    expect(body).not.toContain("Szczesciarz");
+    expect(body.indexOf("Susza")).toBeLessThan(body.indexOf(`<@${discordId}>`));
+    expect(body).toContain("650");
+  });
+
+  it("scores /pojedynek across kills, legendaries, heroics, and luck while rejecting self-duels", async () => {
+    rpcOverrides = {
+      getMemberIdentity: () =>
+        Effect.succeed({ userId: "user-1", memberId: 1 }),
+      getGuildKillStats: () =>
+        Effect.succeed({
+          overview: { guildUniqueKills: 500 },
+          memberRanking: [
+            {
+              member: { name: "Alfa", userId: discordId },
+              totalParticipations: 120,
+              participationsByType: {},
+            },
+            {
+              member: { name: "Beta", userId: "discord-2" },
+              totalParticipations: 300,
+              participationsByType: {},
+            },
+          ],
+        }),
+      getGuildMemberLootSummary: () =>
+        Effect.succeed({
+          members: [
+            {
+              memberId: 1,
+              userId: discordId,
+              name: "Alfa",
+              avatar: "avatar-alfa",
+              totalLoots: 25,
+              legendaryLoots: 3,
+              heroicLoots: 8,
+              lastNotableLoot: {
+                itemName: "Miecz Potegi",
+                rarity: "LEGENDARY",
+                createdAt: "2026-11-30T12:00:00.000Z",
+              },
+            },
+            {
+              memberId: 2,
+              userId: "discord-2",
+              name: "Beta",
+              avatar: null,
+              totalLoots: 20,
+              legendaryLoots: 1,
+              heroicLoots: 4,
+              lastNotableLoot: null,
+            },
+          ],
+        }),
+    };
+
+    const selfReply = await invoke("pojedynek", {
+      users: { gracz: discordId },
+    });
+
+    expect(selfReply.content).toBe(COMMAND_TEXT.duel.selfError);
+
+    const duelReply = await invoke("pojedynek", {
+      users: { gracz: "discord-2" },
+      booleans: { publiczne: true },
+    });
+
+    expect(duelReply.pings).toEqual(["discord-2"]);
+    expect(description(duelReply)).toContain("**3 : 1**");
+    expect(description(duelReply)).toContain("Alfa");
+    expect(
+      duelReply.embeds?.[0]?.data.fields?.some((field) =>
+        field.value.includes("Miecz Potegi"),
+      ),
+    ).toBe(true);
+  });
+
+  it("picks /noob-dnia deterministically per Warsaw calendar day regardless of member order", async () => {
+    const membersA = [
+      { id: 1, userId: "discord-1", name: "Aria", avatar: "av1", color: null },
+      { id: 2, userId: "discord-2", name: "Borys", avatar: "av2", color: null },
+      { id: 3, userId: "discord-3", name: "Cezar", avatar: "av3", color: null },
+    ];
+
+    rpcOverrides = {
+      getMemberIdentity: () =>
+        Effect.succeed({ userId: "user-1", memberId: 1 }),
+      listGuildMembersSummary: () => Effect.succeed(membersA),
+    };
+
+    const first = await invoke("noob-dnia", { booleans: { publiczne: true } });
+
+    rpcOverrides = {
+      ...rpcOverrides,
+      listGuildMembersSummary: () => Effect.succeed([...membersA].reverse()),
+    };
+
+    const second = await invoke("noob-dnia");
+
+    expect(description(first)).toBe(description(second));
+    expect(first.embeds?.[0]?.data.title).toContain("01.12.2026");
+
+    setSystemTime(new Date("2026-12-02T12:00:00.000Z"));
+
+    const nextDay = await invoke("noob-dnia");
+
+    expect(nextDay.embeds?.[0]?.data.title).toContain("02.12.2026");
   });
 });

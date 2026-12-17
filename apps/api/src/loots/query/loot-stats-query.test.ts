@@ -10,6 +10,7 @@ import {
   buildLootStatsQueries,
   buildUserLootStatsQueries,
 } from "#src/loots/query/loot-stats-query";
+import { buildMemberLootSummaryQueries } from "#src/loots/query/member-loot-summary-query";
 import { organizationLootRecordFactsOf } from "#src/loots/loot-record-facts";
 
 const facts = organizationLootRecordFactsOf(sql`"Loot".id`);
@@ -132,6 +133,36 @@ describe("loot statistics at the PostgreSQL boundary", () => {
           },
         ]);
       }
+
+      const memberSummary = await boundary.run(
+        Effect.all(
+          buildMemberLootSummaryQueries(boundary.database, {
+            guildId: "stats-a",
+            dateFrom: new Date("2026-01-01T00:00:00Z"),
+            visibility,
+          }),
+        ),
+      );
+
+      expect(memberSummary.totals).toEqual([
+        {
+          member_id: 1,
+          user_id: "reader-a",
+          name: "Reader A",
+          avatar: null,
+          total_loots: 1,
+          legendary_loots: 1,
+          heroic_loots: 1,
+        },
+      ]);
+      expect(memberSummary.latestNotable).toEqual([
+        {
+          member_id: 1,
+          item_name: "Legendary",
+          rarity: "LEGENDARY",
+          created_at: new Date("2026-01-01T10:30:00.000Z"),
+        },
+      ]);
     } finally {
       await boundary.dispose();
     }

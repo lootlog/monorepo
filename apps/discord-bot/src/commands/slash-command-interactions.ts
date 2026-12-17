@@ -11,6 +11,12 @@ import { FAILURE_MESSAGES, UNKNOWN_COMMAND } from "./command-messages.js";
 import { bingoCommand } from "./bingo-commands.js";
 import { eventCommand } from "./event-commands.js";
 import {
+  duelCommand,
+  noobOfTheDayCommand,
+  parasiteCommand,
+  unluckyCommand,
+} from "./fun-commands.js";
+import {
   npcCommand,
   rankingCommand,
   statisticsCommand,
@@ -44,6 +50,10 @@ const SLASH_COMMANDS: ReadonlyArray<SlashCommand> = [
   onlineCommand,
   cardCommand,
   lootlogCommand,
+  parasiteCommand,
+  unluckyCommand,
+  duelCommand,
+  noobOfTheDayCommand,
 ];
 
 const commandsByName = new Map(

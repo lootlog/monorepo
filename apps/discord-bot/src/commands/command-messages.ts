@@ -240,6 +240,88 @@ export const COMMAND_TEXT = {
     ) => `**${points} pkt** (${tiles}/${totalTiles} pól · ${lines} linii)`,
     legend: "🟩 zaliczone · 🟨 w trakcie · ⬛ do zdobycia · 🔒 zajęte",
   },
+  parasite: {
+    description: "Kto zgarnia najwięcej łupów przy najmniejszej liczbie bić",
+    title: (period: string) => `🧲 Pasożyt · ${period}`,
+    subtitleLegendary:
+      "Najlepszy stosunek legend do włożonej pracy — im mniej bić na legę, tym wyżej.",
+    subtitleHeroicFallback:
+      "W tym okresie nie spadła jeszcze żadna lega — klasyfikacja według herosów.",
+    empty:
+      "Brak danych z bić i łupów w wybranym okresie — tym razem nikt nie podpadł.",
+    legendaryDetail: (
+      legends: number,
+      killsPerLegend: string,
+      kills: number,
+      heroics: number,
+    ) =>
+      `**${legends}** 🟧 · \`${killsPerLegend}\` bić/legę (${kills} bić${heroics > 0 ? ` · ${heroics} 🟦` : ""})`,
+    heroicDetail: (heroics: number, killsPerHeroic: string, kills: number) =>
+      `**${heroics}** 🟦 · \`${killsPerHeroic}\` bić/herosa (${kills} bić)`,
+    ownMissing: "W tym okresie nie załapałeś się na żadną legę ani herosa.",
+    footerLegendary: (qualified: number) =>
+      `Uwzględniono ${qualified} osób z min. 1 biciem i 1 legą`,
+    footerHeroic: (qualified: number) =>
+      `Brak leg w okresie · uwzględniono ${qualified} osób z min. 1 biciem i 1 herosem`,
+  },
+  unlucky: {
+    description: "Kto wbił najwięcej bić bez ani jednej legendy",
+    title: (period: string) => `🪦 Pechowiec · ${period}`,
+    subtitle: "Najwięcej bić przy okrągłym zerze w kolumnie legend.",
+    emptyNoKills: "Nikt jeszcze nie ma bić w wybranym okresie.",
+    emptyAllLucky:
+      "Cud — każdy, kto cokolwiek ubił w tym okresie, ma już na koncie legę.",
+    detail: (kills: number, heroics: number) =>
+      `**${kills}** bić · \`0\` 🟧${heroics > 0 ? ` · ${heroics} 🟦` : " · nawet bez 🟦"}`,
+    ownMissing:
+      "Masz już legę albo 0 bić w tym okresie — klątwa Cię nie dotyczy.",
+    footer: (dryCount: number) =>
+      `${dryCount} osób bije w tym okresie bez ani jednej legendy`,
+  },
+  duel: {
+    description: "Porównaj dwóch graczy na prawdziwych statystykach z Lootloga",
+    playerOption: "Gracz do porównania",
+    opponentOption: "Drugi gracz (domyślnie Ty)",
+    selfError: "Pojedynek z samym sobą nie ma sensu — wybierz innego gracza.",
+    title: (left: string, right: string) => `⚔️ ${left} vs ${right}`,
+    emptyBoth: "Żaden z graczy nie ma jeszcze bić ani łupów w tym okresie.",
+    scoreWin: (leftScore: number, rightScore: number, winnerName: string) =>
+      `🏆 Wynik: **${leftScore} : ${rightScore}** — wygrywa **${winnerName}**`,
+    scoreDraw: (leftScore: number, rightScore: number) =>
+      `🤝 Remis **${leftScore} : ${rightScore}** — nikt nie odpuścił`,
+    killsCategory: "⚔️ Bicia",
+    legendsCategory: "🟧 Legendy",
+    heroicsCategory: "🟦 Herosy",
+    luckCategory: "🧲 Fart (bicia / legę)",
+    lootsCategory: "💰 Wszystkie łupy",
+    lastNotableField: "🎁 Ostatni mocny drop",
+    noNotable: "brak leg i herosów w okresie",
+    footer: (period: string) => `Pojedynek na statystykach · ${period}`,
+  },
+  noobOfTheDay: {
+    description: "Losuje jednego nooba dnia (raz dziennie na serwer)",
+    title: (dateLabel: string) => `🤡 Noob dnia · ${dateLabel}`,
+    empty: "Ten Lootlog nie ma jeszcze aktywnych członków do wylosowania.",
+    body: (userId: string, name: string, reason: string) =>
+      `Dzisiejszy tytuł trafia do <@${userId}> (**${name}**).\n\n> ${reason}`,
+    footer: "Jedno losowanie dziennie · zmiana o północy czasu polskiego",
+    reasons: [
+      "Za pytanie o timer dwie minuty po jego wrzuceniu.",
+      "Za stanie na respie z pełnym plecakiem.",
+      "Za wylogowanie dokładnie minutę przed otwarciem okna.",
+      "Za szukanie herosa na złym świecie.",
+      "Za bicie elity II bez włączonego Lootloga.",
+      "Za rezerwację spota, na którym nie pojawił się ani razu.",
+      "Za narzekanie na brak leg przy dwóch biciach w tygodniu.",
+      "Za kliknięcie ucieczki zamiast ataku na ostatnim procencie.",
+      "Za wejście na kolosa bez potek i bez żalu.",
+      "Za pisanie „zaraz będę” przez ostatnie trzy godziny.",
+      "Za sprawdzenie, czy heros stoi, już po tym jak go zbito.",
+      "Za brak alibi, mimo że był akurat na drugiej postaci.",
+      "Za zrzucenie winy za brak dropu na algorytm.",
+      "Za odświeżenie strony gry w połowie walki o legę.",
+    ],
+  },
   buttons: {
     openLootlog: "Otwórz w Lootlogu",
     installation: "Instalacja dodatku",

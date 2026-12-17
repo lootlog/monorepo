@@ -66,6 +66,21 @@ export interface SlashCommand {
 
 export const VISIBILITY_OPTION = "publiczne";
 
+export const pingInPublic = (
+  invocation: CommandInvocation,
+  ...targets: ReadonlyArray<string>
+): Pick<CommandReply, "content" | "pings"> => {
+  if (invocation.options.boolean(VISIBILITY_OPTION) !== true) return {};
+
+  const pings = [
+    ...new Set(targets.filter((target) => target !== invocation.discordId)),
+  ];
+
+  return pings.length === 0
+    ? {}
+    : { content: pings.map((id) => `<@${id}>`).join(" "), pings };
+};
+
 export const MAX_AUTOCOMPLETE_CHOICES = 25;
 
 const MAX_CHOICE_NAME_LENGTH = 100;

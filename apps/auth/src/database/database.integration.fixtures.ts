@@ -111,6 +111,8 @@ export const makeApiKeysRuntimeFactory = ({
       getGuildTopKilledNpcs: unused,
       getNpcKillers: unused,
       listGuildLoots: unused,
+      listGuildMembersSummary: unused,
+      getGuildMemberLootSummary: unused,
       listUserReservations: unused,
       listGuildReservationSpots: unused,
       getGuildStatsCard: unused,

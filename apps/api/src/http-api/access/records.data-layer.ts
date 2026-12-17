@@ -253,6 +253,16 @@ export const recordsDataLayer = (services: RecordsServices) => {
           query.excludeColossus ?? false,
         ),
       ),
+    getMemberLootSummary: (caller, period) =>
+      lootOperation(
+        "LootStatsService_getMemberLootSummary",
+        services.lootStats.getMemberLootSummaryEffect(
+          caller.guild.id,
+          caller.accessPolicy,
+          [...caller.roles],
+          period ?? DEFAULT_PERIOD,
+        ),
+      ),
     getUserLootStats: (caller, query) =>
       lootOperation(
         "LootsController_getUserLootStats",
