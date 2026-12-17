@@ -70,19 +70,28 @@ export const mergeBattleWarriorPatches = (
     ...currentWarriors,
   };
 
-  Object.entries(warriors).forEach(([key, warrior]) => {
+  for (const key of Object.keys(warriors)) {
+    const warrior = warriors[key];
+
+    if (!warrior) continue;
     const currentWarrior = currentWarriors[key];
     const modernHpPercentage = getModernHpPercentage(warrior, currentWarrior);
 
     const accountId =
       currentWarrior?.accountId ?? resolveAccountId(key, ingress);
 
-    const merged = { ...currentWarrior, ...warrior };
+    const merged = currentWarrior ? { ...currentWarrior, ...warrior } : warrior;
 
-    if (!isCompleteBattleWarrior(merged)) return;
+    if (!isCompleteBattleWarrior(merged)) continue;
 
     const mergedWarrior: BattleWarriorsWithAccountId[string] = {
-      ...merged,
+      originalId: merged.originalId,
+      name: merged.name,
+      prof: merged.prof,
+      icon: merged.icon,
+      lvl: merged.lvl,
+      team: merged.team,
+      hp: merged.hp,
       accountId,
       id: merged.id ?? Number(key),
       wt: merged.wt ?? 0,
@@ -101,7 +110,7 @@ export const mergeBattleWarriorPatches = (
         useNpcsStore.getState().getMapNpc(runtimeId) ??
         null;
     }
-  });
+  }
 
   return mergedWarriors;
 };

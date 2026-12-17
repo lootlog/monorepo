@@ -418,10 +418,13 @@ describe("RuntimeStateProjection", () => {
             resp_rand: 50,
           },
         ],
-        npcs: [{ ...position, y: 22, killSeconds: 663 }],
+        npcs: [{ ...position, y: 22 }],
       } satisfies GameEvent),
     );
 
+    projection.apply(
+      createEnvelope({ npcs: [{ ...position, y: 22, killSeconds: 663 }] }),
+    );
     const claimed = useNpcsStore.getState().getNpc(190436);
 
     expect(claimed).toMatchObject({

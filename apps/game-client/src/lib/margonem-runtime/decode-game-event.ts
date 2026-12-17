@@ -1,4 +1,10 @@
-import type { GameEvent, OtherEntry } from "@lootlog/margonem/game-events";
+import type {
+  GameEvent,
+  OtherEntry,
+  W,
+  HeroEvent,
+  Npcs,
+} from "@lootlog/margonem/game-events";
 import { isObjectRecord } from "@lootlog/schema/records";
 
 type Guard<T> = (value: unknown) => value is T;
@@ -63,7 +69,7 @@ function dictionary<T>(check: Guard<T>): Guard<Record<string, T>> {
 
     if (!isGamePacket(value)) return false;
 
-    for (const key in value) if (!check(value[key])) return false;
+    for (const entry of Object.values(value)) if (!check(entry)) return false;
 
     return true;
   };
@@ -75,22 +81,30 @@ const numbers = list(number);
 
 const socialRows = list(numeric);
 
-const warrior = fields(
-  {},
-  {
-    id: number,
-    originalId: number,
-    name: string,
-    lvl: number,
-    prof: string,
-    hpp: numeric,
-    hp: fields({}, { hpp: numeric }),
-    icon: string,
-    team: number,
-    wt: number,
-    type: number,
-  },
-);
+const optionalNumber = (value: unknown): value is number | undefined =>
+  value === undefined || number(value);
+
+const optionalString = (value: unknown): value is string | undefined =>
+  value === undefined || string(value);
+
+function warrior(value: unknown): value is W[string] {
+  return (
+    isGamePacket(value) &&
+    optionalNumber(value.id) &&
+    optionalNumber(value.originalId) &&
+    optionalString(value.name) &&
+    optionalNumber(value.lvl) &&
+    optionalString(value.prof) &&
+    (value.hpp === undefined || numeric(value.hpp)) &&
+    (value.hp === undefined ||
+      (isGamePacket(value.hp) &&
+        (value.hp.hpp === undefined || numeric(value.hp.hpp)))) &&
+    optionalString(value.icon) &&
+    optionalNumber(value.team) &&
+    optionalNumber(value.wt) &&
+    optionalNumber(value.type)
+  );
+}
 
 const fight = fields(
   {},
@@ -138,24 +152,28 @@ const match = fields({
   }),
 });
 
-const hero = fields(
-  {},
-  {
-    x: number,
-    y: number,
-    account: number,
-    id: number,
-    img: string,
-    lvl: number,
-    nick: string,
-    prof: string,
-    stasis: number,
-    hp: number,
-    maxhp: number,
-    warrior_stats: fields({}, { hp: number, maxhp: number }),
-    clan: fields({ id: number, name: string, rank: number }),
-  },
-);
+const stats = fields({}, { hp: number, maxhp: number });
+
+const heroClan = fields({ id: number, name: string, rank: number });
+
+function hero(value: unknown): value is HeroEvent {
+  return (
+    isGamePacket(value) &&
+    optionalNumber(value.x) &&
+    optionalNumber(value.y) &&
+    optionalNumber(value.account) &&
+    optionalNumber(value.id) &&
+    optionalString(value.img) &&
+    optionalNumber(value.lvl) &&
+    optionalString(value.nick) &&
+    optionalString(value.prof) &&
+    optionalNumber(value.stasis) &&
+    optionalNumber(value.hp) &&
+    optionalNumber(value.maxhp) &&
+    (value.warrior_stats === undefined || stats(value.warrior_stats)) &&
+    (value.clan === undefined || heroClan(value.clan))
+  );
+}
 
 const town = fields(
   {},
@@ -179,33 +197,34 @@ const templates = list(
   ),
 );
 
-const iconId = fields({ id: number });
+function npcIcon(value: unknown): value is Npcs[number]["icon"] {
+  return (
+    value === undefined ||
+    string(value) ||
+    (isGamePacket(value) && number(value.id))
+  );
+}
 
 const npcs = list(
-  fields(
-    {
-      id: number,
-    },
-    {
-      icon: (v: unknown): v is string | { id: number } =>
-        string(v) || iconId(v),
-      tpl: number,
-      x: number,
-      y: number,
-      killSeconds: number,
-      actions: number,
-      group: number,
-      grp: number,
-      level: number,
-      lvl: number,
-      nick: string,
-      prof: string,
-      resp_rand: number,
-      type: number,
-      warrior_type: number,
-      wt: number,
-    },
-  ),
+  (npc): npc is Npcs[number] =>
+    isGamePacket(npc) &&
+    number(npc.id) &&
+    npcIcon(npc.icon) &&
+    optionalNumber(npc.tpl) &&
+    optionalNumber(npc.x) &&
+    optionalNumber(npc.y) &&
+    optionalNumber(npc.killSeconds) &&
+    optionalNumber(npc.actions) &&
+    optionalNumber(npc.group) &&
+    optionalNumber(npc.grp) &&
+    optionalNumber(npc.level) &&
+    optionalNumber(npc.lvl) &&
+    optionalString(npc.nick) &&
+    optionalString(npc.prof) &&
+    optionalNumber(npc.resp_rand) &&
+    optionalNumber(npc.type) &&
+    optionalNumber(npc.warrior_type) &&
+    optionalNumber(npc.wt),
 );
 
 const deletions = list(fields({ id: number }, { respBaseSeconds: number }));
@@ -232,7 +251,10 @@ const clan = fields({ id: number, name: string });
 
 const create = fields(otherFields, { clan });
 
-const update = fields({}, { ...otherFields, clan });
+const optionalClan = (
+  value: unknown,
+): value is { id: number; name: string } | undefined =>
+  value === undefined || clan(value);
 
 const others = dictionary((entry): entry is OtherEntry => {
   if (!isGamePacket(entry)) return false;
@@ -243,7 +265,24 @@ const others = dictionary((entry): entry is OtherEntry => {
 
   if (entry.del !== undefined) return number(entry.del);
 
-  return update(entry);
+  return (
+    optionalNumber(entry.x) &&
+    optionalNumber(entry.y) &&
+    optionalNumber(entry.dir) &&
+    optionalNumber(entry.account) &&
+    optionalString(entry.nick) &&
+    optionalString(entry.icon) &&
+    optionalNumber(entry.stasis) &&
+    optionalNumber(entry.stasis_incoming_seconds) &&
+    optionalNumber(entry.rights) &&
+    optionalNumber(entry.lvl) &&
+    optionalNumber(entry.oplvl) &&
+    optionalString(entry.prof) &&
+    optionalNumber(entry.attr) &&
+    optionalNumber(entry.is_blessed) &&
+    optionalNumber(entry.relation) &&
+    optionalClan(entry.clan)
+  );
 });
 
 const party = fields({
@@ -291,9 +330,7 @@ const items = dictionary(
       name: string,
       pr: number,
       prc: string,
-
       stat: string,
-
       cl: number,
       tpl: number,
       loc: (v: unknown): v is "g" | "l" | "k" =>
@@ -314,64 +351,59 @@ const loot = fields(
   },
 );
 
+type PacketFields = { [K in keyof GameEvent]?: Guard<GameEvent[K]> };
+
+const packetFields: PacketFields = {
+  ev: number,
+  h: hero,
+  f: fight,
+  match_summary: match,
+  matchmaking_state: number,
+  town,
+  d: strings,
+  chat,
+  party,
+  other: others,
+  icons,
+  npc_tpls: templates,
+  npcs,
+  npcs_del: deletions,
+  loot,
+  item: items,
+  friends: strings,
+  enemies: strings,
+  friends_max: number,
+  clan_fr: socialRows,
+  clan_en: socialRows,
+};
+
+function isPacketField(key: string): key is keyof GameEvent {
+  return Object.hasOwn(packetFields, key);
+}
+
+function decodeField<K extends keyof GameEvent>(
+  event: GameEvent,
+  packet: GamePacket,
+  key: K,
+) {
+  const value = packet[key];
+
+  if (packetFields[key]?.(value)) event[key] = value;
+}
+
 export function decodeGameEvent(packet: GamePacket): GameEvent {
   const event: GameEvent = {};
 
-  if (packet.t !== undefined) event.t = packet.t;
-
-  if (Object.hasOwn(packet, "w")) event.w = packet.w;
-
-  if (packet.skill_list !== undefined) event.skill_list = packet.skill_list;
-
-  if (packet.battleskills !== undefined)
-    event.battleskills = packet.battleskills;
-
-  if (number(packet.ev)) event.ev = packet.ev;
-
-  if (hero(packet.h)) event.h = packet.h;
-
-  if (fight(packet.f)) event.f = packet.f;
-
-  if (match(packet.match_summary)) event.match_summary = packet.match_summary;
-
-  if (number(packet.matchmaking_state))
-    event.matchmaking_state = packet.matchmaking_state;
-
-  if (town(packet.town)) event.town = packet.town;
-
-  if (strings(packet.d)) event.d = packet.d;
-
-  decodeWorld(packet, event);
+  for (const key of Object.keys(packet)) {
+    if (
+      key === "w" ||
+      key === "t" ||
+      key === "skill_list" ||
+      key === "battleskills"
+    ) {
+      event[key] = packet[key];
+    } else if (isPacketField(key)) decodeField(event, packet, key);
+  }
 
   return event;
-}
-
-function decodeWorld(packet: GamePacket, event: GameEvent) {
-  if (chat(packet.chat)) event.chat = packet.chat;
-
-  if (party(packet.party)) event.party = packet.party;
-
-  if (others(packet.other)) event.other = packet.other;
-
-  if (icons(packet.icons)) event.icons = packet.icons;
-
-  if (templates(packet.npc_tpls)) event.npc_tpls = packet.npc_tpls;
-
-  if (npcs(packet.npcs)) event.npcs = packet.npcs;
-
-  if (deletions(packet.npcs_del)) event.npcs_del = packet.npcs_del;
-
-  if (loot(packet.loot)) event.loot = packet.loot;
-
-  if (items(packet.item)) event.item = packet.item;
-
-  if (strings(packet.friends)) event.friends = packet.friends;
-
-  if (strings(packet.enemies)) event.enemies = packet.enemies;
-
-  if (number(packet.friends_max)) event.friends_max = packet.friends_max;
-
-  if (socialRows(packet.clan_fr)) event.clan_fr = packet.clan_fr;
-
-  if (socialRows(packet.clan_en)) event.clan_en = packet.clan_en;
 }

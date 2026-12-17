@@ -1,3 +1,4 @@
+import { type GamePacket, isGamePacket } from "./decode-game-event";
 import type {
   GameEvent,
   OtherCreate,
@@ -6,11 +7,27 @@ import type {
 } from "@lootlog/margonem/game-events";
 import type { RuntimeFact } from "./runtime.types";
 
+export const NO_FACTS: readonly RuntimeFact[] = Object.freeze([]);
+
 export function parseRuntimeFacts(event: GameEvent): readonly RuntimeFact[] {
   const facts: RuntimeFact[] = [];
+  countRuntimeFacts(event, (kind) =>
+    facts.push(Object.freeze({ event, kind })),
+  );
+
+  return facts.length ? Object.freeze(facts) : NO_FACTS;
+}
+
+export function countRuntimeFacts(
+  event: GamePacket,
+  visit?: (kind: RuntimeFact["kind"]) => void,
+): number {
+  let count = 0;
 
   const add = (kind: RuntimeFact["kind"], present: boolean) => {
-    if (present) facts.push(Object.freeze({ event, kind }));
+    if (!present) return;
+    count += 1;
+    visit?.(kind);
   };
 
   add("reload", event.t === "reload");
@@ -27,14 +44,14 @@ export function parseRuntimeFacts(event: GameEvent): readonly RuntimeFact[] {
   add("loot", event.item !== undefined && event.loot !== undefined);
   add("npc-delete", event.npcs_del !== undefined);
   add("other", event.other !== undefined);
-  add("afk", event.h?.stasis !== undefined);
+  add("afk", isGamePacket(event.h) && event.h.stasis !== undefined);
   add(
     "friends",
     event.friends !== undefined || event.friends_max !== undefined,
   );
   add("party", event.party !== undefined);
 
-  return Object.freeze(facts);
+  return count;
 }
 
 export function createsOther(entry: OtherEntry): entry is OtherCreate {

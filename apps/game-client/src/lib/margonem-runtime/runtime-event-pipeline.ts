@@ -1,5 +1,8 @@
+import { decodeGameEvent } from "./decode-game-event";
+import { NO_FACTS, parseRuntimeFacts } from "./runtime-event-parser";
 import type {
   RuntimeEventEnvelope,
+  RuntimePacketEnvelope,
   RuntimeEventHandler,
 } from "./runtime.types";
 import {
@@ -41,7 +44,7 @@ export class RuntimeEventPipeline {
   private readonly onProcessingError?: Dependencies["onProcessingError"];
   private readonly projection: Dependencies["projection"];
   private readonly schedule: Dependencies["schedule"];
-  private readonly queue: Array<RuntimeEventEnvelope | undefined> = [];
+  private readonly queue: Array<RuntimePacketEnvelope | undefined> = [];
   private readonly projectedHandlers = new Set<RuntimeEventHandler>();
   private activeProcessor: RuntimeEventHandler | null = null;
   private overflowed = false;
@@ -113,10 +116,10 @@ export class RuntimeEventPipeline {
     this.projectedHandlers.clear();
   }
 
-  private readonly enqueue = (envelope: RuntimeEventEnvelope): void => {
+  private readonly enqueue = (envelope: RuntimePacketEnvelope): void => {
     if (this.overflowed) return;
 
-    const nextFacts = this.pendingFacts + envelope.facts.length;
+    const nextFacts = this.pendingFacts + envelope.factCount;
 
     if (
       this.getPendingEventCount() >= MAX_PENDING_EVENTS ||
@@ -175,12 +178,21 @@ export class RuntimeEventPipeline {
       this.queueHead = 0;
     }
 
-    this.pendingFacts -= envelope.facts.length;
+    this.pendingFacts -= envelope.factCount;
 
     let projectedEnvelope: RuntimeEventEnvelope;
 
     try {
-      projectedEnvelope = this.projection.captureIngress(envelope);
+      const raw = decodeGameEvent(envelope.raw);
+      projectedEnvelope = this.projection.captureIngress(
+        Object.freeze({
+          raw,
+          facts: envelope.factCount === 0 ? NO_FACTS : parseRuntimeFacts(raw),
+          ingress: envelope.ingress,
+          sequence: envelope.sequence,
+          observedAt: envelope.observedAt,
+        }),
+      );
       this.projection.apply(projectedEnvelope);
     } catch (error) {
       this.reportProcessingError(error);

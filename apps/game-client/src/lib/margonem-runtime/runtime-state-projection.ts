@@ -26,40 +26,54 @@ import type {
 
 type AppliedNpcEntry = NonNullable<GameEvent["npcs"]>[number];
 
-type NpcTemplate = Readonly<NonNullable<GameEvent["npc_tpls"]>[number]>;
-
-const withHeroTrackerDefaults = (
-  template: NpcTemplate | undefined,
-  name: string | undefined,
-): NpcTemplate | undefined =>
-  name !== undefined && isHeroTrackerName(name)
-    ? { id: 0, nick: name, prof: "", type: 0, warrior_type: 0, ...template }
-    : template;
-
-const getProjectedEntranceClosesAt = (
-  entry: AppliedNpcEntry,
-  name: string | undefined,
-) =>
-  name !== undefined && isHeroTrackerName(name)
-    ? getEntranceClosesAt(
-        entry.killSeconds,
-        useNpcsStore.getState().getNpc(entry.id)?.entranceClosesAt,
-      )
-    : undefined;
+type NpcTemplate = Readonly<
+  NonNullable<GameEvent["npc_tpls"]>[number] & { tracker: boolean }
+>;
 
 function resolvePacketNpcFields(
   entry: AppliedNpcEntry,
   template: NpcTemplate | undefined,
 ) {
   const name = entry.nick ?? template?.nick;
-  const npcTemplate = withHeroTrackerDefaults(template, name);
+
+  const tracker =
+    entry.nick === undefined
+      ? template?.tracker
+      : isHeroTrackerName(entry.nick);
 
   return {
     name,
-    profession: entry.prof ?? npcTemplate?.prof,
-    type: entry.type ?? npcTemplate?.type,
-    weight: entry.wt ?? entry.warrior_type ?? npcTemplate?.warrior_type,
+    tracker,
+    profession: entry.prof ?? template?.prof ?? (tracker ? "" : undefined),
+    type: entry.type ?? template?.type ?? (tracker ? 0 : undefined),
+    weight:
+      entry.wt ??
+      entry.warrior_type ??
+      template?.warrior_type ??
+      (tracker ? 0 : undefined),
   };
+}
+
+function trackerEntrance(entry: AppliedNpcEntry) {
+  return getEntranceClosesAt(
+    entry.killSeconds,
+    useNpcsStore.getState().getNpc(entry.id)?.entranceClosesAt,
+  );
+}
+
+function changesOtherProjection(
+  entry: NonNullable<GameEvent["other"]>[string],
+) {
+  return "relation" in entry || "action" in entry || "del" in entry;
+}
+
+function needsGameSnapshot(envelope: RuntimeEventEnvelope) {
+  return envelope.facts.some(
+    (fact) =>
+      fact.kind === "loot" ||
+      fact.kind === "npc-delete" ||
+      (fact.kind === "battle" && fact.event.f?.endBattle === 1),
+  );
 }
 
 type Dependencies = {
@@ -70,48 +84,43 @@ const EMPTY_NPCS: Readonly<Record<number, RuntimeNpc>> = Object.freeze({});
 
 const EMPTY_OTHERS: Readonly<Record<string, RuntimeOther>> = Object.freeze({});
 
-function resolveClan(
-  currentClan: RuntimeGameSnapshot["hero"]["clan"],
-  heroPatch: GameEvent["h"],
-): RuntimeGameSnapshot["hero"]["clan"] {
-  if (heroPatch && "clan" in heroPatch) {
-    return heroPatch.clan ? Object.freeze({ ...heroPatch.clan }) : undefined;
+function captureBattlePlayers(warriors: NonNullable<GameEvent["f"]>["w"]) {
+  if (!warriors) return EMPTY_OTHERS;
+
+  const players = useOthersStore.getState().othersById;
+  let captured: Record<string, RuntimeOther> | undefined;
+
+  for (const id of Object.keys(warriors)) {
+    const player = players[id];
+
+    if (!player) continue;
+    captured ??= {};
+    captured[id] = player;
   }
 
-  return currentClan;
+  return captured ? Object.freeze(captured) : EMPTY_OTHERS;
 }
 
 function patchHero(
   hero: RuntimeGameSnapshot["hero"],
   patch: GameEvent["h"],
 ): RuntimeGameSnapshot["hero"] {
-  return Object.freeze({
-    accountId: String(patch?.account ?? hero.accountId),
-    characterId: String(patch?.id ?? hero.characterId),
-    clan: resolveClan(hero.clan, patch),
-    icon: patch?.img ?? hero.icon,
-    level: patch?.lvl ?? hero.level,
-    name: patch?.nick ?? hero.name,
-    profession: patch?.prof ?? hero.profession,
-    ...patchHeroState(hero, patch),
-  });
-}
-
-function patchHeroState(
-  hero: RuntimeGameSnapshot["hero"],
-  patch: GameEvent["h"],
-): Pick<
-  RuntimeGameSnapshot["hero"],
-  "currentHp" | "maxHp" | "stasis" | "x" | "y"
-> {
-  const stats = patch?.warrior_stats;
+  if (!patch) return hero;
+  const stats = patch.warrior_stats;
 
   return {
-    currentHp: stats?.hp ?? patch?.hp ?? hero.currentHp,
-    maxHp: stats?.maxhp ?? patch?.maxhp ?? hero.maxHp,
-    stasis: patch?.stasis === undefined ? hero.stasis : patch.stasis === 1,
-    x: patch?.x ?? hero.x,
-    y: patch?.y ?? hero.y,
+    accountId: String(patch.account ?? hero.accountId),
+    characterId: String(patch.id ?? hero.characterId),
+    clan: "clan" in patch ? (patch.clan ?? undefined) : hero.clan,
+    icon: patch.img ?? hero.icon,
+    level: patch.lvl ?? hero.level,
+    name: patch.nick ?? hero.name,
+    profession: patch.prof ?? hero.profession,
+    currentHp: stats?.hp ?? patch.hp ?? hero.currentHp,
+    maxHp: stats?.maxhp ?? patch.maxhp ?? hero.maxHp,
+    stasis: patch.stasis === undefined ? hero.stasis : patch.stasis === 1,
+    x: patch.x ?? hero.x,
+    y: patch.y ?? hero.y,
   };
 }
 
@@ -120,13 +129,13 @@ function patchGame(
   event: GameEvent,
   map: RuntimeGameSnapshot["map"],
 ): RuntimeGameSnapshot {
-  return Object.freeze({
+  return {
     hero: patchHero(current.hero, event.h),
     gameVersion: current.gameVersion,
     interface: current.interface,
     map,
     world: current.world,
-  });
+  };
 }
 
 function normalizeOtherFromEvent(
@@ -228,12 +237,10 @@ export class RuntimeStateProjection {
 
     const facts = this.recoverMapFacts(event, envelope.facts);
 
-    const needsGame = envelope.facts.some(
-      (fact) =>
-        fact.kind === "loot" ||
-        fact.kind === "npc-delete" ||
-        (fact.kind === "battle" && event.f?.endBattle === 1),
-    );
+    const needsGame = needsGameSnapshot(envelope);
+
+    if (!needsGame && !event.d && !event.f?.w && facts === envelope.facts)
+      return envelope;
 
     const npcsById: Record<number, RuntimeNpc> = {};
 
@@ -243,9 +250,7 @@ export class RuntimeStateProjection {
       if (npc) npcsById[deletion.id] = npc;
     }
 
-    const dialogNpcId = Number(
-      Array.isArray(event.d) ? event.d[2] : Number.NaN,
-    );
+    const dialogNpcId = Number(event.d?.[2]);
 
     if (Number.isSafeInteger(dialogNpcId) && dialogNpcId > 0) {
       const npc = useNpcsStore.getState().getNpc(dialogNpcId);
@@ -253,23 +258,12 @@ export class RuntimeStateProjection {
       if (npc) npcsById[dialogNpcId] = npc;
     }
 
-    const othersById: Record<string, RuntimeOther> = {};
-
-    for (const warriorId of Object.keys(event.f?.w ?? {})) {
-      const other = useOthersStore.getState().getOther(warriorId);
-
-      if (other) othersById[warriorId] = other;
-    }
-
     const ingress: RuntimeIngressSnapshot = Object.freeze({
       game: needsGame ? useGameStore.getState().game : null,
       intent: envelope.ingress.intent,
       npcsById:
         Object.keys(npcsById).length > 0 ? Object.freeze(npcsById) : EMPTY_NPCS,
-      othersById:
-        Object.keys(othersById).length > 0
-          ? Object.freeze(othersById)
-          : EMPTY_OTHERS,
+      othersById: captureBattlePlayers(event.f?.w),
     });
 
     return Object.freeze({ ...envelope, facts, ingress });
@@ -309,11 +303,15 @@ export class RuntimeStateProjection {
         );
     }
 
-    if (event.other || mapChanged || reloaded) {
+    if (
+      mapChanged ||
+      reloaded ||
+      (event.other && Object.values(event.other).some(changesOtherProjection))
+    ) {
       this.applyOthers(event.other ?? {}, mapChanged, reloaded);
-    }
 
-    if (event.other) observeOthers(event.other);
+      if (event.other) observeOthers(event.other);
+    }
 
     if (event.npcs || event.npcs_del || mapChanged) {
       this.applyNpcs(event, mapChanged);
@@ -394,7 +392,13 @@ export class RuntimeStateProjection {
 
   private cacheNpcMetadata(event: GameEvent): void {
     for (const template of event.npc_tpls ?? []) {
-      this.npcTemplates.set(template.id, Object.freeze({ ...template }));
+      this.npcTemplates.set(
+        template.id,
+        Object.freeze({
+          ...template,
+          tracker: isHeroTrackerName(template.nick),
+        }),
+      );
     }
 
     for (const icon of event.icons ?? []) {
@@ -486,13 +490,13 @@ export class RuntimeStateProjection {
 
     const icon = this.resolveNpcIcon(entry.icon);
 
-    const { name, profession, type, weight } = resolvePacketNpcFields(
+    const { name, tracker, profession, type, weight } = resolvePacketNpcFields(
       entry,
       template,
     );
 
     const level = resolveNpcLevel(entry, template, heroLevel);
-    const entranceClosesAt = getProjectedEntranceClosesAt(entry, name);
+    const entranceClosesAt = tracker ? trackerEntrance(entry) : undefined;
     const { x, y } = entry;
 
     if (
@@ -505,7 +509,7 @@ export class RuntimeStateProjection {
       x !== undefined &&
       y !== undefined
     ) {
-      return Object.freeze({
+      return {
         actions: entry.actions,
         groupId: entry.grp ?? entry.group,
         icon,
@@ -521,7 +525,7 @@ export class RuntimeStateProjection {
         weight,
         x,
         y,
-      });
+      };
     }
 
     return this.readNativeNpc(entry);
@@ -538,10 +542,9 @@ export class RuntimeStateProjection {
 
     if (!native) return undefined;
 
-    const nativeEntranceClosesAt = getProjectedEntranceClosesAt(
-      entry,
-      native.name,
-    );
+    const nativeEntranceClosesAt = isHeroTrackerName(native.name)
+      ? trackerEntrance(entry)
+      : undefined;
 
     return nativeEntranceClosesAt === undefined
       ? native

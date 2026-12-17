@@ -1,3 +1,4 @@
+import type { GamePacket } from "./decode-game-event";
 import type { GameEvent } from "@lootlog/margonem/game-events";
 import type { GameVersion } from "@lootlog/schema/game-version";
 
@@ -114,13 +115,25 @@ export type RuntimeIngressSnapshot = Readonly<{
   othersById: Readonly<Record<string, RuntimeOther>>;
 }>;
 
-export type RuntimeEventEnvelope = Readonly<{
-  facts: readonly RuntimeFact[];
+type RuntimeObservation = Readonly<{
   ingress: RuntimeIngressSnapshot;
   observedAt: number;
-  raw?: GameEvent;
   sequence: number;
 }>;
+
+export type RuntimePacketEnvelope = RuntimeObservation &
+  Readonly<{
+    factCount: number;
+    raw: GamePacket;
+  }>;
+
+export type RuntimePacketHandler = (packet: RuntimePacketEnvelope) => void;
+
+export type RuntimeEventEnvelope = RuntimeObservation &
+  Readonly<{
+    facts: readonly RuntimeFact[];
+    raw?: GameEvent;
+  }>;
 
 export type RuntimeEventHandler = (envelope: RuntimeEventEnvelope) => void;
 
