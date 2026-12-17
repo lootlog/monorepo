@@ -964,6 +964,7 @@ describe("RealtimeClient", () => {
   it.each([
     ["text", "not JSON"],
     ["binary", new Uint8Array([0x80])],
+    ["known event", JSON.stringify({ v: 1, type: "kills.changed", data: {} })],
   ])(
     "closes a malformed %s frame with a browser-permitted code and reconnects",
     async (_kind, frame) => {
@@ -984,6 +985,35 @@ describe("RealtimeClient", () => {
       client.disconnect();
     },
   );
+
+  it("stays connected and keeps delivering after an event type it does not know", async () => {
+    const socket = new TestWebSocket();
+    const events: string[] = [];
+
+    const client = new RealtimeClient({
+      url: "https://gateway.example.test",
+      webSocketFactory: () => socket,
+    });
+
+    client.subscribe((event) => events.push(event.type));
+    client.connect();
+    socket.open();
+    socket.message(
+      JSON.stringify({ v: 1, type: "added-later.changed", data: {} }),
+    );
+    socket.message(
+      encodeRealtimeFrame({
+        v: 1,
+        type: "kills.changed",
+        data: { guildId: "org-1" },
+      }),
+    );
+    await flushMessages();
+
+    expect(socket.closeCodes).toEqual([]);
+    expect(events).toEqual(["kills.changed"]);
+    client.disconnect();
+  });
 
   it("rejects a malformed command instead of sending it to the gateway", async () => {
     const socket = new TestWebSocket();
