@@ -8,6 +8,8 @@ import { TableScroller } from "./table-scroller";
 
 type ResultsSurfaceProps = {
   search?: ReactNode;
+  createAction?: ReactNode;
+  toolbarMeta?: ReactNode;
   filters?: ReactNode;
   stackedFilters?: ReactNode;
   filtersLabel?: string;
@@ -25,6 +27,8 @@ type ResultsSurfaceProps = {
 
 export const ResultsSurface = ({
   search,
+  createAction,
+  toolbarMeta,
   filters,
   stackedFilters,
   filtersLabel,
@@ -56,10 +60,12 @@ export const ResultsSurface = ({
       data-page-fill
       className={cn("flex min-w-0 flex-col", className)}
     >
-      {(search || filters) && (
+      {(search || filters || createAction) && (
         <FilterBar
           ariaLabel={filtersLabel}
           search={search}
+          createAction={createAction}
+          toolbarMeta={toolbarMeta}
           stackedFilters={stackedFilters}
           chips={chips}
           activeFilterCount={activeFilterCount}

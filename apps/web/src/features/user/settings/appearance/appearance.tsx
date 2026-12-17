@@ -1,3 +1,5 @@
+import { CreateButton } from "@/components/common/create-button";
+import { TOOLBAR_BUTTON } from "@/components/common/toolbar-button";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { ListTileEmpty } from "@/components/common/list-tile-empty";
 import { SettingsTabPage } from "@/components/common/settings-tab-page";
@@ -24,7 +26,6 @@ import {
   Download,
   Palette,
   Pencil,
-  Plus,
   Share2,
   SlidersHorizontal,
   Trash2,
@@ -92,8 +93,7 @@ export const AppearanceSettings: FC = () => {
             <ImportThemeDialog
               trigger={
                 <Button
-                  size="sm"
-                  variant="ghost"
+                  {...TOOLBAR_BUTTON}
                   disabled={!canCreate}
                   icon=<Download className="size-4" />
                   aria-label={importLabel}
@@ -102,26 +102,14 @@ export const AppearanceSettings: FC = () => {
                 </Button>
               }
             />
-            <Button
-              size="sm"
-              className="max-sm:hidden"
+            <CreateButton
+              toolbar
               disabled={!canCreate}
-              icon=<Plus className="size-4" />
               nativeButton={false}
               render={<Link to={ROUTES.user.settings.newTheme} />}
             >
               {createLabel}
-            </Button>
-            <Button
-              size="icon-sm"
-              className="sm:hidden"
-              disabled={!canCreate}
-              aria-label={createLabel}
-              nativeButton={false}
-              render={<Link to={ROUTES.user.settings.newTheme} />}
-            >
-              <Plus className="size-4" />
-            </Button>
+            </CreateButton>
           </span>
         }
       >

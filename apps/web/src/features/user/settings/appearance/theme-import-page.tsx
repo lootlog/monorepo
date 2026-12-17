@@ -1,3 +1,4 @@
+import { DETAIL_BAR_CREATE_BUTTON } from "@/components/common/detail-bar";
 import { DetailPage } from "@/components/common/detail-page";
 import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
 import { cn } from "cn";
@@ -80,7 +81,7 @@ export const ThemeImportPage = () => {
       }
       actions={
         <Button
-          size="sm"
+          {...DETAIL_BAR_CREATE_BUTTON}
           icon=<Save className="size-4" />
           loading={isPending}
           onClick={() => create(sharedTheme.name, sharedTheme.definition)}

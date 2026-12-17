@@ -1,7 +1,8 @@
+import { CreateButton } from "@/components/common/create-button";
+
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { ListTileEmpty } from "@/components/common/list-tile-empty";
-import { Package, Plus } from "lucide-react";
-import { Button } from "@lootlog/ui/components/button";
+import { Package } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 import { WatchedItemTile } from "@/features/user/notifications/components/watched-item-tile";
@@ -51,26 +52,9 @@ export const WatchedItemsSection = ({
       tiled
       trailing={
         <div className="flex items-center gap-1">
-          <Button
-            type="button"
-            size="sm"
-            className="max-sm:hidden"
-            disabled={!canAdd}
-            icon=<Plus className="size-4" />
-            onClick={onAddWatch}
-          >
+          <CreateButton toolbar disabled={!canAdd} onClick={onAddWatch}>
             {addLabel}
-          </Button>
-          <Button
-            type="button"
-            size="icon-sm"
-            className="sm:hidden"
-            disabled={!canAdd}
-            aria-label={addLabel}
-            onClick={onAddWatch}
-          >
-            <Plus className="size-4" />
-          </Button>
+          </CreateButton>
           {trailing}
         </div>
       }

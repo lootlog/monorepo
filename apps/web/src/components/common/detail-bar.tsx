@@ -1,3 +1,4 @@
+import { TOOLBAR_BUTTON, TOOLBAR_ICON_BUTTON } from "./toolbar-button";
 import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_RULE_CLASS,
@@ -5,8 +6,23 @@ import {
 import { cn } from "cn";
 import type { ReactNode } from "react";
 
-export const DETAIL_BAR_TOOLBAR_CELL_CLASS =
+const DETAIL_BAR_TOOLBAR_CELL_CLASS =
   "@max-[36rem]/detail-bar:h-14 @max-[36rem]/detail-bar:w-auto @max-[36rem]/detail-bar:flex-auto @max-[36rem]/detail-bar:flex-col @max-[36rem]/detail-bar:gap-1 @max-[36rem]/detail-bar:px-1 @max-[36rem]/detail-bar:text-xs";
+
+export const DETAIL_BAR_BUTTON = {
+  ...TOOLBAR_BUTTON,
+  className: DETAIL_BAR_TOOLBAR_CELL_CLASS,
+};
+
+export const DETAIL_BAR_CREATE_BUTTON = {
+  size: TOOLBAR_BUTTON.size,
+  className: DETAIL_BAR_TOOLBAR_CELL_CLASS,
+};
+
+export const DETAIL_BAR_ICON_BUTTON = {
+  ...TOOLBAR_ICON_BUTTON,
+  className: DETAIL_BAR_TOOLBAR_CELL_CLASS,
+};
 
 type DetailBarProps = {
   meta: ReactNode;
@@ -26,7 +42,10 @@ export const DetailBar = ({ meta, actions }: DetailBarProps) => (
       {meta}
     </div>
     {actions && (
-      <div className="relative flex max-w-full items-center gap-2 py-2 @max-[36rem]/detail-bar:w-full @max-[36rem]/detail-bar:gap-1 before:pointer-events-none before:absolute before:-top-px before:left-[-100vw] before:h-px before:w-[200vw] before:bg-border">
+      <div
+        data-mobile-actions
+        className="relative flex max-w-full max-md:w-full flex-wrap items-center justify-center gap-2 py-2 @max-[26rem]/detail-bar:has-[>button:nth-of-type(4)]:grid @max-[26rem]/detail-bar:grid-cols-2 @max-[36rem]/detail-bar:w-full before:pointer-events-none before:absolute before:-top-px before:left-[-100vw] before:h-px before:w-[200vw] before:bg-border"
+      >
         {actions}
       </div>
     )}

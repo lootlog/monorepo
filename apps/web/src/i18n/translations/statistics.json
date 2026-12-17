@@ -48,8 +48,8 @@
   "allMonsters": "Wszystkie potwory",
   "allLegends": "Wszystkie legendy",
   "search": {
-    "monsters": "Szukaj potwora",
-    "legends": "Szukaj legendy lub potwora"
+    "monsters": "Szukaj potwora…",
+    "legends": "Legenda lub potwór…"
   },
   "sort": {
     "by": "Sortuj według",

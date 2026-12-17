@@ -127,7 +127,7 @@
   },
   "searchBar": {
     "label": "Szukaj łupów",
-    "placeholder": "Szukaj przedmiotu, potwora, gracza lub wklej ID...",
+    "placeholder": "Szukaj lub wklej ID…",
     "clear": "Wyczyść wyszukiwanie"
   },
   "searchCommand": {

@@ -1,8 +1,8 @@
+import { TOOLBAR_BUTTON } from "@/components/common/toolbar-button";
 import { RefreshCooldown } from "@/components/common/refresh-cooldown";
 import { Button } from "@lootlog/ui/components/button";
 import { Progress } from "@lootlog/ui/components/progress";
 import { Clock, RefreshCw } from "lucide-react";
-import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
 import { useTranslation } from "react-i18next";
 
 type RefreshDisplayJob = {
@@ -36,7 +36,6 @@ export const RefreshMembersStatus = ({
   onRefresh,
 }: RefreshMembersStatusProps) => {
   const { t } = useTranslation();
-  const isMobile = useIsMobile();
 
   const isRefreshing =
     displayJob?.status === "PROCESSING" || displayJob?.status === "PENDING";
@@ -90,47 +89,26 @@ export const RefreshMembersStatus = ({
     return <RefreshCooldown time={countdown.label} />;
   }
 
-  if (isMobile) {
-    const label =
-      displayJob?.status === "FAILED"
-        ? `${t("settings.members.refreshError")} · ${t("settings.members.retry")}`
-        : t("settings.members.refreshAll");
+  const failed = displayJob?.status === "FAILED";
 
-    return (
-      <Button
-        size="icon-sm"
-        variant="outline"
-        onClick={onRefresh}
-        disabled={!countdown.isExpired}
-        loading={isPending}
-        aria-label={label}
-        title={label}
-      >
-        <RefreshCw className="size-4" />
-      </Button>
-    );
-  }
+  const label = failed
+    ? `${t("settings.members.refreshError")} · ${t("settings.members.retry")}`
+    : t("settings.members.refreshAll");
 
   return (
     <Button
-      size="sm"
-      variant="outline"
+      {...TOOLBAR_BUTTON}
       onClick={onRefresh}
-      disabled={!countdown.isExpired}
       loading={isPending}
+      aria-label={label}
       icon=<RefreshCw className="size-4" />
     >
-      {displayJob?.status === "FAILED" ? (
-        <>
-          <span className="mr-1 font-medium">
-            {t("settings.members.refreshError")}
-          </span>
-          <span className="opacity-70">·</span>
-          <span className="ml-1">{t("settings.members.retry")}</span>
-        </>
-      ) : (
-        t("settings.members.refreshAll")
-      )}
+      <span className="max-md:hidden">{label}</span>
+      <span className="md:hidden">
+        {failed
+          ? t("settings.members.retry")
+          : t("settings.members.refreshAll")}
+      </span>
     </Button>
   );
 };

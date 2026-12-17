@@ -1,3 +1,4 @@
+import { TOOLBAR_ICON_BUTTON } from "@/components/common/toolbar-button";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import {
   LIST_TILE_INSET_CLASS,
@@ -122,8 +123,7 @@ export const GuildDocEditorPage = () => {
           render={
             <Button
               type="button"
-              size="icon-sm"
-              variant="ghost"
+              {...TOOLBAR_ICON_BUTTON}
               aria-label={t("docs.editor.history")}
               className="text-muted-foreground"
               onClick={() => setHistoryOpen(true)}
@@ -141,10 +141,9 @@ export const GuildDocEditorPage = () => {
           render={
             <Button
               type="button"
-              size="icon-sm"
-              variant="ghost"
+              {...TOOLBAR_ICON_BUTTON}
               aria-label={t("docs.trash.move")}
-              className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              className="hover:bg-destructive/10 hover:text-destructive"
               disabled={deleteDocument.isPending}
               onClick={requestTrash}
             >

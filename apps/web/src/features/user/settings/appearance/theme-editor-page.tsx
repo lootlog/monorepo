@@ -1,3 +1,4 @@
+import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar";
 import { MetaItem } from "@/components/common/meta-item";
 import { DetailNotFound } from "@/components/common/detail-not-found";
 import { ROUTES } from "@/config/routes";
@@ -89,8 +90,7 @@ export const ThemeEditorPage = () => {
         <>
           {!isActive && (
             <Button
-              size="sm"
-              variant="outline"
+              {...DETAIL_BAR_BUTTON}
               icon=<Check className="size-4" />
               onClick={() => setTheme(preference)}
             >
@@ -101,8 +101,7 @@ export const ThemeEditorPage = () => {
             theme={theme}
             trigger={
               <Button
-                size="sm"
-                variant="ghost"
+                {...DETAIL_BAR_BUTTON}
                 icon={
                   theme.shareToken ? (
                     <Link2 className="size-4" />
@@ -111,6 +110,7 @@ export const ThemeEditorPage = () => {
                   )
                 }
                 className={cn(
+                  DETAIL_BAR_BUTTON.className,
                   theme.shareToken && "text-primary hover:text-primary",
                 )}
               >
@@ -127,10 +127,12 @@ export const ThemeEditorPage = () => {
             }}
             trigger={
               <Button
-                size="sm"
-                variant="ghost"
+                {...DETAIL_BAR_BUTTON}
                 icon=<Trash2 className="size-4" />
-                className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                className={cn(
+                  DETAIL_BAR_BUTTON.className,
+                  "hover:bg-destructive/10 hover:text-destructive",
+                )}
               >
                 {t("settings.appearance.editor.delete.action")}
               </Button>

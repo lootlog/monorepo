@@ -1,3 +1,5 @@
+import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar";
+import { cn } from "cn";
 import { Button } from "@lootlog/ui/components/button";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import type { MemberResponseDto as GuildMember } from "@lootlog/client/main";
@@ -9,15 +11,11 @@ import { MemberDeactivationDialog } from "./member-deactivation-dialog";
 export type MemberDeactivationButtonProps = {
   member: GuildMember;
   onDeactivated: (member: GuildMember) => void;
-  size?: "sm";
-  className?: string;
 };
 
 export const MemberDeactivationButton = ({
   member,
   onDeactivated,
-  size,
-  className,
 }: MemberDeactivationButtonProps) => {
   const { t } = useTranslation();
   const guildId = useGuildId();
@@ -32,9 +30,11 @@ export const MemberDeactivationButton = ({
     <>
       <Button
         ref={buttonRef}
-        variant="destructive"
-        size={size}
-        className={className}
+        {...DETAIL_BAR_BUTTON}
+        className={cn(
+          DETAIL_BAR_BUTTON.className,
+          "text-destructive hover:bg-destructive/10 hover:text-destructive",
+        )}
         disabled={!guildId || !member.active || target !== null}
         onClick={() => {
           if (guildId) setTarget({ guildId, member });

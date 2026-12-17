@@ -1,3 +1,4 @@
+import { CreateButton } from "@/components/common/create-button";
 import { CopyLinkField } from "@/components/common/copy-link-field";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import {
@@ -5,7 +6,7 @@ import {
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import { useState } from "react";
-import { Ban, CircleAlert, Hourglass, Link2, Plus, Unlink } from "lucide-react";
+import { Ban, CircleAlert, Hourglass, Link2, Unlink } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
@@ -102,15 +103,13 @@ export function ReservationSharingSettings() {
       description={t("settings.reservations.sharing.description")}
       tiled
       trailing={
-        <Button
-          type="button"
+        <CreateButton
           size="sm"
           loading={createMutation.isPending}
-          icon=<Plus />
           onClick={() => createMutation.mutate({ pathParams: { guildId } })}
         >
           {t("settings.reservations.sharing.createInvite")}
-        </Button>
+        </CreateButton>
       }
     >
       {createdInvitation && (

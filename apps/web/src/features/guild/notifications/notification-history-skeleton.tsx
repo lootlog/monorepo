@@ -6,7 +6,7 @@ export const NotificationHistorySkeleton = () => (
   <NotificationsTabSkeleton
     actions={
       <>
-        <Skeleton className="h-10 w-36 rounded-md" />
+        <Skeleton data-toolbar-filter className="h-10 w-36 rounded-md" />
       </>
     }
   >

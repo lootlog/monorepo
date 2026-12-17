@@ -34,7 +34,9 @@ export const LootsListPageSkeleton = () => {
       <div className="flex flex-1 overflow-hidden">
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           <FilterBar search={<InlineSearchFieldSkeleton />}>
-            {canChooseViewMode && <Skeleton className="h-8 w-16 rounded-lg" />}
+            {canChooseViewMode && (
+              <Skeleton className="h-10 w-20 rounded-control" />
+            )}
           </FilterBar>
           <LootsListSkeleton viewMode={viewMode} />
         </div>

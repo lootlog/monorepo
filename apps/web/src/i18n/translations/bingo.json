@@ -8,7 +8,7 @@
   "loadError": "Nie udało się wczytać plansz Bingo.",
   "loadErrorDescription": "Sprawdź połączenie i spróbuj ponownie.",
   "filterLabel": "Filtry plansz Bingo",
-  "filterPlaceholder": "Szukaj planszy...",
+  "filterPlaceholder": "Filtruj plansze…",
   "noResults": "Brak pasujących plansz",
   "noResultsDescription": "Żadna plansza nie pasuje do wyszukiwania. Zmień frazę albo wyczyść filtr.",
   "header": {

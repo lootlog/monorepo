@@ -5,9 +5,12 @@ import { EventListCardSkeleton } from "./event-list-card-skeleton";
 
 export const EventsPageSkeleton = () => (
   <div aria-busy="true" className="min-h-0 flex-1 overflow-hidden">
-    <FilterBar search={<InlineSearchFieldSkeleton />}>
-      <Skeleton className="h-8 w-32 rounded-control" />
-    </FilterBar>
+    <FilterBar
+      createAction={
+        <Skeleton data-toolbar-create className="h-10 w-32 rounded-control" />
+      }
+      search={<InlineSearchFieldSkeleton />}
+    />
     {Array.from({ length: 4 }, (_, index) => (
       <EventListCardSkeleton key={index} />
     ))}
