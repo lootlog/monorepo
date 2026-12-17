@@ -415,18 +415,8 @@
         "baseline": "tools/oxlint/comments/baseline.json"
       }
     ],
-    "lootlog/no-polling-loop-in-tests": [
-      "error",
-      {
-        "baseline": "tools/oxlint/lootlog/baselines/no-polling-loop-in-tests.json"
-      }
-    ],
-    "lootlog/no-real-time-wait-in-tests": [
-      "error",
-      {
-        "baseline": "tools/oxlint/lootlog/baselines/no-real-time-wait-in-tests.json"
-      }
-    ],
+    "lootlog/no-polling-loop-in-tests": "error",
+    "lootlog/no-real-time-wait-in-tests": "error",
     "lootlog/no-test-timeout-or-unreasoned-skip": "error",
     "lootlog/no-wall-clock-in-tests": [
       "error",
