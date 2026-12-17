@@ -126,7 +126,7 @@ function readTemplates(dictionary: string) {
 
   for (const { pattern, value, stats } of tooltipGroups) {
     for (const stat of stats) {
-      const key = pattern.replace("$", stat);
+      const key = pattern.replaceAll("$", stat);
       const template = translations.get(key);
 
       if (!template) throw new Error(`Missing Polish translation: ${key}`);
