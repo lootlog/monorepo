@@ -764,7 +764,7 @@
     "manualNpcEntry": {
       "checkbox": "Mój potwór nie pojawia się w wyszukiwarce lub ma błędne ID",
       "hint": "Przełącz na ręczne wpisanie ID NPC jako alternatywę dla wyszukiwarki.",
-      "fieldHint": "Wpisz jedno lub wiele ID NPC. Możesz rozdzielać je przecinkami, spacjami albo nowymi liniami."
+      "fieldHint": "Wpisz jedno lub wiele ID NPC. Możesz rozdzielać je przecinkami, spacjami albo nowymi liniami. Potwora oznaczonego „każdy spawn” wpisz jako template:ID, np. template:75381."
     },
     "npcOption": {
       "template": "{{name}} (#{{id}}, każdy spawn)",

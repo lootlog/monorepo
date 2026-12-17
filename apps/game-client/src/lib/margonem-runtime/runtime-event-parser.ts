@@ -16,7 +16,12 @@ export function parseRuntimeFacts(event: GameEvent): readonly RuntimeFact[] {
   add("reload", event.t === "reload");
   add("chat", event.chat !== undefined);
   add("dialog", event.d !== undefined);
-  add("battle", event.f !== undefined);
+  add(
+    "battle",
+    event.f !== undefined ||
+      event.match_summary !== undefined ||
+      event.matchmaking_state !== undefined,
+  );
   add("map", event.town !== undefined);
   add("npc-upsert", event.npcs !== undefined);
   add("loot", event.item !== undefined && event.loot !== undefined);

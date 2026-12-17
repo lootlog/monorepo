@@ -31,6 +31,33 @@ function Trigger() {
   );
 }
 
+function ButtonTrigger() {
+  const tooltip = useSharedTooltip();
+
+  return (
+    <button
+      type="button"
+      onMouseEnter={({ currentTarget }) =>
+        tooltip?.showTooltip(
+          "Item details",
+          currentTarget.getBoundingClientRect(),
+          {
+            triggerElement: currentTarget,
+          },
+        )
+      }
+    >
+      Item
+    </button>
+  );
+}
+
+const tap = (element: HTMLElement) => {
+  fireEvent.pointerDown(element, { pointerType: "touch" });
+  fireEvent.mouseEnter(element);
+  fireEvent.click(element);
+};
+
 const renderTrigger = () =>
   render(
     <SharedTooltipProvider>
@@ -63,6 +90,33 @@ describe("shared tooltip", () => {
     const link = screen.getByRole("link", { name: "Item" });
     fireEvent.focus(link);
     fireEvent.click(link);
+    act(() => vi.advanceTimersByTime(1000));
+
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
+  it("opens on a tap of a trigger that does not navigate and closes on the next tap", () => {
+    render(
+      <SharedTooltipProvider>
+        <ButtonTrigger />
+      </SharedTooltipProvider>,
+    );
+
+    const button = screen.getByRole("button", { name: "Item" });
+    tap(button);
+    act(() => vi.advanceTimersByTime(200));
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Item details");
+
+    fireEvent.pointerDown(button, { pointerType: "touch" });
+    fireEvent.click(button);
+    act(() => vi.advanceTimersByTime(1000));
+    expect(screen.getByRole("tooltip")).not.toHaveAttribute("data-open");
+  });
+
+  it("still closes on a tap of a trigger that navigates", () => {
+    renderTrigger();
+
+    tap(screen.getByRole("link", { name: "Item" }));
     act(() => vi.advanceTimersByTime(1000));
 
     expect(screen.queryByRole("tooltip")).toBeNull();

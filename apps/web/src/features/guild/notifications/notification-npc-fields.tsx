@@ -158,6 +158,7 @@ export const NotificationNpcFields = ({
                             <NotificationNpcOptionContent npc={npc} />
                           ) : undefined,
                         }))}
+                        maxCount={maxNpcCount}
                         value={field.value ?? []}
                         onValueChange={field.onChange}
                         placeholder={t(
