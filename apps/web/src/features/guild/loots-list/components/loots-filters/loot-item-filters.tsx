@@ -94,6 +94,7 @@ export const LootItemFilters = ({
 
       <FilterPills
         label={t("loots.filtersPanel.itemSection.raritiesLabel")}
+        layout="three-columns"
         options={rarityOptions.map((rarity) => ({
           ...rarity,
           className: LOOT_RARITY_PILL_CLASS[resolveItemRarity(rarity.value)],
@@ -104,6 +105,7 @@ export const LootItemFilters = ({
 
       <FilterPills
         label={t("loots.filtersPanel.itemSection.professionsLabel")}
+        layout="three-columns"
         options={professionOptions}
         value={filters.professions}
         onValueChange={(professions) => updateFilters({ professions })}

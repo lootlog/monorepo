@@ -17,6 +17,7 @@ type FilterPillOption = {
 };
 
 type FilterPillsProps = {
+  layout?: "wrap" | "three-columns";
   label: string;
   options: FilterPillOption[];
   value: string[];
@@ -24,6 +25,7 @@ type FilterPillsProps = {
 };
 
 export const FilterPills = ({
+  layout = "wrap",
   label,
   options,
   value,
@@ -32,7 +34,7 @@ export const FilterPills = ({
   const labelId = useId();
 
   return (
-    <div className="space-y-2">
+    <div className="@container space-y-2">
       <Label id={labelId} className="text-xs text-muted-foreground">
         {label}
       </Label>
@@ -44,7 +46,12 @@ export const FilterPills = ({
         value={value}
         onValueChange={onValueChange}
         aria-labelledby={labelId}
-        className="w-full flex-wrap"
+        className={cn(
+          "w-full",
+          layout === "three-columns"
+            ? "grid grid-cols-[1fr_1.35fr_1fr]"
+            : "flex-wrap",
+        )}
       >
         {options.map((option) => (
           <ToggleGroupItem
@@ -53,14 +60,14 @@ export const FilterPills = ({
             className={cn(
               FILTER_PILL_CLASS,
               "relative aria-pressed:bg-primary/20 aria-pressed:border-primary aria-pressed:text-primary",
-              option.icon && "grow",
+              layout === "three-columns" &&
+                "min-w-0 px-1 text-xs @max-[18rem]:gap-0.5 @max-[18rem]:px-0 @max-[18rem]:text-[0.6875rem]",
               option.className,
             )}
           >
             {option.icon && (
               <option.icon
                 aria-hidden="true"
-                data-icon="inline-start"
                 style={{ color: option.iconColor }}
               />
             )}
