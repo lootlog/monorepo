@@ -1,4 +1,5 @@
 import { countActiveKillStatsFilters } from "@/features/kills/components/count-active-kill-stats-filters";
+import { parseKillStatsLevel } from "@/features/kills/parse-kill-stats-level";
 import {
   FILTERED_TABLE_HEADER_CLASS,
   RESULTS_TABLE_MEDIA_QUERY,
@@ -51,8 +52,8 @@ const getKillsFilters = (
   world: query.world,
   npcTypes: query.npcType?.length ? query.npcType : undefined,
   search: query.search || undefined,
-  minLvl: query.minLvl ? Number(query.minLvl) : undefined,
-  maxLvl: query.maxLvl ? Number(query.maxLvl) : undefined,
+  minLvl: parseKillStatsLevel(query.minLvl),
+  maxLvl: parseKillStatsLevel(query.maxLvl),
   period: query.period,
 });
 
