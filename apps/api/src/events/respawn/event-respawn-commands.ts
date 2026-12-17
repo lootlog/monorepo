@@ -7,13 +7,13 @@ import { eventReadCacheScope } from "#src/events/catalog/event-read-cache.servic
 import type { CanonicalRabbitEvent } from "@lootlog/protocol/rabbit/events";
 import { and, eq, isNull } from "drizzle-orm";
 import { Clock, Effect } from "effect";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
-  eventHeroNpcTable,
+  type eventHeroNpcTable,
   eventMapCoverageGapTable,
   eventMapTable,
   eventMapToMemberTable,
-  eventTable,
+  type eventTable,
 } from "#src/database/drizzle/event.schema";
 import { memberTable } from "#src/database/drizzle/organization.schema";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";

@@ -10,7 +10,7 @@ import { filterHeroesByLevel } from "@lootlog/domain/event-hero-visibility";
 import { invalidateEventCache } from "#src/events/catalog/event-cache-invalidation";
 import { and, eq } from "drizzle-orm";
 import { Effect } from "effect";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   eventTable,
   eventHeroNpcTable,

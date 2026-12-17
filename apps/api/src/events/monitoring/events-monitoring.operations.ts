@@ -4,7 +4,7 @@ import type { roleTable } from "#src/database/drizzle/organization.schema";
 
 type Role = typeof roleTable.$inferSelect;
 
-import {
+import type {
   CloseRespawnWindowRequest,
   OpenRespawnWindowRequest,
 } from "#src/contracts/events/schemas";

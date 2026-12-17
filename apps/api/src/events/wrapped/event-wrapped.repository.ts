@@ -1,6 +1,6 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { Effect } from "effect";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   eventHeroKillTable,
   eventHeroNpcTable,

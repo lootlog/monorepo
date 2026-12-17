@@ -9,7 +9,7 @@ import type { RedisError } from "effect/persistence/Redis";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import type { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import { memberTable } from "#src/database/drizzle/organization.schema";
 import { getMemberCacheSoftTtl } from "#src/members/member-cache";
 import { MEMBER_REFRESH_PRIORITY } from "#src/members/member-refresh-queue";

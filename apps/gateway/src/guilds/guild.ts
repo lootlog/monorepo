@@ -1,4 +1,4 @@
-import { Capability } from "@lootlog/schema/permissions";
+import type { Capability } from "@lootlog/schema/permissions";
 
 interface GuildRole {
   readonly id: string;

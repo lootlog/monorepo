@@ -9,7 +9,7 @@ import {
   normalizeEventScoringRules,
 } from "@lootlog/domain/scoring";
 import { Clock, Effect } from "effect";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   eventHeroNpcTable,
   eventMapTable,

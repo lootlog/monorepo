@@ -158,6 +158,28 @@ const getBattleEnding = (
 
 type BattleConclusion = "ended" | "left" | "interrupted";
 
+const MATCHMAKING_BATTLE_STATE = 5;
+
+export const MATCH_SUMMARY_WAIT_MS = 60_000;
+
+type PendingMatchmakingBattle = {
+  events: BattleCapture["events"];
+  game: RuntimeGameSnapshot;
+  turns: string[];
+  timeout: ReturnType<typeof setTimeout>;
+};
+
+const withMatchSummary = (
+  events: BattleCapture["events"],
+  matchSummary: GameEvent["match_summary"],
+): BattleCapture["events"] => {
+  const last = events.at(-1);
+
+  return last
+    ? [...events.slice(0, -1), { ...last, match_summary: matchSummary }]
+    : events;
+};
+
 const restartsCapturedBattle = (
   battleData: BattleData,
   capturedTurns: readonly string[],
@@ -195,11 +217,16 @@ export class BattleEventProcessor {
   private hasNpcWarrior = false;
   private hasWarnedCaptureOverflow = false;
   private lastEndedBattleNpcKeys = new Set<string>();
+  private matchmakingState: number | undefined;
+  private inMatchmakingBattle = false;
+  private pendingMatchmakingBattle: PendingMatchmakingBattle | null = null;
 
   async handle(
     event: GameEvent,
     ingress?: RuntimeIngressSnapshot,
   ): Promise<void> {
+    this.observeMatchmaking(event);
+
     if (!event.f) return;
 
     const battlePanelStore = useBattlePanelStore.getState();
@@ -275,6 +302,10 @@ export class BattleEventProcessor {
         conclusion: ending,
         game,
         hasMultipleTeams,
+        awaitsMatchSummary:
+          ending === "ended" &&
+          this.inMatchmakingBattle &&
+          !capture.events.some((captured) => captured.match_summary),
       }),
     ]);
   }
@@ -314,6 +345,7 @@ export class BattleEventProcessor {
     conclusion: BattleConclusion;
     game: RuntimeGameSnapshot | null;
     hasMultipleTeams: boolean;
+    awaitsMatchSummary?: boolean;
   }): Promise<void> {
     const { battleWarriors, capture, conclusion, game } = params;
 
@@ -345,6 +377,22 @@ export class BattleEventProcessor {
       );
     }
 
+    if (
+      params.awaitsMatchSummary &&
+      params.collectsBattles &&
+      pvpEvents &&
+      game
+    ) {
+      this.submitIntents(killIntent, null, weaponKillsIntent);
+      this.deferUntilMatchSummary({
+        events: capture.events,
+        game,
+        turns: capture.turns,
+      });
+
+      return;
+    }
+
     const battleIntent = await this.resolveBattleIntent({
       events: params.collectsBattles ? pvpEvents : null,
       turns: capture.turns,
@@ -365,11 +413,69 @@ export class BattleEventProcessor {
     battleStore: BattleStoreState,
   ): void {
     if (!startsBattle) return;
+    void this.flushPendingMatchmakingBattle(undefined);
+    this.inMatchmakingBattle =
+      this.matchmakingState === MATCHMAKING_BATTLE_STATE;
     battleStore.clearEvents();
     this.observedTeams.clear();
     this.hasMultipleTeams = false;
     this.hasNpcWarrior = false;
     this.hasWarnedCaptureOverflow = false;
+  }
+
+  private observeMatchmaking(event: GameEvent): void {
+    if (event.matchmaking_state !== undefined) {
+      this.matchmakingState = event.matchmaking_state;
+
+      if (
+        event.matchmaking_state === MATCHMAKING_BATTLE_STATE &&
+        useBattleStore.getState().battleState === "in-battle"
+      ) {
+        this.inMatchmakingBattle = true;
+      }
+    }
+
+    if (event.match_summary) {
+      this.matchmakingState = undefined;
+      void this.flushPendingMatchmakingBattle(event.match_summary);
+    }
+  }
+
+  private deferUntilMatchSummary(
+    battle: Omit<PendingMatchmakingBattle, "timeout">,
+  ): void {
+    void this.flushPendingMatchmakingBattle(undefined);
+    this.pendingMatchmakingBattle = {
+      ...battle,
+      timeout: setTimeout(() => {
+        void this.flushPendingMatchmakingBattle(undefined);
+      }, MATCH_SUMMARY_WAIT_MS),
+    };
+  }
+
+  private async flushPendingMatchmakingBattle(
+    matchSummary: GameEvent["match_summary"],
+  ): Promise<void> {
+    const pending = this.pendingMatchmakingBattle;
+
+    if (!pending) return;
+
+    this.pendingMatchmakingBattle = null;
+    clearTimeout(pending.timeout);
+
+    const battleIntent = await this.resolveBattleIntent({
+      events: mapBattleEventsToPayload(
+        matchSummary
+          ? withMatchSummary(pending.events, matchSummary)
+          : pending.events,
+      ),
+      turns: pending.turns,
+      game: pending.game,
+    });
+
+    if (battleIntent && claimBattleSubmission(battleIntent.submissionId)) {
+      this.submitIntents(null, battleIntent, null);
+    }
   }
 
   private resolveBattleWarriors(params: {

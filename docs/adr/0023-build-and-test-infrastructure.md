@@ -50,6 +50,7 @@ never touch a developer's real databases.
 
 - **Lint ratchet** (`scripts/lint-ratchet.ts`, `tools/oxlint/lootlog/budget.ts`): a rule configured with a `baseline` file reports a file only once its findings exceed the file's budget, and `bun run lint:ratchet` fails when a budget grows or when it can shrink, so existing findings never spread and reductions are locked in. The ratchet reads its rules from `.oxlintrc.json` and `.oxlintrc.react.json`, and a finding suppressed with a reason does not count.
 - **`lootlog` oxlint plugin** (`tools/oxlint/lootlog`): its rules are ported from T3 Code's `oxlint-plugin-t3code` (MIT). Its `RuleTester` tests run under `node --test`, because `RuleTester` needs Node's raw AST transfer, which Bun lacks. A suppression reason goes after `--` in the directive, because a reason comment on the line above would be a prose comment. Fake-timer files (`useFakeTimers`, `setSystemTime`) are exempt from the wall-clock rule and from timer-based waits, because their clocks are driven by the test.
+- **`--deny-warnings`** (every workspace `lint` script, `lint-staged.config.mjs`): oxlint fails on warnings, so a `warn` rule blocks a commit and CI like an `error` rule and warnings cannot pile up unnoticed.
 - **`check:changed`** (`scripts/check-changed.ts`): it derives affected packages from `turbo query affected` and `createDeploymentPlan`, the same plan CI's `plan` job uses, so a local pass predicts CI's fast checks; integration and e2e suites stay in CI.
 
 ### CI and deployment targets

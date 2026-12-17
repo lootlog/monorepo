@@ -7,7 +7,7 @@ import { extractEventTimerNpc } from "#src/events/respawn/event-timer-npc";
 import { isObjectRecord } from "@lootlog/schema/records";
 import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { Effect, Schema } from "effect";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   eventHeroKillTable,
   eventHeroNpcTable,

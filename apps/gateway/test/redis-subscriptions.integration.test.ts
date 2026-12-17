@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { BunRedis } from "@effect/platform-bun";
 import { Effect, Queue } from "effect";
 import { Redis } from "effect/persistence";
-import { RealtimeHub } from "#src/realtime/realtime-hub";
+import type { RealtimeHub } from "#src/realtime/realtime-hub";
 import { dragonflyUrl, useDragonfly } from "./dragonfly-fixtures.js";
 import {
   makeConfiguration,

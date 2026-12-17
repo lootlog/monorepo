@@ -1,6 +1,6 @@
 import {
   createAccessPolicySnapshot,
-  diffAccessPolicies,
+  type diffAccessPolicies,
 } from "@lootlog/protocol/realtime/access-policy";
 import {
   CAPABILITY_FEATURES,

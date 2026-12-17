@@ -18,8 +18,8 @@ import { Clock, Effect } from "effect";
 import { zip } from "es-toolkit";
 import { lootPublicationOutboxTable } from "#src/database/drizzle/loot-publication-outbox.schema";
 import type { LootPublication } from "./loot-publication-outbox.js";
-import { ApiDatabase } from "#src/database/drizzle/database";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import type { ApiDatabase } from "#src/database/drizzle/database";
+import type { guildTable } from "#src/database/drizzle/organization.schema";
 import {
   lootItemTable,
   lootlogConfigNpcTable,

@@ -11,7 +11,7 @@ import {
 } from "@lootlog/rpc/callers";
 import { DiscordBotRpcGroup } from "@lootlog/rpc/discord-bot";
 import { rpcPortConfig } from "@lootlog/rpc/server";
-import { Config, Context, Effect, Layer, Redacted } from "effect";
+import { Config, Context, Effect, Layer, type Redacted } from "effect";
 
 export interface BotConfigValue extends BaseServiceConfiguration {
   readonly rpc: {

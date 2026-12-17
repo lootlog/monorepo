@@ -3,7 +3,7 @@ import { makeLootQueryOperations } from "#src/loots/query/loot-query.operations"
 import { Capability } from "@lootlog/schema/permissions";
 import { makeLootQueryPersistence } from "#src/loots/query/loot-query.repository";
 import { Effect } from "effect";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { makeLootsOperations } from "#src/loots/loots.operations";
 import { makeLootPersistence } from "#src/loots/loot.repository";

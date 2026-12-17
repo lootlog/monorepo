@@ -10,7 +10,10 @@ import { useNotificationsStore } from "@/store/notifications.store";
 import { useNpcDetectorStore } from "@/store/npc-detector.store";
 import type { GameEvent } from "@lootlog/margonem/game-events";
 import type { GameVersion } from "@lootlog/schema/game-version";
-import type { RuntimeIngressSnapshot } from "@/lib/margonem-runtime/runtime.types";
+import type {
+  RuntimeIngressSnapshot,
+  RuntimeNpc,
+} from "@/lib/margonem-runtime/runtime.types";
 import { isSignedOut } from "@/lib/auth-client";
 import { createAutoTimer } from "@/api/timers.api";
 import { logSkippedAction } from "@/lib/logs/log-actions";
@@ -38,6 +41,16 @@ const isKillInSight = (
         REGULAR_HERO_SIGHT_RADIUS_TILES - KILL_SIGHT_MARGIN_TILES,
       )));
 
+const getRuntimeNpcType = (data: RuntimeNpc): NpcType =>
+  getNpcType(NpcType, {
+    wt: data.weight,
+    prof: data.profession,
+    type: data.type,
+    icon: data.icon,
+    isHeroFromEvent: data.isHeroFromEvent,
+    name: data.name,
+  });
+
 export class NpcsDeleteProcessor {
   handle(event: GameEvent, ingress?: RuntimeIngressSnapshot): void {
     if (!event.npcs_del?.length) return;
@@ -47,14 +60,36 @@ export class NpcsDeleteProcessor {
     const npcDetectorStore = useNpcDetectorStore.getState();
     const notificationsStore = useNotificationsStore.getState();
 
-    const deletedNpcs = event.npcs_del.map((deletion) => ({
-      data: ingress?.npcsById[deletion.id],
-      deletion,
-    }));
+    const heroPosition = game && {
+      x: event.h?.x ?? game.hero.x,
+      y: event.h?.y ?? game.hero.y,
+    };
 
-    const deletedNpcIds = event.npcs_del.map((deletion) => deletion.id);
+    const leftSight = (data: RuntimeNpc | undefined): boolean => {
+      if (!data || !game || !heroPosition) return false;
+
+      return !isKillInSight(
+        getRuntimeNpcType(data),
+        data,
+        heroPosition,
+        game.map.visibility,
+      );
+    };
+
+    const deletedNpcs = event.npcs_del.map((deletion) => {
+      const data = ingress?.npcsById[deletion.id];
+
+      return { data, deletion, leftSight: leftSight(data) };
+    });
+
+    const deletedNpcIds = deletedNpcs.map(({ deletion }) => deletion.id);
+
+    const killedNpcIds = deletedNpcs
+      .filter((deleted) => !deleted.leftSight)
+      .map(({ deletion }) => deletion.id);
+
     npcDetectorStore.removeNpc(deletedNpcIds);
-    notificationsStore.removeNotificationsByNpcIds(deletedNpcIds, world);
+    notificationsStore.removeNotificationsByNpcIds(killedNpcIds, world);
 
     let timerContext: {
       accountId: string;
@@ -64,11 +99,6 @@ export class NpcsDeleteProcessor {
       mapId: number;
       mapName: string;
     } | null = null;
-
-    const heroPosition = game && {
-      x: event.h?.x ?? game.hero.x,
-      y: event.h?.y ?? game.hero.y,
-    };
 
     const getTimerContext = () => {
       if (timerContext) return timerContext;
@@ -96,7 +126,7 @@ export class NpcsDeleteProcessor {
       return timerContext;
     };
 
-    deletedNpcs.forEach(({ data, deletion }) => {
+    deletedNpcs.forEach(({ data, deletion, leftSight: npcLeftSight }) => {
       if (!data || !deletion.respBaseSeconds) return;
 
       if (data.weight < MIN_TIMER_NPC_WT && !isHeroTrackerName(data.name))
@@ -119,20 +149,9 @@ export class NpcsDeleteProcessor {
         return;
       }
 
-      const npcType = getNpcType(NpcType, {
-        wt: data.weight,
-        prof: data.profession,
-        type: data.type,
-        icon: data.icon,
-        isHeroFromEvent: data.isHeroFromEvent,
-        name: data.name,
-      });
+      const npcType = getRuntimeNpcType(data);
 
-      if (
-        game &&
-        heroPosition &&
-        !isKillInSight(npcType, data, heroPosition, game.map.visibility)
-      ) {
+      if (npcLeftSight) {
         skip("left-sight");
 
         return;

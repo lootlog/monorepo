@@ -3,7 +3,7 @@ import type { MapPlayersSnapshot } from "@lootlog/protocol/loot-summary";
 import { randomInt } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   lootItemTable,
   lootNpcTable,

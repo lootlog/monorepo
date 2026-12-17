@@ -3,7 +3,7 @@ import type { roleTable } from "#src/database/drizzle/organization.schema";
 
 type Role = typeof roleTable.$inferSelect;
 
-import {
+import type {
   AssignEventMapLocationRequest,
   AssignEventMemberRequest,
   CreateEventHeroRequest,

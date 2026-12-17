@@ -111,11 +111,9 @@ export const BattleEventEntry: FC<BattleEventEntryProps> = ({
 
       <div className="min-w-0 flex-1 px-3 py-0.5">
         {message.lines.map((spans, lineIndex) => (
-          // oxlint-disable-next-line react/no-array-index-key -- a message line has no identity beyond its position in the fixed log row
           <div key={lineIndex}>
             {spans.map((span, spanIndex) => (
               <span
-                // oxlint-disable-next-line react/no-array-index-key -- a span has no identity beyond its position in the fixed line
                 key={spanIndex}
                 className={cn(
                   span.color && BATTLE_MESSAGE_COLORS[span.color],

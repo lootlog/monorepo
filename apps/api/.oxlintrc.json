@@ -2,12 +2,6 @@
   "extends": ["../../.oxlintrc.json"],
   "overrides": [
     {
-      "files": ["**/*.{ts,tsx}"],
-      "rules": {
-        "@typescript-eslint/consistent-type-imports": "off"
-      }
-    },
-    {
       "files": ["src/shared/schema/encode-response.ts"],
       "rules": {
         "anti-slop/no-unknown-parameters": [

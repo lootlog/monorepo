@@ -19,7 +19,7 @@
     "./activity": "./src/activity.ts"
   },
   "scripts": {
-    "lint": "oxlint src test && effect-tsgo diagnostics --project tsconfig.json --severity error,warning --strict",
+    "lint": "oxlint src test --deny-warnings && effect-tsgo diagnostics --project tsconfig.json --severity error,warning --strict",
     "typecheck": "bun check",
     "test": "bun test"
   },

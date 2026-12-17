@@ -5,7 +5,7 @@ import {
 } from "@lootlog/protocol/http/errors";
 import {
   type AuthorizedDocsCaller,
-  DocsNotFound,
+  type DocsNotFound,
   DocsDataError,
   type DocsFailure,
   type DocsEffect,

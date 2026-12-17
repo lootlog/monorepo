@@ -9,7 +9,7 @@
     "build": "vite build",
     "start": "bun server.js",
     "typecheck": "bun check",
-    "lint": "oxlint .",
+    "lint": "oxlint . --deny-warnings",
     "test": "bun test src"
   },
   "dependencies": {

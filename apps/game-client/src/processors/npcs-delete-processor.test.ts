@@ -485,6 +485,18 @@ it("does not submit a monster the game removes because the hero walked out of si
   expect(skippedTimerReasons()).toEqual([{ reason: "left-sight" }]);
 });
 
+it("keeps the notification of a monster that only left the hero's sight", () => {
+  const fixture = createFixture();
+  standAtSightEdge(fixture);
+  fixture.handle({
+    h: { x: 64, y: 55 },
+    npcs_del: [{ id: 500, respBaseSeconds: 1122 }],
+  });
+  expect(useNotificationsStore.getState().notifications).toEqual([
+    notification(),
+  ]);
+});
+
 it("submits a kill of an event hero seen from beyond the map's sight range", async () => {
   const fixture = createFixture();
   standAtSightEdge(fixture, { isHeroFromEvent: true, weight: 85 });

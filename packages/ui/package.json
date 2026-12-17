@@ -27,7 +27,7 @@
     "./i18n/translation-lookup": "./src/i18n/translation-lookup.ts"
   },
   "scripts": {
-    "lint": "oxlint .",
+    "lint": "oxlint . --deny-warnings",
     "typecheck": "bun check",
     "test": "vitest run",
     "doctor": "react-doctor ."

@@ -3,7 +3,7 @@ import type {
   AppSocketEvents,
   AccessUpdate,
 } from "@/lib/socket";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 
 type SocketListenerMethod = <Event extends AppSocketEvent>(
   event: Event,
@@ -76,72 +76,52 @@ export const useBufferedSocketIngress = <
 
   type TCancelPayload = AppSocketEvents[CancelEvent];
 
-  const isPayloadAllowedRef = useRef(isPayloadAllowed);
-  const isReadyRef = useRef(isReady);
-  const onProcessBatchRef = useRef(onProcessBatch);
-  const onCancelRef = useRef(cancelOptions.onCancel);
-  const getPayloadIdRef = useRef(cancelOptions.getPayloadId);
-  const getCancelIdRef = useRef(cancelOptions.getCancelId);
   const pendingItemsRef = useRef<TPayload[]>([]);
   const pendingCancelIdsRef = useRef<Set<string>>(new Set());
   const previousAccountIdRef = useRef<string | null>(accountId ?? null);
   const flushScheduledRef = useRef(false);
   const listenerGenerationRef = useRef(0);
 
-  const processPayloadsRef = useRef<(payloads: readonly TPayload[]) => void>(
-    () => undefined,
-  );
+  const latestOptions = useEffectEvent(() => ({
+    isReady,
+    isPayloadAllowed,
+    onCancel: cancelOptions.onCancel,
+    getPayloadId: cancelOptions.getPayloadId,
+    getCancelId: cancelOptions.getCancelId,
+  }));
 
-  const flushPendingItemsRef = useRef<() => void>(() => undefined);
+  const flushPendingItems = useEffectEvent(() => {
+    if (!isReady || pendingItemsRef.current.length === 0) return;
 
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keeps the latest gate, filters and batch handlers for the socket listeners and flushes
-  useEffect(() => {
-    isReadyRef.current = isReady;
-    isPayloadAllowedRef.current = isPayloadAllowed;
-    onProcessBatchRef.current = onProcessBatch;
-    onCancelRef.current = cancelOptions.onCancel;
-    getPayloadIdRef.current = cancelOptions.getPayloadId;
-    getCancelIdRef.current = cancelOptions.getCancelId;
-    processPayloadsRef.current = (input) => {
-      const payloads = input.filter(
-        (payload) => isPayloadAllowedRef.current?.(payload) ?? true,
-      );
+    const pendingItems = pendingItemsRef.current;
+    pendingItemsRef.current = [];
 
-      if (payloads.length === 0) return;
-      const getPayloadId = getPayloadIdRef.current;
+    const payloads = pendingItems.filter(
+      (payload) => isPayloadAllowed?.(payload) ?? true,
+    );
 
-      if (!getPayloadId) {
-        onProcessBatchRef.current(payloads);
+    if (payloads.length === 0) return;
+    const { getPayloadId } = cancelOptions;
 
-        return;
+    if (!getPayloadId) {
+      onProcessBatch(payloads);
+
+      return;
+    }
+
+    const acceptedPayloads = payloads.filter((payload) => {
+      const payloadId = getPayloadId(payload);
+
+      if (pendingCancelIdsRef.current.has(payloadId)) {
+        pendingCancelIdsRef.current.delete(payloadId);
+
+        return false;
       }
 
-      const acceptedPayloads = payloads.filter((payload) => {
-        const payloadId = getPayloadId(payload);
+      return true;
+    });
 
-        if (pendingCancelIdsRef.current.has(payloadId)) {
-          pendingCancelIdsRef.current.delete(payloadId);
-
-          return false;
-        }
-
-        return true;
-      });
-
-      if (acceptedPayloads.length > 0) {
-        onProcessBatchRef.current(acceptedPayloads);
-      }
-    };
-
-    flushPendingItemsRef.current = () => {
-      if (!isReadyRef.current || pendingItemsRef.current.length === 0) {
-        return;
-      }
-
-      const pendingItems = pendingItemsRef.current;
-      pendingItemsRef.current = [];
-      processPayloadsRef.current(pendingItems);
-    };
+    if (acceptedPayloads.length > 0) onProcessBatch(acceptedPayloads);
   });
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- drops buffered payloads and cancels that belong to the previous Margonem account
@@ -160,10 +140,10 @@ export const useBufferedSocketIngress = <
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway access listener that discards buffered payloads the new policy forbids
   useEffect(() => {
     const handlePermissionsUpdated = (data?: AccessUpdate) => {
-      if (data && isPayloadAllowedRef.current) {
-        pendingItemsRef.current = pendingItemsRef.current.filter(
-          isPayloadAllowedRef.current,
-        );
+      const { isPayloadAllowed: allowsPayload } = latestOptions();
+
+      if (data && allowsPayload) {
+        pendingItemsRef.current = pendingItemsRef.current.filter(allowsPayload);
 
         return;
       }
@@ -197,7 +177,7 @@ export const useBufferedSocketIngress = <
 
       pendingItemsRef.current.push(payload);
 
-      if (!isReadyRef.current || flushScheduledRef.current) {
+      if (!latestOptions().isReady || flushScheduledRef.current) {
         return;
       }
 
@@ -209,7 +189,7 @@ export const useBufferedSocketIngress = <
           return;
         }
 
-        flushPendingItemsRef.current();
+        flushPendingItems();
       });
     };
 
@@ -240,7 +220,12 @@ export const useBufferedSocketIngress = <
       cancelOptions.maxPendingCancels ?? DEFAULT_MAX_PENDING_CANCELS;
 
     const handleCancelEvent = (payload: TCancelPayload) => {
-      const getCancelId = getCancelIdRef.current;
+      const {
+        getCancelId,
+        getPayloadId,
+        isReady: ready,
+        onCancel,
+      } = latestOptions();
 
       if (!getCancelId) {
         return;
@@ -248,7 +233,7 @@ export const useBufferedSocketIngress = <
 
       const cancelId = getCancelId(payload);
 
-      if (!isReadyRef.current) {
+      if (!ready) {
         if (pendingCancelIdsRef.current.size >= maxPendingCancels) {
           const oldestPendingCancelId = pendingCancelIdsRef.current
             .values()
@@ -261,8 +246,6 @@ export const useBufferedSocketIngress = <
 
         pendingCancelIdsRef.current.add(cancelId);
 
-        const getPayloadId = getPayloadIdRef.current;
-
         if (getPayloadId) {
           pendingItemsRef.current = pendingItemsRef.current.filter(
             (pendingItem) => getPayloadId(pendingItem) !== cancelId,
@@ -272,8 +255,8 @@ export const useBufferedSocketIngress = <
         return;
       }
 
-      flushPendingItemsRef.current();
-      onCancelRef.current?.(payload);
+      flushPendingItems();
+      onCancel?.(payload);
     };
 
     socket.on(cancelOptions.cancelEvent, handleCancelEvent);
@@ -295,6 +278,6 @@ export const useBufferedSocketIngress = <
       return;
     }
 
-    flushPendingItemsRef.current();
+    flushPendingItems();
   }, [isReady]);
 };

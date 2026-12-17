@@ -28,7 +28,7 @@ import { apiKeyOrganizationFilter } from "#src/runtime/auth/organization-scope";
 import { Capability } from "@lootlog/schema/permissions";
 import { Effect } from "effect";
 import { LootShareSourceEnum as LootShareSource } from "@lootlog/schema/loot";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   guildTable,
   memberTable,

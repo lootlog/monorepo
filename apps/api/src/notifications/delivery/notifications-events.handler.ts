@@ -1,5 +1,5 @@
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
-import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
+import type { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import type { CanonicalRabbitEvent } from "@lootlog/protocol/rabbit/events";
 import { Clock, Effect, Schema } from "effect";
 import { formatLevel } from "@lootlog/domain/profession";

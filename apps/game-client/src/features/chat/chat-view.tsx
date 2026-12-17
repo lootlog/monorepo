@@ -152,7 +152,7 @@ const resolveChatGuildTargets = (
 
 export const ChatView = ({
   isOpen,
-  selectedGuildId,
+  selectedGuildId: storedSelectedGuildId,
   setSelectedGuildId,
   readState,
   setReadState,
@@ -204,6 +204,10 @@ export const ChatView = ({
     ? withoutGuilds(resolvedVisibleGuilds, unreadableGuildIds)
     : undefined;
 
+  const selectedGuildId =
+    getNextSelectedGuildId(storedSelectedGuildId, visibleGuilds) ??
+    storedSelectedGuildId;
+
   const { effectiveSelectedGuildId, resolvedComposeGuildId } =
     resolveChatGuildTargets(selectedGuildId, visibleGuilds);
 
@@ -223,12 +227,6 @@ export const ChatView = ({
     selectedGuildId: effectiveSelectedGuildId,
   });
 
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- moves the persisted chat selection in its store to a visible guild
-  useEffect(() => {
-    const next = getNextSelectedGuildId(selectedGuildId, visibleGuilds);
-
-    if (next !== undefined) setSelectedGuildId(next);
-  }, [selectedGuildId, setSelectedGuildId, visibleGuilds]);
   const { hiddenNpcTypes } = useHiddenNpcTypes();
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- reconciles the persisted chat read state in its store with the loaded messages
   useEffect(() => {

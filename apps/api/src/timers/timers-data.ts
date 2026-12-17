@@ -1,4 +1,4 @@
-import { Context, Effect } from "effect";
+import { Context, type Effect } from "effect";
 import type { AccessPolicy } from "@lootlog/domain/access-policy";
 import type { Guild, Role } from "./timers.types.js";
 import type {

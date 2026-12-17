@@ -4,7 +4,7 @@ import { makeBattleAnalyticsRead } from "#src/battles/analytics/battle-analytics
 import { makeBattleCombatProfileRead } from "#src/battles/analytics/battle-combat-profile-read.service";
 import { afterAll, beforeAll, beforeEach } from "bun:test";
 import { BunRedis } from "@effect/platform-bun";
-import { PgClient } from "@effect/sql-pg";
+import type { PgClient } from "@effect/sql-pg";
 import { makePostgresLayer } from "@lootlog/database";
 import {
   PostgreSqlContainer,

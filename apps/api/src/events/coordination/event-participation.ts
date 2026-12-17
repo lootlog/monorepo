@@ -5,7 +5,7 @@ import { invalidateEventCache } from "#src/events/catalog/event-cache-invalidati
 import { selectEventKillPoints } from "#src/events/kills/event-point-query";
 import { and, asc, desc, eq, gte, inArray, isNull, lt } from "drizzle-orm";
 import { Clock, Effect } from "effect";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   eventHeroKillTable,
   eventHeroNpcTable,

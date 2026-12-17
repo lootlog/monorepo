@@ -6,14 +6,14 @@ import {
   type AccessPolicy,
 } from "@lootlog/domain/access-policy";
 import { and, desc, eq, inArray } from "drizzle-orm";
-import { Clock, Effect, Schema } from "effect";
+import { Clock, Effect, type Schema } from "effect";
 import { eventReadCacheEntry } from "#src/events/catalog/event-read-cache.service";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   eventHeroNpcTable,
   eventTable,
 } from "#src/database/drizzle/event.schema";
-import { roleTable } from "#src/database/drizzle/organization.schema";
+import type { roleTable } from "#src/database/drizzle/organization.schema";
 import { makeTypeJsonCodec, type RedisService } from "#src/redis/redis.service";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import { filterHeroesByLevel } from "@lootlog/domain/event-hero-visibility";
