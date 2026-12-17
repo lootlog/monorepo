@@ -6,7 +6,7 @@ import {
   resolveItemRarity,
 } from "@lootlog/domain/item-rarity";
 import { cn } from "cn";
-import { X } from "lucide-react";
+import { Package, X } from "lucide-react";
 import {
   SearchCombobox,
   type SearchComboboxOption,
@@ -17,7 +17,10 @@ import {
 } from "@lootlog/ui/lib/item-rarity-colors";
 import { FilterPills } from "@lootlog/ui/components/filter-pills";
 import { LootLevelRangeFilter } from "./loot-level-range-filter";
-import type { useLootFilterFields } from "./use-loot-filter-fields";
+import {
+  ITEM_SEARCH_MINIMUM_LENGTH,
+  type useLootFilterFields,
+} from "./use-loot-filter-fields";
 
 type Props = Pick<
   ReturnType<typeof useLootFilterFields>,
@@ -34,8 +37,6 @@ type Props = Pick<
   | "hidItem"
   | "levelRanges"
 >;
-
-const ITEM_SEARCH_MINIMUM_LENGTH = 2;
 
 export const LootItemFilters = ({
   t,
@@ -76,6 +77,7 @@ export const LootItemFilters = ({
   return (
     <>
       <SearchCombobox
+        promptIcon={Package}
         options={itemOptions}
         selected={filters.itemNames}
         onSelectedChange={(values) => updateFilters({ itemNames: values })}

@@ -1,3 +1,4 @@
+import { Skull } from "lucide-react";
 import { formatLevel } from "@lootlog/domain/profession";
 import { NpcSearchTile } from "@/components/tiles/npc-search-tile";
 import {
@@ -50,6 +51,7 @@ export const LootNpcFilters = ({
   return (
     <>
       <SearchCombobox
+        promptIcon={Skull}
         options={npcOptions}
         selected={filters.npcs}
         onSelectedChange={(values) => updateFilters({ npcs: values })}
