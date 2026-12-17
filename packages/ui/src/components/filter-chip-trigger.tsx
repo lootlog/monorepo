@@ -27,6 +27,7 @@ export function FilterChipTrigger({
     <Button
       variant="chip"
       size="lg"
+      data-toolbar-filter
       data-active={active || undefined}
       className={cn("max-w-80 min-w-0", className)}
       {...props}
@@ -40,6 +41,7 @@ export function FilterChipTrigger({
         ))}
       {label && value !== undefined && (
         <span
+          data-slot="filter-label"
           className={cn(
             "shrink-0 font-normal max-sm:sr-only",
             active ? "text-primary/75" : "text-muted-foreground",
@@ -48,8 +50,9 @@ export function FilterChipTrigger({
           {label}
         </span>
       )}
-      <span className="min-w-0 truncate">{value ?? label}</span>
+      <span className="min-w-0 max-w-full truncate">{value ?? label}</span>
       <ChevronDown
+        data-slot="filter-chevron"
         className={cn("opacity-60", !active && "text-muted-foreground")}
         aria-hidden="true"
       />

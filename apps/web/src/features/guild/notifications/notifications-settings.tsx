@@ -1,3 +1,5 @@
+import { CreateButton } from "@/components/common/create-button";
+
 import { GuildDiscordSyncNotice } from "@/components/common/guild-discord-sync-notice";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
@@ -5,9 +7,8 @@ import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { SettingsListEmpty } from "@/components/common/settings-list-empty";
 import { SettingsListError } from "@/components/common/settings-list-error";
 import { ROUTES } from "@/config/routes";
-import { Button } from "@lootlog/ui/components/button";
 import { Link } from "@tanstack/react-router";
-import { BellRing, Plus, SearchX } from "lucide-react";
+import { BellRing, SearchX } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NotificationRuleGroups } from "./components/notification-rule-groups";
@@ -48,37 +49,46 @@ export const NotificationsSettings = () => {
             onChange={setSearch}
           />
         }
-        filtersLabel={t("settings.notifications.ruleFilterLabel")}
-        filters={
-          <div className="flex items-center gap-2">
-            {limits && (
-              <span className="text-xs text-muted-foreground tabular-nums">
+        toolbarMeta={
+          limits && (
+            <span className="text-xs text-muted-foreground tabular-nums">
+              <span className="md:hidden" aria-hidden="true">
+                {t("settings.notifications.ruleLimitShort", {
+                  count: limits.ruleCount,
+                  limit: limits.ruleLimit,
+                })}
+              </span>
+              <span className="max-md:sr-only">
                 {t("settings.notifications.ruleLimitUsage", {
                   count: limits.ruleCount,
                   limit: limits.ruleLimit,
                 })}
               </span>
-            )}
+            </span>
+          )
+        }
+        filtersLabel={t("settings.notifications.ruleFilterLabel")}
+        createAction={
+          <>
+            <NotificationsInfoButton />
             {hasRequiredPermissions &&
             !overview.rulesLoad.isError &&
             !overview.isRuleLimitReached ? (
-              <Button
-                size="sm"
-                icon=<Plus className="size-4" />
+              <CreateButton
+                toolbar
                 render={
-                  <Link to={ROUTES.guild.notifications.create(guildId)}>
-                    {addRuleLabel}
-                  </Link>
+                  <Link to={ROUTES.guild.notifications.create(guildId)} />
                 }
                 nativeButton={false}
-              />
-            ) : (
-              <Button size="sm" disabled icon=<Plus className="size-4" />>
+              >
                 {addRuleLabel}
-              </Button>
+              </CreateButton>
+            ) : (
+              <CreateButton toolbar disabled>
+                {addRuleLabel}
+              </CreateButton>
             )}
-            <NotificationsInfoButton />
-          </div>
+          </>
         }
       >
         {overview.rulesLoad.isError ? (

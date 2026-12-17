@@ -1,3 +1,4 @@
+import { TOOLBAR_ICON_BUTTON } from "@/components/common/toolbar-button";
 import { Button } from "@lootlog/ui/components/button";
 import {
   Tooltip,
@@ -17,9 +18,7 @@ export const InfoButton = ({ label, onClick }: InfoButtonProps) => (
       render={
         <Button
           type="button"
-          size="icon-sm"
-          variant="ghost"
-          className="text-muted-foreground"
+          {...TOOLBAR_ICON_BUTTON}
           aria-label={label}
           onClick={onClick}
         >

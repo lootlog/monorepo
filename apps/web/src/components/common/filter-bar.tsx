@@ -2,6 +2,7 @@ import { FiltersButton } from "@/components/filters/filters-button";
 import { FiltersOverlay } from "@/components/filters/filters-overlay";
 import { cn } from "cn";
 import { useState, type ReactNode } from "react";
+import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
 import { useMediaQuery } from "usehooks-ts";
 import { FilterChipList, type FilterChip } from "./filter-chip-list";
 import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
@@ -11,6 +12,8 @@ import { FilterToolbar } from "@lootlog/ui/components/filter-toolbar";
 type FilterBarProps = {
   ariaLabel?: string;
   search?: ReactNode;
+  createAction?: ReactNode;
+  toolbarMeta?: ReactNode;
   children?: ReactNode;
   stackedFilters?: ReactNode;
   chips?: FilterChip[];
@@ -25,6 +28,8 @@ const EMPTY_CHIPS: FilterChip[] = [];
 export const FilterBar = ({
   ariaLabel,
   search,
+  createAction,
+  toolbarMeta,
   children,
   stackedFilters,
   chips = EMPTY_CHIPS,
@@ -35,12 +40,16 @@ export const FilterBar = ({
 }: FilterBarProps) => {
   const activeFilterCount = activeFilterCountProp ?? chips.length;
   const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const isMobile = useIsMobile();
   const isWide = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
   const usesPanel = stackedFilters !== undefined && !isWide;
 
   return (
     <>
       <FilterToolbar
+        mobileLayout={isMobile}
+        createAction={createAction}
+        toolbarMeta={toolbarMeta}
         ariaLabel={ariaLabel}
         search={search}
         footer={

@@ -6,7 +6,7 @@
     "navigation": "Lootlogi",
     "title": "Widoczność Lootlogów",
     "description": "Wybierz Lootlogi pokazywane w grze. Ukrycie nie wycisza powiadomień ani działania w tle.",
-    "searchPlaceholder": "Szukaj Lootloga",
+    "searchPlaceholder": "Szukaj Lootloga…",
     "visibilityFilterLabel": "Widoczność w grze",
     "filters": {
       "all": "Wszystkie",
@@ -90,7 +90,7 @@
       "levelOrder": "Poziom końcowy nie może być niższy od początkowego."
     },
     "title": "Ustawienia ról",
-    "searchPlaceholder": "Filtruj po nazwie roli…",
+    "searchPlaceholder": "Filtruj role…",
     "empty": {
       "title": "Brak ról",
       "description": "Role pochodzą z serwera Discord tego Lootloga. Pojawią się tutaj po synchronizacji z Discordem.",
@@ -114,7 +114,7 @@
   },
   "npcs": {
     "title": "Potwory i NPC",
-    "searchPlaceholder": "Filtruj po nazwie potwora…",
+    "searchPlaceholder": "Filtruj potwory…",
     "empty": {
       "title": "Brak ustawień potworów",
       "description": "Ten Lootlog nie ma jeszcze ustawień zbieranych łupów dla żadnego rodzaju potworów.",
@@ -220,7 +220,7 @@
   },
   "members": {
     "title": "Członkowie",
-    "searchPlaceholder": "Filtruj po nicku lub Discord ID…",
+    "searchPlaceholder": "Nick lub Discord ID…",
     "filtersLabel": "Filtry członków",
     "owner": "Właściciel Lootloga",
     "filters": {
@@ -422,12 +422,12 @@
   },
   "notifications": {
     "title": "Powiadomienia",
-    "historyFilterPlaceholder": "Filtruj po nazwie reguły…",
+    "historyFilterPlaceholder": "Nazwa reguły…",
     "historyFilterLabel": "Filtruj historię po nazwie reguły",
     "historyStatusesLabel": "Statusy wysyłek",
-    "ruleFilterPlaceholder": "Filtruj reguły po nazwie…",
+    "ruleFilterPlaceholder": "Filtruj reguły…",
     "ruleFilterLabel": "Filtruj reguły po nazwie",
-    "channelFilterPlaceholder": "Filtruj kanały po nazwie…",
+    "channelFilterPlaceholder": "Filtruj kanały…",
     "channelFilterLabel": "Filtruj kanały po nazwie",
     "tabs": {
       "label": "Widoki powiadomień",
@@ -563,6 +563,7 @@
     "npcCount_one": "{{count}} NPC",
     "npcCount_few": "{{count}} NPC",
     "npcCount_many": "{{count}} NPC",
+    "ruleLimitShort": "{{count}}/{{limit}}",
     "ruleLimitUsage": "{{count}} / {{limit}} reguł",
     "testTriggerNextAvailable": "Następny test dostępny: {{date}}",
     "targetInactive": "(nieaktywny)",
@@ -1087,7 +1088,7 @@
   "mapTemplates": {
     "title": "Szablony map",
     "newTemplate": "Nowy szablon",
-    "filterPlaceholder": "Filtruj po nazwie szablonu…",
+    "filterPlaceholder": "Filtruj szablony…",
     "noResults": "Brak pasujących szablonów",
     "noResultsDescription": "Zmień kryteria albo wyczyść filtry, aby zobaczyć więcej szablonów.",
     "loadError": "Nie udało się wczytać szablonów map.",
@@ -1098,7 +1099,7 @@
     "templateNamePlaceholder": "np. Mrozy",
     "selectedMaps": "Wybrane mapy",
     "searchAndAddMaps": "Wyszukaj i dodaj mapy",
-    "searchPlaceholder": "Szukaj po nazwie lub ID mapy...",
+    "searchPlaceholder": "Nazwa lub ID mapy…",
     "noMapsFound": "Nie znaleziono map pasujących do „{{query}}”",
     "searchHint": "Wpisz nazwę lub ID mapy, aby wyszukać",
     "saveTemplate": "Zapisz szablon",

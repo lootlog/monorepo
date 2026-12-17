@@ -1,3 +1,71 @@
 @import "@lootlog/ui/globals.css";
 @import "@lootlog/ui/sparkle-burst.css";
 @source "../../../packages/battle-ui/src/**/*.{ts,tsx}";
+
+@layer utilities {
+  @media (width < 48rem) {
+    [data-mobile-actions]
+      > :is(button, a, [data-action-wrapper], [data-slot="skeleton"]) {
+      @apply h-14 min-w-0 max-w-none flex-[1_1_4rem];
+    }
+
+    [data-mobile-actions] > [data-action-wrapper] > button {
+      @apply h-full w-full;
+    }
+
+    [data-mobile-actions] > [data-action-wrapper] > button,
+    [data-mobile-actions] > :is(button, a)[data-slot] {
+      @apply relative flex-col gap-1 px-1 text-xs whitespace-normal;
+    }
+
+    [data-toolbar-create] {
+      @apply size-11 flex-none;
+    }
+
+    [data-mobile-actions] > [data-toolbar-create] {
+      @apply size-11 flex-none p-0;
+    }
+
+    [data-mobile-actions][data-toolbar-meta="true"] {
+      @apply mb-0 justify-between;
+
+      > [data-slot="skeleton"]:first-child {
+        @apply h-4 flex-none;
+      }
+
+      > :is(button, a):last-child {
+        @apply w-auto;
+      }
+
+      > :last-child {
+        @apply h-11 flex-none flex-row gap-1.5 px-1.5 text-[13px];
+      }
+    }
+
+    [data-mobile-actions] > button [data-slot="filter-chevron"] {
+      @apply absolute top-3 left-[calc(50%+0.625rem)] size-3;
+    }
+
+    [data-mobile-search]
+      + [data-mobile-actions]:has(> [data-toolbar-filter]:only-child) {
+      @apply relative mb-0 w-auto max-w-[48%] pl-1;
+
+      &::before {
+        content: "";
+        @apply absolute left-0 h-5 w-px bg-border;
+      }
+
+      > [data-toolbar-filter] {
+        @apply h-10 min-w-0 flex-auto flex-row gap-1.5 pr-0 pl-2 text-[13px];
+      }
+
+      [data-slot="filter-chevron"] {
+        @apply static size-4;
+      }
+    }
+
+    [data-mobile-actions] > button [data-slot="filter-label"] {
+      @apply sr-only;
+    }
+  }
+}

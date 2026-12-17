@@ -32,7 +32,7 @@
   },
   "ranking": {
     "title": "Ranking potworów",
-    "search": "Szukaj potwora...",
+    "search": "Szukaj potwora…",
     "noData": "Nie znaleziono potworów",
     "filteredNoData": "Brak pasujących potworów",
     "filteredNoDataDescription": "Zmień kryteria albo wyczyść filtry, aby zobaczyć więcej potworów.",
@@ -48,7 +48,7 @@
   },
   "npcsList": {
     "title": "Ranking potworów",
-    "searchPlaceholder": "Szukaj potwora",
+    "searchPlaceholder": "Szukaj potwora…",
     "npc": "Potwór",
     "type": "Typ",
     "total": "Potworów: {{count}}",
@@ -62,7 +62,7 @@
   },
   "fullRanking": {
     "title": "Ranking członków",
-    "searchPlaceholder": "Szukaj członka",
+    "searchPlaceholder": "Szukaj członka…",
     "total": "Członków: {{count}}"
   },
   "npcKillers": {
@@ -76,14 +76,14 @@
     "noKillers": "Nikt jeszcze nie ubił tego potwora",
     "filteredNoData": "Brak pasujących członków",
     "filteredNoDataDescription": "Zmień kryteria albo wyczyść filtry, aby zobaczyć więcej członków.",
-    "searchPlaceholder": "Szukaj członka",
+    "searchPlaceholder": "Szukaj członka…",
     "totalTop": "Top {{limit}} członków"
   },
   "memberStats": {
     "subtitle": "Udziały w biciach",
     "npc": "Potwór",
     "killCount": "Bicia",
-    "searchPlaceholder": "Szukaj potwora",
+    "searchPlaceholder": "Szukaj potwora…",
     "noData": "Ten członek nie ma jeszcze żadnych bić",
     "filteredNoData": "Brak pasujących potworów",
     "filteredNoDataDescription": "Zmień kryteria albo wyczyść filtry, aby zobaczyć więcej potworów.",

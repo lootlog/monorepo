@@ -1,7 +1,10 @@
+import { CreateButton } from "@/components/common/create-button";
+
 import type { HeroSightingResponseDto } from "@lootlog/client/main";
-import { Button } from "@lootlog/ui/components/button";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
-import { AlertCircle, History, Plus, Radar, SearchX } from "lucide-react";
+import { Button } from "@lootlog/ui/components/button";
+import { TOOLBAR_BUTTON } from "@/components/common/toolbar-button";
+import { AlertCircle, History, Radar, SearchX } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
@@ -135,13 +138,9 @@ export const HeroSightings = () => {
               description={t("heroSightings.emptyDescription")}
               action={
                 canAdd ? (
-                  <Button
-                    type="button"
-                    onClick={() => setIsAdding(true)}
-                    icon=<Plus className="size-4" />
-                  >
+                  <CreateButton onClick={() => setIsAdding(true)}>
                     {t("heroSightings.add.open")}
-                  </Button>
+                  </CreateButton>
                 ) : undefined
               }
             />
@@ -177,30 +176,23 @@ export const HeroSightings = () => {
             />
           }
           filters={
-            <>
-              <Button
-                type="button"
-                variant="chip"
-                size="lg"
-                aria-pressed={showOlder}
-                data-active={showOlder || undefined}
-                onClick={() => setShowOlder(!showOlder)}
-              >
-                <History aria-hidden="true" />
-                {t("heroSightings.showOlder")}
-              </Button>
-              {canAdd && (
-                <Button
-                  type="button"
-                  size="sm"
-                  className="shrink-0"
-                  onClick={() => setIsAdding(true)}
-                  icon=<Plus className="size-4" />
-                >
-                  {t("heroSightings.add.open")}
-                </Button>
-              )}
-            </>
+            <Button
+              type="button"
+              {...TOOLBAR_BUTTON}
+              aria-pressed={showOlder}
+              data-active={showOlder || undefined}
+              onClick={() => setShowOlder(!showOlder)}
+            >
+              <History aria-hidden="true" />
+              {t("heroSightings.showOlder")}
+            </Button>
+          }
+          createAction={
+            canAdd && (
+              <CreateButton toolbar onClick={() => setIsAdding(true)}>
+                {t("heroSightings.add.open")}
+              </CreateButton>
+            )
           }
           filtersLabel={t("heroSightings.filtersLabel")}
         >

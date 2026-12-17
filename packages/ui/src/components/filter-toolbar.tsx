@@ -12,6 +12,9 @@ type FilterToolbarProps = {
   search?: ReactNode;
   children?: ReactNode;
   footer?: ReactNode;
+  mobileLayout?: boolean;
+  createAction?: ReactNode;
+  toolbarMeta?: ReactNode;
 };
 
 const FILTER_BAR_HEIGHT_PROPERTY = "--filter-bar-height";
@@ -55,33 +58,72 @@ export const FilterToolbar = ({
   search,
   children,
   footer,
-}: FilterToolbarProps) => (
-  <div
-    ref={attachFilterToolbar}
-    data-list-tile
-    className="glass-bar sticky top-(--page-sticky-top) z-20"
-  >
-    {(search || children) && (
-      <div
-        role={ariaLabel ? "group" : undefined}
-        aria-label={ariaLabel}
-        data-inline-search-bar
-        className={cn(
-          "flex min-h-[var(--filter-bar-min-height,3rem)] flex-wrap items-center gap-x-4 gap-y-2 py-[var(--filter-bar-padding-y,0.5rem)] transition-colors has-[[data-slot=inline-search]_input:focus-visible]:border-primary motion-reduce:transition-none",
-          LIST_TILE_RULE_CLASS,
-          LIST_TILE_INSET_CLASS,
-        )}
-      >
-        <FilterBarContext value>
-          {search}
-          {children && (
-            <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1">
-              {children}
-            </div>
+  mobileLayout,
+  createAction,
+  toolbarMeta,
+}: FilterToolbarProps) => {
+  const desktopCreateAction = mobileLayout ? null : createAction;
+  const actionMeta = mobileLayout && children ? toolbarMeta : null;
+
+  const searchContent = (
+    <>
+      {search}
+      {!actionMeta && toolbarMeta}
+    </>
+  );
+
+  return (
+    <div
+      ref={attachFilterToolbar}
+      data-list-tile
+      className="glass-bar sticky top-(--page-sticky-top) z-20"
+    >
+      {(search || children || createAction) && (
+        <div
+          role={ariaLabel ? "group" : undefined}
+          aria-label={ariaLabel}
+          data-inline-search-bar
+          className={cn(
+            "flex min-h-[var(--filter-bar-min-height,3rem)] flex-wrap items-center gap-x-4 gap-y-2 py-[var(--filter-bar-padding-y,0.5rem)] transition-colors motion-reduce:transition-none",
+            mobileLayout
+              ? "gap-x-2 gap-y-0.5"
+              : "has-[[data-slot=inline-search]_input:focus-visible]:border-primary",
+            LIST_TILE_RULE_CLASS,
+            LIST_TILE_INSET_CLASS,
           )}
-        </FilterBarContext>
-      </div>
-    )}
-    {footer}
-  </div>
-);
+        >
+          <FilterBarContext value>
+            {mobileLayout && search ? (
+              <div
+                data-mobile-search
+                className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-2 border-b border-transparent has-[[data-slot=inline-search]_input:focus]:border-primary"
+              >
+                {searchContent}
+              </div>
+            ) : (
+              searchContent
+            )}
+            {mobileLayout && createAction}
+            {(children || desktopCreateAction) && (
+              <div
+                data-mobile-actions={mobileLayout || undefined}
+                data-toolbar-meta={Boolean(actionMeta)}
+                className={cn(
+                  "flex min-w-0 flex-wrap items-center empty:hidden",
+                  mobileLayout
+                    ? "mb-1 w-full justify-center gap-2"
+                    : "ml-auto justify-end gap-1",
+                )}
+              >
+                {actionMeta}
+                {children}
+                {desktopCreateAction}
+              </div>
+            )}
+          </FilterBarContext>
+        </div>
+      )}
+      {footer}
+    </div>
+  );
+};

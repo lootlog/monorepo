@@ -8,7 +8,7 @@ export const MembersSettingsSkeleton = () => (
   <SettingsTabSkeleton>
     <FilterBar search={<InlineSearchFieldSkeleton />}>
       <Skeleton className="h-10 w-32 rounded-md" />
-      <Skeleton className="h-8 w-45.5 rounded-lg max-sm:w-8" />
+      <Skeleton className="h-10 w-45.5 rounded-lg max-sm:w-10" />
     </FilterBar>
     {Array.from({ length: 12 }, (_, index) => (
       <MemberTileSkeleton key={index} />

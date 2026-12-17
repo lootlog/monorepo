@@ -1,3 +1,5 @@
+import { CreateButton } from "@/components/common/create-button";
+
 import { GuildDiscordSyncNotice } from "@/components/common/guild-discord-sync-notice";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
@@ -5,8 +7,7 @@ import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { SettingsListEmpty } from "@/components/common/settings-list-empty";
 import { SettingsListError } from "@/components/common/settings-list-error";
 import type { NotificationTargetResponseDto } from "@lootlog/client/main";
-import { Button } from "@lootlog/ui/components/button";
-import { Hash, Plus, SearchX } from "lucide-react";
+import { Hash, SearchX } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NotificationChannelRow } from "./components/notification-channel-row";
@@ -95,19 +96,17 @@ export const NotificationsChannelsPage = () => {
           />
         }
         filtersLabel={t("settings.notifications.channelFilterLabel")}
-        filters={
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              size="sm"
+        createAction={
+          <>
+            <NotificationsInfoButton />
+            <CreateButton
+              toolbar
               disabled={!hasRequiredPermissions || overview.targetsLoad.isError}
-              icon=<Plus className="size-4" />
               onClick={() => setIsCreateOpen(true)}
             >
               {t("settings.notifications.actions.addTargetShort")}
-            </Button>
-            <NotificationsInfoButton />
-          </div>
+            </CreateButton>
+          </>
         }
       >
         {renderChannels()}

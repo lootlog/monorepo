@@ -1,7 +1,4 @@
-import {
-  DETAIL_BAR_TOOLBAR_CELL_CLASS,
-  DetailBar,
-} from "@/components/common/detail-bar";
+import { DETAIL_BAR_BUTTON, DetailBar } from "@/components/common/detail-bar";
 import { formatLevel } from "@lootlog/domain/profession";
 import { Button } from "@lootlog/ui/components/button";
 import {
@@ -58,9 +55,7 @@ export const HeroDetailHeader = ({
             <TooltipTrigger
               render={
                 <Button
-                  size="lg"
-                  variant="chip"
-                  className={DETAIL_BAR_TOOLBAR_CELL_CLASS}
+                  {...DETAIL_BAR_BUTTON}
                   aria-label={respawnAction.label}
                   onClick={handleRespawnActionClick}
                 >

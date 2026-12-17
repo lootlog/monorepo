@@ -1,3 +1,6 @@
+import { ViewModeToggle } from "@lootlog/ui/components/view-mode-toggle";
+import { CreateButton } from "@/components/common/create-button";
+import { TOOLBAR_BUTTON } from "@/components/common/toolbar-button";
 import { getNpcTypeStrengthRank } from "@lootlog/domain/npc-type";
 import { findNpcType } from "@/constants/npc";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
@@ -5,9 +8,8 @@ import { useTimerExpiry } from "./use-timer-expiry";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { EmptyMedia } from "@lootlog/ui/components/empty";
 import { groupBy, sortBy } from "es-toolkit";
-import { AlertCircle, Clock3, History, Plus, SearchX } from "lucide-react";
+import { AlertCircle, Clock3, History, SearchX } from "lucide-react";
 import { Button } from "@lootlog/ui/components/button";
-import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
 import { canPerformTimerAction } from "@lootlog/domain/npc-permissions";
 import { useState } from "react";
 import { AnimatePresence } from "framer-motion";
@@ -120,16 +122,13 @@ export const Timers = () => {
     null,
   );
 
-  const addButton = (size?: "sm") => (
-    <Button
-      type="button"
-      size={size}
-      className="shrink-0"
+  const addButton = (placement?: "toolbar") => (
+    <CreateButton
+      toolbar={placement === "toolbar"}
       onClick={() => setIsAdding(true)}
-      icon=<Plus className="size-4" />
     >
       {t("timers.add.open")}
-    </Button>
+    </CreateButton>
   );
 
   const { viewMode, setViewMode, canChooseViewMode } = useViewMode(
@@ -139,7 +138,6 @@ export const Timers = () => {
   );
 
   const { t } = useTranslation();
-  const isMobile = useIsMobile();
 
   const { filtered, hasFilteredTimers, showsNoSearchResults } =
     getTimerListState(listedTimers, search);
@@ -301,6 +299,19 @@ export const Timers = () => {
               onChange={setSearch}
             />
           }
+          createAction={
+            <>
+              {canWrite && addButton("toolbar")}
+              {canChooseViewMode && (
+                <ViewModeToggle
+                  value={viewMode}
+                  onChange={setViewMode}
+                  listLabel={t("timers.view.list")}
+                  gridLabel={t("timers.view.grid")}
+                />
+              )}
+            </>
+          }
           filters={
             <>
               <TimersFilters
@@ -311,22 +322,15 @@ export const Timers = () => {
                 }))}
                 selectedGroups={activeGroups}
                 onSelectedGroupsChange={setSelectedGroups}
-                viewMode={viewMode}
-                onViewModeChange={setViewMode}
-                canChooseViewMode={canChooseViewMode}
               />
               <Button
                 type="button"
-                size={isMobile ? "icon-sm" : "sm"}
-                variant="outline"
-                className="shrink-0"
-                aria-label={isMobile ? t("timers.history.open") : undefined}
+                {...TOOLBAR_BUTTON}
                 onClick={() => setHistoryTarget({ kind: "recent" })}
                 icon=<History className="size-4" />
               >
-                {isMobile ? undefined : t("timers.history.open")}
+                {t("timers.history.open")}
               </Button>
-              {canWrite && addButton("sm")}
             </>
           }
           filtersLabel={t("timers.filterLabel")}

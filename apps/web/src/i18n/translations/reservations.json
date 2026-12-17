@@ -1,6 +1,6 @@
 {
   "loadError": "Nie udało się wczytać rezerwacji.",
-  "filterPlaceholder": "Filtruj po nazwie expowiska…",
+  "filterPlaceholder": "Wpisz nazwę…",
   "view": {
     "list": "Widok listy",
     "grid": "Widok siatki"
@@ -191,7 +191,7 @@
     "emptyDescription": "Expowisko zarezerwujesz w zakładce Rezerwacje wybranego Lootloga.",
     "emptyFiltered": "Brak pasujących rezerwacji",
     "emptyFilteredDescription": "Zmień kryteria albo wyczyść filtry, aby zobaczyć więcej rezerwacji.",
-    "filterPlaceholder": "Filtruj po expowisku lub Lootlogu…",
+    "filterPlaceholder": "Expowisko lub Lootlog…",
     "filterLabel": "Filtruj rezerwacje po expowisku lub Lootlogu",
     "cancel": "Anuluj rezerwację na {{spot}}",
     "cancelConfirmTitle": "Anulować rezerwację na {{spot}}?",

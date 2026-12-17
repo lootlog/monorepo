@@ -7,7 +7,10 @@ import {
   useBattlesControllerDeleteBattle,
 } from "@lootlog/client/battlelog";
 
-import { DETAIL_BAR_TOOLBAR_CELL_CLASS } from "@/components/common/detail-bar";
+import {
+  DETAIL_BAR_BUTTON,
+  DETAIL_BAR_ICON_BUTTON,
+} from "@/components/common/detail-bar";
 import { Button } from "@lootlog/ui/components/button";
 import { ConfirmDialog } from "@lootlog/ui/components/confirm-dialog";
 import {
@@ -99,9 +102,7 @@ export const BattlePanelSingleBattleActions: FC<
 
       {battle.public ? (
         <Button
-          size="lg"
-          variant="chip"
-          className={DETAIL_BAR_TOOLBAR_CELL_CLASS}
+          {...DETAIL_BAR_BUTTON}
           onClick={handleCopyClick}
           loading={pendingAction?.action === "copy"}
           disabled={isBusy}
@@ -111,9 +112,7 @@ export const BattlePanelSingleBattleActions: FC<
         </Button>
       ) : (
         <Button
-          size="lg"
-          variant="chip"
-          className={DETAIL_BAR_TOOLBAR_CELL_CLASS}
+          {...DETAIL_BAR_BUTTON}
           onClick={handleShareClick}
           loading={pendingAction?.action === "share"}
           disabled={isBusy}
@@ -127,9 +126,7 @@ export const BattlePanelSingleBattleActions: FC<
         <DropdownMenuTrigger
           render={
             <Button
-              size="icon-lg"
-              variant="chip"
-              className={DETAIL_BAR_TOOLBAR_CELL_CLASS}
+              {...DETAIL_BAR_ICON_BUTTON}
               aria-label={t("battlePanel.actions.more")}
               disabled={isBusy}
             >

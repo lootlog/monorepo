@@ -2,7 +2,7 @@
   "list": {
     "title": "Dokumenty",
     "filterLabel": "Filtruj dokumenty po tytule",
-    "filterPlaceholder": "Filtruj po tytule…",
+    "filterPlaceholder": "Wpisz tytuł…",
     "limit": "{{used}} / {{max}} dokumentów",
     "limitShort": "{{used}} / {{max}}",
     "create": "Nowy dokument",
