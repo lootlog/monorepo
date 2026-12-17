@@ -1,0 +1,22 @@
+import { MetaItem } from "@/components/common/meta-item";
+import type { RoleResponseDtoOutput as GuildRole } from "@lootlog/client/main";
+import { useTranslation } from "react-i18next";
+
+export const RoleMeta = ({ role }: { role: GuildRole }) => {
+  const { t } = useTranslation();
+
+  return (
+    <MetaItem label={t("settings.roles.levelRangeTitle")}>
+      {t("settings.roles.levelRange", {
+        from: role.lvlRangeFrom,
+        to: role.lvlRangeTo,
+      })}
+      <span aria-hidden>·</span>
+      {role.permissions.length > 0
+        ? t("settings.roles.permissionCountCompact", {
+            count: role.permissions.length,
+          })
+        : t("settings.roles.noPermissions")}
+    </MetaItem>
+  );
+};

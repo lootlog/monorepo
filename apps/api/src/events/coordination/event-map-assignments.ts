@@ -1,3 +1,4 @@
+import { makeEventGapWrites } from "#src/events/monitoring/event-gap-writes";
 import {
   adapterOperation,
   withAdapterSpan,
@@ -12,7 +13,6 @@ import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   eventHeroNpcTable,
   eventMapAssignmentHistoryTable,
-  eventMapCoverageGapTable,
   eventMapTable,
   eventMapToMemberTable,
   eventTable,
@@ -115,78 +115,7 @@ export const makeEventMapAssignments = (
       Effect.map((maps) => maps[0] ?? null),
     );
 
-  const closeGap = (
-    mapId: string,
-    gapType: "UNASSIGNED" | "UNCOVERED",
-    now: Date,
-  ) =>
-    query(
-      `events.assignments.close${gapType}`,
-      database
-        .select()
-        .from(eventMapCoverageGapTable)
-        .where(
-          and(
-            eq(eventMapCoverageGapTable.mapId, mapId),
-            eq(eventMapCoverageGapTable.gapType, gapType),
-            isNull(eventMapCoverageGapTable.endedAt),
-          ),
-        )
-        .limit(1),
-    ).pipe(
-      Effect.flatMap((rows) =>
-        rows[0]
-          ? query(
-              `events.assignments.close${gapType}.update`,
-              database
-                .update(eventMapCoverageGapTable)
-                .set({
-                  endedAt: now,
-                  durationSeconds: Math.round(
-                    (now.getTime() - rows[0].startedAt.getTime()) / 1000,
-                  ),
-                })
-                .where(eq(eventMapCoverageGapTable.id, rows[0].id)),
-            ).pipe(Effect.asVoid)
-          : Effect.void,
-      ),
-    );
-
-  const openGap = (
-    mapId: string,
-    heroNpcId: string,
-    gapType: "UNASSIGNED" | "UNCOVERED",
-    now: Date,
-  ) =>
-    query(
-      `events.assignments.find${gapType}`,
-      database
-        .select({ id: eventMapCoverageGapTable.id })
-        .from(eventMapCoverageGapTable)
-        .where(
-          and(
-            eq(eventMapCoverageGapTable.mapId, mapId),
-            eq(eventMapCoverageGapTable.gapType, gapType),
-            isNull(eventMapCoverageGapTable.endedAt),
-          ),
-        )
-        .limit(1),
-    ).pipe(
-      Effect.flatMap((rows) =>
-        rows[0]
-          ? Effect.void
-          : query(
-              `events.assignments.open${gapType}`,
-              database.insert(eventMapCoverageGapTable).values({
-                id: Bun.randomUUIDv7(),
-                mapId,
-                heroNpcId,
-                gapType,
-                startedAt: now,
-              }),
-            ).pipe(Effect.asVoid),
-      ),
-    );
+  const { openGap, closeGap } = makeEventGapWrites(database);
 
   const publishStatus = (
     guildId: string,
@@ -316,13 +245,8 @@ export const makeEventMapAssignments = (
         }
 
         const updated = yield* hydratedMap(mapId);
-        yield* Effect.all(
-          [
-            invalidate(guild.id, eventId),
-            publishStatus(guild.id, eventId, mapId, scoped.hero.npcLvl),
-          ],
-          { concurrency: "unbounded", discard: true },
-        );
+        yield* invalidate(guild.id, eventId);
+        yield* publishStatus(guild.id, eventId, mapId, scoped.hero.npcLvl);
 
         return updated;
       },
@@ -375,13 +299,8 @@ export const makeEventMapAssignments = (
           yield* closeGap(mapId, "UNCOVERED", now);
         }
 
-        yield* Effect.all(
-          [
-            invalidate(guild.id, eventId),
-            publishStatus(guild.id, eventId, mapId, scoped.hero.npcLvl),
-          ],
-          { concurrency: "unbounded", discard: true },
-        );
+        yield* invalidate(guild.id, eventId);
+        yield* publishStatus(guild.id, eventId, mapId, scoped.hero.npcLvl);
 
         return updated;
       },

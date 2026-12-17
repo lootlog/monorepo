@@ -2,6 +2,7 @@ import {
   type BaseServiceConfiguration,
   baseServiceConfig,
   redisUrlConfig,
+  webAppUrlConfig,
 } from "@lootlog/instrumentation/service-config";
 import { ApiServedRpcGroup } from "@lootlog/rpc/api";
 import {
@@ -35,6 +36,7 @@ export interface ApiConfiguration extends BaseServiceConfiguration {
   readonly redisUrl: Redacted.Redacted<string>;
   readonly reservationsCardsUrl: URL;
   readonly mapsApiUrl: URL;
+  readonly webAppUrl: string;
   readonly timerCleanup: {
     readonly enabled: boolean;
     readonly retentionDays: number;
@@ -64,6 +66,7 @@ export const apiConfiguration: Config.Config<ApiConfiguration> = Config.all({
     "RESERVATIONS_CARDS_URL",
   ),
   mapsApiUrl: Config.schema(Schema.URLFromString, "MAPS_API_URL"),
+  webAppUrl: webAppUrlConfig,
   timerCleanup: Config.all({
     enabled: flag("TIMER_CLEANUP_ENABLED", true),
     retentionDays: Config.Finite("TIMER_RETENTION_DAYS").pipe(

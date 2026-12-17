@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   getEventsMonitoringControllerGetActiveGapForMapQueryKey,
+  getEventsMonitoringControllerGetActiveGapsForHeroQueryKey,
   getListEventMapsQueryKey,
   getShowEventQueryKey,
 } from "@lootlog/client/main";
@@ -29,6 +30,16 @@ const mapGapKey = (scope: EventScope) =>
     ...scope,
     mapId: "map-1",
   });
+
+function pendingRead<T>() {
+  const complete = vi.fn<(response: T) => void>();
+
+  const promise = new Promise<T>((resolve) => {
+    complete.mockImplementation(resolve);
+  });
+
+  return { promise, complete };
+}
 
 function setup(
   options = {
@@ -140,20 +151,54 @@ describe("useEventSocket", () => {
     },
   );
 
+  it("does not restore a closed gap from an initial read overtaken by presence", async () => {
+    const { gateway, queryClient } = setup();
+
+    const queryKey = getEventsMonitoringControllerGetActiveGapsForHeroQueryKey({
+      ...routeScope,
+      heroId: "hero-1",
+    });
+
+    const initial = pendingRead<string[]>();
+
+    const observer = new QueryObserver(queryClient, {
+      queryKey,
+      queryFn: vi
+        .fn()
+        .mockReturnValueOnce(initial.promise)
+        .mockResolvedValue([]),
+    });
+
+    onTestFinished(observer.subscribe(() => {}));
+
+    await act(async () => {
+      gateway.deliver({
+        v: 1,
+        type: "event.map-status-updated",
+        data: {
+          organizationId: "guild-1",
+          payload: {
+            guildId: "guild-1",
+            eventId: "event-1",
+            mapId: "map-1",
+            reason: "presence",
+          },
+        },
+      });
+      initial.complete(["closed-gap"]);
+    });
+    expect(queryClient.getQueryData(queryKey)).toEqual([]);
+  });
+
   it("replaces an older overview refresh when another kill arrives", async () => {
     const { gateway, queryClient } = setup();
     queryClient.setQueryData(overviewKey, { heroes: ["initial"] });
 
-    const resolveOlderResponse =
-      vi.fn<(response: { heroes: string[] }) => void>();
-
-    const olderResponse = new Promise<{ heroes: string[] }>((resolve) => {
-      resolveOlderResponse.mockImplementation(resolve);
-    });
+    const olderResponse = pendingRead<{ heroes: string[] }>();
 
     const fetchOverview = vi
       .fn()
-      .mockReturnValueOnce(olderResponse)
+      .mockReturnValueOnce(olderResponse.promise)
       .mockResolvedValueOnce({ heroes: ["newest"] });
 
     const observer = new QueryObserver(queryClient, {
@@ -190,7 +235,7 @@ describe("useEventSocket", () => {
       heroes: ["newest"],
     });
 
-    await act(async () => resolveOlderResponse({ heroes: ["older"] }));
+    await act(async () => olderResponse.complete({ heroes: ["older"] }));
     expect(queryClient.getQueryData(overviewKey)).toEqual({
       heroes: ["newest"],
     });

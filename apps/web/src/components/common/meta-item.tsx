@@ -8,7 +8,7 @@ export const MetaItem = ({
   title,
   label,
 }: {
-  icon: FC<{ className?: string }>;
+  icon?: FC<{ className?: string }>;
   children: ReactNode;
   className?: string;
   title?: string;
@@ -21,9 +21,11 @@ export const MetaItem = ({
     )}
     title={title}
   >
-    <span aria-hidden className="flex shrink-0">
-      <Icon className="size-3.5 shrink-0" />
-    </span>
+    {Icon && (
+      <span aria-hidden className="flex shrink-0">
+        <Icon className="size-3.5 shrink-0" />
+      </span>
+    )}
     {label && <span className="sr-only">{label} </span>}
     {children}
   </span>

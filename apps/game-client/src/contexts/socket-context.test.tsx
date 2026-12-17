@@ -80,6 +80,7 @@ describe("SocketProvider", () => {
         "hero-sighting-capabilities",
         "loot-draw-capability",
         "bingo",
+        "loot-settings-invalidation",
       ],
     });
     expect(command.data).not.toHaveProperty("location");

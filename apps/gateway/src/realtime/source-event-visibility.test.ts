@@ -1,7 +1,10 @@
 import type { NpcRoutingData } from "@lootlog/schema/npc-routing";
 import { describe, expect, test } from "bun:test";
 import { Capability } from "@lootlog/schema/permissions";
-import type { ServerEvent } from "@lootlog/protocol/realtime";
+import {
+  LOOT_SETTINGS_FEATURE,
+  type ServerEvent,
+} from "@lootlog/protocol/realtime";
 import type { SessionData } from "./session.js";
 import { canReadSourceEvent } from "./source-event-visibility.js";
 import { canSubscribe } from "./subscription-policy.js";
@@ -58,6 +61,38 @@ const timerRead = [
 ];
 
 describe("source visibility at delivery", () => {
+  test("only opted-in game writers receive their Organization's loot settings invalidations", () => {
+    const writer = reader([
+      role([Capability.LOOTLOG_ACCESS, Capability.LOOTLOG_LOOTS_WRITE]),
+    ]);
+
+    const features = [LOOT_SETTINGS_FEATURE];
+
+    const event: Event = {
+      v: 1,
+      type: "loot-settings.changed",
+      data: { guildId: "organization" },
+    };
+
+    expect(canReadSourceEvent({ ...writer, features }, event)).toBe(true);
+    expect(canReadSourceEvent(writer, event)).toBe(false);
+    expect(
+      canReadSourceEvent({ ...writer, features, platform: "web-app" }, event),
+    ).toBe(false);
+    expect(
+      canReadSourceEvent(
+        { ...writer, features },
+        { ...event, data: { guildId: "other" } },
+      ),
+    ).toBe(false);
+    expect(
+      canReadSourceEvent(
+        { ...reader([role([Capability.LOOTLOG_ACCESS])]), features },
+        event,
+      ),
+    ).toBe(false);
+  });
+
   test.each([
     "event.map-status-updated",
     "event.hero-killed",

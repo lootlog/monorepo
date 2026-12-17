@@ -1,3 +1,4 @@
+import { LootSettingsChanged } from "../realtime/organization-events.js";
 import { GameVersionSchema } from "@lootlog/schema/game-version";
 import {
   BingoMilestoneNotificationEventSchema,
@@ -391,6 +392,7 @@ const canonicalRabbitEventSchemas = {
   [RabbitRoutingKey.GUILDS_MEMBERS_REMOVE]: GuildMemberChanged,
   [RabbitRoutingKey.GUILDS_MEMBERS_UPDATE]: GuildMemberChanged,
   [RabbitRoutingKey.GUILDS_HERO_SIGHTINGS_UPDATE]: GuildHeroSightingUpdated,
+  [RabbitRoutingKey.GUILDS_LOOT_SETTINGS_CHANGED_V1]: LootSettingsChanged,
   [RabbitRoutingKey.GUILDS_BINGO_UPDATED]: BingoRealtimeUpdateSchema,
   [RabbitRoutingKey.GUILDS_TIMERS_UPDATE]: OrganizationScopedEvent,
   [RabbitRoutingKey.GUILDS_TIMERS_DELETE]: OrganizationScopedEvent,

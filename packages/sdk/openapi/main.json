@@ -25158,7 +25158,10 @@
                     "SCHEDULED_MESSAGE",
                     "HERO_SIGHTED",
                     "LOOT_DRAW_RESOLVED",
-                    "BINGO_MILESTONE"
+                    "BINGO_MILESTONE",
+                    "GUILD_LOOT_DROPPED",
+                    "PARTY_GATHERING_CREATED",
+                    "PERIODIC_DIGEST"
                   ]
                 },
                 "guildId": {
@@ -25592,7 +25595,10 @@
               "SCHEDULED_MESSAGE",
               "HERO_SIGHTED",
               "LOOT_DRAW_RESOLVED",
-              "BINGO_MILESTONE"
+              "BINGO_MILESTONE",
+              "GUILD_LOOT_DROPPED",
+              "PARTY_GATHERING_CREATED",
+              "PERIODIC_DIGEST"
             ]
           },
           "guildId": {
@@ -26032,6 +26038,21 @@
             "type": "string",
             "maxLength": 50
           },
+          "rarities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "npcTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createThread": {
+            "type": "boolean"
+          },
           "enabled": {
             "type": "boolean"
           },
@@ -26044,7 +26065,10 @@
               "SCHEDULED_MESSAGE",
               "HERO_SIGHTED",
               "LOOT_DRAW_RESOLVED",
-              "BINGO_MILESTONE"
+              "BINGO_MILESTONE",
+              "GUILD_LOOT_DROPPED",
+              "PARTY_GATHERING_CREATED",
+              "PERIODIC_DIGEST"
             ]
           },
           "targetIds": {
@@ -26173,6 +26197,21 @@
             "type": "string",
             "maxLength": 50
           },
+          "rarities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "npcTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createThread": {
+            "type": "boolean"
+          },
           "enabled": {
             "type": "boolean"
           },
@@ -26185,7 +26224,10 @@
               "SCHEDULED_MESSAGE",
               "HERO_SIGHTED",
               "LOOT_DRAW_RESOLVED",
-              "BINGO_MILESTONE"
+              "BINGO_MILESTONE",
+              "GUILD_LOOT_DROPPED",
+              "PARTY_GATHERING_CREATED",
+              "PERIODIC_DIGEST"
             ]
           },
           "targetIds": {
@@ -26327,7 +26369,10 @@
                         "SCHEDULED_MESSAGE",
                         "HERO_SIGHTED",
                         "LOOT_DRAW_RESOLVED",
-                        "BINGO_MILESTONE"
+                        "BINGO_MILESTONE",
+                        "GUILD_LOOT_DROPPED",
+                        "PARTY_GATHERING_CREATED",
+                        "PERIODIC_DIGEST"
                       ]
                     },
                     "world": {
@@ -26457,7 +26502,10 @@
                         "SCHEDULED_MESSAGE",
                         "HERO_SIGHTED",
                         "LOOT_DRAW_RESOLVED",
-                        "BINGO_MILESTONE"
+                        "BINGO_MILESTONE",
+                        "GUILD_LOOT_DROPPED",
+                        "PARTY_GATHERING_CREATED",
+                        "PERIODIC_DIGEST"
                       ]
                     },
                     "guildId": {
@@ -26884,7 +26932,10 @@
                         "SCHEDULED_MESSAGE",
                         "HERO_SIGHTED",
                         "LOOT_DRAW_RESOLVED",
-                        "BINGO_MILESTONE"
+                        "BINGO_MILESTONE",
+                        "GUILD_LOOT_DROPPED",
+                        "PARTY_GATHERING_CREATED",
+                        "PERIODIC_DIGEST"
                       ]
                     },
                     "world": {
@@ -27014,7 +27065,10 @@
                         "SCHEDULED_MESSAGE",
                         "HERO_SIGHTED",
                         "LOOT_DRAW_RESOLVED",
-                        "BINGO_MILESTONE"
+                        "BINGO_MILESTONE",
+                        "GUILD_LOOT_DROPPED",
+                        "PARTY_GATHERING_CREATED",
+                        "PERIODIC_DIGEST"
                       ]
                     },
                     "guildId": {
@@ -27605,7 +27659,10 @@
                   "SCHEDULED_MESSAGE",
                   "HERO_SIGHTED",
                   "LOOT_DRAW_RESOLVED",
-                  "BINGO_MILESTONE"
+                  "BINGO_MILESTONE",
+                  "GUILD_LOOT_DROPPED",
+                  "PARTY_GATHERING_CREATED",
+                  "PERIODIC_DIGEST"
                 ]
               },
               "guildId": {

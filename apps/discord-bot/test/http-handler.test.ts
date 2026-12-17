@@ -61,6 +61,21 @@ const services = (): BotServicesValue => ({
       }),
     ),
   },
+  scheduledEvents: {
+    syncGuildScheduledEvent: mock(() =>
+      Effect.succeed({
+        scheduledEventId: "ev-1",
+        url: "https://discord.com/events/guild-1/ev-1",
+      }),
+    ),
+  },
+  liveBoards: {
+    publishBoard: () => Effect.succeed("saved"),
+    removeBoard: () => Effect.succeed("missing"),
+    refreshBoard: () => Effect.die(new Error("Unexpected live board refresh")),
+    scheduleGuildRefresh: () => {},
+  },
+  runInteraction: () => {},
 });
 
 describe("Discord bot HTTP & RPC contracts", () => {

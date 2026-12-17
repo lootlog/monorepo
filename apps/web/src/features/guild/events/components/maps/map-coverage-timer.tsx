@@ -3,17 +3,16 @@ import {
   getClockSecond,
   subscribeToSecondClock,
 } from "@/hooks/utils/second-clock";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Clock } from "lucide-react";
 import { cn } from "cn";
-import type { CoverageGap } from "../../hooks/queries/use-map-coverage-timer";
+import type { CoverageGapResponseDto as CoverageGap } from "@lootlog/client/main";
 import { COVERAGE_SEGMENT_TEXT_CLASS_NAMES } from "../../utils/get-map-coverage-color-class-name";
 import {
   isWindowActive,
   type WindowStatus,
 } from "../../hooks/use-window-status";
-import { useLocalCoverageTimer } from "../../hooks/utils/use-local-coverage-timer";
 import type { MapStatus } from "./map-status";
 
 interface MapCoverageTimerProps {
@@ -22,6 +21,20 @@ interface MapCoverageTimerProps {
   activeGap?: CoverageGap | null;
   windowStatus: WindowStatus;
 }
+
+const getGapStart = (status: MapStatus, gap?: CoverageGap | null) => {
+  if (!gap || gap.endedAt || status === "ASSIGNED_PRESENT") return null;
+  const expectedType = status === "UNASSIGNED" ? "UNASSIGNED" : "UNCOVERED";
+
+  if (gap.gapType !== expectedType) return null;
+
+  const start = Date.parse(gap.startedAt);
+
+  return Number.isFinite(start) ? Math.floor(start / 1000) : null;
+};
+
+const formatElapsed = (startSecond: number, currentSecond: number) =>
+  parseMsToTime(Math.max(0, currentSecond - startSecond) * 1000);
 
 export const MapCoverageTimer = ({
   mapId,
@@ -33,12 +46,22 @@ export const MapCoverageTimer = ({
   const timerContainerRef = useRef<HTMLSpanElement>(null);
   const timerValueRef = useRef<HTMLSpanElement>(null);
 
-  const { gapType, formattedDuration, startTime } = useLocalCoverageTimer(
-    status,
-    activeGap,
-  );
+  const [coveredGapId, setCoveredGapId] = useState<string | null>(null);
 
-  const isUnassigned = gapType === "UNASSIGNED";
+  if (
+    status === "ASSIGNED_PRESENT" &&
+    activeGap &&
+    activeGap.id !== coveredGapId
+  ) {
+    setCoveredGapId(activeGap.id);
+  }
+
+  const startSecond =
+    isWindowActive(windowStatus) && activeGap?.id !== coveredGapId
+      ? getGapStart(status, activeGap)
+      : null;
+
+  const isUnassigned = status === "UNASSIGNED";
 
   const gapTextClassName = isUnassigned
     ? COVERAGE_SEGMENT_TEXT_CLASS_NAMES.UNASSIGNED
@@ -48,22 +71,12 @@ export const MapCoverageTimer = ({
     ? t("events.maps.gap.unassignedTooltip")
     : t("events.maps.gap.uncoveredTooltip");
 
-  const isTimerVisible =
-    isWindowActive(windowStatus) &&
-    gapType !== null &&
-    formattedDuration !== null;
-
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- second clock subscription that writes the elapsed time straight into the DOM
   useEffect(() => {
-    if (!isTimerVisible || startTime === null) return;
+    if (startSecond === null) return;
 
     const updateTimerValue = (currentSecond: number) => {
-      const elapsedSeconds = Math.max(
-        0,
-        currentSecond - Math.floor(startTime / 1000),
-      );
-
-      const nextDuration = parseMsToTime(elapsedSeconds * 1000);
+      const nextDuration = formatElapsed(startSecond, currentSecond);
 
       if (timerValueRef.current) {
         timerValueRef.current.textContent = nextDuration;
@@ -78,11 +91,10 @@ export const MapCoverageTimer = ({
     updateTimerValue(getClockSecond());
 
     return subscribeToSecondClock(updateTimerValue);
-  }, [isTimerVisible, startTime, tooltipContent]);
+  }, [startSecond, tooltipContent]);
 
-  if (!isTimerVisible) {
-    return null;
-  }
+  if (startSecond === null) return null;
+  const formattedDuration = formatElapsed(startSecond, getClockSecond());
 
   return (
     <span

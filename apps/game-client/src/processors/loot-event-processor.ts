@@ -9,10 +9,7 @@ import {
 } from "@lootlog/client/main";
 import { getApiErrorStringField } from "@lootlog/client/transport";
 import { NpcType } from "@/api/npcs.api";
-import {
-  RejectedLootMemory,
-  type LootAcceptanceKey,
-} from "@/processors/rejected-loot-memory";
+import { checkLootRejection } from "@/processors/rejected-loot-memory";
 import { itemStatValue } from "@lootlog/domain/item-stat";
 import { useOthersStore } from "@/store/others.store";
 import {
@@ -53,8 +50,6 @@ const LOOT_SOURCE_BY_EVENT_SOURCE = {
 const NO_LOOTLOG_ACCEPTS_LOOT_CODE = "NO_GUILD_CONFIG_ACCEPTS_THIS_LOOT";
 
 export class LootEventProcessor {
-  private readonly rejectedLoots = new RejectedLootMemory();
-
   handleLootFromBattle(
     event: GameEvent,
     ingress?: RuntimeIngressSnapshot,
@@ -245,14 +240,14 @@ export class LootEventProcessor {
       payload,
     });
 
-    this.submit(payload, debugContext, "loot", acceptance.key);
+    this.submit(payload, debugContext, "loot", acceptance.remember);
   }
 
   private submit(
     payload: Parameters<typeof createLoot>[0],
     debugContext: LootCreateDebugContext,
     label: "loot" | "dialog loot",
-    acceptanceKey: LootAcceptanceKey | undefined,
+    remember: (() => void) | undefined,
   ): void {
     createLoot(payload, debugContext)
       .then((response) => {
@@ -269,11 +264,8 @@ export class LootEventProcessor {
           getApiErrorStringField(error, "code") ===
           NO_LOOTLOG_ACCEPTS_LOOT_CODE;
 
-        if (acceptanceKey && refusedBySettings) {
-          this.rejectedLoots.remember(acceptanceKey);
-        }
-
-        if (!refusedBySettings) reportSubmissionOutcome("loot", "failed");
+        if (refusedBySettings) remember?.();
+        else reportSubmissionOutcome("loot", "failed");
 
         logLootCreateDebug("failed", {
           ...debugContext,
@@ -288,7 +280,7 @@ export class LootEventProcessor {
     loots: ReturnType<typeof getLoot>,
     game: RuntimeGameSnapshot,
     debugContext: LootCreateDebugContext,
-  ): { rejected: true } | { rejected: false; key?: LootAcceptanceKey } {
+  ): { rejected: true } | { rejected: false; remember?: () => void } {
     const skip = (reason: string) => {
       logLootCreateDebug("skipped", { ...debugContext, reason });
 
@@ -310,16 +302,22 @@ export class LootEventProcessor {
       return skip("no-catching-organization");
     }
 
-    const npcTypes = new Set(npcs.map((npc) => getNpcType(NpcType, npc)));
+    const guildIds = catchingGuildIds.toSorted();
 
-    const key: LootAcceptanceKey = {
-      scope: `${catchingGuildIds.toSorted().join(",")}|${[...npcTypes].toSorted().join(",")}`,
-      rarities: loots.map((item) => itemStatValue(item.stat, "rarity") ?? ""),
-    };
+    const result = checkLootRejection(guildIds, () => {
+      const npcTypes = new Set(npcs.map((npc) => getNpcType(NpcType, npc)));
 
-    return this.rejectedLoots.covers(key)
+      return {
+        accountId: game.hero.accountId,
+        characterId: game.hero.characterId,
+        npcTypes: [...npcTypes].toSorted(),
+        rarities: loots.map((item) => itemStatValue(item.stat, "rarity") ?? ""),
+      };
+    });
+
+    return result.rejected
       ? skip("recently-rejected-by-lootlog-settings")
-      : { rejected: false, key };
+      : result;
   }
 
   private captureMapPlayers(
@@ -492,6 +490,6 @@ export class LootEventProcessor {
     });
 
     useDialogStore.getState().clearNpcContext();
-    this.submit(payload, debugContext, "dialog loot", acceptance.key);
+    this.submit(payload, debugContext, "dialog loot", acceptance.remember);
   }
 }

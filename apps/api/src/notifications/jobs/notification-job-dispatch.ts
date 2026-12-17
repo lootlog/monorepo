@@ -2,7 +2,7 @@ import type { OperationError } from "@lootlog/instrumentation/operation";
 import { isObjectRecord } from "@lootlog/schema/records";
 import type { NotificationContentModule } from "#src/notifications/content/notification-content.service";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
-import { Clock, Effect, Result, Schema } from "effect";
+import { Clock, Effect, Option, Predicate, Result, Schema } from "effect";
 import type {
   NotificationJobStore,
   NotificationJobWithRelations,
@@ -110,6 +110,66 @@ const parseDispatchPayload = (value: JsonValue) => {
   };
 };
 
+const decodeButtons = Schema.decodeUnknownOption(
+  Schema.Array(
+    Schema.Struct({
+      label: Schema.String,
+      url: Schema.String,
+    }),
+  ),
+);
+
+const buildDiscordSendCommand = (
+  job: NotificationDispatchJob,
+  payload: ReturnType<typeof parseDispatchPayload>,
+  allowedMentions: DiscordNotificationSendCommand["allowedMentions"],
+  files: DiscordNotificationSendCommand["files"],
+): DiscordNotificationSendCommand => {
+  const ruleFilters = isJsonObject(job.rule.filters)
+    ? job.rule.filters
+    : undefined;
+
+  const createThread =
+    ruleFilters?.createThread === true ||
+    payload.metadata?.createThread === true
+      ? true
+      : undefined;
+
+  const threadName = Predicate.isString(payload.metadata?.threadName)
+    ? payload.metadata.threadName
+    : createThread
+      ? payload.title
+      : undefined;
+
+  const editMessageId = Predicate.isString(payload.metadata?.editMessageId)
+    ? payload.metadata.editMessageId
+    : undefined;
+
+  const buttons = Option.getOrUndefined(
+    decodeButtons(payload.metadata?.buttons),
+  );
+
+  return {
+    notificationJobId: job.id,
+    provider: NotificationProvider.DISCORD,
+    ownerType: job.ownerType,
+    ownerId: job.ownerId,
+    guildId: job.rule.guildId,
+    ...payload,
+    allowedMentions,
+    target: {
+      targetId: String(job.target.id),
+      externalId: job.target.externalId,
+      targetType: job.target.targetType,
+    },
+    files,
+    buttons,
+    createThread,
+    threadName,
+    editMessageId,
+  };
+};
+
 export const makeNotificationJobDispatch = (
   store: NotificationDispatchStore,
   permissions: NotificationDispatchPermissions,
@@ -117,8 +177,31 @@ export const makeNotificationJobDispatch = (
   finalize: NotificationJobFinalization,
   parseAllowedMentions: NotificationContentModule["parseAllowedMentions"],
   images: NotificationImages,
-) =>
-  Effect.fn("notifications.jobs.dispatch")(function* (
+  buildDigest?: (
+    job: NotificationDispatchJob,
+  ) => Effect.Effect<
+    { readonly title: string; readonly content: string } | null,
+    unknown
+  >,
+) => {
+  const resolvePayload = (job: NotificationDispatchJob) => {
+    const base = parseDispatchPayload(job.payloadSnapshot);
+
+    if (job.rule.triggerType !== "PERIODIC_DIGEST" || !buildDigest) {
+      return Effect.succeed(base);
+    }
+
+    return buildDigest(job).pipe(
+      Effect.catchCause(() => Effect.succeed(null)),
+      Effect.map((digest) =>
+        digest
+          ? { ...base, title: digest.title, content: digest.content }
+          : base,
+      ),
+    );
+  };
+
+  return Effect.fn("notifications.jobs.dispatch")(function* (
     jobId: string,
     attempt: NotificationDispatchAttempt,
   ) {
@@ -183,27 +266,19 @@ export const makeNotificationJobDispatch = (
     }
 
     if (!(yield* store.claim(job.id, attempt.retrying))) return;
-    const payload = parseDispatchPayload(job.payloadSnapshot);
+    const payload = yield* resolvePayload(job);
+
     const files = yield* images.filesFor(payload.metadata);
 
     const published = yield* publisher
-      .publish({
-        notificationJobId: job.id,
-        provider: NotificationProvider.DISCORD,
-        ownerType: job.ownerType,
-        ownerId: job.ownerId,
-        guildId: job.rule.guildId,
-        ...payload,
-        allowedMentions: parseAllowedMentions(
-          payload.metadata?.allowedMentions,
+      .publish(
+        buildDiscordSendCommand(
+          job,
+          payload,
+          parseAllowedMentions(payload.metadata?.allowedMentions),
+          files,
         ),
-        target: {
-          targetId: String(job.target.id),
-          externalId: job.target.externalId,
-          targetType: job.target.targetType,
-        },
-        files,
-      })
+      )
       .pipe(Effect.result);
 
     if (Result.isSuccess(published)) return;
@@ -231,3 +306,4 @@ export const makeNotificationJobDispatch = (
       cause: published.failure,
     });
   });
+};

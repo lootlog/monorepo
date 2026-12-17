@@ -24444,6 +24444,9 @@ components:
                 - HERO_SIGHTED
                 - LOOT_DRAW_RESOLVED
                 - BINGO_MILESTONE
+                - GUILD_LOOT_DROPPED
+                - PARTY_GATHERING_CREATED
+                - PERIODIC_DIGEST
             guildId:
               nullable: true
               type: string
@@ -24884,6 +24887,9 @@ components:
                       - HERO_SIGHTED
                       - LOOT_DRAW_RESOLVED
                       - BINGO_MILESTONE
+                      - GUILD_LOOT_DROPPED
+                      - PARTY_GATHERING_CREATED
+                      - PERIODIC_DIGEST
                   world:
                     nullable: true
                     type: string
@@ -24991,6 +24997,9 @@ components:
                       - HERO_SIGHTED
                       - LOOT_DRAW_RESOLVED
                       - BINGO_MILESTONE
+                      - GUILD_LOOT_DROPPED
+                      - PARTY_GATHERING_CREATED
+                      - PERIODIC_DIGEST
                   guildId:
                     nullable: true
                     type: string
@@ -25348,6 +25357,9 @@ components:
                       - HERO_SIGHTED
                       - LOOT_DRAW_RESOLVED
                       - BINGO_MILESTONE
+                      - GUILD_LOOT_DROPPED
+                      - PARTY_GATHERING_CREATED
+                      - PERIODIC_DIGEST
                   world:
                     nullable: true
                     type: string
@@ -25455,6 +25467,9 @@ components:
                       - HERO_SIGHTED
                       - LOOT_DRAW_RESOLVED
                       - BINGO_MILESTONE
+                      - GUILD_LOOT_DROPPED
+                      - PARTY_GATHERING_CREATED
+                      - PERIODIC_DIGEST
                   guildId:
                     nullable: true
                     type: string
@@ -25746,6 +25761,9 @@ components:
             - HERO_SIGHTED
             - LOOT_DRAW_RESOLVED
             - BINGO_MILESTONE
+            - GUILD_LOOT_DROPPED
+            - PARTY_GATHERING_CREATED
+            - PERIODIC_DIGEST
         guildId:
           nullable: true
           type: string
@@ -26107,6 +26125,16 @@ components:
         scheduleTimezone:
           type: string
           maxLength: 50
+        rarities:
+          type: array
+          items:
+            type: string
+        npcTypes:
+          type: array
+          items:
+            type: string
+        createThread:
+          type: boolean
         enabled:
           type: boolean
         triggerType:
@@ -26119,6 +26147,9 @@ components:
             - HERO_SIGHTED
             - LOOT_DRAW_RESOLVED
             - BINGO_MILESTONE
+            - GUILD_LOOT_DROPPED
+            - PARTY_GATHERING_CREATED
+            - PERIODIC_DIGEST
         targetIds:
           type: array
           items:
@@ -26225,6 +26256,16 @@ components:
         scheduleTimezone:
           type: string
           maxLength: 50
+        rarities:
+          type: array
+          items:
+            type: string
+        npcTypes:
+          type: array
+          items:
+            type: string
+        createThread:
+          type: boolean
         enabled:
           type: boolean
         triggerType:
@@ -26237,6 +26278,9 @@ components:
             - HERO_SIGHTED
             - LOOT_DRAW_RESOLVED
             - BINGO_MILESTONE
+            - GUILD_LOOT_DROPPED
+            - PARTY_GATHERING_CREATED
+            - PERIODIC_DIGEST
         targetIds:
           type: array
           items:
@@ -26512,6 +26556,9 @@ components:
                   - HERO_SIGHTED
                   - LOOT_DRAW_RESOLVED
                   - BINGO_MILESTONE
+                  - GUILD_LOOT_DROPPED
+                  - PARTY_GATHERING_CREATED
+                  - PERIODIC_DIGEST
               guildId:
                 nullable: true
                 type: string

@@ -30,6 +30,11 @@ export const gatewayRoutes = [
     { failure: "retry" },
   ),
   consumerRoute(
+    "gateway-guilds-loot-settings-changed-v1",
+    RabbitRoutingKey.GUILDS_LOOT_SETTINGS_CHANGED_V1,
+    { failure: "retry" },
+  ),
+  consumerRoute(
     "gateway-guilds-bingo-updated",
     RabbitRoutingKey.GUILDS_BINGO_UPDATED,
     { failure: "nack" },

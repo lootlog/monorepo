@@ -36,6 +36,9 @@ const RuleFormFields = Schema.Struct({
   scheduledUntil: Schema.optional(Schema.String),
   npcLevelMin: Schema.optional(Schema.Number),
   npcLevelMax: Schema.optional(Schema.Number),
+  rarities: Schema.optional(Schema.mutable(Schema.Array(Schema.String))),
+  npcTypes: Schema.optional(Schema.mutable(Schema.Array(Schema.String))),
+  createThread: Schema.optional(Schema.Boolean),
   targetIds: Schema.mutable(Schema.Array(Schema.String)),
   enabled: Schema.Boolean,
 });

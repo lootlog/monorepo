@@ -1,10 +1,18 @@
 import { getQueryKeyPath } from "@/lib/query-key-path";
-import type { QueryClient } from "@tanstack/react-query";
+import type { QueryClient, QueryFilters } from "@tanstack/react-query";
 import {
   getEventsMonitoringControllerGetActiveGapForMapQueryKey,
   getEventsMonitoringControllerGetMapCoverageGapsQueryKey,
   getListEventMapsQueryKey,
 } from "@lootlog/client/main";
+
+export function refreshEventQueries(
+  queryClient: QueryClient,
+  filters: QueryFilters,
+) {
+  void queryClient.cancelQueries(filters);
+  void queryClient.invalidateQueries(filters);
+}
 
 export const isEventHeroGapPath = (
   path: string,
@@ -30,7 +38,7 @@ function invalidateEventMapListQuery(
   guildId: string,
   eventId: string,
 ) {
-  queryClient.invalidateQueries({
+  refreshEventQueries(queryClient, {
     queryKey: getListEventMapsQueryKey({ guildId, eventId }),
   });
 }
@@ -41,21 +49,21 @@ export function invalidateGapQueries(
   eventId: string,
   mapId: string,
 ) {
-  queryClient.invalidateQueries({
+  refreshEventQueries(queryClient, {
     queryKey: getEventsMonitoringControllerGetActiveGapForMapQueryKey({
       guildId,
       eventId,
       mapId,
     }),
   });
-  queryClient.invalidateQueries({
+  refreshEventQueries(queryClient, {
     queryKey: getEventsMonitoringControllerGetMapCoverageGapsQueryKey({
       guildId,
       eventId,
       mapId,
     }),
   });
-  queryClient.invalidateQueries({
+  refreshEventQueries(queryClient, {
     predicate: (query) => {
       const path = getQueryKeyPath(query.queryKey);
 

@@ -1,3 +1,4 @@
+import i18n from "@/i18n/config";
 import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
 import {
   CreateNotificationRuleDtoScheduleAnchor as NotificationScheduleAnchor,
@@ -8,11 +9,6 @@ import {
 } from "@lootlog/client/main";
 import { getNotificationFieldVisibility } from "./notification-field-visibility";
 import {
-  getDefaultBingoMilestoneContentTemplate,
-  getDefaultGuildNotificationRuleContentTemplate,
-  getDefaultScheduledMessageContentTemplate,
-  getDefaultHeroSightingContentTemplate,
-  getDefaultLootDrawContentTemplate,
   getGuildNotificationRuleNpcIds,
   getGuildNotificationRuleTargetIds,
 } from "./notification-settings.utils";
@@ -25,22 +21,31 @@ import {
   type RuleFormValues,
 } from "./notification-rule-form.schema";
 
+const templatePath = (
+  triggerType: CreateNotificationRuleDtoTriggerType,
+  key: string,
+) => `settings.notifications.templateEditor.templates.${triggerType}.${key}`;
+
+export const getTemplatePresets = (
+  triggerType: CreateNotificationRuleDtoTriggerType = NotificationTriggerType.TIMER_BEFORE_SPAWN,
+) =>
+  ["simple", "detailed", "minimal"].flatMap((key) => {
+    const path = templatePath(triggerType, key);
+
+    if (!i18n.exists(path)) return [];
+
+    return [
+      {
+        key,
+        label: i18n.t(`settings.notifications.templateEditor.presets.${key}`),
+        value: i18n.t(path, { skipInterpolation: true }),
+      },
+    ];
+  });
+
 export const getDefaultContentTemplate = (
   triggerType: CreateNotificationRuleDtoTriggerType,
-) => {
-  switch (triggerType) {
-    case NotificationTriggerType.SCHEDULED_MESSAGE:
-      return getDefaultScheduledMessageContentTemplate();
-    case NotificationTriggerType.HERO_SIGHTED:
-      return getDefaultHeroSightingContentTemplate();
-    case NotificationTriggerType.LOOT_DRAW_RESOLVED:
-      return getDefaultLootDrawContentTemplate();
-    case NotificationTriggerType.BINGO_MILESTONE:
-      return getDefaultBingoMilestoneContentTemplate();
-    default:
-      return getDefaultGuildNotificationRuleContentTemplate();
-  }
-};
+) => i18n.t(templatePath(triggerType, "simple"), { skipInterpolation: true });
 
 export const getEmptyRuleFormValues = (): RuleFormValues => ({
   name: "",
@@ -49,7 +54,9 @@ export const getEmptyRuleFormValues = (): RuleFormValues => ({
   npcIds: [],
   manualNpcEntry: false,
   manualNpcIds: "",
-  contentTemplate: getDefaultGuildNotificationRuleContentTemplate(),
+  contentTemplate: getDefaultContentTemplate(
+    NotificationTriggerType.TIMER_BEFORE_SPAWN,
+  ),
   scheduleAnchor: NotificationScheduleAnchor.MIN_SPAWN,
   scheduleOffsetMinutes: "0",
   scheduledAt: "",
@@ -58,6 +65,9 @@ export const getEmptyRuleFormValues = (): RuleFormValues => ({
   scheduleTimeOfDay: "",
   scheduleWeekday: "",
   scheduledUntil: "",
+  rarities: [],
+  npcTypes: [],
+  createThread: false,
   targetIds: [],
   enabled: true,
 });
@@ -157,6 +167,13 @@ export const getRuleFormDefaultValues = (
     scheduledUntil: formatRuleDate(rule.scheduledUntil, rule.scheduleTimezone),
     npcLevelMin: rule.filters?.npcLevelMin,
     npcLevelMax: rule.filters?.npcLevelMax,
+    rarities: Array.isArray(rule.filters?.rarities)
+      ? [...rule.filters.rarities]
+      : [],
+    npcTypes: Array.isArray(rule.filters?.npcTypes)
+      ? [...rule.filters.npcTypes]
+      : [],
+    createThread: Boolean(rule.filters?.createThread),
     targetIds: getGuildNotificationRuleTargetIds(rule),
     enabled: rule.enabled ?? true,
   };

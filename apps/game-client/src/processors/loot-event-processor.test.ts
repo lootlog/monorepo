@@ -1,3 +1,4 @@
+import { createRealtimeTest } from "@/test/realtime-test";
 import { RuntimeStateProjection } from "@/lib/margonem-runtime/runtime-state-projection";
 import { parseRuntimeFacts } from "@/lib/margonem-runtime/runtime-event-parser";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
@@ -83,7 +84,7 @@ const seedCatchingGuildIds = (
 ) =>
   queryClient.setQueryData(configKey, { "101": { catchingGuildIds } }, options);
 
-const createFixture = () => {
+const createFixture = (responseGate?: Promise<void>) => {
   const processor = new LootEventProcessor();
   const requests: Request[] = [];
   let status = 200;
@@ -92,7 +93,7 @@ const createFixture = () => {
   const fetch: typeof globalThis.fetch = (input, init) => {
     requests.push(new Request(input, init));
 
-    return Promise.resolve(
+    return Promise.resolve(responseGate).then(() =>
       Response.json(
         rejectionCode === undefined
           ? { id: 999, submittedGuilds: [], rejectedGuilds: [] }
@@ -124,6 +125,7 @@ const createFixture = () => {
       rejectionCode = code;
     },
     succeed: () => {
+      rejectionCode = undefined;
       status = 200;
     },
   };
@@ -518,44 +520,116 @@ it.each<[string, () => Promise<void>]>([
   expect(await fixture.payload(1)).toMatchObject({ source: "DIALOG" });
 });
 
-it("stops resubmitting loot the Lootlog settings refused until the refusal expires", async () => {
-  const fixture = createFixture();
-  const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
-  useSettingsStore.getState().setLootDebugLoggingEnabled(true);
+it.each(["fight", "dialog"] as const)(
+  "submits the next matching %s drop after a settings refusal without a realtime update",
+  async (source) => {
+    const fixture = createFixture();
+    seedCatchingGuildIds(["guild-1"]);
+
+    const submit = (id: number) => {
+      const event = createLootEvent(source, "unique", id);
+
+      if (source === "fight") {
+        endBattle();
+        fixture.processor.handleLootFromBattle(event);
+      } else {
+        setDialogNpcContext(501, createRuntimeNpc());
+        fixture.processor.handleDialogLoot(event);
+      }
+    };
+
+    const warning = vi
+      .spyOn(console, "warn")
+      .mockImplementation(() => undefined);
+
+    fixture.rejectWith("NO_GUILD_CONFIG_ACCEPTS_THIS_LOOT");
+    submit(1);
+    await waitFor(() => expect(warning).toHaveBeenCalled());
+    fixture.succeed();
+    submit(2);
+    await waitFor(() => expect(useLootStore.getState().lastLootId).toBe(999));
+    expect(fixture.requests).toHaveLength(2);
+  },
+);
+
+const createSubscribedFixture = async (responseGate?: Promise<void>) => {
+  const realtime = createRealtimeTest();
+  setTestRuntimeGame({ hero: { accountId: "202", characterId: "101" } });
+  const fixture = createFixture(responseGate);
+
+  const join = () =>
+    realtime.join(["guild-1", "guild-2"], undefined, ["guild-1", "guild-2"]);
+
+  await join();
   seedCatchingGuildIds(["guild-1"]);
 
-  const loot = (rarity: string, endedAt = NOW) => {
+  const submit = (id: number, endedAt = NOW) => {
     endBattle(endedAt);
-    fixture.processor.handleLootFromBattle(createLootEvent("fight", rarity));
+    fixture.processor.handleLootFromBattle(
+      createLootEvent("fight", "unique", id),
+    );
   };
 
-  const refused = (count: number) =>
-    waitFor(() =>
-      expect(
-        log.mock.calls.filter(([, details]) => details.stage === "failed"),
-      ).toHaveLength(count),
-    );
+  const changed = (guildId: string) =>
+    realtime.receive({
+      v: 1,
+      type: "loot-settings.changed",
+      data: { guildId },
+    });
 
-  fixture.rejectWith("INVALID_REQUEST");
-  loot("unique");
-  await refused(1);
+  const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
   fixture.rejectWith("NO_GUILD_CONFIG_ACCEPTS_THIS_LOOT");
-  loot("unique");
-  await refused(2);
+  submit(1);
+  await fixture.payload();
 
-  loot("unique");
-  loot("heroic");
-  await refused(3);
-  expect(fixture.requests).toHaveLength(3);
-  seedCatchingGuildIds(["guild-1", "guild-2"]);
-  loot("unique");
-  await refused(4);
-  seedCatchingGuildIds(["guild-1"]);
+  return {
+    fixture,
+    join,
+    submit,
+    changed,
+    waitForRefusal: () => waitFor(() => expect(warning).toHaveBeenCalledOnce()),
+  };
+};
 
-  vi.spyOn(Date, "now").mockReturnValue(NOW + 10 * 60_000);
-  loot("unique", NOW + 10 * 60_000);
-  await refused(5);
-});
+it.each(["settings", "reconnect", "expiry"] as const)(
+  "reuses a refusal only until %s",
+  async (change) => {
+    const { fixture, join, submit, changed, waitForRefusal } =
+      await createSubscribedFixture();
+
+    await waitForRefusal();
+    fixture.succeed();
+    await changed("guild-2");
+    submit(2);
+
+    if (change === "settings") await changed("guild-1");
+    else if (change === "reconnect") await join();
+    else vi.spyOn(Date, "now").mockReturnValue(NOW + 60_000);
+
+    submit(3, change === "expiry" ? NOW + 60_000 : NOW);
+    expect(await fixture.payload(1)).toMatchObject({ loots: [{ id: 3 }] });
+    expect(fixture.requests).toHaveLength(2);
+  },
+);
+
+it.each(["settings", "reconnect"] as const)(
+  "ignores a refusal arriving after %s",
+  async (change) => {
+    const gate = Promise.withResolvers<void>();
+
+    const { fixture, join, submit, changed, waitForRefusal } =
+      await createSubscribedFixture(gate.promise);
+
+    if (change === "settings") await changed("guild-1");
+    else await join();
+
+    gate.resolve();
+    await waitForRefusal();
+    fixture.succeed();
+    submit(2);
+    expect(await fixture.payload(1)).toMatchObject({ loots: [{ id: 2 }] });
+  },
+);
 
 it("ignores dialog loot without a tracked NPC", () => {
   const fixture = createFixture();

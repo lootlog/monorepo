@@ -122,6 +122,11 @@ export const apiRabbitRoutes = {
     RabbitRoutingKey.NOTIFICATIONS_BINGO_MILESTONE,
     { failure: "retry" },
   ),
+  partyGatheringNotification: consumerRoute(
+    "backend-notifications-party-gathering",
+    RabbitRoutingKey.GUILDS_PARTY_GATHERING_UPDATED,
+    { failure: "retry" },
+  ),
   bingoLootCreated: consumerRoute(
     "backend-bingo-loot-created",
     RabbitRoutingKey.NOTIFICATIONS_LOOT_CREATED,

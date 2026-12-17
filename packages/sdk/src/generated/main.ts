@@ -3535,6 +3535,9 @@ export const GuildNotificationRulesResponseDtoItemsItemTriggerType = {
   HERO_SIGHTED: 'HERO_SIGHTED',
   LOOT_DRAW_RESOLVED: 'LOOT_DRAW_RESOLVED',
   BINGO_MILESTONE: 'BINGO_MILESTONE',
+  GUILD_LOOT_DROPPED: 'GUILD_LOOT_DROPPED',
+  PARTY_GATHERING_CREATED: 'PARTY_GATHERING_CREATED',
+  PERIODIC_DIGEST: 'PERIODIC_DIGEST',
 } as const;
 
 /**
@@ -3845,6 +3848,9 @@ export const NotificationRuleResponseDtoTriggerType = {
   HERO_SIGHTED: 'HERO_SIGHTED',
   LOOT_DRAW_RESOLVED: 'LOOT_DRAW_RESOLVED',
   BINGO_MILESTONE: 'BINGO_MILESTONE',
+  GUILD_LOOT_DROPPED: 'GUILD_LOOT_DROPPED',
+  PARTY_GATHERING_CREATED: 'PARTY_GATHERING_CREATED',
+  PERIODIC_DIGEST: 'PERIODIC_DIGEST',
 } as const;
 
 /**
@@ -4111,6 +4117,9 @@ export const CreateNotificationRuleDtoTriggerType = {
   HERO_SIGHTED: 'HERO_SIGHTED',
   LOOT_DRAW_RESOLVED: 'LOOT_DRAW_RESOLVED',
   BINGO_MILESTONE: 'BINGO_MILESTONE',
+  GUILD_LOOT_DROPPED: 'GUILD_LOOT_DROPPED',
+  PARTY_GATHERING_CREATED: 'PARTY_GATHERING_CREATED',
+  PERIODIC_DIGEST: 'PERIODIC_DIGEST',
 } as const;
 
 export interface CreateNotificationRuleDto {
@@ -4196,6 +4205,9 @@ export interface CreateNotificationRuleDto {
   scheduledUntil?: string | null;
   /** @maxLength 50 */
   scheduleTimezone?: string;
+  rarities?: string[];
+  npcTypes?: string[];
+  createThread?: boolean;
   enabled?: boolean;
   triggerType: CreateNotificationRuleDtoTriggerType;
   /**
@@ -4243,6 +4255,9 @@ export const UpdateNotificationRuleDtoTriggerType = {
   HERO_SIGHTED: 'HERO_SIGHTED',
   LOOT_DRAW_RESOLVED: 'LOOT_DRAW_RESOLVED',
   BINGO_MILESTONE: 'BINGO_MILESTONE',
+  GUILD_LOOT_DROPPED: 'GUILD_LOOT_DROPPED',
+  PARTY_GATHERING_CREATED: 'PARTY_GATHERING_CREATED',
+  PERIODIC_DIGEST: 'PERIODIC_DIGEST',
 } as const;
 
 export interface UpdateNotificationRuleDto {
@@ -4328,6 +4343,9 @@ export interface UpdateNotificationRuleDto {
   scheduledUntil?: string | null;
   /** @maxLength 50 */
   scheduleTimezone?: string;
+  rarities?: string[];
+  npcTypes?: string[];
+  createThread?: boolean;
   enabled?: boolean;
   triggerType?: UpdateNotificationRuleDtoTriggerType;
   /**
@@ -4397,6 +4415,9 @@ export const NotificationJobsResponseDtoPendingItemPayloadSnapshotTriggerType = 
   HERO_SIGHTED: 'HERO_SIGHTED',
   LOOT_DRAW_RESOLVED: 'LOOT_DRAW_RESOLVED',
   BINGO_MILESTONE: 'BINGO_MILESTONE',
+  GUILD_LOOT_DROPPED: 'GUILD_LOOT_DROPPED',
+  PARTY_GATHERING_CREATED: 'PARTY_GATHERING_CREATED',
+  PERIODIC_DIGEST: 'PERIODIC_DIGEST',
 } as const;
 
 /**
@@ -4507,6 +4528,9 @@ export const NotificationJobsResponseDtoPendingItemRuleTriggerType = {
   HERO_SIGHTED: 'HERO_SIGHTED',
   LOOT_DRAW_RESOLVED: 'LOOT_DRAW_RESOLVED',
   BINGO_MILESTONE: 'BINGO_MILESTONE',
+  GUILD_LOOT_DROPPED: 'GUILD_LOOT_DROPPED',
+  PARTY_GATHERING_CREATED: 'PARTY_GATHERING_CREATED',
+  PERIODIC_DIGEST: 'PERIODIC_DIGEST',
 } as const;
 
 /**
@@ -4829,6 +4853,9 @@ export const NotificationJobsResponseDtoHistoryItemPayloadSnapshotTriggerType = 
   HERO_SIGHTED: 'HERO_SIGHTED',
   LOOT_DRAW_RESOLVED: 'LOOT_DRAW_RESOLVED',
   BINGO_MILESTONE: 'BINGO_MILESTONE',
+  GUILD_LOOT_DROPPED: 'GUILD_LOOT_DROPPED',
+  PARTY_GATHERING_CREATED: 'PARTY_GATHERING_CREATED',
+  PERIODIC_DIGEST: 'PERIODIC_DIGEST',
 } as const;
 
 /**
@@ -4939,6 +4966,9 @@ export const NotificationJobsResponseDtoHistoryItemRuleTriggerType = {
   HERO_SIGHTED: 'HERO_SIGHTED',
   LOOT_DRAW_RESOLVED: 'LOOT_DRAW_RESOLVED',
   BINGO_MILESTONE: 'BINGO_MILESTONE',
+  GUILD_LOOT_DROPPED: 'GUILD_LOOT_DROPPED',
+  PARTY_GATHERING_CREATED: 'PARTY_GATHERING_CREATED',
+  PERIODIC_DIGEST: 'PERIODIC_DIGEST',
 } as const;
 
 /**
@@ -5333,6 +5363,9 @@ export const WatchedItemResponseDtoNotificationRuleTriggerType = {
   HERO_SIGHTED: 'HERO_SIGHTED',
   LOOT_DRAW_RESOLVED: 'LOOT_DRAW_RESOLVED',
   BINGO_MILESTONE: 'BINGO_MILESTONE',
+  GUILD_LOOT_DROPPED: 'GUILD_LOOT_DROPPED',
+  PARTY_GATHERING_CREATED: 'PARTY_GATHERING_CREATED',
+  PERIODIC_DIGEST: 'PERIODIC_DIGEST',
 } as const;
 
 /**

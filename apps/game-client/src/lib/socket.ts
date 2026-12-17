@@ -1,3 +1,7 @@
+import {
+  resetLootRejections,
+  invalidateLootRejections,
+} from "@/processors/rejected-loot-memory";
 import { GameVersion } from "@lootlog/schema/game-version";
 import type { AirTagMapThreatEvent } from "@lootlog/schema/air-tag";
 import { difference } from "es-toolkit";
@@ -8,6 +12,7 @@ import type {
 } from "@lootlog/schema/npc-presence";
 import {
   BINGO_FEATURE,
+  LOOT_SETTINGS_FEATURE,
   CHARACTER_AURAS_FEATURE,
   HERO_SIGHTING_CAPABILITIES_FEATURE,
   LOOT_DRAW_CAPABILITY_FEATURE,
@@ -149,6 +154,8 @@ export class AppSocket {
       const connected =
         state === "connected" || state === "joining" || state === "ready";
 
+      if (!connected) resetLootRejections();
+
       if (connected === this.wasConnected) return;
       this.wasConnected = connected;
 
@@ -268,6 +275,7 @@ export class AppSocket {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    resetLootRejections();
 
     try {
       this.disconnect();
@@ -314,6 +322,7 @@ export class AppSocket {
     if (this.lastJoinData && this.lastJoinData.accountId !== data.accountId)
       this.currentAccessPolicy = undefined;
 
+    resetLootRejections();
     this.lastJoinData = data;
     this.joinAttempt?.cancel();
     const controller = new AbortController();
@@ -403,6 +412,7 @@ export class AppSocket {
         HERO_SIGHTING_CAPABILITIES_FEATURE,
         LOOT_DRAW_CAPABILITY_FEATURE,
         BINGO_FEATURE,
+        LOOT_SETTINGS_FEATURE,
       ],
     });
 
@@ -414,6 +424,7 @@ export class AppSocket {
     this.joinedOrganizationIds = [...response.organizationIds];
 
     this.applyAccessPolicy(response.accessPolicy);
+    resetLootRejections(response.lootSettingsGuildIds);
 
     void this.publishPresence();
 
@@ -544,7 +555,11 @@ export class AppSocket {
       return;
     }
 
+    if (event.type === "loot-settings.changed")
+      invalidateLootRejections(event.data.guildId);
+
     if (event.type === "permissions.updated") {
+      resetLootRejections(event.data.lootSettingsGuildIds);
       const joinedOrganizations = new Set(this.joinedOrganizationIds);
 
       const addedOrganization = event.data.organizationIds.some(

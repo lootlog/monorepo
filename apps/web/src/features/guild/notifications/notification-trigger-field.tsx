@@ -25,7 +25,10 @@ export const NotificationTriggerField = ({
     form.setValue("triggerType", nextType, { shouldDirty: true });
     form.setValue("contentTemplate", getDefaultContentTemplate(nextType));
 
-    if (nextType === NotificationTriggerType.SCHEDULED_MESSAGE) {
+    if (
+      nextType === NotificationTriggerType.SCHEDULED_MESSAGE ||
+      nextType === NotificationTriggerType.PERIODIC_DIGEST
+    ) {
       form.setValue("world", ALL_WORLDS_VALUE);
       form.setValue("npcIds", []);
     } else {
@@ -35,7 +38,9 @@ export const NotificationTriggerField = ({
     if (
       nextType === NotificationTriggerType.HERO_SIGHTED ||
       nextType === NotificationTriggerType.LOOT_DRAW_RESOLVED ||
-      nextType === NotificationTriggerType.BINGO_MILESTONE
+      nextType === NotificationTriggerType.BINGO_MILESTONE ||
+      nextType === NotificationTriggerType.GUILD_LOOT_DROPPED ||
+      nextType === NotificationTriggerType.PARTY_GATHERING_CREATED
     ) {
       form.setValue("npcIds", []);
       form.setValue("manualNpcIds", "");
@@ -94,6 +99,39 @@ export const NotificationTriggerField = ({
             ),
             description: t(
               "settings.notifications.ruleDialog.triggerOptions.bingoMilestone",
+            ),
+          },
+          {
+            value: NotificationTriggerType.GUILD_LOOT_DROPPED,
+            title: t(
+              getNotificationTriggerTranslationKey(
+                NotificationTriggerType.GUILD_LOOT_DROPPED,
+              ),
+            ),
+            description: t(
+              "settings.notifications.ruleDialog.triggerOptions.guildLootDropped",
+            ),
+          },
+          {
+            value: NotificationTriggerType.PARTY_GATHERING_CREATED,
+            title: t(
+              getNotificationTriggerTranslationKey(
+                NotificationTriggerType.PARTY_GATHERING_CREATED,
+              ),
+            ),
+            description: t(
+              "settings.notifications.ruleDialog.triggerOptions.partyGatheringCreated",
+            ),
+          },
+          {
+            value: NotificationTriggerType.PERIODIC_DIGEST,
+            title: t(
+              getNotificationTriggerTranslationKey(
+                NotificationTriggerType.PERIODIC_DIGEST,
+              ),
+            ),
+            description: t(
+              "settings.notifications.ruleDialog.triggerOptions.periodicDigest",
             ),
           },
           {

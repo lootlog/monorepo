@@ -16,6 +16,7 @@
     "cloudflare:typegen": "wrangler types",
     "lint": "oxlint . --deny-warnings",
     "build-finder-benchmark": "bun scripts/build-finder-benchmark.ts",
+    "skills:generate": "bun scripts/generate-skills.ts",
     "reference-builds": "bun scripts/reference-builds.ts",
     "typecheck": "bun check",
     "test": "vitest run --config ./vitest.config.ts"

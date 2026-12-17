@@ -198,6 +198,7 @@ export function newLootPublications(options: {
     guildIds: organizationIds,
     itemIds: items.map((item) => item.id),
     itemNames: items.map((item) => item.name),
+    itemRarities: items.map((item) => item.rarity ?? null),
     npcs: options.npcs.map((npc) => ({
       type: npc.type ?? null,
       lvl: npc.lvl ?? null,
