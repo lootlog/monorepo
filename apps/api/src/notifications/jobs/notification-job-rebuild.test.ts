@@ -1,4 +1,11 @@
-import { describe, expect, it } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  setSystemTime,
+} from "bun:test";
 import { asc, eq } from "drizzle-orm";
 import { Effect, Option } from "effect";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
@@ -43,6 +50,12 @@ import type { CreateAutoTimerRequest } from "#src/contracts/timers/schemas";
 import type { HeroSightingResponse } from "#src/contracts/hero-sightings/schemas";
 import { decodeRabbitEventJson } from "@lootlog/protocol/rabbit/events";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const minute = 60_000;
 
@@ -250,7 +263,7 @@ describe("notification job rebuild", () => {
   });
 
   it("rebuilds a rule into one job per eligible target for every matching timer and cancels stale jobs", async () => {
-    const now = Date.now();
+    const now = fixedNow.getTime();
 
     const fixture = await seedTimerNotifications({
       rules: [timerRule(7, [101, 102])],
@@ -302,7 +315,7 @@ describe("notification job rebuild", () => {
   });
 
   it("never announces a closed spawn window and does not resend a past-due occurrence on the next rebuild", async () => {
-    const now = Date.now();
+    const now = fixedNow.getTime();
 
     const fixture = await seedTimerNotifications({
       rules: [timerRule(7, [104, 105])],
@@ -365,7 +378,7 @@ describe("notification job rebuild", () => {
   });
 
   it("keeps a past-due reminder sent under a pre-occurrence key but still announces a new spawn window", async () => {
-    const now = Date.now();
+    const now = fixedNow.getTime();
 
     const fixture = await seedTimerNotifications({
       rules: [timerRule(7, [105, 106])],
@@ -437,7 +450,7 @@ describe("notification job rebuild", () => {
   });
 
   it("rebuilds an updated timer for every matching rule without touching other timers", async () => {
-    const now = Date.now();
+    const now = fixedNow.getTime();
 
     const fixture = await seedTimerNotifications({
       rules: [timerRule(7, [101]), timerRule(8, []), timerRule(9, [102])],
@@ -536,7 +549,7 @@ describe("notification job rebuild", () => {
   });
 
   it("schedules a template rule for every spawn of that template from game client submissions", async () => {
-    const now = Date.now();
+    const now = fixedNow.getTime();
 
     const templateRule = (
       id: number,
@@ -719,7 +732,7 @@ describe("notification job rebuild", () => {
   });
 
   it("fails a timer fact whose rule could not be rebuilt so the consumer retries it", async () => {
-    const now = Date.now();
+    const now = fixedNow.getTime();
 
     const fixture = await seedTimerNotifications({
       rules: [timerRule(7, [101])],
@@ -779,7 +792,7 @@ describe("notification job rebuild", () => {
   });
 
   it("does not rebuild a timer for a rule disabled after it was listed", async () => {
-    const now = Date.now();
+    const now = fixedNow.getTime();
 
     const fixture = await seedTimerNotifications({
       rules: [timerRule(7, [101])],
@@ -816,7 +829,7 @@ describe("notification job rebuild", () => {
   });
 
   it("announces where a hero will spawn once, and never a roaming hero, not even when the detected spawn appears", async () => {
-    const now = Date.now();
+    const now = fixedNow.getTime();
 
     const fixture = await seedTimerNotifications({
       rules: [
@@ -938,7 +951,7 @@ describe("notification job rebuild", () => {
         { ruleId: 7, targetId: 3 },
         { ruleId: 8, targetId: 2 },
       ],
-      now: Date.now(),
+      now: fixedNow.getTime(),
     });
 
     try {

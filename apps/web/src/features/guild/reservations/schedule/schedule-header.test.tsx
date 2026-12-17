@@ -1,5 +1,16 @@
 import { RouterProvider } from "@tanstack/react-router";
 import { createOrganizationTestRouter } from "@/lib/testing/router";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 // @vitest-environment happy-dom
 
 import { initializeTestTranslations } from "@/lib/testing/i18n";
@@ -11,7 +22,7 @@ import {
   within,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_RESERVATION_SETTINGS } from "@lootlog/domain/reservations";
 import { createTopBarSlots } from "@/lib/testing/top-bar-slots";
 import { ScheduleHeader } from "./schedule-header";
@@ -191,7 +202,7 @@ describe("ScheduleHeader", () => {
   });
 
   it("disables today while the visible week already holds it", async () => {
-    await renderHeader({ date: new Date(), isCompact: false });
+    await renderHeader({ date: fixedNow, isCompact: false });
 
     expect(
       screen.getByRole("button", { name: "Dzisiaj" }).hasAttribute("disabled"),

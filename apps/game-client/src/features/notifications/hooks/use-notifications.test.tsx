@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useNotifications } from "./use-notifications";
 import { getHeroTrackerEntranceClosesAtMs } from "@/utils/notifications-and-detector/hero-tracker-notification";
 import { createNotificationTest } from "@/test/notification-test";
@@ -7,6 +7,17 @@ import { useGameStore } from "@/store/game.store";
 import { useNotificationsStore } from "@/store/notifications.store";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { useSession } from "@/hooks/auth/use-session";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 const ownReport = (
   notificationId: string,
@@ -127,10 +138,10 @@ describe("useNotifications", () => {
     const [shown = {}] = useNotificationsStore.getState().notifications;
 
     const secondsLeft =
-      ((getHeroTrackerEntranceClosesAtMs(shown) ?? 0) - Date.now()) / 1000;
+      ((getHeroTrackerEntranceClosesAtMs(shown) ?? 0) - fixedNow.getTime()) /
+      1000;
 
-    expect(secondsLeft).toBeGreaterThan(110);
-    expect(secondsLeft).toBeLessThanOrEqual(120);
+    expect(secondsLeft).toBe(120);
   });
 
   it("shows own reports only for gatherings organized on another Margonem account", async () => {

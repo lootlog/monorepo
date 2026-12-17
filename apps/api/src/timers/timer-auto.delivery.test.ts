@@ -1,4 +1,4 @@
-import { expect, it } from "bun:test";
+import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import { Deferred, Effect, Fiber, Queue } from "effect";
 import { MessagingError } from "@lootlog/messaging";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
@@ -27,6 +27,12 @@ import {
 import { makeAutoTimer } from "./timer-auto.data-layer.js";
 import { singleFlightLocks } from "./timer-auto.fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
 it("limits independent Organization writes to three, settles delivery pairs, and preserves ordered partial results and deduplication", async () => {
   const boundary = await createDatabaseBoundary();
 
@@ -34,7 +40,7 @@ it("limits independent Organization writes to three, settles delivery pairs, and
     const { database } = boundary;
     const guildIds = ["a", "b", "c", "d", "e", "excluded", "hidden"];
     const targetIds = guildIds.slice(0, 5);
-    const now = new Date();
+    const now = new Date(fixedNow);
     await boundary.run(
       database.insert(guildTable).values(
         guildIds.map((id) =>
@@ -244,7 +250,7 @@ it.each([false, true])(
         globalUserId: "user",
       });
 
-      const now = new Date();
+      const now = new Date(fixedNow);
       const syntheticNpcId = getEventHeroSyntheticNpcId("hero");
       await boundary.run(database.insert(guildTable).values(guild));
       await boundary.run(database.insert(memberTable).values(member));

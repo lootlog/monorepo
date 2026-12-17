@@ -25,7 +25,7 @@ describe("Role policy rebalance against PostgreSQL", () => {
         const otherGuildId = crypto.randomUUID();
         const roleId = crypto.randomUUID();
         const otherRoleId = crypto.randomUUID();
-        const updatedAt = new Date();
+        const updatedAt = new Date("2026-12-01T12:00:00.000Z");
         yield* db.insert(guildTable).values(
           [guildId, otherGuildId].map((id) => ({
             id,

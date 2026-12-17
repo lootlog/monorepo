@@ -1,4 +1,11 @@
-import { describe, expect, it } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  setSystemTime,
+} from "bun:test";
 import { Capability } from "@lootlog/schema/permissions";
 import { Effect } from "effect";
 import { eq } from "drizzle-orm";
@@ -26,13 +33,19 @@ import { buildLootStatsQueries } from "#src/loots/query/loot-stats-query";
 import { makeUserFeed } from "#src/users/user-feed";
 import { createOrganizationLootRecordFixture } from "../../../test/loot-fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
 describe("filtered loot reads", () => {
   it("uses each kill's retained NPC level across reads, search, feed, statistics and allocation", async () => {
     const boundary = await createDatabaseBoundary();
 
     try {
       const { database, run } = boundary;
-      const now = new Date();
+      const now = new Date(fixedNow);
 
       const permissions = [
         Capability.LOOTLOG_ACCESS,

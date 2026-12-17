@@ -34,6 +34,8 @@ import { makeNotificationJobOperations } from "./jobs/notification-job-operation
 import { createOrganizationLootRecordFixture } from "../../test/loot-fixtures.js";
 import { identity } from "./notification-api-key-scope.fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 test("user job history checks original snapshot scopes even if its rule is now personal", async () => {
   const boundary = await createDatabaseBoundary();
 
@@ -266,7 +268,7 @@ test.each([true, false])(
       await boundary.run(
         database
           .update(organizationLootRecordTable)
-          .set({ archivedAt: new Date() })
+          .set({ archivedAt: fixedNow })
           .where(eq(organizationLootRecordTable.lootId, 1)),
       );
       expect((await list()).history.map((job) => job.id)).toEqual(["old-job"]);

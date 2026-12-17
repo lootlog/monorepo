@@ -1,4 +1,12 @@
-import { afterAll, beforeAll, expect, test } from "bun:test";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  expect,
+  setSystemTime,
+  test,
+} from "bun:test";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import { Capability } from "@lootlog/schema/permissions";
@@ -24,7 +32,13 @@ import { makeUserKillQueries } from "../src/kills/user-kill-queries.js";
 import type { KillQueryCache } from "../src/kills/kill-query-support.js";
 import { InvalidRequestError } from "@lootlog/protocol/http/errors";
 
-const periodBoundary = new Date();
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
+const periodBoundary = new Date(fixedNow);
 
 const runtime = ManagedRuntime.make(ApiDatabaseLive);
 
@@ -73,25 +87,25 @@ beforeAll(async () => {
           id,
           name: "NPC page integration",
           ownerId: "owner",
-          updatedAt: new Date(),
+          updatedAt: fixedNow,
         })),
       );
 
       const members = yield* db
         .insert(memberTable)
         .values([
-          { guildId, userId, name: "Owner", updatedAt: new Date() },
+          { guildId, userId, name: "Owner", updatedAt: fixedNow },
           {
             guildId,
             userId: otherUserId,
             name: "Other member",
-            updatedAt: new Date(),
+            updatedAt: fixedNow,
           },
           {
             guildId: otherGuildId,
             userId,
             name: "Other organization",
-            updatedAt: new Date(),
+            updatedAt: fixedNow,
           },
         ])
         .returning();
@@ -470,8 +484,8 @@ for (const period of ["all", "24h"] as const) {
             permissions: [Capability.LOOTLOG_LOOTS_READ],
             lvlRangeFrom: 0,
             lvlRangeTo: 100,
-            createdAt: new Date(),
-            updatedAt: new Date(),
+            createdAt: fixedNow,
+            updatedAt: fixedNow,
           },
         ];
 

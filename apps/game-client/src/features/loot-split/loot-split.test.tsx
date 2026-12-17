@@ -7,7 +7,7 @@ import {
 } from "@/test/settings-documents-fixtures";
 import type { GameEvent, Item } from "@lootlog/margonem/game-events";
 import { act, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createNativeRuntime } from "@/test/native-runtime";
 import { createRealtimeTest } from "@/test/realtime-test";
 import {
@@ -16,6 +16,17 @@ import {
 } from "@/lib/game-account-preferences";
 import { useGlobalStore } from "@/store/global.store";
 import { lootSplitStore } from "./loot-split-store";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 vi.stubGlobal("Engine", createNativeRuntime());
 
@@ -65,7 +76,7 @@ const groupLoot = (
   members: Record<string, { nick: string; prof: string }>,
   items: Record<string, Item> = SPLIT_ITEMS,
 ): GameEvent => ({
-  ev: Date.now() / 1_000,
+  ev: fixedNow.getTime() / 1_000,
   party: {
     members: Object.fromEntries(
       Object.entries(members).map(([id, member]) => [
@@ -77,7 +88,7 @@ const groupLoot = (
   item: items,
   loot: {
     init: Object.keys(members).length,
-    endTs: Date.now() / 1_000 + 20,
+    endTs: fixedNow.getTime() / 1_000 + 20,
     source: "fight",
     states: Object.fromEntries(Object.keys(items).map((id) => [id, 1])),
   },

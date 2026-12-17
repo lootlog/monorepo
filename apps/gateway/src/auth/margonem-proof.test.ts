@@ -1,9 +1,27 @@
 import { httpClientFromResponses } from "../../test/http-fixtures.js";
-import { describe, expect, mock, test } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  setSystemTime,
+  test,
+} from "bun:test";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { TestClock } from "effect/testing";
 import { Effect, Fiber } from "effect";
 import { makeMargonemProofVerifier } from "./margonem-proof.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const config = {
   margonemSigningKeyUrls: {
@@ -21,7 +39,7 @@ const proofOptions = () => {
     .toString(16)
     .padStart(16, "0")}ffffffffffffffff${"a".repeat(32)}`;
 
-  const ts = Date.now();
+  const ts = fixedNow.getTime();
 
   return {
     accountId,

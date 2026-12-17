@@ -1,10 +1,12 @@
 import {
   afterAll,
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
   expect,
   it,
+  setSystemTime,
 } from "bun:test";
 import type { ApiDatabaseValue } from "../src/database/drizzle/database.js";
 import type { RedisService } from "#src/redis/redis.service";
@@ -24,6 +26,12 @@ import {
   makeHttpBoundaryFixture,
   world,
 } from "./http-boundary-fixtures.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const fixture = makeHttpBoundaryFixture();
 
@@ -98,7 +106,7 @@ describe("API HTTP boundary notifications", () => {
             guilds: [
               { id: authorizedGuildId, name: "Authorized Organization" },
             ],
-            fetchedAt: Date.now(),
+            fetchedAt: fixedNow.getTime(),
           }),
           60,
         ),
@@ -113,7 +121,7 @@ describe("API HTTP boundary notifications", () => {
           provider: "DISCORD",
           targetType: "DM",
           externalId: "watched-item-test-dm",
-          updatedAt: new Date(),
+          updatedAt: fixedNow,
         });
         yield* database.insert(itemSnapshotTable).values({
           gameVersion: "pl",

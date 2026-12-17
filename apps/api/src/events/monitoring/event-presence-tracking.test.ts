@@ -1,4 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  mock,
+  setSystemTime,
+} from "bun:test";
 import { eq } from "drizzle-orm";
 import { Effect } from "effect";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
@@ -27,6 +35,12 @@ import { makeRedisLockManager } from "#src/redis/redlock";
 import { buildTimerKey } from "#src/timers/timer-key";
 import { makeEventPresenceTracking } from "./event-presence-tracking.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
 const unexpected = () => Effect.die("Unexpected external operation");
 
 const EVENT_MAP = "Kwieciste Przejście";
@@ -37,7 +51,7 @@ describe("event presence tracking", () => {
   beforeEach(async () => {
     boundary = await createDatabaseBoundary();
     const database = boundary.database;
-    const now = new Date();
+    const now = new Date(fixedNow);
     const past = new Date(now.getTime() - 60 * 60 * 1000);
 
     await boundary.run(
@@ -246,7 +260,7 @@ describe("event presence tracking", () => {
         mapId: "map-active",
         heroNpcId: "hero-active",
         gapType: "UNCOVERED",
-        startedAt: new Date(),
+        startedAt: fixedNow,
       }),
     );
 

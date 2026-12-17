@@ -8,6 +8,8 @@ import { ApiDatabase, ApiDatabaseLive } from "#src/database/drizzle/database";
 import { makeUserLootStats } from "#src/loots/query/user-loot-stats";
 import { getKillNpcId } from "@lootlog/domain/npc-identity";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 const client = new Client({ connectionString: requireIsolatedTestDatabase() });
 
 const runtime = ManagedRuntime.make(ApiDatabaseLive);
@@ -81,7 +83,7 @@ const loot = async (options: {
     await client.query(
       `INSERT INTO "OrganizationLootRecord" ("lootId","guildId","archivedAt","updatedAt","lootWorld","lootCreatedAt","lootRarityMask","npcTypeMask","npcVisibility")
        SELECT $1,$2,$3,now(),world,"createdAt",0,0,'{[-1,0)}' FROM "Loot" WHERE id = $1`,
-      [lootId, guildId, options.archived ? new Date() : null],
+      [lootId, guildId, options.archived ? fixedNow : null],
     );
 
   await client.query(

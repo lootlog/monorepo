@@ -19,6 +19,17 @@ import { useLogsStore } from "@/store/logs.store";
 import { authClient } from "@/lib/auth-client";
 import { NpcsDeleteProcessor } from "./npcs-delete-processor";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 const trackedNpc = (id = 500) => ({
   id,
   tpl: id + 400,
@@ -39,12 +50,12 @@ const notification = (id = 500): StoredNotification => ({
   listKey: `notification-${id}`,
   recentReportIds: [`notification-${id}`],
   reportCountByGuildId: {},
-  receivedAtMs: Date.now(),
+  receivedAtMs: fixedNow.getTime(),
   servers: ["guild-1"],
   world: "luvia",
   guildId: "guild-1",
   discordId: "user-1",
-  createdAt: new Date().toISOString(),
+  createdAt: fixedNow.toISOString(),
   message: "NPC",
   npc: {
     id,
@@ -283,7 +294,7 @@ it("skips timers of a character that has caught for no Lootlog for longer than t
   queryClient.setQueryData(
     configKey,
     { "101": { catchingGuildIds: [] } },
-    { updatedAt: Date.now() - 10 * 60_000 },
+    { updatedAt: fixedNow.getTime() - 10 * 60_000 },
   );
   fixture.handle({ npcs_del: [{ id: 500, respBaseSeconds: 30 }] });
   expect(fixture.requests).toHaveLength(0);

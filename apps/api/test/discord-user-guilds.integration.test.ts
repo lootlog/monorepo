@@ -1,5 +1,15 @@
 import { waitFor } from "@lootlog/database/wait-for";
-import { afterAll, beforeAll, describe, expect, it, spyOn } from "bun:test";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  setSystemTime,
+  spyOn,
+} from "bun:test";
 import { BunRedis } from "@effect/platform-bun";
 import { DiscordAPIError, type REST, type ResponseLike } from "@discordjs/rest";
 import { Effect, ManagedRuntime, Schema } from "effect";
@@ -13,6 +23,12 @@ import { makeDiscordSyncDiagnostics } from "#src/discord/discord-sync-diagnostic
 import { makeDiscordUserGuildsClient } from "#src/discord/discord-user-guilds.client";
 import { makeRedisService, type RedisService } from "#src/redis/redis.service";
 import { makeRedisLockManager } from "#src/redis/redlock";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const decodeCachedList = Schema.decodeUnknownSync(
   Schema.fromJsonString(
@@ -93,7 +109,7 @@ describe("Discord user guild list cache against Dragonfly", () => {
         cacheKey,
         JSON.stringify({
           guilds: [{ id: "left-guild" }],
-          fetchedAt: Date.now() - 20 * 60_000,
+          fetchedAt: fixedNow.getTime() - 20 * 60_000,
         }),
         24 * 60 * 60,
       ),

@@ -1,4 +1,12 @@
-import { describe, expect, it, mock } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  mock,
+  setSystemTime,
+} from "bun:test";
 import { Effect, Layer, Queue } from "effect";
 import { Capability } from "@lootlog/schema/permissions";
 import { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
@@ -11,6 +19,12 @@ import {
   type OrganizationContextRefresh,
   OrganizationContextLookup,
 } from "./organization-context.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const guildId = "123456789012345678";
 
@@ -123,7 +137,9 @@ describe("organization context lookup", () => {
         globalUserId: identity.userId,
         createdAt: guild.createdAt,
         updatedAt: guild.updatedAt,
-        lastDiscordSyncAt: new Date(Date.now() - 11 * 60_000).toISOString(),
+        lastDiscordSyncAt: new Date(
+          fixedNow.getTime() - 11 * 60_000,
+        ).toISOString(),
         lastDiscordAttemptAt: null,
         lastDiscordStatus: null,
         roles,
@@ -240,7 +256,7 @@ describe("organization context lookup", () => {
       globalUserId: owner.userId,
       createdAt: new Date(guild.createdAt),
       updatedAt: new Date(guild.updatedAt),
-      lastDiscordSyncAt: new Date(),
+      lastDiscordSyncAt: fixedNow,
       lastDiscordAttemptAt: null,
       lastDiscordStatus: null,
       roles: [],
@@ -275,7 +291,7 @@ describe("organization context lookup", () => {
 
   it("serves a stored member past the soft TTL while Discord refreshes it in the background, and waits for Discord only when it must", async () => {
     const minutesAgo = (minutes: number) =>
-      new Date(Date.now() - minutes * 60_000);
+      new Date(fixedNow.getTime() - minutes * 60_000);
 
     const stored = {
       id: 3,

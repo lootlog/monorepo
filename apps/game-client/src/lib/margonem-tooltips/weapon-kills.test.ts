@@ -127,6 +127,14 @@ it("retries a failed counter read shortly instead of holding it for minutes", as
 
   onTestFinished(() => warn.mockRestore());
 
+  const failedAt = Date.parse("2026-12-01T12:00:00.000Z");
+
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(failedAt);
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+
   const { getTip } = setUp(() =>
     Promise.resolve(Response.json({ message: "down" }, { status: 503 })),
   );
@@ -143,10 +151,7 @@ it("retries a failed counter read shortly instead of holding it for minutes", as
   getTip(weapon);
   await waitFor(() => expect(warn).toHaveBeenCalled());
 
-  const now = Date.now();
-  const clock = vi.spyOn(Date, "now").mockReturnValue(now + 31_000);
-
-  onTestFinished(() => clock.mockRestore());
+  vi.setSystemTime(failedAt + 31_000);
   getTip(weapon);
   await waitFor(() => expect(weapon.setTip).toHaveBeenCalled());
 

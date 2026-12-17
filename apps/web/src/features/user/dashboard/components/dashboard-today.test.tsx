@@ -1,6 +1,18 @@
 import { configureApiClients } from "@lootlog/client/transport";
 import type { UserKillAnalyticsResponseDtoOutput } from "@lootlog/client/main";
 import type { UserOnlineResponseDto } from "@lootlog/client/activity";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 // @vitest-environment happy-dom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -11,7 +23,7 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { afterEach, expect, it, onTestFinished } from "vitest";
+import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import "@/i18n/config";
 import { DashboardToday } from "./dashboard-today";
 
@@ -125,7 +137,7 @@ const killsTile = () =>
 it("shows failed kill statistics as unknown with a retry, not as zero kills", async () => {
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Warsaw",
-  }).format(new Date());
+  }).format(fixedNow);
 
   renderToday({
     analytics: [

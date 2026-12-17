@@ -28,6 +28,8 @@ import { makeNotificationJobStore } from "#src/notifications/jobs/notification-j
 import { canDispatchLootNotification } from "#src/notifications/notification-loot-source-visibility";
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 describe("notification dispatch with BullMQ and PostgreSQL", () => {
   const runtime = ManagedRuntime.make(ApiDatabaseLive);
   let database: typeof ApiDatabase.Service;
@@ -59,7 +61,7 @@ describe("notification dispatch with BullMQ and PostgreSQL", () => {
     const ownerId = crypto.randomUUID();
     const notificationJobId = crypto.randomUUID();
     const oldNotificationJobId = crypto.randomUUID();
-    const now = new Date();
+    const now = new Date("2026-12-01T12:00:00.000Z");
 
     const { ruleId, targetId } = await runtime.runPromise(
       Effect.gen(function* () {
@@ -227,7 +229,7 @@ describe("notification dispatch with BullMQ and PostgreSQL", () => {
               success: false,
               retryable: true,
               errorMessage: "Discord temporarily unavailable",
-              deliveredAt: new Date().toISOString(),
+              deliveredAt: fixedNow.toISOString(),
             });
           }
 
@@ -244,7 +246,7 @@ describe("notification dispatch with BullMQ and PostgreSQL", () => {
             success: true,
             retryable: false,
             providerMessageId: "discord-message-1",
-            deliveredAt: new Date().toISOString(),
+            deliveredAt: fixedNow.toISOString(),
           });
 
           if (scenario === "delivered-before-confirm-failure") {

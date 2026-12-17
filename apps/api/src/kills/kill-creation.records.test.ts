@@ -22,6 +22,8 @@ import { expect, it } from "bun:test";
 import { makeKillCreation, type KillCreationCache } from "./kill-creation.js";
 import { payload } from "./kill-creation.fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 it("stores the relative NPC icon when a sender reports its CDN URL", async () => {
   const boundary = await createDatabaseBoundary();
 
@@ -55,7 +57,7 @@ it("stores the relative NPC icon when a sender reports its CDN URL", async () =>
         accountId: payload.accountId,
         characterId: payload.characterId,
         catchingGuildIds: ["123"],
-        updatedAt: new Date(),
+        updatedAt: fixedNow,
       }),
     );
 
@@ -121,7 +123,7 @@ it("journals an event hero kill in the Organization activity feed", async () => 
         accountId: payload.accountId,
         characterId: payload.characterId,
         catchingGuildIds: ["123"],
-        updatedAt: new Date(),
+        updatedAt: fixedNow,
       }),
     );
 

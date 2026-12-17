@@ -29,6 +29,8 @@ import { OperationError } from "@lootlog/instrumentation/operation";
 import { makeKillCreation, type KillCreationCache } from "./kill-creation.js";
 import { payload } from "./kill-creation.fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 describe("kill creation Effect module", () => {
   it("returns the established dedup response when no new destination accepts a kill", async () => {
     const boundary = await createDatabaseBoundary();
@@ -119,7 +121,7 @@ it("a scoped key cannot suppress later personal or other-organization kill recor
         accountId: payload.accountId,
         characterId: payload.characterId,
         catchingGuildIds: ["123", "456"],
-        updatedAt: new Date(),
+        updatedAt: fixedNow,
       }),
     );
     const personalHints: string[] = [];
@@ -247,7 +249,7 @@ it("records a boss kill once for every Organization that reports it", async () =
           accountId: `account-${id}`,
           characterId: `character-${id}`,
           catchingGuildIds: [guildId],
-          updatedAt: new Date(),
+          updatedAt: fixedNow,
         }),
       );
     }

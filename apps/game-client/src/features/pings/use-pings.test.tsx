@@ -10,7 +10,7 @@ import {
   soundSettingValues,
 } from "@/test/settings-documents-fixtures";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRealtimeTest } from "@/test/realtime-test";
 import {
   createDetectorSettings,
@@ -29,6 +29,17 @@ import { usePings } from "./use-pings";
 import { mapPingController } from "./map-ping-controller";
 import { battlePingStore } from "./battle-ping-store";
 import { pingInteractionController } from "./ping-interaction-controller";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 const preferences = (enabled: boolean): UserGameAccountPreferences => ({
   accountId: "1",
@@ -66,7 +77,7 @@ const remotePing = () => ({
     x: 12,
     y: 8,
     sender: { characterId: "123", name: "Other" },
-    createdAt: Date.now(),
+    createdAt: fixedNow.getTime(),
   },
 });
 
@@ -468,7 +479,7 @@ const remoteBattlePing = (
     type,
     warriorId,
     sender: { characterId: senderCharacterId, name: "Leczek" },
-    createdAt: Date.now(),
+    createdAt: fixedNow.getTime(),
   },
 });
 

@@ -1,4 +1,4 @@
-import { expect, it } from "bun:test";
+import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import { eq } from "drizzle-orm";
 import { Effect } from "effect";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
@@ -29,6 +29,12 @@ import {
 import { makeHeroSightingReads } from "./hero-sighting-reads.data-layer.js";
 import type { HeroSightingsGuildAccess } from "./hero-sightings-data.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
 const identity = { userId: "user", discordId: "discord" };
 
 const setup = async (
@@ -36,7 +42,7 @@ const setup = async (
 ) => {
   const boundary = await createDatabaseBoundary();
   const { database } = boundary;
-  const now = new Date();
+  const now = new Date(fixedNow);
 
   await boundary.run(
     database
@@ -110,7 +116,7 @@ const detection = (
   state: "SPAWNING",
   mapName: "Oztotl Tzacua p.2 - sala 2",
   observedAt: new Date(
-    Date.now() - (overrides.secondsAgo ?? 0) * 1000,
+    fixedNow.getTime() - (overrides.secondsAgo ?? 0) * 1000,
   ).toISOString(),
   ...overrides,
 });
@@ -287,7 +293,7 @@ it("closes the current sighting of a hero Lootlog saw killed and refuses claims 
         guildId: "a",
         world: "jaruna",
         heroName: "Tepeyollotl",
-        killedAt: new Date(),
+        killedAt: fixedNow,
       }),
     );
 
@@ -314,7 +320,7 @@ it("keeps a spawn detected just before a kill report as the hero's next spawn", 
         guildId: "a",
         world: "jaruna",
         heroName: "Tepeyollotl",
-        killedAt: new Date(),
+        killedAt: fixedNow,
       }),
     );
 
@@ -339,7 +345,7 @@ it("does not return a sighting to a writer whose roles cannot see the hero", asy
         ],
         lvlRangeFrom: 0,
         lvlRangeTo: 200,
-        updatedAt: new Date(),
+        updatedAt: fixedNow,
       }),
     );
     await boundary.run(
@@ -351,7 +357,7 @@ it("does not return a sighting to a writer whose roles cannot see the hero", asy
         accountId: "1",
         characterId: "2",
         catchingGuildIds: ["a"],
-        updatedAt: new Date(),
+        updatedAt: fixedNow,
       }),
     );
 
@@ -383,7 +389,7 @@ it("shows sightings only to roles with the sighting capability for the hero, and
           permissions: [Capability.LOOTLOG_HERO_SIGHTINGS_READ],
           lvlRangeFrom: 0,
           lvlRangeTo: 200,
-          updatedAt: new Date(),
+          updatedAt: fixedNow,
         },
         {
           id: "hero-timers",
@@ -395,7 +401,7 @@ it("shows sightings only to roles with the sighting capability for the hero, and
           ],
           lvlRangeFrom: 0,
           lvlRangeTo: 500,
-          updatedAt: new Date(),
+          updatedAt: fixedNow,
         },
       ]),
     );
@@ -515,7 +521,7 @@ it("refuses a manual sighting of a hero outside the Member's level range, and an
         ],
         lvlRangeFrom: 0,
         lvlRangeTo: 200,
-        updatedAt: new Date(),
+        updatedAt: fixedNow,
       }),
     );
 

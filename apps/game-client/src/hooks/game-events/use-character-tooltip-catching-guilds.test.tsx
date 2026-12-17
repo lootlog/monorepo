@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Other } from "@lootlog/margonem/others";
 import {
   getOtherCatchingGuildsTarget,
@@ -12,6 +12,17 @@ import { characterTooltipTransforms } from "@/lib/margonem-tooltips/registry";
 
 import { createCatchingGuildsHttp } from "@/test/catching-guilds-http";
 import * as tooltipPatcher from "@/lib/margonem-tooltips/patcher";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 let endpoint: ReturnType<typeof createCatchingGuildsHttp>;
 
@@ -324,7 +335,11 @@ describe("useCharacterTooltipCatchingGuilds", () => {
       if (!target) throw new Error("Expected an online player target");
       useCharacterTooltipCatchingGuildsStore
         .getState()
-        .setSuccess(target, [{ id: "guild-1", name: "Alpha" }], Date.now());
+        .setSuccess(
+          target,
+          [{ id: "guild-1", name: "Alpha" }],
+          fixedNow.getTime(),
+        );
     });
 
     await waitFor(() => {

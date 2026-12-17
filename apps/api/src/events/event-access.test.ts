@@ -5,6 +5,8 @@ import { Capability } from "@lootlog/schema/permissions";
 import type { roleTable } from "#src/database/drizzle/organization.schema";
 import { makeEventAccess } from "#src/events/event-access";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 type Role = typeof roleTable.$inferSelect;
 
 const role = (from: number, to: number): Role => ({
@@ -16,8 +18,8 @@ const role = (from: number, to: number): Role => ({
   lvlRangeFrom: from,
   lvlRangeTo: to,
   guildId: "guild-1",
-  createdAt: new Date(),
-  updatedAt: new Date(),
+  createdAt: fixedNow,
+  updatedAt: fixedNow,
 });
 
 describe("event access Effect module", () => {

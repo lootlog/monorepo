@@ -22,6 +22,17 @@ import { queryClient } from "@/lib/query-client";
 import { resetTransientRuntimeState } from "@/composition/runtime-state";
 import { useReauthenticationStore } from "@/store/reauthentication.store";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 const SIGNED_OUT = "Zaloguj się na stronie Lootloga, a potem wróć do gry";
 
 const COOKIES_BLOCKED =
@@ -34,15 +45,15 @@ const signedInSession = {
     email: "player@example.test",
     emailVerified: false,
     discordId: "123",
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    createdAt: fixedNow.toISOString(),
+    updatedAt: fixedNow.toISOString(),
   },
   session: {
     id: "session",
     userId: "user",
-    expiresAt: new Date(Date.now() + 60_000).toISOString(),
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    expiresAt: new Date(fixedNow.getTime() + 60_000).toISOString(),
+    createdAt: fixedNow.toISOString(),
+    updatedAt: fixedNow.toISOString(),
   },
 };
 

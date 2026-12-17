@@ -1,11 +1,24 @@
 import { createNotificationRuleFixture } from "../../../test/notification-fixtures.js";
-import { describe, expect, it } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  setSystemTime,
+} from "bun:test";
 import { Effect } from "effect";
 import {
   makeNotificationJobRecurrence,
   type NotificationRecurringRule,
 } from "#src/notifications/jobs/notification-job-recurrence";
 import { NotificationJobStatus } from "@lootlog/schema/notifications";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const recurringRule: NotificationRecurringRule = {
   ...createNotificationRuleFixture(),
@@ -68,6 +81,6 @@ describe("notification job recurrence", () => {
 
     expect(advanced).toHaveLength(1);
     expect(advanced[0]?.from).toEqual(new Date("2026-09-02T12:00:00.000Z"));
-    expect(advanced[0]?.to.getTime()).toBeGreaterThan(Date.now());
+    expect(advanced[0]?.to.getTime()).toBeGreaterThan(fixedNow.getTime());
   });
 });

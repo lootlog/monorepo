@@ -10,11 +10,13 @@ import { describe, expect, it, mock } from "bun:test";
 import { Effect } from "effect";
 import { makeBattlelogOperations } from "./battlelog-operations.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 describe("Battlelog operations", () => {
   it("forwards timeline requests with the authenticated user", async () => {
     const timeline = {
       battleId: "battle-1",
-      generatedAt: new Date().toISOString(),
+      generatedAt: fixedNow.toISOString(),
       timeline: [],
       warriors: [],
     };

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it } from "bun:test";
+import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import { eq } from "drizzle-orm";
 import { Effect } from "effect";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
@@ -19,6 +19,12 @@ import { makeRedisLockManager } from "#src/redis/redlock";
 import { makeManualTimer } from "./timer-manual.data-layer.js";
 import { makeResetTimer } from "./timer-reset.data-layer.js";
 import type { TimersGuildAccess } from "./timers-data.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const MINUTE_MS = 60_000;
 
@@ -93,7 +99,7 @@ it("resets a manual timer entered as durations to the same durations", async () 
 });
 
 it("resets a manual timer entered as dates to the window as entered", async () => {
-  const now = Date.now();
+  const now = fixedNow.getTime();
   await boundary.run(
     makeManualTimer(boundary.database, ports)(access, {
       name: "Kocioł",
@@ -117,7 +123,7 @@ it("resets an event respawn timer to the window the event opened", async () => {
     amqp: { publish: () => Effect.void },
   });
 
-  const now = Date.now();
+  const now = fixedNow.getTime();
 
   await boundary.run(
     timers.openEventRespawnTimer({

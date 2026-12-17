@@ -16,13 +16,24 @@ import {
 import { airTagReceiveController } from "./air-tag-receive-controller";
 import { WhoIsHereAirTags } from "./who-is-here-air-tags";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 const target = (overrides: Partial<AirTagTarget>): AirTagTarget => ({
   targetId: "1",
   nickname: "Target",
   relation: 6,
   x: 80,
   y: 80,
-  observedAt: Date.now(),
+  observedAt: fixedNow.getTime(),
   ...overrides,
 });
 
@@ -71,7 +82,7 @@ it("lists enemies seen through AirTags under the native players list and starts 
           epochId: "epoch",
           epochStartedAt: 1,
           revision: 1,
-          serverTime: Date.now(),
+          serverTime: fixedNow.getTime(),
           targets: [
             target({ targetId: "hidden", nickname: "Hidden", lvl: 250 }),
             target({ targetId: "seen", nickname: "Seen" }),
@@ -123,7 +134,7 @@ it("does not re-render the section while AirTag updates only move players", asyn
           epochId: "epoch",
           epochStartedAt: 1,
           revision: 1,
-          serverTime: Date.now(),
+          serverTime: fixedNow.getTime(),
           targets: [enemy],
         },
       ],
@@ -141,7 +152,7 @@ it("does not re-render the section while AirTag updates only move players", asyn
         epochId: "epoch",
         epochStartedAt: 1,
         revision,
-        targets: [{ ...enemy, x: revision, observedAt: Date.now() }],
+        targets: [{ ...enemy, x: revision, observedAt: fixedNow.getTime() }],
         removedTargetIds: [],
       });
     }
@@ -176,7 +187,7 @@ it("lists enemies only once the closed window opens", async () => {
           epochId: "epoch",
           epochStartedAt: 1,
           revision: 1,
-          serverTime: Date.now(),
+          serverTime: fixedNow.getTime(),
           targets: [target({ targetId: "hidden", nickname: "Hidden" })],
         },
       ],
@@ -234,7 +245,7 @@ it("hides an online member of the Organization whom another clan's member report
           epochId: "epoch",
           epochStartedAt: 1,
           revision: 1,
-          serverTime: Date.now(),
+          serverTime: fixedNow.getTime(),
           targets: [
             target({ targetId: "hidden", nickname: "Hidden" }),
             target({ targetId: "10", nickname: "Hero" }),
@@ -274,7 +285,7 @@ it("lists no enemies on a map without full PvP", async () => {
           epochId: "epoch",
           epochStartedAt: 1,
           revision: 1,
-          serverTime: Date.now(),
+          serverTime: fixedNow.getTime(),
           targets: [target({ targetId: "hidden", nickname: "Hidden" })],
         },
       ],

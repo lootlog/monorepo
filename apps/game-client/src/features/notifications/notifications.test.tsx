@@ -10,6 +10,17 @@ import {
 import { useWindowsStore } from "@/store/windows.store";
 import { Notifications } from "./notifications";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 let test: ReturnType<typeof createNotificationTest>;
 
 const createMention = (id: string, message: string): StoredNotification => ({
@@ -21,7 +32,7 @@ const createMention = (id: string, message: string): StoredNotification => ({
   reportCountByGuildId: {},
   message,
   notificationId: id,
-  receivedAtMs: Date.now(),
+  receivedAtMs: fixedNow.getTime(),
   servers: ["guild-1"],
   type: "chat-mention",
   world: "luvia",
