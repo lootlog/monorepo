@@ -251,7 +251,6 @@ export const NotificationRuleFormPage = () => {
                             options={targetOptions}
                             value={field.value}
                             onValueChange={field.onChange}
-                            onClose={field.onChange}
                             placeholder={t(
                               "settings.notifications.placeholders.targets",
                             )}

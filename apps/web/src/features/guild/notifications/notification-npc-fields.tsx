@@ -11,6 +11,7 @@ import {
 import { WorldSwitcher } from "@/components/common/world-switcher";
 import { Switch } from "@lootlog/ui/components/switch";
 import { Textarea } from "@lootlog/ui/components/textarea";
+import { NotificationNpcOptionContent } from "./components/notification-npc-option-content";
 import type { useNotificationRuleForm } from "./hooks/use-notification-rule-form";
 import { ALL_WORLDS_VALUE } from "./utils/notification-rule-form.schema";
 
@@ -151,10 +152,14 @@ export const NotificationNpcFields = ({
                     </p>
                     <FormControl
                       render=<MultiSelect
-                        options={npcOptions}
+                        options={npcOptions.map(({ npc, ...option }) => ({
+                          ...option,
+                          content: npc ? (
+                            <NotificationNpcOptionContent npc={npc} />
+                          ) : undefined,
+                        }))}
                         value={field.value ?? []}
                         onValueChange={field.onChange}
-                        onClose={field.onChange}
                         placeholder={t(
                           "settings.notifications.placeholders.npcs",
                         )}
