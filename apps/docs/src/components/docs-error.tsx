@@ -19,7 +19,7 @@ export function DocsError({ reset }: ErrorComponentProps) {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-16 md:px-6">
       <PortalError
-        home={<Link to="/docs/$" params={{ _splat: "" }} />}
+        home={<Link to="/$" params={{ _splat: "" }} />}
         onRetry={retry}
         labels={{
           title: t.errorTitle,

@@ -1,5 +1,7 @@
 export function getMarkdownPath(pageUrl: string, slugs: readonly string[]) {
-  return slugs.length === 0 ? `${pageUrl}/index.md` : `${pageUrl}.md`;
+  return slugs.length === 0
+    ? `${pageUrl.replace(/\/$/u, "")}/index.md`
+    : `${pageUrl}.md`;
 }
 
 function formatPageMarkdown(page: {

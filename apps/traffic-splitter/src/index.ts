@@ -1,3 +1,4 @@
+import { PUBLIC_SITE_ORIGINS } from "@lootlog/domain/public-sites";
 import {
   createBattleLinkPreview,
   getPreviewBattleId,
@@ -318,12 +319,20 @@ export async function routeRequest(
   const isReadRequest = request.method === "GET" || request.method === "HEAD";
 
   if (
-    requestUrl.hostname === "lootlog.pl" &&
+    (requestUrl.hostname === "lootlog.pl" ||
+      requestUrl.hostname === "dev.lootlog.pl") &&
     isReadRequest &&
     isPathWithin(requestUrl.pathname, "/docs")
   ) {
-    const canonicalUrl = new URL("https://docs.lootlog.pl");
-    canonicalUrl.pathname = requestUrl.pathname;
+    const canonicalUrl = new URL(
+      requestUrl.hostname === "lootlog.pl"
+        ? PUBLIC_SITE_ORIGINS.docs
+        : environment.DOCS_ORIGIN,
+    );
+
+    canonicalUrl.pathname = normalizeDocumentPath(requestUrl.pathname).slice(
+      "/docs".length,
+    );
     canonicalUrl.search = requestUrl.search;
 
     return Response.redirect(canonicalUrl.href, 308);

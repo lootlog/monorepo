@@ -1,0 +1,6 @@
+/docs / 301
+/docs/ / 301
+/docs//docs/:slug /:slug 301
+/docs/docs/:slug /:slug 301
+/docs/:slug/ /:slug 301
+/docs/:slug /:slug 301

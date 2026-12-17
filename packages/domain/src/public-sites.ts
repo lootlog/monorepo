@@ -24,7 +24,7 @@ export const webSignInErrorUrl = (webOrigin: string, retryUrl: string) => {
 };
 
 export const docsPagePath = (slug: string) =>
-  slug === "index" ? "/docs" : `/docs/${slug}`;
+  slug === "index" ? "/" : `/${slug}`;
 
 export const docsPageUrl = (slug: string) =>
   `${PUBLIC_SITE_ORIGINS.docs}${docsPagePath(slug)}`;

@@ -1,3 +1,4 @@
+import { docsPageUrl } from "@lootlog/domain/public-sites";
 import { escapeMarkdown } from "discord.js";
 import { Effect } from "effect";
 import { REQUIRED_NOTIFICATION_PERMISSIONS } from "#src/bot/required-notification-permissions";
@@ -109,7 +110,7 @@ export const lootlogCommand: SlashCommand = {
             },
             {
               label: COMMAND_TEXT.buttons.installation,
-              url: new URL("/docs/installation", webAppUrl).toString(),
+              url: docsPageUrl("installation"),
             },
           ),
         };

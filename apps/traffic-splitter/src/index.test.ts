@@ -37,8 +37,6 @@ describe("traffic splitter", () => {
     ["/favicon.ico", environment.LANDING_ORIGIN],
     ["/robots.txt", environment.LANDING_ORIGIN],
     ["/sitemap.xml", environment.LANDING_ORIGIN],
-    ["/docs", environment.DOCS_ORIGIN],
-    ["/docs/getting-started/", environment.DOCS_ORIGIN],
     ["/docs-assets/docs.js", environment.DOCS_ORIGIN],
     ["/__tsr/staticServerFnCache/page.json", environment.DOCS_ORIGIN],
     ["/api/search?query=loot", environment.DOCS_ORIGIN],
@@ -83,12 +81,12 @@ describe("traffic splitter", () => {
   });
 
   it.each([
-    ["/docs", "GET"],
-    ["/docs/battle-panel/?source=search", "GET"],
-    ["/docs/installation", "HEAD"],
+    ["/docs", "GET", "/"],
+    ["/docs/battle-panel/?source=search", "GET", "/battle-panel?source=search"],
+    ["/docs/installation", "HEAD", "/installation"],
   ])(
     "redirects the production document %s to the docs subdomain",
-    async (path, method) => {
+    async (path, method, target) => {
       const upstreamFetch = vi.fn<UpstreamFetch>(() =>
         Promise.resolve(new Response("documentation")),
       );
@@ -101,11 +99,23 @@ describe("traffic splitter", () => {
 
       expect(response.status).toBe(308);
       expect(response.headers.get("location")).toBe(
-        `https://docs.lootlog.pl${path}`,
+        `https://docs.lootlog.pl${target}`,
       );
       expect(upstreamFetch).not.toHaveBeenCalled();
     },
   );
+
+  it("opens development guides on their own origin", async () => {
+    const response = await routeRequest(
+      new Request("https://dev.lootlog.pl/docs/getting-started/"),
+      environment,
+      vi.fn<UpstreamFetch>(),
+    );
+
+    expect(response.headers.get("location")).toBe(
+      `${environment.DOCS_ORIGIN}/getting-started`,
+    );
+  });
 
   it("keeps documentation requests with a body on the upstream", async () => {
     const upstreamFetch = vi.fn<UpstreamFetch>((request) =>
