@@ -8,6 +8,7 @@ const ARMED_MS = 1500;
 export function useReferenceNavigationMotion(
   rootRef: RefObject<HTMLElement | null>,
 ) {
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- click and window scroll listeners that animate in-page reference jumps
   useEffect(() => {
     const root = rootRef.current;
 

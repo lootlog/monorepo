@@ -8,6 +8,7 @@ export function TimerIllustration() {
   const { t } = useTranslation();
   const [remaining, setRemaining] = useState(spawnDelay);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- interval that ticks the illustrated countdown
   useEffect(() => {
     const deadline = Date.now() + spawnDelay * 1000;
 

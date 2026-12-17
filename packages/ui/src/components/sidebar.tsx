@@ -100,6 +100,7 @@ function SidebarProvider({
 
   const toggleSidebarFromShortcut = React.useEffectEvent(toggleSidebar);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- window keydown listener for the sidebar toggle shortcut
   React.useEffect(() => {
     if (!keyboardShortcut) return;
 

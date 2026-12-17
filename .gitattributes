@@ -89,3 +89,7 @@ apps/catalog/drizzle/migrations/20261214002116_catalog_item_classification/migra
 # The build search is one hill-climbing routine whose phases share state, so
 # it stays whole
 apps/wiki/src/lib/build-finder/build-search.ts size-limit-exempt
+
+# The sidebar is the vendored shadcn primitive family that shares one context
+# and one set of size tokens, so it stays whole
+packages/ui/src/components/sidebar.tsx size-limit-exempt

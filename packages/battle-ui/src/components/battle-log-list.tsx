@@ -62,6 +62,7 @@ export const BattleLogList: FC<BattleLogListProps> = ({
     null,
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- reads the scroll viewport node after commit so the virtualizer can bind to it
   useEffect(() => {
     setScrollElement(scrollViewportRef?.current ?? null);
   }, [scrollViewportRef]);
@@ -104,6 +105,7 @@ export const BattleLogList: FC<BattleLogListProps> = ({
     .join(",");
 
   const notifyVisibleTurns = useEffectEvent(() => onVisibleTurnsChange?.());
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- reports completed virtualizer layout so the owner can realign its DOM scroll overlay
   useEffect(() => {
     // oxlint-disable-next-line react-doctor/no-prop-callback-in-effect -- Reports completed virtualizer layout so the owner can synchronize its DOM scroll overlay.
     notifyVisibleTurns();
@@ -123,6 +125,7 @@ export const BattleLogList: FC<BattleLogListProps> = ({
     onSelectedTurnScrollCancel?.(turn),
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- drives the requested imperative scroll to a turn across animation frames until the row settles
   useEffect(() => {
     if (requestedTurn === null || requestedTurn === undefined) return;
 

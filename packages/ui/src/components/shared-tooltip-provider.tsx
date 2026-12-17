@@ -8,6 +8,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   type PropsWithChildren,
@@ -81,13 +82,10 @@ function SharedTooltipRoot({
     createClosedTooltipState,
   );
 
-  const tooltipStateRef = useRef(tooltipState);
   const showTimeoutRef = useRef<number | null>(null);
   const hideTimeoutRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    tooltipStateRef.current = tooltipState;
-  }, [tooltipState]);
+  const isTooltipOpen = useEffectEvent(() => tooltipState.open);
 
   const clearShowTimeout = () => {
     if (showTimeoutRef.current !== null) {
@@ -103,6 +101,7 @@ function SharedTooltipRoot({
     }
   };
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- publishes the imperative tooltip controller to the provider and clears its timers on unmount
   useEffect(() => {
     controllerRef.current = {
       hideTooltip: () => {
@@ -129,7 +128,7 @@ function SharedTooltipRoot({
 
         clearHideTimeout();
 
-        if (tooltipStateRef.current.open) {
+        if (isTooltipOpen()) {
           clearShowTimeout();
           setTooltipState(nextTooltipState);
 
@@ -151,6 +150,7 @@ function SharedTooltipRoot({
     };
   }, [controllerRef]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- document click listener that closes the tooltip on any press
   useEffect(() => {
     const closeOnPress = () => {
       clearShowTimeout();
@@ -167,6 +167,7 @@ function SharedTooltipRoot({
     return () => document.removeEventListener("click", closeOnPress, true);
   }, []);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- resize and scroll listeners that keep the open tooltip anchored to its trigger
   useEffect(() => {
     if (!tooltipState.open || !tooltipState.triggerElement) {
       return;

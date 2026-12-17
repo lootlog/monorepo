@@ -191,6 +191,7 @@ function CalendarDayButton({
   const defaultClassNames = getDefaultClassNames();
 
   const ref = React.useRef<HTMLButtonElement>(null);
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- moves DOM focus to the day button react-day-picker marks as focused
   React.useEffect(() => {
     if (modifiers.focused) ref.current?.focus();
   }, [modifiers.focused]);
