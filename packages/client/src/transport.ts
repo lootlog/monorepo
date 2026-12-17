@@ -139,14 +139,24 @@ const isJsonContentType = (contentType: string | null) => {
   );
 };
 
+type ResponseBody = Schema.Json | Blob | undefined;
+
 const parseResponse = async (response: Response) => {
+  const contentType = response.headers.get("content-type");
+
+  if (
+    response.ok &&
+    contentType?.split(";", 1)[0]?.trim().toLowerCase() === "image/png"
+  )
+    return response.blob();
+
   const responseText = await response.text();
 
   if (!responseText) {
     return undefined;
   }
 
-  if (!isJsonContentType(response.headers.get("content-type"))) {
+  if (!isJsonContentType(contentType)) {
     return responseText;
   }
 
@@ -336,7 +346,7 @@ const parseRetryAt = (value: string | null, now: number) => {
   return Number.isNaN(new Date(retryAt).getTime()) ? undefined : retryAt;
 };
 
-const normalizeInvitation = (body: Schema.Json | undefined) => {
+const normalizeInvitation = (body: ResponseBody) => {
   if (
     !isObject(body) ||
     Array.isArray(body) ||
@@ -369,13 +379,13 @@ export function executeApiRequest(
   service: ApiService,
   path: string,
   options?: ApiRequestOptions,
-): Promise<Schema.Json | undefined>;
+): Promise<ResponseBody>;
 export async function executeApiRequest<T>(
   service: ApiService,
   path: string,
   options: ApiRequestOptions = {},
   validate?: ResponseGuard<T>,
-): Promise<T | Schema.Json | undefined> {
+): Promise<T | ResponseBody> {
   const { apiClient, headers: requestHeaders, ...requestInit } = options;
   const configuration = resolveRequestConfiguration(service, apiClient);
   const url = buildRequestUrl(configuration.baseUrl, path);

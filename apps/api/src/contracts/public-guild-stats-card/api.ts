@@ -1,3 +1,4 @@
+import { PngCard } from "#src/contracts/shared";
 import { HttpErrorResponse } from "@lootlog/protocol/http/errors";
 import {
   HttpApiEndpoint,
@@ -15,7 +16,7 @@ export class PublicGuildStatsCardGroup extends HttpApiGroup.make(
     "/public/guilds/:guildId/stats-card.png",
     {
       params: PublicStatsCardOrganizationPath,
-      success: HttpApiSchema.Empty(200),
+      success: PngCard,
       error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
     },
   )

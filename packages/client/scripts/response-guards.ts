@@ -37,13 +37,15 @@ const responseSchemas = (paths: Record<string, JsonObject>) => {
           continue;
         }
 
-        const json =
-          isJsonObject(response.content) &&
-          response.content["application/json"];
+        if (!isJsonObject(response.content))
+          throw new Error(`Invalid response for ${key}`);
 
-        if (!isJsonObject(json) || !json.schema)
+        const media =
+          response.content["application/json"] ?? response.content["image/png"];
+
+        if (!isJsonObject(media) || !media.schema)
           throw new Error(`Unsupported response for ${key}`);
-        schemas.push(json.schema);
+        schemas.push(media.schema);
       }
 
       operations.set(key, schemas);
@@ -82,6 +84,23 @@ export const addResponseGuards = (filePath: string, input: JsonObject) => {
     return `(${checks.join(" && ")})`;
   };
 
+  const checkComposition = (
+    schema: JsonObject,
+    value: string,
+    keyword: "anyOf" | "allOf",
+    variants: readonly JsonValue[],
+  ): string => {
+    const operator = keyword === "anyOf" ? " || " : " && ";
+    const composed = `(${variants.map((item) => check(item, value)).join(operator)})`;
+
+    if (!schema.type && !schema.properties) return composed;
+
+    const siblings: JsonObject = { ...schema, type: schema.type ?? "object" };
+    delete siblings[keyword];
+
+    return `(${check(siblings, value)} && ${composed})`;
+  };
+
   const check = (schema: JsonValue | undefined, value: string): string => {
     if (!isJsonObject(schema)) throw new Error("Missing response schema");
 
@@ -108,12 +127,11 @@ export const addResponseGuards = (filePath: string, input: JsonObject) => {
     if (Array.isArray(schema.enum))
       return `(${schema.enum.map((item) => `${value} === ${javascriptLiteral(item)}`).join(" || ")})`;
 
-    for (const keyword of ["anyOf", "allOf"]) {
-      const variants = schema[keyword];
+    if (Array.isArray(schema.anyOf))
+      return checkComposition(schema, value, "anyOf", schema.anyOf);
 
-      if (Array.isArray(variants))
-        return `(${variants.map((item) => check(item, value)).join(keyword === "anyOf" ? " || " : " && ")})`;
-    }
+    if (Array.isArray(schema.allOf))
+      return checkComposition(schema, value, "allOf", schema.allOf);
 
     switch (schema.type) {
       case "object":
@@ -125,8 +143,11 @@ export const addResponseGuards = (filePath: string, input: JsonObject) => {
       case "number":
         return `Number.isFinite(${value})`;
       case "string":
+        return schema.format === "binary"
+          ? `${value} instanceof Blob`
+          : `typeof ${value} === "string"`;
       case "boolean":
-        return `typeof ${value} === "${schema.type}"`;
+        return `typeof ${value} === "boolean"`;
       default:
         if (
           Object.keys(schema).every((key) =>

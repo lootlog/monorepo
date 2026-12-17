@@ -1,3 +1,4 @@
+import { PngCard } from "#src/contracts/shared";
 import { HttpErrorResponse } from "@lootlog/protocol/http/errors";
 import {
   HttpApiEndpoint,
@@ -31,7 +32,7 @@ export class PublicWrappedGroup extends HttpApiGroup.make("public-wrapped").add(
     "/public/wrapped/:token/card.png",
     {
       params: PublicWrappedPath,
-      success: HttpApiSchema.Empty(200),
+      success: PngCard,
       error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
     },
   )
