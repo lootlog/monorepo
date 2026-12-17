@@ -4,9 +4,27 @@ import { createSettingsDocuments } from "@/test/settings-documents-fixtures";
 import {
   decodeGuildSettingsDocuments,
   decodeSettingsDocuments,
+  selectSettingsValue,
 } from "./settings-documents";
 
 describe("settings response validation", () => {
+  it("isolates invalid fields and gives each reader a fresh fallback", () => {
+    const documents = createSettingsDocuments({
+      "general.activityFeed.excludedGuildIds": ["guild", 42],
+      "general.activityFeed.paused": true,
+      "timers.pinnedTimers": "invalid",
+    });
+
+    expect(
+      selectSettingsValue(documents, "general.activityFeed.excludedGuildIds"),
+    ).toEqual([]);
+    expect(selectSettingsValue(documents, "general.activityFeed.paused")).toBe(
+      true,
+    );
+    selectSettingsValue(documents, "timers.pinnedTimers").push("boss");
+    expect(selectSettingsValue(documents, "timers.pinnedTimers")).toEqual([]);
+  });
+
   it("preserves JSON settings and rejects invalid document metadata before caching", () => {
     const documents = createSettingsDocuments({
       "general.allowWorldSelection": true,
