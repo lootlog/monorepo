@@ -9,7 +9,6 @@ import { useDiscordSignIn } from "@lootlog/client/auth-session";
 import { WEB_SIGN_IN_PATH } from "@lootlog/domain/public-sites";
 import { links } from "@/config/links";
 import { authClient } from "@/lib/auth-client";
-import { useMatchingBackgroundMask } from "@/hooks/use-matching-background-mask";
 import { MenuIcon } from "./menu-icon";
 import { LootlogMark } from "@lootlog/ui/components/lootlog-mark";
 import { PortalSiteLink } from "@lootlog/ui/components/portal-site-link";
@@ -35,7 +34,6 @@ export function LandingHeader() {
   const siteNames = useSiteNames();
   const session = authClient.useSession();
   const reducedMotion = useReducedMotion();
-  const overlapRef = useMatchingBackgroundMask();
   const isClientReady = useHydrated();
   const isAuthenticated = !!session.data;
   const isLoading = !isClientReady || session.isPending;
@@ -185,14 +183,8 @@ export function LandingHeader() {
           {navigationLinks}
         </nav>
 
-        <div className="fixed right-10 top-6 z-50 isolate hidden items-center min-[1200px]:flex">
+        <div className="fixed right-10 top-6 z-50 hidden items-center min-[1200px]:flex">
           {authAction}
-          <span
-            ref={overlapRef}
-            aria-hidden="true"
-            className="landing-button-overlap pointer-events-none absolute inset-0 rounded-full"
-            style={{ clipPath: "path('M0 0')" }}
-          />
         </div>
         <button
           type="button"
