@@ -1,7 +1,8 @@
 import { Capability } from "@lootlog/schema/permissions";
-import type {
-  SubscriptionScope,
-  RealtimeLogicalTopic,
+import {
+  LOOT_SETTINGS_FEATURE,
+  type SubscriptionScope,
+  type RealtimeLogicalTopic,
 } from "@lootlog/protocol/realtime";
 import type { SessionData } from "#src/realtime/session";
 
@@ -131,6 +132,16 @@ export const canSubscribe = (session: SessionData, scope: Scope): boolean => {
   );
 };
 
+export const receivesLootSettings = (
+  session: SessionData,
+  organizationId: string,
+): boolean =>
+  session.platform === "game" &&
+  !session.apiKeyAccess &&
+  session.features?.includes(LOOT_SETTINGS_FEATURE) === true &&
+  hasPermission(session, organizationId, Capability.LOOTLOG_LOOTS_WRITE) &&
+  canSubscribe(session, { topic: "organization.activity", organizationId });
+
 export const canReadPreciseLocation = (
   session: PermissionViewer,
   organizationId: string,
@@ -143,6 +154,14 @@ export const canReadPreciseLocation = (
 
 export const organizationIds = (session: SessionData): string[] =>
   session.guilds.map((entry) => entry.guild.id);
+
+export const lootSettingsSubscription = (session: SessionData) => {
+  const lootSettingsGuildIds = organizationIds(session).filter((id) =>
+    receivesLootSettings(session, id),
+  );
+
+  return lootSettingsGuildIds.length ? { lootSettingsGuildIds } : {};
+};
 
 export const defaultScopes = (session: SessionData): Scope[] => {
   const scopes: Scope[] = [];

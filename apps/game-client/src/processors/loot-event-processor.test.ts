@@ -1,3 +1,4 @@
+import { createRealtimeTest } from "@/test/realtime-test";
 import { RuntimeStateProjection } from "@/lib/margonem-runtime/runtime-state-projection";
 import { parseRuntimeFacts } from "@/lib/margonem-runtime/runtime-event-parser";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
@@ -83,7 +84,7 @@ const seedCatchingGuildIds = (
 ) =>
   queryClient.setQueryData(configKey, { "101": { catchingGuildIds } }, options);
 
-const createFixture = () => {
+const createFixture = (responseGate?: Promise<void>) => {
   const processor = new LootEventProcessor();
   const requests: Request[] = [];
   let status = 200;
@@ -92,7 +93,7 @@ const createFixture = () => {
   const fetch: typeof globalThis.fetch = (input, init) => {
     requests.push(new Request(input, init));
 
-    return Promise.resolve(
+    return Promise.resolve(responseGate).then(() =>
       Response.json(
         rejectionCode === undefined
           ? { id: 999, submittedGuilds: [], rejectedGuilds: [] }
@@ -548,6 +549,85 @@ it.each(["fight", "dialog"] as const)(
     submit(2);
     await waitFor(() => expect(useLootStore.getState().lastLootId).toBe(999));
     expect(fixture.requests).toHaveLength(2);
+  },
+);
+
+const createSubscribedFixture = async (responseGate?: Promise<void>) => {
+  const realtime = createRealtimeTest();
+  setTestRuntimeGame({ hero: { accountId: "202", characterId: "101" } });
+  const fixture = createFixture(responseGate);
+
+  const join = () =>
+    realtime.join(["guild-1", "guild-2"], undefined, ["guild-1", "guild-2"]);
+
+  await join();
+  seedCatchingGuildIds(["guild-1"]);
+
+  const submit = (id: number, endedAt = NOW) => {
+    endBattle(endedAt);
+    fixture.processor.handleLootFromBattle(
+      createLootEvent("fight", "unique", id),
+    );
+  };
+
+  const changed = (guildId: string) =>
+    realtime.receive({
+      v: 1,
+      type: "loot-settings.changed",
+      data: { guildId },
+    });
+
+  const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  fixture.rejectWith("NO_GUILD_CONFIG_ACCEPTS_THIS_LOOT");
+  submit(1);
+  await fixture.payload();
+
+  return {
+    fixture,
+    join,
+    submit,
+    changed,
+    waitForRefusal: () => waitFor(() => expect(warning).toHaveBeenCalledOnce()),
+  };
+};
+
+it.each(["settings", "reconnect", "expiry"] as const)(
+  "reuses a refusal only until %s",
+  async (change) => {
+    const { fixture, join, submit, changed, waitForRefusal } =
+      await createSubscribedFixture();
+
+    await waitForRefusal();
+    fixture.succeed();
+    await changed("guild-2");
+    submit(2);
+
+    if (change === "settings") await changed("guild-1");
+    else if (change === "reconnect") await join();
+    else vi.spyOn(Date, "now").mockReturnValue(NOW + 60_000);
+
+    submit(3, change === "expiry" ? NOW + 60_000 : NOW);
+    expect(await fixture.payload(1)).toMatchObject({ loots: [{ id: 3 }] });
+    expect(fixture.requests).toHaveLength(2);
+  },
+);
+
+it.each(["settings", "reconnect"] as const)(
+  "ignores a refusal arriving after %s",
+  async (change) => {
+    const gate = Promise.withResolvers<void>();
+
+    const { fixture, join, submit, changed, waitForRefusal } =
+      await createSubscribedFixture(gate.promise);
+
+    if (change === "settings") await changed("guild-1");
+    else await join();
+
+    gate.resolve();
+    await waitForRefusal();
+    fixture.succeed();
+    submit(2);
+    expect(await fixture.payload(1)).toMatchObject({ loots: [{ id: 2 }] });
   },
 );
 

@@ -45,19 +45,20 @@ import {
 import { Schema } from "effect";
 import type { CanonicalRabbitEvent } from "../rabbit/events.js";
 import type { RabbitRoutingKey } from "../rabbit/topology.js";
-import type {
-  ChatMessageCreated,
-  ChatMessageDeleted,
-  ChatMessagesCleared,
-  ChatMessageUpdated,
-  HeroSightingUpdated,
-  LegacyReservationChanged,
-  MemberRefreshJobUpdated,
-  NotificationSent,
-  PartyGatheringCancelled,
-  PartyGatheringOpened,
-  TimerDeleted,
-  TimerUpdated,
+import {
+  LootSettingsChanged,
+  type ChatMessageCreated,
+  type ChatMessageDeleted,
+  type ChatMessagesCleared,
+  type ChatMessageUpdated,
+  type HeroSightingUpdated,
+  type LegacyReservationChanged,
+  type MemberRefreshJobUpdated,
+  type NotificationSent,
+  type PartyGatheringCancelled,
+  type PartyGatheringOpened,
+  type TimerDeleted,
+  type TimerUpdated,
 } from "./organization-events.js";
 import {
   GuildLootCreatedEventV2,
@@ -249,6 +250,8 @@ export const CHARACTER_AURAS_FEATURE = "character-auras";
 
 export const KILL_STATS_FEATURE = "kill-stats";
 
+export const LOOT_SETTINGS_FEATURE = "loot-settings-invalidation";
+
 export const BINGO_FEATURE = "bingo";
 
 export const HERO_SIGHTING_CAPABILITIES_FEATURE = "hero-sighting-capabilities";
@@ -396,6 +399,7 @@ export const ClientCommand = Schema.Union([
 export type ClientCommand = typeof ClientCommand.Type;
 
 export const SessionJoined = Schema.Struct({
+  lootSettingsGuildIds: Schema.optionalKey(Schema.Array(Schema.NonEmptyString)),
   connectionId: Schema.NonEmptyString,
   organizationIds: Schema.Array(Schema.NonEmptyString),
   subscriptionScopes: Schema.Array(SubscriptionScope),
@@ -503,6 +507,9 @@ export const ServerEvent = Schema.Union([
   serverEvent(
     "permissions.updated",
     Schema.Struct({
+      lootSettingsGuildIds: Schema.optionalKey(
+        Schema.Array(Schema.NonEmptyString),
+      ),
       changes: Schema.Array(AccessPolicyChange),
       organizationIds: Schema.Array(Schema.NonEmptyString),
       subscriptionScopes: Schema.Array(SubscriptionScope),
@@ -544,6 +551,7 @@ export const ServerEvent = Schema.Union([
   serverEvent("timer.created", OrganizationEvent),
   serverEvent("timer.deleted", OrganizationEvent),
   serverEvent("hero-sighting.updated", OrganizationEvent),
+  serverEvent("loot-settings.changed", LootSettingsChanged),
   serverEvent("bingo.updated", BingoRealtimeUpdateSchema),
   serverEvent("reservation.created", OrganizationEvent),
   serverEvent("reservation.deleted", OrganizationEvent),

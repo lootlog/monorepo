@@ -15,6 +15,7 @@ import type { GatewaySocket, SessionData } from "#src/realtime/session";
 import {
   canSubscribe,
   defaultScopes,
+  lootSettingsSubscription,
   organizationIds,
   PRESENCE_PERMISSIONS,
   publishesPresenceTo,
@@ -124,6 +125,7 @@ export const announceAccess = (
       changes,
       organizationIds: organizationIds(socket.data),
       subscriptionScopes: scopes,
+      ...lootSettingsSubscription(socket.data),
     },
   } satisfies Event;
 

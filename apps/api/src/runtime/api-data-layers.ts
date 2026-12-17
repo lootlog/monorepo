@@ -22,7 +22,8 @@ import {
   accountOrganizationData,
   accountOrganizationOperationsLive,
 } from "#src/runtime/features/organizations";
-import { Layer } from "effect";
+import { RabbitMessaging } from "@lootlog/messaging";
+import { Effect, Layer } from "effect";
 import { ApiDatabaseLive } from "#src/database/drizzle/database";
 import { DocsData } from "#src/docs/docs-data";
 import { OrganizationAnnouncementData } from "#src/guilds/organization-announcement-data";
@@ -75,7 +76,7 @@ const coreDataLayers = Layer.mergeAll(
   MapTemplatesData.layerDatabase,
   UserThemesData.layerDatabase,
   UserEquipmentSetsData.layerDatabase,
-  LootlogConfigData.layerDatabase,
+  Layer.unwrap(Effect.map(RabbitMessaging, LootlogConfigData.layerDatabase)),
   SettingsData.layerDatabase,
   DocsData.layerDatabase,
   OrganizationAnnouncementData.layerDatabase,
