@@ -290,7 +290,7 @@ describe("projectTimerList", () => {
     expect(staleSelection.timers).toHaveLength(3);
   });
 
-  it("keeps recently and configured expired Timers and sorts pinned and expired Timers compatibly", () => {
+  it("keeps recently and configured expired Timers and keeps pinned expired Timers above unpinned ones", () => {
     const epoch = new Date("2099-04-22T10:00:00.000Z").getTime();
 
     const result = projectTimerList(
@@ -299,7 +299,7 @@ describe("projectTimerList", () => {
         preferences: {
           ...createProjectionInput().preferences,
           alwaysVisibleExpiredTimers: { luvia: ["always-visible"] },
-          pinnedTimers: ["Pinned"],
+          pinnedTimers: ["Pinned", "Always visible"],
         },
         timers: [
           createTimer({
@@ -337,9 +337,9 @@ describe("projectTimerList", () => {
 
     expect(result.timers.map((timer) => timer.npc.name)).toEqual([
       "Pinned",
+      "Always visible",
       "Recently expired",
       "Active",
-      "Always visible",
     ]);
   });
 
