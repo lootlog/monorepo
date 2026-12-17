@@ -111,8 +111,6 @@ export const weaponlessUnavoidableFactor = ({ combatant }: FighterState) =>
 const weaponlessLightFactor = ({ combatant }: FighterState) =>
   1 + (combatant.allDamageBonus + combatant.lightDamageBonus) / 100;
 
-const WEAKENING_SOURCES = 2;
-
 const ATTACK_WEAKENINGS: ReadonlySet<string> = new Set([
   "lowdmg_enemy",
   "combo_lowdmg_enemy",
@@ -121,27 +119,37 @@ const ATTACK_WEAKENINGS: ReadonlySet<string> = new Set([
 export const poisonWeakeningOf = (attacker: FighterState) =>
   attacker.poison ? buffTotal(attacker, "poison_lowdmg_per") : 0;
 
-const poisonWeakenings = (attacker: FighterState) =>
-  attacker.poison
-    ? attacker.buffs
-        .filter((buff) => buff.key === "poison_lowdmg_per")
-        .map((buff) => buff.value)
-    : [];
-
 export const pooledWeakening = (
   attacker: FighterState,
   defender: FighterState,
   attackWeakenings: readonly number[] = [],
-) =>
-  [
-    ...attackWeakenings,
-    ...poisonWeakenings(attacker),
-    -defender.combatant.damageTakenBonus,
-  ]
-    .filter((value) => value > 0)
-    .sort((left, right) => right - left)
-    .slice(0, WEAKENING_SOURCES)
-    .reduce((total, value) => total + value, 0);
+) => {
+  let strongest = 0;
+  let runnerUp = 0;
+
+  const pool = (value: number) => {
+    if (value <= 0) return;
+
+    if (value > strongest) {
+      runnerUp = strongest;
+      strongest = value;
+    } else if (value > runnerUp) {
+      runnerUp = value;
+    }
+  };
+
+  for (const value of attackWeakenings) pool(value);
+
+  if (attacker.poison) {
+    for (const buff of attacker.buffs) {
+      if (buff.key === "poison_lowdmg_per") pool(buff.value);
+    }
+  }
+
+  pool(-defender.combatant.damageTakenBonus);
+
+  return strongest + runnerUp;
+};
 
 export const weakeningFactor = (
   attacker: FighterState,

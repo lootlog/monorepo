@@ -226,26 +226,53 @@ const DECAY_PER_TURN: ReadonlyMap<string, number> = new Map([
 const buffValue = (buff: Buff) =>
   buff.value * Math.max(0, 1 - (DECAY_PER_TURN.get(buff.key) ?? 0) * buff.age);
 
-const MAX_SOURCES = 2;
-
 const NEXT_TURN_BUFFS: ReadonlySet<string> = new Set([
   "critsa",
   "sa_per",
   "sa2_per",
 ]);
 
-const strongestSources = (state: Pick<SkillUserState, "buffs">, key: string) =>
-  state.buffs
-    .filter((buff) => buff.key === key && !buff.pending)
-    .map(buffValue)
-    .sort((left, right) => Math.abs(right) - Math.abs(left))
-    .slice(0, MAX_SOURCES)
-    .reduce((total, value) => total + value, 0);
+const strongestSources = (
+  state: Pick<SkillUserState, "buffs">,
+  key: string,
+) => {
+  let sources = 0;
+  let strongest = 0;
+  let runnerUp = 0;
+
+  for (const buff of state.buffs) {
+    if (buff.key !== key || buff.pending) continue;
+
+    const value = buffValue(buff);
+
+    if (sources === 0 || Math.abs(value) > Math.abs(strongest)) {
+      runnerUp = strongest;
+      strongest = value;
+    } else if (sources === 1 || Math.abs(value) > Math.abs(runnerUp)) {
+      runnerUp = value;
+    }
+
+    sources += 1;
+  }
+
+  return strongest + runnerUp;
+};
+
+export const buffSum = (
+  state: Pick<SkillUserState, "buffs">,
+  keys: readonly string[],
+) => {
+  let total = 0;
+
+  for (const key of keys) total += strongestSources(state, key);
+
+  return total;
+};
 
 export const buffTotal = (
   state: Pick<SkillUserState, "buffs">,
   ...keys: readonly string[]
-) => keys.reduce((total, key) => total + strongestSources(state, key), 0);
+) => buffSum(state, keys);
 
 export const hasBuff = (state: Pick<SkillUserState, "buffs">, key: string) =>
   state.buffs.some((buff) => buff.key === key);

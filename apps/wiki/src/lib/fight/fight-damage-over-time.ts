@@ -5,6 +5,7 @@ import { poisonWeakeningOf, pooledWeakening } from "./fight-hit-effects";
 import { buffTotal } from "./fight-skills";
 import {
   clamp,
+  hasDamageOverTime,
   isImmune,
   type DamageOverTime,
   type FighterState,
@@ -120,6 +121,8 @@ export const tickDamageOverTime = (
   state: FighterState,
   states: readonly FighterState[],
 ): DamageTick[] => {
+  if (!hasDamageOverTime(state)) return [];
+
   const immune = isImmune(state);
 
   return pendingTicks(state).map(

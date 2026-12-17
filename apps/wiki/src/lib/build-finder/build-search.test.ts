@@ -7,6 +7,7 @@ import {
 } from "@lootlog/domain/equipment-set";
 import { wornItemsOf } from "@/hooks/use-worn-items";
 import { countFights, fightScore, withSettledAi } from "@/lib/fight/fight-run";
+import type { FightScorer } from "@/lib/fight/fight-scorer";
 import { setFighterProfile } from "@/lib/fight/fighter-profile";
 import {
   type SkillDefinition,
@@ -204,10 +205,16 @@ const search = (
     tree = [],
     signal = new AbortController().signal,
     against = set,
+    starts = 1,
+    score,
+    onProgress = () => {},
   }: {
     tree?: readonly SkillDefinition[];
     signal?: AbortSignal;
     against?: EquipmentSet;
+    starts?: number;
+    score?: FightScorer;
+    onProgress?: () => void;
   } = {},
 ) => {
   const opponent = setFighterProfile(
@@ -233,15 +240,17 @@ const search = (
     {
       ...options,
       seed: 7,
-      starts: 1,
+      starts,
       settle: (fighters) => Promise.resolve(withSettledAi(fighters)),
-      score: (fighters, runs, seed) =>
-        Promise.resolve(
-          signal.aborted
-            ? null
-            : fightScore([countFights(fighters, seed, 0, runs)], runs),
-        ),
-      onProgress: () => {},
+      score:
+        score ??
+        ((fighters, runs, seed) =>
+          Promise.resolve(
+            signal.aborted
+              ? null
+              : fightScore([countFights(fighters, seed, 0, runs)], runs),
+          )),
+      onProgress,
     },
   );
 };
@@ -600,5 +609,49 @@ describe("build search", () => {
     );
 
     expect(proposal).toBeNull();
+  });
+
+  it("stops the other starts once one start cannot be scored", async () => {
+    const { promise: released, resolve: release } = Promise.withResolvers();
+    const pending: Promise<unknown>[] = [];
+    let progressAfterReturn = 0;
+    let returned = false;
+
+    const proposal = await search(
+      warrior({ weapon: SWORD.id }),
+      [["weapon", [SWORD, SHARP_SWORD]]],
+      EQUIPMENT_ONLY,
+      {
+        starts: 2,
+        onProgress: () => {
+          if (returned) progressAfterReturn += 1;
+        },
+        score: (fighters, runs, seed) => {
+          if (pending.length === 0) {
+            pending.push(Promise.resolve());
+
+            return Promise.resolve(null);
+          }
+
+          const score = released.then(() =>
+            fightScore([countFights(fighters, seed, 0, runs)], runs),
+          );
+
+          pending.push(score);
+
+          return score;
+        },
+      },
+    );
+
+    returned = true;
+    const callsAtReturn = pending.length;
+
+    release(undefined);
+    await Promise.all(pending);
+
+    expect(proposal).toBeNull();
+    expect(progressAfterReturn).toBe(0);
+    expect(pending).toHaveLength(callsAtReturn);
   });
 });

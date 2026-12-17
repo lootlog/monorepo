@@ -33,12 +33,8 @@ type Pending = {
 export const startFightScorer = (
   signal: AbortSignal,
   onLearning: (isLearning: boolean) => void,
+  size = Math.min(MAX_WORKERS, Math.max(1, navigator.hardwareConcurrency - 1)),
 ) => {
-  const size = Math.min(
-    MAX_WORKERS,
-    Math.max(1, navigator.hardwareConcurrency - 1),
-  );
-
   const waiting: Pending[] = [];
   const working = new Map<number, Pending>();
   const idle: Worker[] = [];

@@ -420,6 +420,14 @@ export const healthShare = (state: FighterState) =>
 export const isBelow = (state: FighterState, { value, bound }: BoundedEffect) =>
   value > 0 && healthShare(state) < bound;
 
+export const hasDamageOverTime = (state: FighterState) =>
+  state.poison !== null ||
+  state.wound !== null ||
+  state.injure !== null ||
+  state.critWound !== null ||
+  state.anguish !== null ||
+  state.skillDots.size > 0;
+
 export const isImmune = (state: FighterState) =>
   hasBuff(state, "immunity_to_dmg");
 

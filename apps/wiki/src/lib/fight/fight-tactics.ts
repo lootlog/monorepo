@@ -18,7 +18,11 @@ import {
   type TacticStep,
 } from "./fight-skills";
 import { restoredBy } from "./fight-cast";
-import { inMeleeContact, type FighterState } from "./fight-state";
+import {
+  hasDamageOverTime,
+  inMeleeContact,
+  type FighterState,
+} from "./fight-state";
 
 export type TacticView = {
   readonly actor: FighterState;
@@ -29,15 +33,17 @@ export type TacticView = {
 const hpPercent = (state: FighterState) =>
   (100 * state.hp) / state.combatant.hp;
 
-const skillKeys = (step: TacticStep) =>
-  step === "attack" || step === "step"
-    ? new Set<string>()
-    : new Set(step.effects.keys());
+type SkillKeys = Pick<ReadonlySet<string>, "has">;
+
+const NO_SKILL_KEYS: SkillKeys = new Set<string>();
+
+const skillKeys = (step: TacticStep): SkillKeys =>
+  step === "attack" || step === "step" ? NO_SKILL_KEYS : step.effects;
 
 const hasBuffFrom = (
   holder: FighterState | null,
   source: FighterState,
-  keys: ReadonlySet<string>,
+  keys: SkillKeys,
 ) =>
   holder !== null &&
   holder.buffs.some(
@@ -52,20 +58,12 @@ const isSlowed = (enemy: FighterState) =>
 const hasFrostBoostFrom = (
   enemy: FighterState | null,
   source: FighterState,
-  keys: ReadonlySet<string>,
+  keys: SkillKeys,
 ) =>
   keys.has(FROST_BOOST) &&
   enemy !== null &&
   enemy.frostSlow?.source === source.index &&
   isSlowed(enemy);
-
-const hasDamageOverTime = (state: FighterState) =>
-  state.poison !== null ||
-  state.wound !== null ||
-  state.injure !== null ||
-  state.critWound !== null ||
-  state.anguish !== null ||
-  state.skillDots.size > 0;
 
 const flagHolds = (
   kind: TacticFlagKind,

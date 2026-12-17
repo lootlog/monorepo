@@ -29,13 +29,7 @@ import {
   BUILD_SEARCH_STARTS,
   findBuild,
 } from "@/lib/build-finder/build-search";
-import {
-  countFights,
-  fightScore,
-  learnsAi,
-  withSettledAi,
-} from "@/lib/fight/fight-run";
-import type { FightScorer, FightSettler } from "@/lib/fight/fight-scorer";
+import { startFightScorer } from "@/lib/fight/fight-scorer";
 import {
   loadFighterProfile,
   loadSetItems,
@@ -56,7 +50,7 @@ const LEAGUE_FILE = new URL(
 );
 
 const USAGE =
-  "Usage: CATALOG_API_URL=<catalog url> bun scripts/reference-builds.ts [<level>...] [--jobs <count>]";
+  "Usage: CATALOG_API_URL=<catalog url> bun scripts/reference-builds.ts [<level>...] [--workers <count>]";
 
 const catalogUrl = Bun.env.CATALOG_API_URL;
 
@@ -68,14 +62,20 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: Infinity, retry: 2 } },
 });
 
-const settle: FightSettler = (fighters) =>
-  Promise.resolve(learnsAi(fighters) ? withSettledAi(fighters) : fighters);
+const args = Bun.argv.slice(2);
 
-const score: FightScorer = async (unsettled, runs, seed) => {
-  const fighters = await settle(unsettled);
+const workersAt = args.indexOf("--workers");
 
-  return fighters && fightScore([countFights(fighters, seed, 0, runs)], runs);
-};
+const workers =
+  workersAt === -1
+    ? Math.max(1, availableParallelism() - 1)
+    : Number(args[workersAt + 1]);
+
+const training = new AbortController();
+
+const scorer = startFightScorer(training.signal, () => {}, workers);
+
+const { score, settle } = scorer;
 
 const trainLevel = async (level: number) => {
   const bare = (profession: Profession): EquipmentSet => ({
@@ -140,7 +140,7 @@ const trainLevel = async (level: number) => {
   const improved = async (
     contender: Contender,
     rivals: readonly EquipmentSet[],
-    seed: number,
+    round: number,
   ): Promise<Contender> => {
     const { archetype, pool, set } = contender;
     const opponents = await profilesOf(rivals);
@@ -163,7 +163,7 @@ const trainLevel = async (level: number) => {
       {
         ...DEFAULT_BUILD_SETTINGS,
         itemFilters: REFERENCE_ITEM_FILTERS,
-        seed,
+        seed: round,
         starts: BUILD_SEARCH_STARTS,
         ...rosterScorer(opponents, { score, settle }),
         onProgress: () => {},
@@ -171,25 +171,21 @@ const trainLevel = async (level: number) => {
     );
 
     console.error(
-      `${level} ${archetype.id} round ${seed}: ${proposal?.current.winRate} -> ${proposal?.proposed.winRate}`,
+      `${level} ${archetype.id} round ${round}: ${proposal?.current.winRate} -> ${proposal?.proposed.winRate}`,
     );
 
     const kept = proposal?.improves ? proposal.set : set;
 
-    console.error(encodeEquipmentSet(kept));
+    console.error(`${level} ${archetype.id}: ${encodeEquipmentSet(kept)}`);
 
     return { ...contender, set: kept };
   };
 
-  const league: Contender[] = [];
-
-  for (const archetype of REFERENCE_ARCHETYPES) {
-    const contender = await contenderOf(archetype);
-
-    if (contender) {
-      league.push(await improved(contender, [contender.set], 0));
-    }
-  }
+  const league = await Promise.all(
+    (await Promise.all(REFERENCE_ARCHETYPES.map(contenderOf)))
+      .filter((contender) => contender !== null)
+      .map((contender) => improved(contender, [contender.set], 0)),
+  );
 
   for (let round = 1; round <= LEAGUE_ROUNDS; round += 1) {
     for (const [index, contender] of league.entries()) {
@@ -215,67 +211,45 @@ const trainLevel = async (level: number) => {
   );
 };
 
-const optionOf = (name: string) => {
-  const index = Bun.argv.indexOf(name);
+const levels = args
+  .filter(
+    (_, index) =>
+      workersAt === -1 || (index !== workersAt && index !== workersAt + 1),
+  )
+  .map(Number);
 
-  return index === -1 ? undefined : Bun.argv[index + 1];
+const queue = levels.length > 0 ? levels : [...REFERENCE_LEVELS];
+
+if (!queue.every(isCharacterLevel) || !(workers >= 1)) throw new Error(USAGE);
+
+let written = Promise.resolve();
+
+const recorded = (level: number, builds: Record<string, string>) => {
+  written = written.then(async () => {
+    const known: Record<string, Record<string, string>> = await Bun.file(
+      LEAGUE_FILE,
+    ).json();
+
+    await Bun.write(
+      LEAGUE_FILE,
+      `${JSON.stringify({ ...known, [level]: builds }, null, 2)}\n`,
+    );
+
+    console.error(`level ${level} written`);
+  });
+
+  return written;
 };
 
-const trainedLevel = optionOf("--level");
-
-const trainEveryLevel = async () => {
-  const jobs = optionOf("--jobs");
-
-  const levels = Bun.argv
-    .slice(2)
-    .filter(
-      (arg, index, args) =>
-        !arg.startsWith("--") && !args[index - 1]?.startsWith("--"),
-    )
-    .map(Number);
-
-  const queue = levels.length > 0 ? levels : [...REFERENCE_LEVELS];
-
-  if (!queue.every(isCharacterLevel)) throw new Error(USAGE);
-
-  const worker = async () => {
-    for (let level = queue.shift(); level; level = queue.shift()) {
-      const child = Bun.spawn(
-        ["bun", import.meta.path, "--level", String(level)],
-        { env: Bun.env, stdout: "pipe", stderr: "inherit" },
-      );
-
-      const output = await new Response(child.stdout).text();
-
-      if ((await child.exited) !== 0) {
-        throw new Error(`Level ${level} failed.`);
-      }
-
-      const known: Record<string, Record<string, string>> = await Bun.file(
-        LEAGUE_FILE,
-      ).json();
-
-      await Bun.write(
-        LEAGUE_FILE,
-        `${JSON.stringify({ ...known, [level]: JSON.parse(output) }, null, 2)}\n`,
-      );
-
-      console.error(`level ${level} written`);
-    }
-  };
-
+try {
   await Promise.all(
-    Array.from(
-      {
-        length: Number(jobs ?? Math.max(1, availableParallelism() - 2)),
-      },
-      worker,
-    ),
-  );
-};
+    queue.map(async (level) => {
+      const builds = await trainLevel(level);
 
-if (trainedLevel === undefined) {
-  await trainEveryLevel();
-} else {
-  process.stdout.write(JSON.stringify(await trainLevel(Number(trainedLevel))));
+      if (!training.signal.aborted) await recorded(level, builds);
+    }),
+  );
+} finally {
+  training.abort();
+  await written;
 }

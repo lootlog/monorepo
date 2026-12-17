@@ -1,4 +1,4 @@
-import { buffTotal } from "./fight-skills";
+import { buffSum } from "./fight-skills";
 import { clamp, isBelow, type FighterState } from "./fight-state";
 
 const SLOW_FLOOR_FACTOR = 3;
@@ -45,13 +45,13 @@ export type AttackSpeedParts = {
 export const attackSpeedParts = (state: FighterState): AttackSpeedParts => {
   const { attackSpeed, slowReduction, passives } = state.combatant;
 
-  const speedBonusPercent = buffTotal(state, ...SPEED_BUFF_KEYS);
+  const speedBonusPercent = buffSum(state, SPEED_BUFF_KEYS);
 
   const adrenalinePercent = isBelow(state, passives.adrenalinSpeed)
     ? passives.adrenalinSpeed.value
     : 0;
 
-  const skillSlowPercent = buffTotal(state, ...SLOW_BUFF_KEYS);
+  const skillSlowPercent = buffSum(state, SLOW_BUFF_KEYS);
 
   const critSlowPercent = state.critSlowTurns > 0 ? state.critSlowValue : 0;
 
