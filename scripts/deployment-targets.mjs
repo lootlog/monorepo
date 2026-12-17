@@ -29,15 +29,20 @@ const packagesWithScript = (manifests, scripts) =>
       .map((manifest) => manifest.name),
   );
 
-const isolatedWorkspacePackages = [
-  "@lootlog/api",
-  "@lootlog/game-client",
-  "@lootlog/web",
-];
+const isolatedWorkspaceTestShards = new Map([
+  ["@lootlog/api", 1],
+  ["@lootlog/game-client", 3],
+  ["@lootlog/web", 2],
+]);
+
+const isolatedWorkspacePackages = [...isolatedWorkspaceTestShards.keys()];
+
+const checkTasks = ["lint", "typecheck", "test:e2e", "build"];
 
 const globalDockerInputs = new Set([
   ".github/deployment-targets.json",
   ".dockerignore",
+  "docker/prune-production-dependencies.sh",
   "bun.lock",
   "package.json",
   "turbo.json",
@@ -53,17 +58,36 @@ const developmentPipelineInputs = new Set([
 const isWorkspaceManifest = (file) =>
   /^(?:apps|packages)\/[^/]+\/package\.json$/u.test(file);
 
+function createTestShards(name, id, count) {
+  if (count === 1) {
+    return [{ id: `${id}-test`, filters: [name], tasks: ["test"] }];
+  }
+
+  return Array.from({ length: count }, (_, index) => ({
+    id: `${id}-test-${index + 1}-of-${count}`,
+    filters: [name],
+    tasks: ["test"],
+    testShard: `${index + 1}/${count}`,
+  }));
+}
+
 function createWorkspaceShards(packages) {
-  const shards = isolatedWorkspacePackages.flatMap((name) =>
-    packages.includes(name)
-      ? [{ id: name.replace("@lootlog/", ""), filters: [name] }]
-      : [],
-  );
+  const shards = [...isolatedWorkspaceTestShards].flatMap(([name, count]) => {
+    if (!packages.includes(name)) return [];
+
+    const id = name.replace("@lootlog/", "");
+
+    return [
+      { id, filters: [name], tasks: checkTasks },
+      ...createTestShards(name, id, count),
+    ];
+  });
 
   if (packages.some((name) => !isolatedWorkspacePackages.includes(name))) {
     shards.push({
       id: "other",
       filters: isolatedWorkspacePackages.map((name) => `!${name}`),
+      tasks: [...checkTasks, "test"],
     });
   }
 

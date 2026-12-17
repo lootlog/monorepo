@@ -71,7 +71,7 @@ describe("deployment targets", () => {
     expect(rootPlan.dockerTargets).toHaveLength(10);
   });
 
-  test("CI checks every affected package in exactly one workspace shard", async () => {
+  test("CI runs every check of an affected package once, splitting heavy suites into test shards", async () => {
     const isolatedPlan = await createDeploymentPlan({
       mode: "ci",
       affectedPackages: ["@lootlog/web"],
@@ -79,7 +79,23 @@ describe("deployment targets", () => {
     });
 
     expect(isolatedPlan.workspaceShards).toEqual([
-      { id: "web", filters: ["@lootlog/web"] },
+      {
+        id: "web",
+        filters: ["@lootlog/web"],
+        tasks: ["lint", "typecheck", "test:e2e", "build"],
+      },
+      {
+        id: "web-test-1-of-2",
+        filters: ["@lootlog/web"],
+        tasks: ["test"],
+        testShard: "1/2",
+      },
+      {
+        id: "web-test-2-of-2",
+        filters: ["@lootlog/web"],
+        tasks: ["test"],
+        testShard: "2/2",
+      },
     ]);
 
     const sharedPlan = await createDeploymentPlan({
@@ -88,13 +104,31 @@ describe("deployment targets", () => {
       changedFiles: ["packages/domain/src/index.ts"],
     });
 
-    expect(sharedPlan.workspaceShards).toEqual([
-      { id: "game-client", filters: ["@lootlog/game-client"] },
-      {
-        id: "other",
-        filters: ["!@lootlog/api", "!@lootlog/game-client", "!@lootlog/web"],
-      },
+    expect(sharedPlan.workspaceShards.map(({ id }) => id)).toEqual([
+      "game-client",
+      "game-client-test-1-of-3",
+      "game-client-test-2-of-3",
+      "game-client-test-3-of-3",
+      "other",
     ]);
+
+    expect(sharedPlan.workspaceShards.at(-1)).toEqual({
+      id: "other",
+      filters: ["!@lootlog/api", "!@lootlog/game-client", "!@lootlog/web"],
+      tasks: ["lint", "typecheck", "test:e2e", "build", "test"],
+    });
+
+    const apiPlan = await createDeploymentPlan({
+      mode: "ci",
+      affectedPackages: ["@lootlog/api"],
+      changedFiles: ["apps/api/src/main.ts"],
+    });
+
+    expect(apiPlan.workspaceShards.at(-1)).toEqual({
+      id: "api-test",
+      filters: ["@lootlog/api"],
+      tasks: ["test"],
+    });
   });
 
   test("CI maps shared and target-specific Docker inputs", async () => {
@@ -133,6 +167,14 @@ describe("deployment targets", () => {
     });
 
     expect(patchPlan.dockerTargets).toHaveLength(10);
+
+    const prunePlan = await createDeploymentPlan({
+      mode: "ci",
+      affectedPackages: [],
+      changedFiles: ["docker/prune-production-dependencies.sh"],
+    });
+
+    expect(prunePlan.dockerTargets).toHaveLength(10);
   });
 
   test("CI rebuilds affected images for workspace manifest changes", async () => {

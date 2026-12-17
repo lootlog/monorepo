@@ -134,43 +134,48 @@ jobs:
       - name: Start main's Turbo cache from this commit
         if: github.event_name == 'push'
         run: rm -rf .turbo
-      - name: Lint, typecheck, test, end-to-end test and build
+      - name: Run ${{ join(matrix.tasks, ', ') }}
         env:
           TURBO_SCM_BASE: ${{ needs.plan.outputs.base-sha }}
           TURBO_SCM_HEAD: ${{ github.sha }}
           FILTERS: ${{ toJSON(matrix.filters) }}
+          TASKS: ${{ toJSON(matrix.tasks) }}
+          TEST_SHARD: ${{ matrix.testShard }}
         run: |
+          mapfile -t tasks < <(jq -r '.[]' <<< "$TASKS")
           mapfile -t args < <(jq -r '.[] | "--filter=" + .' <<< "$FILTERS")
           if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
             args+=(--affected)
           fi
-          bunx turbo run lint typecheck test test:e2e build "${args[@]}"
+          # Turbo passes arguments after -- only to the named tasks, never to
+          # the builds they depend on.
+          if [[ -n "$TEST_SHARD" ]]; then
+            args+=(-- "--shard=$TEST_SHARD")
+          fi
+          bunx turbo run "${tasks[@]}" "${args[@]}"
 
+  # Each suite starts its own Postgres/Redis/RabbitMQ containers through
+  # testcontainers. Two suites on one runner race for it until their 5s test
+  # timeouts expire, so every package gets a runner of its own.
   integration:
-    name: Affected integration tests
+    name: Integration tests (${{ matrix.package }})
     needs: plan
     if: github.event_name == 'pull_request' && needs.plan.outputs.integration-packages != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.plan.outputs.integration-packages) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          filter: blob:none
       - uses: ./.github/actions/setup-bun
         with:
-          turbo-cache-scope: ci-integration
+          turbo-cache-scope: ci-integration-${{ matrix.package }}
       - name: Run self-contained integration tests
         env:
-          PACKAGES: ${{ needs.plan.outputs.integration-packages }}
-        run: |
-          mapfile -t filters < <(jq -r '.[] | "--filter=" + .' <<< "$PACKAGES")
-          # Each suite starts its own Postgres/Redis/RabbitMQ containers through
-          # testcontainers. Running packages in parallel puts a dozen containers
-          # on one runner, and the 5s test timeouts start expiring in whichever
-          # suite loses the race. Keep the packages serial; each one already
-          # parallelises internally where it is safe to.
-          bunx turbo run test:integration --concurrency=1 "${filters[@]}"
+          PACKAGE: ${{ matrix.package }}
+        run: bunx turbo run test:integration --filter="$PACKAGE"
 
   generated-client:
     name: Generated API client
@@ -197,6 +202,10 @@ jobs:
     if: github.event_name == 'pull_request' && needs.plan.outputs.docker-targets != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # The build summary and record upload add up to half a minute per image.
+      DOCKER_BUILD_SUMMARY: false
+      DOCKER_BUILD_RECORD_UPLOAD: false
     strategy:
       fail-fast: false
       matrix:

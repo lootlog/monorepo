@@ -16,6 +16,9 @@ permissions:
 env:
   INFRA_REPOSITORY: lootlog/infra
   INFRA_REPO_PATH: infra-repo
+  # The build summary and record upload add up to half a minute per image.
+  DOCKER_BUILD_SUMMARY: false
+  DOCKER_BUILD_RECORD_UPLOAD: false
 
 jobs:
   plan:
@@ -82,9 +85,8 @@ jobs:
         include: ${{ fromJSON(needs.plan.outputs.cloudflare-targets) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # A deployed target is always affected, so a Turbo cache could only miss.
       - uses: ./.github/actions/setup-bun
-        with:
-          turbo-cache-scope: dev-${{ matrix.id }}
       - name: Load Cloudflare preview variables
         if: matrix.kind == 'pages'
         env:
