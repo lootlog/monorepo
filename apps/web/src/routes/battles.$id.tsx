@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PublicBattle } from "@/features/public-battle/public-battle";
 import { PublicBattleSkeleton } from "@/features/public-battle/public-battle-skeleton";
-import { battlePanelSingleBattleSearchSchema } from "@/features/user/battle-panel/battle-panel-search";
+import { battlePanelSingleBattleSearchParams } from "@/features/user/battle-panel/battle-panel-search";
 import {
   getPublicBattlesControllerGetPublicBattleQueryOptions,
   getPublicBattlesControllerGetPublicBattleRawQueryOptions,
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/battles/$id")({
       label: t("common.documentTitle.publicBattle", { id: match.params?.id }),
     }),
   },
-  validateSearch: battlePanelSingleBattleSearchSchema,
+  validateSearch: battlePanelSingleBattleSearchParams.decode,
   loader: ({ abortController, context, params }) =>
     withRouteLoaderCancellation(abortController, async () => {
       try {

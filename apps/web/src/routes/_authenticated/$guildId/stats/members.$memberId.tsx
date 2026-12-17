@@ -9,6 +9,7 @@ import {
 } from "@lootlog/client/main";
 
 import { readStatsSettings } from "@/features/guild/stats/hooks/use-stats-settings";
+import { statsSearchParams } from "@/features/guild/stats/stats-search";
 import { readGuildWorld } from "@/hooks/context/use-guild-world";
 import {
   rethrowNotFoundOrError,
@@ -31,6 +32,7 @@ export const Route = createFileRoute(
         t("common.breadcrumbs.memberFallback", { id: match.params?.memberId }),
     }),
   },
+  validateSearch: statsSearchParams.decode,
   loader: ({ abortController, context, location, params }) =>
     withRouteLoaderCancellation(abortController, async () => {
       const memberId = Number.parseInt(params.memberId, 10);
@@ -49,7 +51,7 @@ export const Route = createFileRoute(
               },
               buildMemberKillsParams(
                 readStatsSettings(
-                  location.searchStr,
+                  location.search,
                   readGuildWorld(params.guildId, location.searchStr),
                 ),
               ),

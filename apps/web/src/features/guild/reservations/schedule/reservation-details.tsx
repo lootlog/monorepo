@@ -1,7 +1,5 @@
 import { invalidateReservationQueries } from "./invalidate-reservation-queries";
 import { useState } from "react";
-import { format, isSameDay } from "date-fns";
-import { pl } from "date-fns/locale";
 import { Bell, CalendarClock, MessageSquareText, Trash2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -27,6 +25,8 @@ import { ReservationOrganizationBadge } from "@/components/reservation-organizat
 import { useReservationOrganizationIcon } from "@/hooks/use-reservation-organization-icon";
 import { getReservationErrorMessage } from "../get-reservation-error-message";
 import type { NormalizedReservation } from "./normalize-reservation";
+import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
+import { isSameDay } from "@/utils/date/calendar-days";
 
 type ReservationDetailsProps = {
   reservation: NormalizedReservation | null;
@@ -37,10 +37,10 @@ type ReservationDetailsProps = {
 
 function formatReservationRange(startsAt: Date, endsAt: Date) {
   if (isSameDay(startsAt, endsAt)) {
-    return `${format(startsAt, "EEEE, d MMMM yyyy", { locale: pl })} · ${format(startsAt, "HH:mm")}–${format(endsAt, "HH:mm")}`;
+    return `${timestampToDate(startsAt, "weekdayDayMonthYearLong")} · ${timestampToDate(startsAt, "time")}–${timestampToDate(endsAt, "time")}`;
   }
 
-  return `${format(startsAt, "EEEE, d MMMM yyyy, HH:mm", { locale: pl })} – ${format(endsAt, "EEEE, d MMMM yyyy, HH:mm", { locale: pl })}`;
+  return `${timestampToDate(startsAt, "weekdayDayMonthYearLongTime")} – ${timestampToDate(endsAt, "weekdayDayMonthYearLongTime")}`;
 }
 
 export function ReservationDetails({

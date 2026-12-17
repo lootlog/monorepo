@@ -1,5 +1,4 @@
-import type { Effect, Option } from "effect";
-import type { BattleObjectStorage } from "#src/infrastructure/battle-object-storage";
+import type { Effect } from "effect";
 import { makeBattleDeletion } from "#src/battles/deletion/battle-deletion";
 import type { BattleAnalytics } from "#src/battles/analytics/battle-analytics.service";
 import { makeBattleCatalog } from "#src/battles/catalog/battle-catalog";
@@ -22,7 +21,6 @@ type BattlesDatabase = Parameters<typeof makeBattleDeletion>[0] &
 
 export const makeBattles = (
   drizzle: BattlesDatabase,
-  legacyObjects: Option.Option<BattleObjectStorage>,
   redisService: BattleDeduplicationStore,
   paginationService: BattlePagination,
   battleAnalyticsService: BattleAnalytics,
@@ -48,12 +46,7 @@ export const makeBattles = (
     battleListFilterService,
   );
 
-  const timelineRead = makeBattleTimelineRead(
-    drizzle,
-    legacyObjects,
-    redisService,
-    catalog,
-  );
+  const timelineRead = makeBattleTimelineRead(drizzle, redisService, catalog);
 
   return {
     createBattle: creation.createBattle,

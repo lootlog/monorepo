@@ -3,13 +3,13 @@ import { AbyssSeasonAnalytics } from "@/features/user/battle-panel/battle-panel-
 import { getAbyssSeasonAnalyticsParams } from "@/features/user/battle-panel/battle-panel-abyss/abyss-season-params";
 import { loadAbyssSeasonRoute } from "@/features/user/battle-panel/battle-panel-abyss/abyss-season-route-loader";
 import { prefetchBattleAnalytics } from "@/features/user/battle-panel/battle-panel-route-loader";
-import { battlePanelAbyssSeasonSearchSchema } from "@/features/user/battle-panel/battle-panel-search";
+import { battlePanelAbyssSeasonSearchParams } from "@/features/user/battle-panel/battle-panel-search";
 import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 
 export const Route = createFileRoute(
   "/_authenticated/@me/battle-panel/abyss_/$seasonId/analytics",
 )({
-  validateSearch: battlePanelAbyssSeasonSearchSchema,
+  validateSearch: battlePanelAbyssSeasonSearchParams.decode,
   loader: ({ abortController, context, location, params, preload }) =>
     withRouteLoaderCancellation(abortController, async () => {
       if (preload) {
@@ -18,7 +18,7 @@ export const Route = createFileRoute(
 
       const { characterId, season } = await loadAbyssSeasonRoute({
         queryClient: context.queryClient,
-        searchStr: location.searchStr,
+        search: location.search,
         seasonId: params.seasonId,
       });
 

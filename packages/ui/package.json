@@ -24,7 +24,6 @@
     "./i18n/translations/item-stats.json": "./src/i18n/translations/item-stats.json",
     "./i18n/translations/npc-type.json": "./src/i18n/translations/npc-type.json",
     "./i18n/translations/professions.json": "./src/i18n/translations/professions.json",
-    "./postcss.config.mjs": "./postcss.config.mjs",
     "./i18n/translation-lookup": "./src/i18n/translation-lookup.ts"
   },
   "scripts": {
@@ -47,7 +46,6 @@
     "@lootlog/datetime": "workspace:*",
     "@lootlog/domain": "workspace:*",
     "@lootlog/schema": "workspace:*",
-    "@tailwindcss/postcss": "catalog:",
     "@tanstack/react-virtual": "^3.14.32",
     "class-variance-authority": "^0.7.1",
     "cmdk": "1.1.1",

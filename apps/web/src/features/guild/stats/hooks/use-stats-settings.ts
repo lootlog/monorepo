@@ -1,32 +1,14 @@
-import {
-  createLoader,
-  parseAsInteger,
-  parseAsString,
-  parseAsStringLiteral,
-  useQueryState,
-  type inferParserType,
-} from "nuqs";
+import type { AnySchema } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useDebounceCallback } from "usehooks-ts";
-import { createQueryFilters } from "@/hooks/create-query-filters";
 import { useGuildWorld } from "@/hooks/context/use-guild-world";
-import { KILLED_NPC_TYPES, type KilledNpcType } from "@/constants/npc";
+import type { KilledNpcType } from "@/constants/npc";
+import type { KillStatsPeriod } from "@/features/kills/kill-stats-period";
 import {
-  KILL_STATS_PERIODS,
-  type KillStatsPeriod,
-} from "@/features/kills/kill-stats-period";
-
-const statsSearchParsers = {
-  minLvl: parseAsString.withDefault(""),
-  maxLvl: parseAsString.withDefault(""),
-  npcType: parseAsStringLiteral(KILLED_NPC_TYPES),
-  period: parseAsStringLiteral(KILL_STATS_PERIODS),
-  search: parseAsString.withDefault(""),
-};
-
-const useStatsFilters = createQueryFilters(statsSearchParsers);
-
-const loadStatsSearch = createLoader(statsSearchParsers);
+  type SearchParamsPatch,
+  useSearchParamsState,
+} from "@/lib/router/search-params";
+import { statsSearchParams, type StatsSearch } from "../stats-search";
 
 const SEARCH_PUBLISH_DELAY_MS = 500;
 
@@ -40,7 +22,7 @@ export type StatsSettings = {
 };
 
 const toStatsSettings = (
-  search: inferParserType<typeof statsSearchParsers>,
+  search: StatsSearch,
   world: string | null,
 ): StatsSettings => ({
   minLvl: search.minLvl,
@@ -51,25 +33,30 @@ const toStatsSettings = (
   world,
 });
 
-export const readStatsSettings = (searchStr: string, world: string | null) =>
-  toStatsSettings(loadStatsSearch(searchStr), world);
+const hasActiveStatsFilters = (search: StatsSearch) =>
+  Boolean(search.minLvl) ||
+  Boolean(search.maxLvl) ||
+  search.npcType !== undefined ||
+  search.period !== undefined ||
+  Boolean(search.search);
+
+export const readStatsSettings = (search: AnySchema, world: string | null) =>
+  toStatsSettings(statsSearchParams.read(search), world);
 
 export const useStatsSettings = () => {
   const { world } = useGuildWorld();
 
-  const { filters, setFilters, hasActiveFilters, clearFilters } =
-    useStatsFilters();
+  const [search, setSearch] = useSearchParamsState(statsSearchParams, {
+    history: "push",
+  });
 
-  const [page, setPage] = useQueryState(
-    "page",
-    parseAsInteger.withOptions({ history: "push" }),
-  );
+  const [searchDraft, setSearchDraft] = useState(search.search);
 
-  const [searchDraft, setSearchDraft] = useState(filters.search);
-
-  const publishSearch = useDebounceCallback((search: string) => {
-    void setFilters({ search: search.trim() || null }, { history: "replace" });
-    void setPage(null);
+  const publishSearch = useDebounceCallback((value: string) => {
+    setSearch(
+      { search: value.trim() || null, page: null },
+      { history: "replace" },
+    );
   }, SEARCH_PUBLISH_DELAY_MS);
 
   const pageWorld = useRef(world);
@@ -79,21 +66,20 @@ export const useStatsSettings = () => {
     if (pageWorld.current === world) return;
 
     pageWorld.current = world;
-    void setPage(null);
-  }, [world, setPage]);
+    setSearch({ page: null });
+  }, [world, setSearch]);
 
-  const updateFilters = (next: Parameters<typeof setFilters>[0]) => {
-    void setFilters(next);
-    void setPage(null);
+  const updateFilters = (next: SearchParamsPatch<StatsSearch>) => {
+    setSearch({ ...next, page: null });
   };
 
   return {
-    settings: toStatsSettings(filters, world),
+    settings: toStatsSettings(search, world),
     searchDraft,
-    hasActiveFilters,
-    pageIndex: Math.max((page ?? 1) - 1, 0),
+    hasActiveFilters: hasActiveStatsFilters(search),
+    pageIndex: Math.max((search.page ?? 1) - 1, 0),
     setPageIndex: (pageIndex: number) => {
-      void setPage(pageIndex > 0 ? pageIndex + 1 : null);
+      setSearch({ page: pageIndex > 0 ? pageIndex + 1 : null });
     },
     setMinLvl: (minLvl: string) => updateFilters({ minLvl: minLvl || null }),
     setMaxLvl: (maxLvl: string) => updateFilters({ maxLvl: maxLvl || null }),
@@ -101,15 +87,14 @@ export const useStatsSettings = () => {
       updateFilters({ npcType: npcType === "ALL" ? null : npcType }),
     setPeriod: (period: KillStatsPeriod) =>
       updateFilters({ period: period === "all" ? null : period }),
-    setSearch: (search: string) => {
-      setSearchDraft(search);
-      publishSearch(search);
+    setSearch: (value: string) => {
+      setSearchDraft(value);
+      publishSearch(value);
     },
     resetFilters: () => {
       publishSearch.cancel();
       setSearchDraft("");
-      clearFilters();
-      void setPage(null);
+      setSearch(null);
     },
   };
 };

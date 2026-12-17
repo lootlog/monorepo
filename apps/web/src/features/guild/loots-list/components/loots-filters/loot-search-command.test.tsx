@@ -1,5 +1,7 @@
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
-import { NuqsTestingAdapter } from "nuqs/adapters/testing";
+import {
+  createOrganizationTestRouter,
+  createOrganizationTestWrapper,
+} from "@/lib/testing/router";
 import { Storage as MemoryStorage } from "happy-dom";
 // @vitest-environment happy-dom
 
@@ -67,9 +69,7 @@ it("cancels obsolete HID lookups and can fetch again after unmounting", async ()
 
   const wrapper = ({ children }: PropsWithChildren) => (
     <RouterWrapper>
-      <NuqsTestingAdapter>
-        <QueryClientProvider client={client}>{children}</QueryClientProvider>
-      </NuqsTestingAdapter>
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
     </RouterWrapper>
   );
 
@@ -180,11 +180,9 @@ describe("LootSearchCommand search failures", () => {
         MotionGlobalConfig.skipAnimations = true;
         render(
           <RouterWrapper>
-            <NuqsTestingAdapter>
-              <QueryClientProvider client={client}>
-                <LootSearchCommand open onOpenChange={() => {}} />
-              </QueryClientProvider>
-            </NuqsTestingAdapter>
+            <QueryClientProvider client={client}>
+              <LootSearchCommand open onOpenChange={() => {}} />
+            </QueryClientProvider>
           </RouterWrapper>,
         );
         fireEvent.change(
@@ -222,11 +220,7 @@ describe("LootSearchCommand search failures", () => {
 });
 
 describe("LootSearchCommand direct loot search", () => {
-  const renderPalette = async (options: {
-    searchParams?: string;
-    onUrlUpdate?: (update: { searchParams: URLSearchParams }) => void;
-  }) => {
-    const RouterWrapper = await createOrganizationTestWrapper("/test-org");
+  const renderPalette = async (search = "") => {
     const storage = new MemoryStorage();
     storage.setItem(
       "lootlog:guild:test-org:world",
@@ -238,24 +232,23 @@ describe("LootSearchCommand direct loot search", () => {
       defaultOptions: { queries: { retry: false, gcTime: 0 } },
     });
 
-    render(
-      <RouterWrapper>
-        <NuqsTestingAdapter
-          searchParams={options.searchParams ?? ""}
-          onUrlUpdate={options.onUrlUpdate}
-        >
-          <QueryClientProvider client={client}>
-            <LootSearchCommand open onOpenChange={() => {}} />
-          </QueryClientProvider>
-        </NuqsTestingAdapter>
-      </RouterWrapper>,
+    const router = createOrganizationTestRouter(
+      <QueryClientProvider client={client}>
+        <LootSearchCommand open onOpenChange={() => {}} />
+      </QueryClientProvider>,
+      `/test-org${search}`,
     );
 
-    return client;
+    await router.load();
+    render(<RouterProvider router={router} />);
+
+    const searchParams = () =>
+      new URLSearchParams(router.state.location.searchStr);
+
+    return { client, searchParams };
   };
 
   it("sends the typed term to the loot list instead of a resolved name", async () => {
-    const updates: URLSearchParams[] = [];
     const previousSkipAnimations = MotionGlobalConfig.skipAnimations;
     let client: QueryClient | undefined;
 
@@ -265,9 +258,8 @@ describe("LootSearchCommand direct loot search", () => {
         "fetch",
         vi.fn(async () => Response.json({ npcs: [], players: [], items: [] })),
       );
-      client = await renderPalette({
-        onUrlUpdate: ({ searchParams }) => updates.push(searchParams),
-      });
+      const palette = await renderPalette();
+      client = palette.client;
 
       fireEvent.change(
         screen.getByPlaceholderText("loots.searchCommand.placeholder"),
@@ -280,13 +272,11 @@ describe("LootSearchCommand direct loot search", () => {
 
       fireEvent.click(action);
 
-      await waitFor(() => expect(updates.length).toBeGreaterThan(0));
-
-      const applied = updates[updates.length - 1];
-
-      expect(applied?.get("search")).toBe("Zbojca Gorski");
-      expect(applied?.get("npcs")).toBeNull();
-      expect(applied?.get("itemNames")).toBeNull();
+      await waitFor(() =>
+        expect(palette.searchParams().get("search")).toBe("Zbojca Gorski"),
+      );
+      expect(palette.searchParams().get("npcs")).toBeNull();
+      expect(palette.searchParams().get("itemNames")).toBeNull();
     } finally {
       cleanup();
       client?.clear();
@@ -295,16 +285,13 @@ describe("LootSearchCommand direct loot search", () => {
   });
 
   it("shows an active term and clears it", async () => {
-    const updates: URLSearchParams[] = [];
     const previousSkipAnimations = MotionGlobalConfig.skipAnimations;
     let client: QueryClient | undefined;
 
     try {
       MotionGlobalConfig.skipAnimations = true;
-      client = await renderPalette({
-        searchParams: "?search=Zbojca",
-        onUrlUpdate: ({ searchParams }) => updates.push(searchParams),
-      });
+      const palette = await renderPalette("?search=Zbojca");
+      client = palette.client;
 
       expect(
         screen.getByText("loots.searchCommand.directSearchActive"),
@@ -314,8 +301,9 @@ describe("LootSearchCommand direct loot search", () => {
         screen.getByText("loots.searchCommand.directSearchClear"),
       );
 
-      await waitFor(() => expect(updates.length).toBeGreaterThan(0));
-      expect(updates[updates.length - 1]?.get("search")).toBeNull();
+      await waitFor(() =>
+        expect(palette.searchParams().get("search")).toBeNull(),
+      );
     } finally {
       cleanup();
       client?.clear();
@@ -371,11 +359,7 @@ describe("LootSearchCommand as the Organization search", () => {
     try {
       MotionGlobalConfig.skipAnimations = true;
       await router.load();
-      render(
-        <NuqsTestingAdapter>
-          <RouterProvider router={router} />
-        </NuqsTestingAdapter>,
-      );
+      render(<RouterProvider router={router} />);
 
       fireEvent.change(
         await screen.findByPlaceholderText("loots.searchCommand.placeholder"),
@@ -423,22 +407,20 @@ describe("LootSearchCommand as the Organization search", () => {
       MotionGlobalConfig.skipAnimations = true;
       render(
         <RouterWrapper>
-          <NuqsTestingAdapter>
-            <QueryClientProvider client={client}>
-              <LootSearchCommand
-                open
-                onOpenChange={() => {}}
-                canSearchLoots={false}
-                pages={[
-                  {
-                    id: "organization-timers",
-                    label: "Timery",
-                    href: "/test-org/timers",
-                  },
-                ]}
-              />
-            </QueryClientProvider>
-          </NuqsTestingAdapter>
+          <QueryClientProvider client={client}>
+            <LootSearchCommand
+              open
+              onOpenChange={() => {}}
+              canSearchLoots={false}
+              pages={[
+                {
+                  id: "organization-timers",
+                  label: "Timery",
+                  href: "/test-org/timers",
+                },
+              ]}
+            />
+          </QueryClientProvider>
         </RouterWrapper>,
       );
 

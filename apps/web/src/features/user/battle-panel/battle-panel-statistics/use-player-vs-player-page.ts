@@ -1,6 +1,6 @@
 import type { Period } from "@lootlog/schema/http-scalars";
 import {
-  battlePanelPlayerVsPlayerSearchParsers,
+  battlePanelPlayerVsPlayerSearchParams,
   getBattlePanelPageIndex,
   normalizeBattlePanelCharacterId,
   resetBattlePanelCursorPagination,
@@ -16,7 +16,7 @@ import {
 } from "@lootlog/client/battlelog";
 import { useParams } from "@tanstack/react-router";
 import { useTable } from "@tanstack/react-table";
-import { useQueryStates } from "nuqs";
+import { useSearchParamsState } from "@/lib/router/search-params";
 import { useTranslation } from "react-i18next";
 import { createBattlePanelCursorActions } from "../components/battle-panel-cursor-actions";
 import { useResetRejectedBattlePanelCursor } from "../components/use-reset-rejected-battle-panel-cursor";
@@ -54,21 +54,21 @@ export function usePlayerVsPlayerPage() {
 
   const opponentId = params.opponentId ?? params.myId;
 
-  const [queryState, setQueryState] = useQueryStates(
-    battlePanelPlayerVsPlayerSearchParsers,
+  const [queryState, setQueryState] = useSearchParamsState(
+    battlePanelPlayerVsPlayerSearchParams,
   );
 
   const resolvePageState = () => ({
     pageIndex: getBattlePanelPageIndex(queryState.page),
     currentCharacterId:
       normalizeBattlePanelCharacterId(queryState.characterId) ?? params.myId,
-    period: queryState.period ?? "30d",
+    period: queryState.period,
     minLevel: queryState.minLevel,
     maxLevel: queryState.maxLevel,
-    startDate: queryState.startDate ?? undefined,
-    endDate: queryState.endDate ?? undefined,
-    ph: queryState.ph ?? undefined,
-    matchmaking: queryState.matchmaking ?? undefined,
+    startDate: queryState.startDate,
+    endDate: queryState.endDate,
+    ph: queryState.ph,
+    matchmaking: queryState.matchmaking,
   });
 
   const {
@@ -104,7 +104,7 @@ export function usePlayerVsPlayerPage() {
     period: Period;
     ph?: boolean;
   }) => {
-    void setQueryState({
+    setQueryState({
       ...resetBattlePanelCursorPagination(),
       period: nextPeriod,
       minLevel: nextMinLevel ?? 1,
@@ -154,7 +154,7 @@ export function usePlayerVsPlayerPage() {
   useResetRejectedBattlePanelCursor({
     cursor: queryState.cursor,
     error,
-    reset: () => void setQueryState(resetBattlePanelCursorPagination()),
+    reset: () => setQueryState(resetBattlePanelCursorPagination()),
   });
 
   const { handleNextPage, handlePreviousPage } = createBattlePanelCursorActions(

@@ -4,7 +4,6 @@ import { initializeTestTranslations } from "@/lib/testing/i18n";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Storage as MemoryStorage } from "happy-dom";
-import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import type { PropsWithChildren } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { useLootFiltersSidebar } from "./use-loot-filters-sidebar";
@@ -30,19 +29,16 @@ it("recognizes a saved selection in a different order and toggles it off without
       { id: "custom-1", label: "High level drops", filters: savedFilters },
     ]),
   );
-  const RouterWrapper = await createOrganizationTestWrapper();
+
+  const RouterWrapper = await createOrganizationTestWrapper(
+    "/guild-1?rarities=HEROIC,LEGENDARY&npcLevelMin=100&search=sword",
+  );
+
   const client = new QueryClient();
 
   const wrapper = ({ children }: PropsWithChildren) => (
     <RouterWrapper>
-      <QueryClientProvider client={client}>
-        <NuqsTestingAdapter
-          searchParams="?rarities=HEROIC,LEGENDARY&npcLevelMin=100&search=sword"
-          hasMemory
-        >
-          {children}
-        </NuqsTestingAdapter>
-      </QueryClientProvider>
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
     </RouterWrapper>
   );
 

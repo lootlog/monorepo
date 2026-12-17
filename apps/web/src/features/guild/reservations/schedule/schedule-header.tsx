@@ -1,14 +1,4 @@
 import { useState } from "react";
-import {
-  addDays,
-  format,
-  isSameDay,
-  isSameMonth,
-  isSameWeek,
-  isSameYear,
-  startOfWeek,
-} from "date-fns";
-import { pl } from "date-fns/locale";
 import { useNavigate } from "@tanstack/react-router";
 import {
   CalendarDays,
@@ -43,6 +33,13 @@ import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
 import { ReservationSettingsInfoDialog } from "./reservation-settings-info-dialog";
 import { ScheduleBar } from "./schedule-bar";
 import { ScheduleIconButton } from "./schedule-icon-button";
+import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
+import {
+  addDays,
+  isSameDay,
+  isSameWeek,
+  startOfWeek,
+} from "@/utils/date/calendar-days";
 
 type ScheduleHeaderProps = {
   date: Date;
@@ -65,35 +62,36 @@ const compactValue = <Value,>(
   regularValue: Value,
 ) => (isCompact ? compactValue : regularValue);
 
-const formatDate = (date: Date, pattern: string) =>
-  format(date, pattern, { locale: pl });
-
 const formatWeekRange = (weekStart: Date, weekEnd: Date) => {
-  if (isSameMonth(weekStart, weekEnd)) {
-    return `${formatDate(weekStart, "d")}–${formatDate(weekEnd, "d MMMM yyyy")}`;
+  const end = timestampToDate(weekEnd, "dayMonthYearLong");
+  const isSameYear = weekStart.getFullYear() === weekEnd.getFullYear();
+
+  if (isSameYear && weekStart.getMonth() === weekEnd.getMonth()) {
+    return `${weekStart.getDate()}–${end}`;
   }
 
-  const startPattern = isSameYear(weekStart, weekEnd)
-    ? "d MMMM"
-    : "d MMMM yyyy";
+  const start = timestampToDate(
+    weekStart,
+    isSameYear ? "dayMonthLong" : "dayMonthYearLong",
+  );
 
-  return `${formatDate(weekStart, startPattern)} – ${formatDate(weekEnd, "d MMMM yyyy")}`;
+  return `${start} – ${end}`;
 };
 
 const getScheduleDateLabels = (date: Date, isCompact: boolean) => {
-  const weekStart = startOfWeek(date, { weekStartsOn: 1 });
+  const weekStart = startOfWeek(date);
   const weekEnd = addDays(weekStart, 6);
 
   return {
     label: compactValue(
       isCompact,
-      upperFirst(formatDate(date, "EEEE, d MMMM")),
+      upperFirst(timestampToDate(date, "weekdayDayMonthLong")),
       formatWeekRange(weekStart, weekEnd),
     ),
-    shortCompactLabel: formatDate(date, "d MMM"),
+    shortCompactLabel: timestampToDate(date, "dayMonthShort"),
     compactTitle: compactValue(
       isCompact,
-      upperFirst(formatDate(date, "EEEE, d MMMM yyyy")),
+      upperFirst(timestampToDate(date, "weekdayDayMonthYearLong")),
       undefined,
     ),
   };
@@ -125,9 +123,7 @@ export function ScheduleHeader({
 
   const now = new Date(useMinuteTimestamp());
 
-  const showsToday = isCompact
-    ? isSameDay(date, now)
-    : isSameWeek(date, now, { weekStartsOn: 1 });
+  const showsToday = isCompact ? isSameDay(date, now) : isSameWeek(date, now);
 
   const todayButton = (
     <Button

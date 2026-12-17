@@ -2,15 +2,21 @@ import {
   CHANGELOG_ENTRY_TYPES,
   CHANGELOG_SURFACES,
 } from "@lootlog/changelog/changelog";
-import { parseAsArrayOf, parseAsString, parseAsStringLiteral } from "nuqs";
+import { Schema } from "effect";
 import { createQueryFilters } from "@/hooks/create-query-filters";
+import {
+  defineSearchParams,
+  SearchParamString,
+  searchParamList,
+} from "@/lib/router/search-params";
 
-export const useWhatsNewFilters = createQueryFilters({
-  surfaces: parseAsArrayOf(
-    parseAsStringLiteral(CHANGELOG_SURFACES),
-  ).withDefault([]),
-  types: parseAsArrayOf(
-    parseAsStringLiteral(CHANGELOG_ENTRY_TYPES),
-  ).withDefault([]),
-  q: parseAsString.withDefault(""),
-});
+export const whatsNewSearchParams = defineSearchParams(
+  {
+    surfaces: searchParamList(Schema.Literals(CHANGELOG_SURFACES)),
+    types: searchParamList(Schema.Literals(CHANGELOG_ENTRY_TYPES)),
+    q: SearchParamString,
+  },
+  { surfaces: [], types: [], q: "" },
+);
+
+export const useWhatsNewFilters = createQueryFilters(whatsNewSearchParams);

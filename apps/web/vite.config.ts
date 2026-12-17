@@ -18,7 +18,6 @@ const vendorChunkGroups = {
     "/node_modules/@tanstack/react-table",
     "/node_modules/@tanstack/react-virtual",
     "/node_modules/@tanstack/query-core",
-    "/node_modules/nuqs/",
   ],
   "vendor-forms": [
     "/node_modules/react-hook-form/",

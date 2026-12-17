@@ -15,7 +15,7 @@ import {
   type StartedTestContainer,
   Wait,
 } from "testcontainers";
-import { Effect, Layer, ManagedRuntime, Option, Redacted } from "effect";
+import { Effect, Layer, ManagedRuntime, Redacted } from "effect";
 import { Redis } from "effect/persistence";
 import pg from "pg";
 import { drizzleDatabaseEffect } from "#src/database/database";
@@ -104,7 +104,6 @@ const createServices = () =>
 
       const battles = makeBattles(
         database,
-        Option.none(),
         redis,
         makeBattlePagination(database, read),
         analytics,

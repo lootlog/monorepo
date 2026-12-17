@@ -7,8 +7,7 @@ import { BattlePanelH2hSkeleton } from "@/features/user/battle-panel/battle-pane
 import { BattlePanelPvpBattleCardSkeleton } from "@/features/user/battle-panel/components/battle-panel-pvp-battle-card-skeleton";
 import { ensureBattlePanelCharacterId } from "@/features/user/battle-panel/battle-panel-route-loader";
 import {
-  battlePanelPlayerVsPlayerSearchSchema,
-  loadBattlePanelPlayerVsPlayerSearch,
+  battlePanelPlayerVsPlayerSearchParams,
   normalizeBattlePanelCharacterId,
 } from "@/features/user/battle-panel/battle-panel-search";
 import { getBattlesControllerGetPlayerVsPlayerBattlesQueryOptions } from "@lootlog/client/battlelog";
@@ -61,14 +60,16 @@ export const Route = createFileRoute(
   staticData: {
     navigation: resolvePlayerVsPlayerNavigation,
   },
-  validateSearch: battlePanelPlayerVsPlayerSearchSchema,
+  validateSearch: battlePanelPlayerVsPlayerSearchParams.decode,
   loader: ({ abortController, context, location, params, preload }) =>
     withRouteLoaderCancellation(abortController, async () => {
       if (preload) {
         return null;
       }
 
-      const search = loadBattlePanelPlayerVsPlayerSearch(location.searchStr);
+      const search = battlePanelPlayerVsPlayerSearchParams.read(
+        location.search,
+      );
 
       const characterId =
         (await ensureBattlePanelCharacterId({

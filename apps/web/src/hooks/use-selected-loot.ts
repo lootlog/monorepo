@@ -1,17 +1,24 @@
-import { useQueryState, parseAsInteger } from "nuqs";
+import {
+  defineSearchParams,
+  SearchParamInteger,
+  useSearchParamsState,
+} from "@/lib/router/search-params";
+
+export const selectedLootSearchParams = defineSearchParams({
+  lootId: SearchParamInteger,
+});
 
 export const useSelectedLoot = () => {
-  const [selectedLootId, setSelectedLootId] = useQueryState(
-    "lootId",
-    parseAsInteger,
+  const [{ lootId: selectedLootId = null }, setSearch] = useSearchParamsState(
+    selectedLootSearchParams,
   );
 
   const openLootDetails = (lootId: number) => {
-    setSelectedLootId(lootId);
+    setSearch({ lootId });
   };
 
   const closeLootDetails = () => {
-    setSelectedLootId(null);
+    setSearch({ lootId: null });
   };
 
   return {
