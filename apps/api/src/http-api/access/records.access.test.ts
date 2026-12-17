@@ -76,6 +76,7 @@ const makeData = (overrides: Partial<RecordsData["Service"]> = {}) =>
     getMemberKills: unimplemented,
     fetchLoots: unimplemented,
     getLootStats: unimplemented,
+    getMemberLootSummary: unimplemented,
     getDraws: unimplemented,
     createDraw: unimplemented,
     voidDraw: unimplemented,

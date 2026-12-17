@@ -14,7 +14,7 @@
     "deploy:version": "wrangler versions upload dist/server/index.js --config wrangler.jsonc --env=\"\" --assets dist/client",
     "deploy:version:develop": "wrangler versions upload dist/server/index.js --config wrangler.jsonc --env develop --assets dist/client",
     "cloudflare:typegen": "wrangler types",
-    "lint": "oxlint .",
+    "lint": "oxlint . --deny-warnings",
     "build-finder-benchmark": "bun scripts/build-finder-benchmark.ts",
     "reference-builds": "bun scripts/reference-builds.ts",
     "typecheck": "bun check",

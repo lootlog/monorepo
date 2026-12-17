@@ -1,6 +1,6 @@
 import type { Period } from "@lootlog/schema/http-scalars";
 import {
-  battlePanelHeadToHeadSearchParsers,
+  battlePanelHeadToHeadSearchParams,
   getBattlePanelPageIndex,
   getSelectedWarriorsFromSearch,
   HEAD_TO_HEAD_SORT_BY_VALUES,
@@ -23,7 +23,7 @@ import {
   type ColumnDef,
   type SortingState,
 } from "@tanstack/react-table";
-import { useQueryStates } from "nuqs";
+import { useSearchParamsState } from "@/lib/router/search-params";
 import { useTranslation } from "react-i18next";
 import { createBattlePanelCursorActions } from "../components/battle-panel-cursor-actions";
 import { useResetRejectedBattlePanelCursor } from "../components/use-reset-rejected-battle-panel-cursor";
@@ -71,8 +71,8 @@ export function useHeadToHeadPage({
 >) {
   const { t } = useTranslation();
 
-  const [queryState, setQueryState] = useQueryStates(
-    battlePanelHeadToHeadSearchParsers,
+  const [queryState, setQueryState] = useSearchParamsState(
+    battlePanelHeadToHeadSearchParams,
   );
 
   const resolvePageState = () => ({
@@ -80,15 +80,15 @@ export function useHeadToHeadPage({
     currentCharacterId:
       season?.characterId ??
       normalizeBattlePanelCharacterId(queryState.characterId),
-    period: season ? ("all" as const) : (queryState.period ?? "30d"),
+    period: season ? ("all" as const) : queryState.period,
     minLevel: queryState.minLevel,
     maxLevel: queryState.maxLevel,
-    startDate: season?.startDate ?? queryState.startDate ?? undefined,
-    endDate: season?.endDate ?? queryState.endDate ?? undefined,
-    ph: showPhFilter ? (queryState.ph ?? undefined) : undefined,
-    search: queryState.search ?? undefined,
-    sortBy: queryState.sortBy ?? "totalBattles",
-    sortOrder: queryState.sortOrder ?? "desc",
+    startDate: season?.startDate ?? queryState.startDate,
+    endDate: season?.endDate ?? queryState.endDate,
+    ph: showPhFilter ? queryState.ph : undefined,
+    search: queryState.search,
+    sortBy: queryState.sortBy,
+    sortOrder: queryState.sortOrder,
   });
 
   const {
@@ -159,12 +159,12 @@ export function useHeadToHeadPage({
     };
 
     if (season) {
-      void setQueryState(filters);
+      setQueryState(filters);
 
       return;
     }
 
-    void setQueryState({
+    setQueryState({
       ...filters,
       characterId: characterId ?? null,
       period: nextPeriod,
@@ -198,7 +198,7 @@ export function useHeadToHeadPage({
   useResetRejectedBattlePanelCursor({
     cursor: queryState.cursor,
     error,
-    reset: () => void setQueryState(resetBattlePanelCursorPagination()),
+    reset: () => setQueryState(resetBattlePanelCursorPagination()),
   });
 
   const { handleNextPage, handlePreviousPage } = createBattlePanelCursorActions(
@@ -273,7 +273,7 @@ export function useHeadToHeadPage({
       const nextSorting = functionalUpdate(updater, sorting);
       const nextSort = nextSorting[0];
 
-      void setQueryState({
+      setQueryState({
         ...resetBattlePanelCursorPagination(),
         sortBy:
           HEAD_TO_HEAD_SORT_BY_VALUES.find((value) => value === nextSort?.id) ??

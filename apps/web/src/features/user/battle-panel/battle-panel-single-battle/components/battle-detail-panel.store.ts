@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export type BattleDetailPanel = "log" | "recent";
+export type BattleDetailPanel = "log" | "summary" | "stats" | "recent";
 
 type BattleDetailPanelState = {
   activePanel: BattleDetailPanel;

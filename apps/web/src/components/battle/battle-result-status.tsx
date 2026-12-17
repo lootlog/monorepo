@@ -28,7 +28,7 @@ type BattleResultStatusProps = {
   showLabel?: boolean;
 };
 
-const BATTLE_RESULT_STATUS_CONFIG: Record<
+export const BATTLE_RESULT_STATUS_CONFIG: Record<
   BattleResultStatusValue,
   {
     className: string;
@@ -85,25 +85,27 @@ export function BattleResultStatus({
   const ResultIcon = resultConfig.icon;
   const resultLabel = t(resultConfig.labelKey);
 
+  const badge = (
+    <span
+      role="img"
+      aria-label={resultLabel}
+      className={cn(
+        "inline-flex min-h-6 items-center justify-center gap-1 rounded-md border px-1.5 text-xs font-semibold leading-none",
+        !showLabel && "size-6 min-w-6 p-0",
+        resultConfig.className,
+        className,
+      )}
+    >
+      <ResultIcon className="size-3.5" aria-hidden="true" />
+      {showLabel && <span>{resultLabel}</span>}
+    </span>
+  );
+
+  if (showLabel) return badge;
+
   return (
     <Tooltip>
-      <TooltipTrigger
-        render={
-          <span
-            role="img"
-            aria-label={resultLabel}
-            className={cn(
-              "inline-flex min-h-6 items-center justify-center gap-1 rounded-md border px-1.5 text-xs font-semibold leading-none",
-              !showLabel && "size-6 min-w-6 p-0",
-              resultConfig.className,
-              className,
-            )}
-          >
-            <ResultIcon className="size-3.5" aria-hidden="true" />
-            {showLabel && <span>{resultLabel}</span>}
-          </span>
-        }
-      />
+      <TooltipTrigger render={badge} />
       <TooltipContent>{resultLabel}</TooltipContent>
     </Tooltip>
   );

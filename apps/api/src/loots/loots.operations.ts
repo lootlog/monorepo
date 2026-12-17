@@ -9,7 +9,7 @@ import {
   getEffectiveCapabilities,
   type AccessPolicy,
 } from "@lootlog/domain/access-policy";
-import { Capability } from "@lootlog/schema/permissions";
+import type { Capability } from "@lootlog/schema/permissions";
 import { stableJsonStringify } from "@lootlog/schema/stable-json";
 import { Clock, Effect, Schema } from "effect";
 import type {
@@ -20,8 +20,8 @@ import type { RedisService } from "#src/redis/redis.service";
 import { randomInt } from "node:crypto";
 import {
   InvalidRequestError,
-  PermissionDeniedError,
-  ResourceConflictError,
+  type PermissionDeniedError,
+  type ResourceConflictError,
   ResourceNotFoundError,
 } from "@lootlog/protocol/http/errors";
 import { buildLootDrawEntrants } from "#src/loots/loot-draw-entrants";

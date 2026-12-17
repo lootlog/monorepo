@@ -7,7 +7,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@lootlog/ui/components/tooltip";
-import { differenceInSeconds } from "date-fns";
 import { CalendarDays, Hand, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { HeroAvatar } from "../shared/hero-avatar";
@@ -24,13 +23,18 @@ const getKillRespawnTiming = (kill: KillDetail) => {
 
   const respawnSeconds =
     kill.respawnDurationSeconds ??
-    Math.max(0, differenceInSeconds(new Date(kill.killedAt), minSpawn));
+    Math.max(
+      0,
+      Math.trunc((Date.parse(kill.killedAt) - minSpawn.getTime()) / 1000),
+    );
 
   const windowSeconds =
     kill.windowDurationSeconds ??
     Math.max(
       0,
-      differenceInSeconds(new Date(kill.maxSpawnTimeAtKill), minSpawn),
+      Math.trunc(
+        (Date.parse(kill.maxSpawnTimeAtKill) - minSpawn.getTime()) / 1000,
+      ),
     );
 
   const overdueSeconds =

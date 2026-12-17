@@ -1,6 +1,7 @@
 import {
   type PointerEvent as ReactPointerEvent,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -55,23 +56,13 @@ export const useDrag = ({
   const activePointerIdRef = useRef<number | null>(null);
   const dragInfoRef = useRef<DragInfo>(DEFAULT_DRAG_INFO);
   const dragSessionRef = useRef<number | null>(null);
-  const positionRef = useRef(position);
   const dragOriginPositionRef = useRef(position);
   const draggedPositionRef = useRef<WindowPosition | null>(null);
   const isDraggingRef = useRef(false);
   const hasDragStylesRef = useRef(false);
   const positionFrameRef = useRef<number | null>(null);
-  const isLockedRef = useRef(isLocked);
-  const onDragStopRef = useRef(onDragStop);
 
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keeps the latest position, lock and stop callback for the document drag listeners
-  useEffect(() => {
-    positionRef.current = position;
-    isLockedRef.current = isLocked;
-    onDragStopRef.current = onDragStop;
-  }, [position, isLocked, onDragStop]);
-
-  const queuePosition = (x: number, y: number) => {
+  const queuePosition = useEffectEvent((x: number, y: number) => {
     const { width, height, viewport } = dragInfoRef.current;
     const { scale } = viewport;
 
@@ -109,13 +100,6 @@ export const useDrag = ({
       const translateY = draggedPosition.y - dragOriginPosition.y;
       draggableElement.style.transform = `translate3d(${translateX}px, ${translateY}px, 0)`;
     });
-  };
-
-  const queuePositionRef = useRef(queuePosition);
-
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keeps the latest position queue for the animation frame callback
-  useEffect(() => {
-    queuePositionRef.current = queuePosition;
   });
 
   const finishDrag = () => {
@@ -144,25 +128,20 @@ export const useDrag = ({
     setIsDragging(false);
 
     if (draggedPosition) {
-      onDragStopRef.current(draggedPosition);
+      onDragStop(draggedPosition);
     }
   };
 
-  const finishDragRef = useRef(finishDrag);
-
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keeps the latest finish handler for the document drag listeners
-  useEffect(() => {
-    finishDragRef.current = finishDrag;
-  });
+  const finishActiveDrag = useEffectEvent(finishDrag);
 
   const startDrag = (x: number, y: number, viewport: WindowViewport) => {
-    if (isLockedRef.current) return false;
+    if (isLocked) return false;
     const draggableElement = ref.current;
 
     if (!draggableElement) return false;
     const { width, height } = draggableElement.getBoundingClientRect();
     const sessionId = getNextDragSessionId();
-    const origin = positionRef.current;
+    const origin = position;
 
     activeDragSessionId = sessionId;
     dragSessionRef.current = sessionId;
@@ -184,7 +163,7 @@ export const useDrag = ({
   };
 
   const handlePointerDown = (evt: ReactPointerEvent<HTMLElement>) => {
-    if (isLockedRef.current) return;
+    if (isLocked) return;
 
     if (!evt.isPrimary || evt.button !== 0) return;
 
@@ -249,7 +228,7 @@ export const useDrag = ({
     if (!isDragging) return;
 
     if (isLocked) {
-      finishDragRef.current();
+      finishActiveDrag();
 
       return;
     }
@@ -258,7 +237,7 @@ export const useDrag = ({
       if (evt.pointerId !== activePointerIdRef.current) return;
 
       if (evt.pointerType === "mouse" && (evt.buttons & 1) === 0) {
-        finishDragRef.current();
+        finishActiveDrag();
 
         return;
       }
@@ -273,7 +252,7 @@ export const useDrag = ({
       evt.preventDefault();
       const { offsetX, offsetY, viewport } = dragInfoRef.current;
       const scale = evt.pointerType === "touch" ? viewport.scale : 1;
-      queuePositionRef.current(
+      queuePosition(
         evt.clientX * scale - offsetX,
         evt.clientY * scale - offsetY,
       );
@@ -288,7 +267,7 @@ export const useDrag = ({
 
     const handlePointerEnd = (evt: PointerEvent) => {
       if (evt.pointerId === activePointerIdRef.current) {
-        finishDragRef.current();
+        finishActiveDrag();
       }
     };
 
@@ -298,12 +277,12 @@ export const useDrag = ({
       if (!draggableElement || !(evt.target instanceof Node)) return;
 
       if (!draggableElement.contains(evt.target)) {
-        finishDragRef.current();
+        finishActiveDrag();
       }
     };
 
     const handleWindowBlur = () => {
-      finishDragRef.current();
+      finishActiveDrag();
     };
 
     document.addEventListener("pointermove", handlePointerMove, {
@@ -333,6 +312,6 @@ export const useDrag = ({
   return {
     handlePointerDown,
     isDragging,
-    cancelDrag: () => finishDragRef.current(),
+    cancelDrag: finishDrag,
   };
 };

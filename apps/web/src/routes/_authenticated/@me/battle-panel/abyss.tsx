@@ -3,8 +3,7 @@ import { AbyssSeasonsPage } from "@/features/user/battle-panel/battle-panel-abys
 import { AbyssSeasonsPageSkeleton } from "@/features/user/battle-panel/battle-panel-abyss/abyss-seasons-page-skeleton";
 import { ensureBattlePanelCharacterId } from "@/features/user/battle-panel/battle-panel-route-loader";
 import {
-  battlePanelAbyssSearchSchema,
-  loadBattlePanelAbyssSearch,
+  battlePanelAbyssSearchParams,
   normalizeBattlePanelCharacterId,
 } from "@/features/user/battle-panel/battle-panel-search";
 import { getBattlesControllerGetAbyssSeasonsQueryOptions } from "@lootlog/client/battlelog";
@@ -18,14 +17,14 @@ export const Route = createFileRoute("/_authenticated/@me/battle-panel/abyss")({
       tab: true,
     }),
   },
-  validateSearch: battlePanelAbyssSearchSchema,
+  validateSearch: battlePanelAbyssSearchParams.decode,
   loader: ({ abortController, context, location, preload }) =>
     withRouteLoaderCancellation(abortController, async () => {
       if (preload) {
         return null;
       }
 
-      const search = loadBattlePanelAbyssSearch(location.searchStr);
+      const search = battlePanelAbyssSearchParams.read(location.search);
 
       const characterId = await ensureBattlePanelCharacterId({
         queryClient: context.queryClient,

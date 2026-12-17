@@ -1,7 +1,5 @@
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { cn } from "cn";
-import { format } from "date-fns";
-import { pl } from "date-fns/locale";
 import { useState, type ReactNode } from "react";
 import {
   DAYS,
@@ -25,6 +23,7 @@ import {
   useDesktopWeekSelection,
   type DesktopWeekScheduleProps,
 } from "./use-desktop-week-selection";
+import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 
 const getDayColumnStyle = (day: number) => ({
   left: `calc(${(day / DAYS.length) * 100}% + ${LABEL_COLUMN_WIDTH * (1 - day / DAYS.length)}px)`,
@@ -205,7 +204,7 @@ export function DesktopWeekSchedule({
                   hoverPoint?.day === index && !isToday && "text-foreground",
                 )}
               >
-                {format(date, "EEE", { locale: pl })}
+                {timestampToDate(date, "weekdayShort")}
               </span>
               <span
                 aria-current={isToday ? "date" : undefined}
@@ -214,7 +213,7 @@ export function DesktopWeekSchedule({
                   isToday && "bg-primary text-primary-foreground",
                 )}
               >
-                {format(date, "d")}
+                {date.getDate()}
               </span>
             </div>
           );

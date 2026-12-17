@@ -6,6 +6,8 @@ import type {
   WrappedTitlesResponse,
 } from "#src/contracts/loots/wrapped-schemas";
 import type { WrappedStyle } from "@lootlog/schema/wrapped";
+import type { RpcGuildMemberLootSummary } from "@lootlog/rpc/api";
+import type { Period } from "@lootlog/schema/http-scalars";
 import type { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import {
   type ReauthenticationRequired,
@@ -200,6 +202,10 @@ export class RecordsData extends Context.Service<
       caller: AuthorizedGuildCaller,
       query: LootStatsQuery,
     ) => DataEffect<LootStatsResponse>;
+    readonly getMemberLootSummary: (
+      caller: AuthorizedGuildCaller,
+      period?: Period,
+    ) => DataEffect<typeof RpcGuildMemberLootSummary.Type>;
     readonly getUserLootStats: (
       caller: AuthenticatedCaller,
       query: UserLootStatsQuery,

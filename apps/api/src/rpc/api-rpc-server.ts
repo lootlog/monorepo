@@ -18,6 +18,8 @@ import {
   AUTH_USER_ID_HEADER,
 } from "@lootlog/schema/api-key-access";
 import { Context, Effect, Layer, Option, Schema } from "effect";
+import { createAccessPolicy } from "@lootlog/domain/access-policy";
+import { Capability } from "@lootlog/schema/permissions";
 import { isUndefined, omitBy } from "es-toolkit";
 import {
   FetchHttpClient,
@@ -40,6 +42,7 @@ import {
   OrganizationOperatorData,
   type OrganizationOperatorFailure,
 } from "#src/guilds/organization-operator.data-layer";
+import { RecordsData } from "#src/http-api/access/records.access";
 import { LootlogApi } from "#src/http-api/lootlog-api";
 import {
   renderBingoBoardPng,
@@ -51,6 +54,7 @@ import {
   getUserGuildPermissions,
 } from "#src/rpc/internal-guilds-rpc";
 import { extractLexicalPlainText } from "#src/rpc/lexical-plain-text";
+import { OrganizationContextLookup } from "#src/runtime/auth/organization-context";
 import { ApiRuntimeConfig } from "#src/runtime/infrastructure/api-runtime-config";
 
 interface MemberActor {
@@ -203,6 +207,9 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
             spanPrefix: "api.battlelog-rpc",
           })
         : undefined;
+
+      const organizationContext = yield* OrganizationContextLookup;
+      const records = yield* RecordsData;
 
       const context = (yield* Effect.context<
         Exclude<
@@ -372,6 +379,55 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
               query: defined({ limit, players, npcs, rarities, itemNames }),
             }),
           ),
+        listGuildMembersSummary: ({ guildId, ...actor }) =>
+          asMember(
+            actor,
+            api.members.MembersControllerGetGuildMembersSummary({
+              params: { guildId },
+            }),
+          ),
+        getGuildMemberLootSummary: ({ guildId, period, userId, discordId }) =>
+          Effect.gen(function* () {
+            const context = yield* organizationContext
+              .lookup({ userId, discordId, guildId })
+              .pipe(
+                Effect.catchTags({
+                  OrganizationNotFound: () =>
+                    Effect.fail(new RpcNotFoundError()),
+                  ReauthenticationRequired: () =>
+                    Effect.fail(new RpcUnauthorizedError()),
+                }),
+              );
+
+            if (
+              context === null ||
+              !context.permissions.includes(Capability.LOOTLOG_LOOTS_READ)
+            ) {
+              return yield* new RpcForbiddenError();
+            }
+
+            return yield* records
+              .getMemberLootSummary(
+                {
+                  userId,
+                  discordId,
+                  guild: context.guild,
+                  roles: context.roles,
+                  accessPolicy: createAccessPolicy({
+                    capabilities: context.permissions,
+                  }),
+                },
+                period,
+              )
+              .pipe(
+                Effect.mapError(
+                  () =>
+                    new RpcUnavailableError({
+                      message: "Member loot summary unavailable",
+                    }),
+                ),
+              );
+          }),
         listUserReservations: ({ status, ...actor }) =>
           asMember(
             actor,

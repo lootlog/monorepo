@@ -98,28 +98,24 @@ export const getChatUnreadSummary = (state: ChatReadState, guildId: string) => {
   };
 };
 
-type ChatUnreadSummary = ReturnType<typeof getChatUnreadSummary>;
+let sharedUnreadGuildIds: ReadonlySet<string> = new Set();
 
-const EMPTY_UNREAD_SUMMARY: ChatUnreadSummary = Object.freeze({
-  ids: new Set<string>(),
-  attention: 0,
-  conversations: false,
-  reports: false,
-});
-
-export const getChatUnreadSummaryByGuildId = (
+export const getUnreadGuildIds = (
   state: ChatReadState,
   guildIds: readonly string[],
-) => {
-  const summaries: Record<string, ChatUnreadSummary> = {};
+): ReadonlySet<string> => {
+  const unreadGuildIds = guildIds.filter((guildId) =>
+    state[guildId]?.some((entry) => !entry.read),
+  );
 
-  for (const guildId of guildIds) {
-    summaries[guildId] = state[guildId]
-      ? getChatUnreadSummary(state, guildId)
-      : EMPTY_UNREAD_SUMMARY;
+  if (
+    unreadGuildIds.length !== sharedUnreadGuildIds.size ||
+    !unreadGuildIds.every((guildId) => sharedUnreadGuildIds.has(guildId))
+  ) {
+    sharedUnreadGuildIds = new Set(unreadGuildIds);
   }
 
-  return summaries;
+  return sharedUnreadGuildIds;
 };
 
 type ReconcileChatReadStateInput = {

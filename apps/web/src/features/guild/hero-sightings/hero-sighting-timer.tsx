@@ -5,13 +5,13 @@ import {
   type TimerCountdownMode,
 } from "@lootlog/domain/timers";
 import { cn } from "cn";
-import { isSameDay } from "date-fns";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RelativeTime } from "@/components/common/relative-time";
 import { TimerCountdown } from "@/features/guild/timers/timer-countdown";
 import { subscribeToSecondClock } from "@/hooks/utils/second-clock";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
+import { isSameDay } from "@/utils/date/calendar-days";
 
 type HeroSightingTimerProps = {
   timer: TimerResponseDto | undefined;
@@ -24,12 +24,12 @@ type HeroSightingTimerProps = {
 const formatWindow = (from: string, to: string, now: number) => {
   const start = timestampToDate(
     from,
-    isSameDay(from, now) ? "HH:mm" : "dd.MM HH:mm",
+    isSameDay(from, now) ? "time" : "dayMonthTime",
   );
 
   const end = timestampToDate(
     to,
-    isSameDay(from, to) ? "HH:mm" : "dd.MM HH:mm",
+    isSameDay(from, to) ? "time" : "dayMonthTime",
   );
 
   return `${start}–${end}`;

@@ -81,11 +81,7 @@ export function ExpandableDataTable<TData extends Warrior>({
 
   if (rows.length === 0) {
     return (
-      <EmptyState
-        compact
-        icon={Swords}
-        title={t("battleUi.statsTable.empty")}
-      />
+      <EmptyState fill icon={Swords} title={t("battleUi.statsTable.empty")} />
     );
   }
 

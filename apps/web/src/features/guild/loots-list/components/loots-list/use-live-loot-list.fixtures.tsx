@@ -9,7 +9,6 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { configureApiClients } from "@lootlog/client/transport";
-import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { Storage as MemoryStorage } from "happy-dom";
 import { afterEach, beforeEach, onTestFinished, vi } from "vitest";
 import { createTestGateway } from "@/lib/testing/gateway";
@@ -128,7 +127,9 @@ export async function mount(
 
   const router = createRouter({
     routeTree: root.addChildren([route]),
-    history: createMemoryHistory({ initialEntries: ["/alias/loots"] }),
+    history: createMemoryHistory({
+      initialEntries: [`/alias/loots?${searchParams}`],
+    }),
   });
 
   const GatewayWrapper = gateway.wrapper;
@@ -139,9 +140,7 @@ export async function mount(
     <GatewayWrapper>
       <QueryClientProvider client={client}>
         <ThemeContext value={TEST_THEME_CONTEXT}>
-          <NuqsTestingAdapter searchParams={searchParams} hasMemory>
-            <RouterProvider router={router} />
-          </NuqsTestingAdapter>
+          <RouterProvider router={router} />
         </ThemeContext>
       </QueryClientProvider>
     </GatewayWrapper>

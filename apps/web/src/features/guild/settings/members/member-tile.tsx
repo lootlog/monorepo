@@ -25,7 +25,6 @@ import {
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "@lootlog/ui/components/tooltip";
 import { Link } from "@tanstack/react-router";
@@ -129,24 +128,22 @@ export const MemberTile = ({
                 className="mr-1"
                 nameClassName="font-semibold"
               />
-              <TooltipProvider delay={100}>
-                {isOwner && (
-                  <Tooltip>
-                    <TooltipTrigger
-                      render={
-                        <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-md bg-signal-timer/10 text-signal-timer">
-                          <Crown className="size-3.5" />
-                        </span>
-                      }
-                    />
-                    <TooltipContent side="top">
-                      <p className="text-sm font-semibold">
-                        {t("settings.members.owner")}
-                      </p>
-                    </TooltipContent>
-                  </Tooltip>
-                )}
-              </TooltipProvider>
+              {isOwner && (
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-md bg-signal-timer/10 text-signal-timer">
+                        <Crown className="size-3.5" />
+                      </span>
+                    }
+                  />
+                  <TooltipContent side="top">
+                    <p className="text-sm font-semibold">
+                      {t("settings.members.owner")}
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              )}
               <MemberPresenceBadges
                 onlineSources={onlineSources}
                 isGamePresenceVerified={isGamePresenceVerified}
@@ -189,18 +186,16 @@ export const MemberTile = ({
           </span>
           {activePermissionCategories.length > 0 && (
             <span className="flex shrink-0 items-center gap-1 max-lg:hidden">
-              <TooltipProvider delay={100}>
-                {activePermissionCategories.map(
-                  ({ category, activePermissions }) => (
-                    <PermissionCategoryTooltip
-                      key={category.groupKey}
-                      category={category}
-                      activePermissions={activePermissions}
-                      side="top"
-                    />
-                  ),
-                )}
-              </TooltipProvider>
+              {activePermissionCategories.map(
+                ({ category, activePermissions }) => (
+                  <PermissionCategoryTooltip
+                    key={category.groupKey}
+                    category={category}
+                    activePermissions={activePermissions}
+                    side="top"
+                  />
+                ),
+              )}
             </span>
           )}
           <span className="flex shrink-0 justify-end">

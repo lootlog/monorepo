@@ -1,6 +1,5 @@
 import { usePrefersReducedMotion } from "@lootlog/ui/hooks/use-prefers-reduced-motion";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { NuqsAdapter } from "nuqs/adapters/tanstack-router";
 import {
   createRootRouteWithContext,
   HeadContent,
@@ -16,6 +15,7 @@ import { RootRouteNotFound } from "@/components/router/root-route-not-found";
 import { resolveAppNavigation } from "@/navigation/app-navigation";
 import { ThemeRootEffects, ThemeSpinnerProvider } from "@/themes/adapters";
 import { Toaster } from "@lootlog/ui/components/sonner";
+import { TooltipProvider } from "@lootlog/ui/components/tooltip";
 import { useTranslation } from "react-i18next";
 
 import "../styles.css";
@@ -49,20 +49,20 @@ function RootComponent() {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <ThemeSpinnerProvider>
-            <NuqsAdapter>
-              <GlobalContextProvider>
+            <GlobalContextProvider>
+              <TooltipProvider delay={100}>
                 <Outlet />
-                <Toaster
-                  toastOptions={{ closeButtonAriaLabel: t("common.close") }}
-                />
-                {!prefersReducedMotion && <ThemeRootEffects />}
-                {import.meta.env.DEV ? (
-                  <Suspense fallback={null}>
-                    <ReactQueryDevtools initialIsOpen={false} />
-                  </Suspense>
-                ) : null}
-              </GlobalContextProvider>
-            </NuqsAdapter>
+              </TooltipProvider>
+              <Toaster
+                toastOptions={{ closeButtonAriaLabel: t("common.close") }}
+              />
+              {!prefersReducedMotion && <ThemeRootEffects />}
+              {import.meta.env.DEV ? (
+                <Suspense fallback={null}>
+                  <ReactQueryDevtools initialIsOpen={false} />
+                </Suspense>
+              ) : null}
+            </GlobalContextProvider>
           </ThemeSpinnerProvider>
         </ThemeProvider>
       </QueryClientProvider>

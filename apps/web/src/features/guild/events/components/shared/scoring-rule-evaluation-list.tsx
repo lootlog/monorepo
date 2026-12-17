@@ -96,7 +96,6 @@ export const ScoringRuleEvaluationList = ({
                   });
 
                   return (
-                    // oxlint-disable-next-line react/no-array-index-key -- conditions have no id and keep their order.
                     <li key={index} className="flex gap-2 text-xs leading-snug">
                       <Icon
                         className={cn("mt-px size-3.5 shrink-0", className)}

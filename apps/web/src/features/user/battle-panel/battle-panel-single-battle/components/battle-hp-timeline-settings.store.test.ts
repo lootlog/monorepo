@@ -48,8 +48,6 @@ describe("useBattleHpTimelineSettingsStore", () => {
 
     const state = useBattleHpTimelineSettingsStore.getState();
 
-    expect(state.heightMode).toBe("default");
-    expect(state.isChartHidden).toBe(false);
     expect(state.layers.legendary).toBe(false);
     expect(state.layers.stun).toBe(true);
     expect(Object.keys(state.layers)).toEqual(
@@ -57,7 +55,7 @@ describe("useBattleHpTimelineSettingsStore", () => {
     );
   });
 
-  it("normalizes persisted state and saves chart settings", async () => {
+  it("normalizes persisted layers and saves layer changes", async () => {
     const storage = createMemoryStorage({
       [SETTINGS_STORAGE_KEY]: JSON.stringify({
         state: {
@@ -79,25 +77,17 @@ describe("useBattleHpTimelineSettingsStore", () => {
 
     const state = useBattleHpTimelineSettingsStore.getState();
 
-    expect(state.heightMode).toBe("expanded");
-    expect(state.isChartHidden).toBe(true);
     expect(state.layers.freeze).toBe(true);
     expect(Object.keys(state.layers)).toEqual(
       Object.keys(DEFAULT_BATTLE_HP_TIMELINE_LAYER_CONFIG),
     );
 
-    state.setChartHidden(false);
-    state.setHeightMode("default");
     state.setLayerVisibility("combo", true);
 
     expect(
       JSON.parse(storage.getItem(SETTINGS_STORAGE_KEY) ?? "{}"),
     ).toMatchObject({
-      state: {
-        heightMode: "default",
-        isChartHidden: false,
-        layers: { combo: true },
-      },
+      state: { layers: { combo: true } },
     });
   });
 });

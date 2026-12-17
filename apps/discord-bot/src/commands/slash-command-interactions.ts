@@ -16,6 +16,12 @@ import { bingoCommand, bingoTileComponentHandler } from "./bingo-commands.js";
 import { documentCommand } from "./doc-commands.js";
 import { eventCommand, eventMapComponentHandler } from "./event-commands.js";
 import {
+  duelCommand,
+  noobOfTheDayCommand,
+  parasiteCommand,
+  unluckyCommand,
+} from "./fun-commands.js";
+import {
   npcCommand,
   rankingCommand,
   rankingPeriodComponentHandler,
@@ -87,6 +93,10 @@ const buildSlashCommands = (
   battlesCommand,
   opponentCommand,
   createLiveBoardCommand(boards),
+  parasiteCommand,
+  unluckyCommand,
+  duelCommand,
+  noobOfTheDayCommand,
 ];
 
 const USER_CONTEXT_COMMANDS: ReadonlyArray<UserContextCommand> = [

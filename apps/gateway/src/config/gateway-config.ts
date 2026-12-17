@@ -11,7 +11,7 @@ import {
 } from "@lootlog/rpc/callers";
 import { GatewayRpcGroup } from "@lootlog/rpc/gateway";
 import { rpcPortConfig } from "@lootlog/rpc/server";
-import { Config, Context, Effect, Layer, Redacted, Schema } from "effect";
+import { Config, Context, Effect, Layer, type Redacted, Schema } from "effect";
 import { GameVersion } from "@lootlog/schema/game-version";
 
 import {

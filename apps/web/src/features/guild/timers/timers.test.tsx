@@ -26,7 +26,6 @@ import type { UpdateTimerSettingsPayload } from "@lootlog/schema/timer-settings"
 import { Capability } from "@lootlog/schema/permissions";
 import { Storage as MemoryStorage } from "happy-dom";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
-import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { ThemeContext } from "@/contexts/theme-context";
 import { storeGuildWorld } from "@/hooks/context/use-guild-world";
 import { queryClient } from "@/lib/query-client";
@@ -128,11 +127,9 @@ async function mount(
 
   const tree = (
     <QueryClientProvider client={client}>
-      <NuqsTestingAdapter>
-        <ThemeContext value={TEST_THEME_CONTEXT}>
-          <RouterProvider router={router} />
-        </ThemeContext>
-      </NuqsTestingAdapter>
+      <ThemeContext value={TEST_THEME_CONTEXT}>
+        <RouterProvider router={router} />
+      </ThemeContext>
     </QueryClientProvider>
   );
 

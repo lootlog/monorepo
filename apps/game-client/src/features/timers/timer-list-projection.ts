@@ -214,41 +214,49 @@ const sortTimers = (
   preferences: TimerListPreferences,
 ): TimedTimer[] => {
   const pinnedTimerNames = new Set(preferences.pinnedTimers);
+  const expiredAtBottomThreshold = -preferences.removeTimerAfterMs;
 
-  const sortByPinnedAndTime =
+  const sortByTime =
     (order: "asc" | "desc") =>
     (firstTimer: TimedTimer, secondTimer: TimedTimer) => {
-      const firstPinned = pinnedTimerNames.has(firstTimer.npc.name);
-      const secondPinned = pinnedTimerNames.has(secondTimer.npc.name);
-
-      if (firstPinned && !secondPinned) return -1;
-
-      if (!firstPinned && secondPinned) return 1;
-
       const firstTime = getTimerSortTimeLeft(firstTimer);
       const secondTime = getTimerSortTimeLeft(secondTimer);
 
       return order === "asc" ? firstTime - secondTime : secondTime - firstTime;
     };
 
-  const activeTimers: TimedTimer[] = [];
-  const expiredTimers: TimedTimer[] = [];
-  const expiredAtBottomThreshold = -preferences.removeTimerAfterMs;
+  const projectGroup = (group: TimedTimer[]): TimedTimer[] => {
+    const activeTimers: TimedTimer[] = [];
+    const expiredTimers: TimedTimer[] = [];
+
+    for (const timer of group) {
+      if (timer.maxTimeLeft <= expiredAtBottomThreshold) {
+        expiredTimers.push(timer);
+      } else {
+        activeTimers.push(timer);
+      }
+    }
+
+    const expiredSortOrder = preferences.sortOrder === "asc" ? "desc" : "asc";
+
+    return [
+      ...activeTimers.sort(sortByTime(preferences.sortOrder)),
+      ...expiredTimers.sort(sortByTime(expiredSortOrder)),
+    ];
+  };
+
+  const pinnedTimers: TimedTimer[] = [];
+  const unpinnedTimers: TimedTimer[] = [];
 
   for (const timer of timers) {
-    if (timer.maxTimeLeft <= expiredAtBottomThreshold) {
-      expiredTimers.push(timer);
+    if (pinnedTimerNames.has(timer.npc.name)) {
+      pinnedTimers.push(timer);
     } else {
-      activeTimers.push(timer);
+      unpinnedTimers.push(timer);
     }
   }
 
-  const expiredSortOrder = preferences.sortOrder === "asc" ? "desc" : "asc";
-
-  return [
-    ...activeTimers.sort(sortByPinnedAndTime(preferences.sortOrder)),
-    ...expiredTimers.sort(sortByPinnedAndTime(expiredSortOrder)),
-  ];
+  return [...projectGroup(pinnedTimers), ...projectGroup(unpinnedTimers)];
 };
 
 const hasCustomNpcTypes = (selectedNpcTypes: NpcType[]): boolean => {

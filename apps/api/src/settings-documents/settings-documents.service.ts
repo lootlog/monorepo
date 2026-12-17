@@ -8,10 +8,10 @@ import {
   GUILD_SETTINGS_DOCUMENTS_MAX_GUILDS,
   type PatchSettingsDocuments,
   type SettingsDocumentLayer,
-  SettingsDomain,
-  SettingsDomainResolution,
-  SettingsScope,
-  SettingsScopeType,
+  type SettingsDomain,
+  type SettingsDomainResolution,
+  type SettingsScope,
+  type SettingsScopeType,
 } from "@lootlog/schema/settings-documents";
 import { differenceBy, uniqBy } from "es-toolkit";
 import { Effect, Schema, Predicate } from "effect";
@@ -20,7 +20,7 @@ import {
   InvalidSettingsPatchError,
   SettingsConflictError,
   type SettingsDocumentsRepositoryService,
-  SettingsPersistenceError,
+  type SettingsPersistenceError,
 } from "./settings-documents.repository.js";
 import { resolveSettingsDomain } from "@lootlog/domain/settings-resolver";
 

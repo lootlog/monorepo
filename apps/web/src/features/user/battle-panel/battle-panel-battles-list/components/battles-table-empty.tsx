@@ -30,8 +30,9 @@ export const BattlesTableEmpty = ({
         <EmptyState
           icon={AlertCircle}
           title={t("battlePanel.list.loadError")}
+          fill={paginated}
           compact={!paginated}
-          className={paginated ? "min-h-[360px]" : "min-h-48"}
+          className={paginated ? undefined : "min-h-48"}
           action={
             onRetry && <RetryButton onRetry={onRetry} isRetrying={isRetrying} />
           }
@@ -41,8 +42,9 @@ export const BattlesTableEmpty = ({
           icon={SearchX}
           title={t("battlePanel.list.noResults")}
           description={t("battlePanel.list.noResultsDescription")}
+          fill={paginated}
           compact={!paginated}
-          className={paginated ? "min-h-[360px]" : "min-h-48"}
+          className={paginated ? undefined : "min-h-48"}
           action={<ClearFiltersButton onClear={onClearFilters} />}
         />
       ) : (
@@ -50,8 +52,9 @@ export const BattlesTableEmpty = ({
           icon={Shield}
           title={t("battlePanel.list.empty")}
           description={t("battlePanel.list.emptyDescription")}
+          fill={paginated}
           compact={!paginated}
-          className={paginated ? "min-h-[360px]" : "min-h-48"}
+          className={paginated ? undefined : "min-h-48"}
         />
       )}
     </div>

@@ -1,6 +1,5 @@
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { cn } from "cn";
-import { addDays } from "date-fns";
 import type { ReactNode } from "react";
 import { HOURS, LABEL_COLUMN_WIDTH, MIN_ROW_HEIGHT } from "./constants";
 import { isEventInsideElement } from "./is-event-inside-element";
@@ -18,6 +17,7 @@ import {
   useMobileDaySchedule,
   type MobileDayScheduleProps,
 } from "./use-mobile-day-schedule";
+import { addDays } from "@/utils/date/calendar-days";
 
 export function MobileDaySchedule({
   header,

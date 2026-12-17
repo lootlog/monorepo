@@ -7,7 +7,7 @@
   "scripts": {
     "build": "wrangler deploy --env=\"\" --dry-run --outdir dist",
     "typecheck": "bun check",
-    "lint": "oxlint .",
+    "lint": "oxlint . --deny-warnings",
     "test": "vitest run"
   },
   "dependencies": {

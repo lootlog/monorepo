@@ -3,7 +3,7 @@ import type { MessagingError } from "@lootlog/messaging";
 import { Clock, Effect } from "effect";
 import type { RedisError } from "effect/persistence/Redis";
 import type { RedisService } from "#src/redis/redis.service";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   memberKillTotalTable,
   memberKillBucketTable,

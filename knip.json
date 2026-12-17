@@ -20,7 +20,7 @@
       "project": ["src/**/*.ts!", "test/**/*.ts"]
     },
     "apps/catalog": {
-      "entry": ["src/main.ts!", "prototypes/*/server.ts"],
+      "entry": ["prototypes/*/server.ts"],
       "project": ["src/**/*.ts!", "test/**/*.ts", "prototypes/**/*.ts"]
     },
     "apps/admin": {
@@ -151,7 +151,6 @@
   },
   "ignoreDependencies": [
     "@effect/language-service",
-    "@tailwindcss/postcss",
     "@types/mdx",
     "husky",
     "tailwindcss"

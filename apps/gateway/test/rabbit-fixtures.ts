@@ -3,7 +3,7 @@ import type {
   RabbitMessagingService,
 } from "@lootlog/messaging";
 import { RabbitExchange } from "@lootlog/protocol/rabbit/topology";
-import { Effect, Schema } from "effect";
+import { Effect, type Schema } from "effect";
 import { gatewayQueueDefinitions } from "../src/rabbit/gateway-queues.js";
 import { RabbitBridge } from "../src/rabbit/rabbit-bridge.js";
 import type { RealtimeHub } from "../src/realtime/realtime-hub.js";

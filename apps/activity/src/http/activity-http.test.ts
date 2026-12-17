@@ -332,6 +332,8 @@ it("returns 503 while permissions are unavailable and recovers without caching t
     getGuildTopKilledNpcs: unused,
     getNpcKillers: unused,
     listGuildLoots: unused,
+    listGuildMembersSummary: unused,
+    getGuildMemberLootSummary: unused,
     listUserReservations: unused,
     listGuildReservationSpots: unused,
     getGuildStatsCard: unused,

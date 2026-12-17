@@ -1,5 +1,4 @@
 import type { ReservationSettings } from "@lootlog/domain/reservations";
-import { differenceInCalendarDays } from "date-fns";
 import { useRef, useState } from "react";
 import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
 import {
@@ -11,6 +10,7 @@ import {
 import { isReservationStartSelectable } from "./reservation-settings";
 import { useScrollToNowIndicator } from "./use-scroll-to-now-indicator";
 import type { ReservationRange, ReservationSegment } from "./types";
+import { differenceInCalendarDays } from "@/utils/date/calendar-days";
 
 export type DesktopWeekScheduleProps = {
   weekStart: Date;

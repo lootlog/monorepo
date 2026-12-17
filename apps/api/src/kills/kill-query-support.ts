@@ -3,7 +3,7 @@ import type { AccessPolicy } from "@lootlog/domain/access-policy";
 import { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import { Capability } from "@lootlog/schema/permissions";
 import { stableJsonCacheKey } from "@lootlog/schema/stable-json";
-import { Effect, Schema } from "effect";
+import type { Effect, Schema } from "effect";
 import type { roleTable } from "#src/database/drizzle/organization.schema";
 import type { StaleJson } from "#src/redis/stale-json-cache";
 import type { KillStatsFilter } from "./kill-stats.repository.js";

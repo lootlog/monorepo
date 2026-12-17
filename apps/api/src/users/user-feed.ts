@@ -43,9 +43,9 @@ import {
 } from "#src/loots/query/user-loot-scopes";
 import { readableRoles, visibilityFilter } from "#src/kills/kill-query-support";
 import { buildKillStatsCondition } from "#src/kills/kill-stats.repository";
-import {
+import type {
   UserFeedResponse,
-  type UserFeedQuery,
+  UserFeedQuery,
 } from "#src/contracts/users/feed-schemas";
 
 const predicates = (

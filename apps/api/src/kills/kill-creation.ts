@@ -14,7 +14,7 @@ import { getNpcType, isDropSourceBossType } from "@lootlog/domain/npc-type";
 import { getKillLootRolls } from "@lootlog/domain/loot-rolls";
 import { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import { Capability } from "@lootlog/schema/permissions";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import type { RedisService } from "#src/redis/redis.service";
 import { getKillNpcId } from "@lootlog/domain/npc-identity";
 import type { CreateKillRequest } from "#src/contracts/kills/schemas";

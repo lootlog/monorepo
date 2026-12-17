@@ -34,9 +34,8 @@ import {
   openInLootlog,
   npcTypeColor,
   periodButtonsRow,
+  pingInPublic,
   rankedLines,
-  VISIBILITY_OPTION,
-  type CommandInvocation,
   type CommandReply,
   type ComponentHandler,
   type SlashCommand,
@@ -188,12 +187,6 @@ export const rankingPeriodComponentHandler: ComponentHandler = {
       return { ...reply, updateOriginal: true };
     }),
 };
-
-const pingInPublic = (invocation: CommandInvocation, target: string) =>
-  target !== invocation.discordId &&
-  invocation.options.boolean(VISIBILITY_OPTION) === true
-    ? { content: `<@${target}>`, pings: [target] }
-    : {};
 
 const buildStatisticsReply = (
   session: MemberSession,

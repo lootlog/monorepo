@@ -7,7 +7,6 @@ import { PermissionCategoryTooltip } from "@/features/guild/settings/components/
 import { RolesForm } from "@/features/guild/settings/roles/components/roles-form";
 import { discordRoleColorHex } from "@lootlog/domain/member-display-role";
 import { useRolesControllerGetGuildRoles } from "@lootlog/client/main";
-import { TooltipProvider } from "@lootlog/ui/components/tooltip";
 import { useParams } from "@tanstack/react-router";
 import { Gauge, KeyRound, ShieldX } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -85,16 +84,14 @@ export const RoleSettingsDetailPage = () => {
           </MetaItem>
           {activeCategories.length > 0 && (
             <span className="flex items-center gap-1">
-              <TooltipProvider delay={100}>
-                {activeCategories.map(({ category, activePermissions }) => (
-                  <PermissionCategoryTooltip
-                    key={category.groupKey}
-                    category={category}
-                    activePermissions={activePermissions}
-                    side="bottom"
-                  />
-                ))}
-              </TooltipProvider>
+              {activeCategories.map(({ category, activePermissions }) => (
+                <PermissionCategoryTooltip
+                  key={category.groupKey}
+                  category={category}
+                  activePermissions={activePermissions}
+                  side="bottom"
+                />
+              ))}
             </span>
           )}
         </>

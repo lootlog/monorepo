@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import {
   HttpClient,
   HttpClientError,
-  HttpClientRequest,
+  type HttpClientRequest,
   HttpClientResponse,
 } from "effect/http";
 

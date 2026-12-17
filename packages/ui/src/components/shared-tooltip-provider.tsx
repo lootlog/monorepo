@@ -82,12 +82,16 @@ function SharedTooltipRoot({
     createClosedTooltipState,
   );
 
+  const pendingTooltipStateRef = useRef<SharedTooltipState | null>(null);
   const showTimeoutRef = useRef<number | null>(null);
   const hideTimeoutRef = useRef<number | null>(null);
 
   const isTooltipOpen = useEffectEvent(() => tooltipState.open);
+  const readTriggerElement = useEffectEvent(() => tooltipState.triggerElement);
 
   const clearShowTimeout = () => {
+    pendingTooltipStateRef.current = null;
+
     if (showTimeoutRef.current !== null) {
       window.clearTimeout(showTimeoutRef.current);
       showTimeoutRef.current = null;
@@ -136,8 +140,10 @@ function SharedTooltipRoot({
         }
 
         clearShowTimeout();
+        pendingTooltipStateRef.current = nextTooltipState;
         showTimeoutRef.current = window.setTimeout(() => {
           setTooltipState(nextTooltipState);
+          pendingTooltipStateRef.current = null;
           showTimeoutRef.current = null;
         }, SHARED_TOOLTIP_OPEN_DELAY);
       },
@@ -152,19 +158,51 @@ function SharedTooltipRoot({
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- document click listener that closes the tooltip on any press
   useEffect(() => {
-    const closeOnPress = () => {
-      clearShowTimeout();
-      clearHideTimeout();
-      setTooltipState((currentTooltipState) =>
-        currentTooltipState.open
-          ? createClosedTooltipState()
-          : currentTooltipState,
+    let lastPointerType = "";
+
+    const rememberPointerType = (event: PointerEvent) => {
+      lastPointerType = event.pointerType;
+    };
+
+    const isTouchPressOnTrigger = (target: EventTarget | null) => {
+      const triggerElement =
+        pendingTooltipStateRef.current?.triggerElement ?? readTriggerElement();
+
+      return (
+        lastPointerType === "touch" &&
+        triggerElement !== null &&
+        target instanceof Node &&
+        triggerElement.contains(target) &&
+        triggerElement.closest("a[href]") === null
       );
     };
 
+    const closeOnPress = (event: MouseEvent) => {
+      const pendingTooltipState = pendingTooltipStateRef.current;
+
+      const opensOnTouch =
+        isTouchPressOnTrigger(event.target) &&
+        pendingTooltipState !== null &&
+        !isTooltipOpen();
+
+      clearShowTimeout();
+      clearHideTimeout();
+      setTooltipState((currentTooltipState) => {
+        if (opensOnTouch) return pendingTooltipState;
+
+        return currentTooltipState.open
+          ? createClosedTooltipState()
+          : currentTooltipState;
+      });
+    };
+
+    document.addEventListener("pointerdown", rememberPointerType, true);
     document.addEventListener("click", closeOnPress, true);
 
-    return () => document.removeEventListener("click", closeOnPress, true);
+    return () => {
+      document.removeEventListener("pointerdown", rememberPointerType, true);
+      document.removeEventListener("click", closeOnPress, true);
+    };
   }, []);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- resize and scroll listeners that keep the open tooltip anchored to its trigger

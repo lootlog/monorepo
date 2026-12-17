@@ -1,13 +1,7 @@
 import type { RoleResponseDtoOutput as GuildRole } from "@lootlog/client/main";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import {
-  previewMarkdownComponents,
-  previewUrlTransform,
-  replaceRoleMentions,
-} from "../utils/notification-rule-form-preview.utils";
+import { DiscordMarkdownContent } from "./discord-markdown-content";
 import {
   createPreviewTemplateValues,
   renderTemplatePreview,
@@ -28,10 +22,7 @@ export const NotificationDiscordMessage = ({
 
   const sampleValues = createPreviewTemplateValues(t);
 
-  const content = replaceRoleMentions(
-    renderTemplatePreview(contentTemplate, sampleValues),
-    guildRoles,
-  );
+  const content = renderTemplatePreview(contentTemplate, sampleValues);
 
   return (
     <div
@@ -57,13 +48,7 @@ export const NotificationDiscordMessage = ({
         </div>
         <div className="break-words whitespace-pre-wrap [&_blockquote]:border-l-4 [&_blockquote]:border-[#4e5058] [&_blockquote]:pl-3 [&_code]:rounded [&_code]:bg-[#2b2d31] [&_code]:px-1 [&_code]:text-[13px] [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:text-xl [&_h2]:font-bold [&_h3]:text-base [&_h3]:font-bold [&_li]:ml-4 [&_pre]:overflow-x-auto [&_pre]:rounded [&_pre]:bg-[#2b2d31] [&_pre]:p-2 [&_strong]:font-bold">
           {content.trim() ? (
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              components={previewMarkdownComponents}
-              urlTransform={previewUrlTransform}
-            >
-              {content}
-            </ReactMarkdown>
+            <DiscordMarkdownContent content={content} guildRoles={guildRoles} />
           ) : (
             <span className="text-[#949ba4] italic">
               {t("settings.notifications.templateEditor.previewEmpty")}

@@ -14,10 +14,10 @@ import { buttonVariants } from "@lootlog/ui/lib/button-variants";
 import { toast } from "@lootlog/ui/lib/toast";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
-import { format } from "date-fns";
 import { AtSign, BarChart3, ExternalLink, Hash, Settings2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useCopyToClipboard } from "usehooks-ts";
+import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 
 type MemberProfileCardProps = {
   member: GuildMemberReference;
@@ -142,7 +142,7 @@ export const MemberProfileCard = ({
             {t("common.memberProfile.joinedAt")}
           </dt>
           <dd className="mt-0.5 font-medium">
-            {format(new Date(member.joinedAt), "dd.MM.yyyy")}
+            {timestampToDate(member.joinedAt, "date")}
           </dd>
         </dl>
       )}

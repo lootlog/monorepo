@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BattlePanelSingleBattle } from "@/features/user/battle-panel/battle-panel-single-battle/battle-panel-single-battle";
 import { BattlePanelSingleBattleSkeleton } from "@/features/user/battle-panel/battle-panel-single-battle/battle-panel-single-battle-skeleton";
-import { battlePanelSingleBattleSearchSchema } from "@/features/user/battle-panel/battle-panel-search";
+import { battlePanelSingleBattleSearchParams } from "@/features/user/battle-panel/battle-panel-search";
 import {
   getBattlesControllerGetBattleQueryOptions,
   getBattlesControllerGetBattleRawDataQueryOptions,
@@ -21,7 +21,7 @@ export const Route = createFileRoute(
       label: getBattleRouteLabel(match, t, { currentBattle }),
     }),
   },
-  validateSearch: battlePanelSingleBattleSearchSchema,
+  validateSearch: battlePanelSingleBattleSearchParams.decode,
   loader: ({ abortController, context, params, preload }) =>
     withRouteLoaderCancellation(abortController, async () => {
       if (preload) {

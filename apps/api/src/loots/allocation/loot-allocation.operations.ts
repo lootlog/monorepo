@@ -11,7 +11,7 @@ import type { GuildLootEventNpc } from "@lootlog/schema/loot-events";
 import { LootShareSourceEnum as LootShareSource } from "@lootlog/schema/loot";
 import type { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import { stableJsonStringify } from "@lootlog/schema/stable-json";
-import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
+import type { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import {
   matchLootShareItems,
   matchLootShares,

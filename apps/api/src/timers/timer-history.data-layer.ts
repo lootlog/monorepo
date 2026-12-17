@@ -16,7 +16,7 @@ import {
   getTimerRestoreSnapshot,
   getTimerResetRollbackSnapshot,
 } from "./timer-restore-snapshot.js";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import { TimerHistoryAction, type TimerHistoryEntry } from "./timers.types.js";
 import {
   eventHeroNpcTable,

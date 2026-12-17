@@ -1,5 +1,3 @@
-import { format } from "date-fns";
-import { pl } from "date-fns/locale";
 import { CalendarClock, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ReservationSpotsResponseDtoItem } from "@lootlog/client/main";
@@ -20,6 +18,7 @@ import {
   RESERVATION_LIST_ROW_CLASS,
 } from "./reservation-collection-layout";
 import { PINNED_STAR_CLASS } from "@/components/common/pinned-star";
+import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 
 type ReservationCardProps = {
   spot: ReservationSpotsResponseDtoItem;
@@ -30,7 +29,7 @@ type ReservationCardProps = {
   viewMode?: ViewMode;
 };
 
-const formatTime = (timestamp: string) => format(new Date(timestamp), "HH:mm");
+const formatTime = (timestamp: string) => timestampToDate(timestamp, "time");
 
 export function ReservationCard({
   spot,
@@ -132,9 +131,10 @@ export function ReservationCard({
             />
             <span className="shrink-0">
               {" · "}
-              {format(new Date(nextReservation.startsAt), "EEE, d MMM, HH:mm", {
-                locale: pl,
-              })}
+              {timestampToDate(
+                nextReservation.startsAt,
+                "weekdayDayMonthShortTime",
+              )}
             </span>
           </span>
         </MetaItem>

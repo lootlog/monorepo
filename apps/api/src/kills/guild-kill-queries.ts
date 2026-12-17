@@ -1,6 +1,6 @@
 import { adapterOperation } from "@lootlog/instrumentation/operation";
 import type { AccessPolicy } from "@lootlog/domain/access-policy";
-import { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
+import type { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import { DateTime, Effect, Schema } from "effect";
 import { sum } from "es-toolkit";
 import type { Period } from "@lootlog/schema/http-scalars";

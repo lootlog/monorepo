@@ -2,7 +2,6 @@ import type { Capability } from "@lootlog/schema/permissions";
 import { TEST_THEME_CONTEXT } from "@/lib/testing/theme-context";
 import { sessionQueryOptions } from "@/hooks/auth/use-session-query";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { onTestFinished } from "vitest";
 import type { PropsWithChildren } from "react";
 import { ThemeContext } from "@/contexts/theme-context";
@@ -66,9 +65,7 @@ export async function createLootTestWrapper({
       <RouterWrapper>
         <QueryClientProvider client={client}>
           <ThemeContext.Provider value={TEST_THEME_CONTEXT}>
-            <NuqsTestingAdapter>
-              <GuildWatchedItemsProvider>{children}</GuildWatchedItemsProvider>
-            </NuqsTestingAdapter>
+            <GuildWatchedItemsProvider>{children}</GuildWatchedItemsProvider>
           </ThemeContext.Provider>
         </QueryClientProvider>
       </RouterWrapper>

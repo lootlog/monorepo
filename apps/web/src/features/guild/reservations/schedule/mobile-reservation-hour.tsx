@@ -1,4 +1,3 @@
-import { format } from "date-fns";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 import {
@@ -9,6 +8,7 @@ import {
   SCHEDULE_PAST_CLASS,
 } from "./constants";
 import { isReservationStartSelectable } from "./reservation-settings";
+import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 
 export function MobileReservationHour({
   date,
@@ -46,7 +46,7 @@ export function MobileReservationHour({
         )}
         disabled={!isSelectable}
         aria-label={t("reservations.schedule.mobile.addAt", {
-          time: format(startsAt, "HH:mm"),
+          time: timestampToDate(startsAt, "time"),
         })}
         onClick={() => onSelect(startsAt)}
       />

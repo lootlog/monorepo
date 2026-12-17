@@ -9,7 +9,7 @@
     "build": "vite build && bun scripts/generate-sitemap.mjs && bun scripts/verify-static-build.mjs",
     "preview": "vite preview",
     "typecheck": "bun check",
-    "lint": "oxlint .",
+    "lint": "oxlint . --deny-warnings",
     "test": "vitest run"
   },
   "dependencies": {

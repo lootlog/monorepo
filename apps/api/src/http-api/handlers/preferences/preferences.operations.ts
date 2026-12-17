@@ -1,7 +1,7 @@
 import type { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import { httpErrorResponse } from "@lootlog/protocol/http/errors";
 import {
-  SettingsOperationError,
+  type SettingsOperationError,
   SettingsData,
 } from "#src/settings-documents/settings-data";
 import { statusCodeResponse } from "#src/shared/http/handler-response";

@@ -103,3 +103,6 @@ apps/api/src/rpc/api-rpc-server.ts size-limit-exempt
 # cohesive notification boundary across all trigger types, so both stay whole
 apps/api/src/contracts/notifications/schemas.ts size-limit-exempt
 apps/api/src/notifications/delivery/notifications-events.handler.ts size-limit-exempt
+
+# Discord command messages form one Polish translation namespace shared by all commands.
+apps/discord-bot/src/commands/command-messages.ts size-limit-exempt

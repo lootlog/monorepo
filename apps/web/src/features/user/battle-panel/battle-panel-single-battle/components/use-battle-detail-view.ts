@@ -1,10 +1,9 @@
 import { STAT_CATEGORIES } from "@lootlog/battle-ui/lib/battle-stat-definitions";
-import { battlePanelSingleBattleSearchParsers } from "@/features/user/battle-panel/battle-panel-search";
-import {
-  useBattleDetailPanelStore,
-  type BattleDetailPanel,
-} from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-detail-panel.store";
+import { battlePanelSingleBattleSearchParams } from "@/features/user/battle-panel/battle-panel-search";
+import { useBattleDetailPanelStore } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-detail-panel.store";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
+import { getBattleDetailPanels } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-detail-panels";
+import { BATTLE_DETAIL_OVERVIEW_RAIL_MEDIA_QUERY } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-detail-layout";
 import {
   getBattleLogScrollActiveTurn,
   type BattleLogTurnPosition,
@@ -18,7 +17,7 @@ import {
 } from "@lootlog/ui/hooks/use-page-scroll";
 import type { Battle, RawBattle } from "@/lib/api/battlelog-types";
 import type { BattleTimelineResponseDtoOutput } from "@lootlog/client/battlelog";
-import { useQueryStates } from "nuqs";
+import { useSearchParamsState } from "@/lib/router/search-params";
 import {
   useEffect,
   useEffectEvent,
@@ -44,25 +43,25 @@ export type BattleDetailViewProps = {
 };
 
 export function useBattleDetailView({
+  battle,
   battleId,
   isTimelinePending,
   sideContent,
   timeline,
 }: BattleDetailViewProps) {
-  const [queryState, setQueryState] = useQueryStates(
-    battlePanelSingleBattleSearchParsers,
-  );
+  const [{ turn: requestedSearchTurn = null }, setQueryState] =
+    useSearchParamsState(battlePanelSingleBattleSearchParams);
 
   const [hideZeros, setHideZeros] = useLocalStorage(
     HIDE_ZERO_STATS_STORAGE_KEY,
     true,
   );
 
-  const [selectedTurn, setSelectedTurn] = useState(queryState.turn);
-  const [scrollTargetTurn, setScrollTargetTurn] = useState(queryState.turn);
+  const [selectedTurn, setSelectedTurn] = useState(requestedSearchTurn);
+  const [scrollTargetTurn, setScrollTargetTurn] = useState(requestedSearchTurn);
 
   const [scrollTargetRequestId, setScrollTargetRequestId] = useState(
-    queryState.turn === null ? 0 : 1,
+    requestedSearchTurn === null ? 0 : 1,
   );
 
   const activePanel = useBattleDetailPanelStore((state) => state.activePanel);
@@ -75,16 +74,16 @@ export function useBattleDetailView({
 
   const [syncedView, setSyncedView] = useState({
     battleId,
-    requestedTurn: queryState.turn,
+    requestedTurn: requestedSearchTurn,
     isWide,
   });
 
   if (
     syncedView.battleId !== battleId ||
-    syncedView.requestedTurn !== queryState.turn ||
+    syncedView.requestedTurn !== requestedSearchTurn ||
     syncedView.isWide !== isWide
   ) {
-    const requestedTurn = queryState.turn;
+    const requestedTurn = requestedSearchTurn;
 
     setSyncedView({ battleId, requestedTurn, isWide });
 
@@ -105,14 +104,15 @@ export function useBattleDetailView({
     }
   }
 
+  const hasOverviewRail = useMediaQuery(
+    BATTLE_DETAIL_OVERVIEW_RAIL_MEDIA_QUERY,
+  );
+
   const scrollsDocument = usePageScrollsDocument();
   const scrollViewportRef = useRef<HTMLDivElement>(null);
-  const logColumnViewportRef = useRef<HTMLDivElement>(null);
-  const mainColumnViewportRef = useRef<HTMLDivElement>(null);
-
-  const logScrollViewportRef = isWide
-    ? logColumnViewportRef
-    : scrollViewportRef;
+  const logViewportRef = useRef<HTMLDivElement>(null);
+  const railViewportRef = useRef<HTMLDivElement>(null);
+  const logScrollViewportRef = isWide ? logViewportRef : scrollViewportRef;
 
   const battleLogWrapperRef = useRef<HTMLDivElement>(null);
   const scrollAnimationFrameRef = useRef<number | null>(null);
@@ -121,17 +121,21 @@ export function useBattleDetailView({
 
   const timelineTurns = timeline?.timeline ?? [];
   const hasTimeline = timelineTurns.length > 0;
-  const hasSideContent = Boolean(sideContent);
 
-  const recentPanels = hasSideContent ? (["recent"] as const) : [];
+  const { panelSlot, panels, hasRail } = getBattleDetailPanels({
+    isWide,
+    isDuel: battle === undefined || battle.type === "1v1",
+    hasOverviewRail,
+    hasRecentBattles: Boolean(sideContent),
+  });
 
-  const panels: BattleDetailPanel[] = ["log", ...recentPanels];
-
-  const visiblePanel = panels.includes(activePanel) ? activePanel : "log";
+  const visiblePanel = panels.includes(activePanel)
+    ? activePanel
+    : (panels[0] ?? "log");
 
   const selectedTurnNumber = getBattlePanelSelectedTurn({
     availableTurns: timelineTurns.map((turn) => turn.turn),
-    requestedTurn: queryState.turn,
+    requestedTurn: requestedSearchTurn,
     selectedTurn,
   });
 
@@ -154,13 +158,17 @@ export function useBattleDetailView({
     }),
   );
 
+  const getRecentPanelViewport = useEffectEvent(() =>
+    panelSlot === "center" ? logViewportRef.current : railViewportRef.current,
+  );
+
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scrolls the page and panel viewports back to the top when another battle opens
   useLayoutEffect(() => {
     cancelScrollAnimationFrame();
 
     const keptViewport =
       useBattleDetailPanelStore.getState().activePanel === "recent"
-        ? logColumnViewportRef.current
+        ? getRecentPanelViewport()
         : null;
 
     scrollPageToTop();
@@ -187,9 +195,9 @@ export function useBattleDetailView({
     setSelectedTurn(turn);
     setScrollTargetTurn(turn);
     setScrollTargetRequestId((requestId) => requestId + 1);
-    void setQueryState({ turn });
+    setQueryState({ turn });
 
-    setActivePanel("log");
+    if (panels.includes("log")) setActivePanel("log");
   };
 
   const handleTurnFocus = (turn: number) => {
@@ -286,8 +294,8 @@ export function useBattleDetailView({
 
   return {
     scrollViewportRef,
-    logColumnViewportRef,
-    mainColumnViewportRef,
+    logViewportRef,
+    railViewportRef,
     logScrollViewportRef,
     handleBattleScroll,
     shouldRenderTimelineSlot: hasChartSlot,
@@ -295,6 +303,9 @@ export function useBattleDetailView({
     selectedTurnNumber,
     handleTurnSelect,
     isWide,
+    hasOverviewRail,
+    hasRail,
+    panelSlot,
     panels,
     visiblePanel,
     setActivePanel,

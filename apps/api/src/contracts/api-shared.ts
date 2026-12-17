@@ -1,6 +1,6 @@
 import { ReauthenticationRequired } from "@lootlog/protocol/http/errors";
-import { JsonValue } from "@lootlog/schema/http-scalars";
-import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
+import type { JsonValue } from "@lootlog/schema/http-scalars";
+import type { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import { BearerSecurity } from "@lootlog/protocol/http/bearer-security";
 import { HttpApiMiddleware } from "effect/http-api";
 

@@ -65,6 +65,15 @@ describe("selectTestFiles", () => {
       "apps/web/src/other.test.ts",
     ]);
   });
+
+  test("a deleted test file is not selected", () => {
+    const tests = selectTestFiles(
+      ["packages/battle-processor/test/parsed-battle.test.ts"],
+      () => ["battle-processor.test.ts"],
+    );
+
+    expect(tests).toEqual([]);
+  });
 });
 
 describe("planChecks", () => {

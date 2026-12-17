@@ -7,7 +7,10 @@ import {
 } from "@/store/game-store/battle.store";
 import { useBattlePanelStore } from "@/store/battle-panel.store";
 import { createBattleTest, createBattleWarrior } from "./battle-test-fixtures";
-import { BattleEventProcessor } from "./battle-event-processor";
+import {
+  BattleEventProcessor,
+  MATCH_SUMMARY_WAIT_MS,
+} from "./battle-event-processor";
 import { EventDispatcher } from "@/lib/event-dispatcher";
 import { testRuntimeWindow } from "@/test/test-runtime-window";
 import { useNpcsStore } from "@/store/npcs.store";
@@ -810,4 +813,69 @@ it("records the kill of a battle interrupted by the next one only when every NPC
   });
   await processor.handle(pvpStart(["later"]));
   expect(fixture.kills()).toHaveLength(1);
+});
+
+const matchSummary: GameEvent["match_summary"] = {
+  shop_id: 1,
+  small_reward_tpl: 1,
+  big_reward_tpl: 1,
+  huge_reward_tpl: 1,
+  opponent_prof: "w",
+  opponent_icon: "",
+  opponent_lvl: 300,
+  opponent_oplvl: 0,
+  opponent_rating: 1500,
+  status: 1,
+  placement_cur: 1,
+  placement_max: 5,
+  rating: 1520,
+  result: 1,
+  rating_delta: 20,
+  points_gained: 3,
+  difficulty_rank: 2,
+  daily_stage: {
+    id: 1,
+    points_cur: 3,
+    points_max: 10,
+    points_step: 1,
+    rewards_last: 0,
+    rewards_cur: 0,
+    rewards_max: 3,
+  },
+};
+
+it("tags an Abyss battle whose summary arrives after the battle ends", async () => {
+  const fixture = createBattleTest();
+  const dispatcher = new EventDispatcher();
+  dispatcher.handleEvent({ matchmaking_state: 5 });
+  dispatcher.handleEvent(pvpStart());
+  dispatcher.handleEvent(end);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(fixture.battles()).toHaveLength(0);
+
+  dispatcher.handleEvent({ match_summary: matchSummary });
+
+  await waitFor(() => expect(fixture.battles()).toHaveLength(1));
+  const body = await fixture.battles()[0]?.json();
+  expect(body.events.at(-1)).toMatchObject({
+    f: { endBattle: 1 },
+    match_summary: { rating_delta: 20, result: 1 },
+  });
+});
+
+it("still submits an Abyss battle when no summary arrives", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const fixture = createBattleTest();
+  const processor = new BattleEventProcessor();
+  await processor.handle({ matchmaking_state: 5 });
+  await processor.handle(pvpStart());
+  await processor.handle(end);
+  expect(fixture.battles()).toHaveLength(0);
+
+  await vi.advanceTimersByTimeAsync(MATCH_SUMMARY_WAIT_MS);
+
+  await vi.waitFor(() => expect(fixture.battles()).toHaveLength(1));
 });
