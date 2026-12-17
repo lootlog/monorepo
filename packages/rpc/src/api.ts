@@ -243,13 +243,18 @@ export const RpcGuildLootPage = Schema.Struct({
   items: Schema.Array(RpcGuildLoot),
 });
 
+const RpcBattlelogPageSize = Schema.Int.check(
+  Schema.isGreaterThan(0),
+  Schema.isLessThanOrEqualTo(50),
+);
+
 export const RpcReservation = Schema.Struct({
-  id: Schema.optionalKey(Schema.Finite),
-  spotId: Schema.optionalKey(Schema.String),
+  id: Schema.Finite,
+  spotId: Schema.String,
   spotName: Schema.String,
   startsAt: Schema.String,
   endsAt: Schema.String,
-  canCancel: Schema.optionalKey(Schema.Boolean),
+  canCancel: Schema.Boolean,
   author: Schema.Struct({ displayName: Schema.String }),
   sourceOrganization: Schema.Struct({
     name: Schema.String,
@@ -262,7 +267,7 @@ export const RpcReservationPage = Schema.Struct({
 });
 
 export const RpcReservationSpot = Schema.Struct({
-  id: Schema.optionalKey(Schema.String),
+  id: Schema.String,
   name: Schema.String,
   level: Schema.Finite,
   currentReservation: Schema.NullOr(RpcReservation),
@@ -327,6 +332,25 @@ export const RpcEventHeroMaps = Schema.Struct({
       ),
     }),
   ),
+});
+
+export const RpcLiveBoardKind = Schema.Literals([
+  "timers",
+  "reservations",
+  "event",
+]);
+
+export const RpcLiveBoard = Schema.Struct({
+  guildId: Schema.String,
+  channelId: Schema.String,
+  messageId: Schema.String,
+  kind: RpcLiveBoardKind,
+  world: Schema.NullOr(Schema.String),
+  ownerDiscordId: Schema.String,
+});
+
+export const RpcDeleteLiveBoardResult = Schema.Struct({
+  deletedMessageId: Schema.NullOr(Schema.String),
 });
 
 export const RpcSuccess = Schema.Struct({
@@ -683,7 +707,7 @@ export class ApiRpcGroup extends RpcGroup.make(
       characterId: Schema.optional(Schema.String),
       world: Schema.optional(Schema.String),
       matchmaking: Schema.optional(Schema.Boolean),
-      size: Schema.optional(Schema.Finite),
+      size: Schema.optional(RpcBattlelogPageSize),
     },
     success: RpcUserRecentBattles,
     error: MemberReadError,
@@ -694,10 +718,28 @@ export class ApiRpcGroup extends RpcGroup.make(
       search: Schema.String,
       characterId: Schema.optional(Schema.String),
       world: Schema.optional(Schema.String),
-      size: Schema.optional(Schema.Finite),
+      size: Schema.optional(RpcBattlelogPageSize),
     },
     success: RpcUserOpponentRecords,
     error: MemberReadError,
+  }).annotate(RpcCallers, ["discord-bot"]),
+  Rpc.make("listAllLiveBoards", {
+    success: Schema.Array(RpcLiveBoard),
+    error: RpcUnavailableError,
+  }).annotate(RpcCallers, ["discord-bot"]),
+  Rpc.make("upsertLiveBoard", {
+    payload: RpcLiveBoard.fields,
+    success: RpcLiveBoard,
+    error: RpcUnavailableError,
+  }).annotate(RpcCallers, ["discord-bot"]),
+  Rpc.make("deleteLiveBoard", {
+    payload: {
+      guildId: Schema.String,
+      channelId: Schema.String,
+      kind: RpcLiveBoardKind,
+    },
+    success: RpcDeleteLiveBoardResult,
+    error: RpcUnavailableError,
   }).annotate(RpcCallers, ["discord-bot"]),
 ).middleware(CallerAuth) {}
 

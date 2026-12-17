@@ -1,4 +1,3 @@
-import { Predicate } from "effect";
 import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
 import type {
   CreateNotificationRuleRequest,
@@ -113,14 +112,11 @@ const buildFilters = (data: RuleInput): JsonObject => {
 
   if (npcLevelMax !== undefined) filters.npcLevelMax = npcLevelMax;
 
-  if ("rarities" in data && Array.isArray(data.rarities))
-    filters.rarities = [...data.rarities];
+  if (data.rarities !== undefined) filters.rarities = [...data.rarities];
 
-  if ("npcTypes" in data && Array.isArray(data.npcTypes))
-    filters.npcTypes = [...data.npcTypes];
+  if (data.npcTypes !== undefined) filters.npcTypes = [...data.npcTypes];
 
-  if ("createThread" in data && Predicate.isBoolean(data.createThread))
-    filters.createThread = data.createThread;
+  if (data.createThread !== undefined) filters.createThread = data.createThread;
 
   return filters;
 };

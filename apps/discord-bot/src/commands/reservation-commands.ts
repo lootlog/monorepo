@@ -44,6 +44,54 @@ const spotState = (spot: Spot) => {
     : state;
 };
 
+const MARGONEM_TZ = "Europe/Warsaw";
+
+const warsawDateParts = (date: Date) => {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: MARGONEM_TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+
+  const read = (type: string) =>
+    Number(parts.find((part) => part.type === type)?.value ?? 0);
+
+  return {
+    year: read("year"),
+    month: read("month"),
+    day: read("day"),
+    hour: read("hour") % 24,
+    minute: read("minute"),
+  };
+};
+
+const warsawWallTimeToUtc = (
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+): Date => {
+  const utcGuess = Date.UTC(year, month - 1, day, hour, minute, 0, 0);
+  const actual = warsawDateParts(new Date(utcGuess));
+
+  const actualAsUtc = Date.UTC(
+    actual.year,
+    actual.month - 1,
+    actual.day,
+    actual.hour,
+    actual.minute,
+    0,
+    0,
+  );
+
+  return new Date(utcGuess - (actualAsUtc - utcGuess));
+};
+
 const parseStartTime = (raw: string | null, nowMs: number): Date | null => {
   if (!raw || raw.trim().toLowerCase() === "teraz") {
     const step = 15 * 60_000;
@@ -69,11 +117,24 @@ const parseStartTime = (raw: string | null, nowMs: number): Date | null => {
     const minutes = Number(clockMatch[2]);
 
     if (hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59) {
-      const candidate = new Date(nowMs);
-      candidate.setHours(hours, minutes, 0, 0);
+      const today = warsawDateParts(new Date(nowMs));
+
+      let candidate = warsawWallTimeToUtc(
+        today.year,
+        today.month,
+        today.day,
+        hours,
+        minutes,
+      );
 
       if (candidate.getTime() < nowMs - 60_000) {
-        candidate.setDate(candidate.getDate() + 1);
+        candidate = warsawWallTimeToUtc(
+          today.year,
+          today.month,
+          today.day + 1,
+          hours,
+          minutes,
+        );
       }
 
       return candidate;
@@ -224,7 +285,7 @@ export const reservationsCommand: SlashCommand = {
                   cancellable.slice(0, 25).map((item) => ({
                     label: `${item.spotName}`.slice(0, 100),
                     description:
-                      `${new Date(item.startsAt).toLocaleString("pl-PL")}`.slice(
+                      `${new Date(item.startsAt).toLocaleString("pl-PL", { timeZone: MARGONEM_TZ })}`.slice(
                         0,
                         100,
                       ),

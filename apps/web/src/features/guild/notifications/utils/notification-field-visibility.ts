@@ -16,6 +16,9 @@ export const getNotificationFieldVisibility = (
 
   const isLootDraw = triggerType === NotificationTriggerType.LOOT_DRAW_RESOLVED;
 
+  const isGuildLoot =
+    triggerType === NotificationTriggerType.GUILD_LOOT_DROPPED;
+
   const isRecurring =
     isScheduledMessage &&
     intervalType !== undefined &&
@@ -25,6 +28,7 @@ export const getNotificationFieldVisibility = (
     isScheduledMessage,
     isHeroSighting,
     isLootDraw,
+    isGuildLoot,
     isTimerRule: triggerType === NotificationTriggerType.TIMER_BEFORE_SPAWN,
     isRecurring,
     showScheduledAtField:

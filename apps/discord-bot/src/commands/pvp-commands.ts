@@ -8,7 +8,11 @@ import { Effect } from "effect";
 import { BotConfig } from "#src/config/bot-config";
 import { guildCommand, visibilityOption } from "./command-builders.js";
 import { COMMAND_TEXT } from "./command-messages.js";
-import { memberSession, type MemberSession } from "./lootlog-client.js";
+import {
+  memberSession,
+  type CommandFailure,
+  type MemberSession,
+} from "./lootlog-client.js";
 import {
   discordTime,
   linkButtons,
@@ -27,7 +31,7 @@ const buildAbyssReply = (
   webAppUrl: string,
   characterId?: string,
   world?: string,
-): Effect.Effect<CommandReply, import("./lootlog-client.js").CommandFailure> =>
+): Effect.Effect<CommandReply, CommandFailure> =>
   Effect.gen(function* () {
     const summary = yield* session.api.getUserAbyssSummary({
       characterId,
@@ -139,6 +143,7 @@ export const abyssCommand: SlashCommand = {
 
 export const abyssCharacterComponentHandler: ComponentHandler = {
   prefix: ABYSS_CHAR_SELECT_PREFIX,
+  deferMode: "update",
   run: (invocation) =>
     Effect.gen(function* () {
       const { webAppUrl } = yield* BotConfig;

@@ -22,7 +22,11 @@ import {
   npcTypeLabel,
   type KillPeriod,
 } from "./command-messages.js";
-import { memberSession, type MemberSession } from "./lootlog-client.js";
+import {
+  memberSession,
+  type CommandFailure,
+  type MemberSession,
+} from "./lootlog-client.js";
 import {
   choice,
   lootlogEmbed,
@@ -78,7 +82,7 @@ const buildRankingReply = (
   discordId: string,
   type: (typeof RANKED_NPC_TYPES)[number],
   period: KillPeriod,
-): Effect.Effect<CommandReply, import("./lootlog-client.js").CommandFailure> =>
+): Effect.Effect<CommandReply, CommandFailure> =>
   Effect.gen(function* () {
     const stats = yield* session.api.getGuildKillStats({
       npcTypes: [type],
@@ -162,6 +166,7 @@ export const rankingCommand: SlashCommand = {
 
 export const rankingPeriodComponentHandler: ComponentHandler = {
   prefix: RANKING_PERIOD_PREFIX,
+  deferMode: "update",
   run: (invocation) =>
     Effect.gen(function* () {
       const { webAppUrl } = yield* BotConfig;
@@ -199,7 +204,7 @@ const buildStatisticsReply = (
     readonly content?: string;
     readonly pings?: ReadonlyArray<string>;
   } = {},
-): Effect.Effect<CommandReply, import("./lootlog-client.js").CommandFailure> =>
+): Effect.Effect<CommandReply, CommandFailure> =>
   Effect.gen(function* () {
     const stats = yield* session.api.getGuildKillStats({ period });
 
@@ -301,6 +306,7 @@ export const statisticsCommand: SlashCommand = {
 
 export const statisticsPeriodComponentHandler: ComponentHandler = {
   prefix: STATS_PERIOD_PREFIX,
+  deferMode: "update",
   run: (invocation) =>
     Effect.gen(function* () {
       const { webAppUrl } = yield* BotConfig;

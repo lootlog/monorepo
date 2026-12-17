@@ -297,6 +297,20 @@ export const COMMAND_TEXT = {
     removeDescription: "Usuń live-tablicę z tego kanału",
     kindOption: "Rodzaj tablicy",
     worldOption: "Filtr świata (opcjonalnie)",
+    kindTimers: "Timery",
+    kindReservations: "Rezerwacje",
+    kindEvent: "Event (obstawka map)",
+    timersTitle: (world?: string) =>
+      world ? `📌 Timery na żywo · ${world}` : "📌 Timery na żywo",
+    reservationsTitle: "📌 Rezerwacje na żywo",
+    eventTitle: (name?: string) =>
+      name ? `📌 Event na żywo · ${name}` : "📌 Event na żywo",
+    autoUpdateFooter: "Aktualizowane automatycznie przez Lootlog",
+    freeMap: "_wolna_",
+    disabledNotice: "Tablica na żywo została wyłączona.",
+    unavailable: "⚠️ Tablice na żywo są chwilowo niedostępne.",
+    renderFailed: "⚠️ Nie udało się wygenerować tablicy na żywo.",
+    refreshFailed: "⚠️ Nie udało się odświeżyć tablicy.",
     created: (kind: string) =>
       `📌 Utworzono tablicę na żywo (**${kind}**) na tym kanale. Będzie aktualizować się automatycznie.`,
     removed: "🗑️ Usunięto tablicę na żywo z tego kanału.",

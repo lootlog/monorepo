@@ -509,6 +509,7 @@ export const eventCommand: SlashCommand = {
 
 export const eventMapComponentHandler: ComponentHandler = {
   prefix: EVENT_MAP_TOGGLE_PREFIX,
+  deferMode: "update",
   run: (invocation) =>
     Effect.gen(function* () {
       const { webAppUrl } = yield* BotConfig;

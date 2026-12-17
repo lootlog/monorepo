@@ -184,6 +184,7 @@ export const LootCreatedNotificationEventV2Schema = Schema.Struct({
   guildIds: Schema.Array(Schema.String),
   itemIds: Schema.Array(Schema.Int),
   itemNames: Schema.Array(Schema.String),
+  itemRarities: Schema.optionalKey(Schema.Array(Schema.NullOr(Schema.String))),
   npcs: Schema.Array(
     Schema.Struct({
       type: Schema.NullOr(Schema.String),

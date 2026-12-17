@@ -53,25 +53,25 @@ const notificationRoute = consumerRoute(
 const liveBoardTimerUpdateRoute = consumerRoute(
   "discord-bot-live-boards-timers-update",
   RabbitRoutingKey.GUILDS_TIMERS_UPDATE,
-  { failure: "nack", prefetch: 20 },
+  { failure: "nack", prefetch: 20, singleActiveConsumer: true },
 );
 
 const liveBoardTimerDeleteRoute = consumerRoute(
   "discord-bot-live-boards-timers-delete",
   RabbitRoutingKey.GUILDS_TIMERS_DELETE,
-  { failure: "nack", prefetch: 20 },
+  { failure: "nack", prefetch: 20, singleActiveConsumer: true },
 );
 
 const liveBoardReservationsRoute = consumerRoute(
   "discord-bot-live-boards-reservations",
   RabbitRoutingKey.GUILDS_RESERVATIONS_CHANGED_V2,
-  { failure: "nack", prefetch: 20 },
+  { failure: "nack", prefetch: 20, singleActiveConsumer: true },
 );
 
 const liveBoardEventMapsRoute = consumerRoute(
   "discord-bot-live-boards-event-maps",
   RabbitRoutingKey.EVENT_MAP_STATUS_UPDATE,
-  { failure: "nack", prefetch: 20 },
+  { failure: "nack", prefetch: 20, singleActiveConsumer: true },
 );
 
 export interface BotServicesValue {
@@ -208,56 +208,54 @@ const BotConsumer = Layer.effectDiscard(
   Effect.gen(function* () {
     const rabbit = yield* RabbitMessaging;
     const services = yield* BotServices;
+
+    services.runInteraction(services.liveBoards.rehydrate);
+
     yield* consumeEvent(rabbit, notificationRoute, (command) =>
       services.delivery.sendNotification(command),
     );
-    yield* consumeEvent(rabbit, liveBoardTimerUpdateRoute, (event) =>
-      Effect.sync(() => {
-        const guildId =
-          "guildId" in event ? event.guildId : event.organizationId;
 
-        services.liveBoards.scheduleGuildRefresh(
-          guildId,
-          "timers",
-          services.runInteraction,
-        );
-      }),
-    );
-    yield* consumeEvent(rabbit, liveBoardTimerDeleteRoute, (event) =>
+    const refreshGuildIds = (
+      kind: "timers" | "reservations" | "event",
+      guildIds: ReadonlyArray<string>,
+    ) =>
       Effect.sync(() => {
-        const guildId =
-          "guildId" in event ? event.guildId : event.organizationId;
-
-        services.liveBoards.scheduleGuildRefresh(
-          guildId,
-          "timers",
-          services.runInteraction,
-        );
-      }),
-    );
-    yield* consumeEvent(rabbit, liveBoardReservationsRoute, (event) =>
-      Effect.sync(() => {
-        const guildId = "guildId" in event ? event.guildId : undefined;
-
-        if (Predicate.isString(guildId)) {
+        for (const guildId of new Set(guildIds)) {
           services.liveBoards.scheduleGuildRefresh(
             guildId,
-            "reservations",
+            kind,
             services.runInteraction,
           );
         }
-      }),
+      });
+
+    const refreshFor = (
+      kind: "timers" | "reservations" | "event",
+      event: { readonly guildId?: unknown; readonly organizationId?: unknown },
+    ) => {
+      const guildId = Predicate.isString(event.guildId)
+        ? event.guildId
+        : Predicate.isString(event.organizationId)
+          ? event.organizationId
+          : null;
+
+      return guildId ? refreshGuildIds(kind, [guildId]) : Effect.void;
+    };
+
+    yield* consumeEvent(rabbit, liveBoardTimerUpdateRoute, (event) =>
+      refreshFor("timers", event),
+    );
+    yield* consumeEvent(rabbit, liveBoardTimerDeleteRoute, (event) =>
+      refreshFor("timers", event),
+    );
+    yield* consumeEvent(rabbit, liveBoardReservationsRoute, (event) =>
+      refreshGuildIds("reservations", [
+        event.sourceGuildId,
+        ...event.audienceGuildIds,
+      ]),
     );
     yield* consumeEvent(rabbit, liveBoardEventMapsRoute, (event) =>
-      Effect.sync(() => {
-        if (event.guildId) {
-          services.liveBoards.scheduleGuildRefresh(
-            event.guildId,
-            "event",
-            services.runInteraction,
-          );
-        }
-      }),
+      refreshFor("event", event),
     );
   }),
 );

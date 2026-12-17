@@ -27,6 +27,9 @@ import {
   HttpServer,
 } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
+import { and, eq } from "drizzle-orm";
+import { ApiDatabase } from "#src/database/drizzle/database";
+import { discordLiveBoardTable } from "#src/database/drizzle/notification.schema";
 import {
   CharacterAurasData,
   type CharacterAurasOperationError,
@@ -95,27 +98,17 @@ const isMutationStatusFailure = Schema.is(
   ]),
 );
 
-const memberCalls =
-  (inProcessFetch: typeof globalThis.fetch) =>
+const makeMemberCaller =
+  <TargetError>(
+    inProcessFetch: typeof globalThis.fetch,
+    isAllowed: (error: unknown) => error is TargetError,
+  ) =>
   <A, E>(actor: MemberActor, call: Effect.Effect<A, E, RpcActor>) =>
     call.pipe(
       Effect.provideService(RpcActor, actor),
       Effect.provideService(FetchHttpClient.Fetch, inProcessFetch),
       Effect.mapError((error) =>
-        isReadStatusFailure(error)
-          ? error
-          : new RpcUnavailableError({ message: "In-process API call failed" }),
-      ),
-    );
-
-const memberMutationCalls =
-  (inProcessFetch: typeof globalThis.fetch) =>
-  <A, E>(actor: MemberActor, call: Effect.Effect<A, E, RpcActor>) =>
-    call.pipe(
-      Effect.provideService(RpcActor, actor),
-      Effect.provideService(FetchHttpClient.Fetch, inProcessFetch),
-      Effect.mapError((error) =>
-        isMutationStatusFailure(error)
+        isAllowed(error)
           ? error
           : new RpcUnavailableError({ message: "In-process API call failed" }),
       ),
@@ -199,6 +192,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
       );
 
       const auras = yield* CharacterAurasData;
+      const database = yield* ApiDatabase;
       const organizations = yield* OrganizationOperatorData;
       const plans = yield* UserPlansData;
       const features = yield* PlatformFeaturesData;
@@ -243,8 +237,30 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         { preconnect: () => {} },
       );
 
-      const asMember = memberCalls(inProcessFetch);
-      const asMemberMutation = memberMutationCalls(inProcessFetch);
+      const asMember = makeMemberCaller(inProcessFetch, isReadStatusFailure);
+
+      const asMemberMutation = makeMemberCaller(
+        inProcessFetch,
+        isMutationStatusFailure,
+      );
+
+      const callBattlelogRpc = <A, E>(
+        run: (client: NonNullable<typeof battlelogRpc>) => Effect.Effect<A, E>,
+      ): Effect.Effect<A, RpcUnavailableError> =>
+        battlelogRpc
+          ? run(battlelogRpc).pipe(
+              Effect.mapError(
+                () =>
+                  new RpcUnavailableError({
+                    message: "Battlelog RPC unavailable",
+                  }),
+              ),
+            )
+          : Effect.fail(
+              new RpcUnavailableError({
+                message: "Battlelog RPC not configured",
+              }),
+            );
 
       const inProcess = yield* HttpClient.HttpClient.pipe(
         Effect.provide(FetchHttpClient.layer),
@@ -710,22 +726,9 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
               .pipe(Effect.as({ success: true })),
           ),
         getUserAbyssSummary: ({ userId, characterId, world }) =>
-          battlelogRpc
-            ? battlelogRpc
-                .userAbyssSummary({ userId, characterId, world })
-                .pipe(
-                  Effect.mapError(
-                    () =>
-                      new RpcUnavailableError({
-                        message: "Battlelog RPC unavailable",
-                      }),
-                  ),
-                )
-            : Effect.fail(
-                new RpcUnavailableError({
-                  message: "Battlelog RPC not configured",
-                }),
-              ),
+          callBattlelogRpc((client) =>
+            client.userAbyssSummary({ userId, characterId, world }),
+          ),
         getUserRecentBattles: ({
           userId,
           characterId,
@@ -733,28 +736,15 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
           matchmaking,
           size,
         }) =>
-          battlelogRpc
-            ? battlelogRpc
-                .userRecentBattles({
-                  userId,
-                  characterId,
-                  world,
-                  matchmaking,
-                  size,
-                })
-                .pipe(
-                  Effect.mapError(
-                    () =>
-                      new RpcUnavailableError({
-                        message: "Battlelog RPC unavailable",
-                      }),
-                  ),
-                )
-            : Effect.fail(
-                new RpcUnavailableError({
-                  message: "Battlelog RPC not configured",
-                }),
-              ),
+          callBattlelogRpc((client) =>
+            client.userRecentBattles({
+              userId,
+              characterId,
+              world,
+              matchmaking,
+              size,
+            }),
+          ),
         getUserOpponentRecords: ({
           userId,
           search,
@@ -762,28 +752,113 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
           world,
           size,
         }) =>
-          battlelogRpc
-            ? battlelogRpc
-                .userOpponentRecords({
-                  userId,
-                  search,
-                  characterId,
-                  world,
-                  size,
-                })
-                .pipe(
-                  Effect.mapError(
-                    () =>
-                      new RpcUnavailableError({
-                        message: "Battlelog RPC unavailable",
-                      }),
-                  ),
-                )
-            : Effect.fail(
-                new RpcUnavailableError({
-                  message: "Battlelog RPC not configured",
-                }),
+          callBattlelogRpc((client) =>
+            client.userOpponentRecords({
+              userId,
+              search,
+              characterId,
+              world,
+              size,
+            }),
+          ),
+        listAllLiveBoards: () =>
+          database
+            .select()
+            .from(discordLiveBoardTable)
+            .pipe(
+              Effect.mapBoth({
+                onSuccess: (rows) => {
+                  const boards: Array<{
+                    readonly guildId: string;
+                    readonly channelId: string;
+                    readonly messageId: string;
+                    readonly kind: "timers" | "reservations" | "event";
+                    readonly world: string | null;
+                    readonly ownerDiscordId: string;
+                  }> = [];
+
+                  for (const row of rows) {
+                    const kind = row.kind;
+
+                    if (
+                      kind === "timers" ||
+                      kind === "reservations" ||
+                      kind === "event"
+                    ) {
+                      boards.push({
+                        guildId: row.guildId,
+                        channelId: row.channelId,
+                        messageId: row.messageId,
+                        kind,
+                        world: row.world,
+                        ownerDiscordId: row.ownerDiscordId,
+                      });
+                    }
+                  }
+
+                  return boards;
+                },
+                onFailure: () =>
+                  new RpcUnavailableError({
+                    message: "Failed to list live boards",
+                  }),
+              }),
+            ),
+        upsertLiveBoard: (board) =>
+          database
+            .insert(discordLiveBoardTable)
+            .values({
+              guildId: board.guildId,
+              channelId: board.channelId,
+              messageId: board.messageId,
+              kind: board.kind,
+              world: board.world,
+              ownerDiscordId: board.ownerDiscordId,
+              updatedAt: new Date(),
+            })
+            .onConflictDoUpdate({
+              target: [
+                discordLiveBoardTable.channelId,
+                discordLiveBoardTable.kind,
+              ],
+              set: {
+                messageId: board.messageId,
+                world: board.world,
+                ownerDiscordId: board.ownerDiscordId,
+                updatedAt: new Date(),
+              },
+            })
+            .pipe(
+              Effect.as(board),
+              Effect.mapError(
+                () =>
+                  new RpcUnavailableError({
+                    message: "Failed to save live board",
+                  }),
               ),
+            ),
+        deleteLiveBoard: ({ guildId, channelId, kind }) =>
+          database
+            .delete(discordLiveBoardTable)
+            .where(
+              and(
+                eq(discordLiveBoardTable.guildId, guildId),
+                eq(discordLiveBoardTable.channelId, channelId),
+                eq(discordLiveBoardTable.kind, kind),
+              ),
+            )
+            .returning({ messageId: discordLiveBoardTable.messageId })
+            .pipe(
+              Effect.mapBoth({
+                onSuccess: (rows) => ({
+                  deletedMessageId: rows[0]?.messageId ?? null,
+                }),
+                onFailure: () =>
+                  new RpcUnavailableError({
+                    message: "Failed to delete live board",
+                  }),
+              }),
+            ),
       });
 
       const operatorHandlers = ApiOperatorRpcGroup.toLayer({

@@ -7,6 +7,7 @@ import { Link } from "@tanstack/react-router";
 import { MultiSelect } from "@/components/ui/multi-select";
 import { NotificationCreateSkeleton } from "./notification-create-skeleton";
 import { NotificationHeroLevelFields } from "./notification-hero-level-fields";
+import { NotificationLootFilterFields } from "./notification-loot-filter-fields";
 import { NotificationNpcFields } from "./notification-npc-fields";
 import { NotificationScheduleFields } from "./notification-schedule-fields";
 import { NotificationTimerFields } from "./notification-timer-fields";
@@ -48,6 +49,7 @@ export const NotificationRuleFormPage = () => {
     isScheduledMessage,
     isHeroSighting,
     isLootDraw,
+    isGuildLoot,
     isTimerRule,
     maxNpcCount,
     npcSearch,
@@ -221,6 +223,11 @@ export const NotificationRuleFormPage = () => {
                 form={form}
                 t={t}
               />
+              <NotificationLootFilterFields
+                isGuildLoot={isGuildLoot}
+                form={form}
+                t={t}
+              />
               <NotificationTimerFields
                 isTimerRule={isTimerRule}
                 form={form}
@@ -275,6 +282,30 @@ export const NotificationRuleFormPage = () => {
                       </Button>
                     </div>
                     <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="createThread"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between gap-4">
+                    <div>
+                      <FormLabel>
+                        {t("settings.notifications.fields.createThread")}
+                      </FormLabel>
+                      <p className="text-xs text-muted-foreground">
+                        {t(
+                          "settings.notifications.fields.createThreadDescription",
+                        )}
+                      </p>
+                    </div>
+                    <FormControl
+                      render=<Switch
+                        checked={field.value ?? false}
+                        onCheckedChange={field.onChange}
+                      />
+                    />
                   </FormItem>
                 )}
               />

@@ -5,7 +5,8 @@ import { makeGuildKillActivityCleanup } from "#src/kills/guild-kill-activity";
 import { recordMargonemAccountVerification } from "#src/users/margonem-accounts";
 import { Effect, FiberSet, Layer, Option, Schedule, Schema } from "effect";
 import { NpcTypeEnum } from "@lootlog/schema/npc-type";
-import { RabbitMessaging } from "@lootlog/messaging";
+import { RabbitMessaging, eventMessage } from "@lootlog/messaging";
+import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import { makeEventHeroKillProcessor } from "#src/events/kills/event-hero-kill.processor";
 import { makeGuildLifecycle } from "#src/guilds/guild-lifecycle.operations";
@@ -42,22 +43,6 @@ import { BingoEvaluator, BingoOutboxes } from "#src/bingo/bingo-data";
 
 const decodeHeroSighting = Schema.decodeUnknownEffect(HeroSightingResponse);
 
-const decodePartyGatheringNotification = Schema.decodeUnknownOption(
-  Schema.Struct({
-    guildId: Schema.optional(Schema.String),
-    organizationId: Schema.optional(Schema.String),
-    notificationId: Schema.String,
-    world: Schema.String,
-    organizerName: Schema.optional(Schema.String),
-    description: Schema.optional(Schema.String),
-    character: Schema.optional(
-      Schema.Struct({
-        nick: Schema.optional(Schema.String),
-      }),
-    ),
-  }),
-);
-
 const decodeHeroSpotNotification = Schema.decodeUnknownOption(
   Schema.Struct({
     guildId: Schema.NonEmptyString,
@@ -79,6 +64,7 @@ export const RabbitConsumers = Layer.effectDiscard(
     const rabbit = yield* RabbitMessaging;
     const redis = yield* ApiRedis;
     const database = yield* ApiDatabase;
+    const config = yield* ApiRuntimeConfig;
 
     const { runLootPublications, runLootDrawAnnouncements } =
       yield* RecordsServices;
@@ -114,6 +100,29 @@ export const RabbitConsumers = Layer.effectDiscard(
       delivery,
       rebuild,
       content: makeNotificationContent(),
+      webAppUrl: config.webAppUrl,
+      editDiscordMessage: (payload) =>
+        rabbit
+          .publish(
+            eventMessage(RabbitRoutingKey.NOTIFICATIONS_DISCORD_SEND, {
+              notificationJobId: payload.jobId,
+              provider: "DISCORD",
+              ownerType: payload.ownerType,
+              ownerId: payload.ownerId,
+              guildId: payload.guildId,
+              title: payload.title,
+              message: payload.content,
+              content: payload.content,
+              target: {
+                targetId: String(payload.targetId),
+                externalId: payload.targetExternalId,
+                targetType: payload.targetType,
+              },
+              editMessageId: payload.editMessageId,
+              allowedMentions: { parse: [] },
+            }),
+          )
+          .pipe(Effect.asVoid),
     });
 
     const consume = yield* makeRabbitConsumer(rabbit);
@@ -212,25 +221,27 @@ export const RabbitConsumers = Layer.effectDiscard(
     yield* consume(apiRabbitRoutes.bingoMilestoneNotification, (data) =>
       notificationEvents.handleBingoMilestone(data),
     );
-    yield* consume(apiRabbitRoutes.partyGatheringNotification, (data) =>
-      Option.match(decodePartyGatheringNotification(data), {
-        onNone: () => Effect.void,
-        onSome: (parsed) => {
-          const guildId = parsed.guildId ?? parsed.organizationId;
+    yield* consume(apiRabbitRoutes.partyGatheringNotification, (envelope) => {
+      if (envelope.update.type === "REMOVE") {
+        return notificationEvents.handlePartyGatheringClosed({
+          guildId: envelope.guildId,
+          notificationId: envelope.notificationId,
+        });
+      }
 
-          if (!guildId) return Effect.void;
+      const gathering = envelope.update.gathering;
 
-          return notificationEvents.handlePartyGatheringCreated({
-            guildId,
-            notificationId: parsed.notificationId,
-            world: parsed.world,
-            organizerName:
-              parsed.character?.nick ?? parsed.organizerName ?? "Organizator",
-            description: parsed.description?.trim() || "Zbiórka grupy",
-          });
-        },
-      }),
-    );
+      const description =
+        gathering.description?.trim() || envelope.npc?.name || "Zbiórka grupy";
+
+      return notificationEvents.handlePartyGatheringCreated({
+        guildId: envelope.guildId,
+        notificationId: envelope.notificationId,
+        world: envelope.world,
+        organizerName: gathering.organizerName,
+        description,
+      });
+    });
     yield* consume(apiRabbitRoutes.bingoLootCreated, (data) =>
       bingoEvaluator.evaluateLoot({
         lootId: data.lootId,

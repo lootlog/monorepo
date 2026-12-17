@@ -26125,6 +26125,16 @@ components:
         scheduleTimezone:
           type: string
           maxLength: 50
+        rarities:
+          type: array
+          items:
+            type: string
+        npcTypes:
+          type: array
+          items:
+            type: string
+        createThread:
+          type: boolean
         enabled:
           type: boolean
         triggerType:
@@ -26246,6 +26256,16 @@ components:
         scheduleTimezone:
           type: string
           maxLength: 50
+        rarities:
+          type: array
+          items:
+            type: string
+        npcTypes:
+          type: array
+          items:
+            type: string
+        createThread:
+          type: boolean
         enabled:
           type: boolean
         triggerType:

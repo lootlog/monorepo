@@ -12,7 +12,11 @@ import { Clock, Effect } from "effect";
 import { BotConfig } from "#src/config/bot-config";
 import { guildCommand, visibilityOption } from "./command-builders.js";
 import { COMMAND_TEXT, npcTypeLabel } from "./command-messages.js";
-import { memberSession, type MemberSession } from "./lootlog-client.js";
+import {
+  memberSession,
+  type CommandFailure,
+  type MemberSession,
+} from "./lootlog-client.js";
 import {
   choice,
   discordTime,
@@ -96,7 +100,7 @@ const buildTimersPageReply = (
     readonly world?: string | undefined;
     readonly page: number;
   },
-): Effect.Effect<CommandReply, import("./lootlog-client.js").CommandFailure> =>
+): Effect.Effect<CommandReply, CommandFailure> =>
   Effect.gen(function* () {
     const now = yield* Clock.currentTimeMillis;
 
@@ -197,6 +201,7 @@ export const timersCommand: SlashCommand = {
 
 export const timersPageComponentHandler: ComponentHandler = {
   prefix: TIMERS_PAGE_PREFIX,
+  deferMode: "update",
   run: (invocation) =>
     Effect.gen(function* () {
       const { webAppUrl } = yield* BotConfig;
@@ -289,32 +294,43 @@ export const timerCommand: SlashCommand = {
 
       if (timer.wasReset) embed.setFooter({ text: COMMAND_TEXT.timer.reset });
 
-      const actionTarget = `${timer.world}|${timer.timerKey}`.slice(0, 80);
+      const actionTarget = `${timer.world}|${timer.timerKey}`;
+      const resetCustomId = `${TIMER_ACTION_PREFIX}:rst:${actionTarget}`;
+      const deleteCustomId = `${TIMER_ACTION_PREFIX}:del:${actionTarget}`;
 
-      const actionRow =
-        new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-          new ButtonBuilder()
-            .setCustomId(`${TIMER_ACTION_PREFIX}:rst:${actionTarget}`)
-            .setLabel(COMMAND_TEXT.actions.resetTimer)
-            .setStyle(ButtonStyle.Secondary),
-          new ButtonBuilder()
-            .setCustomId(`${TIMER_ACTION_PREFIX}:del:${actionTarget}`)
-            .setLabel(COMMAND_TEXT.actions.deleteTimer)
-            .setStyle(ButtonStyle.Danger),
+      const canAttachActions =
+        resetCustomId.length <= 100 && deleteCustomId.length <= 100;
+
+      const components: ActionRowBuilder<MessageActionRowComponentBuilder>[] =
+        [];
+
+      if (canAttachActions) {
+        components.push(
+          new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+            new ButtonBuilder()
+              .setCustomId(resetCustomId)
+              .setLabel(COMMAND_TEXT.actions.resetTimer)
+              .setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder()
+              .setCustomId(deleteCustomId)
+              .setLabel(COMMAND_TEXT.actions.deleteTimer)
+              .setStyle(ButtonStyle.Danger),
+          ),
         );
+      }
+
+      components.push(...openInLootlog(webAppUrl, session.guildId, "/timers"));
 
       return {
         embeds: [embed],
-        components: [
-          actionRow,
-          ...openInLootlog(webAppUrl, session.guildId, "/timers"),
-        ],
+        components,
       };
     }),
 };
 
 export const timerActionComponentHandler: ComponentHandler = {
   prefix: TIMER_ACTION_PREFIX,
+  deferMode: "ephemeral",
   run: (invocation) =>
     Effect.gen(function* () {
       const session = yield* memberSession(invocation);
@@ -340,12 +356,42 @@ export const timerActionComponentHandler: ComponentHandler = {
       }
 
       if (action === "del") {
+        const current = (yield* readCurrentTimers(session, world)).find(
+          (candidate) => candidate.timerKey === timerKey,
+        );
+
+        const npcName = current ? escapeMarkdown(current.npc.name) : timerKey;
+        const confirmId = `${TIMER_ACTION_PREFIX}:delc:${world}|${timerKey}`;
+
+        if (confirmId.length > 100) {
+          return { content: COMMAND_TEXT.timer.notFound, ephemeral: true };
+        }
+
+        return {
+          content: `⚠️ Czy na pewno chcesz usunąć timer **${npcName}** (${escapeMarkdown(world)})?`,
+          components: [
+            new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+              new ButtonBuilder()
+                .setCustomId(confirmId)
+                .setLabel("Potwierdź usunięcie")
+                .setStyle(ButtonStyle.Danger),
+            ),
+          ],
+          ephemeral: true,
+        };
+      }
+
+      if (action === "delc") {
+        const current = (yield* readCurrentTimers(session, world)).find(
+          (candidate) => candidate.timerKey === timerKey,
+        );
+
+        const npcName = current ? escapeMarkdown(current.npc.name) : timerKey;
+
         yield* session.api.deleteGuildTimer(timerKey, world);
 
         return {
-          content: COMMAND_TEXT.actions.timerDeletedDone(
-            escapeMarkdown(timerKey),
-          ),
+          content: COMMAND_TEXT.actions.timerDeletedDone(npcName),
           ephemeral: true,
         };
       }

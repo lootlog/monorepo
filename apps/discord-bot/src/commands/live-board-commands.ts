@@ -14,16 +14,17 @@ const BOARD_KINDS: ReadonlyArray<{
   readonly name: string;
   readonly value: LiveBoardKind;
 }> = [
-  { name: "Timery", value: "timers" },
-  { name: "Rezerwacje", value: "reservations" },
-  { name: "Event (obstawka map)", value: "event" },
+  { name: COMMAND_TEXT.boards.kindTimers, value: "timers" },
+  { name: COMMAND_TEXT.boards.kindReservations, value: "reservations" },
+  { name: COMMAND_TEXT.boards.kindEvent, value: "event" },
 ];
 
-const hasManagePermission = (permissions: bigint) =>
-  (permissions & PermissionFlagsBits.ManageChannels) ===
+const hasMemberManagePermission = (permissions?: bigint) =>
+  permissions !== undefined &&
+  ((permissions & PermissionFlagsBits.ManageChannels) ===
     PermissionFlagsBits.ManageChannels ||
-  (permissions & PermissionFlagsBits.Administrator) ===
-    PermissionFlagsBits.Administrator;
+    (permissions & PermissionFlagsBits.Administrator) ===
+      PermissionFlagsBits.Administrator);
 
 export const createLiveBoardCommand = (
   boards: LiveBoards | undefined,
@@ -59,7 +60,7 @@ export const createLiveBoardCommand = (
     .toJSON(),
   run: (invocation) =>
     Effect.gen(function* () {
-      if (!hasManagePermission(invocation.appPermissions)) {
+      if (!hasMemberManagePermission(invocation.memberPermissions)) {
         return {
           content: COMMAND_TEXT.boards.missingPermission,
           ephemeral: true,
@@ -68,20 +69,25 @@ export const createLiveBoardCommand = (
 
       const rawKind = invocation.options.string("rodzaj");
 
-      const kind: LiveBoardKind =
-        BOARD_KINDS.find((item) => item.value === rawKind)?.value ?? "timers";
+      const selectedKind =
+        BOARD_KINDS.find((item) => item.value === rawKind) ?? BOARD_KINDS[0];
 
+      const kind: LiveBoardKind = selectedKind?.value ?? "timers";
       const channelId = invocation.channelId ?? "";
 
       if (!boards || !channelId) {
         return {
-          content: "⚠️ Tablice na żywo są chwilowo niedostępne.",
+          content: COMMAND_TEXT.boards.unavailable,
           ephemeral: true,
         };
       }
 
       if (invocation.options.subcommand === "usun") {
-        const removed = boards.remove(channelId, kind);
+        const removed = yield* boards.removeBoard(
+          invocation.guildId,
+          channelId,
+          kind,
+        );
 
         return {
           content: removed
@@ -95,29 +101,24 @@ export const createLiveBoardCommand = (
 
       const world = invocation.options.string("swiat") ?? undefined;
 
-      const rendered = yield* boards
-        .renderBoard({
-          guildId: invocation.guildId,
-          channelId,
-          messageId: "",
-          kind,
-          world,
-          ownerDiscordId: invocation.discordId,
-          updatedAtMs: Date.now(),
-        })
-        .pipe(Effect.catchCause(() => Effect.succeed(null)));
+      const published = yield* boards.publishBoard({
+        guildId: invocation.guildId,
+        channelId,
+        kind,
+        world,
+        ownerDiscordId: invocation.discordId,
+      });
 
-      if (!rendered) {
+      if (!published) {
         return {
-          content: "⚠️ Nie udało się wygenerować tablicy na żywo.",
+          content: COMMAND_TEXT.boards.renderFailed,
           ephemeral: true,
         };
       }
 
       return {
-        embeds: rendered.embeds,
-        components: rendered.components,
-        ephemeral: false,
+        content: COMMAND_TEXT.boards.created(selectedKind?.name ?? kind),
+        ephemeral: true,
       };
     }),
 });
@@ -126,35 +127,38 @@ export const createLiveBoardRefreshHandler = (
   boards: LiveBoards | undefined,
 ): ComponentHandler => ({
   prefix: LIVE_BOARD_REFRESH_PREFIX,
+  deferMode: "update",
+  allowNonOwnerUpdate: true,
   run: (invocation) =>
     Effect.gen(function* () {
-      const [, , , rawKind, rawWorld] = invocation.customId.split(":");
+      const [, , , rawKind] = invocation.customId.split(":");
 
       const kind: LiveBoardKind =
         BOARD_KINDS.find((item) => item.value === rawKind)?.value ?? "timers";
 
       if (!boards) {
         return {
-          content: "⚠️ Tablice na żywo są chwilowo niedostępne.",
+          content: COMMAND_TEXT.boards.unavailable,
+          ephemeral: true,
+        };
+      }
+
+      const record = boards.getBoard(invocation.channelId, kind);
+
+      if (!record) {
+        return {
+          content: COMMAND_TEXT.boards.notFound,
           ephemeral: true,
         };
       }
 
       const rendered = yield* boards
-        .renderBoard({
-          guildId: invocation.guildId,
-          channelId: invocation.channelId,
-          messageId: "",
-          kind,
-          world: rawWorld || undefined,
-          ownerDiscordId: invocation.discordId,
-          updatedAtMs: Date.now(),
-        })
+        .renderBoard(record)
         .pipe(Effect.catchCause(() => Effect.succeed(null)));
 
       if (!rendered) {
         return {
-          content: "⚠️ Nie udało się odświeżyć tablicy.",
+          content: COMMAND_TEXT.boards.refreshFailed,
           ephemeral: true,
         };
       }

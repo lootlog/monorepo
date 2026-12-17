@@ -71,6 +71,9 @@ const matchesHeroLevel = (
   );
 };
 
+const escapeDiscordMarkdown = (value: string) =>
+  value.replaceAll(/([*_~`|\\])/g, "\\$1");
+
 const causeMessage = (cause: unknown) =>
   cause instanceof Error ? cause.message : String(cause);
 
@@ -90,6 +93,19 @@ export const makeNotificationsEvents = (options: {
   ) => Effect.Effect<void, unknown, never>;
   readonly rebuild: NotificationJobRebuild;
   readonly content: NotificationContentModule;
+  readonly webAppUrl?: string;
+  readonly editDiscordMessage?: (payload: {
+    readonly jobId: string;
+    readonly ownerType: "GUILD" | "USER";
+    readonly ownerId: string;
+    readonly guildId: string | null;
+    readonly targetId: number;
+    readonly targetExternalId: string;
+    readonly targetType: "CHANNEL" | "DM";
+    readonly editMessageId: string;
+    readonly title: string;
+    readonly content: string;
+  }) => Effect.Effect<void, unknown>;
 }) => {
   const handleTimerUpdated = Effect.fn("notifications.events.timerUpdated")(
     function* (event: TimerUpdatedEvent) {
@@ -282,6 +298,15 @@ export const makeNotificationsEvents = (options: {
             const matchingRules = rules.filter((rule) => {
               const filters = parseNotificationFilters(rule.filters);
 
+              if (filters.rarities && filters.rarities.length > 0) {
+                const rarityMatch = (event.itemRarities ?? []).some(
+                  (rarity) =>
+                    rarity !== null && filters.rarities?.includes(rarity),
+                );
+
+                if (!rarityMatch) return false;
+              }
+
               if (filters.npcTypes && filters.npcTypes.length > 0) {
                 const npcMatch = event.npcs.some(
                   (npc) =>
@@ -296,7 +321,20 @@ export const makeNotificationsEvents = (options: {
 
             if (matchingRules.length === 0) return;
 
-            const itemNamesText = event.itemNames.join(", ");
+            const itemNamesText = event.itemNames
+              .map(escapeDiscordMarkdown)
+              .join(", ");
+
+            const worldSafe = escapeDiscordMarkdown(event.world);
+
+            const buttons = options.webAppUrl
+              ? [
+                  {
+                    label: "Otwórz w Lootlogu",
+                    url: new URL(`/${guildId}`, options.webAppUrl).toString(),
+                  },
+                ]
+              : undefined;
 
             yield* scheduleInstantJobs(
               matchingRules,
@@ -306,18 +344,27 @@ export const makeNotificationsEvents = (options: {
                 sourceEventId: `guild-loot:${guildId}:${event.lootId}`,
               },
               now,
-              (rule) => ({
-                title: GUILD_LOOT_DROPPED_TITLE,
-                message: `${itemNamesText} (${event.world})`,
-                content: rule.contentTemplate
-                  ? rule.contentTemplate
-                      .replaceAll("{{itemNames}}", itemNamesText)
-                      .replaceAll("{{world}}", event.world)
-                  : `## Nowy łup: ${itemNamesText}\n\nŚwiat: **${event.world}**`,
-                world: event.world,
-                lootId: event.lootId,
-                guildId,
-              }),
+              (rule) => {
+                const base = {
+                  title: GUILD_LOOT_DROPPED_TITLE,
+                  message: `${itemNamesText} (${worldSafe})`,
+                  content: rule.contentTemplate
+                    ? rule.contentTemplate
+                        .replaceAll("{{itemNames}}", itemNamesText)
+                        .replaceAll("{{world}}", worldSafe)
+                    : `## Nowy łup: ${itemNamesText}\n\nŚwiat: **${worldSafe}**`,
+                  world: event.world,
+                  lootId: event.lootId,
+                  guildId,
+                  threadName:
+                    `${GUILD_LOOT_DROPPED_TITLE}: ${event.itemNames[0] ?? event.world}`.slice(
+                      0,
+                      100,
+                    ),
+                };
+
+                return buttons ? { ...base, buttons } : base;
+              },
             );
           }),
         { concurrency: "unbounded", discard: true },
@@ -480,6 +527,19 @@ export const makeNotificationsEvents = (options: {
 
     if (rules.length === 0) return;
 
+    const safeDescription = escapeDiscordMarkdown(event.description);
+    const safeOrganizer = escapeDiscordMarkdown(event.organizerName);
+    const safeWorld = escapeDiscordMarkdown(event.world);
+
+    const buttons = options.webAppUrl
+      ? [
+          {
+            label: "Otwórz w Lootlogu",
+            url: new URL(`/${event.guildId}`, options.webAppUrl).toString(),
+          },
+        ]
+      : undefined;
+
     yield* scheduleInstantJobs(
       rules,
       {
@@ -488,18 +548,58 @@ export const makeNotificationsEvents = (options: {
         sourceEventId: `party-gathering:${event.guildId}:${event.notificationId}`,
       },
       now,
-      (rule) => ({
-        title: PARTY_GATHERING_CREATED_TITLE,
-        message: `${event.organizerName}: ${event.description} (${event.world})`,
-        content: rule.contentTemplate
-          ? rule.contentTemplate
-              .replaceAll("{{description}}", event.description)
-              .replaceAll("{{organizerName}}", event.organizerName)
-              .replaceAll("{{world}}", event.world)
-          : `## Zbiórka: ${event.description}\n\nOrganizator: **${event.organizerName}** · Świat: **${event.world}**`,
-        world: event.world,
-        guildId: event.guildId,
-      }),
+      (rule) => {
+        const base = {
+          title: PARTY_GATHERING_CREATED_TITLE,
+          message: `${safeOrganizer}: ${safeDescription} (${safeWorld})`,
+          content: rule.contentTemplate
+            ? rule.contentTemplate
+                .replaceAll("{{description}}", safeDescription)
+                .replaceAll("{{organizerName}}", safeOrganizer)
+                .replaceAll("{{world}}", safeWorld)
+            : `## Zbiórka: ${safeDescription}\n\nOrganizator: **${safeOrganizer}** · Świat: **${safeWorld}**`,
+          world: event.world,
+          guildId: event.guildId,
+          threadName: `Zbiórka: ${event.description}`.slice(0, 100),
+        };
+
+        return buttons ? { ...base, buttons } : base;
+      },
+    );
+  });
+
+  const handlePartyGatheringClosed = Effect.fn(
+    "notifications.events.partyGatheringClosed",
+  )(function* (event: {
+    readonly guildId: string;
+    readonly notificationId: string;
+  }) {
+    if (!options.editDiscordMessage) return;
+
+    const sentJobs = yield* options.store.sentJobsBySourceEvent(
+      `party-gathering:${event.guildId}:${event.notificationId}`,
+    );
+
+    yield* Effect.forEach(
+      sentJobs,
+      (job) =>
+        job.providerMessageId && options.editDiscordMessage
+          ? options
+              .editDiscordMessage({
+                jobId: `${job.jobId}:closed`,
+                ownerType: job.ownerType,
+                ownerId: job.ownerId,
+                guildId: job.guildId,
+                targetId: job.targetId,
+                targetExternalId: job.targetExternalId,
+                targetType: job.targetType,
+                editMessageId: job.providerMessageId,
+                title: PARTY_GATHERING_CREATED_TITLE,
+                content: "~~Zbiórka została zakończona.~~",
+              })
+              .pipe(Effect.ignoreCause)
+          : Effect.void,
+      { concurrency: "unbounded", discard: true },
     );
   });
 
@@ -525,6 +625,7 @@ export const makeNotificationsEvents = (options: {
     handleLootDrawResolved,
     handleBingoMilestone,
     handlePartyGatheringCreated,
+    handlePartyGatheringClosed,
     handleDeliveryResult,
     handleDiscordGuildChannelDeleted,
   };

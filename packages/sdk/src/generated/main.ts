@@ -4205,6 +4205,9 @@ export interface CreateNotificationRuleDto {
   scheduledUntil?: string | null;
   /** @maxLength 50 */
   scheduleTimezone?: string;
+  rarities?: string[];
+  npcTypes?: string[];
+  createThread?: boolean;
   enabled?: boolean;
   triggerType: CreateNotificationRuleDtoTriggerType;
   /**
@@ -4340,6 +4343,9 @@ export interface UpdateNotificationRuleDto {
   scheduledUntil?: string | null;
   /** @maxLength 50 */
   scheduleTimezone?: string;
+  rarities?: string[];
+  npcTypes?: string[];
+  createThread?: boolean;
   enabled?: boolean;
   triggerType?: UpdateNotificationRuleDtoTriggerType;
   /**

@@ -4,7 +4,7 @@ import { CallerAuth, RpcCallers } from "./callers.js";
 import { RpcUnavailableError } from "./errors.js";
 
 export const CatalogItemSearchHit = Schema.Struct({
-  id: Schema.optionalKey(Schema.Finite),
+  id: Schema.Finite,
   name: Schema.String,
   lvl: Schema.Finite,
   rarity: Schema.NullOr(Schema.String),

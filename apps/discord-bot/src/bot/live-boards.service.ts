@@ -91,25 +91,24 @@ export const makeLiveBoards = (client: Client) => {
 
           const state =
             minMs <= now
-              ? `🟢 do ${discordTime(timer.maxSpawnTime)}`
-              : `⏳ ${discordTime(timer.minSpawnTime)} – ${discordTime(timer.maxSpawnTime, "t")}`;
+              ? COMMAND_TEXT.timers.windowOpen(discordTime(timer.maxSpawnTime))
+              : COMMAND_TEXT.timers.window(
+                  discordTime(timer.minSpawnTime),
+                  discordTime(timer.maxSpawnTime, "t"),
+                );
 
           return `**${escapeMarkdown(timer.npc.name)}** (${timer.npc.lvl}) · ${escapeMarkdown(timer.world)} — ${state}`;
         });
 
         return {
           embeds: [
-            lootlogEmbed(
-              record.world
-                ? `📌 Timery na żywo · ${record.world}`
-                : "📌 Timery na żywo",
-            )
+            lootlogEmbed(COMMAND_TEXT.boards.timersTitle(record.world))
               .setDescription(
                 lines.length === 0
                   ? COMMAND_TEXT.timers.empty
                   : lines.join("\n"),
               )
-              .setFooter({ text: "Aktualizowane automatycznie przez Lootlog" }),
+              .setFooter({ text: COMMAND_TEXT.boards.autoUpdateFooter }),
           ],
           components: [
             refreshRow,
@@ -139,13 +138,13 @@ export const makeLiveBoards = (client: Client) => {
 
         return {
           embeds: [
-            lootlogEmbed("📌 Rezerwacje na żywo")
+            lootlogEmbed(COMMAND_TEXT.boards.reservationsTitle)
               .setDescription(
                 lines.length === 0
                   ? COMMAND_TEXT.reservations.spotsEmpty
                   : lines.join("\n"),
               )
-              .setFooter({ text: "Aktualizowane automatycznie przez Lootlog" }),
+              .setFooter({ text: COMMAND_TEXT.boards.autoUpdateFooter }),
           ],
           components: [
             refreshRow,
@@ -162,7 +161,7 @@ export const makeLiveBoards = (client: Client) => {
       if (!activeEvent) {
         return {
           embeds: [
-            lootlogEmbed("📌 Event na żywo").setDescription(
+            lootlogEmbed(COMMAND_TEXT.boards.eventTitle()).setDescription(
               COMMAND_TEXT.events.none,
             ),
           ],
@@ -172,9 +171,11 @@ export const makeLiveBoards = (client: Client) => {
 
       const heroes = yield* session.api.listEventMaps(activeEvent.id);
 
-      const embed = lootlogEmbed(`📌 Event na żywo · ${activeEvent.name}`)
+      const embed = lootlogEmbed(
+        COMMAND_TEXT.boards.eventTitle(activeEvent.name),
+      )
         .setDescription(`🌍 ${escapeMarkdown(activeEvent.world)}`)
-        .setFooter({ text: "Aktualizowane automatycznie przez Lootlog" });
+        .setFooter({ text: COMMAND_TEXT.boards.autoUpdateFooter });
 
       for (const hero of heroes.slice(0, 8)) {
         const lines = hero.maps.slice(0, 8).map((map) => {
@@ -182,7 +183,7 @@ export const makeLiveBoards = (client: Client) => {
             .map((member) => escapeMarkdown(member.name))
             .join(", ");
 
-          return `${map.assignedMembers.length > 0 ? "🟢" : "⚪"} **${escapeMarkdown(map.mapName)}** — ${members || "_wolna_"}`;
+          return `${map.assignedMembers.length > 0 ? "🟢" : "⚪"} **${escapeMarkdown(map.mapName)}** — ${members || COMMAND_TEXT.boards.freeMap}`;
         });
 
         if (lines.length > 0) {
@@ -237,21 +238,151 @@ export const makeLiveBoards = (client: Client) => {
       ),
     );
 
-  const register = (record: LiveBoardRecord) => {
-    boards.set(boardKey(record.channelId, record.kind), record);
-  };
+  const rehydrate = Effect.gen(function* () {
+    const lootlog = yield* LootlogClient;
+    const stored = yield* lootlog.listAllLiveBoards;
 
-  const remove = (channelId: string, kind: LiveBoardKind) => {
-    const key = boardKey(channelId, kind);
-    const pending = pendingTimers.get(key);
-
-    if (pending) {
-      clearTimeout(pending);
-      pendingTimers.delete(key);
+    for (const row of stored) {
+      boards.set(boardKey(row.channelId, row.kind), {
+        guildId: row.guildId,
+        channelId: row.channelId,
+        messageId: row.messageId,
+        kind: row.kind,
+        world: row.world ?? undefined,
+        ownerDiscordId: row.ownerDiscordId,
+        updatedAtMs: 0,
+      });
     }
+  }).pipe(
+    Effect.catchCause((cause) =>
+      Effect.logWarning("Failed to rehydrate live boards", cause),
+    ),
+  );
 
-    return boards.delete(key);
-  };
+  const publishBoard = (options: {
+    readonly guildId: string;
+    readonly channelId: string;
+    readonly kind: LiveBoardKind;
+    readonly world?: string | undefined;
+    readonly ownerDiscordId: string;
+  }) =>
+    Effect.gen(function* () {
+      const lootlog = yield* LootlogClient;
+      const key = boardKey(options.channelId, options.kind);
+      const existing = boards.get(key);
+
+      const rendered = yield* renderBoard({
+        ...options,
+        messageId: existing?.messageId ?? "",
+        updatedAtMs: Date.now(),
+      });
+
+      const channel = yield* Effect.tryPromise(() =>
+        client.channels.fetch(options.channelId),
+      );
+
+      if (!channel || !channel.isTextBased() || !channel.isSendable()) {
+        return false;
+      }
+
+      let messageId = existing?.messageId;
+
+      if (messageId && "messages" in channel) {
+        const existingMessageId = messageId;
+
+        const edited = yield* Effect.tryPromise(() =>
+          channel.messages.edit(existingMessageId, {
+            embeds: [...rendered.embeds],
+            components: [...rendered.components],
+          }),
+        ).pipe(Effect.catchCause(() => Effect.succeed(null)));
+
+        if (!edited) messageId = undefined;
+      }
+
+      if (!messageId) {
+        const sent = yield* Effect.tryPromise(async () => {
+          const message = await channel.send({
+            embeds: [...rendered.embeds],
+            components: [...rendered.components],
+          });
+
+          return message;
+        });
+
+        messageId = sent.id;
+      }
+
+      yield* lootlog.upsertLiveBoard({
+        guildId: options.guildId,
+        channelId: options.channelId,
+        messageId,
+        kind: options.kind,
+        world: options.world ?? null,
+        ownerDiscordId: options.ownerDiscordId,
+      });
+
+      boards.set(key, {
+        ...options,
+        messageId,
+        updatedAtMs: Date.now(),
+      });
+
+      return true;
+    }).pipe(Effect.catchCause(() => Effect.succeed(false)));
+
+  const removeBoard = (
+    guildId: string,
+    channelId: string,
+    kind: LiveBoardKind,
+  ) =>
+    Effect.gen(function* () {
+      const lootlog = yield* LootlogClient;
+      const key = boardKey(channelId, kind);
+      const pending = pendingTimers.get(key);
+
+      if (pending) {
+        clearTimeout(pending);
+        pendingTimers.delete(key);
+      }
+
+      const existing = boards.get(key);
+
+      boards.delete(key);
+
+      const { deletedMessageId } = yield* lootlog
+        .deleteLiveBoard({ guildId, channelId, kind })
+        .pipe(
+          Effect.catchCause(() => Effect.succeed({ deletedMessageId: null })),
+        );
+
+      const messageId = deletedMessageId ?? existing?.messageId ?? null;
+
+      if (!messageId) return false;
+
+      const channel = yield* Effect.tryPromise(() =>
+        client.channels.fetch(channelId),
+      ).pipe(Effect.catchCause(() => Effect.succeed(null)));
+
+      if (channel && channel.isTextBased() && "messages" in channel) {
+        yield* Effect.tryPromise(() => channel.messages.delete(messageId)).pipe(
+          Effect.catchCause(() =>
+            Effect.tryPromise(() =>
+              channel.messages.edit(messageId, {
+                content: COMMAND_TEXT.boards.disabledNotice,
+                embeds: [],
+                components: [],
+              }),
+            ).pipe(Effect.catchCause(() => Effect.void)),
+          ),
+        );
+      }
+
+      return true;
+    });
+
+  const getBoard = (channelId: string, kind: LiveBoardKind) =>
+    boards.get(boardKey(channelId, kind));
 
   const scheduleGuildRefresh = (
     guildId: string,
@@ -280,8 +411,10 @@ export const makeLiveBoards = (client: Client) => {
   };
 
   return {
-    register,
-    remove,
+    rehydrate,
+    publishBoard,
+    removeBoard,
+    getBoard,
     renderBoard,
     scheduleGuildRefresh,
   };

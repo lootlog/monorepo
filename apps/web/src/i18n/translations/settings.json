@@ -672,6 +672,10 @@
       "scheduleAnchor": "Punkt odniesienia",
       "scheduleOffsetMinutes": "Wyprzedzenie (minuty)",
       "targets": "Kanały docelowe",
+      "rarities": "Rzadkość przedmiotów",
+      "npcTypes": "Typ potwora",
+      "createThread": "Utwórz wątek pod wiadomością",
+      "createThreadDescription": "Bot automatycznie założy publiczny wątek do dyskusji pod wysłanym powiadomieniem.",
       "enabled": "Aktywność reguły",
       "enabledDescription": "Wyłączona reguła nie będzie planować nowych powiadomień."
     },
@@ -686,7 +690,23 @@
       "scheduleTimeOfDay": "np. 19:00",
       "scheduledUntil": "Opcjonalnie",
       "targets": "Wybierz kanały docelowe",
-      "searchTargets": "Szukaj kanałów"
+      "searchTargets": "Szukaj kanałów",
+      "rarities": "Wszystkie rzadkości",
+      "npcTypes": "Wszystkie typy potworów"
+    },
+    "rarities": {
+      "LEGENDARY": "Legendarny",
+      "HEROIC": "Heroiczny",
+      "UNIQUE": "Unikatowy",
+      "UPGRADED": "Ulepszony"
+    },
+    "npcTypes": {
+      "TITAN": "Tytan",
+      "COLOSSUS": "Kolos",
+      "HERO": "Heros",
+      "EVENT_HERO": "Heros eventowy",
+      "ELITE2": "Elita II",
+      "ELITE": "Elita"
     },
     "templateEditor": {
       "insertVariable": "Wstaw zmienną",

@@ -136,6 +136,9 @@ export const makeApiKeysRuntimeFactory = ({
       getUserAbyssSummary: unused,
       getUserRecentBattles: unused,
       getUserOpponentRecords: unused,
+      listAllLiveBoards: unused,
+      upsertLiveBoard: unused,
+      deleteLiveBoard: unused,
     }),
     ["auth"],
   );

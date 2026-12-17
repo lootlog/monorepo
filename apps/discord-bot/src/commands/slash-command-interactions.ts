@@ -10,7 +10,7 @@ import {
   type UserContextMenuCommandInteraction,
 } from "discord.js";
 import { Effect } from "effect";
-import type { LiveBoardKind, LiveBoards } from "#src/bot/live-boards.service";
+import type { LiveBoards } from "#src/bot/live-boards.service";
 import { FAILURE_MESSAGES, UNKNOWN_COMMAND } from "./command-messages.js";
 import { bingoCommand, bingoTileComponentHandler } from "./bingo-commands.js";
 import { documentCommand } from "./doc-commands.js";
@@ -28,6 +28,7 @@ import {
   createLiveBoardRefreshHandler,
 } from "./live-board-commands.js";
 import { cardCommand, itemCommand, lootsCommand } from "./loot-commands.js";
+import type { CommandFailure } from "./lootlog-client.js";
 import { lootlogCommand } from "./lootlog-command.js";
 import { onlineCommand } from "./online-command.js";
 import {
@@ -120,11 +121,7 @@ const AUTOCOMPLETE_BUDGET = "2500 millis";
 const wrapReplyEffect = (
   spanName: string,
   spanAttribute: Record<string, string>,
-  effect: Effect.Effect<
-    CommandReply,
-    import("./lootlog-client.js").CommandFailure,
-    CommandServices
-  >,
+  effect: Effect.Effect<CommandReply, CommandFailure, CommandServices>,
 ): Effect.Effect<CommandReply, never, CommandServices> =>
   effect.pipe(
     Effect.catchTag("CommandFailure", (failure) =>
@@ -223,6 +220,7 @@ const commandInvocation = (
   channelId: interaction.channelId,
   discordId: interaction.user.id,
   appPermissions: interaction.appPermissions.bitfield,
+  memberPermissions: interaction.memberPermissions.bitfield,
   options: {
     subcommand: interaction.options.getSubcommand(false),
     string: (name) => interaction.options.getString(name),
@@ -238,16 +236,9 @@ const commandInvocation = (
 const handleCommand = (
   interaction: ChatInputCommandInteraction<"cached" | "raw">,
   commandsByName: ReadonlyMap<string, SlashCommand>,
-  boards?: LiveBoards,
 ) =>
   Effect.gen(function* () {
-    const isLiveBoardCreate =
-      interaction.commandName === "tablica" &&
-      interaction.options.getSubcommand(false) === "ustaw";
-
-    const isPublic =
-      isLiveBoardCreate ||
-      interaction.options.getBoolean(VISIBILITY_OPTION) === true;
+    const isPublic = interaction.options.getBoolean(VISIBILITY_OPTION) === true;
 
     const [, reply] = yield* Effect.all(
       [
@@ -268,7 +259,7 @@ const handleCommand = (
       { concurrency: "unbounded" },
     );
 
-    const message = yield* Effect.tryPromise(() =>
+    yield* Effect.tryPromise(() =>
       interaction.editReply({
         content: reply.content ?? null,
         embeds: [...(reply.embeds ?? [])],
@@ -277,29 +268,6 @@ const handleCommand = (
         allowedMentions: { parse: [], users: [...(reply.pings ?? [])] },
       }),
     );
-
-    if (
-      isLiveBoardCreate &&
-      boards &&
-      reply.embeds &&
-      reply.embeds.length > 0 &&
-      message?.id
-    ) {
-      const rawKind = interaction.options.getString("rodzaj");
-
-      const kind: LiveBoardKind =
-        rawKind === "reservations" || rawKind === "event" ? rawKind : "timers";
-
-      boards.register({
-        guildId: interaction.guildId,
-        channelId: interaction.channelId,
-        messageId: message.id,
-        kind,
-        world: interaction.options.getString("swiat") ?? undefined,
-        ownerDiscordId: interaction.user.id,
-        updatedAtMs: Date.now(),
-      });
-    }
   }).pipe(
     Effect.catchCause((cause) =>
       Effect.logError("Discord slash command reply failed", cause),
@@ -313,42 +281,57 @@ const handleComponent = (
   handlers: ReadonlyArray<ComponentHandler>,
 ) =>
   Effect.gen(function* () {
+    const handler = handlers.find(
+      (candidate) =>
+        interaction.customId === candidate.prefix ||
+        interaction.customId.startsWith(`${candidate.prefix}:`),
+    );
+
+    const messageOwnerDiscordId =
+      interaction.message.interactionMetadata?.user.id;
+
+    const isForeignPublicClick =
+      messageOwnerDiscordId !== undefined &&
+      messageOwnerDiscordId !== interaction.user.id &&
+      !interaction.message.flags.has(MessageFlags.Ephemeral);
+
+    const canUpdateOriginal =
+      handler?.deferMode === "update" &&
+      (!isForeignPublicClick || handler.allowNonOwnerUpdate === true);
+
     const invocation: ComponentInvocation = {
       guildId: interaction.guildId,
       channelId: interaction.channelId,
+      messageId: interaction.message.id,
       discordId: interaction.user.id,
+      messageOwnerDiscordId,
       customId: interaction.customId,
       values: interaction.isStringSelectMenu() ? interaction.values : [],
       appPermissions: interaction.appPermissions.bitfield,
+      memberPermissions: interaction.memberPermissions.bitfield,
     };
 
-    const reply = yield* answerComponent(invocation, handlers);
+    const [, reply] = yield* Effect.all(
+      [
+        Effect.tryPromise(() =>
+          canUpdateOriginal
+            ? interaction.deferUpdate()
+            : interaction.deferReply({ flags: MessageFlags.Ephemeral }),
+        ),
+        answerComponent(invocation, handlers),
+      ],
+      { concurrency: "unbounded" },
+    );
 
-    if (reply.updateOriginal) {
-      yield* Effect.tryPromise(() =>
-        interaction.update({
-          content: reply.content ?? null,
-          embeds: [...(reply.embeds ?? [])],
-          components: [...(reply.components ?? [])],
-          files: [...(reply.files ?? [])],
-          allowedMentions: { parse: [], users: [...(reply.pings ?? [])] },
-        }),
-      );
-    } else {
-      const replyOptions: Parameters<typeof interaction.reply>[0] = {
+    yield* Effect.tryPromise(() =>
+      interaction.editReply({
+        content: reply.content ?? null,
         embeds: [...(reply.embeds ?? [])],
         components: [...(reply.components ?? [])],
         files: [...(reply.files ?? [])],
         allowedMentions: { parse: [], users: [...(reply.pings ?? [])] },
-      };
-
-      if (reply.content !== undefined) replyOptions.content = reply.content;
-
-      if (reply.ephemeral !== false)
-        replyOptions.flags = MessageFlags.Ephemeral;
-
-      yield* Effect.tryPromise(() => interaction.reply(replyOptions));
-    }
+      }),
+    );
   }).pipe(
     Effect.catchCause((cause) =>
       Effect.logError("Discord component interaction failed", cause),
@@ -449,7 +432,7 @@ export const registerSlashCommands = (
     if (!interaction.inGuild()) return;
 
     if (interaction.isChatInputCommand())
-      run(handleCommand(interaction, commandsByName, boards));
+      run(handleCommand(interaction, commandsByName));
     else if (interaction.isAutocomplete())
       run(handleAutocomplete(interaction, commandsByName));
     else if (interaction.isButton() || interaction.isStringSelectMenu())

@@ -68,6 +68,9 @@ describe("Activity permissions", () => {
       getUserAbyssSummary: unused,
       getUserRecentBattles: unused,
       getUserOpponentRecords: unused,
+      listAllLiveBoards: unused,
+      upsertLiveBoard: unused,
+      deleteLiveBoard: unused,
     });
 
     const store = new Map<string, string>();

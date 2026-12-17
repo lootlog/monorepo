@@ -357,6 +357,9 @@ it("returns 503 while permissions are unavailable and recovers without caching t
     getUserAbyssSummary: unused,
     getUserRecentBattles: unused,
     getUserOpponentRecords: unused,
+    listAllLiveBoards: unused,
+    upsertLiveBoard: unused,
+    deleteLiveBoard: unused,
   });
 
   const permissions = Permissions.layer.pipe(

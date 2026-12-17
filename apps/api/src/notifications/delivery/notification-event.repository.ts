@@ -1,9 +1,11 @@
 import { readNotificationRuleTargets } from "#src/notifications/targets/notification-target.repository";
-import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
 import { Effect } from "effect";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
 import {
+  notificationJobTable,
   notificationRuleTable,
+  notificationTargetTable,
   watchedItemTable,
 } from "#src/database/drizzle/notification.schema";
 import { timerTable } from "#src/database/drizzle/timer.schema";
@@ -123,7 +125,43 @@ export const makeNotificationEventStore = (database: ApiDatabaseValue) => {
       .orderBy(asc(timerTable.minSpawnTime))
       .limit(50);
 
-  return { guildWorldRules, timerRules, timersForRule, watchedItemsForLoot };
+  const sentJobsBySourceEvent = (sourceEventId: string) =>
+    database
+      .select({
+        jobId: notificationJobTable.id,
+        providerMessageId: notificationJobTable.providerMessageId,
+        targetId: notificationTargetTable.id,
+        targetExternalId: notificationTargetTable.externalId,
+        targetType: notificationTargetTable.targetType,
+        ruleId: notificationRuleTable.id,
+        ownerType: notificationRuleTable.ownerType,
+        ownerId: notificationRuleTable.ownerId,
+        guildId: notificationRuleTable.guildId,
+      })
+      .from(notificationJobTable)
+      .innerJoin(
+        notificationTargetTable,
+        eq(notificationJobTable.targetId, notificationTargetTable.id),
+      )
+      .innerJoin(
+        notificationRuleTable,
+        eq(notificationJobTable.ruleId, notificationRuleTable.id),
+      )
+      .where(
+        and(
+          eq(notificationJobTable.sourceEventId, sourceEventId),
+          eq(notificationJobTable.status, "SENT"),
+          isNotNull(notificationJobTable.providerMessageId),
+        ),
+      );
+
+  return {
+    guildWorldRules,
+    timerRules,
+    timersForRule,
+    watchedItemsForLoot,
+    sentJobsBySourceEvent,
+  };
 };
 
 export type NotificationEventStore = ReturnType<

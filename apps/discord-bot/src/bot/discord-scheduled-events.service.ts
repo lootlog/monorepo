@@ -1,4 +1,5 @@
 import {
+  DiscordAPIError,
   GuildScheduledEventEntityType,
   GuildScheduledEventPrivacyLevel,
   type Client,
@@ -6,6 +7,8 @@ import {
 import { Effect, Schema } from "effect";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import type { DiscordScheduledEventSyncResult } from "@lootlog/rpc/discord-bot";
+
+const UNKNOWN_GUILD_SCHEDULED_EVENT_CODE = 10070;
 
 export class DiscordScheduledEventError extends TaggedErrorClass<
   DiscordScheduledEventError,
@@ -49,11 +52,27 @@ export const makeDiscordScheduledEvents = (client: Client) => {
           },
         };
 
-        const event = input.scheduledEventId
-          ? await guild.scheduledEvents
-              .edit(input.scheduledEventId, payload)
-              .catch(() => guild.scheduledEvents.create(payload))
-          : await guild.scheduledEvents.create(payload);
+        let event;
+
+        if (input.scheduledEventId) {
+          try {
+            event = await guild.scheduledEvents.edit(
+              input.scheduledEventId,
+              payload,
+            );
+          } catch (error) {
+            if (
+              error instanceof DiscordAPIError &&
+              error.code === UNKNOWN_GUILD_SCHEDULED_EVENT_CODE
+            ) {
+              event = await guild.scheduledEvents.create(payload);
+            } else {
+              throw error;
+            }
+          }
+        } else {
+          event = await guild.scheduledEvents.create(payload);
+        }
 
         return {
           scheduledEventId: event.id,

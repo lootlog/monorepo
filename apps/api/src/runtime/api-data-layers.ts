@@ -123,7 +123,8 @@ export const apiRequestDataLayers = coreDataLayers.pipe(
   Layer.provide(eventTimersLive),
   Layer.provide(memberServicesLive),
   Layer.provideMerge(bingoServicesLive),
-  Layer.provide(Layer.merge(ApiDatabaseLive, apiQueues)),
+  Layer.provide(apiQueues),
+  Layer.provideMerge(ApiDatabaseLive),
 );
 
 export const apiDataLayers = Layer.mergeAll(
@@ -141,5 +142,6 @@ export const apiDataLayers = Layer.mergeAll(
   Layer.provide(eventTimersLive),
   Layer.provide(memberServicesLive),
   Layer.provideMerge(bingoServicesLive),
-  Layer.provide(Layer.merge(ApiDatabaseLive, apiQueues)),
+  Layer.provide(apiQueues),
+  Layer.provideMerge(ApiDatabaseLive),
 );

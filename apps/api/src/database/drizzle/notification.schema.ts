@@ -307,3 +307,36 @@ export const watchedItemTable = pgTable(
       .onUpdate("cascade"),
   ],
 );
+
+export const discordLiveBoardTable = pgTable(
+  "DiscordLiveBoard",
+  {
+    id: serial("id").notNull().primaryKey(),
+    guildId: text("guildId").notNull(),
+    channelId: text("channelId").notNull(),
+    messageId: text("messageId").notNull(),
+    kind: text("kind").notNull(),
+    world: text("world"),
+    ownerDiscordId: text("ownerDiscordId").notNull(),
+    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("DiscordLiveBoard_channelId_kind_key").on(
+      table["channelId"],
+      table["kind"],
+    ),
+    index("DiscordLiveBoard_guildId_idx").on(table["guildId"]),
+    foreignKey({
+      columns: [table["guildId"]],
+      foreignColumns: [guildTable["id"]],
+      name: "DiscordLiveBoard_guildId_fkey",
+    })
+      .onDelete("cascade")
+      .onUpdate("cascade"),
+  ],
+);

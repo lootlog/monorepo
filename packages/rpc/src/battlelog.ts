@@ -4,6 +4,11 @@ import { Rpc, RpcGroup } from "effect/rpc";
 import { CallerAuth, RpcCallers } from "./callers.js";
 import { RpcUnavailableError } from "./errors.js";
 
+const RpcBattlelogPageSize = Schema.Int.check(
+  Schema.isGreaterThan(0),
+  Schema.isLessThanOrEqualTo(50),
+);
+
 export const RpcBattlelogCharacter = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
@@ -90,7 +95,7 @@ export class BattlelogRpcGroup extends RpcGroup.make(
       characterId: Schema.optional(Schema.String),
       world: Schema.optional(Schema.String),
       matchmaking: Schema.optional(Schema.Boolean),
-      size: Schema.optional(Schema.Finite),
+      size: Schema.optional(RpcBattlelogPageSize),
     },
     success: RpcUserRecentBattles,
     error: RpcUnavailableError,
@@ -101,7 +106,7 @@ export class BattlelogRpcGroup extends RpcGroup.make(
       search: Schema.String,
       characterId: Schema.optional(Schema.String),
       world: Schema.optional(Schema.String),
-      size: Schema.optional(Schema.Finite),
+      size: Schema.optional(RpcBattlelogPageSize),
     },
     success: RpcUserOpponentRecords,
     error: RpcUnavailableError,

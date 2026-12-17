@@ -58,6 +58,9 @@ export const getEmptyRuleFormValues = (): RuleFormValues => ({
   scheduleTimeOfDay: "",
   scheduleWeekday: "",
   scheduledUntil: "",
+  rarities: [],
+  npcTypes: [],
+  createThread: false,
   targetIds: [],
   enabled: true,
 });
@@ -157,6 +160,13 @@ export const getRuleFormDefaultValues = (
     scheduledUntil: formatRuleDate(rule.scheduledUntil, rule.scheduleTimezone),
     npcLevelMin: rule.filters?.npcLevelMin,
     npcLevelMax: rule.filters?.npcLevelMax,
+    rarities: Array.isArray(rule.filters?.rarities)
+      ? [...rule.filters.rarities]
+      : [],
+    npcTypes: Array.isArray(rule.filters?.npcTypes)
+      ? [...rule.filters.npcTypes]
+      : [],
+    createThread: Boolean(rule.filters?.createThread),
     targetIds: getGuildNotificationRuleTargetIds(rule),
     enabled: rule.enabled ?? true,
   };

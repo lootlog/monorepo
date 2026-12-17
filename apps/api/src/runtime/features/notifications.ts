@@ -2,6 +2,7 @@ import { ApiDatabase } from "#src/database/drizzle/database";
 import { NOTIFICATIONS_HISTORY_RETENTION_LIMIT } from "#src/notifications/jobs/history";
 import { Error as NotificationError } from "#src/notifications/error";
 import { makeNotificationContent } from "#src/notifications/content/notification-content.service";
+import { buildGuildPeriodicDigest } from "#src/notifications/content/periodic-digest";
 
 import { makeNotificationDeliveryResult } from "#src/notifications/delivery/notification-delivery-result";
 import {
@@ -158,6 +159,16 @@ export const notificationsServicesLive = Layer.effect(
       finalize,
       (value) => content.parseAllowedMentions(value),
       makeNotificationImages(new LootDrawCardImage(httpClient)),
+      (job) =>
+        job.rule.guildId
+          ? buildGuildPeriodicDigest(database, {
+              guildId: job.rule.guildId,
+              world: job.rule.world,
+              intervalType: job.rule.scheduleIntervalType,
+              ruleName: job.rule.name,
+              contentTemplate: job.rule.contentTemplate,
+            })
+          : Effect.succeed(null),
     );
 
     const recovery = makeNotificationJobRecovery(

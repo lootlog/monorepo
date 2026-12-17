@@ -124,7 +124,7 @@ export const apiRabbitRoutes = {
   ),
   partyGatheringNotification: consumerRoute(
     "backend-notifications-party-gathering",
-    RabbitRoutingKey.GUILDS_PARTY_GATHERING,
+    RabbitRoutingKey.GUILDS_PARTY_GATHERING_UPDATED,
     { failure: "retry" },
   ),
   bingoLootCreated: consumerRoute(

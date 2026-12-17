@@ -33,6 +33,7 @@ export interface CommandInvocation {
   readonly discordId: string;
   readonly options: CommandOptions;
   readonly appPermissions: bigint;
+  readonly memberPermissions?: bigint;
 }
 
 export interface AutocompleteInvocation extends CommandInvocation {
@@ -42,10 +43,13 @@ export interface AutocompleteInvocation extends CommandInvocation {
 export interface ComponentInvocation {
   readonly guildId: string;
   readonly channelId: string;
+  readonly messageId?: string;
   readonly discordId: string;
+  readonly messageOwnerDiscordId?: string | undefined;
   readonly customId: string;
   readonly values: ReadonlyArray<string>;
   readonly appPermissions: bigint;
+  readonly memberPermissions?: bigint;
 }
 
 export interface UserContextInvocation {
@@ -97,6 +101,8 @@ export interface UserContextCommand {
 
 export interface ComponentHandler {
   readonly prefix: string;
+  readonly deferMode?: "update" | "ephemeral";
+  readonly allowNonOwnerUpdate?: boolean;
   readonly run: (
     invocation: ComponentInvocation,
   ) => Effect.Effect<CommandReply, CommandFailure, CommandServices>;

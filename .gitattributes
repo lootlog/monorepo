@@ -98,3 +98,8 @@ packages/ui/src/components/sidebar.tsx size-limit-exempt
 # chain, and its handler registry wires them in one boundary, so both stay whole
 packages/rpc/src/api.ts size-limit-exempt
 apps/api/src/rpc/api-rpc-server.ts size-limit-exempt
+
+# The notifications HTTP schema contract and domain event handler each own one
+# cohesive notification boundary across all trigger types, so both stay whole
+apps/api/src/contracts/notifications/schemas.ts size-limit-exempt
+apps/api/src/notifications/delivery/notifications-events.handler.ts size-limit-exempt

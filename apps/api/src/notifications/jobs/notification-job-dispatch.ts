@@ -2,7 +2,7 @@ import type { OperationError } from "@lootlog/instrumentation/operation";
 import { isObjectRecord } from "@lootlog/schema/records";
 import type { NotificationContentModule } from "#src/notifications/content/notification-content.service";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
-import { Clock, Effect, Predicate, Result, Schema } from "effect";
+import { Clock, Effect, Option, Predicate, Result, Schema } from "effect";
 import type {
   NotificationJobStore,
   NotificationJobWithRelations,
@@ -110,6 +110,15 @@ const parseDispatchPayload = (value: JsonValue) => {
   };
 };
 
+const decodeButtons = Schema.decodeUnknownOption(
+  Schema.Array(
+    Schema.Struct({
+      label: Schema.String,
+      url: Schema.String,
+    }),
+  ),
+);
+
 const buildDiscordSendCommand = (
   job: NotificationDispatchJob,
   payload: ReturnType<typeof parseDispatchPayload>,
@@ -128,11 +137,17 @@ const buildDiscordSendCommand = (
 
   const threadName = Predicate.isString(payload.metadata?.threadName)
     ? payload.metadata.threadName
-    : undefined;
+    : createThread
+      ? payload.title
+      : undefined;
 
   const editMessageId = Predicate.isString(payload.metadata?.editMessageId)
     ? payload.metadata.editMessageId
     : undefined;
+
+  const buttons = Option.getOrUndefined(
+    decodeButtons(payload.metadata?.buttons),
+  );
 
   return {
     notificationJobId: job.id,
@@ -148,6 +163,7 @@ const buildDiscordSendCommand = (
       targetType: job.target.targetType,
     },
     files,
+    buttons,
     createThread,
     threadName,
     editMessageId,
@@ -161,8 +177,31 @@ export const makeNotificationJobDispatch = (
   finalize: NotificationJobFinalization,
   parseAllowedMentions: NotificationContentModule["parseAllowedMentions"],
   images: NotificationImages,
-) =>
-  Effect.fn("notifications.jobs.dispatch")(function* (
+  buildDigest?: (
+    job: NotificationDispatchJob,
+  ) => Effect.Effect<
+    { readonly title: string; readonly content: string } | null,
+    unknown
+  >,
+) => {
+  const resolvePayload = (job: NotificationDispatchJob) => {
+    const base = parseDispatchPayload(job.payloadSnapshot);
+
+    if (job.rule.triggerType !== "PERIODIC_DIGEST" || !buildDigest) {
+      return Effect.succeed(base);
+    }
+
+    return buildDigest(job).pipe(
+      Effect.catchCause(() => Effect.succeed(null)),
+      Effect.map((digest) =>
+        digest
+          ? { ...base, title: digest.title, content: digest.content }
+          : base,
+      ),
+    );
+  };
+
+  return Effect.fn("notifications.jobs.dispatch")(function* (
     jobId: string,
     attempt: NotificationDispatchAttempt,
   ) {
@@ -227,7 +266,8 @@ export const makeNotificationJobDispatch = (
     }
 
     if (!(yield* store.claim(job.id, attempt.retrying))) return;
-    const payload = parseDispatchPayload(job.payloadSnapshot);
+    const payload = yield* resolvePayload(job);
+
     const files = yield* images.filesFor(payload.metadata);
 
     const published = yield* publisher
@@ -266,3 +306,4 @@ export const makeNotificationJobDispatch = (
       cause: published.failure,
     });
   });
+};

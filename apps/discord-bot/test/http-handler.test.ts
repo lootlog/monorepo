@@ -70,8 +70,10 @@ const services = (): BotServicesValue => ({
     ),
   },
   liveBoards: {
-    register: () => {},
-    remove: () => false,
+    rehydrate: Effect.void,
+    publishBoard: () => Effect.succeed(true),
+    removeBoard: () => Effect.succeed(false),
+    getBoard: () => undefined,
     renderBoard: () => Effect.die(new Error("Unexpected live board render")),
     scheduleGuildRefresh: () => {},
   },
