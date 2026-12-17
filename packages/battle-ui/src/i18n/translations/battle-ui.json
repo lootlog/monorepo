@@ -17,11 +17,9 @@
     "damageComposition": "Skład zadanych obrażeń",
     "metrics": {
       "damageDealt": "Zadane obrażenia",
-      "damageTaken": "Otrzymane obrażenia",
       "healing": "Leczenie",
       "criticalHits": "Krytyki",
-      "avoidedAttacks": "Uniki i bloki",
-      "turns": "Tury"
+      "avoidedAttacks": "Uniki i bloki"
     }
   },
   "ranking": {
@@ -36,7 +34,6 @@
   "metadata": {
     "startTime": "Data i godzina rozpoczęcia walki",
     "duration": "Czas trwania walki",
-    "battleType": "Typ walki",
     "public": "Publiczna",
     "private": "Prywatna",
     "publicTooltip": "Ta walka jest publiczna - każdy z linkiem może ją zobaczyć",
@@ -44,12 +41,6 @@
     "world": "Świat",
     "honorPointsLabel": "Punkty honoru: {{value}}",
     "honorPointsTooltip": "Otrzymane lub stracone punkty honoru",
-    "flee": "Ucieczka",
-    "fleeTooltip": "Walka przerwana przez ucieczkę",
-    "unfinished": "Niedokończona",
-    "unfinishedTooltip": "Zamknięto walkę przed jej końcem, więc nie ma wyniku",
-    "draw": "Remis",
-    "drawTooltip": "Walka nie wyłoniła zwycięzcy przed limitem tur",
     "matchmaking": "Otchłań",
     "matchmakingTooltip": "Walka w Otchłani"
   },

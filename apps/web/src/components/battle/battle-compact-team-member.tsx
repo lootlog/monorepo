@@ -3,11 +3,9 @@ import { PlayerTile } from "@/components/battle/player-tile";
 import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { BattleDamageTags } from "@/components/battle/battle-damage-tags";
 import type { BattleWarrior as Warrior } from "@/lib/api/battlelog-types";
-import { EmergencyExitIcon } from "@/components/battle/emergency-exit-icon";
+import { BattleWarriorStatusIcon } from "@/components/battle/battle-warrior-status-icon";
 import { cn } from "cn";
-import { Flag, Skull } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
 
 export type BattleCompactTeamMemberProps = {
   cdnBaseUrl: string;
@@ -24,8 +22,6 @@ export const BattleCompactTeamMember: FC<BattleCompactTeamMemberProps> = ({
   member,
   opposingTeam,
 }) => {
-  const { t } = useTranslation();
-
   return (
     <li
       className={cn("flex min-w-0 items-center gap-2", compact && "@2xl:pr-1")}
@@ -57,34 +53,17 @@ export const BattleCompactTeamMember: FC<BattleCompactTeamMemberProps> = ({
           >
             {member.name}
           </span>
-          {member.isDead && (
-            <Skull
-              className="size-3 shrink-0 text-muted-foreground"
-              role="img"
-              aria-label={t("battleUi.team.status.dead")}
-            />
-          )}
+          {member.isDead && <BattleWarriorStatusIcon status="dead" />}
           {member.surrendered && (
-            <Flag
-              className="size-3 shrink-0 text-muted-foreground"
-              role="img"
-              aria-label={t("battleUi.team.status.surrendered")}
-            />
+            <BattleWarriorStatusIcon status="surrendered" />
           )}
-          {member.fled && (
-            <EmergencyExitIcon
-              size={12}
-              className="shrink-0 text-muted-foreground"
-              role="img"
-              aria-label={t("battleUi.team.status.fled")}
-            />
-          )}
+          {member.fled && <BattleWarriorStatusIcon status="fled" />}
         </div>
         <div className="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
           <span className="tabular-nums">
             {formatLevel(member.lvl, member.prof)}
           </span>
-          <BattleDamageTags team={[member]} opposingTeam={opposingTeam} />
+          <BattleDamageTags warrior={member} opposingTeam={opposingTeam} />
         </div>
       </div>
     </li>

@@ -18,7 +18,7 @@ type BattleDamageTagsProps = {
   className?: string;
   containerProps?: HTMLAttributes<HTMLDivElement>;
   opposingTeam: BattleDamageTagWarrior[];
-  team: BattleDamageTagWarrior[];
+  warrior: BattleDamageTagWarrior;
 };
 
 export function BattleDamageTags({
@@ -27,10 +27,10 @@ export function BattleDamageTags({
   className,
   containerProps,
   opposingTeam,
-  team,
+  warrior,
 }: BattleDamageTagsProps) {
   const { t } = useTranslation();
-  const tags = getBattleDamageTags(team, opposingTeam);
+  const tags = getBattleDamageTags(warrior, opposingTeam);
 
   if (tags.length === 0) {
     return null;
@@ -57,7 +57,11 @@ export function BattleDamageTags({
     >
       {tags.map((tag) => {
         const Icon = tag.icon;
-        const tagLabel = t(`battlePanel.list.damageTags.${tag.key}`);
+        const damageLabel = t(`battlePanel.list.damageTags.${tag.key}`);
+
+        const tagLabel = tag.isSecondary
+          ? t("battlePanel.list.damageTags.secondary", { damage: damageLabel })
+          : damageLabel;
 
         return (
           <Tooltip key={tag.key}>
@@ -71,12 +75,18 @@ export function BattleDamageTags({
                   aria-label={tagLabel}
                   variant="outline"
                   className={cn(
-                    "inline-flex size-5 min-w-5 items-center justify-center rounded-full p-0 shadow-none",
+                    "inline-flex items-center justify-center rounded-full p-0 shadow-none",
                     tag.badgeClassName,
+                    tag.isSecondary
+                      ? "relative -ml-2 size-3.5 min-w-3.5 self-end bg-background"
+                      : "size-5 min-w-5",
                     badgeClassName,
                   )}
                 >
-                  <Icon className="size-3" aria-hidden="true" />
+                  <Icon
+                    className={tag.isSecondary ? "size-2.5" : "size-3"}
+                    aria-hidden="true"
+                  />
                 </Badge>
               }
             />

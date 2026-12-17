@@ -7,7 +7,6 @@ import {
 import { PermissionCategoryTooltip } from "@/features/guild/settings/components/permission-category-tooltip";
 import { discordRoleColorHex } from "@lootlog/domain/member-display-role";
 import type { RoleResponseDtoOutput as GuildRole } from "@lootlog/client/main";
-import { TooltipProvider } from "@lootlog/ui/components/tooltip";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import { Gauge, KeyRound } from "lucide-react";
@@ -58,16 +57,14 @@ export const RoleTile = ({ guildId, role }: RoleTileProps) => {
         </span>
         {activeCategories.length > 0 && (
           <span className="flex shrink-0 items-center gap-1 max-sm:hidden">
-            <TooltipProvider delay={100}>
-              {activeCategories.map(({ category, activePermissions }) => (
-                <PermissionCategoryTooltip
-                  key={category.groupKey}
-                  category={category}
-                  activePermissions={activePermissions}
-                  side="top"
-                />
-              ))}
-            </TooltipProvider>
+            {activeCategories.map(({ category, activePermissions }) => (
+              <PermissionCategoryTooltip
+                key={category.groupKey}
+                category={category}
+                activePermissions={activePermissions}
+                side="top"
+              />
+            ))}
           </span>
         )}
       </Link>

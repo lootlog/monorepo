@@ -12,10 +12,7 @@ import {
   getLegendaryBonusLegendItems,
 } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-legendary-markers";
 import { BattleHpTimelinePlot } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-plot";
-import {
-  BATTLE_HP_TIMELINE_PLOT_HEIGHT_CLASS_NAMES,
-  useBattleHpTimelineSettingsStore,
-} from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-settings.store";
+import { BATTLE_HP_TIMELINE_PLOT_HEIGHT_CLASS_NAME } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-settings.store";
 import { useBattleHpTimelineLayers } from "@/features/user/battle-panel/battle-panel-single-battle/components/use-battle-hp-timeline-layers";
 import {
   buildBattleHpTimelineGroupTeams,
@@ -25,14 +22,7 @@ import {
 } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-group-series";
 import { BattleHpTimelineWarriorPicker } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-warrior-picker";
 import { useBattleHpTimelineTeamLabel } from "@/features/user/battle-panel/battle-panel-single-battle/components/use-battle-hp-timeline-team-label";
-import { Button } from "@lootlog/ui/components/button";
 import { cn } from "cn";
-import { ChevronsDownUp, ChevronsUpDown, Eye, EyeOff } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@lootlog/ui/components/tooltip";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -60,22 +50,6 @@ export function BattleHpTimelineChart({
 }: BattleHpTimelineChartProps) {
   const { t } = useTranslation();
   const headingId = useId();
-
-  const isChartHidden = useBattleHpTimelineSettingsStore(
-    (state) => state.isChartHidden,
-  );
-
-  const heightMode = useBattleHpTimelineSettingsStore(
-    (state) => state.heightMode,
-  );
-
-  const toggleChartHidden = useBattleHpTimelineSettingsStore(
-    (state) => state.toggleChartHidden,
-  );
-
-  const toggleHeightMode = useBattleHpTimelineSettingsStore(
-    (state) => state.toggleHeightMode,
-  );
 
   const { config, setLayerVisibility, resetLayers } =
     useBattleHpTimelineLayers();
@@ -105,7 +79,6 @@ export function BattleHpTimelineChart({
       />
     );
 
-  const isExpanded = heightMode === "expanded";
   const layerCounts = getBattleHpTimelineEventLayerCounts(timeline, warriors);
 
   const legendaryMarkerGroups = config.legendary
@@ -116,20 +89,6 @@ export function BattleHpTimelineChart({
     legendaryMarkerGroups,
   );
 
-  const visibilityLabel = isChartHidden
-    ? t("battlePanel.single.chart.showChart")
-    : t("battlePanel.single.chart.hideChart");
-
-  const heightLabel = isExpanded
-    ? t("battlePanel.single.chart.defaultHeight")
-    : t("battlePanel.single.chart.expandHeight");
-
-  const VisibilityIcon = isChartHidden ? Eye : EyeOff;
-  const HeightIcon = isExpanded ? ChevronsDownUp : ChevronsUpDown;
-
-  const plotHeightClassName =
-    BATTLE_HP_TIMELINE_PLOT_HEIGHT_CLASS_NAMES[heightMode];
-
   return (
     <section aria-labelledby={headingId}>
       <ListGroupHeading
@@ -138,38 +97,6 @@ export function BattleHpTimelineChart({
         trailing={
           <div className="flex items-center gap-1">
             {warriorPicker}
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    aria-label={visibilityLabel}
-                    aria-pressed={isChartHidden}
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={toggleChartHidden}
-                  >
-                    <VisibilityIcon className="size-3.5" />
-                  </Button>
-                }
-              />
-              <TooltipContent>{visibilityLabel}</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    aria-label={heightLabel}
-                    aria-pressed={isExpanded}
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={toggleHeightMode}
-                  >
-                    <HeightIcon className="size-3.5" />
-                  </Button>
-                }
-              />
-              <TooltipContent>{heightLabel}</TooltipContent>
-            </Tooltip>
             <BattleHpTimelineLegendPopover
               config={config}
               layerCounts={layerCounts}
@@ -192,21 +119,19 @@ export function BattleHpTimelineChart({
       >
         {t("battlePanel.single.chart.title")}
       </ListGroupHeading>
-      {isChartHidden ? null : (
-        <div className={cn("py-3", LIST_TILE_INSET_CLASS)}>
-          <BattleHpTimelinePlot
-            timeline={timeline}
-            warriors={warriors}
-            characterId={characterId}
-            groupSelection={groupSelection}
-            layers={config}
-            selectedTurn={selectedTurn}
-            compact
-            className={plotHeightClassName}
-            onTurnSelect={onTurnSelect}
-          />
-        </div>
-      )}
+      <div className={cn("py-3", LIST_TILE_INSET_CLASS)}>
+        <BattleHpTimelinePlot
+          timeline={timeline}
+          warriors={warriors}
+          characterId={characterId}
+          groupSelection={groupSelection}
+          layers={config}
+          selectedTurn={selectedTurn}
+          compact
+          className={BATTLE_HP_TIMELINE_PLOT_HEIGHT_CLASS_NAME}
+          onTurnSelect={onTurnSelect}
+        />
+      </div>
     </section>
   );
 }

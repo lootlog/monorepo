@@ -148,12 +148,7 @@ export function RecentOpponentBattlesList({
                     className="max-w-[calc(50%-0.4375rem)]"
                   />
                 </div>
-                <div className="flex min-w-0 flex-col items-end gap-0.5">
-                  {isCurrentBattle ? (
-                    <span className="max-w-full truncate rounded-sm border border-primary/30 bg-primary/15 px-1.5 py-0.5 text-xs font-medium leading-none text-primary">
-                      {t("battlePanel.single.recentOpponent.current")}
-                    </span>
-                  ) : null}
+                <div className="flex min-w-0 flex-col items-end">
                   <Tooltip>
                     <TooltipTrigger
                       render={

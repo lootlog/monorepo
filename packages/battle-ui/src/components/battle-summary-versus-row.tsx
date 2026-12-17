@@ -7,24 +7,16 @@ export type BattleSummaryVersusRowProps = {
   enemyValue: number;
   friendlyValue: number;
   label: string;
-  lowerIsBetter?: boolean;
 };
 
 export const BattleSummaryVersusRow: FC<BattleSummaryVersusRowProps> = ({
   enemyValue,
   friendlyValue,
   label,
-  lowerIsBetter = false,
 }) => {
   const total = friendlyValue + enemyValue;
-
-  const friendlyLeads = lowerIsBetter
-    ? friendlyValue < enemyValue
-    : friendlyValue > enemyValue;
-
-  const enemyLeads = lowerIsBetter
-    ? enemyValue < friendlyValue
-    : enemyValue > friendlyValue;
+  const friendlyLeads = friendlyValue > enemyValue;
+  const enemyLeads = enemyValue > friendlyValue;
 
   const friendlyShare = total === 0 ? 0.5 : friendlyValue / total;
 
@@ -53,12 +45,18 @@ export const BattleSummaryVersusRow: FC<BattleSummaryVersusRowProps> = ({
           {formatNumber(enemyValue)}
         </span>
       </div>
-      <div className="flex h-1.5 gap-0.5" aria-hidden>
+      <div
+        className={cn(
+          "flex h-1.5 overflow-hidden rounded-full",
+          friendlyValue > 0 && enemyValue > 0 && "gap-0.5",
+        )}
+        aria-hidden
+      >
         <span
-          className="rounded-l-full bg-green-500/80"
+          className="bg-green-500/80"
           style={{ width: `${friendlyShare * 100}%` }}
         />
-        <span className="flex-1 rounded-r-full bg-red-500/80" />
+        <span className="flex-1 bg-red-500/80" />
       </div>
     </li>
   );

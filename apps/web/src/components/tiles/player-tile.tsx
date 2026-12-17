@@ -10,7 +10,6 @@ import { useSharedTooltip } from "@lootlog/ui/components/shared-tooltip-provider
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "@lootlog/ui/components/tooltip";
 import { cn } from "cn";
@@ -132,17 +131,15 @@ export const PlayerTile: FC<PlayerTileProps> = ({
       {sharedTooltip ? (
         <PopoverTrigger render={trigger} />
       ) : (
-        <TooltipProvider delay={100}>
-          <Tooltip
-            open={isTooltipOpen && !isPopoverOpen}
-            onOpenChange={setIsTooltipOpen}
-          >
-            <TooltipTrigger render={<PopoverTrigger render={trigger} />} />
-            <TooltipContent className="border-border/50 bg-popover/95">
-              {details}
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+        <Tooltip
+          open={isTooltipOpen && !isPopoverOpen}
+          onOpenChange={setIsTooltipOpen}
+        >
+          <TooltipTrigger render={<PopoverTrigger render={trigger} />} />
+          <TooltipContent className="border-border/50 bg-popover/95">
+            {details}
+          </TooltipContent>
+        </Tooltip>
       )}
       <PopoverContent
         align="start"

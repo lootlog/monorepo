@@ -16,6 +16,7 @@ import { RootRouteNotFound } from "@/components/router/root-route-not-found";
 import { resolveAppNavigation } from "@/navigation/app-navigation";
 import { ThemeRootEffects, ThemeSpinnerProvider } from "@/themes/adapters";
 import { Toaster } from "@lootlog/ui/components/sonner";
+import { TooltipProvider } from "@lootlog/ui/components/tooltip";
 import { useTranslation } from "react-i18next";
 
 import "../styles.css";
@@ -51,7 +52,9 @@ function RootComponent() {
           <ThemeSpinnerProvider>
             <NuqsAdapter>
               <GlobalContextProvider>
-                <Outlet />
+                <TooltipProvider delay={100}>
+                  <Outlet />
+                </TooltipProvider>
                 <Toaster
                   toastOptions={{ closeButtonAriaLabel: t("common.close") }}
                 />

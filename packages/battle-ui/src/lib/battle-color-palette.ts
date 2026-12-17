@@ -123,6 +123,7 @@ export const BATTLE_BADGE_COLORS = {
   damage: {
     fire: "border-red-500/20 bg-red-500/5 text-red-300",
     frost: "border-cyan-500/20 bg-cyan-500/5 text-cyan-300",
+    physical: "border-zinc-400/25 bg-zinc-400/5 text-zinc-300",
     lightning: "border-yellow-500/20 bg-yellow-500/5 text-yellow-300",
     poison: "border-green-500/20 bg-green-500/5 text-green-300",
     wound: "border-orange-500/20 bg-orange-500/5 text-orange-300",
