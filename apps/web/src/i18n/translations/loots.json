@@ -46,20 +46,18 @@
     "clear": "Wyczyść",
     "clearSection": "Wyczyść: {{section}}",
     "common": {
-      "levelRange": "Zakres poziomów",
+      "levelRange": "Poziom",
       "levelValue": "Lvl {{level}}"
     },
     "saveDialog": {
-      "title": "Zapisz szybki filtr",
       "nameLabel": "Nazwa filtru",
-      "namePlaceholder": "np. Moje ulubione filtry",
+      "namePlaceholder": "np. Legendy z tytanów",
       "cancel": "Anuluj",
       "save": "Zapisz"
     },
     "npcSection": {
       "title": "Potwory",
       "npcTypesLabel": "Typ",
-      "npcsLabel": "Potwory",
       "npcsPlaceholder": "Wybierz potwory",
       "npcsSearchPlaceholder": "Szukaj potwora..."
     },
@@ -67,20 +65,17 @@
       "title": "Przedmioty",
       "raritiesLabel": "Rzadkość",
       "professionsLabel": "Profesja",
-      "itemsLabel": "Przedmioty",
       "itemsPlaceholder": "Wybierz przedmioty",
       "itemsSearchPlaceholder": "Szukaj przedmiotu...",
       "filteredItemLabel": "Filtrowany przedmiot (ID)"
     },
     "playerSection": {
       "title": "Gracze",
-      "playersLabel": "Gracze",
       "playersPlaceholder": "Wybierz graczy",
       "playersSearchPlaceholder": "Szukaj gracza..."
     },
     "quickFilters": {
       "title": "Szybkie filtry",
-      "saveButton": "Zapisz obecne",
       "clearButton": "Wyczyść filtry",
       "legendaryLabel": "Legendarny",
       "titanLabel": "Tytan",
@@ -88,7 +83,41 @@
       "itemCategory": "Przedmiot",
       "npcCategory": "Potwór",
       "applied": "Włączony",
-      "remove": "Usuń szybki filtr {{label}}"
+      "create": "Utwórz filtr",
+      "actions": "Opcje filtra {{label}}",
+      "edit": "Edytuj",
+      "earlier": "Przenieś wcześniej",
+      "later": "Przenieś później",
+      "deleteTitle": "Usunąć filtr „{{label}}”?",
+      "deleteDescription": "Filtr zniknie z listy szybkich filtrów w tej przeglądarce."
+    },
+    "editor": {
+      "edit": "Edytuj filtr",
+      "icon": "Ikona",
+      "preview": "Podgląd",
+      "expanded": "Panel",
+      "collapsed": "Pasek ikon",
+      "conditions": "Warunki",
+      "empty": "Wybierz przynajmniej jeden warunek.",
+      "duplicate": "Filtr z tymi warunkami już istnieje.",
+      "icons": {
+        "bookmark": "Zakładka",
+        "star": "Gwiazda",
+        "heart": "Serce",
+        "gem": "Klejnot",
+        "crown": "Korona",
+        "flame": "Płomień",
+        "zap": "Błyskawica",
+        "skull": "Czaszka",
+        "swords": "Miecze",
+        "shield": "Tarcza",
+        "bow": "Łuk",
+        "wand": "Różdżka",
+        "package": "Paczka",
+        "users": "Gracze",
+        "target": "Cel",
+        "trophy": "Puchar"
+      }
     }
   },
   "header": {

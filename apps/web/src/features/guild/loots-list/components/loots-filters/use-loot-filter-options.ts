@@ -1,3 +1,16 @@
+import {
+  BowArrow,
+  Crown,
+  Footprints,
+  Gem,
+  ShieldPlus,
+  Star,
+  Sword,
+  Swords,
+  WandSparkles,
+  type LucideIcon,
+} from "lucide-react";
+import { getProfessionColor } from "@/lib/utils/professions";
 import { LootItemResponseDtoProfItem, NpcType } from "@lootlog/client/main";
 import { DisplayItemRarity } from "@lootlog/domain/item-rarity";
 import { useTranslation } from "react-i18next";
@@ -5,6 +18,7 @@ import { useTranslation } from "react-i18next";
 import { getShortnameByProf } from "@lootlog/domain/profession";
 
 type LootQuickFilter = {
+  icon: LucideIcon;
   id: string;
   label: string;
   category: string;
@@ -14,6 +28,15 @@ type LootQuickFilter = {
   };
   isDefault: true;
 };
+
+const PROFESSIONS = [
+  [LootItemResponseDtoProfItem.WARRIOR, Sword],
+  [LootItemResponseDtoProfItem.PALADIN, ShieldPlus],
+  [LootItemResponseDtoProfItem.HUNTER, BowArrow],
+  [LootItemResponseDtoProfItem.MAGE, WandSparkles],
+  [LootItemResponseDtoProfItem.BLADE_DANCER, Swords],
+  [LootItemResponseDtoProfItem.TRACKER, Footprints],
+] as const;
 
 export function useLootFilterOptions() {
   const { t } = useTranslation();
@@ -35,21 +58,21 @@ export function useLootFilterOptions() {
     { value: NpcType.NPC, label: t("npcType.NPC") },
   ];
 
-  const professionOptions = [
-    LootItemResponseDtoProfItem.WARRIOR,
-    LootItemResponseDtoProfItem.PALADIN,
-    LootItemResponseDtoProfItem.HUNTER,
-    LootItemResponseDtoProfItem.MAGE,
-    LootItemResponseDtoProfItem.BLADE_DANCER,
-    LootItemResponseDtoProfItem.TRACKER,
-  ].map((profession) => ({
-    value: profession,
-    label: t(`professions.${getShortnameByProf(profession)}`),
-  }));
+  const professionOptions = PROFESSIONS.map(([value, icon]) => {
+    const shortname = getShortnameByProf(value);
+
+    return {
+      value,
+      icon,
+      iconColor: shortname && getProfessionColor(shortname),
+      label: t(`professions.${shortname}`),
+    };
+  });
 
   const defaultQuickFilters: LootQuickFilter[] = [
     {
       id: "default-legendary",
+      icon: Gem,
       label: t("loots.filtersPanel.quickFilters.legendaryLabel"),
       category: t("loots.filtersPanel.quickFilters.itemCategory"),
       filters: {
@@ -59,6 +82,7 @@ export function useLootFilterOptions() {
     },
     {
       id: "default-titan",
+      icon: Crown,
       label: t("loots.filtersPanel.quickFilters.titanLabel"),
       category: t("loots.filtersPanel.quickFilters.npcCategory"),
       filters: {
@@ -68,6 +92,7 @@ export function useLootFilterOptions() {
     },
     {
       id: "default-heros",
+      icon: Star,
       label: t("loots.filtersPanel.quickFilters.heroLabel"),
       category: t("loots.filtersPanel.quickFilters.npcCategory"),
       filters: {

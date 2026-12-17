@@ -17,10 +17,10 @@ import {
 } from "@lootlog/ui/lib/item-rarity-colors";
 import { FilterPills } from "@lootlog/ui/components/filter-pills";
 import { LootLevelRangeFilter } from "./loot-level-range-filter";
-import type { useLootFiltersSidebar } from "./use-loot-filters-sidebar";
+import type { useLootFilterFields } from "./use-loot-filter-fields";
 
 type Props = Pick<
-  ReturnType<typeof useLootFiltersSidebar>,
+  ReturnType<typeof useLootFilterFields>,
   | "t"
   | "rarityOptions"
   | "filters"
@@ -75,8 +75,26 @@ export const LootItemFilters = ({
 
   return (
     <>
+      <SearchCombobox
+        options={itemOptions}
+        selected={filters.itemNames}
+        onSelectedChange={(values) => updateFilters({ itemNames: values })}
+        searchValue={itemsSearchValue}
+        onSearchChange={setItemsSearchValue}
+        placeholder={t("loots.filtersPanel.itemSection.itemsPlaceholder")}
+        searchPlaceholder={t(
+          "loots.filtersPanel.itemSection.itemsSearchPlaceholder",
+        )}
+        loading={isItemsSearching}
+        errorMessage={
+          itemsSearchError ? t("common.searchUnavailable") : undefined
+        }
+        minimumSearchLength={ITEM_SEARCH_MINIMUM_LENGTH}
+      />
+
       <FilterPills
         label={t("loots.filtersPanel.itemSection.raritiesLabel")}
+        layout="three-columns"
         options={rarityOptions.map((rarity) => ({
           ...rarity,
           className: LOOT_RARITY_PILL_CLASS[resolveItemRarity(rarity.value)],
@@ -87,32 +105,11 @@ export const LootItemFilters = ({
 
       <FilterPills
         label={t("loots.filtersPanel.itemSection.professionsLabel")}
+        layout="three-columns"
         options={professionOptions}
         value={filters.professions}
         onValueChange={(professions) => updateFilters({ professions })}
       />
-
-      <div className="space-y-2">
-        <Label className="text-xs text-muted-foreground">
-          {t("loots.filtersPanel.itemSection.itemsLabel")}
-        </Label>
-        <SearchCombobox
-          options={itemOptions}
-          selected={filters.itemNames}
-          onSelectedChange={(values) => updateFilters({ itemNames: values })}
-          searchValue={itemsSearchValue}
-          onSearchChange={setItemsSearchValue}
-          placeholder={t("loots.filtersPanel.itemSection.itemsPlaceholder")}
-          searchPlaceholder={t(
-            "loots.filtersPanel.itemSection.itemsSearchPlaceholder",
-          )}
-          loading={isItemsSearching}
-          errorMessage={
-            itemsSearchError ? t("common.searchUnavailable") : undefined
-          }
-          minimumSearchLength={ITEM_SEARCH_MINIMUM_LENGTH}
-        />
-      </div>
 
       {filters.hid && (
         <div className="space-y-2">

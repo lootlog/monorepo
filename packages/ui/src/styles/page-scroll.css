@@ -30,7 +30,8 @@
 :root {
   /* The height of page tabs (`HorizontalMenu`). */
   --page-tabs-height: 3rem;
-  --filter-bar-min-height: calc(3.5rem + 1px);
+  --filter-bar-min-height: calc(3rem + 1px);
+  --filter-bar-padding-y: 0.25rem;
 }
 
 /*

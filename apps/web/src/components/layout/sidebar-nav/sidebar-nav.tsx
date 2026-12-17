@@ -1,3 +1,4 @@
+import { SIDEBAR_CATEGORY_CLASS } from "./sidebar-category";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { useId, type ReactNode } from "react";
 import * as m from "framer-motion/m";
@@ -130,10 +131,7 @@ export const SidebarNav = ({
                   >
                     {heading && (
                       <div className="flex items-center gap-2.5 pr-2 pb-2 pl-5">
-                        <span
-                          id={headingId}
-                          className="text-2xs font-semibold tracking-wider text-muted-foreground uppercase"
-                        >
+                        <span id={headingId} className={SIDEBAR_CATEGORY_CLASS}>
                           {heading}
                         </span>
                         <m.span

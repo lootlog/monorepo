@@ -1,5 +1,4 @@
 import { formatLevel } from "@lootlog/domain/profession";
-import { Label } from "@lootlog/ui/components/label";
 import { NpcSearchTile } from "@/components/tiles/npc-search-tile";
 import {
   SearchCombobox,
@@ -7,10 +6,10 @@ import {
 } from "@/components/filters/search-combobox";
 import { FilterPills } from "@lootlog/ui/components/filter-pills";
 import { LootLevelRangeFilter } from "./loot-level-range-filter";
-import type { useLootFiltersSidebar } from "./use-loot-filters-sidebar";
+import type { useLootFilterFields } from "./use-loot-filter-fields";
 
 type Props = Pick<
-  ReturnType<typeof useLootFiltersSidebar>,
+  ReturnType<typeof useLootFilterFields>,
   | "t"
   | "npcTypeOptions"
   | "filters"
@@ -50,33 +49,28 @@ export const LootNpcFilters = ({
 
   return (
     <>
+      <SearchCombobox
+        options={npcOptions}
+        selected={filters.npcs}
+        onSelectedChange={(values) => updateFilters({ npcs: values })}
+        searchValue={npcsSearchValue}
+        onSearchChange={setNpcsSearchValue}
+        placeholder={t("loots.filtersPanel.npcSection.npcsPlaceholder")}
+        searchPlaceholder={t(
+          "loots.filtersPanel.npcSection.npcsSearchPlaceholder",
+        )}
+        loading={isNpcsSearching}
+        errorMessage={
+          npcsSearchError ? t("common.searchUnavailable") : undefined
+        }
+      />
+
       <FilterPills
         label={t("loots.filtersPanel.npcSection.npcTypesLabel")}
         options={npcTypeOptions}
         value={filters.npcTypes}
         onValueChange={(npcTypes) => updateFilters({ npcTypes })}
       />
-
-      <div className="space-y-2">
-        <Label className="text-xs text-muted-foreground">
-          {t("loots.filtersPanel.npcSection.npcsLabel")}
-        </Label>
-        <SearchCombobox
-          options={npcOptions}
-          selected={filters.npcs}
-          onSelectedChange={(values) => updateFilters({ npcs: values })}
-          searchValue={npcsSearchValue}
-          onSearchChange={setNpcsSearchValue}
-          placeholder={t("loots.filtersPanel.npcSection.npcsPlaceholder")}
-          searchPlaceholder={t(
-            "loots.filtersPanel.npcSection.npcsSearchPlaceholder",
-          )}
-          loading={isNpcsSearching}
-          errorMessage={
-            npcsSearchError ? t("common.searchUnavailable") : undefined
-          }
-        />
-      </div>
 
       <LootLevelRangeFilter
         min={levelRanges.npc.min}
