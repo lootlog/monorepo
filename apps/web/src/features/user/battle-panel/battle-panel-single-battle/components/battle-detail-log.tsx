@@ -45,7 +45,7 @@ export function BattleDetailLog({
         icon={History}
         title={t("battleUi.log.unavailable")}
         description={t("battleUi.log.unavailableDescription")}
-        compact
+        fill
       />
     );
   }

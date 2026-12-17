@@ -49,7 +49,7 @@ export function RecentOpponentBattlesList({
       <div className="divide-y divide-sidebar-border border-b border-sidebar-border">
         {!context ? (
           <EmptyState
-            compact
+            fill
             icon={History}
             title={t("battlePanel.single.recentOpponent.unsupported")}
             description={t(
@@ -72,7 +72,7 @@ export function RecentOpponentBattlesList({
           ))
         ) : isError ? (
           <EmptyState
-            compact
+            fill
             icon={CircleAlert}
             title={t("battlePanel.single.recentOpponent.error")}
             action={
@@ -81,7 +81,7 @@ export function RecentOpponentBattlesList({
           />
         ) : battles.length === 0 ? (
           <EmptyState
-            compact
+            fill
             icon={History}
             title={t("battlePanel.single.recentOpponent.empty")}
           />
