@@ -1,6 +1,6 @@
 import type { GatewayClientEvents, GatewayJoin } from "@/lib/gateway-client";
 import { invalidateReservationQueries } from "./invalidate-reservation-queries";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   keepPreviousData,
   useQuery,
@@ -12,13 +12,13 @@ import { toast } from "@lootlog/ui/lib/toast";
 import { Capability } from "@lootlog/schema/permissions";
 import { resolveReservationSettings } from "@lootlog/domain/reservations";
 import {
-  getListSpotReservationsQueryOptions,
   useDeleteReservation,
   useListSpotReservations,
   useGuildsControllerGetGuildById,
 } from "@lootlog/client/main";
 
 import { ROUTES } from "@/config/routes";
+import { useReservationSearchStorageKey } from "./use-reservation-search-filters";
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { canManageGuild } from "@/lib/guild-permissions";
@@ -26,10 +26,7 @@ import { useGateway } from "@/hooks/utils/use-gateway";
 import { getReservationErrorMessage } from "../get-reservation-error-message";
 import { reservationSpotsQueryOptions } from "../reservations-api";
 import { DesktopWeekSchedule } from "./desktop-week-schedule";
-import {
-  findNearestFreeReservationRange,
-  getNearestFreeReservationSearchWindow,
-} from "./find-nearest-free-reservation-range";
+import { ReservationSearchDialog } from "./reservation-search-dialog";
 import { getReservationSegments } from "./get-reservation-segments";
 import { MobileDaySchedule } from "./mobile-day-schedule";
 import { normalizeReservation } from "./normalize-reservation";
@@ -71,12 +68,10 @@ export function ReservationsSchedule() {
   const { data: accessPolicy } = useGuildPermissions();
   const { socket } = useGateway();
   const queryClient = useQueryClient();
-  const findingNearestFreeSlotRef = useRef(false);
   const [date, setDate] = useState(() => new Date());
   const [createRange, setCreateRange] = useState<ReservationRange | null>(null);
 
-  const [isFindingNearestFreeSlot, setIsFindingNearestFreeSlot] =
-    useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const [selectedReservationId, setSelectedReservationId] = useState<
     number | null
@@ -98,6 +93,7 @@ export function ReservationsSchedule() {
   const guildQuery = useGuildsControllerGetGuildById({ guildId });
   const settings = resolveReservationSettings(guildQuery.data);
   const organizationId = guildQuery.data?.id;
+  const searchStorageKey = useReservationSearchStorageKey(organizationId);
 
   const reservationsQuery = useListSpotReservations(
     { guildId, spotId },
@@ -188,53 +184,6 @@ export function ReservationsSchedule() {
     });
   };
 
-  const findNearestFreeSlot = async () => {
-    if (findingNearestFreeSlotRef.current) return;
-    findingNearestFreeSlotRef.current = true;
-    setIsFindingNearestFreeSlot(true);
-    const now = new Date();
-
-    const searchWindow = getNearestFreeReservationSearchWindow({
-      now,
-      settings,
-    });
-
-    try {
-      const result = await queryClient.fetchQuery(
-        getListSpotReservationsQueryOptions(
-          { guildId, spotId },
-          {
-            from: searchWindow.from.toISOString(),
-            to: searchWindow.to.toISOString(),
-          },
-        ),
-      );
-
-      const nearestRange = findNearestFreeReservationRange({
-        intervals: result.items.flatMap(
-          ({ endsAt, startsAt, sourceOrganization }) =>
-            sourceOrganization.isCurrent
-              ? [{ endsAt: new Date(endsAt), startsAt: new Date(startsAt) }]
-              : [],
-        ),
-        now,
-        settings,
-      });
-
-      if (nearestRange) {
-        setDate(nearestRange.startsAt);
-        setCreateRange(nearestRange);
-      } else {
-        toast.info(t("reservations.schedule.nearestFreeSlot.unavailable"));
-      }
-    } catch {
-      toast.error(t("reservations.schedule.nearestFreeSlot.error"));
-    }
-
-    findingNearestFreeSlotRef.current = false;
-    setIsFindingNearestFreeSlot(false);
-  };
-
   const openSelectedRange = (range: ReservationRange) => {
     if (!canReserve) {
       toast.info(t("reservations.schedule.readOnly"));
@@ -258,13 +207,12 @@ export function ReservationsSchedule() {
       }
       canManageReservationSettings={canManageReservationSettings}
       canReserve={canReserve}
-      isFindingNearestFreeSlot={isFindingNearestFreeSlot}
       onPrevious={() =>
         setDate((current) => addDays(current, isCompact ? -1 : -7))
       }
       onNext={() => setDate((current) => addDays(current, isCompact ? 1 : 7))}
       onToday={() => setDate(new Date())}
-      onFindNearestFreeSlot={() => void findNearestFreeSlot()}
+      onFindNearestFreeSlot={() => setSearchOpen(true)}
       onAddReservation={openDefaultRange}
     />
   );
@@ -316,6 +264,22 @@ export function ReservationsSchedule() {
         />
       )}
 
+      {searchOpen && canReserve && (
+        <ReservationSearchDialog
+          key={JSON.stringify([guildId, spotId, searchStorageKey])}
+          storageKey={searchStorageKey}
+          guildId={guildId}
+          spotId={spotId}
+          spotName={spotName}
+          settings={settings}
+          onClose={() => setSearchOpen(false)}
+          onSelect={(range) => {
+            setSearchOpen(false);
+            setDate(range.startsAt);
+            openSelectedRange(range);
+          }}
+        />
+      )}
       <ReservationFormDialog
         open={createRange !== null}
         onOpenChange={(open) => !open && setCreateRange(null)}

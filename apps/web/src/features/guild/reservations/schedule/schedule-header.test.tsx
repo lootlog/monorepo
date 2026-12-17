@@ -32,7 +32,6 @@ await initializeTestTranslations({
   "reservations.schedule.header.addReservation": "Dodaj rezerwację",
   "reservations.schedule.header.findNearestSlot":
     "Znajdź najbliższy wolny termin",
-  "reservations.schedule.header.findingNearestSlot": "Szukanie wolnego terminu",
   "reservations.schedule.header.info": "Zasady rezerwacji",
   "reservations.schedule.header.more": "Więcej akcji",
   "reservations.schedule.header.settings": "Ustawienia rezerwacji",
@@ -49,13 +48,11 @@ const renderHeader = async ({
   canReserve = true,
   date = new Date(2026, 7, 26),
   isCompact,
-  isFindingNearestFreeSlot = false,
 }: {
   canManageReservationSettings?: boolean;
   canReserve?: boolean;
   date?: Date;
   isCompact: boolean;
-  isFindingNearestFreeSlot?: boolean;
 }) => {
   const onAddReservation = vi.fn<() => void>();
   const onFindNearestFreeSlot = vi.fn<() => void>();
@@ -72,7 +69,6 @@ const renderHeader = async ({
         settingsHref="/guild/settings/reservations"
         canManageReservationSettings={canManageReservationSettings}
         canReserve={canReserve}
-        isFindingNearestFreeSlot={isFindingNearestFreeSlot}
         onPrevious={vi.fn<() => void>()}
         onNext={vi.fn<() => void>()}
         onToday={onToday}
@@ -224,16 +220,5 @@ describe("ScheduleHeader", () => {
         name: "reservations.schedule.header.nextDay",
       }),
     ).not.toBeNull();
-  });
-
-  it("disables the nearest-slot action while searching", async () => {
-    await renderHeader({ isCompact: true, isFindingNearestFreeSlot: true });
-
-    const action = screen.getByRole("button", {
-      name: "Znajdź najbliższy wolny termin",
-    });
-
-    expect(action.hasAttribute("disabled")).toBe(true);
-    expect(action.getAttribute("aria-busy")).toBe("true");
   });
 });
