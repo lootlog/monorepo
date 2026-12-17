@@ -2,7 +2,7 @@ import { upsertActorCharacter } from "./timer-actor-snapshot.js";
 
 import { findActiveGuildMember } from "#src/members/member-access-query";
 import { Clock, Effect } from "effect";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import { timerTable } from "#src/database/drizzle/timer.schema";
 
 import { InvalidRequestError } from "@lootlog/protocol/http/errors";

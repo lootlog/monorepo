@@ -8,7 +8,7 @@ import { invalidateEventCache } from "#src/events/catalog/event-cache-invalidati
 import { makeEventMapRead } from "#src/events/catalog/event-map-read";
 import { and, eq, isNull } from "drizzle-orm";
 import { Clock, Effect } from "effect";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   eventHeroNpcTable,
   eventMapAssignmentHistoryTable,

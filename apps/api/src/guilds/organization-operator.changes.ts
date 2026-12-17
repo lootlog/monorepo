@@ -20,8 +20,8 @@ import {
   activeMember,
   type Database,
   type OrganizationOperator,
-  OrganizationOperatorError,
-  OrganizationSyncCooldown,
+  type OrganizationOperatorError,
+  type OrganizationSyncCooldown,
   requireOrganization,
   type Transaction,
 } from "./organization-operator.shared.js";

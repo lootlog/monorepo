@@ -26,7 +26,6 @@ export function SegmentedProgress({
     >
       {segments.map((fill, index) => (
         <span
-          // oxlint-disable-next-line react/no-array-index-key -- segments are positional and a stage can repeat
           key={index}
           className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
         >

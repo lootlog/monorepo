@@ -1,5 +1,5 @@
 import { GuildConfigurationData } from "#src/guilds/guild-configuration-data";
-import { AccountOrganizationOperationError } from "#src/guilds/account-organization-data";
+import type { AccountOrganizationOperationError } from "#src/guilds/account-organization-data";
 import { AccessRequirement } from "@lootlog/domain/access-policy";
 import { DiscordGuildSyncStateResponse as DiscordGuildSyncStateCodec } from "#src/shared/schema/discord-guild-sync";
 import { encodeUnknownResponse } from "#src/shared/schema/encode-response";

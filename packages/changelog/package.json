@@ -10,7 +10,7 @@
     "./entries": "./src/entries.ts"
   },
   "scripts": {
-    "lint": "oxlint src",
+    "lint": "oxlint src --deny-warnings",
     "test": "bun test",
     "typecheck": "bun check"
   },

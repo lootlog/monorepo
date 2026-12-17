@@ -1,5 +1,5 @@
 import { ReservationSharingData } from "#src/reservations/reservations-data";
-import { OrganizationWorkspaceOperationError } from "#src/guilds/organization-workspace-access";
+import type { OrganizationWorkspaceOperationError } from "#src/guilds/organization-workspace-access";
 import {
   AcceptedReservationShareBoundary,
   CreatedReservationShareInvitationBoundary,

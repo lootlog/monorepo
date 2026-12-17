@@ -3,6 +3,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
 } from "react";
@@ -63,16 +64,8 @@ export const useSortableList = ({
 
   const rowElementsRef = useRef(new Map<string, HTMLElement>());
   const sessionRef = useRef<DragSession | null>(null);
-  const idsRef = useRef(ids);
-  const onReorderRef = useRef(onReorder);
 
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keeps the latest ids and reorder callback for the document drag listeners
-  useEffect(() => {
-    idsRef.current = ids;
-    onReorderRef.current = onReorder;
-  }, [ids, onReorder]);
-
-  const finishDrag = (commit: boolean) => {
+  const finishDrag = useEffectEvent((commit: boolean) => {
     const session = sessionRef.current;
 
     if (!session) return;
@@ -90,18 +83,9 @@ export const useSortableList = ({
     setDragState(null);
 
     if (commit && current && current.overIndex !== current.fromIndex) {
-      onReorderRef.current(
-        moveId(idsRef.current, current.fromIndex, current.overIndex),
-      );
+      onReorder(moveId(ids, current.fromIndex, current.overIndex));
       setLastMove({ id: current.id, index: current.overIndex });
     }
-  };
-
-  const finishDragRef = useRef(finishDrag);
-
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keeps the latest finish handler for the document drag listeners
-  useEffect(() => {
-    finishDragRef.current = finishDrag;
   });
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- document pointer, key and blur listeners while a row is dragged
@@ -109,7 +93,7 @@ export const useSortableList = ({
     if (!dragState) return;
 
     if (disabled) {
-      finishDragRef.current(false);
+      finishDrag(false);
 
       return;
     }
@@ -120,7 +104,7 @@ export const useSortableList = ({
       if (!session || event.pointerId !== session.pointerId) return;
 
       if (event.pointerType === "mouse" && (event.buttons & 1) === 0) {
-        finishDragRef.current(true);
+        finishDrag(true);
 
         return;
       }
@@ -148,15 +132,15 @@ export const useSortableList = ({
 
     const handlePointerEnd = (event: PointerEvent) => {
       if (event.pointerId === sessionRef.current?.pointerId) {
-        finishDragRef.current(event.type === "pointerup");
+        finishDrag(event.type === "pointerup");
       }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") finishDragRef.current(false);
+      if (event.key === "Escape") finishDrag(false);
     };
 
-    const handleWindowBlur = () => finishDragRef.current(false);
+    const handleWindowBlur = () => finishDrag(false);
 
     document.addEventListener("pointermove", handlePointerMove, {
       passive: false,

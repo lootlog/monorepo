@@ -1,6 +1,6 @@
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import {
-  ApplicationError,
+  type ApplicationError,
   RateLimitedError,
   ResourceNotFoundError,
 } from "@lootlog/protocol/http/errors";

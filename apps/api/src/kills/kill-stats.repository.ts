@@ -1,5 +1,5 @@
 import {
-  OperationError,
+  type OperationError,
   adapterOperation,
 } from "@lootlog/instrumentation/operation";
 import { readNpcKillPage, type NpcKillPageAfter } from "./npc-kill-page.js";
@@ -19,11 +19,11 @@ import {
   type SQLWrapper,
 } from "drizzle-orm";
 import { Effect } from "effect";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   guildKillBucketTable,
   guildKillDayTable,
-  memberKillBucketTable,
+  type memberKillBucketTable,
 } from "#src/database/drizzle/kill-statistics.schema";
 import { memberTable } from "#src/database/drizzle/organization.schema";
 import {

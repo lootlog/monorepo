@@ -1,5 +1,5 @@
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
-import { Context, Effect, Schema } from "effect";
+import { Context, type Effect, Schema } from "effect";
 import type { GameVersion } from "@lootlog/schema/game-version";
 import type {
   CharacterAuraGrantHolders,

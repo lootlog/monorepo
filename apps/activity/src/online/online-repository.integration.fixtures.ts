@@ -1,7 +1,7 @@
 import { makePostgresLayer } from "@lootlog/database";
 import { migrationClient } from "@lootlog/database/migration";
 import type { UserOnlineCheckpointV1 } from "@lootlog/protocol/rabbit/events";
-import { PgClient } from "@effect/sql-pg";
+import type { PgClient } from "@effect/sql-pg";
 import {
   PostgreSqlContainer,
   type StartedPostgreSqlContainer,

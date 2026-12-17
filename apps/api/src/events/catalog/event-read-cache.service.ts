@@ -1,5 +1,5 @@
 import { makeTypeJsonCodec, type RedisService } from "#src/redis/redis.service";
-import { Effect, Schema } from "effect";
+import { Effect, type Schema } from "effect";
 import { stableJsonCacheKey } from "@lootlog/schema/stable-json";
 
 const EVENT_READ_CACHE_PREFIX = "event-read:v3";

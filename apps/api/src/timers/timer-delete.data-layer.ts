@@ -16,7 +16,7 @@ import { findActiveGuildMember } from "#src/members/member-access-query";
 import { Clock, Effect, Schema } from "effect";
 import { getNpcRoutingTier } from "@lootlog/domain/npc-routing";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   timerHistoryEntryTable,
   timerTable,

@@ -9,7 +9,7 @@ import type { RESTAPIPartialCurrentUserGuild } from "discord-api-types/v10";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import type { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   guildTable,
   memberTable,

@@ -3,7 +3,7 @@ import {
   MyReservationsData,
   ReservationReadData,
 } from "#src/reservations/reservations-data";
-import { OrganizationWorkspaceOperationError } from "#src/guilds/organization-workspace-access";
+import type { OrganizationWorkspaceOperationError } from "#src/guilds/organization-workspace-access";
 import {
   ReservationBoundary,
   MyReservationsBoundary,
@@ -20,7 +20,7 @@ import type {
   UpdateReservationRequest,
 } from "#src/contracts/reservations/schemas";
 import {
-  OrganizationWorkspaceGuildAccess,
+  type OrganizationWorkspaceGuildAccess,
   identity,
   requireGuild,
   decode,

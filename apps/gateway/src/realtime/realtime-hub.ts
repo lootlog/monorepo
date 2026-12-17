@@ -21,7 +21,14 @@ import {
   REALTIME_SERVER_CLOSE_CODES,
   type SubscriptionScope,
 } from "@lootlog/protocol/realtime";
-import { type Cause, Context, Effect, Layer, Result, Schema } from "effect";
+import {
+  type Cause,
+  Context,
+  Effect,
+  Layer,
+  Result,
+  type Schema,
+} from "effect";
 import {
   GatewayConfig,
   type GatewayConfiguration,

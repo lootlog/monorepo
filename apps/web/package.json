@@ -11,7 +11,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "oxlint .",
+    "lint": "oxlint . --deny-warnings",
     "typecheck": "bun check -b",
     "test": "vitest run",
     "doctor": "react-doctor ."

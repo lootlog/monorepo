@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "lint": "oxlint src && effect-tsgo diagnostics --project tsconfig.json --severity error,warning --strict",
+    "lint": "oxlint src --deny-warnings && effect-tsgo diagnostics --project tsconfig.json --severity error,warning --strict",
     "typecheck": "bun check",
     "test": "bun test",
     "env:generate": "bun src/index.ts env generate",
