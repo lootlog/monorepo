@@ -1,14 +1,16 @@
 import { configureApiClients } from "@lootlog/client/transport";
-import type { W } from "@lootlog/margonem/game-events";
 import { onTestFinished } from "vitest";
-import { useBattleStore } from "@/store/game-store/battle.store";
+import {
+  type BattleWarriorsWithAccountId,
+  useBattleStore,
+} from "@/store/game-store/battle.store";
 import { useBattlePanelStore } from "@/store/battle-panel.store";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 
 export const createBattleWarrior = (
   id: number,
-  overrides: Partial<W[string]> = {},
-): W[string] => ({
+  overrides: Partial<BattleWarriorsWithAccountId[string]> = {},
+): BattleWarriorsWithAccountId[string] => ({
   id,
   originalId: id,
   name: id < 0 ? "Boss" : `Player ${id}`,

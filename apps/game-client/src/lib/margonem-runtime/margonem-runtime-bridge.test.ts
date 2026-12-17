@@ -1,3 +1,4 @@
+import { RuntimeEventPipeline } from "./runtime-event-pipeline";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -7,6 +8,7 @@ import {
 } from "./margonem-runtime-bridge";
 import { SiRuntimeAdapter } from "./runtime-adapter";
 import type {
+  RuntimePacketHandler,
   RuntimeEventHandler,
   RuntimeIntentHandler,
   RuntimeObserverFailure,
@@ -143,6 +145,54 @@ describe("MargonemRuntimeBridge", () => {
     bridge.cleanup();
   });
 
+  it("isolates malformed addon fields while keeping valid packet facts and native calls", () => {
+    const original = vi.fn<RuntimeFunction>();
+    runtimeWindow.successData = original;
+    const bridge = new MargonemRuntimeBridge({ interface: "si" });
+    const applied = vi.fn<RuntimeEventHandler>();
+
+    const pipeline = new RuntimeEventPipeline({
+      bridge,
+      projection: { apply: vi.fn(), captureIngress: (envelope) => envelope },
+    });
+
+    pipeline.install();
+    pipeline.subscribeProjected(applied);
+    pipeline.setReady();
+    bridge.install();
+
+    const readName = vi.fn(() => 12);
+
+    const packet = {
+      town: {
+        get name() {
+          return readName();
+        },
+      },
+      npcs_del: [null],
+      h: { stasis: 1 },
+      f: { m: [42] },
+    };
+
+    runtimeWindow.successData?.(packet);
+    expect(readName).not.toHaveBeenCalled();
+    runtimeWindow.successData?.(JSON.stringify(packet));
+    runtimeWindow.successData?.("[]");
+    runtimeWindow.successData?.("false");
+    expect(original).toHaveBeenCalledTimes(4);
+    expect(applied).not.toHaveBeenCalled();
+    pipeline.flush();
+    expect(applied).toHaveBeenCalledTimes(2);
+
+    for (const [envelope] of applied.mock.calls) {
+      expect(envelope.facts.map(({ kind }) => kind)).toEqual(["afk"]);
+      expect(envelope.raw).toEqual({ h: packet.h });
+    }
+
+    pipeline.cleanup();
+    bridge.cleanup();
+  });
+
   it("delivers distinct applied packets that share an event id", () => {
     const firstEvent = Object.freeze({
       ev: 1_785_091_976.123,
@@ -157,7 +207,7 @@ describe("MargonemRuntimeBridge", () => {
     const original = vi.fn<() => string>(() => "margonem-result");
     runtimeWindow.successData = original;
     const bridge = new MargonemRuntimeBridge({ interface: "si" });
-    const applied = vi.fn<RuntimeEventHandler>();
+    const applied = vi.fn<RuntimePacketHandler>();
     bridge.subscribeApplied(applied);
 
     bridge.install();
@@ -180,7 +230,7 @@ describe("MargonemRuntimeBridge", () => {
   it("keeps distinct event ids and events without ids", () => {
     runtimeWindow.successData = vi.fn<RuntimeFunction>();
     const bridge = new MargonemRuntimeBridge({ interface: "si" });
-    const applied = vi.fn<RuntimeEventHandler>();
+    const applied = vi.fn<RuntimePacketHandler>();
     bridge.subscribeApplied(applied);
 
     bridge.install();
@@ -196,7 +246,7 @@ describe("MargonemRuntimeBridge", () => {
   it("observes every applied packet without owning a work queue", () => {
     runtimeWindow.successData = vi.fn<RuntimeFunction>();
     const bridge = new MargonemRuntimeBridge({ interface: "si" });
-    const applied = vi.fn<RuntimeEventHandler>();
+    const applied = vi.fn<RuntimePacketHandler>();
     bridge.subscribeApplied(applied);
 
     bridge.install();
@@ -223,7 +273,7 @@ describe("MargonemRuntimeBridge", () => {
     const original = vi.fn<() => string>(() => "margonem-result");
     runtimeWindow.successData = original;
     const bridge = new MargonemRuntimeBridge({ interface: "si" });
-    const laterObserver = vi.fn<RuntimeEventHandler>();
+    const laterObserver = vi.fn<RuntimePacketHandler>();
     bridge.subscribeApplied(() => {
       throw observerFailure;
     });
@@ -417,7 +467,7 @@ describe("MargonemRuntimeBridge", () => {
     runtimeWindow.successData = vi.fn<RuntimeFunction>();
     testRuntimeWindow._g = vi.fn<RuntimeFunction>();
     const bridge = new MargonemRuntimeBridge({ interface: "si" });
-    const applied = vi.fn<RuntimeEventHandler>();
+    const applied = vi.fn<RuntimePacketHandler>();
     bridge.subscribeApplied(applied);
     bridge.subscribeApplied(() => {
       throw new Error("applied observer failed");
@@ -441,7 +491,7 @@ describe("MargonemRuntimeBridge", () => {
     runtimeWindow.successData = vi.fn<RuntimeFunction>();
     testRuntimeWindow._g = vi.fn<RuntimeFunction>();
     const bridge = new MargonemRuntimeBridge({ interface: "si" });
-    const applied = vi.fn<RuntimeEventHandler>();
+    const applied = vi.fn<RuntimePacketHandler>();
     bridge.subscribeApplied((envelope) => {
       applied(envelope);
 
@@ -462,7 +512,7 @@ describe("MargonemRuntimeBridge", () => {
     runtimeWindow.successData = vi.fn<() => string>(() => "margonem-result");
     testRuntimeWindow._g = vi.fn<RuntimeFunction>();
     const bridge = new MargonemRuntimeBridge({ interface: "si" });
-    const applied = vi.fn<RuntimeEventHandler>();
+    const applied = vi.fn<RuntimePacketHandler>();
     bridge.subscribeApplied(applied);
 
     bridge.install();
@@ -484,7 +534,7 @@ describe("MargonemRuntimeBridge", () => {
     });
     testRuntimeWindow._g = vi.fn<RuntimeFunction>();
     const bridge = new MargonemRuntimeBridge({ interface: "si" });
-    const applied = vi.fn<RuntimeEventHandler>();
+    const applied = vi.fn<RuntimePacketHandler>();
     bridge.subscribeApplied(applied);
 
     bridge.install();
@@ -509,7 +559,7 @@ describe("MargonemRuntimeBridge", () => {
     const communication = { parseJSON, successData };
     testRuntimeWindow.Engine = { communication };
     const bridge = new MargonemRuntimeBridge({ interface: "ni" });
-    const applied = vi.fn<RuntimeEventHandler>();
+    const applied = vi.fn<RuntimePacketHandler>();
     bridge.subscribeApplied(applied);
     bridge.install();
 
@@ -536,7 +586,7 @@ describe("MargonemRuntimeBridge", () => {
     const communication = { parseJSON };
     testRuntimeWindow.Engine = { communication };
     const bridge = new MargonemRuntimeBridge({ interface: "ni" });
-    const applied = vi.fn<RuntimeEventHandler>();
+    const applied = vi.fn<RuntimePacketHandler>();
     bridge.subscribeApplied(applied);
     bridge.install();
 
@@ -577,7 +627,7 @@ describe("MargonemRuntimeBridge", () => {
     vi.spyOn(adapter, "getOther");
     runtimeWindow.successData = vi.fn<RuntimeFunction>();
     const bridge = new MargonemRuntimeBridge({ adapter, interface: "si" });
-    const applied = vi.fn<RuntimeEventHandler>();
+    const applied = vi.fn<RuntimePacketHandler>();
     bridge.subscribeApplied(applied);
     bridge.install();
 
@@ -606,7 +656,7 @@ describe("MargonemRuntimeBridge", () => {
     vi.spyOn(adapter, "getOther");
     runtimeWindow.successData = vi.fn<RuntimeFunction>();
     const bridge = new MargonemRuntimeBridge({ adapter, interface: "si" });
-    const applied = vi.fn<RuntimeEventHandler>();
+    const applied = vi.fn<RuntimePacketHandler>();
     bridge.subscribeApplied(applied);
     bridge.install();
 

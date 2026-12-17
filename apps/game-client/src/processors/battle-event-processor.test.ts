@@ -399,17 +399,14 @@ it.each(["alive", "legacy-percent", "nested-current", "malformed"] as const)(
   "handles the %s NPC health representation",
   async (kind) => {
     const fixture = createBattleTest();
-    const warrior = createBattleWarrior(-100, { hpp: 100 });
+    const warrior: W[string] = createBattleWarrior(-100, { hpp: 100 });
 
     if (kind === "legacy-percent") {
-      // @ts-expect-error Legacy native packets can contain string HP; the runtime parser intentionally supports this representation.
       warrior.hpp = "0.00";
     } else if (kind === "nested-current") {
-      // @ts-expect-error Simulate a native packet without legacy HP so the nested representation is selected.
-      warrior.hpp = undefined;
+      delete warrior.hpp;
       warrior.hp = { cur: "0" };
     } else if (kind === "malformed") {
-      // @ts-expect-error Characterize malformed external HP without pretending it meets the declared native contract.
       warrior.hpp = "not hp";
       warrior.hp = { cur: "invalid" };
     }
@@ -427,9 +424,18 @@ it("preserves distinct packets sharing an event id", async () => {
   const fixture = createBattleTest();
   const processor = new BattleEventProcessor();
   await processor.handle({ ...pvpStart(), ev: 77 });
-  await processor.handle({ ev: 77, f: { m: ["middle"] } });
+  await processor.handle({
+    ev: 77,
+    f: { m: ["middle"], w: { "111": { hpp: 30 } } },
+  });
+  expect(useBattleStore.getState().battleWarriors["111"]).toMatchObject({
+    name: "Player 111",
+    hpp: 30,
+  });
   await processor.handle({ ...end, ev: 78 });
-  expect(await fixture.battles()[0]?.json()).toMatchObject({
+  const submission = await fixture.battles()[0]?.json();
+  expect(submission).not.toHaveProperty("events.1.f.w");
+  expect(submission).toMatchObject({
     events: [
       { ev: 77, f: { m: ["start"] } },
       { ev: 77, f: { m: ["middle"] } },

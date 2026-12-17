@@ -3,7 +3,7 @@ import { useGameStore } from "@/store/game.store";
 import { useNpcsStore } from "@/store/npcs.store";
 import { useOthersStore } from "@/store/others.store";
 import type { BattleWarriorsWithAccountId } from "@/store/game-store/battle.store";
-import type { W } from "@lootlog/margonem/game-events";
+import { type W, isCompleteBattleWarrior } from "@lootlog/margonem/game-events";
 
 export const parseNumericHpValue = (value: unknown) => {
   if (typeof value === "number") return value;
@@ -35,7 +35,7 @@ export const isWarriorDead = (warrior: BattleWarriorsWithAccountId[string]) => {
 };
 
 const getModernHpPercentage = (
-  warrior: Partial<W[string]>,
+  warrior: W[string],
   currentWarrior?: BattleWarriorsWithAccountId[string],
 ) => {
   const hp = warrior.hp;
@@ -61,7 +61,7 @@ const getModernHpPercentage = (
 };
 
 export const mergeBattleWarriorPatches = (
-  warriors: Readonly<Record<string, Partial<W[string]>>>,
+  warriors: Readonly<W>,
   currentWarriors: BattleWarriorsWithAccountId,
   ingress: RuntimeIngressSnapshot | undefined,
   continuesBattle: boolean,
@@ -70,34 +70,34 @@ export const mergeBattleWarriorPatches = (
     ...currentWarriors,
   };
 
-  const game = ingress?.game ?? useGameStore.getState().game;
+  for (const key of Object.keys(warriors)) {
+    const warrior = warriors[key];
 
-  Object.entries(warriors).forEach(([key, warrior]) => {
+    if (!warrior) continue;
     const currentWarrior = currentWarriors[key];
     const modernHpPercentage = getModernHpPercentage(warrior, currentWarrior);
-    let accountId = currentWarrior?.accountId;
 
-    if (accountId === undefined && key === game?.hero.characterId) {
-      accountId = Number(game.hero.accountId);
-    } else if (accountId === undefined) {
-      const normalizedAccountId = Number(
-        ingress?.othersById[key]?.accountId ??
-          useOthersStore.getState().getOther(key)?.accountId,
-      );
+    const accountId =
+      currentWarrior?.accountId ?? resolveAccountId(key, ingress);
 
-      accountId = Number.isFinite(normalizedAccountId)
-        ? normalizedAccountId
-        : undefined;
-    }
+    const merged = currentWarrior ? { ...currentWarrior, ...warrior } : warrior;
 
-    // SAFETY: Margonem builds a warrior it has not seen from that first
-    // packet (Warriors.update -> OneWarrior.init), which carries the whole
-    // warrior; later packets patch only the keys they supply.
-    const mergedWarrior = {
-      ...currentWarrior,
-      ...warrior,
+    if (!isCompleteBattleWarrior(merged)) continue;
+
+    const mergedWarrior: BattleWarriorsWithAccountId[string] = {
+      originalId: merged.originalId,
+      name: merged.name,
+      prof: merged.prof,
+      icon: merged.icon,
+      lvl: merged.lvl,
+      team: merged.team,
+      hp: merged.hp,
       accountId,
-    } as BattleWarriorsWithAccountId[string];
+      id: merged.id ?? Number(key),
+      wt: merged.wt ?? 0,
+      type: merged.type ?? (key.startsWith("-") ? 2 : 0),
+      hpp: modernHpPercentage ?? parseNumericHpValue(merged.hpp) ?? undefined,
+    };
 
     mergedWarriors[key] = mergedWarrior;
 
@@ -110,11 +110,23 @@ export const mergeBattleWarriorPatches = (
         useNpcsStore.getState().getMapNpc(runtimeId) ??
         null;
     }
-
-    if (modernHpPercentage !== undefined) {
-      mergedWarrior.hpp = modernHpPercentage;
-    }
-  });
+  }
 
   return mergedWarriors;
 };
+
+function resolveAccountId(
+  key: string,
+  ingress: RuntimeIngressSnapshot | undefined,
+) {
+  const game = ingress?.game ?? useGameStore.getState().game;
+
+  if (key === game?.hero.characterId) return Number(game.hero.accountId);
+
+  const accountId = Number(
+    ingress?.othersById[key]?.accountId ??
+      useOthersStore.getState().getOther(key)?.accountId,
+  );
+
+  return Number.isFinite(accountId) ? accountId : undefined;
+}

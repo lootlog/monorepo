@@ -45,7 +45,7 @@ const LOOT_SOURCE_BY_EVENT_SOURCE = {
   dialog: CreateLootDtoSource.DIALOG,
   lootbox: CreateLootDtoSource.LOOTBOX,
   fight: CreateLootDtoSource.FIGHT,
-} satisfies Record<LootEvent["source"], CreateLootDtoSource>;
+} satisfies Record<NonNullable<LootEvent["source"]>, CreateLootDtoSource>;
 
 const NO_LOOTLOG_ACCEPTS_LOOT_CODE = "NO_GUILD_CONFIG_ACCEPTS_THIS_LOOT";
 
@@ -174,7 +174,7 @@ export class LootEventProcessor {
   ): void {
     const loot = event.loot;
 
-    if (!loot) return;
+    if (!loot?.source) return;
 
     if (!event.f) {
       logLootCreateDebug("skipped", {
@@ -395,7 +395,7 @@ export class LootEventProcessor {
   ): void {
     const loot = event.loot;
 
-    if (!loot) return;
+    if (!loot?.source) return;
 
     const loots = getLoot(event.item, loot);
 

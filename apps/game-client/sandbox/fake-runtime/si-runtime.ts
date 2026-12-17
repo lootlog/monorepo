@@ -1,4 +1,4 @@
-import type { GameEvent } from "@lootlog/margonem/game-events";
+import { isGamePacket } from "@/lib/margonem-runtime/decode-game-event";
 import { applyGameEvent } from "./apply-event";
 import type { SandboxWorld } from "./world";
 
@@ -13,9 +13,9 @@ export function createSiGlobals(world: SandboxWorld) {
     hero: world.hero,
     map: world.map,
     successData(payload: string) {
-      const event: GameEvent = JSON.parse(payload);
+      const event: unknown = JSON.parse(payload);
 
-      applyGameEvent(world, event);
+      if (isGamePacket(event)) applyGameEvent(world, event);
     },
   };
 }

@@ -32,6 +32,8 @@ function areGameSnapshotsEqual(
   incoming: RuntimeGameSnapshot,
 ): boolean {
   return (
+    current.hero.x === incoming.hero.x &&
+    current.hero.y === incoming.hero.y &&
     current.gameVersion === incoming.gameVersion &&
     current.interface === incoming.interface &&
     current.world === incoming.world &&
@@ -48,24 +50,34 @@ function areGameSnapshotsEqual(
     current.hero.name === incoming.hero.name &&
     current.hero.profession === incoming.hero.profession &&
     current.hero.stasis === incoming.hero.stasis &&
-    current.hero.x === incoming.hero.x &&
-    current.hero.y === incoming.hero.y &&
     areClansEqual(current.hero.clan, incoming.hero.clan)
   );
 }
 
-function freezeGameSnapshot(game: RuntimeGameSnapshot): RuntimeGameSnapshot {
+function freezeGameSnapshot(
+  game: RuntimeGameSnapshot,
+  previous: RuntimeGameSnapshot | null,
+): RuntimeGameSnapshot {
   let clan: RuntimeGameSnapshot["hero"]["clan"];
 
   if (game.hero.clan) {
-    clan = Object.freeze({ ...game.hero.clan });
+    clan =
+      game.hero.clan === previous?.hero.clan
+        ? previous.hero.clan
+        : Object.freeze({ ...game.hero.clan });
   }
 
   return Object.freeze({
     gameVersion: game.gameVersion,
-    hero: Object.freeze({ ...game.hero, clan }),
+    hero:
+      game.hero === previous?.hero
+        ? previous.hero
+        : Object.freeze({ ...game.hero, clan }),
     interface: game.interface,
-    map: Object.freeze({ ...game.map }),
+    map:
+      game.map === previous?.map
+        ? previous.map
+        : Object.freeze({ ...game.map }),
     world: game.world,
   });
 }
@@ -93,7 +105,7 @@ export const useGameStore = create<GameState>()((set) => ({
       let storedGame = state.game;
 
       if (!gameUnchanged || !storedGame) {
-        storedGame = freezeGameSnapshot(game);
+        storedGame = freezeGameSnapshot(game, state.game);
       }
 
       return {

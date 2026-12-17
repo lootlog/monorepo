@@ -1,6 +1,6 @@
 import type { RuntimeNpc } from "@/lib/margonem-runtime/runtime.types";
 import { create } from "zustand";
-import type { GameEvent, W } from "@lootlog/margonem/game-events";
+import type { GameEvent, WarriorSnapshot } from "@lootlog/margonem/game-events";
 
 export const MAX_BATTLE_CAPTURE_EVENTS = 10_000;
 
@@ -14,7 +14,14 @@ const clearCapturedEvents = (events: GameEvent[]) => {
 
 export type BattleWarriorsWithAccountId = Record<
   string,
-  W[string] & { accountId?: number; mapNpc?: RuntimeNpc | null }
+  Omit<WarriorSnapshot, "hpp"> & {
+    id: number;
+    wt: number;
+    type: number;
+    hpp?: number;
+    accountId?: number;
+    mapNpc?: RuntimeNpc | null;
+  }
 >;
 
 interface BattleState {

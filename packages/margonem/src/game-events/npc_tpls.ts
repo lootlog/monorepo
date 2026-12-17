@@ -5,7 +5,7 @@ export type NpcTpl = {
   prof?: string;
   type?: number;
   warrior_type?: number;
-  resp_rand: number;
+  resp_rand?: number;
   elasticLevelFactor?: number;
   isHeroFromEvent?: boolean;
 };

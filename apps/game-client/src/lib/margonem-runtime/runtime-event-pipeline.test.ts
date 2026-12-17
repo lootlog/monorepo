@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type {
   RuntimeEventEnvelope,
+  RuntimePacketEnvelope,
+  RuntimePacketHandler,
   RuntimeEventHandler,
 } from "./runtime.types";
 import { RuntimeEventPipeline } from "./runtime-event-pipeline";
@@ -17,9 +19,9 @@ const emptyIngress = Object.freeze({
   othersById: Object.freeze({}),
 });
 
-function createEnvelope(sequence: number): RuntimeEventEnvelope {
+function createEnvelope(sequence: number): RuntimePacketEnvelope {
   return Object.freeze({
-    facts: Object.freeze([]),
+    factCount: 0,
     ingress: emptyIngress,
     observedAt: sequence,
     raw: { h: { x: sequence } },
@@ -31,7 +33,7 @@ describe("RuntimeEventPipeline", () => {
   it("drains every queued event in one task after Margonem returns", () => {
     const order: string[] = [];
     const scheduled: Array<() => void> = [];
-    let applied: ((envelope: RuntimeEventEnvelope) => void) | undefined;
+    let applied: RuntimePacketHandler | undefined;
 
     const projection = {
       apply: vi.fn<(envelope: RuntimeEventEnvelope) => void>(
@@ -96,7 +98,7 @@ describe("RuntimeEventPipeline", () => {
 
   it("buffers applied events until the initial snapshot is ready", () => {
     const scheduled: Array<() => void> = [];
-    let applied: ((envelope: RuntimeEventEnvelope) => void) | undefined;
+    let applied: RuntimePacketHandler | undefined;
     const processor = vi.fn<RuntimeEventHandler>();
 
     const pipeline = new RuntimeEventPipeline({
@@ -132,7 +134,7 @@ describe("RuntimeEventPipeline", () => {
   });
 
   it("drops the whole buffer after overflowing before initialization", () => {
-    let applied: ((envelope: RuntimeEventEnvelope) => void) | undefined;
+    let applied: RuntimePacketHandler | undefined;
     const processor = vi.fn<RuntimeEventHandler>();
     const onOverflow = vi.fn<() => void>();
 
@@ -167,7 +169,7 @@ describe("RuntimeEventPipeline", () => {
   });
 
   it("continues after the processing error reporter throws", () => {
-    let applied: ((envelope: RuntimeEventEnvelope) => void) | undefined;
+    let applied: RuntimePacketHandler | undefined;
     const projected = vi.fn<RuntimeEventHandler>();
 
     const processor = vi.fn<(envelope: RuntimeEventEnvelope) => void>(
@@ -213,7 +215,7 @@ describe("RuntimeEventPipeline", () => {
 
   it("defers events enqueued while the current drain task is running", () => {
     const scheduled: Array<() => void> = [];
-    let applied: ((envelope: RuntimeEventEnvelope) => void) | undefined;
+    let applied: RuntimePacketHandler | undefined;
 
     const processor = vi.fn<(envelope: RuntimeEventEnvelope) => void>(
       (envelope: RuntimeEventEnvelope) => {
@@ -259,7 +261,7 @@ describe("RuntimeEventPipeline", () => {
   });
 
   it("hands events to the latest processor and ignores a stale release", () => {
-    let applied: ((envelope: RuntimeEventEnvelope) => void) | undefined;
+    let applied: RuntimePacketHandler | undefined;
     const firstProcessor = vi.fn<RuntimeEventHandler>();
     const secondProcessor = vi.fn<RuntimeEventHandler>();
 

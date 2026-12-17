@@ -43,6 +43,8 @@ const areNpcSnapshotsEqual = (
   current.profession === next.profession &&
   current.actions === next.actions &&
   current.groupId === next.groupId &&
+  current.isHeroFromEvent === next.isHeroFromEvent &&
+  current.entranceClosesAt === next.entranceClosesAt &&
   current.respawnRandomness === next.respawnRandomness;
 
 const MAX_REMOVED_NPCS = 256;

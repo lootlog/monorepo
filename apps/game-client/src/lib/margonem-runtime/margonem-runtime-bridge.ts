@@ -1,19 +1,19 @@
-import type { GameEvent } from "@lootlog/margonem/game-events";
+import { isGamePacket } from "./decode-game-event";
 import { isString } from "es-toolkit";
 import { createDiagnosticsReport } from "@/lib/diagnostics-report";
 import {
   showRuntimeFailureNotice,
   type RuntimeFailureKind,
 } from "@/lib/runtime-failure-notice";
-import { parseRuntimeFacts } from "./runtime-event-parser";
+import { countRuntimeFacts } from "./runtime-event-parser";
 import {
   createRuntimeAdapter,
   type MargonemRuntimeAdapter,
 } from "./runtime-adapter";
 import type {
-  RuntimeEventEnvelope,
+  RuntimePacketEnvelope,
   RuntimeCommandHandler,
-  RuntimeEventHandler,
+  RuntimePacketHandler,
   RuntimeIntent,
   RuntimeIntentHandler,
   RuntimeObserverFailure,
@@ -71,7 +71,7 @@ const EMPTY_INGRESS = Object.freeze({
 });
 
 export class MargonemRuntimeBridge {
-  private readonly appliedHandlers = new Set<RuntimeEventHandler>();
+  private readonly appliedHandlers = new Set<RuntimePacketHandler>();
   private readonly intentHandlers = new Set<RuntimeIntentHandler>();
   private readonly commandHandlers = new Set<RuntimeCommandHandler>();
   private readonly adapter?: MargonemRuntimeAdapter;
@@ -139,7 +139,7 @@ export class MargonemRuntimeBridge {
       this.activeIntent = null;
     };
 
-    const emitApplied = (envelope: RuntimeEventEnvelope) =>
+    const emitApplied = (envelope: RuntimePacketEnvelope) =>
       this.emitApplied(envelope);
 
     const wrappedInbound: RuntimeFunction = function (...args) {
@@ -187,7 +187,7 @@ export class MargonemRuntimeBridge {
     return true;
   }
 
-  subscribeApplied(handler: RuntimeEventHandler): () => void {
+  subscribeApplied(handler: RuntimePacketHandler): () => void {
     this.appliedHandlers.add(handler);
 
     return () => this.appliedHandlers.delete(handler);
@@ -350,37 +350,28 @@ export class MargonemRuntimeBridge {
   private createEnvelope(
     payload: unknown,
     intent: RuntimeIntent | null,
-  ): RuntimeEventEnvelope | null {
-    let event: GameEvent;
+  ): RuntimePacketEnvelope | null {
+    let packet: unknown = payload;
 
     if (typeof payload === "string") {
       try {
-        // SAFETY: native Communication successData/parseJSON supplies game packets.
-        // This is a source-contract view, not full validation: addon interference
-        // remains untrusted and downstream parsers discriminate the fields they read.
-        event = JSON.parse(payload) as GameEvent;
+        packet = JSON.parse(payload);
       } catch {
         return null;
       }
-    } else if (payload && typeof payload === "object") {
-      // SAFETY: preserve native packet identity under the same source-contract
-      // assumption above; field parsers must still handle untrusted addon values.
-      event = payload as GameEvent;
-    } else {
-      return null;
     }
 
+    if (!isGamePacket(packet)) return null;
+
     this.sequence += 1;
-    const facts = parseRuntimeFacts(event);
 
     return Object.freeze({
-      facts,
-      ingress: Object.freeze({
-        ...EMPTY_INGRESS,
-        intent,
-      }),
+      factCount: countRuntimeFacts(packet),
+      ingress: intent
+        ? Object.freeze({ ...EMPTY_INGRESS, intent })
+        : EMPTY_INGRESS,
       observedAt: Date.now(),
-      raw: event,
+      raw: packet,
       sequence: this.sequence,
     });
   }
@@ -388,7 +379,7 @@ export class MargonemRuntimeBridge {
   private createEnvelopeSafely(
     payload: unknown,
     intent: RuntimeIntent | null,
-  ): RuntimeEventEnvelope | null {
+  ): RuntimePacketEnvelope | null {
     try {
       return this.createEnvelope(payload, intent);
     } catch (error) {
@@ -487,7 +478,7 @@ export class MargonemRuntimeBridge {
     };
   }
 
-  private emitApplied(envelope: RuntimeEventEnvelope): void {
+  private emitApplied(envelope: RuntimePacketEnvelope): void {
     for (const handler of this.appliedHandlers) {
       try {
         handler(envelope);

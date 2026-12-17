@@ -47,7 +47,7 @@ export type HeroEvent = {
   stamina_renew_sec?: number;
   is_blessed?: number;
   attr?: number;
-  warrior_stats?: WarriorStats;
+  warrior_stats?: Partial<WarriorStats>;
   passive_stats?: unknown;
   matchmaking_champion?: number;
 

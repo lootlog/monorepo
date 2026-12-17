@@ -78,6 +78,7 @@ export type GameEvent = {
   barters?: unknown;
   gw2?: unknown;
   t?: unknown;
+  w?: unknown;
   notices?: unknown;
   handheld_minimap?: unknown;
   questsData?: unknown;
