@@ -106,7 +106,8 @@ export const NpcListItem = ({
 
   const handleOpenDetectorSettings = () => {
     setOpen("settings", true, {
-      activeTab: "npc-detector" satisfies SettingsTabValue,
+      activeTab: "detector" satisfies SettingsTabValue,
+      activeSubsection: "detector",
     });
   };
 
