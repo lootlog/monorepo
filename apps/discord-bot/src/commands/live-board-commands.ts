@@ -1,5 +1,5 @@
 import { PermissionFlagsBits } from "discord.js";
-import { Effect } from "effect";
+import { Effect, Match } from "effect";
 import {
   LIVE_BOARD_REFRESH_PREFIX,
   type LiveBoardKind,
@@ -90,9 +90,12 @@ export const createLiveBoardCommand = (
         );
 
         return {
-          content: removed
-            ? COMMAND_TEXT.boards.removed
-            : COMMAND_TEXT.boards.notFound,
+          content: Match.value(removed).pipe(
+            Match.when("removed", () => COMMAND_TEXT.boards.removed),
+            Match.when("busy", () => COMMAND_TEXT.boards.busy),
+            Match.when("missing", () => COMMAND_TEXT.boards.notFound),
+            Match.orElse(() => COMMAND_TEXT.boards.removeFailed),
+          ),
           ephemeral: true,
         };
       }
@@ -109,9 +112,13 @@ export const createLiveBoardCommand = (
         ownerDiscordId: invocation.discordId,
       });
 
-      if (!published) {
+      if (published !== "saved") {
         return {
-          content: COMMAND_TEXT.boards.renderFailed,
+          content: Match.value(published).pipe(
+            Match.when("limit", () => COMMAND_TEXT.boards.limit),
+            Match.when("busy", () => COMMAND_TEXT.boards.busy),
+            Match.orElse(() => COMMAND_TEXT.boards.renderFailed),
+          ),
           ephemeral: true,
         };
       }
@@ -127,46 +134,34 @@ export const createLiveBoardRefreshHandler = (
   boards: LiveBoards | undefined,
 ): ComponentHandler => ({
   prefix: LIVE_BOARD_REFRESH_PREFIX,
-  deferMode: "update",
-  allowNonOwnerUpdate: true,
   run: (invocation) =>
     Effect.gen(function* () {
       const [, , , rawKind] = invocation.customId.split(":");
+      const kind = BOARD_KINDS.find((item) => item.value === rawKind)?.value;
+      const text = COMMAND_TEXT.boards;
 
-      const kind: LiveBoardKind =
-        BOARD_KINDS.find((item) => item.value === rawKind)?.value ?? "timers";
-
-      if (!boards) {
-        return {
-          content: COMMAND_TEXT.boards.unavailable,
-          ephemeral: true,
-        };
+      if (!boards || !kind || !invocation.messageId) {
+        return { content: text.unavailable, ephemeral: true };
       }
 
-      const record = boards.getBoard(invocation.channelId, kind);
+      const result = yield* boards.refreshBoard({
+        guildId: invocation.guildId,
+        channelId: invocation.channelId,
+        kind,
+        messageId: invocation.messageId,
+      });
 
-      if (!record) {
-        return {
-          content: COMMAND_TEXT.boards.notFound,
-          ephemeral: true,
-        };
-      }
-
-      const rendered = yield* boards
-        .renderBoard(record)
-        .pipe(Effect.catchCause(() => Effect.succeed(null)));
-
-      if (!rendered) {
-        return {
-          content: COMMAND_TEXT.boards.refreshFailed,
-          ephemeral: true,
-        };
-      }
+      const messages: Partial<Record<typeof result.status, string>> = {
+        cooldown: text.cooldown(Math.ceil(result.retryMs / 1000)),
+        busy: text.busy,
+        missing: text.notFound,
+        updated: text.refreshed,
+        unchanged: text.unchanged,
+      };
 
       return {
-        embeds: rendered.embeds,
-        components: rendered.components,
-        updateOriginal: true,
+        content: messages[result.status] ?? text.refreshFailed,
+        ephemeral: true,
       };
     }),
 });

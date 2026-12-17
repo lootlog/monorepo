@@ -2,7 +2,7 @@ import {
   ApiRpcGroup,
   type RpcBingoBoardDetail,
   type RpcBingoBoardList,
-  type RpcDeleteLiveBoardResult,
+  type RpcClaimLiveBoardResult,
   type RpcEventHeroMaps,
   type RpcEventRankingEntry,
   type RpcEventSummary,
@@ -15,8 +15,6 @@ import {
   type RpcGuildNotificationTargetSummary,
   type RpcGuildRoleSummary,
   type RpcGuildTimer,
-  type RpcLiveBoard,
-  type RpcLiveBoardKind,
   type RpcNpcKillers,
   type RpcReservation,
   type RpcReservationPage,
@@ -264,18 +262,15 @@ export interface LootlogClientValue {
   readonly getGuildStatsCard: (
     guildId: string,
   ) => Effect.Effect<Uint8Array, CommandFailure>;
-  readonly listAllLiveBoards: Effect.Effect<
-    ReadonlyArray<typeof RpcLiveBoard.Type>,
-    CommandFailure
-  >;
-  readonly upsertLiveBoard: (
-    board: typeof RpcLiveBoard.Type,
-  ) => Effect.Effect<typeof RpcLiveBoard.Type, CommandFailure>;
-  readonly deleteLiveBoard: (params: {
-    readonly guildId: string;
-    readonly channelId: string;
-    readonly kind: typeof RpcLiveBoardKind.Type;
-  }) => Effect.Effect<typeof RpcDeleteLiveBoardResult.Type, CommandFailure>;
+  readonly listLiveBoards: (
+    input: ApiPayload<"listLiveBoards">,
+  ) => Effect.Effect<readonly string[], CommandFailure>;
+  readonly claimLiveBoard: (
+    input: ApiPayload<"claimLiveBoard">,
+  ) => Effect.Effect<typeof RpcClaimLiveBoardResult.Type, CommandFailure>;
+  readonly finishLiveBoard: (
+    input: ApiPayload<"finishLiveBoard">,
+  ) => Effect.Effect<boolean, CommandFailure>;
 }
 
 export class LootlogClient extends Context.Service<
@@ -454,10 +449,9 @@ export class LootlogClient extends Context.Service<
         },
         getGuildStatsCard: (guildId) =>
           runRpc(() => apiRpc.getGuildStatsCard({ guildId })),
-        listAllLiveBoards: runRpc(() => apiRpc.listAllLiveBoards()),
-        upsertLiveBoard: (board) => runRpc(() => apiRpc.upsertLiveBoard(board)),
-        deleteLiveBoard: (params) =>
-          runRpc(() => apiRpc.deleteLiveBoard(params)),
+        listLiveBoards: (input) => runRpc(() => apiRpc.listLiveBoards(input)),
+        claimLiveBoard: (input) => runRpc(() => apiRpc.claimLiveBoard(input)),
+        finishLiveBoard: (input) => runRpc(() => apiRpc.finishLiveBoard(input)),
       });
     }),
   );

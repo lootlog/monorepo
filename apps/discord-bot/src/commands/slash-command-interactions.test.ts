@@ -264,13 +264,21 @@ const apiWeb = HttpRouter.toWebHandler(
           () => Effect.fail(new RpcNotFoundError()),
           () => rpcOverrides.getUserOpponentRecords,
         ),
-        listAllLiveBoards: record(
-          "api.listAllLiveBoards",
+        listLiveBoards: record(
+          "api.listLiveBoards",
           unused,
-          () => rpcOverrides.listAllLiveBoards,
+          () => rpcOverrides.listLiveBoards,
         ),
-        upsertLiveBoard: unused,
-        deleteLiveBoard: unused,
+        claimLiveBoard: record(
+          "api.claimLiveBoard",
+          unused,
+          () => rpcOverrides.claimLiveBoard,
+        ),
+        finishLiveBoard: record(
+          "api.finishLiveBoard",
+          unused,
+          () => rpcOverrides.finishLiveBoard,
+        ),
       }),
     }),
     HttpServer.layerServices,
@@ -390,6 +398,18 @@ const invoke = (
     answerCommand(commandName, invocation).pipe(Effect.provide(services)),
   );
 };
+
+const at = (minutes: number) =>
+  new Date(fixedNow.getTime() + minutes * 60_000).toISOString();
+
+const timer = (name: string, from: number, until: number) => ({
+  timerKey: `1:${name}`,
+  world: "Aldous",
+  minSpawnTime: at(from),
+  maxSpawnTime: at(until),
+  wasReset: false,
+  npc: { name, lvl: 100, type: "ELITE2", location: "Mapa", icon: null },
+});
 
 const linkedMember = () => Effect.succeed({ userId: "user-1", memberId: 1 });
 
@@ -630,18 +650,6 @@ describe("slash commands", () => {
   );
 
   it("lists only timers whose spawn window is still open, soonest first", async () => {
-    const at = (minutes: number) =>
-      new Date(fixedNow.getTime() + minutes * 60_000).toISOString();
-
-    const timer = (name: string, from: number, until: number) => ({
-      timerKey: `1:${name}`,
-      world: "Aldous",
-      minSpawnTime: at(from),
-      maxSpawnTime: at(until),
-      wasReset: false,
-      npc: { name, lvl: 100, type: "ELITE2", location: "Mapa", icon: null },
-    });
-
     rpcOverrides = {
       getMemberIdentity: linkedMember,
       listGuildTimers: () =>
@@ -1053,7 +1061,7 @@ describe("slash commands", () => {
     );
   });
 
-  it("keeps a public board intact when refresh fails", async () => {
+  it("keeps a public timer list intact when pagination fails", async () => {
     const client = new Client({ intents: [] });
 
     try {
@@ -1078,7 +1086,7 @@ describe("slash commands", () => {
           channelId: "chan-1",
           message: { id: "board" },
           user: { id: discordId },
-          customId: "ll:lb:ref:timers:",
+          customId: "ll:tm:1:|",
           appPermissions: { bitfield: 0n },
           memberPermissions: { bitfield: 0n },
           deferUpdate: async () => undefined,
@@ -1092,66 +1100,6 @@ describe("slash commands", () => {
       expect(followUp).toHaveBeenCalledWith(
         expect.objectContaining({ flags: MessageFlags.Ephemeral }),
       );
-    } finally {
-      await client.destroy();
-    }
-  });
-
-  it("only replaces a board after Discord confirms the original message is missing", async () => {
-    const client = new Client({ intents: [] });
-
-    try {
-      const board = {
-        guildId,
-        channelId: "123456789012345678",
-        kind: "timers" as const,
-        ownerDiscordId: discordId,
-      };
-
-      rpcOverrides = {
-        getMemberIdentity: linkedMember,
-        listGuildTimers: () => Effect.succeed([]),
-        listAllLiveBoards: () =>
-          Effect.succeed([
-            { ...board, messageId: "123456789012345679", world: null },
-          ]),
-      };
-      const boards = makeLiveBoards(client);
-      await Effect.runPromise(boards.rehydrate.pipe(Effect.provide(services)));
-      spyOn(client.rest, "get").mockResolvedValue({
-        id: board.channelId,
-        type: ChannelType.DM,
-        recipients: [],
-      });
-
-      const patch = spyOn(client.rest, "patch").mockRejectedValue(
-        new Error("ETIMEDOUT"),
-      );
-
-      const send = spyOn(client.rest, "post").mockRejectedValue(
-        new Error("offline"),
-      );
-
-      const publish = () =>
-        Effect.runPromise(
-          boards.publishBoard(board).pipe(Effect.provide(services)),
-        );
-
-      await publish();
-      expect(patch).toHaveBeenCalledTimes(1);
-      expect(send).not.toHaveBeenCalled();
-      patch.mockRejectedValue(
-        new DiscordAPIError(
-          { code: 10008, message: "Unknown Message" },
-          10008,
-          404,
-          "PATCH",
-          "https://discord.com/api/v10/channels/1/messages/1",
-          {},
-        ),
-      );
-      await publish();
-      expect(send).toHaveBeenCalledTimes(1);
     } finally {
       await client.destroy();
     }
@@ -1201,4 +1149,258 @@ describe("slash commands", () => {
 
     expect(contextReply.embeds?.[0]?.toJSON().title).toContain("Aldous");
   });
+});
+
+describe("Discord live boards", () => {
+  const identity = {
+    guildId,
+    channelId: "123456789012345678",
+    kind: "timers" as const,
+  };
+
+  const publishOptions = { ...identity, ownerDiscordId: discordId };
+
+  const board = {
+    ...publishOptions,
+    messageId: "123456789012345679",
+    world: null,
+  };
+
+  const claimed = {
+    status: "claimed" as const,
+    retryMs: 0,
+    token: "lease",
+    board,
+    digest: null,
+  };
+
+  const clientForBoard = () => {
+    const client = new Client({ intents: [] });
+    spyOn(client.rest, "get").mockResolvedValue({
+      id: board.channelId,
+      type: ChannelType.DM,
+      recipients: [],
+    });
+
+    return client;
+  };
+
+  const missing = (code: number) =>
+    new DiscordAPIError(
+      { code, message: "Unknown resource" },
+      code,
+      404,
+      "PATCH",
+      "https://discord.com/api/v10/channels/1/messages/1",
+      {},
+    );
+
+  let client: Client;
+  beforeEach(() => {
+    client = clientForBoard();
+    rpcOverrides = {
+      getMemberIdentity: linkedMember,
+      listGuildTimers: () => Effect.succeed([]),
+      listLiveBoards: () => Effect.succeed([board.channelId]),
+      claimLiveBoard: () => Effect.succeed(claimed),
+      finishLiveBoard: () => Effect.succeed(true),
+    };
+  });
+  afterEach(async () => {
+    await client.destroy();
+  });
+
+  it("only replaces a board after Discord confirms the original message is missing", async () => {
+    const boards = makeLiveBoards(client);
+
+    const patch = spyOn(client.rest, "patch").mockRejectedValue(
+      new Error("ETIMEDOUT"),
+    );
+
+    const send = spyOn(client.rest, "post").mockRejectedValue(
+      new Error("offline"),
+    );
+
+    const publish = () =>
+      Effect.runPromise(
+        boards.publishBoard(publishOptions).pipe(Effect.provide(services)),
+      );
+
+    await publish();
+    expect(patch).toHaveBeenCalledTimes(1);
+    expect(send).not.toHaveBeenCalled();
+    patch.mockRejectedValue(missing(10008));
+    await publish();
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["cooldown", "busy"] as const)(
+    "skips rendering and editing when a manual refresh hits %s",
+    async (status) => {
+      rpcOverrides = {
+        ...rpcOverrides,
+        claimLiveBoard: () =>
+          Effect.succeed({
+            status,
+            retryMs: 1000,
+            board: null,
+            token: null,
+            digest: null,
+          }),
+      };
+
+      const patch = spyOn(client.rest, "patch").mockRejectedValue(
+        new Error("unexpected edit"),
+      );
+
+      const result = await Effect.runPromise(
+        makeLiveBoards(client)
+          .refreshBoard({ ...identity, messageId: board.messageId })
+          .pipe(Effect.provide(services)),
+      );
+
+      expect(result.status).toBe(status);
+      expect(rpcCalls).toEqual([
+        {
+          method: "api.claimLiveBoard",
+          payload: {
+            ...identity,
+            action: "manual",
+            messageId: board.messageId,
+          },
+        },
+      ]);
+      expect(patch).not.toHaveBeenCalled();
+    },
+  );
+
+  it("rejects repeated clicks locally while the shared button cooldown is active", async () => {
+    const boards = makeLiveBoards(client);
+
+    rpcOverrides = {
+      ...rpcOverrides,
+      claimLiveBoard: () =>
+        Effect.succeed({
+          ...claimed,
+          status: "cooldown",
+          retryMs: 12000,
+          token: null,
+        }),
+    };
+
+    const click = () =>
+      Effect.runPromise(
+        boards
+          .refreshBoard({ ...identity, messageId: board.messageId })
+          .pipe(Effect.provide(services)),
+      );
+
+    await click();
+    expect((await click()).status).toBe("cooldown");
+    expect(
+      rpcCalls.filter((call) => call.method === "api.claimLiveBoard"),
+    ).toHaveLength(1);
+  });
+
+  it("coalesces overlapping notifications into one trailing refresh", async () => {
+    const boards = makeLiveBoards(client);
+    const started = Promise.withResolvers<void>();
+    const resume = Promise.withResolvers<void>();
+    const tasks: Promise<void>[] = [];
+    let requests = 0;
+    rpcOverrides = {
+      ...rpcOverrides,
+      listLiveBoards: () =>
+        Effect.promise(async () => {
+          requests++;
+          started.resolve();
+          await resume.promise;
+
+          return [];
+        }),
+    };
+
+    const notify = () =>
+      boards.scheduleGuildRefresh(guildId, "timers", (effect) => {
+        tasks.push(Effect.runPromise(effect.pipe(Effect.provide(services))));
+      });
+
+    notify();
+    await started.promise;
+    notify();
+    notify();
+    notify();
+    resume.resolve();
+
+    for (const task of tasks) await task;
+    expect(requests).toBe(2);
+  });
+
+  it("uses the last successful digest to skip identical edits across bot instances", async () => {
+    let digest: string | null = null;
+    rpcOverrides = {
+      ...rpcOverrides,
+      claimLiveBoard: () => Effect.succeed({ ...claimed, digest }),
+      finishLiveBoard: (payload) => {
+        if (payload.action === "save") digest = payload.digest;
+
+        return Effect.succeed(true);
+      },
+    };
+
+    const patch = spyOn(client.rest, "patch").mockResolvedValue({
+      id: board.messageId,
+      channel_id: board.channelId,
+    });
+
+    const refresh = () =>
+      Effect.runPromise(
+        makeLiveBoards(client)
+          .refreshBoard({ ...identity, messageId: null })
+          .pipe(Effect.provide(services)),
+      );
+
+    expect((await refresh()).status).toBe("updated");
+    expect((await refresh()).status).toBe("unchanged");
+    expect(patch).toHaveBeenCalledTimes(1);
+    rpcOverrides = {
+      ...rpcOverrides,
+      listGuildTimers: () => Effect.succeed([timer("Open", -5, 5)]),
+    };
+    expect((await refresh()).status).toBe("updated");
+    expect(patch).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    { reason: "unknown message", error: missing(10008), action: "delete" },
+    { reason: "unknown channel", error: missing(10003), action: "delete" },
+    { reason: "timeout", error: new Error("ETIMEDOUT"), action: "release" },
+  ])(
+    "finalizes an automatic refresh with $action after $reason",
+    async ({ error, action }) => {
+      if (error instanceof DiscordAPIError && error.code === 10003) {
+        spyOn(client.rest, "get").mockRejectedValue(error);
+      } else {
+        spyOn(client.rest, "patch").mockRejectedValue(error);
+      }
+
+      await Effect.runPromise(
+        makeLiveBoards(client)
+          .refreshBoard({ ...identity, messageId: null })
+          .pipe(Effect.provide(services)),
+      );
+      expect(
+        rpcCalls.filter((call) => call.method === "api.finishLiveBoard"),
+      ).toEqual([
+        {
+          method: "api.finishLiveBoard",
+          payload: expect.objectContaining({
+            ...identity,
+            token: claimed.token,
+            action,
+          }),
+        },
+      ]);
+    },
+  );
 });

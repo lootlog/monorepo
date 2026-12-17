@@ -292,9 +292,9 @@ export const COMMAND_TEXT = {
     opponentEmpty: "Brak zapisanych walk z takim przeciwnikiem.",
   },
   boards: {
-    description: "Przypięte tablice na żywo na tym kanale",
-    setDescription: "Utwórz lub zaktualizuj live-tablicę na tym kanale",
-    removeDescription: "Usuń live-tablicę z tego kanału",
+    description: "Tablice na żywo na tym kanale",
+    setDescription: "Utwórz lub zaktualizuj tablicę na żywo na tym kanale",
+    removeDescription: "Usuń tablicę na żywo z tego kanału",
     kindOption: "Rodzaj tablicy",
     worldOption: "Filtr świata (opcjonalnie)",
     kindTimers: "Timery",
@@ -311,8 +311,16 @@ export const COMMAND_TEXT = {
     unavailable: "⚠️ Tablice na żywo są chwilowo niedostępne.",
     renderFailed: "⚠️ Nie udało się wygenerować tablicy na żywo.",
     refreshFailed: "⚠️ Nie udało się odświeżyć tablicy.",
+    refreshed: "Tablica została odświeżona.",
+    unchanged: "Tablica jest aktualna.",
+    busy: "Aktualizacja tablicy już trwa. Spróbuj ponownie za chwilę.",
+    cooldown: (seconds: number) =>
+      `Tablicę można odświeżyć ponownie za ${seconds} s.`,
+    limit:
+      "Organizacja może mieć do 5 tablic. Usuń jedną z nich poleceniem `/tablica usun` na jej kanale.",
+    removeFailed: "⚠️ Nie udało się usunąć tablicy.",
     created: (kind: string) =>
-      `📌 Utworzono tablicę na żywo (**${kind}**) na tym kanale. Będzie aktualizować się automatycznie.`,
+      `📌 Ustawiono tablicę na żywo (**${kind}**) na tym kanale. Będzie aktualizować się automatycznie.`,
     removed: "🗑️ Usunięto tablicę na żywo z tego kanału.",
     notFound: "Na tym kanale nie ma aktywnej tablicy na żywo.",
     missingPermission:

@@ -27,9 +27,8 @@ import {
   HttpServer,
 } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
-import { and, eq } from "drizzle-orm";
 import { ApiDatabase } from "#src/database/drizzle/database";
-import { discordLiveBoardTable } from "#src/database/drizzle/notification.schema";
+import { makeLiveBoardHandlers } from "#src/rpc/live-board-handlers";
 import {
   CharacterAurasData,
   type CharacterAurasOperationError,
@@ -761,104 +760,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
               size,
             }),
           ),
-        listAllLiveBoards: () =>
-          database
-            .select()
-            .from(discordLiveBoardTable)
-            .pipe(
-              Effect.mapBoth({
-                onSuccess: (rows) => {
-                  const boards: Array<{
-                    readonly guildId: string;
-                    readonly channelId: string;
-                    readonly messageId: string;
-                    readonly kind: "timers" | "reservations" | "event";
-                    readonly world: string | null;
-                    readonly ownerDiscordId: string;
-                  }> = [];
-
-                  for (const row of rows) {
-                    const kind = row.kind;
-
-                    if (
-                      kind === "timers" ||
-                      kind === "reservations" ||
-                      kind === "event"
-                    ) {
-                      boards.push({
-                        guildId: row.guildId,
-                        channelId: row.channelId,
-                        messageId: row.messageId,
-                        kind,
-                        world: row.world,
-                        ownerDiscordId: row.ownerDiscordId,
-                      });
-                    }
-                  }
-
-                  return boards;
-                },
-                onFailure: () =>
-                  new RpcUnavailableError({
-                    message: "Failed to list live boards",
-                  }),
-              }),
-            ),
-        upsertLiveBoard: (board) =>
-          database
-            .insert(discordLiveBoardTable)
-            .values({
-              guildId: board.guildId,
-              channelId: board.channelId,
-              messageId: board.messageId,
-              kind: board.kind,
-              world: board.world,
-              ownerDiscordId: board.ownerDiscordId,
-              updatedAt: new Date(),
-            })
-            .onConflictDoUpdate({
-              target: [
-                discordLiveBoardTable.channelId,
-                discordLiveBoardTable.kind,
-              ],
-              set: {
-                messageId: board.messageId,
-                world: board.world,
-                ownerDiscordId: board.ownerDiscordId,
-                updatedAt: new Date(),
-              },
-            })
-            .pipe(
-              Effect.as(board),
-              Effect.mapError(
-                () =>
-                  new RpcUnavailableError({
-                    message: "Failed to save live board",
-                  }),
-              ),
-            ),
-        deleteLiveBoard: ({ guildId, channelId, kind }) =>
-          database
-            .delete(discordLiveBoardTable)
-            .where(
-              and(
-                eq(discordLiveBoardTable.guildId, guildId),
-                eq(discordLiveBoardTable.channelId, channelId),
-                eq(discordLiveBoardTable.kind, kind),
-              ),
-            )
-            .returning({ messageId: discordLiveBoardTable.messageId })
-            .pipe(
-              Effect.mapBoth({
-                onSuccess: (rows) => ({
-                  deletedMessageId: rows[0]?.messageId ?? null,
-                }),
-                onFailure: () =>
-                  new RpcUnavailableError({
-                    message: "Failed to delete live board",
-                  }),
-              }),
-            ),
+        ...makeLiveBoardHandlers(database),
       });
 
       const operatorHandlers = ApiOperatorRpcGroup.toLayer({

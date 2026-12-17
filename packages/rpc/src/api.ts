@@ -349,8 +349,33 @@ export const RpcLiveBoard = Schema.Struct({
   ownerDiscordId: Schema.String,
 });
 
-export const RpcDeleteLiveBoardResult = Schema.Struct({
-  deletedMessageId: Schema.NullOr(Schema.String),
+const liveBoardKey = {
+  guildId: Schema.NonEmptyString,
+  channelId: Schema.NonEmptyString,
+  kind: RpcLiveBoardKind,
+};
+
+export const RpcClaimLiveBoardInput = Schema.Struct({
+  ...liveBoardKey,
+  action: Schema.Literals(["publish", "remove", "manual", "auto"]),
+  messageId: Schema.NullOr(Schema.NonEmptyString),
+});
+
+export const RpcClaimLiveBoardResult = Schema.Struct({
+  status: Schema.Literals(["claimed", "missing", "busy", "limit", "cooldown"]),
+  retryMs: Schema.Int,
+  verifyMessage: Schema.optionalKey(Schema.Boolean),
+  token: Schema.NullOr(Schema.NonEmptyString),
+  board: Schema.NullOr(RpcLiveBoard),
+  digest: Schema.NullOr(Schema.String),
+});
+
+export const RpcFinishLiveBoardInput = Schema.Struct({
+  ...liveBoardKey,
+  token: Schema.NonEmptyString,
+  action: Schema.Literals(["save", "release", "delete"]),
+  board: Schema.NullOr(RpcLiveBoard),
+  digest: Schema.NullOr(Schema.String),
 });
 
 export const RpcSuccess = Schema.Struct({
@@ -723,22 +748,19 @@ export class ApiRpcGroup extends RpcGroup.make(
     success: RpcUserOpponentRecords,
     error: MemberReadError,
   }).annotate(RpcCallers, ["discord-bot"]),
-  Rpc.make("listAllLiveBoards", {
-    success: Schema.Array(RpcLiveBoard),
+  Rpc.make("listLiveBoards", {
+    payload: { guildId: Schema.NonEmptyString, kind: RpcLiveBoardKind },
+    success: Schema.Array(Schema.String),
     error: RpcUnavailableError,
   }).annotate(RpcCallers, ["discord-bot"]),
-  Rpc.make("upsertLiveBoard", {
-    payload: RpcLiveBoard.fields,
-    success: RpcLiveBoard,
+  Rpc.make("claimLiveBoard", {
+    payload: RpcClaimLiveBoardInput.fields,
+    success: RpcClaimLiveBoardResult,
     error: RpcUnavailableError,
   }).annotate(RpcCallers, ["discord-bot"]),
-  Rpc.make("deleteLiveBoard", {
-    payload: {
-      guildId: Schema.String,
-      channelId: Schema.String,
-      kind: RpcLiveBoardKind,
-    },
-    success: RpcDeleteLiveBoardResult,
+  Rpc.make("finishLiveBoard", {
+    payload: RpcFinishLiveBoardInput.fields,
+    success: Schema.Boolean,
     error: RpcUnavailableError,
   }).annotate(RpcCallers, ["discord-bot"]),
 ).middleware(CallerAuth) {}

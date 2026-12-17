@@ -12,38 +12,75 @@ import { Clock, Effect } from "effect";
 import { getTimerSortTimeLeft, getTimerTimeLeft } from "@lootlog/domain/timers";
 import { BotConfig } from "#src/config/bot-config";
 import { COMMAND_TEXT } from "#src/commands/command-messages";
-import { LootlogClient } from "#src/commands/lootlog-client";
+import { CommandFailure, LootlogClient } from "#src/commands/lootlog-client";
 import {
   discordTime,
   lootlogEmbed,
   openInLootlog,
 } from "#src/commands/slash-command";
 
-export type LiveBoardKind = "timers" | "reservations" | "event";
+import type {
+  RpcLiveBoard,
+  RpcClaimLiveBoardInput,
+  RpcClaimLiveBoardResult,
+  RpcFinishLiveBoardInput,
+} from "@lootlog/rpc/api";
 
-export interface LiveBoardRecord {
-  readonly guildId: string;
-  readonly channelId: string;
-  readonly messageId: string;
-  readonly kind: LiveBoardKind;
-  readonly world?: string | undefined;
+type Board = typeof RpcLiveBoard.Type;
+
+export type LiveBoardKind = Board["kind"];
+
+type Key = Pick<Board, "guildId" | "channelId" | "kind">;
+
+type Settings = Key & {
   readonly ownerDiscordId: string;
-  readonly updatedAtMs: number;
-}
+  readonly world?: string | undefined;
+};
+
+type Claim = typeof RpcClaimLiveBoardResult.Type;
+
+type Request = typeof RpcClaimLiveBoardInput.Type;
+
+type Completion = Pick<
+  typeof RpcFinishLiveBoardInput.Type,
+  "action" | "board" | "digest"
+>;
+
+type Outcome =
+  | "saved"
+  | "unchanged"
+  | "removed"
+  | "missing"
+  | "failed"
+  | "updated"
+  | "limit"
+  | "busy"
+  | "cooldown";
 
 export const LIVE_BOARD_REFRESH_PREFIX = "ll:lb:ref";
 
-const MIN_EDIT_INTERVAL_MS = 20_000;
+const isMissing = (error: DiscordAPIError, code: RESTJSONErrorCodes) =>
+  error.status === 404 && Number(error.code) === code;
+
+const discordCall = <A>(call: () => Promise<A>) =>
+  Effect.tryPromise({
+    try: call,
+    catch: (error) =>
+      error instanceof DiscordAPIError
+        ? error
+        : new CommandFailure({ reason: "unavailable" }),
+  });
+
+const finish = (
+  status: Outcome,
+  action: Completion["action"],
+  board: Board | null = null,
+  digest: string | null = null,
+) => ({ status, completion: { action, board, digest } });
 
 export const makeLiveBoards = (client: Client) => {
-  const boards = new Map<string, LiveBoardRecord>();
-  const pendingTimers = new Map<string, ReturnType<typeof setTimeout>>();
-
-  const boardKey = (channelId: string, kind: LiveBoardKind) =>
-    `${channelId}:${kind}`;
-
   const renderBoard = (
-    record: LiveBoardRecord,
+    record: Settings,
   ): Effect.Effect<
     {
       readonly embeds: ReadonlyArray<ReturnType<typeof lootlogEmbed>>;
@@ -209,189 +246,250 @@ export const makeLiveBoards = (client: Client) => {
       };
     });
 
-  const editBoardMessage = (record: LiveBoardRecord) =>
-    Effect.gen(function* () {
-      const rendered = yield* renderBoard(record);
+  const channelFor = Effect.fnUntraced(function* (channelId: string) {
+    const channel = yield* discordCall(() => client.channels.fetch(channelId));
 
-      const channel = yield* Effect.tryPromise(() =>
-        client.channels.fetch(record.channelId),
-      );
+    if (!channel || !channel.isTextBased() || !("messages" in channel)) {
+      return yield* new CommandFailure({ reason: "unavailable" });
+    }
 
-      if (!channel || !channel.isTextBased() || !("messages" in channel)) {
-        boards.delete(boardKey(record.channelId, record.kind));
+    return channel;
+  });
 
-        return;
-      }
+  const remove = Effect.fnUntraced(function* (board: Board) {
+    const channel = yield* channelFor(board.channelId);
 
-      yield* Effect.tryPromise(() =>
-        channel.messages.edit(record.messageId, {
-          embeds: [...rendered.embeds],
-          components: [...rendered.components],
-        }),
-      );
-
-      boards.set(boardKey(record.channelId, record.kind), {
-        ...record,
-        updatedAtMs: Date.now(),
-      });
-    }).pipe(
-      Effect.catchCause((cause) =>
-        Effect.logWarning("Live board update failed", cause),
+    yield* discordCall(() => channel.messages.delete(board.messageId)).pipe(
+      Effect.catchIf(
+        (error) =>
+          error instanceof DiscordAPIError &&
+          error.code === RESTJSONErrorCodes.MissingPermissions,
+        () =>
+          discordCall(() =>
+            channel.messages.edit(board.messageId, {
+              content: COMMAND_TEXT.boards.disabledNotice,
+              embeds: [],
+              components: [],
+            }),
+          ),
       ),
     );
 
-  const rehydrate = Effect.gen(function* () {
-    const lootlog = yield* LootlogClient;
-    const stored = yield* lootlog.listAllLiveBoards;
+    return finish("removed", "delete");
+  });
 
-    for (const row of stored) {
-      boards.set(boardKey(row.channelId, row.kind), {
-        guildId: row.guildId,
-        channelId: row.channelId,
-        messageId: row.messageId,
-        kind: row.kind,
-        world: row.world ?? undefined,
-        ownerDiscordId: row.ownerDiscordId,
-        updatedAtMs: 0,
-      });
+  const write = Effect.fnUntraced(function* (
+    settings: Settings,
+    claim: Claim,
+    publishing: boolean,
+  ) {
+    const rendered = yield* renderBoard(settings).pipe(
+      Effect.timeout("30 seconds"),
+    );
+
+    const digest = new Bun.CryptoHasher("sha256")
+      .update(JSON.stringify(rendered))
+      .digest("hex");
+
+    const existing = claim.board;
+    const identical = existing && digest === claim.digest;
+
+    if (identical && !publishing && !claim.verifyMessage)
+      return finish("unchanged", "release");
+
+    const channel = yield* channelFor(settings.channelId);
+
+    const payload = {
+      embeds: [...rendered.embeds],
+      components: [...rendered.components],
+    };
+
+    const message = existing
+      ? yield* discordCall(() =>
+          identical
+            ? channel.messages.fetch({
+                message: existing.messageId,
+                force: true,
+                cache: false,
+              })
+            : channel.messages.edit(existing.messageId, payload),
+        ).pipe(
+          Effect.catchIf(
+            (error) =>
+              publishing &&
+              error instanceof DiscordAPIError &&
+              isMissing(error, RESTJSONErrorCodes.UnknownMessage),
+            () => Effect.succeed(null),
+          ),
+        )
+      : null;
+
+    if (!channel.isSendable() || (!message && !publishing)) {
+      return yield* new CommandFailure({ reason: "unavailable" });
     }
-  }).pipe(
-    Effect.catchCause((cause) =>
-      Effect.logWarning("Failed to rehydrate live boards", cause),
+
+    const sent =
+      message ??
+      (yield* discordCall<{ id: string }>(() => channel.send(payload)));
+
+    const board = {
+      ...settings,
+      messageId: sent.id,
+      world: settings.world ?? null,
+    };
+
+    return finish(
+      publishing ? "saved" : identical ? "unchanged" : "updated",
+      "save",
+      board,
+      digest,
+    );
+  });
+
+  const apply = (request: Request, claim: Claim, settings?: Settings) => {
+    if (settings) return write(settings, claim, true);
+
+    if (!claim.board) return Effect.succeed(finish("missing", "release"));
+
+    if (request.action === "remove") return remove(claim.board);
+
+    return write(
+      { ...claim.board, world: claim.board.world ?? undefined },
+      claim,
+      false,
+    );
+  };
+
+  const execute = Effect.fn("discord.liveBoard")(
+    function* (request: Request, settings?: Settings) {
+      const api = yield* LootlogClient;
+      const claim = yield* api.claimLiveBoard(request);
+
+      if (claim.status !== "claimed")
+        return { status: claim.status, retryMs: claim.retryMs };
+
+      const token = claim.token;
+
+      if (!token) return yield* new CommandFailure({ reason: "unavailable" });
+
+      const { guildId, channelId, kind } = request;
+      const key = { guildId, channelId, kind, token };
+
+      const result = yield* apply(request, claim, settings).pipe(
+        Effect.catchIf(
+          (error) =>
+            error instanceof DiscordAPIError &&
+            (isMissing(error, RESTJSONErrorCodes.UnknownChannel) ||
+              isMissing(error, RESTJSONErrorCodes.UnknownMessage)),
+          () =>
+            Effect.succeed(
+              finish(
+                request.action === "remove" ? "removed" : "missing",
+                "delete",
+              ),
+            ),
+        ),
+        Effect.onError(() =>
+          api
+            .finishLiveBoard({
+              ...key,
+              action: "release",
+              board: null,
+              digest: null,
+            })
+            .pipe(Effect.ignoreCause),
+        ),
+      );
+
+      const completed = yield* api.finishLiveBoard({
+        ...key,
+        ...result.completion,
+      });
+
+      if (!completed)
+        return yield* new CommandFailure({ reason: "unavailable" });
+
+      return { status: result.status, retryMs: 0 };
+    },
+    Effect.catchCause(() =>
+      Effect.logWarning("Live board operation failed").pipe(
+        Effect.as({ status: "failed" as const, retryMs: 0 }),
+      ),
     ),
   );
 
-  const publishBoard = (options: {
-    readonly guildId: string;
-    readonly channelId: string;
-    readonly kind: LiveBoardKind;
-    readonly world?: string | undefined;
-    readonly ownerDiscordId: string;
-  }) =>
-    Effect.gen(function* () {
-      const lootlog = yield* LootlogClient;
-      const key = boardKey(options.channelId, options.kind);
-      const existing = boards.get(key);
+  const publishBoard = (settings: Settings) => {
+    const { guildId, channelId, kind } = settings;
 
-      const rendered = yield* renderBoard({
-        ...options,
-        messageId: existing?.messageId ?? "",
-        updatedAtMs: Date.now(),
-      });
-
-      const channel = yield* Effect.tryPromise(() =>
-        client.channels.fetch(options.channelId),
-      );
-
-      if (!channel || !channel.isTextBased() || !channel.isSendable()) {
-        return false;
-      }
-
-      let messageId = existing?.messageId;
-
-      if (messageId && "messages" in channel) {
-        const existingMessageId = messageId;
-
-        const edited = yield* Effect.tryPromise(() =>
-          channel.messages.edit(existingMessageId, {
-            embeds: [...rendered.embeds],
-            components: [...rendered.components],
-          }),
-        ).pipe(
-          Effect.catchIf(
-            ({ cause }) =>
-              cause instanceof DiscordAPIError &&
-              cause.code === RESTJSONErrorCodes.UnknownMessage,
-            () => Effect.succeed(null),
-          ),
-        );
-
-        if (!edited) messageId = undefined;
-      }
-
-      if (!messageId) {
-        const sent = yield* Effect.tryPromise(async () => {
-          const message = await channel.send({
-            embeds: [...rendered.embeds],
-            components: [...rendered.components],
-          });
-
-          return message;
-        });
-
-        messageId = sent.id;
-      }
-
-      yield* lootlog.upsertLiveBoard({
-        guildId: options.guildId,
-        channelId: options.channelId,
-        messageId,
-        kind: options.kind,
-        world: options.world ?? null,
-        ownerDiscordId: options.ownerDiscordId,
-      });
-
-      boards.set(key, {
-        ...options,
-        messageId,
-        updatedAtMs: Date.now(),
-      });
-
-      return true;
-    }).pipe(Effect.catchCause(() => Effect.succeed(false)));
+    return execute(
+      { guildId, channelId, kind, action: "publish", messageId: null },
+      settings,
+    ).pipe(Effect.map((result) => result.status));
+  };
 
   const removeBoard = (
     guildId: string,
     channelId: string,
     kind: LiveBoardKind,
   ) =>
-    Effect.gen(function* () {
-      const lootlog = yield* LootlogClient;
-      const key = boardKey(channelId, kind);
-      const pending = pendingTimers.get(key);
+    execute({
+      guildId,
+      channelId,
+      kind,
+      action: "remove",
+      messageId: null,
+    }).pipe(Effect.map((result) => result.status));
 
-      if (pending) {
-        clearTimeout(pending);
-        pendingTimers.delete(key);
-      }
+  const buttonCooldowns = new Map<string, number>();
 
-      const existing = boards.get(key);
+  const refreshBoard = Effect.fnUntraced(function* (
+    input: Key & { readonly messageId: string | null },
+  ) {
+    const { messageId } = input;
 
-      boards.delete(key);
+    if (messageId === null) return yield* execute({ ...input, action: "auto" });
 
-      const { deletedMessageId } = yield* lootlog
-        .deleteLiveBoard({ guildId, channelId, kind })
-        .pipe(
-          Effect.catchCause(() => Effect.succeed({ deletedMessageId: null })),
-        );
+    const now = yield* Clock.currentTimeMillis;
+    const until = buttonCooldowns.get(messageId);
 
-      const messageId = deletedMessageId ?? existing?.messageId ?? null;
+    if (until === Infinity) return { status: "busy" as const, retryMs: 1000 };
 
-      if (!messageId) return false;
+    if (until && until > now)
+      return { status: "cooldown" as const, retryMs: until - now };
 
-      const channel = yield* Effect.tryPromise(() =>
-        client.channels.fetch(channelId),
-      ).pipe(Effect.catchCause(() => Effect.succeed(null)));
+    buttonCooldowns.set(messageId, Infinity);
 
-      if (channel && channel.isTextBased() && "messages" in channel) {
-        yield* Effect.tryPromise(() => channel.messages.delete(messageId)).pipe(
-          Effect.catchCause(() =>
-            Effect.tryPromise(() =>
-              channel.messages.edit(messageId, {
-                content: COMMAND_TEXT.boards.disabledNotice,
-                embeds: [],
-                components: [],
-              }),
-            ).pipe(Effect.catchCause(() => Effect.void)),
-          ),
-        );
-      }
+    const result = yield* execute({ ...input, action: "manual" }).pipe(
+      Effect.ensuring(
+        Effect.sync(() => {
+          buttonCooldowns.delete(messageId);
+        }),
+      ),
+    );
 
-      return true;
-    });
+    if (result.status === "cooldown") {
+      const expiresAt = now + result.retryMs;
+      buttonCooldowns.set(messageId, expiresAt);
+      setTimeout(() => {
+        if (buttonCooldowns.get(messageId) === expiresAt)
+          buttonCooldowns.delete(messageId);
+      }, result.retryMs).unref();
+    }
 
-  const getBoard = (channelId: string, kind: LiveBoardKind) =>
-    boards.get(boardKey(channelId, kind));
+    return result;
+  });
+
+  const refreshChannel = Effect.fnUntraced(function* (key: Key) {
+    while (true) {
+      const result = yield* refreshBoard({ ...key, messageId: null });
+
+      if (result.status !== "busy" && result.status !== "cooldown") return;
+
+      yield* Effect.sleep(Math.max(1000, result.retryMs));
+    }
+  });
+
+  const pending = new Map<string, { dirty: boolean }>();
 
   const scheduleGuildRefresh = (
     guildId: string,
@@ -400,33 +498,47 @@ export const makeLiveBoards = (client: Client) => {
       effect: Effect.Effect<void, never, LootlogClient | BotConfig>,
     ) => void,
   ) => {
-    for (const [key, record] of boards.entries()) {
-      if (record.guildId !== guildId || record.kind !== kind) continue;
+    const key = `${guildId}:${kind}`;
+    const current = pending.get(key);
 
-      if (pendingTimers.has(key)) continue;
+    if (current) {
+      current.dirty = true;
 
-      const elapsed = Date.now() - record.updatedAtMs;
-      const delay = Math.max(0, MIN_EDIT_INTERVAL_MS - elapsed);
-
-      const timer = setTimeout(() => {
-        pendingTimers.delete(key);
-        const latest = boards.get(key);
-
-        if (latest) run(editBoardMessage(latest));
-      }, delay);
-
-      pendingTimers.set(key, timer);
+      return;
     }
+
+    const state = { dirty: false };
+    pending.set(key, state);
+
+    run(
+      Effect.gen(function* () {
+        const api = yield* LootlogClient;
+
+        do {
+          yield* Effect.sleep("500 millis");
+          state.dirty = false;
+          const channels = yield* api.listLiveBoards({ guildId, kind });
+
+          yield* Effect.forEach(
+            channels,
+            (channelId) => refreshChannel({ guildId, channelId, kind }),
+            { concurrency: 5, discard: true },
+          );
+        } while (state.dirty);
+      }).pipe(
+        Effect.catchCause(() =>
+          Effect.logWarning("Failed to refresh live boards"),
+        ),
+        Effect.ensuring(
+          Effect.sync(() => {
+            pending.delete(key);
+          }),
+        ),
+      ),
+    );
   };
 
-  return {
-    rehydrate,
-    publishBoard,
-    removeBoard,
-    getBoard,
-    renderBoard,
-    scheduleGuildRefresh,
-  };
+  return { publishBoard, removeBoard, refreshBoard, scheduleGuildRefresh };
 };
 
 export type LiveBoards = ReturnType<typeof makeLiveBoards>;

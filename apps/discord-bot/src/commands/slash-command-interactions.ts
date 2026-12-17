@@ -300,8 +300,7 @@ const handleComponent = (
       !interaction.message.flags.has(MessageFlags.Ephemeral);
 
     const canUpdateOriginal =
-      handler?.deferMode === "update" &&
-      (!isForeignPublicClick || handler.allowNonOwnerUpdate === true);
+      handler?.deferMode === "update" && !isForeignPublicClick;
 
     const invocation: ComponentInvocation = {
       guildId: interaction.guildId,

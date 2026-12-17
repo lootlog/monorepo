@@ -143,7 +143,7 @@ korzystać, zaloguj się raz na stronie Lootloga przez Discord.
 | `/event ranking`, `/event status`, `/event podsumowanie`, `/event mapy` | Punkty, okna respawnu, karta PNG podsumowania i przypisywanie się do map eventu       |
 | `/dokument`                                                             | Szybki podgląd dokumentu organizacji z Lootloga                                       |
 | `/otchlan`, `/walki`, `/przeciwnik`                                     | Aktualny rating i sezon Otchłani, ostatnie walki PvP oraz bilans z przeciwnikiem      |
-| `/tablica ustaw`, `/tablica usun`                                       | Przypięte tablice na żywo (`Timery`, `Rezerwacje`, `Event`), odświeżane automatycznie |
+| `/tablica ustaw`, `/tablica usun`                                       | Tablice na żywo (`Timery`, `Rezerwacje`, `Event`), odświeżane automatycznie           |
 | `/karta`                                                                | Publiczną kartę statystyk łupów, jeśli administrator ją włączył                       |
 | `/bingo tablica`, `/bingo ranking`, `/bingo zalicz`                     | Plansza Clan Bingo jako obraz PNG z podglądem pól, ranking i ręczne zaliczanie pól    |
 | `/lootlog link`, `/lootlog diagnostyka`, `/lootlog uprawnienia`         | Linki do Lootloga, stan konta i uprawnień bota oraz podgląd mapowania ról             |
@@ -157,5 +157,17 @@ korzystać, zaloguj się raz na stronie Lootloga przez Discord.
   `/statystyki` innego członka, bo dotyczą tylko jego.
 - Czasy respawnów i rezerwacji Discord pokazuje w Twojej strefie czasowej i
   odlicza na bieżąco.
+
+### Tablice na żywo
+
+Organizacja może mieć do 5 tablic łącznie na wszystkich kanałach. Użyj
+`/tablica ustaw` na wybranym kanale. Ponowne ustawienie tego samego rodzaju
+tablicy na tym kanale aktualizuje istniejącą wiadomość. Aby zwolnić miejsce,
+użyj `/tablica usun` na kanale z tablicą.
+
+Bot łączy zmiany i automatycznie odświeża tablicę najwyżej raz na 20 sekund.
+Przycisk **Odśwież** działa raz na 15 sekund dla całej tablicy, niezależnie
+od tego, kto go kliknie. Odpowiedź widzi tylko osoba, która kliknęła przycisk.
+Gdy dane pozostają takie same, bot nie edytuje wiadomości.
 
 Bot nie odpowiada albo nie może pisać na kanale? Użyj `/lootlog diagnostyka`.

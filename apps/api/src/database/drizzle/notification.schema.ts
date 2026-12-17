@@ -314,10 +314,27 @@ export const discordLiveBoardTable = pgTable(
     id: serial("id").notNull().primaryKey(),
     guildId: text("guildId").notNull(),
     channelId: text("channelId").notNull(),
-    messageId: text("messageId").notNull(),
+    messageId: text("messageId"),
     kind: text("kind").notNull(),
     world: text("world"),
-    ownerDiscordId: text("ownerDiscordId").notNull(),
+    ownerDiscordId: text("ownerDiscordId"),
+    digest: text("digest"),
+    leaseToken: text("leaseToken"),
+    leaseUntil: timestamp("leaseUntil", {
+      mode: "date",
+      precision: 3,
+      withTimezone: true,
+    }),
+    refreshAt: timestamp("refreshAt", {
+      mode: "date",
+      precision: 3,
+      withTimezone: true,
+    }),
+    buttonAt: timestamp("buttonAt", {
+      mode: "date",
+      precision: 3,
+      withTimezone: true,
+    }),
     createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
       .defaultNow()
       .notNull(),

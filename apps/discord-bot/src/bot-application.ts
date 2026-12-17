@@ -209,8 +209,6 @@ const BotConsumer = Layer.effectDiscard(
     const rabbit = yield* RabbitMessaging;
     const services = yield* BotServices;
 
-    services.runInteraction(services.liveBoards.rehydrate);
-
     yield* consumeEvent(rabbit, notificationRoute, (command) =>
       services.delivery.sendNotification(command),
     );

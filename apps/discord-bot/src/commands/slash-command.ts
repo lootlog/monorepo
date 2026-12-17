@@ -102,7 +102,6 @@ export interface UserContextCommand {
 export interface ComponentHandler {
   readonly prefix: string;
   readonly deferMode?: "update" | "ephemeral";
-  readonly allowNonOwnerUpdate?: boolean;
   readonly run: (
     invocation: ComponentInvocation,
   ) => Effect.Effect<CommandReply, CommandFailure, CommandServices>;
