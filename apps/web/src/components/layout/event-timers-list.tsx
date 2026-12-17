@@ -2,8 +2,6 @@ import { startTransition, useEffect, useState, type FC } from "react";
 import { subscribeToSecondClock } from "@/hooks/utils/second-clock";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
-import { format } from "date-fns";
-import { pl } from "date-fns/locale";
 import { useTranslation } from "react-i18next";
 import {
   Tooltip,
@@ -15,6 +13,7 @@ import type { Event } from "@/lib/api/event-types";
 import { parseMsToTime } from "@lootlog/datetime";
 import { cn } from "cn";
 import { SpawnWindowRing } from "./spawn-window-ring";
+import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 
 interface EventTimersListProps {
   event: Event;
@@ -53,20 +52,14 @@ const TimerItem: FC<TimerItemProps> = ({
     ? "text-signal-ready"
     : "text-signal-timer";
 
-  const minimumSpawnTimeLabel = format(
-    new Date(timer.minSpawnTime),
-    "HH:mm:ss",
-    {
-      locale: pl,
-    },
+  const minimumSpawnTimeLabel = timestampToDate(
+    timer.minSpawnTime,
+    "timeWithSeconds",
   );
 
-  const maximumSpawnTimeLabel = format(
-    new Date(timer.maxSpawnTime),
-    "HH:mm:ss",
-    {
-      locale: pl,
-    },
+  const maximumSpawnTimeLabel = timestampToDate(
+    timer.maxSpawnTime,
+    "timeWithSeconds",
   );
 
   return (

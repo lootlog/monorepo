@@ -1,7 +1,6 @@
-import { formatDistanceStrict } from "date-fns";
-import { pl } from "date-fns/locale";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
+import { getRelativeTime } from "@/utils/date/get-relative-time";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 
 type RelativeTimeProps = {
@@ -22,10 +21,7 @@ export const RelativeTime = ({ at, now, className }: RelativeTimeProps) => {
     >
       {now - date.getTime() < 60_000
         ? t("statistics.feedJustNow")
-        : formatDistanceStrict(date, new Date(now), {
-            addSuffix: true,
-            locale: pl,
-          })}
+        : getRelativeTime(date, now)}
     </time>
   );
 };

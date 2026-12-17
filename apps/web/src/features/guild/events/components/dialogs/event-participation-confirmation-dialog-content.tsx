@@ -4,9 +4,8 @@ import { Button } from "@lootlog/ui/components/button";
 import { Dialog, DialogContent } from "@lootlog/ui/components/dialog";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { Spinner } from "@lootlog/ui/components/spinner";
-import { formatDistanceToNowStrict } from "date-fns";
-import { pl } from "date-fns/locale";
 import { AlertTriangle, Clock, ShieldCheck } from "lucide-react";
+import { getRelativeTime } from "@/utils/date/get-relative-time";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 import { useParticipationConfirmation } from "./use-participation-confirmation";
 
@@ -70,10 +69,7 @@ export const EventParticipationConfirmationDialogContent = ({
                     {sortedItems.map((item) => {
                       const deadline = new Date(item.confirmationDeadlineAt);
 
-                      const remaining = formatDistanceToNowStrict(deadline, {
-                        addSuffix: true,
-                        locale: pl,
-                      });
+                      const remaining = getRelativeTime(deadline);
 
                       return (
                         <div
