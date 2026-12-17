@@ -8,7 +8,7 @@ export const authClient = createLootlogAuthClient(AUTH_SERVICE_URL, {
 
 type SessionState = ReturnType<typeof authClient.useSession>;
 
-export const isSessionSignedOut = (
+const isSessionSignedOut = (
   session: Pick<SessionState, "data" | "error" | "isPending">,
 ): boolean => !session.isPending && !session.error && !session.data;
 

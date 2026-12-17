@@ -40,8 +40,10 @@ const SIGN_IN_REQUIRED_STATES: ReadonlySet<LoginState> = new Set([
   "reauthRequired",
 ]);
 
-export const useSignInRequired = () =>
-  SIGN_IN_REQUIRED_STATES.has(useLoginState().state);
+export const isSignInRequired = (state: LoginState) =>
+  SIGN_IN_REQUIRED_STATES.has(state);
+
+export const useSignInRequired = () => isSignInRequired(useLoginState().state);
 
 export const readLoginState = (): LoginState =>
   resolveLoginState({

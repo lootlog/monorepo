@@ -10,6 +10,10 @@ import {
 import { queryClient } from "@/lib/query-client";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { useWindowsStore } from "@/store/windows.store";
+import {
+  resetReauthentication,
+  useReauthenticationStore,
+} from "@/store/reauthentication.store";
 import { useSetupChecklist } from "@/features/setup-checklist/use-setup-checklist";
 import { CatchingWhitelistWarning } from "./catching-whitelist-warning";
 
@@ -132,6 +136,7 @@ describe("CatchingWhitelistWarning", () => {
 
   afterEach(() => {
     for (const restore of restores.splice(0)) restore();
+    resetReauthentication();
   });
 
   it("waits until any other notice closes", async () => {
@@ -180,6 +185,17 @@ describe("CatchingWhitelistWarning", () => {
         id: "join-lootlog",
         status: "todo",
       }),
+    );
+    expect(isWarningOpen()).toBe(false);
+  });
+
+  it("asks to sign in again while the session needs reauthentication", async () => {
+    useReauthenticationStore.setState({ required: true });
+    serve({ guilds: [MEMBER_GUILD], catchingGuildIds: ["guild-1"] });
+    const { result } = renderWarning();
+
+    await waitFor(() =>
+      expect(result.current).toContainEqual({ id: "sign-in", status: "todo" }),
     );
     expect(isWarningOpen()).toBe(false);
   });
