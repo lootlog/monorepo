@@ -1,0 +1,216 @@
+import { isPlainObject, isString } from "es-toolkit";
+import { join } from "node:path";
+import { isProfession, type Profession } from "@lootlog/domain/equipment-set";
+import { itemStatValue } from "@lootlog/domain/item-stat";
+import { PROFESSION_SHORTNAMES } from "@lootlog/domain/profession";
+import type { SkillEffectTemplate } from "@/lib/skills/skill-effects";
+import {
+  parseSkillRank,
+  SKILL_TIER_LEVELS,
+  type SkillDefinition,
+} from "@/lib/skills/skill-tree";
+import { spriteSlots, tooltipGroups } from "./skill-sources";
+
+type SourceSkill = {
+  clientId: number;
+  names: { pl: string };
+  descriptions: { pl: string };
+  profession: Profession;
+  level: number;
+  maxLevel: number;
+  attr: number;
+  treeRow: number;
+  treeColumn: number;
+  element: SkillDefinition["element"];
+  requirements: string;
+  rankStats: string[];
+};
+
+const captureLevels = { b: 271, h: 190, m: 300, p: 300, t: 300, w: 300 };
+
+function skillFlags(attr: number) {
+  const active = Boolean(attr & 1);
+  const selfCast = active && Boolean(attr & 8);
+  const spell = active && !selfCast && !(attr & 4);
+
+  return {
+    active,
+    selfCast: selfCast || undefined,
+    spell: spell || undefined,
+    melee: spell && attr & 2 ? true : undefined,
+  };
+}
+
+function isSourceSkill(source: unknown): source is SourceSkill {
+  return (
+    isPlainObject(source) &&
+    Number.isInteger(source.clientId) &&
+    typeof source.names?.pl === "string" &&
+    typeof source.descriptions?.pl === "string" &&
+    isProfession(source.profession) &&
+    Number.isInteger(source.level) &&
+    Number.isInteger(source.maxLevel) &&
+    Number.isInteger(source.attr) &&
+    Number.isInteger(source.treeRow) &&
+    Number.isInteger(source.treeColumn) &&
+    ["physical", "support", "fire", "frost", "light", "heal"].includes(
+      source.element,
+    ) &&
+    typeof source.requirements === "string" &&
+    Array.isArray(source.rankStats) &&
+    source.rankStats.every(isString)
+  );
+}
+
+function convertSkill(source: SourceSkill) {
+  const {
+    clientId: id,
+    attr,
+    level,
+    maxLevel: maxRank,
+    profession,
+    rankStats,
+  } = source;
+
+  const slot = spriteSlots.get(id);
+  const row = source.treeRow - 9;
+
+  if (
+    slot === undefined ||
+    SKILL_TIER_LEVELS[row] !== level ||
+    !source.names.pl ||
+    maxRank < 1 ||
+    rankStats.length !== maxRank ||
+    rankStats.some((rank) => !rank.trim())
+  ) {
+    throw new Error(`Invalid or unmapped skill ${profession}/${id}`);
+  }
+
+  return {
+    id,
+    name: source.names.pl,
+    description: source.descriptions.pl.trim().replace(/\s+/g, " "),
+    level,
+    maxRank,
+    ...skillFlags(attr),
+    row,
+    column: source.treeColumn,
+    element: source.element,
+    icon: [-33 * (slot % 10), -33 * Math.floor(slot / 10)],
+    weapons: itemStatValue(source.requirements, "reqw")?.split(",") ?? [],
+    ranks: rankStats.map((rank) =>
+      rank
+        .trim()
+        .replace(
+          /(\d+)\*cplvl/g,
+          (_, amount: string) =>
+            `${Math.round((Number(amount) * 100) / captureLevels[profession]) / 100}*lvl`,
+        ),
+    ),
+  };
+}
+
+function readTemplates(dictionary: string) {
+  const translations = new Map<string, string>();
+
+  for (const [, key, quoted] of dictionary
+    .split(",new_skills:")[0]
+    ?.matchAll(/("[^"\\]+"|[\w_-]+)\s*:\s*("(?:[^"\\]|\\.)*")/g) ?? []) {
+    const name = key?.replaceAll('"', "");
+
+    if (name && quoted && !translations.has(name))
+      translations.set(name, JSON.parse(quoted));
+  }
+
+  const templates = new Map<string, SkillEffectTemplate>();
+
+  for (const { pattern, value, stats } of tooltipGroups) {
+    for (const stat of stats) {
+      const key = pattern.replace("$", stat);
+      const template = translations.get(key);
+
+      if (!template) throw new Error(`Missing Polish translation: ${key}`);
+      templates.set(stat, {
+        template,
+        value,
+        percentPoints:
+          (template.includes("%val3%") && !pattern.includes("%val3%")) ||
+          undefined,
+      });
+    }
+  }
+
+  return templates;
+}
+
+const [directory, dictionary] = Bun.argv.slice(2);
+
+if (!directory || !dictionary)
+  throw new Error(
+    "Usage: bun run skills:generate <skills-directory> <dictionary_pl.js>",
+  );
+
+const templates = readTemplates(await Bun.file(dictionary).text());
+
+const skills = new Map<Profession, ReturnType<typeof convertSkill>[]>();
+
+for await (const path of new Bun.Glob("*.yaml").scan({
+  cwd: directory,
+  absolute: true,
+})) {
+  const source = Bun.YAML.parse(await Bun.file(path).text());
+
+  if (!isSourceSkill(source)) throw new Error(`Invalid skill data in ${path}`);
+
+  const skill = convertSkill(source);
+
+  for (const rank of skill.ranks) {
+    for (const key of parseSkillRank(rank).keys()) {
+      if (key !== "add_attacks" && !templates.has(key))
+        throw new Error(`Unknown effect ${key} in ${path}`);
+    }
+  }
+
+  const tree = skills.get(source.profession) ?? [];
+  tree.push(skill);
+  skills.set(source.profession, tree);
+}
+
+const header = '"generated by scripts/generate-skills.ts";\n\n';
+
+const files = new Map<string, string>();
+
+for (const profession of PROFESSION_SHORTNAMES) {
+  const tree = (skills.get(profession) ?? []).sort(
+    (a, b) =>
+      a.row - b.row ||
+      a.column - b.column ||
+      String(a.id).localeCompare(String(b.id), "en"),
+  );
+
+  if (
+    tree.length !== 42 ||
+    new Set(tree.map((skill) => skill.id)).size !== tree.length
+  )
+    throw new Error(`Incomplete or duplicate skills for ${profession}`);
+  files.set(
+    `trees/${profession}.ts`,
+    `import type { SkillDefinition } from "@/lib/skills/skill-tree";
+
+export const SKILL_TREE: readonly SkillDefinition[] = ${JSON.stringify(tree)};`,
+  );
+}
+
+files.set(
+  "skill-effect-templates.ts",
+  `import type { SkillEffectTemplate } from "@/lib/skills/skill-effects";
+
+export const SKILL_EFFECT_TEMPLATES = ${JSON.stringify(Object.fromEntries([...templates].sort(([a], [b]) => (a < b ? -1 : 1))), null, 2)} satisfies Record<string, SkillEffectTemplate>;`,
+);
+
+const output = join(import.meta.dir, "../src/lib/skills");
+
+for (const [file, content] of files)
+  await Bun.write(join(output, file), header + content);
+
+await Bun.$`oxfmt --write ${[...files.keys()].map((file) => join(output, file))}`;
