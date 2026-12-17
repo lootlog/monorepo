@@ -8,7 +8,6 @@ import {
   getGetPublicBattleTimelineQueryOptions,
 } from "@lootlog/client/battlelog";
 import {
-  ignoreNotFound,
   rethrowNotFoundOrError,
   withRouteLoaderCancellation,
 } from "@/lib/router/route-errors";
@@ -23,20 +22,17 @@ export const Route = createFileRoute("/battles/$id")({
   loader: ({ abortController, context, params }) =>
     withRouteLoaderCancellation(abortController, async () => {
       try {
-        await Promise.all([
-          context.queryClient.ensureQueryData(
-            getGetPublicBattleQueryOptions({
-              battleId: params.id,
-            }),
-          ),
-          context.queryClient
-            .ensureQueryData(
-              getGetPublicBattleRawQueryOptions({
-                battleId: params.id,
-              }),
-            )
-            .catch(ignoreNotFound),
-        ]);
+        await context.queryClient.ensureQueryData(
+          getGetPublicBattleQueryOptions({
+            battleId: params.id,
+          }),
+        );
+
+        void context.queryClient.prefetchQuery(
+          getGetPublicBattleRawQueryOptions({
+            battleId: params.id,
+          }),
+        );
         void context.queryClient.prefetchQuery(
           getGetPublicBattleTimelineQueryOptions({
             battleId: params.id,

@@ -22,6 +22,8 @@ await initializeTestTranslations({
     "Minimalna długość nie może być większa niż maksymalna.",
   "settings.reservations.validation.range":
     "Podaj liczbę całkowitą od {{min}} do {{max}}.",
+  "settings.reservations.validation.rangeStep":
+    "Podaj wielokrotność {{step}} od {{min}} do {{max}}.",
 });
 
 afterEach(() => {
@@ -100,7 +102,22 @@ it("keeps a cleared number field empty and asks for a value in range", async () 
   fireEvent.change(maximum, { target: { value: "" } });
   await submit();
 
-  await screen.findByText("Podaj liczbę całkowitą od 30 do 720.");
+  await screen.findByText("Podaj wielokrotność 5 od 30 do 720.");
   expect(maximum.value).toBe("");
   expect(save).not.toHaveBeenCalled();
 });
+
+it.each(["725", "182"])(
+  "explains in Polish why a maximum duration of %s minutes cannot be saved",
+  async (value) => {
+    const { field, submit, save } = await renderForm();
+
+    fireEvent.change(await field("Maksymalna długość"), {
+      target: { value },
+    });
+    await submit();
+
+    await screen.findByText("Podaj wielokrotność 5 od 30 do 720.");
+    expect(save).not.toHaveBeenCalled();
+  },
+);

@@ -2,6 +2,7 @@ import { Button } from "@lootlog/ui/components/button";
 import { RouteErrorState } from "@/components/router/route-error-state";
 import { RouteRetryButton } from "@/components/router/route-retry-button";
 import { PublicBattleSkeleton } from "@/features/public-battle/public-battle-skeleton";
+import { getReplayRetry } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-detail-log";
 import { BattleDetailView } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-detail-view";
 import {
   useGetPublicBattle,
@@ -29,9 +30,7 @@ export const PublicBattle = () => {
     refetch,
   } = useGetPublicBattle({ battleId });
 
-  const { data: rawBattle, error: rawBattleError } = useGetPublicBattleRaw({
-    battleId,
-  });
+  const rawBattleQuery = useGetPublicBattleRaw({ battleId });
 
   const { data: timeline, isPending: isTimelinePending } =
     useGetPublicBattleTimeline({ battleId });
@@ -76,8 +75,9 @@ export const PublicBattle = () => {
         battle={battle}
         battleId={battleId}
         isTimelinePending={isTimelinePending}
-        isTimelineUnavailable={getApiErrorStatus(rawBattleError) === 404}
-        rawBattle={rawBattle?.rawData}
+        isTimelineUnavailable={getApiErrorStatus(rawBattleQuery.error) === 404}
+        rawBattle={rawBattleQuery.data?.rawData}
+        replayRetry={getReplayRetry(rawBattleQuery)}
         timeline={timeline}
       />
     </div>

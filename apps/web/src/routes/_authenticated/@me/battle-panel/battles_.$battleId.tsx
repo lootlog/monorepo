@@ -7,7 +7,6 @@ import {
   getGetBattleRawDataQueryOptions,
 } from "@lootlog/client/battlelog";
 import {
-  ignoreNotFound,
   rethrowNotFoundOrError,
   withRouteLoaderCancellation,
 } from "@/lib/router/route-errors";
@@ -29,20 +28,17 @@ export const Route = createFileRoute(
       }
 
       try {
-        const [battle] = await Promise.all([
-          context.queryClient.ensureQueryData(
-            getGetBattleQueryOptions({
-              battleId: params.battleId,
-            }),
-          ),
-          context.queryClient
-            .ensureQueryData(
-              getGetBattleRawDataQueryOptions({
-                battleId: params.battleId,
-              }),
-            )
-            .catch(ignoreNotFound),
-        ]);
+        const battle = await context.queryClient.ensureQueryData(
+          getGetBattleQueryOptions({
+            battleId: params.battleId,
+          }),
+        );
+
+        void context.queryClient.prefetchQuery(
+          getGetBattleRawDataQueryOptions({
+            battleId: params.battleId,
+          }),
+        );
 
         return { battle };
       } catch (error) {

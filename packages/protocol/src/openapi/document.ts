@@ -87,6 +87,29 @@ const isScalarSchema = (
   );
 };
 
+const isNullSchema = (schema: JsonSchema.JsonSchema) =>
+  Object.keys(schema).length === 1 && schema.type === "null";
+
+const withoutNullVariant = (
+  schema: JsonSchema.JsonSchema,
+): JsonSchema.JsonSchema => {
+  if (!Array.isArray(schema.anyOf)) return schema;
+
+  const variants = schema.anyOf.filter(
+    (variant) => !Predicate.isObject(variant) || !isNullSchema(variant),
+  );
+
+  const [only] = variants;
+
+  if (variants.length === 1 && Predicate.isObject(only)) {
+    const { anyOf: _, ...rest } = schema;
+
+    return { ...rest, ...only };
+  }
+
+  return { ...schema, anyOf: variants };
+};
+
 const addReferencedDefinitions = (
   schema: JsonSchema.JsonSchema,
   definitions: JsonSchema.Definitions,
@@ -180,7 +203,10 @@ const describeDecodedParameters = <
             continue;
           }
 
-          parameterSchemas.set(`${operationId}:${location}:${name}`, property);
+          parameterSchemas.set(
+            `${operationId}:${location}:${name}`,
+            withoutNullVariant(property),
+          );
           addReferencedDefinitions(property, definitions, components);
         }
       }

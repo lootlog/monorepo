@@ -764,10 +764,8 @@ paths:
         - name: world
           in: query
           schema:
-            anyOf:
-              - type: string
-                minLength: 1
-              - type: "null"
+            type: string
+            minLength: 1
           required: false
       security:
         - bearer: []

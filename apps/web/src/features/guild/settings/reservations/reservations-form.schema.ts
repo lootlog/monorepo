@@ -14,13 +14,18 @@ export type ReservationNumberFieldName =
 
 const createReservationsSettingsFormFields = (t: TFunction) => {
   const boundedInt = (name: ReservationNumberFieldName) => {
-    const { min, max } = RESERVATION_NUMBER_FIELD_RANGES[name];
-    const message = t("settings.reservations.validation.range", { min, max });
+    const { min, max, step } = RESERVATION_NUMBER_FIELD_RANGES[name];
+
+    const message =
+      step === 1
+        ? t("settings.reservations.validation.range", { min, max })
+        : t("settings.reservations.validation.rangeStep", { min, max, step });
 
     return Schema.Number.check(
       Schema.isInt({ message }),
       Schema.isGreaterThanOrEqualTo(min, { message }),
       Schema.isLessThanOrEqualTo(max, { message }),
+      Schema.isMultipleOf(step, { message }),
     );
   };
 

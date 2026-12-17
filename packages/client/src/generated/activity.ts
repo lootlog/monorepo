@@ -446,7 +446,8 @@ export type DeleteActivityLogPathParameters = {
 export type GetMyOnlineActivityParams = {
   from: string;
   to: string;
-  world?: string | null;
+  /** @minLength 1 */
+  world?: string;
 };
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];

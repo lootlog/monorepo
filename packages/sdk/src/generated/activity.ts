@@ -315,7 +315,8 @@ export type DeleteActivityLogPathParameters = {
 export type GetMyOnlineActivityParams = {
   from: string;
   to: string;
-  world?: string | null;
+  /** @minLength 1 */
+  world?: string;
 };
 
 export const getListGuildActivityLogsUrl = ({ guildId }: ListGuildActivityLogsPathParameters,

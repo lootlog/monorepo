@@ -188,7 +188,8 @@
     },
     "validation": {
       "minGreaterThanMax": "Minimalna długość nie może być większa niż maksymalna.",
-      "range": "Podaj liczbę całkowitą od {{min}} do {{max}}."
+      "range": "Podaj liczbę całkowitą od {{min}} do {{max}}.",
+      "rangeStep": "Podaj wielokrotność {{step}} od {{min}} do {{max}}."
     },
     "sharing": {
       "title": "Współdzielone rezerwacje",

@@ -94,7 +94,7 @@ export const ReservationsSettingsForm = ({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+      <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
         <BandSection
           id="reservation-settings-duration"
           title={t("settings.reservations.duration.title")}
