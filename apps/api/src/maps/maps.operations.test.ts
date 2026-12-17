@@ -99,10 +99,12 @@ describe("maps operation", () => {
   it("propagates Effect interruption to the HTTP abort signal", async () => {
     const redis = redisWith();
     let aborted = false;
+    const requested = Promise.withResolvers<void>();
 
     const fetchImplementation = mock(
       (_input: RequestInfo | URL, init?: RequestInit) =>
         new Promise<Response>((_resolve, reject) => {
+          requested.resolve();
           init?.signal?.addEventListener("abort", () => {
             aborted = true;
             reject(new DOMException("aborted", "AbortError"));
@@ -112,9 +114,7 @@ describe("maps operation", () => {
 
     const fiber = Effect.runFork(operationWith(fetchImplementation, redis));
 
-    while (fetchImplementation.mock.calls.length === 0) {
-      await Promise.resolve();
-    }
+    await requested.promise;
 
     await Effect.runPromise(Fiber.interrupt(fiber));
 

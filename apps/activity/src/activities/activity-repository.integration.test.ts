@@ -1,3 +1,4 @@
+import { waitFor } from "@lootlog/database/wait-for";
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { makePostgresLayer } from "@lootlog/database";
 import {
@@ -201,9 +202,7 @@ describe("ActivityRepository", () => {
 
         pending = create();
 
-        let blocked = false;
-
-        for (let attempt = 0; attempt < 200; attempt += 1) {
+        await waitFor(async () => {
           const { rows } = await pool.query(
             `SELECT EXISTS (
               SELECT 1 FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))
@@ -211,15 +210,8 @@ describe("ActivityRepository", () => {
             [owners[0].pid],
           );
 
-          if (rows[0].blocked) {
-            blocked = true;
-            break;
-          }
-
-          await Bun.sleep(10);
-        }
-
-        expect(blocked).toBe(true);
+          return rows[0].blocked;
+        });
         await owner.query(completion);
         await pending;
 

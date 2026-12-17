@@ -1,3 +1,4 @@
+import { redisCommandCalls } from "@lootlog/database/redis-command-calls";
 import { makeJsonCodec } from "@lootlog/database/redis-cache-fill";
 import { BunRedis } from "@effect/platform-bun";
 import { Effect, ManagedRuntime, Schema } from "effect";
@@ -36,6 +37,9 @@ export const makeReadCacheFixture = () => {
     );
 
   const pttl = (key: string) => send<number>("PTTL", key);
+
+  const commandCalls = (command: string) =>
+    runtime.runPromise(redisCommandCalls(command));
 
   const pexpire = (key: string, milliseconds: number) =>
     send<number>("PEXPIRE", key, String(milliseconds));
@@ -76,6 +80,7 @@ export const makeReadCacheFixture = () => {
     fromPromise,
     pttl,
     pexpire,
+    commandCalls,
     write,
     read,
     connect,

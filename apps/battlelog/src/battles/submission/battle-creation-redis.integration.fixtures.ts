@@ -1,3 +1,5 @@
+import { redisCommandCalls } from "@lootlog/database/redis-command-calls";
+import { waitFor } from "@lootlog/database/wait-for";
 import { makeBattleAnalyticsRead } from "#src/battles/analytics/battle-analytics-read.service";
 import { makeBattleCombatProfileRead } from "#src/battles/analytics/battle-combat-profile-read.service";
 import { afterAll, beforeAll, beforeEach } from "bun:test";
@@ -180,17 +182,19 @@ export const useBattleRedisIntegration = () => {
   });
 };
 
+const readLock = () =>
+  integration.runtime.runPromise(integration.services.redis.get(lockKey));
+
 export const waitForLock = async () => {
-  const deadline = Date.now() + 2_000;
+  await waitFor(async () => (await readLock()) !== null);
 
-  while (Date.now() < deadline) {
-    const token = await integration.runtime.runPromise(
-      integration.services.redis.get(lockKey),
-    );
-
-    if (token !== null) return token;
-    await Bun.sleep(10);
-  }
-
-  throw new Error("Battle creation did not acquire its Redis lock");
+  return readLock();
 };
+
+export const lockTtlMs = () =>
+  integration.runtime.runPromise(
+    integration.services.redisApi.send<number>("PTTL", lockKey),
+  );
+
+export const commandCalls = (command: string) =>
+  integration.runtime.runPromise(redisCommandCalls(command));

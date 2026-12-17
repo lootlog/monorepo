@@ -4,31 +4,31 @@ import { updateLoot } from "@/api/loot.api";
 import type { GameEvent } from "@lootlog/margonem/game-events";
 
 export class ChatEventProcessor {
-  handle(event: GameEvent): void {
+  async handle(event: GameEvent): Promise<void> {
     if (!event.chat) return;
 
     const lootDistributionMessage = getLootDistributionMessage(event);
 
     if (!lootDistributionMessage) return;
 
-    this.handleUpdateLoot(lootDistributionMessage);
+    await this.handleUpdateLoot(lootDistributionMessage);
   }
 
-  private handleUpdateLoot(message: string): void {
+  private async handleUpdateLoot(message: string): Promise<void> {
     const lastLootId = useLootStore.getState().lastLootId;
 
     if (!lastLootId) return;
 
-    updateLoot({ msg: message, id: lastLootId })
-      .then((confirmedShare) => {
-        if (Object.keys(confirmedShare).length === 0) return;
+    try {
+      const confirmedShare = await updateLoot({ msg: message, id: lastLootId });
 
-        if (useLootStore.getState().lastLootId === lastLootId) {
-          useLootStore.getState().setLastLootId(null);
-        }
-      })
-      .catch((error) => {
-        console.warn("[ChatEventProcessor] Failed to update loot:", error);
-      });
+      if (Object.keys(confirmedShare).length === 0) return;
+
+      if (useLootStore.getState().lastLootId === lastLootId) {
+        useLootStore.getState().setLastLootId(null);
+      }
+    } catch (error) {
+      console.warn("[ChatEventProcessor] Failed to update loot:", error);
+    }
   }
 }

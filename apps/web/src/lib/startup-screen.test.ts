@@ -5,10 +5,11 @@ import {
   createRootRoute,
   createRouter,
 } from "@tanstack/react-router";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { holdElementAnimations } from "@/lib/testing/animations";
 import { releaseStartupScreenOnFirstResolve } from "./startup-screen";
 
-const waitForExit = () => new Promise((resolve) => setTimeout(resolve, 300));
+let exitAnimations: ReturnType<typeof holdElementAnimations>;
 
 const showStartupScreen = () => {
   const screen = document.createElement("div");
@@ -27,28 +28,42 @@ const createAppRouter = (beforeLoad: () => Promise<void>) =>
   });
 
 describe("startup screen", () => {
+  beforeEach(() => {
+    exitAnimations = holdElementAnimations();
+  });
+
   afterEach(() => {
     document.body.replaceChildren();
+    vi.restoreAllMocks();
   });
 
   it("covers the app until its first navigation resolves", async () => {
     const screen = showStartupScreen();
     let finishLoading = () => {};
 
-    const router = createAppRouter(
-      () => new Promise((resolve) => (finishLoading = resolve)),
-    );
+    let markLoadStarted = () => {};
+
+    const loadStarted = new Promise<void>((resolve) => {
+      markLoadStarted = resolve;
+    });
+
+    const router = createAppRouter(() => {
+      markLoadStarted();
+
+      return new Promise((resolve) => (finishLoading = resolve));
+    });
 
     releaseStartupScreenOnFirstResolve(router);
 
     const navigation = router.load();
 
-    await waitForExit();
+    await loadStarted;
+    exitAnimations.finish();
     expect(screen.isConnected).toBe(true);
 
     finishLoading();
     await navigation;
-    await waitForExit();
+    exitAnimations.finish();
 
     expect(screen.isConnected).toBe(false);
   });
@@ -62,7 +77,7 @@ describe("startup screen", () => {
 
     releaseStartupScreenOnFirstResolve(router);
     await router.load();
-    await waitForExit();
+    exitAnimations.finish();
 
     expect(screen.isConnected).toBe(false);
   });

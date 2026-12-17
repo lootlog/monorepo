@@ -302,13 +302,28 @@ describe("observability contract", () => {
 
   test("isolates concurrent Promise logs and restores nested and absent spans", async () => {
     const expected = new Map<string, { traceId: string; spanId: string }>();
+    let partner: ReturnType<typeof Promise.withResolvers<void>> | undefined;
+
+    const meetPartner = () => {
+      if (partner === undefined) {
+        partner = Promise.withResolvers<void>();
+
+        return partner.promise;
+      }
+
+      const met = partner;
+      partner = undefined;
+      met.resolve();
+
+      return met.promise;
+    };
 
     const logFromPromise = (message: string) =>
       Effect.gen(function* () {
         const span = yield* Effect.currentSpan;
         expected.set(message, { traceId: span.traceId, spanId: span.spanId });
         yield* Effect.promise(async () => {
-          await new Promise<void>((resolve) => setImmediate(resolve));
+          await meetPartner();
           await Effect.runPromise(
             Fiber.join(runLogEffect(Effect.logInfo(message))),
           );
@@ -331,7 +346,7 @@ describe("observability contract", () => {
           { concurrency: "unbounded" },
         );
         yield* Effect.promise(async () => {
-          await new Promise<void>((resolve) => setImmediate(resolve));
+          await Promise.resolve();
           await Effect.runPromise(
             Fiber.join(runLogEffect(Effect.logInfo("untraced"))),
           );
@@ -377,10 +392,13 @@ describe("observability contract", () => {
       { middleware: httpServerMetrics },
     );
 
+    const logged = Promise.withResolvers<void>();
+    logOutput.mockImplementation(() => logged.resolve());
+
     try {
       await boundary.handler(new Request("http://localhost/ok"));
       await boundary.handler(new Request("http://localhost/missing"));
-      await new Promise<void>((resolve) => setImmediate(resolve));
+      await logged.promise;
     } finally {
       await boundary.dispose();
     }
@@ -395,6 +413,7 @@ describe("observability contract", () => {
   test("HTTP propagates incoming trace context and logs correlate with exported spans", async () => {
     logOutput.mockImplementation(() => {});
     const payloads: unknown[] = [];
+    const served = Promise.withResolvers<void>();
 
     const server = Bun.serve({
       hostname: "127.0.0.1",
@@ -439,7 +458,12 @@ describe("observability contract", () => {
           }),
         ),
       ),
-      { middleware: httpServerMetrics },
+      {
+        middleware: (app) =>
+          httpServerMetrics(app).pipe(
+            Effect.ensuring(Effect.sync(() => served.resolve())),
+          ),
+      },
     );
 
     try {
@@ -457,7 +481,7 @@ describe("observability contract", () => {
       );
 
       expect(response.status).toBe(204);
-      await new Promise<void>((resolve) => setImmediate(resolve));
+      await served.promise;
     } finally {
       await boundary.dispose();
       await server.stop(true);

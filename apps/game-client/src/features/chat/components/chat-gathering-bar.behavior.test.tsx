@@ -32,6 +32,7 @@ import { useHotkeysStore } from "@/store/hotkeys.store";
 import { disposeReadyRoomInvitationCoordinator } from "@/features/party-finder/ready-room-invitation-coordinator";
 import { ACTIVE_GATHERINGS_QUERY_KEY } from "../hooks/use-active-party-gatherings";
 import { createChatMember, createChatReadyRoom } from "@/test/chat-fixtures";
+import { deliverQueryNotifications } from "@/test/query-notifications";
 import { ChatGatheringBar } from "./chat-gathering-bar";
 import { ChatInput } from "./chat-input";
 
@@ -530,7 +531,7 @@ it.each([
         }[organizer],
         harness.queryClient,
       );
-      await new Promise((resolve) => setTimeout(resolve, 5));
+      await deliverQueryNotifications();
     });
 
     for (const signup of screen.getAllByRole("button", { name: "Zgłoś się" }))

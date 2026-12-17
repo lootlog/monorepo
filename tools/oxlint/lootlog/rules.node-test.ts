@@ -119,6 +119,16 @@ tester.run("lootlog/no-real-time-wait-in-tests", noRealTimeWaitInTestsRule, {
       errors: 1,
     },
     { code: "yield* Effect.sleep('1 second');", filename: testFile, errors: 1 },
+    {
+      code: "vi.setSystemTime(0);\nawait new Promise((resolve) => setTimeout(resolve, 50));",
+      filename: testFile,
+      errors: 1,
+    },
+    {
+      code: "vi.useFakeTimers({ toFake: ['Date'] });\nawait new Promise((resolve) => setTimeout(resolve, 50));",
+      filename: testFile,
+      errors: 1,
+    },
   ],
 });
 

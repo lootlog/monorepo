@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { Effect, Fiber, Layer, Random, Result } from "effect";
-import { FetchHttpClient, HttpClient } from "effect/http";
+import { Clock, Effect, Fiber, Layer, Random, Result } from "effect";
+import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http";
 import { TestClock } from "effect/testing";
 import { boundedHttpGet } from "../src/bounded-http-get.js";
 
@@ -120,18 +120,23 @@ test.each([
 );
 
 test("waits a growing backoff between retries instead of repeating a failed burst immediately", async () => {
-  let calls = 0;
+  const attemptedAt: number[] = [];
 
-  const settle = Effect.promise(
-    () => new Promise((resolve) => setTimeout(resolve, 20)),
-  );
-
-  const callsAfter = await Effect.runPromise(
+  await Effect.runPromise(
     Effect.gen(function* () {
-      const client = yield* HttpClient.HttpClient;
-
       const request = yield* boundedHttpGet({
-        client,
+        client: HttpClient.make((request) =>
+          Clock.currentTimeMillis.pipe(
+            Effect.map((now) => {
+              attemptedAt.push(now);
+
+              return HttpClientResponse.fromWeb(
+                request,
+                new Response(null, { status: 503 }),
+              );
+            }),
+          ),
+        ),
         url: "https://example.invalid",
         response: "successful",
         retries: 2,
@@ -142,44 +147,18 @@ test("waits a growing backoff between retries instead of repeating a failed burs
         decode: () => undefined,
       }).pipe(Effect.result, Effect.forkChild);
 
-      const observed: number[] = [];
-
-      for (const advance of [0, 90, 10, 180, 20]) {
-        yield* TestClock.adjust(advance);
-        yield* settle;
-        observed.push(calls);
-      }
-
+      yield* TestClock.adjust("1 second");
       yield* Fiber.join(request);
-
-      return observed;
     }).pipe(
       Effect.provideService(Random.Random, {
         nextDoubleUnsafe: () => 0.999,
         nextIntUnsafe: () => 0,
       }),
-      Effect.provide([
-        TestClock.layer(),
-        FetchHttpClient.layer.pipe(
-          Layer.provide(
-            Layer.succeed(
-              FetchHttpClient.Fetch,
-              Object.assign(
-                () => {
-                  calls++;
-
-                  return Promise.resolve(new Response(null, { status: 503 }));
-                },
-                { preconnect: globalThis.fetch.preconnect },
-              ),
-            ),
-          ),
-        ),
-      ]),
+      Effect.provide(TestClock.layer()),
     ),
   );
 
-  expect(callsAfter).toEqual([1, 1, 2, 2, 3]);
+  expect(attemptedAt.map(Math.round)).toEqual([0, 100, 300]);
 });
 
 test("raw policy returns non-success responses without retrying", async () => {

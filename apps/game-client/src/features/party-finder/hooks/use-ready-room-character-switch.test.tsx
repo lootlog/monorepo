@@ -5,6 +5,7 @@ import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useReadyRoomCharacterSwitch } from "@/features/party-finder/hooks/use-ready-room-character-switch";
+import { useReadyRoomProjections } from "@/features/party-finder/hooks/use-ready-rooms";
 import { queryClient } from "@/lib/query-client";
 import { useGlobalStore } from "@/store/global.store";
 import {
@@ -127,10 +128,17 @@ afterEach(() => {
 });
 
 const renderSwitch = () =>
-  renderHook(() => useReadyRoomCharacterSwitch(), {
-    wrapper: ({ children }: { children: ReactNode }) =>
-      createElement(QueryClientProvider, { client: queryClient }, children),
-  });
+  renderHook(
+    () => {
+      useReadyRoomCharacterSwitch();
+
+      return useReadyRoomProjections()["room-1"]?.revision;
+    },
+    {
+      wrapper: ({ children }: { children: ReactNode }) =>
+        createElement(QueryClientProvider, { client: queryClient }, children),
+    },
+  );
 
 const mutations = () =>
   requests.filter(
@@ -176,12 +184,12 @@ it("ends the application when the server refuses the new character", async () =>
 it("does not repeat a failed application on every room update", async () => {
   applyStatus = 503;
   seedReadyRoomCache(queryClient, [room()]);
-  renderSwitch();
+  const { result } = renderSwitch();
 
   await waitFor(() => expect(mutations()).toHaveLength(1));
 
   seedReadyRoomCache(queryClient, [{ ...room(), revision: 3 }]);
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await waitFor(() => expect(result.current).toBe(3));
 
   expect(mutations().map(({ method }) => method)).toEqual(["POST"]);
 });

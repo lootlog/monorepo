@@ -312,10 +312,11 @@ describe("organization context lookup", () => {
       ],
     };
 
-    const lookupWith = (member: typeof stored) =>
+    const lookupWith = (member: typeof stored, refreshes: boolean) =>
       Effect.gen(function* () {
         const written = new Map<string, string>();
         const queued: Array<string> = [];
+        const refreshQueued = Promise.withResolvers<void>();
         const getMe = mock(() => Effect.succeed(null));
 
         const context = yield* Effect.gen(function* () {
@@ -325,12 +326,16 @@ describe("organization context lookup", () => {
         }).pipe(
           provideLookup(
             guildOnlyCache(written),
-            ({ reason }) => Effect.sync(() => queued.push(reason)),
+            ({ reason }) =>
+              Effect.sync(() => {
+                queued.push(reason);
+                refreshQueued.resolve();
+              }),
             { findStoredMember: () => Effect.succeed(member), getMe },
           ),
         );
 
-        yield* Effect.sleep("20 millis");
+        if (refreshes) yield* Effect.promise(() => refreshQueued.promise);
 
         return {
           permissions: context.map((entry) => entry?.permissions ?? null),
@@ -340,7 +345,7 @@ describe("organization context lookup", () => {
         };
       }).pipe(Effect.runPromise);
 
-    expect(await lookupWith(stored)).toEqual({
+    expect(await lookupWith(stored, true)).toEqual({
       permissions: [[Capability.LOOTLOG_ACCESS], [Capability.LOOTLOG_ACCESS]],
       queued: ["organization-context-stale"],
       cached: false,
@@ -351,7 +356,7 @@ describe("organization context lookup", () => {
       { ...stored, lastDiscordSyncAt: minutesAgo(7 * 60) },
       { ...stored, lastDiscordStatus: "UNAUTHORIZED" },
     ]) {
-      expect(await lookupWith(member)).toMatchObject({
+      expect(await lookupWith(member, false)).toMatchObject({
         permissions: [null, null],
         queued: [],
         waitedForDiscord: 2,

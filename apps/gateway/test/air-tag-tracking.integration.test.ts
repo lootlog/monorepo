@@ -1,9 +1,12 @@
+import { waitFor } from "@lootlog/database/wait-for";
 import { describe, expect, test } from "bun:test";
 import { AIR_TAG_REPORTER_LEASE_MS } from "@lootlog/schema/air-tag";
-import { Effect } from "effect";
+import { Effect, Schema } from "effect";
 import { AirTagService } from "#src/realtime/air-tag-service";
 import { useDragonfly } from "./dragonfly-fixtures.js";
 import {
+  awaitContainerClock,
+  federationDrained,
   locationReadGuilds,
   makeSocket,
   setSocketPresence,
@@ -11,7 +14,6 @@ import {
   observation,
   moveAirTagSocket,
   eventsOfType,
-  waitFor,
 } from "./realtime-redis-fixtures.js";
 
 const clanEnemyFields = ({
@@ -39,6 +41,14 @@ const clanEnemy = {
   prof: "m",
   stasis: true,
 };
+
+const ThreatStateJson = Schema.fromJsonString(
+  Schema.Struct({ broadcastAt: Schema.Finite, pending: Schema.Boolean }),
+);
+
+const TargetReporterJson = Schema.fromJsonString(
+  Schema.Struct({ reporter: Schema.String, reporterAt: Schema.Finite }),
+);
 
 const threatWatcher = (connectionId: string, readsLocation = true) => {
   const target = makeSocket(connectionId);
@@ -109,7 +119,15 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
         }),
       ),
     ).resolves.toMatchObject({ status: "accepted" });
-    await Bun.sleep(1_200);
+    const lastThreatRevision = threatEvents()[1]?.data.revision;
+
+    expect(
+      Schema.decodeUnknownSync(ThreatStateJson)(
+        await first.store.command.get(
+          "{air-tag:organization-1}:classic:7:threat-state",
+        ),
+      ),
+    ).toMatchObject({ broadcastAt: lastThreatRevision, pending: false });
     expect(threatEvents()).toMatchObject([
       {
         data: {
@@ -291,7 +309,19 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
     });
     await waitFor(() => scopeUpdates().length === 3);
     await waitFor(() => mapThreats().length === 2);
-    await Bun.sleep(100);
+    await federationDrained(
+      first.hub,
+      [
+        {
+          topic: "map.air-tags",
+          organizationId: "organization-1",
+          world: "classic",
+          mapId: 9,
+        },
+        { topic: "organization.presence", organizationId: "organization-1" },
+      ],
+      [scopeRecipient, watcher],
+    );
     expect(scopeUpdates()[1]).toMatchObject({
       targets: [],
       removedTargetIds: [],
@@ -412,7 +442,23 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
       standbyTargetIds: [clanEnemy.targetId],
     });
 
-    await Bun.sleep(AIR_TAG_REPORTER_LEASE_MS + 100);
+    const { reporter: leaseHolder, reporterAt } = Schema.decodeSync(
+      TargetReporterJson,
+    )(
+      await first.store.command.eval<string>(
+        'return redis.call("HGET",KEYS[1],ARGV[1])',
+        1,
+        "{air-tag:organization-1}:classic:11:targets",
+        clanEnemy.targetId,
+      ),
+    );
+
+    expect(leaseHolder).toBe(remaining.socket.data.connectionId);
+    await awaitContainerClock(
+      first.store,
+      reporterAt + AIR_TAG_REPORTER_LEASE_MS,
+      AIR_TAG_REPORTER_LEASE_MS + 5_000,
+    );
     expect(await report(walker, sighting)).toEqual(reported);
   }, 30_000);
 

@@ -117,7 +117,15 @@ describe("Margonem proof verifier", () => {
 
   test("shares a cold fetch and preserves it when one joining socket disconnects", async () => {
     const responseReady = Promise.withResolvers<Response>();
-    const get = mock(() => Effect.promise(() => responseReady.promise));
+    const fetching = Promise.withResolvers<void>();
+
+    const get = mock(() =>
+      Effect.promise(() => {
+        fetching.resolve();
+
+        return responseReady.promise;
+      }),
+    );
 
     const verifier = makeMargonemProofVerifier(
       config,
@@ -126,7 +134,7 @@ describe("Margonem proof verifier", () => {
 
     const first = Effect.runFork(verifier.verify(proofOptions()));
 
-    while (get.mock.calls.length === 0) await Bun.sleep(1);
+    await fetching.promise;
     const other = Effect.runPromise(verifier.verify(proofOptions()));
     await Effect.runPromise(Fiber.interrupt(first));
     responseReady.resolve(invalidKeyResponse());

@@ -1,3 +1,4 @@
+import { waitFor } from "@lootlog/database/wait-for";
 import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { makePostgresLayer } from "@lootlog/database";
 import {
@@ -676,15 +677,14 @@ test("a delivery that changes nothing does not wait for a writer, and changes th
       catalog(({ items }) => items.indexItems({ items: [item(1, world)] })),
     );
 
-    while (
-      (
-        await pool.query(
-          `SELECT FROM pg_locks WHERE locktype = 'advisory' AND NOT granted`,
-        )
-      ).rowCount !== waiting.length
-    ) {
-      await Bun.sleep(10);
-    }
+    await waitFor(
+      async () =>
+        (
+          await pool.query(
+            `SELECT FROM pg_locks WHERE locktype = 'advisory' AND NOT granted`,
+          )
+        ).rowCount === waiting.length,
+    );
 
     await writer.query(
       `SELECT pg_advisory_unlock(hashtext('lootlog:catalog:writer'))`,

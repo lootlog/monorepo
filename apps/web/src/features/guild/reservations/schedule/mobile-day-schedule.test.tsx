@@ -11,6 +11,7 @@ import {
 } from "@testing-library/react";
 
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { holdElementAnimations } from "@/lib/testing/animations";
 import { createMemberDirectoryTestWrapper } from "@/lib/testing/member-directory";
 import { LABEL_COLUMN_WIDTH, MIN_ROW_HEIGHT } from "./constants";
 import { MobileDaySchedule } from "./mobile-day-schedule";
@@ -36,16 +37,9 @@ const mediaQueries = new Set<MediaQueryList>();
 
 const nativeMatchMedia = window.matchMedia.bind(window);
 
-const runningAnimations = new Set<Animation>();
+let swipeAnimations: ReturnType<typeof holdElementAnimations>;
 
-const finishSwipeAnimations = () =>
-  act(async () => {
-    for (const animation of runningAnimations) {
-      if (animation.playState !== "idle") animation.finish();
-    }
-
-    runningAnimations.clear();
-  });
+const finishSwipeAnimations = () => act(async () => swipeAnimations.finish());
 
 function setReducedMotion(value: boolean) {
   reducedMotion = value;
@@ -65,27 +59,10 @@ beforeEach(() => {
 
     return result;
   });
-  vi.spyOn(Element.prototype, "animate").mockImplementation(function (
-    this: Element,
-    keyframes,
-    options,
-  ) {
-    const animation = new Animation(
-      new KeyframeEffect(this, keyframes, options),
-    );
-
-    animation.play();
-
-    animation.pause();
-
-    runningAnimations.add(animation);
-
-    return animation;
-  });
+  swipeAnimations = holdElementAnimations();
 });
 
 afterEach(() => {
-  runningAnimations.clear();
   cleanup();
   vi.useRealTimers();
   vi.unstubAllGlobals();

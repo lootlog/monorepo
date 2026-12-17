@@ -25,6 +25,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { loadAuthenticatedTranslations } from "@/i18n/config";
+import { deliverQueryNotifications } from "@/lib/testing/query-notifications";
 import { MemberDeactivationButton } from "./components/member-deactivation-button";
 import { MembersList } from "./members-list";
 
@@ -140,7 +141,7 @@ async function mount(list: boolean) {
         getMembersControllerGetGuildMembersQueryKey({ guildId: "guild-1" }),
         next,
       );
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await deliverQueryNotifications();
     });
   };
 

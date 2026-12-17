@@ -184,8 +184,10 @@ it.each([
       .mockResolvedValueOnce(Response.json([timer]))
       .mockResolvedValue(Response.json([]));
 
-    const { result, gateway } = mount(fetchTimers);
+    const { result, gateway, client } = mount(fetchTimers);
     await waitFor(() => expect(result.current.data).toEqual([timer]));
+    const joined = vi.fn();
+    gateway.socket.on("join", joined);
     gateway.socket.connect();
 
     const accessPolicy = createAccessPolicySnapshot(
@@ -202,7 +204,7 @@ it.each([
       "member",
     );
 
-    await act(async () => {
+    act(() => {
       for (let join = 0; join < joins; join++)
         gateway.deliver({
           v: 1,
@@ -214,9 +216,10 @@ it.each([
             accessPolicy,
           },
         });
-      await new Promise((resolve) => setTimeout(resolve, 20));
     });
+    await waitFor(() => expect(joined).toHaveBeenCalledTimes(joins));
     await waitFor(() => expect(result.current.data).toEqual(data));
+    expect(client.isFetching()).toBe(0);
     expect(fetchTimers).toHaveBeenCalledTimes(requests);
   },
 );

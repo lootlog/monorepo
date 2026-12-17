@@ -115,8 +115,7 @@ describe("Notification rate limiter Dragonfly integration", () => {
   it("accepts another notification after the window expires", async () => {
     await Promise.all(Array.from({ length: 5 }, () => firstLimiter("user-1")));
     const key = buildNotificationRateLimitKey("user-1");
-    await send("PEXPIRE", key, "1");
-    await Bun.sleep(10);
+    await send("PEXPIRE", key, "0");
 
     await expect(firstLimiter("user-1")).resolves.toEqual({
       accepted: true,

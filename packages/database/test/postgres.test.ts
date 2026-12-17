@@ -58,7 +58,7 @@ test("closes a stalled connection after startup times out", async () => {
       SqlError,
     );
     await runtime.dispose();
-    await Promise.race([closed.promise, Bun.sleep(1000)]);
+    await closed.promise;
     expect(sockets.size).toBe(0);
   } finally {
     await runtime.dispose();

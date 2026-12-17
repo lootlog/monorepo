@@ -129,8 +129,7 @@ describe("auth Redis storage", () => {
 
       expect(shortenedTtl).toBeGreaterThan(0);
       expect(shortenedTtl).toBeLessThanOrEqual(10_000);
-      await first.runPromise(connection.send("PEXPIRE", redisKey, "1"));
-      await Bun.sleep(10);
+      await first.runPromise(connection.send("PEXPIRE", redisKey, "0"));
       expect(
         (await second.runPromise(secondStorage.consumeApiKeyRateLimit(keyId)))
           .allowed,

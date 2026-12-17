@@ -49,12 +49,13 @@ async function setup() {
     ),
   );
 
+  const fetchPresence = vi.spyOn(getSocket(), "fetchNpcPresence");
   const source = new NpcPresenceSource(getSocket(), "guild-1", "alpha");
   const release = source.retain();
   const changed = vi.fn();
   source.subscribeNpc(npc.id, changed);
 
-  const answerFetch = (data: NpcPresenceSnapshot) => {
+  const answerFetch = async (data: NpcPresenceSnapshot) => {
     const request = harness.wire.frames.findLast(
       (frame) => "type" in frame && frame.type === "npc-presence.fetch",
     );
@@ -67,6 +68,7 @@ async function setup() {
       status: "success",
       data,
     });
+    await fetchPresence.mock.results.at(-1)?.value;
   };
 
   return { harness, source, release, changed, answerFetch };
@@ -88,8 +90,7 @@ describe("NPC presence source", () => {
     await harness.receive(presence(true, 5));
     expect(source.getStanding(npc.id)).toBeUndefined();
 
-    answerFetch({ revision: 4, npcs: [{ npc, since: 5_000 }] });
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await answerFetch({ revision: 4, npcs: [{ npc, since: 5_000 }] });
     expect(source.getStanding(npc.id)).toBeUndefined();
 
     await harness.receive(presence(true, 5));
@@ -100,13 +101,11 @@ describe("NPC presence source", () => {
   it("shows NPCs reported before it connected and forgets them on disconnect", async () => {
     const { harness, source, release, changed, answerFetch } = await setup();
 
-    answerFetch({ revision: 9, npcs: [{ npc, since: 7_000, map: "Ithan" }] });
-    await vi.waitFor(() =>
-      expect(source.getStanding(npc.id)).toEqual({
-        since: 7_000,
-        map: "Ithan",
-      }),
-    );
+    await answerFetch({
+      revision: 9,
+      npcs: [{ npc, since: 7_000, map: "Ithan" }],
+    });
+    expect(source.getStanding(npc.id)).toEqual({ since: 7_000, map: "Ithan" });
 
     harness.realtime.disconnect();
     expect(source.getStanding(npc.id)).toBeUndefined();

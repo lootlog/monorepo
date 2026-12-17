@@ -1,6 +1,6 @@
 import { render as renderUi, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { getCurrentSettingsDocumentsQueryKey } from "@/lib/settings-persistence/settings-patch-client";
 import {
   seedSettingsDocumentValues,
@@ -112,7 +112,14 @@ describe("SoundsSettingsTab", () => {
   });
 
   it("flags an invalid sound url instead of saving it", async () => {
-    const user = userEvent.setup();
+    vi.useFakeTimers({
+      shouldAdvanceTime: true,
+      toFake: ["setTimeout", "clearTimeout"],
+    });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     render();
 
     const input = screen.getByRole("textbox", { name: "Komunikaty" });
@@ -120,7 +127,7 @@ describe("SoundsSettingsTab", () => {
 
     expect(screen.getByText("Nieprawidłowy adres URL")).toBeInTheDocument();
     expect(input).toHaveAttribute("aria-invalid", "true");
-    await new Promise((resolve) => setTimeout(resolve, 350));
+    await vi.runOnlyPendingTimersAsync();
     expect(patchRequest).not.toHaveBeenCalled();
   });
 

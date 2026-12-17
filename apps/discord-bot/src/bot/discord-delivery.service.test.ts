@@ -424,8 +424,14 @@ describe("Discord delivery", () => {
 
   test("propagates interruption to an active Discord SDK mutation", async () => {
     const fetchPending = new Promise<never>(() => undefined);
+    const fetching = Promise.withResolvers<void>();
     const publish = mock(() => Effect.void);
-    const fetch = mock(() => fetchPending);
+
+    const fetch = mock(() => {
+      fetching.resolve();
+
+      return fetchPending;
+    });
 
     const client = {
       users: { fetch: mock() },
@@ -438,7 +444,7 @@ describe("Discord delivery", () => {
       ),
     );
 
-    while (fetch.mock.calls.length === 0) await Promise.resolve();
+    await fetching.promise;
 
     await Effect.runPromise(Fiber.interrupt(fiber));
 

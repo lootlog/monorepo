@@ -1,4 +1,4 @@
-import { Duration, Effect, Exit, Schema } from "effect";
+import { Clock, Duration, Effect, Exit, Schema } from "effect";
 
 export class CacheFillTimeoutError extends Error {
   constructor() {
@@ -70,8 +70,6 @@ end
 return 0
 `;
 
-const now = Effect.sync(() => performance.now());
-
 export const getOrFillJson = <T, E, R, SE extends Error>(
   store: CacheFillStore<SE>,
   {
@@ -93,7 +91,7 @@ export const getOrFillJson = <T, E, R, SE extends Error>(
 
       if (cached !== null) return Exit.succeed(cached);
 
-      if (waited && (yield* now) >= deadline)
+      if (waited && (yield* Clock.currentTimeMillis) >= deadline)
         return yield* Effect.die(new CacheFillTimeoutError());
 
       const filled = yield* Effect.exit(factory);
@@ -116,7 +114,7 @@ export const getOrFillJson = <T, E, R, SE extends Error>(
 
   const fill = Effect.gen(function* () {
     const token = crypto.randomUUID();
-    const deadline = (yield* now) + waitTimeoutMs;
+    const deadline = (yield* Clock.currentTimeMillis) + waitTimeoutMs;
     let waited = false;
 
     while (true) {
@@ -124,7 +122,7 @@ export const getOrFillJson = <T, E, R, SE extends Error>(
 
       if (cached !== null) return Exit.succeed<T>(cached);
 
-      const current = yield* now;
+      const current = yield* Clock.currentTimeMillis;
 
       if (waited && current >= deadline)
         return yield* Effect.die(new CacheFillTimeoutError());

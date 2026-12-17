@@ -65,9 +65,11 @@ describe("outboundHttpRequest", () => {
 
   it("propagates interruption to the active request", async () => {
     let interrupted = false;
+    const requested = Promise.withResolvers<void>();
 
     const get = vi.fn(() =>
-      Effect.never.pipe(
+      Effect.sync(() => requested.resolve()).pipe(
+        Effect.andThen(Effect.never),
         Effect.onInterrupt(() =>
           Effect.sync(() => {
             interrupted = true;
@@ -80,7 +82,7 @@ describe("outboundHttpRequest", () => {
       outboundHttpRequest(httpClientFromResponses(get), request),
     );
 
-    while (get.mock.calls.length === 0) await Promise.resolve();
+    await requested.promise;
 
     await Effect.runPromise(Fiber.interrupt(fiber));
 

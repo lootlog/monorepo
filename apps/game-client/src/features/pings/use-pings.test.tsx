@@ -24,6 +24,7 @@ import {
   useBattleStore,
   type BattleWarriorsWithAccountId,
 } from "@/store/game-store/battle.store";
+import { deliverQueryNotifications } from "@/test/query-notifications";
 import { usePings } from "./use-pings";
 import { mapPingController } from "./map-ping-controller";
 import { battlePingStore } from "./battle-ping-store";
@@ -365,7 +366,7 @@ describe("usePings on the map", () => {
     const test = await setup({ enabled: false });
     await act(async () => {
       test.setEnabled(true);
-      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      await deliverQueryNotifications();
     });
     await test.receive(remotePing());
     expect(test.play).toHaveBeenCalledOnce();
