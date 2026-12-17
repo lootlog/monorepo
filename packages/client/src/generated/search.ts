@@ -114,7 +114,8 @@ export const healthzControllerHealthCheck = async ( options?: Parameters<typeof 
     method: 'GET'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -266,7 +267,8 @@ export const playersControllerGetPlayers = async (params?: PlayersControllerGetP
     method: 'GET'
 
 
-  }
+  },
+  (v): v is PlayerHitDtoOutput[] => (Array.isArray(v) && v.every((item: unknown) => matches_PlayerHitDto_Output(item)))
 );}
 
 
@@ -381,3 +383,7 @@ export const useGetPlayersControllerGetPlayersQueryData = () => {
   return (params?: PlayersControllerGetPlayersParams,) =>
     queryClient.getQueryData<Awaited<ReturnType<typeof playersControllerGetPlayers>>>(getPlayersControllerGetPlayersQueryKey(params));
 }
+
+function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }
+
+function matches_PlayerHitDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["name"] === "string" && Number.isFinite(v["lvl"]) && typeof v["prof"] === "string" && typeof v["icon"] === "string" && Number.isFinite(v["characterId"]) && Number.isFinite(v["accountId"]) && typeof v["world"] === "string") }

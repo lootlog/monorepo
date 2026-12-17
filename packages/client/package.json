@@ -18,6 +18,7 @@
     "./mutators": "./src/mutators.ts",
     "./realtime": "./src/realtime/index.ts",
     "./realtime/event-listeners": "./src/realtime/event-listeners.ts",
+    "./scripts/response-guards": "./scripts/response-guards.ts",
     "./scripts/generation": "./scripts/generation.ts",
     "./search": "./src/generated/search.ts",
     "./timer-history": "./src/timer-history.ts",

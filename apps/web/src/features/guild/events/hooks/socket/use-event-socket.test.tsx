@@ -90,6 +90,7 @@ describe("useEventSocket", () => {
         eventId: "event-1",
         mapId: "map-1",
         heroId: "hero-1",
+        killId: "kill-1",
         reason,
       };
 
@@ -169,7 +170,7 @@ describe("useEventSocket", () => {
         type: "event.hero-killed",
         data: {
           organizationId: "guild-1",
-          payload: { guildId: "guild-1", eventId: "event-1" },
+          payload: { guildId: "guild-1", eventId: "event-1", killId: "kill-1" },
         },
       });
     });
@@ -181,7 +182,7 @@ describe("useEventSocket", () => {
         type: "event.hero-killed",
         data: {
           organizationId: "guild-1",
-          payload: { guildId: "guild-1", eventId: "event-1" },
+          payload: { guildId: "guild-1", eventId: "event-1", killId: "kill-1" },
         },
       });
     });
@@ -263,7 +264,7 @@ describe("useEventSocket", () => {
       type: "event.hero-killed",
       data: {
         organizationId: "guild-1",
-        payload: { guildId: "guild-1", eventId: "event-1" },
+        payload: { guildId: "guild-1", eventId: "event-1", killId: "kill-1" },
       },
     } as const;
 

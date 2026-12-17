@@ -122,6 +122,8 @@ try {
 }
 ```
 
+Generated operations check successful response bodies against the expected JSON shape. If a body has the wrong shape, the SDK throws an error with the original 2xx status and leaves `data` undefined. A write may already have succeeded.
+
 The SDK never retries a write on its own. See
 [errors, pages and limits](/docs/errors) for when a retry is safe.
 

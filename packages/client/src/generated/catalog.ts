@@ -1383,7 +1383,8 @@ export const healthzControllerHealthCheck = async ( options?: Parameters<typeof 
     method: 'GET'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -1535,7 +1536,8 @@ export const catalogControllerGetItems = async (params?: CatalogControllerGetIte
     method: 'GET'
 
 
-  }
+  },
+  (v): v is CatalogItemsResponseDtoOutput => matches_CatalogItemsResponseDto_Output(v)
 );}
 
 
@@ -1687,7 +1689,8 @@ export const catalogControllerGetNpcs = async (params?: CatalogControllerGetNpcs
     method: 'GET'
 
 
-  }
+  },
+  (v): v is CatalogNpcsResponseDtoOutput => matches_CatalogNpcsResponseDto_Output(v)
 );}
 
 
@@ -1831,7 +1834,8 @@ export const catalogControllerGetEvents = async (params?: CatalogControllerGetEv
     method: 'GET'
 
 
-  }
+  },
+  (v): v is CatalogEventsResponseDtoOutput => matches_CatalogEventsResponseDto_Output(v)
 );}
 
 
@@ -1975,7 +1979,8 @@ export const catalogControllerGetIndex = async (params?: CatalogControllerGetInd
     method: 'GET'
 
 
-  }
+  },
+  (v): v is CatalogIndexResponseDtoOutput => matches_CatalogIndexResponseDto_Output(v)
 );}
 
 
@@ -2113,7 +2118,8 @@ export const catalogReportsControllerCreate = async (createCatalogReportRequest:
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createCatalogReportRequest)
-  }
+  },
+  (v): v is CatalogReportDtoOutput => matches_CatalogReportDto_Output(v)
 );}
 
 
@@ -2196,7 +2202,8 @@ export const catalogReportsControllerList = async (params?: CatalogReportsContro
     method: 'GET'
 
 
-  }
+  },
+  (v): v is CatalogReportsResponseDtoOutput => matches_CatalogReportsResponseDto_Output(v)
 );}
 
 
@@ -2361,7 +2368,8 @@ export const catalogReportsControllerGetOwn = async (params: CatalogReportsContr
     method: 'GET'
 
 
-  }
+  },
+  (v): v is CatalogOwnReportResponse => matches_CatalogOwnReportResponse(v)
 );}
 
 
@@ -2499,7 +2507,8 @@ export const catalogReportsControllerWithdraw = async ({ reportId }: CatalogRepo
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -2574,7 +2583,8 @@ export const catalogReportsControllerGetViewer = async ( options?: Parameters<ty
     method: 'GET'
 
 
-  }
+  },
+  (v): v is CatalogReportViewerResponse => matches_CatalogReportViewerResponse(v)
 );}
 
 
@@ -2712,7 +2722,8 @@ export const catalogReportsControllerReview = async (reviewCatalogReportsRequest
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(reviewCatalogReportsRequest)
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -2788,7 +2799,8 @@ export const catalogFactsControllerPreview = async (catalogFactSubmissionRequest
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(catalogFactSubmissionRequest)
-  }
+  },
+  (v): v is CatalogFactPreviewResponse => matches_CatalogFactPreviewResponse(v)
 );}
 
 
@@ -2864,7 +2876,8 @@ export const catalogFactsControllerSubmit = async (catalogFactSubmissionRequest:
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(catalogFactSubmissionRequest)
-  }
+  },
+  (v): v is CatalogFactSubmissionResponse => matches_CatalogFactSubmissionResponse(v)
 );}
 
 
@@ -2941,7 +2954,8 @@ export const catalogClassificationControllerUpdateItem = async ({ gameVersion, i
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateCatalogItemClassificationRequest)
-  }
+  },
+  (v): v is CatalogItemClassificationDtoOutput => matches_CatalogItemClassificationDto_Output(v)
 );}
 
 
@@ -2996,3 +3010,35 @@ export const useCatalogClassificationControllerUpdateItem = <TError = ErrorType<
       > => {
       return useMutation(getCatalogClassificationControllerUpdateItemMutationOptions(options), queryClient);
     }
+
+function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }
+
+function matches_CatalogItemsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["hits"]) && v["hits"].every((item: unknown) => matches_CatalogItemDto_Output(item))) && Number.isFinite(v["estimatedTotalHits"])) }
+function matches_CatalogItemDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["id"]) && typeof v["name"] === "string" && typeof v["icon"] === "string" && typeof v["stat"] === "string" && Number.isFinite(v["lvl"]) && (v["rarity"] === null || typeof v["rarity"] === "string") && (v["type"] === null || typeof v["type"] === "string") && (Array.isArray(v["droppedBy"]) && v["droppedBy"].every((item: unknown) => matches_CatalogDropSourceDto_Output(item))) && (Array.isArray(v["revisions"]) && v["revisions"].every((item: unknown) => matches_CatalogItemRevisionDto_Output(item))) && typeof v["elasticLevel"] === "boolean" && typeof v["event"] === "boolean" && typeof v["retired"] === "boolean") }
+function matches_CatalogDropSourceDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["key"] === "string" && Number.isFinite(v["id"]) && typeof v["name"] === "string" && (v["lvl"] === null || Number.isFinite(v["lvl"])) && (v["icon"] === null || typeof v["icon"] === "string") && (v["type"] === null || typeof v["type"] === "string") && typeof v["retired"] === "boolean" && (v["dropRate"] === null || (isResponseObject(v["dropRate"]) && Number.isFinite(v["dropRate"]["drops"]) && Number.isFinite(v["dropRate"]["kills"]) && Number.isFinite(v["dropRate"]["rolls"]) && (v["dropRate"]["basis"] === "PARTY" || v["dropRate"]["basis"] === "LOOTS") && (v["dropRate"]["lootMode"] === "SHARED" || v["dropRate"]["lootMode"] === "PERSONAL")))) }
+function matches_CatalogItemRevisionDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["name"] === "string" && typeof v["icon"] === "string" && Number.isFinite(v["lvl"]) && typeof v["stat"] === "string" && typeof v["previousName"] === "string" && typeof v["previousIcon"] === "string" && typeof v["previousStat"] === "string" && typeof v["changedAfter"] === "string" && typeof v["changedBy"] === "string") }
+function matches_CatalogNpcsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["hits"]) && v["hits"].every((item: unknown) => matches_CatalogNpcDto_Output(item))) && Number.isFinite(v["estimatedTotalHits"])) }
+function matches_CatalogNpcDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["key"] === "string" && Number.isFinite(v["id"]) && typeof v["name"] === "string" && typeof v["icon"] === "string" && Number.isFinite(v["lvl"]) && typeof v["prof"] === "string" && (v["type"] === "COMMON" || v["type"] === "ELITE" || v["type"] === "ELITE2" || v["type"] === "ELITE3" || v["type"] === "HERO" || v["type"] === "EVENT_HERO" || v["type"] === "COLOSSUS" || v["type"] === "TITAN" || v["type"] === "HERO_TRACKER" || v["type"] === "NPC") && (v["gameVersion"] === "en" || v["gameVersion"] === "pl") && (Array.isArray(v["locations"]) && v["locations"].every((item: unknown) => (isResponseObject(item) && typeof item["map"] === "string" && Number.isFinite(item["share"]) && (Array.isArray(item["tiles"]) && item["tiles"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["x"]) && Number.isFinite(item["y"]))))))) && (Array.isArray(v["formerLevels"]) && v["formerLevels"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["lvl"]) && typeof item["until"] === "string"))) && (v["firstSeenOn"] === null || typeof v["firstSeenOn"] === "string")) }
+function matches_CatalogEventsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["events"]) && v["events"].every((item: unknown) => matches_CatalogEventDto_Output(item)))) }
+function matches_CatalogEventDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["slug"] === "string" && typeof v["name"] === "string" && (v["year"] === null || Number.isFinite(v["year"])) && Number.isFinite(v["itemCount"]) && (v["boss"] === null || (isResponseObject(v["boss"]) && typeof v["boss"]["name"] === "string" && (v["boss"]["icon"] === null || typeof v["boss"]["icon"] === "string")))) }
+function matches_CatalogIndexResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["items"]) && v["items"].every((item: unknown) => matches_CatalogIndexEntryDto_Output(item))) && (Array.isArray(v["npcs"]) && v["npcs"].every((item: unknown) => matches_CatalogIndexEntryDto_Output(item)))) }
+function matches_CatalogIndexEntryDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["id"]) && typeof v["name"] === "string") }
+function matches_CatalogReportDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && (v["subjectType"] === "ITEM" || v["subjectType"] === "NPC") && (v["gameVersion"] === "en" || v["gameVersion"] === "pl") && Number.isInteger(v["subjectId"]) && (v["reason"] === "NOT_IN_GAME" || v["reason"] === "WRONG_DETAILS" || v["reason"] === "WRONG_DROPS" || v["reason"] === "WRONG_LOCATIONS" || v["reason"] === "OTHER") && (v["comment"] === null || typeof v["comment"] === "string") && (v["status"] === "OPEN" || v["status"] === "RESOLVED" || v["status"] === "REJECTED") && typeof v["createdAt"] === "string" && (v["reviewedAt"] === null || typeof v["reviewedAt"] === "string")) }
+function matches_CatalogReportsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["subjects"]) && v["subjects"].every((item: unknown) => matches_CatalogReportedSubjectDto_Output(item))) && Number.isInteger(v["total"])) }
+function matches_CatalogReportedSubjectDto_Output(v: unknown): boolean { return (isResponseObject(v) && (v["subjectType"] === "ITEM" || v["subjectType"] === "NPC") && (v["gameVersion"] === "en" || v["gameVersion"] === "pl") && Number.isInteger(v["subjectId"]) && (v["name"] === null || typeof v["name"] === "string") && (v["icon"] === null || typeof v["icon"] === "string") && (Array.isArray(v["reports"]) && v["reports"].every((item: unknown) => matches_CatalogReportDto_Output(item)))) }
+function matches_CatalogOwnReportResponse(v: unknown): boolean { return (isResponseObject(v) && (v["report"] === null || matches_CatalogReportDto_Output(v["report"]))) }
+function matches_CatalogReportViewerResponse(v: unknown): boolean { return (isResponseObject(v) && typeof v["canModerate"] === "boolean") }
+function matches_CatalogFactPreviewResponse(v: unknown): boolean { return (isResponseObject(v) && typeof v["alreadyImported"] === "boolean" && (Array.isArray(v["facts"]) && v["facts"].every((item: unknown) => matches_CatalogFactPreviewDto_Output(item)))) }
+function matches_CatalogFactPreviewDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["factIndex"]) && (v["kind"] === "MAP" || v["kind"] === "GATEWAY" || v["kind"] === "NPC" || v["kind"] === "NPC_PLACEMENT" || v["kind"] === "MONSTER_STATS" || v["kind"] === "DIALOG_NODE" || v["kind"] === "DIALOG_TRANSITION" || v["kind"] === "SHOP" || v["kind"] === "ITEM" || v["kind"] === "DROP") && typeof v["subject"] === "string" && (v["status"] === "NEW" || v["status"] === "SAME" || v["status"] === "CHANGED" || v["status"] === "OLDER") && (v["current"] === null || (matches_GameMapFact(v["current"]) || matches_GameGatewayFact(v["current"]) || matches_GameNpcFact(v["current"]) || matches_GameNpcPlacementFact(v["current"]) || matches_GameMonsterStatsFact(v["current"]) || matches_GameDialogNodeFact(v["current"]) || matches_GameDialogTransitionFact(v["current"]) || matches_GameShopFact(v["current"]) || matches_GameItemFact(v["current"]) || matches_GameDropFact(v["current"])))) }
+function matches_GameMapFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "MAP") && Number.isInteger(v["mapId"]) && (v["parentMapId"] === null || Number.isInteger(v["parentMapId"])) && typeof v["name"] === "string" && typeof v["file"] === "string" && (v["background"] === null || typeof v["background"] === "string") && Number.isInteger(v["pvp"]) && (v["minLevel"] === null || Number.isInteger(v["minLevel"])) && (v["maxLevel"] === null || Number.isInteger(v["maxLevel"])) && (v["respawnMapName"] === null || typeof v["respawnMapName"] === "string")) }
+function matches_GameGatewayFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "GATEWAY") && Number.isInteger(v["fromMapId"]) && Number.isInteger(v["toMapId"]) && (v["toMapName"] === null || typeof v["toMapName"] === "string") && Number.isInteger(v["x"]) && Number.isInteger(v["y"]) && typeof v["requiresKey"] === "boolean" && (v["minLevel"] === null || Number.isInteger(v["minLevel"])) && (v["maxLevel"] === null || Number.isInteger(v["maxLevel"]))) }
+function matches_GameNpcFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "NPC") && Number.isInteger(v["npcId"]) && typeof v["name"] === "string" && (v["level"] === null || Number.isInteger(v["level"])) && (v["profession"] === null || typeof v["profession"] === "string") && (v["margonemType"] === null || Number.isInteger(v["margonemType"])) && (v["warriorType"] === null || Number.isInteger(v["warriorType"])) && typeof v["elastic"] === "boolean") }
+function matches_GameNpcPlacementFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "NPC_PLACEMENT") && Number.isInteger(v["mapId"]) && Number.isInteger(v["npcId"]) && Number.isInteger(v["x"]) && Number.isInteger(v["y"]) && (v["icon"] === null || typeof v["icon"] === "string")) }
+function matches_GameMonsterStatsFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "MONSTER_STATS") && Number.isInteger(v["npcId"]) && typeof v["name"] === "string" && Number.isInteger(v["level"]) && (v["profession"] === null || typeof v["profession"] === "string") && (v["warriorType"] === null || Number.isInteger(v["warriorType"])) && Number.isInteger(v["hp"]) && (v["armor"] === null || Number.isInteger(v["armor"])) && (v["fireResistance"] === null || Number.isInteger(v["fireResistance"])) && (v["frostResistance"] === null || Number.isInteger(v["frostResistance"])) && (v["lightningResistance"] === null || Number.isInteger(v["lightningResistance"])) && (v["poisonResistance"] === null || Number.isInteger(v["poisonResistance"]))) }
+function matches_GameDialogNodeFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "DIALOG_NODE") && Number.isInteger(v["npcId"]) && typeof v["nodeId"] === "string" && typeof v["speaker"] === "string" && typeof v["text"] === "string" && (Array.isArray(v["options"]) && v["options"].every((item: unknown) => (isResponseObject(item) && typeof item["optionId"] === "string" && typeof item["text"] === "string" && Number.isInteger(item["flags"]))))) }
+function matches_GameDialogTransitionFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "DIALOG_TRANSITION") && Number.isInteger(v["npcId"]) && typeof v["optionId"] === "string" && (v["nextNodeId"] === null || typeof v["nextNodeId"] === "string") && (v["shopId"] === null || Number.isInteger(v["shopId"])) && (v["teleportMapId"] === null || Number.isInteger(v["teleportMapId"]))) }
+function matches_GameShopFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "SHOP") && Number.isInteger(v["shopId"]) && (v["npcId"] === null || Number.isInteger(v["npcId"])) && typeof v["currency"] === "string" && (v["buyBackPercent"] === null || Number.isInteger(v["buyBackPercent"])) && (Array.isArray(v["offers"]) && v["offers"].every((item: unknown) => (isResponseObject(item) && Number.isInteger(item["itemId"]) && Number.isInteger(item["price"]) && Number.isInteger(item["quantity"]))))) }
+function matches_GameItemFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "ITEM") && Number.isInteger(v["itemId"]) && typeof v["name"] === "string" && typeof v["icon"] === "string" && Number.isInteger(v["itemClass"]) && typeof v["stat"] === "string" && Number.isInteger(v["price"]) && typeof v["currency"] === "string") }
+function matches_GameDropFact(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "DROP") && Number.isInteger(v["itemId"]) && (Array.isArray(v["npcIds"]) && v["npcIds"].every((item: unknown) => Number.isInteger(item)))) }
+function matches_CatalogFactSubmissionResponse(v: unknown): boolean { return (isResponseObject(v) && typeof v["submissionId"] === "string" && typeof v["alreadyImported"] === "boolean" && Number.isInteger(v["newVariants"]) && Number.isInteger(v["confirmedVariants"])) }
+function matches_CatalogItemClassificationDto_Output(v: unknown): boolean { return (isResponseObject(v) && (v["gameVersion"] === "en" || v["gameVersion"] === "pl") && Number.isInteger(v["itemId"]) && typeof v["event"] === "boolean" && typeof v["retired"] === "boolean") }

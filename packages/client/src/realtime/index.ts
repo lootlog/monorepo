@@ -19,7 +19,7 @@ export type {
   ClientCommand,
   CommandSuccess,
   PresenceWithLocation,
-  ServerEvent,
+  ReceivedServerEvent as ServerEvent,
   SessionJoined,
   SubscriptionScope,
 } from "@lootlog/protocol/realtime";

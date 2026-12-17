@@ -520,7 +520,8 @@ export const healthzControllerCheck = async ( options?: Parameters<typeof activi
     method: 'GET'
 
 
-  }
+  },
+  (v): v is HealthzControllerCheck200 => (isResponseObject(v) && (v["status"] === undefined || typeof v["status"] === "string") && (v["info"] === undefined || (v["info"] === null || (isResponseObject(v["info"]) && Object.values(v["info"]).every((item) => (isResponseObject(item) && typeof item["status"] === "string"))))) && (v["error"] === undefined || (v["error"] === null || (isResponseObject(v["error"]) && Object.values(v["error"]).every((item) => (isResponseObject(item) && typeof item["status"] === "string"))))) && (v["details"] === undefined || (isResponseObject(v["details"]) && Object.values(v["details"]).every((item) => (isResponseObject(item) && typeof item["status"] === "string")))))
 );}
 
 
@@ -679,7 +680,8 @@ export const readyzControllerCheck = async ( options?: Parameters<typeof activit
     method: 'GET'
 
 
-  }
+  },
+  (v): v is ReadyzControllerCheck200 => (isResponseObject(v) && (v["status"] === "ok") && (isResponseObject(v["info"]) && (isResponseObject(v["info"]["database"]) && (v["info"]["database"]["status"] === "up"))) && (v["error"] === null || (v["error"] === null)) && (isResponseObject(v["details"]) && (isResponseObject(v["details"]["database"]) && (v["details"]["database"]["status"] === "up"))))
 );}
 
 
@@ -854,7 +856,8 @@ export const activitiesControllerFindByGuild = async ({ guildId }: ActivitiesCon
     method: 'GET'
 
 
-  }
+  },
+  (v): v is PaginatedActivitiesResponseDto => matches_PaginatedActivitiesResponseDto(v)
 );}
 
 
@@ -1010,7 +1013,8 @@ export const activitiesControllerSuggestActorNames = async ({ guildId }: Activit
     method: 'GET'
 
 
-  }
+  },
+  (v): v is ActorNameSuggestionsResponseDtoOutput => matches_ActorNameSuggestionsResponseDto_Output(v)
 );}
 
 
@@ -1166,7 +1170,8 @@ export const activitiesControllerSuggestWorlds = async ({ guildId }: ActivitiesC
     method: 'GET'
 
 
-  }
+  },
+  (v): v is WorldSuggestionsResponseDtoOutput => matches_WorldSuggestionsResponseDto_Output(v)
 );}
 
 
@@ -1322,7 +1327,8 @@ export const activitiesControllerSuggestClanNames = async ({ guildId }: Activiti
     method: 'GET'
 
 
-  }
+  },
+  (v): v is ClanNameSuggestionsResponseDtoOutput => matches_ClanNameSuggestionsResponseDto_Output(v)
 );}
 
 
@@ -1469,7 +1475,8 @@ export const activitiesControllerGetMemberActivityStats = async ({ guildId }: Ac
     method: 'GET'
 
 
-  }
+  },
+  (v): v is MemberActivityStatsResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_MemberActivityStatsResponseDto(item)))
 );}
 
 
@@ -1606,7 +1613,8 @@ export const activitiesControllerFindOne = async ({ guildId, id }: ActivitiesCon
     method: 'GET'
 
 
-  }
+  },
+  (v): v is ActivityResponseDto => matches_ActivityResponseDto(v)
 );}
 
 
@@ -1743,7 +1751,8 @@ export const activitiesControllerDeleteActivity = async ({ guildId, id }: Activi
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is DeleteActivityResponseDtoOutput => matches_DeleteActivityResponseDto_Output(v)
 );}
 
 
@@ -1823,7 +1832,8 @@ export const usersActivityControllerGetOnline = async (params: UsersActivityCont
     method: 'GET'
 
 
-  }
+  },
+  (v): v is UserOnlineResponseDto => matches_UserOnlineResponseDto(v)
 );}
 
 
@@ -1959,3 +1969,14 @@ export const useGetUsersActivityControllerGetOnlineQueryData = () => {
   return (params: UsersActivityControllerGetOnlineParams,) =>
     queryClient.getQueryData<Awaited<ReturnType<typeof usersActivityControllerGetOnline>>>(getUsersActivityControllerGetOnlineQueryKey(params));
 }
+
+function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }
+
+function matches_PaginatedActivitiesResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["data"]) && v["data"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["userId"] === "string" && typeof item["guildId"] === "string" && typeof item["discordId"] === "string" && (item["type"] === "CONNECT_EVENT" || item["type"] === "DISCONNECT_EVENT") && (item["source"] === "GAME" || item["source"] === "WEB_APP") && typeof item["createdAt"] === "string" && (item["world"] === undefined || (item["world"] === null || typeof item["world"] === "string")) && (item["details"] === undefined || (isResponseObject(item["details"]) && Object.values(item["details"]).every((item) => item !== undefined))) && (item["actorSnapshot"] === undefined || (isResponseObject(item["actorSnapshot"]) && typeof item["actorSnapshot"]["id"] === "string" && Number.isFinite(item["actorSnapshot"]["accountId"]) && Number.isFinite(item["actorSnapshot"]["characterId"]) && typeof item["actorSnapshot"]["name"] === "string" && (item["actorSnapshot"]["clanName"] === undefined || (item["actorSnapshot"]["clanName"] === null || typeof item["actorSnapshot"]["clanName"] === "string")) && (item["actorSnapshot"]["clanId"] === undefined || (item["actorSnapshot"]["clanId"] === null || Number.isFinite(item["actorSnapshot"]["clanId"]))) && typeof item["actorSnapshot"]["icon"] === "string" && Number.isFinite(item["actorSnapshot"]["lvl"]) && typeof item["actorSnapshot"]["prof"] === "string" && (item["actorSnapshot"]["source"] === "GAME" || item["actorSnapshot"]["source"] === "WEB_APP") && typeof item["actorSnapshot"]["createdAt"] === "string"))))) && (v["nextCursor"] === undefined || typeof v["nextCursor"] === "string") && typeof v["hasMore"] === "boolean") }
+function matches_ActorNameSuggestionsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["suggestions"]) && v["suggestions"].every((item: unknown) => typeof item === "string"))) }
+function matches_WorldSuggestionsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["worlds"]) && v["worlds"].every((item: unknown) => typeof item === "string"))) }
+function matches_ClanNameSuggestionsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["suggestions"]) && v["suggestions"].every((item: unknown) => typeof item === "string"))) }
+function matches_MemberActivityStatsResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["guildId"] === "string" && typeof v["discordId"] === "string" && (v["source"] === "GAME" || v["source"] === "WEB_APP") && (v["lastSeenAt"] === undefined || (v["lastSeenAt"] === null || typeof v["lastSeenAt"] === "string")) && Number.isFinite(v["visitCount"]) && Number.isFinite(v["activeSessionCount"]) && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string") }
+function matches_ActivityResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["userId"] === "string" && typeof v["guildId"] === "string" && typeof v["discordId"] === "string" && (v["type"] === "CONNECT_EVENT" || v["type"] === "DISCONNECT_EVENT") && (v["source"] === "GAME" || v["source"] === "WEB_APP") && typeof v["createdAt"] === "string" && (v["world"] === undefined || (v["world"] === null || typeof v["world"] === "string")) && (v["details"] === undefined || (isResponseObject(v["details"]) && Object.values(v["details"]).every((item) => item !== undefined))) && (v["actorSnapshot"] === undefined || (isResponseObject(v["actorSnapshot"]) && typeof v["actorSnapshot"]["id"] === "string" && Number.isFinite(v["actorSnapshot"]["accountId"]) && Number.isFinite(v["actorSnapshot"]["characterId"]) && typeof v["actorSnapshot"]["name"] === "string" && (v["actorSnapshot"]["clanName"] === undefined || (v["actorSnapshot"]["clanName"] === null || typeof v["actorSnapshot"]["clanName"] === "string")) && (v["actorSnapshot"]["clanId"] === undefined || (v["actorSnapshot"]["clanId"] === null || Number.isFinite(v["actorSnapshot"]["clanId"]))) && typeof v["actorSnapshot"]["icon"] === "string" && Number.isFinite(v["actorSnapshot"]["lvl"]) && typeof v["actorSnapshot"]["prof"] === "string" && (v["actorSnapshot"]["source"] === "GAME" || v["actorSnapshot"]["source"] === "WEB_APP") && typeof v["actorSnapshot"]["createdAt"] === "string"))) }
+function matches_DeleteActivityResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["count"])) }
+function matches_UserOnlineResponseDto(v: unknown): boolean { return (isResponseObject(v) && (v["timezone"] === "Europe/Warsaw") && (v["trackingStartedAt"] === null || typeof v["trackingStartedAt"] === "string") && (v["lastObservedAt"] === null || typeof v["lastObservedAt"] === "string") && (v["status"] === "fresh" || v["status"] === "stale" || v["status"] === "unavailable") && (v["world"] === null || typeof v["world"] === "string") && (Array.isArray(v["days"]) && v["days"].every((item: unknown) => (isResponseObject(item) && typeof item["date"] === "string" && (item["onlineSeconds"] === null || Number.isFinite(item["onlineSeconds"])) && typeof item["partial"] === "boolean" && (Array.isArray(item["worlds"]) && item["worlds"].every((item: unknown) => typeof item === "string")) && typeof item["worldsComplete"] === "boolean")))) }

@@ -1,19 +1,19 @@
 import type {
-  ServerEvent,
+  ReceivedServerEvent as ServerEvent,
   ServerEventPayload,
 } from "@lootlog/protocol/realtime";
 import { notifyListeners } from "./notify-listeners.js";
 
 type Listener<Payload> = (payload: Payload) => void;
 
-export const unwrapOrganizationEvent = <Event extends ServerEvent>(
+export function unwrapOrganizationEvent<Event extends ServerEvent>(
   event: Event,
-): ServerEventPayload<Event["type"]> =>
-  // SAFETY: only Organization events carry `payload`, whose shape the
-  // protocol names for each type.
-  ("payload" in event.data
-    ? event.data.payload
-    : event.data) as ServerEventPayload<Event["type"]>;
+): ServerEventPayload<Event["type"]>;
+export function unwrapOrganizationEvent(
+  event: ServerEvent,
+): ServerEventPayload<ServerEvent["type"]> {
+  return "payload" in event.data ? event.data.payload : event.data;
+}
 
 export class RealtimeEventListeners<Events extends object> {
   private readonly listeners = new Map<keyof Events, Set<Listener<never>>>();

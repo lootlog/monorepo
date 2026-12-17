@@ -16155,7 +16155,8 @@ export const usersControllerGetUserFeed = async (params?: UsersControllerGetUser
     method: 'GET'
 
 
-  }
+  },
+  (v): v is UserFeedResponseDtoOutput => matches_UserFeedResponseDto_Output(v)
 );}
 
 
@@ -16293,7 +16294,8 @@ export const usersControllerDeleteAccount = async ( options?: Parameters<typeof 
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is AccountDeletionAcceptedResponseDtoOutput => matches_AccountDeletionAcceptedResponseDto_Output(v)
 );}
 
 
@@ -16368,7 +16370,8 @@ export const usersControllerGetUserPreferences = async ( options?: Parameters<ty
     method: 'GET'
 
 
-  }
+  },
+  (v): v is UserPreferencesResponseDtoOutput => matches_UserPreferencesResponseDto_Output(v)
 );}
 
 
@@ -16505,7 +16508,8 @@ export const usersControllerUpdateUserPreferences = async (updateUserPreferences
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateUserPreferencesDto)
-  }
+  },
+  (v): v is UserPreferencesResponseDtoOutput => matches_UserPreferencesResponseDto_Output(v)
 );}
 
 
@@ -16578,7 +16582,8 @@ export const usersControllerGetUserLimits = async ( options?: Parameters<typeof 
     method: 'GET'
 
 
-  }
+  },
+  (v): v is UsersControllerGetUserLimits200 => (isResponseObject(v) && Number.isInteger(v["notificationRules"]) && Number.isInteger(v["watchedItems"]) && Number.isInteger(v["customThemes"]) && Number.isInteger(v["apiKeys"]) && Number.isInteger(v["equipmentSets"]))
 );}
 
 
@@ -16737,7 +16742,8 @@ export const usersControllerGetUserFeatures = async ( options?: Parameters<typeo
     method: 'GET'
 
 
-  }
+  },
+  (v): v is UserFeaturesResponseDto => matches_UserFeaturesResponseDto(v)
 );}
 
 
@@ -16896,7 +16902,8 @@ export const usersControllerGetCurrentUserGuilds = async ( options?: Parameters<
     method: 'GET'
 
 
-  }
+  },
+  (v): v is UserCurrentGuildResponseDtoOutput[] => (Array.isArray(v) && v.every((item: unknown) => matches_UserCurrentGuildResponseDto_Output(item)))
 );}
 
 
@@ -17055,7 +17062,8 @@ export const usersControllerRefreshCurrentUserGuilds = async ( options?: Paramet
     method: 'POST'
 
 
-  }
+  },
+  (v): v is UserCurrentGuildResponseDtoOutput[] => (Array.isArray(v) && v.every((item: unknown) => matches_UserCurrentGuildResponseDto_Output(item)))
 );}
 
 
@@ -17131,7 +17139,8 @@ export const usersControllerGetCurrentUserAccessibleGuilds = async ( options?: P
     method: 'GET'
 
 
-  }
+  },
+  (v): v is UserCurrentGuildResponseDtoOutput[] => (Array.isArray(v) && v.every((item: unknown) => matches_UserCurrentGuildResponseDto_Output(item)))
 );}
 
 
@@ -17297,7 +17306,8 @@ export const usersControllerGetGameClientBootstrap = async (params: UsersControl
     method: 'GET'
 
 
-  }
+  },
+  (v): v is GameClientBootstrapResponseDtoOutput => matches_GameClientBootstrapResponseDto_Output(v)
 );}
 
 
@@ -17455,7 +17465,8 @@ export const membersControllerGetMe = async ({ guildId }: MembersControllerGetMe
     method: 'GET'
 
 
-  }
+  },
+  (v): v is NullableMemberResponseDto | null => matches_NullableMemberResponseDto(v)
 );}
 
 
@@ -17592,7 +17603,8 @@ export const membersControllerRefreshMe = async ({ guildId }: MembersControllerR
     method: 'POST'
 
 
-  }
+  },
+  (v): v is NullableMemberResponseDto | null => matches_NullableMemberResponseDto(v)
 );}
 
 
@@ -17665,7 +17677,8 @@ export const membersControllerRefreshMember = async ({ guildId, discordId }: Mem
     method: 'POST'
 
 
-  }
+  },
+  (v): v is NullableMemberResponseDto | null => matches_NullableMemberResponseDto(v)
 );}
 
 
@@ -17741,7 +17754,8 @@ export const membersControllerDeactivateMember = async ({ guildId, discordId }: 
     method: 'PATCH'
 
 
-  }
+  },
+  (v): v is MemberResponseDto => matches_MemberResponseDto(v)
 );}
 
 
@@ -17817,7 +17831,8 @@ export const membersControllerGetMemberLootlogConfigSummary = async ({ guildId, 
     method: 'GET'
 
 
-  }
+  },
+  (v): v is MemberLootlogConfigSummaryResponseDtoOutput => matches_MemberLootlogConfigSummaryResponseDto_Output(v)
 );}
 
 
@@ -17984,7 +17999,8 @@ export const membersControllerGetGuildMembers = async ({ guildId }: MembersContr
     method: 'GET'
 
 
-  }
+  },
+  (v): v is MemberResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_MemberResponseDto(item)))
 );}
 
 
@@ -18141,7 +18157,8 @@ export const membersControllerGetGuildMemberReferences = async ({ guildId }: Mem
     method: 'GET'
 
 
-  }
+  },
+  (v): v is MemberReferenceResponseDtoOutput[] => (Array.isArray(v) && v.every((item: unknown) => matches_MemberReferenceResponseDto_Output(item)))
 );}
 
 
@@ -18310,7 +18327,8 @@ export const membersControllerGetGuildMembersSummary = async ({ guildId }: Membe
     method: 'GET'
 
 
-  }
+  },
+  (v): v is MemberSummaryResponseDtoOutput[] => (Array.isArray(v) && v.every((item: unknown) => matches_MemberSummaryResponseDto_Output(item)))
 );}
 
 
@@ -18469,7 +18487,8 @@ export const membersControllerRefreshAllMembers = async ({ guildId }: MembersCon
     method: 'POST'
 
 
-  }
+  },
+  (v): v is MemberRefreshJobResponseDto => matches_MemberRefreshJobResponseDto(v)
 );}
 
 
@@ -18544,7 +18563,8 @@ export const membersControllerGetLatestRefreshJob = async ({ guildId }: MembersC
     method: 'GET'
 
 
-  }
+  },
+  (v): v is NullableMemberRefreshJobResponseDto | null => matches_NullableMemberRefreshJobResponseDto(v)
 );}
 
 
@@ -18681,7 +18701,8 @@ export const membersControllerGetRefreshJobStatus = async ({ guildId, jobId }: M
     method: 'GET'
 
 
-  }
+  },
+  (v): v is MemberRefreshJobResponseDto => matches_MemberRefreshJobResponseDto(v)
 );}
 
 
@@ -18819,7 +18840,8 @@ export const guildsControllerGetManageableUserGuilds = async ( options?: Paramet
     method: 'GET'
 
 
-  }
+  },
+  (v): v is ManageableOrganizationResponse[] => (Array.isArray(v) && v.every((item: unknown) => matches_ManageableOrganizationResponse(item)))
 );}
 
 
@@ -18977,7 +18999,8 @@ export const guildsControllerGetGuildById = async ({ guildId }: GuildsController
     method: 'GET'
 
 
-  }
+  },
+  (v): v is GuildResponseDtoOutput => matches_GuildResponseDto_Output(v)
 );}
 
 
@@ -19112,7 +19135,8 @@ export const guildsControllerUpdateGuildConfig = async ({ guildId }: GuildsContr
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateGuildConfigDto)
-  }
+  },
+  (v): v is GuildResponseDtoOutput => matches_GuildResponseDto_Output(v)
 );}
 
 
@@ -19183,7 +19207,8 @@ export const guildsControllerGetWorldsByGuildId = async ({ guildId }: GuildsCont
     method: 'GET'
 
 
-  }
+  },
+  (v): v is string[] => (Array.isArray(v) && v.every((item: unknown) => typeof item === "string"))
 );}
 
 
@@ -19321,7 +19346,8 @@ export const guildsControllerGetGuildPermissions = async ({ guildId }: GuildsCon
     method: 'GET'
 
 
-  }
+  },
+  (v): v is GuildsControllerGetGuildPermissions200Item[] => (Array.isArray(v) && v.every((item: unknown) => (item === "OWNER" || item === "ADMIN" || item === "LOOTLOG_MANAGE" || item === "LOOTLOG_ACCESS" || item === "LOOTLOG_LOOTS_READ" || item === "LOOTLOG_LOOTS_WRITE" || item === "LOOTLOG_LOOTS_ARCHIVE" || item === "LOOTLOG_LOOTS_DRAW" || item === "LOOTLOG_LOOTS_TITANS_READ" || item === "LOOTLOG_LOOTS_HEROES_READ" || item === "LOOTLOG_TIMERS_READ" || item === "LOOTLOG_TIMERS_WRITE" || item === "LOOTLOG_TIMERS_RESET" || item === "LOOTLOG_TIMERS_DELETE" || item === "LOOTLOG_TIMERS_TITANS_READ" || item === "LOOTLOG_TIMERS_HEROES_READ" || item === "LOOTLOG_HERO_SIGHTINGS_READ" || item === "LOOTLOG_HERO_SIGHTINGS_WRITE" || item === "LOOTLOG_RESERVATIONS_READ" || item === "LOOTLOG_RESERVATIONS_WRITE" || item === "LOOTLOG_ONLINE_PLAYERS_READ" || item === "LOOTLOG_PRESENCE_LOCATION_READ" || item === "LOOTLOG_CHAT_READ" || item === "LOOTLOG_CHAT_WRITE" || item === "LOOTLOG_CHAT_TITANS_READ" || item === "LOOTLOG_CHAT_HEROES_READ" || item === "LOOTLOG_NOTIFICATIONS_READ" || item === "LOOTLOG_NOTIFICATIONS_SEND" || item === "LOOTLOG_NOTIFICATIONS_TITANS_READ" || item === "LOOTLOG_NOTIFICATIONS_HEROES_READ" || item === "LOOTLOG_EVENTS_MANAGE" || item === "LOOTLOG_EVENTS_READ" || item === "LOOTLOG_EVENTS_WRITE" || item === "LOOTLOG_DOCS_READ" || item === "LOOTLOG_DOCS_WRITE")))
 );}
 
 
@@ -19479,7 +19505,8 @@ export const guildsControllerGetGuildDiscordSyncStatus = async ({ guildId }: Gui
     method: 'GET'
 
 
-  }
+  },
+  (v): v is DiscordGuildSyncStateResponseDto => matches_DiscordGuildSyncStateResponseDto(v)
 );}
 
 
@@ -19616,7 +19643,8 @@ export const guildsControllerRefreshGuildDiscordSync = async ({ guildId }: Guild
     method: 'POST'
 
 
-  }
+  },
+  (v): v is DiscordGuildSyncStateResponseDto => matches_DiscordGuildSyncStateResponseDto(v)
 );}
 
 
@@ -19689,7 +19717,8 @@ export const guildsControllerGetGuildAnnouncement = async ({ guildId }: GuildsCo
     method: 'GET'
 
 
-  }
+  },
+  (v): v is OrganizationAnnouncementResponseDto | null => matches_OrganizationAnnouncementResponseDto(v)
 );}
 
 
@@ -19849,7 +19878,8 @@ export const guildsControllerUpdateGuildAnnouncement = async ({ guildId }: Guild
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateOrganizationAnnouncementDto)
-  }
+  },
+  (v): v is OrganizationAnnouncementResponseDto | null => matches_OrganizationAnnouncementResponseDto(v)
 );}
 
 
@@ -19924,7 +19954,8 @@ export const rolesControllerGetGuildRoles = async ({ guildId }: RolesControllerG
     method: 'GET'
 
 
-  }
+  },
+  (v): v is RoleResponseDtoOutput[] => (Array.isArray(v) && v.every((item: unknown) => matches_RoleResponseDto_Output(item)))
 );}
 
 
@@ -20062,7 +20093,8 @@ export const rolesControllerUpdateGuildRole = async ({ guildId, roleId }: RolesC
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateRolePermissionsDto)
-  }
+  },
+  (v): v is RoleResponseDtoOutput => matches_RoleResponseDto_Output(v)
 );}
 
 
@@ -20141,7 +20173,8 @@ export const timersControllerGetAllTimers = async (params?: TimersControllerGetA
     method: 'GET'
 
 
-  }
+  },
+  (v): v is TimerResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_TimerResponseDto(item)))
 );}
 
 
@@ -20286,7 +20319,8 @@ export const timersControllerGetRecentTimerHistory = async (params: TimersContro
     method: 'GET'
 
 
-  }
+  },
+  (v): v is TimerHistoryResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_TimerHistoryResponseDto(item)))
 );}
 
 
@@ -20453,7 +20487,8 @@ export const timersControllerGetTimers = async ({ guildId }: TimersControllerGet
     method: 'GET'
 
 
-  }
+  },
+  (v): v is TimerResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_TimerResponseDto(item)))
 );}
 
 
@@ -20610,7 +20645,8 @@ export const timersControllerGetHeroTimers = async ({ guildId }: TimersControlle
     method: 'GET'
 
 
-  }
+  },
+  (v): v is TimerResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_TimerResponseDto(item)))
 );}
 
 
@@ -20796,7 +20832,8 @@ export const timersControllerSearchNpcsWithTimerData = async ({ guildId }: Timer
     method: 'GET'
 
 
-  }
+  },
+  (v): v is SearchTimersNpcResponseDtoOutput[] => (Array.isArray(v) && v.every((item: unknown) => matches_SearchTimersNpcResponseDto_Output(item)))
 );}
 
 
@@ -20965,7 +21002,8 @@ export const timersControllerCreateAutoTimer = async (createTimerFromGameClientD
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createTimerFromGameClientDto)
-  }
+  },
+  (v): v is CreateAutoTimerResponseDtoOutput => matches_CreateAutoTimerResponseDto_Output(v)
 );}
 
 
@@ -21041,7 +21079,8 @@ export const timersControllerResetTimer = async ({ guildId, timerIdentifier }: T
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(resetTimerDto)
-  }
+  },
+  (v): v is TimerResponseDto => matches_TimerResponseDto(v)
 );}
 
 
@@ -21122,7 +21161,8 @@ export const timersControllerDeleteTimer = async ({ guildId, timerIdentifier }: 
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -21203,7 +21243,8 @@ export const timersControllerGetTimerHistory = async ({ guildId, timerIdentifier
     method: 'GET'
 
 
-  }
+  },
+  (v): v is TimerHistoryResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_TimerHistoryResponseDto(item)))
 );}
 
 
@@ -21351,7 +21392,8 @@ export const timersControllerRestoreTimerFromHistory = async ({ guildId, history
     method: 'POST'
 
 
-  }
+  },
+  (v): v is TimerResponseDto => matches_TimerResponseDto(v)
 );}
 
 
@@ -21427,7 +21469,8 @@ export const timersControllerCreateManualTimer = async ({ guildId }: TimersContr
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createManualTimerDto)
-  }
+  },
+  (v): v is TimerResponseDto => matches_TimerResponseDto(v)
 );}
 
 
@@ -21500,7 +21543,8 @@ export const heroSightingsControllerCreateHeroSighting = async (createHeroSighti
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createHeroSightingDto)
-  }
+  },
+  (v): v is CreateHeroSightingResponseDto => matches_CreateHeroSightingResponseDto(v)
 );}
 
 
@@ -21583,7 +21627,8 @@ export const heroSightingsControllerGetAllHeroSightings = async (params: HeroSig
     method: 'GET'
 
 
-  }
+  },
+  (v): v is HeroSightingResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_HeroSightingResponseDto(item)))
 );}
 
 
@@ -21751,7 +21796,8 @@ export const heroSightingsControllerGetHeroSightings = async ({ guildId }: HeroS
     method: 'GET'
 
 
-  }
+  },
+  (v): v is HeroSightingResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_HeroSightingResponseDto(item)))
 );}
 
 
@@ -21921,7 +21967,8 @@ export const heroSightingsControllerAddHeroSighting = async ({ guildId }: HeroSi
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(addHeroSightingDto)
-  }
+  },
+  (v): v is HeroSightingResponseDto => matches_HeroSightingResponseDto(v)
 );}
 
 
@@ -21997,7 +22044,8 @@ export const heroSightingsControllerWithdrawHeroSighting = async ({ guildId, sig
     method: 'POST'
 
 
-  }
+  },
+  (v): v is HeroSightingResponseDto => matches_HeroSightingResponseDto(v)
 );}
 
 
@@ -22082,7 +22130,8 @@ export const heroSightingsControllerGetHeroSightingHistory = async ({ guildId }:
     method: 'GET'
 
 
-  }
+  },
+  (v): v is HeroSightingResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_HeroSightingResponseDto(item)))
 );}
 
 
@@ -22252,7 +22301,8 @@ export const heroSightingsControllerClaimHeroSighting = async ({ guildId, sighti
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(claimHeroSightingDto)
-  }
+  },
+  (v): v is HeroSightingResponseDto => matches_HeroSightingResponseDto(v)
 );}
 
 
@@ -22328,7 +22378,8 @@ export const heroSightingsControllerUnclaimHeroSighting = async ({ guildId, sigh
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is HeroSightingResponseDto => matches_HeroSightingResponseDto(v)
 );}
 
 
@@ -22403,7 +22454,8 @@ export const userLootlogConfigControllerGetUserLootlogConfigByAccountId = async 
     method: 'GET'
 
 
-  }
+  },
+  (v): v is UserLootlogConfigAccountResponseDtoOutput => matches_UserLootlogConfigAccountResponseDto_Output(v)
 );}
 
 
@@ -22541,7 +22593,8 @@ export const userLootlogConfigControllerCreateOrUpdateLootlogCharacterConfig = a
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createOrUpdateLootlogCharacterConfigDto)
-  }
+  },
+  (v): v is UserLootlogConfigResponseDtoOutput => matches_UserLootlogConfigResponseDto_Output(v)
 );}
 
 
@@ -22614,7 +22667,8 @@ export const userLootlogConfigControllerGetPlayersCatchingGuilds = async (userLo
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(userLootlogPlayersCatchingGuildsRequestDto)
-  }
+  },
+  (v): v is UserLootlogPlayersCatchingGuildsResponseDtoOutput => matches_UserLootlogPlayersCatchingGuildsResponseDto_Output(v)
 );}
 
 
@@ -22696,7 +22750,8 @@ export const settingsDocumentsControllerGetPreferences = async (params: Settings
     method: 'GET'
 
 
-  }
+  },
+  (v): v is SettingsDocumentsResponseDtoOutput => matches_SettingsDocumentsResponseDto_Output(v)
 );}
 
 
@@ -22833,7 +22888,8 @@ export const settingsDocumentsControllerPatchPreferences = async (patchSettingsD
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(patchSettingsDocumentsDto)
-  }
+  },
+  (v): v is SettingsDocumentsResponseDtoOutput => matches_SettingsDocumentsResponseDto_Output(v)
 );}
 
 
@@ -22912,7 +22968,8 @@ export const settingsDocumentsControllerGetGuildPreferences = async (params: Set
     method: 'GET'
 
 
-  }
+  },
+  (v): v is GuildSettingsDocumentsResponseDtoOutput => matches_GuildSettingsDocumentsResponseDto_Output(v)
 );}
 
 
@@ -23067,7 +23124,8 @@ export const lootsControllerFetchLootsByGuildId = async ({ guildId }: LootsContr
     method: 'GET'
 
 
-  }
+  },
+  (v): v is LootPageResponseDto => matches_LootPageResponseDto(v)
 );}
 
 
@@ -23253,7 +23311,8 @@ export const lootsControllerGetLootStats = async ({ guildId }: LootsControllerGe
     method: 'GET'
 
 
-  }
+  },
+  (v): v is LootStatsResponseDtoOutput => matches_LootStatsResponseDto_Output(v)
 );}
 
 
@@ -23429,7 +23488,8 @@ export const lootsControllerGetUserLootStats = async (params?: LootsControllerGe
     method: 'GET'
 
 
-  }
+  },
+  (v): v is UserLootStatsResponseDtoOutput => matches_UserLootStatsResponseDto_Output(v)
 );}
 
 
@@ -23588,7 +23648,8 @@ export const lootsControllerGetUserWrapped = async ({ year }: LootsControllerGet
     method: 'GET'
 
 
-  }
+  },
+  (v): v is UserWrappedResponseDtoOutput => matches_UserWrappedResponseDto_Output(v)
 );}
 
 
@@ -23748,7 +23809,8 @@ export const lootsControllerShareUserWrapped = async ({ year }: LootsControllerS
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(userWrappedShareRequestDto)
-  }
+  },
+  (v): v is UserWrappedShareResponseDtoOutput => matches_UserWrappedShareResponseDto_Output(v)
 );}
 
 
@@ -23824,7 +23886,8 @@ export const lootsControllerUnshareUserWrapped = async ({ year }: LootsControlle
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is UserWrappedShareResponseDtoOutput => matches_UserWrappedShareResponseDto_Output(v)
 );}
 
 
@@ -23901,7 +23964,8 @@ export const lootsControllerShowUserWrappedTitle = async ({ year }: LootsControl
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(userWrappedGameTitleRequestDto)
-  }
+  },
+  (v): v is UserWrappedGameTitleResponseDtoOutput => matches_UserWrappedGameTitleResponseDto_Output(v)
 );}
 
 
@@ -23977,7 +24041,8 @@ export const lootsControllerGetWrappedTitles = async ( options?: Parameters<type
     method: 'GET'
 
 
-  }
+  },
+  (v): v is WrappedTitlesResponseDtoOutput => matches_WrappedTitlesResponseDto_Output(v)
 );}
 
 
@@ -24136,7 +24201,8 @@ export const lootsControllerGetGuildWrapped = async ({ guildId, year }: LootsCon
     method: 'GET'
 
 
-  }
+  },
+  (v): v is GuildWrappedResponseDtoOutput => matches_GuildWrappedResponseDto_Output(v)
 );}
 
 
@@ -24304,7 +24370,8 @@ export const lootsControllerResolveLootItemByHid = async ({ guildId }: LootsCont
     method: 'GET'
 
 
-  }
+  },
+  (v): v is NullableLootItemResponseDtoOutput | null => matches_NullableLootItemResponseDto_Output(v)
 );}
 
 
@@ -24472,7 +24539,8 @@ export const lootsControllerFetchLootById = async ({ guildId, lootId }: LootsCon
     method: 'GET'
 
 
-  }
+  },
+  (v): v is NullableLootResponseDto | null => matches_NullableLootResponseDto(v)
 );}
 
 
@@ -24609,7 +24677,8 @@ export const lootsControllerDeleteLoot = async ({ guildId, lootId }: LootsContro
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -24681,7 +24750,8 @@ export const lootsControllerCreateLoot = async (createLootDto: CreateLootDto, op
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createLootDto)
-  }
+  },
+  (v): v is CreateLootResponseDtoOutput => matches_CreateLootResponseDto_Output(v)
 );}
 
 
@@ -24753,7 +24823,8 @@ export const lootsControllerGetComments = async ({ guildId, lootId }: LootsContr
     method: 'GET'
 
 
-  }
+  },
+  (v): v is LootCommentResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_LootCommentResponseDto(item)))
 );}
 
 
@@ -24891,7 +24962,8 @@ export const lootsControllerCreateComment = async ({ guildId, lootId }: LootsCon
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createCommentDto)
-  }
+  },
+  (v): v is LootCommentResponseDto => matches_LootCommentResponseDto(v)
 );}
 
 
@@ -24964,7 +25036,8 @@ export const lootsControllerGetDraws = async ({ guildId, lootId }: LootsControll
     method: 'GET'
 
 
-  }
+  },
+  (v): v is LootDrawResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_LootDrawResponseDto(item)))
 );}
 
 
@@ -25124,7 +25197,8 @@ export const lootsControllerCreateDraw = async ({ guildId, lootId }: LootsContro
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createLootDrawDto)
-  }
+  },
+  (v): v is LootDrawResponseDto => matches_LootDrawResponseDto(v)
 );}
 
 
@@ -25201,7 +25275,8 @@ export const lootsControllerVoidDraw = async ({ guildId, lootId, drawId }: Loots
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(voidLootDrawDto)
-  }
+  },
+  (v): v is LootDrawResponseDto => matches_LootDrawResponseDto(v)
 );}
 
 
@@ -25277,7 +25352,8 @@ export const lootsControllerLikeLoot = async ({ guildId, lootId }: LootsControll
     method: 'PUT'
 
 
-  }
+  },
+  (v): v is LootLikesResponseDto => matches_LootLikesResponseDto(v)
 );}
 
 
@@ -25353,7 +25429,8 @@ export const lootsControllerUnlikeLoot = async ({ guildId, lootId }: LootsContro
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is LootLikesResponseDto => matches_LootLikesResponseDto(v)
 );}
 
 
@@ -25429,7 +25506,8 @@ export const lootsControllerUpdateLoot = async ({ id }: LootsControllerUpdateLoo
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateLootDto)
-  }
+  },
+  (v): v is LootShareResponseDto => matches_LootShareResponseDto(v)
 );}
 
 
@@ -25501,7 +25579,8 @@ export const lootlogConfigControllerGetLootlogConfig = async ({ guildId }: Lootl
     method: 'GET'
 
 
-  }
+  },
+  (v): v is NullableLootlogConfigResponseDtoOutput | null => matches_NullableLootlogConfigResponseDto_Output(v)
 );}
 
 
@@ -25640,7 +25719,8 @@ export const lootlogConfigControllerUpdateNpc = async ({ guildId, npcId }: Lootl
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateLootlogConfigNpcDto)
-  }
+  },
+  (v): v is LootlogConfigNpcResponseDtoOutput => matches_LootlogConfigNpcResponseDto_Output(v)
 );}
 
 
@@ -25715,7 +25795,8 @@ export const healthzControllerHealthCheck = async ( options?: Parameters<typeof 
     method: 'GET'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -25852,7 +25933,8 @@ export const chatControllerGetChatMessages = async ({ guildId }: ChatControllerG
     method: 'GET'
 
 
-  }
+  },
+  (v): v is ChatMessageResponseDtoOutput[] => (Array.isArray(v) && v.every((item: unknown) => matches_ChatMessageResponseDto_Output(item)))
 );}
 
 
@@ -25990,7 +26072,8 @@ export const chatControllerSendChatMessage = async ({ guildId }: ChatControllerS
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(sendMessageDto)
-  }
+  },
+  (v): v is ChatMessageResponseDtoOutput => matches_ChatMessageResponseDto_Output(v)
 );}
 
 
@@ -26062,7 +26145,8 @@ export const chatControllerClearChatMessages = async ({ guildId }: ChatControlle
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is ChatMessageActionResponseDtoOutput => matches_ChatMessageActionResponseDto_Output(v)
 );}
 
 
@@ -26134,7 +26218,8 @@ export const chatControllerDeleteChatMessage = async ({ guildId, messageId }: Ch
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is ChatMessageActionResponseDtoOutput => matches_ChatMessageActionResponseDto_Output(v)
 );}
 
 
@@ -26207,7 +26292,8 @@ export const globalChatControllerGetWorlds = async ( options?: Parameters<typeof
     method: 'GET'
 
 
-  }
+  },
+  (v): v is GlobalChatWorldsResponse => matches_GlobalChatWorldsResponse(v)
 );}
 
 
@@ -26373,7 +26459,8 @@ export const globalChatControllerGetMessages = async (params?: GlobalChatControl
     method: 'GET'
 
 
-  }
+  },
+  (v): v is GlobalChatMessagesResponse => matches_GlobalChatMessagesResponse(v)
 );}
 
 
@@ -26532,7 +26619,8 @@ export const globalChatControllerSendMessage = async (sendGlobalChatMessageReque
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(sendGlobalChatMessageRequest)
-  }
+  },
+  (v): v is GlobalChatMessageResponse => matches_GlobalChatMessageResponse(v)
 );}
 
 
@@ -26617,7 +26705,8 @@ export const globalChatControllerDeleteMessage = async ({ messageId }: GlobalCha
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -26693,7 +26782,8 @@ export const globalChatControllerPinMessage = async (pinGlobalChatMessageRequest
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(pinGlobalChatMessageRequest)
-  }
+  },
+  (v): v is GlobalChatMessageResponse => matches_GlobalChatMessageResponse(v)
 );}
 
 
@@ -26776,7 +26866,8 @@ export const globalChatControllerUnpinMessage = async (params?: GlobalChatContro
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -26852,7 +26943,8 @@ export const globalChatControllerGetMutes = async ( options?: Parameters<typeof 
     method: 'GET'
 
 
-  }
+  },
+  (v): v is GlobalChatMutesResponse => matches_GlobalChatMutesResponse(v)
 );}
 
 
@@ -27011,7 +27103,8 @@ export const globalChatControllerMuteSender = async (muteGlobalChatSenderRequest
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(muteGlobalChatSenderRequest)
-  }
+  },
+  (v): v is GlobalChatMuteResponse => matches_GlobalChatMuteResponse(v)
 );}
 
 
@@ -27087,7 +27180,8 @@ export const globalChatControllerUnmuteSender = async ({ muteId }: GlobalChatCon
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -27172,7 +27266,8 @@ export const globalChatControllerUnmuteMessageSender = async ({ messageId }: Glo
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -27247,7 +27342,8 @@ export const listReservationSpots = async ({ guildId }: ListReservationSpotsPath
     method: 'GET'
 
 
-  }
+  },
+  (v): v is ReservationSpotsResponseDto => matches_ReservationSpotsResponseDto(v)
 );}
 
 
@@ -27393,7 +27489,8 @@ export const listSpotReservations = async ({ guildId, spotId }: ListSpotReservat
     method: 'GET'
 
 
-  }
+  },
+  (v): v is ReservationWindowResponseDto => matches_ReservationWindowResponseDto(v)
 );}
 
 
@@ -27541,7 +27638,8 @@ export const createReservation = async ({ guildId, spotId }: CreateReservationPa
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createReservationDto)
-  }
+  },
+  (v): v is ReservationResponseDto => matches_ReservationResponseDto(v)
 );}
 
 
@@ -27613,7 +27711,8 @@ export const deleteReservation = async ({ guildId, reservationId }: DeleteReserv
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -27685,7 +27784,8 @@ export const pinReservationSpot = async ({ guildId, spotId }: PinReservationSpot
     method: 'PUT'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -27757,7 +27857,8 @@ export const unpinReservationSpot = async ({ guildId, spotId }: UnpinReservation
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -27836,7 +27937,8 @@ export const listMyReservations = async (params?: ListMyReservationsParams, opti
     method: 'GET'
 
 
-  }
+  },
+  (v): v is MyReservationsResponseDto => matches_MyReservationsResponseDto(v)
 );}
 
 
@@ -27973,7 +28075,8 @@ export const deleteMyReservation = async ({ reservationId }: DeleteMyReservation
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -28046,7 +28149,8 @@ export const updateMyReservation = async ({ reservationId }: UpdateMyReservation
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateReservationDto)
-  }
+  },
+  (v): v is ReservationResponseDto => matches_ReservationResponseDto(v)
 );}
 
 
@@ -28118,7 +28222,8 @@ export const listReservationShares = async ({ guildId }: ListReservationSharesPa
     method: 'GET'
 
 
-  }
+  },
+  (v): v is ReservationSharesResponseDto => matches_ReservationSharesResponseDto(v)
 );}
 
 
@@ -28255,7 +28360,8 @@ export const createReservationShareInvitation = async ({ guildId }: CreateReserv
     method: 'POST'
 
 
-  }
+  },
+  (v): v is CreateReservationShareInvitationResponseDto => matches_CreateReservationShareInvitationResponseDto(v)
 );}
 
 
@@ -28327,7 +28433,8 @@ export const revokeReservationShareInvitation = async ({ guildId, invitationId }
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -28399,7 +28506,8 @@ export const revokeReservationShare = async ({ guildId, shareId }: RevokeReserva
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -28471,7 +28579,8 @@ export const previewReservationShareInvitation = async ({ token }: PreviewReserv
     method: 'GET'
 
 
-  }
+  },
+  (v): v is ReservationShareInvitationPreviewResponseDto => matches_ReservationShareInvitationPreviewResponseDto(v)
 );}
 
 
@@ -28609,7 +28718,8 @@ export const acceptReservationShareInvitation = async ({ token }: AcceptReservat
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(acceptReservationShareInvitationDto)
-  }
+  },
+  (v): v is AcceptReservationShareInvitationResponseDto => matches_AcceptReservationShareInvitationResponseDto(v)
 );}
 
 
@@ -28681,7 +28791,8 @@ export const notificationsGuildControllerGetGuildTargets = async ({ guildId }: N
     method: 'GET'
 
 
-  }
+  },
+  (v): v is NotificationTargetResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_NotificationTargetResponseDto(item)))
 );}
 
 
@@ -28819,7 +28930,8 @@ export const notificationsGuildControllerCreateGuildTarget = async ({ guildId }:
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createNotificationTargetDto)
-  }
+  },
+  (v): v is NotificationTargetResponseDto => matches_NotificationTargetResponseDto(v)
 );}
 
 
@@ -28892,7 +29004,8 @@ export const notificationsGuildControllerGetAvailableGuildTargets = async ({ gui
     method: 'GET'
 
 
-  }
+  },
+  (v): v is GuildAvailableNotificationTargetsResponseDto => matches_GuildAvailableNotificationTargetsResponseDto(v)
 );}
 
 
@@ -29050,7 +29163,8 @@ export const notificationsGuildControllerDeleteGuildTarget = async ({ guildId, t
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is SuccessResponseDtoOutput => matches_SuccessResponseDto_Output(v)
 );}
 
 
@@ -29123,7 +29237,8 @@ export const notificationsGuildControllerUpdateGuildTarget = async ({ guildId, t
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateNotificationTargetDto)
-  }
+  },
+  (v): v is NotificationTargetResponseDto => matches_NotificationTargetResponseDto(v)
 );}
 
 
@@ -29195,7 +29310,8 @@ export const notificationsGuildControllerGetGuildRules = async ({ guildId }: Not
     method: 'GET'
 
 
-  }
+  },
+  (v): v is GuildNotificationRulesResponseDto => matches_GuildNotificationRulesResponseDto(v)
 );}
 
 
@@ -29333,7 +29449,8 @@ export const notificationsGuildControllerCreateGuildRule = async ({ guildId }: N
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createNotificationRuleDto)
-  }
+  },
+  (v): v is NotificationRuleResponseDto => matches_NotificationRuleResponseDto(v)
 );}
 
 
@@ -29405,7 +29522,8 @@ export const notificationsGuildControllerDeleteGuildRule = async ({ guildId, rul
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is SuccessResponseDtoOutput => matches_SuccessResponseDto_Output(v)
 );}
 
 
@@ -29478,7 +29596,8 @@ export const notificationsGuildControllerUpdateGuildRule = async ({ guildId, rul
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateNotificationRuleDto)
-  }
+  },
+  (v): v is NotificationRuleResponseDto => matches_NotificationRuleResponseDto(v)
 );}
 
 
@@ -29551,7 +29670,8 @@ export const notificationsGuildControllerRebuildGuildRuleJobs = async ({ guildId
     method: 'POST'
 
 
-  }
+  },
+  (v): v is SuccessResponseDtoOutput => matches_SuccessResponseDto_Output(v)
 );}
 
 
@@ -29626,7 +29746,8 @@ export const notificationsGuildControllerTriggerGuildRuleTest = async ({ guildId
     method: 'POST'
 
 
-  }
+  },
+  (v): v is SuccessResponseDtoOutput => matches_SuccessResponseDto_Output(v)
 );}
 
 
@@ -29699,7 +29820,8 @@ export const notificationsGuildControllerGetGuildJobs = async ({ guildId }: Noti
     method: 'GET'
 
 
-  }
+  },
+  (v): v is NotificationJobsResponseDto => matches_NotificationJobsResponseDto(v)
 );}
 
 
@@ -29858,7 +29980,8 @@ export const notificationsGuildControllerCancelGuildJob = async ({ guildId, jobI
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is SuccessResponseDtoOutput => matches_SuccessResponseDto_Output(v)
 );}
 
 
@@ -29933,7 +30056,8 @@ export const notificationsUserControllerGetUserTargets = async ( options?: Param
     method: 'GET'
 
 
-  }
+  },
+  (v): v is NotificationTargetWithTestTriggerResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_NotificationTargetWithTestTriggerResponseDto(item)))
 );}
 
 
@@ -30070,7 +30194,8 @@ export const notificationsUserControllerCreateUserTarget = async (createNotifica
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createNotificationTargetDto)
-  }
+  },
+  (v): v is NotificationTargetResponseDto => matches_NotificationTargetResponseDto(v)
 );}
 
 
@@ -30142,7 +30267,8 @@ export const notificationsUserControllerDeleteUserTarget = async ({ targetId }: 
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is SuccessResponseDtoOutput => matches_SuccessResponseDto_Output(v)
 );}
 
 
@@ -30215,7 +30341,8 @@ export const notificationsUserControllerUpdateUserTarget = async ({ targetId }: 
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateNotificationTargetDto)
-  }
+  },
+  (v): v is NotificationTargetResponseDto => matches_NotificationTargetResponseDto(v)
 );}
 
 
@@ -30287,7 +30414,8 @@ export const notificationsUserControllerTriggerUserTargetTest = async ({ targetI
     method: 'POST'
 
 
-  }
+  },
+  (v): v is SuccessResponseDtoOutput => matches_SuccessResponseDto_Output(v)
 );}
 
 
@@ -30359,7 +30487,8 @@ export const notificationsUserControllerGetUserRules = async ( options?: Paramet
     method: 'GET'
 
 
-  }
+  },
+  (v): v is NotificationRuleResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_NotificationRuleResponseDto(item)))
 );}
 
 
@@ -30496,7 +30625,8 @@ export const notificationsUserControllerCreateUserRule = async (createNotificati
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createNotificationRuleDto)
-  }
+  },
+  (v): v is NotificationRuleResponseDto => matches_NotificationRuleResponseDto(v)
 );}
 
 
@@ -30568,7 +30698,8 @@ export const notificationsUserControllerDeleteUserRule = async ({ ruleId }: Noti
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is SuccessResponseDtoOutput => matches_SuccessResponseDto_Output(v)
 );}
 
 
@@ -30641,7 +30772,8 @@ export const notificationsUserControllerUpdateUserRule = async ({ ruleId }: Noti
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateNotificationRuleDto)
-  }
+  },
+  (v): v is NotificationRuleResponseDto => matches_NotificationRuleResponseDto(v)
 );}
 
 
@@ -30714,7 +30846,8 @@ export const notificationsUserControllerGetUserJobs = async ( options?: Paramete
     method: 'GET'
 
 
-  }
+  },
+  (v): v is NotificationJobsResponseDto => matches_NotificationJobsResponseDto(v)
 );}
 
 
@@ -30872,7 +31005,8 @@ export const notificationsUserControllerGetWatchedItems = async ( options?: Para
     method: 'GET'
 
 
-  }
+  },
+  (v): v is WatchedItemResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_WatchedItemResponseDto(item)))
 );}
 
 
@@ -31009,7 +31143,8 @@ export const notificationsUserControllerCreateWatchedItem = async (createWatched
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createWatchedItemDto)
-  }
+  },
+  (v): v is WatchedItemResponseDto => matches_WatchedItemResponseDto(v)
 );}
 
 
@@ -31082,7 +31217,8 @@ export const notificationsUserControllerQuickAddWatchedItem = async (createWatch
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createWatchedItemQuickAddDto)
-  }
+  },
+  (v): v is WatchedItemResponseDto => matches_WatchedItemResponseDto(v)
 );}
 
 
@@ -31157,7 +31293,8 @@ export const notificationsUserControllerDeleteWatchedItem = async ({ watchedItem
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is SuccessResponseDtoOutput => matches_SuccessResponseDto_Output(v)
 );}
 
 
@@ -31229,7 +31366,8 @@ export const messagingControllerSendNotification = async (createNotificationDto:
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createNotificationDto)
-  }
+  },
+  (v): v is NotificationResponseDtoOutput => matches_NotificationResponseDto_Output(v)
 );}
 
 
@@ -31303,7 +31441,8 @@ export const messagingControllerVolunteer = async ({ notificationId }: Messaging
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createVolunteerDto)
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -31380,7 +31519,8 @@ export const messagingControllerGoing = async ({ notificationId }: MessagingCont
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(notificationGoingDto)
-  }
+  },
+  (v): v is NotificationGoingResponseDtoOutput => matches_NotificationGoingResponseDto_Output(v)
 );}
 
 
@@ -31459,7 +31599,8 @@ export const partyReadyRoomControllerActive = async (params: PartyReadyRoomContr
     method: 'GET'
 
 
-  }
+  },
+  (v): v is ActivePartyGatheringSummary[] => (Array.isArray(v) && v.every((item: unknown) => matches_ActivePartyGatheringSummary(item)))
 );}
 
 
@@ -31586,7 +31727,8 @@ export const partyReadyRoomControllerList = async ( options?: Parameters<typeof 
     method: 'GET'
 
 
-  }
+  },
+  (v): v is PartyReadyRoomProjectionDtoOutput[] => (Array.isArray(v) && v.every((item: unknown) => matches_PartyReadyRoomProjectionDto_Output(item)))
 );}
 
 
@@ -31716,7 +31858,8 @@ export const partyReadyRoomControllerCreate = async (createPartyGatheringDto: Cr
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createPartyGatheringDto)
-  }
+  },
+  (v): v is PartyReadyRoomProjectionDtoOutput => matches_PartyReadyRoomProjectionDto_Output(v)
 );}
 
 
@@ -31785,7 +31928,8 @@ export const partyReadyRoomControllerGet = async ({ notificationId }: PartyReady
     method: 'GET'
 
 
-  }
+  },
+  (v): v is PartyReadyRoomProjectionDtoOutput => matches_PartyReadyRoomProjectionDto_Output(v)
 );}
 
 
@@ -31913,7 +32057,8 @@ export const partyReadyRoomControllerApply = async ({ notificationId }: PartyRea
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(partyReadyRoomApplicationDto)
-  }
+  },
+  (v): v is PartyReadyRoomProjectionDtoOutput => matches_PartyReadyRoomProjectionDto_Output(v)
 );}
 
 
@@ -31982,7 +32127,8 @@ export const partyReadyRoomControllerWithdraw = async ({ notificationId }: Party
     method: 'DELETE',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(partyReadyRoomParticipantIdentityDto)
-  }
+  },
+  (v): v is PartyReadyRoomClientUpdateDtoOutput => matches_PartyReadyRoomClientUpdateDto_Output(v)
 );}
 
 
@@ -32051,7 +32197,8 @@ export const partyReadyRoomControllerRemove = async ({ notificationId }: PartyRe
     method: 'DELETE',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(partyReadyRoomParticipantActionDto)
-  }
+  },
+  (v): v is PartyReadyRoomClientUpdateDtoOutput => matches_PartyReadyRoomClientUpdateDto_Output(v)
 );}
 
 
@@ -32120,7 +32267,8 @@ export const partyReadyRoomControllerResolveInvitationTargets = async ({ notific
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(partyReadyRoomResolveInvitationTargetsDto)
-  }
+  },
+  (v): v is PartyReadyRoomInvitationTargetsDtoOutput => matches_PartyReadyRoomInvitationTargetsDto_Output(v)
 );}
 
 
@@ -32189,7 +32337,8 @@ export const partyReadyRoomControllerObserveParty = async ({ notificationId }: P
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(partyReadyRoomObservationDto)
-  }
+  },
+  (v): v is PartyReadyRoomProjectionDtoOutput => matches_PartyReadyRoomProjectionDto_Output(v)
 );}
 
 
@@ -32258,7 +32407,8 @@ export const partyReadyRoomControllerCancel = async ({ notificationId }: PartyRe
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(partyReadyRoomExpectedRevisionDto)
-  }
+  },
+  (v): v is PartyReadyRoomClientUpdateDtoOutput => matches_PartyReadyRoomClientUpdateDto_Output(v)
 );}
 
 
@@ -32330,7 +32480,8 @@ export const partyReadyRoomControllerExtend = async ({ notificationId }: PartyRe
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(partyReadyRoomExpectedRevisionDto)
-  }
+  },
+  (v): v is PartyReadyRoomProjectionDtoOutput => matches_PartyReadyRoomProjectionDto_Output(v)
 );}
 
 
@@ -32411,7 +32562,8 @@ export const listEvents = async ({ guildId }: ListEventsPathParameters,
     method: 'GET'
 
 
-  }
+  },
+  (v): v is EventListItemResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_EventListItemResponseDto(item)))
 );}
 
 
@@ -32559,7 +32711,8 @@ export const createEvent = async ({ guildId }: CreateEventPathParameters,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createEventDto)
-  }
+  },
+  (v): v is EventMutationResponseDto => matches_EventMutationResponseDto(v)
 );}
 
 
@@ -32631,7 +32784,8 @@ export const showEvent = async ({ guildId, eventId }: ShowEventPathParameters, o
     method: 'GET'
 
 
-  }
+  },
+  (v): v is EventOverviewResponseDto => matches_EventOverviewResponseDto(v)
 );}
 
 
@@ -32768,7 +32922,8 @@ export const deleteEvent = async ({ guildId, eventId }: DeleteEventPathParameter
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is SuccessResponseDtoOutput => matches_SuccessResponseDto_Output(v)
 );}
 
 
@@ -32842,7 +32997,8 @@ export const updateEvent = async ({ guildId, eventId }: UpdateEventPathParameter
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateEventDto)
-  }
+  },
+  (v): v is EventMutationResponseDto => matches_EventMutationResponseDto(v)
 );}
 
 
@@ -32918,7 +33074,8 @@ export const showEventWrapped = async ({ guildId, eventId }: ShowEventWrappedPat
     method: 'GET'
 
 
-  }
+  },
+  (v): v is EventWrappedApiResponseDtoOutput => matches_EventWrappedApiResponseDto_Output(v)
 );}
 
 
@@ -33077,7 +33234,8 @@ export const listEventMaps = async ({ guildId, eventId }: ListEventMapsPathParam
     method: 'GET'
 
 
-  }
+  },
+  (v): v is EventMapsResponseDtoOutput => matches_EventMapsResponseDto_Output(v)
 );}
 
 
@@ -33236,7 +33394,8 @@ export const recalculateEventPoints = async ({ guildId, eventId }: RecalculateEv
     method: 'POST'
 
 
-  }
+  },
+  (v): v is SuccessResponseDtoOutput => matches_SuccessResponseDto_Output(v)
 );}
 
 
@@ -33312,7 +33471,8 @@ export const eventsAssignmentControllerAssignMember = async ({ guildId, eventId,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(assignMemberDto)
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -33394,7 +33554,8 @@ export const eventsAssignmentControllerUnassignMember = async ({ guildId, eventI
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -33469,7 +33630,8 @@ export const eventsAssignmentControllerSelfAssignMember = async ({ guildId, even
     method: 'POST'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -33541,7 +33703,8 @@ export const eventsAssignmentControllerSelfUnassignMember = async ({ guildId, ev
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -33615,7 +33778,8 @@ export const eventsAssignmentControllerAddHero = async ({ guildId, eventId }: Ev
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createHeroDto)
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -33691,7 +33855,8 @@ export const eventsAssignmentControllerDeleteHero = async ({ guildId, eventId, h
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -33768,7 +33933,8 @@ export const eventsAssignmentControllerUpdateHero = async ({ guildId, eventId, h
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateHeroDto)
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -33844,7 +34010,8 @@ export const eventsAssignmentControllerAddMap = async ({ guildId, eventId, heroI
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createMapDto)
-  }
+  },
+  (v): v is EventMapResponseDtoOutput => matches_EventMapResponseDto_Output(v)
 );}
 
 
@@ -33916,7 +34083,8 @@ export const eventsAssignmentControllerDeleteMap = async ({ guildId, eventId, he
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -33989,7 +34157,8 @@ export const eventsAssignmentControllerGetLocations = async ({ guildId, eventId,
     method: 'GET'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -34149,7 +34318,8 @@ export const eventsAssignmentControllerCreateLocation = async ({ guildId, eventI
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createLocationDto)
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -34225,7 +34395,8 @@ export const eventsAssignmentControllerDeleteLocation = async ({ guildId, eventI
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -34301,7 +34472,8 @@ export const eventsAssignmentControllerUpdateLocation = async ({ guildId, eventI
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateLocationDto)
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -34374,7 +34546,8 @@ export const eventsAssignmentControllerReorderLocations = async ({ guildId, even
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(reorderLocationsDto)
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -34448,7 +34621,8 @@ export const eventsAssignmentControllerAssignMapToLocation = async ({ guildId, e
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(assignMapLocationDto)
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -34524,7 +34698,8 @@ export const listPendingParticipationConfirmations = async ({ guildId, eventId }
     method: 'GET'
 
 
-  }
+  },
+  (v): v is PendingParticipationConfirmationsResponseDto => matches_PendingParticipationConfirmationsResponseDto(v)
 );}
 
 
@@ -34683,7 +34858,8 @@ export const acknowledgeExpiredParticipationConfirmations = async ({ guildId, ev
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(acknowledgeExpiredParticipationConfirmationsDto)
-  }
+  },
+  (v): v is AcknowledgeExpiredParticipationConfirmationsResponseDtoOutput => matches_AcknowledgeExpiredParticipationConfirmationsResponseDto_Output(v)
 );}
 
 
@@ -34756,7 +34932,8 @@ export const confirmParticipationForKill = async ({ guildId, eventId, killId }: 
     method: 'POST'
 
 
-  }
+  },
+  (v): v is ConfirmParticipationForKillResponseDtoOutput => matches_ConfirmParticipationForKillResponseDto_Output(v)
 );}
 
 
@@ -34831,7 +35008,8 @@ export const listEventRanking = async ({ guildId, eventId }: ListEventRankingPat
     method: 'GET'
 
 
-  }
+  },
+  (v): v is EventRankingEntryResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_EventRankingEntryResponseDto(item)))
 );}
 
 
@@ -34970,7 +35148,8 @@ export const updateRankingPoints = async ({ guildId, eventId, rankingId }: Updat
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateRankingPointsDto)
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -35054,7 +35233,8 @@ export const listEventHeroTimers = async ({ guildId, eventId }: ListEventHeroTim
     method: 'GET'
 
 
-  }
+  },
+  (v): v is EventTimerResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_EventTimerResponseDto(item)))
 );}
 
 
@@ -35201,7 +35381,8 @@ export const eventsRankingControllerGetEventHeroStats = async ({ guildId, eventI
     method: 'GET'
 
 
-  }
+  },
+  (v): v is EventHeroStatsResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_EventHeroStatsResponseDto(item)))
 );}
 
 
@@ -35348,7 +35529,8 @@ export const listEventKillHistory = async ({ guildId, eventId }: ListEventKillHi
     method: 'GET'
 
 
-  }
+  },
+  (v): v is KillHistoryResponse => matches_KillHistoryResponse(v)
 );}
 
 
@@ -35517,7 +35699,8 @@ export const eventsRankingControllerGetKillDetail = async ({ guildId, eventId, h
     method: 'GET'
 
 
-  }
+  },
+  (v): v is KillDetailResponseDto => matches_KillDetailResponseDto(v)
 );}
 
 
@@ -35677,7 +35860,8 @@ export const eventsRankingControllerUpdateKillPoint = async ({ guildId, eventId,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateKillPointDto)
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -35753,7 +35937,8 @@ export const eventsMonitoringControllerGetKillTimelineData = async ({ guildId, e
     method: 'GET'
 
 
-  }
+  },
+  (v): v is KillTimelineMapResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_KillTimelineMapResponseDto(item)))
 );}
 
 
@@ -35912,7 +36097,8 @@ export const eventsMonitoringControllerGetHeroCoverageGaps = async ({ guildId, e
     method: 'GET'
 
 
-  }
+  },
+  (v): v is HeroCoverageGapResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_HeroCoverageGapResponseDto(item)))
 );}
 
 
@@ -36071,7 +36257,8 @@ export const eventsMonitoringControllerGetMapCoverageGaps = async ({ guildId, ev
     method: 'GET'
 
 
-  }
+  },
+  (v): v is CoverageGapResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_CoverageGapResponseDto(item)))
 );}
 
 
@@ -36230,7 +36417,8 @@ export const eventsMonitoringControllerGetActiveGapForMap = async ({ guildId, ev
     method: 'GET'
 
 
-  }
+  },
+  (v): v is NullableCoverageGapResponseDto | null => matches_NullableCoverageGapResponseDto(v)
 );}
 
 
@@ -36388,7 +36576,8 @@ export const eventsMonitoringControllerGetActiveGapsForHero = async ({ guildId, 
     method: 'GET'
 
 
-  }
+  },
+  (v): v is CoverageGapResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_CoverageGapResponseDto(item)))
 );}
 
 
@@ -36526,7 +36715,8 @@ export const eventsMonitoringControllerGetHeroPresenceStats = async ({ guildId, 
     method: 'GET'
 
 
-  }
+  },
+  (v): v is HeroPresenceStatsResponseDto => matches_HeroPresenceStatsResponseDto(v)
 );}
 
 
@@ -36685,7 +36875,8 @@ export const eventsMonitoringControllerGetHeroRespawnConfig = async ({ guildId, 
     method: 'GET'
 
 
-  }
+  },
+  (v): v is HeroRespawnConfigResponseDto => matches_HeroRespawnConfigResponseDto(v)
 );}
 
 
@@ -36845,7 +37036,8 @@ export const eventsMonitoringControllerCloseRespawnWindow = async ({ guildId, ev
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(closeRespawnWindowDto)
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -36922,7 +37114,8 @@ export const eventsMonitoringControllerOpenRespawnWindow = async ({ guildId, eve
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(openRespawnWindowDto)
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -36997,7 +37190,8 @@ export const listPinnedEvents = async ({ guildId }: ListPinnedEventsPathParamete
     method: 'GET'
 
 
-  }
+  },
+  (v): v is PinnedEventResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_PinnedEventResponseDto(item)))
 );}
 
 
@@ -37134,7 +37328,8 @@ export const pinEvent = async ({ guildId, eventId }: PinEventPathParameters, opt
     method: 'PUT'
 
 
-  }
+  },
+  (v): v is PinnedEventResponseDto => matches_PinnedEventResponseDto(v)
 );}
 
 
@@ -37206,7 +37401,8 @@ export const unpinEvent = async ({ guildId, eventId }: UnpinEventPathParameters,
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -37279,7 +37475,8 @@ export const mapsControllerGetMaps = async ( options?: Parameters<typeof mainFet
     method: 'GET'
 
 
-  }
+  },
+  (v): v is GameMapResponseDtoOutput[] => (Array.isArray(v) && v.every((item: unknown) => matches_GameMapResponseDto_Output(item)))
 );}
 
 
@@ -37437,7 +37634,8 @@ export const mapTemplatesControllerGetTemplates = async ({ guildId }: MapTemplat
     method: 'GET'
 
 
-  }
+  },
+  (v): v is MapTemplateResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_MapTemplateResponseDto(item)))
 );}
 
 
@@ -37575,7 +37773,8 @@ export const mapTemplatesControllerCreateTemplate = async ({ guildId }: MapTempl
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createMapTemplateDto)
-  }
+  },
+  (v): v is MapTemplateResponseDto => matches_MapTemplateResponseDto(v)
 );}
 
 
@@ -37648,7 +37847,8 @@ export const mapTemplatesControllerUpdateTemplate = async ({ guildId, templateId
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createMapTemplateDto)
-  }
+  },
+  (v): v is MapTemplateResponseDto => matches_MapTemplateResponseDto(v)
 );}
 
 
@@ -37720,7 +37920,8 @@ export const mapTemplatesControllerDeleteTemplate = async ({ guildId, templateId
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is StatusOkResponseDtoOutput => matches_StatusOkResponseDto_Output(v)
 );}
 
 
@@ -37793,7 +37994,8 @@ export const killsControllerCreateKill = async (createKillDto: CreateKillDto, op
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createKillDto)
-  }
+  },
+  (v): v is CreateKillResponseDtoOutput => matches_CreateKillResponseDto_Output(v)
 );}
 
 
@@ -37886,7 +38088,8 @@ export const killsControllerGetGuildKillStats = async ({ guildId }: KillsControl
     method: 'GET'
 
 
-  }
+  },
+  (v): v is GuildKillStatsResponseDtoOutput => matches_GuildKillStatsResponseDto_Output(v)
 );}
 
 
@@ -38070,7 +38273,8 @@ export const killsControllerGetUserKillStats = async (params?: KillsControllerGe
     method: 'GET'
 
 
-  }
+  },
+  (v): v is UserKillStatsResponseDtoOutput => matches_UserKillStatsResponseDto_Output(v)
 );}
 
 
@@ -38236,7 +38440,8 @@ export const killsControllerGetUserKillAnalytics = async (params?: KillsControll
     method: 'GET'
 
 
-  }
+  },
+  (v): v is UserKillAnalyticsResponseDtoOutput => matches_UserKillAnalyticsResponseDto_Output(v)
 );}
 
 
@@ -38401,7 +38606,8 @@ export const killsControllerGetUserKillActivity = async (params?: KillsControlle
     method: 'GET'
 
 
-  }
+  },
+  (v): v is UserKillActivityResponseDtoOutput => matches_UserKillActivityResponseDto_Output(v)
 );}
 
 
@@ -38539,7 +38745,8 @@ export const killsControllerGetUserKillCharacters = async ( options?: Parameters
     method: 'GET'
 
 
-  }
+  },
+  (v): v is UserKillCharactersResponseDtoOutput => matches_UserKillCharactersResponseDto_Output(v)
 );}
 
 
@@ -38713,7 +38920,8 @@ export const killsControllerGetUserNpcKills = async (params?: KillsControllerGet
     method: 'GET'
 
 
-  }
+  },
+  (v): v is UserNpcKillsResponseDtoOutput => matches_UserNpcKillsResponseDto_Output(v)
 );}
 
 
@@ -38880,7 +39088,8 @@ export const killsControllerGetGuildTopNpcs = async ({ guildId }: KillsControlle
     method: 'GET'
 
 
-  }
+  },
+  (v): v is GuildTopNpcsResponseDtoOutput => matches_GuildTopNpcsResponseDto_Output(v)
 );}
 
 
@@ -39037,7 +39246,8 @@ export const killsControllerGetGuildTopKillersByType = async ({ guildId }: Kills
     method: 'GET'
 
 
-  }
+  },
+  (v): v is GuildTopKillersByTypeResponseDtoOutput => matches_GuildTopKillersByTypeResponseDto_Output(v)
 );}
 
 
@@ -39215,7 +39425,8 @@ export const killsControllerGetNpcKillers = async ({ guildId, npcId }: KillsCont
     method: 'GET'
 
 
-  }
+  },
+  (v): v is NpcKillersResponseDtoOutput => matches_NpcKillersResponseDto_Output(v)
 );}
 
 
@@ -39401,7 +39612,8 @@ export const killsControllerGetMemberKills = async ({ guildId, memberId }: Kills
     method: 'GET'
 
 
-  }
+  },
+  (v): v is MemberKillsResponseDtoOutput => matches_MemberKillsResponseDto_Output(v)
 );}
 
 
@@ -39570,7 +39782,8 @@ export const authenticatedGuildStatsCardControllerRefreshStatsCard = async ({ gu
     method: 'POST'
 
 
-  }
+  },
+  (v): v is RefreshStatsCardResponseDtoOutput => matches_RefreshStatsCardResponseDto_Output(v)
 );}
 
 
@@ -39646,7 +39859,8 @@ export const publicGuildStatsCardControllerGetStatsCard = async ({ guildId }: Pu
     method: 'GET'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -39805,7 +40019,8 @@ export const publicWrappedControllerGetSharedWrapped = async ({ token }: PublicW
     method: 'GET'
 
 
-  }
+  },
+  (v): v is PublicWrappedResponseDtoOutput => matches_PublicWrappedResponseDto_Output(v)
 );}
 
 
@@ -39964,7 +40179,8 @@ export const publicWrappedControllerGetSharedWrappedCard = async ({ token }: Pub
     method: 'GET'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -40123,7 +40339,8 @@ export const docsControllerGetDocuments = async ({ guildId }: DocsControllerGetD
     method: 'GET'
 
 
-  }
+  },
+  (v): v is GuildDocumentListResponseDto => matches_GuildDocumentListResponseDto(v)
 );}
 
 
@@ -40283,7 +40500,8 @@ export const docsControllerCreateDocument = async ({ guildId }: DocsControllerCr
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createGuildDocumentDto)
-  }
+  },
+  (v): v is GuildDocumentResponseDto => matches_GuildDocumentResponseDto(v)
 );}
 
 
@@ -40358,7 +40576,8 @@ export const docsControllerGetTrash = async ({ guildId }: DocsControllerGetTrash
     method: 'GET'
 
 
-  }
+  },
+  (v): v is GuildDocumentTrashResponseDto => matches_GuildDocumentTrashResponseDto(v)
 );}
 
 
@@ -40496,7 +40715,8 @@ export const docsControllerGetHistory = async ({ guildId, docId }: DocsControlle
     method: 'GET'
 
 
-  }
+  },
+  (v): v is GuildDocumentHistoryResponseDto => matches_GuildDocumentHistoryResponseDto(v)
 );}
 
 
@@ -40654,7 +40874,8 @@ export const docsControllerGetHistorySnapshot = async ({ guildId, docId, history
     method: 'GET'
 
 
-  }
+  },
+  (v): v is GuildDocumentHistorySnapshotResponseDto => matches_GuildDocumentHistorySnapshotResponseDto(v)
 );}
 
 
@@ -40792,7 +41013,8 @@ export const docsControllerGetDocument = async ({ guildId, docId }: DocsControll
     method: 'GET'
 
 
-  }
+  },
+  (v): v is GuildDocumentResponseDto => matches_GuildDocumentResponseDto(v)
 );}
 
 
@@ -40952,7 +41174,8 @@ export const docsControllerUpdateDocument = async ({ guildId, docId }: DocsContr
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateGuildDocumentDto)
-  }
+  },
+  (v): v is GuildDocumentResponseDto => matches_GuildDocumentResponseDto(v)
 );}
 
 
@@ -41028,7 +41251,8 @@ export const docsControllerDeleteDocument = async ({ guildId, docId }: DocsContr
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is DocsMutationResponseDto => matches_DocsMutationResponseDto(v)
 );}
 
 
@@ -41103,7 +41327,8 @@ export const docsControllerRestoreDocument = async ({ guildId, docId }: DocsCont
     method: 'POST'
 
 
-  }
+  },
+  (v): v is DocsMutationResponseDto => matches_DocsMutationResponseDto(v)
 );}
 
 
@@ -41176,7 +41401,8 @@ export const docsControllerPurgeDocument = async ({ guildId, docId }: DocsContro
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is DocsMutationResponseDto => matches_DocsMutationResponseDto(v)
 );}
 
 
@@ -41251,7 +41477,8 @@ export const userThemesControllerGetThemes = async ( options?: Parameters<typeof
     method: 'GET'
 
 
-  }
+  },
+  (v): v is UserThemeResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_UserThemeResponseDto(item)))
 );}
 
 
@@ -41389,7 +41616,8 @@ export const userThemesControllerCreateTheme = async (createUserThemeDto: Create
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createUserThemeDto)
-  }
+  },
+  (v): v is UserThemeResponseDto => matches_UserThemeResponseDto(v)
 );}
 
 
@@ -41464,7 +41692,8 @@ export const userThemesControllerGetTheme = async ({ themeId }: UserThemesContro
     method: 'GET'
 
 
-  }
+  },
+  (v): v is UserThemeResponseDto => matches_UserThemeResponseDto(v)
 );}
 
 
@@ -41602,7 +41831,8 @@ export const userThemesControllerUpdateTheme = async ({ themeId }: UserThemesCon
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateUserThemeDto)
-  }
+  },
+  (v): v is UserThemeResponseDto => matches_UserThemeResponseDto(v)
 );}
 
 
@@ -41675,7 +41905,8 @@ export const userThemesControllerDeleteTheme = async ({ themeId }: UserThemesCon
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is SuccessResponseDtoOutput => matches_SuccessResponseDto_Output(v)
 );}
 
 
@@ -41751,7 +41982,8 @@ export const userThemesControllerShareTheme = async ({ themeId }: UserThemesCont
     method: 'POST'
 
 
-  }
+  },
+  (v): v is UserThemeResponseDto => matches_UserThemeResponseDto(v)
 );}
 
 
@@ -41826,7 +42058,8 @@ export const userThemesControllerUnshareTheme = async ({ themeId }: UserThemesCo
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is UserThemeResponseDto => matches_UserThemeResponseDto(v)
 );}
 
 
@@ -41899,7 +42132,8 @@ export const userThemesControllerGetSharedTheme = async ({ shareToken }: UserThe
     method: 'GET'
 
 
-  }
+  },
+  (v): v is SharedUserThemeResponseDto => matches_SharedUserThemeResponseDto(v)
 );}
 
 
@@ -42058,7 +42292,8 @@ export const userEquipmentSetsControllerGetSets = async ( options?: Parameters<t
     method: 'GET'
 
 
-  }
+  },
+  (v): v is UserEquipmentSetResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_UserEquipmentSetResponseDto(item)))
 );}
 
 
@@ -42217,7 +42452,8 @@ export const userEquipmentSetsControllerCreateSet = async (createUserEquipmentSe
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createUserEquipmentSetDto)
-  }
+  },
+  (v): v is UserEquipmentSetResponseDto => matches_UserEquipmentSetResponseDto(v)
 );}
 
 
@@ -42294,7 +42530,8 @@ export const userEquipmentSetsControllerUpdateSet = async ({ setId }: UserEquipm
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateUserEquipmentSetDto)
-  }
+  },
+  (v): v is UserEquipmentSetResponseDto => matches_UserEquipmentSetResponseDto(v)
 );}
 
 
@@ -42369,7 +42606,8 @@ export const userEquipmentSetsControllerDeleteSet = async ({ setId }: UserEquipm
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is SuccessResponseDtoOutput => matches_SuccessResponseDto_Output(v)
 );}
 
 
@@ -42442,7 +42680,8 @@ export const characterAurasControllerGetAuras = async ( options?: Parameters<typ
     method: 'GET'
 
 
-  }
+  },
+  (v): v is CharacterAurasResponseDto => matches_CharacterAurasResponseDto(v)
 );}
 
 
@@ -42601,7 +42840,8 @@ export const characterAurasControllerGetOwnAura = async ( options?: Parameters<t
     method: 'GET'
 
 
-  }
+  },
+  (v): v is OwnCharacterAuraResponseDto => matches_OwnCharacterAuraResponseDto(v)
 );}
 
 
@@ -42760,7 +43000,8 @@ export const characterAurasControllerUpdateOwnAura = async (updateOwnCharacterAu
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateOwnCharacterAuraDto)
-  }
+  },
+  (v): v is OwnCharacterAuraResponseDto => matches_OwnCharacterAuraResponseDto(v)
 );}
 
 
@@ -42835,7 +43076,8 @@ export const bingoControllerListBoards = async ({ guildId }: BingoControllerList
     method: 'GET'
 
 
-  }
+  },
+  (v): v is BingoBoardListResponseDto => matches_BingoBoardListResponseDto(v)
 );}
 
 
@@ -42973,7 +43215,8 @@ export const bingoControllerCreateBoard = async ({ guildId }: BingoControllerCre
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createBingoBoardDto)
-  }
+  },
+  (v): v is BingoBoardDetailResponseDto => matches_BingoBoardDetailResponseDto(v)
 );}
 
 
@@ -43045,7 +43288,8 @@ export const bingoControllerGetBoard = async ({ guildId, boardId }: BingoControl
     method: 'GET'
 
 
-  }
+  },
+  (v): v is BingoBoardDetailResponseDto => matches_BingoBoardDetailResponseDto(v)
 );}
 
 
@@ -43183,7 +43427,8 @@ export const bingoControllerUpdateBoard = async ({ guildId, boardId }: BingoCont
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateBingoBoardDto)
-  }
+  },
+  (v): v is BingoBoardSummaryResponseDto => matches_BingoBoardSummaryResponseDto(v)
 );}
 
 
@@ -43255,7 +43500,8 @@ export const bingoControllerDeleteBoard = async ({ guildId, boardId }: BingoCont
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is BingoMutationResponseDto => matches_BingoMutationResponseDto(v)
 );}
 
 
@@ -43328,7 +43574,8 @@ export const bingoControllerReplaceTiles = async ({ guildId, boardId }: BingoCon
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(replaceBingoTilesDto)
-  }
+  },
+  (v): v is BingoBoardDetailResponseDto => matches_BingoBoardDetailResponseDto(v)
 );}
 
 
@@ -43401,7 +43648,8 @@ export const bingoControllerUpdateTileProgress = async ({ guildId, boardId, tile
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateBingoTileProgressDto)
-  }
+  },
+  (v): v is BingoBoardDetailResponseDto => matches_BingoBoardDetailResponseDto(v)
 );}
 
 
@@ -43453,3 +43701,159 @@ export const useBingoControllerUpdateTileProgress = <TError = ErrorType<RequestV
       > => {
       return useMutation(getBingoControllerUpdateTileProgressMutationOptions(options), queryClient);
     }
+
+function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }
+
+function matches_UserFeedResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["generatedAt"] === "string" && typeof v["windowStart"] === "string" && (Array.isArray(v["items"]) && v["items"].every((item: unknown) => ((isResponseObject(item) && typeof item["id"] === "string" && Number.isInteger(item["version"]) && (item["groupKey"] === undefined || typeof item["groupKey"] === "string") && typeof item["occurredAt"] === "string" && typeof item["world"] === "string" && (isResponseObject(item["guild"]) && typeof item["guild"]["id"] === "string" && typeof item["guild"]["name"] === "string" && (item["guild"]["vanityUrl"] === null || typeof item["guild"]["vanityUrl"] === "string")) && (isResponseObject(item["npc"]) && Number.isFinite(item["npc"]["id"]) && typeof item["npc"]["name"] === "string" && (item["npc"]["type"] === null || typeof item["npc"]["type"] === "string") && (item["npc"]["lvl"] === null || Number.isFinite(item["npc"]["lvl"])) && (item["npc"]["icon"] === null || typeof item["npc"]["icon"] === "string") && (item["npc"]["prof"] === undefined || (item["npc"]["prof"] === null || typeof item["npc"]["prof"] === "string"))) && (item["type"] === "kill") && Number.isInteger(item["count"])) || (isResponseObject(item) && typeof item["id"] === "string" && Number.isInteger(item["version"]) && (item["groupKey"] === undefined || typeof item["groupKey"] === "string") && typeof item["occurredAt"] === "string" && typeof item["world"] === "string" && (isResponseObject(item["guild"]) && typeof item["guild"]["id"] === "string" && typeof item["guild"]["name"] === "string" && (item["guild"]["vanityUrl"] === null || typeof item["guild"]["vanityUrl"] === "string")) && (item["npc"] === null || (isResponseObject(item["npc"]) && Number.isFinite(item["npc"]["id"]) && typeof item["npc"]["name"] === "string" && (item["npc"]["type"] === null || typeof item["npc"]["type"] === "string") && (item["npc"]["lvl"] === null || Number.isFinite(item["npc"]["lvl"])) && (item["npc"]["icon"] === null || typeof item["npc"]["icon"] === "string") && (item["npc"]["prof"] === undefined || (item["npc"]["prof"] === null || typeof item["npc"]["prof"] === "string")))) && (item["type"] === "loot") && Number.isInteger(item["lootId"]) && (item["summary"] === undefined || (isResponseObject(item["summary"]) && (Array.isArray(item["summary"]["items"]) && item["summary"]["items"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["id"]) && typeof item["hid"] === "string" && typeof item["name"] === "string" && typeof item["icon"] === "string" && typeof item["stat"] === "string" && (item["type"] === null || typeof item["type"] === "string") && (item["rarity"] === null || (item["rarity"] === "UNIQUE" || item["rarity"] === "HEROIC" || item["rarity"] === "LEGENDARY" || item["rarity"] === "UPGRADED")) && Number.isFinite(item["lvl"]) && (Array.isArray(item["prof"]) && item["prof"].every((item: unknown) => (item === "WARRIOR" || item === "PALADIN" || item === "HUNTER" || item === "MAGE" || item === "BLADE_DANCER" || item === "TRACKER")))))) && (Array.isArray(item["summary"]["players"]) && item["summary"]["players"].every((item: unknown) => (isResponseObject(item) && (typeof item["id"] === "string" || Number.isFinite(item["id"])) && typeof item["name"] === "string" && (item["lvl"] === null || Number.isFinite(item["lvl"])) && (item["prof"] === null || (item["prof"] === "WARRIOR" || item["prof"] === "PALADIN" || item["prof"] === "HUNTER" || item["prof"] === "MAGE" || item["prof"] === "BLADE_DANCER" || item["prof"] === "TRACKER")) && (item["icon"] === null || typeof item["icon"] === "string") && (item["characterId"] === null || Number.isFinite(item["characterId"])) && (item["accountId"] === null || Number.isFinite(item["accountId"])) && (item["hpp"] === null || Number.isFinite(item["hpp"]))))) && (Array.isArray(item["summary"]["npcs"]) && item["summary"]["npcs"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["id"]) && typeof item["name"] === "string" && (item["wt"] === null || Number.isFinite(item["wt"])) && (item["lvl"] === null || Number.isFinite(item["lvl"])) && (item["prof"] === null || (item["prof"] === "WARRIOR" || item["prof"] === "PALADIN" || item["prof"] === "HUNTER" || item["prof"] === "MAGE" || item["prof"] === "BLADE_DANCER" || item["prof"] === "TRACKER")) && (item["icon"] === null || typeof item["icon"] === "string") && (item["type"] === null || (item["type"] === "COMMON" || item["type"] === "ELITE" || item["type"] === "ELITE2" || item["type"] === "ELITE3" || item["type"] === "HERO" || item["type"] === "EVENT_HERO" || item["type"] === "COLOSSUS" || item["type"] === "TITAN" || item["type"] === "HERO_TRACKER" || item["type"] === "NPC")) && (item["margonemType"] === null || Number.isFinite(item["margonemType"]))))) && (isResponseObject(item["summary"]["lootShare"]) && Object.values(item["summary"]["lootShare"]).every((item) => (Array.isArray(item) && item.every((item: unknown) => typeof item === "string")))) && typeof item["summary"]["location"] === "string")) && Number.isFinite(item["additionalItemsCount"]) && (Array.isArray(item["items"]) && item["items"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["id"]) && typeof item["name"] === "string" && typeof item["icon"] === "string" && (item["rarity"] === null || typeof item["rarity"] === "string") && (item["stat"] === undefined || typeof item["stat"] === "string") && (item["type"] === undefined || (item["type"] === null || typeof item["type"] === "string")) && (item["lvl"] === undefined || (item["lvl"] === null || Number.isFinite(item["lvl"]))))))))))) }
+function matches_AccountDeletionAcceptedResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (v["status"] === "ACCEPTED")) }
+function matches_UserPreferencesResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["userId"] === "string" && (Array.isArray(v["guildsOrder"]) && v["guildsOrder"].every((item: unknown) => typeof item === "string")) && (Array.isArray(v["hiddenGuildIds"]) && v["hiddenGuildIds"].every((item: unknown) => typeof item === "string")) && typeof v["theme"] === "string" && (isResponseObject(v["chatAppearance"]) && (v["chatAppearance"]["npcLayout"] === "tile" || v["chatAppearance"]["npcLayout"] === "inline" || v["chatAppearance"]["npcLayout"] === "text") && Number.isFinite(v["chatAppearance"]["fontScalePercent"]) && Number.isFinite(v["chatAppearance"]["messageGapPx"]) && typeof v["chatAppearance"]["showTimestamp"] === "boolean" && typeof v["chatAppearance"]["showGuildLabel"] === "boolean" && typeof v["chatAppearance"]["showNpcAvatar"] === "boolean" && typeof v["chatAppearance"]["showNpcLevel"] === "boolean" && typeof v["chatAppearance"]["showNpcLocationAndCoordinates"] === "boolean") && (isResponseObject(v["mutes"]) && (Array.isArray(v["mutes"]["players"]) && v["mutes"]["players"].every((item: unknown) => (isResponseObject(item) && typeof item["discordId"] === "string" && typeof item["displayName"] === "string"))) && (Array.isArray(v["mutes"]["npcs"]) && v["mutes"]["npcs"].every((item: unknown) => (isResponseObject(item) && typeof item["npcKey"] === "string" && Number.isInteger(item["npcId"]) && typeof item["name"] === "string" && (item["npcType"] === "ELITE2" || item["npcType"] === "HERO" || item["npcType"] === "EVENT_HERO" || item["npcType"] === "COLOSSUS" || item["npcType"] === "TITAN" || item["npcType"] === "HERO_TRACKER") && Number.isInteger(item["lvl"]) && (item["prof"] === null || typeof item["prof"] === "string") && (item["icon"] === null || typeof item["icon"] === "string")))))) }
+function matches_UserFeaturesResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["features"]) && v["features"].every((item: unknown) => (item === "wrapped" || item === "wrappedTitles")))) }
+function matches_UserCurrentGuildResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["name"] === "string" && (v["icon"] === undefined || (v["icon"] === null || typeof v["icon"] === "string")) && (v["vanityUrl"] === undefined || (v["vanityUrl"] === null || typeof v["vanityUrl"] === "string")) && typeof v["ownerId"] === "string" && typeof v["publicStatsCardEnabled"] === "boolean" && typeof v["hasLootlogAccess"] === "boolean" && typeof v["isAccessDataStale"] === "boolean") }
+function matches_GameClientBootstrapResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (v["accessibleGuilds"] === null || (Array.isArray(v["accessibleGuilds"]) && v["accessibleGuilds"].every((item: unknown) => matches_UserCurrentGuildResponseDto_Output(item)))) && (v["userPreferences"] === null || (isResponseObject(v["userPreferences"]) && typeof v["userPreferences"]["userId"] === "string" && (Array.isArray(v["userPreferences"]["guildsOrder"]) && v["userPreferences"]["guildsOrder"].every((item: unknown) => typeof item === "string")) && (Array.isArray(v["userPreferences"]["hiddenGuildIds"]) && v["userPreferences"]["hiddenGuildIds"].every((item: unknown) => typeof item === "string")) && typeof v["userPreferences"]["theme"] === "string" && (isResponseObject(v["userPreferences"]["chatAppearance"]) && (v["userPreferences"]["chatAppearance"]["npcLayout"] === "tile" || v["userPreferences"]["chatAppearance"]["npcLayout"] === "inline" || v["userPreferences"]["chatAppearance"]["npcLayout"] === "text") && Number.isFinite(v["userPreferences"]["chatAppearance"]["fontScalePercent"]) && Number.isFinite(v["userPreferences"]["chatAppearance"]["messageGapPx"]) && typeof v["userPreferences"]["chatAppearance"]["showTimestamp"] === "boolean" && typeof v["userPreferences"]["chatAppearance"]["showGuildLabel"] === "boolean" && typeof v["userPreferences"]["chatAppearance"]["showNpcAvatar"] === "boolean" && typeof v["userPreferences"]["chatAppearance"]["showNpcLevel"] === "boolean" && typeof v["userPreferences"]["chatAppearance"]["showNpcLocationAndCoordinates"] === "boolean") && (isResponseObject(v["userPreferences"]["mutes"]) && (Array.isArray(v["userPreferences"]["mutes"]["players"]) && v["userPreferences"]["mutes"]["players"].every((item: unknown) => (isResponseObject(item) && typeof item["discordId"] === "string" && typeof item["displayName"] === "string"))) && (Array.isArray(v["userPreferences"]["mutes"]["npcs"]) && v["userPreferences"]["mutes"]["npcs"].every((item: unknown) => (isResponseObject(item) && typeof item["npcKey"] === "string" && Number.isInteger(item["npcId"]) && typeof item["name"] === "string" && (item["npcType"] === "ELITE2" || item["npcType"] === "HERO" || item["npcType"] === "EVENT_HERO" || item["npcType"] === "COLOSSUS" || item["npcType"] === "TITAN" || item["npcType"] === "HERO_TRACKER") && Number.isInteger(item["lvl"]) && (item["prof"] === null || typeof item["prof"] === "string") && (item["icon"] === null || typeof item["icon"] === "string"))))))) && (v["lootlogConfig"] === null || (isResponseObject(v["lootlogConfig"]) && Object.values(v["lootlogConfig"]).every((item) => (isResponseObject(item) && typeof item["userId"] === "string" && typeof item["accountId"] === "string" && typeof item["characterId"] === "string" && (Array.isArray(item["catchingGuildIds"]) && item["catchingGuildIds"].every((item: unknown) => typeof item === "string")))))) && (v["settingsDocuments"] === null || (isResponseObject(v["settingsDocuments"]) && (isResponseObject(v["settingsDocuments"]["domains"]) && Object.values(v["settingsDocuments"]["domains"]).every((item) => (isResponseObject(item) && (isResponseObject(item["effective"])) && (Array.isArray(item["layers"]) && item["layers"].every((item: unknown) => (isResponseObject(item) && (isResponseObject(item["scope"]) && (item["scope"]["type"] === "USER" || item["scope"]["type"] === "GAME_ACCOUNT" || item["scope"]["type"] === "CHARACTER" || item["scope"]["type"] === "GUILD") && typeof item["scope"]["id"] === "string") && (isResponseObject(item["overrides"])) && (item["schemaVersion"] === undefined || Number.isInteger(item["schemaVersion"])) && (item["updatedAt"] === undefined || typeof item["updatedAt"] === "string")))) && (isResponseObject(item["sources"]) && Object.values(item["sources"]).every((item) => ((item === "DEFAULT") || (isResponseObject(item) && (item["type"] === "USER" || item["type"] === "GAME_ACCOUNT" || item["type"] === "CHARACTER" || item["type"] === "GUILD") && typeof item["id"] === "string")))) && Number.isInteger(item["schemaVersion"]) && (item["updatedAt"] === undefined || typeof item["updatedAt"] === "string")))))) && (v["guildTimerDocuments"] === null || (isResponseObject(v["guildTimerDocuments"]) && (isResponseObject(v["guildTimerDocuments"]["guilds"]) && Object.values(v["guildTimerDocuments"]["guilds"]).every((item) => matches_SettingsDocumentsResponseDto_Output(item))))) && (v["guildPermissions"] === null || (isResponseObject(v["guildPermissions"]) && Object.values(v["guildPermissions"]).every((item) => (Array.isArray(item) && item.every((item: unknown) => (item === "OWNER" || item === "ADMIN" || item === "LOOTLOG_MANAGE" || item === "LOOTLOG_ACCESS" || item === "LOOTLOG_LOOTS_READ" || item === "LOOTLOG_LOOTS_WRITE" || item === "LOOTLOG_LOOTS_ARCHIVE" || item === "LOOTLOG_LOOTS_DRAW" || item === "LOOTLOG_LOOTS_TITANS_READ" || item === "LOOTLOG_LOOTS_HEROES_READ" || item === "LOOTLOG_TIMERS_READ" || item === "LOOTLOG_TIMERS_WRITE" || item === "LOOTLOG_TIMERS_RESET" || item === "LOOTLOG_TIMERS_DELETE" || item === "LOOTLOG_TIMERS_TITANS_READ" || item === "LOOTLOG_TIMERS_HEROES_READ" || item === "LOOTLOG_HERO_SIGHTINGS_READ" || item === "LOOTLOG_HERO_SIGHTINGS_WRITE" || item === "LOOTLOG_RESERVATIONS_READ" || item === "LOOTLOG_RESERVATIONS_WRITE" || item === "LOOTLOG_ONLINE_PLAYERS_READ" || item === "LOOTLOG_PRESENCE_LOCATION_READ" || item === "LOOTLOG_CHAT_READ" || item === "LOOTLOG_CHAT_WRITE" || item === "LOOTLOG_CHAT_TITANS_READ" || item === "LOOTLOG_CHAT_HEROES_READ" || item === "LOOTLOG_NOTIFICATIONS_READ" || item === "LOOTLOG_NOTIFICATIONS_SEND" || item === "LOOTLOG_NOTIFICATIONS_TITANS_READ" || item === "LOOTLOG_NOTIFICATIONS_HEROES_READ" || item === "LOOTLOG_EVENTS_MANAGE" || item === "LOOTLOG_EVENTS_READ" || item === "LOOTLOG_EVENTS_WRITE" || item === "LOOTLOG_DOCS_READ" || item === "LOOTLOG_DOCS_WRITE")))))) && (v["organizationAnnouncements"] === null || (isResponseObject(v["organizationAnnouncements"]) && Object.values(v["organizationAnnouncements"]).every((item) => matches_OrganizationAnnouncementResponseDto(item)))) && (v["characterAura"] === null || (isResponseObject(v["characterAura"]) && (Array.isArray(v["characterAura"]["auras"]) && v["characterAura"]["auras"].every((item: unknown) => matches_CharacterAuraResponseDto(item))) && typeof v["characterAura"]["canChange"] === "boolean" && (Array.isArray(v["characterAura"]["personalAuraIds"]) && v["characterAura"]["personalAuraIds"].every((item: unknown) => (item === "skyborne" || item === "joker" || item === "nightowl" || item === "sunder" || item === "fortyfour" || item === "thirteenth" || item === "ninepins" || item === "threefaces" || item === "twineyes" || item === "tulipwind"))) && typeof v["characterAura"]["canGrant"] === "boolean")) && (v["characterAuras"] === null || (isResponseObject(v["characterAuras"]) && (Array.isArray(v["characterAuras"]["auras"]) && v["characterAuras"]["auras"].every((item: unknown) => matches_CharacterAuraResponseDto(item)))))) }
+function matches_SettingsDocumentsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (isResponseObject(v["domains"]) && Object.values(v["domains"]).every((item) => (isResponseObject(item) && (isResponseObject(item["effective"])) && (Array.isArray(item["layers"]) && item["layers"].every((item: unknown) => (isResponseObject(item) && (isResponseObject(item["scope"]) && (item["scope"]["type"] === "USER" || item["scope"]["type"] === "GAME_ACCOUNT" || item["scope"]["type"] === "CHARACTER" || item["scope"]["type"] === "GUILD") && typeof item["scope"]["id"] === "string") && (isResponseObject(item["overrides"])) && (item["schemaVersion"] === undefined || Number.isInteger(item["schemaVersion"])) && (item["updatedAt"] === undefined || typeof item["updatedAt"] === "string")))) && (isResponseObject(item["sources"]) && Object.values(item["sources"]).every((item) => ((item === "DEFAULT") || (isResponseObject(item) && (item["type"] === "USER" || item["type"] === "GAME_ACCOUNT" || item["type"] === "CHARACTER" || item["type"] === "GUILD") && typeof item["id"] === "string")))) && Number.isInteger(item["schemaVersion"]) && (item["updatedAt"] === undefined || typeof item["updatedAt"] === "string"))))) }
+function matches_OrganizationAnnouncementResponseDto(v: unknown): boolean { return (v === null || matches_OrganizationAnnouncementDto(v)) }
+function matches_OrganizationAnnouncementDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["text"] === "string" && typeof v["enabled"] === "boolean" && typeof v["updatedAt"] === "string") }
+function matches_CharacterAuraResponseDto(v: unknown): boolean { return (isResponseObject(v) && (v["gameVersion"] === "en" || v["gameVersion"] === "pl") && typeof v["gameAccountId"] === "string" && typeof v["characterId"] === "string" && (v["auraId"] === "divine" || v["auraId"] === "hellfire" || v["auraId"] === "frost" || v["auraId"] === "void" || v["auraId"] === "storm" || v["auraId"] === "venom" || v["auraId"] === "bloodmoon" || v["auraId"] === "astral" || v["auraId"] === "prism" || v["auraId"] === "spirit" || v["auraId"] === "sakura" || v["auraId"] === "sandstorm" || v["auraId"] === "necro" || v["auraId"] === "tide" || v["auraId"] === "arcane" || v["auraId"] === "aurora" || v["auraId"] === "conqueror" || v["auraId"] === "heavenly" || v["auraId"] === "halo" || v["auraId"] === "dragon" || v["auraId"] === "crown" || v["auraId"] === "wings" || v["auraId"] === "hearts" || v["auraId"] === "sovereign" || v["auraId"] === "seraph" || v["auraId"] === "eclipse" || v["auraId"] === "thunderlord" || v["auraId"] === "phoenix" || v["auraId"] === "emperor" || v["auraId"] === "quake" || v["auraId"] === "starlight" || v["auraId"] === "seal" || v["auraId"] === "cosmos" || v["auraId"] === "timelord" || v["auraId"] === "winterlord" || v["auraId"] === "architect" || v["auraId"] === "absolute" || v["auraId"] === "ascendant" || v["auraId"] === "ascendant2" || v["auraId"] === "ascendant3" || v["auraId"] === "ascendant4" || v["auraId"] === "skyborne" || v["auraId"] === "joker" || v["auraId"] === "nightowl" || v["auraId"] === "sunder" || v["auraId"] === "fortyfour" || v["auraId"] === "thirteenth" || v["auraId"] === "ninepins" || v["auraId"] === "threefaces" || v["auraId"] === "twineyes" || v["auraId"] === "tulipwind")) }
+function matches_NullableMemberResponseDto(v: unknown): boolean { return (v === null || ((isResponseObject(v) && Object.values(v).every((item) => item !== undefined)))) }
+function matches_MemberResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["id"]) && typeof v["userId"] === "string" && typeof v["guildId"] === "string" && (v["type"] === "OWNER" || v["type"] === "ADMIN" || v["type"] === "USER" || v["type"] === "BOT") && typeof v["name"] === "string" && (v["avatar"] === undefined || (v["avatar"] === null || typeof v["avatar"] === "string")) && (v["banner"] === undefined || (v["banner"] === null || typeof v["banner"] === "string")) && typeof v["active"] === "boolean" && (Array.isArray(v["roles"]) && v["roles"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["guildId"] === "string" && typeof item["name"] === "string" && (item["color"] === null || Number.isFinite(item["color"])) && (item["position"] === undefined || (item["position"] === null || Number.isFinite(item["position"]))) && (Array.isArray(item["permissions"]) && item["permissions"].every((item: unknown) => (item === "OWNER" || item === "ADMIN" || item === "LOOTLOG_MANAGE" || item === "LOOTLOG_ACCESS" || item === "LOOTLOG_LOOTS_READ" || item === "LOOTLOG_LOOTS_WRITE" || item === "LOOTLOG_LOOTS_ARCHIVE" || item === "LOOTLOG_LOOTS_DRAW" || item === "LOOTLOG_LOOTS_TITANS_READ" || item === "LOOTLOG_LOOTS_HEROES_READ" || item === "LOOTLOG_TIMERS_READ" || item === "LOOTLOG_TIMERS_WRITE" || item === "LOOTLOG_TIMERS_RESET" || item === "LOOTLOG_TIMERS_DELETE" || item === "LOOTLOG_TIMERS_TITANS_READ" || item === "LOOTLOG_TIMERS_HEROES_READ" || item === "LOOTLOG_HERO_SIGHTINGS_READ" || item === "LOOTLOG_HERO_SIGHTINGS_WRITE" || item === "LOOTLOG_RESERVATIONS_READ" || item === "LOOTLOG_RESERVATIONS_WRITE" || item === "LOOTLOG_ONLINE_PLAYERS_READ" || item === "LOOTLOG_PRESENCE_LOCATION_READ" || item === "LOOTLOG_CHAT_READ" || item === "LOOTLOG_CHAT_WRITE" || item === "LOOTLOG_CHAT_TITANS_READ" || item === "LOOTLOG_CHAT_HEROES_READ" || item === "LOOTLOG_NOTIFICATIONS_READ" || item === "LOOTLOG_NOTIFICATIONS_SEND" || item === "LOOTLOG_NOTIFICATIONS_TITANS_READ" || item === "LOOTLOG_NOTIFICATIONS_HEROES_READ" || item === "LOOTLOG_EVENTS_MANAGE" || item === "LOOTLOG_EVENTS_READ" || item === "LOOTLOG_EVENTS_WRITE" || item === "LOOTLOG_DOCS_READ" || item === "LOOTLOG_DOCS_WRITE"))) && (item["lvlRangeFrom"] === undefined || (item["lvlRangeFrom"] === null || Number.isFinite(item["lvlRangeFrom"]))) && (item["lvlRangeTo"] === undefined || (item["lvlRangeTo"] === null || Number.isFinite(item["lvlRangeTo"])))))) && (v["globalUserId"] === undefined || (v["globalUserId"] === null || typeof v["globalUserId"] === "string")) && (v["lastDiscordSyncAt"] === undefined || (v["lastDiscordSyncAt"] === null || typeof v["lastDiscordSyncAt"] === "string")) && (v["lastDiscordAttemptAt"] === undefined || (v["lastDiscordAttemptAt"] === null || typeof v["lastDiscordAttemptAt"] === "string")) && (v["lastDiscordStatus"] === undefined || (v["lastDiscordStatus"] === null || typeof v["lastDiscordStatus"] === "string")) && (v["isStale"] === undefined || typeof v["isStale"] === "boolean") && (v["staleWarning"] === undefined || typeof v["staleWarning"] === "string") && (v["refreshQueued"] === undefined || typeof v["refreshQueued"] === "boolean") && (v["nextRefreshAt"] === undefined || (v["nextRefreshAt"] === null || typeof v["nextRefreshAt"] === "string")) && typeof v["updatedAt"] === "string") }
+function matches_MemberLootlogConfigSummaryResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["memberUserId"] === "string" && typeof v["guildId"] === "string" && typeof v["isActive"] === "boolean" && Number.isFinite(v["configuredCharacterCount"]) && Number.isFinite(v["enabledCharacterCount"]) && (Array.isArray(v["characters"]) && v["characters"].every((item: unknown) => (isResponseObject(item) && typeof item["accountId"] === "string" && typeof item["characterId"] === "string" && typeof item["enabledForGuild"] === "boolean" && (item["characterName"] === null || typeof item["characterName"] === "string") && (item["world"] === null || typeof item["world"] === "string") && (item["icon"] === null || typeof item["icon"] === "string") && (item["metadataStatus"] === "resolved" || item["metadataStatus"] === "missing_snapshot" || item["metadataStatus"] === "invalid_character_ref"))))) }
+function matches_MemberReferenceResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["id"]) && typeof v["userId"] === "string" && (v["globalUserId"] === null || typeof v["globalUserId"] === "string") && typeof v["name"] === "string" && (v["displayName"] === null || typeof v["displayName"] === "string") && (v["username"] === null || typeof v["username"] === "string") && (v["avatar"] === undefined || (v["avatar"] === null || typeof v["avatar"] === "string")) && (v["globalAvatar"] === null || typeof v["globalAvatar"] === "string") && (v["bannerUrl"] === null || typeof v["bannerUrl"] === "string") && (v["color"] === null || Number.isFinite(v["color"])) && (Array.isArray(v["roles"]) && v["roles"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["name"] === "string" && (item["color"] === null || Number.isFinite(item["color"]))))) && (v["joinedAt"] === null || typeof v["joinedAt"] === "string") && typeof v["active"] === "boolean") }
+function matches_MemberSummaryResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["id"]) && typeof v["userId"] === "string" && typeof v["name"] === "string" && (v["avatar"] === undefined || (v["avatar"] === null || typeof v["avatar"] === "string")) && (v["color"] === undefined || (v["color"] === null || Number.isFinite(v["color"])))) }
+function matches_MemberRefreshJobResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["id"]) && typeof v["guildId"] === "string" && (v["status"] === "PENDING" || v["status"] === "PROCESSING" || v["status"] === "COMPLETED" || v["status"] === "FAILED") && Number.isFinite(v["totalMembers"]) && Number.isFinite(v["processedMembers"]) && Number.isFinite(v["failedMembers"]) && typeof v["createdAt"] === "string" && typeof v["nextAvailableAt"] === "string" && (v["completedAt"] === undefined || (v["completedAt"] === null || typeof v["completedAt"] === "string"))) }
+function matches_NullableMemberRefreshJobResponseDto(v: unknown): boolean { return (v === null || ((isResponseObject(v) && Object.values(v).every((item) => item !== undefined)))) }
+function matches_ManageableOrganizationResponse(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["name"] === "string" && (v["icon"] === undefined || (v["icon"] === null || typeof v["icon"] === "string"))) }
+function matches_GuildResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["name"] === "string" && (v["icon"] === undefined || (v["icon"] === null || typeof v["icon"] === "string")) && (v["vanityUrl"] === undefined || (v["vanityUrl"] === null || typeof v["vanityUrl"] === "string")) && typeof v["ownerId"] === "string" && typeof v["publicStatsCardEnabled"] === "boolean" && (v["banner"] === undefined || (v["banner"] === null || typeof v["banner"] === "string")) && Number.isFinite(v["reservationMaxDurationMinutes"]) && Number.isFinite(v["reservationMinDurationMinutes"]) && Number.isFinite(v["reservationTimeGranularityMinutes"]) && Number.isFinite(v["reservationMaxAdvanceDays"]) && Number.isFinite(v["reservationActiveLimitPerSpot"]) && (Array.isArray(v["lootDrawExcludedNpcTypes"]) && v["lootDrawExcludedNpcTypes"].every((item: unknown) => (item === "COMMON" || item === "ELITE" || item === "ELITE2" || item === "ELITE3" || item === "HERO" || item === "EVENT_HERO" || item === "COLOSSUS" || item === "TITAN" || item === "HERO_TRACKER" || item === "NPC")))) }
+function matches_DiscordGuildSyncStateResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["guildId"] === "string" && (v["status"] === "SYNCED" || v["status"] === "SYNCING" || v["status"] === "FAILED" || v["status"] === "STALE" || v["status"] === "NOT_FOUND") && typeof v["hasRequiredPermissions"] === "boolean" && (Array.isArray(v["requiredPermissions"]) && v["requiredPermissions"].every((item: unknown) => typeof item === "string")) && (Array.isArray(v["grantedPermissions"]) && v["grantedPermissions"].every((item: unknown) => typeof item === "string")) && (Array.isArray(v["missingPermissions"]) && v["missingPermissions"].every((item: unknown) => typeof item === "string")) && Number.isInteger(v["channelCount"]) && Number.isInteger(v["selectableChannelCount"]) && (v["lastAttemptAt"] === null || typeof v["lastAttemptAt"] === "string") && (v["lastSuccessAt"] === null || typeof v["lastSuccessAt"] === "string") && (v["lastError"] === null || typeof v["lastError"] === "string") && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string") }
+function matches_RoleResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["guildId"] === "string" && typeof v["name"] === "string" && (v["color"] === null || Number.isFinite(v["color"])) && (v["position"] === undefined || (v["position"] === null || Number.isFinite(v["position"]))) && (Array.isArray(v["permissions"]) && v["permissions"].every((item: unknown) => (item === "OWNER" || item === "ADMIN" || item === "LOOTLOG_MANAGE" || item === "LOOTLOG_ACCESS" || item === "LOOTLOG_LOOTS_READ" || item === "LOOTLOG_LOOTS_WRITE" || item === "LOOTLOG_LOOTS_ARCHIVE" || item === "LOOTLOG_LOOTS_DRAW" || item === "LOOTLOG_LOOTS_TITANS_READ" || item === "LOOTLOG_LOOTS_HEROES_READ" || item === "LOOTLOG_TIMERS_READ" || item === "LOOTLOG_TIMERS_WRITE" || item === "LOOTLOG_TIMERS_RESET" || item === "LOOTLOG_TIMERS_DELETE" || item === "LOOTLOG_TIMERS_TITANS_READ" || item === "LOOTLOG_TIMERS_HEROES_READ" || item === "LOOTLOG_HERO_SIGHTINGS_READ" || item === "LOOTLOG_HERO_SIGHTINGS_WRITE" || item === "LOOTLOG_RESERVATIONS_READ" || item === "LOOTLOG_RESERVATIONS_WRITE" || item === "LOOTLOG_ONLINE_PLAYERS_READ" || item === "LOOTLOG_PRESENCE_LOCATION_READ" || item === "LOOTLOG_CHAT_READ" || item === "LOOTLOG_CHAT_WRITE" || item === "LOOTLOG_CHAT_TITANS_READ" || item === "LOOTLOG_CHAT_HEROES_READ" || item === "LOOTLOG_NOTIFICATIONS_READ" || item === "LOOTLOG_NOTIFICATIONS_SEND" || item === "LOOTLOG_NOTIFICATIONS_TITANS_READ" || item === "LOOTLOG_NOTIFICATIONS_HEROES_READ" || item === "LOOTLOG_EVENTS_MANAGE" || item === "LOOTLOG_EVENTS_READ" || item === "LOOTLOG_EVENTS_WRITE" || item === "LOOTLOG_DOCS_READ" || item === "LOOTLOG_DOCS_WRITE"))) && (v["lvlRangeFrom"] === undefined || (v["lvlRangeFrom"] === null || Number.isFinite(v["lvlRangeFrom"]))) && (v["lvlRangeTo"] === undefined || (v["lvlRangeTo"] === null || Number.isFinite(v["lvlRangeTo"])))) }
+function matches_TimerResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["guildId"] === "string" && Number.isFinite(v["npcId"]) && typeof v["timerKey"] === "string" && typeof v["world"] === "string" && typeof v["minSpawnTime"] === "string" && typeof v["maxSpawnTime"] === "string" && (isResponseObject(v["npc"]) && Number.isFinite(v["npc"]["id"]) && (v["npc"]["templateId"] === null || Number.isInteger(v["npc"]["templateId"])) && typeof v["npc"]["name"] === "string" && typeof v["npc"]["prof"] === "string" && typeof v["npc"]["location"] === "string" && typeof v["npc"]["wt"] === "string" && Number.isFinite(v["npc"]["lvl"]) && (v["npc"]["type"] === "COMMON" || v["npc"]["type"] === "ELITE" || v["npc"]["type"] === "ELITE2" || v["npc"]["type"] === "ELITE3" || v["npc"]["type"] === "HERO" || v["npc"]["type"] === "EVENT_HERO" || v["npc"]["type"] === "COLOSSUS" || v["npc"]["type"] === "TITAN" || v["npc"]["type"] === "HERO_TRACKER" || v["npc"]["type"] === "NPC") && (v["npc"]["icon"] === null || typeof v["npc"]["icon"] === "string") && typeof v["npc"]["margonemType"] === "string") && typeof v["wasReset"] === "boolean" && (v["member"] === undefined || (isResponseObject(v["member"]) && Number.isFinite(v["member"]["id"]) && typeof v["member"]["userId"] === "string" && typeof v["member"]["guildId"] === "string" && (v["member"]["type"] === "OWNER" || v["member"]["type"] === "ADMIN" || v["member"]["type"] === "USER" || v["member"]["type"] === "BOT") && typeof v["member"]["name"] === "string" && (v["member"]["avatar"] === undefined || (v["member"]["avatar"] === null || typeof v["member"]["avatar"] === "string")) && (v["member"]["banner"] === undefined || (v["member"]["banner"] === null || typeof v["member"]["banner"] === "string")) && typeof v["member"]["active"] === "boolean" && (Array.isArray(v["member"]["roles"]) && v["member"]["roles"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["guildId"] === "string" && typeof item["name"] === "string" && (item["color"] === null || Number.isFinite(item["color"])) && (item["position"] === undefined || (item["position"] === null || Number.isFinite(item["position"]))) && (Array.isArray(item["permissions"]) && item["permissions"].every((item: unknown) => (item === "OWNER" || item === "ADMIN" || item === "LOOTLOG_MANAGE" || item === "LOOTLOG_ACCESS" || item === "LOOTLOG_LOOTS_READ" || item === "LOOTLOG_LOOTS_WRITE" || item === "LOOTLOG_LOOTS_ARCHIVE" || item === "LOOTLOG_LOOTS_DRAW" || item === "LOOTLOG_LOOTS_TITANS_READ" || item === "LOOTLOG_LOOTS_HEROES_READ" || item === "LOOTLOG_TIMERS_READ" || item === "LOOTLOG_TIMERS_WRITE" || item === "LOOTLOG_TIMERS_RESET" || item === "LOOTLOG_TIMERS_DELETE" || item === "LOOTLOG_TIMERS_TITANS_READ" || item === "LOOTLOG_TIMERS_HEROES_READ" || item === "LOOTLOG_HERO_SIGHTINGS_READ" || item === "LOOTLOG_HERO_SIGHTINGS_WRITE" || item === "LOOTLOG_RESERVATIONS_READ" || item === "LOOTLOG_RESERVATIONS_WRITE" || item === "LOOTLOG_ONLINE_PLAYERS_READ" || item === "LOOTLOG_PRESENCE_LOCATION_READ" || item === "LOOTLOG_CHAT_READ" || item === "LOOTLOG_CHAT_WRITE" || item === "LOOTLOG_CHAT_TITANS_READ" || item === "LOOTLOG_CHAT_HEROES_READ" || item === "LOOTLOG_NOTIFICATIONS_READ" || item === "LOOTLOG_NOTIFICATIONS_SEND" || item === "LOOTLOG_NOTIFICATIONS_TITANS_READ" || item === "LOOTLOG_NOTIFICATIONS_HEROES_READ" || item === "LOOTLOG_EVENTS_MANAGE" || item === "LOOTLOG_EVENTS_READ" || item === "LOOTLOG_EVENTS_WRITE" || item === "LOOTLOG_DOCS_READ" || item === "LOOTLOG_DOCS_WRITE"))) && (item["lvlRangeFrom"] === undefined || (item["lvlRangeFrom"] === null || Number.isFinite(item["lvlRangeFrom"]))) && (item["lvlRangeTo"] === undefined || (item["lvlRangeTo"] === null || Number.isFinite(item["lvlRangeTo"])))))) && (v["member"]["globalUserId"] === undefined || (v["member"]["globalUserId"] === null || typeof v["member"]["globalUserId"] === "string")) && (v["member"]["lastDiscordSyncAt"] === undefined || (v["member"]["lastDiscordSyncAt"] === null || typeof v["member"]["lastDiscordSyncAt"] === "string")) && (v["member"]["lastDiscordAttemptAt"] === undefined || (v["member"]["lastDiscordAttemptAt"] === null || typeof v["member"]["lastDiscordAttemptAt"] === "string")) && (v["member"]["lastDiscordStatus"] === undefined || (v["member"]["lastDiscordStatus"] === null || typeof v["member"]["lastDiscordStatus"] === "string")) && (v["member"]["isStale"] === undefined || typeof v["member"]["isStale"] === "boolean") && (v["member"]["staleWarning"] === undefined || typeof v["member"]["staleWarning"] === "string") && (v["member"]["refreshQueued"] === undefined || typeof v["member"]["refreshQueued"] === "boolean") && (v["member"]["nextRefreshAt"] === undefined || (v["member"]["nextRefreshAt"] === null || typeof v["member"]["nextRefreshAt"] === "string")) && typeof v["member"]["updatedAt"] === "string")) && (v["actorCharacter"] === undefined || (isResponseObject(v["actorCharacter"]) && typeof v["actorCharacter"]["name"] === "string" && (v["actorCharacter"]["prof"] === null || (v["actorCharacter"]["prof"] === "WARRIOR" || v["actorCharacter"]["prof"] === "PALADIN" || v["actorCharacter"]["prof"] === "HUNTER" || v["actorCharacter"]["prof"] === "MAGE" || v["actorCharacter"]["prof"] === "BLADE_DANCER" || v["actorCharacter"]["prof"] === "TRACKER")) && (v["actorCharacter"]["icon"] === null || typeof v["actorCharacter"]["icon"] === "string") && (v["actorCharacter"]["lvl"] === null || Number.isFinite(v["actorCharacter"]["lvl"])) && Number.isFinite(v["actorCharacter"]["characterId"]) && Number.isFinite(v["actorCharacter"]["accountId"]))) && (v["deletedAt"] === undefined || (v["deletedAt"] === null || typeof v["deletedAt"] === "string")) && (v["entranceClosesAt"] === undefined || (v["entranceClosesAt"] === null || typeof v["entranceClosesAt"] === "string")) && typeof v["updatedAt"] === "string") }
+function matches_TimerHistoryResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["id"]) && typeof v["guildId"] === "string" && typeof v["guildName"] === "string" && typeof v["world"] === "string" && typeof v["timerKey"] === "string" && Number.isFinite(v["npcId"]) && (isResponseObject(v["npc"]) && Number.isFinite(v["npc"]["id"]) && (v["npc"]["templateId"] === null || Number.isInteger(v["npc"]["templateId"])) && typeof v["npc"]["name"] === "string" && typeof v["npc"]["prof"] === "string" && typeof v["npc"]["location"] === "string" && typeof v["npc"]["wt"] === "string" && Number.isFinite(v["npc"]["lvl"]) && (v["npc"]["type"] === "COMMON" || v["npc"]["type"] === "ELITE" || v["npc"]["type"] === "ELITE2" || v["npc"]["type"] === "ELITE3" || v["npc"]["type"] === "HERO" || v["npc"]["type"] === "EVENT_HERO" || v["npc"]["type"] === "COLOSSUS" || v["npc"]["type"] === "TITAN" || v["npc"]["type"] === "HERO_TRACKER" || v["npc"]["type"] === "NPC") && (v["npc"]["icon"] === null || typeof v["npc"]["icon"] === "string") && typeof v["npc"]["margonemType"] === "string") && (v["action"] === "CREATE" || v["action"] === "RESET" || v["action"] === "DELETE" || v["action"] === "RESTORE") && (isResponseObject(v["member"]) && Number.isFinite(v["member"]["id"]) && typeof v["member"]["userId"] === "string" && typeof v["member"]["guildId"] === "string" && (v["member"]["type"] === "OWNER" || v["member"]["type"] === "ADMIN" || v["member"]["type"] === "USER" || v["member"]["type"] === "BOT") && typeof v["member"]["name"] === "string" && (v["member"]["avatar"] === undefined || (v["member"]["avatar"] === null || typeof v["member"]["avatar"] === "string")) && (v["member"]["banner"] === undefined || (v["member"]["banner"] === null || typeof v["member"]["banner"] === "string")) && typeof v["member"]["active"] === "boolean" && (Array.isArray(v["member"]["roles"]) && v["member"]["roles"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["guildId"] === "string" && typeof item["name"] === "string" && (item["color"] === null || Number.isFinite(item["color"])) && (item["position"] === undefined || (item["position"] === null || Number.isFinite(item["position"]))) && (Array.isArray(item["permissions"]) && item["permissions"].every((item: unknown) => (item === "OWNER" || item === "ADMIN" || item === "LOOTLOG_MANAGE" || item === "LOOTLOG_ACCESS" || item === "LOOTLOG_LOOTS_READ" || item === "LOOTLOG_LOOTS_WRITE" || item === "LOOTLOG_LOOTS_ARCHIVE" || item === "LOOTLOG_LOOTS_DRAW" || item === "LOOTLOG_LOOTS_TITANS_READ" || item === "LOOTLOG_LOOTS_HEROES_READ" || item === "LOOTLOG_TIMERS_READ" || item === "LOOTLOG_TIMERS_WRITE" || item === "LOOTLOG_TIMERS_RESET" || item === "LOOTLOG_TIMERS_DELETE" || item === "LOOTLOG_TIMERS_TITANS_READ" || item === "LOOTLOG_TIMERS_HEROES_READ" || item === "LOOTLOG_HERO_SIGHTINGS_READ" || item === "LOOTLOG_HERO_SIGHTINGS_WRITE" || item === "LOOTLOG_RESERVATIONS_READ" || item === "LOOTLOG_RESERVATIONS_WRITE" || item === "LOOTLOG_ONLINE_PLAYERS_READ" || item === "LOOTLOG_PRESENCE_LOCATION_READ" || item === "LOOTLOG_CHAT_READ" || item === "LOOTLOG_CHAT_WRITE" || item === "LOOTLOG_CHAT_TITANS_READ" || item === "LOOTLOG_CHAT_HEROES_READ" || item === "LOOTLOG_NOTIFICATIONS_READ" || item === "LOOTLOG_NOTIFICATIONS_SEND" || item === "LOOTLOG_NOTIFICATIONS_TITANS_READ" || item === "LOOTLOG_NOTIFICATIONS_HEROES_READ" || item === "LOOTLOG_EVENTS_MANAGE" || item === "LOOTLOG_EVENTS_READ" || item === "LOOTLOG_EVENTS_WRITE" || item === "LOOTLOG_DOCS_READ" || item === "LOOTLOG_DOCS_WRITE"))) && (item["lvlRangeFrom"] === undefined || (item["lvlRangeFrom"] === null || Number.isFinite(item["lvlRangeFrom"]))) && (item["lvlRangeTo"] === undefined || (item["lvlRangeTo"] === null || Number.isFinite(item["lvlRangeTo"])))))) && (v["member"]["globalUserId"] === undefined || (v["member"]["globalUserId"] === null || typeof v["member"]["globalUserId"] === "string")) && (v["member"]["lastDiscordSyncAt"] === undefined || (v["member"]["lastDiscordSyncAt"] === null || typeof v["member"]["lastDiscordSyncAt"] === "string")) && (v["member"]["lastDiscordAttemptAt"] === undefined || (v["member"]["lastDiscordAttemptAt"] === null || typeof v["member"]["lastDiscordAttemptAt"] === "string")) && (v["member"]["lastDiscordStatus"] === undefined || (v["member"]["lastDiscordStatus"] === null || typeof v["member"]["lastDiscordStatus"] === "string")) && (v["member"]["isStale"] === undefined || typeof v["member"]["isStale"] === "boolean") && (v["member"]["staleWarning"] === undefined || typeof v["member"]["staleWarning"] === "string") && (v["member"]["refreshQueued"] === undefined || typeof v["member"]["refreshQueued"] === "boolean") && (v["member"]["nextRefreshAt"] === undefined || (v["member"]["nextRefreshAt"] === null || typeof v["member"]["nextRefreshAt"] === "string")) && typeof v["member"]["updatedAt"] === "string") && (v["actorCharacter"] === undefined || (isResponseObject(v["actorCharacter"]) && typeof v["actorCharacter"]["name"] === "string" && (v["actorCharacter"]["prof"] === null || (v["actorCharacter"]["prof"] === "WARRIOR" || v["actorCharacter"]["prof"] === "PALADIN" || v["actorCharacter"]["prof"] === "HUNTER" || v["actorCharacter"]["prof"] === "MAGE" || v["actorCharacter"]["prof"] === "BLADE_DANCER" || v["actorCharacter"]["prof"] === "TRACKER")) && (v["actorCharacter"]["icon"] === null || typeof v["actorCharacter"]["icon"] === "string") && (v["actorCharacter"]["lvl"] === null || Number.isFinite(v["actorCharacter"]["lvl"])) && Number.isFinite(v["actorCharacter"]["characterId"]) && Number.isFinite(v["actorCharacter"]["accountId"]))) && (v["minSpawnTime"] === null || typeof v["minSpawnTime"] === "string") && (v["maxSpawnTime"] === null || typeof v["maxSpawnTime"] === "string") && typeof v["canRestore"] === "boolean" && typeof v["createdAt"] === "string") }
+function matches_SearchTimersNpcResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["npcId"]) && (v["templateId"] === null || Number.isInteger(v["templateId"])) && typeof v["timerKey"] === "string" && typeof v["world"] === "string" && typeof v["name"] === "string" && Number.isFinite(v["lvl"]) && (v["type"] === "COMMON" || v["type"] === "ELITE" || v["type"] === "ELITE2" || v["type"] === "ELITE3" || v["type"] === "HERO" || v["type"] === "EVENT_HERO" || v["type"] === "COLOSSUS" || v["type"] === "TITAN" || v["type"] === "HERO_TRACKER" || v["type"] === "NPC") && typeof v["prof"] === "string" && typeof v["location"] === "string" && (typeof v["wt"] === "string" || Number.isFinite(v["wt"])) && typeof v["icon"] === "string" && (v["latestRespBaseSeconds"] === null || Number.isFinite(v["latestRespBaseSeconds"])) && (v["latestRespawnRandomness"] === null || Number.isFinite(v["latestRespawnRandomness"]))) }
+function matches_CreateAutoTimerResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["submittedGuilds"]) && v["submittedGuilds"].every((item: unknown) => (isResponseObject(item) && typeof item["guildId"] === "string" && typeof item["guildName"] === "string"))) && (Array.isArray(v["rejectedGuilds"]) && v["rejectedGuilds"].every((item: unknown) => (isResponseObject(item) && typeof item["guildId"] === "string" && typeof item["guildName"] === "string" && (item["reason"] === "NOT_ON_CATCHING_WHITELIST" || item["reason"] === "TIMER_CREATE_FAILED"))))) }
+function matches_CreateHeroSightingResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["submittedGuilds"]) && v["submittedGuilds"].every((item: unknown) => (isResponseObject(item) && typeof item["guildId"] === "string" && typeof item["guildName"] === "string" && (item["sighting"] === undefined || matches_HeroSightingResponseDto(item["sighting"]))))) && (Array.isArray(v["rejectedGuilds"]) && v["rejectedGuilds"].every((item: unknown) => (isResponseObject(item) && typeof item["guildId"] === "string" && typeof item["guildName"] === "string" && (item["reason"] === "NOT_ON_CATCHING_WHITELIST" || item["reason"] === "SIGHTING_SUBMIT_FAILED"))))) }
+function matches_HeroSightingResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["id"]) && typeof v["guildId"] === "string" && typeof v["world"] === "string" && (isResponseObject(v["hero"]) && typeof v["hero"]["key"] === "string" && typeof v["hero"]["name"] === "string" && Number.isFinite(v["hero"]["lvl"]) && (v["hero"]["prof"] === null || (v["hero"]["prof"] === "WARRIOR" || v["hero"]["prof"] === "PALADIN" || v["hero"]["prof"] === "HUNTER" || v["hero"]["prof"] === "MAGE" || v["hero"]["prof"] === "BLADE_DANCER" || v["hero"]["prof"] === "TRACKER"))) && (v["state"] === "ROAMING" || v["state"] === "SPAWNING") && typeof v["mapName"] === "string" && typeof v["manual"] === "boolean" && typeof v["firstSeenAt"] === "string" && typeof v["lastSeenAt"] === "string" && (v["spawnedAt"] === null || typeof v["spawnedAt"] === "string") && (v["closedAt"] === null || typeof v["closedAt"] === "string") && (v["closeReason"] === null || (v["closeReason"] === "KILLED" || v["closeReason"] === "PROBABLY_KILLED" || v["closeReason"] === "WITHDRAWN")) && matches_HeroSightingMemberDto(v["detectedBy"]) && (v["detectorCharacter"] === null || (isResponseObject(v["detectorCharacter"]) && typeof v["detectorCharacter"]["name"] === "string" && (v["detectorCharacter"]["lvl"] === null || Number.isFinite(v["detectorCharacter"]["lvl"])) && (v["detectorCharacter"]["prof"] === null || (v["detectorCharacter"]["prof"] === "WARRIOR" || v["detectorCharacter"]["prof"] === "PALADIN" || v["detectorCharacter"]["prof"] === "HUNTER" || v["detectorCharacter"]["prof"] === "MAGE" || v["detectorCharacter"]["prof"] === "BLADE_DANCER" || v["detectorCharacter"]["prof"] === "TRACKER")) && (v["detectorCharacter"]["icon"] === null || typeof v["detectorCharacter"]["icon"] === "string"))) && matches_HeroSightingMemberDto(v["lastSeenBy"]) && (Array.isArray(v["claims"]) && v["claims"].every((item: unknown) => (isResponseObject(item) && matches_HeroSightingMemberDto(item["member"]) && (item["character"] === null || (isResponseObject(item["character"]) && typeof item["character"]["name"] === "string" && (item["character"]["lvl"] === null || Number.isFinite(item["character"]["lvl"])) && (item["character"]["prof"] === null || (item["character"]["prof"] === "WARRIOR" || item["character"]["prof"] === "PALADIN" || item["character"]["prof"] === "HUNTER" || item["character"]["prof"] === "MAGE" || item["character"]["prof"] === "BLADE_DANCER" || item["character"]["prof"] === "TRACKER")) && (item["character"]["icon"] === null || typeof item["character"]["icon"] === "string"))) && typeof item["createdAt"] === "string")))) }
+function matches_HeroSightingMemberDto(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["memberId"]) && (v["userId"] === null || typeof v["userId"] === "string") && typeof v["displayName"] === "string" && (v["avatarUrl"] === null || typeof v["avatarUrl"] === "string")) }
+function matches_UserLootlogConfigAccountResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && Object.values(v).every((item) => (isResponseObject(item) && typeof item["userId"] === "string" && typeof item["accountId"] === "string" && typeof item["characterId"] === "string" && (Array.isArray(item["catchingGuildIds"]) && item["catchingGuildIds"].every((item: unknown) => typeof item === "string"))))) }
+function matches_UserLootlogConfigResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["userId"] === "string" && typeof v["accountId"] === "string" && typeof v["characterId"] === "string" && (Array.isArray(v["catchingGuildIds"]) && v["catchingGuildIds"].every((item: unknown) => typeof item === "string"))) }
+function matches_UserLootlogPlayersCatchingGuildsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["players"]) && v["players"].every((item: unknown) => (isResponseObject(item) && typeof item["userId"] === "string" && typeof item["accountId"] === "string" && typeof item["characterId"] === "string" && (Array.isArray(item["guilds"]) && item["guilds"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["name"] === "string"))))))) }
+function matches_GuildSettingsDocumentsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (isResponseObject(v["guilds"]) && Object.values(v["guilds"]).every((item) => matches_SettingsDocumentsResponseDto_Output(item)))) }
+function matches_LootPageResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["items"]) && v["items"].every((item: unknown) => matches_LootResponseDto(item))) && (v["nextCursor"] === null || typeof v["nextCursor"] === "string")) }
+function matches_LootResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["id"]) && typeof v["uniqueId"] === "string" && typeof v["world"] === "string" && (v["source"] === "LOOTBOX" || v["source"] === "DIALOG" || v["source"] === "FIGHT") && typeof v["location"] === "string" && (Array.isArray(v["items"]) && v["items"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["id"]) && typeof item["hid"] === "string" && typeof item["name"] === "string" && typeof item["icon"] === "string" && typeof item["stat"] === "string" && (item["type"] === null || typeof item["type"] === "string") && (item["rarity"] === null || (item["rarity"] === "UNIQUE" || item["rarity"] === "HEROIC" || item["rarity"] === "LEGENDARY" || item["rarity"] === "UPGRADED")) && Number.isFinite(item["lvl"]) && (Array.isArray(item["prof"]) && item["prof"].every((item: unknown) => (item === "WARRIOR" || item === "PALADIN" || item === "HUNTER" || item === "MAGE" || item === "BLADE_DANCER" || item === "TRACKER")))))) && (Array.isArray(v["players"]) && v["players"].every((item: unknown) => (isResponseObject(item) && (typeof item["id"] === "string" || Number.isFinite(item["id"])) && typeof item["name"] === "string" && (item["lvl"] === null || Number.isFinite(item["lvl"])) && (item["prof"] === null || (item["prof"] === "WARRIOR" || item["prof"] === "PALADIN" || item["prof"] === "HUNTER" || item["prof"] === "MAGE" || item["prof"] === "BLADE_DANCER" || item["prof"] === "TRACKER")) && (item["icon"] === null || typeof item["icon"] === "string") && (item["characterId"] === null || Number.isFinite(item["characterId"])) && (item["accountId"] === null || Number.isFinite(item["accountId"])) && (item["hpp"] === null || Number.isFinite(item["hpp"]))))) && (v["mapPlayersSnapshot"] === null || (Array.isArray(v["mapPlayersSnapshot"]) && v["mapPlayersSnapshot"].every((item: unknown) => (isResponseObject(item) && Number.isInteger(item["accountId"]) && Number.isInteger(item["characterId"]) && typeof item["name"] === "string" && (item["prof"] === null || (item["prof"] === "WARRIOR" || item["prof"] === "PALADIN" || item["prof"] === "HUNTER" || item["prof"] === "MAGE" || item["prof"] === "BLADE_DANCER" || item["prof"] === "TRACKER")) && (item["icon"] === null || typeof item["icon"] === "string") && (item["lvl"] === undefined || (item["lvl"] === null || Number.isInteger(item["lvl"]))))))) && (Array.isArray(v["npcs"]) && v["npcs"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["id"]) && typeof item["name"] === "string" && (item["wt"] === null || Number.isFinite(item["wt"])) && (item["lvl"] === null || Number.isFinite(item["lvl"])) && (item["prof"] === null || (item["prof"] === "WARRIOR" || item["prof"] === "PALADIN" || item["prof"] === "HUNTER" || item["prof"] === "MAGE" || item["prof"] === "BLADE_DANCER" || item["prof"] === "TRACKER")) && (item["icon"] === null || typeof item["icon"] === "string") && (item["type"] === null || (item["type"] === "COMMON" || item["type"] === "ELITE" || item["type"] === "ELITE2" || item["type"] === "ELITE3" || item["type"] === "HERO" || item["type"] === "EVENT_HERO" || item["type"] === "COLOSSUS" || item["type"] === "TITAN" || item["type"] === "HERO_TRACKER" || item["type"] === "NPC")) && (item["margonemType"] === null || Number.isFinite(item["margonemType"]))))) && (isResponseObject(v["lootShare"]) && Object.values(v["lootShare"]).every((item) => (Array.isArray(item) && item.every((item: unknown) => typeof item === "string")))) && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string" && (v["submissions"] === undefined || (Array.isArray(v["submissions"]) && v["submissions"].every((item: unknown) => (isResponseObject(item) && typeof item["guildId"] === "string" && Number.isFinite(item["memberId"]) && Number.isFinite(item["lootId"]) && matches_MemberSummary(item["member"]))))) && Number.isFinite(v["commentsCount"]) && (Array.isArray(v["likes"]) && v["likes"].every((item: unknown) => matches_MemberSummary(item))) && (Array.isArray(v["standingDraws"]) && v["standingDraws"].every((item: unknown) => matches_LootStandingDrawDto(item)))) }
+function matches_MemberSummary(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["id"]) && typeof v["name"] === "string" && (v["avatar"] === null || typeof v["avatar"] === "string") && typeof v["userId"] === "string") }
+function matches_LootStandingDrawDto(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["drawId"]) && typeof v["itemHid"] === "string" && (isResponseObject(v["winner"]) && typeof v["winner"]["name"] === "string" && (v["winner"]["prof"] === null || (v["winner"]["prof"] === "WARRIOR" || v["winner"]["prof"] === "PALADIN" || v["winner"]["prof"] === "HUNTER" || v["winner"]["prof"] === "MAGE" || v["winner"]["prof"] === "BLADE_DANCER" || v["winner"]["prof"] === "TRACKER")) && (v["winner"]["lvl"] === null || Number.isFinite(v["winner"]["lvl"])))) }
+function matches_LootStatsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (isResponseObject(v["overview"]) && Number.isFinite(v["overview"]["totalLoots"]) && Number.isFinite(v["overview"]["totalItems"]) && Number.isFinite(v["overview"]["legendaryItems"]) && Number.isFinite(v["overview"]["heroicItems"]) && Number.isFinite(v["overview"]["avgItemLevel"])) && (isResponseObject(v["byRarity"]) && Object.values(v["byRarity"]).every((item) => (isResponseObject(item) && Number.isFinite(item["count"]) && Number.isFinite(item["percentage"])))) && (Array.isArray(v["timeline"]) && v["timeline"].every((item: unknown) => (isResponseObject(item) && typeof item["date"] === "string" && Number.isFinite(item["total"]) && (isResponseObject(item["byRarity"]) && Object.values(item["byRarity"]).every((item) => Number.isFinite(item)))))) && (Array.isArray(v["topNpcs"]) && v["topNpcs"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["npcId"]) && typeof item["name"] === "string" && (item["type"] === null || (item["type"] === "COMMON" || item["type"] === "ELITE" || item["type"] === "ELITE2" || item["type"] === "ELITE3" || item["type"] === "HERO" || item["type"] === "EVENT_HERO" || item["type"] === "COLOSSUS" || item["type"] === "TITAN" || item["type"] === "HERO_TRACKER" || item["type"] === "NPC")) && (item["lvl"] === null || Number.isFinite(item["lvl"])) && (item["icon"] === null || typeof item["icon"] === "string") && Number.isFinite(item["count"]) && (isResponseObject(item["byRarity"]) && Object.values(item["byRarity"]).every((item) => Number.isFinite(item)))))) && (Array.isArray(v["topContributors"]) && v["topContributors"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["memberId"]) && typeof item["name"] === "string" && (item["avatar"] === null || typeof item["avatar"] === "string") && typeof item["userId"] === "string" && Number.isFinite(item["count"]) && (isResponseObject(item["byRarity"]) && Object.values(item["byRarity"]).every((item) => Number.isFinite(item)))))) && (Array.isArray(v["topItems"]) && v["topItems"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["itemId"]) && typeof item["hid"] === "string" && typeof item["name"] === "string" && typeof item["icon"] === "string" && (item["rarity"] === "UNIQUE" || item["rarity"] === "HEROIC" || item["rarity"] === "LEGENDARY" || item["rarity"] === "UPGRADED") && Number.isFinite(item["lvl"]) && Number.isFinite(item["count"])))) && typeof v["computedAt"] === "string") }
+function matches_UserLootStatsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (isResponseObject(v["overview"]) && Number.isFinite(v["overview"]["totalLoots"]) && Number.isFinite(v["overview"]["totalItems"]) && Number.isFinite(v["overview"]["legendaryItems"]) && Number.isFinite(v["overview"]["heroicItems"]) && Number.isFinite(v["overview"]["avgItemLevel"]) && Number.isFinite(v["overview"]["caughtLegendaryItems"])) && (Array.isArray(v["timeline"]) && v["timeline"].every((item: unknown) => (isResponseObject(item) && typeof item["date"] === "string" && Number.isFinite(item["total"]) && (isResponseObject(item["byRarity"]) && Object.values(item["byRarity"]).every((item) => Number.isFinite(item)))))) && (Array.isArray(v["topNpcs"]) && v["topNpcs"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["npcId"]) && typeof item["name"] === "string" && (item["type"] === null || (item["type"] === "COMMON" || item["type"] === "ELITE" || item["type"] === "ELITE2" || item["type"] === "ELITE3" || item["type"] === "HERO" || item["type"] === "EVENT_HERO" || item["type"] === "COLOSSUS" || item["type"] === "TITAN" || item["type"] === "HERO_TRACKER" || item["type"] === "NPC")) && (item["lvl"] === null || Number.isFinite(item["lvl"])) && (item["icon"] === null || typeof item["icon"] === "string") && Number.isFinite(item["count"]) && (isResponseObject(item["byRarity"]) && Object.values(item["byRarity"]).every((item) => Number.isFinite(item)))))) && (Array.isArray(v["legends"]) && v["legends"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["itemId"]) && typeof item["name"] === "string" && typeof item["icon"] === "string" && typeof item["stat"] === "string" && (item["type"] === null || typeof item["type"] === "string") && typeof item["world"] === "string" && (isResponseObject(item["npc"]) && Number.isFinite(item["npc"]["id"]) && typeof item["npc"]["name"] === "string" && (item["npc"]["lvl"] === null || Number.isFinite(item["npc"]["lvl"])) && (item["npc"]["icon"] === null || typeof item["npc"]["icon"] === "string")) && Number.isFinite(item["count"]) && Number.isFinite(item["caught"]) && (Array.isArray(item["caughtBy"]) && item["caughtBy"].every((item: unknown) => (isResponseObject(item) && typeof item["characterId"] === "string" && typeof item["name"] === "string" && Number.isFinite(item["caught"])))) && Number.isFinite(item["npcKills"])))) && (Array.isArray(v["monsters"]) && v["monsters"].every((item: unknown) => (isResponseObject(item) && typeof item["world"] === "string" && (isResponseObject(item["npc"]) && Number.isFinite(item["npc"]["id"]) && typeof item["npc"]["name"] === "string" && (item["npc"]["lvl"] === null || Number.isFinite(item["npc"]["lvl"])) && (item["npc"]["icon"] === null || typeof item["npc"]["icon"] === "string")) && Number.isFinite(item["kills"]) && Number.isFinite(item["legends"]) && Number.isFinite(item["caught"]))))) }
+function matches_UserWrappedResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["year"]) && (v["character"] === null || (isResponseObject(v["character"]) && typeof v["character"]["name"] === "string" && (v["character"]["icon"] === null || typeof v["character"]["icon"] === "string") && typeof v["character"]["world"] === "string")) && (isResponseObject(v["loots"]) && Number.isInteger(v["loots"]["total"]) && Number.isInteger(v["loots"]["unique"]) && Number.isInteger(v["loots"]["heroic"]) && Number.isInteger(v["loots"]["legends"]) && (v["loots"]["bestDay"] === null || (isResponseObject(v["loots"]["bestDay"]) && typeof v["loots"]["bestDay"]["date"] === "string" && Number.isInteger(v["loots"]["bestDay"]["legends"]) && Number.isInteger(v["loots"]["bestDay"]["heroic"]))) && (v["loots"]["bestMonth"] === null || (isResponseObject(v["loots"]["bestMonth"]) && Number.isInteger(v["loots"]["bestMonth"]["month"]) && Number.isInteger(v["loots"]["bestMonth"]["legends"]) && Number.isInteger(v["loots"]["bestMonth"]["heroic"]))) && (v["loots"]["luckyWeekday"] === null || (isResponseObject(v["loots"]["luckyWeekday"]) && Number.isInteger(v["loots"]["luckyWeekday"]["weekday"]) && Number.isInteger(v["loots"]["luckyWeekday"]["legends"]))) && (v["loots"]["luckyHour"] === null || (isResponseObject(v["loots"]["luckyHour"]) && Number.isInteger(v["loots"]["luckyHour"]["hour"]) && Number.isInteger(v["loots"]["luckyHour"]["legends"]))) && (v["loots"]["firstLegend"] === null || (isResponseObject(v["loots"]["firstLegend"]) && typeof v["loots"]["firstLegend"]["itemName"] === "string" && typeof v["loots"]["firstLegend"]["itemIcon"] === "string" && (v["loots"]["firstLegend"]["npcName"] === null || typeof v["loots"]["firstLegend"]["npcName"] === "string") && typeof v["loots"]["firstLegend"]["world"] === "string" && typeof v["loots"]["firstLegend"]["droppedAt"] === "string")) && (v["loots"]["lastLegend"] === null || (isResponseObject(v["loots"]["lastLegend"]) && typeof v["loots"]["lastLegend"]["itemName"] === "string" && typeof v["loots"]["lastLegend"]["itemIcon"] === "string" && (v["loots"]["lastLegend"]["npcName"] === null || typeof v["loots"]["lastLegend"]["npcName"] === "string") && typeof v["loots"]["lastLegend"]["world"] === "string" && typeof v["loots"]["lastLegend"]["droppedAt"] === "string")) && (v["loots"]["richestFight"] === null || (isResponseObject(v["loots"]["richestFight"]) && Number.isInteger(v["loots"]["richestFight"]["legends"]) && (v["loots"]["richestFight"]["npcName"] === null || typeof v["loots"]["richestFight"]["npcName"] === "string") && (v["loots"]["richestFight"]["npcIcon"] === null || typeof v["loots"]["richestFight"]["npcIcon"] === "string") && typeof v["loots"]["richestFight"]["droppedAt"] === "string")) && (v["loots"]["longestDrought"] === null || (isResponseObject(v["loots"]["longestDrought"]) && Number.isInteger(v["loots"]["longestDrought"]["days"]) && typeof v["loots"]["longestDrought"]["from"] === "string" && typeof v["loots"]["longestDrought"]["to"] === "string")) && (v["loots"]["luckyNpc"] === null || (isResponseObject(v["loots"]["luckyNpc"]) && typeof v["loots"]["luckyNpc"]["name"] === "string" && (v["loots"]["luckyNpc"]["icon"] === null || typeof v["loots"]["luckyNpc"]["icon"] === "string") && typeof v["loots"]["luckyNpc"]["world"] === "string" && Number.isInteger(v["loots"]["luckyNpc"]["legends"]))) && (v["loots"]["luckyMap"] === null || (isResponseObject(v["loots"]["luckyMap"]) && typeof v["loots"]["luckyMap"]["name"] === "string" && Number.isInteger(v["loots"]["luckyMap"]["legends"]))) && Number.isInteger(v["loots"]["legendsCaught"]) && Number.isInteger(v["loots"]["legendsToOthers"]) && (v["loots"]["topTaker"] === null || (isResponseObject(v["loots"]["topTaker"]) && typeof v["loots"]["topTaker"]["name"] === "string" && Number.isInteger(v["loots"]["topTaker"]["legends"]))) && (Array.isArray(v["loots"]["rarestLegends"]) && v["loots"]["rarestLegends"].every((item: unknown) => (isResponseObject(item) && typeof item["itemName"] === "string" && typeof item["itemIcon"] === "string" && (item["npcName"] === null || typeof item["npcName"] === "string") && (item["npcIcon"] === null || typeof item["npcIcon"] === "string") && (item["npcType"] === null || (item["npcType"] === "COMMON" || item["npcType"] === "ELITE" || item["npcType"] === "ELITE2" || item["npcType"] === "ELITE3" || item["npcType"] === "HERO" || item["npcType"] === "EVENT_HERO" || item["npcType"] === "COLOSSUS" || item["npcType"] === "TITAN" || item["npcType"] === "HERO_TRACKER" || item["npcType"] === "NPC")) && typeof item["world"] === "string" && typeof item["location"] === "string" && typeof item["droppedAt"] === "string" && Number.isInteger(item["partySize"]) && Number.isInteger(item["lootlogDrops"]) && (item["character"] === null || typeof item["character"] === "string")))) && (v["loots"]["legendRank"] === null || (isResponseObject(v["loots"]["legendRank"]) && Number.isInteger(v["loots"]["legendRank"]["players"]) && Number.isInteger(v["loots"]["legendRank"]["ahead"]))) && Number.isInteger(v["loots"]["lootlogLegends"]) && (v["loots"]["organizationLegendRank"] === null || (isResponseObject(v["loots"]["organizationLegendRank"]) && typeof v["loots"]["organizationLegendRank"]["organization"] === "string" && Number.isInteger(v["loots"]["organizationLegendRank"]["members"]) && Number.isInteger(v["loots"]["organizationLegendRank"]["place"]) && Number.isInteger(v["loots"]["organizationLegendRank"]["legends"]) && (Array.isArray(v["loots"]["organizationLegendRank"]["leaders"]) && v["loots"]["organizationLegendRank"]["leaders"].every((item: unknown) => (isResponseObject(item) && typeof item["name"] === "string" && Number.isInteger(item["legends"]))))))) && (isResponseObject(v["roster"]) && Number.isInteger(v["roster"]["characterCount"]) && (Array.isArray(v["roster"]["characters"]) && v["roster"]["characters"].every((item: unknown) => (isResponseObject(item) && typeof item["name"] === "string" && (item["icon"] === null || typeof item["icon"] === "string") && typeof item["world"] === "string" && Number.isInteger(item["loots"]) && Number.isInteger(item["legendsCaught"])))) && (v["roster"]["forgotten"] === null || (isResponseObject(v["roster"]["forgotten"]) && typeof v["roster"]["forgotten"]["name"] === "string" && (v["roster"]["forgotten"]["icon"] === null || typeof v["roster"]["forgotten"]["icon"] === "string") && typeof v["roster"]["forgotten"]["world"] === "string" && Number.isInteger(v["roster"]["forgotten"]["loots"]))) && (Array.isArray(v["roster"]["worlds"]) && v["roster"]["worlds"].every((item: unknown) => (isResponseObject(item) && typeof item["world"] === "string" && Number.isInteger(item["loots"]) && Number.isInteger(item["legends"]))))) && (isResponseObject(v["kills"]) && (v["kills"]["trackedSince"] === null || typeof v["kills"]["trackedSince"] === "string") && Number.isInteger(v["kills"]["total"]) && (Array.isArray(v["kills"]["byType"]) && v["kills"]["byType"].every((item: unknown) => (isResponseObject(item) && (item["type"] === "COMMON" || item["type"] === "ELITE" || item["type"] === "ELITE2" || item["type"] === "ELITE3" || item["type"] === "HERO" || item["type"] === "EVENT_HERO" || item["type"] === "COLOSSUS" || item["type"] === "TITAN" || item["type"] === "HERO_TRACKER" || item["type"] === "NPC") && Number.isInteger(item["kills"])))) && Number.isInteger(v["kills"]["distinctNpcs"]) && (Array.isArray(v["kills"]["months"]) && v["kills"]["months"].every((item: unknown) => (isResponseObject(item) && Number.isInteger(item["month"]) && Number.isInteger(item["kills"])))) && (v["kills"]["recordDay"] === null || (isResponseObject(v["kills"]["recordDay"]) && typeof v["kills"]["recordDay"]["date"] === "string" && Number.isInteger(v["kills"]["recordDay"]["kills"]))) && (v["kills"]["recordHour"] === null || (isResponseObject(v["kills"]["recordHour"]) && typeof v["kills"]["recordHour"]["start"] === "string" && Number.isInteger(v["kills"]["recordHour"]["kills"]))) && Number.isInteger(v["kills"]["longestMarathonHours"]) && Number.isInteger(v["kills"]["longestDayStreak"]) && (v["kills"]["unluckiestNpc"] === null || (isResponseObject(v["kills"]["unluckiestNpc"]) && typeof v["kills"]["unluckiestNpc"]["name"] === "string" && (v["kills"]["unluckiestNpc"]["icon"] === null || typeof v["kills"]["unluckiestNpc"]["icon"] === "string") && typeof v["kills"]["unluckiestNpc"]["world"] === "string" && Number.isInteger(v["kills"]["unluckiestNpc"]["kills"]) && Number.isInteger(v["kills"]["unluckiestNpc"]["lootlogLegends"]))) && (Array.isArray(v["kills"]["topNpcs"]) && v["kills"]["topNpcs"].every((item: unknown) => (isResponseObject(item) && typeof item["world"] === "string" && typeof item["name"] === "string" && (item["type"] === "COMMON" || item["type"] === "ELITE" || item["type"] === "ELITE2" || item["type"] === "ELITE3" || item["type"] === "HERO" || item["type"] === "EVENT_HERO" || item["type"] === "COLOSSUS" || item["type"] === "TITAN" || item["type"] === "HERO_TRACKER" || item["type"] === "NPC") && (item["icon"] === null || typeof item["icon"] === "string") && Number.isInteger(item["kills"])))) && (Array.isArray(v["kills"]["characters"]) && v["kills"]["characters"].every((item: unknown) => (isResponseObject(item) && typeof item["world"] === "string" && typeof item["characterId"] === "string" && (item["name"] === null || typeof item["name"] === "string") && (item["icon"] === null || typeof item["icon"] === "string") && Number.isInteger(item["kills"]))))) && (isResponseObject(v["people"]) && Number.isInteger(v["people"]["distinct"]) && (Array.isArray(v["people"]["crew"]) && v["people"]["crew"].every((item: unknown) => (isResponseObject(item) && typeof item["name"] === "string" && (item["profession"] === null || typeof item["profession"] === "string") && (item["icon"] === null || typeof item["icon"] === "string") && Number.isInteger(item["loots"]) && Number.isInteger(item["legends"])))) && (v["people"]["bestDuo"] === null || (isResponseObject(v["people"]["bestDuo"]) && typeof v["people"]["bestDuo"]["name"] === "string" && (v["people"]["bestDuo"]["profession"] === null || typeof v["people"]["bestDuo"]["profession"] === "string") && (v["people"]["bestDuo"]["icon"] === null || typeof v["people"]["bestDuo"]["icon"] === "string") && Number.isInteger(v["people"]["bestDuo"]["loots"]) && Number.isInteger(v["people"]["bestDuo"]["legends"])))) && (v["pvp"] === null || matches_WrappedPvpDto(v["pvp"])) && (v["online"] === null || matches_WrappedOnlineDto(v["online"])) && (v["style"] === null || (v["style"] === "forge" || v["style"] === "card" || v["style"] === "poster" || v["style"] === "item" || v["style"] === "glass" || v["style"] === "casino" || v["style"] === "stars" || v["style"] === "circle")) && (v["shareToken"] === null || typeof v["shareToken"] === "string") && (v["title"] === "uniqueCollector" || v["title"] === "loneWolf" || v["title"] === "almostLegend" || v["title"] === "privateSponsor" || v["title"] === "afterMidnight" || v["title"] === "closedCircle" || v["title"] === "sponsor" || v["title"] === "balanced" || v["title"] === "legendVault" || v["title"] === "oneSitting" || v["title"] === "resident" || v["title"] === "stickyFingers" || v["title"] === "inseparable" || v["title"] === "globetrotter" || v["title"] === "witness" || v["title"] === "earlyBird" || v["title"] === "punchingBag" || v["title"] === "pvpTerror" || v["title"] === "untouchable" || v["title"] === "regular" || v["title"] === "unstoppable" || v["title"] === "shieldWall" || v["title"] === "nineLives" || v["title"] === "oneLegend" || v["title"] === "collector" || v["title"] === "heroicWardrobe" || v["title"] === "legendMagnet" || v["title"] === "dayOfGlory" || v["title"] === "weekendShift" || v["title"] === "nightmare" || v["title"] === "favouriteTarget" || v["title"] === "calendarChosen" || v["title"] === "drought" || v["title"] === "artillery" || v["title"] === "mower" || v["title"] === "giantSlayer" || v["title"] === "nightShift" || v["title"] === "brawler" || v["title"] === "attendance" || v["title"] === "oneManArmy" || v["title"] === "marathon" || v["title"] === "thirdDegree" || v["title"] === "bestiary" || v["title"] === "volunteer" || v["title"] === "strawFire" || v["title"] === "harvester" || v["title"] === "titanTerror" || v["title"] === "secondJob" || v["title"] === "seasonalHunter" || v["title"] === "noDayOff" || v["title"] === "everybodyKnows" || v["title"] === "noWitnesses" || v["title"] === "sisyphus" || v["title"] === "colossusBane" || v["title"] === "heroShadow" || v["title"] === "passingThrough" || v["title"] === "onHolidays" || v["title"] === "slowLearner" || v["title"] === "longFast" || v["title"] === "troubleSeeker" || v["title"] === "fullWardrobe" || v["title"] === "unlucky" || v["title"] === "workhorse" || v["title"] === "partySoul" || v["title"] === "curiousOfWorld" || v["title"] === "likeClockwork" || v["title"] === "oneMoreRound" || v["title"] === "everyParty" || v["title"] === "wanderer") && typeof v["titleShownInGame"] === "boolean" && typeof v["computedAt"] === "string") }
+function matches_WrappedPvpDto(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["battles"]) && Number.isInteger(v["wins"]) && Number.isInteger(v["losses"]) && Number.isInteger(v["longestWinStreak"]) && Number.isInteger(v["damageDealt"]) && Number.isInteger(v["criticalHits"]) && Number.isInteger(v["evasions"]) && Number.isInteger(v["blocks"]) && (v["nemesis"] === null || (isResponseObject(v["nemesis"]) && typeof v["nemesis"]["name"] === "string" && Number.isInteger(v["nemesis"]["losses"]))) && (v["favouriteVictim"] === null || (isResponseObject(v["favouriteVictim"]) && typeof v["favouriteVictim"]["name"] === "string" && Number.isInteger(v["favouriteVictim"]["wins"]))) && (v["giantSlain"] === null || (isResponseObject(v["giantSlain"]) && typeof v["giantSlain"]["name"] === "string" && Number.isInteger(v["giantSlain"]["levelGap"]))) && (Array.isArray(v["legendaryBonuses"]) && v["legendaryBonuses"].every((item: unknown) => (isResponseObject(item) && (item["bonus"] === "verycrit" || item["bonus"] === "curse" || item["bonus"] === "lastheal" || item["bonus"] === "holytouch" || item["bonus"] === "glare" || item["bonus"] === "cleanse" || item["bonus"] === "anguish") && Number.isInteger(item["count"]))))) }
+function matches_WrappedOnlineDto(v: unknown): boolean { return (isResponseObject(v) && (v["trackedSince"] === null || typeof v["trackedSince"] === "string") && Number.isInteger(v["minutes"]) && Number.isInteger(v["activeDays"]) && Number.isInteger(v["longestDayStreak"]) && Number.isInteger(v["longestSessionMinutes"]) && (v["latestLogout"] === null || typeof v["latestLogout"] === "string") && (Array.isArray(v["minutesByHour"]) && v["minutesByHour"].every((item: unknown) => Number.isInteger(item))) && (Array.isArray(v["minutesByWeekday"]) && v["minutesByWeekday"].every((item: unknown) => Number.isInteger(item))) && (Array.isArray(v["worlds"]) && v["worlds"].every((item: unknown) => (isResponseObject(item) && typeof item["world"] === "string" && Number.isInteger(item["minutes"]))))) }
+function matches_UserWrappedShareResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (v["style"] === null || (v["style"] === "forge" || v["style"] === "card" || v["style"] === "poster" || v["style"] === "item" || v["style"] === "glass" || v["style"] === "casino" || v["style"] === "stars" || v["style"] === "circle")) && (v["shareToken"] === null || typeof v["shareToken"] === "string")) }
+function matches_UserWrappedGameTitleResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["titleShownInGame"] === "boolean") }
+function matches_WrappedTitlesResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["titles"]) && v["titles"].every((item: unknown) => (isResponseObject(item) && (item["gameVersion"] === "en" || item["gameVersion"] === "pl") && typeof item["gameAccountId"] === "string" && (item["title"] === "uniqueCollector" || item["title"] === "loneWolf" || item["title"] === "almostLegend" || item["title"] === "privateSponsor" || item["title"] === "afterMidnight" || item["title"] === "closedCircle" || item["title"] === "sponsor" || item["title"] === "balanced" || item["title"] === "legendVault" || item["title"] === "oneSitting" || item["title"] === "resident" || item["title"] === "stickyFingers" || item["title"] === "inseparable" || item["title"] === "globetrotter" || item["title"] === "witness" || item["title"] === "earlyBird" || item["title"] === "punchingBag" || item["title"] === "pvpTerror" || item["title"] === "untouchable" || item["title"] === "regular" || item["title"] === "unstoppable" || item["title"] === "shieldWall" || item["title"] === "nineLives" || item["title"] === "oneLegend" || item["title"] === "collector" || item["title"] === "heroicWardrobe" || item["title"] === "legendMagnet" || item["title"] === "dayOfGlory" || item["title"] === "weekendShift" || item["title"] === "nightmare" || item["title"] === "favouriteTarget" || item["title"] === "calendarChosen" || item["title"] === "drought" || item["title"] === "artillery" || item["title"] === "mower" || item["title"] === "giantSlayer" || item["title"] === "nightShift" || item["title"] === "brawler" || item["title"] === "attendance" || item["title"] === "oneManArmy" || item["title"] === "marathon" || item["title"] === "thirdDegree" || item["title"] === "bestiary" || item["title"] === "volunteer" || item["title"] === "strawFire" || item["title"] === "harvester" || item["title"] === "titanTerror" || item["title"] === "secondJob" || item["title"] === "seasonalHunter" || item["title"] === "noDayOff" || item["title"] === "everybodyKnows" || item["title"] === "noWitnesses" || item["title"] === "sisyphus" || item["title"] === "colossusBane" || item["title"] === "heroShadow" || item["title"] === "passingThrough" || item["title"] === "onHolidays" || item["title"] === "slowLearner" || item["title"] === "longFast" || item["title"] === "troubleSeeker" || item["title"] === "fullWardrobe" || item["title"] === "unlucky" || item["title"] === "workhorse" || item["title"] === "partySoul" || item["title"] === "curiousOfWorld" || item["title"] === "likeClockwork" || item["title"] === "oneMoreRound" || item["title"] === "everyParty" || item["title"] === "wanderer"))))) }
+function matches_GuildWrappedResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["year"]) && (isResponseObject(v["loots"]) && Number.isInteger(v["loots"]["total"]) && Number.isInteger(v["loots"]["unique"]) && Number.isInteger(v["loots"]["heroic"]) && Number.isInteger(v["loots"]["legends"]) && (v["loots"]["bestDay"] === null || (isResponseObject(v["loots"]["bestDay"]) && typeof v["loots"]["bestDay"]["date"] === "string" && Number.isInteger(v["loots"]["bestDay"]["legends"]) && Number.isInteger(v["loots"]["bestDay"]["heroic"]))) && (v["loots"]["bestMonth"] === null || (isResponseObject(v["loots"]["bestMonth"]) && Number.isInteger(v["loots"]["bestMonth"]["month"]) && Number.isInteger(v["loots"]["bestMonth"]["legends"]) && Number.isInteger(v["loots"]["bestMonth"]["heroic"]))) && (v["loots"]["firstLegend"] === null || (isResponseObject(v["loots"]["firstLegend"]) && typeof v["loots"]["firstLegend"]["itemName"] === "string" && typeof v["loots"]["firstLegend"]["itemIcon"] === "string" && (v["loots"]["firstLegend"]["npcName"] === null || typeof v["loots"]["firstLegend"]["npcName"] === "string") && typeof v["loots"]["firstLegend"]["world"] === "string" && typeof v["loots"]["firstLegend"]["droppedAt"] === "string")) && (v["loots"]["luckyNpc"] === null || (isResponseObject(v["loots"]["luckyNpc"]) && typeof v["loots"]["luckyNpc"]["name"] === "string" && (v["loots"]["luckyNpc"]["icon"] === null || typeof v["loots"]["luckyNpc"]["icon"] === "string") && typeof v["loots"]["luckyNpc"]["world"] === "string" && Number.isInteger(v["loots"]["luckyNpc"]["legends"]))) && (v["loots"]["luckyMap"] === null || (isResponseObject(v["loots"]["luckyMap"]) && typeof v["loots"]["luckyMap"]["name"] === "string" && Number.isInteger(v["loots"]["luckyMap"]["legends"]))) && (Array.isArray(v["loots"]["rarestLegends"]) && v["loots"]["rarestLegends"].every((item: unknown) => (isResponseObject(item) && typeof item["itemName"] === "string" && typeof item["itemIcon"] === "string" && (item["npcName"] === null || typeof item["npcName"] === "string") && (item["npcIcon"] === null || typeof item["npcIcon"] === "string") && (item["npcType"] === null || (item["npcType"] === "COMMON" || item["npcType"] === "ELITE" || item["npcType"] === "ELITE2" || item["npcType"] === "ELITE3" || item["npcType"] === "HERO" || item["npcType"] === "EVENT_HERO" || item["npcType"] === "COLOSSUS" || item["npcType"] === "TITAN" || item["npcType"] === "HERO_TRACKER" || item["npcType"] === "NPC")) && typeof item["world"] === "string" && typeof item["location"] === "string" && typeof item["droppedAt"] === "string" && Number.isInteger(item["partySize"]) && Number.isInteger(item["lootlogDrops"]) && (item["ownerName"] === null || typeof item["ownerName"] === "string"))))) && (isResponseObject(v["kills"]) && (v["kills"]["trackedSince"] === null || typeof v["kills"]["trackedSince"] === "string") && Number.isInteger(v["kills"]["total"]) && (Array.isArray(v["kills"]["byType"]) && v["kills"]["byType"].every((item: unknown) => (isResponseObject(item) && (item["type"] === "COMMON" || item["type"] === "ELITE" || item["type"] === "ELITE2" || item["type"] === "ELITE3" || item["type"] === "HERO" || item["type"] === "EVENT_HERO" || item["type"] === "COLOSSUS" || item["type"] === "TITAN" || item["type"] === "HERO_TRACKER" || item["type"] === "NPC") && Number.isInteger(item["kills"])))) && (Array.isArray(v["kills"]["months"]) && v["kills"]["months"].every((item: unknown) => (isResponseObject(item) && Number.isInteger(item["month"]) && Number.isInteger(item["kills"])))) && (v["kills"]["recordDay"] === null || (isResponseObject(v["kills"]["recordDay"]) && typeof v["kills"]["recordDay"]["date"] === "string" && Number.isInteger(v["kills"]["recordDay"]["kills"])))) && (isResponseObject(v["awards"]) && (v["awards"]["luckiest"] === null || (isResponseObject(v["awards"]["luckiest"]) && typeof v["awards"]["luckiest"]["name"] === "string" && Number.isInteger(v["awards"]["luckiest"]["legends"]))) && (v["awards"]["unluckiest"] === null || (isResponseObject(v["awards"]["unluckiest"]) && typeof v["awards"]["unluckiest"]["name"] === "string" && Number.isInteger(v["awards"]["unluckiest"]["missed"]) && Number.isInteger(v["awards"]["unluckiest"]["caught"]))) && (v["awards"]["hardestWorker"] === null || (isResponseObject(v["awards"]["hardestWorker"]) && typeof v["awards"]["hardestWorker"]["name"] === "string" && Number.isInteger(v["awards"]["hardestWorker"]["kills"]))) && (v["awards"]["nightOwl"] === null || (isResponseObject(v["awards"]["nightOwl"]) && typeof v["awards"]["nightOwl"]["name"] === "string" && Number.isInteger(v["awards"]["nightOwl"]["kills"]))) && (v["awards"]["socialite"] === null || (isResponseObject(v["awards"]["socialite"]) && typeof v["awards"]["socialite"]["name"] === "string" && Number.isInteger(v["awards"]["socialite"]["teammates"]))) && (v["awards"]["bestDuo"] === null || (isResponseObject(v["awards"]["bestDuo"]) && (Array.isArray(v["awards"]["bestDuo"]["names"]) && v["awards"]["bestDuo"]["names"].every((item: unknown) => typeof item === "string")) && Number.isInteger(v["awards"]["bestDuo"]["legends"])))) && (v["standing"] === null || (isResponseObject(v["standing"]) && Number.isInteger(v["standing"]["percentile"]) && Number.isInteger(v["standing"]["organizations"]))) && typeof v["computedAt"] === "string") }
+function matches_NullableLootItemResponseDto_Output(v: unknown): boolean { return (v === null || (isResponseObject(v) && Number.isFinite(v["id"]) && typeof v["hid"] === "string" && typeof v["name"] === "string" && typeof v["icon"] === "string" && typeof v["stat"] === "string" && (v["type"] === null || typeof v["type"] === "string") && (v["rarity"] === null || (v["rarity"] === "UNIQUE" || v["rarity"] === "HEROIC" || v["rarity"] === "LEGENDARY" || v["rarity"] === "UPGRADED")) && Number.isFinite(v["lvl"]) && (Array.isArray(v["prof"]) && v["prof"].every((item: unknown) => (item === "WARRIOR" || item === "PALADIN" || item === "HUNTER" || item === "MAGE" || item === "BLADE_DANCER" || item === "TRACKER"))))) }
+function matches_NullableLootResponseDto(v: unknown): boolean { return (v === null || ((isResponseObject(v) && Object.values(v).every((item) => item !== undefined)))) }
+function matches_CreateLootResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["id"]) && (Array.isArray(v["submittedGuilds"]) && v["submittedGuilds"].every((item: unknown) => (isResponseObject(item) && typeof item["guildId"] === "string" && typeof item["guildName"] === "string"))) && (Array.isArray(v["rejectedGuilds"]) && v["rejectedGuilds"].every((item: unknown) => (isResponseObject(item) && typeof item["guildId"] === "string" && typeof item["guildName"] === "string" && (item["reason"] === "NOT_ON_CHARACTER_WHITELIST" || item["reason"] === "MISSING_LOOTLOG_CONFIG" || item["reason"] === "LOOT_NOT_ACCEPTED_BY_CONFIG" || item["reason"] === "MISSING_MEMBER"))))) }
+function matches_LootCommentResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["id"]) && Number.isFinite(v["lootId"]) && typeof v["guildId"] === "string" && typeof v["content"] === "string" && (isResponseObject(v["member"]) && Number.isFinite(v["member"]["id"]) && typeof v["member"]["name"] === "string" && (v["member"]["avatar"] === null || typeof v["member"]["avatar"] === "string") && typeof v["member"]["userId"] === "string" && (Array.isArray(v["member"]["roles"]) && v["member"]["roles"].every((item: unknown) => (isResponseObject(item) && (item["color"] === null || Number.isFinite(item["color"])))))) && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string") }
+function matches_LootDrawResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["id"]) && Number.isFinite(v["lootId"]) && typeof v["itemHid"] === "string" && (Array.isArray(v["entrants"]) && v["entrants"].every((item: unknown) => (isResponseObject(item) && typeof item["name"] === "string" && (item["accountId"] === null || Number.isInteger(item["accountId"])) && (item["characterId"] === null || Number.isInteger(item["characterId"])) && (item["prof"] === null || (item["prof"] === "WARRIOR" || item["prof"] === "PALADIN" || item["prof"] === "HUNTER" || item["prof"] === "MAGE" || item["prof"] === "BLADE_DANCER" || item["prof"] === "TRACKER")) && (item["lvl"] === null || Number.isInteger(item["lvl"])) && (item["icon"] === null || typeof item["icon"] === "string") && (item["source"] === "WINNER" || item["source"] === "PARTY" || item["source"] === "MAP" || item["source"] === "MANUAL") && Number.isInteger(item["tickets"])))) && (Array.isArray(v["ticketOrder"]) && v["ticketOrder"].every((item: unknown) => Number.isFinite(item))) && Number.isFinite(v["roll"]) && Number.isFinite(v["winnerIndex"]) && matches_MemberSummary(v["createdBy"]) && typeof v["createdAt"] === "string" && (v["voided"] === null || (isResponseObject(v["voided"]) && typeof v["voided"]["at"] === "string" && matches_MemberSummary(v["voided"]["by"]) && typeof v["voided"]["reason"] === "string"))) }
+function matches_LootLikesResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["likes"]) && v["likes"].every((item: unknown) => matches_MemberSummary(item)))) }
+function matches_LootShareResponseDto(v: unknown): boolean { return (isResponseObject(v) && Object.values(v).every((item) => (Array.isArray(item) && item.every((item: unknown) => typeof item === "string")))) }
+function matches_NullableLootlogConfigResponseDto_Output(v: unknown): boolean { return (v === null || ((isResponseObject(v) && Object.values(v).every((item) => item !== undefined)))) }
+function matches_LootlogConfigNpcResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["id"]) && (v["npcType"] === "COMMON" || v["npcType"] === "ELITE" || v["npcType"] === "ELITE2" || v["npcType"] === "ELITE3" || v["npcType"] === "HERO" || v["npcType"] === "EVENT_HERO" || v["npcType"] === "COLOSSUS" || v["npcType"] === "TITAN" || v["npcType"] === "HERO_TRACKER" || v["npcType"] === "NPC") && (Array.isArray(v["allowedRarities"]) && v["allowedRarities"].every((item: unknown) => (item === "UNIQUE" || item === "HEROIC" || item === "LEGENDARY" || item === "UPGRADED")))) }
+function matches_ChatMessageResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["guildId"] === "string" && typeof v["message"] === "string" && typeof v["senderId"] === "string" && typeof v["timestamp"] === "string" && (v["type"] === "NORMAL" || v["type"] === "NOTIFICATION" || v["type"] === "NPC" || v["type"] === "PARTY_GATHERING") && (isResponseObject(v["characterData"]) && typeof v["characterData"]["nick"] === "string" && Number.isFinite(v["characterData"]["id"]) && Number.isFinite(v["characterData"]["acc"]) && Number.isFinite(v["characterData"]["lvl"]) && typeof v["characterData"]["prof"] === "string" && typeof v["characterData"]["icon"] === "string") && (v["npc"] === undefined || (isResponseObject(v["npc"]) && (v["npc"]["world"] === undefined || typeof v["npc"]["world"] === "string") && Number.isFinite(v["npc"]["id"]) && typeof v["npc"]["name"] === "string" && typeof v["npc"]["location"] === "string" && Number.isFinite(v["npc"]["lvl"]) && (v["npc"]["prof"] === undefined || typeof v["npc"]["prof"] === "string") && Number.isFinite(v["npc"]["wt"]) && (v["npc"]["hpp"] === undefined || Number.isFinite(v["npc"]["hpp"])) && typeof v["npc"]["icon"] === "string" && Number.isFinite(v["npc"]["type"]) && (v["npc"]["isHeroFromEvent"] === undefined || typeof v["npc"]["isHeroFromEvent"] === "boolean") && (v["npc"]["x"] === undefined || Number.isFinite(v["npc"]["x"])) && (v["npc"]["y"] === undefined || Number.isFinite(v["npc"]["y"])))) && (v["partyGathering"] === undefined || (isResponseObject(v["partyGathering"]) && typeof v["partyGathering"]["notificationId"] === "string" && typeof v["partyGathering"]["discordId"] === "string" && (v["partyGathering"]["description"] === undefined || typeof v["partyGathering"]["description"] === "string") && (v["partyGathering"]["minLvl"] === undefined || Number.isFinite(v["partyGathering"]["minLvl"])) && (v["partyGathering"]["maxLvl"] === undefined || Number.isFinite(v["partyGathering"]["maxLvl"])) && typeof v["partyGathering"]["world"] === "string")) && (v["replyTo"] === undefined || (isResponseObject(v["replyTo"]) && typeof v["replyTo"]["messageId"] === "string" && typeof v["replyTo"]["senderNick"] === "string" && typeof v["replyTo"]["message"] === "string" && (v["replyTo"]["type"] === "NORMAL" || v["replyTo"]["type"] === "NOTIFICATION"))) && typeof v["canDelete"] === "boolean") }
+function matches_ChatMessageActionResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["success"] === "boolean") }
+function matches_GlobalChatWorldsResponse(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["worlds"]) && v["worlds"].every((item: unknown) => typeof item === "string"))) }
+function matches_GlobalChatMessagesResponse(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["messages"]) && v["messages"].every((item: unknown) => matches_GlobalChatMessageResponse(item))) && (v["nextCursor"] === null || typeof v["nextCursor"] === "string") && (v["pinned"] === null || (isResponseObject(v["pinned"]) && typeof v["pinned"]["id"] === "string" && typeof v["pinned"]["displayName"] === "string" && typeof v["pinned"]["message"] === "string" && typeof v["pinned"]["timestamp"] === "string" && (v["pinned"]["world"] === undefined || typeof v["pinned"]["world"] === "string") && (v["pinned"]["originWorld"] === undefined || typeof v["pinned"]["originWorld"] === "string") && typeof v["pinned"]["isAdmin"] === "boolean" && typeof v["pinned"]["isOwn"] === "boolean")) && matches_GlobalChatViewer(v["viewer"])) }
+function matches_GlobalChatMessageResponse(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["displayName"] === "string" && typeof v["message"] === "string" && typeof v["timestamp"] === "string" && (v["world"] === undefined || typeof v["world"] === "string") && (v["originWorld"] === undefined || typeof v["originWorld"] === "string") && typeof v["isAdmin"] === "boolean" && typeof v["isOwn"] === "boolean") }
+function matches_GlobalChatViewer(v: unknown): boolean { return (isResponseObject(v) && typeof v["isAdmin"] === "boolean" && typeof v["muted"] === "boolean" && (v["mutedUntil"] === null || typeof v["mutedUntil"] === "string")) }
+function matches_GlobalChatMutesResponse(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["mutes"]) && v["mutes"].every((item: unknown) => matches_GlobalChatMuteResponse(item)))) }
+function matches_GlobalChatMuteResponse(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["displayName"] === "string" && (v["mutedUntil"] === null || typeof v["mutedUntil"] === "string") && typeof v["createdAt"] === "string") }
+function matches_ReservationSpotsResponseDto(v: unknown): boolean { return (Array.isArray(v) && v.every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["name"] === "string" && Number.isInteger(item["level"]) && (Array.isArray(item["images"]) && item["images"].every((item: unknown) => typeof item === "string")) && (Array.isArray(item["maps"]) && item["maps"].every((item: unknown) => typeof item === "string")) && typeof item["isPinned"] === "boolean" && typeof item["isAvailableNow"] === "boolean" && (item["availableUntil"] === null || typeof item["availableUntil"] === "string") && Number.isInteger(item["activeReservationCount"]) && typeof item["hasPartnerReservations"] === "boolean" && (item["currentReservation"] === null || ((isResponseObject(item["currentReservation"]) && Object.values(item["currentReservation"]).every((item) => item !== undefined)))) && (item["nextReservation"] === null || ((isResponseObject(item["nextReservation"]) && Object.values(item["nextReservation"]).every((item) => item !== undefined))))))) }
+function matches_ReservationWindowResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["items"]) && v["items"].every((item: unknown) => (isResponseObject(item) && Number.isInteger(item["id"]) && typeof item["spotId"] === "string" && typeof item["spotName"] === "string" && typeof item["startsAt"] === "string" && typeof item["endsAt"] === "string" && (item["comment"] === null || typeof item["comment"] === "string") && typeof item["createdAt"] === "string" && (isResponseObject(item["author"]) && (item["author"]["userId"] === null || typeof item["author"]["userId"] === "string") && typeof item["author"]["displayName"] === "string" && (item["author"]["avatarUrl"] === null || typeof item["author"]["avatarUrl"] === "string")) && (isResponseObject(item["sourceOrganization"]) && typeof item["sourceOrganization"]["name"] === "string" && (item["sourceOrganization"]["iconUrl"] === null || typeof item["sourceOrganization"]["iconUrl"] === "string") && typeof item["sourceOrganization"]["isCurrent"] === "boolean" && typeof item["sourceOrganization"]["calendarPath"] === "string") && typeof item["isMine"] === "boolean" && typeof item["canEdit"] === "boolean" && typeof item["canCancel"] === "boolean" && (item["editingConstraints"] === null || ((isResponseObject(item["editingConstraints"]) && Object.values(item["editingConstraints"]).every((item) => item !== undefined)))) && (item["reminderMinutesBefore"] === null || (item["reminderMinutesBefore"] === 0 || item["reminderMinutesBefore"] === 5 || item["reminderMinutesBefore"] === 15 || item["reminderMinutesBefore"] === 30))))) && (isResponseObject(v["window"]) && typeof v["window"]["from"] === "string" && typeof v["window"]["to"] === "string")) }
+function matches_ReservationResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["id"]) && typeof v["spotId"] === "string" && typeof v["spotName"] === "string" && typeof v["startsAt"] === "string" && typeof v["endsAt"] === "string" && (v["comment"] === null || typeof v["comment"] === "string") && typeof v["createdAt"] === "string" && (isResponseObject(v["author"]) && (v["author"]["userId"] === null || typeof v["author"]["userId"] === "string") && typeof v["author"]["displayName"] === "string" && (v["author"]["avatarUrl"] === null || typeof v["author"]["avatarUrl"] === "string")) && (isResponseObject(v["sourceOrganization"]) && typeof v["sourceOrganization"]["name"] === "string" && (v["sourceOrganization"]["iconUrl"] === null || typeof v["sourceOrganization"]["iconUrl"] === "string") && typeof v["sourceOrganization"]["isCurrent"] === "boolean" && typeof v["sourceOrganization"]["calendarPath"] === "string") && typeof v["isMine"] === "boolean" && typeof v["canEdit"] === "boolean" && typeof v["canCancel"] === "boolean" && (v["editingConstraints"] === null || ((isResponseObject(v["editingConstraints"]) && Object.values(v["editingConstraints"]).every((item) => item !== undefined)))) && (v["reminderMinutesBefore"] === null || (v["reminderMinutesBefore"] === 0 || v["reminderMinutesBefore"] === 5 || v["reminderMinutesBefore"] === 15 || v["reminderMinutesBefore"] === 30))) }
+function matches_MyReservationsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["items"]) && v["items"].every((item: unknown) => (isResponseObject(item) && Number.isInteger(item["id"]) && typeof item["spotId"] === "string" && typeof item["spotName"] === "string" && typeof item["startsAt"] === "string" && typeof item["endsAt"] === "string" && (item["comment"] === null || typeof item["comment"] === "string") && typeof item["createdAt"] === "string" && (isResponseObject(item["author"]) && (item["author"]["userId"] === null || typeof item["author"]["userId"] === "string") && typeof item["author"]["displayName"] === "string" && (item["author"]["avatarUrl"] === null || typeof item["author"]["avatarUrl"] === "string")) && (isResponseObject(item["sourceOrganization"]) && typeof item["sourceOrganization"]["name"] === "string" && (item["sourceOrganization"]["iconUrl"] === null || typeof item["sourceOrganization"]["iconUrl"] === "string") && typeof item["sourceOrganization"]["isCurrent"] === "boolean" && typeof item["sourceOrganization"]["calendarPath"] === "string") && typeof item["isMine"] === "boolean" && typeof item["canEdit"] === "boolean" && typeof item["canCancel"] === "boolean" && (item["editingConstraints"] === null || ((isResponseObject(item["editingConstraints"]) && Object.values(item["editingConstraints"]).every((item) => item !== undefined)))) && (item["reminderMinutesBefore"] === null || (item["reminderMinutesBefore"] === 0 || item["reminderMinutesBefore"] === 5 || item["reminderMinutesBefore"] === 15 || item["reminderMinutesBefore"] === 30)))))) }
+function matches_ReservationSharesResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["shares"]) && v["shares"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && (isResponseObject(item["partner"]) && typeof item["partner"]["name"] === "string" && (item["partner"]["iconUrl"] === null || typeof item["partner"]["iconUrl"] === "string")) && typeof item["createdAt"] === "string"))) && (Array.isArray(v["pendingInvitations"]) && v["pendingInvitations"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["expiresAt"] === "string" && typeof item["createdAt"] === "string")))) }
+function matches_CreateReservationShareInvitationResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["expiresAt"] === "string" && typeof v["createdAt"] === "string" && typeof v["invitePath"] === "string") }
+function matches_ReservationShareInvitationPreviewResponseDto(v: unknown): boolean { return (isResponseObject(v) && (isResponseObject(v["sourceOrganization"]) && typeof v["sourceOrganization"]["name"] === "string" && (v["sourceOrganization"]["iconUrl"] === null || typeof v["sourceOrganization"]["iconUrl"] === "string")) && typeof v["expiresAt"] === "string" && (Array.isArray(v["eligibleTargetOrganizations"]) && v["eligibleTargetOrganizations"].every((item: unknown) => (isResponseObject(item) && typeof item["name"] === "string" && (item["iconUrl"] === null || typeof item["iconUrl"] === "string") && typeof item["id"] === "string")))) }
+function matches_AcceptReservationShareInvitationResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && (isResponseObject(v["partner"]) && typeof v["partner"]["name"] === "string" && (v["partner"]["iconUrl"] === null || typeof v["partner"]["iconUrl"] === "string")) && typeof v["createdAt"] === "string") }
+function matches_NotificationTargetResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["id"]) && (v["ownerType"] === "GUILD" || v["ownerType"] === "USER") && typeof v["ownerId"] === "string" && (v["provider"] === "DISCORD") && (v["targetType"] === "CHANNEL" || v["targetType"] === "DM") && typeof v["externalId"] === "string" && (v["displayName"] === null || typeof v["displayName"] === "string") && (v["guildName"] === null || typeof v["guildName"] === "string") && matches_JsonValue(v["metadata"]) && typeof v["active"] === "boolean" && typeof v["canSend"] === "boolean" && (v["lastSyncedAt"] === null || typeof v["lastSyncedAt"] === "string") && (v["lastDeliveryAt"] === null || typeof v["lastDeliveryAt"] === "string") && (v["lastDeliveryError"] === null || typeof v["lastDeliveryError"] === "string") && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string") }
+function matches_JsonValue(v: unknown): boolean { return (v === null || (typeof v === "string" || Number.isFinite(v) || typeof v === "boolean" || (Array.isArray(v) && v.every((item: unknown) => matches_JsonValue(item))) || (isResponseObject(v) && Object.values(v).every((item) => matches_JsonValue(item))))) }
+function matches_GuildAvailableNotificationTargetsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["channels"]) && v["channels"].every((item: unknown) => (isResponseObject(item) && Number.isInteger(item["id"]) && typeof item["guildId"] === "string" && typeof item["channelId"] === "string" && typeof item["name"] === "string" && typeof item["channelType"] === "string" && (item["parentId"] === null || typeof item["parentId"] === "string") && Number.isInteger(item["position"]) && typeof item["active"] === "boolean" && typeof item["canView"] === "boolean" && typeof item["canSend"] === "boolean" && typeof item["hasRequiredPermissions"] === "boolean" && (Array.isArray(item["requiredPermissions"]) && item["requiredPermissions"].every((item: unknown) => typeof item === "string")) && (Array.isArray(item["grantedPermissions"]) && item["grantedPermissions"].every((item: unknown) => typeof item === "string")) && (Array.isArray(item["missingPermissions"]) && item["missingPermissions"].every((item: unknown) => typeof item === "string")) && typeof item["lastSyncedAt"] === "string" && typeof item["createdAt"] === "string" && typeof item["updatedAt"] === "string"))) && (v["syncState"] === null || ((isResponseObject(v["syncState"]) && Object.values(v["syncState"]).every((item) => item !== undefined))))) }
+function matches_SuccessResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["success"] === "boolean") }
+function matches_GuildNotificationRulesResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["items"]) && v["items"].every((item: unknown) => (isResponseObject(item) && Number.isInteger(item["id"]) && (item["ownerType"] === "GUILD" || item["ownerType"] === "USER") && typeof item["ownerId"] === "string" && (item["triggerType"] === "TIMER_BEFORE_SPAWN" || item["triggerType"] === "NPC_SPAWNED" || item["triggerType"] === "WATCHED_ITEM_DROPPED" || item["triggerType"] === "SCHEDULED_MESSAGE" || item["triggerType"] === "HERO_SIGHTED" || item["triggerType"] === "LOOT_DRAW_RESOLVED" || item["triggerType"] === "BINGO_MILESTONE") && (item["guildId"] === null || typeof item["guildId"] === "string") && (item["world"] === null || typeof item["world"] === "string") && (item["name"] === null || typeof item["name"] === "string") && (item["filters"] === null || ((isResponseObject(item["filters"]) && Object.values(item["filters"]).every((item) => item !== undefined)))) && (item["contentTemplate"] === null || typeof item["contentTemplate"] === "string") && (item["scheduleStrategy"] === null || (item["scheduleStrategy"] === "SPAWN_WINDOW_RELATIVE" || item["scheduleStrategy"] === "FIXED_DATETIME")) && (item["scheduleAnchor"] === null || (item["scheduleAnchor"] === "MIN_SPAWN" || item["scheduleAnchor"] === "MAX_SPAWN")) && (item["scheduleOffsetMinutes"] === null || Number.isInteger(item["scheduleOffsetMinutes"])) && (item["scheduledAt"] === null || typeof item["scheduledAt"] === "string") && (item["scheduleIntervalType"] === null || (item["scheduleIntervalType"] === "ONCE" || item["scheduleIntervalType"] === "HOURLY" || item["scheduleIntervalType"] === "DAILY" || item["scheduleIntervalType"] === "WEEKLY")) && (item["scheduleIntervalValue"] === null || Number.isInteger(item["scheduleIntervalValue"])) && (item["scheduleWeekday"] === null || Number.isInteger(item["scheduleWeekday"])) && (item["scheduleTimeOfDay"] === null || typeof item["scheduleTimeOfDay"] === "string") && (item["scheduledUntil"] === null || typeof item["scheduledUntil"] === "string") && (item["scheduleTimezone"] === null || typeof item["scheduleTimezone"] === "string") && typeof item["enabled"] === "boolean" && Number.isInteger(item["dedupeWindowSeconds"]) && typeof item["createdAt"] === "string" && typeof item["updatedAt"] === "string" && (Array.isArray(item["targets"]) && item["targets"].every((item: unknown) => (isResponseObject(item) && Number.isInteger(item["ruleId"]) && Number.isInteger(item["targetId"]) && typeof item["createdAt"] === "string" && (isResponseObject(item["target"]) && Number.isInteger(item["target"]["id"]) && (item["target"]["ownerType"] === "GUILD" || item["target"]["ownerType"] === "USER") && typeof item["target"]["ownerId"] === "string" && (item["target"]["provider"] === "DISCORD") && (item["target"]["targetType"] === "CHANNEL" || item["target"]["targetType"] === "DM") && typeof item["target"]["externalId"] === "string" && (item["target"]["displayName"] === null || typeof item["target"]["displayName"] === "string") && (item["target"]["guildName"] === null || typeof item["target"]["guildName"] === "string") && matches_GuildNotificationRulesResponseDto__schema0(item["target"]["metadata"]) && typeof item["target"]["active"] === "boolean" && typeof item["target"]["canSend"] === "boolean" && (item["target"]["lastSyncedAt"] === null || typeof item["target"]["lastSyncedAt"] === "string") && (item["target"]["lastDeliveryAt"] === null || typeof item["target"]["lastDeliveryAt"] === "string") && (item["target"]["lastDeliveryError"] === null || typeof item["target"]["lastDeliveryError"] === "string") && typeof item["target"]["createdAt"] === "string" && typeof item["target"]["updatedAt"] === "string")))) && (isResponseObject(item["testTrigger"]) && Number.isInteger(item["testTrigger"]["limit"]) && Number.isInteger(item["testTrigger"]["used"]) && Number.isInteger(item["testTrigger"]["remaining"]) && Number.isInteger(item["testTrigger"]["windowSeconds"]) && (item["testTrigger"]["nextAvailableAt"] === null || typeof item["testTrigger"]["nextAvailableAt"] === "string"))))) && (isResponseObject(v["limits"]) && Number.isInteger(v["limits"]["ruleLimit"]) && Number.isInteger(v["limits"]["ruleCount"]) && Number.isInteger(v["limits"]["maxNpcsPerRule"]) && Number.isInteger(v["limits"]["testTriggerLimit"]) && Number.isInteger(v["limits"]["testTriggerWindowSeconds"]))) }
+function matches_GuildNotificationRulesResponseDto__schema0(v: unknown): boolean { return (v === null || (typeof v === "string" || Number.isFinite(v) || typeof v === "boolean" || (Array.isArray(v) && v.every((item: unknown) => matches_GuildNotificationRulesResponseDto__schema0(item))) || (isResponseObject(v) && Object.values(v).every((item) => matches_GuildNotificationRulesResponseDto__schema0(item))))) }
+function matches_NotificationRuleResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["id"]) && (v["ownerType"] === "GUILD" || v["ownerType"] === "USER") && typeof v["ownerId"] === "string" && (v["triggerType"] === "TIMER_BEFORE_SPAWN" || v["triggerType"] === "NPC_SPAWNED" || v["triggerType"] === "WATCHED_ITEM_DROPPED" || v["triggerType"] === "SCHEDULED_MESSAGE" || v["triggerType"] === "HERO_SIGHTED" || v["triggerType"] === "LOOT_DRAW_RESOLVED" || v["triggerType"] === "BINGO_MILESTONE") && (v["guildId"] === null || typeof v["guildId"] === "string") && (v["world"] === null || typeof v["world"] === "string") && (v["name"] === null || typeof v["name"] === "string") && (v["filters"] === null || ((isResponseObject(v["filters"]) && Object.values(v["filters"]).every((item) => item !== undefined)))) && (v["contentTemplate"] === null || typeof v["contentTemplate"] === "string") && (v["scheduleStrategy"] === null || (v["scheduleStrategy"] === "SPAWN_WINDOW_RELATIVE" || v["scheduleStrategy"] === "FIXED_DATETIME")) && (v["scheduleAnchor"] === null || (v["scheduleAnchor"] === "MIN_SPAWN" || v["scheduleAnchor"] === "MAX_SPAWN")) && (v["scheduleOffsetMinutes"] === null || Number.isInteger(v["scheduleOffsetMinutes"])) && (v["scheduledAt"] === null || typeof v["scheduledAt"] === "string") && (v["scheduleIntervalType"] === null || (v["scheduleIntervalType"] === "ONCE" || v["scheduleIntervalType"] === "HOURLY" || v["scheduleIntervalType"] === "DAILY" || v["scheduleIntervalType"] === "WEEKLY")) && (v["scheduleIntervalValue"] === null || Number.isInteger(v["scheduleIntervalValue"])) && (v["scheduleWeekday"] === null || Number.isInteger(v["scheduleWeekday"])) && (v["scheduleTimeOfDay"] === null || typeof v["scheduleTimeOfDay"] === "string") && (v["scheduledUntil"] === null || typeof v["scheduledUntil"] === "string") && (v["scheduleTimezone"] === null || typeof v["scheduleTimezone"] === "string") && typeof v["enabled"] === "boolean" && Number.isInteger(v["dedupeWindowSeconds"]) && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string" && (Array.isArray(v["targets"]) && v["targets"].every((item: unknown) => (isResponseObject(item) && Number.isInteger(item["ruleId"]) && Number.isInteger(item["targetId"]) && typeof item["createdAt"] === "string" && (isResponseObject(item["target"]) && Number.isInteger(item["target"]["id"]) && (item["target"]["ownerType"] === "GUILD" || item["target"]["ownerType"] === "USER") && typeof item["target"]["ownerId"] === "string" && (item["target"]["provider"] === "DISCORD") && (item["target"]["targetType"] === "CHANNEL" || item["target"]["targetType"] === "DM") && typeof item["target"]["externalId"] === "string" && (item["target"]["displayName"] === null || typeof item["target"]["displayName"] === "string") && (item["target"]["guildName"] === null || typeof item["target"]["guildName"] === "string") && matches_NotificationRuleResponseDto__schema0(item["target"]["metadata"]) && typeof item["target"]["active"] === "boolean" && typeof item["target"]["canSend"] === "boolean" && (item["target"]["lastSyncedAt"] === null || typeof item["target"]["lastSyncedAt"] === "string") && (item["target"]["lastDeliveryAt"] === null || typeof item["target"]["lastDeliveryAt"] === "string") && (item["target"]["lastDeliveryError"] === null || typeof item["target"]["lastDeliveryError"] === "string") && typeof item["target"]["createdAt"] === "string" && typeof item["target"]["updatedAt"] === "string"))))) }
+function matches_NotificationRuleResponseDto__schema0(v: unknown): boolean { return (v === null || (typeof v === "string" || Number.isFinite(v) || typeof v === "boolean" || (Array.isArray(v) && v.every((item: unknown) => matches_NotificationRuleResponseDto__schema0(item))) || (isResponseObject(v) && Object.values(v).every((item) => matches_NotificationRuleResponseDto__schema0(item))))) }
+function matches_NotificationJobsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["pending"]) && v["pending"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && Number.isInteger(item["ruleId"]) && Number.isInteger(item["targetId"]) && (item["ownerType"] === "GUILD" || item["ownerType"] === "USER") && typeof item["ownerId"] === "string" && (item["jobKind"] === "SCHEDULED" || item["jobKind"] === "INSTANT" || item["jobKind"] === "TEST") && typeof item["scheduledFor"] === "string" && (item["status"] === "PENDING" || item["status"] === "PROCESSING" || item["status"] === "SENT" || item["status"] === "FAILED" || item["status"] === "BLOCKED" || item["status"] === "CANCELED") && typeof item["idempotencyKey"] === "string" && (item["sourceEntityType"] === null || typeof item["sourceEntityType"] === "string") && (item["sourceEntityId"] === null || typeof item["sourceEntityId"] === "string") && (item["sourceEventId"] === null || typeof item["sourceEventId"] === "string") && (item["payloadSnapshot"] === null || ((isResponseObject(item["payloadSnapshot"]) && Object.values(item["payloadSnapshot"]).every((item) => item !== undefined)))) && Number.isInteger(item["attemptCount"]) && (item["lastError"] === null || typeof item["lastError"] === "string") && (item["blockedReason"] === null || typeof item["blockedReason"] === "string") && (item["providerMessageId"] === null || typeof item["providerMessageId"] === "string") && (item["processedAt"] === null || typeof item["processedAt"] === "string") && typeof item["createdAt"] === "string" && typeof item["updatedAt"] === "string" && (isResponseObject(item["rule"]) && Number.isInteger(item["rule"]["id"]) && (item["rule"]["ownerType"] === "GUILD" || item["rule"]["ownerType"] === "USER") && typeof item["rule"]["ownerId"] === "string" && (item["rule"]["triggerType"] === "TIMER_BEFORE_SPAWN" || item["rule"]["triggerType"] === "NPC_SPAWNED" || item["rule"]["triggerType"] === "WATCHED_ITEM_DROPPED" || item["rule"]["triggerType"] === "SCHEDULED_MESSAGE" || item["rule"]["triggerType"] === "HERO_SIGHTED" || item["rule"]["triggerType"] === "LOOT_DRAW_RESOLVED" || item["rule"]["triggerType"] === "BINGO_MILESTONE") && (item["rule"]["guildId"] === null || typeof item["rule"]["guildId"] === "string") && (item["rule"]["world"] === null || typeof item["rule"]["world"] === "string") && (item["rule"]["name"] === null || typeof item["rule"]["name"] === "string") && (item["rule"]["filters"] === null || ((isResponseObject(item["rule"]["filters"]) && Object.values(item["rule"]["filters"]).every((item) => item !== undefined)))) && (item["rule"]["contentTemplate"] === null || typeof item["rule"]["contentTemplate"] === "string") && (item["rule"]["scheduleStrategy"] === null || (item["rule"]["scheduleStrategy"] === "SPAWN_WINDOW_RELATIVE" || item["rule"]["scheduleStrategy"] === "FIXED_DATETIME")) && (item["rule"]["scheduleAnchor"] === null || (item["rule"]["scheduleAnchor"] === "MIN_SPAWN" || item["rule"]["scheduleAnchor"] === "MAX_SPAWN")) && (item["rule"]["scheduleOffsetMinutes"] === null || Number.isInteger(item["rule"]["scheduleOffsetMinutes"])) && (item["rule"]["scheduledAt"] === null || typeof item["rule"]["scheduledAt"] === "string") && (item["rule"]["scheduleIntervalType"] === null || (item["rule"]["scheduleIntervalType"] === "ONCE" || item["rule"]["scheduleIntervalType"] === "HOURLY" || item["rule"]["scheduleIntervalType"] === "DAILY" || item["rule"]["scheduleIntervalType"] === "WEEKLY")) && (item["rule"]["scheduleIntervalValue"] === null || Number.isInteger(item["rule"]["scheduleIntervalValue"])) && (item["rule"]["scheduleWeekday"] === null || Number.isInteger(item["rule"]["scheduleWeekday"])) && (item["rule"]["scheduleTimeOfDay"] === null || typeof item["rule"]["scheduleTimeOfDay"] === "string") && (item["rule"]["scheduledUntil"] === null || typeof item["rule"]["scheduledUntil"] === "string") && (item["rule"]["scheduleTimezone"] === null || typeof item["rule"]["scheduleTimezone"] === "string") && typeof item["rule"]["enabled"] === "boolean" && Number.isInteger(item["rule"]["dedupeWindowSeconds"]) && typeof item["rule"]["createdAt"] === "string" && typeof item["rule"]["updatedAt"] === "string") && (isResponseObject(item["target"]) && Number.isInteger(item["target"]["id"]) && (item["target"]["ownerType"] === "GUILD" || item["target"]["ownerType"] === "USER") && typeof item["target"]["ownerId"] === "string" && (item["target"]["provider"] === "DISCORD") && (item["target"]["targetType"] === "CHANNEL" || item["target"]["targetType"] === "DM") && typeof item["target"]["externalId"] === "string" && (item["target"]["displayName"] === null || typeof item["target"]["displayName"] === "string") && (item["target"]["guildName"] === null || typeof item["target"]["guildName"] === "string") && matches_NotificationJobsResponseDto__schema0(item["target"]["metadata"]) && typeof item["target"]["active"] === "boolean" && typeof item["target"]["canSend"] === "boolean" && (item["target"]["lastSyncedAt"] === null || typeof item["target"]["lastSyncedAt"] === "string") && (item["target"]["lastDeliveryAt"] === null || typeof item["target"]["lastDeliveryAt"] === "string") && (item["target"]["lastDeliveryError"] === null || typeof item["target"]["lastDeliveryError"] === "string") && typeof item["target"]["createdAt"] === "string" && typeof item["target"]["updatedAt"] === "string")))) && (Array.isArray(v["history"]) && v["history"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && Number.isInteger(item["ruleId"]) && Number.isInteger(item["targetId"]) && (item["ownerType"] === "GUILD" || item["ownerType"] === "USER") && typeof item["ownerId"] === "string" && (item["jobKind"] === "SCHEDULED" || item["jobKind"] === "INSTANT" || item["jobKind"] === "TEST") && typeof item["scheduledFor"] === "string" && (item["status"] === "PENDING" || item["status"] === "PROCESSING" || item["status"] === "SENT" || item["status"] === "FAILED" || item["status"] === "BLOCKED" || item["status"] === "CANCELED") && typeof item["idempotencyKey"] === "string" && (item["sourceEntityType"] === null || typeof item["sourceEntityType"] === "string") && (item["sourceEntityId"] === null || typeof item["sourceEntityId"] === "string") && (item["sourceEventId"] === null || typeof item["sourceEventId"] === "string") && (item["payloadSnapshot"] === null || ((isResponseObject(item["payloadSnapshot"]) && Object.values(item["payloadSnapshot"]).every((item) => item !== undefined)))) && Number.isInteger(item["attemptCount"]) && (item["lastError"] === null || typeof item["lastError"] === "string") && (item["blockedReason"] === null || typeof item["blockedReason"] === "string") && (item["providerMessageId"] === null || typeof item["providerMessageId"] === "string") && (item["processedAt"] === null || typeof item["processedAt"] === "string") && typeof item["createdAt"] === "string" && typeof item["updatedAt"] === "string" && (isResponseObject(item["rule"]) && Number.isInteger(item["rule"]["id"]) && (item["rule"]["ownerType"] === "GUILD" || item["rule"]["ownerType"] === "USER") && typeof item["rule"]["ownerId"] === "string" && (item["rule"]["triggerType"] === "TIMER_BEFORE_SPAWN" || item["rule"]["triggerType"] === "NPC_SPAWNED" || item["rule"]["triggerType"] === "WATCHED_ITEM_DROPPED" || item["rule"]["triggerType"] === "SCHEDULED_MESSAGE" || item["rule"]["triggerType"] === "HERO_SIGHTED" || item["rule"]["triggerType"] === "LOOT_DRAW_RESOLVED" || item["rule"]["triggerType"] === "BINGO_MILESTONE") && (item["rule"]["guildId"] === null || typeof item["rule"]["guildId"] === "string") && (item["rule"]["world"] === null || typeof item["rule"]["world"] === "string") && (item["rule"]["name"] === null || typeof item["rule"]["name"] === "string") && (item["rule"]["filters"] === null || ((isResponseObject(item["rule"]["filters"]) && Object.values(item["rule"]["filters"]).every((item) => item !== undefined)))) && (item["rule"]["contentTemplate"] === null || typeof item["rule"]["contentTemplate"] === "string") && (item["rule"]["scheduleStrategy"] === null || (item["rule"]["scheduleStrategy"] === "SPAWN_WINDOW_RELATIVE" || item["rule"]["scheduleStrategy"] === "FIXED_DATETIME")) && (item["rule"]["scheduleAnchor"] === null || (item["rule"]["scheduleAnchor"] === "MIN_SPAWN" || item["rule"]["scheduleAnchor"] === "MAX_SPAWN")) && (item["rule"]["scheduleOffsetMinutes"] === null || Number.isInteger(item["rule"]["scheduleOffsetMinutes"])) && (item["rule"]["scheduledAt"] === null || typeof item["rule"]["scheduledAt"] === "string") && (item["rule"]["scheduleIntervalType"] === null || (item["rule"]["scheduleIntervalType"] === "ONCE" || item["rule"]["scheduleIntervalType"] === "HOURLY" || item["rule"]["scheduleIntervalType"] === "DAILY" || item["rule"]["scheduleIntervalType"] === "WEEKLY")) && (item["rule"]["scheduleIntervalValue"] === null || Number.isInteger(item["rule"]["scheduleIntervalValue"])) && (item["rule"]["scheduleWeekday"] === null || Number.isInteger(item["rule"]["scheduleWeekday"])) && (item["rule"]["scheduleTimeOfDay"] === null || typeof item["rule"]["scheduleTimeOfDay"] === "string") && (item["rule"]["scheduledUntil"] === null || typeof item["rule"]["scheduledUntil"] === "string") && (item["rule"]["scheduleTimezone"] === null || typeof item["rule"]["scheduleTimezone"] === "string") && typeof item["rule"]["enabled"] === "boolean" && Number.isInteger(item["rule"]["dedupeWindowSeconds"]) && typeof item["rule"]["createdAt"] === "string" && typeof item["rule"]["updatedAt"] === "string") && (isResponseObject(item["target"]) && Number.isInteger(item["target"]["id"]) && (item["target"]["ownerType"] === "GUILD" || item["target"]["ownerType"] === "USER") && typeof item["target"]["ownerId"] === "string" && (item["target"]["provider"] === "DISCORD") && (item["target"]["targetType"] === "CHANNEL" || item["target"]["targetType"] === "DM") && typeof item["target"]["externalId"] === "string" && (item["target"]["displayName"] === null || typeof item["target"]["displayName"] === "string") && (item["target"]["guildName"] === null || typeof item["target"]["guildName"] === "string") && matches_NotificationJobsResponseDto__schema0(item["target"]["metadata"]) && typeof item["target"]["active"] === "boolean" && typeof item["target"]["canSend"] === "boolean" && (item["target"]["lastSyncedAt"] === null || typeof item["target"]["lastSyncedAt"] === "string") && (item["target"]["lastDeliveryAt"] === null || typeof item["target"]["lastDeliveryAt"] === "string") && (item["target"]["lastDeliveryError"] === null || typeof item["target"]["lastDeliveryError"] === "string") && typeof item["target"]["createdAt"] === "string" && typeof item["target"]["updatedAt"] === "string"))))) }
+function matches_NotificationJobsResponseDto__schema0(v: unknown): boolean { return (v === null || (typeof v === "string" || Number.isFinite(v) || typeof v === "boolean" || (Array.isArray(v) && v.every((item: unknown) => matches_NotificationJobsResponseDto__schema0(item))) || (isResponseObject(v) && Object.values(v).every((item) => matches_NotificationJobsResponseDto__schema0(item))))) }
+function matches_NotificationTargetWithTestTriggerResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["id"]) && (v["ownerType"] === "GUILD" || v["ownerType"] === "USER") && typeof v["ownerId"] === "string" && (v["provider"] === "DISCORD") && (v["targetType"] === "CHANNEL" || v["targetType"] === "DM") && typeof v["externalId"] === "string" && (v["displayName"] === null || typeof v["displayName"] === "string") && (v["guildName"] === null || typeof v["guildName"] === "string") && matches_NotificationTargetWithTestTriggerResponseDto__schema0(v["metadata"]) && typeof v["active"] === "boolean" && typeof v["canSend"] === "boolean" && (v["lastSyncedAt"] === null || typeof v["lastSyncedAt"] === "string") && (v["lastDeliveryAt"] === null || typeof v["lastDeliveryAt"] === "string") && (v["lastDeliveryError"] === null || typeof v["lastDeliveryError"] === "string") && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string" && (isResponseObject(v["testTrigger"]) && Number.isInteger(v["testTrigger"]["limit"]) && Number.isInteger(v["testTrigger"]["used"]) && Number.isInteger(v["testTrigger"]["remaining"]) && Number.isInteger(v["testTrigger"]["windowSeconds"]) && (v["testTrigger"]["nextAvailableAt"] === null || typeof v["testTrigger"]["nextAvailableAt"] === "string"))) }
+function matches_NotificationTargetWithTestTriggerResponseDto__schema0(v: unknown): boolean { return (v === null || (typeof v === "string" || Number.isFinite(v) || typeof v === "boolean" || (Array.isArray(v) && v.every((item: unknown) => matches_NotificationTargetWithTestTriggerResponseDto__schema0(item))) || (isResponseObject(v) && Object.values(v).every((item) => matches_NotificationTargetWithTestTriggerResponseDto__schema0(item))))) }
+function matches_WatchedItemResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["id"]) && typeof v["userId"] === "string" && Number.isInteger(v["itemId"]) && typeof v["itemName"] === "string" && typeof v["world"] === "string" && typeof v["enabled"] === "boolean" && (v["notificationRuleId"] === null || Number.isInteger(v["notificationRuleId"])) && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string" && (v["itemSnapshot"] === null || ((isResponseObject(v["itemSnapshot"]) && Object.values(v["itemSnapshot"]).every((item) => item !== undefined)))) && (v["notificationRule"] === null || ((isResponseObject(v["notificationRule"]) && Object.values(v["notificationRule"]).every((item) => item !== undefined))))) }
+function matches_NotificationResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["notificationId"] === "string" && (Array.isArray(v["guildIds"]) && v["guildIds"].every((item: unknown) => typeof item === "string"))) }
+function matches_NotificationGoingResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["notificationId"] === "string" && (Array.isArray(v["guilds"]) && v["guilds"].every((item: unknown) => (isResponseObject(item) && typeof item["guildId"] === "string" && (Array.isArray(item["going"]) && item["going"].every((item: unknown) => (isResponseObject(item) && typeof item["userId"] === "string" && typeof item["characterId"] === "string" && typeof item["nick"] === "string" && Number.isFinite(item["lvl"]) && typeof item["prof"] === "string" && typeof item["icon"] === "string" && (item["clan"] === undefined || (isResponseObject(item["clan"]) && (item["clan"]["id"] === undefined || Number.isFinite(item["clan"]["id"])) && (item["clan"]["name"] === undefined || typeof item["clan"]["name"] === "string")))))))))) }
+function matches_ActivePartyGatheringSummary(v: unknown): boolean { return (isResponseObject(v) && typeof v["notificationId"] === "string" && typeof v["organizerName"] === "string" && (v["organizerDiscordId"] === undefined || typeof v["organizerDiscordId"] === "string") && (v["organizerLvl"] === undefined || Number.isFinite(v["organizerLvl"])) && (v["organizerProf"] === undefined || typeof v["organizerProf"] === "string") && (v["organizerClan"] === undefined || (isResponseObject(v["organizerClan"]) && (v["organizerClan"]["id"] === undefined || Number.isFinite(v["organizerClan"]["id"])) && (v["organizerClan"]["name"] === undefined || typeof v["organizerClan"]["name"] === "string"))) && (v["organizerMapName"] === undefined || typeof v["organizerMapName"] === "string") && Number.isInteger(v["applicantCount"]) && Number.isInteger(v["inPartyCount"]) && (v["partyMemberCount"] === undefined || Number.isInteger(v["partyMemberCount"])) && (v["revision"] === undefined || Number.isInteger(v["revision"])) && (v["volunteers"] === undefined || (Array.isArray(v["volunteers"]) && v["volunteers"].every((item: unknown) => (isResponseObject(item) && typeof item["characterId"] === "string" && typeof item["nick"] === "string" && typeof item["icon"] === "string" && Number.isFinite(item["lvl"]) && typeof item["prof"] === "string" && (item["clan"] === undefined || (isResponseObject(item["clan"]) && (item["clan"]["id"] === undefined || Number.isFinite(item["clan"]["id"])) && (item["clan"]["name"] === undefined || typeof item["clan"]["name"] === "string"))) && (item["partyPresence"] === "OUTSIDE" || item["partyPresence"] === "IN_PARTY"))))) && (v["partyState"] === undefined || ((isResponseObject(v["partyState"]) && (v["partyState"]["status"] === "UNKNOWN")) || (isResponseObject(v["partyState"]) && (v["partyState"]["status"] === "OBSERVED") && typeof v["partyState"]["observedAt"] === "string" && (Array.isArray(v["partyState"]["members"]) && v["partyState"]["members"].every((item: unknown) => (isResponseObject(item) && typeof item["characterId"] === "string" && (item["nick"] === undefined || typeof item["nick"] === "string") && (item["icon"] === undefined || typeof item["icon"] === "string") && (item["lvl"] === undefined || Number.isFinite(item["lvl"])) && (item["prof"] === undefined || typeof item["prof"] === "string"))))))) && (Array.isArray(v["guildIds"]) && v["guildIds"].every((item: unknown) => typeof item === "string")) && typeof v["world"] === "string" && (v["description"] === undefined || typeof v["description"] === "string") && (v["minLvl"] === undefined || Number.isFinite(v["minLvl"])) && (v["maxLvl"] === undefined || Number.isFinite(v["maxLvl"])) && (v["npc"] === undefined || (isResponseObject(v["npc"]) && (v["npc"]["id"] === undefined || Number.isFinite(v["npc"]["id"])) && (v["npc"]["prof"] === undefined || typeof v["npc"]["prof"] === "string") && (v["npc"]["icon"] === undefined || typeof v["npc"]["icon"] === "string") && typeof v["npc"]["name"] === "string" && typeof v["npc"]["location"] === "string" && Number.isFinite(v["npc"]["lvl"]) && (v["npc"]["type"] === undefined || typeof v["npc"]["type"] === "string") && (v["npc"]["x"] === undefined || Number.isFinite(v["npc"]["x"])) && (v["npc"]["y"] === undefined || Number.isFinite(v["npc"]["y"])))) && typeof v["createdAt"] === "string" && typeof v["expiresAt"] === "string") }
+function matches_PartyReadyRoomProjectionDto_Output(v: unknown): boolean { return (isResponseObject(v) && (v["npc"] === undefined || (isResponseObject(v["npc"]) && (v["npc"]["id"] === undefined || Number.isFinite(v["npc"]["id"])) && (v["npc"]["prof"] === undefined || typeof v["npc"]["prof"] === "string") && (v["npc"]["icon"] === undefined || typeof v["npc"]["icon"] === "string") && typeof v["npc"]["name"] === "string" && typeof v["npc"]["location"] === "string" && Number.isFinite(v["npc"]["lvl"]) && typeof v["npc"]["type"] === "string" && (v["npc"]["x"] === undefined || Number.isFinite(v["npc"]["x"])) && (v["npc"]["y"] === undefined || Number.isFinite(v["npc"]["y"])))) && (v["schemaVersion"] === 3) && typeof v["notificationId"] === "string" && typeof v["organizerDiscordId"] === "string" && (isResponseObject(v["organizerCharacter"]) && Number.isFinite(v["organizerCharacter"]["lvl"]) && typeof v["organizerCharacter"]["nick"] === "string" && typeof v["organizerCharacter"]["accountId"] === "string" && typeof v["organizerCharacter"]["characterId"] === "string" && typeof v["organizerCharacter"]["prof"] === "string" && typeof v["organizerCharacter"]["icon"] === "string" && (v["organizerCharacter"]["clan"] === undefined || (isResponseObject(v["organizerCharacter"]["clan"]) && (v["organizerCharacter"]["clan"]["id"] === undefined || Number.isFinite(v["organizerCharacter"]["clan"]["id"])) && (v["organizerCharacter"]["clan"]["name"] === undefined || typeof v["organizerCharacter"]["clan"]["name"] === "string")))) && (v["organizerMapName"] === undefined || typeof v["organizerMapName"] === "string") && (Array.isArray(v["guildIds"]) && v["guildIds"].every((item: unknown) => typeof item === "string")) && typeof v["world"] === "string" && (v["description"] === undefined || typeof v["description"] === "string") && (v["minLvl"] === undefined || Number.isFinite(v["minLvl"])) && (v["maxLvl"] === undefined || Number.isFinite(v["maxLvl"])) && (v["partyMemberCount"] === undefined || Number.isInteger(v["partyMemberCount"])) && (v["partyState"] === undefined || ((isResponseObject(v["partyState"]) && (v["partyState"]["status"] === "UNKNOWN")) || (isResponseObject(v["partyState"]) && (v["partyState"]["status"] === "OBSERVED") && typeof v["partyState"]["observedAt"] === "string" && (Array.isArray(v["partyState"]["members"]) && v["partyState"]["members"].every((item: unknown) => (isResponseObject(item) && typeof item["characterId"] === "string" && (item["nick"] === undefined || typeof item["nick"] === "string") && (item["icon"] === undefined || typeof item["icon"] === "string") && (item["lvl"] === undefined || Number.isFinite(item["lvl"])) && (item["prof"] === undefined || typeof item["prof"] === "string"))))))) && (v["volunteers"] === undefined || (Array.isArray(v["volunteers"]) && v["volunteers"].every((item: unknown) => (isResponseObject(item) && typeof item["characterId"] === "string" && typeof item["nick"] === "string" && typeof item["icon"] === "string" && Number.isFinite(item["lvl"]) && typeof item["prof"] === "string" && (item["clan"] === undefined || (isResponseObject(item["clan"]) && (item["clan"]["id"] === undefined || Number.isFinite(item["clan"]["id"])) && (item["clan"]["name"] === undefined || typeof item["clan"]["name"] === "string"))) && (item["partyPresence"] === "OUTSIDE" || item["partyPresence"] === "IN_PARTY"))))) && (v["status"] === "ACTIVE") && Number.isInteger(v["revision"]) && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string" && typeof v["expiresAt"] === "string" && (v["viewer"] === "ORGANIZER" || v["viewer"] === "PARTICIPANT") && (isResponseObject(v["participants"]) && Object.values(v["participants"]).every((item) => (isResponseObject(item) && typeof item["participantId"] === "string" && typeof item["discordId"] === "string" && (isResponseObject(item["character"]) && Number.isFinite(item["character"]["lvl"]) && typeof item["character"]["nick"] === "string" && typeof item["character"]["accountId"] === "string" && typeof item["character"]["characterId"] === "string" && typeof item["character"]["prof"] === "string" && typeof item["character"]["icon"] === "string" && (item["character"]["clan"] === undefined || (isResponseObject(item["character"]["clan"]) && (item["character"]["clan"]["id"] === undefined || Number.isFinite(item["character"]["clan"]["id"])) && (item["character"]["clan"]["name"] === undefined || typeof item["character"]["clan"]["name"] === "string")))) && (item["partyPresence"] === "OUTSIDE" || item["partyPresence"] === "IN_PARTY") && typeof item["createdAt"] === "string" && typeof item["updatedAt"] === "string"))) && (v["ownedParticipantIds"] === undefined || (Array.isArray(v["ownedParticipantIds"]) && v["ownedParticipantIds"].every((item: unknown) => typeof item === "string")))) }
+function matches_PartyReadyRoomClientUpdateDto_Output(v: unknown): boolean { return (isResponseObject(v) && (v["schemaVersion"] === 3) && (v["type"] === "UPSERT" || v["type"] === "REMOVE") && (v["projection"] === undefined || (isResponseObject(v["projection"]) && (v["projection"]["npc"] === undefined || (isResponseObject(v["projection"]["npc"]) && (v["projection"]["npc"]["id"] === undefined || Number.isFinite(v["projection"]["npc"]["id"])) && (v["projection"]["npc"]["prof"] === undefined || typeof v["projection"]["npc"]["prof"] === "string") && (v["projection"]["npc"]["icon"] === undefined || typeof v["projection"]["npc"]["icon"] === "string") && typeof v["projection"]["npc"]["name"] === "string" && typeof v["projection"]["npc"]["location"] === "string" && Number.isFinite(v["projection"]["npc"]["lvl"]) && typeof v["projection"]["npc"]["type"] === "string" && (v["projection"]["npc"]["x"] === undefined || Number.isFinite(v["projection"]["npc"]["x"])) && (v["projection"]["npc"]["y"] === undefined || Number.isFinite(v["projection"]["npc"]["y"])))) && (v["projection"]["schemaVersion"] === 3) && typeof v["projection"]["notificationId"] === "string" && typeof v["projection"]["organizerDiscordId"] === "string" && (isResponseObject(v["projection"]["organizerCharacter"]) && Number.isFinite(v["projection"]["organizerCharacter"]["lvl"]) && typeof v["projection"]["organizerCharacter"]["nick"] === "string" && typeof v["projection"]["organizerCharacter"]["accountId"] === "string" && typeof v["projection"]["organizerCharacter"]["characterId"] === "string" && typeof v["projection"]["organizerCharacter"]["prof"] === "string" && typeof v["projection"]["organizerCharacter"]["icon"] === "string" && (v["projection"]["organizerCharacter"]["clan"] === undefined || (isResponseObject(v["projection"]["organizerCharacter"]["clan"]) && (v["projection"]["organizerCharacter"]["clan"]["id"] === undefined || Number.isFinite(v["projection"]["organizerCharacter"]["clan"]["id"])) && (v["projection"]["organizerCharacter"]["clan"]["name"] === undefined || typeof v["projection"]["organizerCharacter"]["clan"]["name"] === "string")))) && (v["projection"]["organizerMapName"] === undefined || typeof v["projection"]["organizerMapName"] === "string") && (Array.isArray(v["projection"]["guildIds"]) && v["projection"]["guildIds"].every((item: unknown) => typeof item === "string")) && typeof v["projection"]["world"] === "string" && (v["projection"]["description"] === undefined || typeof v["projection"]["description"] === "string") && (v["projection"]["minLvl"] === undefined || Number.isFinite(v["projection"]["minLvl"])) && (v["projection"]["maxLvl"] === undefined || Number.isFinite(v["projection"]["maxLvl"])) && (v["projection"]["partyMemberCount"] === undefined || Number.isInteger(v["projection"]["partyMemberCount"])) && (v["projection"]["partyState"] === undefined || ((isResponseObject(v["projection"]["partyState"]) && (v["projection"]["partyState"]["status"] === "UNKNOWN")) || (isResponseObject(v["projection"]["partyState"]) && (v["projection"]["partyState"]["status"] === "OBSERVED") && typeof v["projection"]["partyState"]["observedAt"] === "string" && (Array.isArray(v["projection"]["partyState"]["members"]) && v["projection"]["partyState"]["members"].every((item: unknown) => (isResponseObject(item) && typeof item["characterId"] === "string" && (item["nick"] === undefined || typeof item["nick"] === "string") && (item["icon"] === undefined || typeof item["icon"] === "string") && (item["lvl"] === undefined || Number.isFinite(item["lvl"])) && (item["prof"] === undefined || typeof item["prof"] === "string"))))))) && (v["projection"]["volunteers"] === undefined || (Array.isArray(v["projection"]["volunteers"]) && v["projection"]["volunteers"].every((item: unknown) => (isResponseObject(item) && typeof item["characterId"] === "string" && typeof item["nick"] === "string" && typeof item["icon"] === "string" && Number.isFinite(item["lvl"]) && typeof item["prof"] === "string" && (item["clan"] === undefined || (isResponseObject(item["clan"]) && (item["clan"]["id"] === undefined || Number.isFinite(item["clan"]["id"])) && (item["clan"]["name"] === undefined || typeof item["clan"]["name"] === "string"))) && (item["partyPresence"] === "OUTSIDE" || item["partyPresence"] === "IN_PARTY"))))) && (v["projection"]["status"] === "ACTIVE") && Number.isInteger(v["projection"]["revision"]) && typeof v["projection"]["createdAt"] === "string" && typeof v["projection"]["updatedAt"] === "string" && typeof v["projection"]["expiresAt"] === "string" && (v["projection"]["viewer"] === "ORGANIZER" || v["projection"]["viewer"] === "PARTICIPANT") && (isResponseObject(v["projection"]["participants"]) && Object.values(v["projection"]["participants"]).every((item) => (isResponseObject(item) && typeof item["participantId"] === "string" && typeof item["discordId"] === "string" && (isResponseObject(item["character"]) && Number.isFinite(item["character"]["lvl"]) && typeof item["character"]["nick"] === "string" && typeof item["character"]["accountId"] === "string" && typeof item["character"]["characterId"] === "string" && typeof item["character"]["prof"] === "string" && typeof item["character"]["icon"] === "string" && (item["character"]["clan"] === undefined || (isResponseObject(item["character"]["clan"]) && (item["character"]["clan"]["id"] === undefined || Number.isFinite(item["character"]["clan"]["id"])) && (item["character"]["clan"]["name"] === undefined || typeof item["character"]["clan"]["name"] === "string")))) && (item["partyPresence"] === "OUTSIDE" || item["partyPresence"] === "IN_PARTY") && typeof item["createdAt"] === "string" && typeof item["updatedAt"] === "string"))) && (v["projection"]["ownedParticipantIds"] === undefined || (Array.isArray(v["projection"]["ownedParticipantIds"]) && v["projection"]["ownedParticipantIds"].every((item: unknown) => typeof item === "string"))))) && (v["notificationId"] === undefined || typeof v["notificationId"] === "string") && (v["revision"] === undefined || Number.isInteger(v["revision"]))) }
+function matches_PartyReadyRoomInvitationTargetsDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["targets"]) && v["targets"].every((item: unknown) => (isResponseObject(item) && typeof item["participantId"] === "string" && typeof item["characterId"] === "string")))) }
+function matches_EventListItemResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["guildId"] === "string" && typeof v["name"] === "string" && typeof v["world"] === "string" && typeof v["active"] === "boolean" && (v["startsAt"] === null || typeof v["startsAt"] === "string") && (v["endsAt"] === null || typeof v["endsAt"] === "string") && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string" && (Array.isArray(v["heroNpcs"]) && v["heroNpcs"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && (item["npcId"] === null || Number.isFinite(item["npcId"])) && typeof item["npcName"] === "string" && (item["npcIcon"] === null || typeof item["npcIcon"] === "string") && (item["npcLvl"] === null || Number.isFinite(item["npcLvl"])))))) }
+function matches_EventMutationResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["guildId"] === "string" && typeof v["name"] === "string" && typeof v["world"] === "string" && typeof v["active"] === "boolean" && (v["startsAt"] === null || typeof v["startsAt"] === "string") && (v["endsAt"] === null || typeof v["endsAt"] === "string") && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string" && (v["basePointsPerKill"] === undefined || (v["basePointsPerKill"] === null || Number.isFinite(v["basePointsPerKill"]))) && (v["assignmentTimeoutMinutes"] === undefined || (v["assignmentTimeoutMinutes"] === null || Number.isFinite(v["assignmentTimeoutMinutes"]))) && (v["participationConfirmationMinutes"] === undefined || (v["participationConfirmationMinutes"] === null || Number.isFinite(v["participationConfirmationMinutes"]))) && (v["mapAssignmentCap"] === undefined || (v["mapAssignmentCap"] === null || Number.isFinite(v["mapAssignmentCap"]))) && (v["rulebookMarkdown"] === undefined || (v["rulebookMarkdown"] === null || typeof v["rulebookMarkdown"] === "string")) && (v["scoringMode"] === "SIMPLE" || v["scoringMode"] === "ADVANCED") && matches_EventMutationResponseDto__schema0(v["scoringRules"]) && (Array.isArray(v["heroNpcs"]) && v["heroNpcs"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && (item["npcId"] === null || Number.isFinite(item["npcId"])) && typeof item["npcName"] === "string" && (item["npcIcon"] === null || typeof item["npcIcon"] === "string") && (item["npcLvl"] === null || Number.isFinite(item["npcLvl"])) && (Array.isArray(item["maps"]) && item["maps"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && Number.isFinite(item["mapId"]) && typeof item["mapName"] === "string" && (item["locationId"] === null || typeof item["locationId"] === "string") && (Array.isArray(item["assignedMembers"]) && item["assignedMembers"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["id"]) && typeof item["name"] === "string" && (item["avatar"] === null || typeof item["avatar"] === "string") && typeof item["userId"] === "string" && (Array.isArray(item["roles"]) && item["roles"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["position"]) && (item["color"] === null || Number.isFinite(item["color"]))))))))))))))) }
+function matches_EventMutationResponseDto__schema0(v: unknown): boolean { return (v === null || (typeof v === "string" || Number.isFinite(v) || typeof v === "boolean" || (Array.isArray(v) && v.every((item: unknown) => matches_EventMutationResponseDto__schema0(item))) || (isResponseObject(v) && Object.values(v).every((item) => matches_EventMutationResponseDto__schema0(item))))) }
+function matches_EventOverviewResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["guildId"] === "string" && typeof v["name"] === "string" && typeof v["world"] === "string" && typeof v["active"] === "boolean" && (v["startsAt"] === null || typeof v["startsAt"] === "string") && (v["endsAt"] === null || typeof v["endsAt"] === "string") && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string" && (v["basePointsPerKill"] === undefined || (v["basePointsPerKill"] === null || Number.isFinite(v["basePointsPerKill"]))) && (v["assignmentTimeoutMinutes"] === undefined || (v["assignmentTimeoutMinutes"] === null || Number.isFinite(v["assignmentTimeoutMinutes"]))) && (v["participationConfirmationMinutes"] === undefined || (v["participationConfirmationMinutes"] === null || Number.isFinite(v["participationConfirmationMinutes"]))) && (v["mapAssignmentCap"] === undefined || (v["mapAssignmentCap"] === null || Number.isFinite(v["mapAssignmentCap"]))) && (v["rulebookMarkdown"] === undefined || (v["rulebookMarkdown"] === null || typeof v["rulebookMarkdown"] === "string")) && (v["scoringMode"] === "SIMPLE" || v["scoringMode"] === "ADVANCED") && matches_EventOverviewResponseDto__schema0(v["scoringRules"]) && (Array.isArray(v["heroNpcs"]) && v["heroNpcs"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && (item["npcId"] === null || Number.isFinite(item["npcId"])) && typeof item["npcName"] === "string" && (item["npcIcon"] === null || typeof item["npcIcon"] === "string") && (item["npcLvl"] === null || Number.isFinite(item["npcLvl"])))))) }
+function matches_EventOverviewResponseDto__schema0(v: unknown): boolean { return (v === null || (typeof v === "string" || Number.isFinite(v) || typeof v === "boolean" || (Array.isArray(v) && v.every((item: unknown) => matches_EventOverviewResponseDto__schema0(item))) || (isResponseObject(v) && Object.values(v).every((item) => matches_EventOverviewResponseDto__schema0(item))))) }
+function matches_EventWrappedApiResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["generatedAt"] === "string" && (isResponseObject(v["event"]) && typeof v["event"]["id"] === "string" && typeof v["event"]["name"] === "string" && typeof v["event"]["world"] === "string" && (v["event"]["startsAt"] === null || typeof v["event"]["startsAt"] === "string") && (v["event"]["endsAt"] === null || typeof v["event"]["endsAt"] === "string") && Number.isFinite(v["event"]["heroCount"]) && Number.isFinite(v["event"]["mapCount"]) && Number.isFinite(v["event"]["spawnCount"])) && (isResponseObject(v["overview"]) && Number.isFinite(v["overview"]["totalKills"]) && Number.isFinite(v["overview"]["participantCount"]) && Number.isFinite(v["overview"]["totalPoints"]) && Number.isFinite(v["overview"]["totalTrackedSeconds"]) && Number.isFinite(v["overview"]["totalAfkSeconds"]) && Number.isFinite(v["overview"]["coveragePercentage"]) && Number.isFinite(v["overview"]["avgMapsPerSpawnWindow"]) && (v["overview"]["busiestHour"] === null || Number.isFinite(v["overview"]["busiestHour"])) && Number.isFinite(v["overview"]["busiestHourKills"]) && Number.isFinite(v["overview"]["totalLoots"]) && (isResponseObject(v["overview"]["rarityTotals"]) && Number.isFinite(v["overview"]["rarityTotals"]["unique"]) && Number.isFinite(v["overview"]["rarityTotals"]["heroic"]) && Number.isFinite(v["overview"]["rarityTotals"]["legendary"]))) && (isResponseObject(v["leaders"]) && (isResponseObject(v["leaders"]["topHunter"]) && (v["leaders"]["topHunter"]["winner"] === null || (isResponseObject(v["leaders"]["topHunter"]["winner"]) && matches_MemberSummary(v["leaders"]["topHunter"]["winner"]["member"]) && Number.isFinite(v["leaders"]["topHunter"]["winner"]["primaryValue"]) && (v["leaders"]["topHunter"]["winner"]["secondaryValue"] === undefined || (v["leaders"]["topHunter"]["winner"]["secondaryValue"] === null || Number.isFinite(v["leaders"]["topHunter"]["winner"]["secondaryValue"]))))) && Number.isFinite(v["leaders"]["topHunter"]["candidateCount"]) && Number.isFinite(v["leaders"]["topHunter"]["tiedWinnerCount"])) && (isResponseObject(v["leaders"]["topScorer"]) && (v["leaders"]["topScorer"]["winner"] === null || (isResponseObject(v["leaders"]["topScorer"]["winner"]) && matches_MemberSummary(v["leaders"]["topScorer"]["winner"]["member"]) && Number.isFinite(v["leaders"]["topScorer"]["winner"]["primaryValue"]) && (v["leaders"]["topScorer"]["winner"]["secondaryValue"] === undefined || (v["leaders"]["topScorer"]["winner"]["secondaryValue"] === null || Number.isFinite(v["leaders"]["topScorer"]["winner"]["secondaryValue"]))))) && Number.isFinite(v["leaders"]["topScorer"]["candidateCount"]) && Number.isFinite(v["leaders"]["topScorer"]["tiedWinnerCount"])) && (isResponseObject(v["leaders"]["longestDuty"]) && (v["leaders"]["longestDuty"]["winner"] === null || (isResponseObject(v["leaders"]["longestDuty"]["winner"]) && matches_MemberSummary(v["leaders"]["longestDuty"]["winner"]["member"]) && Number.isFinite(v["leaders"]["longestDuty"]["winner"]["primaryValue"]) && (v["leaders"]["longestDuty"]["winner"]["secondaryValue"] === undefined || (v["leaders"]["longestDuty"]["winner"]["secondaryValue"] === null || Number.isFinite(v["leaders"]["longestDuty"]["winner"]["secondaryValue"]))))) && Number.isFinite(v["leaders"]["longestDuty"]["candidateCount"]) && Number.isFinite(v["leaders"]["longestDuty"]["tiedWinnerCount"])) && (isResponseObject(v["leaders"]["topAfk"]) && (v["leaders"]["topAfk"]["winner"] === null || (isResponseObject(v["leaders"]["topAfk"]["winner"]) && matches_MemberSummary(v["leaders"]["topAfk"]["winner"]["member"]) && Number.isFinite(v["leaders"]["topAfk"]["winner"]["primaryValue"]) && (v["leaders"]["topAfk"]["winner"]["secondaryValue"] === undefined || (v["leaders"]["topAfk"]["winner"]["secondaryValue"] === null || Number.isFinite(v["leaders"]["topAfk"]["winner"]["secondaryValue"]))))) && Number.isFinite(v["leaders"]["topAfk"]["candidateCount"]) && Number.isFinite(v["leaders"]["topAfk"]["tiedWinnerCount"])) && (isResponseObject(v["leaders"]["mostFlexible"]) && (v["leaders"]["mostFlexible"]["winner"] === null || (isResponseObject(v["leaders"]["mostFlexible"]["winner"]) && matches_MemberSummary(v["leaders"]["mostFlexible"]["winner"]["member"]) && Number.isFinite(v["leaders"]["mostFlexible"]["winner"]["primaryValue"]) && (v["leaders"]["mostFlexible"]["winner"]["secondaryValue"] === undefined || (v["leaders"]["mostFlexible"]["winner"]["secondaryValue"] === null || Number.isFinite(v["leaders"]["mostFlexible"]["winner"]["secondaryValue"]))))) && Number.isFinite(v["leaders"]["mostFlexible"]["candidateCount"]) && Number.isFinite(v["leaders"]["mostFlexible"]["tiedWinnerCount"])) && (isResponseObject(v["leaders"]["topEfficiency"]) && (v["leaders"]["topEfficiency"]["winner"] === null || (isResponseObject(v["leaders"]["topEfficiency"]["winner"]) && matches_MemberSummary(v["leaders"]["topEfficiency"]["winner"]["member"]) && Number.isFinite(v["leaders"]["topEfficiency"]["winner"]["primaryValue"]) && (v["leaders"]["topEfficiency"]["winner"]["secondaryValue"] === undefined || (v["leaders"]["topEfficiency"]["winner"]["secondaryValue"] === null || Number.isFinite(v["leaders"]["topEfficiency"]["winner"]["secondaryValue"]))))) && Number.isFinite(v["leaders"]["topEfficiency"]["candidateCount"]) && Number.isFinite(v["leaders"]["topEfficiency"]["tiedWinnerCount"]))) && (isResponseObject(v["coverage"]) && Number.isFinite(v["coverage"]["totalWindowCount"]) && Number.isFinite(v["coverage"]["totalWindowSeconds"]) && Number.isFinite(v["coverage"]["totalCoverageSeconds"]) && Number.isFinite(v["coverage"]["totalUncoveredSeconds"]) && Number.isFinite(v["coverage"]["totalUnassignedSeconds"]) && Number.isFinite(v["coverage"]["coveragePercentage"]) && Number.isFinite(v["coverage"]["avgMapsPerSpawnWindow"]) && (v["coverage"]["bestHeroCoverage"] === null || ((isResponseObject(v["coverage"]["bestHeroCoverage"]) && Object.values(v["coverage"]["bestHeroCoverage"]).every((item) => item !== undefined)))) && (v["coverage"]["roughestHeroCoverage"] === null || ((isResponseObject(v["coverage"]["roughestHeroCoverage"]) && Object.values(v["coverage"]["roughestHeroCoverage"]).every((item) => item !== undefined))))) && (Array.isArray(v["heroes"]) && v["heroes"].every((item: unknown) => (isResponseObject(item) && typeof item["heroNpcId"] === "string" && (item["npcId"] === null || Number.isFinite(item["npcId"])) && typeof item["npcName"] === "string" && (item["npcIcon"] === null || typeof item["npcIcon"] === "string") && Number.isFinite(item["mapCount"]) && Number.isFinite(item["totalKills"]) && Number.isFinite(item["totalPoints"]) && Number.isFinite(item["coveragePercentage"]) && (isResponseObject(item["rarityTotals"]) && Number.isFinite(item["rarityTotals"]["unique"]) && Number.isFinite(item["rarityTotals"]["heroic"]) && Number.isFinite(item["rarityTotals"]["legendary"])) && (isResponseObject(item["topHunter"]) && (item["topHunter"]["winner"] === null || (isResponseObject(item["topHunter"]["winner"]) && matches_MemberSummary(item["topHunter"]["winner"]["member"]) && Number.isFinite(item["topHunter"]["winner"]["primaryValue"]) && (item["topHunter"]["winner"]["secondaryValue"] === undefined || (item["topHunter"]["winner"]["secondaryValue"] === null || Number.isFinite(item["topHunter"]["winner"]["secondaryValue"]))))) && Number.isFinite(item["topHunter"]["candidateCount"]) && Number.isFinite(item["topHunter"]["tiedWinnerCount"]))))) && (isResponseObject(v["loot"]) && Number.isFinite(v["loot"]["totalLoots"]) && (isResponseObject(v["loot"]["rarityTotals"]) && Number.isFinite(v["loot"]["rarityTotals"]["unique"]) && Number.isFinite(v["loot"]["rarityTotals"]["heroic"]) && Number.isFinite(v["loot"]["rarityTotals"]["legendary"])) && (Array.isArray(v["loot"]["heroBreakdown"]) && v["loot"]["heroBreakdown"].every((item: unknown) => (isResponseObject(item) && typeof item["heroNpcId"] === "string" && typeof item["npcName"] === "string" && (item["npcIcon"] === null || typeof item["npcIcon"] === "string") && Number.isFinite(item["totalLoots"]) && (isResponseObject(item["rarityTotals"]) && Number.isFinite(item["rarityTotals"]["unique"]) && Number.isFinite(item["rarityTotals"]["heroic"]) && Number.isFinite(item["rarityTotals"]["legendary"]))))))) }
+function matches_EventMapsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && (Array.isArray(v["heroNpcs"]) && v["heroNpcs"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && (item["npcId"] === null || Number.isFinite(item["npcId"])) && typeof item["npcName"] === "string" && (item["npcIcon"] === null || typeof item["npcIcon"] === "string") && (item["npcLvl"] === null || Number.isFinite(item["npcLvl"])) && (Array.isArray(item["locations"]) && item["locations"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["name"] === "string" && Number.isFinite(item["order"]) && (Array.isArray(item["maps"]) && item["maps"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && Number.isFinite(item["mapId"]) && typeof item["mapName"] === "string" && (item["locationId"] === null || typeof item["locationId"] === "string") && (Array.isArray(item["assignedMembers"]) && item["assignedMembers"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["id"]) && typeof item["name"] === "string" && (item["avatar"] === null || typeof item["avatar"] === "string") && typeof item["userId"] === "string" && (Array.isArray(item["roles"]) && item["roles"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["position"]) && (item["color"] === null || Number.isFinite(item["color"])))))))))))))) && (Array.isArray(item["maps"]) && item["maps"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && Number.isFinite(item["mapId"]) && typeof item["mapName"] === "string" && (item["locationId"] === null || typeof item["locationId"] === "string") && (Array.isArray(item["assignedMembers"]) && item["assignedMembers"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["id"]) && typeof item["name"] === "string" && (item["avatar"] === null || typeof item["avatar"] === "string") && typeof item["userId"] === "string" && (Array.isArray(item["roles"]) && item["roles"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["position"]) && (item["color"] === null || Number.isFinite(item["color"]))))))))))))))) }
+function matches_EventMapResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && Number.isFinite(v["mapId"]) && typeof v["mapName"] === "string" && (v["locationId"] === null || typeof v["locationId"] === "string") && (Array.isArray(v["assignedMembers"]) && v["assignedMembers"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["id"]) && typeof item["name"] === "string" && (item["avatar"] === null || typeof item["avatar"] === "string") && typeof item["userId"] === "string" && (Array.isArray(item["roles"]) && item["roles"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["position"]) && (item["color"] === null || Number.isFinite(item["color"]))))))))) }
+function matches_PendingParticipationConfirmationsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["items"]) && v["items"].every((item: unknown) => (isResponseObject(item) && typeof item["killId"] === "string" && typeof item["killedAt"] === "string" && typeof item["confirmationDeadlineAt"] === "string" && (isResponseObject(item["heroNpc"]) && typeof item["heroNpc"]["id"] === "string" && (item["heroNpc"]["npcId"] === null || Number.isFinite(item["heroNpc"]["npcId"])) && typeof item["heroNpc"]["npcName"] === "string" && (item["heroNpc"]["npcIcon"] === null || typeof item["heroNpc"]["npcIcon"] === "string") && (item["heroNpc"]["npcLvl"] === null || Number.isFinite(item["heroNpc"]["npcLvl"])))))) && (Array.isArray(v["expiredItems"]) && v["expiredItems"].every((item: unknown) => (isResponseObject(item) && typeof item["killId"] === "string" && typeof item["killedAt"] === "string" && typeof item["confirmationDeadlineAt"] === "string" && (isResponseObject(item["heroNpc"]) && typeof item["heroNpc"]["id"] === "string" && (item["heroNpc"]["npcId"] === null || Number.isFinite(item["heroNpc"]["npcId"])) && typeof item["heroNpc"]["npcName"] === "string" && (item["heroNpc"]["npcIcon"] === null || typeof item["heroNpc"]["npcIcon"] === "string") && (item["heroNpc"]["npcLvl"] === null || Number.isFinite(item["heroNpc"]["npcLvl"]))))))) }
+function matches_AcknowledgeExpiredParticipationConfirmationsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["acknowledgedCount"])) }
+function matches_ConfirmParticipationForKillResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["success"] === "boolean" && typeof v["confirmedNow"] === "boolean") }
+function matches_EventRankingEntryResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["eventId"] === "string" && Number.isFinite(v["memberId"]) && typeof v["heroNpcName"] === "string" && Number.isFinite(v["totalPoints"]) && Number.isFinite(v["totalKills"]) && Number.isFinite(v["totalTimeSeconds"]) && Number.isFinite(v["avgAfkPercentage"]) && typeof v["pointsModified"] === "boolean" && typeof v["updatedAt"] === "string" && (isResponseObject(v["member"]) && Number.isFinite(v["member"]["id"]) && typeof v["member"]["name"] === "string" && (v["member"]["avatar"] === null || typeof v["member"]["avatar"] === "string") && typeof v["member"]["userId"] === "string" && (Array.isArray(v["member"]["roles"]) && v["member"]["roles"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["position"]) && (item["color"] === null || Number.isFinite(item["color"])))))) && (Array.isArray(v["editHistory"]) && v["editHistory"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["rankingId"] === "string" && Number.isFinite(item["previousPoints"]) && Number.isFinite(item["newPoints"]) && Number.isFinite(item["deltaPoints"]) && (item["editType"] === "KILL_POINT" || item["editType"] === "RANKING") && typeof item["editedByUserId"] === "string" && (item["editedByName"] === null || typeof item["editedByName"] === "string") && (item["comment"] === null || typeof item["comment"] === "string") && typeof item["editedAt"] === "string")))) }
+function matches_EventTimerResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["npcId"]) && typeof v["world"] === "string" && typeof v["minSpawnTime"] === "string" && typeof v["maxSpawnTime"] === "string" && (isResponseObject(v["npc"]) && typeof v["npc"]["name"] === "string" && (v["npc"]["icon"] === null || typeof v["npc"]["icon"] === "string"))) }
+function matches_EventHeroStatsResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["heroId"] === "string" && (v["npcId"] === null || Number.isFinite(v["npcId"])) && typeof v["npcName"] === "string" && (v["npcLvl"] === null || Number.isFinite(v["npcLvl"])) && (v["npcProf"] === null || typeof v["npcProf"] === "string") && Number.isFinite(v["killCount"])) }
+function matches_KillHistoryResponse(v: unknown): boolean { return (matches_KillHistoryEventResponse(v) || matches_KillHistoryMemberResponse(v)) }
+function matches_KillHistoryEventResponse(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "event") && (Array.isArray(v["items"]) && v["items"].every((item: unknown) => matches_KillHistoryEntry(item))) && (v["nextCursor"] === null || typeof v["nextCursor"] === "string")) }
+function matches_KillHistoryEntry(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["heroNpcId"] === "string" && typeof v["killedAt"] === "string" && typeof v["minSpawnTimeAtKill"] === "string" && typeof v["maxSpawnTimeAtKill"] === "string" && typeof v["isManualClose"] === "boolean" && (isResponseObject(v["heroNpc"]) && typeof v["heroNpc"]["id"] === "string" && (v["heroNpc"]["npcId"] === null || Number.isFinite(v["heroNpc"]["npcId"])) && typeof v["heroNpc"]["npcName"] === "string" && (v["heroNpc"]["npcIcon"] === null || typeof v["heroNpc"]["npcIcon"] === "string") && (v["heroNpc"]["npcLvl"] === null || Number.isFinite(v["heroNpc"]["npcLvl"]))) && Number.isInteger(v["participantCount"]) && Number.isInteger(v["killNumber"])) }
+function matches_KillHistoryMemberResponse(v: unknown): boolean { return (isResponseObject(v) && (v["kind"] === "member") && matches_MemberSummary(v["member"]) && (Array.isArray(v["items"]) && v["items"].every((item: unknown) => matches_KillHistoryMemberEntry(item))) && (v["nextCursor"] === null || typeof v["nextCursor"] === "string")) }
+function matches_KillHistoryMemberEntry(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["heroNpcId"] === "string" && typeof v["killedAt"] === "string" && typeof v["minSpawnTimeAtKill"] === "string" && typeof v["maxSpawnTimeAtKill"] === "string" && typeof v["isManualClose"] === "boolean" && (isResponseObject(v["heroNpc"]) && typeof v["heroNpc"]["id"] === "string" && (v["heroNpc"]["npcId"] === null || Number.isFinite(v["heroNpc"]["npcId"])) && typeof v["heroNpc"]["npcName"] === "string" && (v["heroNpc"]["npcIcon"] === null || typeof v["heroNpc"]["npcIcon"] === "string") && (v["heroNpc"]["npcLvl"] === null || Number.isFinite(v["heroNpc"]["npcLvl"]))) && Number.isInteger(v["participantCount"]) && Number.isInteger(v["killNumber"]) && matches_KillHistoryMemberPoint(v["memberPoint"])) }
+function matches_KillHistoryMemberPoint(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["points"]) && Number.isFinite(v["basePoints"]) && (v["manualAdjustmentPoints"] === null || Number.isFinite(v["manualAdjustmentPoints"])) && matches_KillHistoryBonusBreakdown(v["bonusBreakdown"]) && (v["trackingDurationSeconds"] === null || Number.isFinite(v["trackingDurationSeconds"])) && (v["trackingDurationPercentage"] === null || Number.isFinite(v["trackingDurationPercentage"]))) }
+function matches_KillHistoryBonusBreakdown(v: unknown): boolean { return (v === null || (typeof v === "string" || Number.isFinite(v) || typeof v === "boolean" || (Array.isArray(v) && v.every((item: unknown) => matches_KillHistoryBonusBreakdown(item))) || (isResponseObject(v) && Object.values(v).every((item) => matches_KillHistoryBonusBreakdown(item))))) }
+function matches_KillDetailResponseDto(v: unknown): boolean { return (isResponseObject(v) && (isResponseObject(v["kill"]) && typeof v["kill"]["id"] === "string" && typeof v["kill"]["heroNpcId"] === "string" && typeof v["kill"]["killedAt"] === "string" && typeof v["kill"]["minSpawnTimeAtKill"] === "string" && typeof v["kill"]["maxSpawnTimeAtKill"] === "string" && (v["kill"]["timerCreatedById"] === null || Number.isFinite(v["kill"]["timerCreatedById"])) && typeof v["kill"]["isManualClose"] === "boolean" && (v["kill"]["respawnDurationSeconds"] === null || Number.isFinite(v["kill"]["respawnDurationSeconds"])) && (v["kill"]["windowDurationSeconds"] === null || Number.isFinite(v["kill"]["windowDurationSeconds"])) && (v["kill"]["resolvedAfterMaxSpawnTimeMs"] === null || Number.isFinite(v["kill"]["resolvedAfterMaxSpawnTimeMs"])) && (isResponseObject(v["kill"]["heroNpc"]) && typeof v["kill"]["heroNpc"]["id"] === "string" && (v["kill"]["heroNpc"]["npcId"] === null || Number.isFinite(v["kill"]["heroNpc"]["npcId"])) && typeof v["kill"]["heroNpc"]["npcName"] === "string" && (v["kill"]["heroNpc"]["npcIcon"] === null || typeof v["kill"]["heroNpc"]["npcIcon"] === "string") && (v["kill"]["heroNpc"]["npcLvl"] === null || Number.isFinite(v["kill"]["heroNpc"]["npcLvl"])) && (isResponseObject(v["kill"]["heroNpc"]["event"]) && typeof v["kill"]["heroNpc"]["event"]["id"] === "string" && typeof v["kill"]["heroNpc"]["event"]["name"] === "string" && typeof v["kill"]["heroNpc"]["event"]["world"] === "string")) && (v["kill"]["timerCreatedBy"] === null || matches_MemberSummary(v["kill"]["timerCreatedBy"])) && (Array.isArray(v["kill"]["points"]) && v["kill"]["points"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && Number.isFinite(item["memberId"]) && Number.isFinite(item["points"]) && Number.isFinite(item["basePoints"]) && (item["manualAdjustmentPoints"] === undefined || (item["manualAdjustmentPoints"] === null || Number.isFinite(item["manualAdjustmentPoints"]))) && (item["trackingDurationSeconds"] === null || Number.isFinite(item["trackingDurationSeconds"])) && (item["trackingDurationPercentage"] === null || Number.isFinite(item["trackingDurationPercentage"])) && Number.isFinite(item["timeOnMapSeconds"]) && Number.isFinite(item["afkPercentage"]) && typeof item["wasPresent"] === "boolean" && (item["bonusBreakdown"] === undefined || matches_KillDetailResponseDto__schema0(item["bonusBreakdown"])) && (isResponseObject(item["member"]) && Number.isFinite(item["member"]["id"]) && typeof item["member"]["name"] === "string" && (item["member"]["avatar"] === null || typeof item["member"]["avatar"] === "string") && typeof item["member"]["userId"] === "string" && (Array.isArray(item["member"]["roles"]) && item["member"]["roles"].every((item: unknown) => (isResponseObject(item) && (item["position"] === null || Number.isFinite(item["position"])) && (item["color"] === null || Number.isFinite(item["color"])))))) && (item["mapData"] === undefined || (Array.isArray(item["mapData"]) && item["mapData"].every((item: unknown) => (isResponseObject(item) && typeof item["mapId"] === "string" && typeof item["mapName"] === "string" && typeof item["assignedAt"] === "string" && (item["unassignedAt"] === null || typeof item["unassignedAt"] === "string") && Number.isFinite(item["assignmentDurationSeconds"]) && Number.isFinite(item["presenceTimeSeconds"]) && Number.isFinite(item["afkTimeSeconds"]))))))))) && (isResponseObject(v["eventConfig"]) && (v["eventConfig"]["scoringMode"] === "SIMPLE" || v["eventConfig"]["scoringMode"] === "ADVANCED") && matches_KillDetailResponseDto__schema0(v["eventConfig"]["scoringRules"]))) }
+function matches_KillDetailResponseDto__schema0(v: unknown): boolean { return (v === null || (typeof v === "string" || Number.isFinite(v) || typeof v === "boolean" || (Array.isArray(v) && v.every((item: unknown) => matches_KillDetailResponseDto__schema0(item))) || (isResponseObject(v) && Object.values(v).every((item) => matches_KillDetailResponseDto__schema0(item))))) }
+function matches_KillTimelineMapResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["mapId"] === "string" && typeof v["mapName"] === "string" && Number.isFinite(v["numericMapId"]) && (Array.isArray(v["assignments"]) && v["assignments"].every((item: unknown) => (isResponseObject(item) && matches_MemberSummary(item["member"]) && typeof item["assignedAt"] === "string" && (item["unassignedAt"] === null || typeof item["unassignedAt"] === "string")))) && (Array.isArray(v["gaps"]) && v["gaps"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && (item["gapType"] === "UNASSIGNED" || item["gapType"] === "UNCOVERED") && typeof item["startedAt"] === "string" && (item["endedAt"] === null || typeof item["endedAt"] === "string") && (item["durationSeconds"] === null || Number.isFinite(item["durationSeconds"])))))) }
+function matches_HeroCoverageGapResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["mapId"] === "string" && typeof v["heroNpcId"] === "string" && (v["gapType"] === "UNASSIGNED" || v["gapType"] === "UNCOVERED") && typeof v["startedAt"] === "string" && (v["endedAt"] === null || typeof v["endedAt"] === "string") && (v["durationSeconds"] === null || Number.isFinite(v["durationSeconds"])) && (isResponseObject(v["map"]) && typeof v["map"]["mapName"] === "string" && Number.isFinite(v["map"]["mapId"]))) }
+function matches_CoverageGapResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["mapId"] === "string" && typeof v["heroNpcId"] === "string" && (v["gapType"] === "UNASSIGNED" || v["gapType"] === "UNCOVERED") && typeof v["startedAt"] === "string" && (v["endedAt"] === null || typeof v["endedAt"] === "string") && (v["durationSeconds"] === null || Number.isFinite(v["durationSeconds"]))) }
+function matches_NullableCoverageGapResponseDto(v: unknown): boolean { return (v === null || ((isResponseObject(v) && Object.values(v).every((item) => item !== undefined)))) }
+function matches_HeroPresenceStatsResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["totalCoverageSeconds"]) && Number.isFinite(v["totalEventSeconds"]) && Number.isFinite(v["presencePercentage"]) && (Array.isArray(v["memberStats"]) && v["memberStats"].every((item: unknown) => (isResponseObject(item) && matches_MemberSummary(item["member"]) && Number.isFinite(item["totalTimeSeconds"]) && Number.isFinite(item["afkTimeSeconds"]) && Number.isFinite(item["afkPercentage"]))))) }
+function matches_HeroRespawnConfigResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["hasTimer"] === "boolean" && (v["windowStatus"] === "OPEN" || v["windowStatus"] === "WAITING" || v["windowStatus"] === "OVERDUE" || v["windowStatus"] === "NONE") && (v["minSpawnTime"] === null || typeof v["minSpawnTime"] === "string") && (v["maxSpawnTime"] === null || typeof v["maxSpawnTime"] === "string") && (v["overdueMs"] === null || Number.isFinite(v["overdueMs"]))) }
+function matches_PinnedEventResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["pinnedAt"] === "string" && (isResponseObject(v["event"]) && typeof v["event"]["id"] === "string" && typeof v["event"]["guildId"] === "string" && typeof v["event"]["name"] === "string" && typeof v["event"]["world"] === "string" && typeof v["event"]["active"] === "boolean" && (v["event"]["startsAt"] === null || typeof v["event"]["startsAt"] === "string") && (v["event"]["endsAt"] === null || typeof v["event"]["endsAt"] === "string") && typeof v["event"]["createdAt"] === "string" && typeof v["event"]["updatedAt"] === "string" && (Array.isArray(v["event"]["heroNpcs"]) && v["event"]["heroNpcs"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && (item["npcId"] === null || Number.isFinite(item["npcId"])) && typeof item["npcName"] === "string" && (item["npcIcon"] === null || typeof item["npcIcon"] === "string") && (item["npcLvl"] === null || Number.isFinite(item["npcLvl"]))))))) }
+function matches_GameMapResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["id"]) && typeof v["name"] === "string") }
+function matches_MapTemplateResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["guildId"] === "string" && typeof v["name"] === "string" && (Array.isArray(v["maps"]) && v["maps"].every((item: unknown) => (isResponseObject(item) && Number.isInteger(item["id"]) && typeof item["name"] === "string"))) && typeof v["createdAt"] === "string") }
+function matches_StatusOkResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (v["status"] === "OK")) }
+function matches_CreateKillResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["updated"]) && (v["deduplicated"] === undefined || typeof v["deduplicated"] === "boolean")) }
+function matches_GuildKillStatsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (isResponseObject(v["overview"]) && Number.isFinite(v["overview"]["guildUniqueKills"]) && Number.isFinite(v["overview"]["totalMemberParticipations"]) && (isResponseObject(v["overview"]["killsByType"]) && (v["overview"]["killsByType"]["COMMON"] === undefined || Number.isFinite(v["overview"]["killsByType"]["COMMON"])) && (v["overview"]["killsByType"]["ELITE"] === undefined || Number.isFinite(v["overview"]["killsByType"]["ELITE"])) && (v["overview"]["killsByType"]["ELITE2"] === undefined || Number.isFinite(v["overview"]["killsByType"]["ELITE2"])) && (v["overview"]["killsByType"]["ELITE3"] === undefined || Number.isFinite(v["overview"]["killsByType"]["ELITE3"])) && (v["overview"]["killsByType"]["HERO"] === undefined || Number.isFinite(v["overview"]["killsByType"]["HERO"])) && (v["overview"]["killsByType"]["TITAN"] === undefined || Number.isFinite(v["overview"]["killsByType"]["TITAN"])) && (v["overview"]["killsByType"]["COLOSSUS"] === undefined || Number.isFinite(v["overview"]["killsByType"]["COLOSSUS"])) && (v["overview"]["killsByType"]["NPC"] === undefined || Number.isFinite(v["overview"]["killsByType"]["NPC"])) && (v["overview"]["killsByType"]["EVENT_HERO"] === undefined || Number.isFinite(v["overview"]["killsByType"]["EVENT_HERO"]))) && (isResponseObject(v["overview"]["participationsByType"]) && (v["overview"]["participationsByType"]["COMMON"] === undefined || Number.isFinite(v["overview"]["participationsByType"]["COMMON"])) && (v["overview"]["participationsByType"]["ELITE"] === undefined || Number.isFinite(v["overview"]["participationsByType"]["ELITE"])) && (v["overview"]["participationsByType"]["ELITE2"] === undefined || Number.isFinite(v["overview"]["participationsByType"]["ELITE2"])) && (v["overview"]["participationsByType"]["ELITE3"] === undefined || Number.isFinite(v["overview"]["participationsByType"]["ELITE3"])) && (v["overview"]["participationsByType"]["HERO"] === undefined || Number.isFinite(v["overview"]["participationsByType"]["HERO"])) && (v["overview"]["participationsByType"]["TITAN"] === undefined || Number.isFinite(v["overview"]["participationsByType"]["TITAN"])) && (v["overview"]["participationsByType"]["COLOSSUS"] === undefined || Number.isFinite(v["overview"]["participationsByType"]["COLOSSUS"])) && (v["overview"]["participationsByType"]["NPC"] === undefined || Number.isFinite(v["overview"]["participationsByType"]["NPC"])) && (v["overview"]["participationsByType"]["EVENT_HERO"] === undefined || Number.isFinite(v["overview"]["participationsByType"]["EVENT_HERO"])))) && (Array.isArray(v["memberRanking"]) && v["memberRanking"].every((item: unknown) => (isResponseObject(item) && matches_MemberSummary(item["member"]) && Number.isFinite(item["totalParticipations"]) && (isResponseObject(item["participationsByType"]) && (item["participationsByType"]["COMMON"] === undefined || Number.isFinite(item["participationsByType"]["COMMON"])) && (item["participationsByType"]["ELITE"] === undefined || Number.isFinite(item["participationsByType"]["ELITE"])) && (item["participationsByType"]["ELITE2"] === undefined || Number.isFinite(item["participationsByType"]["ELITE2"])) && (item["participationsByType"]["ELITE3"] === undefined || Number.isFinite(item["participationsByType"]["ELITE3"])) && (item["participationsByType"]["HERO"] === undefined || Number.isFinite(item["participationsByType"]["HERO"])) && (item["participationsByType"]["TITAN"] === undefined || Number.isFinite(item["participationsByType"]["TITAN"])) && (item["participationsByType"]["COLOSSUS"] === undefined || Number.isFinite(item["participationsByType"]["COLOSSUS"])) && (item["participationsByType"]["NPC"] === undefined || Number.isFinite(item["participationsByType"]["NPC"])) && (item["participationsByType"]["EVENT_HERO"] === undefined || Number.isFinite(item["participationsByType"]["EVENT_HERO"])))))) && (isResponseObject(v["timeline"]) && (v["timeline"]["unit"] === "hour" || v["timeline"]["unit"] === "day") && Number.isFinite(v["timeline"]["untimedKills"]) && (Array.isArray(v["timeline"]["points"]) && v["timeline"]["points"].every((item: unknown) => (isResponseObject(item) && typeof item["date"] === "string" && Number.isFinite(item["kills"]))))) && (Array.isArray(v["hourlyWeekday"]) && v["hourlyWeekday"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["weekday"]) && Number.isFinite(item["hour"]) && Number.isFinite(item["kills"])))) && typeof v["computedAt"] === "string") }
+function matches_UserKillStatsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (isResponseObject(v["overview"]) && Number.isFinite(v["overview"]["totalKills"]) && (isResponseObject(v["overview"]["killsByType"]) && (v["overview"]["killsByType"]["COMMON"] === undefined || Number.isFinite(v["overview"]["killsByType"]["COMMON"])) && (v["overview"]["killsByType"]["ELITE"] === undefined || Number.isFinite(v["overview"]["killsByType"]["ELITE"])) && (v["overview"]["killsByType"]["ELITE2"] === undefined || Number.isFinite(v["overview"]["killsByType"]["ELITE2"])) && (v["overview"]["killsByType"]["ELITE3"] === undefined || Number.isFinite(v["overview"]["killsByType"]["ELITE3"])) && (v["overview"]["killsByType"]["HERO"] === undefined || Number.isFinite(v["overview"]["killsByType"]["HERO"])) && (v["overview"]["killsByType"]["TITAN"] === undefined || Number.isFinite(v["overview"]["killsByType"]["TITAN"])) && (v["overview"]["killsByType"]["COLOSSUS"] === undefined || Number.isFinite(v["overview"]["killsByType"]["COLOSSUS"])) && (v["overview"]["killsByType"]["NPC"] === undefined || Number.isFinite(v["overview"]["killsByType"]["NPC"])) && (v["overview"]["killsByType"]["EVENT_HERO"] === undefined || Number.isFinite(v["overview"]["killsByType"]["EVENT_HERO"]))) && (isResponseObject(v["overview"]["killsByWorld"]) && Object.values(v["overview"]["killsByWorld"]).every((item) => Number.isFinite(item)))) && (Array.isArray(v["topNpcs"]) && v["topNpcs"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["npcId"]) && typeof item["npcName"] === "string" && typeof item["npcType"] === "string" && Number.isFinite(item["npcLvl"]) && (item["npcIcon"] === null || typeof item["npcIcon"] === "string") && (item["npcProf"] === undefined || (item["npcProf"] === null || typeof item["npcProf"] === "string")) && Number.isFinite(item["totalKills"]))))) }
+function matches_UserKillAnalyticsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (isResponseObject(v["meta"]) && (v["meta"]["timezone"] === "Europe/Warsaw") && typeof v["meta"]["generatedAt"] === "string" && Number.isInteger(v["meta"]["days"]) && (v["meta"]["world"] === null || typeof v["meta"]["world"] === "string") && (v["meta"]["characterId"] === null || typeof v["meta"]["characterId"] === "string") && (v["meta"]["trackedSince"] === null || typeof v["meta"]["trackedSince"] === "string") && typeof v["meta"]["startDate"] === "string" && typeof v["meta"]["endDate"] === "string" && (v["meta"]["firstBucketAt"] === null || typeof v["meta"]["firstBucketAt"] === "string") && (v["meta"]["coverage"] === "complete" || v["meta"]["coverage"] === "partial" || v["meta"]["coverage"] === "unavailable") && Number.isInteger(v["meta"]["allTimeKills"]) && Number.isInteger(v["meta"]["timedKills"]) && Number.isInteger(v["meta"]["untimedKills"]) && (v["meta"]["includesCurrentHour"] === true)) && (isResponseObject(v["overview"]) && Number.isInteger(v["overview"]["totalKills"]) && Number.isInteger(v["overview"]["activeDays"]) && (v["overview"]["averagePerDay"] === null || Number.isFinite(v["overview"]["averagePerDay"])) && Number.isInteger(v["overview"]["currentStreak"]) && Number.isInteger(v["overview"]["longestStreak"]) && Number.isInteger(v["overview"]["uniqueNpcs"])) && (Array.isArray(v["daily"]) && v["daily"].every((item: unknown) => (isResponseObject(item) && typeof item["date"] === "string" && (Array.isArray(item["worlds"]) && item["worlds"].every((item: unknown) => typeof item === "string")) && (item["kills"] === null || Number.isFinite(item["kills"])) && typeof item["partial"] === "boolean"))) && (Array.isArray(v["weekly"]) && v["weekly"].every((item: unknown) => (isResponseObject(item) && typeof item["startDate"] === "string" && typeof item["endDate"] === "string" && Number.isInteger(item["kills"]) && typeof item["partial"] === "boolean"))) && (isResponseObject(v["comparison"]) && Number.isInteger(v["comparison"]["currentKills"]) && Number.isInteger(v["comparison"]["previousKills"]) && Number.isFinite(v["comparison"]["deltaKills"]) && (v["comparison"]["deltaPercent"] === null || Number.isFinite(v["comparison"]["deltaPercent"])) && typeof v["comparison"]["currentThrough"] === "string" && typeof v["comparison"]["previousThrough"] === "string" && typeof v["comparison"]["partial"] === "boolean") && (isResponseObject(v["records"]) && (v["records"]["bestDay"] === null || (isResponseObject(v["records"]["bestDay"]) && typeof v["records"]["bestDay"]["startDate"] === "string" && typeof v["records"]["bestDay"]["endDate"] === "string" && Number.isInteger(v["records"]["bestDay"]["kills"]) && typeof v["records"]["bestDay"]["partial"] === "boolean")) && (v["records"]["bestWeek"] === null || (isResponseObject(v["records"]["bestWeek"]) && typeof v["records"]["bestWeek"]["startDate"] === "string" && typeof v["records"]["bestWeek"]["endDate"] === "string" && Number.isInteger(v["records"]["bestWeek"]["kills"]) && typeof v["records"]["bestWeek"]["partial"] === "boolean")) && (v["records"]["bestMonth"] === null || (isResponseObject(v["records"]["bestMonth"]) && typeof v["records"]["bestMonth"]["startDate"] === "string" && typeof v["records"]["bestMonth"]["endDate"] === "string" && Number.isInteger(v["records"]["bestMonth"]["kills"]) && typeof v["records"]["bestMonth"]["partial"] === "boolean"))) && (Array.isArray(v["hourlyWeekday"]) && v["hourlyWeekday"].every((item: unknown) => (isResponseObject(item) && Number.isInteger(item["weekday"]) && Number.isInteger(item["hour"]) && Number.isInteger(item["kills"])))) && (Array.isArray(v["types"]) && v["types"].every((item: unknown) => (isResponseObject(item) && typeof item["npcType"] === "string" && Number.isInteger(item["totalKills"]) && Number.isInteger(item["uniqueNpcs"]) && Number.isFinite(item["share"])))) && (Array.isArray(v["npcs"]) && v["npcs"].every((item: unknown) => (isResponseObject(item) && typeof item["world"] === "string" && Number.isFinite(item["npcId"]) && typeof item["npcName"] === "string" && typeof item["npcType"] === "string" && Number.isFinite(item["npcLvl"]) && (item["npcProf"] === null || typeof item["npcProf"] === "string") && (item["npcIcon"] === null || typeof item["npcIcon"] === "string") && Number.isInteger(item["totalKills"]) && Number.isInteger(item["previousKills"]) && Number.isInteger(item["comparisonKills"]) && Number.isFinite(item["deltaKills"]) && (item["deltaPercent"] === null || Number.isFinite(item["deltaPercent"])) && Number.isFinite(item["share"])))) && (Array.isArray(v["worlds"]) && v["worlds"].every((item: unknown) => (isResponseObject(item) && typeof item["world"] === "string" && Number.isInteger(item["totalKills"]) && Number.isInteger(item["comparisonKills"]) && Number.isInteger(item["previousKills"]) && Number.isFinite(item["deltaKills"]) && (item["deltaPercent"] === null || Number.isFinite(item["deltaPercent"])) && Number.isFinite(item["share"]) && (Array.isArray(item["daily"]) && item["daily"].every((item: unknown) => (isResponseObject(item) && typeof item["date"] === "string" && (item["kills"] === null || Number.isFinite(item["kills"]))))))))) }
+function matches_UserKillActivityResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (isResponseObject(v["meta"]) && (v["meta"]["timezone"] === "Europe/Warsaw") && typeof v["meta"]["generatedAt"] === "string" && Number.isInteger(v["meta"]["days"]) && (v["meta"]["world"] === null || typeof v["meta"]["world"] === "string") && (v["meta"]["characterId"] === null || typeof v["meta"]["characterId"] === "string") && (v["meta"]["trackedSince"] === null || typeof v["meta"]["trackedSince"] === "string") && typeof v["meta"]["startDate"] === "string" && typeof v["meta"]["endDate"] === "string" && (v["meta"]["firstBucketAt"] === null || typeof v["meta"]["firstBucketAt"] === "string") && (v["meta"]["coverage"] === "complete" || v["meta"]["coverage"] === "partial" || v["meta"]["coverage"] === "unavailable") && Number.isInteger(v["meta"]["allTimeKills"]) && Number.isInteger(v["meta"]["timedKills"]) && Number.isInteger(v["meta"]["untimedKills"]) && (v["meta"]["includesCurrentHour"] === true)) && (Array.isArray(v["daily"]) && v["daily"].every((item: unknown) => (isResponseObject(item) && typeof item["date"] === "string" && (Array.isArray(item["worlds"]) && item["worlds"].every((item: unknown) => typeof item === "string")) && (item["kills"] === null || Number.isFinite(item["kills"])) && typeof item["partial"] === "boolean")))) }
+function matches_UserKillCharactersResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["characters"]) && v["characters"].every((item: unknown) => (isResponseObject(item) && typeof item["characterId"] === "string" && typeof item["world"] === "string" && (item["name"] === null || typeof item["name"] === "string") && (item["level"] === null || Number.isFinite(item["level"])) && (item["profession"] === null || typeof item["profession"] === "string") && (item["icon"] === null || typeof item["icon"] === "string") && Number.isInteger(item["kills"]) && typeof item["firstKilledAt"] === "string" && typeof item["lastKilledAt"] === "string")))) }
+function matches_UserNpcKillsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["items"]) && v["items"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["npcId"]) && typeof item["npcName"] === "string" && typeof item["npcType"] === "string" && Number.isFinite(item["npcLvl"]) && (item["npcProf"] === null || typeof item["npcProf"] === "string") && (item["npcIcon"] === null || typeof item["npcIcon"] === "string") && Number.isFinite(item["totalKills"])))) && (v["nextCursor"] === null || typeof v["nextCursor"] === "string") && Number.isFinite(v["total"])) }
+function matches_GuildTopNpcsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["topNpcs"]) && v["topNpcs"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["npcId"]) && typeof item["npcName"] === "string" && typeof item["npcType"] === "string" && Number.isFinite(item["npcLvl"]) && (item["npcIcon"] === null || typeof item["npcIcon"] === "string") && Number.isFinite(item["uniqueKills"]))))) }
+function matches_GuildTopKillersByTypeResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (v["TITAN"] === undefined || (Array.isArray(v["TITAN"]) && v["TITAN"].every((item: unknown) => (isResponseObject(item) && matches_MemberSummary(item["member"]) && Number.isFinite(item["totalParticipations"]))))) && (v["HERO"] === undefined || (Array.isArray(v["HERO"]) && v["HERO"].every((item: unknown) => (isResponseObject(item) && matches_MemberSummary(item["member"]) && Number.isFinite(item["totalParticipations"]))))) && (v["EVENT_HERO"] === undefined || (Array.isArray(v["EVENT_HERO"]) && v["EVENT_HERO"].every((item: unknown) => (isResponseObject(item) && matches_MemberSummary(item["member"]) && Number.isFinite(item["totalParticipations"])))))) }
+function matches_NpcKillersResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (v["npc"] === null || ((isResponseObject(v["npc"]) && Object.values(v["npc"]).every((item) => item !== undefined)))) && (Array.isArray(v["killers"]) && v["killers"].every((item: unknown) => (isResponseObject(item) && matches_MemberSummary(item["member"]) && Number.isFinite(item["participationCount"]))))) }
+function matches_MemberKillsResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && (v["member"] === null || matches_MemberSummary(v["member"])) && (v["overview"] === null || ((isResponseObject(v["overview"]) && Object.values(v["overview"]).every((item) => item !== undefined)))) && (Array.isArray(v["npcs"]) && v["npcs"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["npcId"]) && typeof item["npcName"] === "string" && typeof item["npcType"] === "string" && Number.isFinite(item["npcLvl"]) && (item["npcProf"] === null || typeof item["npcProf"] === "string") && (item["npcIcon"] === null || typeof item["npcIcon"] === "string") && Number.isFinite(item["totalKills"])))) && Number.isFinite(v["total"]) && (v["nextCursor"] === null || typeof v["nextCursor"] === "string")) }
+function matches_RefreshStatsCardResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && typeof v["nextRefreshAt"] === "string") }
+function matches_PublicWrappedResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["year"]) && (v["character"] === null || (isResponseObject(v["character"]) && typeof v["character"]["name"] === "string" && (v["character"]["icon"] === null || typeof v["character"]["icon"] === "string") && typeof v["character"]["world"] === "string")) && (isResponseObject(v["loots"]) && Number.isInteger(v["loots"]["total"]) && Number.isInteger(v["loots"]["unique"]) && Number.isInteger(v["loots"]["heroic"]) && Number.isInteger(v["loots"]["legends"]) && (v["loots"]["bestDay"] === null || (isResponseObject(v["loots"]["bestDay"]) && typeof v["loots"]["bestDay"]["date"] === "string" && Number.isInteger(v["loots"]["bestDay"]["legends"]) && Number.isInteger(v["loots"]["bestDay"]["heroic"]))) && (v["loots"]["bestMonth"] === null || (isResponseObject(v["loots"]["bestMonth"]) && Number.isInteger(v["loots"]["bestMonth"]["month"]) && Number.isInteger(v["loots"]["bestMonth"]["legends"]) && Number.isInteger(v["loots"]["bestMonth"]["heroic"]))) && (v["loots"]["luckyWeekday"] === null || (isResponseObject(v["loots"]["luckyWeekday"]) && Number.isInteger(v["loots"]["luckyWeekday"]["weekday"]) && Number.isInteger(v["loots"]["luckyWeekday"]["legends"]))) && (v["loots"]["luckyHour"] === null || (isResponseObject(v["loots"]["luckyHour"]) && Number.isInteger(v["loots"]["luckyHour"]["hour"]) && Number.isInteger(v["loots"]["luckyHour"]["legends"]))) && (v["loots"]["firstLegend"] === null || (isResponseObject(v["loots"]["firstLegend"]) && typeof v["loots"]["firstLegend"]["itemName"] === "string" && typeof v["loots"]["firstLegend"]["itemIcon"] === "string" && (v["loots"]["firstLegend"]["npcName"] === null || typeof v["loots"]["firstLegend"]["npcName"] === "string") && typeof v["loots"]["firstLegend"]["world"] === "string" && typeof v["loots"]["firstLegend"]["droppedAt"] === "string")) && (v["loots"]["lastLegend"] === null || (isResponseObject(v["loots"]["lastLegend"]) && typeof v["loots"]["lastLegend"]["itemName"] === "string" && typeof v["loots"]["lastLegend"]["itemIcon"] === "string" && (v["loots"]["lastLegend"]["npcName"] === null || typeof v["loots"]["lastLegend"]["npcName"] === "string") && typeof v["loots"]["lastLegend"]["world"] === "string" && typeof v["loots"]["lastLegend"]["droppedAt"] === "string")) && (v["loots"]["richestFight"] === null || (isResponseObject(v["loots"]["richestFight"]) && Number.isInteger(v["loots"]["richestFight"]["legends"]) && (v["loots"]["richestFight"]["npcName"] === null || typeof v["loots"]["richestFight"]["npcName"] === "string") && (v["loots"]["richestFight"]["npcIcon"] === null || typeof v["loots"]["richestFight"]["npcIcon"] === "string") && typeof v["loots"]["richestFight"]["droppedAt"] === "string")) && (v["loots"]["longestDrought"] === null || (isResponseObject(v["loots"]["longestDrought"]) && Number.isInteger(v["loots"]["longestDrought"]["days"]) && typeof v["loots"]["longestDrought"]["from"] === "string" && typeof v["loots"]["longestDrought"]["to"] === "string")) && (v["loots"]["luckyNpc"] === null || (isResponseObject(v["loots"]["luckyNpc"]) && typeof v["loots"]["luckyNpc"]["name"] === "string" && (v["loots"]["luckyNpc"]["icon"] === null || typeof v["loots"]["luckyNpc"]["icon"] === "string") && typeof v["loots"]["luckyNpc"]["world"] === "string" && Number.isInteger(v["loots"]["luckyNpc"]["legends"]))) && (v["loots"]["luckyMap"] === null || (isResponseObject(v["loots"]["luckyMap"]) && typeof v["loots"]["luckyMap"]["name"] === "string" && Number.isInteger(v["loots"]["luckyMap"]["legends"]))) && Number.isInteger(v["loots"]["legendsCaught"]) && Number.isInteger(v["loots"]["legendsToOthers"]) && (v["loots"]["topTaker"] === null || (isResponseObject(v["loots"]["topTaker"]) && Number.isInteger(v["loots"]["topTaker"]["legends"]))) && (Array.isArray(v["loots"]["rarestLegends"]) && v["loots"]["rarestLegends"].every((item: unknown) => (isResponseObject(item) && typeof item["itemName"] === "string" && typeof item["itemIcon"] === "string" && (item["npcName"] === null || typeof item["npcName"] === "string") && (item["npcIcon"] === null || typeof item["npcIcon"] === "string") && (item["npcType"] === null || (item["npcType"] === "COMMON" || item["npcType"] === "ELITE" || item["npcType"] === "ELITE2" || item["npcType"] === "ELITE3" || item["npcType"] === "HERO" || item["npcType"] === "EVENT_HERO" || item["npcType"] === "COLOSSUS" || item["npcType"] === "TITAN" || item["npcType"] === "HERO_TRACKER" || item["npcType"] === "NPC")) && typeof item["world"] === "string" && typeof item["location"] === "string" && typeof item["droppedAt"] === "string" && Number.isInteger(item["partySize"]) && Number.isInteger(item["lootlogDrops"]) && (item["character"] === null || typeof item["character"] === "string")))) && (v["loots"]["legendRank"] === null || (isResponseObject(v["loots"]["legendRank"]) && Number.isInteger(v["loots"]["legendRank"]["players"]) && Number.isInteger(v["loots"]["legendRank"]["ahead"]))) && Number.isInteger(v["loots"]["lootlogLegends"]) && (v["loots"]["organizationLegendRank"] === null || (isResponseObject(v["loots"]["organizationLegendRank"]) && Number.isInteger(v["loots"]["organizationLegendRank"]["members"]) && Number.isInteger(v["loots"]["organizationLegendRank"]["place"])))) && (isResponseObject(v["roster"]) && Number.isInteger(v["roster"]["characterCount"]) && (Array.isArray(v["roster"]["characters"]) && v["roster"]["characters"].every((item: unknown) => (isResponseObject(item) && typeof item["name"] === "string" && (item["icon"] === null || typeof item["icon"] === "string") && typeof item["world"] === "string" && Number.isInteger(item["loots"]) && Number.isInteger(item["legendsCaught"])))) && (v["roster"]["forgotten"] === null || (isResponseObject(v["roster"]["forgotten"]) && typeof v["roster"]["forgotten"]["name"] === "string" && (v["roster"]["forgotten"]["icon"] === null || typeof v["roster"]["forgotten"]["icon"] === "string") && typeof v["roster"]["forgotten"]["world"] === "string" && Number.isInteger(v["roster"]["forgotten"]["loots"]))) && (Array.isArray(v["roster"]["worlds"]) && v["roster"]["worlds"].every((item: unknown) => (isResponseObject(item) && typeof item["world"] === "string" && Number.isInteger(item["loots"]) && Number.isInteger(item["legends"]))))) && (isResponseObject(v["kills"]) && (v["kills"]["trackedSince"] === null || typeof v["kills"]["trackedSince"] === "string") && Number.isInteger(v["kills"]["total"]) && (Array.isArray(v["kills"]["byType"]) && v["kills"]["byType"].every((item: unknown) => (isResponseObject(item) && (item["type"] === "COMMON" || item["type"] === "ELITE" || item["type"] === "ELITE2" || item["type"] === "ELITE3" || item["type"] === "HERO" || item["type"] === "EVENT_HERO" || item["type"] === "COLOSSUS" || item["type"] === "TITAN" || item["type"] === "HERO_TRACKER" || item["type"] === "NPC") && Number.isInteger(item["kills"])))) && Number.isInteger(v["kills"]["distinctNpcs"]) && (Array.isArray(v["kills"]["months"]) && v["kills"]["months"].every((item: unknown) => (isResponseObject(item) && Number.isInteger(item["month"]) && Number.isInteger(item["kills"])))) && (v["kills"]["recordDay"] === null || (isResponseObject(v["kills"]["recordDay"]) && typeof v["kills"]["recordDay"]["date"] === "string" && Number.isInteger(v["kills"]["recordDay"]["kills"]))) && (v["kills"]["recordHour"] === null || (isResponseObject(v["kills"]["recordHour"]) && typeof v["kills"]["recordHour"]["start"] === "string" && Number.isInteger(v["kills"]["recordHour"]["kills"]))) && Number.isInteger(v["kills"]["longestMarathonHours"]) && Number.isInteger(v["kills"]["longestDayStreak"]) && (v["kills"]["unluckiestNpc"] === null || (isResponseObject(v["kills"]["unluckiestNpc"]) && typeof v["kills"]["unluckiestNpc"]["name"] === "string" && (v["kills"]["unluckiestNpc"]["icon"] === null || typeof v["kills"]["unluckiestNpc"]["icon"] === "string") && typeof v["kills"]["unluckiestNpc"]["world"] === "string" && Number.isInteger(v["kills"]["unluckiestNpc"]["kills"]) && Number.isInteger(v["kills"]["unluckiestNpc"]["lootlogLegends"]))) && (Array.isArray(v["kills"]["topNpcs"]) && v["kills"]["topNpcs"].every((item: unknown) => (isResponseObject(item) && typeof item["world"] === "string" && typeof item["name"] === "string" && (item["type"] === "COMMON" || item["type"] === "ELITE" || item["type"] === "ELITE2" || item["type"] === "ELITE3" || item["type"] === "HERO" || item["type"] === "EVENT_HERO" || item["type"] === "COLOSSUS" || item["type"] === "TITAN" || item["type"] === "HERO_TRACKER" || item["type"] === "NPC") && (item["icon"] === null || typeof item["icon"] === "string") && Number.isInteger(item["kills"])))) && (Array.isArray(v["kills"]["characters"]) && v["kills"]["characters"].every((item: unknown) => (isResponseObject(item) && typeof item["world"] === "string" && (item["name"] === null || typeof item["name"] === "string") && (item["icon"] === null || typeof item["icon"] === "string") && Number.isInteger(item["kills"]))))) && (isResponseObject(v["people"]) && Number.isInteger(v["people"]["distinct"]) && (Array.isArray(v["people"]["crew"]) && v["people"]["crew"].every((item: unknown) => (isResponseObject(item) && typeof item["name"] === "string" && (item["profession"] === null || typeof item["profession"] === "string") && (item["icon"] === null || typeof item["icon"] === "string") && Number.isInteger(item["loots"]) && Number.isInteger(item["legends"])))) && (v["people"]["bestDuo"] === null || (isResponseObject(v["people"]["bestDuo"]) && typeof v["people"]["bestDuo"]["name"] === "string" && (v["people"]["bestDuo"]["profession"] === null || typeof v["people"]["bestDuo"]["profession"] === "string") && (v["people"]["bestDuo"]["icon"] === null || typeof v["people"]["bestDuo"]["icon"] === "string") && Number.isInteger(v["people"]["bestDuo"]["loots"]) && Number.isInteger(v["people"]["bestDuo"]["legends"])))) && (v["pvp"] === null || matches_PublicWrappedPvpDto(v["pvp"])) && (v["online"] === null || matches_WrappedOnlineDto(v["online"])) && (v["title"] === "uniqueCollector" || v["title"] === "loneWolf" || v["title"] === "almostLegend" || v["title"] === "privateSponsor" || v["title"] === "afterMidnight" || v["title"] === "closedCircle" || v["title"] === "sponsor" || v["title"] === "balanced" || v["title"] === "legendVault" || v["title"] === "oneSitting" || v["title"] === "resident" || v["title"] === "stickyFingers" || v["title"] === "inseparable" || v["title"] === "globetrotter" || v["title"] === "witness" || v["title"] === "earlyBird" || v["title"] === "punchingBag" || v["title"] === "pvpTerror" || v["title"] === "untouchable" || v["title"] === "regular" || v["title"] === "unstoppable" || v["title"] === "shieldWall" || v["title"] === "nineLives" || v["title"] === "oneLegend" || v["title"] === "collector" || v["title"] === "heroicWardrobe" || v["title"] === "legendMagnet" || v["title"] === "dayOfGlory" || v["title"] === "weekendShift" || v["title"] === "nightmare" || v["title"] === "favouriteTarget" || v["title"] === "calendarChosen" || v["title"] === "drought" || v["title"] === "artillery" || v["title"] === "mower" || v["title"] === "giantSlayer" || v["title"] === "nightShift" || v["title"] === "brawler" || v["title"] === "attendance" || v["title"] === "oneManArmy" || v["title"] === "marathon" || v["title"] === "thirdDegree" || v["title"] === "bestiary" || v["title"] === "volunteer" || v["title"] === "strawFire" || v["title"] === "harvester" || v["title"] === "titanTerror" || v["title"] === "secondJob" || v["title"] === "seasonalHunter" || v["title"] === "noDayOff" || v["title"] === "everybodyKnows" || v["title"] === "noWitnesses" || v["title"] === "sisyphus" || v["title"] === "colossusBane" || v["title"] === "heroShadow" || v["title"] === "passingThrough" || v["title"] === "onHolidays" || v["title"] === "slowLearner" || v["title"] === "longFast" || v["title"] === "troubleSeeker" || v["title"] === "fullWardrobe" || v["title"] === "unlucky" || v["title"] === "workhorse" || v["title"] === "partySoul" || v["title"] === "curiousOfWorld" || v["title"] === "likeClockwork" || v["title"] === "oneMoreRound" || v["title"] === "everyParty" || v["title"] === "wanderer") && (v["style"] === null || (v["style"] === "forge" || v["style"] === "card" || v["style"] === "poster" || v["style"] === "item" || v["style"] === "glass" || v["style"] === "casino" || v["style"] === "stars" || v["style"] === "circle"))) }
+function matches_PublicWrappedPvpDto(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["battles"]) && Number.isInteger(v["wins"]) && Number.isInteger(v["losses"]) && Number.isInteger(v["longestWinStreak"]) && Number.isInteger(v["damageDealt"]) && Number.isInteger(v["criticalHits"]) && Number.isInteger(v["evasions"]) && Number.isInteger(v["blocks"]) && (v["nemesis"] === null || (isResponseObject(v["nemesis"]) && Number.isInteger(v["nemesis"]["losses"]))) && (v["favouriteVictim"] === null || (isResponseObject(v["favouriteVictim"]) && Number.isInteger(v["favouriteVictim"]["wins"]))) && (v["giantSlain"] === null || (isResponseObject(v["giantSlain"]) && Number.isInteger(v["giantSlain"]["levelGap"]))) && (Array.isArray(v["legendaryBonuses"]) && v["legendaryBonuses"].every((item: unknown) => (isResponseObject(item) && (item["bonus"] === "verycrit" || item["bonus"] === "curse" || item["bonus"] === "lastheal" || item["bonus"] === "holytouch" || item["bonus"] === "glare" || item["bonus"] === "cleanse" || item["bonus"] === "anguish") && Number.isInteger(item["count"]))))) }
+function matches_GuildDocumentListResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["items"]) && v["items"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["guildId"] === "string" && typeof item["title"] === "string" && Number.isFinite(item["version"]) && typeof item["createdByMemberId"] === "string" && (isResponseObject(item["createdBy"]) && typeof item["createdBy"]["memberId"] === "string" && (item["createdBy"]["name"] === null || typeof item["createdBy"]["name"] === "string")) && typeof item["updatedByMemberId"] === "string" && (isResponseObject(item["updatedBy"]) && typeof item["updatedBy"]["memberId"] === "string" && (item["updatedBy"]["name"] === null || typeof item["updatedBy"]["name"] === "string")) && typeof item["createdAt"] === "string" && typeof item["updatedAt"] === "string"))) && (isResponseObject(v["limit"]) && typeof v["limit"]["canCreate"] === "boolean" && Number.isFinite(v["limit"]["max"]) && Number.isFinite(v["limit"]["trashed"]) && Number.isFinite(v["limit"]["used"]))) }
+function matches_GuildDocumentResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["guildId"] === "string" && typeof v["title"] === "string" && Number.isFinite(v["version"]) && typeof v["createdByMemberId"] === "string" && (isResponseObject(v["createdBy"]) && typeof v["createdBy"]["memberId"] === "string" && (v["createdBy"]["name"] === null || typeof v["createdBy"]["name"] === "string")) && typeof v["updatedByMemberId"] === "string" && (isResponseObject(v["updatedBy"]) && typeof v["updatedBy"]["memberId"] === "string" && (v["updatedBy"]["name"] === null || typeof v["updatedBy"]["name"] === "string")) && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string" && matches_GuildDocumentResponseDto__schema0(v["content"])) }
+function matches_GuildDocumentResponseDto__schema0(v: unknown): boolean { return (v === null || (typeof v === "string" || Number.isFinite(v) || typeof v === "boolean" || (Array.isArray(v) && v.every((item: unknown) => matches_GuildDocumentResponseDto__schema0(item))) || (isResponseObject(v) && Object.values(v).every((item) => matches_GuildDocumentResponseDto__schema0(item))))) }
+function matches_GuildDocumentTrashResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["items"]) && v["items"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["guildId"] === "string" && typeof item["title"] === "string" && Number.isFinite(item["version"]) && typeof item["createdByMemberId"] === "string" && (isResponseObject(item["createdBy"]) && typeof item["createdBy"]["memberId"] === "string" && (item["createdBy"]["name"] === null || typeof item["createdBy"]["name"] === "string")) && typeof item["updatedByMemberId"] === "string" && (isResponseObject(item["updatedBy"]) && typeof item["updatedBy"]["memberId"] === "string" && (item["updatedBy"]["name"] === null || typeof item["updatedBy"]["name"] === "string")) && typeof item["createdAt"] === "string" && typeof item["updatedAt"] === "string" && typeof item["deletedAt"] === "string" && typeof item["deletedByMemberId"] === "string" && (isResponseObject(item["deletedBy"]) && typeof item["deletedBy"]["memberId"] === "string" && (item["deletedBy"]["name"] === null || typeof item["deletedBy"]["name"] === "string")))))) }
+function matches_GuildDocumentHistoryResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["items"]) && v["items"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["documentId"] === "string" && typeof item["guildId"] === "string" && Number.isFinite(item["version"]) && typeof item["title"] === "string" && (item["action"] === "SAVE" || item["action"] === "DELETE" || item["action"] === "RESTORE") && typeof item["actorMemberId"] === "string" && (isResponseObject(item["actor"]) && typeof item["actor"]["memberId"] === "string" && (item["actor"]["name"] === null || typeof item["actor"]["name"] === "string")) && typeof item["editedAt"] === "string")))) }
+function matches_GuildDocumentHistorySnapshotResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["documentId"] === "string" && typeof v["guildId"] === "string" && Number.isFinite(v["version"]) && typeof v["title"] === "string" && (v["action"] === "SAVE" || v["action"] === "DELETE" || v["action"] === "RESTORE") && typeof v["actorMemberId"] === "string" && (isResponseObject(v["actor"]) && typeof v["actor"]["memberId"] === "string" && (v["actor"]["name"] === null || typeof v["actor"]["name"] === "string")) && typeof v["editedAt"] === "string" && matches_GuildDocumentHistorySnapshotResponseDto__schema0(v["content"])) }
+function matches_GuildDocumentHistorySnapshotResponseDto__schema0(v: unknown): boolean { return (v === null || (typeof v === "string" || Number.isFinite(v) || typeof v === "boolean" || (Array.isArray(v) && v.every((item: unknown) => matches_GuildDocumentHistorySnapshotResponseDto__schema0(item))) || (isResponseObject(v) && Object.values(v).every((item) => matches_GuildDocumentHistorySnapshotResponseDto__schema0(item))))) }
+function matches_DocsMutationResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["success"] === "boolean") }
+function matches_UserThemeResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["name"] === "string" && (isResponseObject(v["definition"]) && (v["definition"]["baseThemeId"] === "default" || v["definition"]["baseThemeId"] === "muted" || v["definition"]["baseThemeId"] === "cyberpunk" || v["definition"]["baseThemeId"] === "pastel" || v["definition"]["baseThemeId"] === "fantasy" || v["definition"]["baseThemeId"] === "shonen" || v["definition"]["baseThemeId"] === "onepiece" || v["definition"]["baseThemeId"] === "anime" || v["definition"]["baseThemeId"] === "waguri" || v["definition"]["baseThemeId"] === "goth" || v["definition"]["baseThemeId"] === "halloween" || v["definition"]["baseThemeId"] === "realmadrid" || v["definition"]["baseThemeId"] === "realmadrid-3rd" || v["definition"]["baseThemeId"] === "barcelona" || v["definition"]["baseThemeId"] === "rukia" || v["definition"]["baseThemeId"] === "rias" || v["definition"]["baseThemeId"] === "cat-pink" || v["definition"]["baseThemeId"] === "cat-purple" || v["definition"]["baseThemeId"] === "cat-blue" || v["definition"]["baseThemeId"] === "cat-random") && (v["definition"]["accent"] === undefined || typeof v["definition"]["accent"] === "string") && (v["definition"]["surface"] === undefined || (isResponseObject(v["definition"]["surface"]) && Number.isFinite(v["definition"]["surface"]["hue"]) && Number.isFinite(v["definition"]["surface"]["lightness"]) && Number.isFinite(v["definition"]["surface"]["chroma"]))) && (isResponseObject(v["definition"]["overrides"]) && (v["definition"]["overrides"]["background"] === undefined || typeof v["definition"]["overrides"]["background"] === "string") && (v["definition"]["overrides"]["foreground"] === undefined || typeof v["definition"]["overrides"]["foreground"] === "string") && (v["definition"]["overrides"]["card"] === undefined || typeof v["definition"]["overrides"]["card"] === "string") && (v["definition"]["overrides"]["card-foreground"] === undefined || typeof v["definition"]["overrides"]["card-foreground"] === "string") && (v["definition"]["overrides"]["popover"] === undefined || typeof v["definition"]["overrides"]["popover"] === "string") && (v["definition"]["overrides"]["popover-foreground"] === undefined || typeof v["definition"]["overrides"]["popover-foreground"] === "string") && (v["definition"]["overrides"]["primary"] === undefined || typeof v["definition"]["overrides"]["primary"] === "string") && (v["definition"]["overrides"]["primary-foreground"] === undefined || typeof v["definition"]["overrides"]["primary-foreground"] === "string") && (v["definition"]["overrides"]["secondary"] === undefined || typeof v["definition"]["overrides"]["secondary"] === "string") && (v["definition"]["overrides"]["secondary-foreground"] === undefined || typeof v["definition"]["overrides"]["secondary-foreground"] === "string") && (v["definition"]["overrides"]["muted"] === undefined || typeof v["definition"]["overrides"]["muted"] === "string") && (v["definition"]["overrides"]["muted-foreground"] === undefined || typeof v["definition"]["overrides"]["muted-foreground"] === "string") && (v["definition"]["overrides"]["accent"] === undefined || typeof v["definition"]["overrides"]["accent"] === "string") && (v["definition"]["overrides"]["accent-foreground"] === undefined || typeof v["definition"]["overrides"]["accent-foreground"] === "string") && (v["definition"]["overrides"]["destructive"] === undefined || typeof v["definition"]["overrides"]["destructive"] === "string") && (v["definition"]["overrides"]["destructive-foreground"] === undefined || typeof v["definition"]["overrides"]["destructive-foreground"] === "string") && (v["definition"]["overrides"]["border"] === undefined || typeof v["definition"]["overrides"]["border"] === "string") && (v["definition"]["overrides"]["separator"] === undefined || typeof v["definition"]["overrides"]["separator"] === "string") && (v["definition"]["overrides"]["ring"] === undefined || typeof v["definition"]["overrides"]["ring"] === "string") && (v["definition"]["overrides"]["chart-1"] === undefined || typeof v["definition"]["overrides"]["chart-1"] === "string") && (v["definition"]["overrides"]["chart-2"] === undefined || typeof v["definition"]["overrides"]["chart-2"] === "string") && (v["definition"]["overrides"]["chart-3"] === undefined || typeof v["definition"]["overrides"]["chart-3"] === "string") && (v["definition"]["overrides"]["chart-4"] === undefined || typeof v["definition"]["overrides"]["chart-4"] === "string") && (v["definition"]["overrides"]["chart-5"] === undefined || typeof v["definition"]["overrides"]["chart-5"] === "string") && (v["definition"]["overrides"]["signal-live"] === undefined || typeof v["definition"]["overrides"]["signal-live"] === "string") && (v["definition"]["overrides"]["signal-ready"] === undefined || typeof v["definition"]["overrides"]["signal-ready"] === "string") && (v["definition"]["overrides"]["signal-timer"] === undefined || typeof v["definition"]["overrides"]["signal-timer"] === "string") && (v["definition"]["overrides"]["signal-alert"] === undefined || typeof v["definition"]["overrides"]["signal-alert"] === "string") && (v["definition"]["overrides"]["text-supporting"] === undefined || typeof v["definition"]["overrides"]["text-supporting"] === "string") && (v["definition"]["overrides"]["sidebar"] === undefined || typeof v["definition"]["overrides"]["sidebar"] === "string") && (v["definition"]["overrides"]["sidebar-foreground"] === undefined || typeof v["definition"]["overrides"]["sidebar-foreground"] === "string") && (v["definition"]["overrides"]["sidebar-primary"] === undefined || typeof v["definition"]["overrides"]["sidebar-primary"] === "string") && (v["definition"]["overrides"]["sidebar-primary-foreground"] === undefined || typeof v["definition"]["overrides"]["sidebar-primary-foreground"] === "string") && (v["definition"]["overrides"]["sidebar-accent"] === undefined || typeof v["definition"]["overrides"]["sidebar-accent"] === "string") && (v["definition"]["overrides"]["sidebar-accent-foreground"] === undefined || typeof v["definition"]["overrides"]["sidebar-accent-foreground"] === "string") && (v["definition"]["overrides"]["sidebar-ring"] === undefined || typeof v["definition"]["overrides"]["sidebar-ring"] === "string")) && typeof v["definition"]["wallpaper"] === "string" && (v["definition"]["wallpaperVisibility"] === undefined || Number.isInteger(v["definition"]["wallpaperVisibility"])) && (v["definition"]["font"] === "geist" || v["definition"]["font"] === "inter" || v["definition"]["font"] === "mona-sans" || v["definition"]["font"] === "ibm-plex-sans" || v["definition"]["font"] === "nunito" || v["definition"]["font"] === "space-grotesk" || v["definition"]["font"] === "lexend" || v["definition"]["font"] === "atkinson-hyperlegible") && (v["definition"]["radius"] === "sharp" || v["definition"]["radius"] === "soft" || v["definition"]["radius"] === "default" || v["definition"]["radius"] === "round" || v["definition"]["radius"] === "pill")) && (v["shareToken"] === null || typeof v["shareToken"] === "string") && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string") }
+function matches_SharedUserThemeResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["name"] === "string" && (isResponseObject(v["definition"]) && (v["definition"]["baseThemeId"] === "default" || v["definition"]["baseThemeId"] === "muted" || v["definition"]["baseThemeId"] === "cyberpunk" || v["definition"]["baseThemeId"] === "pastel" || v["definition"]["baseThemeId"] === "fantasy" || v["definition"]["baseThemeId"] === "shonen" || v["definition"]["baseThemeId"] === "onepiece" || v["definition"]["baseThemeId"] === "anime" || v["definition"]["baseThemeId"] === "waguri" || v["definition"]["baseThemeId"] === "goth" || v["definition"]["baseThemeId"] === "halloween" || v["definition"]["baseThemeId"] === "realmadrid" || v["definition"]["baseThemeId"] === "realmadrid-3rd" || v["definition"]["baseThemeId"] === "barcelona" || v["definition"]["baseThemeId"] === "rukia" || v["definition"]["baseThemeId"] === "rias" || v["definition"]["baseThemeId"] === "cat-pink" || v["definition"]["baseThemeId"] === "cat-purple" || v["definition"]["baseThemeId"] === "cat-blue" || v["definition"]["baseThemeId"] === "cat-random") && (v["definition"]["accent"] === undefined || typeof v["definition"]["accent"] === "string") && (v["definition"]["surface"] === undefined || (isResponseObject(v["definition"]["surface"]) && Number.isFinite(v["definition"]["surface"]["hue"]) && Number.isFinite(v["definition"]["surface"]["lightness"]) && Number.isFinite(v["definition"]["surface"]["chroma"]))) && (isResponseObject(v["definition"]["overrides"]) && (v["definition"]["overrides"]["background"] === undefined || typeof v["definition"]["overrides"]["background"] === "string") && (v["definition"]["overrides"]["foreground"] === undefined || typeof v["definition"]["overrides"]["foreground"] === "string") && (v["definition"]["overrides"]["card"] === undefined || typeof v["definition"]["overrides"]["card"] === "string") && (v["definition"]["overrides"]["card-foreground"] === undefined || typeof v["definition"]["overrides"]["card-foreground"] === "string") && (v["definition"]["overrides"]["popover"] === undefined || typeof v["definition"]["overrides"]["popover"] === "string") && (v["definition"]["overrides"]["popover-foreground"] === undefined || typeof v["definition"]["overrides"]["popover-foreground"] === "string") && (v["definition"]["overrides"]["primary"] === undefined || typeof v["definition"]["overrides"]["primary"] === "string") && (v["definition"]["overrides"]["primary-foreground"] === undefined || typeof v["definition"]["overrides"]["primary-foreground"] === "string") && (v["definition"]["overrides"]["secondary"] === undefined || typeof v["definition"]["overrides"]["secondary"] === "string") && (v["definition"]["overrides"]["secondary-foreground"] === undefined || typeof v["definition"]["overrides"]["secondary-foreground"] === "string") && (v["definition"]["overrides"]["muted"] === undefined || typeof v["definition"]["overrides"]["muted"] === "string") && (v["definition"]["overrides"]["muted-foreground"] === undefined || typeof v["definition"]["overrides"]["muted-foreground"] === "string") && (v["definition"]["overrides"]["accent"] === undefined || typeof v["definition"]["overrides"]["accent"] === "string") && (v["definition"]["overrides"]["accent-foreground"] === undefined || typeof v["definition"]["overrides"]["accent-foreground"] === "string") && (v["definition"]["overrides"]["destructive"] === undefined || typeof v["definition"]["overrides"]["destructive"] === "string") && (v["definition"]["overrides"]["destructive-foreground"] === undefined || typeof v["definition"]["overrides"]["destructive-foreground"] === "string") && (v["definition"]["overrides"]["border"] === undefined || typeof v["definition"]["overrides"]["border"] === "string") && (v["definition"]["overrides"]["separator"] === undefined || typeof v["definition"]["overrides"]["separator"] === "string") && (v["definition"]["overrides"]["ring"] === undefined || typeof v["definition"]["overrides"]["ring"] === "string") && (v["definition"]["overrides"]["chart-1"] === undefined || typeof v["definition"]["overrides"]["chart-1"] === "string") && (v["definition"]["overrides"]["chart-2"] === undefined || typeof v["definition"]["overrides"]["chart-2"] === "string") && (v["definition"]["overrides"]["chart-3"] === undefined || typeof v["definition"]["overrides"]["chart-3"] === "string") && (v["definition"]["overrides"]["chart-4"] === undefined || typeof v["definition"]["overrides"]["chart-4"] === "string") && (v["definition"]["overrides"]["chart-5"] === undefined || typeof v["definition"]["overrides"]["chart-5"] === "string") && (v["definition"]["overrides"]["signal-live"] === undefined || typeof v["definition"]["overrides"]["signal-live"] === "string") && (v["definition"]["overrides"]["signal-ready"] === undefined || typeof v["definition"]["overrides"]["signal-ready"] === "string") && (v["definition"]["overrides"]["signal-timer"] === undefined || typeof v["definition"]["overrides"]["signal-timer"] === "string") && (v["definition"]["overrides"]["signal-alert"] === undefined || typeof v["definition"]["overrides"]["signal-alert"] === "string") && (v["definition"]["overrides"]["text-supporting"] === undefined || typeof v["definition"]["overrides"]["text-supporting"] === "string") && (v["definition"]["overrides"]["sidebar"] === undefined || typeof v["definition"]["overrides"]["sidebar"] === "string") && (v["definition"]["overrides"]["sidebar-foreground"] === undefined || typeof v["definition"]["overrides"]["sidebar-foreground"] === "string") && (v["definition"]["overrides"]["sidebar-primary"] === undefined || typeof v["definition"]["overrides"]["sidebar-primary"] === "string") && (v["definition"]["overrides"]["sidebar-primary-foreground"] === undefined || typeof v["definition"]["overrides"]["sidebar-primary-foreground"] === "string") && (v["definition"]["overrides"]["sidebar-accent"] === undefined || typeof v["definition"]["overrides"]["sidebar-accent"] === "string") && (v["definition"]["overrides"]["sidebar-accent-foreground"] === undefined || typeof v["definition"]["overrides"]["sidebar-accent-foreground"] === "string") && (v["definition"]["overrides"]["sidebar-ring"] === undefined || typeof v["definition"]["overrides"]["sidebar-ring"] === "string")) && typeof v["definition"]["wallpaper"] === "string" && (v["definition"]["wallpaperVisibility"] === undefined || Number.isInteger(v["definition"]["wallpaperVisibility"])) && (v["definition"]["font"] === "geist" || v["definition"]["font"] === "inter" || v["definition"]["font"] === "mona-sans" || v["definition"]["font"] === "ibm-plex-sans" || v["definition"]["font"] === "nunito" || v["definition"]["font"] === "space-grotesk" || v["definition"]["font"] === "lexend" || v["definition"]["font"] === "atkinson-hyperlegible") && (v["definition"]["radius"] === "sharp" || v["definition"]["radius"] === "soft" || v["definition"]["radius"] === "default" || v["definition"]["radius"] === "round" || v["definition"]["radius"] === "pill"))) }
+function matches_UserEquipmentSetResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["name"] === "string" && typeof v["description"] === "string" && typeof v["code"] === "string" && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string") }
+function matches_CharacterAurasResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["auras"]) && v["auras"].every((item: unknown) => matches_CharacterAuraResponseDto(item)))) }
+function matches_OwnCharacterAuraResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["auras"]) && v["auras"].every((item: unknown) => matches_CharacterAuraResponseDto(item))) && typeof v["canChange"] === "boolean" && (Array.isArray(v["personalAuraIds"]) && v["personalAuraIds"].every((item: unknown) => (item === "skyborne" || item === "joker" || item === "nightowl" || item === "sunder" || item === "fortyfour" || item === "thirteenth" || item === "ninepins" || item === "threefaces" || item === "twineyes" || item === "tulipwind"))) && typeof v["canGrant"] === "boolean") }
+function matches_BingoBoardListResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["items"]) && v["items"].every((item: unknown) => matches_BingoBoardSummaryResponseDto(item)))) }
+function matches_BingoBoardSummaryResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["guildId"] === "string" && typeof v["name"] === "string" && (v["description"] === null || typeof v["description"] === "string") && (v["world"] === null || typeof v["world"] === "string") && (v["mode"] === "RACE" || v["mode"] === "LOCKOUT") && Number.isInteger(v["size"]) && (v["status"] === "DRAFT" || v["status"] === "ACTIVE" || v["status"] === "FINISHED") && Number.isFinite(v["pointsPerTile"]) && Number.isFinite(v["pointsPerLine"]) && Number.isFinite(v["firstCompleterBonus"]) && Number.isFinite(v["blackoutBonus"]) && (v["startsAt"] === null || typeof v["startsAt"] === "string") && (v["endsAt"] === null || typeof v["endsAt"] === "string") && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string" && Number.isFinite(v["configuredTileCount"]) && Number.isFinite(v["participantCount"]) && Number.isFinite(v["viewerCompletedTiles"]) && Number.isFinite(v["viewerCompletedLines"]) && Number.isFinite(v["viewerTotalPoints"])) }
+function matches_BingoBoardDetailResponseDto(v: unknown): boolean { return (isResponseObject(v) && matches_BingoBoardSummaryResponseDto(v["board"]) && Number.isFinite(v["viewerMemberId"]) && (Array.isArray(v["tiles"]) && v["tiles"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["boardId"] === "string" && Number.isInteger(item["row"]) && Number.isInteger(item["col"]) && typeof item["title"] === "string" && (item["description"] === null || typeof item["description"] === "string") && (item["points"] === null || Number.isFinite(item["points"])) && (item["conditionKind"] === "LOOT" || item["conditionKind"] === "KILL" || item["conditionKind"] === "HERO_SIGHTING" || item["conditionKind"] === "BATTLE" || item["conditionKind"] === "MANUAL") && ((isResponseObject(item["condition"]) && (item["condition"]["kind"] === "LOOT") && Number.isInteger(item["condition"]["targetCount"]) && (Array.isArray(item["condition"]["rarities"]) && item["condition"]["rarities"].every((item: unknown) => (item === "UNIQUE" || item === "HEROIC" || item === "LEGENDARY"))) && (Array.isArray(item["condition"]["npcTypes"]) && item["condition"]["npcTypes"].every((item: unknown) => (item === "COMMON" || item === "ELITE" || item === "ELITE2" || item === "ELITE3" || item === "HERO" || item === "EVENT_HERO" || item === "COLOSSUS" || item === "TITAN" || item === "HERO_TRACKER" || item === "NPC"))) && (item["condition"]["npcNamePattern"] === undefined || (item["condition"]["npcNamePattern"] === null || typeof item["condition"]["npcNamePattern"] === "string")) && (item["condition"]["itemNamePattern"] === undefined || (item["condition"]["itemNamePattern"] === null || typeof item["condition"]["itemNamePattern"] === "string")) && (item["condition"]["minNpcLvl"] === undefined || (item["condition"]["minNpcLvl"] === null || Number.isInteger(item["condition"]["minNpcLvl"]))) && (item["condition"]["maxNpcLvl"] === undefined || (item["condition"]["maxNpcLvl"] === null || Number.isInteger(item["condition"]["maxNpcLvl"])))) || (isResponseObject(item["condition"]) && (item["condition"]["kind"] === "KILL") && Number.isInteger(item["condition"]["targetCount"]) && (Array.isArray(item["condition"]["npcTypes"]) && item["condition"]["npcTypes"].every((item: unknown) => (item === "COMMON" || item === "ELITE" || item === "ELITE2" || item === "ELITE3" || item === "HERO" || item === "EVENT_HERO" || item === "COLOSSUS" || item === "TITAN" || item === "HERO_TRACKER" || item === "NPC"))) && (item["condition"]["npcNamePattern"] === undefined || (item["condition"]["npcNamePattern"] === null || typeof item["condition"]["npcNamePattern"] === "string")) && (item["condition"]["minNpcLvl"] === undefined || (item["condition"]["minNpcLvl"] === null || Number.isInteger(item["condition"]["minNpcLvl"]))) && (item["condition"]["maxNpcLvl"] === undefined || (item["condition"]["maxNpcLvl"] === null || Number.isInteger(item["condition"]["maxNpcLvl"])))) || (isResponseObject(item["condition"]) && (item["condition"]["kind"] === "HERO_SIGHTING") && Number.isInteger(item["condition"]["targetCount"]) && (item["condition"]["heroNamePattern"] === undefined || (item["condition"]["heroNamePattern"] === null || typeof item["condition"]["heroNamePattern"] === "string")) && (item["condition"]["minHeroLvl"] === undefined || (item["condition"]["minHeroLvl"] === null || Number.isInteger(item["condition"]["minHeroLvl"]))) && (item["condition"]["maxHeroLvl"] === undefined || (item["condition"]["maxHeroLvl"] === null || Number.isInteger(item["condition"]["maxHeroLvl"]))) && typeof item["condition"]["includeManual"] === "boolean") || (isResponseObject(item["condition"]) && (item["condition"]["kind"] === "BATTLE") && Number.isInteger(item["condition"]["targetCount"]) && (item["condition"]["metric"] === "WINS" || item["condition"]["metric"] === "WIN_STREAK") && typeof item["condition"]["matchmakingOnly"] === "boolean" && (Array.isArray(item["condition"]["battleTypes"]) && item["condition"]["battleTypes"].every((item: unknown) => typeof item === "string")) && typeof item["condition"]["excludeFlee"] === "boolean") || (isResponseObject(item["condition"]) && (item["condition"]["kind"] === "MANUAL") && Number.isInteger(item["condition"]["targetCount"]))) && (item["lockedByMemberId"] === null || Number.isFinite(item["lockedByMemberId"])) && (item["lockedByMember"] === null || (isResponseObject(item["lockedByMember"]) && Number.isFinite(item["lockedByMember"]["id"]) && typeof item["lockedByMember"]["userId"] === "string" && typeof item["lockedByMember"]["name"] === "string" && (item["lockedByMember"]["avatar"] === null || typeof item["lockedByMember"]["avatar"] === "string"))) && (item["lockedAt"] === null || typeof item["lockedAt"] === "string") && Number.isFinite(item["completedByCount"]) && (item["viewerProgress"] === null || (isResponseObject(item["viewerProgress"]) && typeof item["viewerProgress"]["tileId"] === "string" && Number.isFinite(item["viewerProgress"]["memberId"]) && Number.isFinite(item["viewerProgress"]["currentCount"]) && Number.isFinite(item["viewerProgress"]["targetCount"]) && (item["viewerProgress"]["completedAt"] === null || typeof item["viewerProgress"]["completedAt"] === "string") && typeof item["viewerProgress"]["manualOverride"] === "boolean" && typeof item["viewerProgress"]["updatedAt"] === "string"))))) && (Array.isArray(v["memberProgress"]) && v["memberProgress"].every((item: unknown) => (isResponseObject(item) && typeof item["tileId"] === "string" && Number.isFinite(item["memberId"]) && Number.isFinite(item["currentCount"]) && Number.isFinite(item["targetCount"]) && (item["completedAt"] === null || typeof item["completedAt"] === "string") && typeof item["manualOverride"] === "boolean" && typeof item["updatedAt"] === "string"))) && (Array.isArray(v["leaderboard"]) && v["leaderboard"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["rank"]) && (isResponseObject(item["member"]) && Number.isFinite(item["member"]["id"]) && typeof item["member"]["userId"] === "string" && typeof item["member"]["name"] === "string" && (item["member"]["avatar"] === null || typeof item["member"]["avatar"] === "string")) && (Array.isArray(item["completedTileIds"]) && item["completedTileIds"].every((item: unknown) => typeof item === "string")) && Number.isFinite(item["completedTileCount"]) && (Array.isArray(item["completedLines"]) && item["completedLines"].every((item: unknown) => (typeof item === "string" || typeof item === "string" || (item === "diag-main" || item === "diag-anti")))) && Number.isFinite(item["tilePoints"]) && Number.isFinite(item["linePoints"]) && Number.isFinite(item["firstCompleterPoints"]) && Number.isFinite(item["blackoutPoints"]) && Number.isFinite(item["totalPoints"]) && typeof item["isBlackout"] === "boolean" && (item["lastCompletedAt"] === null || typeof item["lastCompletedAt"] === "string")))) && (Array.isArray(v["recentActivity"]) && v["recentActivity"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["boardId"] === "string" && typeof item["tileId"] === "string" && typeof item["tileTitle"] === "string" && Number.isInteger(item["row"]) && Number.isInteger(item["col"]) && (isResponseObject(item["member"]) && Number.isFinite(item["member"]["id"]) && typeof item["member"]["userId"] === "string" && typeof item["member"]["name"] === "string" && (item["member"]["avatar"] === null || typeof item["member"]["avatar"] === "string")) && (item["sourceKind"] === "LOOT" || item["sourceKind"] === "KILL" || item["sourceKind"] === "HERO_SIGHTING" || item["sourceKind"] === "BATTLE" || item["sourceKind"] === "MANUAL") && Number.isFinite(item["delta"]) && Number.isFinite(item["previousCount"]) && Number.isFinite(item["newCount"]) && typeof item["completedTile"] === "boolean" && Number.isFinite(item["completedLineCount"]) && typeof item["summary"] === "string" && typeof item["occurredAt"] === "string"))) && (v["lootCollection"] === null || (Array.isArray(v["lootCollection"]) && v["lootCollection"].every((item: unknown) => (isResponseObject(item) && Number.isFinite(item["npcConfigId"]) && (item["npcType"] === "COMMON" || item["npcType"] === "ELITE" || item["npcType"] === "ELITE2" || item["npcType"] === "ELITE3" || item["npcType"] === "HERO" || item["npcType"] === "EVENT_HERO" || item["npcType"] === "COLOSSUS" || item["npcType"] === "TITAN" || item["npcType"] === "HERO_TRACKER" || item["npcType"] === "NPC") && (Array.isArray(item["allowedRarities"]) && item["allowedRarities"].every((item: unknown) => (item === "UNIQUE" || item === "HEROIC" || item === "LEGENDARY" || item === "UPGRADED")))))))) }
+function matches_BingoMutationResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["ok"] === "boolean") }

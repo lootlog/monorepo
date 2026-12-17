@@ -1,4 +1,4 @@
-import { Predicate } from "effect";
+import { Predicate, type Schema } from "effect";
 import { isObjectRecord as isObject } from "@lootlog/schema/records";
 import {
   API_SERVICE_NAMES,
@@ -151,7 +151,7 @@ const parseResponse = async (response: Response) => {
   }
 
   try {
-    const parsed: unknown = JSON.parse(responseText);
+    const parsed: Schema.Json = JSON.parse(responseText);
 
     return parsed;
   } catch {
@@ -336,11 +336,25 @@ const parseRetryAt = (value: string | null, now: number) => {
   return Number.isNaN(new Date(retryAt).getTime()) ? undefined : retryAt;
 };
 
-export const executeApiRequest = async <TData>(
+export type ResponseGuard<T> = (value: unknown) => value is T;
+
+export function executeApiRequest<T>(
+  service: ApiService,
+  path: string,
+  options: ApiRequestOptions,
+  validate: ResponseGuard<T>,
+): Promise<T>;
+export function executeApiRequest(
+  service: ApiService,
+  path: string,
+  options?: ApiRequestOptions,
+): Promise<Schema.Json | undefined>;
+export async function executeApiRequest<T>(
   service: ApiService,
   path: string,
   options: ApiRequestOptions = {},
-): Promise<TData> => {
+  validate?: ResponseGuard<T>,
+): Promise<T | Schema.Json | undefined> {
   const { apiClient, headers: requestHeaders, ...requestInit } = options;
   const configuration = resolveRequestConfiguration(service, apiClient);
   const url = buildRequestUrl(configuration.baseUrl, path);
@@ -377,10 +391,20 @@ export const executeApiRequest = async <TData>(
     throw error;
   }
 
-  // SAFETY: generated callers supply TData from the matching OpenAPI response contract.
-  // This transport decodes content types; endpoint-specific validation belongs to the service contract.
-  return data as TData;
-};
+  if (validate && !validate(data)) {
+    const error = new ApiError({
+      message: "Invalid API response",
+      method,
+      status: response.status,
+      url: url.toString(),
+    });
+
+    notifyError(configuration.onError, error, service);
+    throw error;
+  }
+
+  return data;
+}
 
 export const isApiError = (error: unknown): error is ApiError<unknown> => {
   return error instanceof ApiError;
