@@ -71,6 +71,10 @@ export interface PlayerHitDtoOutput {
 }
 
 export type PlayersControllerGetPlayersParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
   limit?: number;
   search?: string | string[];
   world?: string;
