@@ -20,7 +20,9 @@ const cell = (side: Side, read: Numeric, format: (value: number) => string) => {
   return {
     value: after,
     text:
-      before === after ? format(after) : `${format(before)} → ${format(after)}`,
+      before === after
+        ? format(after)
+        : `${format(before)}\u00A0→ ${format(after)}`,
   };
 };
 

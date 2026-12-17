@@ -25,7 +25,8 @@ const leads = (own: number, other: number, better: VersusRow["better"]) => {
   return better === "higher" ? own > other : own < other;
 };
 
-const CELL_CLASS = "py-[3px] pl-3 text-right whitespace-nowrap tabular-nums";
+const CELL_CLASS =
+  "py-[3px] pl-3 text-right align-top break-words tabular-nums";
 
 function valueClass(isLeading: boolean, teamClass: string) {
   return isLeading ? cn("font-semibold", teamClass) : "text-foreground/80";
@@ -41,7 +42,7 @@ export function FightVersusTable({
   const names = useFighterNames();
 
   return (
-    <table className="w-full table-fixed text-[0.8125rem]">
+    <table className="w-full text-[0.8125rem]">
       <caption className="sr-only">{caption}</caption>
       <colgroup>
         <col />
@@ -54,7 +55,7 @@ export function FightVersusTable({
           <th
             scope="col"
             className={cn(
-              "truncate pb-1 pl-3 text-right font-semibold",
+              "max-w-36 truncate pb-1 pl-3 text-right align-bottom font-semibold",
               BATTLE_TEXT_COLORS.team.friendly,
             )}
           >
@@ -63,7 +64,7 @@ export function FightVersusTable({
           <th
             scope="col"
             className={cn(
-              "truncate pb-1 pl-3 text-right font-semibold",
+              "max-w-36 truncate pb-1 pl-3 text-right align-bottom font-semibold",
               BATTLE_TEXT_COLORS.team.enemy,
             )}
           >
@@ -91,7 +92,7 @@ export function FightVersusTable({
               <tr key={row.id} className="hover:bg-accent/35">
                 <th
                   scope="row"
-                  className="py-[3px] text-left font-normal text-muted-foreground"
+                  className="py-[3px] text-left align-top font-normal text-muted-foreground"
                 >
                   {row.label}
                 </th>
