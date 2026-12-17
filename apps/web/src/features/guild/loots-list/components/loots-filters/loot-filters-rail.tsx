@@ -11,13 +11,6 @@ import {
 } from "./loot-filter-sections";
 import { LootFiltersIconTooltip } from "./loot-filters-icon-tooltip";
 
-const railDivider = (
-  <div
-    aria-hidden="true"
-    className="my-1 h-px w-6 shrink-0 bg-sidebar-border"
-  />
-);
-
 type LootFiltersRailProps = {
   state: LootFiltersState;
   onOpen: (section?: LootFilterSectionKey) => void;
@@ -46,7 +39,7 @@ export const LootFiltersRail = ({
 
   return (
     <div className="flex h-full w-14 flex-col">
-      <div className="flex min-h-(--filter-bar-min-height) shrink-0 items-center justify-center border-b border-sidebar-border">
+      <div className="flex min-h-(--filter-bar-min-height) shrink-0 items-center justify-center">
         <LootFiltersIconTooltip
           label={t("loots.filtersPanel.expand")}
           detail={activeCountLabel}
@@ -112,9 +105,7 @@ export const LootFiltersRail = ({
           );
         })}
 
-        {state.allQuickFilters.length > 0 && railDivider}
-
-        {state.allQuickFilters.map((filter) => {
+        {state.allQuickFilters.map((filter, index) => {
           const isApplied = state.isQuickFilterApplied(filter.filters);
 
           const label =
@@ -140,6 +131,7 @@ export const LootFiltersRail = ({
                   onClick={() => state.toggleQuickFilter(filter.filters)}
                   className={cn(
                     "shrink-0",
+                    index === 0 && "mt-3",
                     isApplied
                       ? "bg-primary/15 text-primary hover:bg-primary/20 hover:text-primary"
                       : "text-muted-foreground",
@@ -156,7 +148,6 @@ export const LootFiltersRail = ({
 
         {state.hasActiveFilters && (
           <div className="mt-auto flex flex-col items-center pt-1">
-            {railDivider}
             <LootFiltersIconTooltip
               label={t("loots.filtersPanel.quickFilters.clearButton")}
               trigger={

@@ -1,4 +1,3 @@
-import { Label } from "@lootlog/ui/components/label";
 import { PlayerSearchTile } from "@/components/tiles/player-search-tile";
 import {
   SearchCombobox,
@@ -57,26 +56,21 @@ export const LootPlayerFilters = ({
 
   return (
     <>
-      <div className="space-y-2">
-        <Label className="text-xs text-muted-foreground">
-          {t("loots.filtersPanel.playerSection.playersLabel")}
-        </Label>
-        <SearchCombobox
-          options={playerOptions}
-          selected={filters.players}
-          onSelectedChange={(values) => updateFilters({ players: values })}
-          searchValue={playersSearchValue}
-          onSearchChange={setPlayersSearchValue}
-          placeholder={t("loots.filtersPanel.playerSection.playersPlaceholder")}
-          searchPlaceholder={t(
-            "loots.filtersPanel.playerSection.playersSearchPlaceholder",
-          )}
-          loading={isPlayersSearching}
-          errorMessage={
-            playersSearchError ? t("common.searchUnavailable") : undefined
-          }
-        />
-      </div>
+      <SearchCombobox
+        options={playerOptions}
+        selected={filters.players}
+        onSelectedChange={(values) => updateFilters({ players: values })}
+        searchValue={playersSearchValue}
+        onSearchChange={setPlayersSearchValue}
+        placeholder={t("loots.filtersPanel.playerSection.playersPlaceholder")}
+        searchPlaceholder={t(
+          "loots.filtersPanel.playerSection.playersSearchPlaceholder",
+        )}
+        loading={isPlayersSearching}
+        errorMessage={
+          playersSearchError ? t("common.searchUnavailable") : undefined
+        }
+      />
 
       <LootLevelRangeFilter
         min={levelRanges.player.min}

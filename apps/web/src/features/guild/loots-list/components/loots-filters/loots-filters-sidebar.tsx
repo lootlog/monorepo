@@ -1,16 +1,10 @@
 import { Button } from "@lootlog/ui/components/button";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { cn } from "cn";
-import { PanelRightClose, SlidersHorizontal, Zap } from "lucide-react";
-import { QuickFilters } from "@lootlog/ui/components/quick-filters";
+import { PanelRightClose, BookmarkPlus, FilterX } from "lucide-react";
+import { QuickFilterPills } from "@lootlog/ui/components/quick-filter-pills";
 import { SaveFilterDialog } from "@lootlog/ui/components/save-filter-dialog";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ComponentType,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, type ComponentType, type ReactNode } from "react";
 import { LootDirectSearchNotice } from "./loot-direct-search-notice";
 import { FilterCount } from "@lootlog/ui/components/filter-count";
 import {
@@ -23,7 +17,7 @@ import { LootFiltersIconTooltip } from "./loot-filters-icon-tooltip";
 import { LootItemFilters } from "./loot-item-filters";
 import { LootNpcFilters } from "./loot-npc-filters";
 import { LootPlayerFilters } from "./loot-player-filters";
-import { FilterSection } from "@lootlog/ui/components/filter-section";
+import { SIDEBAR_CATEGORY_CLASS } from "@/components/layout/sidebar-nav/sidebar-category";
 
 type LootsFiltersSidebarProps = {
   state: LootFiltersState;
@@ -32,12 +26,6 @@ type LootsFiltersSidebarProps = {
   titleAs?: ComponentType<{ className?: string; children: ReactNode }>;
   initialSection?: LootFilterSectionKey;
   autoFocus?: boolean;
-};
-
-const ALL_SECTIONS_OPEN: Record<LootFilterSectionKey, boolean> = {
-  npc: true,
-  item: true,
-  player: true,
 };
 
 export const LootsFiltersSidebar = ({
@@ -49,10 +37,9 @@ export const LootsFiltersSidebar = ({
   autoFocus = false,
 }: LootsFiltersSidebarProps) => {
   const { t } = state;
-  const [openSections, setOpenSections] = useState(ALL_SECTIONS_OPEN);
 
-  const sectionTriggers = useRef(
-    new Map<LootFilterSectionKey, HTMLButtonElement>(),
+  const sectionHeadings = useRef(
+    new Map<LootFilterSectionKey, HTMLHeadingElement>(),
   );
 
   const collapseButton = useRef<HTMLButtonElement>(null);
@@ -60,10 +47,10 @@ export const LootsFiltersSidebar = ({
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- moves DOM focus and scroll to the requested filter section
   useEffect(() => {
     if (initialSection) {
-      const trigger = sectionTriggers.current.get(initialSection);
+      const heading = sectionHeadings.current.get(initialSection);
 
-      trigger?.scrollIntoView({ block: "start" });
-      trigger?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: "start" });
+      heading?.focus({ preventScroll: true });
 
       return;
     }
@@ -89,68 +76,71 @@ export const LootsFiltersSidebar = ({
       />
 
       <div className="flex h-full min-h-0 w-full flex-col">
+        {Title && <Title className="sr-only">{title}</Title>}
+
         <div
           className={cn(
-            "flex shrink-0 items-center gap-2 border-b border-sidebar-border pl-4",
-            Title ? "box-content h-12" : "min-h-(--filter-bar-min-height)",
+            "flex min-h-(--filter-bar-min-height) shrink-0 items-center gap-1 pl-4",
             hasOverlayCloseButton ? "pr-12" : "pr-2",
           )}
         >
-          <SlidersHorizontal
-            aria-hidden="true"
-            className="size-4 shrink-0 text-primary"
-          />
-          {Title ? (
-            <Title className="text-sm font-semibold">{title}</Title>
-          ) : (
-            <h2 className="text-sm font-semibold">{title}</h2>
-          )}
+          <h3 className={cn(SIDEBAR_CATEGORY_CLASS, "mr-auto")}>
+            {t("loots.filtersPanel.quickFilters.title")}
+          </h3>
           <FilterCount count={state.totalActiveFilterCount} />
-          <div className="ml-auto flex items-center gap-1">
-            {state.hasActiveFilters && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-muted-foreground"
-                aria-label={t("loots.filtersPanel.quickFilters.clearButton")}
-                onClick={state.clearFilters}
-              >
-                {t("loots.filtersPanel.clear")}
-              </Button>
-            )}
-            {onCollapse && (
-              <LootFiltersIconTooltip
-                label={t("loots.filtersPanel.collapse")}
-                trigger={
-                  <Button
-                    ref={collapseButton}
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={t("loots.filtersPanel.collapse")}
-                    aria-expanded
-                    onClick={onCollapse}
-                    className="text-muted-foreground"
-                  >
-                    <PanelRightClose aria-hidden="true" />
-                  </Button>
-                }
-              />
-            )}
-          </div>
+          {state.canSaveCurrentFilter && (
+            <LootFiltersIconTooltip
+              label={t("loots.filtersPanel.quickFilters.saveButton")}
+              trigger={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t("loots.filtersPanel.quickFilters.saveButton")}
+                  onClick={() => state.setIsDialogOpen(true)}
+                >
+                  <BookmarkPlus aria-hidden="true" />
+                </Button>
+              }
+            />
+          )}
+          {state.hasActiveFilters && (
+            <LootFiltersIconTooltip
+              label={t("loots.filtersPanel.quickFilters.clearButton")}
+              trigger={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t("loots.filtersPanel.quickFilters.clearButton")}
+                  onClick={state.clearFilters}
+                >
+                  <FilterX aria-hidden="true" />
+                </Button>
+              }
+            />
+          )}
+          {onCollapse && (
+            <LootFiltersIconTooltip
+              label={t("loots.filtersPanel.collapse")}
+              trigger={
+                <Button
+                  ref={collapseButton}
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t("loots.filtersPanel.collapse")}
+                  aria-expanded
+                  onClick={onCollapse}
+                  className="text-muted-foreground"
+                >
+                  <PanelRightClose aria-hidden="true" />
+                </Button>
+              }
+            />
+          )}
         </div>
-
         <ScrollArea className="min-h-0 flex-1">
-          <QuickFilters
-            icon={Zap}
-            title={t("loots.filtersPanel.quickFilters.title")}
-            saveLabel={t("loots.filtersPanel.quickFilters.saveButton")}
+          <QuickFilterPills
             removeLabel={(label) =>
               t("loots.filtersPanel.quickFilters.remove", { label })
-            }
-            onSave={
-              state.canSaveCurrentFilter
-                ? () => state.setIsDialogOpen(true)
-                : undefined
             }
             filters={state.allQuickFilters.map((filter) => ({
               id: filter.id,
@@ -163,9 +153,8 @@ export const LootsFiltersSidebar = ({
                   : () => state.handleRemoveCustomFilter(filter.id),
             }))}
           />
-
           {state.filters.search !== "" && (
-            <div className="border-b border-sidebar-border p-4">
+            <div className="px-4 pb-4">
               <LootDirectSearchNotice
                 term={state.filters.search}
                 onClear={() => state.updateFilters({ search: "" })}
@@ -173,33 +162,46 @@ export const LootsFiltersSidebar = ({
             </div>
           )}
 
-          {LOOT_FILTER_SECTIONS.map(({ key, icon, titleKey }) => {
+          {LOOT_FILTER_SECTIONS.map(({ key, titleKey }) => {
             const { count, clear } = getLootFilterSectionState(state, key);
 
             return (
-              <FilterSection
-                key={key}
-                icon={icon}
-                title={t(titleKey)}
-                count={count}
-                clearLabel={t("loots.filtersPanel.clear")}
-                clearSectionLabel={t("loots.filtersPanel.clearSection", {
-                  section: t(titleKey),
-                })}
-                open={openSections[key]}
-                onOpenChange={(open) =>
-                  setOpenSections((current) => ({ ...current, [key]: open }))
-                }
-                onClear={clear}
-                triggerRef={(node) => {
-                  if (node) sectionTriggers.current.set(key, node);
-                  else sectionTriggers.current.delete(key);
-                }}
-              >
-                {key === "npc" && <LootNpcFilters {...state} />}
-                {key === "item" && <LootItemFilters {...state} />}
-                {key === "player" && <LootPlayerFilters {...state} />}
-              </FilterSection>
+              <section key={key} aria-label={t(titleKey)}>
+                <div className="flex min-h-9 items-center gap-2 pl-4 pr-2">
+                  <h3
+                    className={cn(
+                      SIDEBAR_CATEGORY_CLASS,
+                      "scroll-mt-3 rounded-sm focus-visible:ring-2 focus-visible:ring-ring",
+                    )}
+                    tabIndex={-1}
+                    ref={(node) => {
+                      if (node) sectionHeadings.current.set(key, node);
+                      else sectionHeadings.current.delete(key);
+                    }}
+                  >
+                    {t(titleKey)}
+                  </h3>
+                  <FilterCount count={count} />
+                  {count > 0 && (
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      className="ml-auto text-muted-foreground"
+                      aria-label={t("loots.filtersPanel.clearSection", {
+                        section: t(titleKey),
+                      })}
+                      onClick={clear}
+                    >
+                      {t("loots.filtersPanel.clear")}
+                    </Button>
+                  )}
+                </div>
+                <div className="space-y-4 px-4 pt-1 pb-5">
+                  {key === "npc" && <LootNpcFilters {...state} />}
+                  {key === "item" && <LootItemFilters {...state} />}
+                  {key === "player" && <LootPlayerFilters {...state} />}
+                </div>
+              </section>
             );
           })}
         </ScrollArea>
