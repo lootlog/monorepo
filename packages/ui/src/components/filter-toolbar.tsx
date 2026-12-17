@@ -67,7 +67,7 @@ export const FilterToolbar = ({
         aria-label={ariaLabel}
         data-inline-search-bar
         className={cn(
-          "flex min-h-[var(--filter-bar-min-height,3rem)] flex-wrap items-center gap-x-4 gap-y-2 py-2 transition-colors has-[[data-slot=inline-search]_input:focus-visible]:border-primary motion-reduce:transition-none",
+          "flex min-h-[var(--filter-bar-min-height,3rem)] flex-wrap items-center gap-x-4 gap-y-2 py-[var(--filter-bar-padding-y,0.5rem)] transition-colors has-[[data-slot=inline-search]_input:focus-visible]:border-primary motion-reduce:transition-none",
           LIST_TILE_RULE_CLASS,
           LIST_TILE_INSET_CLASS,
         )}

@@ -6,6 +6,6 @@ export default {
   surfaces: ["web"],
   title: "Prostszy panel filtrów łupów",
   summary:
-    "Filtry potworów, przedmiotów i graczy są teraz zawsze rozwinięte. Cały panel zwiniesz do paska ikon przyciskiem obok szybkich filtrów.",
+    "W każdej sekcji od razu wyszukasz potwora, przedmiot lub gracza po nazwie. Wszystkie sekcje są stale rozwinięte. Cały panel zwiniesz do paska ikon przyciskiem obok szybkich filtrów.",
   docs: "loot-list",
 } satisfies ChangelogEntry;

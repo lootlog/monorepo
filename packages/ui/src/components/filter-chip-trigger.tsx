@@ -41,7 +41,7 @@ export function FilterChipTrigger({
       {label && value !== undefined && (
         <span
           className={cn(
-            "shrink-0 font-normal",
+            "shrink-0 font-normal max-sm:sr-only",
             active ? "text-primary/75" : "text-muted-foreground",
           )}
         >

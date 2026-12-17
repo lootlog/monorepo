@@ -1,5 +1,4 @@
 import { LevelRangeFilter } from "@/components/filters/level-range-filter";
-import { Label } from "@lootlog/ui/components/label";
 import { useTranslation } from "react-i18next";
 import { toLevelFilterValue } from "./use-loot-filters-sidebar";
 
@@ -17,12 +16,13 @@ export const LootLevelRangeFilter = ({
   const { t } = useTranslation();
 
   return (
-    <div className="space-y-2">
-      <Label className="text-xs text-muted-foreground">
+    <div className="flex items-center gap-3">
+      <span className="shrink-0 text-xs font-medium text-muted-foreground">
         {t("loots.filtersPanel.common.levelRange")}
-      </Label>
+      </span>
       <LevelRangeFilter
         size="default"
+        className="max-w-52 ml-auto"
         minLevel={min}
         maxLevel={max}
         onMinLevelChange={(value) =>

@@ -46,7 +46,7 @@
     "clear": "Wyczyść",
     "clearSection": "Wyczyść: {{section}}",
     "common": {
-      "levelRange": "Zakres poziomów",
+      "levelRange": "Poziom",
       "levelValue": "Lvl {{level}}"
     },
     "saveDialog": {
@@ -59,7 +59,6 @@
     "npcSection": {
       "title": "Potwory",
       "npcTypesLabel": "Typ",
-      "npcsLabel": "Potwory",
       "npcsPlaceholder": "Wybierz potwory",
       "npcsSearchPlaceholder": "Szukaj potwora..."
     },
@@ -67,7 +66,6 @@
       "title": "Przedmioty",
       "raritiesLabel": "Rzadkość",
       "professionsLabel": "Profesja",
-      "itemsLabel": "Przedmioty",
       "itemsPlaceholder": "Wybierz przedmioty",
       "itemsSearchPlaceholder": "Szukaj przedmiotu...",
       "filteredItemLabel": "Filtrowany przedmiot (ID)"

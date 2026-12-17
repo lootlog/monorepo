@@ -1,7 +1,7 @@
 import { Button } from "@lootlog/ui/components/button";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { cn } from "cn";
-import { PanelRightClose, BookmarkPlus, FilterX } from "lucide-react";
+import { PanelRightClose, BookmarkPlus, FilterX, Zap } from "lucide-react";
 import { QuickFilterPills } from "@lootlog/ui/components/quick-filter-pills";
 import { SaveFilterDialog } from "@lootlog/ui/components/save-filter-dialog";
 import { useEffect, useRef, type ComponentType, type ReactNode } from "react";
@@ -84,7 +84,13 @@ export const LootsFiltersSidebar = ({
             hasOverlayCloseButton ? "pr-12" : "pr-2",
           )}
         >
-          <h3 className={cn(SIDEBAR_CATEGORY_CLASS, "mr-auto")}>
+          <h3
+            className={cn(
+              SIDEBAR_CATEGORY_CLASS,
+              "mr-auto flex items-center gap-2",
+            )}
+          >
+            <Zap className="size-4" aria-hidden="true" />
             {t("loots.filtersPanel.quickFilters.title")}
           </h3>
           <FilterCount count={state.totalActiveFilterCount} />
@@ -162,7 +168,7 @@ export const LootsFiltersSidebar = ({
             </div>
           )}
 
-          {LOOT_FILTER_SECTIONS.map(({ key, titleKey }) => {
+          {LOOT_FILTER_SECTIONS.map(({ key, titleKey, icon: Icon }) => {
             const { count, clear } = getLootFilterSectionState(state, key);
 
             return (
@@ -171,7 +177,7 @@ export const LootsFiltersSidebar = ({
                   <h3
                     className={cn(
                       SIDEBAR_CATEGORY_CLASS,
-                      "scroll-mt-3 rounded-sm focus-visible:ring-2 focus-visible:ring-ring",
+                      "flex items-center gap-2 scroll-mt-3 rounded-sm focus-visible:ring-2 focus-visible:ring-ring",
                     )}
                     tabIndex={-1}
                     ref={(node) => {
@@ -179,6 +185,7 @@ export const LootsFiltersSidebar = ({
                       else sectionHeadings.current.delete(key);
                     }}
                   >
+                    <Icon className="size-4" aria-hidden="true" />
                     {t(titleKey)}
                   </h3>
                   <FilterCount count={count} />
@@ -196,7 +203,7 @@ export const LootsFiltersSidebar = ({
                     </Button>
                   )}
                 </div>
-                <div className="space-y-4 px-4 pt-1 pb-5">
+                <div className="space-y-3 px-4 pt-1 pb-4">
                   {key === "npc" && <LootNpcFilters {...state} />}
                   {key === "item" && <LootItemFilters {...state} />}
                   {key === "player" && <LootPlayerFilters {...state} />}

@@ -24,7 +24,7 @@ export const InlineSearchField = ({
     ref={ref}
     data-slot="inline-search"
     className={cn(
-      "flex min-w-48 flex-1 items-center gap-2 text-sm text-muted-foreground focus-within:text-foreground",
+      "flex min-w-32 sm:min-w-48 flex-1 items-center gap-2 text-sm text-muted-foreground focus-within:text-foreground",
       className,
     )}
   >

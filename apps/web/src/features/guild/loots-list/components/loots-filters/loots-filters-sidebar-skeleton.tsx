@@ -23,7 +23,8 @@ export const LootsFiltersSidebarSkeleton = () => (
         <div className="flex h-9 items-center gap-2 pr-2 pl-4">
           <Skeleton className="h-4 w-24" />
         </div>
-        <div className="space-y-4 px-4 pt-1 pb-5">
+        <div className="space-y-3 px-4 pt-1 pb-4">
+          <Skeleton className="h-9 w-full rounded-lg" />
           {pills.length > 0 && (
             <div className="space-y-2">
               <Skeleton className="h-3 w-16" />
@@ -37,10 +38,7 @@ export const LootsFiltersSidebarSkeleton = () => (
               </div>
             </div>
           )}
-          <div className="space-y-2">
-            <Skeleton className="h-3 w-16" />
-            <Skeleton className="h-9 w-full rounded-lg" />
-          </div>
+          <Skeleton className="ml-auto h-9 w-52 rounded-lg" />
         </div>
       </div>
     ))}

@@ -75,6 +75,23 @@ export const LootItemFilters = ({
 
   return (
     <>
+      <SearchCombobox
+        options={itemOptions}
+        selected={filters.itemNames}
+        onSelectedChange={(values) => updateFilters({ itemNames: values })}
+        searchValue={itemsSearchValue}
+        onSearchChange={setItemsSearchValue}
+        placeholder={t("loots.filtersPanel.itemSection.itemsPlaceholder")}
+        searchPlaceholder={t(
+          "loots.filtersPanel.itemSection.itemsSearchPlaceholder",
+        )}
+        loading={isItemsSearching}
+        errorMessage={
+          itemsSearchError ? t("common.searchUnavailable") : undefined
+        }
+        minimumSearchLength={ITEM_SEARCH_MINIMUM_LENGTH}
+      />
+
       <FilterPills
         label={t("loots.filtersPanel.itemSection.raritiesLabel")}
         options={rarityOptions.map((rarity) => ({
@@ -91,28 +108,6 @@ export const LootItemFilters = ({
         value={filters.professions}
         onValueChange={(professions) => updateFilters({ professions })}
       />
-
-      <div className="space-y-2">
-        <Label className="text-xs text-muted-foreground">
-          {t("loots.filtersPanel.itemSection.itemsLabel")}
-        </Label>
-        <SearchCombobox
-          options={itemOptions}
-          selected={filters.itemNames}
-          onSelectedChange={(values) => updateFilters({ itemNames: values })}
-          searchValue={itemsSearchValue}
-          onSearchChange={setItemsSearchValue}
-          placeholder={t("loots.filtersPanel.itemSection.itemsPlaceholder")}
-          searchPlaceholder={t(
-            "loots.filtersPanel.itemSection.itemsSearchPlaceholder",
-          )}
-          loading={isItemsSearching}
-          errorMessage={
-            itemsSearchError ? t("common.searchUnavailable") : undefined
-          }
-          minimumSearchLength={ITEM_SEARCH_MINIMUM_LENGTH}
-        />
-      </div>
 
       {filters.hid && (
         <div className="space-y-2">
