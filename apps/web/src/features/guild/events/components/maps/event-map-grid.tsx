@@ -9,7 +9,7 @@ import {
   isWindowActive,
   type WindowStatus,
 } from "../../hooks/use-window-status";
-import type { CoverageGap } from "../../hooks/queries/use-map-coverage-timer";
+import type { CoverageGapResponseDto as CoverageGap } from "@lootlog/client/main";
 import { MapCard } from "./map-card";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { getCoveredMapsColorClassName } from "../../utils/get-map-coverage-color-class-name";

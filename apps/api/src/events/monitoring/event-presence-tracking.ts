@@ -1,3 +1,4 @@
+import { makeEventGapWrites } from "#src/events/monitoring/event-gap-writes";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import { activeEventCondition } from "#src/events/event-scope-query";
 import { and, eq, gt, inArray, isNull, or } from "drizzle-orm";
@@ -21,12 +22,6 @@ import type { EventTimersPort } from "#src/events/respawn/event-timers.port";
 import { getEventHeroNpcId } from "@lootlog/domain/npc-identity";
 import { findActiveGuildMember } from "#src/members/member-access-query";
 
-type GapType = typeof eventMapCoverageGapTable.$inferSelect.gapType;
-
-const UNASSIGNED: GapType = "UNASSIGNED";
-
-const UNCOVERED: GapType = "UNCOVERED";
-
 const EventMapWindows = Schema.Array(
   Schema.Struct({
     mapName: Schema.String,
@@ -41,81 +36,21 @@ export const makeEventPresenceTracking = (
   timers: EventTimersPort,
   redlock: RedisLockManager,
   publisher: EventEmitter,
-  readCache: Pick<EventReadCache, "getGuildEntry" | "getOrSet">,
+  readCache: Pick<
+    EventReadCache,
+    "getGuildEntry" | "getOrSet" | "invalidateEvent"
+  >,
 ) => {
   const query = <A, E>(operation: string, effect: Effect.Effect<A, E>) =>
     effect.pipe(withAdapterSpan(operation, "events.presence.drizzle"));
 
-  const findOpenGap = (mapId: string, gapType: GapType) =>
-    query(
-      "events.presence.gap.find",
-      database
-        .select()
-        .from(eventMapCoverageGapTable)
-        .where(
-          and(
-            eq(eventMapCoverageGapTable.mapId, mapId),
-            eq(eventMapCoverageGapTable.gapType, gapType),
-            isNull(eventMapCoverageGapTable.endedAt),
-          ),
-        )
-        .limit(1)
-        .pipe(Effect.map((rows) => rows[0] ?? null)),
-    );
-
-  const openGap = (
-    mapId: string,
-    heroNpcId: string,
-    gapType: GapType,
-    startedAt = new Date(),
-  ) =>
-    Effect.gen(function* () {
-      if (yield* findOpenGap(mapId, gapType)) return;
-      yield* query(
-        "events.presence.gap.open",
-        database.insert(eventMapCoverageGapTable).values({
-          id: Bun.randomUUIDv7(),
-          mapId,
-          heroNpcId,
-          gapType,
-          startedAt,
-        }),
-      );
-    });
-
-  const closeGap = (mapId: string, gapType: GapType) =>
-    Effect.gen(function* () {
-      const gap = yield* findOpenGap(mapId, gapType);
-
-      if (!gap) return;
-      const endedAt = new Date(yield* Clock.currentTimeMillis);
-      yield* query(
-        "events.presence.gap.close",
-        database
-          .update(eventMapCoverageGapTable)
-          .set({
-            endedAt,
-            durationSeconds: Math.round(
-              (endedAt.getTime() - gap.startedAt.getTime()) / 1000,
-            ),
-          })
-          .where(eq(eventMapCoverageGapTable.id, gap.id)),
-      );
-    });
+  const { openGap, closeGap } = makeEventGapWrites(database);
 
   const openUnassignedGap = (
     mapId: string,
     heroNpcId: string,
-    startedAt?: Date,
-  ) => openGap(mapId, heroNpcId, UNASSIGNED, startedAt);
-
-  const openUncoveredGap = (
-    mapId: string,
-    heroNpcId: string,
-    startedAt?: Date,
-  ) => openGap(mapId, heroNpcId, UNCOVERED, startedAt);
-
-  const closeUncoveredGap = (mapId: string) => closeGap(mapId, UNCOVERED);
+    startedAt: Date,
+  ) => openGap(mapId, heroNpcId, "UNASSIGNED", startedAt);
 
   const closeAllGapsForHero = (heroNpcId: string) =>
     Effect.gen(function* () {
@@ -336,12 +271,20 @@ export const makeEventPresenceTracking = (
 
           if (!assigned && mapAssignments.length === 0) return;
 
-          if (!assigned) {
-            yield* closeUncoveredGap(map.id);
-            yield* openUnassignedGap(map.id, hero.id);
-          } else if (nonAfk.size === 0)
-            yield* openUncoveredGap(map.id, hero.id);
-          else yield* closeUncoveredGap(map.id);
+          const changedAt = new Date(yield* Clock.currentTimeMillis);
+
+          const uncoveredChanged =
+            assigned && nonAfk.size === 0
+              ? yield* openGap(map.id, hero.id, "UNCOVERED", changedAt)
+              : yield* closeGap(map.id, "UNCOVERED", changedAt);
+
+          const unassignedChanged =
+            !assigned && (yield* openUnassignedGap(map.id, hero.id, changedAt));
+
+          if (uncoveredChanged || unassignedChanged) {
+            yield* readCache.invalidateEvent(guildId, event.id);
+          }
+
           yield* publisher.emit(RabbitRoutingKey.EVENT_MAP_STATUS_UPDATE, {
             guildId,
             eventId: event.id,

@@ -19,7 +19,7 @@ import {
   isWindowActive,
   type WindowStatus,
 } from "../../hooks/use-window-status";
-import type { CoverageGap } from "../../hooks/queries/use-map-coverage-timer";
+import type { CoverageGapResponseDto as CoverageGap } from "@lootlog/client/main";
 import { MapCoverageTimer } from "./map-coverage-timer";
 import { useSelfAssignmentFlash } from "./use-self-assignment-flash";
 

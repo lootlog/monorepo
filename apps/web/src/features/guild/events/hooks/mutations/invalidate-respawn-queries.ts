@@ -4,7 +4,10 @@ import {
   getEventsMonitoringControllerGetHeroRespawnConfigQueryKey,
   getListEventMapsQueryKey,
 } from "@lootlog/client/main";
-import { isEventHeroGapPath } from "./invalidate-map-queries";
+import {
+  isEventHeroGapPath,
+  refreshEventQueries,
+} from "./invalidate-map-queries";
 
 const getEventTimersPath = (guildId: string, eventId: string) =>
   `/guilds/${guildId}/events/${eventId}/timers`;
@@ -44,17 +47,17 @@ export function invalidateRespawnQueries(
     return;
   }
 
-  queryClient.invalidateQueries({
+  refreshEventQueries(queryClient, {
     queryKey: getEventsMonitoringControllerGetHeroRespawnConfigQueryKey({
       guildId,
       eventId,
       heroId,
     }),
   });
-  queryClient.invalidateQueries({
+  refreshEventQueries(queryClient, {
     predicate: (query) => isEventRespawnRelatedQuery(query, guildId, eventId),
   });
-  queryClient.invalidateQueries({
+  refreshEventQueries(queryClient, {
     queryKey: getListEventMapsQueryKey({ guildId, eventId }),
   });
 }
