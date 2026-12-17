@@ -46,7 +46,7 @@ export const LootFiltersRail = ({
 
   return (
     <div className="flex h-full w-14 flex-col">
-      <div className="box-content flex h-12 shrink-0 items-center justify-center border-b border-sidebar-border">
+      <div className="flex min-h-(--filter-bar-min-height) shrink-0 items-center justify-center border-b border-sidebar-border">
         <LootFiltersIconTooltip
           label={t("loots.filtersPanel.expand")}
           detail={activeCountLabel}

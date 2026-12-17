@@ -91,7 +91,8 @@ export const LootsFiltersSidebar = ({
       <div className="flex h-full min-h-0 w-full flex-col">
         <div
           className={cn(
-            "box-content flex h-12 shrink-0 items-center gap-2 border-b border-sidebar-border pl-4",
+            "flex shrink-0 items-center gap-2 border-b border-sidebar-border pl-4",
+            Title ? "box-content h-12" : "min-h-(--filter-bar-min-height)",
             hasOverlayCloseButton ? "pr-12" : "pr-2",
           )}
         >

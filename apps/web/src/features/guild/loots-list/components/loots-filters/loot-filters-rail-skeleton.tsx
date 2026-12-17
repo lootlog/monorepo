@@ -2,7 +2,7 @@ import { Skeleton } from "@lootlog/ui/components/skeleton";
 
 export const LootFiltersRailSkeleton = () => (
   <div aria-hidden="true" className="flex w-14 flex-col">
-    <div className="box-content flex h-12 items-center justify-center border-b border-sidebar-border">
+    <div className="flex min-h-(--filter-bar-min-height) items-center justify-center border-b border-sidebar-border">
       <Skeleton className="size-9 rounded-lg" />
     </div>
     <div className="flex flex-col items-center gap-1 py-2">
