@@ -14,7 +14,6 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { Storage as MemoryStorage } from "happy-dom";
-import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { storeGuildWorld } from "@/hooks/context/use-guild-world";
 import { useStatsSettings } from "./use-stats-settings";
@@ -58,14 +57,12 @@ const mount = async (searchParams: string) => {
 
   const router = createRouter({
     routeTree: root.addChildren([route]),
-    history: createMemoryHistory({ initialEntries: ["/one/stats/ranking"] }),
+    history: createMemoryHistory({
+      initialEntries: [`/one/stats/ranking${searchParams}`],
+    }),
   });
 
-  render(
-    <NuqsTestingAdapter searchParams={searchParams} hasMemory>
-      <RouterProvider router={router} />
-    </NuqsTestingAdapter>,
-  );
+  render(<RouterProvider router={router} />);
 
   await screen.findByLabelText("page");
 };

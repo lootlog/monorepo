@@ -1,5 +1,5 @@
 import { STAT_CATEGORIES } from "@lootlog/battle-ui/lib/battle-stat-definitions";
-import { battlePanelSingleBattleSearchParsers } from "@/features/user/battle-panel/battle-panel-search";
+import { battlePanelSingleBattleSearchParams } from "@/features/user/battle-panel/battle-panel-search";
 import {
   useBattleDetailPanelStore,
   type BattleDetailPanel,
@@ -18,7 +18,7 @@ import {
 } from "@lootlog/ui/hooks/use-page-scroll";
 import type { Battle, RawBattle } from "@/lib/api/battlelog-types";
 import type { BattleTimelineResponseDtoOutput } from "@lootlog/client/battlelog";
-import { useQueryStates } from "nuqs";
+import { useSearchParamsState } from "@/lib/router/search-params";
 import {
   useEffect,
   useEffectEvent,
@@ -49,20 +49,19 @@ export function useBattleDetailView({
   sideContent,
   timeline,
 }: BattleDetailViewProps) {
-  const [queryState, setQueryState] = useQueryStates(
-    battlePanelSingleBattleSearchParsers,
-  );
+  const [{ turn: requestedSearchTurn = null }, setQueryState] =
+    useSearchParamsState(battlePanelSingleBattleSearchParams);
 
   const [hideZeros, setHideZeros] = useLocalStorage(
     HIDE_ZERO_STATS_STORAGE_KEY,
     true,
   );
 
-  const [selectedTurn, setSelectedTurn] = useState(queryState.turn);
-  const [scrollTargetTurn, setScrollTargetTurn] = useState(queryState.turn);
+  const [selectedTurn, setSelectedTurn] = useState(requestedSearchTurn);
+  const [scrollTargetTurn, setScrollTargetTurn] = useState(requestedSearchTurn);
 
   const [scrollTargetRequestId, setScrollTargetRequestId] = useState(
-    queryState.turn === null ? 0 : 1,
+    requestedSearchTurn === null ? 0 : 1,
   );
 
   const activePanel = useBattleDetailPanelStore((state) => state.activePanel);
@@ -75,16 +74,16 @@ export function useBattleDetailView({
 
   const [syncedView, setSyncedView] = useState({
     battleId,
-    requestedTurn: queryState.turn,
+    requestedTurn: requestedSearchTurn,
     isWide,
   });
 
   if (
     syncedView.battleId !== battleId ||
-    syncedView.requestedTurn !== queryState.turn ||
+    syncedView.requestedTurn !== requestedSearchTurn ||
     syncedView.isWide !== isWide
   ) {
-    const requestedTurn = queryState.turn;
+    const requestedTurn = requestedSearchTurn;
 
     setSyncedView({ battleId, requestedTurn, isWide });
 
@@ -131,7 +130,7 @@ export function useBattleDetailView({
 
   const selectedTurnNumber = getBattlePanelSelectedTurn({
     availableTurns: timelineTurns.map((turn) => turn.turn),
-    requestedTurn: queryState.turn,
+    requestedTurn: requestedSearchTurn,
     selectedTurn,
   });
 
@@ -187,7 +186,7 @@ export function useBattleDetailView({
     setSelectedTurn(turn);
     setScrollTargetTurn(turn);
     setScrollTargetRequestId((requestId) => requestId + 1);
-    void setQueryState({ turn });
+    setQueryState({ turn });
 
     setActivePanel("log");
   };

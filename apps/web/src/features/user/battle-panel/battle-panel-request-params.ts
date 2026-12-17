@@ -3,41 +3,40 @@ import type {
   BattlesControllerGetHeadToHeadParams,
   BattlesControllerGetPlayerVsPlayerBattlesParams,
 } from "@lootlog/client/battlelog";
-import type { inferParserType } from "nuqs";
 import type {
-  battlePanelAbyssSeasonSearchParsers,
-  battlePanelBattlesSearchParsers,
-  battlePanelHeadToHeadSearchParsers,
-  battlePanelPlayerVsPlayerSearchParsers,
+  battlePanelAbyssSeasonSearchParams,
+  battlePanelBattlesSearchParams,
+  battlePanelHeadToHeadSearchParams,
+  battlePanelPlayerVsPlayerSearchParams,
 } from "./battle-panel-search";
 
 export const BATTLE_PANEL_PAGE_SIZE = 20;
 
 export const buildDashboardBattlesParams = (
-  search: inferParserType<typeof battlePanelBattlesSearchParsers>,
+  search: ReturnType<typeof battlePanelBattlesSearchParams.read>,
 ): BattlesControllerGetDashboardBattlesParams => ({
-  cursor: search.cursor ?? undefined,
+  cursor: search.cursor,
   size: BATTLE_PANEL_PAGE_SIZE,
   includeTotal: true,
-  world: search.world ?? undefined,
-  type: search.type ?? undefined,
-  search: search.search ?? undefined,
-  result: search.result ?? undefined,
-  ph: search.ph ?? undefined,
-  matchmaking: search.matchmaking ?? undefined,
-  characterId: search.characterId ?? undefined,
-  startDate: search.startDate ?? undefined,
-  endDate: search.endDate ?? undefined,
+  world: search.world,
+  type: search.type,
+  search: search.search,
+  result: search.result,
+  ph: search.ph,
+  matchmaking: search.matchmaking,
+  characterId: search.characterId,
+  startDate: search.startDate,
+  endDate: search.endDate,
   minLevel: search.minLevel,
   maxLevel: search.maxLevel,
 });
 
 export const buildAbyssSeasonBattlesParams = (
-  search: inferParserType<typeof battlePanelAbyssSeasonSearchParsers>,
+  search: ReturnType<typeof battlePanelAbyssSeasonSearchParams.read>,
   characterId: string | undefined,
   season: { startedAt: string; endedAt: string } | undefined,
 ): BattlesControllerGetDashboardBattlesParams => ({
-  cursor: search.cursor ?? undefined,
+  cursor: search.cursor,
   size: BATTLE_PANEL_PAGE_SIZE,
   includeTotal: true,
   matchmaking: true,
@@ -47,7 +46,7 @@ export const buildAbyssSeasonBattlesParams = (
 });
 
 export const buildHeadToHeadParams = (
-  search: inferParserType<typeof battlePanelHeadToHeadSearchParsers>,
+  search: ReturnType<typeof battlePanelHeadToHeadSearchParams.read>,
   scope: {
     characterId: string | undefined;
     matchmaking: boolean;
@@ -55,36 +54,36 @@ export const buildHeadToHeadParams = (
     season?: { startDate: string; endDate: string };
   },
 ): BattlesControllerGetHeadToHeadParams => ({
-  cursor: search.cursor ?? undefined,
+  cursor: search.cursor,
   size: BATTLE_PANEL_PAGE_SIZE,
   sortBy: search.sortBy,
   sortOrder: search.sortOrder,
   characterId: scope.characterId,
   period: scope.season ? "all" : search.period,
-  startDate: scope.season?.startDate ?? search.startDate ?? undefined,
-  endDate: scope.season?.endDate ?? search.endDate ?? undefined,
-  search: search.search ?? undefined,
+  startDate: scope.season?.startDate ?? search.startDate,
+  endDate: scope.season?.endDate ?? search.endDate,
+  search: search.search,
   minLevel: search.minLevel,
   maxLevel: search.maxLevel,
-  ph: scope.showPhFilter ? (search.ph ?? undefined) : undefined,
+  ph: scope.showPhFilter ? search.ph : undefined,
   matchmaking: scope.matchmaking,
   includeTotal: true,
 });
 
 export const buildPlayerVsPlayerParams = (
-  search: inferParserType<typeof battlePanelPlayerVsPlayerSearchParsers>,
+  search: ReturnType<typeof battlePanelPlayerVsPlayerSearchParams.read>,
   ids: { characterId: string | undefined; opponentId: string },
 ): BattlesControllerGetPlayerVsPlayerBattlesParams => ({
-  cursor: search.cursor ?? undefined,
+  cursor: search.cursor,
   size: BATTLE_PANEL_PAGE_SIZE,
   characterId: ids.characterId,
   opponentId: ids.opponentId,
   period: search.period,
-  startDate: search.startDate ?? undefined,
-  endDate: search.endDate ?? undefined,
+  startDate: search.startDate,
+  endDate: search.endDate,
   minLevel: search.minLevel,
   maxLevel: search.maxLevel,
-  ph: search.ph ?? undefined,
-  matchmaking: search.matchmaking ?? undefined,
+  ph: search.ph,
+  matchmaking: search.matchmaking,
   includeTotal: true,
 });

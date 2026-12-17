@@ -6,13 +6,6 @@ import {
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  type inferParserType,
-  parseAsArrayOf,
-  parseAsString,
-  parseAsStringLiteral,
-  useQueryStates,
-} from "nuqs";
 import { useDebounceCallback, useMediaQuery } from "usehooks-ts";
 import { type SortingState, useTable } from "@tanstack/react-table";
 import { Table } from "@lootlog/ui/components/table";
@@ -34,38 +27,28 @@ import { KillStatsStackedFilters } from "@/features/kills/components/kill-stats-
 import { createKillsColumns } from "./components/kills-columns";
 import { KillsMobileList } from "./components/kills-mobile-list";
 import { KillsMobileCardSkeleton } from "./components/kills-mobile-card-skeleton";
-import { KILLED_NPC_TYPES, type KilledNpcType } from "@/constants/npc";
+import type { KilledNpcType } from "@/constants/npc";
 import {
   type KillsControllerGetUserNpcKillsParams,
   useKillsControllerGetUserNpcKills,
 } from "@lootlog/client/main";
 
-import {
-  KILL_STATS_PERIODS,
-  type KillStatsPeriod,
-} from "@/features/kills/kill-stats-period";
+import type { KillStatsPeriod } from "@/features/kills/kill-stats-period";
+import { useSearchParamsState } from "@/lib/router/search-params";
+import { killsSearchParams } from "./kills-search";
 import { coreTableFeatures } from "@/lib/tanstack-table-features";
 import { useCursorStack } from "@/hooks/use-cursor-stack";
 import { RetryButton } from "@/components/common/retry-button";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
-
-const killsSearchParsers = {
-  world: parseAsString,
-  npcType: parseAsArrayOf(parseAsStringLiteral(KILLED_NPC_TYPES)),
-  search: parseAsString.withDefault(""),
-  minLvl: parseAsString.withDefault(""),
-  maxLvl: parseAsString.withDefault(""),
-  period: parseAsStringLiteral(KILL_STATS_PERIODS).withDefault("all"),
-};
 
 const ITEMS_PER_PAGE = 20;
 
 const DRAFT_PUBLISH_DELAY_MS = 500;
 
 const getKillsFilters = (
-  query: inferParserType<typeof killsSearchParsers>,
+  query: ReturnType<typeof killsSearchParams.read>,
 ): KillsFiltersState => ({
-  world: query.world ?? undefined,
+  world: query.world,
   npcTypes: query.npcType?.length ? query.npcType : undefined,
   search: query.search || undefined,
   minLvl: query.minLvl ? Number(query.minLvl) : undefined,
@@ -83,7 +66,7 @@ const hasKillsFilters = (filters: KillsFiltersState) =>
 
 export const KillsPage: React.FC = () => {
   const { t } = useTranslation();
-  const [query, setQuery] = useQueryStates(killsSearchParsers);
+  const [query, setQuery] = useSearchParamsState(killsSearchParams);
   const usesTable = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
 
   const [searchDraft, setSearchDraft] = useState(query.search);

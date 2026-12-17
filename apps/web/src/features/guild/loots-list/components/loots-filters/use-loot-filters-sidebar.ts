@@ -15,7 +15,7 @@ import { useLocalStorage } from "usehooks-ts";
 import { useDebounce } from "@lootlog/ui/hooks/use-debounce";
 import { useLootFilterOptions } from "./use-loot-filter-options";
 
-import { useLootsFilters } from "@/hooks/use-loots-filters";
+import { lootsSearchParams, useLootsFilters } from "@/hooks/use-loots-filters";
 import { formatItemHid, parseItemHid } from "@/lib/utils/hid-detection";
 import { useTranslation } from "react-i18next";
 
@@ -239,36 +239,7 @@ export const useLootFiltersSidebar = () => {
     itemsSearchValue !== debouncedItemsSearchValue || itemsQuery.isFetching;
 
   const updateFilters = (newFilters: Partial<typeof filters>) => {
-    setFilters((currentFilters) => {
-      const mergedFilters = {
-        ...currentFilters,
-        ...newFilters,
-      };
-
-      return {
-        search: mergedFilters.search || null,
-        npcTypes:
-          mergedFilters.npcTypes.length > 0 ? mergedFilters.npcTypes : null,
-        npcs: mergedFilters.npcs.length > 0 ? mergedFilters.npcs : null,
-        npcLevelMin: mergedFilters.npcLevelMin || null,
-        npcLevelMax: mergedFilters.npcLevelMax || null,
-        rarities:
-          mergedFilters.rarities.length > 0 ? mergedFilters.rarities : null,
-        professions:
-          mergedFilters.professions.length > 0
-            ? mergedFilters.professions
-            : null,
-        itemLevelMin: mergedFilters.itemLevelMin || null,
-        itemLevelMax: mergedFilters.itemLevelMax || null,
-        hid: mergedFilters.hid || null,
-        itemNames:
-          mergedFilters.itemNames.length > 0 ? mergedFilters.itemNames : null,
-        players:
-          mergedFilters.players.length > 0 ? mergedFilters.players : null,
-        playerLevelMin: mergedFilters.playerLevelMin || null,
-        playerLevelMax: mergedFilters.playerLevelMax || null,
-      };
-    });
+    setFilters(newFilters);
   };
 
   const getCurrentFiltersForSaving = (): SavedFilter["filters"] => {
@@ -305,10 +276,11 @@ export const useLootFiltersSidebar = () => {
   };
 
   const applyFilter = (filterData: SavedFilter["filters"]) => {
-    const { search } = filters;
-
-    clearFilters();
-    updateFilters({ ...filterData, search });
+    updateFilters({
+      ...lootsSearchParams.read({}),
+      ...filterData,
+      search: filters.search,
+    });
   };
 
   const allQuickFilters = [

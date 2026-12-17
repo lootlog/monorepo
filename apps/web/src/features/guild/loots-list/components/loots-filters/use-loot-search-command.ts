@@ -12,10 +12,8 @@ import {
 } from "@lootlog/client/catalog";
 import { usePlayersControllerGetPlayers } from "@lootlog/client/search";
 
-import {
-  serializeLootsFilters,
-  useLootsFilters,
-} from "@/hooks/use-loots-filters";
+import { lootsSearchParams, useLootsFilters } from "@/hooks/use-loots-filters";
+import type { SearchParamsPatch } from "@/lib/router/search-params";
 import { ROUTES } from "@/config/routes";
 import type { AppNavigationItemId } from "@/navigation/app-navigation";
 import { parseItemHid } from "@/lib/utils/hid-detection";
@@ -35,7 +33,9 @@ export type LootSearchCommandProps = {
   canSearchLoots?: boolean;
 };
 
-type LootFiltersUpdate = Parameters<typeof serializeLootsFilters>[1];
+type LootFiltersUpdate = SearchParamsPatch<
+  ReturnType<typeof useLootsFilters>["filters"]
+>;
 
 import { allTrue, anyTrue } from "./loot-search-presentation";
 
@@ -114,7 +114,11 @@ export const useLootSearchCommand = ({
     if (isOnLootsPage) {
       void setFilters(update);
     } else {
-      void navigate({ href: serializeLootsFilters(lootsPath, update) });
+      void navigate({
+        to: "/$guildId",
+        params: { guildId: guildId ?? "" },
+        search: lootsSearchParams.write(update),
+      });
     }
 
     close();

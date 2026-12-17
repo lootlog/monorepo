@@ -2,7 +2,7 @@ import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { StatisticsQueryPanel } from "@/features/user/battle-panel/battle-panel-statistics/components/statistics-query-panel";
 import {
-  battlePanelAbyssSearchParsers,
+  battlePanelAbyssSearchParams,
   normalizeBattlePanelCharacterId,
 } from "@/features/user/battle-panel/battle-panel-search";
 import { BattleCharacterSelect } from "@/features/user/battle-panel/components/battle-character-select";
@@ -11,7 +11,7 @@ import {
   useBattlesControllerGetUserCharacters,
 } from "@lootlog/client/battlelog";
 import { Swords } from "lucide-react";
-import { useQueryStates } from "nuqs";
+import { useSearchParamsState } from "@/lib/router/search-params";
 import { useTranslation } from "react-i18next";
 import { AbyssSeasonsList } from "./abyss-seasons-list";
 import { AbyssSeasonsListSkeleton } from "./abyss-seasons-list-skeleton";
@@ -19,8 +19,8 @@ import { AbyssSeasonsListSkeleton } from "./abyss-seasons-list-skeleton";
 export function AbyssSeasonsPage() {
   const { t } = useTranslation();
 
-  const [queryState, setQueryState] = useQueryStates(
-    battlePanelAbyssSearchParsers,
+  const [queryState, setQueryState] = useSearchParamsState(
+    battlePanelAbyssSearchParams,
   );
 
   const characters = useBattlesControllerGetUserCharacters().data?.characters;
@@ -77,7 +77,7 @@ export function AbyssSeasonsPage() {
           <BattleCharacterSelect
             characterId={characterId}
             onCharacterChange={(nextCharacterId) =>
-              void setQueryState({ characterId: nextCharacterId ?? null })
+              setQueryState({ characterId: nextCharacterId ?? null })
             }
           />
         }

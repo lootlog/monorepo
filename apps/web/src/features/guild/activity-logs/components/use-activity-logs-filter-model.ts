@@ -117,29 +117,22 @@ export const useActivityLogsFilterModel = () => {
   const updateFilters = (newFilters: Partial<typeof filters>) => {
     const isTyping = "name" in newFilters || "clanName" in newFilters;
 
-    return setFilters(
-      (currentFilters) => {
-        const mergedFilters = {
-          ...currentFilters,
-          ...newFilters,
-        };
+    const mergedFilters = {
+      ...filters,
+      ...newFilters,
+    };
 
-        return {
-          types: (() => {
-            const nextTypes = getActivityLogTypes(mergedFilters.types);
+    const nextTypes = getActivityLogTypes(mergedFilters.types);
+    const nextSources = getActivityLogSources(mergedFilters.sources);
 
-            return nextTypes.length > 0 ? nextTypes : null;
-          })(),
-          sources: (() => {
-            const nextSources = getActivityLogSources(mergedFilters.sources);
-
-            return nextSources.length > 0 ? nextSources : null;
-          })(),
-          startDate: mergedFilters.startDate || null,
-          endDate: mergedFilters.endDate || null,
-          name: mergedFilters.name || null,
-          clanName: mergedFilters.clanName || null,
-        };
+    setFilters(
+      {
+        types: nextTypes.length > 0 ? nextTypes : null,
+        sources: nextSources.length > 0 ? nextSources : null,
+        startDate: mergedFilters.startDate || null,
+        endDate: mergedFilters.endDate || null,
+        name: mergedFilters.name || null,
+        clanName: mergedFilters.clanName || null,
       },
       { history: isTyping ? "replace" : "push" },
     );

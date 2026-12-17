@@ -9,6 +9,7 @@ import {
 } from "@lootlog/client/main";
 
 import { readStatsSettings } from "@/features/guild/stats/hooks/use-stats-settings";
+import { statsSearchParams } from "@/features/guild/stats/stats-search";
 import { readGuildWorld } from "@/hooks/context/use-guild-world";
 import {
   rethrowNotFoundOrError,
@@ -28,6 +29,7 @@ export const Route = createFileRoute(
         t("common.breadcrumbs.npcFallback", { id: match.params?.npcId }),
     }),
   },
+  validateSearch: statsSearchParams.decode,
   loader: ({ abortController, context, location, params }) =>
     withRouteLoaderCancellation(abortController, async () => {
       const npcId = Number.parseInt(params.npcId, 10);
@@ -46,7 +48,7 @@ export const Route = createFileRoute(
               },
               buildNpcKillersParams(
                 readStatsSettings(
-                  location.searchStr,
+                  location.search,
                   readGuildWorld(params.guildId, location.searchStr),
                 ),
               ),

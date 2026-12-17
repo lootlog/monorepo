@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type PropsWithChildren,
 } from "react";
+import { parseSearch, stringifySearch } from "@/lib/router/search-string";
 
 export const createOrganizationTestRouter = (
   content: ReactNode,
@@ -27,6 +28,8 @@ export const createOrganizationTestRouter = (
   return createRouter({
     routeTree: root.addChildren([organization]),
     history: createMemoryHistory({ initialEntries: [initialEntry] }),
+    parseSearch,
+    stringifySearch,
     defaultPendingMinMs: 0,
   });
 };

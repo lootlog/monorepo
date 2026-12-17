@@ -1,10 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AbyssSeasonOpponents } from "@/features/user/battle-panel/battle-panel-abyss/abyss-season-opponents";
 import { loadAbyssSeasonRoute } from "@/features/user/battle-panel/battle-panel-abyss/abyss-season-route-loader";
-import {
-  battlePanelHeadToHeadSearchSchema,
-  loadBattlePanelHeadToHeadSearch,
-} from "@/features/user/battle-panel/battle-panel-search";
+import { battlePanelHeadToHeadSearchParams } from "@/features/user/battle-panel/battle-panel-search";
 import { getBattlesControllerGetHeadToHeadQueryOptions } from "@lootlog/client/battlelog";
 import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 import { prefetchRouteQuery } from "@/lib/router/route-prefetch";
@@ -13,7 +10,7 @@ import { buildHeadToHeadParams } from "@/features/user/battle-panel/battle-panel
 export const Route = createFileRoute(
   "/_authenticated/@me/battle-panel/abyss_/$seasonId/opponents",
 )({
-  validateSearch: battlePanelHeadToHeadSearchSchema,
+  validateSearch: battlePanelHeadToHeadSearchParams.decode,
   loader: ({ abortController, context, location, params, preload }) =>
     withRouteLoaderCancellation(abortController, async () => {
       if (preload) {
@@ -22,11 +19,11 @@ export const Route = createFileRoute(
 
       const { characterId, season } = await loadAbyssSeasonRoute({
         queryClient: context.queryClient,
-        searchStr: location.searchStr,
+        search: location.search,
         seasonId: params.seasonId,
       });
 
-      const search = loadBattlePanelHeadToHeadSearch(location.searchStr);
+      const search = battlePanelHeadToHeadSearchParams.read(location.search);
 
       if (characterId && season) {
         void prefetchRouteQuery(

@@ -1,6 +1,6 @@
-import { redirect } from "@tanstack/react-router";
+import { type AnySchema, redirect } from "@tanstack/react-router";
 import {
-  loadBattlePanelStatisticsSearch,
+  battlePanelStatisticsSearchParams,
   normalizeBattlePanelCharacterId,
 } from "@/features/user/battle-panel/battle-panel-search";
 import {
@@ -87,7 +87,7 @@ export const loadBattlePanelStatistics = ({
 }: {
   abortController: AbortController;
   context: { queryClient: QueryClient };
-  location: { searchStr: string };
+  location: { search: AnySchema };
   preload: boolean;
 }) =>
   withRouteLoaderCancellation(abortController, async () => {
@@ -95,7 +95,7 @@ export const loadBattlePanelStatistics = ({
       return null;
     }
 
-    const search = loadBattlePanelStatisticsSearch(location.searchStr);
+    const search = battlePanelStatisticsSearchParams.read(location.search);
 
     const normalizedCharacterId = normalizeBattlePanelCharacterId(
       search.characterId,
@@ -114,7 +114,7 @@ export const loadBattlePanelStatistics = ({
       throw redirect({
         to: "/@me/battle-panel/statistics",
         search: {
-          ...search,
+          ...battlePanelStatisticsSearchParams.decode(location.search),
           characterId,
         },
       });
@@ -125,9 +125,9 @@ export const loadBattlePanelStatistics = ({
       period: search.period,
       minLevel: search.minLevel,
       maxLevel: search.maxLevel,
-      startDate: search.startDate ?? undefined,
-      endDate: search.endDate ?? undefined,
-      ph: search.ph ?? undefined,
+      startDate: search.startDate,
+      endDate: search.endDate,
+      ph: search.ph,
       matchmaking: false,
     });
 

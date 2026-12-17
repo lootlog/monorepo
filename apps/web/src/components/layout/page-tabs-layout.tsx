@@ -3,7 +3,7 @@ import {
   usePageScrollsDocument,
 } from "@lootlog/ui/hooks/use-page-scroll";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
-import { useLocation, type LinkProps } from "@tanstack/react-router";
+import { useLocation } from "@tanstack/react-router";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { PageTabs } from "./page-tabs";
 import { PageScrollerContext } from "./page-scroller-context";
@@ -12,7 +12,7 @@ export type PageTab = {
   id: string;
   label: string;
   href: string;
-  search?: LinkProps["search"];
+  search?: object;
 };
 
 type PageTabsLayoutProps = {

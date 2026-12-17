@@ -1,5 +1,9 @@
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import {
+  type AnySchema,
+  createFileRoute,
+  redirect,
+} from "@tanstack/react-router";
 import {
   getGuildsControllerGetGuildPermissionsQueryKey,
   getGuildsControllerGetGuildPermissionsQueryOptions,
@@ -14,7 +18,8 @@ import {
   settleRoutePrefetches,
 } from "@/lib/router/route-prefetch";
 import { readGuildWorld } from "@/hooks/context/use-guild-world";
-import { loadLootsFilters } from "@/hooks/use-loots-filters";
+import { lootsSearchParams } from "@/hooks/use-loots-filters";
+import { selectedLootSearchParams } from "@/hooks/use-selected-loot";
 import {
   getLootQueryParams,
   lootListInfiniteQueryOptions,
@@ -44,6 +49,10 @@ export const Route = createFileRoute("/_authenticated/$guildId/")({
   staticData: {
     navigation: ({ t }) => ({ label: t("common.breadcrumbs.lootsList") }),
   },
+  validateSearch: (search: AnySchema) => ({
+    ...lootsSearchParams.decode(search),
+    ...selectedLootSearchParams.decode(search),
+  }),
   component: LootsListPage,
   pendingComponent: LootsListPageSkeleton,
   pendingMs: ORGANIZATION_OPEN_PENDING_MS,
@@ -83,7 +92,7 @@ export const Route = createFileRoute("/_authenticated/$guildId/")({
         lootListInfiniteQueryOptions(
           params.guildId,
           getLootQueryParams(
-            loadLootsFilters(location.searchStr),
+            lootsSearchParams.read(location.search),
             readGuildWorld(params.guildId, location.searchStr),
           ),
         ),

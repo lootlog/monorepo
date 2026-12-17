@@ -1,13 +1,13 @@
 import { BattlesList } from "@/features/user/battle-panel/battle-panel-battles-list/components/battles-list";
 import {
-  battlePanelAbyssSeasonSearchParsers,
+  battlePanelAbyssSeasonSearchParams,
   getBattlePanelCursorPaginationForCursor,
   getBattlePanelPageIndex,
   resetBattlePanelCursorPagination,
 } from "@/features/user/battle-panel/battle-panel-search";
 import { useResetRejectedBattlePanelCursor } from "@/features/user/battle-panel/components/use-reset-rejected-battle-panel-cursor";
 import { useBattlesControllerGetDashboardBattles } from "@lootlog/client/battlelog";
-import { useQueryStates } from "nuqs";
+import { useSearchParamsState } from "@/lib/router/search-params";
 import { useTranslation } from "react-i18next";
 import { useAbyssSeason } from "./use-abyss-season";
 import {
@@ -19,8 +19,8 @@ export function AbyssSeasonBattles() {
   const { t } = useTranslation();
   const { characterId, season } = useAbyssSeason();
 
-  const [queryState, setQueryState] = useQueryStates(
-    battlePanelAbyssSeasonSearchParsers,
+  const [queryState, setQueryState] = useSearchParamsState(
+    battlePanelAbyssSeasonSearchParams,
   );
 
   const params = buildAbyssSeasonBattlesParams(queryState, characterId, season);
@@ -40,7 +40,7 @@ export function AbyssSeasonBattles() {
   useResetRejectedBattlePanelCursor({
     cursor: queryState.cursor,
     error,
-    reset: () => void setQueryState(resetBattlePanelCursorPagination()),
+    reset: () => setQueryState(resetBattlePanelCursorPagination()),
   });
 
   return (
@@ -49,7 +49,7 @@ export function AbyssSeasonBattles() {
       clearFiltersLabel={t("battlePanel.filters.clear")}
       params={params}
       onCursorChange={(cursor) =>
-        void setQueryState(
+        setQueryState(
           getBattlePanelCursorPaginationForCursor({
             currentPage: queryState.page,
             nextCursor: battlesResponse?.pagination.nextCursor,

@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { AbyssSeasonLayout } from "@/features/user/battle-panel/battle-panel-abyss/abyss-season-layout";
 import { loadAbyssSeasonRoute } from "@/features/user/battle-panel/battle-panel-abyss/abyss-season-route-loader";
-import { battlePanelAbyssSeasonSearchSchema } from "@/features/user/battle-panel/battle-panel-search";
+import { battlePanelAbyssSeasonSearchParams } from "@/features/user/battle-panel/battle-panel-search";
 import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 
 export const Route = createFileRoute(
@@ -15,7 +15,7 @@ export const Route = createFileRoute(
       label: t("layout.breadcrumbs.abyssSeason"),
     }),
   },
-  validateSearch: battlePanelAbyssSeasonSearchSchema,
+  validateSearch: battlePanelAbyssSeasonSearchParams.decode,
   loader: ({ abortController, context, location, params, preload }) =>
     withRouteLoaderCancellation(abortController, async () => {
       if (preload) {
@@ -24,14 +24,17 @@ export const Route = createFileRoute(
 
       const { search, characterId } = await loadAbyssSeasonRoute({
         queryClient: context.queryClient,
-        searchStr: location.searchStr,
+        search: location.search,
         seasonId: params.seasonId,
       });
 
       if (characterId && !search.characterId) {
         throw redirect({
           to: location.pathname,
-          search: { ...search, characterId },
+          search: {
+            ...battlePanelAbyssSeasonSearchParams.decode(location.search),
+            characterId,
+          },
         });
       }
 

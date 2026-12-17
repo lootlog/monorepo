@@ -1,6 +1,5 @@
 import { usePrefersReducedMotion } from "@lootlog/ui/hooks/use-prefers-reduced-motion";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { NuqsAdapter } from "nuqs/adapters/tanstack-router";
 import {
   createRootRouteWithContext,
   HeadContent,
@@ -49,20 +48,18 @@ function RootComponent() {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <ThemeSpinnerProvider>
-            <NuqsAdapter>
-              <GlobalContextProvider>
-                <Outlet />
-                <Toaster
-                  toastOptions={{ closeButtonAriaLabel: t("common.close") }}
-                />
-                {!prefersReducedMotion && <ThemeRootEffects />}
-                {import.meta.env.DEV ? (
-                  <Suspense fallback={null}>
-                    <ReactQueryDevtools initialIsOpen={false} />
-                  </Suspense>
-                ) : null}
-              </GlobalContextProvider>
-            </NuqsAdapter>
+            <GlobalContextProvider>
+              <Outlet />
+              <Toaster
+                toastOptions={{ closeButtonAriaLabel: t("common.close") }}
+              />
+              {!prefersReducedMotion && <ThemeRootEffects />}
+              {import.meta.env.DEV ? (
+                <Suspense fallback={null}>
+                  <ReactQueryDevtools initialIsOpen={false} />
+                </Suspense>
+              ) : null}
+            </GlobalContextProvider>
           </ThemeSpinnerProvider>
         </ThemeProvider>
       </QueryClientProvider>

@@ -2,6 +2,7 @@ import { ChevronLink } from "@lootlog/ui/components/chevron-link";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
+import { lootsSearchParams } from "@/hooks/use-loots-filters";
 import { Package } from "lucide-react";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { EmbeddedLootRowsSkeleton } from "../shared/embedded-loot-rows-skeleton";
@@ -40,7 +41,7 @@ export const MatchingLootsSection = ({
           render=<Link
             to="/$guildId"
             params={{ guildId }}
-            search={{ npcs: npcName }}
+            search={lootsSearchParams.write({ npcs: [npcName] })}
           />
         >
           {t("events.loots.showAll")}
