@@ -1,4 +1,5 @@
 import { Button } from "@lootlog/ui/components/button";
+import { QUICK_FILTER_COLORS } from "./quick-filter-colors";
 import { cn } from "cn";
 import { FilterX, SlidersHorizontal } from "lucide-react";
 import { useEffect, useRef } from "react";
@@ -106,6 +107,7 @@ export const LootFiltersRail = ({
         })}
 
         {state.allQuickFilters.map((filter, index) => {
+          const color = filter.isDefault ? "default" : filter.color;
           const isApplied = state.isQuickFilterApplied(filter.filters);
 
           const label =
@@ -132,9 +134,11 @@ export const LootFiltersRail = ({
                   className={cn(
                     "shrink-0",
                     index === 0 && "mt-3",
-                    isApplied
-                      ? "bg-primary/15 text-primary hover:bg-primary/20 hover:text-primary"
-                      : "text-muted-foreground",
+                    QUICK_FILTER_COLORS[color],
+                    color !== "default" && "text-primary hover:text-primary",
+                    color === "default" && "text-muted-foreground",
+                    isApplied &&
+                      "bg-primary/15 text-primary ring-1 ring-inset ring-primary hover:bg-primary/20 hover:text-primary",
                   )}
                 >
                   <filter.icon aria-hidden="true" />
