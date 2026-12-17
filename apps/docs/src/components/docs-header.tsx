@@ -13,7 +13,7 @@ export function DocsHeader() {
     <PortalHeader
       title={docsTranslations.metadata.title}
       section={t.section}
-      home={<Link to="/docs/$" params={{ _splat: "" }} />}
+      home={<Link to="/$" params={{ _splat: "" }} />}
       search={
         <FullSearchTrigger className="portal-header-search h-8 w-56 lg:w-64" />
       }

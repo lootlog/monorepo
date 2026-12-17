@@ -62,7 +62,7 @@ const loadStaticPage = createServerFn({ method: "GET" })
     };
   });
 
-export const Route = createFileRoute("/docs/$")({
+export const Route = createFileRoute("/$")({
   loader: async ({ params }) => {
     const slugs = params._splat?.split("/").filter(Boolean) ?? [];
     const data = await loadStaticPage({ data: slugs });
@@ -120,7 +120,7 @@ function DocsRoute() {
   return (
     <DocsLayout
       tree={pageTree}
-      nav={{ title: docsTranslations.header.section, url: "/docs" }}
+      nav={{ title: docsTranslations.header.section, url: "/" }}
       themeSwitch={{ enabled: false }}
       searchToggle={{ enabled: false }}
       containerProps={{ className: "documentation-layout" }}

@@ -10,23 +10,6 @@ const clientDirectory = path.resolve("dist/client");
 
 const contentDirectory = path.resolve("content/docs");
 
-const rootDocument = await readFile(
-  path.join(clientDirectory, "index.html"),
-  "utf8",
-);
-
-assert.match(rootDocument, /http-equiv="refresh" content="0;url=\/docs"/u);
-
-assert.match(rootDocument, /window\.location\.replace\("\/docs"\)/u);
-
-assert.match(rootDocument, /href="\/docs"/u);
-
-assert.doesNotMatch(
-  rootDocument,
-  /(?:href|src)="\/assets\//u,
-  "root redirect uses the shared asset namespace",
-);
-
 const splitterPaths = ["/api/search"];
 
 const sitemap = await readFile(
@@ -68,7 +51,7 @@ assert.ok(
 await Promise.all(
   docsPages.map(async ({ slug, path: pagePath }) => {
     const fileName = `${slug}.mdx`;
-    const routePath = pagePath.slice(1);
+    const routePath = pagePath.slice(1) || "index";
 
     const [source, document] = await Promise.all([
       readFile(path.join(contentDirectory, fileName), "utf8"),
@@ -102,7 +85,6 @@ await Promise.all(
       `${routePath} lacks its production canonical URL`,
     );
     splitterPaths.push(
-      `/${routePath}`,
       ...verifyGeneratedAssetReferences(document, "docs", routePath),
     );
   }),
@@ -119,7 +101,9 @@ assert.equal(parsedSearchResponse.type, "advanced");
 
 for (const { path: publicPath } of docsPages) {
   assert.ok(
-    searchResponse.includes(publicPath),
+    parsedSearchResponse.internalDocumentIDStore.internalIdToId.includes(
+      publicPath,
+    ),
     `search index lacks ${publicPath}`,
   );
 }
@@ -134,7 +118,6 @@ await Promise.all(
   docsPages.map(async ({ slug, markdownPath: markdownRoute }) => {
     const fileName = `${slug}.mdx`;
     const markdownPath = markdownRoute.slice(1);
-    splitterPaths.push(`/${markdownPath}`);
 
     const [source, markdown] = await Promise.all([
       readFile(path.join(contentDirectory, fileName), "utf8"),

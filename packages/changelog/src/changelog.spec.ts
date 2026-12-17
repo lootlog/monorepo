@@ -4,6 +4,7 @@ import {
   getUnreadIds,
   groupChangelogByWeek,
   markSeen,
+  type ChangelogEntry,
   type ChangelogItem,
 } from "./changelog.js";
 
@@ -85,4 +86,22 @@ test("a filter keeps an entry met on any chosen surface and narrows by type", ()
   expect(ids({ surfaces: [], types: [], search: " walk " })).toEqual([
     "web-fix",
   ]);
+});
+
+test("every changelog guide link names a published docs page", async () => {
+  const pages = Array.from(
+    new Bun.Glob("*.mdx").scanSync(
+      `${import.meta.dir}/../../../apps/docs/content/docs`,
+    ),
+  );
+
+  for (const file of new Bun.Glob("entries/*.ts").scanSync(import.meta.dir)) {
+    const { default: entry }: { default: ChangelogEntry } = await import(
+      `./${file}`
+    );
+
+    if (entry.docs !== undefined) {
+      expect(pages, file).toContain(`${entry.docs}.mdx`);
+    }
+  }
 });

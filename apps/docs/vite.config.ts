@@ -24,13 +24,6 @@ export default defineConfig({
     fumadocsMdx(),
     tailwindcss(),
     tanstackStart({
-      spa: {
-        enabled: true,
-        prerender: {
-          enabled: true,
-          crawlLinks: false,
-        },
-      },
       pages: [
         { path: "/api/search" },
         { path: "/llms.txt" },
@@ -39,6 +32,7 @@ export default defineConfig({
         ...docsMarkdownPaths.map((path) => ({ path })),
       ],
       prerender: {
+        enabled: true,
         failOnError: true,
         crawlLinks: false,
         autoSubfolderIndex: false,
