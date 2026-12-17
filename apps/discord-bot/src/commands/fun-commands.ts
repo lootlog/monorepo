@@ -576,13 +576,7 @@ export const noobOfTheDayCommand: SlashCommand = {
         COMMAND_TEXT.noobOfTheDay.title(today.display),
         NOOB_COLOR,
       )
-        .setDescription(
-          COMMAND_TEXT.noobOfTheDay.body(
-            winner.userId,
-            escapeMarkdown(winner.name),
-            reason,
-          ),
-        )
+        .setDescription(COMMAND_TEXT.noobOfTheDay.body(winner.userId, reason))
         .setThumbnail(getDiscordAvatarUrl(winner.userId, winner.avatar))
         .setFooter({ text: COMMAND_TEXT.noobOfTheDay.footer });
 
