@@ -1,3 +1,4 @@
+import { makeEventGapWrites } from "#src/events/monitoring/event-gap-writes";
 import {
   adapterOperation,
   withAdapterSpan,
@@ -5,12 +6,11 @@ import {
 import { queryEventHero } from "#src/events/event-scope-query";
 import { eventReadCacheScope } from "#src/events/catalog/event-read-cache.service";
 import type { CanonicalRabbitEvent } from "@lootlog/protocol/rabbit/events";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   type eventHeroNpcTable,
-  eventMapCoverageGapTable,
   eventMapTable,
   eventMapToMemberTable,
   type eventTable,
@@ -62,6 +62,7 @@ export const makeEventRespawnCommands = (
   publisher: EventRespawnPublisher,
   manualKill: EventManualKillRecorder,
 ) => {
+  const { openGap } = makeEventGapWrites(database);
   const query = adapterOperation("events.respawn.drizzle");
 
   const bestEffort = (
@@ -174,46 +175,18 @@ export const makeEventRespawnCommands = (
 
       yield* Effect.forEach(
         maps,
-        (map) => {
-          const gapType = assignedMapIds.has(map.id)
-            ? ("UNCOVERED" as const)
-            : ("UNASSIGNED" as const);
-
-          return query(
-            "events.respawn.open.gap",
-            database
-              .select({ id: eventMapCoverageGapTable.id })
-              .from(eventMapCoverageGapTable)
-              .where(
-                and(
-                  eq(eventMapCoverageGapTable.mapId, map.id),
-                  eq(eventMapCoverageGapTable.gapType, gapType),
-                  isNull(eventMapCoverageGapTable.endedAt),
-                ),
-              )
-              .limit(1),
-          ).pipe(
-            Effect.flatMap((existing) =>
-              existing[0]
-                ? Effect.void
-                : query(
-                    "events.respawn.open.gap.insert",
-                    database.insert(eventMapCoverageGapTable).values({
-                      id: Bun.randomUUIDv7(),
-                      mapId: map.id,
-                      heroNpcId: heroId,
-                      gapType,
-                      startedAt: windowOpenedAt,
-                    }),
-                  ).pipe(Effect.asVoid),
-            ),
-          );
-        },
+        (map) =>
+          openGap(
+            map.id,
+            heroId,
+            assignedMapIds.has(map.id) ? "UNCOVERED" : "UNASSIGNED",
+            windowOpenedAt,
+          ),
         { concurrency: 1, discard: true },
       );
+      yield* invalidate(guild.id, eventId);
       yield* Effect.all(
         [
-          invalidate(guild.id, eventId),
           publish(RabbitRoutingKey.EVENT_RESPAWN_WINDOW_OPENED, {
             guildId: guild.id,
             eventId,
@@ -280,18 +253,13 @@ export const makeEventRespawnCommands = (
           yield* timers.closeEventRespawnTimer(timerLookup);
         }
 
-        yield* Effect.all(
-          [
-            invalidate(guild.id, eventId),
-            publish(RabbitRoutingKey.EVENT_RESPAWN_WINDOW_CLOSED, {
-              guildId: guild.id,
-              eventId,
-              heroId,
-              heroNpcLvl: row.hero.npcLvl,
-            }),
-          ],
-          { concurrency: "unbounded", discard: true },
-        );
+        yield* invalidate(guild.id, eventId);
+        yield* publish(RabbitRoutingKey.EVENT_RESPAWN_WINDOW_CLOSED, {
+          guildId: guild.id,
+          eventId,
+          heroId,
+          heroNpcLvl: row.hero.npcLvl,
+        });
 
         if (data.createNewWindow) {
           if (!data.newMinSpawnTime || !data.newMaxSpawnTime) {

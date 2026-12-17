@@ -28,7 +28,10 @@ import {
   memberTable,
 } from "#src/database/drizzle/organization.schema";
 import { timerTable } from "#src/database/drizzle/timer.schema";
-import { makeEventReadCache } from "#src/events/catalog/event-read-cache.service";
+import {
+  eventReadCacheScope,
+  makeEventReadCache,
+} from "#src/events/catalog/event-read-cache.service";
 import { makeEventTimersPort } from "#src/events/respawn/event-timers.port";
 import { makeEventTimerStore } from "#src/events/respawn/event-timer.repository";
 import { makeRedisLockManager } from "#src/redis/redlock";
@@ -160,6 +163,8 @@ describe("event presence tracking", () => {
     const database = boundary.database;
     const lockCalls = mock(() => Effect.succeed(1));
 
+    const invalidated = new Set<string>();
+    const freshAtPublish: boolean[] = [];
     const emitted: Array<{ routingKey: string; payload: unknown }> = [];
 
     const redis = { invalidateScopes: unexpected };
@@ -176,12 +181,18 @@ describe("event presence tracking", () => {
       {
         emit: (routingKey, payload) =>
           Effect.sync(() => {
+            freshAtPublish.push(
+              invalidated.delete(eventReadCacheScope("guild-1", "active")),
+            );
             emitted.push({ routingKey, payload });
           }),
       },
       makeEventReadCache({
         getOrSetJson: (options) => options.factory,
-        invalidateScopes: () => Effect.void,
+        invalidateScopes: (...scopes) =>
+          Effect.sync(() => {
+            for (const scope of scopes) invalidated.add(scope);
+          }),
       }),
     );
 
@@ -195,11 +206,12 @@ describe("event presence tracking", () => {
           .from(eventPresenceLogTable),
       );
 
-    return { tracking, lockCalls, emitted, presenceLogs };
+    return { tracking, lockCalls, emitted, presenceLogs, freshAtPublish };
   };
 
   it("records presence and publishes map status for an active event map", async () => {
-    const { tracking, lockCalls, emitted, presenceLogs } = makeTracking();
+    const { tracking, lockCalls, emitted, presenceLogs, freshAtPublish } =
+      makeTracking();
 
     await boundary.run(
       tracking.handlePlayerPresenceChange("guild-1", EVENT_MAP, "user-1", true),
@@ -233,6 +245,11 @@ describe("event presence tracking", () => {
 
     expect((await presenceLogs())[0]?.endedAt).toBeInstanceOf(Date);
     expect(emitted).toHaveLength(2);
+
+    await boundary.run(
+      tracking.handlePlayerPresenceChange("guild-1", EVENT_MAP, "user-1", true),
+    );
+    expect(freshAtPublish).toEqual([false, true, true]);
   });
 
   it("moves a map whose assignees all left from uncovered to unassigned", async () => {

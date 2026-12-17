@@ -36,12 +36,14 @@ const createMap = (assignedToCurrentMember: boolean): EventMap => ({
 });
 
 const renderMapCard = ({
+  gapStartedAt,
   assignedToCurrentMember = false,
   assignmentDisabled = false,
   canJoin = true,
   onSelfAssignClick = vi.fn(),
   onSelfUnassignClick = vi.fn(),
 }: {
+  gapStartedAt?: string;
   assignedToCurrentMember?: boolean;
   assignmentDisabled?: boolean;
   canJoin?: boolean;
@@ -53,6 +55,19 @@ const renderMapCard = ({
   render(
     <MapCard
       map={map}
+      activeGap={
+        gapStartedAt
+          ? {
+              id: "gap-1",
+              heroNpcId: "hero-1",
+              mapId: map.id,
+              startedAt: gapStartedAt,
+              endedAt: null,
+              durationSeconds: null,
+              gapType: "UNCOVERED",
+            }
+          : null
+      }
       status={assignedToCurrentMember ? "ASSIGNED_ABSENT" : "UNASSIGNED"}
       style={
         STATUS_STYLES[
@@ -160,12 +175,16 @@ describe("MapCard interactions", () => {
 
   it("updates the timer while retaining the assigned member row", () => {
     vi.useFakeTimers();
-    renderMapCard({ assignedToCurrentMember: true });
+    vi.setSystemTime("2026-08-12T12:10:00.000Z");
+    renderMapCard({
+      assignedToCurrentMember: true,
+      gapStartedAt: "2026-08-12T12:09:00.000Z",
+    });
     const member = screen.getByText("Wild");
 
     act(() => vi.advanceTimersByTime(2_000));
 
     expect(screen.getByText("Wild")).toBe(member);
-    expect(screen.getByText("00:00:02")).toBeTruthy();
+    expect(screen.getByText("00:01:02")).toBeTruthy();
   });
 });
