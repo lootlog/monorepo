@@ -1,10 +1,14 @@
 import { expect, it } from "bun:test";
-import { asc } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import {
   guildTable,
   memberTable,
 } from "#src/database/drizzle/organization.schema";
-import { organizationLootRecordTable } from "#src/database/drizzle/loot.schema";
+import {
+  organizationLootRecordTable,
+  lootPlayerTable,
+  lootTable,
+} from "#src/database/drizzle/loot.schema";
 import { makeLootSubmissionAcceptancePersistence } from "#src/loots/submission/loot-submission-acceptance.repository";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
 import {
@@ -12,7 +16,7 @@ import {
   createMemberFixture,
 } from "../../../test/organization-fixtures.js";
 
-it("writes the loot's rarities and NPC visibility on every Organization's record", async () => {
+it("records the fight time for participants and the loot facts for every Organization", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {
@@ -65,7 +69,17 @@ it("writes the loot's rarities and NPC visibility on every Organization's record
               instanceStat: null,
             },
           ],
-          players: [],
+          players: [
+            {
+              world: "test",
+              accountId: 1,
+              characterId: 2,
+              name: "Archer",
+              prof: null,
+              icon: "archer.gif",
+              lvl: 120,
+            },
+          ],
           npcs: [
             {
               npcId: 1,
@@ -93,6 +107,20 @@ it("writes the loot's rarities and NPC visibility on every Organization's record
         () => [],
       ),
     );
+
+    const [fight] = await run(
+      database
+        .select({
+          createdAt: lootTable.createdAt,
+          playerTime: lootPlayerTable.lootCreatedAt,
+        })
+        .from(lootPlayerTable)
+        .innerJoin(lootTable, eq(lootTable.id, lootPlayerTable.lootId))
+        .where(eq(lootTable.id, lootId)),
+    );
+
+    expect(fight?.playerTime).toBeInstanceOf(Date);
+    expect(fight?.playerTime).toEqual(fight?.createdAt);
 
     expect(
       await run(

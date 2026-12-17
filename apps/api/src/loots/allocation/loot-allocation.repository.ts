@@ -195,8 +195,14 @@ export const makeLootAllocationPersistence = (
               .where(eq(lootItemTable.lootId, loot.id)),
             database
               .select({
-                lootPlayer: lootPlayerTable,
-                playerSnapshot: playerSnapshotTable,
+                lvl: lootPlayerTable.lvl,
+                playerSnapshot: {
+                  accountId: playerSnapshotTable.accountId,
+                  characterId: playerSnapshotTable.characterId,
+                  name: playerSnapshotTable.name,
+                  prof: playerSnapshotTable.prof,
+                  icon: playerSnapshotTable.icon,
+                },
               })
               .from(lootPlayerTable)
               .innerJoin(
@@ -232,10 +238,7 @@ export const makeLootAllocationPersistence = (
             ...lootItem,
             itemSnapshot,
           })),
-          lootPlayers: players.map(({ lootPlayer, playerSnapshot }) => ({
-            ...lootPlayer,
-            playerSnapshot,
-          })),
+          lootPlayers: players,
           lootNpcs: npcs.map(({ lootNpc, npcSnapshot }) => ({
             ...lootNpc,
             npcSnapshot,

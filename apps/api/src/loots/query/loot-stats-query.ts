@@ -310,7 +310,10 @@ type UserLootOptions = {
 };
 
 const inLootPeriod = (
-  createdAt: typeof loot.createdAt | typeof record.lootCreatedAt,
+  createdAt:
+    | typeof loot.createdAt
+    | typeof record.lootCreatedAt
+    | typeof lootPlayer.lootCreatedAt,
   { start, end }: UserLootOptions,
 ) =>
   and(
@@ -355,6 +358,10 @@ const userLootSource = (
       options.characterId === undefined
         ? undefined
         : eq(player.characterId, options.characterId),
+      or(
+        isNull(lootPlayer.lootCreatedAt),
+        inLootPeriod(lootPlayer.lootCreatedAt, options),
+      ),
       inLootPeriod(loot.createdAt, options),
       exists(
         new QueryBuilder()

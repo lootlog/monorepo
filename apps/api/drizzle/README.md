@@ -1292,6 +1292,56 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS "LootNpc_npcSnapshotId_lootId_idx" ON "L
 The migration stops the deploy while the index is missing, then drops the old
 index. An older API revision keeps working with either index.
 
+## Personal loot statistics
+
+Apply `20261217121710_loot_player_period` before deploying the new API. The
+migration replaces the player snapshot index with one covering the timestamp
+and loot id. On large databases the migration stops unless the new index is
+valid. The following commands run outside the migrator, with psql autocommit
+enabled. Allow space for the rewritten rows, WAL and both indexes. Monitor
+replica lag and pause between batches if needed.
+
+First add the nullable column with a short lock timeout. Retry if the lock
+is busy.
+
+```sql
+SET lock_timeout = '3s';
+ALTER TABLE "LootPlayer" ADD COLUMN IF NOT EXISTS "lootCreatedAt" timestamp(3);
+RESET lock_timeout;
+```
+
+Copy the original timestamps in batches of 10,000 loot ids. The primary key
+starts with `lootId`. Each batch commits independently and can be replayed.
+
+```sql
+\set ON_ERROR_STOP on
+SELECT format(
+  'UPDATE "LootPlayer" p SET "lootCreatedAt" = l."createdAt"
+   FROM "Loot" l WHERE p."lootId" = l.id AND p."lootCreatedAt" IS NULL
+   AND p."lootId" BETWEEN %s AND %s', lo, lo + 9999
+)
+FROM generate_series(
+  (SELECT min("lootId")::bigint FROM "LootPlayer"),
+  (SELECT max("lootId")::bigint FROM "LootPlayer"), 10000
+) AS lo
+\gexec
+VACUUM (ANALYZE) "LootPlayer";
+```
+
+Build the replacement before running the migration. If a failed build left
+an invalid index, drop that invalid index concurrently before retrying.
+
+```sql
+CREATE INDEX CONCURRENTLY IF NOT EXISTS "LootPlayer_playerSnapshotId_lootCreatedAt_lootId_idx"
+  ON "LootPlayer" ("playerSnapshotId", "lootCreatedAt", "lootId");
+```
+
+The migration drops the old index. Once all writers are upgraded, repeat
+the batch step for rows inserted during rollout. Older writers and rollbacks
+can leave nulls. Those rows still use the original loot timestamp and cost
+an extra lookup until backfilled. Leave the column and index in place on
+application rollback.
+
 ## User feed record index
 
 `GET /users/@me/feed` selects the user's Organization loot records from the

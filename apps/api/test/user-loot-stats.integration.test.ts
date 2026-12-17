@@ -223,8 +223,14 @@ describe("personal loot statistics", () => {
 
     const inside = await fight("2030-01-01 00:00:00.001");
     const start = await fight("2030-01-01 00:00:00");
-    await fight("2029-12-31 23:59:59.999");
-    await fight("2030-01-02 00:00:00");
+    const before = await fight("2029-12-31 23:59:59.999");
+    const end = await fight("2030-01-02 00:00:00");
+    await fight("2029-12-31 23:59:59.998");
+    await client.query(
+      `UPDATE "LootPlayer" p SET "lootCreatedAt" = l."createdAt"
+       FROM "Loot" l WHERE p."lootId" = l.id AND l.id = ANY($1::int[])`,
+      [[start, before, end]],
+    );
 
     const options = {
       discordId,
