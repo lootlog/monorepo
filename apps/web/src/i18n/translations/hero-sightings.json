@@ -1,6 +1,8 @@
 {
   "title": "Wykryci herosi",
   "searchPlaceholder": "Szukaj herosa…",
+  "noRecent": "Brak najnowszych wykryć",
+  "showOlder": "Pokaż starsze",
   "filtersLabel": "Filtry wykrytych herosów",
   "loadError": "Nie udało się wczytać wykrytych herosów.",
   "refreshError": "Nie udało się odświeżyć wykrytych herosów. Widoczne dane mogą być nieaktualne. Spróbuj ponownie.",

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "bun:test";
 import {
   collectKnownHeroes,
+  isCurrentHeroSighting,
+  isHeroSightingArchived,
   suggestKnownHeroes,
   parseHeroDetectorMessage,
   resolveHeroSightingTransition,
@@ -184,5 +186,50 @@ describe("heroes offered while adding a sighting by hand", () => {
       suggestKnownHeroes(heroes, " lisz ").map(({ name }) => name),
     ).toEqual(["Lisz"]);
     expect(suggestKnownHeroes(heroes, "  ")).toEqual([]);
+  });
+});
+
+describe("hero board freshness", () => {
+  const sighting = {
+    state: "ROAMING",
+    lastSeenAt: "2026-11-03T10:00:00Z",
+    closedAt: null,
+  };
+
+  const now = Date.parse("2026-11-04T11:00:00Z");
+
+  it("stops advertising an unconfirmed spawn after a day unless its timer still runs", () => {
+    const spawn = { ...sighting, state: "SPAWNING" };
+    expect(isCurrentHeroSighting(spawn, now)).toBe(false);
+
+    const timer = {
+      updatedAt: sighting.lastSeenAt,
+      maxSpawnTime: "2026-11-04T12:00:00Z",
+    };
+
+    expect(isCurrentHeroSighting(spawn, now, timer)).toBe(true);
+    expect(
+      isCurrentHeroSighting(spawn, now, {
+        ...timer,
+        updatedAt: "2026-11-04T10:00:00Z",
+      }),
+    ).toBe(false);
+    expect(
+      isHeroSightingArchived(spawn, now, {
+        ...timer,
+        deletedAt: sighting.lastSeenAt,
+      }),
+    ).toBe(true);
+  });
+
+  it("keeps a recent confirmation or kill visible even when the first report is days old", () => {
+    const recent = "2026-11-04T10:15:00Z";
+    expect(isHeroSightingArchived(sighting, now)).toBe(true);
+    expect(
+      isHeroSightingArchived({ ...sighting, lastSeenAt: recent }, now),
+    ).toBe(false);
+    expect(isHeroSightingArchived({ ...sighting, closedAt: recent }, now)).toBe(
+      false,
+    );
   });
 });

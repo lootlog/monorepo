@@ -1,6 +1,8 @@
-import type { HeroSightingResponseDto } from "@lootlog/client/main";
+import type {
+  HeroSightingResponseDto,
+  TimerResponseDto,
+} from "@lootlog/client/main";
 import { isCurrentHeroSighting } from "@lootlog/domain/hero-sightings";
-import { sortBy } from "es-toolkit";
 
 export type HeroSightingStatus =
   | "ROAMING"
@@ -14,10 +16,11 @@ export type HeroSightingStatus =
 export const getHeroSightingStatus = (
   sighting: HeroSightingResponseDto,
   now: number,
+  timer: TimerResponseDto | undefined,
 ): HeroSightingStatus => {
   if (sighting.closedAt !== null) return sighting.closeReason ?? "CLOSED";
 
-  if (!isCurrentHeroSighting(sighting, now)) return "STALE";
+  if (!isCurrentHeroSighting(sighting, now, timer)) return "STALE";
 
   return sighting.state;
 };
@@ -37,15 +40,3 @@ export const getHeroSightingGroup = (
   status === "KILLED" || status === "PROBABLY_KILLED" || status === "WITHDRAWN"
     ? "CLOSED"
     : status;
-
-export const sortHeroSightings = (
-  sightings: readonly HeroSightingResponseDto[],
-  now: number,
-) =>
-  sortBy(sightings, [
-    (sighting) =>
-      HERO_SIGHTING_GROUPS.indexOf(
-        getHeroSightingGroup(getHeroSightingStatus(sighting, now)),
-      ),
-    (sighting) => -Date.parse(sighting.closedAt ?? sighting.lastSeenAt),
-  ]);

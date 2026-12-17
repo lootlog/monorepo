@@ -2,8 +2,10 @@ import { projectHeroSightingRows } from "@/features/hero-sightings/hero-sighting
 import { useTimersWorld } from "@/features/timers/hooks/use-timers-world";
 import { useHeroSightings } from "@/hooks/api/use-hero-sightings";
 import { useTimersStore } from "@/store/timers.store";
+import { useNow } from "@/hooks/ui/use-now";
+import { useLoadedTimers } from "@/hooks/api/use-timers";
 
-export const useHeroSightingRows = () => {
+export const useHeroSightingRows = (showOlder = false) => {
   const { guildId, world } = useTimersWorld();
 
   const isGrouping = useTimersStore(
@@ -12,7 +14,20 @@ export const useHeroSightingRows = () => {
 
   const query = useHeroSightings(world);
   const sightings = query.data ?? [];
-  const rows = projectHeroSightingRows(sightings, { guildId, isGrouping });
+  const timers = useLoadedTimers(world);
+  const now = useNow(60_000, sightings.length > 0);
 
-  return { query, sightings, rows };
+  const rows = projectHeroSightingRows(sightings, {
+    guildId,
+    isGrouping,
+    now,
+    timers,
+    showOlder,
+  });
+
+  const hasOlderOnly =
+    rows.length === 0 &&
+    sightings.some((sighting) => isGrouping || sighting.guildId === guildId);
+
+  return { query, sightings, rows, now, hasOlderOnly };
 };

@@ -1,6 +1,7 @@
 import {
   useHeroSightingsControllerGetHeroSightingHistory,
   type HeroSightingResponseDtoHero,
+  type TimerResponseDto,
 } from "@lootlog/client/main";
 import { HERO_SIGHTING_HISTORY_LIMIT } from "@lootlog/domain/hero-sightings";
 import { formatLevel } from "@lootlog/domain/profession";
@@ -14,6 +15,7 @@ import { LoadingSlot } from "@/components/common/loading-slot";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
 import { HeroSightingHistoryEntry } from "./hero-sighting-history-entry";
+import { findHeroSightingTimer } from "./find-timer-hero-sighting";
 import { RetryButton } from "@/components/common/retry-button";
 
 export type HeroSightingHistoryTarget = {
@@ -22,11 +24,13 @@ export type HeroSightingHistoryTarget = {
 };
 
 type HeroSightingHistoryDialogProps = {
+  timers: TimerResponseDto[] | undefined;
   target: HeroSightingHistoryTarget | null;
   onClose: () => void;
 };
 
 export const HeroSightingHistoryDialog = ({
+  timers,
   target,
   onClose,
 }: HeroSightingHistoryDialogProps) => {
@@ -86,7 +90,11 @@ export const HeroSightingHistoryDialog = ({
       <ol aria-label={t("heroSightings.history.listLabel")} className="py-1">
         {history.map((sighting) => (
           <li key={sighting.id} className="group">
-            <HeroSightingHistoryEntry sighting={sighting} now={now} />
+            <HeroSightingHistoryEntry
+              sighting={sighting}
+              now={now}
+              timer={findHeroSightingTimer(timers, sighting)}
+            />
           </li>
         ))}
       </ol>

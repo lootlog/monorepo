@@ -10,12 +10,14 @@ import type { HeroSightingMemberColors } from "@/features/hero-sightings/hooks/u
 import { format, isSameLocalDay } from "@/utils/local-date";
 
 type HeroSightingHistoryEntryProps = {
+  archived: boolean;
   sighting: HeroSightingResponseDto;
   now: number;
   memberColors: HeroSightingMemberColors;
 };
 
 export function HeroSightingHistoryEntry({
+  archived,
   sighting,
   now,
   memberColors,
@@ -35,7 +37,12 @@ export function HeroSightingHistoryEntry({
         !isCurrent && "ll:opacity-60",
       )}
     >
-      <HeroSightingPlace sighting={sighting} isCurrent={isCurrent} now={now} />
+      <HeroSightingPlace
+        archived={archived}
+        sighting={sighting}
+        isCurrent={isCurrent}
+        now={now}
+      />
       <HeroSightingDetector
         member={sighting.detectedBy}
         manual={sighting.manual}

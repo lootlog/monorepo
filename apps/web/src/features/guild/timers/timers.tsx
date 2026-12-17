@@ -267,7 +267,7 @@ export const Timers = () => {
                     countdownMode={countdownMode}
                     removeTimerAfterMs={removeTimerAfterMs}
                     showWorld={world === null}
-                    heroSighting={findTimerHeroSighting(sightings, timer)}
+                    heroSighting={findTimerHeroSighting(sightings, timer, now)}
                     actions={
                       <TimerActionsMenu
                         timer={timer}

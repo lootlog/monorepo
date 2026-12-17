@@ -1,9 +1,10 @@
+import { groupBy } from "es-toolkit";
 import type {
   HeroSightingResponseDto,
   TimerResponseDto,
 } from "@lootlog/client/main";
 import type { TimerCountdownMode } from "@lootlog/domain/timers";
-import { groupBy } from "es-toolkit";
+
 import { useTranslation } from "react-i18next";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { LIST_TILE_RULE_CLASS } from "@lootlog/ui/lib/list-tile";
@@ -16,8 +17,10 @@ import {
 } from "./hero-sighting-status";
 
 type HeroSightingsBoardProps = {
-  sightings: HeroSightingResponseDto[];
-  timers: TimerResponseDto[] | undefined;
+  sightings: {
+    sighting: HeroSightingResponseDto;
+    timer: TimerResponseDto | undefined;
+  }[];
   heroTimers: TimerResponseDto[];
   now: number;
   showWorld: boolean;
@@ -28,7 +31,6 @@ type HeroSightingsBoardProps = {
 
 export const HeroSightingsBoard = ({
   sightings,
-  timers,
   heroTimers,
   now,
   showWorld,
@@ -38,13 +40,14 @@ export const HeroSightingsBoard = ({
 }: HeroSightingsBoardProps) => {
   const { t } = useTranslation();
 
-  const groups = groupBy(sightings, (sighting) =>
-    getHeroSightingGroup(getHeroSightingStatus(sighting, now)),
+  const groups = groupBy(sightings, ({ sighting, timer }) =>
+    getHeroSightingGroup(getHeroSightingStatus(sighting, now, timer)),
   );
 
   return HERO_SIGHTING_GROUPS.map((group) => {
-    if (!(group in groups)) return null;
     const groupSightings = groups[group];
+
+    if (!groupSightings) return null;
 
     return (
       <BandSection
@@ -55,7 +58,7 @@ export const HeroSightingsBoard = ({
         tiled
       >
         <ul>
-          {groupSightings.map((sighting) => (
+          {groupSightings.map(({ sighting, timer }) => (
             <li
               key={sighting.id}
               data-list-tile
@@ -63,7 +66,7 @@ export const HeroSightingsBoard = ({
             >
               <HeroSightingRow
                 sighting={sighting}
-                timer={findHeroSightingTimer(timers, sighting)}
+                timer={timer}
                 lastTimer={findHeroSightingTimer(heroTimers, sighting)}
                 now={now}
                 showWorld={showWorld}

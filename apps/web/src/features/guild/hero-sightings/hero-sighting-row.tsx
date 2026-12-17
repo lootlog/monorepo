@@ -41,7 +41,7 @@ export const HeroSightingRow = ({
   onOpenHistory,
 }: HeroSightingRowProps) => {
   const { t } = useTranslation();
-  const status = getHeroSightingStatus(sighting, now);
+  const status = getHeroSightingStatus(sighting, now, timer);
   const titleId = `hero-sighting-${sighting.id}`;
 
   const lastSeenByOther =
@@ -151,7 +151,7 @@ export const HeroSightingRow = ({
       />
 
       <div className="col-start-3 row-start-4 flex items-center justify-end gap-1 self-center xl:col-start-6 xl:row-start-1">
-        <HeroSightingClaimButton sighting={sighting} />
+        <HeroSightingClaimButton sighting={sighting} now={now} timer={timer} />
         <HeroSightingWithdrawButton sighting={sighting} />
         <HeroSightingHistoryButton sighting={sighting} onOpen={onOpenHistory} />
       </div>
