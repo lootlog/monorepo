@@ -45,7 +45,6 @@
       "@lexical/selection": "0.54.0",
       "@lexical/table": "0.54.0",
       "@lexical/utils": "0.54.0",
-      "@tailwindcss/postcss": "^4.3.5",
       "@tailwindcss/vite": "^4.3.5",
       "@tanstack/react-query": "^5.108.6",
       "@tanstack/react-query-devtools": "^5.108.6",
