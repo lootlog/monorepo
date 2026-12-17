@@ -82,6 +82,7 @@ function SharedTooltipRoot({
   );
 
   const tooltipStateRef = useRef(tooltipState);
+  const pendingTooltipStateRef = useRef<SharedTooltipState | null>(null);
   const showTimeoutRef = useRef<number | null>(null);
   const hideTimeoutRef = useRef<number | null>(null);
 
@@ -90,6 +91,8 @@ function SharedTooltipRoot({
   }, [tooltipState]);
 
   const clearShowTimeout = () => {
+    pendingTooltipStateRef.current = null;
+
     if (showTimeoutRef.current !== null) {
       window.clearTimeout(showTimeoutRef.current);
       showTimeoutRef.current = null;
@@ -137,8 +140,10 @@ function SharedTooltipRoot({
         }
 
         clearShowTimeout();
+        pendingTooltipStateRef.current = nextTooltipState;
         showTimeoutRef.current = window.setTimeout(() => {
           setTooltipState(nextTooltipState);
+          pendingTooltipStateRef.current = null;
           showTimeoutRef.current = null;
         }, SHARED_TOOLTIP_OPEN_DELAY);
       },
@@ -152,19 +157,52 @@ function SharedTooltipRoot({
   }, [controllerRef]);
 
   useEffect(() => {
-    const closeOnPress = () => {
-      clearShowTimeout();
-      clearHideTimeout();
-      setTooltipState((currentTooltipState) =>
-        currentTooltipState.open
-          ? createClosedTooltipState()
-          : currentTooltipState,
+    let lastPointerType = "";
+
+    const rememberPointerType = (event: PointerEvent) => {
+      lastPointerType = event.pointerType;
+    };
+
+    const isTouchPressOnTrigger = (target: EventTarget | null) => {
+      const triggerElement =
+        pendingTooltipStateRef.current?.triggerElement ??
+        tooltipStateRef.current.triggerElement;
+
+      return (
+        lastPointerType === "touch" &&
+        triggerElement !== null &&
+        target instanceof Node &&
+        triggerElement.contains(target) &&
+        triggerElement.closest("a[href]") === null
       );
     };
 
+    const closeOnPress = (event: MouseEvent) => {
+      const pendingTooltipState = pendingTooltipStateRef.current;
+
+      const opensOnTouch =
+        isTouchPressOnTrigger(event.target) &&
+        pendingTooltipState !== null &&
+        !tooltipStateRef.current.open;
+
+      clearShowTimeout();
+      clearHideTimeout();
+      setTooltipState((currentTooltipState) => {
+        if (opensOnTouch) return pendingTooltipState;
+
+        return currentTooltipState.open
+          ? createClosedTooltipState()
+          : currentTooltipState;
+      });
+    };
+
+    document.addEventListener("pointerdown", rememberPointerType, true);
     document.addEventListener("click", closeOnPress, true);
 
-    return () => document.removeEventListener("click", closeOnPress, true);
+    return () => {
+      document.removeEventListener("pointerdown", rememberPointerType, true);
+      document.removeEventListener("click", closeOnPress, true);
+    };
   }, []);
 
   useEffect(() => {
