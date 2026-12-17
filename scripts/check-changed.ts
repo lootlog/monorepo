@@ -64,16 +64,19 @@ export function selectTestFiles(
   files: readonly string[],
   listDirectory: (directory: string) => readonly string[],
 ): string[] {
-  const tests = new Set(files.filter((file) => testFile.test(file)));
+  const tests = new Set<string>();
 
   for (const file of files.filter((file) => codeFile.test(file))) {
-    const prefix = `${basename(file).replace(codeFile, "")}.`;
+    const name = basename(file);
+    const prefix = `${name.replace(codeFile, "")}.`;
     const directory = dirname(file);
+    const changedTest = testFile.test(name);
 
     for (const entry of listDirectory(directory)) {
-      if (entry.startsWith(prefix) && testFile.test(entry)) {
-        tests.add(join(directory, entry));
-      }
+      const isChangedTest = changedTest && entry === name;
+      const isTestBeside = entry.startsWith(prefix) && testFile.test(entry);
+
+      if (isChangedTest || isTestBeside) tests.add(join(directory, entry));
     }
   }
 
