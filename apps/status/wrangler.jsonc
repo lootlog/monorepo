@@ -71,6 +71,7 @@
         "CATALOG_ORIGIN": "https://dev-catalog.lootlog.pl",
         "SEARCH_ORIGIN": "https://dev-search.lootlog.pl",
         "STATUS_PUBLIC_URL": "https://dev-status.lootlog.pl",
+        "STATUS_STALE_AFTER_MINUTES": "30",
       },
     },
   },

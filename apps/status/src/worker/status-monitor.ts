@@ -53,6 +53,7 @@ export interface StatusWorkerEnvironment {
   STATUS_PROBE?: StatusProbeNamespace;
   DISCORD_STATUS_WEBHOOK_URL?: string;
   STATUS_PUBLIC_URL?: string;
+  STATUS_STALE_AFTER_MINUTES?: string;
 }
 
 export type StatusFetch = (
@@ -76,7 +77,19 @@ const DEFAULT_PROBE_TIMEOUT_MS = 5000;
 
 const DEFAULT_RETRY_DELAY_MS = 2500;
 
-const STALE_AFTER_MS = 10 * 60 * 1000;
+const DEFAULT_STALE_AFTER_MINUTES = 10;
+
+const staleAfterMs = (environment: StatusWorkerEnvironment) => {
+  const minutes = Number(environment.STATUS_STALE_AFTER_MINUTES);
+
+  return (
+    (Number.isFinite(minutes) && minutes > 0
+      ? minutes
+      : DEFAULT_STALE_AFTER_MINUTES) *
+    60 *
+    1000
+  );
+};
 
 const CLOUDFLARE_ORIGIN_ERROR_STATUSES = new Set([
   520, 521, 522, 523, 524, 525, 526, 530,
@@ -486,7 +499,7 @@ async function sendDiscordStatusNotification(
   ];
 
   try {
-    await fetchFn(webhookUrl, {
+    const response = await fetchFn(webhookUrl, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
@@ -504,6 +517,13 @@ async function sendDiscordStatusNotification(
         ],
       }),
     });
+
+    if (!response.ok)
+      console.error(
+        "Discord rejected the status notification",
+        response.status,
+        await response.text(),
+      );
   } catch (error) {
     console.error("Failed to send Discord status notification", error);
   }
@@ -612,7 +632,9 @@ export async function handleStatusApiRequest(
   const payload: InfrastructureStatusPayload = stored
     ? {
         ...stored,
-        stale: now.getTime() - Date.parse(stored.updatedAt) > STALE_AFTER_MS,
+        stale:
+          now.getTime() - Date.parse(stored.updatedAt) >
+          staleAfterMs(environment),
       }
     : await runStatusCheck(environment, {
         ...options,
