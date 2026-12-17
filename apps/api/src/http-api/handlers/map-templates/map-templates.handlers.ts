@@ -4,6 +4,7 @@ import {
   reauthenticationRequiredResponse,
 } from "@lootlog/protocol/http/errors";
 import {
+  type MapTemplateNameTaken,
   type StoredMapTemplate,
   MapTemplateNotFound,
   MapTemplatesPersistenceError,
@@ -128,6 +129,7 @@ const deleteMapTemplate = Effect.fn("deleteMapTemplate")(function* (
 });
 
 type MapTemplatesHttpFailure =
+  | MapTemplateNameTaken
   | MapTemplateNotFound
   | MapTemplatesAccessDenied
   | MapTemplatesPersistenceError
@@ -137,6 +139,7 @@ const toHttpResponse = <A, R>(
   effect: Effect.Effect<A, MapTemplatesHttpFailure, R>,
 ) =>
   Effect.catchTags(effect, {
+    MapTemplateNameTaken: statusCodeResponse,
     MapTemplateNotFound: statusCodeResponse,
     MapTemplatesAccessDenied: statusCodeResponse,
     ReauthenticationRequired: reauthenticationRequiredResponse,

@@ -95,6 +95,7 @@ describe("business failures survive HTTP mapping", () => {
   it.each([
     [400, "INVALID_REQUEST", "Unknown settings domain"],
     [403, "FORBIDDEN", "Guild settings are not accessible"],
+    [409, "CONFLICT", "Settings changed since they were read"],
   ] as const)(
     "returns settings status %s and its reason",
     async (status, code, message) => {

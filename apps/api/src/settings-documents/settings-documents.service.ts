@@ -452,8 +452,4 @@ export class SettingsRequestError extends TaggedErrorClass<
 >()("SettingsRequestError", {
   status: Schema.Literals([400, 403, 409]),
   message: Schema.String,
-}) {
-  getStatus() {
-    return this.status;
-  }
-}
+}) {}

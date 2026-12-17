@@ -12,7 +12,7 @@ const MapTemplateMapSchema = Schema.Struct({
 });
 
 export const CreateMapTemplateSchema = Schema.Struct({
-  name: Schema.String,
+  name: Schema.String.check(Schema.isTrimmed(), Schema.isMinLength(1)),
   maps: Schema.Array(MapTemplateMapSchema).check(Schema.isMinLength(1)),
 }).annotate({ identifier: "CreateMapTemplateDto" });
 

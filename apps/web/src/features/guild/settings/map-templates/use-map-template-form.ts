@@ -33,7 +33,7 @@ type MapTemplateFormProps =
 const createFormSchema = (t: (key: string) => string) =>
   Schema.toStandardSchemaV1(
     Schema.Struct({
-      name: Schema.String.check(
+      name: Schema.Trim.check(
         Schema.isMinLength(1, {
           message: t("settings.mapTemplates.form.nameRequired"),
         }),
@@ -152,10 +152,10 @@ export const useMapTemplateForm = ({
   };
 
   const onSubmit = (data: FormData) => {
-    const payload = { name: data.name.trim(), maps: data.maps };
+    const payload = { name: data.name, maps: data.maps };
 
     const errorHandler = (cause: unknown) => {
-      if (getApiErrorStatus(cause) === 400) {
+      if (getApiErrorStatus(cause) === 409) {
         toast.error(t("settings.mapTemplates.toasts.duplicateName"));
       } else {
         toast.error(

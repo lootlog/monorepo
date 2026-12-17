@@ -20067,6 +20067,8 @@ components:
       properties:
         name:
           type: string
+          pattern: ^\S[\s\S]*\S$|^\S$|^$
+          minLength: 1
         maps:
           type: array
           items:

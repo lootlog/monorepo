@@ -70,6 +70,12 @@ export const patchPreferences = (payload: PatchSettingsDocuments) =>
     data.patchPreferences(userId, payload),
   );
 
+const SETTINGS_REQUEST_ERROR_CODES = {
+  400: "INVALID_REQUEST",
+  403: "FORBIDDEN",
+  409: "CONFLICT",
+} as const satisfies Record<SettingsRequestError["status"], string>;
+
 type SettingsHttpFailure = SettingsAccessDenied | SettingsOperationError;
 
 export const toSettingsHttpResponse = <A, R>(
@@ -81,8 +87,7 @@ export const toSettingsHttpResponse = <A, R>(
       error.cause instanceof SettingsRequestError
         ? Effect.succeed(
             httpErrorResponse(error.cause.status, {
-              code:
-                error.cause.status === 403 ? "FORBIDDEN" : "INVALID_REQUEST",
+              code: SETTINGS_REQUEST_ERROR_CODES[error.cause.status],
               message: error.cause.message,
             }),
           )

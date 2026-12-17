@@ -381,12 +381,12 @@
       }
     },
     {
-      "files": ["src/settings-documents/settings-documents.repository.ts"],
+      "files": ["src/database/drizzle/postgres-error-code.ts"],
       "rules": {
         "anti-slop/no-unknown-parameters": [
           "error",
           {
-            "boundaryFunctions": ["getPostgresErrorCode"]
+            "boundaryFunctions": ["getPostgresErrorCode", "isUniqueViolation"]
           }
         ],
         "anti-slop/no-runtime-typeof": [

@@ -8061,6 +8061,10 @@ export type CreateMapTemplateDtoMapsItem = {
 };
 
 export interface CreateMapTemplateDto {
+  /**
+     * @minLength 1
+     * @pattern ^\S[\s\S]*\S$|^\S$|^$
+     */
   name: string;
   /** @minItems 1 */
   maps: CreateMapTemplateDtoMapsItem[];

@@ -14,16 +14,9 @@ import type {
 } from "@lootlog/schema/settings-documents";
 import { and, eq, inArray, or } from "drizzle-orm";
 import { uniqBy } from "es-toolkit";
-import {
-  Cause,
-  Clock,
-  Context,
-  Effect,
-  Layer,
-  Schema,
-  Predicate,
-} from "effect";
+import { Clock, Context, Effect, Layer, Schema, Predicate } from "effect";
 import { ApiDatabase } from "../database/drizzle/database.js";
+import { getPostgresErrorCode } from "../database/drizzle/postgres-error-code.js";
 import {
   guildTable,
   memberTable,
@@ -48,16 +41,6 @@ export const getSettingsOperationKey = (operation: SettingsOperation) =>
     operation.scope.type,
     operation.scope.id,
   );
-
-const getPostgresErrorCode = (error: unknown): string | undefined => {
-  if (Cause.isCause(error)) return getPostgresErrorCode(Cause.squash(error));
-
-  if (!Predicate.isObject(error)) return undefined;
-
-  if (typeof error.code === "string") return error.code;
-
-  return getPostgresErrorCode(error.cause);
-};
 
 export class InvalidSettingsPatchError extends TaggedErrorClass<
   InvalidSettingsPatchError,
