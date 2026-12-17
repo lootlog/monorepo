@@ -151,6 +151,36 @@ describe("notification rule policy", () => {
     ).toEqual({ npcTemplateIds: [257_636] });
   });
 
+  it("updates loot filters independently and allows disabling discussion threads", () => {
+    const rule = createNotificationRuleFixture({
+      triggerType: NotificationTriggerType.GUILD_LOOT_DROPPED,
+      filters: {
+        rarities: ["legendary"],
+        npcTypes: ["HERO"],
+        createThread: true,
+      },
+    });
+
+    for (const patch of [
+      { rarities: [] },
+      { npcTypes: ["ELITE2"] },
+      { createThread: false },
+    ]) {
+      const updated = updateNotificationRuleValues(
+        NotificationOwnerType.GUILD,
+        rule,
+        patch,
+      );
+
+      expect(updated.filters).toEqual({
+        rarities: ["legendary"],
+        npcTypes: ["HERO"],
+        createThread: true,
+        ...patch,
+      });
+    }
+  });
+
   it("preserves fields omitted by an update", () => {
     const values = updateNotificationRuleValues(
       NotificationOwnerType.USER,

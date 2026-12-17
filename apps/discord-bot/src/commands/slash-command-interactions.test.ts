@@ -18,7 +18,17 @@ import {
   expect,
   it,
   setSystemTime,
+  spyOn,
+  mock,
 } from "bun:test";
+import {
+  Client,
+  ChannelType,
+  Events,
+  MessageFlags,
+  DiscordAPIError,
+} from "discord.js";
+import { makeLiveBoards } from "#src/bot/live-boards.service";
 import { Effect, Layer, Redacted } from "effect";
 import type { RpcGroup } from "effect/rpc";
 import { FetchHttpClient, HttpRouter, HttpServer } from "effect/http";
@@ -27,16 +37,13 @@ import { COMMAND_TEXT, FAILURE_MESSAGES } from "./command-messages.js";
 import { LootlogClient } from "./lootlog-client.js";
 import type { CommandInvocation, CommandReply } from "./slash-command.js";
 import {
+  registerSlashCommands,
   answerCommand,
   answerComponent,
   answerUserContext,
 } from "./slash-command-interactions.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
-
-beforeEach(() => setSystemTime(fixedNow));
-
-afterEach(() => setSystemTime());
 
 beforeEach(() => setSystemTime(fixedNow));
 
@@ -257,7 +264,11 @@ const apiWeb = HttpRouter.toWebHandler(
           () => Effect.fail(new RpcNotFoundError()),
           () => rpcOverrides.getUserOpponentRecords,
         ),
-        listAllLiveBoards: unused,
+        listAllLiveBoards: record(
+          "api.listAllLiveBoards",
+          unused,
+          () => rpcOverrides.listAllLiveBoards,
+        ),
         upsertLiveBoard: unused,
         deleteLiveBoard: unused,
       }),
@@ -999,6 +1010,151 @@ describe("slash commands", () => {
     expect(
       fields.find((f) => f.name === COMMAND_TEXT.pvp.seasonDelta)?.value,
     ).toContain("+124");
+  });
+
+  it("assigns the clicking member even if the public menu was rendered for an assigned member", async () => {
+    rpcOverrides = {
+      getMemberIdentity: linkedMember,
+      listEventMaps: () =>
+        Effect.succeed([
+          {
+            heroId: "hero",
+            npcName: "Hero",
+            npcLvl: 100,
+            maps: [
+              {
+                id: "map",
+                mapName: "Map",
+                mapId: 1,
+                assignedMembers: [{ id: 2, name: "Author", userId: "author" }],
+              },
+            ],
+          },
+        ]),
+      selfAssignEventMap: () => Effect.succeed({ success: true }),
+      listGuildEvents: () => Effect.succeed([]),
+    };
+
+    const reply = await Effect.runPromise(
+      answerComponent({
+        guildId,
+        channelId: "chan-1",
+        discordId,
+        messageOwnerDiscordId: "author",
+        customId: "ll:ev:map:event-1",
+        values: ["u:map"],
+        appPermissions: 0n,
+      }).pipe(Effect.provide(services)),
+    );
+
+    expect(reply.content).toBe(COMMAND_TEXT.actions.eventMapAssigned);
+    expect(rpcCalls.map((call) => call.method)).not.toContain(
+      "api.selfUnassignEventMap",
+    );
+  });
+
+  it("keeps a public board intact when refresh fails", async () => {
+    const client = new Client({ intents: [] });
+
+    try {
+      const completed = Promise.withResolvers<void>();
+      registerSlashCommands(client, (effect) => {
+        void Effect.runPromise(effect.pipe(Effect.provide(services))).then(
+          completed.resolve,
+          completed.reject,
+        );
+      });
+      const editReply = mock(async () => undefined);
+      const followUp = mock(async () => undefined);
+
+      for (const listener of client.listeners(Events.InteractionCreate)) {
+        listener({
+          inGuild: () => true,
+          isChatInputCommand: () => false,
+          isAutocomplete: () => false,
+          isButton: () => true,
+          isStringSelectMenu: () => false,
+          guildId,
+          channelId: "chan-1",
+          message: { id: "board" },
+          user: { id: discordId },
+          customId: "ll:lb:ref:timers:",
+          appPermissions: { bitfield: 0n },
+          memberPermissions: { bitfield: 0n },
+          deferUpdate: async () => undefined,
+          editReply,
+          followUp,
+        });
+      }
+
+      await completed.promise;
+      expect(editReply).not.toHaveBeenCalled();
+      expect(followUp).toHaveBeenCalledWith(
+        expect.objectContaining({ flags: MessageFlags.Ephemeral }),
+      );
+    } finally {
+      await client.destroy();
+    }
+  });
+
+  it("only replaces a board after Discord confirms the original message is missing", async () => {
+    const client = new Client({ intents: [] });
+
+    try {
+      const board = {
+        guildId,
+        channelId: "123456789012345678",
+        kind: "timers" as const,
+        ownerDiscordId: discordId,
+      };
+
+      rpcOverrides = {
+        getMemberIdentity: linkedMember,
+        listGuildTimers: () => Effect.succeed([]),
+        listAllLiveBoards: () =>
+          Effect.succeed([
+            { ...board, messageId: "123456789012345679", world: null },
+          ]),
+      };
+      const boards = makeLiveBoards(client);
+      await Effect.runPromise(boards.rehydrate.pipe(Effect.provide(services)));
+      spyOn(client.rest, "get").mockResolvedValue({
+        id: board.channelId,
+        type: ChannelType.DM,
+        recipients: [],
+      });
+
+      const patch = spyOn(client.rest, "patch").mockRejectedValue(
+        new Error("ETIMEDOUT"),
+      );
+
+      const send = spyOn(client.rest, "post").mockRejectedValue(
+        new Error("offline"),
+      );
+
+      const publish = () =>
+        Effect.runPromise(
+          boards.publishBoard(board).pipe(Effect.provide(services)),
+        );
+
+      await publish();
+      expect(patch).toHaveBeenCalledTimes(1);
+      expect(send).not.toHaveBeenCalled();
+      patch.mockRejectedValue(
+        new DiscordAPIError(
+          { code: 10008, message: "Unknown Message" },
+          10008,
+          404,
+          "PATCH",
+          "https://discord.com/api/v10/channels/1/messages/1",
+          {},
+        ),
+      );
+      await publish();
+      expect(send).toHaveBeenCalledTimes(1);
+    } finally {
+      await client.destroy();
+    }
   });
 
   it("handles interactive ranking period switch and user context stats", async () => {

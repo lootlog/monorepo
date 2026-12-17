@@ -125,7 +125,7 @@ export const makeNotificationEventStore = (database: ApiDatabaseValue) => {
       .orderBy(asc(timerTable.minSpawnTime))
       .limit(50);
 
-  const sentJobsBySourceEvent = (sourceEventId: string) =>
+  const sentJobsBySourceEvent = (sourceEventId: string, jobId?: string) =>
     database
       .select({
         jobId: notificationJobTable.id,
@@ -150,6 +150,7 @@ export const makeNotificationEventStore = (database: ApiDatabaseValue) => {
       .where(
         and(
           eq(notificationJobTable.sourceEventId, sourceEventId),
+          jobId ? eq(notificationJobTable.id, jobId) : undefined,
           eq(notificationJobTable.status, "SENT"),
           isNotNull(notificationJobTable.providerMessageId),
         ),

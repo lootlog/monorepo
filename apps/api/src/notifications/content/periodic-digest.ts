@@ -1,11 +1,14 @@
-import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
-import { Effect } from "effect";
+import { and, desc, eq, gte, isNull, lt, sql } from "drizzle-orm";
+import {
+  getKillStatsBucketStart,
+  getStatsPeriodStart,
+} from "#src/kills/kill-stats-period";
+import { DateTime, Effect } from "effect";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
-import { guildKillDayTable } from "#src/database/drizzle/kill-statistics.schema";
+import { guildKillBucketTable } from "#src/database/drizzle/kill-statistics.schema";
 import { organizationLootRecordTable } from "#src/database/drizzle/loot.schema";
 
-const escapeDiscordMarkdown = (value: string) =>
-  value.replaceAll(/([*_~`|\\])/g, "\\$1");
+import { escapeDiscordMarkdown } from "./notification-messages.js";
 
 export const buildGuildPeriodicDigest = (
   database: ApiDatabaseValue,
@@ -19,24 +22,29 @@ export const buildGuildPeriodicDigest = (
 ) =>
   Effect.gen(function* () {
     const isWeekly = options.intervalType === "WEEKLY";
-    const days = isWeekly ? 7 : 1;
-    const periodLabel = isWeekly ? "Ostatnie 7 dni" : "Ostatnie 24 godziny";
-    const sinceDate = new Date(Date.now() - days * 86_400_000);
-    const sinceDay = sinceDate.toISOString().slice(0, 10);
+
+    const periodLabel = isWeekly
+      ? "Ostatnie 168 pełnych godzin"
+      : "Ostatnie 24 pełne godziny";
+
+    const until = getKillStatsBucketStart(yield* DateTime.nowAsDate);
+    const sinceDate = getStatsPeriodStart(isWeekly ? "7d" : "24h", until);
 
     const killConditions = [
-      eq(guildKillDayTable.guildId, options.guildId),
-      gte(guildKillDayTable.day, sinceDay),
+      eq(guildKillBucketTable.guildId, options.guildId),
+      gte(guildKillBucketTable.periodStart, sinceDate),
+      lt(guildKillBucketTable.periodStart, until),
     ];
 
     if (options.world) {
-      killConditions.push(eq(guildKillDayTable.world, options.world));
+      killConditions.push(eq(guildKillBucketTable.world, options.world));
     }
 
     const lootConditions = [
       eq(organizationLootRecordTable.guildId, options.guildId),
       isNull(organizationLootRecordTable.archivedAt),
       gte(organizationLootRecordTable.lootCreatedAt, sinceDate),
+      lt(organizationLootRecordTable.lootCreatedAt, until),
     ];
 
     if (options.world) {
@@ -50,21 +58,23 @@ export const buildGuildPeriodicDigest = (
         database
           .select({
             totalKills:
-              sql<number>`coalesce(sum(${guildKillDayTable.kills}), 0)`.mapWith(
+              sql<number>`coalesce(sum(${guildKillBucketTable.kills}), 0)`.mapWith(
                 Number,
               ),
           })
-          .from(guildKillDayTable)
+          .from(guildKillBucketTable)
           .where(and(...killConditions)),
         database
           .select({
-            npcName: guildKillDayTable.npcName,
-            kills: sql<number>`sum(${guildKillDayTable.kills})`.mapWith(Number),
+            npcName: guildKillBucketTable.npcName,
+            kills: sql<number>`sum(${guildKillBucketTable.kills})`.mapWith(
+              Number,
+            ),
           })
-          .from(guildKillDayTable)
+          .from(guildKillBucketTable)
           .where(and(...killConditions))
-          .groupBy(guildKillDayTable.npcName)
-          .orderBy(desc(sql`sum(${guildKillDayTable.kills})`))
+          .groupBy(guildKillBucketTable.npcName)
+          .orderBy(desc(sql`sum(${guildKillBucketTable.kills})`))
           .limit(5),
         database
           .select({

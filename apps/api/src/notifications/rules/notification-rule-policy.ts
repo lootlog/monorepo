@@ -4,7 +4,11 @@ import type {
   UpdateNotificationRuleRequest,
 } from "#src/contracts/notifications/schemas";
 import { Error as NotificationError } from "#src/notifications/error";
-import type { JsonObject, JsonValue } from "#src/database/json";
+import {
+  isJsonObject,
+  type JsonObject,
+  type JsonValue,
+} from "#src/database/json";
 import {
   NotificationOwnerType,
   NotificationScheduleAnchor,
@@ -370,6 +374,35 @@ export const createNotificationRuleValues = (
   };
 };
 
+const updatedFilters = (
+  data: UpdateNotificationRuleRequest,
+  existing: ExistingRule,
+) => {
+  const hasFilterUpdate =
+    data.npcId !== undefined ||
+    data.npcIds !== undefined ||
+    data.npcTemplateIds !== undefined ||
+    data.itemId !== undefined ||
+    data.itemIds !== undefined ||
+    data.npcLevelMin !== undefined ||
+    data.npcLevelMax !== undefined;
+
+  const patch = buildFilters(data);
+
+  if (
+    hasFilterUpdate ||
+    (data.triggerType !== undefined &&
+      data.triggerType !== existing.triggerType)
+  )
+    return patch;
+
+  if (Object.keys(patch).length === 0) return existing.filters;
+
+  if (!isJsonObject(existing.filters)) return patch;
+
+  return { ...existing.filters, ...patch };
+};
+
 export const updateNotificationRuleValues = (
   ownerType: NotificationOwnerTypeValue,
   existing: ExistingRule,
@@ -380,15 +413,6 @@ export const updateNotificationRuleValues = (
 
   if (!scheduled) validateNpcSelection(data);
 
-  const hasFilterUpdate =
-    data.npcId !== undefined ||
-    data.npcIds !== undefined ||
-    data.npcTemplateIds !== undefined ||
-    data.itemId !== undefined ||
-    data.itemIds !== undefined ||
-    data.npcLevelMin !== undefined ||
-    data.npcLevelMax !== undefined;
-
   let world = existing.world;
   let filters = existing.filters;
 
@@ -398,7 +422,7 @@ export const updateNotificationRuleValues = (
   } else {
     if (Object.hasOwn(data, "world")) world = data.world ?? null;
 
-    if (hasFilterUpdate) filters = buildFilters(data);
+    filters = updatedFilters(data, existing);
   }
 
   return {

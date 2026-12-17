@@ -1,3 +1,5 @@
+import { makeReadyRoomRepository } from "#src/messaging/ready-room/ready-room.repository";
+import { makeReadyRoomRedis } from "#src/runtime/features/ready-room";
 import { ReadyRoomData } from "#src/messaging/ready-room/ready-room-data";
 import { makeNotificationContent } from "#src/notifications/content/notification-content.service";
 import { HeroSightingResponse } from "#src/contracts/hero-sightings/schemas";
@@ -91,6 +93,8 @@ export const RabbitConsumers = Layer.effectDiscard(
       deliverMemberChanges: memberDelivery.deliverAll,
     });
 
+    const rooms = makeReadyRoomRepository(makeReadyRoomRedis(redis));
+
     const notificationEvents = makeNotificationsEvents({
       store,
       matching,
@@ -101,6 +105,18 @@ export const RabbitConsumers = Layer.effectDiscard(
       rebuild,
       content: makeNotificationContent(),
       webAppUrl: config.webAppUrl,
+      isGatheringActive: (guildId, notificationId) =>
+        rooms
+          .get(notificationId)
+          .pipe(
+            Effect.map(
+              (room) =>
+                room !== null &&
+                room.status === "ACTIVE" &&
+                room.guildIds.includes(guildId) &&
+                Date.parse(room.expiresAt) > Date.now(),
+            ),
+          ),
       editDiscordMessage: (payload) =>
         rabbit
           .publish(

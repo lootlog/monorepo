@@ -233,6 +233,13 @@ const commandInvocation = (
   },
 });
 
+const replyPayload = (reply: CommandReply) => ({
+  embeds: [...(reply.embeds ?? [])],
+  components: [...(reply.components ?? [])],
+  files: [...(reply.files ?? [])],
+  allowedMentions: { parse: [], users: [...(reply.pings ?? [])] },
+});
+
 const handleCommand = (
   interaction: ChatInputCommandInteraction<"cached" | "raw">,
   commandsByName: ReadonlyMap<string, SlashCommand>,
@@ -262,10 +269,7 @@ const handleCommand = (
     yield* Effect.tryPromise(() =>
       interaction.editReply({
         content: reply.content ?? null,
-        embeds: [...(reply.embeds ?? [])],
-        components: [...(reply.components ?? [])],
-        files: [...(reply.files ?? [])],
-        allowedMentions: { parse: [], users: [...(reply.pings ?? [])] },
+        ...replyPayload(reply),
       }),
     );
   }).pipe(
@@ -323,13 +327,22 @@ const handleComponent = (
       { concurrency: "unbounded" },
     );
 
+    if (canUpdateOriginal && (!reply.updateOriginal || reply.ephemeral)) {
+      yield* Effect.tryPromise(() =>
+        interaction.followUp({
+          ...replyPayload(reply),
+          content: reply.content ?? "",
+          flags: MessageFlags.Ephemeral,
+        }),
+      );
+
+      return;
+    }
+
     yield* Effect.tryPromise(() =>
       interaction.editReply({
         content: reply.content ?? null,
-        embeds: [...(reply.embeds ?? [])],
-        components: [...(reply.components ?? [])],
-        files: [...(reply.files ?? [])],
-        allowedMentions: { parse: [], users: [...(reply.pings ?? [])] },
+        ...replyPayload(reply),
       }),
     );
   }).pipe(
@@ -360,10 +373,7 @@ const handleUserContext = (
     yield* Effect.tryPromise(() =>
       interaction.editReply({
         content: reply.content ?? null,
-        embeds: [...(reply.embeds ?? [])],
-        components: [...(reply.components ?? [])],
-        files: [...(reply.files ?? [])],
-        allowedMentions: { parse: [], users: [...(reply.pings ?? [])] },
+        ...replyPayload(reply),
       }),
     );
   }).pipe(

@@ -33,8 +33,6 @@ const TIMER_VARIABLE_KEYS = [
   "scheduledFor",
 ] as const;
 
-const SCHEDULED_MESSAGE_VARIABLE_KEYS = new Set(["ruleName", "scheduledFor"]);
-
 const HERO_SIGHTING_VARIABLE_KEYS = [
   "ruleName",
   "heroName",
@@ -70,31 +68,32 @@ const BINGO_MILESTONE_VARIABLE_KEYS = [
   "world",
 ] as const;
 
+const variablesByTrigger: Partial<
+  Record<CreateNotificationRuleDtoTriggerType, readonly string[]>
+> = {
+  SCHEDULED_MESSAGE: ["ruleName", "scheduledFor"],
+  TIMER_BEFORE_SPAWN: TIMER_VARIABLE_KEYS,
+  HERO_SIGHTED: HERO_SIGHTING_VARIABLE_KEYS,
+  LOOT_DRAW_RESOLVED: LOOT_DRAW_VARIABLE_KEYS,
+  BINGO_MILESTONE: BINGO_MILESTONE_VARIABLE_KEYS,
+  GUILD_LOOT_DROPPED: ["itemNames", "world"],
+  PARTY_GATHERING_CREATED: ["description", "organizerName", "world"],
+  PERIODIC_DIGEST: [
+    "ruleName",
+    "periodLabel",
+    "totalKills",
+    "totalLoots",
+    "topNpcs",
+  ],
+};
+
 const TEMPLATE_VARIABLE_PATTERN = [
-  ...new Set([
-    ...TIMER_VARIABLE_KEYS,
-    ...HERO_SIGHTING_VARIABLE_KEYS,
-    ...LOOT_DRAW_VARIABLE_KEYS,
-    ...BINGO_MILESTONE_VARIABLE_KEYS,
-  ]),
+  ...new Set(Object.values(variablesByTrigger).flat()),
 ].join("|");
 
 export const getTemplateVariableKeys = (
-  triggerType: CreateNotificationRuleDtoTriggerType | undefined,
-): readonly string[] => {
-  switch (triggerType) {
-    case NotificationTriggerType.SCHEDULED_MESSAGE:
-      return [...SCHEDULED_MESSAGE_VARIABLE_KEYS];
-    case NotificationTriggerType.HERO_SIGHTED:
-      return HERO_SIGHTING_VARIABLE_KEYS;
-    case NotificationTriggerType.LOOT_DRAW_RESOLVED:
-      return LOOT_DRAW_VARIABLE_KEYS;
-    case NotificationTriggerType.BINGO_MILESTONE:
-      return BINGO_MILESTONE_VARIABLE_KEYS;
-    default:
-      return TIMER_VARIABLE_KEYS;
-  }
-};
+  triggerType: CreateNotificationRuleDtoTriggerType = NotificationTriggerType.TIMER_BEFORE_SPAWN,
+): readonly string[] => variablesByTrigger[triggerType] ?? TIMER_VARIABLE_KEYS;
 
 export const createPreviewTemplateValues = (t: (key: string) => string) => ({
   ruleName: t("settings.notifications.templateEditor.previewValues.ruleName"),
@@ -111,6 +110,32 @@ export const createPreviewTemplateValues = (t: (key: string) => string) => ({
   detectedBy: t(
     "settings.notifications.templateEditor.previewValues.detectedBy",
   ),
+  boardName: t("settings.notifications.templateEditor.previewValues.boardName"),
+  memberName: t(
+    "settings.notifications.templateEditor.previewValues.memberName",
+  ),
+  tileTitle: t("settings.notifications.templateEditor.previewValues.tileTitle"),
+  milestoneLabel: t(
+    "settings.notifications.templateEditor.previewValues.milestoneLabel",
+  ),
+  summary: t("settings.notifications.templateEditor.previewValues.summary"),
+  completedTileCount: "8",
+  totalTileCount: "25",
+  completedLinesCount: "1",
+  totalPoints: "80",
+  itemNames: t("settings.notifications.templateEditor.previewValues.itemNames"),
+  description: t(
+    "settings.notifications.templateEditor.previewValues.description",
+  ),
+  organizerName: t(
+    "settings.notifications.templateEditor.previewValues.organizerName",
+  ),
+  periodLabel: t(
+    "settings.notifications.templateEditor.previewValues.periodLabel",
+  ),
+  topNpcs: t("settings.notifications.templateEditor.previewValues.topNpcs"),
+  totalKills: "123",
+  totalLoots: "42",
   itemName: t("settings.notifications.templateEditor.previewValues.itemName"),
   winnerName: t(
     "settings.notifications.templateEditor.previewValues.winnerName",

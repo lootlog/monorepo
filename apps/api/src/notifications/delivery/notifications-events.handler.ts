@@ -27,6 +27,7 @@ import {
 import { timerNpcIdentity } from "#src/timers/timer-projection";
 import type { NotificationEventStore } from "#src/notifications/delivery/notification-event.repository";
 import {
+  escapeDiscordMarkdown,
   GUILD_LOOT_DROPPED_TITLE,
   heroSightingAddedByHand,
   PARTY_GATHERING_CREATED_TITLE,
@@ -71,9 +72,6 @@ const matchesHeroLevel = (
   );
 };
 
-const escapeDiscordMarkdown = (value: string) =>
-  value.replaceAll(/([*_~`|\\])/g, "\\$1");
-
 const causeMessage = (cause: unknown) =>
   cause instanceof Error ? cause.message : String(cause);
 
@@ -90,7 +88,18 @@ export const makeNotificationsEvents = (options: {
   >;
   readonly delivery: (
     event: DiscordNotificationDeliveryResult,
-  ) => Effect.Effect<void, unknown, never>;
+  ) => Effect.Effect<
+    void | {
+      readonly guildId: string;
+      readonly notificationId: string;
+      readonly jobId: string;
+    },
+    unknown
+  >;
+  readonly isGatheringActive?: (
+    guildId: string,
+    notificationId: string,
+  ) => Effect.Effect<boolean, unknown>;
   readonly rebuild: NotificationJobRebuild;
   readonly content: NotificationContentModule;
   readonly webAppUrl?: string;
@@ -159,7 +168,7 @@ export const makeNotificationsEvents = (options: {
         ),
   );
 
-  const handleLootCreated = Effect.fn("notifications.events.lootCreated")(
+  const notifyWatchers = Effect.fn("notifications.events.notifyWatchers")(
     function* (event: LootCreatedNotificationEventV2) {
       const watchedItems = yield* options.store.watchedItemsForLoot(
         event.itemIds,
@@ -282,6 +291,12 @@ export const makeNotificationsEvents = (options: {
         },
         { concurrency: "unbounded", discard: true },
       );
+    },
+  );
+
+  const handleLootCreated = Effect.fn("notifications.events.lootCreated")(
+    function* (event: LootCreatedNotificationEventV2) {
+      yield* notifyWatchers(event);
 
       const now = yield* Clock.currentTimeMillis;
 
@@ -527,6 +542,12 @@ export const makeNotificationsEvents = (options: {
 
     if (rules.length === 0) return;
 
+    if (
+      options.isGatheringActive &&
+      !(yield* options.isGatheringActive(event.guildId, event.notificationId))
+    )
+      return;
+
     const safeDescription = escapeDiscordMarkdown(event.description);
     const safeOrganizer = escapeDiscordMarkdown(event.organizerName);
     const safeWorld = escapeDiscordMarkdown(event.world);
@@ -573,38 +594,51 @@ export const makeNotificationsEvents = (options: {
   )(function* (event: {
     readonly guildId: string;
     readonly notificationId: string;
+    readonly jobId?: string;
   }) {
     if (!options.editDiscordMessage) return;
 
     const sentJobs = yield* options.store.sentJobsBySourceEvent(
       `party-gathering:${event.guildId}:${event.notificationId}`,
+      event.jobId,
     );
 
     yield* Effect.forEach(
       sentJobs,
       (job) =>
         job.providerMessageId && options.editDiscordMessage
-          ? options
-              .editDiscordMessage({
-                jobId: `${job.jobId}:closed`,
-                ownerType: job.ownerType,
-                ownerId: job.ownerId,
-                guildId: job.guildId,
-                targetId: job.targetId,
-                targetExternalId: job.targetExternalId,
-                targetType: job.targetType,
-                editMessageId: job.providerMessageId,
-                title: PARTY_GATHERING_CREATED_TITLE,
-                content: "~~Zbiórka została zakończona.~~",
-              })
-              .pipe(Effect.ignoreCause)
+          ? options.editDiscordMessage({
+              jobId: `${job.jobId}:closed`,
+              ownerType: job.ownerType,
+              ownerId: job.ownerId,
+              guildId: job.guildId,
+              targetId: job.targetId,
+              targetExternalId: job.targetExternalId,
+              targetType: job.targetType,
+              editMessageId: job.providerMessageId,
+              title: PARTY_GATHERING_CREATED_TITLE,
+              content: "~~Zbiórka została zakończona.~~",
+            })
           : Effect.void,
       { concurrency: "unbounded", discard: true },
     );
   });
 
   const handleDeliveryResult = Effect.fn("notifications.events.deliveryResult")(
-    (event: DiscordNotificationDeliveryResult) => options.delivery(event),
+    function* (event: DiscordNotificationDeliveryResult) {
+      const gathering = yield* options.delivery(event);
+
+      if (
+        gathering &&
+        options.isGatheringActive &&
+        !(yield* options.isGatheringActive(
+          gathering.guildId,
+          gathering.notificationId,
+        ))
+      ) {
+        yield* handlePartyGatheringClosed(gathering);
+      }
+    },
   );
 
   const handleDiscordGuildChannelDeleted = Effect.fn(

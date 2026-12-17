@@ -375,21 +375,15 @@ const mapsReply = (
           .setCustomId(`${EVENT_MAP_TOGGLE_PREFIX}:${event.id}`)
           .setPlaceholder("Przypisz się lub wypisz z mapy…")
           .addOptions(
-            allMaps.slice(0, 25).map(({ hero, map }) => {
-              const isAssigned = map.assignedMembers.some(
-                (member) => member.id === session.memberId,
-              );
-
-              return {
-                label: `${isAssigned ? "✓ " : ""}${map.mapName}`.slice(0, 100),
-                description:
-                  `${hero.npcName} · ${isAssigned ? "kliknij aby się wypisać" : `${map.assignedMembers.length} przypisanych`}`.slice(
-                    0,
-                    100,
-                  ),
-                value: `${isAssigned ? "u" : "a"}:${map.id}`,
-              };
-            }),
+            allMaps.slice(0, 25).map(({ hero, map }) => ({
+              label: map.mapName.slice(0, 100),
+              description:
+                `${hero.npcName} · ${map.assignedMembers.length} przypisanych`.slice(
+                  0,
+                  100,
+                ),
+              value: `toggle:${map.id}`,
+            })),
           ),
       );
 
@@ -520,13 +514,26 @@ export const eventMapComponentHandler: ComponentHandler = {
       );
 
       const selected = invocation.values[0] ?? "";
-      const [mode, mapId] = selected.split(":");
+      const [, mapId] = selected.split(":");
 
       if (!eventId || !mapId) {
         return { content: COMMAND_TEXT.events.notFound, ephemeral: true };
       }
 
-      if (mode === "u") {
+      const heroes = yield* session.api.listEventMaps(eventId);
+
+      const selectedMap = heroes
+        .flatMap((hero) => hero.maps)
+        .find((map) => map.id === mapId);
+
+      if (!selectedMap)
+        return { content: COMMAND_TEXT.events.notFound, ephemeral: true };
+
+      const isAssigned = selectedMap.assignedMembers.some(
+        (member) => member.id === session.memberId,
+      );
+
+      if (isAssigned) {
         yield* session.api.selfUnassignEventMap(eventId, mapId);
       } else {
         yield* session.api.selfAssignEventMap(eventId, mapId);
@@ -537,10 +544,9 @@ export const eventMapComponentHandler: ComponentHandler = {
 
       if (!event) {
         return {
-          content:
-            mode === "u"
-              ? COMMAND_TEXT.actions.eventMapUnassigned
-              : COMMAND_TEXT.actions.eventMapAssigned,
+          content: isAssigned
+            ? COMMAND_TEXT.actions.eventMapUnassigned
+            : COMMAND_TEXT.actions.eventMapAssigned,
           ephemeral: true,
         };
       }

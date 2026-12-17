@@ -1,3 +1,6 @@
+export const escapeDiscordMarkdown = (value: string) =>
+  value.replaceAll(/([*_~`|\\])/g, "\\$1");
+
 export const DEFAULT_TIMER_NOTIFICATION_TEMPLATE = [
   "## {{npcName}}",
   "",

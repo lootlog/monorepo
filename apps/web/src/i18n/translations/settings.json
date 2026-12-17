@@ -718,7 +718,50 @@
       "emptySuggestions": "Brak pasujących sugestii.",
       "previewLabel": "Podgląd wiadomości",
       "previewNotice": "Zmienne zostały zastąpione przykładowymi danymi. Wygląd może się nieznacznie różnić od wiadomości na Discordzie.",
+      "templates": {
+        "TIMER_BEFORE_SPAWN": {
+          "simple": "**{{npcName}}** respi od {{minSpawnTime}} do {{maxSpawnTime}}",
+          "detailed": "**{{ruleName}}**\n🐉 **{{npcName}}** (ID: {{npcId}})\n🌍 {{world}}\n⏰ {{minSpawnTime}} – {{maxSpawnTime}}",
+          "minimal": "{{npcName}} - {{minSpawnTime}}"
+        },
+        "SCHEDULED_MESSAGE": {
+          "simple": "## {{ruleName}}\n\n{{scheduledFor}}",
+          "minimal": "{{ruleName}}"
+        },
+        "HERO_SIGHTED": {
+          "simple": "**{{heroName}}** ({{heroLevel}}) — {{state}}: **{{mapName}}**",
+          "detailed": "## {{heroName}} ({{heroLevel}})\n\n{{state}}: **{{mapName}}**\n🌍 {{world}}\n🔎 Wykrył: {{detectedBy}}",
+          "minimal": "{{heroName}} - {{mapName}}"
+        },
+        "LOOT_DRAW_RESOLVED": {
+          "simple": "## Koło: {{itemName}}\n\n{{outcome}}\nZakręcił: **{{drawnBy}}** · Świat: **{{world}}**",
+          "detailed": "## 🎡 {{itemName}}\n\n{{outcome}}\n🐉 {{npcName}}\n🌍 {{world}}\n🎲 Zakręcił: {{drawnBy}}",
+          "minimal": "{{itemName}}: {{outcome}}"
+        },
+        "BINGO_MILESTONE": {
+          "simple": "## {{boardName}} — {{milestoneLabel}}\n\n**{{memberName}}** zalicza pole **{{tileTitle}}**\n{{summary}}\nPostęp: **{{completedTileCount}}/{{totalTileCount}}** pól · **{{completedLinesCount}}** linii · **{{totalPoints}}** pkt"
+        },
+        "GUILD_LOOT_DROPPED": {
+          "simple": "## Nowy łup na świecie {{world}}\n{{itemNames}}"
+        },
+        "PARTY_GATHERING_CREATED": {
+          "simple": "## Zbiórka na świecie {{world}}\n**{{organizerName}}** — {{description}}"
+        },
+        "PERIODIC_DIGEST": {
+          "simple": "## {{ruleName}} — {{periodLabel}}\nBicia organizacji **{{totalKills}}** · Zapisane łupy **{{totalLoots}}**\n\n**Najczęściej bite potwory**\n{{topNpcs}}"
+        }
+      },
       "previewValues": {
+        "boardName": "Zimowe bingo",
+        "memberName": "Grimm",
+        "tileTitle": "Pokonaj Tanrotha",
+        "milestoneLabel": "Pierwsza linia",
+        "summary": "Ukończono pierwszy rząd.",
+        "itemNames": "Miecz, tarcza",
+        "description": "Wyruszamy na Tanrotha",
+        "organizerName": "Grimm",
+        "periodLabel": "Ostatnie 7 dni",
+        "topNpcs": "1. Tanroth — 12",
         "ruleName": "Timer herosów",
         "npcName": "Tanroth",
         "world": "Berufs",
@@ -734,6 +777,22 @@
         "reason": "Gracz z wrogiej frakcji"
       },
       "variables": {
+        "boardName": "Nazwa planszy",
+        "memberName": "Gracz",
+        "tileTitle": "Nazwa pola",
+        "milestoneLabel": "Osiągnięcie",
+        "summary": "Podsumowanie",
+        "completedTileCount": "Zaliczone pola",
+        "totalTileCount": "Wszystkie pola",
+        "completedLinesCount": "Ukończone linie",
+        "totalPoints": "Suma punktów",
+        "itemNames": "Nazwy przedmiotów",
+        "description": "Opis zbiórki",
+        "organizerName": "Organizator",
+        "periodLabel": "Okres podsumowania",
+        "totalKills": "Liczba bić",
+        "totalLoots": "Liczba łupów",
+        "topNpcs": "Najczęściej bite potwory",
         "ruleName": "Nazwa reguły",
         "npcName": "Nazwa NPC",
         "npcId": "ID NPC",

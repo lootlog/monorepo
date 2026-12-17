@@ -2,6 +2,8 @@ import {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
+  DiscordAPIError,
+  RESTJSONErrorCodes,
   escapeMarkdown,
   type Client,
   type MessageActionRowComponentBuilder,
@@ -295,7 +297,14 @@ export const makeLiveBoards = (client: Client) => {
             embeds: [...rendered.embeds],
             components: [...rendered.components],
           }),
-        ).pipe(Effect.catchCause(() => Effect.succeed(null)));
+        ).pipe(
+          Effect.catchIf(
+            ({ cause }) =>
+              cause instanceof DiscordAPIError &&
+              cause.code === RESTJSONErrorCodes.UnknownMessage,
+            () => Effect.succeed(null),
+          ),
+        );
 
         if (!edited) messageId = undefined;
       }
