@@ -74,6 +74,7 @@ export const useStatsSettings = () => {
 
   const pageWorld = useRef(world);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- drops the page from the URL when the guild world changes elsewhere
   useEffect(() => {
     if (pageWorld.current === world) return;
 

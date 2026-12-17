@@ -27,6 +27,7 @@ export function useWarmRouteChunks(paths: readonly string[]) {
   const router = useRouter();
   const pathsKey = paths.join("\n");
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- idle callback that preloads the router chunks of likely next routes
   useEffect(() => {
     if (!pathsKey || prefersReducedData()) return;
 

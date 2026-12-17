@@ -198,6 +198,7 @@ export function useMobileDaySchedule({
 
   useScrollToNowIndicator(nowRef, isToday);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- cancels the running swipe animation on unmount
   useEffect(
     () => () => {
       swipeAnimationRef.current?.cancel();
@@ -206,6 +207,7 @@ export function useMobileDaySchedule({
   );
 
   // oxlint-disable-next-line react-doctor/effect-needs-cleanup -- clearLongPress cancels the callback-owned timer; cleanup removes all four touch listeners.
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- touch listeners and long-press timer for day swiping on the grid
   useEffect(() => {
     const grid = gridRef.current;
 

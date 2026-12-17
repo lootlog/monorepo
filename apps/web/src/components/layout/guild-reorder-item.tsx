@@ -46,6 +46,7 @@ export const GuildReorderItem = <T,>({
   const suppressClick = useRef(false);
   const [isLifted, setIsLifted] = useState(false);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- non-passive touchmove listener that blocks scrolling while an item is lifted, and clears the hold timer on unmount
   useEffect(() => {
     const item = itemRef.current;
 

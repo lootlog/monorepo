@@ -1,6 +1,6 @@
 import { parseMsToTime } from "@lootlog/datetime";
 import { getClockSecond } from "@/hooks/utils/second-clock";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { CoverageGap } from "../queries/use-map-coverage-timer";
 
 export type CoverageGapType = "UNASSIGNED" | "UNCOVERED";
@@ -22,60 +22,83 @@ const getGapTypeFromStatus = (status: MapStatus): CoverageGapType | null => {
   return "UNCOVERED";
 };
 
+type TrackedGap = {
+  gapType: CoverageGapType | null;
+  activeGapId: string | null;
+  backendStartTime: number | null;
+  startTime: number | null;
+};
+
+const parseBackendStartTime = (startedAt: string | null | undefined) => {
+  if (!startedAt) return null;
+
+  const startTime = Date.parse(startedAt);
+
+  return Number.isNaN(startTime) ? null : startTime;
+};
+
+const isSameTrackedGap = (tracked: TrackedGap, next: TrackedGap) =>
+  tracked.gapType === next.gapType &&
+  tracked.activeGapId === next.activeGapId &&
+  tracked.backendStartTime === next.backendStartTime;
+
+const resolveStartTime = (
+  tracked: TrackedGap,
+  { gapType, backendStartTime }: TrackedGap,
+) => {
+  if (gapType === null) return null;
+
+  if (backendStartTime !== null) return backendStartTime;
+
+  return tracked.gapType === gapType
+    ? tracked.startTime
+    : getClockSecond() * 1000;
+};
+
 export const useLocalCoverageTimer = (
   status: MapStatus,
   activeGap?: Pick<CoverageGap, "gapType" | "id" | "startedAt"> | null,
 ) => {
-  const [startTime, setStartTime] = useState<number | null>(null);
-  const prevGapTypeRef = useRef<CoverageGapType | null>(null);
   const [ignoredGapId, setIgnoredGapId] = useState<string | null>(null);
+
+  const [tracked, setTracked] = useState<TrackedGap>({
+    gapType: null,
+    activeGapId: null,
+    backendStartTime: null,
+    startTime: null,
+  });
 
   const statusGapType = getGapTypeFromStatus(status);
   const activeGapId = activeGap?.id ?? null;
   const activeGapType = activeGap?.gapType ?? null;
-  const activeGapStartedAt = activeGap?.startedAt ?? null;
-  const fallbackGapType = activeGapId !== ignoredGapId ? activeGapType : null;
+  const isActiveGapIgnored = activeGapId === ignoredGapId;
+  const fallbackGapType = isActiveGapIgnored ? null : activeGapType;
 
   const gapType =
     statusGapType ?? (status === "ASSIGNED_UNKNOWN" ? fallbackGapType : null);
 
-  // oxlint-disable-next-line react-doctor/no-derived-state-effect -- the start time is read from the clock when the gap type changes, so it cannot be derived during render
-  useEffect(() => {
-    const prevGapType = prevGapTypeRef.current;
-    prevGapTypeRef.current = gapType;
+  const tracksBackendGap =
+    gapType !== null &&
+    activeGapId !== null &&
+    !isActiveGapIgnored &&
+    activeGapType === gapType;
 
-    if (gapType === null) {
-      if (activeGapId) {
-        // oxlint-disable-next-line react-doctor/no-derived-state -- a closed gap stays ignored after the backend stops reporting it
-        setIgnoredGapId(activeGapId);
-      }
+  const next: TrackedGap = {
+    gapType,
+    activeGapId,
+    backendStartTime: tracksBackendGap
+      ? parseBackendStartTime(activeGap?.startedAt)
+      : null,
+    startTime: null,
+  };
 
-      // oxlint-disable-next-line react-doctor/no-adjust-state-on-prop-change -- the timer stops in the same transition that records the ignored gap
-      setStartTime(null);
+  if (!isSameTrackedGap(tracked, next)) {
+    if (gapType === null && activeGapId !== null) setIgnoredGapId(activeGapId);
 
-      return;
-    }
+    setTracked({ ...next, startTime: resolveStartTime(tracked, next) });
+  }
 
-    const hasCurrentBackendGap =
-      activeGapId !== null &&
-      activeGapId !== ignoredGapId &&
-      activeGapType === gapType &&
-      activeGapStartedAt !== null;
-
-    if (hasCurrentBackendGap) {
-      const backendStartTime = Date.parse(activeGapStartedAt);
-
-      if (!Number.isNaN(backendStartTime)) {
-        setStartTime(backendStartTime);
-
-        return;
-      }
-    }
-
-    if (prevGapType === null || prevGapType !== gapType) {
-      setStartTime(Date.now());
-    }
-  }, [activeGapId, activeGapStartedAt, activeGapType, gapType, ignoredGapId]);
+  const { startTime } = tracked;
 
   const elapsedSeconds =
     startTime === null

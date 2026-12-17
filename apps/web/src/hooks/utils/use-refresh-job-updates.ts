@@ -23,6 +23,7 @@ export const useRefreshJobUpdates = (
       onRejoin();
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners for member refresh job updates
   useEffect(() => {
     if (!guildId) return;
     socket.on("member-refresh.updated", handleUpdate);

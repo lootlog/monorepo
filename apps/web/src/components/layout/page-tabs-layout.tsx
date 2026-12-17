@@ -42,6 +42,7 @@ export const PageTabsLayout = ({
 
   const shownId = useRef(currentId);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scrolls the page scroller to the top when the active tab changes
   useLayoutEffect(() => {
     const previousId = shownId.current;
     shownId.current = currentId;

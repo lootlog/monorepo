@@ -128,6 +128,7 @@ export function OneVsOneStatsTable({
   const user = userWarrior;
   const opponent = opponentWarrior;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- ResizeObserver that sets the header height custom property for the scroll fade
   useEffect(() => {
     const viewport = statsScrollViewportRef.current;
     const header = viewport?.querySelector("thead");

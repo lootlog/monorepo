@@ -24,6 +24,7 @@ export const NotificationJobCountdown = ({
     getRemainingSeconds(scheduledFor),
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- second clock subscription that ticks the countdown
   useEffect(() => {
     const updateRemainingTime = () => {
       setRemainingSeconds(getRemainingSeconds(scheduledFor));

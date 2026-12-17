@@ -145,6 +145,7 @@ export const EventTimersList: FC<EventTimersListProps> = ({
 
   const hasTimers = Boolean(timers?.length);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- second clock subscription that ticks the timers while any exist
   useEffect(() => {
     if (!hasTimers) {
       return undefined;

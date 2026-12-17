@@ -31,6 +31,7 @@ export const UnsavedChangesBar: FC<UnsavedChangesBarProps> = ({
   const submitRef = useRef<HTMLButtonElement>(null);
   const modifier = getPrimaryModifierKeyLabel();
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- document keydown listener for the save shortcut
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (

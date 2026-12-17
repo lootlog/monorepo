@@ -4,6 +4,7 @@ export function useBattleStatsPinnedHeader(enabled: boolean) {
   const cardRef = useRef<HTMLDivElement>(null);
   const pinnedHeaderRef = useRef<HTMLDivElement>(null);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- ResizeObserver that sets the pinned header height custom property
   useLayoutEffect(() => {
     const card = cardRef.current;
     const header = pinnedHeaderRef.current;

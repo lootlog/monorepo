@@ -11,6 +11,7 @@ export const TableScroller = ({
   const ref = useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = useState(false);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- ResizeObserver that tracks whether the table overflows its scroller
   useLayoutEffect(() => {
     const scroller = ref.current;
 

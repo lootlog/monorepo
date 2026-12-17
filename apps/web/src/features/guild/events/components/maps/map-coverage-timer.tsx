@@ -53,6 +53,7 @@ export const MapCoverageTimer = ({
     gapType !== null &&
     formattedDuration !== null;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- second clock subscription that writes the elapsed time straight into the DOM
   useEffect(() => {
     if (!isTimerVisible || startTime === null) return;
 

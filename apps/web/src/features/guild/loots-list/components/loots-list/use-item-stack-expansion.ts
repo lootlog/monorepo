@@ -50,6 +50,7 @@ export const useItemStackExpansion = (
 
   const closeStack = useEffectEvent(() => setExpansion(null));
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- measures the stack after layout and re-anchors the expansion when it moved
   useLayoutEffect(() => {
     if (!anchorRect) return;
     const currentRect = stackRef.current?.getBoundingClientRect();
@@ -65,6 +66,7 @@ export const useItemStackExpansion = (
     }
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- document pointerdown listener that closes the expanded stack on outside presses
   useEffect(() => {
     if (!isExpanded) return;
 

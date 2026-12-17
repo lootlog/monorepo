@@ -7,7 +7,7 @@ import { GuildsRail } from "@/components/layout/guilds-rail";
 import { LootlogStrip } from "@/components/layout/lootlog-strip";
 import { useRailGuildId } from "@/hooks/context/use-guild-id";
 import { Reorder } from "framer-motion";
-import { useState, useEffect, useLayoutEffect, useRef, type FC } from "react";
+import { useState, type FC } from "react";
 import { GuildsSelectorSkeleton } from "@/components/layout/guilds-selector-skeleton";
 import { useLootUnreadCounts } from "@/contexts/loot-unread-context";
 import { useUsersControllerGetCurrentUserGuilds } from "@lootlog/client/main";
@@ -69,14 +69,8 @@ export const GuildsSelector: FC<GuildsSelectorProps> = ({
   const [pendingOrder, setPendingOrder] = useState<string[] | null>(null);
   const updateUserPreferences = useUpdateUserPreferences();
 
-  const latestHiddenGuildIds = useRef(
-    preferencesQuery.data?.hiddenGuildIds ?? [],
-  );
-
-  useLayoutEffect(() => {
-    latestHiddenGuildIds.current = preferencesQuery.data?.hiddenGuildIds ?? [];
-  }, [preferencesQuery.data?.hiddenGuildIds]);
-  const { mutate: updatePreferences } = updateUserPreferences;
+  const { mutate: updatePreferences, mutateFromCurrent } =
+    updateUserPreferences;
 
   const getOrderedGuilds = () => {
     if (!guilds?.length) {
@@ -94,25 +88,6 @@ export const GuildsSelector: FC<GuildsSelectorProps> = ({
     setPendingOrder(null);
   }
 
-  useEffect(() => {
-    if (!isDragging && pendingOrder) {
-      if (orderedGuildsKey !== pendingOrderKey) {
-        updatePreferences(
-          { guildsOrder: pendingOrder },
-          {
-            onSettled: () => setPendingOrder(null),
-          },
-        );
-      }
-    }
-  }, [
-    isDragging,
-    orderedGuildsKey,
-    pendingOrder,
-    pendingOrderKey,
-    updatePreferences,
-  ]);
-
   const handleReorder = (newGuilds: typeof guilds) => {
     if (!newGuilds) return;
 
@@ -128,6 +103,15 @@ export const GuildsSelector: FC<GuildsSelectorProps> = ({
 
   const handleDragEnd = () => {
     setIsDragging(false);
+
+    if (pendingOrder && orderedGuildsKey !== pendingOrderKey) {
+      updatePreferences(
+        { guildsOrder: pendingOrder },
+        {
+          onSettled: () => setPendingOrder(null),
+        },
+      );
+    }
   };
 
   const toggleGuildVisibility = (
@@ -157,22 +141,24 @@ export const GuildsSelector: FC<GuildsSelectorProps> = ({
             {
               action: {
                 label: t("common.actions.undo"),
-                onClick: () => {
-                  const currentHiddenGuildIds = latestHiddenGuildIds.current;
-                  let undoHiddenGuildIds = currentHiddenGuildIds;
+                onClick: () =>
+                  mutateFromCurrent((current) => {
+                    const currentHiddenGuildIds = current?.hiddenGuildIds ?? [];
 
-                  if (isHidden && !currentHiddenGuildIds.includes(guildId)) {
-                    undoHiddenGuildIds = [...currentHiddenGuildIds, guildId];
-                  } else if (!isHidden) {
-                    undoHiddenGuildIds = currentHiddenGuildIds.filter(
-                      (hiddenGuildId) => hiddenGuildId !== guildId,
-                    );
-                  }
+                    if (isHidden && !currentHiddenGuildIds.includes(guildId))
+                      return {
+                        hiddenGuildIds: [...currentHiddenGuildIds, guildId],
+                      };
 
-                  updatePreferences({
-                    hiddenGuildIds: undoHiddenGuildIds,
-                  });
-                },
+                    if (!isHidden)
+                      return {
+                        hiddenGuildIds: currentHiddenGuildIds.filter(
+                          (hiddenGuildId) => hiddenGuildId !== guildId,
+                        ),
+                      };
+
+                    return { hiddenGuildIds: currentHiddenGuildIds };
+                  }),
               },
             },
           );

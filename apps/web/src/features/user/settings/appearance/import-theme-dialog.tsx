@@ -54,6 +54,7 @@ export const ImportThemeDialog = ({ trigger }: { trigger: ReactElement }) => {
   const sharedTheme =
     shareToken !== null && !isPlaceholderData ? data : undefined;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- starts loading the font of the shared theme
   useEffect(() => {
     if (sharedTheme) loadCustomThemeFont(sharedTheme.definition);
   }, [sharedTheme]);

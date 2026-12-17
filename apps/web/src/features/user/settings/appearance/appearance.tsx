@@ -55,6 +55,7 @@ export const AppearanceSettings: FC = () => {
     }
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- applies a theme chosen through the theme link parameter
   useEffect(() => {
     applyThemeParam();
   }, [themeParam]);
@@ -69,6 +70,7 @@ export const AppearanceSettings: FC = () => {
   const inUseLabel = t("settings.appearance.actions.inUse");
   const sharedLabel = t("settings.appearance.actions.shared");
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- starts loading the fonts of the user's custom themes
   useEffect(() => {
     for (const userTheme of userThemes ?? []) {
       loadCustomThemeFont(userTheme.definition);
