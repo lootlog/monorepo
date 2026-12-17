@@ -21,10 +21,16 @@ describe("Discord SDK read adapter", () => {
   });
 
   test("propagates interruption without starting another attempt", async () => {
-    const execute = mock(() => new Promise<never>(() => undefined));
-    const fiber = Effect.runFork(discordSdkRead("fetchGuild", execute));
+    const started = Promise.withResolvers<void>();
 
-    while (execute.mock.calls.length === 0) await Promise.resolve();
+    const execute = mock(() => {
+      started.resolve();
+
+      return new Promise<never>(() => undefined);
+    });
+
+    const fiber = Effect.runFork(discordSdkRead("fetchGuild", execute));
+    await started.promise;
 
     await Effect.runPromise(Fiber.interrupt(fiber));
 

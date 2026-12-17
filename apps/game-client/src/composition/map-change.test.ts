@@ -1,5 +1,5 @@
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
-import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EventDispatcher } from "@/lib/event-dispatcher";
 import {
   margonemRuntimeBridge,
@@ -22,6 +22,17 @@ import { createAirTagTest } from "@/features/air-tags/air-tag-test";
 import { airTagRuntime } from "@/features/air-tags/air-tag-runtime";
 import { mapPingController } from "@/features/pings/map-ping-controller";
 import { pingInteractionController } from "@/features/pings/ping-interaction-controller";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 const createMapChangeEvent = (id: number, name: string): GameEvent => ({
   town: {
@@ -62,7 +73,7 @@ const ping = {
   x: 1,
   y: 2,
   sender: { characterId: "2", name: "Other" },
-  createdAt: Date.now(),
+  createdAt: fixedNow.getTime(),
 };
 
 const beginPing = () =>

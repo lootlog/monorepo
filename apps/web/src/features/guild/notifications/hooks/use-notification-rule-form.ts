@@ -355,6 +355,7 @@ export const useNotificationRuleForm = () => {
     { identity: string; rule: typeof rule } | undefined
   >(undefined);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- resets the form store when the edited rule loads or refetches, keeping dirty values on refetch
   useEffect(() => {
     const initialized = initializedDraft.current;
 

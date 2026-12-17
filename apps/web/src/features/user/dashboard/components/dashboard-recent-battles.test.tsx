@@ -1,6 +1,18 @@
 import { configureApiClients } from "@lootlog/client/transport";
 import type { BattlesListResponseDtoOutput } from "@lootlog/client/battlelog";
 import { createBattle, createBattleWarrior } from "@/lib/testing/battle";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 // @vitest-environment happy-dom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -11,7 +23,7 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { afterEach, expect, it, onTestFinished } from "vitest";
+import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import "@/i18n/config";
 import { DashboardRecentBattles } from "./dashboard-recent-battles";
 
@@ -71,7 +83,7 @@ it("shows opponent levels, world and the player-relative outcome with a battle d
       hasFlee: false,
       winningTeam: 2,
       world: "Luvia",
-      createdAt: new Date().toISOString(),
+      createdAt: fixedNow.toISOString(),
       warriors: [
         createBattleWarrior({
           originalId: "player",

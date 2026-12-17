@@ -12,6 +12,7 @@ export function useBattleStatsSearchScroll({
   searchQuery: string;
   categories: readonly { id: string }[];
 }) {
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scrolls the matched stat row into view after the search renders
   useEffect(() => {
     if (!searchKey) return;
 

@@ -22,6 +22,7 @@ export function usePartyReadyRoomSocket(): void {
     applyUpdate(update);
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listener for ready room updates
   useEffect(() => {
     if (!socket || !connected) return;
 

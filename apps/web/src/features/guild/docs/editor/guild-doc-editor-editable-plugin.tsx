@@ -10,6 +10,7 @@ export const GuildDocEditorEditablePlugin = ({
 }: GuildDocEditorEditablePluginProps) => {
   const [editor] = useLexicalComposerContext();
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- sets the Lexical editor editable mode
   useEffect(() => {
     editor.setEditable(editable);
   }, [editable, editor]);

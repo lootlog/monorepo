@@ -5,6 +5,17 @@ import { useLogsStore } from "@/store/logs.store";
 import { ChatEventProcessor } from "./chat-event-processor";
 import type { GameEvent } from "@lootlog/margonem/game-events";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 const fetchImplementation = vi.fn<typeof globalThis.fetch>();
 
 const shareResponse = (share: Record<string, string[]>) =>
@@ -15,7 +26,7 @@ const createChatEvent = (message: string): GameEvent => ({
     channels: {
       system: {
         archivedIds: [],
-        msg: [{ id: 1, ts: Date.now(), msg: message }],
+        msg: [{ id: 1, ts: fixedNow.getTime(), msg: message }],
       },
     },
   },
@@ -43,24 +54,22 @@ describe("ChatEventProcessor", () => {
     vi.restoreAllMocks();
   });
 
-  it("ignores events without loot distribution message", () => {
-    processor.handle({});
-    processor.handle(createChatEvent("Brak podzialu"));
+  it("ignores events without loot distribution message", async () => {
+    await processor.handle({});
+    await processor.handle(createChatEvent("Brak podzialu"));
     expect(fetchImplementation).not.toHaveBeenCalled();
   });
 
-  it("does not update loot when there is no tracked loot id", () => {
-    processor.handle(createChatEvent("Podział łupów: test"));
+  it("does not update loot when there is no tracked loot id", async () => {
+    await processor.handle(createChatEvent("Podział łupów: test"));
     expect(fetchImplementation).not.toHaveBeenCalled();
   });
 
   it("updates loot and clears tracked id after success", async () => {
     useLootStore.setState({ lastLootId: 55 });
-    processor.handle(createChatEvent("Podział łupów: zwycięstwo"));
+    await processor.handle(createChatEvent("Podział łupów: zwycięstwo"));
 
-    await vi.waitFor(() =>
-      expect(useLootStore.getState().lastLootId).toBeNull(),
-    );
+    expect(useLootStore.getState().lastLootId).toBeNull();
     const [url, options] = fetchImplementation.mock.calls[0] ?? [];
     expect(String(url)).toBe("https://api.example.test/loots/55");
     expect(options?.method).toBe("PATCH");
@@ -73,25 +82,25 @@ describe("ChatEventProcessor", () => {
     const deferred = Promise.withResolvers<Response>();
     fetchImplementation.mockReturnValue(deferred.promise);
     useLootStore.setState({ lastLootId: 55 });
-    processor.handle(createChatEvent("Podział łupów: zwycięstwo"));
+
+    const handled = processor.handle(
+      createChatEvent("Podział łupów: zwycięstwo"),
+    );
+
     useLootStore.getState().setLastLootId(99);
     deferred.resolve(shareResponse({ "127": ["bb"] }));
+    await handled;
 
-    await vi.waitFor(() =>
-      expect(useLogsStore.getState().actions[0]?.status).toBe("success"),
-    );
+    expect(useLogsStore.getState().actions[0]?.status).toBe("success");
     expect(useLootStore.getState().lastLootId).toBe(99);
   });
 
   it("keeps tracked loot when the message confirms none of its items", async () => {
     fetchImplementation.mockImplementation(async () => shareResponse({}));
     useLootStore.setState({ lastLootId: 55 });
-    processor.handle(createChatEvent("Podział łupów: poprzednia walka"));
+    await processor.handle(createChatEvent("Podział łupów: poprzednia walka"));
 
-    await vi.waitFor(() =>
-      expect(useLogsStore.getState().actions[0]?.status).toBe("success"),
-    );
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(useLogsStore.getState().actions[0]?.status).toBe("success");
     expect(useLootStore.getState().lastLootId).toBe(55);
   });
 
@@ -102,13 +111,11 @@ describe("ChatEventProcessor", () => {
 
     useLootStore.setState({ lastLootId: 55 });
     fetchImplementation.mockRejectedValue(new Error("request failed"));
-    processor.handle(createChatEvent("Podział łupów: zwycięstwo"));
+    await processor.handle(createChatEvent("Podział łupów: zwycięstwo"));
 
-    await vi.waitFor(() =>
-      expect(consoleWarnSpy).toHaveBeenCalledWith(
-        "[ChatEventProcessor] Failed to update loot:",
-        expect.any(Error),
-      ),
+    expect(consoleWarnSpy).toHaveBeenCalledWith(
+      "[ChatEventProcessor] Failed to update loot:",
+      expect.any(Error),
     );
     expect(useLootStore.getState().lastLootId).toBe(55);
   });

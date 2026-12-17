@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, setSystemTime, test } from "bun:test";
 import { RedisError } from "effect/persistence/Redis";
 import { MessagingError } from "@lootlog/messaging";
 import { Effect, Result } from "effect";
@@ -21,6 +21,12 @@ import {
 } from "@lootlog/protocol/http/errors";
 import { makeMembersDataLayer } from "./member-commands.data-layer.js";
 import { MembersData } from "./members-data.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 test("manual deactivation delivers its revocation after cache and broker failures without republishing on retry", async () => {
   const boundary = await createDatabaseBoundary();
@@ -134,7 +140,7 @@ test("an API key scoped to one Organization cannot read the owner's membership i
           userId: "discord-1",
           guildId: "222",
           globalUserId: "user-1",
-          lastDiscordSyncAt: new Date(),
+          lastDiscordSyncAt: fixedNow,
         }),
       ),
     );

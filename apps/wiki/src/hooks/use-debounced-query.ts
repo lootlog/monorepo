@@ -12,6 +12,7 @@ export const useDebouncedQuery = (
 
   const setQuery = (next: string) => setDraft({ committed, query: next });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that commits the typed query after the debounce delay
   useEffect(() => {
     const next = query.trim();
 

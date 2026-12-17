@@ -13,6 +13,7 @@ export const BattlePanelChartFrame = ({
   const elementRef = useRef<HTMLDivElement>(null);
   const [isReady, setIsReady] = useState(false);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- ResizeObserver that waits until the chart frame has a size
   useEffect(() => {
     const updateReadiness = () => {
       const rect = elementRef.current?.getBoundingClientRect();

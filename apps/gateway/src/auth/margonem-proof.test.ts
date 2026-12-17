@@ -1,9 +1,27 @@
 import { httpClientFromResponses } from "../../test/http-fixtures.js";
-import { describe, expect, mock, test } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  setSystemTime,
+  test,
+} from "bun:test";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { TestClock } from "effect/testing";
 import { Effect, Fiber } from "effect";
 import { makeMargonemProofVerifier } from "./margonem-proof.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const config = {
   margonemSigningKeyUrls: {
@@ -21,7 +39,7 @@ const proofOptions = () => {
     .toString(16)
     .padStart(16, "0")}ffffffffffffffff${"a".repeat(32)}`;
 
-  const ts = Date.now();
+  const ts = fixedNow.getTime();
 
   return {
     accountId,
@@ -117,7 +135,15 @@ describe("Margonem proof verifier", () => {
 
   test("shares a cold fetch and preserves it when one joining socket disconnects", async () => {
     const responseReady = Promise.withResolvers<Response>();
-    const get = mock(() => Effect.promise(() => responseReady.promise));
+    const fetching = Promise.withResolvers<void>();
+
+    const get = mock(() =>
+      Effect.promise(() => {
+        fetching.resolve();
+
+        return responseReady.promise;
+      }),
+    );
 
     const verifier = makeMargonemProofVerifier(
       config,
@@ -126,7 +152,7 @@ describe("Margonem proof verifier", () => {
 
     const first = Effect.runFork(verifier.verify(proofOptions()));
 
-    while (get.mock.calls.length === 0) await Bun.sleep(1);
+    await fetching.promise;
     const other = Effect.runPromise(verifier.verify(proofOptions()));
     await Effect.runPromise(Fiber.interrupt(first));
     responseReady.resolve(invalidKeyResponse());

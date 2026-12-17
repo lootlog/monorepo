@@ -1,8 +1,19 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAirTagTest } from "./air-tag-test";
 import { airTagReceiveController } from "./air-tag-receive-controller";
 import { useAirTags } from "./use-air-tags";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 const target = {
   targetId: "guild-1",
@@ -10,7 +21,7 @@ const target = {
   relation: 1 as const,
   x: 20,
   y: 20,
-  observedAt: Date.now(),
+  observedAt: fixedNow.getTime(),
 };
 
 const scope = {
@@ -40,7 +51,7 @@ describe("useAirTags", () => {
     await test.acknowledge(["guild-1"]);
     await test.receive(update);
     expect(
-      airTagReceiveController.getRenderableTargets(Date.now(), 10000),
+      airTagReceiveController.getRenderableTargets(fixedNow.getTime(), 10000),
     ).toEqual([expect.objectContaining({ targetId: "guild-1", x: 20 })]);
     await test.receive({
       v: 1,
@@ -53,7 +64,7 @@ describe("useAirTags", () => {
       },
     });
     expect(
-      airTagReceiveController.getRenderableTargets(Date.now(), 10000),
+      airTagReceiveController.getRenderableTargets(fixedNow.getTime(), 10000),
     ).toEqual([expect.objectContaining({ targetId: "guild-2", x: 30 })]);
     act(() => test.wire.close());
     await act(() =>
@@ -67,11 +78,11 @@ describe("useAirTags", () => {
       }),
     );
     expect(
-      airTagReceiveController.getRenderableTargets(Date.now(), 10000),
+      airTagReceiveController.getRenderableTargets(fixedNow.getTime(), 10000),
     ).toEqual([expect.objectContaining({ targetId: "guild-2", x: 30 })]);
     view.unmount();
     expect(
-      airTagReceiveController.getRenderableTargets(Date.now(), 10000),
+      airTagReceiveController.getRenderableTargets(fixedNow.getTime(), 10000),
     ).toEqual([]);
   });
 });

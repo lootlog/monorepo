@@ -62,7 +62,7 @@ beforeAll(async () => {
   }
 
   await insert("other-owner", 3);
-}, 60_000);
+});
 
 afterAll(() => runtime.dispose());
 

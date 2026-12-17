@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, it } from "bun:test";
 import { MessagingError } from "@lootlog/messaging";
 import { GuildMemberFlags, type APIGuildMember } from "discord-api-types/v10";
 import { eq } from "drizzle-orm";
-import { Effect, ManagedRuntime, Schema } from "effect";
+import { Effect, ManagedRuntime } from "effect";
 import { Client } from "pg";
 import { Capability } from "@lootlog/schema/permissions";
 import { ApiDatabase, ApiDatabaseLive } from "#src/database/drizzle/database";
@@ -16,6 +16,7 @@ import { makeMemberStore } from "#src/members/member.repository";
 import { makeMemberSync } from "#src/members/member-sync.operations";
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
 import { createGuildFixture } from "./organization-fixtures.js";
+import { waitForLockWaiters } from "./lock-waiter-fixtures.js";
 
 const client = new Client({ connectionString: requireIsolatedTestDatabase() });
 
@@ -39,32 +40,14 @@ const runConcurrentMemberWrites = async <A>(
   await client.query("BEGIN");
   await client.query('LOCK TABLE "Member" IN EXCLUSIVE MODE');
   const pending = Promise.allSettled(requests.map((request) => request()));
-  let blocked = 0;
 
   try {
-    const deadline = Date.now() + 5000;
-
-    while (blocked < requests.length && Date.now() < deadline) {
-      await client.query("SELECT pg_stat_clear_snapshot()");
-
-      const result =
-        await client.query(`SELECT count(*)::int AS count FROM pg_stat_activity
-        WHERE datname = current_database() AND pid <> pg_backend_pid()
-          AND wait_event_type = 'Lock' AND query LIKE '%"Member"%'`);
-
-      blocked =
-        Schema.decodeSync(
-          Schema.Array(Schema.Struct({ count: Schema.Finite })),
-        )(result.rows)[0]?.count ?? 0;
-
-      if (blocked < requests.length) await Bun.sleep(10);
-    }
+    await waitForLockWaiters(client, '"Member"', requests.length);
   } finally {
     await client.query("COMMIT");
   }
 
   const results = await pending;
-  expect(blocked).toBe(requests.length);
 
   return results.map((result) => {
     if (result.status === "rejected") throw result.reason;
@@ -99,6 +82,7 @@ const createSyncFixture = async () => {
   let permissionRefreshes = 0;
   let publicationFailure: MessagingError | undefined;
   let publication: Promise<void> | undefined;
+  let publicationStalled: (() => void) | undefined;
 
   const delivery = makeMemberDelivery(store, {
     clearMemberCaches: () => Effect.void,
@@ -109,6 +93,7 @@ const createSyncFixture = async () => {
         if (publicationFailure) return Effect.fail(publicationFailure);
 
         const pending = publication;
+        publicationStalled?.();
 
         return Effect.promise(async () => {
           await pending;
@@ -160,11 +145,17 @@ const createSyncFixture = async () => {
     },
     stallPublication: () => {
       const { promise, resolve } = Promise.withResolvers<void>();
+      const stalled = Promise.withResolvers<void>();
       publication = promise;
+      publicationStalled = stalled.resolve;
 
-      return () => {
-        publication = undefined;
-        resolve();
+      return {
+        stalled: stalled.promise,
+        release: () => {
+          publication = undefined;
+          publicationStalled = undefined;
+          resolve();
+        },
       };
     },
   };
@@ -271,19 +262,10 @@ it("a stalled publication holds no database lock and a change committed meanwhil
   const originalRoles = fixture.roles.slice(0, 2);
   await fixture.sync(originalRoles);
   fixture.notifications.length = 0;
-  const release = fixture.stallPublication();
+  const publication = fixture.stallPublication();
   const stalled = fixture.sync(fixture.roles.slice(2));
+  await publication.stalled;
   const memberId = (await fixture.stored())?.id;
-
-  for (let attempt = 0; attempt < 500; attempt++) {
-    const claimed = await client.query(
-      'SELECT 1 FROM "MemberSyncDelivery" WHERE "memberId" = $1 AND "claimedUntil" > now()',
-      [memberId],
-    );
-
-    if (claimed.rowCount === 1) break;
-    await Bun.sleep(10);
-  }
 
   try {
     await client.query("BEGIN");
@@ -306,7 +288,7 @@ it("a stalled publication holds no database lock and a change committed meanwhil
 
     await fixture.sync(originalRoles);
   } finally {
-    release();
+    publication.release();
   }
 
   await stalled;

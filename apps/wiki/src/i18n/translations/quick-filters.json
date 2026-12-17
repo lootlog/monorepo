@@ -1,0 +1,24 @@
+{
+  "title": "Szybkie filtry",
+  "save": "Zapisz obecne",
+  "remove": "Usuń szybki filtr {{label}}",
+  "saveDialog": {
+    "title": "Zapisz szybki filtr",
+    "name": "Nazwa filtru",
+    "namePlaceholder": "np. Legendy na mojego maga",
+    "cancel": "Anuluj",
+    "save": "Zapisz"
+  },
+  "items": {
+    "titanLegendaries": "Legendy z tytanów",
+    "colossusLegendaries": "Legendy z kolosów",
+    "highLevelLegendaries": "Legendy 250+ lvl",
+    "fastestTrackerItems": "Najszybsze przedmioty tropiciela"
+  },
+  "npcs": {
+    "titansAndColossi": "Tytani i kolosy",
+    "eventHeroes": "Herosi eventowi",
+    "elites2": "Elity II",
+    "newest": "Nowe w Lootlogu"
+  }
+}

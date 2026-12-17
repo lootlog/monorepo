@@ -1,4 +1,4 @@
-import { afterEach, expect, it } from "bun:test";
+import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import { Effect } from "effect";
 import { Capability } from "@lootlog/schema/permissions";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
@@ -14,6 +14,12 @@ import {
 } from "#src/database/drizzle/organization.schema";
 import type { ReadyRoomAggregate } from "./ready-room.types.js";
 import { readyRoomSourceVisibility } from "./ready-room-visibility.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 let dispose = async () => {};
 
@@ -43,7 +49,7 @@ it("filters Organization, NPC tier, and level boundaries before exposing a gathe
       id: "role",
       guildId: "org",
       name: "role",
-      updatedAt: new Date(),
+      updatedAt: fixedNow,
       permissions: [
         Capability.LOOTLOG_CHAT_READ,
         Capability.LOOTLOG_CHAT_HEROES_READ,
@@ -77,9 +83,9 @@ it("filters Organization, NPC tier, and level boundaries before exposing a gathe
     world: "Test",
     status: "ACTIVE",
     revision: 1,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    expiresAt: new Date(Date.now() + 60000).toISOString(),
+    createdAt: fixedNow.toISOString(),
+    updatedAt: fixedNow.toISOString(),
+    expiresAt: new Date(fixedNow.getTime() + 60000).toISOString(),
     participants: {},
     npc: { name: "NPC", location: "map", lvl: 150, type: "HERO" },
   };

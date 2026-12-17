@@ -1,0 +1,19 @@
+{
+  "title": "Powiadomienia",
+  "open": "Powiadomienia",
+  "openUnread": "Powiadomienia, nowe: {{count}}",
+  "clear": "Wyczyść",
+  "empty": "Damy znać, gdy symulacja walk albo build finder skończą liczyć.",
+  "running": "W toku, {{share}}%",
+  "fight": "Symulacja walk",
+  "fightDone": "Symulacja walk gotowa",
+  "fightDoneDetail": "Wygrywasz {{share}} z {{runs}} walk",
+  "fightFailed": "Symulacja walk nie powiodła się",
+  "retry": "Spróbuj ponownie.",
+  "buildFinder": "Build finder",
+  "buildFinderDone": "Build finder skończył szukać",
+  "buildFinderFailed": "Build finder nie znalazł wyniku",
+  "buildFinderBetter": "{{matchup}} · {{current}} → {{proposed}}",
+  "buildFinderNoBetter": "{{matchup}} · bez lepszego buildu",
+  "unread": "Nowe"
+}

@@ -4,6 +4,7 @@ import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext
 export const GuildDocLinkOpenPlugin = () => {
   const [editor] = useLexicalComposerContext();
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- click listeners on the Lexical root that open links in read-only mode
   useEffect(() => {
     const openLink = (event: MouseEvent) => {
       if (editor.isEditable()) return;

@@ -1,5 +1,14 @@
 import { makeJsonCodec } from "@lootlog/database/redis-cache-fill";
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  setSystemTime,
+} from "bun:test";
 import { BunRedis } from "@effect/platform-bun";
 import { MessagingError } from "@lootlog/messaging";
 import { Effect, ManagedRuntime, Schema } from "effect";
@@ -19,6 +28,12 @@ import {
 } from "@lootlog/schema/party-ready-room";
 import type { ReadyRoomAggregate } from "#src/messaging/ready-room/ready-room.types";
 import { makeGatheringUpdatePublisher } from "#src/runtime/features/ready-room";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 describe("Ready Room revision CAS integration", () => {
   let runtime: ManagedRuntime.ManagedRuntime<Redis.Redis, never>;
@@ -57,7 +72,7 @@ describe("Ready Room revision CAS integration", () => {
     };
   };
 
-  const createAggregate = (now = Date.now()): ReadyRoomAggregate => {
+  const createAggregate = (now = fixedNow.getTime()): ReadyRoomAggregate => {
     const id = crypto.randomUUID();
     const timestamp = new Date(now).toISOString();
 
@@ -131,7 +146,7 @@ describe("Ready Room revision CAS integration", () => {
   });
 
   it("retries every Organization after partial Rabbit delivery and an API restart", async () => {
-    let now = Date.now();
+    let now = fixedNow.getTime();
     const { repository, outbox } = makeHarness(() => now);
     const aggregate = createAggregate(now);
     aggregate.guildIds.push(`${aggregate.notificationId}-other`);
@@ -303,7 +318,7 @@ return 1`,
   });
 
   it("uses a distinct expiry removal identity after partially delivered active snapshots", async () => {
-    let now = Date.now();
+    let now = fixedNow.getTime();
     const { repository, outbox } = makeHarness(() => now);
     const aggregate = createAggregate(now);
     aggregate.guildIds.push(`${aggregate.notificationId}-other`);
@@ -387,7 +402,7 @@ return 1`,
       );
 
       const id = crypto.randomUUID();
-      const timestamp = new Date().toISOString();
+      const timestamp = fixedNow.toISOString();
 
       const character = {
         lvl: 200,
@@ -424,7 +439,7 @@ return 1`,
         },
         createdAt: timestamp,
         updatedAt: timestamp,
-        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+        expiresAt: new Date(fixedNow.getTime() + 60_000).toISOString(),
         participants: {
           participant: {
             participantId: "participant",
@@ -571,7 +586,7 @@ return 1`,
   };
 
   it("keeps an extended room discoverable and its applicants indexed past the original expiry", async () => {
-    let now = Date.now();
+    let now = fixedNow.getTime();
     const { repository } = makeHarness(() => now);
     const room = createAggregate(now);
     expect((await Effect.runPromise(repository.create(room))).status).toBe(

@@ -10,7 +10,15 @@ import { GatewayRpcGroup } from "@lootlog/rpc/gateway";
 import { serviceRpcRoutes } from "@lootlog/rpc/server";
 import { TEST_RPC_TOKEN } from "@lootlog/rpc/testing";
 import { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
-import { afterAll, beforeEach, describe, expect, it } from "bun:test";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  setSystemTime,
+} from "bun:test";
 import { Effect, Layer, Redacted } from "effect";
 import type { RpcGroup } from "effect/rpc";
 import { FetchHttpClient, HttpRouter, HttpServer } from "effect/http";
@@ -19,6 +27,16 @@ import { COMMAND_TEXT, FAILURE_MESSAGES } from "./command-messages.js";
 import { LootlogClient } from "./lootlog-client.js";
 import type { CommandInvocation, CommandReply } from "./slash-command.js";
 import { answerCommand } from "./slash-command-interactions.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const guildId = "guild-1";
 
@@ -392,7 +410,7 @@ describe("slash commands", () => {
             active: true,
             startsAt: null,
             endsAt: null,
-            createdAt: new Date().toISOString(),
+            createdAt: fixedNow.toISOString(),
             heroNpcs: [],
           },
         ]),
@@ -495,7 +513,7 @@ describe("slash commands", () => {
 
   it("lists only timers whose spawn window is still open, soonest first", async () => {
     const at = (minutes: number) =>
-      new Date(Date.now() + minutes * 60_000).toISOString();
+      new Date(fixedNow.getTime() + minutes * 60_000).toISOString();
 
     const timer = (name: string, from: number, until: number) => ({
       timerKey: `1:${name}`,
@@ -531,7 +549,7 @@ describe("slash commands", () => {
         Effect.succeed({
           items: [
             {
-              createdAt: new Date().toISOString(),
+              createdAt: fixedNow.toISOString(),
               world: "aldous",
               items: [{ name: "Hełm Grozy", rarity: "HEROIC" }],
               players: [{ name: "Gracz" }],
@@ -576,7 +594,7 @@ describe("slash commands", () => {
             active: true,
             startsAt: null,
             endsAt: null,
-            createdAt: new Date().toISOString(),
+            createdAt: fixedNow.toISOString(),
             heroNpcs: heroNames.map((npcName) => ({
               npcId: null,
               npcName,

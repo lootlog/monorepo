@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, setSystemTime, test } from "bun:test";
 import { Effect, Metric } from "effect";
 import { PRESENCE_EXPIRY_MS } from "@lootlog/protocol/realtime";
 import { GatewayMetrics } from "#src/realtime/gateway-metrics";
@@ -16,6 +16,12 @@ import {
   makeConfiguration,
   makeSocket,
 } from "./realtime-redis-fixtures.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const openStore = useDragonfly();
 
@@ -90,7 +96,7 @@ test("gateway metrics deduplicate Discord accounts across characters and replica
   const web = makeSocket("metrics-web").socket;
   const webSession = { ...web.data, platform: "web-app" as const };
   Object.assign(web, { data: webSession });
-  let now = Date.now();
+  let now = fixedNow.getTime();
   const firstHub = new RealtimeHub(makeConfiguration(), store);
   const secondHub = new RealtimeHub(makeConfiguration(), store);
   firstHub.register(first);

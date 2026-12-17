@@ -2,6 +2,7 @@ import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import { Predicate, Result, Schema } from "effect";
 import {
   CommandSuccess,
+  isServerEventType,
   RealtimeFrame,
   type ClientCommand,
   type RealtimeFrame as RealtimeFrameType,
@@ -137,6 +138,28 @@ export const tryDecodeRealtimeFrame = (text: string) =>
 
 export const decodeRealtimeFrame = (text: string): RealtimeFrameType =>
   Result.getOrThrow(tryDecodeRealtimeFrame(text));
+
+const isEventEnvelope = Schema.is(
+  Schema.Struct({
+    v: Schema.Literal(1),
+    type: Schema.NonEmptyString,
+    data: Schema.Unknown,
+    requestId: Schema.optionalKey(Schema.Never),
+  }),
+);
+
+export const decodeInboundRealtimeFrame = (
+  text: string,
+): RealtimeFrameType | null => {
+  const decoded = tryDecodeRealtimeFrame(text);
+
+  if (Result.isSuccess(decoded)) return decoded.success;
+  const value = parseRealtimeJson(text);
+
+  if (isEventEnvelope(value) && !isServerEventType(value.type)) return null;
+
+  throw decoded.failure;
+};
 
 type CommandType = ClientCommand["type"];
 

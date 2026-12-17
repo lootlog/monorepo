@@ -34,10 +34,12 @@ export const ThemeImportPage = () => {
 
   const sharedTheme = isPlaceholderData ? undefined : sharedThemeData;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- previews the shared theme through the app theme while the import page is open
   useEffect(() => {
     if (sharedTheme) setPreview(sharedTheme.definition);
   }, [sharedTheme, setPreview]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the app theme preview when the import page closes
   useEffect(() => () => setPreview(null), [setPreview]);
 
   if (isError) {

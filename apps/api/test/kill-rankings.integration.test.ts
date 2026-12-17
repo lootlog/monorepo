@@ -1,5 +1,13 @@
 import type { StaleKillQueryCache } from "#src/kills/kill-query-support";
-import { afterAll, beforeAll, expect, test } from "bun:test";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  expect,
+  setSystemTime,
+  test,
+} from "bun:test";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import { Capability } from "@lootlog/schema/permissions";
@@ -19,6 +27,12 @@ import {
 } from "../src/kills/kill-stats-period.js";
 import { makeKillRankingFixture } from "./kill-rankings-fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
 const { runtime, guildId, timelineGuildId, memberIds, seed, cleanup } =
   makeKillRankingFixture();
 
@@ -28,7 +42,7 @@ const cache: StaleKillQueryCache = {
   getOrSetStale: (_key, _schema, load) =>
     Effect.map(load, (value) => ({
       value,
-      computedAt: new Date().toISOString(),
+      computedAt: fixedNow.toISOString(),
     })),
 };
 
@@ -45,8 +59,8 @@ const limitedLootsRole = (roleGuildId: string) => ({
   permissions: [Capability.LOOTLOG_LOOTS_READ],
   lvlRangeFrom: 0,
   lvlRangeTo: 150,
-  createdAt: new Date(),
-  updatedAt: new Date(),
+  createdAt: fixedNow,
+  updatedAt: fixedNow,
 });
 
 beforeAll(seed);
@@ -279,7 +293,7 @@ test("the kill timeline and weekly hours follow Warsaw days, fill quiet days, co
     Effect.gen(function* () {
       const db = yield* ApiDatabase;
       const service = yield* queries;
-      const currentHour = getKillStatsBucketStart(new Date());
+      const currentHour = getKillStatsBucketStart(fixedNow);
 
       const bucket = (
         periodStart: Date,

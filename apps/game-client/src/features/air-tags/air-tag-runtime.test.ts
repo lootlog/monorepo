@@ -1,6 +1,25 @@
-import { describe, expect, it, onTestFinished } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vitest";
 import { createAirTagTest } from "./air-tag-test";
 import { airTagReceiveController } from "./air-tag-receive-controller";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("AirTagRuntime", () => {
   it("subscribes to the current map without republishing session presence", async () => {
@@ -15,7 +34,7 @@ describe("AirTagRuntime", () => {
     ]);
     await test.acknowledge(["guild-1"]);
     expect(
-      airTagReceiveController.getRenderableTargets(Date.now(), 10000),
+      airTagReceiveController.getRenderableTargets(fixedNow.getTime(), 10000),
     ).toEqual([expect.objectContaining({ targetId: "guild-1" })]);
   });
   it("subscribes using raw map-change data before the normalized map updates", async () => {
@@ -32,11 +51,11 @@ describe("AirTagRuntime", () => {
       }),
     ]);
     expect(
-      airTagReceiveController.getRenderableTargets(Date.now(), 10000),
+      airTagReceiveController.getRenderableTargets(fixedNow.getTime(), 10000),
     ).toEqual([]);
     await test.acknowledge(["guild-1"]);
     expect(
-      airTagReceiveController.getRenderableTargets(Date.now(), 10000),
+      airTagReceiveController.getRenderableTargets(fixedNow.getTime(), 10000),
     ).toHaveLength(1);
   });
 });

@@ -8,6 +8,8 @@ import { LootStatsService } from "./loot-stats.service.js";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
 import { organizationLootRecordFactsOf } from "#src/loots/loot-record-facts";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 const facts = organizationLootRecordFactsOf(sql`"Loot".id`);
 
 const unexpectedQuery = () => {
@@ -33,8 +35,8 @@ function role(id: string, permissions: Capability[]): Role {
     lvlRangeFrom: 1,
     lvlRangeTo: 500,
     guildId: "guild-1",
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    createdAt: fixedNow,
+    updatedAt: fixedNow,
   };
 }
 

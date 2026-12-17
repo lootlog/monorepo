@@ -52,6 +52,7 @@ export function useTimerExpiry(
 
   const queryIdentity = queryKey ? hashKey(queryKey) : null;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- second clock subscription that checks timer expiry
   useEffect(() => {
     expiredRef.current.clear();
 

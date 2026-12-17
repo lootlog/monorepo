@@ -79,6 +79,7 @@ export const useNotificationTemplateEditor = ({
   const editorRef = useRef<LexicalEditor | null>(null);
   const editorSurfaceRef = useRef<HTMLDivElement | null>(null);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- registers the Lexical backspace command that removes a whole template token
   useEffect(() => {
     const editor = editorRef.current;
 
@@ -163,6 +164,7 @@ export const useNotificationTemplateEditor = ({
       ? highlightedSuggestion.index
       : 0;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scrolls the highlighted suggestion into view in the DOM list
   useEffect(() => {
     const highlightedSuggestion =
       filteredSuggestions[highlightedSuggestionIndex];

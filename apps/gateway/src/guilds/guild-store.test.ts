@@ -3,11 +3,29 @@ import {
   RpcUnavailableError,
 } from "@lootlog/rpc/errors";
 import { makeGuildStoreRedis } from "../../test/guild-store-fixtures.js";
-import { describe, expect, mock, test } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  setSystemTime,
+  test,
+} from "bun:test";
 import { Effect, Fiber } from "effect";
 import { TestClock } from "effect/testing";
 import { getUserGuildsCacheKey } from "./cache-keys.js";
 import { makeGuildStore } from "./guild-store.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const options = { discordId: "discord-1", userId: "user-1" };
 
@@ -27,7 +45,7 @@ describe("Gateway guild store", () => {
   test("serves a fresh Redis projection without calling the API", async () => {
     const redis = makeGuildStoreRedis(
       options,
-      JSON.stringify({ guilds, cachedAt: Date.now() }),
+      JSON.stringify({ guilds, cachedAt: fixedNow.getTime() }),
     );
 
     const get = mock(() => Effect.die("API must not be called"));
@@ -68,7 +86,7 @@ describe("Gateway guild store", () => {
     {
       respond: unavailable,
       status: 503,
-      cachedAt: Date.now() - 901_000,
+      cachedAt: fixedNow.getTime() - 901_000,
       calls: 3,
     },
     { respond: rejected, status: 401, cachedAt: null, calls: 1 },
@@ -99,7 +117,11 @@ describe("Gateway guild store", () => {
   );
 
   test("serves a bounded stale projection during an outage without renewing its age", async () => {
-    const stale = JSON.stringify({ guilds, cachedAt: Date.now() - 700_000 });
+    const stale = JSON.stringify({
+      guilds,
+      cachedAt: fixedNow.getTime() - 700_000,
+    });
+
     const redis = makeGuildStoreRedis(options, stale);
 
     const store = makeGuildStore(redis.store, {
@@ -116,7 +138,7 @@ describe("Gateway guild store", () => {
   test("required freshness bypasses fresh cached grants and fails when API is unavailable", async () => {
     const redis = makeGuildStoreRedis(
       options,
-      JSON.stringify({ guilds, cachedAt: Date.now() }),
+      JSON.stringify({ guilds, cachedAt: fixedNow.getTime() }),
     );
 
     let available = false;
@@ -168,7 +190,7 @@ describe("Gateway guild store", () => {
     await started.promise;
     await redis.store.command.set(
       getUserGuildsCacheKey(options.discordId, options.userId),
-      JSON.stringify({ guilds, cachedAt: Date.now() }),
+      JSON.stringify({ guilds, cachedAt: fixedNow.getTime() }),
     );
     await Effect.runPromise(store.invalidate(options));
     response.resolve([]);
@@ -248,7 +270,15 @@ describe("Gateway guild store", () => {
   test("concurrent joins of one user share a single permissions request", async () => {
     const redis = makeGuildStoreRedis(options);
     const response = Promise.withResolvers<typeof guilds>();
-    const get = mock(() => Effect.promise(() => response.promise));
+    const requested = Promise.withResolvers<void>();
+
+    const get = mock(() =>
+      Effect.promise(() => {
+        requested.resolve();
+
+        return response.promise;
+      }),
+    );
 
     const store = makeGuildStore(redis.store, { getUserGuildPermissions: get });
 
@@ -258,8 +288,7 @@ describe("Gateway guild store", () => {
       ),
     );
 
-    while (get.mock.calls.length === 0)
-      await new Promise((resolve) => setTimeout(resolve, 1));
+    await requested.promise;
     response.resolve(guilds);
 
     await expect(joins).resolves.toEqual(Array(5).fill(guilds));
@@ -270,6 +299,7 @@ describe("Gateway guild store", () => {
   test("a join that observed an invalidation does not wait for an older request", async () => {
     const redis = makeGuildStoreRedis(options);
     const obsolete = Promise.withResolvers<typeof guilds>();
+    const obsoleteRequested = Promise.withResolvers<void>();
     let calls = 0;
 
     const store = makeGuildStore(redis.store, {
@@ -277,14 +307,18 @@ describe("Gateway guild store", () => {
         calls += 1;
 
         return calls === 1
-          ? Effect.promise(() => obsolete.promise)
+          ? Effect.promise(() => {
+              obsoleteRequested.resolve();
+
+              return obsolete.promise;
+            })
           : Effect.succeed([]);
       },
     });
 
     const first = Effect.runPromise(store.getUserGuilds(options));
 
-    while (calls === 0) await new Promise((resolve) => setTimeout(resolve, 1));
+    await obsoleteRequested.promise;
     await Effect.runPromise(store.invalidate(options));
 
     await expect(
@@ -299,22 +333,34 @@ describe("Gateway guild store", () => {
   test("serves an aged projection immediately and refreshes it for the next join", async () => {
     const redis = makeGuildStoreRedis(
       options,
-      JSON.stringify({ guilds, cachedAt: Date.now() - 700_000 }),
+      JSON.stringify({ guilds, cachedAt: fixedNow.getTime() - 700_000 }),
     );
 
     const response = Promise.withResolvers<typeof guilds>();
     const get = mock(() => Effect.promise(() => response.promise));
+    const refreshed = Promise.withResolvers<void>();
 
-    const store = makeGuildStore(redis.store, { getUserGuildPermissions: get });
+    const store = makeGuildStore(
+      {
+        command: {
+          ...redis.store.command,
+          eval: async (...parameters) => {
+            const committed = await redis.evaluate(...parameters);
+            refreshed.resolve();
+
+            return committed;
+          },
+        },
+      },
+      { getUserGuildPermissions: get },
+    );
 
     await expect(
       Effect.runPromise(store.getUserGuilds(options)),
     ).resolves.toEqual(guilds);
 
     response.resolve([]);
-
-    while (redis.commits.length === 0)
-      await new Promise((resolve) => setTimeout(resolve, 1));
+    await refreshed.promise;
 
     await expect(
       Effect.runPromise(store.getUserGuilds(options)),

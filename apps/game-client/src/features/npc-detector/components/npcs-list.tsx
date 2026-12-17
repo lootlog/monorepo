@@ -81,6 +81,7 @@ export const NpcsList: FC<NpcsListProps> = ({
     setNpcStates,
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scroll listener and ResizeObserver that track the virtualized list viewport
   useLayoutEffect(() => {
     const scrollViewport = scrollViewportRef.current;
 
@@ -120,6 +121,7 @@ export const NpcsList: FC<NpcsListProps> = ({
     };
   }, []);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scrolls the list to the top when a new detection animates in
   useLayoutEffect(() => {
     if (latestDetectionAnimationCycle === 0) return;
     scrollViewportRef.current?.scrollTo({

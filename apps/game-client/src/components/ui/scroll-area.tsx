@@ -37,6 +37,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
       }
     };
 
+    // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- non-passive wheel listener that scrolls horizontal areas with the vertical wheel
     useEffect(() => {
       const viewport = viewportRef.current;
 

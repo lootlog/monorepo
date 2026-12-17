@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, setSystemTime, test } from "bun:test";
 import { Effect, Schema } from "effect";
 import { eq } from "drizzle-orm";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
@@ -24,12 +24,18 @@ import { RESERVATION_REMINDER_RULE_NAME } from "./reservation-reminder.js";
 import { makeNotificationUserTargets } from "../targets/notification-user-targets.js";
 import { makeNotificationRuleOperations } from "./notification-rule-operations.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
 test("five recent test deliveries exhaust the target quota but leave rule quota available", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {
     const database = boundary.database;
-    const oldest = new Date(Date.now() - 60_000);
+    const oldest = new Date(fixedNow.getTime() - 60_000);
     const userRule = createNotificationRuleFixture();
 
     const guildRule = createNotificationRuleFixture({
@@ -155,7 +161,7 @@ test("preserves an omitted end date and persists an explicitly cleared end date"
 
     const decode = Schema.decodeUnknownSync(UpdateNotificationRuleRequest);
 
-    const beforeUpdate = Date.now();
+    const beforeUpdate = fixedNow.getTime();
     await boundary.run(
       rules.updateUser("user-1", 7, decode({ name: "Edited message" })),
     );

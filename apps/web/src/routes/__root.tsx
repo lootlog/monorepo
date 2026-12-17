@@ -37,6 +37,7 @@ function RootComponent() {
   const prefersReducedMotion = usePrefersReducedMotion();
   const { t } = useTranslation();
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- marks the document root ready so theme transitions start after the first paint
   useEffect(() => {
     document.documentElement.classList.add("theme-ready");
   }, []);

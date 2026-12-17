@@ -1,6 +1,7 @@
+import { waitFor } from "@lootlog/database/wait-for";
 import { describe, expect, test } from "bun:test";
 import { BunRedis } from "@effect/platform-bun";
-import { Effect, Queue, Schedule } from "effect";
+import { Effect, Queue } from "effect";
 import { Redis } from "effect/persistence";
 import { RealtimeHub } from "#src/realtime/realtime-hub";
 import { dragonflyUrl, useDragonfly } from "./dragonfly-fixtures.js";
@@ -10,7 +11,6 @@ import {
   lootFeed,
   openStore,
   startFederatedInstance,
-  waitFor,
 } from "./realtime-redis-fixtures.js";
 
 describe("realtime Dragonfly integration: redis subscriptions", () => {
@@ -32,16 +32,20 @@ describe("realtime Dragonfly integration: redis subscriptions", () => {
           }),
         );
 
-        const subscriptions = yield* redis
-          .send<[string, number]>("PUBSUB", "NUMSUB", channel)
-          .pipe(
-            Effect.repeat({
-              until: ([, count]) => count === 0,
-              schedule: Schedule.spaced("10 millis"),
-            }),
-          );
+        const subscriptions = redis.send<[string, number]>(
+          "PUBSUB",
+          "NUMSUB",
+          channel,
+        );
 
-        expect(subscriptions).toEqual([channel, 0]);
+        yield* Effect.promise(() =>
+          waitFor(async () => {
+            const [, count] = await Effect.runPromise(subscriptions);
+
+            return count === 0;
+          }),
+        );
+        expect(yield* subscriptions).toEqual([channel, 0]);
         expect(yield* redis.send("PING")).toBe("PONG");
       }).pipe(
         Effect.provide(BunRedis.layer({ url: dragonflyUrl() })),

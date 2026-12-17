@@ -90,7 +90,7 @@ const BASE_RULES: EventScoringRules = {
 function createContext(
   overrides: Partial<EvaluationContext> = {},
 ): EvaluationContext {
-  const now = new Date();
+  const now = new Date("2026-12-01T12:00:00.000Z");
 
   const killTime = new Date(
     now.getFullYear(),

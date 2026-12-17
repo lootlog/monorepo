@@ -67,6 +67,7 @@ export function useActivePartyGatherings() {
   });
 
   // oxlint-disable-next-line react-doctor/effect-needs-cleanup -- Cleanup removes every listener with the same event and handler, including the events loop.
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners that refresh the active gatherings query
   useEffect(() => {
     if (!connected || !joined || !socket) return;
 
@@ -106,6 +107,7 @@ export function useActivePartyGatherings() {
       socket.off("access.updated", permissionsChanged);
     };
   }, [connected, joined, socket, queryClient, userId, world]);
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that refreshes the gatherings at the next expiry
   useEffect(() => {
     const nextExpiry = Math.min(
       ...Object.values(query.data ?? {}).flatMap(({ gathering }) => {

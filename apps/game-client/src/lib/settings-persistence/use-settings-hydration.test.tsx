@@ -1,5 +1,5 @@
-import { renderHook, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { SETTINGS_DOMAINS } from "@lootlog/schema/settings-documents";
 import { getUsersControllerGetUserPreferencesUrl } from "@lootlog/client/main";
 import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
@@ -213,6 +213,11 @@ describe("useSettingsHydration", () => {
   });
 
   it("seeds notification and detector defaults once per account and releases queued detections", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+
     const flushPending = vi
       .spyOn(npcsDetectionProcessor, "flushPending")
       .mockImplementation(() => {});
@@ -223,9 +228,10 @@ describe("useSettingsHydration", () => {
       wrapper: harness.wrapper,
     });
 
-    await waitFor(() => expect(patchBodies).toHaveLength(1));
+    await act(() => vi.runOnlyPendingTimersAsync());
+    expect(patchBodies).toHaveLength(1);
     view.rerender();
-    await new Promise((resolve) => setTimeout(resolve, 350));
+    await act(() => vi.runOnlyPendingTimersAsync());
 
     const operations = JSON.parse(patchBodies[0] ?? "{}").operations;
 

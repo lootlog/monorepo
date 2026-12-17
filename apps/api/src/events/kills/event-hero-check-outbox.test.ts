@@ -1,4 +1,4 @@
-import { expect, it } from "bun:test";
+import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import { Effect } from "effect";
 import { eventHeroCheckOutboxTable } from "#src/database/drizzle/event-hero-check-outbox.schema";
 import { guildTable } from "#src/database/drizzle/organization.schema";
@@ -10,13 +10,19 @@ import {
   type EventHeroCheckJob,
 } from "./event-hero-check-outbox.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
 it("keeps a committed event hero check after a failed enqueue and delivers it on the next dispatch", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {
     const { database } = boundary;
     const guild = createGuildFixture();
-    const now = new Date();
+    const now = new Date(fixedNow);
 
     const payload = createEventHeroKillJobData({
       guildId: guild.id,

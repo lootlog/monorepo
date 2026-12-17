@@ -14,6 +14,7 @@ export const useDelayedVisibility = (
     setVisibility(currentVisibility);
   }
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that reveals the content after the delay
   useEffect(() => {
     if (!active) return;
 

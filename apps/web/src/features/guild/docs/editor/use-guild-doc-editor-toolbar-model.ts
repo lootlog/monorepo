@@ -235,6 +235,7 @@ export const useGuildDocEditorToolbarModel = () => {
   const [activeState, setActiveState] =
     useState<ToolbarActiveState>(initialActiveState);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- Lexical update and command listeners that read the toolbar state
   useEffect(() => {
     const readActiveState = () => {
       const selection = $getSelection();

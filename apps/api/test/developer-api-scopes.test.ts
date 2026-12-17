@@ -3,7 +3,7 @@ import {
   ApiKeyEndpointPolicy,
   apiKeyEndpointPolicyLayer,
 } from "@lootlog/protocol/http/api-key-http";
-import { expect, it } from "bun:test";
+import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import { and, eq } from "drizzle-orm";
 import { Effect, Layer, Schema } from "effect";
 import { HttpRouter, HttpServer, HttpServerResponse } from "effect/http";
@@ -34,6 +34,12 @@ import {
   createGuildFixture,
   createMemberFixture,
 } from "./organization-fixtures.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const api = HttpApi.make("DeveloperScopeProof")
   .add(
@@ -71,7 +77,7 @@ const api = HttpApi.make("DeveloperScopeProof")
 it("keeps timer/feed sources scoped across concurrent keys and membership loss", async () => {
   const databaseBoundary = await createDatabaseBoundary();
   const database = databaseBoundary.database;
-  const now = new Date();
+  const now = new Date(fixedNow);
   await databaseBoundary.run(
     database
       .insert(guildTable)

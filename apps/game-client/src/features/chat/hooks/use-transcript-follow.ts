@@ -100,6 +100,7 @@ export const useTranscriptFollow = (
     resumeAtEnd();
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- window pointerup listeners that release the held scroll position
   useEffect(() => {
     window.addEventListener("pointerup", releasePosition);
     window.addEventListener("pointercancel", releasePosition);

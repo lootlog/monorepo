@@ -17,6 +17,7 @@ export function useGatheringPartyState(
     ? Date.parse(observation.observedAt) + PARTY_OBSERVATION_FRESHNESS_MS
     : null;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that re-renders when the gathering expires
   useEffect(() => {
     if (expiresAt === null || !Number.isFinite(expiresAt)) return;
 

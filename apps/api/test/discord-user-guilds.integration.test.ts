@@ -1,4 +1,15 @@
-import { afterAll, beforeAll, describe, expect, it, spyOn } from "bun:test";
+import { waitFor } from "@lootlog/database/wait-for";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  setSystemTime,
+  spyOn,
+} from "bun:test";
 import { BunRedis } from "@effect/platform-bun";
 import { DiscordAPIError, type REST, type ResponseLike } from "@discordjs/rest";
 import { Effect, ManagedRuntime, Schema } from "effect";
@@ -12,6 +23,12 @@ import { makeDiscordSyncDiagnostics } from "#src/discord/discord-sync-diagnostic
 import { makeDiscordUserGuildsClient } from "#src/discord/discord-user-guilds.client";
 import { makeRedisService, type RedisService } from "#src/redis/redis.service";
 import { makeRedisLockManager } from "#src/redis/redlock";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const decodeCachedList = Schema.decodeUnknownSync(
   Schema.fromJsonString(
@@ -92,7 +109,7 @@ describe("Discord user guild list cache against Dragonfly", () => {
         cacheKey,
         JSON.stringify({
           guilds: [{ id: "left-guild" }],
-          fetchedAt: Date.now() - 20 * 60_000,
+          fetchedAt: fixedNow.getTime() - 20 * 60_000,
         }),
         24 * 60 * 60,
       ),
@@ -106,21 +123,18 @@ describe("Discord user guild list cache against Dragonfly", () => {
         : decodeCachedList(cached).guilds.map(({ id }) => id);
     };
 
-    const waitFor = async (expected: string[] | null) => {
-      for (let attempt = 0; attempt < 100; attempt += 1) {
-        if (Bun.deepEquals(await cachedIds(), expected)) return;
-        await Bun.sleep(20);
-      }
+    const waitForCachedIds = (expected: string[] | null) =>
+      waitFor(async () => Bun.deepEquals(await cachedIds(), expected));
 
-      expect(await cachedIds()).toEqual(expected);
-    };
-
-    return { client, identity, waitFor };
+    return { client, identity, waitForCachedIds };
   };
 
   it("returns a list past its max age without waiting for Discord, as not fresh, and replaces it in the background", async () => {
     const discord = Promise.withResolvers<ResponseLike>();
-    const { client, identity, waitFor } = await setUp(() => discord.promise);
+
+    const { client, identity, waitForCachedIds } = await setUp(
+      () => discord.promise,
+    );
 
     const result = await Effect.runPromise(
       client.getCachedCompleteUserGuilds(identity.userId, identity.discordId),
@@ -131,11 +145,11 @@ describe("Discord user guild list cache against Dragonfly", () => {
     expect(result.stale).toBe(true);
 
     discord.resolve(discordResponse([{ id: "current-guild" }]));
-    await waitFor(["current-guild"]);
+    await waitForCachedIds(["current-guild"]);
   });
 
   it("drops the old list when Discord rejects the user's authorization in the background", async () => {
-    const { client, identity, waitFor } = await setUp(() =>
+    const { client, identity, waitForCachedIds } = await setUp(() =>
       Promise.reject(
         new DiscordAPIError(
           { code: 0, message: "401: Unauthorized" },
@@ -152,6 +166,6 @@ describe("Discord user guild list cache against Dragonfly", () => {
       client.getCachedCompleteUserGuilds(identity.userId, identity.discordId),
     );
 
-    await waitFor(null);
+    await waitForCachedIds(null);
   });
 });

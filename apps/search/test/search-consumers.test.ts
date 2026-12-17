@@ -1,6 +1,7 @@
 import { expect, mock, test } from "bun:test";
 import { RabbitMessaging, type RabbitChannel } from "@lootlog/messaging";
-import { Effect, Layer, ManagedRuntime } from "effect";
+import { type Duration, Effect, Layer, ManagedRuntime } from "effect";
+import { TestClock } from "effect/testing";
 import { Meilisearch } from "meilisearch";
 import { SearchOperations } from "../src/http-api/search-operations.js";
 import { makePlayersModule } from "../src/players/players.service.js";
@@ -21,21 +22,30 @@ const player = (id: number) => ({
   world: "test",
 });
 
-const until = async (condition: () => boolean, timeout = 9000) => {
-  const deadline = Date.now() + timeout;
-
-  while (!condition()) {
-    if (Date.now() > deadline) throw new Error("Consumer did not settle");
-    await Bun.sleep(10);
-  }
-};
-
 const setup = async () => {
   const consumers = new Map<string, Consumer>();
-  const ack = mock((_message: Message) => {});
+  const observers = new Set<() => void>();
 
-  const nack = mock(
-    (_message: Message, _all?: boolean, _requeue?: boolean) => {},
+  const observe = () => {
+    for (const observer of observers) observer();
+  };
+
+  const until = (condition: () => boolean) =>
+    new Promise<void>((resolve) => {
+      const check = () => {
+        if (!condition()) return;
+        observers.delete(check);
+        resolve();
+      };
+
+      observers.add(check);
+      check();
+    });
+
+  const ack = mock((_message: Message) => observe());
+
+  const nack = mock((_message: Message, _all?: boolean, _requeue?: boolean) =>
+    observe(),
   );
 
   const channel: RabbitChannel = {
@@ -111,6 +121,7 @@ const setup = async () => {
         documents: JSON.parse(String(init?.body)),
       });
       tasks.set(uid, Promise.withResolvers());
+      observe();
 
       return Promise.resolve({ taskUid: uid, status: "enqueued" });
     },
@@ -130,8 +141,12 @@ const setup = async () => {
     SearchConsumers.pipe(
       Layer.provide(operations),
       Layer.provide(RabbitMessaging.layerFromChannel(channel)),
+      Layer.provideMerge(TestClock.layer()),
     ),
   );
+
+  const advance = (duration: Duration.Input) =>
+    runtime.runPromise(TestClock.adjust(duration));
 
   await runtime.runPromise(Effect.void);
   let deliveryTag = 0;
@@ -183,7 +198,17 @@ const setup = async () => {
     tasks.get(uid)?.resolve({ uid, status });
   };
 
-  return { runtime, ack, nack, dispatch, writes, complete, stored };
+  return {
+    runtime,
+    ack,
+    nack,
+    dispatch,
+    writes,
+    complete,
+    stored,
+    until,
+    advance,
+  };
 };
 
 test("coalesces each queue independently and acknowledges only completed Meilisearch tasks", async () => {
@@ -195,19 +220,20 @@ test("coalesces each queue independently and acknowledges only completed Meilise
       fixture.dispatch("search.players.replay", [player(id + 10)]);
     }
 
-    await until(() => fixture.writes.length === 2);
+    await fixture.advance("3 seconds");
+    await fixture.until(() => fixture.writes.length === 2);
     expect(fixture.writes.map(({ documents }) => documents.length)).toEqual([
       2, 2,
     ]);
     expect(fixture.ack).not.toHaveBeenCalled();
     fixture.complete(1);
     fixture.complete(2);
-    await until(() => fixture.ack.mock.calls.length === 4);
+    await fixture.until(() => fixture.ack.mock.calls.length === 4);
     expect(fixture.nack).not.toHaveBeenCalled();
   } finally {
     await fixture.runtime.dispose();
   }
-}, 10000);
+});
 
 test("retries the ordered batch without requeueing or letting newer batches overtake it", async () => {
   const fixture = await setup();
@@ -221,7 +247,8 @@ test("retries the ordered batch without requeueing or letting newer batches over
       { ...player(1), lvl: 302 },
     ]);
 
-    await until(() => fixture.writes.length === 1);
+    await fixture.advance("3 seconds");
+    await fixture.until(() => fixture.writes.length === 1);
     expect(fixture.writes[0]?.documents).toEqual([
       expect.objectContaining({ lvl: 302 }),
     ]);
@@ -231,18 +258,20 @@ test("retries the ordered batch without requeueing or letting newer batches over
       { ...player(1), lvl: 303 },
     ]);
 
-    await until(() => fixture.writes.length === 2);
+    await fixture.advance("5 seconds");
+    await fixture.until(() => fixture.writes.length === 2);
     expect(fixture.nack).not.toHaveBeenCalled();
     expect(fixture.ack).not.toHaveBeenCalled();
     expect(fixture.writes[1]).toEqual(fixture.writes[0]);
     fixture.complete(2);
 
-    await until(() => fixture.writes.length === 3);
+    await fixture.advance("3 seconds");
+    await fixture.until(() => fixture.writes.length === 3);
     expect(fixture.ack).toHaveBeenCalledWith(first);
     expect(fixture.ack).toHaveBeenCalledWith(second);
     expect(fixture.ack).not.toHaveBeenCalledWith(newest);
     fixture.complete(3);
-    await until(() => fixture.ack.mock.calls.length === 3);
+    await fixture.until(() => fixture.ack.mock.calls.length === 3);
     expect([...(fixture.stored.get("players")?.values() ?? [])]).toEqual([
       expect.objectContaining({ lvl: 303 }),
     ]);
@@ -250,12 +279,11 @@ test("retries the ordered batch without requeueing or letting newer batches over
   } finally {
     await fixture.runtime.dispose();
   }
-}, 25000);
+});
 
 test("shutdown requeues buffered deliveries before the flush deadline", async () => {
   const fixture = await setup();
   const message = fixture.dispatch("search-players-index", [player(1)]);
-  await Bun.sleep(10);
   await fixture.runtime.dispose();
   expect(fixture.writes).toEqual([]);
   expect(fixture.ack).not.toHaveBeenCalled();
@@ -268,21 +296,23 @@ test("a full batch flushes immediately and later batches wait for its task", asy
   try {
     for (let id = 1; id <= 50; id++)
       fixture.dispatch("search-players-index", [player(id)]);
-    await until(() => fixture.writes.length === 1, 1000);
+    await fixture.until(() => fixture.writes.length === 1);
     expect(fixture.writes[0]?.documents).toHaveLength(50);
     fixture.dispatch("search-players-index", [player(51)]);
-    await Bun.sleep(2100);
+    await fixture.advance("3 seconds");
     expect(fixture.writes).toHaveLength(1);
     fixture.complete(1);
-    await until(() => fixture.writes.length === 2);
+    await fixture.until(() => fixture.ack.mock.calls.length === 50);
+    await fixture.advance("3 seconds");
+    await fixture.until(() => fixture.writes.length === 2);
     expect(fixture.ack).toHaveBeenCalledTimes(50);
     fixture.complete(2);
-    await until(() => fixture.ack.mock.calls.length === 51);
+    await fixture.until(() => fixture.ack.mock.calls.length === 51);
     expect(fixture.nack).not.toHaveBeenCalled();
   } finally {
     await fixture.runtime.dispose();
   }
-}, 10000);
+});
 
 test("shutdown requeues an in-flight batch while Meilisearch is still running", async () => {
   const fixture = await setup();
@@ -291,7 +321,8 @@ test("shutdown requeues an in-flight batch while Meilisearch is still running", 
     const first = fixture.dispatch("search-players-index", [player(1)]);
     const second = fixture.dispatch("search-players-index", [player(2)]);
 
-    await until(() => fixture.writes.length === 1);
+    await fixture.advance("3 seconds");
+    await fixture.until(() => fixture.writes.length === 1);
     await fixture.runtime.dispose();
     expect(fixture.ack).not.toHaveBeenCalled();
     expect(fixture.nack).toHaveBeenCalledWith(first, false, true);
@@ -299,7 +330,7 @@ test("shutdown requeues an in-flight batch while Meilisearch is still running", 
   } finally {
     await fixture.runtime.dispose();
   }
-}, 10000);
+});
 
 test("shutdown during retry backoff requeues every unacknowledged delivery", async () => {
   const fixture = await setup();
@@ -307,9 +338,10 @@ test("shutdown during retry backoff requeues every unacknowledged delivery", asy
   try {
     const first = fixture.dispatch("search-players-index", [player(1)]);
     const second = fixture.dispatch("search-players-index", [player(2)]);
-    await until(() => fixture.writes.length === 1);
+    await fixture.advance("3 seconds");
+    await fixture.until(() => fixture.writes.length === 1);
     fixture.complete(1, "failed");
-    await Bun.sleep(20);
+    await fixture.advance("1 second");
     expect(fixture.nack).not.toHaveBeenCalled();
     await fixture.runtime.dispose();
     expect(fixture.ack).not.toHaveBeenCalled();
@@ -319,4 +351,4 @@ test("shutdown during retry backoff requeues every unacknowledged delivery", asy
   } finally {
     await fixture.runtime.dispose();
   }
-}, 10000);
+});

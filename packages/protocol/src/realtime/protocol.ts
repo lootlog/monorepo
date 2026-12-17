@@ -666,6 +666,9 @@ const serverEventTypes = new Set<string>(
   ServerEvent.members.map((member) => member.fields.type.literal),
 );
 
+export const isServerEventType = (type: string): boolean =>
+  serverEventTypes.has(type);
+
 export const isServerEventFrame = (
   frame: RealtimeFrame,
-): frame is ServerEvent => "type" in frame && serverEventTypes.has(frame.type);
+): frame is ServerEvent => "type" in frame && isServerEventType(frame.type);

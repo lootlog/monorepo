@@ -44,6 +44,7 @@ export const useScrollCollapseProgress = () => {
     setCollapsed(value > 0.5);
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- window scroll and touch listeners that drive the collapse progress motion value
   useEffect(() => {
     if (!scrollsDocument) {
       settling.current?.stop();

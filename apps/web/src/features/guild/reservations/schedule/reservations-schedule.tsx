@@ -143,6 +143,7 @@ export function ReservationsSchedule() {
     ? (cancelMutation.variables?.pathParams.reservationId ?? null)
     : null;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners that refresh reservation queries
   useEffect(() => {
     if (!organizationId || !guildId) return;
 

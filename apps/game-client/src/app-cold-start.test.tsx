@@ -28,6 +28,7 @@ vi.stubGlobal("Engine", createNativeRuntime());
 const { AppContent } = await import("./app-content");
 
 afterEach(() => {
+  vi.useRealTimers();
   cleanup();
   disposeSocket();
   queryClient.clear();
@@ -36,6 +37,10 @@ afterEach(() => {
 });
 
 it("starts an initialized character with one bootstrap request, without repeating HTTP snapshots or joining twice", async () => {
+  vi.useFakeTimers({
+    shouldAdvanceTime: true,
+    toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"],
+  });
   queryClient.clear();
   useGlobalStore.setState({ gameState: { gameInitialized: false } });
   useWindowsStore.getState().setOpen("chat", true);
@@ -261,9 +266,7 @@ it("starts an initialized character with one bootstrap request, without repeatin
       expect(requests).toContain("GET /messaging/party-gathering/active"),
     );
     await waitFor(() => expect(queryClient.isFetching()).toBe(0));
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5_100));
-    });
+    await act(() => vi.advanceTimersByTimeAsync(5_100));
 
     const commands = wire.frames.flatMap((frame) =>
       "type" in frame ? [frame.type] : [],
@@ -313,4 +316,4 @@ it("starts an initialized character with one bootstrap request, without repeatin
     restorePlatform();
     restoreApi();
   }
-}, 15_000);
+});

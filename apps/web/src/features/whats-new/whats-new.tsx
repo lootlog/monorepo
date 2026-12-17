@@ -34,6 +34,7 @@ export const WhatsNew = () => {
 
   const [unreadOnOpen] = useState(unreadIds);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- marks the changelog read in local storage while the unfiltered page is on screen
   useEffect(() => {
     if (!hasActiveFilters) markAllSeen();
   });

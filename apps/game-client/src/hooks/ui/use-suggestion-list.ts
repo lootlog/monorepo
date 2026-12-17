@@ -7,6 +7,7 @@ export const useSuggestionList = <T>(items: readonly T[]) => {
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const blurTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the blur timer on unmount
   useEffect(() => {
     const blurTimeout = blurTimeoutRef;
 

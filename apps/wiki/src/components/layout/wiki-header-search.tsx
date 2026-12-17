@@ -19,6 +19,7 @@ export function WikiHeaderSearch({ variant }: { variant: "field" | "icon" }) {
     serverModifierKeyLabel,
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- window keydown listener for the search shortcut
   useEffect(() => {
     if (variant !== "field") return;
 

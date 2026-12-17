@@ -414,6 +414,11 @@ describe("LootSearchCommand as the Organization search", () => {
 
     const previousSkipAnimations = MotionGlobalConfig.skipAnimations;
 
+    vi.useFakeTimers({
+      shouldAdvanceTime: true,
+      toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"],
+    });
+
     try {
       MotionGlobalConfig.skipAnimations = true;
       render(
@@ -450,9 +455,10 @@ describe("LootSearchCommand as the Organization search", () => {
       fireEvent.change(input, { target: { value: "tim" } });
       expect(await screen.findByText("Timery")).toBeTruthy();
 
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      await act(() => vi.runOnlyPendingTimersAsync());
       expect(fetch).not.toHaveBeenCalled();
     } finally {
+      vi.useRealTimers();
       cleanup();
       client.clear();
       MotionGlobalConfig.skipAnimations = previousSkipAnimations;

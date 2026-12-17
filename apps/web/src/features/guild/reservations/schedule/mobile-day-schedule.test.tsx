@@ -11,6 +11,7 @@ import {
 } from "@testing-library/react";
 
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { holdElementAnimations } from "@/lib/testing/animations";
 import { createMemberDirectoryTestWrapper } from "@/lib/testing/member-directory";
 import { LABEL_COLUMN_WIDTH, MIN_ROW_HEIGHT } from "./constants";
 import { MobileDaySchedule } from "./mobile-day-schedule";
@@ -36,6 +37,10 @@ const mediaQueries = new Set<MediaQueryList>();
 
 const nativeMatchMedia = window.matchMedia.bind(window);
 
+let swipeAnimations: ReturnType<typeof holdElementAnimations>;
+
+const finishSwipeAnimations = () => act(async () => swipeAnimations.finish());
+
 function setReducedMotion(value: boolean) {
   reducedMotion = value;
   mediaQueries.forEach((query) => query.dispatchEvent(new Event("change")));
@@ -54,6 +59,7 @@ beforeEach(() => {
 
     return result;
   });
+  swipeAnimations = holdElementAnimations();
 });
 
 afterEach(() => {
@@ -312,8 +318,8 @@ describe("MobileDaySchedule", () => {
         changedTouches: [{ clientX: 252, clientY: 402, identifier: 30 }],
         touches: [],
       });
-      await new Promise<void>((resolve) => setTimeout(resolve, 250));
     });
+    await finishSwipeAnimations();
 
     expect(onDaySwipe).toHaveBeenCalledWith(1);
 
@@ -472,10 +478,8 @@ describe("MobileDaySchedule", () => {
         changedTouches: [{ clientX: 252, clientY: 402, identifier: 3 }],
         touches: [],
       });
-      await new Promise<void>((resolve) => {
-        setTimeout(resolve, 250);
-      });
     });
+    await finishSwipeAnimations();
 
     expect(onDaySwipe).toHaveBeenCalledWith(1);
 
@@ -710,10 +714,8 @@ describe("MobileDaySchedule", () => {
         touches: [],
       });
       fireEvent.click(reservationBlock);
-      await new Promise<void>((resolve) => {
-        setTimeout(resolve, 250);
-      });
     });
+    await finishSwipeAnimations();
 
     expect(onReservationSelect).not.toHaveBeenCalled();
     expect(onDaySwipe).toHaveBeenCalledWith(1);
@@ -746,9 +748,7 @@ describe("MobileDaySchedule", () => {
     });
 
     fireEvent.pointerUp(grid, { pointerType: "touch", pointerId: 9 });
-    await act(
-      async () => new Promise<void>((resolve) => setTimeout(resolve, 250)),
-    );
+    await finishSwipeAnimations();
     expect(onDaySwipe).toHaveBeenCalledOnce();
     await expectSettledTrack(container);
   });
@@ -780,9 +780,7 @@ describe("MobileDaySchedule", () => {
 
     fireEvent.touchCancel(grid);
 
-    await act(
-      async () => new Promise<void>((resolve) => setTimeout(resolve, 250)),
-    );
+    await finishSwipeAnimations();
     expect(onDaySwipe).toHaveBeenCalledOnce();
     await expectSettledTrack(container);
   });
@@ -819,9 +817,7 @@ describe("MobileDaySchedule", () => {
       touches: [{ clientX: 220, clientY: 402, identifier: 14 }],
     });
 
-    await act(
-      async () => new Promise<void>((resolve) => setTimeout(resolve, 250)),
-    );
+    await finishSwipeAnimations();
     expect(onDaySwipe).toHaveBeenCalledOnce();
     await expectSettledTrack(container);
   });
@@ -860,8 +856,8 @@ describe("MobileDaySchedule", () => {
         changedTouches: [{ clientX: 270, clientY: 402, identifier: 17 }],
         touches: [],
       });
-      await new Promise<void>((resolve) => setTimeout(resolve, 250));
     });
+    await finishSwipeAnimations();
 
     expect(onDaySwipe).toHaveBeenCalledWith(1);
     await expectSettledTrack(container);
@@ -903,9 +899,7 @@ describe("MobileDaySchedule", () => {
       touches: [{ clientX: 220, clientY: 402, identifier: 16 }],
     });
 
-    await act(
-      async () => new Promise<void>((resolve) => setTimeout(resolve, 250)),
-    );
+    await finishSwipeAnimations();
 
     expect(onDaySwipe).not.toHaveBeenCalled();
     await expectSettledTrack(container);
@@ -950,10 +944,8 @@ describe("MobileDaySchedule", () => {
           ],
           touches: [],
         });
-        await new Promise<void>((resolve) => {
-          setTimeout(resolve, 250);
-        });
       });
+      await finishSwipeAnimations();
     }
 
     expect(onDaySwipe.mock.calls.map(([direction]) => direction)).toEqual(
@@ -961,7 +953,7 @@ describe("MobileDaySchedule", () => {
     );
 
     await expectSettledTrack(container);
-  }, 10_000);
+  });
 
   it("keeps the native context menu available on reservation blocks", () => {
     vi.useFakeTimers();

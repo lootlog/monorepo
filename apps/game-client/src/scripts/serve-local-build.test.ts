@@ -18,22 +18,18 @@ const waitForServerUrl = (serverProcess: ChildProcess): Promise<string> =>
   new Promise((resolve, reject) => {
     let output = "";
 
-    const timeout = setTimeout(() => {
-      reject(new Error(`Local build server did not start. Output: ${output}`));
-    }, 5_000);
-
     serverProcess.stdout?.on("data", (chunk: Buffer) => {
       output += chunk.toString();
       const match = output.match(/http:\/\/127\.0\.0\.1:\d+/);
 
-      if (match) {
-        clearTimeout(timeout);
-        resolve(match[0]);
-      }
+      if (match) resolve(match[0]);
     });
     serverProcess.once("exit", (code) => {
-      clearTimeout(timeout);
-      reject(new Error(`Local build server exited with code ${code}.`));
+      reject(
+        new Error(
+          `Local build server exited with code ${code}. Output: ${output}`,
+        ),
+      );
     });
   });
 

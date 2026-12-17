@@ -1,4 +1,4 @@
-import { expect, it } from "bun:test";
+import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import { Effect, Layer } from "effect";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import {
@@ -16,9 +16,15 @@ import {
 import { MessagingData } from "./messaging-data.js";
 import { makeMessagingDataLayer } from "./messaging.data-layer.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
 it("shares a going answer only with the Lootlogs where the caller reads the notification", async () => {
   const databaseBoundary = await createDatabaseBoundary();
-  const createdAt = new Date().toISOString();
+  const createdAt = fixedNow.toISOString();
 
   const hashes = new Map<string, Map<string, string>>([
     [
@@ -126,7 +132,7 @@ it("shares a going answer only with the Lootlogs where the caller reads the noti
           id: "heroes",
           guildId: "mine",
           name: "Heroes",
-          updatedAt: new Date(),
+          updatedAt: fixedNow,
           permissions: [
             Capability.LOOTLOG_NOTIFICATIONS_READ,
             Capability.LOOTLOG_NOTIFICATIONS_HEROES_READ,
@@ -138,7 +144,7 @@ it("shares a going answer only with the Lootlogs where the caller reads the noti
           id: "base",
           guildId: "restricted",
           name: "Base",
-          updatedAt: new Date(),
+          updatedAt: fixedNow,
           permissions: [Capability.LOOTLOG_NOTIFICATIONS_READ],
           lvlRangeFrom: 1,
           lvlRangeTo: 500,

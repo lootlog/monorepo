@@ -1,0 +1,56 @@
+{
+  "sections": {
+    "attack": "Atak",
+    "defence": "Obrona",
+    "power": "Moc",
+    "basic": "Podstawowe",
+    "skills": "Z umiejętności",
+    "legendary": "Bonusy legendarne"
+  },
+  "legendaryItems": "×{{count}}",
+  "legendaryNoValue": "Bez wartości procentowej",
+  "legendaryWeakened": "osłabiony poziomem postaci",
+  "legendaryEffect": {
+    "holyTouch": "Leczy {{heal}} życia co turę przez {{turns}} tury",
+    "lastHealLabel": "Gdy życie spadnie poniżej {{threshold}}%",
+    "lastHeal": "Leczy do {{health}} życia",
+    "anguish": "{{damage}} obrażeń co turę przez {{turns}} tur"
+  },
+  "defenceChance": {
+    "evade": "Szansa na unik wobec przeciwnika z tego samego poziomu. Limit to {{cap}}%: punkty ponad limit nie podnoszą szansy, ale obniżanie uniku przez przeciwnika najpierw zabiera tę nadwyżkę.",
+    "block": "Szansa na blok wobec przeciwnika z tego samego poziomu. Limit to {{cap}}%: punkty ponad limit nie podnoszą szansy, ale obniżanie bloku przez przeciwnika najpierw zabiera tę nadwyżkę.",
+    "overflow": "Nadwyżka ponad limit: {{value}} pkt proc.",
+    "evadeLabel": "Jak liczona jest szansa na unik",
+    "blockLabel": "Jak liczona jest szansa na blok"
+  },
+  "skillStats": {
+    "critmvalFire": "Moc krytyka ognia",
+    "critmvalFrost": "Moc krytyka zimna",
+    "critmvalLight": "Moc krytyka błyskawic",
+    "ofThirdAttack": "Szansa na trzeci atak",
+    "pcontra": "Kontratak po parowaniu",
+    "arrowblock": "Blokowanie strzał",
+    "decblock": "Obniżanie bloku przeciwnika",
+    "fastarrow": "Szybszy strzał",
+    "engback": "Energia po krytyku",
+    "rage": "Szał",
+    "critslow": "Spowolnienie po krytyku",
+    "comboCrit": "Kombinacja za krytyk",
+    "comboBlock": "Kombinacja za blok",
+    "wounddmg": "Obrażenia głębokiej rany",
+    "ofWounddmg": "Głęboka rana broni pomocniczej",
+    "healpower": "Leczenie z przedmiotów",
+    "absagain": "Odnawianie absorpcji",
+    "absorbd": "Redukcja obrażeń z dystansu",
+    "dmgToNpc": "Obrażenia zadawane potworom",
+    "dmgFromNpc": "Obrażenia od potworów",
+    "dmgFromPlayer": "Obrażenia od graczy",
+    "redacdmg": "Redukcja niszczenia pancerza",
+    "redabdest": "Redukcja niszczenia absorpcji",
+    "reddest": "Redukcja niszczenia many i energii",
+    "lowheal": "Osłabienie leczenia wrogów",
+    "redstun": "Skrócenie obezwładnienia",
+    "managain": "Przywracanie many",
+    "energygain": "Przywracanie energii"
+  }
+}

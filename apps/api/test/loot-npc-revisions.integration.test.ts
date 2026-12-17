@@ -14,6 +14,8 @@ import {
   type ApiDatabaseRuntime,
 } from "./loot-acceptance-fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 const fixture = makeLootAcceptanceFixture();
 
 const {
@@ -152,7 +154,7 @@ describe("durable loot NPC revisions", () => {
           lootlogConfigId: id,
           npcType: "ELITE2",
           allowedRarities: ["HEROIC"],
-          updatedAt: new Date(),
+          updatedAt: fixedNow,
         }),
       );
       request.submission = {

@@ -4,6 +4,9 @@ export const TEST_FILE = /\.(?:test|spec)\.[cm]?[jt]sx?$/u;
 
 export const INSTALLS_FAKE_TIMERS = /\buseFakeTimers\b|\bsetSystemTime\b/u;
 
+export const FAKES_TIMER_QUEUE =
+  /\buseFakeTimers\((?!\s*\{\s*toFake:\s*\[\s*["']Date["']\s*\]\s*\}\s*\))/u;
+
 export const FUNCTIONS: ReadonlySet<string> = new Set([
   "ArrowFunctionExpression",
   "FunctionExpression",

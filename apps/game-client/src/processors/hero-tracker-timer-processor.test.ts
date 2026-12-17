@@ -134,7 +134,11 @@ it("does not start a timer for a tracker nobody has claimed", async () => {
   const fixture = createFixture();
 
   fixture.handle(claimedTracker(0));
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  fixture.handle(claimedTracker(1200));
 
-  expect(fixture.requests).toHaveLength(0);
+  await waitFor(() => expect(fixture.requests).not.toHaveLength(0));
+  expect(fixture.requests).toHaveLength(1);
+  expect(await fixture.requests[0]?.json()).toMatchObject({
+    entranceSecondsLeft: 1200,
+  });
 });

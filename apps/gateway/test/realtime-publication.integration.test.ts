@@ -8,7 +8,10 @@ test("a publication replayed by a restarted gateway reaches the federation once"
   const keyPrefix = `publication:${crypto.randomUUID()}`;
   await using receiver = await openStore(keyPrefix);
   const received: FederatedRealtimeMessage[] = [];
-  await receiver.store.subscribe((message) => received.push(message));
+  const bothReceived = Promise.withResolvers<void>();
+  await receiver.store.subscribe((message) => {
+    if (received.push(message) === 2) bothReceived.resolve();
+  });
 
   const publication = (sourceInstanceId: string, id = "kill:1") => ({
     id,
@@ -39,9 +42,7 @@ test("a publication replayed by a restarted gateway reaches the federation once"
     await restarted.store.publishOnce(publication("after", "kill:2"), frames),
   ).toBe(true);
 
-  const deadline = Date.now() + 5_000;
-
-  while (received.length < 2 && Date.now() < deadline) await Bun.sleep(20);
+  await bothReceived.promise;
 
   expect(
     received.map(({ id, sourceInstanceId }) => [id, sourceInstanceId]),

@@ -32,6 +32,7 @@ export const useVirtualInfiniteScroll = ({
   itemCount,
   virtualItems,
 }: UseVirtualInfiniteScrollOptions) => {
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- fetches the next page once the virtualizer renders the last loaded row
   useEffect(() => {
     if (!enabled) {
       return;
@@ -69,6 +70,7 @@ export const useResetScrollTop = ({
   const scrollsDocument = usePageScrollsDocument();
   const appliedResetKey = useRef(resetKey);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scrolls the page scroller back to the top when the list resets
   useEffect(() => {
     if (appliedResetKey.current === resetKey) return;
     appliedResetKey.current = resetKey;

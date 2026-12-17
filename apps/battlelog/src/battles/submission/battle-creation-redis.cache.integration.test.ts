@@ -1,3 +1,4 @@
+import { waitFor } from "@lootlog/database/wait-for";
 import { userCharacters } from "#src/database/schema";
 import { makeBattleAnalyticsRead } from "../analytics/battle-analytics-read.service.js";
 import { makeBattleCombatProfileRead } from "../analytics/battle-combat-profile-read.service.js";
@@ -9,6 +10,7 @@ import { makeBattleReadBudget } from "#src/database/battle-read-budget";
 import { makeBattleAnalyticsQuery } from "#src/battles/analytics/battle-analytics-query.service";
 import { makeBattleAnalytics } from "#src/battles/analytics/battle-analytics.service";
 import {
+  commandCalls,
   data,
   integration,
   useBattleRedisIntegration,
@@ -139,6 +141,7 @@ it("reloads corrupted metadata cache and shares invalidation with analytics", as
 it("coalesces concurrent analytics fills and retries factory failures without caching them", async () => {
   let calls = 0;
   const cache = integration.services.cache;
+  const release = Promise.withResolvers<void>();
 
   const read = () =>
     cache.getOrSetJson(
@@ -147,18 +150,22 @@ it("coalesces concurrent analytics fills and retries factory failures without ca
       () =>
         Effect.gen(function* () {
           calls++;
-          yield* Effect.sleep("80 millis");
+          yield* Effect.promise(() => release.promise);
 
           return 42;
         }),
       Number,
     );
 
-  const results = await Promise.all(
+  const lockAttempts = await commandCalls("set");
+
+  const results = Promise.all(
     Array.from({ length: 8 }, () => integration.runtime.runPromise(read())),
   );
 
-  expect(results).toEqual(Array(8).fill(42));
+  await waitFor(async () => (await commandCalls("set")) >= lockAttempts + 8);
+  release.resolve();
+  expect(await results).toEqual(Array(8).fill(42));
   expect(calls).toBe(1);
   const failure = { reason: "database failed" };
   let failures = 0;
@@ -282,7 +289,13 @@ it("prevents an expired cache owner from replacing its successor's cached result
 
   try {
     await started;
-    await Bun.sleep(1_100);
+    await integration.runtime.runPromise(
+      integration.services.redisApi.send(
+        "PEXPIRE",
+        `${key}:single-flight`,
+        "0",
+      ),
+    );
     expect(
       await Effect.runPromise(
         integration.services.redis.getOrSetJson({
@@ -308,6 +321,7 @@ it("cancels a waiting best-effort reader without running its factory after lock 
     integration.services.redis.setNX(`${key}:single-flight`, "owner", 10),
   );
   let calls = 0;
+  const reads = await commandCalls("get");
 
   const reading = Effect.runPromiseExit(
     integration.services.redis.getOrSetJson({
@@ -325,13 +339,12 @@ it("cancels a waiting best-effort reader without running its factory after lock 
     { signal: controller.signal },
   );
 
-  await Bun.sleep(30);
+  await waitFor(async () => (await commandCalls("get")) >= reads + 2);
   controller.abort();
   expect(Exit.hasInterrupts(await reading)).toBe(true);
   await integration.runtime.runPromise(
     integration.services.redis.del(`${key}:single-flight`),
   );
-  await Bun.sleep(30);
   expect(calls).toBe(0);
   expect(
     await integration.runtime.runPromise(integration.services.redis.get(key)),

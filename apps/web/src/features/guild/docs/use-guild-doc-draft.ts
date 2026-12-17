@@ -93,6 +93,7 @@ export const useGuildDocDraft = () => {
     if (previousDocument?.id !== document?.id || !isDirty) resetDraft();
   }
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- beforeunload listener that warns about unsaved document changes
   useEffect(() => {
     if (!isDirty) {
       return;

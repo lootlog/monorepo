@@ -94,6 +94,16 @@ test("account deletion removes personal kills at once and member kills from comp
         { hypertable_name: "UserKillBucket", compression_enabled: true },
       ]);
 
+      const databaseNow = new Date(
+        Number(
+          decodeResult(
+            yield* db.execute(
+              sql`select (extract(epoch from now()) * 1000)::float8 as now`,
+            ),
+          ).rows[0]?.["now"],
+        ),
+      );
+
       yield* db
         .insert(guildTable)
         .values(createGuildFixture({ id: guildId, ownerId: keptUser }));
@@ -105,14 +115,17 @@ test("account deletion removes personal kills at once and member kills from comp
             guildId,
             userId,
             name: userId,
-            updatedAt: new Date(),
+            updatedAt: databaseNow,
           })),
         )
         .returning();
 
       if (!deleted || !kept) throw new Error("Missing member fixtures");
 
-      const periodStart = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000);
+      const periodStart = new Date(
+        databaseNow.getTime() - 14 * 24 * 60 * 60 * 1000,
+      );
+
       periodStart.setUTCMinutes(0, 0, 0);
 
       const npc = {
@@ -136,7 +149,7 @@ test("account deletion removes personal kills at once and member kills from comp
           kills: 3,
         })),
       );
-      const currentHour = new Date();
+      const currentHour = new Date(databaseNow);
       currentHour.setUTCMinutes(0, 0, 0);
 
       yield* db.insert(memberKillBucketTable).values({

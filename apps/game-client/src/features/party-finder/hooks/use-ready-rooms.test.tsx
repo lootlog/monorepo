@@ -8,6 +8,7 @@ import {
   readyRoomOrganizerFixture,
   seedReadyRoomCache,
 } from "@/features/party-finder/ready-room-fixtures";
+import { deliverQueryNotifications } from "@/test/query-notifications";
 import { mergeReadyRoomProjectionIntoCache } from "./use-ready-rooms-cache";
 import {
   useCurrentCharacterReadyRoom,
@@ -76,7 +77,7 @@ it.each([
           },
           client,
         );
-        await new Promise((resolve) => setTimeout(resolve, 5));
+        await deliverQueryNotifications();
       });
 
       expect(view.result.current).toBe(initialValue);
@@ -86,7 +87,7 @@ it.each([
           { ...readyRoomOrganizerFixture, revision: 4 },
           client,
         );
-        await new Promise((resolve) => setTimeout(resolve, 5));
+        await deliverQueryNotifications();
       });
 
       expect(view.result.current).toEqual(updatedValue);

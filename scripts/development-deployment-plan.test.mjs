@@ -166,7 +166,7 @@ test("dev catches up changes from a skipped push", async () => {
       { head_sha: checkout.baseSha, conclusion: "success" },
     ]),
   ).toEqual(["api", "web"]);
-}, 30_000);
+});
 
 test("dev does not redeploy a target whose previous push succeeded", async () => {
   const checkout = await fixture();
@@ -175,7 +175,7 @@ test("dev does not redeploy a target whose previous push succeeded", async () =>
       { head_sha: checkout.previousSha, conclusion: "success" },
     ]),
   ).toEqual(["api"]);
-}, 30_000);
+});
 
 test.each([
   { name: "empty deployment history", runs: [] },
@@ -183,23 +183,19 @@ test.each([
     name: "an unavailable baseline commit",
     runs: [{ head_sha: "0".repeat(40), conclusion: "success" }],
   },
-])(
-  "dev bootstraps unchanged enabled targets for $name",
-  async ({ runs }) => {
-    const checkout = await fixture();
-    const targets = await plan(checkout, runs);
+])("dev bootstraps unchanged enabled targets for $name", async ({ runs }) => {
+  const checkout = await fixture();
+  const targets = await plan(checkout, runs);
 
-    expect(targets).toContain("auth");
-    expect(targets).toContain("web");
-    expect(targets).not.toContain("wiki");
-  },
-  30_000,
-);
+  expect(targets).toContain("auth");
+  expect(targets).toContain("web");
+  expect(targets).not.toContain("wiki");
+});
 
 test("dev fails closed when deployment history cannot be read", async () => {
   const checkout = await fixture();
   await expect(plan(checkout, [], 403)).rejects.toThrow("403");
-}, 30_000);
+});
 
 test("dev rejects an old rerun after a newer revision was deployed", async () => {
   const checkout = await fixture();
@@ -208,7 +204,7 @@ test("dev rejects an old rerun after a newer revision was deployed", async () =>
       { head_sha: checkout.headSha, conclusion: "success" },
     ]),
   ).rejects.toThrow("A newer development deployment run already completed");
-}, 30_000);
+});
 
 test.each(["failure", "cancelled"])(
   "dev restores a reverted target after a partial deployment ended with %s",
@@ -239,5 +235,4 @@ test.each(["failure", "cancelled"])(
     expect(targets).toContain("web");
     expect(targets).toContain("api");
   },
-  30_000,
 );

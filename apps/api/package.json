@@ -67,7 +67,7 @@
     "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@effect/sql-pglite": "^4.2.1",
+    "@effect/sql-pglite": "catalog:",
     "@effect/tsgo": "0.76.0",
     "@electric-sql/pglite": "^0.5.17",
     "@lootlog/typescript-config": "workspace:*",

@@ -1,4 +1,4 @@
-import { expect, it } from "bun:test";
+import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import { Effect } from "effect";
 import { eq } from "drizzle-orm";
 import { createGuildFixture } from "../../test/organization-fixtures.js";
@@ -13,6 +13,12 @@ import {
 } from "#src/database/drizzle/timer.schema";
 import { makeTimerHistory } from "./timer-history.data-layer.js";
 import { createResetRollbackFixture } from "./timer-mutation.fixtures.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 it.each([
   { action: "RESET", match: "id", removeRow: false },
@@ -50,7 +56,7 @@ it.each([
       const [entry] = await readHistory();
 
       if (!entry) throw new Error("Recovery history fixture missing");
-      const now = Date.now();
+      const now = fixedNow.getTime();
       const otherGuild = createGuildFixture({ id: "event-other-guild" });
       await boundary.run(database.insert(guildTable).values(otherGuild));
       await boundary.run(
@@ -222,7 +228,7 @@ it.each([
           guildId: access.guild.id,
           world: original.world,
           name: "Active event",
-          updatedAt: new Date(),
+          updatedAt: fixedNow,
         }),
       );
       await boundary.run(

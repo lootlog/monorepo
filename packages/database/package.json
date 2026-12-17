@@ -14,7 +14,9 @@
     "./bun-redis": "./src/bun-redis.ts",
     "./bullmq": "./src/bullmq.ts",
     "./returned-row": "./src/returned-row.ts",
-    "./outbox": "./src/outbox.ts"
+    "./outbox": "./src/outbox.ts",
+    "./wait-for": "./src/wait-for.ts",
+    "./redis-command-calls": "./src/redis-command-calls.ts"
   },
   "scripts": {
     "lint": "oxlint src test && effect-tsgo diagnostics --project tsconfig.json --severity error,warning --strict",

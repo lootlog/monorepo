@@ -34,6 +34,7 @@ export const LootFiltersRail = ({
   const { t, totalActiveFilterCount } = state;
   const openButton = useRef<HTMLButtonElement>(null);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- moves DOM focus to the rail toggle when asked to
   useEffect(() => {
     if (autoFocus) openButton.current?.focus();
   }, [autoFocus]);

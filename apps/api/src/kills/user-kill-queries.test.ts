@@ -1,7 +1,14 @@
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import type { KillQueryCache } from "./kill-query-support.js";
 import { Effect, Schema } from "effect";
-import { describe, expect, it } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  setSystemTime,
+} from "bun:test";
 
 import { OperationError } from "@lootlog/instrumentation/operation";
 import { makeUserKillQueries } from "./user-kill-queries.js";
@@ -12,6 +19,12 @@ import {
   userKillTotalTable,
 } from "#src/database/drizzle/kill-statistics.schema";
 import { InvalidRequestError } from "@lootlog/protocol/http/errors";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 describe("user kill queries Effect module", () => {
   it("returns a cached overview without touching Drizzle", async () => {
@@ -103,7 +116,7 @@ describe("per-character personal kills", () => {
     try {
       const createKill = makeKillCreation(boundary.database, cache);
 
-      const earlier = new Date(Date.now() - 2 * 86_400_000);
+      const earlier = new Date(fixedNow.getTime() - 2 * 86_400_000);
       earlier.setUTCMinutes(0, 0, 0);
 
       const legacy = {

@@ -9,6 +9,7 @@ import {
 } from "@/store/windows.store";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
+import { useWindowFocusLifecycle } from "./use-mobile-frame-lifecycle";
 import { useWindowDisplayPosition } from "./use-window-display-position";
 import { cancelWindowResizeSession } from "./window-resize-session";
 
@@ -50,25 +51,6 @@ type WindowContentMeasurements = {
   chromeHeight: number;
   measuredContentHeight: number;
   renderedContentHeight: number;
-};
-
-export const releaseWindowFocus = (
-  element: HTMLElement,
-  returnFocusTo: HTMLElement | null,
-) => {
-  const activeElement = document.activeElement;
-
-  if (!(activeElement instanceof HTMLElement)) return;
-
-  if (!element.contains(activeElement)) return;
-
-  if (returnFocusTo?.isConnected) {
-    returnFocusTo.focus({ preventScroll: true });
-
-    return;
-  }
-
-  activeElement.blur();
 };
 
 const getDeepestSingleChildElement = (element: HTMLElement) => {
@@ -388,12 +370,6 @@ export function useDraggableWindowFrame({
     (state) => state.setCurrentWindowFocus,
   );
 
-  const focusRequest = useWindowsStore((state) =>
-    state.focusRequest?.windowId === id ? state.focusRequest : undefined,
-  );
-
-  const clearFocusRequest = useWindowsStore((state) => state.clearFocusRequest);
-
   const [localSize, setLocalSize] = useState({
     width: resizable ? defaultSize.width : minWidth,
     height: resizable ? defaultSize.height : minHeight,
@@ -460,6 +436,7 @@ export function useDraggableWindowFrame({
     resolvedMaxContentHeight,
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- runs the window enter and exit animations on the DOM element
   useEffect(() => {
     const windowBody = windowBodyRef.current;
 
@@ -495,6 +472,7 @@ export function useDraggableWindowFrame({
     height: effectiveHeight,
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- ResizeObserver that tracks the window size
   useLayoutEffect(() => {
     const element = draggableRef.current;
 
@@ -532,40 +510,7 @@ export function useDraggableWindowFrame({
     isLocked,
   });
 
-  const returnFocusRef = useRef<HTMLElement | null>(null);
-
-  useLayoutEffect(() => {
-    if (!focusRequest || animationPhase === "exit") return;
-    const element = draggableRef.current;
-
-    if (!element) return;
-    const { returnFocusTo } = focusRequest;
-
-    returnFocusRef.current =
-      returnFocusTo && !element.contains(returnFocusTo) ? returnFocusTo : null;
-
-    if (!element.contains(document.activeElement)) {
-      element.focus({ preventScroll: true });
-    }
-
-    clearFocusRequest(id);
-  }, [animationPhase, clearFocusRequest, focusRequest, id]);
-
-  useLayoutEffect(() => {
-    const element = draggableRef.current;
-
-    if (animationPhase !== "exit" || !element) return;
-
-    releaseWindowFocus(element, returnFocusRef.current);
-  }, [animationPhase]);
-
-  useLayoutEffect(() => {
-    const element = draggableRef.current;
-
-    return () => {
-      if (element) releaseWindowFocus(element, returnFocusRef.current);
-    };
-  }, []);
+  useWindowFocusLifecycle(id, animationPhase, draggableRef);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
@@ -685,6 +630,7 @@ export function useDraggableWindowFrame({
     setCurrentWindowFocus(id);
   };
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- persists the settled window size to the windows store
   useEffect(() => {
     if (isResizing || collapsed) return;
     setSizeInStore(id, { height: localSize.height, width: effectiveWidth });

@@ -1,6 +1,6 @@
 import { useWindowsStore, type WindowId } from "@/store/windows.store";
 import { useHotkeysStore, type HotkeyBinding } from "@/store/hotkeys.store";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import {
   canEnqueueReadyRoomInvitations,
   enqueueReadyRoomInvitations,
@@ -76,11 +76,7 @@ const releasesActivePing = (event: HotkeyEvent) => {
 };
 
 export const useHotkeys = (handlers: UseHotkeysOptions = {}) => {
-  const handlersRef = useRef(handlers);
-
-  useEffect(() => {
-    handlersRef.current = handlers;
-  });
+  const getHandlers = useEffectEvent(() => handlers);
 
   const toggleOpen = useWindowsStore((state) => state.toggleOpen);
   const bindings = useHotkeysStore((s) => s.bindings);
@@ -94,6 +90,7 @@ export const useHotkeys = (handlers: UseHotkeysOptions = {}) => {
 
   const handledMouseTimeoutRef = useRef<number | null>(null);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- window keyboard and mouse listeners that run the bound hotkey actions
   useEffect(() => {
     const rememberHandledMouse = (event: MouseEvent) => {
       if (handledMouseTimeoutRef.current !== null) {
@@ -117,7 +114,7 @@ export const useHotkeys = (handlers: UseHotkeysOptions = {}) => {
         return false;
       }
 
-      handlersRef.current.onPingCancel?.();
+      getHandlers().onPingCancel?.();
 
       return true;
     };
@@ -127,8 +124,8 @@ export const useHotkeys = (handlers: UseHotkeysOptions = {}) => {
         "create-party-gathering",
         () => useWindowsStore.getState().openAndFocus("create-party-gathering"),
       ],
-      ["chat-position", () => handlersRef.current.onChatPosition?.()],
-      ["chat-help", () => handlersRef.current.onChatHelp?.()],
+      ["chat-position", () => getHandlers().onChatPosition?.()],
+      ["chat-help", () => getHandlers().onChatHelp?.()],
       [
         "join-party-gathering",
         () => window.dispatchEvent(new Event("lootlog:join-visible-gathering")),
@@ -173,7 +170,7 @@ export const useHotkeys = (handlers: UseHotkeysOptions = {}) => {
 
       if (action === "map-ping") {
         const started =
-          !isRepeat && (handlersRef.current.onPingStart?.(event) ?? false);
+          !isRepeat && (getHandlers().onPingStart?.(event) ?? false);
 
         return started || isPingActive() ? action : null;
       }
@@ -208,7 +205,7 @@ export const useHotkeys = (handlers: UseHotkeysOptions = {}) => {
     const handleKeyUp = (event: KeyboardEvent) => {
       if (!releasesActivePing(event)) return;
 
-      handlersRef.current.onPingEnd?.(event);
+      getHandlers().onPingEnd?.(event);
       event.preventDefault();
     };
 
@@ -232,7 +229,7 @@ export const useHotkeys = (handlers: UseHotkeysOptions = {}) => {
     const handleMouseUp = (event: MouseEvent) => {
       if (!releasesActivePing(event)) return;
 
-      handlersRef.current.onPingEnd?.(event);
+      getHandlers().onPingEnd?.(event);
       event.preventDefault();
       rememberHandledMouse(event);
     };

@@ -87,23 +87,10 @@ type RuntimeOtherData = Partial<Omit<OtherCreate, "action">> & {
   id?: string | number;
 };
 
-interface AirTagObservationControllerOptions {
-  now?: () => number;
-  setTimeout?: typeof window.setTimeout;
-  clearTimeout?: typeof window.clearTimeout;
-  setInterval?: typeof window.setInterval;
-  clearInterval?: typeof window.clearInterval;
-}
-
 export class AirTagObservationController {
   private readonly targets = new Map<string, LocalAirTagTarget>();
   private readonly pending = new Map<string, AirTagObservation>();
   private readonly departures = new Map<string, AirTagDeparture>();
-  private readonly now: () => number;
-  private readonly scheduleTimeout: typeof window.setTimeout;
-  private readonly cancelTimeout: typeof window.clearTimeout;
-  private readonly scheduleInterval: typeof window.setInterval;
-  private readonly cancelInterval: typeof window.clearInterval;
   private batchTimer: number | null = null;
   private heartbeatTimer: number | null = null;
   private active = false;
@@ -112,17 +99,6 @@ export class AirTagObservationController {
   private onLeftMap: ((targetId: string) => void) | null = null;
   private isReportedByOthers: (targetId: string, now: number) => boolean = () =>
     false;
-
-  constructor(options: AirTagObservationControllerOptions = {}) {
-    this.now = options.now ?? (() => Date.now());
-    this.scheduleTimeout = options.setTimeout ?? window.setTimeout.bind(window);
-    this.cancelTimeout =
-      options.clearTimeout ?? window.clearTimeout.bind(window);
-    this.scheduleInterval =
-      options.setInterval ?? window.setInterval.bind(window);
-    this.cancelInterval =
-      options.clearInterval ?? window.clearInterval.bind(window);
-  }
 
   configure({
     enabled,
@@ -221,7 +197,7 @@ export class AirTagObservationController {
       return;
     }
 
-    const now = this.now();
+    const now = Date.now();
 
     const target: LocalAirTagTarget = {
       ...observation,
@@ -263,13 +239,13 @@ export class AirTagObservationController {
 
     const heartbeatDue =
       moved &&
-      this.now() - target.lastPublishedAt >= AIR_TAG_HEARTBEAT_INTERVAL_MS;
+      Date.now() - target.lastPublishedAt >= AIR_TAG_HEARTBEAT_INTERVAL_MS;
 
     if (
       (changed || movedFarEnough || heartbeatDue) &&
-      !this.isSilent(target, this.now())
+      !this.isSilent(target, Date.now())
     ) {
-      this.queue(target, this.now());
+      this.queue(target, Date.now());
     }
   }
 
@@ -351,7 +327,7 @@ export class AirTagObservationController {
 
   takeOver(targetIds: readonly string[]): void {
     if (!this.active) return;
-    const now = this.now();
+    const now = Date.now();
 
     for (const targetId of targetIds) {
       const target = this.targets.get(targetId);
@@ -435,7 +411,7 @@ export class AirTagObservationController {
         this.departures.set(departure.targetId, departure);
     }
 
-    if (this.batchTimer !== null) this.cancelTimeout(this.batchTimer);
+    if (this.batchTimer !== null) window.clearTimeout(this.batchTimer);
     this.batchTimer = null;
     this.scheduleBatch(Math.max(delayMs, AIR_TAG_BATCH_INTERVAL_MS));
   }
@@ -443,7 +419,7 @@ export class AirTagObservationController {
   private scheduleBatch(delayMs = AIR_TAG_BATCH_INTERVAL_MS): void {
     if (this.batchTimer !== null) return;
 
-    this.batchTimer = this.scheduleTimeout(() => {
+    this.batchTimer = window.setTimeout(() => {
       this.batchTimer = null;
       this.flushBatch();
     }, delayMs);
@@ -494,10 +470,10 @@ export class AirTagObservationController {
   private startHeartbeatTimer(): void {
     if (this.heartbeatTimer !== null) return;
 
-    this.heartbeatTimer = this.scheduleInterval(() => {
+    this.heartbeatTimer = window.setInterval(() => {
       if (!this.active) return;
 
-      const now = this.now();
+      const now = Date.now();
 
       const targets = [...this.targets.values()].filter(
         (target) =>
@@ -526,7 +502,7 @@ export class AirTagObservationController {
   private stopHeartbeatTimer(): void {
     if (this.heartbeatTimer === null) return;
 
-    this.cancelInterval(this.heartbeatTimer);
+    window.clearInterval(this.heartbeatTimer);
     this.heartbeatTimer = null;
   }
 
@@ -536,7 +512,7 @@ export class AirTagObservationController {
     this.departures.clear();
 
     if (this.batchTimer !== null) {
-      this.cancelTimeout(this.batchTimer);
+      window.clearTimeout(this.batchTimer);
       this.batchTimer = null;
     }
 

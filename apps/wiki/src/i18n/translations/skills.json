@@ -1,0 +1,261 @@
+{
+  "title": "Umiejętności",
+  "description": "Rozdaj punkty jak w oknie umiejętności w grze. Statystyki zestawu liczą umiejętności pasywne, które działają z założonym ekwipunkiem.",
+  "noProfession": "Wybierz profesję postaci, żeby rozdać jej umiejętności.",
+  "loading": "Wczytywanie umiejętności…",
+  "points": "Punkty umiejętności",
+  "pointsValue": "{{spent}} / {{total}}",
+  "pointsLeft": "· zostało {{left}}",
+  "overBudget": "Wydano o {{over}} pkt więcej, niż ma postać na tym poziomie. Zdejmij część punktów.",
+  "assumedLevel": "Poziom postaci nieustawiony: punkty i wartości liczone jak dla 300 poziomu.",
+  "reset": "Resetuj zestaw umiejętności",
+  "tier": "Poziom {{level}}",
+  "tierRequirement": "od {{points}} pkt",
+  "tierLocked": "Zablokowane",
+  "raise": "Dodaj punkt: {{skill}}",
+  "lower": "Odejmij punkt: {{skill}}",
+  "rank": "{{rank}}/{{max}}",
+  "active": "Aktywna",
+  "passive": "Pasywna",
+  "panel": "Wybrana umiejętność",
+  "slider": "Poziom umiejętności: {{skill}}",
+  "max": "Max",
+  "previewAbove": "Podgląd poziomu {{rank}}. Więcej nie da się teraz rozdać: brakuje punktów albo ten poziom drzewka jest zablokowany.",
+  "previewBelow": "Podgląd poziomu {{rank}}. Niżej nie da się zejść, bo wyższe poziomy drzewka wymagają wydanych punktów.",
+  "previewRank": "Podgląd: poziom {{rank}}",
+  "learnedRank": "Rozdane: poziom {{rank}}",
+  "kindsHint": "Najedź na umiejętność albo wybierz ją klawiaturą: − i + zmieniają punkty, z Shiftem do granicy. Pasywne zmieniają statystyki zestawu, aktywne można dodać do Mistrzostwa walk.",
+  "filter": "Pokaż umiejętności",
+  "filters": {
+    "all": "Wszystkie",
+    "active": "Aktywne",
+    "passive": "Pasywne",
+    "learned": "Rozdane"
+  },
+  "mastery": {
+    "title": "Mistrzostwo walk",
+    "description": "Lista do 20 pozycji używanych po kolei w walce szybkiej. Pozycja, której nie da się wykonać, jest pomijana.",
+    "available": "Dostępne akcje",
+    "availableHint": "Kliknij akcję, żeby dodać ją na koniec kolejki.",
+    "queueTitle": "Kolejka",
+    "queueHint": "Akcje wykonują się od góry. Przeciągnij, żeby zmienić kolejność.",
+    "queue": "Lista Mistrzostwa walk",
+    "slots": "{{used}}/{{max}}",
+    "add": "Dodaj do Mistrzostwa walk: {{action}}",
+    "moveUp": "Przesuń wyżej: {{action}}",
+    "moveDown": "Przesuń niżej: {{action}}",
+    "remove": "Usuń z listy: {{action}}",
+    "clear": "Wyczyść",
+    "repeat": "Powtarzaj listę",
+    "repeatOn": "Po ostatniej pozycji lista zaczyna się od początku.",
+    "repeatOff": "Po ostatniej pozycji postać wykonuje już tylko Atak.",
+    "normalAttack": "Atak",
+    "stepForward": "Krok do przodu",
+    "empty": "Kolejka jest pusta, więc postać wykonuje tylko Atak.",
+    "full": "Kolejka jest pełna. Usuń pozycję, żeby dodać kolejną.",
+    "noActives": "Rozdaj punkty w umiejętności aktywne, żeby dodać je do listy.",
+    "unknown": "Nieznana umiejętność",
+    "notLearned": "Nierozdana, pomijana",
+    "inactive": "Nie działa z ekwipunkiem, pomijana"
+  },
+  "tactics": {
+    "title": "Inteligentne Mistrzostwo walk",
+    "description": "Reguły działają tylko w symulatorze walki. Regułę, której akcji nie da się wykonać, postać pomija.",
+    "plan": "Plan walki",
+    "planHint": "Przeciągaj klocki z palety, między regułami i z powrotem na paletę, żeby je usunąć. Kliknij warunek, żeby go zmienić.",
+    "start": "Na początku każdej tury postać sprawdza reguły od góry i wykonuje pierwszą pasującą.",
+    "empty": "Plan jest pusty. Postać korzysta z wybranego trybu zastępczego.",
+    "emptyHint": "Przeciągnij tutaj akcję albo gotowy klocek z palety.",
+    "dropHere": "Upuść tutaj",
+    "dropToRemove": "Upuść tutaj, żeby usunąć",
+    "dropAlternative": "Upuść, żeby dodać alternatywę „lub”",
+    "dropCondition": "Zawsze, gdy się da. Upuść tu warunek.",
+    "use": "Użyj",
+    "when": "Gdy",
+    "always": "zawsze, gdy się da",
+    "and": "i",
+    "or": "Lub",
+    "addOr": "lub…",
+    "rule": "Reguła {{position}}: {{action}}",
+    "dragRule": "Przeciągnij regułę {{position}}",
+    "ruleOptions": "Opcje reguły {{position}}",
+    "action": "Akcja reguły {{position}}",
+    "addRule": "Pusta reguła",
+    "addCondition": "Dodaj warunek",
+    "ruleLimit": "Najwyżej {{max}} reguł",
+    "conditionLimit": "Najwyżej {{max}} warunków w regule",
+    "duplicate": "Duplikuj",
+    "moveUp": "Przesuń wyżej",
+    "moveDown": "Przesuń niżej",
+    "remove": "Usuń regułę",
+    "removeCondition": "Usuń warunek: {{condition}}",
+    "removeShort": "Usuń",
+    "splitCondition": "Przenieś do „lub”",
+    "undo": "Cofnij",
+    "usage": "{{uses}}× / walkę",
+    "usageShort": "{{uses}}×",
+    "unused": "nie zadziałała",
+    "usageHint": "Średnio na walkę w ostatniej symulacji",
+    "usageStale": "Liczniki użyć pojawią się po symulacji z obecnymi regułami.",
+    "palette": "Rodzaj klocków",
+    "paletteActions": "Akcje",
+    "paletteConditions": "Warunki",
+    "paletteTemplates": "Gotowe",
+    "actionsHint": "Przeciągnij na plan, żeby dodać regułę, albo na akcję reguły, żeby ją podmienić. Kliknięcie dodaje regułę na końcu.",
+    "conditionsHint": "Przeciągnij do slotu „Gdy” albo „Lub”. Kliknięcie dodaje warunek do reguły {{position}}.",
+    "conditionsHintNoRule": "Przeciągnij do slotu „Gdy” albo „Lub”. Najpierw dodaj regułę.",
+    "templatesHint": "Gotowe reguły dla Twoich umiejętności. Przeciągnij albo kliknij, a potem zmień według potrzeb.",
+    "noTemplates": "Żaden gotowy klocek nie pasuje do wyuczonych umiejętności.",
+    "fallback": "Gdy nic nie pasuje",
+    "fallbackQueue": "Kolejka MW",
+    "fallbackAi": "AI",
+    "fallbackQueueHint": "Postać wykonuje kolejną pozycję z listy Mistrzostwa walk.",
+    "fallbackAiHint": "Postać co turę wybiera akcję według sytuacji. Progi i umiejętności AI ustawisz w karcie „Ustawienia AI” poniżej.",
+    "below": "poniżej",
+    "atLeast": "co najmniej",
+    "active": "tak",
+    "inactive": "nie",
+    "percent": "%",
+    "value": "Wartość warunku: {{condition}}",
+    "comparison": "Porównanie warunku: {{condition}}",
+    "state": "Stan warunku: {{condition}}",
+    "categories": {
+      "vitals": "Życie i combo",
+      "resources": "Zasoby",
+      "effects": "Efekty",
+      "turn": "Tura i dystans"
+    },
+    "conditions": {
+      "ownHp": "Moje życie",
+      "enemyHp": "Życie przeciwnika",
+      "combo": "Punkty kombinacji co najmniej",
+      "mana": "Mana co najmniej",
+      "energy": "Energia co najmniej",
+      "skillBuff": "Efekt tej umiejętności działa na mnie",
+      "skillDebuff": "Efekt tej umiejętności działa na przeciwniku",
+      "enemyPoisoned": "Przeciwnik jest zatruty",
+      "ownDamageOverTime": "Działają na mnie obrażenia rozłożone w czasie",
+      "enemyInMelee": "Przeciwnik jest w zwarciu",
+      "enemyAbsorb": "Przeciwnik ma absorpcję",
+      "ownTurn": "Moja tura nie dalej niż",
+      "enemyProfession": "Profesja przeciwnika"
+    },
+    "blocks": {
+      "ownHp": "Moje życie",
+      "enemyHp": "Życie wroga",
+      "combo": "Combo",
+      "mana": "Mana",
+      "energy": "Energia",
+      "skillBuff": "Wzmocnienie z umiejętności",
+      "skillDebuff": "Osłabienie z umiejętności",
+      "enemyPoisoned": "Trucizna na wrogu",
+      "ownDamageOverTime": "Obrażenia w czasie na mnie",
+      "enemyInMelee": "Wróg w zwarciu",
+      "enemyAbsorb": "Absorpcja wroga",
+      "ownTurn": "Moja tura",
+      "enemyProfession": "Profesja wroga"
+    },
+    "chips": {
+      "ownHp": "Moje życie {{comparison}} {{percent}}%",
+      "enemyHp": "Życie wroga {{comparison}} {{percent}}%",
+      "combo": "Combo ≥ {{amount}}",
+      "mana": "Mana ≥ {{amount}}",
+      "energy": "Energia ≥ {{amount}}",
+      "ownTurn": "Tura ≤ {{turn}}",
+      "enemyProfession": "Wróg: {{profession}}",
+      "skillBuff": {
+        "on": "wzmocnienie trwa",
+        "off": "wzmocnienie wygasło"
+      },
+      "skillDebuff": {
+        "on": "osłabienie trwa",
+        "off": "osłabienie wygasło"
+      },
+      "enemyPoisoned": {
+        "on": "wróg zatruty",
+        "off": "wróg niezatruty"
+      },
+      "ownDamageOverTime": {
+        "on": "mam obrażenia w czasie",
+        "off": "bez obrażeń w czasie"
+      },
+      "enemyInMelee": {
+        "on": "wróg w zwarciu",
+        "off": "wróg na dystans"
+      },
+      "enemyAbsorb": {
+        "on": "wróg ma absorpcję",
+        "off": "wróg bez absorpcji"
+      }
+    },
+    "templates": {
+      "heal": {
+        "name": "Lecz się przy niskim życiu",
+        "hint": "Leczenie, gdy masz poniżej 50% życia."
+      },
+      "rescue": {
+        "name": "Ratunek",
+        "hint": "Leczenie przy życiu poniżej 30% lub obrażeniach w czasie."
+      },
+      "finisher": {
+        "name": "Finisher przy pełnym combo",
+        "hint": "Kończy combo dopiero przy pełnych punktach."
+      },
+      "buff": {
+        "name": "Odnów wzmocnienie",
+        "hint": "Rzuca wzmocnienie, gdy poprzednie wygasło."
+      },
+      "debuff": {
+        "name": "Nałóż osłabienie",
+        "hint": "Osłabia wroga, gdy poprzednie osłabienie wygasło."
+      },
+      "opener": {
+        "name": "Otwarcie walki",
+        "hint": "Akcja tylko w pierwszej turze."
+      },
+      "execute": {
+        "name": "Dobij słabego wroga",
+        "hint": "Cios, gdy wróg ma poniżej 30% życia."
+      }
+    }
+  },
+  "requiresLevel": "Wymaga {{level}} poziomu",
+  "requiresWeapons": "Wymaga: {{weapons}}",
+  "inactiveLevel": "Postać ma za niski poziom, więc umiejętność nie działa.",
+  "inactiveWeapons": "Nie działa z założonym ekwipunkiem. Wymaga: {{weapons}}.",
+  "currentRank": "Poziom {{rank}}",
+  "firstRank": "Na 1 poziomie",
+  "weapons": {
+    "1h": "broń jednoręczna",
+    "2h": "broń dwuręczna",
+    "bs": "broń półtoraręczna",
+    "dis": "broń dystansowa i strzały",
+    "fire": "obrażenia od ognia",
+    "frost": "obrażenia od zimna",
+    "light": "obrażenia od błyskawic",
+    "h": "broń pomocnicza",
+    "orb": "orb",
+    "poison": "trucizna",
+    "sh": "tarcza",
+    "sw": "broń do walki wręcz",
+    "wound": "głęboka rana"
+  },
+  "turns": {
+    "one": "turę",
+    "few": "tury",
+    "many": "tur"
+  },
+  "cooldownTurns": {
+    "one": "tura",
+    "few": "tury",
+    "many": "tur"
+  },
+  "percentPoints": {
+    "one": "punkt procentowy",
+    "few": "punkty procentowe",
+    "many": "punktów procentowych"
+  },
+  "for": "na",
+  "during": "przez",
+  "perLevel": "(rośnie z poziomem postaci, do 300)"
+}

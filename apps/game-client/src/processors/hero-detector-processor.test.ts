@@ -80,8 +80,6 @@ const createFixture = (
   };
 };
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
-
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
@@ -135,18 +133,26 @@ it("ignores chat history re-delivered after a login and other system messages", 
       { id: 504, msg: "Podział łupów: nikt", style: 4, ts: NOW / 1000 },
     ),
   );
-  await settle();
+  fixture.handle(systemChat(answer(507)));
 
-  expect(fixture.requests).toHaveLength(0);
+  await waitFor(() => expect(fixture.requests).not.toHaveLength(0));
+  expect(fixture.requests).toHaveLength(1);
+  expect(await fixture.requests[0]?.json()).toMatchObject({
+    observedAt: new Date(NOW - 1000).toISOString(),
+  });
 });
 
 it("sends nothing for a character whose catching list is known to be empty", async () => {
   const fixture = createFixture([]);
 
   fixture.handle(systemChat(answer(505)));
-  await settle();
+  queryClient.setQueryData(configKey, {
+    "101": { catchingGuildIds: ["guild-1"] },
+  });
+  fixture.handle(systemChat(answer(508)));
 
-  expect(fixture.requests).toHaveLength(0);
+  await waitFor(() => expect(fixture.requests).not.toHaveLength(0));
+  expect(fixture.requests).toHaveLength(1);
 });
 
 it("offers the visible sightings when another Organization accepts the detection but hides the hero", async () => {

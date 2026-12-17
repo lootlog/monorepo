@@ -1,0 +1,14 @@
+{
+  "title": "Zmiany w grze",
+  "description": "Lootlog widzi zmianę w lootach: podajemy dzień, w którym przedmiot po raz ostatni wypadł w starej wersji, i dzień, w którym po raz pierwszy wypadł w nowej. Gra zmieniła go w tym przedziale.",
+  "atLevel": "Na {{level}} poziomie",
+  "became": "zmieniono na",
+  "none": "Brak",
+  "removed": "Usunięto",
+  "recentTitle": "Ostatnie zmiany w grze",
+  "recentDescription": "Przedmioty, które gra ostatnio zmieniła, z dniem, w którym Lootlog zobaczył nową wersję w lootach.",
+  "recentEmpty": "Lootlog nie widział jeszcze zmian przedmiotów.",
+  "changeCount": "Zmiany: {{count}}",
+  "icon": "Grafika",
+  "newIcon": "Nowa grafika"
+}

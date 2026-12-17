@@ -16,6 +16,7 @@ export const useInit = () => {
   const cleanupTooltipTransforms = useRef<(() => void) | null>(null);
   const cleanupWeaponKillsTooltips = useRef<(() => void) | null>(null);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- installs the Margonem runtime bridges and initializes the game state once the runtime is ready
   useEffect(() => {
     const checkAndInitialize = () => {
       if (initialized.current) {

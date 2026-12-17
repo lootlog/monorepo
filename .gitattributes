@@ -45,10 +45,6 @@ apps/landing/src/styles/landing.css size-limit-exempt
 # Agent instructions are read as one contract, so they stay whole
 AGENTS.md size-limit-exempt
 
-# The wiki keeps all of its copy in one typed message catalog; its sections
-# share lookups and types, so it stays whole like the JSON translation files
-apps/wiki/src/i18n/messages.ts size-limit-exempt
-
 # The events HTTP API group declares every endpoint of one contract group in
 # one HttpApiGroup chain, so it stays whole
 apps/api/src/contracts/events/api.ts size-limit-exempt
@@ -93,3 +89,7 @@ apps/catalog/drizzle/migrations/20261214002116_catalog_item_classification/migra
 # The build search is one hill-climbing routine whose phases share state, so
 # it stays whole
 apps/wiki/src/lib/build-finder/build-search.ts size-limit-exempt
+
+# The sidebar is the vendored shadcn primitive family that shares one context
+# and one set of size tokens, so it stays whole
+packages/ui/src/components/sidebar.tsx size-limit-exempt

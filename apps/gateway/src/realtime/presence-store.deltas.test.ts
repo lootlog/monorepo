@@ -31,13 +31,17 @@ describe("PresenceStore", () => {
     const started = Promise.withResolvers<void>();
     const gate = Promise.withResolvers<void>();
     const evaluate = redis.eval.bind(redis);
+    let write: Promise<unknown> = Promise.resolve();
 
-    spyOn(redis, "eval").mockImplementationOnce(async (...parameters) => {
-      started.resolve();
-      await gate.promise;
+    spyOn(redis, "eval").mockImplementationOnce(
+      <A>(...parameters: Parameters<typeof evaluate>) => {
+        started.resolve();
+        const written = gate.promise.then(() => evaluate<A>(...parameters));
+        write = written;
 
-      return evaluate(...parameters);
-    });
+        return written;
+      },
+    );
 
     const controller = new AbortController();
 
@@ -53,7 +57,7 @@ describe("PresenceStore", () => {
     controller.abort();
     expect(Exit.isFailure(await publication)).toBe(true);
     gate.resolve();
-    await Bun.sleep(0);
+    await write;
     await flush(store);
 
     expect(deltaChanges(hub, "upsert")).toMatchObject([

@@ -28,11 +28,18 @@ describe("CommandHandler session lifecycle", () => {
         Effect.Success<ReturnType<AirTagService["updateSubscription"]>>
       >();
 
+    const settling = Promise.withResolvers<void>();
+
     const { send, hub } = makeCommandHandler({
       features: {
         airTags: {
           ...unexpectedFeatures.airTags,
-          updateSubscription: () => Effect.promise(() => settled.promise),
+          updateSubscription: () =>
+            Effect.promise(() => {
+              settling.resolve();
+
+              return settled.promise;
+            }),
         },
       },
     });
@@ -48,7 +55,7 @@ describe("CommandHandler session lifecycle", () => {
       "request-air-tag",
     );
 
-    await Bun.sleep(1);
+    await settling.promise;
     expect(hub.responses).toEqual([]);
 
     const acknowledgement = {
@@ -91,11 +98,17 @@ describe("CommandHandler session lifecycle", () => {
 
   test("acknowledges a map.air-tags subscription only after other replicas can route to it", async () => {
     const registered = Promise.withResolvers<void>();
+    const registering = Promise.withResolvers<void>();
 
     const { send, hub } = makeCommandHandler({
       sessionFeatures: {
         airTags: {
-          registerInterest: () => Effect.promise(() => registered.promise),
+          registerInterest: () =>
+            Effect.promise(() => {
+              registering.resolve();
+
+              return registered.promise;
+            }),
         },
       },
     });
@@ -113,7 +126,7 @@ describe("CommandHandler session lifecycle", () => {
       "request-air-tags",
     );
 
-    await Bun.sleep(1);
+    await registering.promise;
     expect(hub.responses).toEqual([]);
 
     registered.resolve();

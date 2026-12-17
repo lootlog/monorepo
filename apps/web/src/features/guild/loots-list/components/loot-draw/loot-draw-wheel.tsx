@@ -139,6 +139,7 @@ export const LootDrawWheel = ({
     onSettled?.();
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- runs the wheel spin animation and settles it after the spin
   useEffect(() => {
     if (!animate) return;
 

@@ -33,6 +33,7 @@
     "catalog": {
       "@effect/platform-bun": "4.2.1",
       "@effect/sql-pg": "4.2.1",
+      "@effect/sql-pglite": "4.2.1",
       "@hookform/resolvers": "^7.0.12",
       "@lexical/code": "0.54.0",
       "@lexical/code-prism": "0.54.0",
@@ -66,6 +67,7 @@
       "react-doctor": "0.9.23",
       "react-dom": "^19.3.1",
       "react-hook-form": "7.93.0",
+      "recharts": "3.11.3",
       "tailwindcss": "^4.3.5",
       "typescript": "^7.0.2",
       "vite": "^8.4.2",

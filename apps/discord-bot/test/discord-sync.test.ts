@@ -108,10 +108,12 @@ async function fixture(cacheMembers = true) {
   const restCalls: string[] = [];
   let memberFetchError: Error | undefined;
   let channelsGate: Promise<void> | undefined;
+  let channelsGateReached: (() => void) | undefined;
   spyOn(client.rest, "get").mockImplementation(async (route) => {
     restCalls.push(String(route));
 
     if (route === `/guilds/${guildId}/channels` && channelsGate) {
+      channelsGateReached?.();
       await channelsGate;
     }
 
@@ -234,7 +236,11 @@ async function fixture(cacheMembers = true) {
       memberFetchError = error;
     },
     gateChannels: (gate: Promise<void>) => {
+      const reached = Promise.withResolvers<void>();
       channelsGate = gate;
+      channelsGateReached = reached.resolve;
+
+      return reached.promise;
     },
     rejectPublishesFor: (id: string) => {
       rejectedGuildId = id;
@@ -580,12 +586,9 @@ describe("Discord SDK to RabbitMQ contracts", () => {
       releaseChannels = resolve;
     });
 
-    f.gateChannels(gate);
+    const channelsRequested = f.gateChannels(gate);
     const leader = Effect.runFork(f.sync.refreshGuildChannels(guildId));
-
-    while (!f.restCalls.includes(channelsRoute)) {
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    }
+    await channelsRequested;
 
     const follower = Effect.runPromise(f.sync.refreshGuildChannels(guildId));
     await Effect.runPromise(Fiber.interrupt(leader));

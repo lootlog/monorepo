@@ -89,6 +89,7 @@ export function useParticipationConfirmation({
 
   const open = sortedItems.length > 0 || sortedExpiredItems.length > 0;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that re-renders at the nearest confirmation deadline
   useEffect(() => {
     if (nearestDeadlineTimestamp === null) {
       return;

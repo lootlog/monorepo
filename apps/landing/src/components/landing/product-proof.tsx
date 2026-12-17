@@ -68,6 +68,7 @@ export function ProductProof() {
   const [autoplayStopped, setAutoplayStopped] = useState(false);
   const [inView, setInView] = useState(false);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- IntersectionObserver that tracks whether the tabs are on screen
   useEffect(() => {
     const element = tabsRef.current;
 

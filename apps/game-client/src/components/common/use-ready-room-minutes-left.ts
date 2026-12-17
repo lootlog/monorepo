@@ -10,6 +10,7 @@ export function useReadyRoomMinutesLeft(expiresAt: string): number {
   const expiresAtMs = Date.parse(expiresAt);
   const shownMinutes = getShownMinutes(expiresAtMs - clock.now);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that re-renders when the shown minutes change
   useEffect(() => {
     const currentMs = expiresAtMs - Date.now();
 

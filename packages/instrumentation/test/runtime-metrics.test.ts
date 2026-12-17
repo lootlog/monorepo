@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { Effect, Exit, Metric, Scope } from "effect";
+import { Effect, Metric } from "effect";
+import { TestClock } from "effect/testing";
 import {
   processCpuUtilization,
   processEventLoopDelay,
@@ -9,41 +10,40 @@ import {
   startRuntimeMetrics,
 } from "../src/runtime-metrics.js";
 
+const delaySamples = Metric.value(processEventLoopDelay).pipe(
+  Effect.map(({ count }) => count),
+);
+
 test("idle processes emit runtime measurements and stop sampling when their scope closes", async () => {
-  const scope = Scope.makeUnsafe();
+  await Effect.runPromise(
+    Effect.gen(function* () {
+      const before = yield* delaySamples;
 
-  try {
-    await Effect.runPromise(startRuntimeMetrics.pipe(Scope.provide(scope)));
-    expect(Effect.runSync(Metric.value(serviceUp)).value).toBe(1);
-    expect(
-      Effect.runSync(Metric.value(processMemoryUsage)).value,
-    ).toBeGreaterThan(0);
-    expect(
-      Effect.runSync(Metric.value(processHeapUsage)).value,
-    ).toBeGreaterThan(0);
-    const before = Effect.runSync(Metric.value(processEventLoopDelay)).count;
-    const deadline = performance.now() + 13_000;
+      yield* Effect.scoped(
+        Effect.gen(function* () {
+          yield* startRuntimeMetrics;
+          expect((yield* Metric.value(serviceUp)).value).toBe(1);
+          expect(
+            (yield* Metric.value(processMemoryUsage)).value,
+          ).toBeGreaterThan(0);
+          expect((yield* Metric.value(processHeapUsage)).value).toBeGreaterThan(
+            0,
+          );
 
-    while (
-      Effect.runSync(Metric.value(processCpuUtilization)).value === 0 &&
-      performance.now() < deadline
-    ) {
-      await Bun.sleep(100);
-    }
+          yield* TestClock.adjust("10 seconds");
 
-    const delay = Effect.runSync(Metric.value(processEventLoopDelay));
-    expect(delay.count).toBeGreaterThan(before);
-    expect(delay.min).toBeGreaterThanOrEqual(0);
-    const cpu = Effect.runSync(Metric.value(processCpuUtilization)).value;
-    expect(Number.isFinite(cpu)).toBe(true);
-    expect(cpu).toBeGreaterThan(0);
-  } finally {
-    await Effect.runPromise(Scope.close(scope, Exit.void));
-  }
+          expect(yield* delaySamples).toBe(before + 10);
+          const delay = yield* Metric.value(processEventLoopDelay);
+          expect(delay.max).toBe(0);
+          const cpu = (yield* Metric.value(processCpuUtilization)).value;
+          expect(Number.isFinite(cpu)).toBe(true);
+          expect(cpu).toBeGreaterThan(0);
+        }),
+      );
 
-  const stopped = Effect.runSync(Metric.value(processEventLoopDelay)).count;
-  await Bun.sleep(1_100);
-  expect(Effect.runSync(Metric.value(processEventLoopDelay)).count).toBe(
-    stopped,
+      const stopped = yield* delaySamples;
+      yield* TestClock.adjust("5 seconds");
+      expect(yield* delaySamples).toBe(stopped);
+    }).pipe(Effect.provide(TestClock.layer())),
   );
-}, 15_000);
+});

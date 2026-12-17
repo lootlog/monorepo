@@ -35,6 +35,7 @@ export function useOtherCatchingGuildGlow(): void {
     active ? state.ownersByCharacterKey : EMPTY_SHIFT_VIEW_RECORD,
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- installs the catching guild glow into Margonem's renderer while active
   useEffect(() => {
     if (!active) return;
 
@@ -45,6 +46,7 @@ export function useOtherCatchingGuildGlow(): void {
     };
   }, [active]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- cleans the catching guild glow out of Margonem's renderer on unmount
   useEffect(
     () => () => {
       lootlogOtherGlowManager.cleanup();
@@ -52,6 +54,7 @@ export function useOtherCatchingGuildGlow(): void {
     [],
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- pushes the glow targets into Margonem's renderer
   useEffect(() => {
     lootlogOtherGlowManager.setNativeGlowSuppressed(active);
 
@@ -93,6 +96,7 @@ export function useOtherCatchingGuildGlow(): void {
     lootlogOtherGlowManager.retainGlows(visibleCharacterIds);
   }, [entriesByKey, active, othersById, ownersByCharacterKey, selectedGuildId]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- syncs the tooltip coordinator with the catching guild targets
   useEffect(() => {
     if (!active) {
       characterTooltipCatchingGuildsCoordinator.sync([], false);
@@ -128,6 +132,7 @@ export function useOtherCatchingGuildGlow(): void {
     );
   }, [active, othersById, ownersByCharacterKey]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the tooltip coordinator targets on unmount
   useEffect(
     () => () => {
       characterTooltipCatchingGuildsCoordinator.sync([], false);

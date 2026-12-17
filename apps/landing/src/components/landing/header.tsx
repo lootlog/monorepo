@@ -49,6 +49,7 @@ export function LandingHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- window scroll listener that tracks whether the page has scrolled
   useEffect(() => {
     const updateScroll = () => setScrolled(window.scrollY > 0);
     updateScroll();

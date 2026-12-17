@@ -14,6 +14,8 @@ import {
 } from "../../../../test/organization-fixtures.js";
 import { createReadyRoomActiveHarness } from "./ready-room-active.fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 it("keeps authorized gathering rosters current across discovery, observations, applications and cancellation", async () => {
   const {
     state,
@@ -55,7 +57,7 @@ it("keeps authorized gathering rosters current across discovery, observations, a
         id: "sender",
         guildId: "visible",
         name: "Sender",
-        updatedAt: new Date(),
+        updatedAt: fixedNow,
         permissions: [Capability.LOOTLOG_NOTIFICATIONS_SEND],
         lvlRangeFrom: 200,
         lvlRangeTo: 500,
@@ -562,7 +564,7 @@ it("keeps authorized gathering rosters current across discovery, observations, a
         id: "hidden-sender",
         guildId: "hidden",
         name: "Sender",
-        updatedAt: new Date(),
+        updatedAt: fixedNow,
         permissions: [Capability.LOOTLOG_NOTIFICATIONS_SEND],
       }),
     );

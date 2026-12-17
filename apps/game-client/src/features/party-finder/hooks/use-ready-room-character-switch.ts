@@ -98,6 +98,7 @@ export function useReadyRoomCharacterSwitch(): void {
   const inFlight = useRef(new Set<string>());
   const failed = useRef(new Set<string>());
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- moves the ready room applications to the character Margonem switched to
   useEffect(() => {
     if (
       !synchronized ||

@@ -1,0 +1,17 @@
+{
+  "title": "Wyszukiwarka",
+  "description": "Szukaj przedmiotów i potworów po nazwie.",
+  "placeholder": "Nazwa przedmiotu lub potwora…",
+  "sections": "Działy",
+  "items": "Przedmioty",
+  "creatorItems": "Twoje przedmioty z kreatora",
+  "npcs": "Potwory",
+  "allItems": "Wszystkie przedmioty: „{{query}}”",
+  "allNpcs": "Wszystkie potwory: „{{query}}”",
+  "loading": "Szukam…",
+  "noResults": "Nic nie znaleziono dla „{{query}}”.",
+  "error": "Wyszukiwarka jest chwilowo niedostępna.",
+  "navigate": "wybierz",
+  "open": "otwórz",
+  "close": "zamknij"
+}

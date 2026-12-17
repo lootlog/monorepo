@@ -1,5 +1,5 @@
 import { buildTimerKey } from "#src/timers/timer-key";
-import { expect, it } from "bun:test";
+import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import { Effect } from "effect";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
@@ -24,6 +24,12 @@ import { makeEventAccess } from "#src/events/event-access";
 import { makeRedisLockManager } from "#src/redis/redlock";
 import { makeEventsRanking } from "./events-ranking.operations.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
 const unexpected = () => Effect.die("Unexpected external operation");
 
 it("filters hero timers by NPC level before exposing their public projection", async () => {
@@ -31,7 +37,7 @@ it("filters hero timers by NPC level before exposing their public projection", a
 
   try {
     const database = boundary.database;
-    const now = new Date();
+    const now = new Date(fixedNow);
     await boundary.run(
       database.insert(guildTable).values(createGuildFixture()),
     );

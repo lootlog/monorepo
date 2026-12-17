@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { ServerVisibilitySettingsTab } from "./server-visibility-settings-tab";
 import { useGameStore } from "@/store/game.store";
 import { useSettingsStore } from "@/store/settings.store";
+import { deliverQueryNotifications } from "@/test/query-notifications";
 
 import {
   createGuildPreferencesTest,
@@ -86,7 +87,8 @@ describe("ServerVisibilitySettingsTab", () => {
     );
 
     await waitFor(() => expect(harness.queryClient.isMutating()).toBe(0));
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await act(deliverQueryNotifications);
+    expect(harness.queryClient.isMutating()).toBe(0);
     expect(harness.request).toHaveBeenCalledTimes(1);
   });
 

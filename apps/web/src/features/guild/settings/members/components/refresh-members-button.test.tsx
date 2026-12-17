@@ -1,3 +1,14 @@
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 // @vitest-environment happy-dom
 import {
   act,
@@ -8,7 +19,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, expect, it, onTestFinished, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { configureApiClients } from "@lootlog/client/transport";
 import type { MemberRefreshJobUpdated } from "@lootlog/protocol/realtime/organization-events";
 import {
@@ -41,8 +52,8 @@ const job = (id: number, status: string, processedMembers: number) => ({
   totalMembers: 10,
   processedMembers,
   failedMembers: 0,
-  createdAt: new Date().toISOString(),
-  nextAvailableAt: new Date(Date.now() + 60 * 60_000).toISOString(),
+  createdAt: fixedNow.toISOString(),
+  nextAvailableAt: new Date(fixedNow.getTime() + 60 * 60_000).toISOString(),
 });
 
 const progress = (

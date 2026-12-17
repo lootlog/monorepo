@@ -1,3 +1,4 @@
+import { waitFor } from "@lootlog/database/wait-for";
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { PgClient } from "@effect/sql-pg";
 import { makePostgresLayer } from "@lootlog/database";
@@ -164,20 +165,16 @@ for (const connection of ["postgres", "pgbouncer"] as const) {
           }),
         );
 
-        const activeDeadline = Date.now() + 1_000;
-
         try {
-          while (true) {
-            const active = await inspector.query(
-              "SELECT 1 FROM pg_stat_activity WHERE state = 'active' AND query LIKE 'SELECT pg_sleep(30) /* aborted_battle_read */%'",
-            );
-
-            if (active.rowCount) break;
-
-            if (Date.now() >= activeDeadline)
-              throw new Error("Read never reached PostgreSQL");
-            await Bun.sleep(10);
-          }
+          await waitFor(async () =>
+            Boolean(
+              (
+                await inspector.query(
+                  "SELECT 1 FROM pg_stat_activity WHERE state = 'active' AND query LIKE 'SELECT pg_sleep(30) /* aborted_battle_read */%'",
+                )
+              ).rowCount,
+            ),
+          );
         } finally {
           controller.abort();
         }

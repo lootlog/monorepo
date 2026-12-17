@@ -95,20 +95,16 @@ describe("durable loot detail load", () => {
         scenario: string;
         readOperations: number;
         cpuMs: number;
-        elapsedMs: number;
       }> = [];
 
       const measure = async (scenario: string, run: () => Promise<number>) => {
         const cpu = process.cpuUsage();
-        const started = performance.now();
         const readOperations = await run();
-        const elapsedMs = performance.now() - started;
         const used = process.cpuUsage(cpu);
         measurements.push({
           scenario,
           readOperations,
           cpuMs: (used.user + used.system) / 1000,
-          elapsedMs,
         });
       };
 

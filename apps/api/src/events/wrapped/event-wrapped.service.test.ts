@@ -398,5 +398,5 @@ describe("event wrapped summary", () => {
     } finally {
       await boundary.dispose();
     }
-  }, 15_000);
+  });
 });

@@ -1,0 +1,10 @@
+{
+  "notFoundTitle": "Nie znaleźliśmy tej strony",
+  "notFoundDescription": "Adres jest nieaktualny albo strona została przeniesiona.",
+  "errorTitle": "Coś poszło nie tak",
+  "errorDescription": "Nie udało się wyświetlić tej strony. Spróbuj ponownie za chwilę.",
+  "backHome": "Wróć na stronę główną",
+  "forbiddenTitle": "Brak dostępu",
+  "signInTitle": "Zaloguj się",
+  "retry": "Spróbuj ponownie"
+}

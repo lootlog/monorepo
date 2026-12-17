@@ -4,6 +4,8 @@ import { MessageType } from "./chat-message.js";
 import type { ChatStoredMessage } from "./chat-stored-message.js";
 import { canViewChatMessage } from "./chat-message-visibility.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 type Role = Parameters<typeof canViewChatMessage>[1][number];
 
 function createRole(
@@ -26,7 +28,7 @@ function createMessage(
     guildId: "guild-1",
     message: "hello",
     senderId: "discord-1",
-    timestamp: new Date().toISOString(),
+    timestamp: fixedNow.toISOString(),
     type: MessageType.NORMAL,
     characterData: {
       nick: "Tester",

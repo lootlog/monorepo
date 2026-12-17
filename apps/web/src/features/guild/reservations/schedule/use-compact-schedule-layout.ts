@@ -10,6 +10,7 @@ export function useCompactScheduleLayout() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isCompact, setIsCompact] = useState(true);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- ResizeObserver that switches the schedule layout by container width
   useLayoutEffect(() => {
     const container = containerRef.current;
 

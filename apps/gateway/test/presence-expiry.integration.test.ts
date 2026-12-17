@@ -24,7 +24,7 @@ describe("realtime Dragonfly integration: presence expiry", () => {
   test("heartbeats repair a lost Organization index and preserve the final observed expiry time", async () => {
     await using redis = await openStore();
     const { store } = redis;
-    let now = Date.now();
+    let now = Date.parse("2026-12-01T12:00:00.000Z");
     const offline = recorder<GameCharacterOffline>();
 
     const presence = presenceStore({
@@ -73,7 +73,7 @@ describe("realtime Dragonfly integration: presence expiry", () => {
 
   test("an idle expiry sweep reads no payloads and a burst expires in bounded reads", async () => {
     await using redis = await openStore();
-    let now = Date.now();
+    let now = Date.parse("2026-12-01T12:00:00.000Z");
     let removed = 0;
     const payloadReads: number[] = [];
 
@@ -132,7 +132,7 @@ describe("realtime Dragonfly integration: presence expiry", () => {
 
   test("an expired session's departure replaces an older pending exit of the same character", async () => {
     await using redis = await openStore();
-    const start = Date.now();
+    const start = Date.parse("2026-12-01T12:00:00.000Z");
     let now = start;
     const offline = recorder<GameCharacterOffline>();
 
@@ -185,7 +185,7 @@ describe("realtime Dragonfly integration: presence expiry", () => {
 
   test("an expiry captured before another exit of its character is scheduled retries instead of adding a second departure", async () => {
     await using redis = await openStore();
-    const start = Date.now();
+    const start = Date.parse("2026-12-01T12:00:00.000Z");
     let now = start;
     const offline = recorder<GameCharacterOffline>();
 
@@ -245,7 +245,7 @@ describe("realtime Dragonfly integration: presence expiry", () => {
     const keyPrefix = uniquePrefix();
     await using firstRedis = await openStore(keyPrefix);
     await using secondRedis = await openStore(keyPrefix);
-    let now = Date.now();
+    let now = Date.parse("2026-12-01T12:00:00.000Z");
     const offline = recorder<GameCharacterOffline>();
     let removed = 0;
     const game = gameSocket("expiry-race", { memberships: guilds.slice(0, 1) });

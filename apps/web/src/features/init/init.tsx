@@ -49,6 +49,7 @@ export const Init: React.FC = () => {
     },
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- finishes onboarding once the guild loads: refreshes the guild caches, then navigates the router
   useEffect(() => {
     if (!guildId || !guildData) {
       return;

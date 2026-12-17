@@ -8,14 +8,17 @@ import {
   Wait,
 } from "testcontainers";
 import { reconnectingBunRedisLayer } from "../src/bun-redis.js";
+import { waitFor } from "../src/wait-for.js";
 
 interface ProxySocketData {
   upstream?: Socket<undefined>;
   pending: Array<Uint8Array>;
+  openedSilent: boolean;
 }
 
 const startProxy = (upstreamHost: string, upstreamPort: number) => {
   let silent = false;
+  const silentAttemptClosed = Promise.withResolvers<void>();
 
   const sockets = new Set<Socket<ProxySocketData>>();
 
@@ -25,7 +28,7 @@ const startProxy = (upstreamHost: string, upstreamPort: number) => {
       port: 0,
       socket: {
         async open(socket) {
-          socket.data = { pending: [] };
+          socket.data = { pending: [], openedSilent: silent };
 
           sockets.add(socket);
 
@@ -52,6 +55,8 @@ const startProxy = (upstreamHost: string, upstreamPort: number) => {
         close(socket) {
           sockets.delete(socket);
 
+          if (socket.data.openedSilent) silentAttemptClosed.resolve();
+
           socket.data.upstream?.end();
         },
       },
@@ -59,6 +64,7 @@ const startProxy = (upstreamHost: string, upstreamPort: number) => {
 
   return {
     port: listener.port,
+    silentAttemptClosed: silentAttemptClosed.promise,
     setSilent(value: boolean) {
       silent = value;
 
@@ -103,20 +109,12 @@ it("serves commands again after a reconnect attempt times out", async () => {
     expect(await ping()).toBe("PONG");
 
     proxy.setSilent(true);
-
-    await Bun.sleep(1_000);
-
+    await proxy.silentAttemptClosed;
     proxy.setSilent(false);
 
-    let reply: unknown;
+    await waitFor(async () => (await ping().catch(() => undefined)) === "PONG");
 
-    for (let attempt = 0; attempt < 40 && reply !== "PONG"; attempt++) {
-      reply = await ping().catch(() => undefined);
-
-      if (reply !== "PONG") await Bun.sleep(100);
-    }
-
-    expect(reply).toBe("PONG");
+    expect(await ping()).toBe("PONG");
   } finally {
     await runtime.dispose();
 

@@ -1,3 +1,4 @@
+import { waitFor } from "@lootlog/database/wait-for";
 import { afterAll, beforeEach, describe, expect, it } from "bun:test";
 import { acquireBullQueue, acquireBullWorker } from "@lootlog/database/bullmq";
 import { asc, eq, sql } from "drizzle-orm";
@@ -368,10 +369,11 @@ describe("background feature processors against migrated PostgreSQL", () => {
 
       let state = await job.getState();
 
-      while (!["delayed", "failed", "completed"].includes(state)) {
-        await new Promise((resolve) => setTimeout(resolve, 20));
+      await waitFor(async () => {
         state = await job.getState();
-      }
+
+        return ["delayed", "failed", "completed"].includes(state);
+      });
 
       expect(state).toBe("delayed");
       lockOwner = null;

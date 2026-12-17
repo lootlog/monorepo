@@ -112,6 +112,7 @@ export const ChatTranscript = ({
     undefined,
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the message highlight timer on unmount
   useEffect(() => () => clearTimeout(highlightTimer.current), []);
   const [initialPosition] = useState(position);
   const restored = useRef(false);
@@ -159,6 +160,7 @@ export const ChatTranscript = ({
     scrollToRow(messageId);
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- finishes a pending jump on the next animation frame after rows render
   useEffect(() => {
     if (pendingJumpId.current === null) return;
     const frame = requestAnimationFrame(finishJump);
@@ -200,6 +202,7 @@ export const ChatTranscript = ({
     if (ids.length > 0) onMessagesSeen?.(ids);
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- visibility listener that marks the visible messages read
   useEffect(() => {
     observeVisible();
     document.addEventListener("visibilitychange", observeVisible);
@@ -208,6 +211,7 @@ export const ChatTranscript = ({
       document.removeEventListener("visibilitychange", observeVisible);
   }, [isActive, visibleMessageIds, unreadIds]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- restores the saved scroll position on the next animation frame
   useLayoutEffect(() => {
     if (isEmpty || restored.current) return;
 
@@ -257,15 +261,18 @@ export const ChatTranscript = ({
       transcriptWindow.revealOlder();
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- loads more rows until the transcript fills its viewport
   useEffect(() => {
     fillViewport();
   }, [transcriptWindow.rows.length]);
 
   const savePositionFromEffect = useEffectEvent(savePosition);
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- saves the scroll position to the chat store
   useEffect(() => {
     savePositionFromEffect();
   }, [end, visibleMessageIds, isActive]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- window event subscription that jumps to a requested message
   useEffect(
     () =>
       subscribeToChatScrollToMessage((event) => {

@@ -122,15 +122,17 @@ describe("RealtimeHub federation", () => {
   test("fans permission rebalance out to every instance once", async () => {
     const [first, second] = await startPair();
     const received: string[] = [];
+    const rebalanced = Promise.withResolvers<void>();
     second.onPermissionRebalance((discordId, userId) =>
-      Effect.sync(() => received.push(`${discordId}:${userId}`)).pipe(
-        Effect.asVoid,
-      ),
+      Effect.sync(() => {
+        received.push(`${discordId}:${userId}`);
+        rebalanced.resolve();
+      }),
     );
     await Effect.runPromise(
       first.publishPermissionRebalance("discord-1", "user-1"),
     );
-    await Bun.sleep(0);
+    await rebalanced.promise;
     expect(received).toEqual(["discord-1:user-1"]);
   });
 

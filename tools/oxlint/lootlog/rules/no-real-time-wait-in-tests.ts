@@ -2,7 +2,7 @@ import { defineRule, type ESTree } from "@oxlint/plugins";
 
 import {
   FUNCTIONS,
-  INSTALLS_FAKE_TIMERS,
+  FAKES_TIMER_QUEUE,
   TEST_FILE,
   isIdentifier,
   memberPath,
@@ -75,7 +75,7 @@ export const noRealTimeWaitInTestsRule = defineRule({
     if (!TEST_FILE.test(context.filename)) return {};
 
     const { text } = context.sourceCode;
-    const timersAreFake = INSTALLS_FAKE_TIMERS.test(text);
+    const timersAreFake = FAKES_TIMER_QUEUE.test(text);
     const testClockIsDriven = DRIVES_TEST_CLOCK.test(text);
     const timerPromiseLocals = new Set<string>();
     const timerPromiseNamespaces = new Set<string>();

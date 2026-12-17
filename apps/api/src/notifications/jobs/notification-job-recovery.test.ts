@@ -1,4 +1,11 @@
-import { describe, expect, it } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  setSystemTime,
+} from "bun:test";
 import { asc, eq } from "drizzle-orm";
 import { Effect } from "effect";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
@@ -23,6 +30,12 @@ import { makeNotificationJobRecurrence } from "#src/notifications/jobs/notificat
 import { makeNotificationJobScheduler } from "#src/notifications/jobs/notification-job-scheduler";
 import { makeNotificationJobStore } from "#src/notifications/jobs/notification-job.repository";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
 describe("notification job recovery", () => {
   it("dispatches or closes PENDING jobs whose queue entry was lost", async () => {
     const boundary = await createDatabaseBoundary();
@@ -31,7 +44,7 @@ describe("notification job recovery", () => {
       const database = boundary.database;
       const store = makeNotificationJobStore(database);
       const missedAt = new Date("2026-05-14T10:00:00.000Z");
-      const lostAt = new Date(Date.now() - 5 * 60_000);
+      const lostAt = new Date(fixedNow.getTime() - 5 * 60_000);
       const rule = createNotificationRuleFixture({ scheduledAt: missedAt });
       const target = createNotificationTargetFixture();
       const queued: Array<{ id: string; delay: number }> = [];
@@ -71,10 +84,12 @@ describe("notification job recovery", () => {
             jobKind: "SCHEDULED",
             status: "PENDING",
             attemptCount: 0,
-            scheduledFor: new Date(Date.now() - 60 * 60_000),
+            scheduledFor: new Date(fixedNow.getTime() - 60 * 60_000),
             sourceEntityType: "timer",
             payloadSnapshot: {
-              maxSpawnTime: new Date(Date.now() + 60 * 60_000).toISOString(),
+              maxSpawnTime: new Date(
+                fixedNow.getTime() + 60 * 60_000,
+              ).toISOString(),
             },
           }),
         ]),
@@ -111,7 +126,7 @@ describe("notification job recovery", () => {
         recurrence,
       );
 
-      const startedAt = Date.now();
+      const startedAt = fixedNow.getTime();
       await boundary.run(recover());
 
       const jobs = await boundary.run(
@@ -165,7 +180,7 @@ describe("notification job recovery", () => {
     try {
       const database = boundary.database;
       const store = makeNotificationJobStore(database);
-      const dueAt = new Date(Date.now() - 10 * 60_000);
+      const dueAt = new Date(fixedNow.getTime() - 10 * 60_000);
 
       const rule = createNotificationRuleFixture({
         ownerType: "GUILD",
@@ -252,7 +267,7 @@ describe("notification job recovery", () => {
         recurrence,
       );
 
-      const startedAt = Date.now();
+      const startedAt = fixedNow.getTime();
       await boundary.run(recover());
 
       const [savedRule] = await boundary.run(
@@ -282,8 +297,8 @@ describe("notification job recovery", () => {
     try {
       const database = boundary.database;
       const store = makeNotificationJobStore(database);
-      const pastAt = new Date(Date.now() - 24 * 60 * 60_000);
-      const endsSoon = new Date(Date.now() + 60_000);
+      const pastAt = new Date(fixedNow.getTime() - 24 * 60 * 60_000);
+      const endsSoon = new Date(fixedNow.getTime() + 60_000);
 
       await boundary.run(
         database.insert(notificationRuleTable).values([
@@ -331,7 +346,9 @@ describe("notification job recovery", () => {
           .where(eq(notificationRuleTable.id, 101)),
       );
 
-      expect(stalled?.scheduledAt?.getTime()).toBeGreaterThan(Date.now());
+      expect(stalled?.scheduledAt?.getTime()).toBeGreaterThan(
+        fixedNow.getTime(),
+      );
     } finally {
       await boundary.dispose();
     }
