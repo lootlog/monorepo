@@ -13,6 +13,8 @@ import { NpcRoutingTierSchema } from "@lootlog/schema/npc-routing";
 import { NpcTypeSchema } from "@lootlog/schema/npc-type";
 import { CapabilitySchema } from "@lootlog/schema/permissions";
 
+export const LootSettingsChanged = Schema.Struct({ guildId: NonEmptyString });
+
 const MessageRouting = Schema.Union([
   Schema.Struct({ tier: Schema.Literal("base") }),
   Schema.Struct({ tier: NpcRoutingTierSchema, npcLevel: FiniteNumber }),

@@ -32,6 +32,7 @@ import {
 import type { GatewaySocket, SessionData } from "#src/realtime/session";
 import {
   defaultScopes,
+  lootSettingsSubscription,
   organizationIds,
 } from "#src/realtime/subscription-policy";
 
@@ -223,6 +224,7 @@ export const joinSession = (
         accessPolicy: sessionAccessPolicy(socket.data),
         organizationIds: organizationIds(socket.data),
         subscriptionScopes: scopes,
+        ...lootSettingsSubscription(socket.data),
       },
     } satisfies Event;
 

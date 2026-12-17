@@ -1,3 +1,4 @@
+import type { LootAcceptanceConfig } from "@lootlog/domain/loot-acceptance";
 import {
   captureLootMapPlayers,
   mapPlayersToSnapshotInputs,
@@ -115,14 +116,10 @@ export interface LootSubmissionAcceptancePersistence {
     typeof userCharactersLootlogSettingsTable.$inferSelect | null,
     unknown
   >;
-  readonly findLootlogConfigs: (guildIds: string[]) => Effect.Effect<
-    Array<
-      typeof lootlogConfigTable.$inferSelect & {
-        npcs: Array<typeof lootlogConfigNpcTable.$inferSelect>;
-      }
-    >,
-    unknown
-  >;
+  readonly findLootlogConfigs: (
+    guildIds: string[],
+    npcType: NpcType,
+  ) => Effect.Effect<Array<LootAcceptanceConfig & { id: string }>, unknown>;
   readonly hasAmbiguousNpcVariant: (
     name: string,
   ) => Effect.Effect<boolean, unknown>;
@@ -237,35 +234,36 @@ export const makeLootSubmissionAcceptancePersistence = (
       .limit(1)
       .pipe(Effect.map((rows) => rows[0] ?? null)),
 
-  findLootlogConfigs: (guildIds) => {
+  findLootlogConfigs: (guildIds, npcType) => {
     if (guildIds.length === 0) return Effect.succeed([]);
 
-    return Effect.gen(function* () {
-      const configs = yield* database
-        .select()
-        .from(lootlogConfigTable)
-        .where(inArray(lootlogConfigTable.id, guildIds));
-
-      if (configs.length === 0) return [];
-
-      const npcs = yield* database
-        .select()
-        .from(lootlogConfigNpcTable)
-        .where(
-          inArray(
-            lootlogConfigNpcTable.lootlogConfigId,
-            configs.map(({ id }) => id),
-          ),
-        )
-        .orderBy(desc(lootlogConfigNpcTable.id));
-
-      return configs.map((config) => ({
-        ...config,
-        npcs: npcs.filter(
-          ({ lootlogConfigId }) => lootlogConfigId === config.id,
+    return database
+      .select({
+        id: lootlogConfigTable.id,
+        allowedRarities: lootlogConfigNpcTable.allowedRarities,
+      })
+      .from(lootlogConfigTable)
+      .leftJoin(
+        lootlogConfigNpcTable,
+        and(
+          eq(lootlogConfigNpcTable.lootlogConfigId, lootlogConfigTable.id),
+          eq(lootlogConfigNpcTable.npcType, npcType),
         ),
-      }));
-    });
+      )
+      .where(inArray(lootlogConfigTable.id, guildIds))
+      .pipe(
+        Effect.map((rows) =>
+          Array.from(
+            Map.groupBy(rows, (row) => row.id),
+            ([id, rules]) => ({
+              id,
+              npcs: rules.flatMap(({ allowedRarities }) =>
+                allowedRarities === null ? [] : [{ npcType, allowedRarities }],
+              ),
+            }),
+          ),
+        ),
+      );
   },
 
   hasAmbiguousNpcVariant: (name) =>

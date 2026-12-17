@@ -1,3 +1,4 @@
+import { receivesLootSettings } from "./subscription-policy.js";
 import { prepareApiKeyEventVisibility } from "#src/realtime/api-key-event-visibility";
 import type { GuildLootEventNpc } from "@lootlog/protocol/loot-events";
 import { Option, Schema } from "effect";
@@ -139,6 +140,9 @@ export const prepareSourceEventVisibility = (
 
     if (event.type === "kill-stats.changed")
       return session.platform === "web-app" && session.killStats === true;
+
+    if (event.type === "loot-settings.changed")
+      return receivesLootSettings(session, event.data.guildId);
 
     if (event.type === "bingo.updated") return session.bingo === true;
 

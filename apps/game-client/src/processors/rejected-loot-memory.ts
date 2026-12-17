@@ -1,34 +1,78 @@
-const REJECTION_TTL_MS = 10 * 60_000;
+const REJECTION_TTL_MS = 60_000;
 
 const MAX_REJECTIONS = 64;
 
-export type LootAcceptanceKey = {
+type Rejection = {
   readonly scope: string;
   readonly rarities: readonly string[];
+  readonly until: number;
 };
 
-export class RejectedLootMemory {
-  private rejections: Array<LootAcceptanceKey & { until: number }> = [];
+let revisions = new Map<string, number>();
 
-  remember(key: LootAcceptanceKey): void {
-    const now = Date.now();
+let rejections: Rejection[] = [];
 
-    this.rejections = [
-      ...this.rejections
-        .filter((rejection) => rejection.until > now)
+export const resetLootRejections = (guildIds: readonly string[] = []) => {
+  revisions = new Map(guildIds.map((id) => [id, 0]));
+  rejections = [];
+};
+
+export const invalidateLootRejections = (guildId: string) => {
+  const revision = revisions.get(guildId);
+
+  if (revision !== undefined) revisions.set(guildId, revision + 1);
+};
+
+export const checkLootRejection = (
+  guildIds: readonly string[],
+  describeLoot: () => {
+    accountId: string;
+    characterId: string;
+    npcTypes: readonly string[];
+    rarities: readonly string[];
+  },
+) => {
+  const session = revisions;
+  const versions = guildIds.map((id) => session.get(id));
+
+  if (versions.includes(undefined)) return { rejected: false } as const;
+
+  const { accountId, characterId, npcTypes, rarities } = describeLoot();
+
+  const key = JSON.stringify([
+    accountId,
+    characterId,
+    npcTypes,
+    guildIds,
+    versions,
+  ]);
+
+  const now = Date.now();
+
+  if (
+    rejections.some(
+      (entry) =>
+        entry.until > now &&
+        entry.scope === key &&
+        rarities.every((rarity) => entry.rarities.includes(rarity)),
+    )
+  )
+    return { rejected: true } as const;
+
+  const remember = () => {
+    if (
+      session !== revisions ||
+      guildIds.some((id, index) => session.get(id) !== versions[index])
+    )
+      return;
+
+    rejections = [
+      ...rejections
+        .filter((entry) => entry.until > now)
         .slice(1 - MAX_REJECTIONS),
-      { ...key, until: now + REJECTION_TTL_MS },
+      { scope: key, rarities, until: now + REJECTION_TTL_MS },
     ];
-  }
+  };
 
-  covers(key: LootAcceptanceKey): boolean {
-    const now = Date.now();
-
-    return this.rejections.some(
-      (rejection) =>
-        rejection.until > now &&
-        rejection.scope === key.scope &&
-        key.rarities.every((rarity) => rejection.rarities.includes(rarity)),
-    );
-  }
-}
+  return { rejected: false, remember } as const;
+};

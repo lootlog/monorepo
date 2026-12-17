@@ -87,7 +87,7 @@ const services = Layer.mergeAll(
     { publish: () => Effect.void },
     { create: () => Effect.void },
   ),
-  LootlogConfigData.layerDatabase,
+  LootlogConfigData.layerDatabase({ publish: () => Effect.void }),
   Layer.succeed(ReadyRoomAuthorization, { identity: Effect.succeed(caller) }),
   Layer.succeed(ReadyRoomData, {
     accessibleGuildIds: () => Effect.succeed(["guild"]),

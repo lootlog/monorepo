@@ -411,6 +411,16 @@ export const gatewayBridgeRoutes = ({
       "organization.timers",
       "hero-sighting.updated",
     ),
+    [RabbitRoutingKey.GUILDS_LOOT_SETTINGS_CHANGED_V1]: (data, messageId) =>
+      publish(
+        { topic: "organization.activity", organizationId: data.guildId },
+        {
+          v: 1,
+          type: "loot-settings.changed",
+          data: { guildId: data.guildId },
+        },
+        messageId,
+      ),
     [RabbitRoutingKey.GUILDS_BINGO_UPDATED]: (data, messageId) =>
       publish(
         { topic: "organization.activity", organizationId: data.guildId },

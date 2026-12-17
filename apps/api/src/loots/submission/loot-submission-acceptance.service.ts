@@ -151,17 +151,6 @@ class LootSubmissionAcceptanceImplementation implements LootSubmissionAcceptance
         });
       }
 
-      const { lootlogConfigs, members } = yield* Effect.all(
-        {
-          lootlogConfigs: this.repository.findLootlogConfigs(filteredGuildIds),
-          members: this.repository.findMembers(
-            options.discordId,
-            filteredGuildIds,
-          ),
-        },
-        { concurrency: "unbounded" },
-      );
-
       const players = parsePlayers(options.submission.players);
 
       if (!players) {
@@ -183,6 +172,20 @@ class LootSubmissionAcceptanceImplementation implements LootSubmissionAcceptance
       }
 
       const primaryNpcType = getNpcType(NpcType, npcData.primary);
+
+      const { lootlogConfigs, members } = yield* Effect.all(
+        {
+          lootlogConfigs: this.repository.findLootlogConfigs(
+            filteredGuildIds,
+            primaryNpcType,
+          ),
+          members: this.repository.findMembers(
+            options.discordId,
+            filteredGuildIds,
+          ),
+        },
+        { concurrency: "unbounded" },
+      );
 
       const outcome = resolveAcceptanceOutcome({
         catchingGuildIds,

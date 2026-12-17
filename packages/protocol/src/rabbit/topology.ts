@@ -37,6 +37,7 @@ export const RabbitRoutingKey = {
   GUILDS_DELETE_MESSAGE: "guilds.delete.message",
   GUILDS_DELETE_ROLE: "guilds.delete.role",
   GUILDS_HERO_SIGHTINGS_UPDATE: "guilds.hero-sightings.update",
+  GUILDS_LOOT_SETTINGS_CHANGED_V1: "guilds.loot-settings.changed.v1",
   GUILDS_BINGO_UPDATED: "guilds.bingo.updated",
   GUILDS_KILLS_ACCEPTED_V1: "guilds.kills.accepted.v1",
   GUILDS_LOOTS_CREATE: "guilds.loots.create",
