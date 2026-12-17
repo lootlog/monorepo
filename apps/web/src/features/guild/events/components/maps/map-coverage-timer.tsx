@@ -3,7 +3,7 @@ import {
   getClockSecond,
   subscribeToSecondClock,
 } from "@/hooks/utils/second-clock";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Clock } from "lucide-react";
 import { cn } from "cn";
@@ -46,9 +46,20 @@ export const MapCoverageTimer = ({
   const timerContainerRef = useRef<HTMLSpanElement>(null);
   const timerValueRef = useRef<HTMLSpanElement>(null);
 
-  const startSecond = isWindowActive(windowStatus)
-    ? getGapStart(status, activeGap)
-    : null;
+  const [coveredGapId, setCoveredGapId] = useState<string | null>(null);
+
+  if (
+    status === "ASSIGNED_PRESENT" &&
+    activeGap &&
+    activeGap.id !== coveredGapId
+  ) {
+    setCoveredGapId(activeGap.id);
+  }
+
+  const startSecond =
+    isWindowActive(windowStatus) && activeGap?.id !== coveredGapId
+      ? getGapStart(status, activeGap)
+      : null;
 
   const isUnassigned = status === "UNASSIGNED";
 

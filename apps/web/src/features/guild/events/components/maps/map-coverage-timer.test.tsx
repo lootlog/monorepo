@@ -51,16 +51,22 @@ describe("MapCoverageTimer", () => {
     expect(container.textContent).toBe("00:05:00");
     rerender(timer("ASSIGNED_PRESENT", gap));
     expect(container.textContent).toBe("");
-    rerender(timer("ASSIGNED_UNKNOWN", null));
+    rerender(timer("ASSIGNED_UNKNOWN", { ...gap }));
+    expect(container.textContent).toBe("");
+    rerender(timer("ASSIGNED_ABSENT", gap));
     expect(container.textContent).toBe("");
     rerender(timer("ASSIGNED_ABSENT", null));
     expect(container.textContent).toBe("");
-    rerender(
-      timer(
-        "ASSIGNED_AFK",
-        createGap("current", "UNCOVERED", "2026-08-12T12:09:58.000Z"),
-      ),
+
+    const current = createGap(
+      "current",
+      "UNCOVERED",
+      "2026-08-12T12:09:58.000Z",
     );
+
+    rerender(timer("ASSIGNED_UNKNOWN", current));
+    expect(container.textContent).toBe("00:00:02");
+    rerender(timer("ASSIGNED_AFK", current));
     act(() => vi.advanceTimersByTime(2000));
     expect(container.textContent).toBe("00:00:04");
     rerender(timer("UNASSIGNED", gap));
