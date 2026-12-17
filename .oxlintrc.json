@@ -56,18 +56,24 @@
       // Effect tagged-value policy applies only to workspaces that depend on `effect`.
       "files": [
         "apps/activity/**",
+        "apps/admin/**",
         "apps/api/**",
         "apps/auth/**",
         "apps/battlelog/**",
+        "apps/catalog/**",
         "apps/discord-bot/**",
         "apps/gateway/**",
         "apps/search/**",
+        "apps/traffic-splitter/**",
         "packages/cli/**",
         "packages/database/**",
         "packages/domain/**",
+        "packages/game-facts/**",
         "packages/instrumentation/**",
+        "packages/meilisearch/**",
         "packages/messaging/**",
         "packages/protocol/**",
+        "packages/rpc/**",
         "packages/schema/**",
         "packages/sdk/**"
       ],
@@ -171,9 +177,6 @@
           "error",
           {
             "boundaryFunctions": [
-              "preserveLegacyQueryParameterSchemas",
-              "preserveLegacyArraySchemaKeyOrder",
-              "visitOpenApiDictionaries",
               "stripTypedObjectAdditionalProperties",
               "stripUnsupportedOpenApiKeywords",
               "ensurePathParameters"
