@@ -2,7 +2,6 @@ import { useSharedTooltip } from "@lootlog/ui/components/shared-tooltip-provider
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "@lootlog/ui/components/tooltip";
 import { npcIconUrl } from "@lootlog/domain/npc-icon";
@@ -84,15 +83,13 @@ export const NpcTile: FC<NpcTileProps> = ({
   }
 
   return (
-    <TooltipProvider delay={100}>
-      <Tooltip>
-        <TooltipTrigger render={<div className={tileClassName} />}>
-          {npcImage}
-        </TooltipTrigger>
-        <TooltipContent className="border-border/50 bg-popover/95 backdrop-blur-md">
-          {tooltipContent}
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <Tooltip>
+      <TooltipTrigger render={<div className={tileClassName} />}>
+        {npcImage}
+      </TooltipTrigger>
+      <TooltipContent className="border-border/50 bg-popover/95 backdrop-blur-md">
+        {tooltipContent}
+      </TooltipContent>
+    </Tooltip>
   );
 };

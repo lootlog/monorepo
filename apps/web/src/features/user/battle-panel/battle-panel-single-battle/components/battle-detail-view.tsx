@@ -1,8 +1,6 @@
-import { BattleLog } from "@lootlog/battle-ui/components/battle-log";
 import { BattleMetadata } from "@/components/battle/battle-metadata";
 import { BattleTeamsOverview } from "@/components/battle/battle-teams-overview";
 import { DetailBar } from "@/components/common/detail-bar";
-import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { MARGONEM_CDN_CHARACTERS_URL } from "@lootlog/domain/margonem-cdn";
 import { BattleDetailChart } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-detail-chart";
 import { BattleDetailStatsPanel } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-detail-stats-panel";
@@ -11,16 +9,19 @@ import type { Battle } from "@/lib/api/battlelog-types";
 import { getBattleLabel } from "@/lib/battle/battle-route-label";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { cn } from "cn";
-import { History } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  BATTLE_DETAIL_COLUMN_CLASS_NAME,
+  BATTLE_DETAIL_CENTER_CLASS_NAME,
   BATTLE_DETAIL_COLUMNS_CLASS_NAME,
   BATTLE_DETAIL_CONTENT_CLASS_NAME,
+  BATTLE_DETAIL_LOG_SCROLLER_CLASS_NAME,
+  BATTLE_DETAIL_OVERVIEW_RAIL_CLASS_NAME,
   BATTLE_DETAIL_PANELS_UNDER_TABS_CLASS_NAME,
   BATTLE_DETAIL_RAIL_CLASS_NAME,
+  getBattleDetailGridClassName,
 } from "./battle-detail-layout";
+import { BattleDetailLog } from "./battle-detail-log";
 import { BattleDetailSummary } from "./battle-detail-summary";
 import { BattleReplayDialog } from "../replay/battle-replay-dialog";
 import {
@@ -45,6 +46,7 @@ const getBattleCharacterId = (battle: Battle | undefined) =>
 
 type BattleDetailViewLayoutProps = BattleDetailViewProps & {
   actions?: ReactNode;
+  showVisibility?: boolean;
 };
 
 export function BattleDetailView({
@@ -54,6 +56,7 @@ export function BattleDetailView({
   isTimelinePending,
   isTimelineUnavailable,
   rawBattle,
+  showVisibility = false,
   sideContent,
   timeline,
 }: BattleDetailViewLayoutProps) {
@@ -61,14 +64,18 @@ export function BattleDetailView({
 
   const {
     scrollViewportRef,
-    logColumnViewportRef,
-    mainColumnViewportRef,
+    logViewportRef,
+    railViewportRef,
     logScrollViewportRef,
     handleBattleScroll,
     shouldRenderTimelineSlot,
     hasTimeline,
     selectedTurnNumber,
     handleTurnSelect,
+    isWide,
+    hasOverviewRail,
+    hasRail,
+    panelSlot,
     panels,
     visiblePanel,
     setActivePanel,
@@ -90,8 +97,6 @@ export function BattleDetailView({
     timeline,
   });
 
-  const hasRailTabs = panels.length > 1;
-
   const hasReplayData = Boolean(
     battle && rawBattle && rawBattle.events.length > 0,
   );
@@ -110,6 +115,76 @@ export function BattleDetailView({
       actions
     );
 
+  const teams = battle ? (
+    <BattleTeamsOverview
+      battle={battle}
+      cdnBaseUrl={MARGONEM_CDN_CHARACTERS_URL}
+    />
+  ) : null;
+
+  const summary = battle ? <BattleDetailSummary battle={battle} /> : null;
+
+  const stats = battle ? (
+    <BattleDetailStatsPanel
+      battle={battle}
+      hideZeros={hideZeros}
+      setHideZeros={setHideZeros}
+      statsCustomization={statsCustomization}
+    />
+  ) : null;
+
+  const chart = shouldRenderTimelineSlot ? (
+    <BattleDetailChart
+      characterId={getBattleCharacterId(battle)}
+      selectedTurn={selectedTurnNumber}
+      timeline={hasTimeline ? timeline : undefined}
+      onTurnSelect={handleTurnSelect}
+    />
+  ) : null;
+
+  const log = (
+    <BattleDetailLog
+      battle={battle}
+      battleId={battleId}
+      hideHeading={panels.includes("log")}
+      isUnavailable={isTimelineUnavailable}
+      rawBattle={rawBattle}
+      scrollToSelectedTurnRequestId={getScrollToTurnRequestId(
+        scrollTargetTurn,
+        selectedTurnNumber,
+        scrollTargetRequestId,
+      )}
+      scrollViewportRef={logScrollViewportRef}
+      selectedTurn={selectedTurnNumber}
+      wrapperRef={battleLogWrapperRef}
+      onListScroll={handleBattleScroll}
+      onSelectedTurnScrollComplete={handleSelectedTurnScrollComplete}
+      onTurnFocus={handleTurnFocus}
+      onTurnSelect={handleTurnSelect}
+    />
+  );
+
+  const panelContent = {
+    log,
+    summary,
+    stats,
+    recent: sideContent,
+  }[visiblePanel];
+
+  const tabbedPanels =
+    panels.length > 1 ? (
+      <div className={BATTLE_DETAIL_PANELS_UNDER_TABS_CLASS_NAME}>
+        <BattleDetailPanelTabs
+          activePanel={visiblePanel}
+          panels={panels}
+          onActivePanelChange={setActivePanel}
+        />
+        {panelContent}
+      </div>
+    ) : (
+      panelContent
+    );
+
   return (
     <ScrollArea
       data-under-top-bar
@@ -121,97 +196,58 @@ export function BattleDetailView({
         <h1 className="sr-only">{getBattleLabel(battle, battleId, t)}</h1>
         {battle ? (
           <DetailBar
-            meta={<BattleMetadata battle={battle} />}
+            meta={
+              <BattleMetadata battle={battle} showVisibility={showVisibility} />
+            }
             actions={detailActions}
           />
         ) : null}
 
-        <div className={BATTLE_DETAIL_COLUMNS_CLASS_NAME}>
-          <ScrollArea
-            ref={mainColumnViewportRef}
-            className={cn("@container", BATTLE_DETAIL_COLUMN_CLASS_NAME)}
+        {isWide ? (
+          <div
+            className={getBattleDetailGridClassName({
+              hasOverviewRail,
+              hasRail,
+            })}
           >
-            {battle ? (
-              <BattleTeamsOverview
-                battle={battle}
-                cdnBaseUrl={MARGONEM_CDN_CHARACTERS_URL}
-              />
+            {hasOverviewRail ? (
+              <ScrollArea className={BATTLE_DETAIL_OVERVIEW_RAIL_CLASS_NAME}>
+                {teams}
+                {summary}
+              </ScrollArea>
             ) : null}
-            {shouldRenderTimelineSlot ? (
-              <BattleDetailChart
-                characterId={getBattleCharacterId(battle)}
-                selectedTurn={selectedTurnNumber}
-                timeline={hasTimeline ? timeline : undefined}
-                onTurnSelect={handleTurnSelect}
-              />
-            ) : null}
-            {battle ? (
-              <>
-                <BattleDetailSummary battle={battle} />
-                <BattleDetailStatsPanel
-                  battle={battle}
-                  hideZeros={hideZeros}
-                  setHideZeros={setHideZeros}
-                  statsCustomization={statsCustomization}
-                />
-              </>
-            ) : null}
-          </ScrollArea>
-
-          <ScrollArea
-            ref={logColumnViewportRef}
-            className={BATTLE_DETAIL_RAIL_CLASS_NAME}
-            onScroll={handleBattleScroll}
-          >
-            <div
-              className={cn(
-                hasRailTabs && BATTLE_DETAIL_PANELS_UNDER_TABS_CLASS_NAME,
-              )}
-            >
-              {hasRailTabs ? (
-                <BattleDetailPanelTabs
-                  activePanel={visiblePanel}
-                  panels={panels}
-                  onActivePanelChange={setActivePanel}
-                />
-              ) : null}
-              {visiblePanel === "recent" ? sideContent : null}
-              {visiblePanel === "log" && isTimelineUnavailable ? (
-                <EmptyState
-                  icon={History}
-                  title={t("battleUi.log.unavailable")}
-                  description={t("battleUi.log.unavailableDescription")}
-                  compact
-                />
-              ) : null}
-              {visiblePanel === "log" && rawBattle && battle ? (
-                <div ref={battleLogWrapperRef} className="min-w-0">
-                  <BattleLog
-                    key={battleId}
-                    scrollViewportRef={logScrollViewportRef}
-                    rawBattle={rawBattle}
-                    warriors={battle.warriors}
-                    selectedTurn={selectedTurnNumber}
-                    scrollToSelectedTurnRequestId={getScrollToTurnRequestId(
-                      scrollTargetTurn,
-                      selectedTurnNumber,
-                      scrollTargetRequestId,
-                    )}
-                    onListScroll={handleBattleScroll}
-                    onSelectedTurnScrollCancel={
-                      handleSelectedTurnScrollComplete
-                    }
-                    onSelectedTurnScrollComplete={
-                      handleSelectedTurnScrollComplete
-                    }
-                    onTurnSelect={handleTurnSelect}
-                    onTurnFocus={handleTurnFocus}
-                  />
-                </div>
-              ) : null}
+            <div className={BATTLE_DETAIL_CENTER_CLASS_NAME}>
+              {chart}
+              <ScrollArea
+                ref={logViewportRef}
+                className={BATTLE_DETAIL_LOG_SCROLLER_CLASS_NAME}
+                onScroll={handleBattleScroll}
+              >
+                {panelSlot === "center" ? tabbedPanels : log}
+              </ScrollArea>
             </div>
-          </ScrollArea>
-        </div>
+            {hasRail ? (
+              <ScrollArea
+                ref={railViewportRef}
+                className={BATTLE_DETAIL_RAIL_CLASS_NAME}
+              >
+                {hasOverviewRail ? null : (
+                  <>
+                    {teams}
+                    {summary}
+                  </>
+                )}
+                {panelSlot === "rail" ? tabbedPanels : null}
+              </ScrollArea>
+            ) : null}
+          </div>
+        ) : (
+          <div className={cn("@container", BATTLE_DETAIL_COLUMNS_CLASS_NAME)}>
+            {teams}
+            {chart}
+            {tabbedPanels}
+          </div>
+        )}
       </div>
     </ScrollArea>
   );

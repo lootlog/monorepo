@@ -38,6 +38,7 @@ export const BattlePanelSingleBattle = () => {
       isTimelinePending={isTimelinePending}
       isTimelineUnavailable={getApiErrorStatus(rawBattleError) === 404}
       rawBattle={rawBattle?.rawData}
+      showVisibility
       sideContent={
         shouldShowRecentOpponentBattles ? (
           <RecentOpponentBattlesSection battle={battle} />

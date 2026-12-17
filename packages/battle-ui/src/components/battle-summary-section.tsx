@@ -61,7 +61,6 @@ export const BattleSummarySection: FC<BattleSummarySectionProps> = ({
             label={t(`battleUi.summary.metrics.${metric}`)}
             friendlyValue={friendly.metrics[metric]}
             enemyValue={enemy.metrics[metric]}
-            lowerIsBetter={metric === "damageTaken"}
           />
         ))}
       </ul>

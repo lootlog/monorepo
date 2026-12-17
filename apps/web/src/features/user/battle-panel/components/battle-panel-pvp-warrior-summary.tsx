@@ -14,7 +14,7 @@ type BattlePanelPvpWarriorSummaryData = BattleDamageTagWarrior & {
 
 type BattlePanelPvpWarriorSummaryProps = {
   className?: string;
-  opposingWarrior: BattlePanelPvpWarriorSummaryData;
+  opposingWarrior?: BattleDamageTagWarrior;
   warrior: BattlePanelPvpWarriorSummaryData;
 };
 
@@ -37,11 +37,13 @@ export function BattlePanelPvpWarriorSummary({
           <span className="shrink-0">
             ({formatLevel(warrior.lvl, warrior.prof)})
           </span>
-          <BattleDamageTags
-            team={[warrior]}
-            opposingTeam={[opposingWarrior]}
-            className="shrink-0 flex-nowrap"
-          />
+          {opposingWarrior ? (
+            <BattleDamageTags
+              warrior={warrior}
+              opposingTeam={[opposingWarrior]}
+              className="shrink-0 flex-nowrap"
+            />
+          ) : null}
         </div>
       </div>
     </div>

@@ -59,7 +59,7 @@ are shaped the way they are.
 - **`useInfiniteScrollSentinel`** (`apps/web/src/hooks/utils/use-infinite-scroll-sentinel.ts`): the observer uses the document as root when the document scrolls the page, because a page viewport that grows with its content would always contain the sentinel and request every page.
 - **`RESULTS_TABLE_MEDIA_QUERY`** (`apps/web/src/components/common/page-sticky-table-header.ts`): a filtered results table renders from Tailwind `xl`, where it fits beside the sidebar; narrower pages render tiles, because a wider table would need its own horizontal scroller and unpin its header from the `FilterBar`.
 - **`TableScroller`** (`apps/web/src/components/common/table-scroller.tsx`): horizontal scrolling turns on only while the table overflows, because any scrolling box traps sticky descendants.
-- **`BATTLE_DETAIL_COLUMN_CLASS_NAME`** (`apps/web/src/features/user/battle-panel/battle-panel-single-battle/components/battle-detail-layout.ts`): Base UI scroll-area viewports below `xl` are forced to `overflow: visible`, because Base UI still makes them scroll containers, which would trap sticky bars.
+- **`BattleDetailView`** (`apps/web/src/features/user/battle-panel/battle-panel-single-battle/components/battle-detail-view.tsx`): the column scroll areas render only from `xl`; below it the battle is one column in the page scroller with its panels on tabs, because Base UI makes every viewport a scroll container, which would trap sticky bars. From `xl` the log scrolls in its own viewport under the HP chart, so the chart stays in view while the log is read, and from `100rem` the teams and the balance take a rail of their own (`BATTLE_DETAIL_OVERVIEW_RAIL_MEDIA_QUERY`), like the fight simulator.
 
 ### Virtualized lists
 

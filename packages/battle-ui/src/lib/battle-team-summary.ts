@@ -3,11 +3,9 @@ import { getBattleTeamPresentation } from "./battle-team-presentation";
 
 export const BATTLE_SUMMARY_METRICS = [
   "damageDealt",
-  "damageTaken",
   "healing",
   "criticalHits",
   "avoidedAttacks",
-  "turns",
 ] as const;
 
 type BattleSummaryMetric = (typeof BATTLE_SUMMARY_METRICS)[number];
@@ -40,11 +38,9 @@ const METRIC_VALUE: Record<
   (warrior: BattleWarrior) => number
 > = {
   damageDealt: (warrior) => warrior.damageDealt,
-  damageTaken: (warrior) => warrior.damageTaken,
   healing: (warrior) => warrior.activeHealing + warrior.passiveHealing,
   criticalHits: (warrior) => warrior.criticalHits,
   avoidedAttacks: (warrior) => warrior.evasions + warrior.blocks,
-  turns: (warrior) => warrior.turns,
 };
 
 const getSegments = <TKey extends keyof BattleWarrior & string>(
@@ -70,11 +66,9 @@ const getMetricTotal = (team: BattleWarrior[], metric: BattleSummaryMetric) =>
 const getTeamSummary = (team: BattleWarrior[]): BattleTeamSummary => ({
   metrics: {
     damageDealt: getMetricTotal(team, "damageDealt"),
-    damageTaken: getMetricTotal(team, "damageTaken"),
     healing: getMetricTotal(team, "healing"),
     criticalHits: getMetricTotal(team, "criticalHits"),
     avoidedAttacks: getMetricTotal(team, "avoidedAttacks"),
-    turns: getMetricTotal(team, "turns"),
   },
   damageSegments: getSegments(
     team,

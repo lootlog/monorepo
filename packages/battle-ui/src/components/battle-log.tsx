@@ -12,6 +12,7 @@ import {
   useRef,
   useState,
   type FC,
+  type ReactNode,
   type RefObject,
 } from "react";
 import { useTranslation } from "react-i18next";
@@ -33,6 +34,7 @@ export type BattleLogProps = {
   onTurnSelect?: (turn: number) => void;
   onTurnFocus?: (turn: number) => void;
   hideHeading?: boolean;
+  toolbarTrailing?: ReactNode;
 };
 
 export const BattleLog: FC<BattleLogProps> = ({
@@ -47,6 +49,7 @@ export const BattleLog: FC<BattleLogProps> = ({
   onTurnSelect,
   onTurnFocus,
   hideHeading = false,
+  toolbarTrailing,
 }) => {
   const { t } = useTranslation();
   const headingId = useId();
@@ -175,20 +178,7 @@ export const BattleLog: FC<BattleLogProps> = ({
           {t("battleUi.log.title")}
         </h2>
       ) : (
-        <ListGroupHeading
-          id={headingId}
-          className={LIST_BAND_HEADING_CLASS}
-          trailing={
-            selectedTurn === null || selectedTurn === undefined ? undefined : (
-              <span className="font-normal tabular-nums text-muted-foreground">
-                {t("battleUi.log.turnPosition", {
-                  current: selectedTurn,
-                  total: events.length,
-                })}
-              </span>
-            )
-          }
-        >
+        <ListGroupHeading id={headingId} className={LIST_BAND_HEADING_CLASS}>
           {t("battleUi.log.title")}
         </ListGroupHeading>
       )}
@@ -200,6 +190,7 @@ export const BattleLog: FC<BattleLogProps> = ({
         onQueryChange={handleSearchQueryChange}
         onPrevious={handlePreviousSearchMatch}
         onNext={handleNextSearchMatch}
+        trailing={toolbarTrailing}
       />
       {battleLogList}
     </section>

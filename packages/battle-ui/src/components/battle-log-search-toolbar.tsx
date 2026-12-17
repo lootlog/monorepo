@@ -9,7 +9,7 @@ import {
 import { Button } from "@lootlog/ui/components/button";
 import { cn } from "cn";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import type { FC, Ref } from "react";
+import type { FC, ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
 
 export type BattleLogSearchToolbarProps = {
@@ -20,6 +20,7 @@ export type BattleLogSearchToolbarProps = {
   onQueryChange: (query: string) => void;
   onPrevious: () => void;
   onNext: () => void;
+  trailing?: ReactNode;
 };
 
 export const BattleLogSearchToolbar: FC<BattleLogSearchToolbarProps> = ({
@@ -30,9 +31,11 @@ export const BattleLogSearchToolbar: FC<BattleLogSearchToolbarProps> = ({
   onQueryChange,
   onPrevious,
   onNext,
+  trailing,
 }) => {
   const { t } = useTranslation();
-  const hasResults = query.trim().length > 0 && totalMatches > 0;
+  const hasQuery = query.trim().length > 0;
+  const hasResults = hasQuery && totalMatches > 0;
   const currentMatchNumber = hasResults ? currentIndex + 1 : 0;
 
   return (
@@ -62,7 +65,10 @@ export const BattleLogSearchToolbar: FC<BattleLogSearchToolbarProps> = ({
       </InlineSearchField>
       <div className="flex shrink-0 items-center gap-1">
         <span
-          className="min-w-12 text-center text-xs font-medium tabular-nums text-muted-foreground"
+          className={cn(
+            "min-w-12 text-center text-xs font-medium tabular-nums text-muted-foreground",
+            !hasQuery && "sr-only",
+          )}
           aria-live="polite"
         >
           {t("battleUi.log.search.counter", {
@@ -70,27 +76,32 @@ export const BattleLogSearchToolbar: FC<BattleLogSearchToolbarProps> = ({
             total: totalMatches,
           })}
         </span>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t("battleUi.log.search.previous")}
-          disabled={!hasResults}
-          onClick={onPrevious}
-        >
-          <ChevronUp className="size-4" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t("battleUi.log.search.next")}
-          disabled={!hasResults}
-          onClick={onNext}
-        >
-          <ChevronDown className="size-4" />
-        </Button>
+        {hasQuery ? (
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("battleUi.log.search.previous")}
+              disabled={!hasResults}
+              onClick={onPrevious}
+            >
+              <ChevronUp className="size-4" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("battleUi.log.search.next")}
+              disabled={!hasResults}
+              onClick={onNext}
+            >
+              <ChevronDown className="size-4" />
+            </Button>
+          </>
+        ) : null}
       </div>
+      {trailing}
     </div>
   );
 };

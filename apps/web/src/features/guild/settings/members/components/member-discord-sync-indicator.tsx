@@ -2,7 +2,6 @@ import type { MemberResponseDto as GuildMember } from "@lootlog/client/main";
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "@lootlog/ui/components/tooltip";
 import { cn } from "cn";
@@ -45,41 +44,39 @@ export const MemberDiscordSyncIndicator: FC<
   const Icon = iconByTone[presentation.tone];
 
   return (
-    <TooltipProvider delay={100}>
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <div
-              className={cn(
-                "inline-flex size-5 items-center justify-center rounded-md transition-colors",
-                indicatorToneClassNames[presentation.tone],
-              )}
-              onClick={(event) => event.stopPropagation()}
-            >
-              <Icon className="size-3.5" />
-            </div>
-          }
-        />
-        <TooltipContent side="top" className="max-w-xs">
-          <div className="space-y-1">
-            <p className="text-sm font-semibold">
-              {t(
-                `settings.members.discordSync.status.${presentation.copyKey}.title`,
-              )}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {t(
-                `settings.members.discordSync.status.${presentation.copyKey}.description`,
-              )}
-            </p>
-            <p className="text-2xs text-muted-foreground">
-              {t("settings.members.discordSync.fields.technicalStatus")}:{" "}
-              {member.lastDiscordStatus ??
-                t("settings.members.discordSync.values.notAvailable")}
-            </p>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <div
+            className={cn(
+              "inline-flex size-5 items-center justify-center rounded-md transition-colors",
+              indicatorToneClassNames[presentation.tone],
+            )}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <Icon className="size-3.5" />
           </div>
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+        }
+      />
+      <TooltipContent side="top" className="max-w-xs">
+        <div className="space-y-1">
+          <p className="text-sm font-semibold">
+            {t(
+              `settings.members.discordSync.status.${presentation.copyKey}.title`,
+            )}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {t(
+              `settings.members.discordSync.status.${presentation.copyKey}.description`,
+            )}
+          </p>
+          <p className="text-2xs text-muted-foreground">
+            {t("settings.members.discordSync.fields.technicalStatus")}:{" "}
+            {member.lastDiscordStatus ??
+              t("settings.members.discordSync.values.notAvailable")}
+          </p>
+        </div>
+      </TooltipContent>
+    </Tooltip>
   );
 };

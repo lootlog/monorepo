@@ -1,7 +1,6 @@
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "@lootlog/ui/components/tooltip";
 import { BadgeCheck, Gamepad2, Globe2 } from "lucide-react";
@@ -30,47 +29,41 @@ export function MemberPresenceBadges({
             : "settings.members.webActivity.onlineSources.game";
 
         return (
-          <TooltipProvider key={source} delay={100}>
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <span
-                    className="inline-flex size-5 items-center justify-center rounded-md bg-signal-live/10 text-signal-live"
-                    onClick={(event) => event.stopPropagation()}
-                  >
-                    <Icon className="size-3.5" />
-                  </span>
-                }
-              />
-              <TooltipContent side="top">
-                <p className="text-sm font-semibold">{t(labelKey)}</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        );
-      })}
-      {isGamePresenceVerified && (
-        <TooltipProvider delay={100}>
-          <Tooltip>
+          <Tooltip key={source}>
             <TooltipTrigger
               render={
                 <span
-                  className="inline-flex size-5 items-center justify-center rounded-md bg-signal-ready/10 text-signal-ready"
+                  className="inline-flex size-5 items-center justify-center rounded-md bg-signal-live/10 text-signal-live"
                   onClick={(event) => event.stopPropagation()}
                 >
-                  <BadgeCheck className="size-3.5" />
+                  <Icon className="size-3.5" />
                 </span>
               }
             />
             <TooltipContent side="top">
-              <p className="text-sm font-semibold">
-                {t(
-                  "settings.members.webActivity.onlineSources.margonemVerified",
-                )}
-              </p>
+              <p className="text-sm font-semibold">{t(labelKey)}</p>
             </TooltipContent>
           </Tooltip>
-        </TooltipProvider>
+        );
+      })}
+      {isGamePresenceVerified && (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <span
+                className="inline-flex size-5 items-center justify-center rounded-md bg-signal-ready/10 text-signal-ready"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <BadgeCheck className="size-3.5" />
+              </span>
+            }
+          />
+          <TooltipContent side="top">
+            <p className="text-sm font-semibold">
+              {t("settings.members.webActivity.onlineSources.margonemVerified")}
+            </p>
+          </TooltipContent>
+        </Tooltip>
       )}
     </>
   );

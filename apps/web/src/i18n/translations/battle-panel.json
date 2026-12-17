@@ -107,7 +107,9 @@
       "fire": "Ogień",
       "frost": "Zimno",
       "lightning": "Błyskawice",
+      "physical": "Obrażenia fizyczne",
       "poison": "Trucizna",
+      "secondary": "{{damage}} (dodatkowo)",
       "wound": "Głęboka rana"
     },
     "results": {
@@ -176,15 +178,17 @@
     "panels": {
       "label": "Widok szczegółów walki",
       "log": "Przebieg",
+      "summary": "Bilans",
+      "stats": "Statystyki",
       "recent": "Ostatnie walki"
+    },
+    "turnStepper": {
+      "previous": "Poprzednia tura",
+      "next": "Następna tura"
     },
     "chart": {
       "title": "HP i momentum",
       "openDialog": "Otwórz duży wykres",
-      "hideChart": "Ukryj wykres",
-      "showChart": "Pokaż wykres",
-      "expandHeight": "Zwiększ wysokość wykresu",
-      "defaultHeight": "Przywróć standardową wysokość wykresu",
       "dialogTitle": "HP i momentum",
       "team": "Drużyna {{team}}",
       "momentum": "Momentum",
@@ -249,7 +253,6 @@
       "unsupportedDescription": "Historia z tym przeciwnikiem pojawia się tylko dla jednoznacznych walk 1v1.",
       "empty": "Brak wcześniejszych walk z tym przeciwnikiem.",
       "error": "Nie udało się wczytać ostatnich walk.",
-      "current": "Aktualna",
       "openDialog": "Pokaż ostatnie walki",
       "viewAll": "Wszystkie",
       "viewAllAria": "Zobacz wszystkie walki z {{opponent}}",
