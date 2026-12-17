@@ -3,6 +3,19 @@ title: Contract changelog
 description: Every change to the HTTP, realtime and game client contracts, by the date it reached production.
 ---
 
+## Unreleased — SDK 0.5.0, response validation and PNG cards (breaking)
+
+Generated HTTP operations check successful response bodies against the
+OpenAPI response shape. A mismatch throws an `ApiError` with the original
+2xx status and no `data`. Check whether a write succeeded before retrying it.
+
+`publicGuildStatsCardControllerGetStatsCard` now returns `Promise<Blob>`.
+Update wrappers that return `Promise<void>` to return the blob or await the
+call and discard the result. Use `await card.arrayBuffer()` to read the PNG.
+
+In realtime subscribers, check `event.type` to narrow the payload to the
+fields for that event. The WebSocket message format is unchanged.
+
 ## 2026-12-15 — Catalog NPCs of one level by type
 
 `GET /public/catalog/npcs` orders NPCs that tie on the requested sort by
