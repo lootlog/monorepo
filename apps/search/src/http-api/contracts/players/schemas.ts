@@ -1,5 +1,5 @@
 import * as Schema from "effect/Schema";
-import { FiniteNumber } from "@lootlog/schema/http-scalars";
+import { FiniteNumber, PageSize } from "@lootlog/schema/http-scalars";
 
 export type PlayerHitDto_Output = typeof PlayerHitDto_Output.Type;
 
@@ -20,7 +20,7 @@ export type PlayersControllerGetPlayersQuery =
   typeof PlayersControllerGetPlayersQuery.Type;
 
 export const PlayersControllerGetPlayersQuery = Schema.Struct({
-  limit: Schema.optionalKey(FiniteNumber.annotate({ default: 10 })),
+  limit: Schema.optionalKey(PageSize.annotate({ default: 10 })),
   search: Schema.optionalKey(
     Schema.Union([Schema.String, Schema.Array(Schema.String)]),
   ),
