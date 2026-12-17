@@ -524,6 +524,7 @@ export const makeLootSubmissionAcceptancePersistence = (
             playerSnapshots.map((snapshot, index) => ({
               lootId: loot.id,
               playerSnapshotId: snapshot.id,
+              lootCreatedAt: loot.createdAt,
               lvl: data.players[index]?.lvl,
             })),
           );

@@ -1,0 +1,121 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e5453565-771c-46d3-99ce-0b1124a51db0",
+  "prevIds": ["6af2a181-02d8-473a-a766-4421715acd37"],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "LootPlayer",
+        "LootPlayer_playerSnapshotId_idx"
+      ],
+      "writes": [
+        "s|idx|public.LootPlayer_playerSnapshotId_idx",
+        "n|idx|public.LootPlayer_playerSnapshotId_idx",
+        "e|idx|public.LootPlayer_playerSnapshotId_idx",
+        "n|rel|public.LootPlayer_playerSnapshotId_idx"
+      ],
+      "reads": [
+        "e|tbl|public.LootPlayer",
+        "n|sch|public",
+        "e|col|public.LootPlayer.playerSnapshotId"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "LootPlayer", "lootCreatedAt"],
+      "writes": [
+        "s|col|public.LootPlayer.lootCreatedAt",
+        "n|col|public.LootPlayer.lootCreatedAt",
+        "e|col|public.LootPlayer.lootCreatedAt"
+      ],
+      "reads": ["n|tbl|public.LootPlayer", "n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "LootPlayer",
+        "LootPlayer_playerSnapshotId_lootCreatedAt_lootId_idx"
+      ],
+      "writes": [
+        "s|idx|public.LootPlayer_playerSnapshotId_lootCreatedAt_lootId_idx",
+        "n|idx|public.LootPlayer_playerSnapshotId_lootCreatedAt_lootId_idx",
+        "e|idx|public.LootPlayer_playerSnapshotId_lootCreatedAt_lootId_idx",
+        "n|rel|public.LootPlayer_playerSnapshotId_lootCreatedAt_lootId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.LootPlayer",
+        "n|sch|public",
+        "n|col|public.LootPlayer.playerSnapshotId",
+        "n|col|public.LootPlayer.lootCreatedAt",
+        "n|col|public.LootPlayer.lootId"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "LootPlayer",
+        "name": "lootCreatedAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "LootPlayer",
+        "name": "LootPlayer_playerSnapshotId_lootCreatedAt_lootId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "playerSnapshotId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "lootCreatedAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "lootId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"LootPlayer_playerSnapshotId_idx\"]"
+    }
+  ]
+}

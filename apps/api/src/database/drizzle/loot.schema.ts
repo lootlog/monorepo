@@ -229,6 +229,7 @@ export const lootPlayerTable = pgTable(
     id: serial("id").notNull(),
     lootId: integer("lootId").notNull(),
     playerSnapshotId: integer("playerSnapshotId").notNull(),
+    lootCreatedAt: timestamp("lootCreatedAt", { mode: "date", precision: 3 }),
     lvl: integer("lvl"),
     hpp: integer("hpp"),
   },
@@ -237,7 +238,11 @@ export const lootPlayerTable = pgTable(
       columns: [table["lootId"], table["id"]],
       name: "LootPlayer_pkey",
     }),
-    index("LootPlayer_playerSnapshotId_idx").on(table["playerSnapshotId"]),
+    index("LootPlayer_playerSnapshotId_lootCreatedAt_lootId_idx").on(
+      table["playerSnapshotId"],
+      table["lootCreatedAt"],
+      table["lootId"],
+    ),
     foreignKey({
       columns: [table["lootId"]],
       foreignColumns: [lootTable["id"]],

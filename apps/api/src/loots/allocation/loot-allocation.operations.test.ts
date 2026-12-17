@@ -47,21 +47,13 @@ const lootPlayer = (
   name: string,
   characterId: number,
 ): AuthorizedLoot["lootPlayers"][number] => ({
-  id: characterId,
-  lootId: 42,
-  playerSnapshotId: characterId,
   lvl: 100,
-  hpp: 100,
   playerSnapshot: {
-    id: characterId,
-    world: "fobos",
     accountId: 7,
     characterId,
-    snapshotHash: `hash-${characterId}`,
     name,
     prof: null,
     icon: null,
-    createdAt,
   },
 });
 
