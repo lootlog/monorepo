@@ -7,10 +7,7 @@ import {
 } from "@/features/online-players/online-players-list.helpers";
 import type { OnlinePlayersViewMode } from "@/features/online-players/online-players.types";
 import { storageKey } from "@/lib/storage-key";
-import {
-  getCharacterFilterKey,
-  migrateCharacterFilters,
-} from "@/lib/character-filter-scope";
+import { getCharacterFilterKey } from "@/lib/character-filter-scope";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -35,10 +32,8 @@ type OnlinePlayersState = {
   viewMode: OnlinePlayersViewMode;
   filtersVisible: boolean;
   filtersByScope: Record<string, OnlinePlayersFiltersValue>;
-  legacyFiltersByGuildId: Record<string, OnlinePlayersFiltersValue>;
   setViewMode: (viewMode: OnlinePlayersViewMode) => void;
   toggleFiltersVisible: () => void;
-  initializeCharacterFilters: (scopeKey: string) => void;
   setFilters: (
     scopeKey: string,
     guildId: string,
@@ -81,11 +76,11 @@ const sanitizeFilters = (
   return Object.fromEntries(entries);
 };
 
-export const migrateOnlinePlayersState = (
+export const readPersistedOnlinePlayersState = (
   persisted: unknown,
 ): Pick<
   OnlinePlayersState,
-  "viewMode" | "filtersVisible" | "filtersByScope" | "legacyFiltersByGuildId"
+  "viewMode" | "filtersVisible" | "filtersByScope"
 > => {
   const state = isObjectRecord(persisted) ? persisted : undefined;
 
@@ -96,37 +91,21 @@ export const migrateOnlinePlayersState = (
         ? state.filtersVisible
         : DEFAULT_FILTERS_VISIBLE,
     filtersByScope: sanitizeFilters(state?.filtersByScope),
-    legacyFiltersByGuildId: sanitizeFilters(
-      state?.legacyFiltersByGuildId ?? state?.filtersByGuildId,
-    ),
   };
 };
 
 export const useOnlinePlayersStore = create<OnlinePlayersState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       viewMode: DEFAULT_VIEW_MODE,
       filtersVisible: DEFAULT_FILTERS_VISIBLE,
       filtersByScope: {},
-      legacyFiltersByGuildId: {},
       setViewMode: (viewMode) => set({ viewMode }),
       toggleFiltersVisible: () =>
         set((state) => ({ filtersVisible: !state.filtersVisible })),
-      initializeCharacterFilters: (scopeKey) => {
-        if (Object.keys(get().legacyFiltersByGuildId).length === 0) return;
-
-        set((state) => ({
-          filtersByScope: {
-            ...migrateCharacterFilters(state.legacyFiltersByGuildId, scopeKey),
-            ...state.filtersByScope,
-          },
-          legacyFiltersByGuildId: {},
-        }));
-      },
       setFilters: (scopeKey, guildId, filters) =>
         set((state) => ({
           filtersByScope: {
-            ...migrateCharacterFilters(state.legacyFiltersByGuildId, scopeKey),
             ...state.filtersByScope,
             [getCharacterFilterKey(scopeKey, guildId)]: {
               minLvl: filters.minLvl,
@@ -135,7 +114,6 @@ export const useOnlinePlayersStore = create<OnlinePlayersState>()(
                 filters.selectedProfession ?? ALL_PROFESSIONS_VALUE,
             },
           },
-          legacyFiltersByGuildId: {},
         })),
     }),
     {
@@ -144,14 +122,13 @@ export const useOnlinePlayersStore = create<OnlinePlayersState>()(
         viewMode: state.viewMode,
         filtersVisible: state.filtersVisible,
         filtersByScope: state.filtersByScope,
-        legacyFiltersByGuildId: state.legacyFiltersByGuildId,
       }),
       storage: createJSONStorage(() => localStorage),
       version: 2,
-      migrate: migrateOnlinePlayersState,
+      migrate: readPersistedOnlinePlayersState,
       merge: (persisted, current) => ({
         ...current,
-        ...migrateOnlinePlayersState(persisted),
+        ...readPersistedOnlinePlayersState(persisted),
       }),
     },
   ),

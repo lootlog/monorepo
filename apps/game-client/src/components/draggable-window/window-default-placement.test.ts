@@ -18,7 +18,6 @@ const TOOL_WINDOWS: WindowId[] = [
 
 const CONCURRENT_PROMPTS: WindowId[] = [
   "settings",
-  "backend-preferences-warning",
   "catching-whitelist-warning",
 ];
 
@@ -148,10 +147,7 @@ describe("resolveDefaultWindowPosition", () => {
     { width: 2560, height: 1440 },
   ])("opens warnings above the hero at $width x $height", (viewport) => {
     expect(
-      findWindowsOverHero(
-        ["backend-preferences-warning", "catching-whitelist-warning"],
-        viewport,
-      ),
+      findWindowsOverHero(["catching-whitelist-warning"], viewport),
     ).toEqual([]);
   });
 

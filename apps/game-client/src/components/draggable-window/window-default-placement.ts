@@ -39,8 +39,7 @@ const WINDOW_SLOTS: Record<WindowId, WindowSlot> = {
   "extension-login": { zone: "prompts", cascadeStep: 0 },
   "app-error": { zone: "prompts", cascadeStep: 0 },
   settings: { zone: "prompts", cascadeStep: 0 },
-  "backend-preferences-warning": { zone: "prompts", cascadeStep: 1 },
-  "catching-whitelist-warning": { zone: "prompts", cascadeStep: 2 },
+  "catching-whitelist-warning": { zone: "prompts", cascadeStep: 1 },
   command: { zone: "prompts", cascadeStep: 0 },
 };
 

@@ -8,7 +8,7 @@ import { useWindowsStore } from "@/store/windows.store";
 import { WarningMessage } from "./warning-message";
 
 type WarningWindowProps = {
-  id: "catching-whitelist-warning" | "backend-preferences-warning";
+  id: "catching-whitelist-warning";
   open: boolean;
   title: string;
   icon: LucideIcon;

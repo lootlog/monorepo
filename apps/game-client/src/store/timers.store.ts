@@ -1,7 +1,4 @@
-import {
-  getCharacterFilterKey,
-  migrateCharacterFilters,
-} from "@/lib/character-filter-scope";
+import { getCharacterFilterKey } from "@/lib/character-filter-scope";
 import {
   decodeTimerSettings,
   type UpdateTimerSettingsPayload,
@@ -56,8 +53,6 @@ interface TimersState {
   hiddenDefaultColors: string[];
   customLists: Record<string, CustomTimerList>;
   timersFilters: Record<string, TimersFilters>;
-  legacyTimersFilters: Record<string, TimersFilters>;
-  initializeCharacterFilters: (scopeKey: string) => void;
   timerFiltersEnabled: boolean;
   colorFiltersEnabled: boolean;
   timerFiltersSearchText: string;
@@ -251,27 +246,12 @@ export const useTimersStore = create<TimersState>()(
         timerFiltersSearchText: "",
         timersSortOrder: "asc",
         timersFilters: {},
-        legacyTimersFilters: {},
-        initializeCharacterFilters: (scopeKey) => {
-          const { legacyTimersFilters, timersFilters } = get();
-
-          if (Object.keys(legacyTimersFilters).length === 0) return;
-          set({
-            timersFilters: {
-              ...migrateCharacterFilters(legacyTimersFilters, scopeKey),
-              ...timersFilters,
-            },
-            legacyTimersFilters: {},
-          });
-        },
         setTimersFilters: (scopeKey, settingsKey, filters) => {
           setWithTimestamp((state) => ({
             timersFilters: {
-              ...migrateCharacterFilters(state.legacyTimersFilters, scopeKey),
               ...state.timersFilters,
               [getCharacterFilterKey(scopeKey, settingsKey)]: filters,
             },
-            legacyTimersFilters: {},
           }));
         },
         setTimersSortOrder: (order: "asc" | "desc") => {
@@ -426,7 +406,6 @@ export const useTimersStore = create<TimersState>()(
         colorFiltersEnabled: state.colorFiltersEnabled,
         timersSortOrder: state.timersSortOrder,
         timersFilters: state.timersFilters,
-        legacyTimersFilters: state.legacyTimersFilters,
         generalConfig: state.generalConfig,
         displayConfig: state.displayConfig,
       }),
@@ -462,8 +441,6 @@ export const useTimersStore = create<TimersState>()(
             persisted.hiddenDefaultColors ?? currentState.hiddenDefaultColors,
           customLists: persisted.customLists ?? currentState.customLists,
           timersFilters: persisted.timersFilters ?? currentState.timersFilters,
-          legacyTimersFilters:
-            persisted.legacyTimersFilters ?? currentState.legacyTimersFilters,
           timerFiltersEnabled:
             persisted.timerFiltersEnabled ?? currentState.timerFiltersEnabled,
           colorFiltersEnabled:
@@ -476,22 +453,12 @@ export const useTimersStore = create<TimersState>()(
       migrate: (persistedState, version) => {
         const persisted = decodeTimerSettings(persistedState);
 
-        if (version < 7) {
-          return {
-            ...persisted,
-            timersFilters: {},
-            legacyTimersFilters:
-              withNewNpcTypes(persisted.timersFilters, version) ?? {},
-          };
-        }
-
         return {
           ...persisted,
-          timersFilters: withNewNpcTypes(persisted.timersFilters, version),
-          legacyTimersFilters: withNewNpcTypes(
-            persisted.legacyTimersFilters,
-            version,
-          ),
+          timersFilters:
+            version < 7
+              ? {}
+              : withNewNpcTypes(persisted.timersFilters, version),
         };
       },
     },

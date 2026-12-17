@@ -33,7 +33,6 @@ const resetTimersStore = () => {
     hiddenDefaultColors: [],
     customLists: {},
     timersFilters: {},
-    legacyTimersFilters: {},
     timerFiltersEnabled: false,
     colorFiltersEnabled: false,
     timerFiltersSearchText: "",

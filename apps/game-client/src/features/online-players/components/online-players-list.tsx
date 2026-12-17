@@ -12,7 +12,7 @@ import { useOnlinePlayersStore } from "@/features/online-players/online-players.
 import { useGuildMembersSummary } from "@/hooks/api/guild-members-summary-query";
 import { useMemberInvalidation } from "@/hooks/api/use-member-invalidation";
 import { mapGuildMembersByUserId } from "@/lib/api/generated-helpers";
-import { useEffect, useState, type FC, type ReactNode } from "react";
+import { useState, type FC, type ReactNode } from "react";
 import { useGameStore } from "@/store/game.store";
 import { useTranslation } from "react-i18next";
 import {
@@ -147,19 +147,6 @@ export const OnlinePlayersList: FC<OnlinePlayersListProps> = ({
 
   const filtersByScope = useOnlinePlayersStore((state) => state.filtersByScope);
 
-  const legacyFiltersByGuildId = useOnlinePlayersStore(
-    (state) => state.legacyFiltersByGuildId,
-  );
-
-  const initializeCharacterFilters = useOnlinePlayersStore(
-    (state) => state.initializeCharacterFilters,
-  );
-
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- initializes the persisted per-character filters in their store for the current scope
-  useEffect(() => {
-    if (filterScope) initializeCharacterFilters(filterScope);
-  }, [filterScope, legacyFiltersByGuildId, initializeCharacterFilters]);
-
   const setFilters = useOnlinePlayersStore((state) => state.setFilters);
 
   const { data: guildMembers } = useGuildMembersSummary(
@@ -177,7 +164,6 @@ export const OnlinePlayersList: FC<OnlinePlayersListProps> = ({
   const filters =
     guildId && filterScope
       ? (filtersByScope[getCharacterFilterKey(filterScope, guildId)] ??
-        legacyFiltersByGuildId[guildId] ??
         DEFAULT_ONLINE_PLAYERS_FILTERS)
       : DEFAULT_ONLINE_PLAYERS_FILTERS;
 

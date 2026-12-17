@@ -1,4 +1,4 @@
-import { act, renderHook, screen, waitFor } from "@testing-library/react";
+import { renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -127,32 +127,12 @@ describe("CatchingWhitelistWarning", () => {
         ...state["catching-whitelist-warning"],
         open: false,
       },
-      "backend-preferences-warning": {
-        ...state["backend-preferences-warning"],
-        open: false,
-      },
     }));
   });
 
   afterEach(() => {
     for (const restore of restores.splice(0)) restore();
     resetReauthentication();
-  });
-
-  it("waits until any other notice closes", async () => {
-    useWindowsStore.getState().setOpen("backend-preferences-warning", true);
-    serve({ guilds: [MEMBER_GUILD] });
-    const { result } = renderWarning();
-
-    await waitFor(() =>
-      expect(result.current).toContainEqual({ id: "catching", status: "todo" }),
-    );
-    expect(isWarningOpen()).toBe(false);
-
-    act(() =>
-      useWindowsStore.getState().setOpen("backend-preferences-warning", false),
-    );
-    await waitFor(() => expect(isWarningOpen()).toBe(true));
   });
 
   it("asks a character with a saved scope once, until the player confirms it", async () => {

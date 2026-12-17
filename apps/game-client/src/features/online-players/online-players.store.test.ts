@@ -6,7 +6,7 @@ import {
 import { useGameStore } from "@/store/game.store";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import {
-  migrateOnlinePlayersState,
+  readPersistedOnlinePlayersState,
   ONLINE_PLAYERS_STORAGE_KEY,
   useOnlinePlayersStore,
 } from "./online-players.store";
@@ -46,52 +46,6 @@ beforeEach(() => {
 });
 
 describe("online players filter persistence", () => {
-  it("migrates all legacy guild filters once and retains them after reload", async () => {
-    const storageName = ONLINE_PLAYERS_STORAGE_KEY;
-    localStorage.setItem(
-      storageName,
-      JSON.stringify({
-        version: 1,
-        state: {
-          viewMode: "members",
-          filtersVisible: false,
-          filtersByGuildId: {
-            "guild-1": warriorFilters,
-            "guild-2": hunterFilters,
-          },
-        },
-      }),
-    );
-    await useOnlinePlayersStore.persist.rehydrate();
-    const firstScope = characterScope();
-    useOnlinePlayersStore.getState().initializeCharacterFilters(firstScope);
-    const saved = localStorage.getItem(storageName);
-    useOnlinePlayersStore.setState(
-      useOnlinePlayersStore.getInitialState(),
-      true,
-    );
-
-    if (saved) localStorage.setItem(storageName, saved);
-    await useOnlinePlayersStore.persist.rehydrate();
-    const secondScope = characterScope("20");
-    useOnlinePlayersStore.getState().initializeCharacterFilters(secondScope);
-
-    expect(useOnlinePlayersStore.getState()).toMatchObject({
-      viewMode: "members",
-      filtersVisible: false,
-      legacyFiltersByGuildId: {},
-      filtersByScope: {
-        [getCharacterFilterKey(firstScope, "guild-1")]: warriorFilters,
-        [getCharacterFilterKey(firstScope, "guild-2")]: hunterFilters,
-      },
-    });
-    expect(
-      useOnlinePlayersStore.getState().filtersByScope[
-        getCharacterFilterKey(secondScope, "guild-2")
-      ],
-    ).toBeUndefined();
-  });
-
   it("keeps character, account, game world, viewed world and guild filters isolated after reload", async () => {
     const firstScope = characterScope();
 
@@ -139,30 +93,12 @@ describe("online players filter persistence", () => {
     }
   });
 
-  it("preserves new scoped preferences when legacy filters are still pending", () => {
-    const scope = characterScope();
-    useOnlinePlayersStore.setState({
-      legacyFiltersByGuildId: { "guild-1": hunterFilters },
-      filtersByScope: {
-        [getCharacterFilterKey(scope, "guild-1")]: warriorFilters,
-      },
-    });
-    useOnlinePlayersStore.getState().initializeCharacterFilters(scope);
-
+  it("drops invalid saved filter records without discarding valid preferences", () => {
     expect(
-      useOnlinePlayersStore.getState().filtersByScope[
-        getCharacterFilterKey(scope, "guild-1")
-      ],
-    ).toEqual(warriorFilters);
-    expect(useOnlinePlayersStore.getState().legacyFiltersByGuildId).toEqual({});
-  });
-
-  it("drops invalid legacy filter records without discarding valid preferences", () => {
-    expect(
-      migrateOnlinePlayersState({
+      readPersistedOnlinePlayersState({
         viewMode: "members",
         filtersVisible: false,
-        filtersByGuildId: {
+        filtersByScope: {
           valid: warriorFilters,
           invalid: { ...hunterFilters, selectedProfession: "invalid" },
         },
@@ -170,8 +106,7 @@ describe("online players filter persistence", () => {
     ).toEqual({
       viewMode: "members",
       filtersVisible: false,
-      filtersByScope: {},
-      legacyFiltersByGuildId: { valid: warriorFilters },
+      filtersByScope: { valid: warriorFilters },
     });
   });
 });

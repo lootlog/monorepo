@@ -3,7 +3,6 @@ import { AnimationEffectsRootClass } from "@/components/animation-effects-root-c
 import { OverlayBootMarks } from "@/components/overlay-boot-marks";
 import { MobileUiShell } from "@/features/mobile-ui/mobile-ui-shell";
 import { useDeferredValue } from "react";
-import { BackendPreferencesWarning } from "@/features/backend-preferences-warning/backend-preferences-warning";
 import { CatchingWhitelistWarning } from "@/features/catching-whitelist-warning/catching-whitelist-warning";
 import { Chat } from "@/features/chat/chat";
 import { CommandWindow } from "@/features/command/command";
@@ -100,7 +99,6 @@ export const AppContent = () => {
       <Notifications />
       <QuickAccess />
       <CatchingWhitelistWarning />
-      <BackendPreferencesWarning />
       <PartyFinder />
       <ReadyRoomCharacterSwitch />
       <CreatePartyGathering />

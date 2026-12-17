@@ -72,7 +72,6 @@ concurrent writers must not overwrite each other.
 - **`settings-tabs.ts`** (`apps/game-client/src/constants/settings-tabs.ts`): retired tab ids stay in `LEGACY_SETTINGS_TAB_VALUES` and resolve to their old destination, and `SETTINGS_SUBSECTION_DOMAINS` resolves the domain from the subsection, because stored paths may name an earlier owner.
 - **`migrateSettingsTabToPath`** (`apps/game-client/src/store/windows.store.ts`): the stored `appearance` tab keeps pointing at chat appearance, which moved into the chat domain in version 14.
 - **`chat.store.ts`** (`apps/game-client/src/store/chat.store.ts`): migrates on read, mapping retired `npc` and `party` filters to `reports` and reading the old per-character selected Lootlog once through `readLegacySelectedGuild`.
-- **`LEGACY_PREFERENCES_KEYS`** (`apps/game-client/src/features/backend-preferences-warning/backend-preferences-warning.tsx`): the warning that legacy local settings were not carried over appears only when those keys hold settings; an empty `{"state":{}}` lost nothing.
 - **`planSettingsImport`** (`apps/game-client/src/lib/settings-persistence/settings-import.ts`): the one-time import of browser-only settings sends a value only when the server still has the catalog default and the local value differs; it waits for guild documents too, so a server guild list wins over a stale local copy.
 - **`useUpdateSoundSettings`** (`apps/game-client/src/lib/settings-persistence/use-sound-settings.ts`): master volume and mute stay on the device; every other sound setting is stored on the server.
 

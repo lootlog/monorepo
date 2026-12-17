@@ -44,10 +44,6 @@ export const WINDOW_DEFAULTS = {
     open: false,
     size: { width: 400, height: 240 },
   },
-  "backend-preferences-warning": {
-    open: false,
-    size: { width: 400, height: 240 },
-  },
   "party-finder": { open: false, size: DEFAULT_SIZE },
   "create-party-gathering": { open: false, size: { width: 280, height: 230 } },
   "battle-pings": { open: false, size: DEFAULT_SIZE },

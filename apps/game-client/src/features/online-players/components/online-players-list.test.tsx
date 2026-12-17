@@ -393,12 +393,7 @@ describe("OnlinePlayersList", () => {
     expect(screen.queryByText("Hero (123w)")).not.toBeInTheDocument();
   });
 
-  it("waits for a known character before claiming or writing legacy filters", async () => {
-    useOnlinePlayersStore.setState({
-      legacyFiltersByGuildId: {
-        "guild-1": { minLvl: 100, maxLvl: 200, selectedProfession: "all" },
-      },
-    });
+  it("waits for a known character before writing filters", () => {
     useGameStore.getState().clearGame();
     useSettingsStore.setState({
       guildIdByCharId: { "": "guild-1", "10": "guild-1" },
@@ -410,43 +405,6 @@ describe("OnlinePlayersList", () => {
       target: { value: "80" },
     });
     expect(useOnlinePlayersStore.getState().filtersByScope).toEqual({});
-    expect(
-      useOnlinePlayersStore.getState().legacyFiltersByGuildId,
-    ).toHaveProperty("guild-1");
-
-    act(() => setTestRuntimeGame({ hero: { characterId: "10" } }));
-    expect(screen.getByLabelText("Poziom od")).toHaveValue(100);
-    expect(screen.getByLabelText("Poziom do")).toHaveValue(200);
-    expect(useOnlinePlayersStore.getState().legacyFiltersByGuildId).toEqual({});
-  });
-
-  it("assigns late-hydrated legacy filters to the character viewing them", async () => {
-    await render(<OnlinePlayersList viewMode="accounts" filtersVisible />);
-    localStorage.setItem(
-      ONLINE_PLAYERS_STORAGE_KEY,
-      JSON.stringify({
-        version: 1,
-        state: {
-          filtersByGuildId: {
-            "guild-1": { minLvl: 100, maxLvl: 200, selectedProfession: "all" },
-          },
-        },
-      }),
-    );
-    await act(async () => {
-      await useOnlinePlayersStore.persist.rehydrate();
-    });
-    expect(screen.getByLabelText("Poziom od")).toHaveValue(100);
-    act(() => {
-      useSettingsStore.setState({
-        guildIdByCharId: { "10": "guild-1", "20": "guild-1" },
-      });
-      setTestRuntimeGame({ hero: { characterId: "20" } });
-    });
-    expect(screen.getByLabelText("Poziom od")).toHaveValue(0);
-    act(() => setTestRuntimeGame({ hero: { characterId: "10" } }));
-    expect(screen.getByLabelText("Poziom od")).toHaveValue(100);
-    expect(screen.getByLabelText("Poziom do")).toHaveValue(200);
   });
 
   it("filters account entries by profession", async () => {

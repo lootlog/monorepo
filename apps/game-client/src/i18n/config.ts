@@ -1,6 +1,5 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import backendPreferencesWarning from "./translations/backend-preferences-warning.json";
 import bingo from "./translations/bingo.json";
 import catchingWhitelistWarning from "./translations/catching-whitelist-warning.json";
 import chat from "./translations/chat.json";
@@ -42,7 +41,6 @@ i18n.use(initReactI18next).init({
         onlinePlayers,
         quickAccess,
         catchingWhitelistWarning,
-        backendPreferencesWarning,
         errorBoundary,
         globalChat,
         heroSightings,
@@ -64,7 +62,6 @@ i18n.use(initReactI18next).init({
       onlinePlayers,
       quickAccess,
       catchingWhitelistWarning,
-      backendPreferencesWarning,
       errorBoundary,
       globalChat,
       heroSightings,
