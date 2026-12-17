@@ -8,6 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@lootlog/ui/components/dropdown-menu";
 import { QuickFilterPill } from "@lootlog/ui/components/quick-filter-pill";
+import { QUICK_FILTER_COLORS } from "./quick-filter-colors";
 import { cn } from "cn";
 import {
   ArrowDown,
@@ -47,6 +48,7 @@ export const LootQuickFilters = ({ state, onEdit }: LootQuickFiltersProps) => {
               key={id}
               className={cn(
                 "flex min-w-0 grow items-center rounded-lg",
+                !filter.isDefault && QUICK_FILTER_COLORS[filter.color],
                 dragId === id && "opacity-50",
                 dragId &&
                   targetId === id &&

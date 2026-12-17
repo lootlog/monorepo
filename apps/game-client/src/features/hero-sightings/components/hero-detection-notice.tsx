@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   isHeroSightingClaimable,
+  isHeroSightingArchived,
   isHeroSightingClaimedBy,
 } from "@lootlog/domain/hero-sightings";
 import { formatLevel } from "@lootlog/domain/profession";
@@ -40,13 +41,17 @@ export function HeroDetectionNotice({
     (own) => sightings.find((sighting) => sighting.id === own.id) ?? own,
   );
 
-  const [first] = latest;
+  const visible = latest.filter(
+    (sighting) => !isHeroSightingArchived(sighting, now),
+  );
+
+  const [first] = visible;
 
   if (!first) return null;
 
-  const claimable = latest.filter(
+  const claimable = visible.filter(
     (sighting) =>
-      isHeroSightingClaimable(sighting) &&
+      isHeroSightingClaimable(sighting, false) &&
       !isHeroSightingClaimedBy(sighting, userId) &&
       writableGuildIds.has(sighting.guildId),
   );

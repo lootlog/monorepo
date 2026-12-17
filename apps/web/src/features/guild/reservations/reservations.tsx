@@ -218,7 +218,6 @@ export function Reservations() {
                   onChange={setViewMode}
                   listLabel={t("reservations.view.list")}
                   gridLabel={t("reservations.view.grid")}
-                  size="sm"
                 />
               )}
             </>

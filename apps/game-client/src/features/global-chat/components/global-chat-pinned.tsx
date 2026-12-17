@@ -28,7 +28,7 @@ export const GlobalChatPinned = ({
       tone="warning"
       layout="strip"
       icon=<Pin />
-      className="ll:mt-0 ll:shrink-0 ll:border-t-0 ll:text-xs"
+      className="ll:shrink-0 ll:text-xs"
     >
       <p
         className="ll:m-0 ll:min-w-0 ll:flex-1 ll:select-text ll:whitespace-pre-wrap"

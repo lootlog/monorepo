@@ -146,7 +146,11 @@ export const SingleTimer: FC<SingleTimerProps> = ({
               </MetaItem>
             )}
             {heroSighting && (
-              <HeroSightingTimerLocation sighting={heroSighting} now={now} />
+              <HeroSightingTimerLocation
+                timer={timer}
+                sighting={heroSighting}
+                now={now}
+              />
             )}
             {timer.member?.name && (
               <MetaItem icon={User} className="min-w-0">

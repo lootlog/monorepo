@@ -1,3 +1,4 @@
+import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar";
 import { canManageGuild } from "@/lib/guild-permissions";
 import { OrganizationPresenceStatus } from "@/components/common/organization-presence-status";
 import { useMemberActivity } from "@/features/guild/settings/members/use-member-activity";
@@ -149,13 +150,10 @@ export const MemberSettingsDetailPageContent = () => {
         <>
           <MemberSyncButton
             member={member}
-            size="sm"
-            variant="outline"
+            {...DETAIL_BAR_BUTTON}
             onMemberMissing={handleBack}
           />
-          {canManageMembers && (
-            <MemberDeactivationButton member={member} size="sm" />
-          )}
+          {canManageMembers && <MemberDeactivationButton member={member} />}
         </>
       }
     >

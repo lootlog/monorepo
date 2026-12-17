@@ -5,13 +5,14 @@ import {
 import { Label } from "@lootlog/ui/components/label";
 import { cn } from "cn";
 import { CircleCheck, type LucideIcon } from "lucide-react";
-import { useId } from "react";
+import { type CSSProperties, useId } from "react";
 import { FILTER_PILL_CLASS } from "@lootlog/ui/lib/filter-pill";
 
 type FilterPillOption = {
   value: string;
   label: string;
   className?: string;
+  style?: CSSProperties;
   icon?: LucideIcon;
   iconColor?: string;
 };
@@ -57,6 +58,7 @@ export const FilterPills = ({
           <ToggleGroupItem
             key={option.value}
             value={option.value}
+            style={option.style}
             className={cn(
               FILTER_PILL_CLASS,
               "relative aria-pressed:bg-primary/20 aria-pressed:border-primary aria-pressed:text-primary",

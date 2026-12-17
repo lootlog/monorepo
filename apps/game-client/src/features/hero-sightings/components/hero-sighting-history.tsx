@@ -75,6 +75,7 @@ export function HeroSightingHistory({
                     {history?.data?.map((sighting) => (
                       <li key={sighting.id}>
                         <HeroSightingHistoryEntry
+                          archived={row.archived}
                           sighting={sighting}
                           now={now}
                           memberColors={memberColors}

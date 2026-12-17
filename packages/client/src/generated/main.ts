@@ -9041,6 +9041,85 @@ export interface UserWrappedShareRequestDto {
   style: UserWrappedShareRequestDtoStyle;
 }
 
+export type UserWrappedTitleResponseDtoOutputTitle = typeof UserWrappedTitleResponseDtoOutputTitle[keyof typeof UserWrappedTitleResponseDtoOutputTitle] | null;
+
+
+export const UserWrappedTitleResponseDtoOutputTitle = {
+  uniqueCollector: 'uniqueCollector',
+  loneWolf: 'loneWolf',
+  almostLegend: 'almostLegend',
+  privateSponsor: 'privateSponsor',
+  afterMidnight: 'afterMidnight',
+  closedCircle: 'closedCircle',
+  sponsor: 'sponsor',
+  balanced: 'balanced',
+  legendVault: 'legendVault',
+  oneSitting: 'oneSitting',
+  resident: 'resident',
+  stickyFingers: 'stickyFingers',
+  inseparable: 'inseparable',
+  globetrotter: 'globetrotter',
+  witness: 'witness',
+  earlyBird: 'earlyBird',
+  punchingBag: 'punchingBag',
+  pvpTerror: 'pvpTerror',
+  untouchable: 'untouchable',
+  regular: 'regular',
+  unstoppable: 'unstoppable',
+  shieldWall: 'shieldWall',
+  nineLives: 'nineLives',
+  oneLegend: 'oneLegend',
+  collector: 'collector',
+  heroicWardrobe: 'heroicWardrobe',
+  legendMagnet: 'legendMagnet',
+  dayOfGlory: 'dayOfGlory',
+  weekendShift: 'weekendShift',
+  nightmare: 'nightmare',
+  favouriteTarget: 'favouriteTarget',
+  calendarChosen: 'calendarChosen',
+  drought: 'drought',
+  artillery: 'artillery',
+  mower: 'mower',
+  giantSlayer: 'giantSlayer',
+  nightShift: 'nightShift',
+  brawler: 'brawler',
+  attendance: 'attendance',
+  oneManArmy: 'oneManArmy',
+  marathon: 'marathon',
+  thirdDegree: 'thirdDegree',
+  bestiary: 'bestiary',
+  volunteer: 'volunteer',
+  strawFire: 'strawFire',
+  harvester: 'harvester',
+  titanTerror: 'titanTerror',
+  secondJob: 'secondJob',
+  seasonalHunter: 'seasonalHunter',
+  noDayOff: 'noDayOff',
+  everybodyKnows: 'everybodyKnows',
+  noWitnesses: 'noWitnesses',
+  sisyphus: 'sisyphus',
+  colossusBane: 'colossusBane',
+  heroShadow: 'heroShadow',
+  passingThrough: 'passingThrough',
+  onHolidays: 'onHolidays',
+  slowLearner: 'slowLearner',
+  longFast: 'longFast',
+  troubleSeeker: 'troubleSeeker',
+  fullWardrobe: 'fullWardrobe',
+  unlucky: 'unlucky',
+  workhorse: 'workhorse',
+  partySoul: 'partySoul',
+  curiousOfWorld: 'curiousOfWorld',
+  likeClockwork: 'likeClockwork',
+  oneMoreRound: 'oneMoreRound',
+  everyParty: 'everyParty',
+  wanderer: 'wanderer',
+} as const;
+
+export interface UserWrappedTitleResponseDtoOutput {
+  title: UserWrappedTitleResponseDtoOutputTitle;
+}
+
 export type UserWrappedResponseDtoCharacter = {
   name: string;
   icon: string | null;
@@ -12287,6 +12366,9 @@ export const GetUserLootStatsDays = {
 } as const;
 
 export type GetUserWrappedPathParameters = {
+ year: number,
+ }
+export type GetUserWrappedTitlePathParameters = {
  year: number,
  }
 export type ShareUserWrappedPathParameters = {
@@ -21047,6 +21129,166 @@ export const useGetGetUserWrappedQueryData = () => {
   const queryClient = useQueryClient();
   return ({ year }: GetUserWrappedPathParameters,) =>
     queryClient.getQueryData<Awaited<ReturnType<typeof getUserWrapped>>>(getGetUserWrappedQueryKey({ year }));
+}
+
+
+
+export const getGetUserWrappedTitleUrl = ({ year }: GetUserWrappedTitlePathParameters,) => {
+
+
+
+
+  return `/users/@me/wrapped/${year}/title`
+}
+
+/**
+ * The title of the year from the last stored year in review of the authenticated user, without computing it. title is null until the user opens their year in review for that year.
+ * @summary Get the stored title of the year
+ */
+export const getUserWrappedTitle = async ({ year }: GetUserWrappedTitlePathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<UserWrappedTitleResponseDtoOutput> => {
+
+  return mainFetch<UserWrappedTitleResponseDtoOutput>(getGetUserWrappedTitleUrl({ year }),
+  {
+    ...options,
+    method: 'GET'
+
+
+  },
+  (v): v is UserWrappedTitleResponseDtoOutput => matches_UserWrappedTitleResponseDto_Output(v)
+);}
+
+
+
+
+
+export const getGetUserWrappedTitleQueryKey = ({ year }: GetUserWrappedTitlePathParameters,) => {
+    return [
+    `/users/@me/wrapped/${year}/title`
+    ] as const;
+    }
+
+
+export const getGetUserWrappedTitleQueryOptions = <TData = Awaited<ReturnType<typeof getUserWrappedTitle>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ year }: GetUserWrappedTitlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserWrappedTitle>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetUserWrappedTitleQueryKey({ year });
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUserWrappedTitle>>> = ({ signal }) => getUserWrappedTitle({ year }, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: year !== null && year !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserWrappedTitle>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetUserWrappedTitleQueryResult = NonNullable<Awaited<ReturnType<typeof getUserWrappedTitle>>>
+export type GetUserWrappedTitleQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+
+
+/**
+ * The title of the year from the last stored year in review of the authenticated user, without computing it. title is null until the user opens their year in review for that year.
+ * @summary Get the stored title of the year
+ */
+export function useGetUserWrappedTitle<TData = Awaited<ReturnType<typeof getUserWrappedTitle>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: GetUserWrappedTitlePathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserWrappedTitle>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getUserWrappedTitle>>,
+          TError,
+          Awaited<ReturnType<typeof getUserWrappedTitle>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The title of the year from the last stored year in review of the authenticated user, without computing it. title is null until the user opens their year in review for that year.
+ * @summary Get the stored title of the year
+ */
+export function useGetUserWrappedTitle<TData = Awaited<ReturnType<typeof getUserWrappedTitle>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: GetUserWrappedTitlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserWrappedTitle>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getUserWrappedTitle>>,
+          TError,
+          Awaited<ReturnType<typeof getUserWrappedTitle>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The title of the year from the last stored year in review of the authenticated user, without computing it. title is null until the user opens their year in review for that year.
+ * @summary Get the stored title of the year
+ */
+export function useGetUserWrappedTitle<TData = Awaited<ReturnType<typeof getUserWrappedTitle>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: GetUserWrappedTitlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserWrappedTitle>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The title of the year from the last stored year in review of the authenticated user, without computing it. title is null until the user opens their year in review for that year.
+ * @summary Get the stored title of the year
+ */
+export function useGetUserWrappedTitle<TData = Awaited<ReturnType<typeof getUserWrappedTitle>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ { year }: GetUserWrappedTitlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserWrappedTitle>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetUserWrappedTitleQueryOptions({ year },options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * The title of the year from the last stored year in review of the authenticated user, without computing it. title is null until the user opens their year in review for that year.
+ * @summary Get the stored title of the year
+ */
+export const prefetchGetUserWrappedTitleQuery = async <TData = Awaited<ReturnType<typeof getUserWrappedTitle>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient, { year }: GetUserWrappedTitlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserWrappedTitle>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetUserWrappedTitleQueryOptions({ year },options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useGetUserWrappedTitle} query
+ */
+export const invalidateGetUserWrappedTitle = async (
+ queryClient: QueryClient, { year }: GetUserWrappedTitlePathParameters, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getGetUserWrappedTitleQueryKey({ year }) }, options);
+
+  return queryClient;
+}
+
+/**
+ * The title of the year from the last stored year in review of the authenticated user, without computing it. title is null until the user opens their year in review for that year.
+ * @summary Get the stored title of the year
+ */
+export const useSetGetUserWrappedTitleQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ year }: GetUserWrappedTitlePathParameters,updater: Awaited<ReturnType<typeof getUserWrappedTitle>> | undefined | ((old: Awaited<ReturnType<typeof getUserWrappedTitle>> | undefined) => Awaited<ReturnType<typeof getUserWrappedTitle>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getUserWrappedTitle>>>({ exact: $exactMatch, queryKey: getGetUserWrappedTitleQueryKey({ year }) }, updater);
+  };
+}
+
+/**
+ * The title of the year from the last stored year in review of the authenticated user, without computing it. title is null until the user opens their year in review for that year.
+ * @summary Get the stored title of the year
+ */
+export const useGetGetUserWrappedTitleQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ year }: GetUserWrappedTitlePathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getUserWrappedTitle>>>(getGetUserWrappedTitleQueryKey({ year }));
 }
 
 
@@ -41013,6 +41255,7 @@ function matches_UserLootStatsResponseDto(v: unknown): boolean { return (isRespo
 function matches_UserWrappedResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["year"]) && ((isResponseObject(v["character"]) && typeof v["character"]["name"] === "string" && (typeof v["character"]["icon"] === "string" || v["character"]["icon"] === null) && typeof v["character"]["world"] === "string") || v["character"] === null) && (isResponseObject(v["loots"]) && Number.isInteger(v["loots"]["total"]) && Number.isInteger(v["loots"]["unique"]) && Number.isInteger(v["loots"]["heroic"]) && Number.isInteger(v["loots"]["legends"]) && ((isResponseObject(v["loots"]["bestDay"]) && typeof v["loots"]["bestDay"]["date"] === "string" && Number.isInteger(v["loots"]["bestDay"]["legends"]) && Number.isInteger(v["loots"]["bestDay"]["heroic"])) || v["loots"]["bestDay"] === null) && ((isResponseObject(v["loots"]["bestMonth"]) && Number.isInteger(v["loots"]["bestMonth"]["month"]) && Number.isInteger(v["loots"]["bestMonth"]["legends"]) && Number.isInteger(v["loots"]["bestMonth"]["heroic"])) || v["loots"]["bestMonth"] === null) && ((isResponseObject(v["loots"]["luckyWeekday"]) && Number.isInteger(v["loots"]["luckyWeekday"]["weekday"]) && Number.isInteger(v["loots"]["luckyWeekday"]["legends"])) || v["loots"]["luckyWeekday"] === null) && ((isResponseObject(v["loots"]["luckyHour"]) && Number.isInteger(v["loots"]["luckyHour"]["hour"]) && Number.isInteger(v["loots"]["luckyHour"]["legends"])) || v["loots"]["luckyHour"] === null) && ((isResponseObject(v["loots"]["firstLegend"]) && typeof v["loots"]["firstLegend"]["itemName"] === "string" && typeof v["loots"]["firstLegend"]["itemIcon"] === "string" && (typeof v["loots"]["firstLegend"]["npcName"] === "string" || v["loots"]["firstLegend"]["npcName"] === null) && typeof v["loots"]["firstLegend"]["world"] === "string" && typeof v["loots"]["firstLegend"]["droppedAt"] === "string") || v["loots"]["firstLegend"] === null) && ((isResponseObject(v["loots"]["lastLegend"]) && typeof v["loots"]["lastLegend"]["itemName"] === "string" && typeof v["loots"]["lastLegend"]["itemIcon"] === "string" && (typeof v["loots"]["lastLegend"]["npcName"] === "string" || v["loots"]["lastLegend"]["npcName"] === null) && typeof v["loots"]["lastLegend"]["world"] === "string" && typeof v["loots"]["lastLegend"]["droppedAt"] === "string") || v["loots"]["lastLegend"] === null) && ((isResponseObject(v["loots"]["richestFight"]) && Number.isInteger(v["loots"]["richestFight"]["legends"]) && (typeof v["loots"]["richestFight"]["npcName"] === "string" || v["loots"]["richestFight"]["npcName"] === null) && (typeof v["loots"]["richestFight"]["npcIcon"] === "string" || v["loots"]["richestFight"]["npcIcon"] === null) && typeof v["loots"]["richestFight"]["droppedAt"] === "string") || v["loots"]["richestFight"] === null) && ((isResponseObject(v["loots"]["longestDrought"]) && Number.isInteger(v["loots"]["longestDrought"]["days"]) && typeof v["loots"]["longestDrought"]["from"] === "string" && typeof v["loots"]["longestDrought"]["to"] === "string") || v["loots"]["longestDrought"] === null) && ((isResponseObject(v["loots"]["luckyNpc"]) && typeof v["loots"]["luckyNpc"]["name"] === "string" && (typeof v["loots"]["luckyNpc"]["icon"] === "string" || v["loots"]["luckyNpc"]["icon"] === null) && typeof v["loots"]["luckyNpc"]["world"] === "string" && Number.isInteger(v["loots"]["luckyNpc"]["legends"])) || v["loots"]["luckyNpc"] === null) && ((isResponseObject(v["loots"]["luckyMap"]) && typeof v["loots"]["luckyMap"]["name"] === "string" && Number.isInteger(v["loots"]["luckyMap"]["legends"])) || v["loots"]["luckyMap"] === null) && Number.isInteger(v["loots"]["legendsCaught"]) && Number.isInteger(v["loots"]["legendsToOthers"]) && ((isResponseObject(v["loots"]["topTaker"]) && typeof v["loots"]["topTaker"]["name"] === "string" && Number.isInteger(v["loots"]["topTaker"]["legends"])) || v["loots"]["topTaker"] === null) && (Array.isArray(v["loots"]["rarestLegends"]) && v["loots"]["rarestLegends"].every((item: unknown) => (isResponseObject(item) && typeof item["itemName"] === "string" && typeof item["itemIcon"] === "string" && (typeof item["npcName"] === "string" || item["npcName"] === null) && (typeof item["npcIcon"] === "string" || item["npcIcon"] === null) && ((item["npcType"] === "COMMON" || item["npcType"] === "ELITE" || item["npcType"] === "ELITE2" || item["npcType"] === "ELITE3" || item["npcType"] === "HERO" || item["npcType"] === "EVENT_HERO" || item["npcType"] === "COLOSSUS" || item["npcType"] === "TITAN" || item["npcType"] === "HERO_TRACKER" || item["npcType"] === "NPC") || item["npcType"] === null) && typeof item["world"] === "string" && typeof item["location"] === "string" && typeof item["droppedAt"] === "string" && Number.isInteger(item["partySize"]) && Number.isInteger(item["lootlogDrops"]) && (typeof item["character"] === "string" || item["character"] === null)))) && ((isResponseObject(v["loots"]["legendRank"]) && Number.isInteger(v["loots"]["legendRank"]["players"]) && Number.isInteger(v["loots"]["legendRank"]["ahead"])) || v["loots"]["legendRank"] === null) && Number.isInteger(v["loots"]["lootlogLegends"]) && ((isResponseObject(v["loots"]["organizationLegendRank"]) && typeof v["loots"]["organizationLegendRank"]["organization"] === "string" && Number.isInteger(v["loots"]["organizationLegendRank"]["members"]) && Number.isInteger(v["loots"]["organizationLegendRank"]["place"]) && Number.isInteger(v["loots"]["organizationLegendRank"]["legends"]) && (Array.isArray(v["loots"]["organizationLegendRank"]["leaders"]) && v["loots"]["organizationLegendRank"]["leaders"].every((item: unknown) => (isResponseObject(item) && typeof item["name"] === "string" && Number.isInteger(item["legends"]))))) || v["loots"]["organizationLegendRank"] === null)) && (isResponseObject(v["roster"]) && Number.isInteger(v["roster"]["characterCount"]) && (Array.isArray(v["roster"]["characters"]) && v["roster"]["characters"].every((item: unknown) => (isResponseObject(item) && typeof item["name"] === "string" && (typeof item["icon"] === "string" || item["icon"] === null) && typeof item["world"] === "string" && Number.isInteger(item["loots"]) && Number.isInteger(item["legendsCaught"])))) && ((isResponseObject(v["roster"]["forgotten"]) && typeof v["roster"]["forgotten"]["name"] === "string" && (typeof v["roster"]["forgotten"]["icon"] === "string" || v["roster"]["forgotten"]["icon"] === null) && typeof v["roster"]["forgotten"]["world"] === "string" && Number.isInteger(v["roster"]["forgotten"]["loots"])) || v["roster"]["forgotten"] === null) && (Array.isArray(v["roster"]["worlds"]) && v["roster"]["worlds"].every((item: unknown) => (isResponseObject(item) && typeof item["world"] === "string" && Number.isInteger(item["loots"]) && Number.isInteger(item["legends"]))))) && (isResponseObject(v["kills"]) && (typeof v["kills"]["trackedSince"] === "string" || v["kills"]["trackedSince"] === null) && Number.isInteger(v["kills"]["total"]) && (Array.isArray(v["kills"]["byType"]) && v["kills"]["byType"].every((item: unknown) => (isResponseObject(item) && (item["type"] === "COMMON" || item["type"] === "ELITE" || item["type"] === "ELITE2" || item["type"] === "ELITE3" || item["type"] === "HERO" || item["type"] === "EVENT_HERO" || item["type"] === "COLOSSUS" || item["type"] === "TITAN" || item["type"] === "HERO_TRACKER" || item["type"] === "NPC") && Number.isInteger(item["kills"])))) && Number.isInteger(v["kills"]["distinctNpcs"]) && (Array.isArray(v["kills"]["months"]) && v["kills"]["months"].every((item: unknown) => (isResponseObject(item) && Number.isInteger(item["month"]) && Number.isInteger(item["kills"])))) && ((isResponseObject(v["kills"]["recordDay"]) && typeof v["kills"]["recordDay"]["date"] === "string" && Number.isInteger(v["kills"]["recordDay"]["kills"])) || v["kills"]["recordDay"] === null) && ((isResponseObject(v["kills"]["recordHour"]) && typeof v["kills"]["recordHour"]["start"] === "string" && Number.isInteger(v["kills"]["recordHour"]["kills"])) || v["kills"]["recordHour"] === null) && Number.isInteger(v["kills"]["longestMarathonHours"]) && Number.isInteger(v["kills"]["longestDayStreak"]) && ((isResponseObject(v["kills"]["unluckiestNpc"]) && typeof v["kills"]["unluckiestNpc"]["name"] === "string" && (typeof v["kills"]["unluckiestNpc"]["icon"] === "string" || v["kills"]["unluckiestNpc"]["icon"] === null) && typeof v["kills"]["unluckiestNpc"]["world"] === "string" && Number.isInteger(v["kills"]["unluckiestNpc"]["kills"]) && Number.isInteger(v["kills"]["unluckiestNpc"]["lootlogLegends"])) || v["kills"]["unluckiestNpc"] === null) && (Array.isArray(v["kills"]["topNpcs"]) && v["kills"]["topNpcs"].every((item: unknown) => (isResponseObject(item) && typeof item["world"] === "string" && typeof item["name"] === "string" && (item["type"] === "COMMON" || item["type"] === "ELITE" || item["type"] === "ELITE2" || item["type"] === "ELITE3" || item["type"] === "HERO" || item["type"] === "EVENT_HERO" || item["type"] === "COLOSSUS" || item["type"] === "TITAN" || item["type"] === "HERO_TRACKER" || item["type"] === "NPC") && (typeof item["icon"] === "string" || item["icon"] === null) && Number.isInteger(item["kills"])))) && (Array.isArray(v["kills"]["characters"]) && v["kills"]["characters"].every((item: unknown) => (isResponseObject(item) && typeof item["world"] === "string" && typeof item["characterId"] === "string" && (typeof item["name"] === "string" || item["name"] === null) && (typeof item["icon"] === "string" || item["icon"] === null) && Number.isInteger(item["kills"]))))) && (isResponseObject(v["people"]) && Number.isInteger(v["people"]["distinct"]) && (Array.isArray(v["people"]["crew"]) && v["people"]["crew"].every((item: unknown) => (isResponseObject(item) && typeof item["name"] === "string" && (typeof item["profession"] === "string" || item["profession"] === null) && (typeof item["icon"] === "string" || item["icon"] === null) && Number.isInteger(item["loots"]) && Number.isInteger(item["legends"])))) && ((isResponseObject(v["people"]["bestDuo"]) && typeof v["people"]["bestDuo"]["name"] === "string" && (typeof v["people"]["bestDuo"]["profession"] === "string" || v["people"]["bestDuo"]["profession"] === null) && (typeof v["people"]["bestDuo"]["icon"] === "string" || v["people"]["bestDuo"]["icon"] === null) && Number.isInteger(v["people"]["bestDuo"]["loots"]) && Number.isInteger(v["people"]["bestDuo"]["legends"])) || v["people"]["bestDuo"] === null)) && (matches_WrappedPvpDto(v["pvp"]) || v["pvp"] === null) && (matches_WrappedOnlineDto(v["online"]) || v["online"] === null) && ((v["style"] === "forge" || v["style"] === "card" || v["style"] === "poster" || v["style"] === "item" || v["style"] === "glass" || v["style"] === "casino" || v["style"] === "stars" || v["style"] === "circle") || v["style"] === null) && (typeof v["shareToken"] === "string" || v["shareToken"] === null) && (v["title"] === "uniqueCollector" || v["title"] === "loneWolf" || v["title"] === "almostLegend" || v["title"] === "privateSponsor" || v["title"] === "afterMidnight" || v["title"] === "closedCircle" || v["title"] === "sponsor" || v["title"] === "balanced" || v["title"] === "legendVault" || v["title"] === "oneSitting" || v["title"] === "resident" || v["title"] === "stickyFingers" || v["title"] === "inseparable" || v["title"] === "globetrotter" || v["title"] === "witness" || v["title"] === "earlyBird" || v["title"] === "punchingBag" || v["title"] === "pvpTerror" || v["title"] === "untouchable" || v["title"] === "regular" || v["title"] === "unstoppable" || v["title"] === "shieldWall" || v["title"] === "nineLives" || v["title"] === "oneLegend" || v["title"] === "collector" || v["title"] === "heroicWardrobe" || v["title"] === "legendMagnet" || v["title"] === "dayOfGlory" || v["title"] === "weekendShift" || v["title"] === "nightmare" || v["title"] === "favouriteTarget" || v["title"] === "calendarChosen" || v["title"] === "drought" || v["title"] === "artillery" || v["title"] === "mower" || v["title"] === "giantSlayer" || v["title"] === "nightShift" || v["title"] === "brawler" || v["title"] === "attendance" || v["title"] === "oneManArmy" || v["title"] === "marathon" || v["title"] === "thirdDegree" || v["title"] === "bestiary" || v["title"] === "volunteer" || v["title"] === "strawFire" || v["title"] === "harvester" || v["title"] === "titanTerror" || v["title"] === "secondJob" || v["title"] === "seasonalHunter" || v["title"] === "noDayOff" || v["title"] === "everybodyKnows" || v["title"] === "noWitnesses" || v["title"] === "sisyphus" || v["title"] === "colossusBane" || v["title"] === "heroShadow" || v["title"] === "passingThrough" || v["title"] === "onHolidays" || v["title"] === "slowLearner" || v["title"] === "longFast" || v["title"] === "troubleSeeker" || v["title"] === "fullWardrobe" || v["title"] === "unlucky" || v["title"] === "workhorse" || v["title"] === "partySoul" || v["title"] === "curiousOfWorld" || v["title"] === "likeClockwork" || v["title"] === "oneMoreRound" || v["title"] === "everyParty" || v["title"] === "wanderer") && typeof v["titleShownInGame"] === "boolean" && typeof v["computedAt"] === "string") }
 function matches_WrappedPvpDto(v: unknown): boolean { return (isResponseObject(v) && Number.isInteger(v["battles"]) && Number.isInteger(v["wins"]) && Number.isInteger(v["losses"]) && Number.isInteger(v["longestWinStreak"]) && Number.isInteger(v["damageDealt"]) && Number.isInteger(v["criticalHits"]) && Number.isInteger(v["evasions"]) && Number.isInteger(v["blocks"]) && ((isResponseObject(v["nemesis"]) && typeof v["nemesis"]["name"] === "string" && Number.isInteger(v["nemesis"]["losses"])) || v["nemesis"] === null) && ((isResponseObject(v["favouriteVictim"]) && typeof v["favouriteVictim"]["name"] === "string" && Number.isInteger(v["favouriteVictim"]["wins"])) || v["favouriteVictim"] === null) && ((isResponseObject(v["giantSlain"]) && typeof v["giantSlain"]["name"] === "string" && Number.isInteger(v["giantSlain"]["levelGap"])) || v["giantSlain"] === null) && (Array.isArray(v["legendaryBonuses"]) && v["legendaryBonuses"].every((item: unknown) => (isResponseObject(item) && (item["bonus"] === "verycrit" || item["bonus"] === "curse" || item["bonus"] === "lastheal" || item["bonus"] === "holytouch" || item["bonus"] === "glare" || item["bonus"] === "cleanse" || item["bonus"] === "anguish") && Number.isInteger(item["count"]))))) }
 function matches_WrappedOnlineDto(v: unknown): boolean { return (isResponseObject(v) && (typeof v["trackedSince"] === "string" || v["trackedSince"] === null) && Number.isInteger(v["minutes"]) && Number.isInteger(v["activeDays"]) && Number.isInteger(v["longestDayStreak"]) && Number.isInteger(v["longestSessionMinutes"]) && (typeof v["latestLogout"] === "string" || v["latestLogout"] === null) && (Array.isArray(v["minutesByHour"]) && v["minutesByHour"].every((item: unknown) => Number.isInteger(item))) && (Array.isArray(v["minutesByWeekday"]) && v["minutesByWeekday"].every((item: unknown) => Number.isInteger(item))) && (Array.isArray(v["worlds"]) && v["worlds"].every((item: unknown) => (isResponseObject(item) && typeof item["world"] === "string" && Number.isInteger(item["minutes"]))))) }
+function matches_UserWrappedTitleResponseDto_Output(v: unknown): boolean { return (isResponseObject(v) && ((v["title"] === "uniqueCollector" || v["title"] === "loneWolf" || v["title"] === "almostLegend" || v["title"] === "privateSponsor" || v["title"] === "afterMidnight" || v["title"] === "closedCircle" || v["title"] === "sponsor" || v["title"] === "balanced" || v["title"] === "legendVault" || v["title"] === "oneSitting" || v["title"] === "resident" || v["title"] === "stickyFingers" || v["title"] === "inseparable" || v["title"] === "globetrotter" || v["title"] === "witness" || v["title"] === "earlyBird" || v["title"] === "punchingBag" || v["title"] === "pvpTerror" || v["title"] === "untouchable" || v["title"] === "regular" || v["title"] === "unstoppable" || v["title"] === "shieldWall" || v["title"] === "nineLives" || v["title"] === "oneLegend" || v["title"] === "collector" || v["title"] === "heroicWardrobe" || v["title"] === "legendMagnet" || v["title"] === "dayOfGlory" || v["title"] === "weekendShift" || v["title"] === "nightmare" || v["title"] === "favouriteTarget" || v["title"] === "calendarChosen" || v["title"] === "drought" || v["title"] === "artillery" || v["title"] === "mower" || v["title"] === "giantSlayer" || v["title"] === "nightShift" || v["title"] === "brawler" || v["title"] === "attendance" || v["title"] === "oneManArmy" || v["title"] === "marathon" || v["title"] === "thirdDegree" || v["title"] === "bestiary" || v["title"] === "volunteer" || v["title"] === "strawFire" || v["title"] === "harvester" || v["title"] === "titanTerror" || v["title"] === "secondJob" || v["title"] === "seasonalHunter" || v["title"] === "noDayOff" || v["title"] === "everybodyKnows" || v["title"] === "noWitnesses" || v["title"] === "sisyphus" || v["title"] === "colossusBane" || v["title"] === "heroShadow" || v["title"] === "passingThrough" || v["title"] === "onHolidays" || v["title"] === "slowLearner" || v["title"] === "longFast" || v["title"] === "troubleSeeker" || v["title"] === "fullWardrobe" || v["title"] === "unlucky" || v["title"] === "workhorse" || v["title"] === "partySoul" || v["title"] === "curiousOfWorld" || v["title"] === "likeClockwork" || v["title"] === "oneMoreRound" || v["title"] === "everyParty" || v["title"] === "wanderer") || v["title"] === null)) }
 function matches_UserWrappedShareResponseDto(v: unknown): boolean { return (isResponseObject(v) && ((v["style"] === "forge" || v["style"] === "card" || v["style"] === "poster" || v["style"] === "item" || v["style"] === "glass" || v["style"] === "casino" || v["style"] === "stars" || v["style"] === "circle") || v["style"] === null) && (typeof v["shareToken"] === "string" || v["shareToken"] === null)) }
 function matches_UserWrappedGameTitleResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["titleShownInGame"] === "boolean") }
 function matches_WrappedTitlesResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["titles"]) && v["titles"].every((item: unknown) => (isResponseObject(item) && (item["gameVersion"] === "en" || item["gameVersion"] === "pl") && typeof item["gameAccountId"] === "string" && (item["title"] === "uniqueCollector" || item["title"] === "loneWolf" || item["title"] === "almostLegend" || item["title"] === "privateSponsor" || item["title"] === "afterMidnight" || item["title"] === "closedCircle" || item["title"] === "sponsor" || item["title"] === "balanced" || item["title"] === "legendVault" || item["title"] === "oneSitting" || item["title"] === "resident" || item["title"] === "stickyFingers" || item["title"] === "inseparable" || item["title"] === "globetrotter" || item["title"] === "witness" || item["title"] === "earlyBird" || item["title"] === "punchingBag" || item["title"] === "pvpTerror" || item["title"] === "untouchable" || item["title"] === "regular" || item["title"] === "unstoppable" || item["title"] === "shieldWall" || item["title"] === "nineLives" || item["title"] === "oneLegend" || item["title"] === "collector" || item["title"] === "heroicWardrobe" || item["title"] === "legendMagnet" || item["title"] === "dayOfGlory" || item["title"] === "weekendShift" || item["title"] === "nightmare" || item["title"] === "favouriteTarget" || item["title"] === "calendarChosen" || item["title"] === "drought" || item["title"] === "artillery" || item["title"] === "mower" || item["title"] === "giantSlayer" || item["title"] === "nightShift" || item["title"] === "brawler" || item["title"] === "attendance" || item["title"] === "oneManArmy" || item["title"] === "marathon" || item["title"] === "thirdDegree" || item["title"] === "bestiary" || item["title"] === "volunteer" || item["title"] === "strawFire" || item["title"] === "harvester" || item["title"] === "titanTerror" || item["title"] === "secondJob" || item["title"] === "seasonalHunter" || item["title"] === "noDayOff" || item["title"] === "everybodyKnows" || item["title"] === "noWitnesses" || item["title"] === "sisyphus" || item["title"] === "colossusBane" || item["title"] === "heroShadow" || item["title"] === "passingThrough" || item["title"] === "onHolidays" || item["title"] === "slowLearner" || item["title"] === "longFast" || item["title"] === "troubleSeeker" || item["title"] === "fullWardrobe" || item["title"] === "unlucky" || item["title"] === "workhorse" || item["title"] === "partySoul" || item["title"] === "curiousOfWorld" || item["title"] === "likeClockwork" || item["title"] === "oneMoreRound" || item["title"] === "everyParty" || item["title"] === "wanderer"))))) }

@@ -15,18 +15,22 @@ export const COMPACT_SIDEBAR_WIDTH = "4rem";
 
 type AppSidebarProps = {
   navigation?: ReactNode;
+  userTitle: ReactNode;
   compact?: boolean;
 };
 
 export const AppSidebar = ({
   compact = false,
   navigation,
+  userTitle,
 }: AppSidebarProps) => {
   const { isMobile, setOpenMobile } = useSidebar();
 
   if (isMobile) {
     return (
-      <AppNavigationSheet footer={compact ? undefined : <UserMenuSheet />}>
+      <AppNavigationSheet
+        footer={compact ? undefined : <UserMenuSheet title={userTitle} />}
+      >
         {compact || !navigation ? (
           <GuildsSelector
             orientation="horizontal"
@@ -54,7 +58,7 @@ export const AppSidebar = ({
       </SidebarContent>
       {!compact && (
         <SidebarFooter className="border-t border-sidebar-border bg-sidebar p-0">
-          <UserMenu />
+          <UserMenu title={userTitle} />
         </SidebarFooter>
       )}
     </Sidebar>

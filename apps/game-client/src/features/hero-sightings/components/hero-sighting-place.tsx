@@ -8,17 +8,19 @@ type HeroSightingPlaceProps = {
     HeroSightingResponseDto,
     "state" | "mapName" | "lastSeenAt" | "closeReason"
   >;
+  archived?: boolean;
   isCurrent: boolean;
   now: number;
 };
 
 export function HeroSightingPlace({
   sighting,
+  archived,
   isCurrent,
   now,
 }: HeroSightingPlaceProps) {
   const { t } = useTranslation("heroSightings");
-  const isStale = isCurrent && isHeroSightingStale(sighting, now);
+  const isStale = isCurrent && (archived || isHeroSightingStale(sighting, now));
 
   const status = sighting.closeReason
     ? t(`status.${sighting.closeReason}`)
@@ -34,7 +36,7 @@ export function HeroSightingPlace({
         </span>
         <span
           className={
-            isCurrent && sighting.state === "SPAWNING"
+            isCurrent && !isStale && sighting.state === "SPAWNING"
               ? "ll:text-green-300"
               : "ll:text-foreground"
           }

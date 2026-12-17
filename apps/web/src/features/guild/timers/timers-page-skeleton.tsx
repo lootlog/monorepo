@@ -14,8 +14,22 @@ export const TimersPageSkeleton = () => {
 
   return (
     <div aria-busy="true" className="min-h-0 flex-1 overflow-hidden">
-      <FilterBar search={<InlineSearchFieldSkeleton />}>
-        {canChooseViewMode && <Skeleton className="h-8 w-16 rounded-lg" />}
+      <FilterBar
+        createAction={
+          <>
+            <Skeleton
+              data-toolbar-create
+              className="h-10 w-32 rounded-control"
+            />
+            {canChooseViewMode && (
+              <Skeleton className="h-10 w-20 rounded-control" />
+            )}
+          </>
+        }
+        search={<InlineSearchFieldSkeleton />}
+      >
+        <Skeleton className="h-10 w-32 rounded-control" />
+        <Skeleton className="h-10 w-28 rounded-control" />
       </FilterBar>
       <TimersListSkeleton viewMode={viewMode} />
     </div>

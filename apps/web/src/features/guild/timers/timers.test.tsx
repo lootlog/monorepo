@@ -282,10 +282,9 @@ it("shows the remaining timers when the search empties the chosen group", async 
   fireEvent.click(await screen.findByRole("option", { name: /Tytan/ }));
   expect(screen.queryByText("Original NPC")).toBeNull();
 
-  fireEvent.change(
-    screen.getByRole("searchbox", { name: "Filtruj po nazwie potwora…" }),
-    { target: { value: "Original" } },
-  );
+  fireEvent.change(screen.getByRole("searchbox", { name: /filtruj timery/i }), {
+    target: { value: "Original" },
+  });
   await screen.findByText("Original NPC");
 });
 

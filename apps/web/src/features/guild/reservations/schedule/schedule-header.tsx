@@ -1,3 +1,5 @@
+import { HeaderSlotPortal } from "@/components/layout/header-slot-portal";
+import { TopBarItemGroup } from "@/components/layout/top-bar-item-group";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -6,7 +8,6 @@ import {
   ChevronRight,
   Ellipsis,
   Info,
-  Plus,
   Settings,
   WandSparkles,
 } from "lucide-react";
@@ -14,7 +15,11 @@ import { upperFirst } from "es-toolkit";
 import { useTranslation } from "react-i18next";
 import type { ReservationSettings } from "@lootlog/domain/reservations";
 import { Button } from "@lootlog/ui/components/button";
-import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
+import { CreateButton } from "@/components/common/create-button";
+import {
+  TOOLBAR_BUTTON,
+  TOOLBAR_ICON_BUTTON,
+} from "@/components/common/toolbar-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,8 +32,6 @@ import {
   TooltipTrigger,
 } from "@lootlog/ui/components/tooltip";
 import { cn } from "cn";
-import { HeaderSlotPortal } from "@/components/layout/header-slot-portal";
-import { TopBarItemGroup } from "@/components/layout/top-bar-item-group";
 import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
 import { ReservationSettingsInfoDialog } from "./reservation-settings-info-dialog";
 import { ScheduleBar } from "./schedule-bar";
@@ -111,7 +114,6 @@ export function ScheduleHeader({
 }: ScheduleHeaderProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const isMobile = useIsMobile();
   const [infoOpen, setInfoOpen] = useState(false);
 
   const { label, shortCompactLabel, compactTitle } = getScheduleDateLabels(
@@ -126,20 +128,37 @@ export function ScheduleHeader({
   const todayButton = (
     <Button
       type="button"
-      variant={compactValue(isCompact, "ghost", "outline")}
-      size={compactValue(isCompact, "icon", "sm")}
+      {...(isCompact
+        ? TOOLBAR_ICON_BUTTON
+        : ({ variant: "outline", size: "sm" } as const))}
       disabled={showsToday}
       onClick={onToday}
       aria-label={t("reservations.schedule.header.today")}
     >
       <CalendarDays />
-      <span className={compactValue(isCompact, "sr-only", undefined)}>
-        {t("reservations.schedule.header.today")}
-      </span>
+      {!isCompact && t("reservations.schedule.header.today")}
     </Button>
   );
 
   const iconButtonSize = compactValue(isCompact, "icon-lg", "icon-sm");
+
+  const addButton = (
+    <CreateButton toolbar iconOnly={isCompact} onClick={onAddReservation}>
+      {t("reservations.schedule.header.addReservation")}
+    </CreateButton>
+  );
+
+  const rulesButton = (
+    <Button
+      type="button"
+      aria-label={t("reservations.schedule.header.info")}
+      {...TOOLBAR_BUTTON}
+      onClick={() => setInfoOpen(true)}
+    >
+      <Info />
+      {t("reservations.schedule.header.rules")}
+    </Button>
+  );
 
   const compactActions = (
     <HeaderSlotPortal slot="actions">
@@ -153,7 +172,7 @@ export function ScheduleHeader({
           {canReserve && (
             <ScheduleIconButton
               label={t("reservations.schedule.header.findNearestSlot")}
-              size="icon"
+              {...TOOLBAR_ICON_BUTTON}
               onClick={onFindNearestFreeSlot}
             >
               <WandSparkles />
@@ -165,8 +184,7 @@ export function ScheduleHeader({
                 render={
                   <Button
                     type="button"
-                    variant="ghost"
-                    size="icon"
+                    {...TOOLBAR_ICON_BUTTON}
                     aria-label={t("reservations.schedule.header.more")}
                   >
                     <Ellipsis />
@@ -190,24 +208,14 @@ export function ScheduleHeader({
           ) : (
             <ScheduleIconButton
               label={t("reservations.schedule.header.info")}
-              size="icon"
+              {...TOOLBAR_ICON_BUTTON}
               onClick={() => setInfoOpen(true)}
             >
               <Info />
             </ScheduleIconButton>
           )}
         </TopBarItemGroup>
-        {canReserve && (
-          <Button
-            type="button"
-            size={isMobile ? "icon-lg" : "icon"}
-            className="rounded-full"
-            onClick={onAddReservation}
-            aria-label={t("reservations.schedule.header.addReservation")}
-          >
-            <Plus />
-          </Button>
-        )}
+        {canReserve && addButton}
       </div>
     </HeaderSlotPortal>
   );
@@ -216,22 +224,13 @@ export function ScheduleHeader({
     <div
       role="toolbar"
       aria-label={t("reservations.schedule.header.actions")}
-      className="ml-auto flex items-center gap-1"
+      className="ml-auto flex items-center gap-2"
     >
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        icon=<Info />
-        aria-label={t("reservations.schedule.header.info")}
-        onClick={() => setInfoOpen(true)}
-      >
-        {t("reservations.schedule.header.rules")}
-      </Button>
+      {rulesButton}
       {canManageReservationSettings && (
         <ScheduleIconButton
           label={t("reservations.schedule.header.settings")}
-          size="icon-sm"
+          {...TOOLBAR_ICON_BUTTON}
           disabled={!settingsHref}
           onClick={() => settingsHref && navigate({ to: settingsHref })}
         >
@@ -240,14 +239,12 @@ export function ScheduleHeader({
       )}
       {canReserve && (
         <>
-          <div aria-hidden="true" className="mx-1.5 h-5 w-px bg-border" />
           <Tooltip>
             <TooltipTrigger
               render={
                 <Button
                   type="button"
-                  variant="outline"
-                  size="sm"
+                  {...TOOLBAR_BUTTON}
                   icon=<WandSparkles />
                   aria-label={t("reservations.schedule.header.findNearestSlot")}
                   onClick={onFindNearestFreeSlot}
@@ -262,17 +259,7 @@ export function ScheduleHeader({
               {t("reservations.schedule.header.findNearestSlot")}
             </TooltipContent>
           </Tooltip>
-          <Button
-            type="button"
-            size="sm"
-            onClick={onAddReservation}
-            aria-label={t("reservations.schedule.header.addReservation")}
-          >
-            <Plus />
-            <span className="hidden sm:inline">
-              {t("reservations.schedule.header.addReservation")}
-            </span>
-          </Button>
+          {addButton}
         </>
       )}
     </div>
@@ -304,6 +291,7 @@ export function ScheduleHeader({
 
   return (
     <>
+      {isCompact && compactActions}
       <ScheduleBar isCompact={isCompact}>
         <div
           data-slot="schedule-date-navigation"
@@ -345,8 +333,6 @@ export function ScheduleHeader({
 
         {!isCompact && actionToolbar}
       </ScheduleBar>
-
-      {isCompact && compactActions}
 
       <ReservationSettingsInfoDialog
         open={infoOpen}

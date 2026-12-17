@@ -1,8 +1,9 @@
+import { CreateButton } from "@/components/common/create-button";
+
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Button } from "@lootlog/ui/components/button";
-import { FileText, Plus, SearchX } from "lucide-react";
+import { FileText, SearchX } from "lucide-react";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { toast } from "@lootlog/ui/lib/toast";
@@ -86,15 +87,13 @@ export const MapTemplatesSettings = () => {
 
   const hasTemplates = Boolean(templates?.length);
 
-  const renderCreateButton = (size?: "sm") => (
-    <Button
-      size={size}
-      className="shrink-0"
+  const renderCreateButton = (placement?: "toolbar") => (
+    <CreateButton
+      toolbar={placement === "toolbar"}
       onClick={() => setCreateDialogOpen(true)}
     >
-      <Plus data-icon="inline-start" aria-hidden />
       {t("settings.mapTemplates.newTemplate")}
-    </Button>
+    </CreateButton>
   );
 
   const renderContent = () => {
@@ -162,7 +161,7 @@ export const MapTemplatesSettings = () => {
             onChange={setSearchValue}
           />
         }
-        filters={hasTemplates && renderCreateButton("sm")}
+        createAction={hasTemplates && renderCreateButton("toolbar")}
       >
         {renderContent()}
       </ResultsSurface>

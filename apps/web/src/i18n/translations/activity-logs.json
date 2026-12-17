@@ -8,8 +8,8 @@
     "clanName": "Nazwa klanu",
     "startDate": "Data początkowa",
     "endDate": "Data końcowa",
-    "nameSearchPlaceholder": "Szukaj po nazwie...",
-    "clanSearchPlaceholder": "Szukaj po klanie...",
+    "nameSearchPlaceholder": "Wpisz nazwę…",
+    "clanSearchPlaceholder": "Wpisz klan…",
     "startDatePlaceholder": "Wybierz datę początkową",
     "endDatePlaceholder": "Wybierz datę końcową",
     "types": {

@@ -1,3 +1,5 @@
+import { CreateButton } from "@/components/common/create-button";
+
 import { getListBingoBoardsQueryOptions } from "@lootlog/client/main";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
@@ -8,12 +10,11 @@ import { ROUTES } from "@/config/routes";
 import { canManageEvent } from "@/features/guild/events/utils/event-access";
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { useGuildId } from "@/hooks/context/use-guild-id";
-import { Button } from "@lootlog/ui/components/button";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { AlertCircle, Grid3x3, Plus, SearchX } from "lucide-react";
+import { AlertCircle, Grid3x3, SearchX } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BingoCreateDialog } from "./bingo-create-dialog";
@@ -46,12 +47,9 @@ export const BingoListPage = () => {
     : boards;
 
   const createButton = canManage ? (
-    <Button
-      onClick={() => setCreateOpen(true)}
-      icon={<Plus className="size-4" />}
-    >
+    <CreateButton onClick={() => setCreateOpen(true)}>
       {t("bingo.create")}
-    </Button>
+    </CreateButton>
   ) : null;
 
   const renderContent = () => {
@@ -134,16 +132,11 @@ export const BingoListPage = () => {
               onChange={setSearchValue}
             />
           }
-          filters={
+          createAction={
             canManage ? (
-              <Button
-                size="sm"
-                className="shrink-0"
-                onClick={() => setCreateOpen(true)}
-                icon={<Plus className="size-4" />}
-              >
+              <CreateButton toolbar onClick={() => setCreateOpen(true)}>
                 {t("bingo.create")}
-              </Button>
+              </CreateButton>
             ) : null
           }
           filtersLabel={t("bingo.filterLabel")}

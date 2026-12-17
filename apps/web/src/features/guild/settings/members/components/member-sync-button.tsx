@@ -27,8 +27,8 @@ import { cn } from "cn";
 export type MemberSyncButtonProps = {
   member: GuildMember;
   className?: string;
-  size?: "sm";
-  variant?: "default" | "secondary" | "outline" | "ghost";
+  size?: "sm" | "lg";
+  variant?: "ghost" | "chip";
   onMemberMissing?: () => void;
 };
 
@@ -36,7 +36,7 @@ export const MemberSyncButton: FC<MemberSyncButtonProps> = ({
   member,
   className,
   size,
-  variant = "secondary",
+  variant,
   onMemberMissing,
 }) => {
   const { t } = useTranslation();
@@ -124,7 +124,7 @@ export const MemberSyncButton: FC<MemberSyncButtonProps> = ({
     <Tooltip>
       <TooltipTrigger
         render={
-          <span>
+          <span data-action-wrapper>
             <Button
               className={cn("justify-center", className)}
               size={size}

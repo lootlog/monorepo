@@ -1,10 +1,12 @@
+import { CreateButton } from "@/components/common/create-button";
+import { TOOLBAR_BUTTON } from "@/components/common/toolbar-button";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { ConfirmDialog } from "@lootlog/ui/components/confirm-dialog";
 import { Button } from "@lootlog/ui/components/button";
-import { AlertCircle, Archive, FileText, Plus, SearchX } from "lucide-react";
+import { AlertCircle, Archive, FileText, SearchX } from "lucide-react";
 
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 
@@ -41,50 +43,44 @@ export const GuildDocsListPage = () => {
     requestTrash,
   } = useGuildDocsList();
 
-  const toolbarActions = (
-    <div className="flex items-center gap-2">
-      <span
-        title={t("docs.list.limit", { max: limit.max, used: limit.used })}
-        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-muted/60 px-2.5 text-sm font-semibold tabular-nums text-muted-foreground"
-      >
-        <FileText className="size-4" aria-hidden="true" />
-        <span aria-hidden="true">
-          {t("docs.list.limitShort", { max: limit.max, used: limit.used })}
-        </span>
-        <span className="sr-only">
-          {t("docs.list.limit", { max: limit.max, used: limit.used })}
-        </span>
+  const documentCount = (
+    <span
+      title={t("docs.list.limit", { max: limit.max, used: limit.used })}
+      className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium tabular-nums text-muted-foreground"
+    >
+      <FileText className="size-4" aria-hidden="true" />
+      <span aria-hidden="true">
+        {t("docs.list.limitShort", { max: limit.max, used: limit.used })}
       </span>
-      {canWrite && (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="shrink-0"
-          onClick={() => setTrashOpen(true)}
-        >
-          <Archive className="size-4" aria-hidden="true" />
-          {limit.trashed > 0
-            ? t("docs.trash.openWithCount", {
-                count: limit.trashed,
-              })
-            : t("docs.trash.open")}
-        </Button>
-      )}
-      {canWrite && (
-        <Button
-          size="sm"
-          className="shrink-0"
-          disabled={!limit.canCreate}
-          onClick={() => setCreateOpen(true)}
-        >
-          <Plus className="size-4" aria-hidden="true" />
-          {limit.canCreate
-            ? t("docs.list.create")
-            : t("docs.list.limitReached")}
-        </Button>
-      )}
-    </div>
+      <span className="sr-only">
+        {t("docs.list.limit", { max: limit.max, used: limit.used })}
+      </span>
+    </span>
+  );
+
+  const trashButton = canWrite && (
+    <Button
+      type="button"
+      {...TOOLBAR_BUTTON}
+      onClick={() => setTrashOpen(true)}
+    >
+      <Archive className="size-4" aria-hidden="true" />
+      {limit.trashed > 0
+        ? t("docs.trash.openWithCount", {
+            count: limit.trashed,
+          })
+        : t("docs.trash.open")}
+    </Button>
+  );
+
+  const createAction = canWrite && (
+    <CreateButton
+      toolbar
+      disabled={!limit.canCreate}
+      onClick={() => setCreateOpen(true)}
+    >
+      {limit.canCreate ? t("docs.list.create") : t("docs.list.limitReached")}
+    </CreateButton>
   );
 
   const renderContent = () => {
@@ -127,10 +123,9 @@ export const GuildDocsListPage = () => {
             description={t("docs.list.emptyDescription")}
             action={
               canCreate ? (
-                <Button onClick={() => setCreateOpen(true)}>
-                  <Plus className="size-4" aria-hidden="true" />
+                <CreateButton onClick={() => setCreateOpen(true)}>
                   {t("docs.list.create")}
-                </Button>
+                </CreateButton>
               ) : undefined
             }
           />
@@ -180,7 +175,9 @@ export const GuildDocsListPage = () => {
               onChange={setSearchValue}
             />
           }
-          filters={toolbarActions}
+          toolbarMeta={documentCount}
+          createAction={createAction}
+          filters={trashButton}
           filtersLabel={t("docs.list.filterLabel")}
         >
           {renderContent()}

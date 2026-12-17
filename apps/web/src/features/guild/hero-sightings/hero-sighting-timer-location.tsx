@@ -1,4 +1,7 @@
-import type { HeroSightingResponseDto } from "@lootlog/client/main";
+import type {
+  HeroSightingResponseDto,
+  TimerResponseDto,
+} from "@lootlog/client/main";
 import { isCurrentHeroSighting } from "@lootlog/domain/hero-sightings";
 import { MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -6,16 +9,18 @@ import { MetaItem } from "@/components/common/meta-item";
 import { RelativeTime } from "@/components/common/relative-time";
 
 type HeroSightingTimerLocationProps = {
+  timer: TimerResponseDto | undefined;
   sighting: HeroSightingResponseDto;
   now: number;
 };
 
 export const HeroSightingTimerLocation = ({
+  timer,
   sighting,
   now,
 }: HeroSightingTimerLocationProps) => {
   const { t } = useTranslation();
-  const isStale = !isCurrentHeroSighting(sighting, now);
+  const isStale = !isCurrentHeroSighting(sighting, now, timer);
 
   return (
     <MetaItem icon={MapPin} className="min-w-0 overflow-hidden">

@@ -94,6 +94,18 @@
     "editor": {
       "edit": "Edytuj filtr",
       "icon": "Ikona",
+      "color": "Kolor",
+      "colors": {
+        "default": "Domyślny",
+        "rose": "Czerwony",
+        "orange": "Pomarańczowy",
+        "yellow": "Żółty",
+        "green": "Zielony",
+        "cyan": "Turkusowy",
+        "blue": "Niebieski",
+        "violet": "Fioletowy",
+        "pink": "Różowy"
+      },
       "preview": "Podgląd",
       "expanded": "Panel",
       "collapsed": "Pasek ikon",
@@ -127,7 +139,7 @@
   },
   "searchBar": {
     "label": "Szukaj łupów",
-    "placeholder": "Szukaj przedmiotu, potwora, gracza lub wklej ID...",
+    "placeholder": "Szukaj lub wklej ID…",
     "clear": "Wyczyść wyszukiwanie"
   },
   "searchCommand": {

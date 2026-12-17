@@ -257,6 +257,12 @@ export const UserWrappedGameTitleResponse = Schema.Struct({
   titleShownInGame: Schema.Boolean,
 }).annotate({ identifier: "UserWrappedGameTitleResponseDto" });
 
+export type UserWrappedTitleResponse = typeof UserWrappedTitleResponse.Type;
+
+export const UserWrappedTitleResponse = Schema.Struct({
+  title: Schema.NullOr(WrappedTitle),
+}).annotate({ identifier: "UserWrappedTitleResponseDto_Output" });
+
 export type WrappedTitlesResponse = typeof WrappedTitlesResponse.Type;
 
 export const WrappedTitlesResponse = Schema.Struct({

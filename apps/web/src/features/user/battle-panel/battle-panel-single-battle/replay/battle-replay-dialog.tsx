@@ -1,4 +1,4 @@
-import { DETAIL_BAR_TOOLBAR_CELL_CLASS } from "@/components/common/detail-bar";
+import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar";
 import type { Battle, RawBattle } from "@/lib/api/battlelog-types";
 import { Button } from "@lootlog/ui/components/button";
 import {
@@ -29,11 +29,7 @@ export function BattleReplayDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button
-            size="lg"
-            variant="chip"
-            className={DETAIL_BAR_TOOLBAR_CELL_CLASS}
-          >
+          <Button {...DETAIL_BAR_BUTTON}>
             <Clapperboard className="size-4" />
             {t("battlePanel.single.replay.openButton")}
           </Button>

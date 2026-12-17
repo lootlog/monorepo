@@ -71,7 +71,11 @@ const mount = async (
     <QueryClientProvider client={client}>
       <Wrapper>
         <h1>Board</h1>
-        <HeroSightingClaimButton sighting={shown} />
+        <HeroSightingClaimButton
+          sighting={shown}
+          now={Date.parse("2026-11-03T10:21:00Z")}
+          timer={undefined}
+        />
       </Wrapper>
     </QueryClientProvider>,
   );

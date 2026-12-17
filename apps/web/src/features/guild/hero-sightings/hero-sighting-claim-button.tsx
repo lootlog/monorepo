@@ -1,7 +1,13 @@
-import type { HeroSightingResponseDto } from "@lootlog/client/main";
+import type {
+  HeroSightingResponseDto,
+  TimerResponseDto,
+} from "@lootlog/client/main";
 import { Button } from "@lootlog/ui/components/button";
 import { SuccessCheckIcon } from "@lootlog/ui/components/success-check-icon";
-import { isHeroSightingClaimable } from "@lootlog/domain/hero-sightings";
+import {
+  isHeroSightingClaimable,
+  isHeroSightingArchived,
+} from "@lootlog/domain/hero-sightings";
 import { useTranslation } from "react-i18next";
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { useSuccessFlash } from "@/hooks/utils/use-success-flash";
@@ -9,10 +15,14 @@ import { canClaimHeroSightings } from "@/lib/hero-sightings-permissions";
 import { useHeroSightingClaim } from "./use-hero-sighting-claim";
 
 type HeroSightingClaimButtonProps = {
+  now: number;
+  timer: TimerResponseDto | undefined;
   sighting: HeroSightingResponseDto;
 };
 
 export const HeroSightingClaimButton = ({
+  now,
+  timer,
   sighting,
 }: HeroSightingClaimButtonProps) => {
   const { t } = useTranslation();
@@ -26,7 +36,11 @@ export const HeroSightingClaimButton = ({
   if (
     !canToggle ||
     sighting.closedAt !== null ||
-    (!isClaimed && !isHeroSightingClaimable(sighting)) ||
+    (!isClaimed &&
+      !isHeroSightingClaimable(
+        sighting,
+        isHeroSightingArchived(sighting, now, timer),
+      )) ||
     !canClaimHeroSightings(accessPolicy)
   )
     return null;

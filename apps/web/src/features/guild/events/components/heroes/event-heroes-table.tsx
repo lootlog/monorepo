@@ -1,10 +1,10 @@
+import { CreateButton } from "@/components/common/create-button";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useTable } from "@tanstack/react-table";
-import { Plus, Swords } from "lucide-react";
-import { Button } from "@lootlog/ui/components/button";
+import { Swords } from "lucide-react";
 import { Table } from "@lootlog/ui/components/table";
 import { cn } from "cn";
 import { TanStackTableBody } from "@/components/ui/tanstack-table-body";
@@ -88,14 +88,9 @@ export const EventHeroesTable = ({
       tiled
       trailing={
         canManage && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onAddHero}
-            icon=<Plus className="size-4" />
-          >
+          <CreateButton size="sm" onClick={onAddHero}>
             {t("events.heroes.addButton")}
-          </Button>
+          </CreateButton>
         )
       }
     >

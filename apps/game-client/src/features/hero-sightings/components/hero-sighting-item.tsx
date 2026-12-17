@@ -46,7 +46,7 @@ export function HeroSightingItem({
 
   const claimableSightings = row.sightings.filter(
     (sighting) =>
-      isHeroSightingClaimable(sighting) &&
+      isHeroSightingClaimable(sighting, row.archived) &&
       !isHeroSightingClaimedBy(sighting, userId) &&
       writableGuildIds.has(sighting.guildId),
   );
@@ -95,7 +95,7 @@ export function HeroSightingItem({
     <ListRow
       className={cn(
         "ll:flex-col ll:items-stretch ll:gap-0.5 ll:px-2 ll:py-1.5 ll:text-[11px]",
-        !row.isCurrent && "ll:opacity-60",
+        (!row.isCurrent || row.archived) && "ll:opacity-60",
       )}
     >
       <span className="ll:flex ll:min-w-0 ll:items-baseline ll:justify-between ll:gap-2">
@@ -114,7 +114,12 @@ export function HeroSightingItem({
           </HeroSightingRefresher>
         </span>
       </span>
-      <HeroSightingPlace sighting={row} isCurrent={row.isCurrent} now={now} />
+      <HeroSightingPlace
+        sighting={row}
+        archived={row.archived}
+        isCurrent={row.isCurrent}
+        now={now}
+      />
       <span
         className={cn(
           "ll:flex ll:min-w-0 ll:gap-1",

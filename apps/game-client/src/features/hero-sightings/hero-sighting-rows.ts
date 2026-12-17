@@ -1,5 +1,9 @@
 import type { HeroSightingResponseDto } from "@lootlog/client/main";
-import { groupByToMap } from "@/lib/group-by-to-map";
+import {
+  isHeroSightingArchived,
+  isSightedHeroTimer,
+} from "@lootlog/domain/hero-sightings";
+import type { Timer } from "@/api/timers.api";
 
 type HeroSightingClaim = HeroSightingResponseDto["claims"][number];
 
@@ -22,6 +26,7 @@ export type HeroSightingRow = {
   readonly mapName: string;
   readonly lastSeenAt: string;
   readonly closeReason: HeroSightingResponseDto["closeReason"];
+  readonly archived: boolean;
   readonly isCurrent: boolean;
   readonly detectedBy: HeroSightingMember;
   readonly manual: boolean;
@@ -32,12 +37,20 @@ export type HeroSightingRow = {
 
 type HeroSightingRowContext = {
   readonly guildId: string | undefined;
+  readonly now: number;
+  readonly timers?: readonly Timer[];
+  readonly showOlder?: boolean;
   readonly isGrouping: boolean;
 };
 
-const getRowKey = (sighting: HeroSightingResponseDto, isGrouping: boolean) =>
+const getRowKey = (
+  sighting: HeroSightingResponseDto,
+  isGrouping: boolean,
+  archived: boolean,
+) =>
   JSON.stringify([
     isGrouping ? null : sighting.guildId,
+    archived,
     sighting.hero.key,
     sighting.state,
     sighting.mapName,
@@ -58,6 +71,7 @@ const compareInstants = (a: string, b: string) => Date.parse(a) - Date.parse(b);
 
 const toRow = (
   key: string,
+  archived: boolean,
   sightings: HeroSightingResponseDto[],
 ): HeroSightingRow => {
   const [first] = sightings.toSorted((a, b) =>
@@ -93,6 +107,7 @@ const toRow = (
     mapName: first.mapName,
     lastSeenAt: latest.lastSeenAt,
     closeReason: first.closeReason,
+    archived,
     isCurrent: first.closedAt === null,
     detectedBy: first.detectedBy,
     manual: first.manual,
@@ -106,20 +121,36 @@ const toRow = (
 
 export const projectHeroSightingRows = (
   sightings: readonly HeroSightingResponseDto[],
-  { guildId, isGrouping }: HeroSightingRowContext,
+  { guildId, isGrouping, now, timers, showOlder }: HeroSightingRowContext,
 ): HeroSightingRow[] => {
-  const visible = isGrouping
-    ? sightings
-    : sightings.filter((sighting) => sighting.guildId === guildId);
+  const groups = new Map<
+    string,
+    { archived: boolean; entries: HeroSightingResponseDto[] }
+  >();
 
-  const groups = groupByToMap(visible, (sighting) =>
-    getRowKey(sighting, isGrouping),
-  );
+  for (const sighting of sightings) {
+    if (!isGrouping && sighting.guildId !== guildId) continue;
+
+    const timer =
+      sighting.state === "SPAWNING"
+        ? timers?.find((candidate) => isSightedHeroTimer(candidate, sighting))
+        : undefined;
+
+    const archived = isHeroSightingArchived(sighting, now, timer);
+
+    if (archived && !showOlder) continue;
+    const key = getRowKey(sighting, isGrouping, archived);
+    const group = groups.get(key);
+
+    if (group) group.entries.push(sighting);
+    else groups.set(key, { archived, entries: [sighting] });
+  }
 
   return [...groups]
-    .map(([key, group]) => toRow(key, group))
+    .map(([key, group]) => toRow(key, group.archived, group.entries))
     .toSorted(
       (a, b) =>
+        Number(a.archived) - Number(b.archived) ||
         Number(b.isCurrent) - Number(a.isCurrent) ||
         Number(b.isCurrent && b.state === "SPAWNING") -
           Number(a.isCurrent && a.state === "SPAWNING") ||

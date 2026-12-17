@@ -1,3 +1,4 @@
+import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { DetailPage } from "@/components/common/detail-page";
 import { PillToggleGroup } from "@/components/common/pill-toggle-group";
@@ -123,8 +124,7 @@ export const ThemeEditorForm = ({
           <>
             <Button
               type="button"
-              size="sm"
-              variant="ghost"
+              {...DETAIL_BAR_BUTTON}
               icon=<Dices className="size-4" />
               onClick={randomize}
             >

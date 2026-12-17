@@ -1,4 +1,7 @@
-import { DETAIL_BAR_TOOLBAR_CELL_CLASS } from "@/components/common/detail-bar";
+import {
+  DETAIL_BAR_BUTTON,
+  DETAIL_BAR_ICON_BUTTON,
+} from "@/components/common/detail-bar";
 import { Button } from "@lootlog/ui/components/button";
 import {
   DropdownMenu,
@@ -64,9 +67,7 @@ export const EventHeaderActions = ({
 }: EventHeaderActionsProps) => (
   <>
     <Button
-      size="lg"
-      variant="chip"
-      className={DETAIL_BAR_TOOLBAR_CELL_CLASS}
+      {...DETAIL_BAR_BUTTON}
       aria-label={t("events.rulesDialog.trigger")}
       onClick={() => setRulesDialogOpen(true)}
     >
@@ -79,9 +80,7 @@ export const EventHeaderActions = ({
       </span>
     </Button>
     <Button
-      size="lg"
-      variant="chip"
-      className={DETAIL_BAR_TOOLBAR_CELL_CLASS}
+      {...DETAIL_BAR_BUTTON}
       aria-label={t("events.summaryDialog.trigger")}
       onClick={() => setSummaryDialogOpen(true)}
     >
@@ -94,9 +93,7 @@ export const EventHeaderActions = ({
       </span>
     </Button>
     <Button
-      size="lg"
-      variant="chip"
-      className={DETAIL_BAR_TOOLBAR_CELL_CLASS}
+      {...DETAIL_BAR_BUTTON}
       loading={isPinPending(event.id)}
       aria-pressed={eventIsPinned}
       data-active={eventIsPinned || undefined}
@@ -112,9 +109,7 @@ export const EventHeaderActions = ({
         <DropdownMenuTrigger
           render={
             <Button
-              size="icon-lg"
-              variant="chip"
-              className={DETAIL_BAR_TOOLBAR_CELL_CLASS}
+              {...DETAIL_BAR_ICON_BUTTON}
               aria-label={t("events.header.manage")}
             >
               <MoreHorizontal className="size-4" />

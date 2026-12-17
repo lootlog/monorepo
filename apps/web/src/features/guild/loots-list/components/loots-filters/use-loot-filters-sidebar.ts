@@ -1,3 +1,7 @@
+import {
+  isQuickFilterColor,
+  type QuickFilterColor,
+} from "./quick-filter-colors";
 import { isEqual } from "es-toolkit";
 import { useLocalStorage } from "usehooks-ts";
 import {
@@ -18,6 +22,7 @@ type SavedFilter = {
   id: string;
   label: string;
   icon?: QuickFilterIcon;
+  color?: QuickFilterColor;
   filters: Conditions;
 };
 
@@ -51,7 +56,7 @@ export const useLootFiltersSidebar = () => {
 
   const allQuickFilters = [
     ...fields.defaultQuickFilters,
-    ...customFilters.map(({ icon, ...filter }) => {
+    ...customFilters.map(({ icon, color, ...filter }) => {
       const iconKey: QuickFilterIcon = isQuickFilterIcon(icon)
         ? icon
         : "bookmark";
@@ -59,6 +64,7 @@ export const useLootFiltersSidebar = () => {
       return {
         ...filter,
         isDefault: false as const,
+        color: isQuickFilterColor(color) ? color : ("default" as const),
         iconKey,
         icon: QUICK_FILTER_ICONS[iconKey],
       };
@@ -89,12 +95,14 @@ export const useLootFiltersSidebar = () => {
     id: string | null,
     label: string,
     icon: QuickFilterIcon,
+    color: QuickFilterColor,
     conditions: Conditions,
   ) => {
     const next = {
       id: id ?? crypto.randomUUID(),
       label,
       icon,
+      color,
       filters: conditions,
     };
 

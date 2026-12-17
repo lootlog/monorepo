@@ -60,8 +60,8 @@ export const MemberSettingsDetailSkeleton = () => {
       }
       actions={
         <>
-          <Skeleton className="h-8 w-47 rounded-lg" />
-          <Skeleton className="h-8 w-30 rounded-lg" />
+          <Skeleton className="h-10 w-47 rounded-lg" />
+          <Skeleton className="h-10 w-30 rounded-lg" />
         </>
       }
     >

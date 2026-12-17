@@ -1,5 +1,8 @@
 import type { BingoBoardSummaryResponseDtoStatus } from "@lootlog/client/main";
-import { DETAIL_BAR_TOOLBAR_CELL_CLASS } from "@/components/common/detail-bar";
+import {
+  DETAIL_BAR_BUTTON,
+  DETAIL_BAR_ICON_BUTTON,
+} from "@/components/common/detail-bar";
 import { ROUTES } from "@/config/routes";
 import { Button } from "@lootlog/ui/components/button";
 import {
@@ -76,9 +79,7 @@ export const BingoAdminActions = ({
   return (
     <>
       <Button
-        size="lg"
-        variant="chip"
-        className={DETAIL_BAR_TOOLBAR_CELL_CLASS}
+        {...DETAIL_BAR_BUTTON}
         loading={isUpdating}
         disabled={isUpdating}
         onClick={() => onChangeStatus(statusAction.next)}
@@ -91,12 +92,7 @@ export const BingoAdminActions = ({
           {t(statusAction.shortLabelKey)}
         </span>
       </Button>
-      <Button
-        size="lg"
-        variant="chip"
-        className={DETAIL_BAR_TOOLBAR_CELL_CLASS}
-        onClick={onOpenManual}
-      >
+      <Button {...DETAIL_BAR_BUTTON} onClick={onOpenManual}>
         <ClipboardCheck className="size-4" />
         <span className="@max-[36rem]/detail-bar:hidden">
           {t("bingo.actions.manualOverride")}
@@ -109,9 +105,7 @@ export const BingoAdminActions = ({
         <DropdownMenuTrigger
           render={
             <Button
-              size="icon-lg"
-              variant="chip"
-              className={DETAIL_BAR_TOOLBAR_CELL_CLASS}
+              {...DETAIL_BAR_ICON_BUTTON}
               aria-label={t("bingo.header.manage")}
             >
               <MoreHorizontal className="size-4" />

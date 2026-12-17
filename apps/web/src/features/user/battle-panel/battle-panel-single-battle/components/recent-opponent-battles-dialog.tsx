@@ -7,7 +7,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@lootlog/ui/components/dialog";
-import { DETAIL_BAR_TOOLBAR_CELL_CLASS } from "@/components/common/detail-bar";
+import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar";
 import { cn } from "cn";
 import { History } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -35,9 +35,8 @@ export function RecentOpponentBattlesDialog({
       <DialogTrigger
         render={
           <Button
-            size="lg"
-            variant="chip"
-            className={cn(DETAIL_BAR_TOOLBAR_CELL_CLASS, className)}
+            {...DETAIL_BAR_BUTTON}
+            className={cn(DETAIL_BAR_BUTTON.className, className)}
             aria-label={t("battlePanel.single.recentOpponent.openDialog")}
           >
             <History className="size-4" />

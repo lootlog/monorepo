@@ -1,3 +1,4 @@
+import { TOOLBAR_BUTTON } from "@/components/common/toolbar-button";
 import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_RULE_CLASS,
@@ -270,8 +271,7 @@ export const ServerVisibilitySettings = () => {
               active={visibilityFilter !== "all"}
             />
             <Button
-              variant="outline"
-              size="sm"
+              {...TOOLBAR_BUTTON}
               icon=<Eye />
               disabled={hiddenCount === 0 || updatePreferences.isPending}
               loading={isShowingAll}

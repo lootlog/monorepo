@@ -9,6 +9,7 @@ import { AppLayout } from "@/components/layout/app-layout";
 import { GatewayProvider } from "@/contexts/gateway-provider";
 import { HeroSightingsSocketSubscription } from "@/features/guild/hero-sightings/hero-sightings-socket-subscription";
 import { AppAnnouncement } from "@/features/wrapped/app-announcement";
+import { WrappedUserTitle } from "@/features/wrapped/wrapped-user-title";
 import { TimersSocketSubscription } from "@/features/guild/timers/timers-socket-subscription";
 import { sessionQueryOptions } from "@/hooks/auth/use-session-query";
 import { authScopesQueryOptions } from "@/hooks/api/use-auth-scopes";
@@ -39,7 +40,10 @@ function AuthenticatedLayout() {
         {isFullscreen ? (
           <Outlet />
         ) : (
-          <AppLayout announcement={<AppAnnouncement />} />
+          <AppLayout
+            announcement={<AppAnnouncement />}
+            userTitle={<WrappedUserTitle />}
+          />
         )}
       </GatewayProvider>
     </AuthenticationGuard>

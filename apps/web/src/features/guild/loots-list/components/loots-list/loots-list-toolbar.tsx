@@ -23,7 +23,6 @@ export const LootsListToolbar = () => {
           onChange={setViewMode}
           listLabel={t("loots.header.listView")}
           gridLabel={t("loots.header.gridView")}
-          size="sm"
         />
       )}
     </FilterBar>

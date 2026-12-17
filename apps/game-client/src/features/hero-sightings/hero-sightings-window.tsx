@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Archive, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AsyncContent } from "@/components/async-content";
@@ -43,7 +43,11 @@ export const HeroSightingsWindow = ({ isOpen }: HeroSightingsWindowProps) => {
     minVisibleMs: 0,
   });
 
-  const { query, sightings, rows } = useHeroSightingRows();
+  const [showOlder, setShowOlder] = useState(false);
+
+  const { query, sightings, rows, now, hasOlderOnly } =
+    useHeroSightingRows(showOlder);
+
   const { world } = useTimersWorld();
   const [addOpen, setAddOpen] = useState(false);
 
@@ -74,13 +78,22 @@ export const HeroSightingsWindow = ({ isOpen }: HeroSightingsWindowProps) => {
       minHeight={82}
       minWidth={242}
       actions={
-        <IconButton
-          label={t("actions.add")}
-          active={addOpen}
-          onClick={() => setAddOpen((open) => !open)}
-        >
-          <Plus size={14} aria-hidden="true" />
-        </IconButton>
+        <>
+          <IconButton
+            label={t("actions.showOlder")}
+            active={showOlder}
+            onClick={() => setShowOlder((value) => !value)}
+          >
+            <Archive size={14} aria-hidden="true" />
+          </IconButton>
+          <IconButton
+            label={t("actions.add")}
+            active={addOpen}
+            onClick={() => setAddOpen((open) => !open)}
+          >
+            <Plus size={14} aria-hidden="true" />
+          </IconButton>
+        </>
       }
     >
       <div className="ll:relative ll:flex ll:h-full ll:flex-col">
@@ -112,6 +125,8 @@ export const HeroSightingsWindow = ({ isOpen }: HeroSightingsWindowProps) => {
             <ScrollArea className="ll:h-full ll:w-full!">
               <HeroSightingsList
                 rows={rows}
+                hasOlderOnly={hasOlderOnly}
+                now={now}
                 userId={userId}
                 writableGuildIds={writableGuildIds}
                 memberColors={memberColors}

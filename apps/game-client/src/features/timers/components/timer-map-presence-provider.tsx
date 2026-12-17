@@ -11,6 +11,8 @@ import {
   getHeroSightingKey,
   HERO_SIGHTING_STALE_AFTER_MS,
   isCurrentHeroSighting,
+  heroSightingArchiveAt,
+  isHeroSightingArchived,
   isHeroSightingStale,
 } from "@lootlog/domain/hero-sightings";
 import { HeroSightingState } from "@lootlog/schema/hero-sightings";
@@ -30,7 +32,13 @@ import type { TimerWithTimeLeft } from "../utils/timers-utils";
 
 type PresenceTimer = Pick<
   TimerWithTimeLeft,
-  "npc" | "world" | "guildId" | "mergedGuildIds"
+  | "maxSpawnTime"
+  | "deletedAt"
+  | "updatedAt"
+  | "npc"
+  | "world"
+  | "guildId"
+  | "mergedGuildIds"
 >;
 
 type MapProjection<Value> = {
@@ -91,7 +99,8 @@ const DETECTABLE_HERO_TYPES = new Set<string>([
 function findTimerHeroSighting(
   timer: PresenceTimer,
   heroSightings: HeroSightingIndex,
-  currentAt?: number,
+  now: number,
+  includeUnconfirmed = false,
 ): HeroSightingResponseDto | undefined {
   if (!DETECTABLE_HERO_TYPES.has(timer.npc.type) || heroSightings.size === 0)
     return undefined;
@@ -104,9 +113,13 @@ function findTimerHeroSighting(
       heroSightingKey(guildId, timer.world, heroKey),
     );
 
+    const matchingTimer = timer.guildId === guildId ? timer : undefined;
+
     if (
       sighting &&
-      (currentAt === undefined || isCurrentHeroSighting(sighting, currentAt)) &&
+      (includeUnconfirmed
+        ? !isHeroSightingArchived(sighting, now, matchingTimer)
+        : isCurrentHeroSighting(sighting, now, matchingTimer)) &&
       (!newest ||
         Date.parse(sighting.lastSeenAt) > Date.parse(newest.lastSeenAt))
     )
@@ -179,32 +192,45 @@ function resolveTimerSources(
 }
 
 function getNextStaleAt(
+  timers: readonly PresenceTimer[],
   sightings: readonly HeroSightingResponseDto[],
   now: number,
 ): number | undefined {
   let next: number | undefined;
 
   for (const sighting of sightings) {
-    if (
-      sighting.state !== HeroSightingState.ROAMING ||
-      !isCurrentHeroSighting(sighting, now)
-    )
-      continue;
+    if (sighting.closedAt !== null) continue;
 
     const staleAt =
       Date.parse(sighting.lastSeenAt) + HERO_SIGHTING_STALE_AFTER_MS + 1;
 
-    if (next === undefined || staleAt < next) next = staleAt;
+    const deadline =
+      sighting.state === HeroSightingState.ROAMING && staleAt > now
+        ? staleAt
+        : heroSightingArchiveAt(sighting);
+
+    if (deadline > now && (next === undefined || deadline < next))
+      next = deadline;
+  }
+
+  if (sightings.length > 0) {
+    for (const timer of timers) {
+      if (!DETECTABLE_HERO_TYPES.has(timer.npc.type)) continue;
+      const end = Date.parse(timer.maxSpawnTime);
+
+      if (end > now && (next === undefined || end < next)) next = end;
+    }
   }
 
   return next;
 }
 
 function useHeroSightingsStaleClock(
+  timers: readonly PresenceTimer[],
   sightings: readonly HeroSightingResponseDto[],
 ): number {
   const [now, setNow] = useState(Date.now);
-  const nextStaleAt = getNextStaleAt(sightings, now);
+  const nextStaleAt = getNextStaleAt(timers, sightings, now);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that re-renders when the next presence goes stale
   useEffect(() => {
@@ -231,7 +257,7 @@ export function TimerMapPresenceProvider({
   const { socket } = useSocket();
   const worlds = [...new Set(timers.map((timer) => timer.world))];
   const loadedHeroSightings = useLoadedHeroSightings(worlds);
-  const now = useHeroSightingsStaleClock(loadedHeroSightings);
+  const now = useHeroSightingsStaleClock(timers, loadedHeroSightings);
   const heroSightings = indexOpenHeroSightings(loadedHeroSightings);
   const sources = resolveTimerSources(socket, timers, heroSightings, now);
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- retains the presence sources of the shown timers
@@ -358,7 +384,7 @@ export function useTimerHeroSighting(
   timer: PresenceTimer,
 ): TimerHeroSighting | undefined {
   const { heroSightings, now } = useContext(TimerMapPresenceContext);
-  const sighting = findTimerHeroSighting(timer, heroSightings);
+  const sighting = findTimerHeroSighting(timer, heroSightings, now, true);
 
   return sighting
     ? { sighting, unconfirmed: isHeroSightingStale(sighting, now) }
