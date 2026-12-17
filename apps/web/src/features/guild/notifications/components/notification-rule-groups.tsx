@@ -13,6 +13,9 @@ const GROUP_ORDER = [
   NotificationTriggerType.HERO_SIGHTED,
   NotificationTriggerType.LOOT_DRAW_RESOLVED,
   NotificationTriggerType.BINGO_MILESTONE,
+  NotificationTriggerType.GUILD_LOOT_DROPPED,
+  NotificationTriggerType.PARTY_GATHERING_CREATED,
+  NotificationTriggerType.PERIODIC_DIGEST,
   NotificationTriggerType.SCHEDULED_MESSAGE,
 ] as const;
 

@@ -1,7 +1,6 @@
-import {
-  CreateNotificationRuleDtoTriggerType as NotificationTriggerType,
-  type CreateNotificationRuleDtoTriggerType,
-  type RoleResponseDtoOutput as GuildRole,
+import type {
+  CreateNotificationRuleDtoTriggerType,
+  RoleResponseDtoOutput as GuildRole,
 } from "@lootlog/client/main";
 import {
   $createTextNode,
@@ -17,19 +16,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { discordRoleCssColor } from "@lootlog/domain/member-display-role";
-import {
-  HERO_SIGHTING_PRESET_DETAILED,
-  HERO_SIGHTING_PRESET_MINIMAL,
-  LOOT_DRAW_PRESET_DETAILED,
-  LOOT_DRAW_PRESET_MINIMAL,
-  LOOT_DRAW_PRESET_SIMPLE,
-  HERO_SIGHTING_PRESET_SIMPLE,
-  SCHEDULED_PRESET_MINIMAL,
-  SCHEDULED_PRESET_SIMPLE,
-  TIMER_PRESET_DETAILED,
-  TIMER_PRESET_MINIMAL,
-  TIMER_PRESET_SIMPLE,
-} from "../utils/notification-settings.utils";
+import { getTemplatePresets } from "../utils/notification-rule-form-values.utils";
 import {
   createPreviewTemplateValues,
   createTemplateEditorNodes,
@@ -63,9 +50,6 @@ export const useNotificationTemplateEditor = ({
   disabled = false,
   onChange,
 }: NotificationTemplateEditorProps) => {
-  const isScheduledMessage =
-    triggerType === NotificationTriggerType.SCHEDULED_MESSAGE;
-
   const { t } = useTranslation();
 
   const [activeSuggestion, setActiveSuggestion] =
@@ -259,80 +243,7 @@ export const useNotificationTemplateEditor = ({
     onChange(presetValue);
   };
 
-  const timerPresets = [
-    {
-      key: "simple",
-      label: t("settings.notifications.templateEditor.presets.simple"),
-      value: TIMER_PRESET_SIMPLE,
-    },
-    {
-      key: "detailed",
-      label: t("settings.notifications.templateEditor.presets.detailed"),
-      value: TIMER_PRESET_DETAILED,
-    },
-    {
-      key: "minimal",
-      label: t("settings.notifications.templateEditor.presets.minimal"),
-      value: TIMER_PRESET_MINIMAL,
-    },
-  ];
-
-  const scheduledMessagePresets = [
-    {
-      key: "simple",
-      label: t("settings.notifications.templateEditor.presets.simple"),
-      value: SCHEDULED_PRESET_SIMPLE,
-    },
-    {
-      key: "minimal",
-      label: t("settings.notifications.templateEditor.presets.minimal"),
-      value: SCHEDULED_PRESET_MINIMAL,
-    },
-  ];
-
-  const heroSightingPresets = [
-    {
-      key: "simple",
-      label: t("settings.notifications.templateEditor.presets.simple"),
-      value: HERO_SIGHTING_PRESET_SIMPLE,
-    },
-    {
-      key: "detailed",
-      label: t("settings.notifications.templateEditor.presets.detailed"),
-      value: HERO_SIGHTING_PRESET_DETAILED,
-    },
-    {
-      key: "minimal",
-      label: t("settings.notifications.templateEditor.presets.minimal"),
-      value: HERO_SIGHTING_PRESET_MINIMAL,
-    },
-  ];
-
-  const lootDrawPresets = [
-    {
-      key: "simple",
-      label: t("settings.notifications.templateEditor.presets.simple"),
-      value: LOOT_DRAW_PRESET_SIMPLE,
-    },
-    {
-      key: "detailed",
-      label: t("settings.notifications.templateEditor.presets.detailed"),
-      value: LOOT_DRAW_PRESET_DETAILED,
-    },
-    {
-      key: "minimal",
-      label: t("settings.notifications.templateEditor.presets.minimal"),
-      value: LOOT_DRAW_PRESET_MINIMAL,
-    },
-  ];
-
-  const templatePresets = isScheduledMessage
-    ? scheduledMessagePresets
-    : triggerType === NotificationTriggerType.HERO_SIGHTED
-      ? heroSightingPresets
-      : triggerType === NotificationTriggerType.LOOT_DRAW_RESOLVED
-        ? lootDrawPresets
-        : timerPresets;
+  const templatePresets = getTemplatePresets(triggerType);
 
   const handleEditorKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!activeSuggestion || filteredSuggestions.length === 0) {

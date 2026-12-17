@@ -15,6 +15,7 @@ const CatalogRpcHandlers = CatalogRpcGroup.toLayer(
           Effect.mapBoth({
             onSuccess: ({ hits }) => ({
               hits: hits.map((item) => ({
+                id: item.id,
                 name: item.name,
                 lvl: item.lvl,
                 rarity: item.rarity ?? null,

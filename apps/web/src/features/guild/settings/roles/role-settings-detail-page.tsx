@@ -1,14 +1,14 @@
-import { MetaItem } from "@/components/common/meta-item";
+import { RoleMeta } from "./role-meta";
 import { ROUTES } from "@/config/routes";
 import { DetailNotFound } from "@/components/common/detail-not-found";
 import { SettingsListError } from "@/components/common/settings-list-error";
 import { RoleSettingsDetailSkeleton } from "./role-settings-detail-skeleton";
 import { PermissionCategoryTooltip } from "@/features/guild/settings/components/permission-category-tooltip";
 import { RolesForm } from "@/features/guild/settings/roles/components/roles-form";
-import { discordRoleColorHex } from "@lootlog/domain/member-display-role";
+import { discordRoleCssColor } from "@lootlog/domain/member-display-role";
 import { useRolesControllerGetGuildRoles } from "@lootlog/client/main";
 import { useParams } from "@tanstack/react-router";
-import { Gauge, KeyRound, ShieldX } from "lucide-react";
+import { ShieldX } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { DetailPage } from "@/components/common/detail-page";
 import { getActivePermissionCategories } from "./active-permission-categories";
@@ -53,7 +53,7 @@ export const RoleSettingsDetailPage = () => {
     );
   }
 
-  const color = discordRoleColorHex(role.color) ?? "FFFFFF";
+  const color = discordRoleCssColor(role.color) ?? "var(--foreground)";
   const activeCategories = getActivePermissionCategories(role.permissions);
 
   return (
@@ -63,25 +63,13 @@ export const RoleSettingsDetailPage = () => {
         <span
           aria-hidden
           className="size-2.5 shrink-0 rounded-full"
-          style={{ backgroundColor: `#${color}` }}
+          style={{ backgroundColor: color }}
         />
       }
-      nameStyle={{ color: `#${color}` }}
+      nameStyle={{ color }}
       meta={
         <>
-          <MetaItem icon={Gauge} label={t("settings.roles.levelRangeTitle")}>
-            {t("settings.roles.levelRange", {
-              from: role.lvlRangeFrom,
-              to: role.lvlRangeTo,
-            })}
-          </MetaItem>
-          <MetaItem icon={KeyRound}>
-            {role.permissions.length > 0
-              ? t("settings.roles.permissionCountCompact", {
-                  count: role.permissions.length,
-                })
-              : t("settings.roles.noPermissions")}
-          </MetaItem>
+          <RoleMeta role={role} />
           {activeCategories.length > 0 && (
             <span className="flex items-center gap-1">
               {activeCategories.map(({ category, activePermissions }) => (

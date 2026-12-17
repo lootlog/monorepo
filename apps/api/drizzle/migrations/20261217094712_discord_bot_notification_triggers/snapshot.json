@@ -1,0 +1,35 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9329bd09-fcca-4f70-9a86-a1cf88310b0b",
+  "prevIds": ["d2da8686-8443-487a-8266-2769681308f5"],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": ["enum", "public", "NotificationTriggerType"],
+      "writes": ["s|enum|public.NotificationTriggerType"],
+      "reads": ["n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"NotificationTriggerType\"]",
+      "set": {
+        "values": [
+          "TIMER_BEFORE_SPAWN",
+          "NPC_SPAWNED",
+          "WATCHED_ITEM_DROPPED",
+          "SCHEDULED_MESSAGE",
+          "HERO_SIGHTED",
+          "LOOT_DRAW_RESOLVED",
+          "BINGO_MILESTONE",
+          "GUILD_LOOT_DROPPED",
+          "PARTY_GATHERING_CREATED",
+          "PERIODIC_DIGEST"
+        ]
+      }
+    }
+  ]
+}

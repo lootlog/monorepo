@@ -1,0 +1,182 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6af2a181-02d8-473a-a766-4421715acd37",
+  "prevIds": ["4a0f109e-09a7-4a3b-9e97-591ae8226bfe"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "DiscordLiveBoard", "digest"],
+      "writes": [
+        "s|col|public.DiscordLiveBoard.digest",
+        "n|col|public.DiscordLiveBoard.digest",
+        "e|col|public.DiscordLiveBoard.digest"
+      ],
+      "reads": ["n|tbl|public.DiscordLiveBoard", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "DiscordLiveBoard", "leaseToken"],
+      "writes": [
+        "s|col|public.DiscordLiveBoard.leaseToken",
+        "n|col|public.DiscordLiveBoard.leaseToken",
+        "e|col|public.DiscordLiveBoard.leaseToken"
+      ],
+      "reads": ["n|tbl|public.DiscordLiveBoard", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "DiscordLiveBoard", "leaseUntil"],
+      "writes": [
+        "s|col|public.DiscordLiveBoard.leaseUntil",
+        "n|col|public.DiscordLiveBoard.leaseUntil",
+        "e|col|public.DiscordLiveBoard.leaseUntil"
+      ],
+      "reads": ["n|tbl|public.DiscordLiveBoard", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "DiscordLiveBoard", "refreshAt"],
+      "writes": [
+        "s|col|public.DiscordLiveBoard.refreshAt",
+        "n|col|public.DiscordLiveBoard.refreshAt",
+        "e|col|public.DiscordLiveBoard.refreshAt"
+      ],
+      "reads": ["n|tbl|public.DiscordLiveBoard", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "DiscordLiveBoard", "buttonAt"],
+      "writes": [
+        "s|col|public.DiscordLiveBoard.buttonAt",
+        "n|col|public.DiscordLiveBoard.buttonAt",
+        "e|col|public.DiscordLiveBoard.buttonAt"
+      ],
+      "reads": ["n|tbl|public.DiscordLiveBoard", "n|sch|public"]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "DiscordLiveBoard", "messageId"],
+      "writes": ["s|colprop|public.DiscordLiveBoard.messageId.notNull"],
+      "reads": [
+        "n|tbl|public.DiscordLiveBoard",
+        "n|sch|public",
+        "n|col|public.DiscordLiveBoard.messageId"
+      ],
+      "sqlHash": "0d034492e21aaf4b"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "DiscordLiveBoard",
+        "ownerDiscordId"
+      ],
+      "writes": ["s|colprop|public.DiscordLiveBoard.ownerDiscordId.notNull"],
+      "reads": [
+        "n|tbl|public.DiscordLiveBoard",
+        "n|sch|public",
+        "n|col|public.DiscordLiveBoard.ownerDiscordId"
+      ],
+      "sqlHash": "c73c4a8f0b3cfc16"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "DiscordLiveBoard",
+        "name": "digest",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "DiscordLiveBoard",
+        "name": "leaseToken",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "DiscordLiveBoard",
+        "name": "leaseUntil",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "DiscordLiveBoard",
+        "name": "refreshAt",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "DiscordLiveBoard",
+        "name": "buttonAt",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"DiscordLiveBoard\",\"messageId\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"DiscordLiveBoard\",\"ownerDiscordId\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

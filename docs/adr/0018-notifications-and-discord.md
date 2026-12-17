@@ -77,6 +77,13 @@ so a lost entry would strand a job unless something recovers it.
 - **`channelSync`** (`apps/discord-bot/src/bot/discord-sync.service.ts`): a failed Discord read is reported downstream so the Organization sees a stale projection instead of old state as current; a failed publish is not reported again, since RabbitMQ is the path that failed.
 - **`handleClientReady`** (`apps/discord-bot/src/bot/discord-sync.service.ts`): republishes every available guild on ready, because discord.js emits `guildCreate` only for servers joined after login; one failed publish does not skip the rest.
 
+### Live boards
+
+- The API reserves a slot under the Organization row lock before Discord receives a new message. A pending publication counts toward the five-board limit. An existing board can still be changed or removed when the Organization is at capacity.
+- A two-minute database lease serializes changes to one board across bot replicas. Only the current token can commit a message id, content digest or deletion. The API records manual attempts for 15 seconds and automatic refresh attempts for 20 seconds. Bot instances merge bursts locally and read the channel list from the API on the next batch.
+- Unchanged boards skip Discord edits. An automatic refresh verifies an unchanged message after an hour without a write. Only a confirmed missing message or channel retires a board automatically.
+- Apply the live board migrations before deploying the API and then the bot. If upgrading from the earlier PR revision, stop its bot before switching the internal RPCs so its local board registry cannot write alongside coordinated updates.
+
 ### Slash commands
 
 - **`guildCommand`** (`apps/discord-bot/src/commands/command-builders.ts`): commands are registered for the Guild interaction context only, because Lootlog data belongs to a server's Organization, never to a DM.

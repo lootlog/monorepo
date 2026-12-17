@@ -29,6 +29,21 @@ const DELETED_CHANNEL_ERROR_CODES: ReadonlySet<string> = new Set([
   "CHANNEL_NOT_FOUND",
 ]);
 
+const deliveredGathering = (
+  job: NotificationDeliveryJob,
+  event: DiscordNotificationDeliveryResult,
+) =>
+  job.sourceEntityType === "party-gathering" &&
+  job.sourceEntityId &&
+  job.ownerType === NotificationOwnerType.GUILD &&
+  event.success
+    ? {
+        guildId: job.ownerId,
+        notificationId: job.sourceEntityId,
+        jobId: job.id,
+      }
+    : undefined;
+
 export const makeNotificationDeliveryResult = (
   store: NotificationDeliveryStore,
   scheduler: Pick<NotificationJobScheduler, "enqueue">,
@@ -43,13 +58,11 @@ export const makeNotificationDeliveryResult = (
   ) {
     const job = yield* store.find(event.notificationJobId);
 
-    if (
-      !job ||
-      job.status === NotificationJobStatus.SENT ||
-      job.status === NotificationJobStatus.CANCELED
-    ) {
-      return;
-    }
+    if (!job || job.status === NotificationJobStatus.CANCELED) return;
+
+    const gathering = deliveredGathering(job, event);
+
+    if (job.status === NotificationJobStatus.SENT) return gathering;
 
     const channelDeleted =
       !event.success &&
@@ -81,7 +94,7 @@ export const makeNotificationDeliveryResult = (
       });
       yield* finalize(job);
 
-      return;
+      return gathering;
     }
 
     const failure =

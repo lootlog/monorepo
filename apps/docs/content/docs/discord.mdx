@@ -61,6 +61,9 @@ kanałów.
 | **Wynik koła**                  | Gdy ktoś zakręci [kołem o legendę](/docs/loot-list#losowanie-legendy) albo unieważni wynik     |
 | **Zaplanowana wiadomość**       | O wybranej porze: jednorazowo, co X godzin, codziennie, co tydzień                             |
 | **Clan Bingo**                  | Gdy członek zaliczy pole, linię albo całą planszę [Clan Bingo](/docs/clan-features#clan-bingo) |
+| **Nowy łup gildii**             | Gdy w organizacji wypadnie nowy łup na wybranym świecie                                        |
+| **Nowa zbiórka**                | Gdy ktoś otworzy zbiórkę w grze. Po jej zakończeniu bot aktualizuje wiadomość                  |
+| **Podsumowanie okresu**         | Bicia i łupy z ostatnich 24 pełnych godzin lub 168 pełnych godzin przy wysyłce tygodniowej     |
 
 **Przypomnienie przed spawnem**
 
@@ -126,21 +129,25 @@ Na serwerze z botem wpisz `/`. Bot odpowiada danymi Lootloga tego serwera i
 pokazuje tylko to, co widzisz na stronie zgodnie ze swoją rolą. Żeby z nich
 korzystać, zaloguj się raz na stronie Lootloga przez Discord.
 
-| Komenda                                                  | Co pokazuje                                                               |
-| -------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `/timery`                                                | Najbliższe respawny, z filtrem typu potworów i świata                     |
-| `/timer`                                                 | Okno respawnu jednego potwora, świat i mapę                               |
-| `/lupy`                                                  | Ostatnie łupy, z filtrem postaci, potwora i rzadkości                     |
-| `/przedmiot`                                             | Kto i z którego potwora zdobył przedmiot                                  |
-| `/ranking`                                               | Ranking bić członków dla typu potworów, z Twoim miejscem                  |
-| `/statystyki`                                            | Twoje bicia (lub wskazanego członka) według typu potworów                 |
-| `/npc`                                                   | Kto najczęściej bije wybranego potwora                                    |
-| `/online`                                                | Ile postaci członków jest w grze na każdym świecie, w tym AFK             |
-| `/rezerwacje moje`, `/rezerwacje miejsca`                | Twoje nadchodzące rezerwacje albo zajętość expowisk                       |
-| `/event ranking`, `/event status`, `/event podsumowanie` | Punkty eventu, okna respawnu herosów eventu i podsumowanie                |
-| `/karta`                                                 | Publiczną kartę statystyk łupów, jeśli administrator ją włączył           |
-| `/bingo tablica`, `/bingo ranking`                       | Twoją planszę Clan Bingo albo ranking członków na wybranej planszy        |
-| `/lootlog link`, `/lootlog diagnostyka`                  | Linki do Lootloga i instalacji oraz stan konta i uprawnień bota na kanale |
+| Komenda                                                                 | Co pokazuje                                                                           |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `/timery`                                                               | Najbliższe respawny z paginacją i odświeżaniem, z filtrem typu potworów i świata      |
+| `/timer`                                                                | Okno respawnu jednego potwora oraz przyciski resetu i usunięcia (dla uprawnionych)    |
+| `/lupy`                                                                 | Ostatnie łupy, z filtrem postaci, potwora i rzadkości                                 |
+| `/przedmiot`                                                            | Kto i z którego potwora zdobył przedmiot, z przyciskiem obserwowania w DM             |
+| `/obserwuj dodaj`, `/obserwuj lista`, `/obserwuj usun`                  | Zarządzanie prywatnymi powiadomieniami o przedmiotach w DM                            |
+| `/ranking`                                                              | Ranking bić członków z przyciskami zmiany okresu (`24h`, `7 dni`, `30 dni`, `Całość`) |
+| `/statystyki`                                                           | Twoje bicia (lub wskazanego członka) z przełącznikiem okresu; także pod PPM na graczu |
+| `/npc`                                                                  | Kto najczęściej bije wybranego potwora                                                |
+| `/online`                                                               | Ile postaci członków jest w grze na każdym świecie, w tym AFK                         |
+| `/rezerwacje moje`, `/rezerwacje miejsca`, `/rezerwacje zarezerwuj`     | Twoje rezerwacje (z anulowaniem), zajętość expowisk i szybka rezerwacja z Discorda    |
+| `/event ranking`, `/event status`, `/event podsumowanie`, `/event mapy` | Punkty, okna respawnu, karta PNG podsumowania i przypisywanie się do map eventu       |
+| `/dokument`                                                             | Szybki podgląd dokumentu organizacji z Lootloga                                       |
+| `/otchlan`, `/walki`, `/przeciwnik`                                     | Aktualny rating i sezon Otchłani, ostatnie walki PvP oraz bilans z przeciwnikiem      |
+| `/tablica ustaw`, `/tablica usun`                                       | Tablice na żywo (`Timery`, `Rezerwacje`, `Event`), odświeżane automatycznie           |
+| `/karta`                                                                | Publiczną kartę statystyk łupów, jeśli administrator ją włączył                       |
+| `/bingo tablica`, `/bingo ranking`, `/bingo zalicz`                     | Plansza Clan Bingo jako obraz PNG z podglądem pól, ranking i ręczne zaliczanie pól    |
+| `/lootlog link`, `/lootlog diagnostyka`, `/lootlog uprawnienia`         | Linki do Lootloga, stan konta i uprawnień bota oraz podgląd mapowania ról             |
 
 - Odpowiedź domyślnie widzisz tylko Ty. Opcja `publiczne` pokazuje ją
   wszystkim na kanale. `/rezerwacje moje` i `/lootlog diagnostyka` są zawsze
@@ -151,5 +158,17 @@ korzystać, zaloguj się raz na stronie Lootloga przez Discord.
   `/statystyki` innego członka, bo dotyczą tylko jego.
 - Czasy respawnów i rezerwacji Discord pokazuje w Twojej strefie czasowej i
   odlicza na bieżąco.
+
+### Tablice na żywo
+
+Organizacja może mieć do 5 tablic łącznie na wszystkich kanałach. Użyj
+`/tablica ustaw` na wybranym kanale. Ponowne ustawienie tego samego rodzaju
+tablicy na tym kanale aktualizuje istniejącą wiadomość. Aby zwolnić miejsce,
+użyj `/tablica usun` na kanale z tablicą.
+
+Bot łączy zmiany i automatycznie odświeża tablicę najwyżej raz na 20 sekund.
+Przycisk **Odśwież** działa raz na 15 sekund dla całej tablicy, niezależnie
+od tego, kto go kliknie. Odpowiedź widzi tylko osoba, która kliknęła przycisk.
+Gdy dane pozostają takie same, bot nie edytuje wiadomości.
 
 Bot nie odpowiada albo nie może pisać na kanale? Użyj `/lootlog diagnostyka`.

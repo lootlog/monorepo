@@ -13,6 +13,8 @@ import {
 } from "@lootlog/messaging";
 import { Context, Effect, Layer } from "effect";
 import { ApiRedis } from "#src/runtime/infrastructure/api-redis";
+import { ApiRuntimeConfig } from "#src/runtime/infrastructure/api-runtime-config";
+import { makeDiscordBotRpcClient } from "#src/discord-bot-client/discord-bot-client";
 import { makeEventAccess } from "#src/events/event-access";
 import { makeEventCatalogMutations } from "#src/events/catalog/event-catalog-mutations";
 import { makeEventCreation } from "#src/events/catalog/event-creation";
@@ -95,6 +97,8 @@ export const eventsServicesLive = Layer.effect(
     const redis = yield* ApiRedis;
     const rabbit = yield* RabbitMessaging;
     const database = yield* ApiDatabase;
+    const config = yield* ApiRuntimeConfig;
+    const discordBot = yield* makeDiscordBotRpcClient(config.rpc.discordBot);
     const timers = yield* EventTimers;
     const { loots } = yield* RecordsServices;
 
@@ -167,7 +171,34 @@ export const eventsServicesLive = Layer.effect(
       catalog: {
         ...makeEventsCatalog(wrapped),
         ...catalogRead,
-        createEvent: makeEventCreation(database, redis),
+        createEvent: makeEventCreation(database, redis, (event) => {
+          if (!event.endsAt || event.endsAt.getTime() <= Date.now()) {
+            return Effect.void;
+          }
+
+          const now = Date.now();
+
+          const startMs = Math.max(
+            event.startsAt?.getTime() ?? now,
+            now + 60_000,
+          );
+
+          if (event.endsAt.getTime() <= startMs) return Effect.void;
+
+          return discordBot
+            .syncGuildScheduledEvent({
+              guildId: event.guildId,
+              name: event.name.slice(0, 100),
+              description: `Event Lootlog · świat ${event.world}`,
+              startsAt: new Date(startMs).toISOString(),
+              endsAt: event.endsAt.toISOString(),
+              location: new URL(
+                `/${event.guildId}/events/${event.id}`,
+                config.webAppUrl,
+              ).toString(),
+            })
+            .pipe(Effect.asVoid, Effect.ignoreCause);
+        }),
         deleteEvent: makeEventDeletion(database, redis),
         recalculatePoints: makeEventPointRecalculation(database, redis, {
           recalculate: (eventId, basePointsPerKill) =>

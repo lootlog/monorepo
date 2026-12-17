@@ -3,6 +3,8 @@ import {
   ApiRpcGroup,
   ApiServedRpcGroup,
 } from "@lootlog/rpc/api";
+import { BattlelogRpcGroup } from "@lootlog/rpc/battlelog";
+import { makeRpcClient } from "@lootlog/rpc/client";
 import {
   RpcBadRequestError,
   RpcForbiddenError,
@@ -15,9 +17,9 @@ import {
   AUTH_DISCORD_ID_HEADER,
   AUTH_USER_ID_HEADER,
 } from "@lootlog/schema/api-key-access";
+import { Context, Effect, Layer, Option, Schema } from "effect";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
-import { Context, Effect, Layer, Schema } from "effect";
 import { isUndefined, omitBy } from "es-toolkit";
 import {
   FetchHttpClient,
@@ -27,6 +29,8 @@ import {
   HttpServer,
 } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
+import { ApiDatabase } from "#src/database/drizzle/database";
+import { makeLiveBoardHandlers } from "#src/rpc/live-board-handlers";
 import {
   CharacterAurasData,
   type CharacterAurasOperationError,
@@ -41,10 +45,15 @@ import {
 import { RecordsData } from "#src/http-api/access/records.access";
 import { LootlogApi } from "#src/http-api/lootlog-api";
 import {
+  renderBingoBoardPng,
+  renderEventWrappedCardPng,
+} from "#src/rpc/discord-card-images";
+import {
   getGuildByIdOrVanityUrl,
   getMemberIdentity,
   getUserGuildPermissions,
 } from "#src/rpc/internal-guilds-rpc";
+import { extractLexicalPlainText } from "#src/rpc/lexical-plain-text";
 import { OrganizationContextLookup } from "#src/runtime/auth/organization-context";
 import { ApiRuntimeConfig } from "#src/runtime/infrastructure/api-runtime-config";
 
@@ -61,6 +70,9 @@ const defined = <Query extends object>(query: Query) =>
   omitBy(query, isUndefined);
 
 const statusFailure = (status: number) => {
+  if (status === 400 || status === 409 || status === 422)
+    return new RpcBadRequestError({ message: `API answered ${status}` });
+
   if (status === 401) return new RpcUnauthorizedError();
 
   if (status === 403) return new RpcForbiddenError();
@@ -70,7 +82,7 @@ const statusFailure = (status: number) => {
   return new RpcUnavailableError({ message: `API answered ${status}` });
 };
 
-const isStatusFailure = Schema.is(
+const isReadStatusFailure = Schema.is(
   Schema.Union([
     RpcUnauthorizedError,
     RpcForbiddenError,
@@ -79,14 +91,27 @@ const isStatusFailure = Schema.is(
   ]),
 );
 
-const memberCalls =
-  (inProcessFetch: typeof globalThis.fetch) =>
+const isMutationStatusFailure = Schema.is(
+  Schema.Union([
+    RpcBadRequestError,
+    RpcUnauthorizedError,
+    RpcForbiddenError,
+    RpcNotFoundError,
+    RpcUnavailableError,
+  ]),
+);
+
+const makeMemberCaller =
+  <TargetError>(
+    inProcessFetch: typeof globalThis.fetch,
+    isAllowed: (error: unknown) => error is TargetError,
+  ) =>
   <A, E>(actor: MemberActor, call: Effect.Effect<A, E, RpcActor>) =>
     call.pipe(
       Effect.provideService(RpcActor, actor),
       Effect.provideService(FetchHttpClient.Fetch, inProcessFetch),
       Effect.mapError((error) =>
-        isStatusFailure(error)
+        isAllowed(error)
           ? error
           : new RpcUnavailableError({ message: "In-process API call failed" }),
       ),
@@ -170,9 +195,19 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
       );
 
       const auras = yield* CharacterAurasData;
+      const database = yield* ApiDatabase;
       const organizations = yield* OrganizationOperatorData;
       const plans = yield* UserPlansData;
       const features = yield* PlatformFeaturesData;
+      const runtimeConfig = yield* ApiRuntimeConfig;
+
+      const battlelogRpc = Option.isSome(runtimeConfig.rpc.battlelog)
+        ? yield* makeRpcClient(BattlelogRpcGroup, {
+            ...runtimeConfig.rpc.battlelog.value,
+            spanPrefix: "api.battlelog-rpc",
+          })
+        : undefined;
+
       const organizationContext = yield* OrganizationContextLookup;
       const records = yield* RecordsData;
 
@@ -208,7 +243,30 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         { preconnect: () => {} },
       );
 
-      const asMember = memberCalls(inProcessFetch);
+      const asMember = makeMemberCaller(inProcessFetch, isReadStatusFailure);
+
+      const asMemberMutation = makeMemberCaller(
+        inProcessFetch,
+        isMutationStatusFailure,
+      );
+
+      const callBattlelogRpc = <A, E>(
+        run: (client: NonNullable<typeof battlelogRpc>) => Effect.Effect<A, E>,
+      ): Effect.Effect<A, RpcUnavailableError> =>
+        battlelogRpc
+          ? run(battlelogRpc).pipe(
+              Effect.mapError(
+                () =>
+                  new RpcUnavailableError({
+                    message: "Battlelog RPC unavailable",
+                  }),
+              ),
+            )
+          : Effect.fail(
+              new RpcUnavailableError({
+                message: "Battlelog RPC not configured",
+              }),
+            );
 
       const inProcess = yield* HttpClient.HttpClient.pipe(
         Effect.provide(FetchHttpClient.layer),
@@ -427,6 +485,338 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
               },
             ),
           ),
+        listGuildDocs: ({ guildId, ...actor }) =>
+          asMember(
+            actor,
+            api.docs.DocsControllerGetDocuments({ params: { guildId } }).pipe(
+              Effect.map(({ items }) =>
+                items.map((doc) => ({
+                  id: doc.id,
+                  title: doc.title,
+                  updatedAt: doc.updatedAt,
+                  updatedByName: doc.updatedBy.name,
+                })),
+              ),
+            ),
+          ),
+        getGuildDoc: ({ guildId, docId, ...actor }) =>
+          asMember(
+            actor,
+            api.docs
+              .DocsControllerGetDocument({ params: { guildId, docId } })
+              .pipe(
+                Effect.map((doc) => ({
+                  id: doc.id,
+                  title: doc.title,
+                  updatedAt: doc.updatedAt,
+                  updatedByName: doc.updatedBy.name,
+                  contentText: extractLexicalPlainText(doc.content),
+                })),
+              ),
+          ),
+        listUserWatchedItems: (actor) =>
+          asMember(
+            actor,
+            api.notifications.NotificationsUserControllerGetWatchedItems().pipe(
+              Effect.map((items) =>
+                items.map((item) => ({
+                  id: item.id,
+                  itemId: item.itemId,
+                  itemName: item.itemName,
+                  world: item.world,
+                  enabled: item.enabled,
+                })),
+              ),
+            ),
+          ),
+        createUserWatchedItem: ({
+          itemId,
+          itemName,
+          world,
+          guildId,
+          ...actor
+        }) =>
+          asMemberMutation(
+            actor,
+            (guildId
+              ? api.notifications.NotificationsUserControllerQuickAddWatchedItem(
+                  {
+                    payload: { itemId, itemName, world, guildId },
+                  },
+                )
+              : api.notifications.NotificationsUserControllerCreateWatchedItem({
+                  payload: { itemId, itemName, world, guildIds: [] },
+                })
+            ).pipe(
+              Effect.map((item) => ({
+                id: item.id,
+                itemId: item.itemId,
+                itemName: item.itemName,
+                world: item.world,
+                enabled: item.enabled,
+              })),
+            ),
+          ),
+        deleteUserWatchedItem: ({ watchedItemId, ...actor }) =>
+          asMemberMutation(
+            actor,
+            api.notifications
+              .NotificationsUserControllerDeleteWatchedItem({
+                params: { watchedItemId },
+              })
+              .pipe(Effect.as({ success: true })),
+          ),
+        listGuildRoles: ({ guildId, ...actor }) =>
+          asMember(
+            actor,
+            api.roles
+              .RolesControllerGetGuildRoles({ params: { guildId } })
+              .pipe(
+                Effect.map((roles) =>
+                  roles.map((role) => ({
+                    id: role.id,
+                    name: role.name,
+                    color: role.color ?? null,
+                    permissions: [...role.permissions],
+                    lvlRangeFrom: role.lvlRangeFrom ?? null,
+                    lvlRangeTo: role.lvlRangeTo ?? null,
+                  })),
+                ),
+              ),
+          ),
+        listGuildNotificationTargets: ({ guildId, ...actor }) =>
+          asMember(
+            actor,
+            api.notifications
+              .NotificationsGuildControllerGetGuildTargets({
+                params: { guildId },
+              })
+              .pipe(
+                Effect.map((targets) =>
+                  targets.map((target) => ({
+                    id: target.id,
+                    externalId: target.externalId,
+                    displayName: target.displayName ?? null,
+                    active: target.active,
+                    canSend: target.canSend,
+                  })),
+                ),
+              ),
+          ),
+        getGuildBingoBoardImage: ({ guildId, boardId, ...actor }) =>
+          asMember(
+            actor,
+            api.bingo.BingoControllerGetBoard({ params: { guildId, boardId } }),
+          ).pipe(
+            Effect.flatMap((detail) =>
+              renderBingoBoardPng({
+                name: detail.board.name,
+                world: detail.board.world,
+                mode: detail.board.mode,
+                size: detail.board.size,
+                viewerCompletedTiles: detail.board.viewerCompletedTiles,
+                viewerCompletedLines: detail.board.viewerCompletedLines,
+                viewerTotalPoints: detail.board.viewerTotalPoints,
+                viewerMemberId: detail.viewerMemberId,
+                tiles: detail.tiles,
+              }).pipe(
+                Effect.mapError(
+                  () =>
+                    new RpcUnavailableError({
+                      message: "Failed to render Bingo board image",
+                    }),
+                ),
+              ),
+            ),
+          ),
+        updateBingoTileProgress: ({
+          guildId,
+          boardId,
+          tileId,
+          memberId,
+          completed,
+          ...actor
+        }) =>
+          asMemberMutation(
+            actor,
+            api.bingo.BingoControllerUpdateTileProgress({
+              params: { guildId, boardId, tileId },
+              payload: { memberId, completed },
+            }),
+          ),
+        createGuildReservation: ({
+          guildId,
+          spotId,
+          startsAt,
+          endsAt,
+          comment,
+          reminderMinutesBefore,
+          ...actor
+        }) =>
+          asMemberMutation(
+            actor,
+            api.reservations.createReservation({
+              params: { guildId, spotId },
+              payload: {
+                startsAt,
+                endsAt,
+                ...defined({
+                  comment,
+                  reminderMinutesBefore,
+                }),
+              },
+            }),
+          ),
+        deleteUserReservation: ({ reservationId, ...actor }) =>
+          asMemberMutation(
+            actor,
+            api.reservations
+              .deleteMyReservation({
+                params: { reservationId },
+              })
+              .pipe(Effect.as({ success: true })),
+          ),
+        resetGuildTimer: ({ guildId, timerKey, world, ...actor }) =>
+          asMemberMutation(
+            actor,
+            api.timers.TimersControllerResetTimer({
+              params: { guildId, timerIdentifier: timerKey },
+              payload: { world },
+            }),
+          ),
+        deleteGuildTimer: ({ guildId, timerKey, world, ...actor }) =>
+          asMemberMutation(
+            actor,
+            api.timers
+              .TimersControllerDeleteTimer({
+                params: { guildId, timerIdentifier: timerKey },
+                query: { world },
+              })
+              .pipe(Effect.as({ success: true })),
+          ),
+        getEventWrappedCard: ({ guildId, eventId, ...actor }) =>
+          Effect.all(
+            [
+              asMember(
+                actor,
+                api.events.showEvent({ params: { guildId, eventId } }),
+              ),
+              asMember(
+                actor,
+                api.events.showEventWrapped({ params: { guildId, eventId } }),
+              ),
+            ],
+            { concurrency: "unbounded" },
+          ).pipe(
+            Effect.flatMap(([event, wrapped]) =>
+              renderEventWrappedCardPng({
+                eventName: event.name,
+                world: event.world,
+                totalKills: wrapped.overview.totalKills,
+                participantCount: wrapped.overview.participantCount,
+                totalPoints: wrapped.overview.totalPoints,
+                coveragePercentage: wrapped.overview.coveragePercentage,
+                totalLoots: wrapped.overview.totalLoots,
+                topHunter: wrapped.leaders.topHunter.winner
+                  ? `${wrapped.leaders.topHunter.winner.member.name} (${wrapped.leaders.topHunter.winner.primaryValue})`
+                  : null,
+                topScorer: wrapped.leaders.topScorer.winner
+                  ? `${wrapped.leaders.topScorer.winner.member.name} (${wrapped.leaders.topScorer.winner.primaryValue.toFixed(1)} pkt)`
+                  : null,
+                longestDuty: wrapped.leaders.longestDuty.winner
+                  ? `${wrapped.leaders.longestDuty.winner.member.name} (${(wrapped.leaders.longestDuty.winner.primaryValue / 3600).toFixed(1)} h)`
+                  : null,
+              }).pipe(
+                Effect.mapError(
+                  () =>
+                    new RpcUnavailableError({
+                      message: "Failed to render event wrapped card",
+                    }),
+                ),
+              ),
+            ),
+          ),
+        listEventMaps: ({ guildId, eventId, ...actor }) =>
+          asMember(
+            actor,
+            api.events.listEventMaps({ params: { guildId, eventId } }).pipe(
+              Effect.map((response) =>
+                response.heroNpcs.map((hero) => ({
+                  heroId: hero.id,
+                  npcName: hero.npcName,
+                  npcLvl: hero.npcLvl ?? null,
+                  maps: [
+                    ...hero.maps,
+                    ...hero.locations.flatMap((location) => location.maps),
+                  ].map((map) => ({
+                    id: map.id,
+                    mapId: map.mapId,
+                    mapName: map.mapName,
+                    assignedMembers: map.assignedMembers.map((member) => ({
+                      id: member.id,
+                      name: member.name,
+                      userId: member.userId,
+                    })),
+                  })),
+                })),
+              ),
+            ),
+          ),
+        selfAssignEventMap: ({ guildId, eventId, mapId, ...actor }) =>
+          asMemberMutation(
+            actor,
+            api.events
+              .EventsAssignmentControllerSelfAssignMember({
+                params: { guildId, eventId, mapId },
+              })
+              .pipe(Effect.as({ success: true })),
+          ),
+        selfUnassignEventMap: ({ guildId, eventId, mapId, ...actor }) =>
+          asMemberMutation(
+            actor,
+            api.events
+              .EventsAssignmentControllerSelfUnassignMember({
+                params: { guildId, eventId, mapId },
+              })
+              .pipe(Effect.as({ success: true })),
+          ),
+        getUserAbyssSummary: ({ userId, characterId, world }) =>
+          callBattlelogRpc((client) =>
+            client.userAbyssSummary({ userId, characterId, world }),
+          ),
+        getUserRecentBattles: ({
+          userId,
+          characterId,
+          world,
+          matchmaking,
+          size,
+        }) =>
+          callBattlelogRpc((client) =>
+            client.userRecentBattles({
+              userId,
+              characterId,
+              world,
+              matchmaking,
+              size,
+            }),
+          ),
+        getUserOpponentRecords: ({
+          userId,
+          search,
+          characterId,
+          world,
+          size,
+        }) =>
+          callBattlelogRpc((client) =>
+            client.userOpponentRecords({
+              userId,
+              search,
+              characterId,
+              world,
+              size,
+            }),
+          ),
+        ...makeLiveBoardHandlers(database),
       });
 
       const operatorHandlers = ApiOperatorRpcGroup.toLayer({

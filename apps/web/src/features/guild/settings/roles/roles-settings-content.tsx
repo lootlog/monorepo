@@ -68,7 +68,7 @@ export const RolesSettingsContent = () => {
       return (
         <div aria-hidden="true">
           {Array.from({ length: 8 }, (_, index) => (
-            <ListTileSkeleton key={index} />
+            <ListTileSkeleton key={index} media="none" />
           ))}
         </div>
       );

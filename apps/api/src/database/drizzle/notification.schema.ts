@@ -37,6 +37,9 @@ export const notificationTriggerTypeEnum = pgEnum("NotificationTriggerType", [
   "HERO_SIGHTED",
   "LOOT_DRAW_RESOLVED",
   "BINGO_MILESTONE",
+  "GUILD_LOOT_DROPPED",
+  "PARTY_GATHERING_CREATED",
+  "PERIODIC_DIGEST",
 ]);
 
 export const notificationScheduleStrategyEnum = pgEnum(
@@ -301,6 +304,56 @@ export const watchedItemTable = pgTable(
       name: "WatchedItem_notificationRuleId_fkey",
     })
       .onDelete("set null")
+      .onUpdate("cascade"),
+  ],
+);
+
+export const discordLiveBoardTable = pgTable(
+  "DiscordLiveBoard",
+  {
+    id: serial("id").notNull().primaryKey(),
+    guildId: text("guildId").notNull(),
+    channelId: text("channelId").notNull(),
+    messageId: text("messageId"),
+    kind: text("kind").notNull(),
+    world: text("world"),
+    ownerDiscordId: text("ownerDiscordId"),
+    digest: text("digest"),
+    leaseToken: text("leaseToken"),
+    leaseUntil: timestamp("leaseUntil", {
+      mode: "date",
+      precision: 3,
+      withTimezone: true,
+    }),
+    refreshAt: timestamp("refreshAt", {
+      mode: "date",
+      precision: 3,
+      withTimezone: true,
+    }),
+    buttonAt: timestamp("buttonAt", {
+      mode: "date",
+      precision: 3,
+      withTimezone: true,
+    }),
+    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("DiscordLiveBoard_channelId_kind_key").on(
+      table["channelId"],
+      table["kind"],
+    ),
+    index("DiscordLiveBoard_guildId_idx").on(table["guildId"]),
+    foreignKey({
+      columns: [table["guildId"]],
+      foreignColumns: [guildTable["id"]],
+      name: "DiscordLiveBoard_guildId_fkey",
+    })
+      .onDelete("cascade")
       .onUpdate("cascade"),
   ],
 );

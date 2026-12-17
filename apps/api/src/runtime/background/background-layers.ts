@@ -1,3 +1,5 @@
+import { makeReadyRoomRepository } from "#src/messaging/ready-room/ready-room.repository";
+import { makeReadyRoomRedis } from "#src/runtime/features/ready-room";
 import { ReadyRoomData } from "#src/messaging/ready-room/ready-room-data";
 import { makeNotificationContent } from "#src/notifications/content/notification-content.service";
 import { HeroSightingResponse } from "#src/contracts/hero-sightings/schemas";
@@ -5,7 +7,8 @@ import { makeGuildKillActivityCleanup } from "#src/kills/guild-kill-activity";
 import { recordMargonemAccountVerification } from "#src/users/margonem-accounts";
 import { Effect, FiberSet, Layer, Option, Schedule, Schema } from "effect";
 import { NpcTypeEnum } from "@lootlog/schema/npc-type";
-import { RabbitMessaging } from "@lootlog/messaging";
+import { RabbitMessaging, eventMessage } from "@lootlog/messaging";
+import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import { makeEventHeroKillProcessor } from "#src/events/kills/event-hero-kill.processor";
 import { makeGuildLifecycle } from "#src/guilds/guild-lifecycle.operations";
@@ -63,6 +66,7 @@ export const RabbitConsumers = Layer.effectDiscard(
     const rabbit = yield* RabbitMessaging;
     const redis = yield* ApiRedis;
     const database = yield* ApiDatabase;
+    const config = yield* ApiRuntimeConfig;
 
     const { runLootPublications, runLootDrawAnnouncements } =
       yield* RecordsServices;
@@ -89,6 +93,8 @@ export const RabbitConsumers = Layer.effectDiscard(
       deliverMemberChanges: memberDelivery.deliverAll,
     });
 
+    const rooms = makeReadyRoomRepository(makeReadyRoomRedis(redis));
+
     const notificationEvents = makeNotificationsEvents({
       store,
       matching,
@@ -98,6 +104,41 @@ export const RabbitConsumers = Layer.effectDiscard(
       delivery,
       rebuild,
       content: makeNotificationContent(),
+      webAppUrl: config.webAppUrl,
+      isGatheringActive: (guildId, notificationId) =>
+        rooms
+          .get(notificationId)
+          .pipe(
+            Effect.map(
+              (room) =>
+                room !== null &&
+                room.status === "ACTIVE" &&
+                room.guildIds.includes(guildId) &&
+                Date.parse(room.expiresAt) > Date.now(),
+            ),
+          ),
+      editDiscordMessage: (payload) =>
+        rabbit
+          .publish(
+            eventMessage(RabbitRoutingKey.NOTIFICATIONS_DISCORD_SEND, {
+              notificationJobId: payload.jobId,
+              provider: "DISCORD",
+              ownerType: payload.ownerType,
+              ownerId: payload.ownerId,
+              guildId: payload.guildId,
+              title: payload.title,
+              message: payload.content,
+              content: payload.content,
+              target: {
+                targetId: String(payload.targetId),
+                externalId: payload.targetExternalId,
+                targetType: payload.targetType,
+              },
+              editMessageId: payload.editMessageId,
+              allowedMentions: { parse: [] },
+            }),
+          )
+          .pipe(Effect.asVoid),
     });
 
     const consume = yield* makeRabbitConsumer(rabbit);
@@ -196,6 +237,27 @@ export const RabbitConsumers = Layer.effectDiscard(
     yield* consume(apiRabbitRoutes.bingoMilestoneNotification, (data) =>
       notificationEvents.handleBingoMilestone(data),
     );
+    yield* consume(apiRabbitRoutes.partyGatheringNotification, (envelope) => {
+      if (envelope.update.type === "REMOVE") {
+        return notificationEvents.handlePartyGatheringClosed({
+          guildId: envelope.guildId,
+          notificationId: envelope.notificationId,
+        });
+      }
+
+      const gathering = envelope.update.gathering;
+
+      const description =
+        gathering.description?.trim() || envelope.npc?.name || "Zbiórka grupy";
+
+      return notificationEvents.handlePartyGatheringCreated({
+        guildId: envelope.guildId,
+        notificationId: envelope.notificationId,
+        world: envelope.world,
+        organizerName: gathering.organizerName,
+        description,
+      });
+    });
     yield* consume(apiRabbitRoutes.bingoLootCreated, (data) =>
       bingoEvaluator.evaluateLoot({
         lootId: data.lootId,
