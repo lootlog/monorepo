@@ -1,0 +1,11 @@
+{
+  "title": "Wybierz przedmiot: {{slot}}",
+  "description": "Przedmioty, które postać z zestawu może założyć w tym slocie. Wybranie przedmiotu zakłada go.",
+  "placeholder": "{{slot}}: szukaj po nazwie…",
+  "upToLevel": "do {{level}} lvl",
+  "atLevel": "statystyki na {{level}} lvl",
+  "anyCharacter": "Ustaw profesję i poziom, żeby zawęzić listę",
+  "noResults": "Żaden przedmiot nie pasuje do postaci i filtrów.",
+  "testItems": "Twoje przedmioty testowe",
+  "catalogItems": "Przedmioty z wiki"
+}

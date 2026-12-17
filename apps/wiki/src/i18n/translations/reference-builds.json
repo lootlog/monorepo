@@ -1,0 +1,31 @@
+{
+  "open": "Buildy wzorcowe",
+  "title": "Buildy wzorcowe",
+  "description": "Najlepsze buildy, jakie Build finder policzył dla każdej profesji na typowych poziomach, w kilku wariantach broni i obrażeń, bez przedmiotów eventowych i wycofanych. To nie buildy graczy. Wybierz profesję, poziom i wariant, a build zastąpi zestaw tej postaci.",
+  "load": "Wczytaj build",
+  "pickBuild": "Wybierz profesję i poziom, żeby zobaczyć build.",
+  "variant": "Wariant",
+  "archetypes": {
+    "w-1h-wound-shield": "1H z głęboką raną i tarczą",
+    "w-15h-physical-shield": "1,5H fizyczna z tarczą",
+    "w-2h-physical": "2H fizyczna",
+    "p-fire": "Ogień",
+    "p-light": "Błyskawice",
+    "p-frost": "Zimno",
+    "h-poison": "Trucizna",
+    "h-wound": "Głęboka rana",
+    "h-physical": "Fizyczny",
+    "m-fire": "Ogień",
+    "m-light": "Błyskawice",
+    "m-frost": "Zimno",
+    "b-wound-wound": "2× głęboka rana",
+    "b-wound-poison": "Głęboka rana + trucizna",
+    "b-poison-wound": "Trucizna + głęboka rana",
+    "b-physical-wound": "Fizyczna + głęboka rana",
+    "b-physical-poison": "Fizyczna + trucizna",
+    "b-physical-physical": "2× fizyczna",
+    "t-fire": "Ogień",
+    "t-light": "Błyskawice",
+    "t-frost": "Zimno"
+  }
+}

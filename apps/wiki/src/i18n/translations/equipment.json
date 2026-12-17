@@ -1,0 +1,25 @@
+{
+  "title": "Mój zestaw",
+  "simulateFight": "Symuluj walkę",
+  "fightWithItem": "Porównaj w walce",
+  "wornCount": "{{worn}}/{{total}}",
+  "profession": "Profesja postaci",
+  "anyProfession": "Dowolna profesja",
+  "level": "Poziom postaci",
+  "levelPlaceholder": "Lvl",
+  "equip": "Załóż",
+  "worn": "Założony",
+  "unequip": "Zdejmij: {{item}}",
+  "pickForSlot": "Wybierz przedmiot: {{slot}}",
+  "change": "Zmień przedmiot",
+  "changeItem": "Zmień przedmiot: {{item}}",
+  "clear": "Wyczyść zestaw",
+  "issues": {
+    "profession": "Inna profesja.",
+    "level": "Za wysoki poziom.",
+    "hands": "Nie pasuje do założonej broni."
+  },
+  "slotBlocked": "Zajęte przez broń dwuręczną",
+  "openItem": "Otwórz stronę przedmiotu",
+  "takeOff": "Zdejmij"
+}

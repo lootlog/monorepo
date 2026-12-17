@@ -1,0 +1,28 @@
+{
+  "fallbackTitle": "Gdy nic nie pasuje: {{name}}",
+  "title": "Sposób walki",
+  "description": "Kto wybiera akcje postaci w symulowanej walce. Zmiana trybu nie kasuje kolejki ani reguł.",
+  "options": {
+    "ai": {
+      "title": "AI",
+      "description": "Postać sama wybiera akcję co turę. Działa tylko w symulatorze."
+    },
+    "queue": {
+      "title": "Mistrzostwo walk",
+      "description": "Kolejka akcji wykonywana po kolei, tak jak lista MW w grze."
+    },
+    "rules": {
+      "title": "Inteligentne MW",
+      "description": "Twoje reguły „użyj X, gdy Y”. Gdy żadna nie pasuje: kolejka MW albo AI."
+    }
+  },
+  "summary": {
+    "ai": "AI",
+    "queue": "Mistrzostwo walk",
+    "rules": "Inteligentne MW, potem {{fallback}}"
+  },
+  "fallback": {
+    "ai": "AI",
+    "queue": "kolejka MW"
+  }
+}

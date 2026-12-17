@@ -1,0 +1,305 @@
+{
+  "title": "Build finder",
+  "description": "Dobiera ekwipunek, umiejętności oraz kolejkę i reguły Mistrzostwa walk pod konkretnego przeciwnika. Każdy wariant rozgrywa serię symulowanych walk, a zostaje ten z najwyższym odsetkiem wygranych.",
+  "optionsTitle": "Ustawienia szukania",
+  "controls": "Uruchamianie szukania",
+  "presets": {
+    "title": "Szybki start",
+    "quick": "Szybki test",
+    "full": "Pełne szukanie",
+    "masteryOnly": "Tylko Mistrzostwo walk",
+    "universal": "Na wszystkie profesje",
+    "hint": {
+      "quick": "Sam ekwipunek, {{runs}} walk.",
+      "full": "Ekwipunek, umiejętności i MW, {{runs}} walk.",
+      "masteryOnly": "Sama kolejka i reguły MW.",
+      "universal": "Przeciw buildom wzorcowym."
+    },
+    "custom": "Własne ustawienia."
+  },
+  "sections": {
+    "who": "Dla kogo i przeciw komu",
+    "scope": "Co zmieniam",
+    "items": "Przedmioty"
+  },
+  "levels": {
+    "title": "Poziom przedmiotów",
+    "min": "Od poziomu",
+    "max": "Do poziomu",
+    "any": "Wszystkie",
+    "from": "Od {{level}}",
+    "only": "Tylko {{level}}",
+    "standard": "Domyślnie",
+    "hint": "Domyślnie od {{level}} poziomu. Obniż, żeby sprawdzić ulepszone przedmioty z niższych poziomów."
+  },
+  "slotLock": {
+    "lock": "Nie wymieniaj przy szukaniu",
+    "unlock": "Pozwól wymieniać przy szukaniu",
+    "unlockItem": "Pozwól wymieniać: {{item}}",
+    "hint": "Build finder nie wymieni tego przedmiotu. Kliknij, żeby odblokować.",
+    "lockAll": "Zablokuj wszystkie sloty",
+    "unlockAll": "Odblokuj wszystkie sloty",
+    "keepMine": "Zostaw mój",
+    "keepMineHint": "Blokuje ten slot i szuka jeszcze raz."
+  },
+  "itemLimit": {
+    "title": "Najwięcej nowych przedmiotów",
+    "hint": "Zostają tylko wymiany, które dają najwięcej. Przy limicie nie szukam łatwiej dostępnych zamienników.",
+    "none": "Bez limitu"
+  },
+  "excludedItems": {
+    "title": "Pominięte przedmioty",
+    "hint": "Tych przedmiotów build finder nie zaproponuje.",
+    "restore": "Przestań pomijać: {{item}}",
+    "exclude": "Nie proponuj",
+    "excludeHint": "Pomija ten przedmiot i szuka jeszcze raz."
+  },
+  "slotRules": {
+    "title": "Ustawienia slotów",
+    "slot": "Slot",
+    "change": "Zmieniam",
+    "events": "Eventowe",
+    "retired": "Wycofane",
+    "minLevel": "Poziom od",
+    "minLevelOf": "Poziom od, {{slot}}",
+    "hint": "Odznacz „Zmieniam” albo kliknij przedmiot w zestawie prawym przyciskiem, żeby zablokować slot. Eventowe i wycofane możesz dopuścić w wybranych slotach."
+  },
+  "summary": {
+    "who": {
+      "mine": "Szukam buildu dla twojej postaci",
+      "opponent": "Szukam buildu dla przeciwnika"
+    },
+    "against": {
+      "mine": "przeciw przeciwnikowi z symulatora",
+      "opponent": "przeciw twojej postaci z symulatora",
+      "references": "przeciw buildom wzorcowym wszystkich profesji"
+    },
+    "scope": "Zmieniam: {{scope}}.",
+    "scopeParts": {
+      "equipment": "ekwipunek",
+      "skills": "umiejętności",
+      "mastery": "Mistrzostwo walk"
+    },
+    "items": "Przedmioty od {{min}} do {{max}} poziomu{{rules}}.",
+    "withoutEvents": ", bez eventowych",
+    "withoutRetired": ", bez wycofanych",
+    "slotExceptions": ", wyjątki w slotach: {{count}}",
+    "locked": "Bez wymiany: {{slots}}.",
+    "itemLimit": "Najwyżej nowych przedmiotów: {{count}}.",
+    "excludedItems": "Pominięte przedmioty: {{count}}.",
+    "runs": "{{runs}} walk na wariant.",
+    "nothing": "nic"
+  },
+  "busy": "Poczekaj, aż skończy się obecne szukanie, albo je przerwij.",
+  "cancelConfirm": {
+    "title": "Przerwać szukanie?",
+    "description": "Postęp tego szukania przepadnie. Wyniki wcześniejszych szukań zostaną.",
+    "confirm": "Przerwij szukanie",
+    "keep": "Szukaj dalej"
+  },
+  "history": {
+    "title": "Twoje szukania",
+    "startedAt": "Start {{time}}",
+    "running": "Trwa",
+    "failed": "Szukanie się nie udało. Spróbuj jeszcze raz.",
+    "noItems": "Katalog nie zwrócił żadnego przedmiotu dla tych ustawień, więc nie mam czym wymienić ekwipunku. Poluzuj filtry przedmiotów albo spróbuj później.",
+    "dismiss": "Usuń z listy",
+    "stale": "Zestawy albo ustawienia zmieniły się od tego szukania."
+  },
+  "nav": {
+    "sections": "Części build findera",
+    "searchTab": "Szukanie",
+    "resultsTab": "Wyniki",
+    "running": "Szukanie buildu: {{share}}%"
+  },
+  "results": {
+    "title": "Wyniki build findera",
+    "description": "Postęp szukania i proponowane buildy z ostatnich szukań w tej przeglądarce.",
+    "emptyTitle": "Nie masz jeszcze wyników",
+    "emptyDescription": "Ustaw szukanie i kliknij „Znajdź build”. Postęp i wynik zobaczysz tutaj.",
+    "setUp": "Ustaw szukanie",
+    "missingTitle": "Nie ma tego wyniku",
+    "missingDescription": "Ten wynik usunięto z listy albo pochodzi z innej przeglądarki. Wybierz wynik z listy albo zacznij nowe szukanie.",
+    "newSearch": "Nowe szukanie",
+    "showProgress": "Pokaż postęp",
+    "running": "Szukam buildu",
+    "noBetter": "Bez poprawy",
+    "failed": "Nie udało się",
+    "noItems": "Brak przedmiotów",
+    "backToSetup": "Wróć do ustawień",
+    "changes": "Co zmienić",
+    "winRateDelta": "{{delta}} pp",
+    "currentBar": "Teraz: {{share}}",
+    "proposedBar": "Po zmianach: {{share}}"
+  },
+  "tile": {
+    "versus": "vs",
+    "references": "buildy wzorcowe",
+    "noProfession": "bez profesji",
+    "runs": "{{runs}} walk"
+  },
+  "steps": {
+    "title": "Etapy szukania",
+    "pool": "Przedmioty z katalogu",
+    "equipment": "Ekwipunek",
+    "skills": "Umiejętności",
+    "mastery": "Mistrzostwo walk",
+    "review": "Przegląd zmian",
+    "confirm": "Potwierdzenie wyniku",
+    "availability": "Łatwiej dostępne przedmioty",
+    "substitutes": "Zamienniki pod profesje",
+    "done": "Gotowe",
+    "current": "Teraz"
+  },
+  "counts": {
+    "elapsed": "Czas",
+    "variants": "Sprawdzone warianty",
+    "simulations": "Rozegrane walki"
+  },
+  "before": "Teraz",
+  "after": "Po zmianach",
+  "changedSlot": "Zmieniony slot",
+  "optionsDescription": {
+    "mine": "Szukanie startuje z twojego zestawu i zmienia tylko to, co zaznaczysz. Przedmiot, który ma zostać, kliknij w zestawie prawym przyciskiem i wybierz „Nie wymieniaj przy szukaniu”.",
+    "opponent": "Szukanie startuje z zestawu przeciwnika i zmienia tylko to, co zaznaczysz. Przedmiot, który ma zostać, kliknij w zestawie prawym przyciskiem i wybierz „Nie wymieniaj przy szukaniu”."
+  },
+  "side": {
+    "title": "Dla kogo szukam",
+    "mine": "Twoja postać",
+    "opponent": "Przeciwnik",
+    "hint": {
+      "mine": "Build, którym wygrywasz najczęściej.",
+      "opponent": "Build, którym najczęściej wygrywa przeciwnik."
+    }
+  },
+  "rival": {
+    "title": "Przeciwko komu",
+    "opponent": "Przeciwnik z symulatora",
+    "references": "Buildy wzorcowe",
+    "referencesNote": "Buildy wzorcowe policzył Build finder, nie pochodzą od graczy. W wyniku dostaniesz też zamienniki pod konkretne buildy.",
+    "hint": {
+      "opponent": "Jedna konkretna postać.",
+      "references": "Wszystkie profesje w kilku wariantach, {{level}} poziom.",
+      "none": "Nie mam buildów wzorcowych dla tego poziomu postaci."
+    }
+  },
+  "equipment": "Ekwipunek",
+  "equipmentHint": "Przedmioty, przekucie, bonus +5 i symbole.",
+  "skills": "Umiejętności",
+  "skillsHint": "Rozkład punktów.",
+  "mastery": "Mistrzostwo walk",
+  "masteryHint": "Kolejka i reguły inteligentnego MW. Zastąpią sposób walki tej postaci.",
+  "runsLabel": "Liczba walk na wariant",
+  "runsHint": "Więcej walk to pewniejszy wynik i dłuższe szukanie.",
+  "levelAdvantageHint": "Postać o wyższym poziomie zadaje więcej obrażeń.",
+  "excludedSources": "Pomiń łup z przeciwników",
+  "eventItems": "Przedmioty eventowe",
+  "eventItemsHint": "Dostępne tylko podczas eventów.",
+  "retiredItems": "Przedmioty wycofane",
+  "retiredItemsHint": "Nie do zdobycia w grze.",
+  "rarities": "Rzadkość przedmiotów",
+  "raritiesHint": "Bez wyboru: wszystkie oprócz zwykłych. Po wyborze wymieniam też noszone przedmioty innej rzadkości.",
+  "withoutBlessings": "Walki bez błogosławieństw",
+  "upgrade": "Ulepszenie nowych przedmiotów",
+  "start": "Znajdź build",
+  "progress": "Postęp szukania",
+  "phases": {
+    "pool": "Wczytuję przedmioty z katalogu…",
+    "equipment": "Dobieram ekwipunek…",
+    "skills": "Dobieram umiejętności…",
+    "mastery": "Układam kolejkę i reguły Mistrzostwa walk…",
+    "review": "Sprawdzam, które zmiany coś dają…",
+    "confirm": "Sprawdzam wynik na nowych walkach…",
+    "substitutes": "Dobieram zamienniki pod profesje…",
+    "availability": "Szukam buildów z łatwiej dostępnych przedmiotów…"
+  },
+  "noScope": "Zaznacz przynajmniej jedną rzecz do dobrania.",
+  "limits": "Każdy wariant sprawdzam najpierw na krótkiej serii walk, a najlepsze na pełnej. Przedmiotom dobieram przekucie, bonus za +5 i symbol, a przy doborze umiejętności postać walczy w trybie AI. Mistrzostwo walk układam zawsze jako kolejkę i reguły, które da się wyklikać samemu.",
+  "resultTitle": {
+    "mine": "Proponowany build",
+    "opponent": "Proponowany build przeciwnika"
+  },
+  "noBetter": "Nie znalazłem buildu wyraźnie lepszego od obecnego.",
+  "outcomeMargin": "Wyniki są dokładne do ±{{margin}} (95% ufności) przy {{runs}} walkach.",
+  "outcomeWithinNoise": "Różnica między buildami mieści się w granicach losowości tych walk.",
+  "outcomes": {
+    "mine": {
+      "winRate": "Wygrane walki",
+      "margin": "Przewaga punktów życia na koniec walki",
+      "sparring": "Wygrane walki ze wzmocnionym przeciwnikiem"
+    },
+    "opponent": {
+      "winRate": "Wygrane walki przeciwnika",
+      "margin": "Przewaga punktów życia przeciwnika na koniec walki",
+      "sparring": "Wygrane walki przeciwnika ze wzmocnioną twoją postacią"
+    }
+  },
+  "sparringNote": {
+    "mine": "Ten przeciwnik jest za słaby, żeby odróżnić dobre buildy, więc porównywałem je też w walkach z jego wersją o {{boost}} razy większym życiu i obrażeniach.",
+    "opponent": "Twoja postać jest za słaba, żeby odróżnić dobre buildy przeciwnika, więc porównywałem je też w walkach z jej wersją o {{boost}} razy większym życiu i obrażeniach."
+  },
+  "universalNote": "Wynik to średnia z walk ze wzorcowymi buildami wszystkich profesji z {{level}} poziomu.",
+  "matchups": {
+    "title": "Wynik na każdy build wzorcowy",
+    "opponent": "{{profession}} ({{level}} lvl)",
+    "archetypeOpponent": "{{profession}}, {{archetype}} ({{level}} lvl)",
+    "withSubstitutes": "z zamiennikami {{share}}"
+  },
+  "alternatives": {
+    "title": "Łatwiej dostępne buildy",
+    "hint": "Najlepsze, co znalazłem bez najrzadszych przedmiotów. Przedmioty, które da się zdobyć także z innych źródeł, zostają.",
+    "withoutTitans": "Bez łupu z tytanów",
+    "withoutHeroes": "Bez łupu z tytanów i herosów",
+    "withoutColossi": "Bez łupu z kolosów",
+    "withoutEvents": "Bez przedmiotów eventowych",
+    "winRate": "{{winRate}} wygranych",
+    "versusProposed": "{{delta}} względem proponowanego"
+  },
+  "changeColumns": {
+    "proposed": "W proponowanym buildzie",
+    "substitute": "Pod tę profesję",
+    "replacement": "Zamiennik"
+  },
+  "substitutes": {
+    "title": "Zamienniki pod profesje",
+    "none": "Żadna podmiana przedmiotu nie dała pewnego zysku z konkretną profesją.",
+    "gain": "{{profession}}: {{from}} → {{to}}"
+  },
+  "liveCounts": "{{variants}} wariantów, {{simulations}} walk",
+  "tacticRules": "Reguły inteligentnego Mistrzostwa walk",
+  "facts": {
+    "title": "Jak szukałem",
+    "catalogItems": "Przedmioty z katalogu wzięte pod uwagę",
+    "itemBuilds": "Sprawdzone zestawy ekwipunku",
+    "craftedBuilds": "Warianty przekucia, bonusu za +5 i symbolu",
+    "skillBuilds": "Sprawdzone rozkłady umiejętności",
+    "tacticVariants": "Sprawdzone kolejki i zestawy reguł",
+    "rematches": "Dogrywki bliskich wyników",
+    "droppedChanges": "Zmiany odrzucone, bo nic nie dawały",
+    "simulations": "Rozegrane walki",
+    "time": "Czas szukania",
+    "timeValue": "{{seconds}} s, {{perSecond}} walk na sekundę na {{workers}} wątkach",
+    "confirmed": "Wynik pochodzi z {{runs}} nowych walk, których szukanie wcześniej nie widziało.",
+    "unwearable": "Zdjąłem przedmioty, których ta postać nie może nosić ({{count}}), i wynik „przed” liczę już bez nich.",
+    "skipped": "Wymieniłem przedmioty, które wykluczyłeś w ustawieniach ({{count}}). Wynik „przed” to twój obecny build razem z nimi, więc nowy build może wypaść gorzej."
+  },
+  "itemChanges": "Ekwipunek",
+  "skillChanges": "Umiejętności",
+  "masteryChanges": "Mistrzostwo walk",
+  "emptySlot": "pusty slot",
+  "replacedBy": "zmienia się na",
+  "comparedWith": "Zamiast",
+  "lostStats": "Tracisz względem poprzedniego",
+  "skillRank": "{{name}}: {{from}} → {{to}}",
+  "fallback": {
+    "queue": "Tryb zastępczy: kolejka Mistrzostwa walk.",
+    "ai": "Tryb zastępczy: AI."
+  },
+  "apply": "Załóż ten build",
+  "undoApply": "Cofnij",
+  "applied": {
+    "mine": "Zastosowano w twoim zestawie.",
+    "opponent": "Zastosowano w zestawie przeciwnika."
+  },
+  "openFight": "Otwórz symulator walki"
+}

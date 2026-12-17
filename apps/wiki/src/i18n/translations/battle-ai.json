@@ -1,0 +1,38 @@
+{
+  "title": "Ustawienia AI",
+  "description": "AI co turę sprawdza po kolei: leczenie, zdjęcie obrażeń w czasie, odnowę zasobów, wzmocnienia, osłabienia wroga i finisher. Gdy nic z tego nie pasuje, buduje combo albo uderza najmocniej.",
+  "style": "Styl walki AI",
+  "styles": {
+    "aggressive": "Agresywny",
+    "balanced": "Zrównoważony",
+    "cautious": "Ostrożny"
+  },
+  "thresholds": "Kiedy reaguje",
+  "percent": "{{percent}}%",
+  "healBelow": "Leczy się poniżej",
+  "healBelowHint": "Próg życia, od którego AI sięga po leczenie.",
+  "restoreBelow": "Odnawia manę i energię poniżej",
+  "restoreBelowHint": "Tylko wtedy, gdy odnowa odblokuje umiejętność, na którą brakuje zasobów.",
+  "finishAt": "Finisher",
+  "finishAtHint": "Od ilu punktów combo AI kończy combo.",
+  "finishFull": "Przy pełnym combo",
+  "finishFrom": "Od {{comboPoints}} pkt combo",
+  "skills": "Umiejętności",
+  "idle": "Czego AI może używać",
+  "idleHint": "Kliknij umiejętność, żeby AI przestało jej używać.",
+  "stopSkill": "AI używa: {{skill}}. Kliknij, żeby wyłączyć",
+  "allowSkill": "AI nie używa: {{skill}}. Kliknij, żeby włączyć",
+  "learning": "Samostrojenie",
+  "learns": "AI dostraja się przed walką",
+  "learnsOn": "AI zaczyna od tych ustawień i przed symulacją próbuje zmian. Zostawia tylko te, z którymi wygrywa wyraźnie częściej.",
+  "learnsOff": "AI trzyma się dokładnie tych ustawień.",
+  "learned": {
+    "title": "Co AI zmieniło w ostatniej symulacji",
+    "nothing": "Nic. Twoje ustawienia wygrywały najczęściej.",
+    "healBelow": "Leczy się poniżej {{percent}}% życia",
+    "restoreBelow": "Odnawia zasoby poniżej {{percent}}%",
+    "idle": "Przestało używać: {{skills}}",
+    "prefers": "Częściej wybiera: {{skills}}",
+    "finishAt": "{{skill}}: finisher od {{comboPoints}} pkt combo"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "metaTitle": "Porównywarka przedmiotów",
+  "title": "Porównywarka",
+  "description": "Porównaj do {{count}} przedmiotów obok siebie, każdy z własnym ulepszeniem. Najlepsza wartość każdej statystyki jest wyróżniona.",
+  "add": "Porównaj",
+  "compared": "W porównywarce",
+  "full": "Porównasz najwyżej {{count}} przedmioty",
+  "open": "Otwórz porównywarkę ({{count}})",
+  "remove": "Usuń z porównania: {{name}}",
+  "upgradeOf": "Ulepszenie: {{name}}",
+  "reforgeOf": "Przekucie: {{name}}",
+  "stat": "Statystyka",
+  "present": "Ma tę cechę",
+  "clear": "Wyczyść porównanie",
+  "empty": "Nie porównujesz jeszcze żadnego przedmiotu. Dodaj go przyciskiem Porównaj na stronie przedmiotu albo w wynikach wyszukiwania.",
+  "notFound": "Katalog nie zna już porównywanych przedmiotów. Wyczyść porównanie i dodaj je od nowa.",
+  "searchItems": "Szukaj przedmiotów",
+  "addMore": "Dodaj jeszcze {{count}}",
+  "statsTitle": "Statystyki",
+  "best": "najlepsza wartość",
+  "missing": "brak"
+}
