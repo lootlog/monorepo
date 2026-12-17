@@ -47,7 +47,7 @@ import { Capability } from "@lootlog/schema/permissions";
 import { NoLootlogEmptyState } from "@/components/no-lootlog-empty-state";
 import {
   getChatUnreadSummary,
-  getChatUnreadSummaryByGuildId,
+  getUnreadGuildIds,
   markChatMessagesRead,
   reconcileChatReadState,
   type ChatReadState,
@@ -266,15 +266,9 @@ export const ChatView = ({
   const guildNamesById = getGuildNamesById(visibleGuilds);
   const unread = getChatUnreadSummary(readState, effectiveSelectedGuildId);
 
-  const unreadByGuildId = getChatUnreadSummaryByGuildId(
+  const unreadGuildIds = getUnreadGuildIds(
     readState,
     (visibleGuilds ?? []).map((guild) => guild.id),
-  );
-
-  const unreadGuildIds = new Set(
-    Object.entries(unreadByGuildId).flatMap(([guildId, summary]) =>
-      summary.ids.size > 0 ? [guildId] : [],
-    ),
   );
 
   const effectiveFilter = filtersVisible ? chatFilter : "all";

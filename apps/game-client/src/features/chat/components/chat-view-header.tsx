@@ -5,7 +5,7 @@ import { cn } from "cn";
 type Props = {
   selectedGuildId: string;
   onGuildChange: (guildId: string) => void;
-  unreadGuildIds: Set<string>;
+  unreadGuildIds: ReadonlySet<string>;
 };
 
 export function ChatViewHeader({
