@@ -3,6 +3,13 @@ import { Predicate } from "effect";
 import { isJsonObject, type JsonObject, type JsonValue } from "./generation";
 import transformOpenApiDocument from "./openapi-transformer";
 
+const javascriptLiteral = (value: JsonValue) =>
+  JSON.stringify(value).replace(
+    /[<>\u2028\u2029]/gu,
+    (character) =>
+      `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
+
 const operationKey = (name: string) =>
   name.replaceAll(/[_.]/g, "").toLowerCase();
 
@@ -57,7 +64,7 @@ export const addResponseGuards = (filePath: string, input: JsonObject) => {
     const fields = isJsonObject(schema.properties) ? schema.properties : {};
 
     for (const [key, field] of Object.entries(fields)) {
-      const property = `${value}[${JSON.stringify(key)}]`;
+      const property = `${value}[${javascriptLiteral(key)}]`;
       const valid = check(field, property);
       checks.push(
         Array.isArray(schema.required) && schema.required.includes(key)
@@ -67,15 +74,9 @@ export const addResponseGuards = (filePath: string, input: JsonObject) => {
     }
 
     if (isJsonObject(schema.additionalProperties)) {
-      const keys = Object.keys(fields);
-
       const valid = check(schema.additionalProperties, "item");
 
-      checks.push(
-        keys.length
-          ? `Object.entries(${value}).every(([key, item]) => ${JSON.stringify(keys)}.includes(key) || ${valid})`
-          : `Object.values(${value}).every((item) => ${valid})`,
-      );
+      checks.push(`Object.values(${value}).every((item) => ${valid})`);
     }
 
     return `(${checks.join(" && ")})`;
@@ -105,7 +106,7 @@ export const addResponseGuards = (filePath: string, input: JsonObject) => {
     }
 
     if (Array.isArray(schema.enum))
-      return `(${schema.enum.map((item) => `${value} === ${JSON.stringify(item)}`).join(" || ")})`;
+      return `(${schema.enum.map((item) => `${value} === ${javascriptLiteral(item)}`).join(" || ")})`;
 
     for (const keyword of ["anyOf", "allOf"]) {
       const variants = schema[keyword];
@@ -140,7 +141,7 @@ export const addResponseGuards = (filePath: string, input: JsonObject) => {
   };
 
   const source = readFileSync(filePath, "utf8").replace(
-    /(return \w+Fetch<(.+?)>\(get(\w+)Url\([\s\S]*?\n  \})\n\);/g,
+    /(return \w+Fetch<(\w+(?:\[\])?(?: \| null)?)>\(get(\w+)Url\([\s\S]*?\n  \})\n\);/g,
     (_match, call: string, type: string, name: string) => {
       const key = operationKey(name);
       const schemas = operations.get(key);
