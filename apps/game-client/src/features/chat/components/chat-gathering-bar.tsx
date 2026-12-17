@@ -194,11 +194,7 @@ export function ChatGatheringBar({
   });
   const hasError = discovery.isError;
 
-  const {
-    isError: applyError,
-    variables: appliedTarget,
-    reset: resetApplication,
-  } = application;
+  const { isError: applyError, variables: appliedTarget } = application;
 
   const appliedHidden = hiddenGatherings.some(
     (candidate) => candidate.notificationId === appliedTarget?.notificationId,
@@ -210,22 +206,6 @@ export function ChatGatheringBar({
       appliedTarget.notificationId === target?.notificationId,
       appliedHidden,
     ].some(Boolean);
-
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the failed join mutation once the bar moves on to another gathering
-  useEffect(() => {
-    if (
-      applyError &&
-      !appliedHidden &&
-      appliedTarget.notificationId !== target?.notificationId
-    )
-      resetApplication();
-  }, [
-    applyError,
-    appliedTarget,
-    resetApplication,
-    target?.notificationId,
-    appliedHidden,
-  ]);
 
   const showBar = [
     participantRoom,

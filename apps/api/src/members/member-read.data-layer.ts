@@ -5,7 +5,7 @@ import {
   activeGuildMemberJoin,
   selectGuildIdsGrantingPermissions,
 } from "./member-access-query.js";
-import { Effect, Layer, Schema } from "effect";
+import { Effect, Layer, type Schema } from "effect";
 import type { RedisService } from "#src/redis/redis.service";
 import { capabilitiesGrantingAny } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";

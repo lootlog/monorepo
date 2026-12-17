@@ -5,15 +5,13 @@
     "anti-slop-effect/no-manual-tag-comparison": "error",
     "anti-slop-effect/no-manual-tagged-construction": "error",
     "anti-slop-effect/prefer-effect-match": "error",
-    "complexity": "error",
-    "@typescript-eslint/consistent-type-imports": "off"
+    "complexity": "error"
   },
   "overrides": [
     {
-      // requestJson accepts GET or POST; only POST callers supply a body.
+      // Async fakes preserve Promise contracts.
       "files": ["src/battles/submission/battle-creation.fixtures.ts"],
       "rules": {
-        "unicorn/no-invalid-fetch-options": "off",
         "require-await": "off",
         "anti-slop-effect/no-service-constructor-imports": [
           "error",

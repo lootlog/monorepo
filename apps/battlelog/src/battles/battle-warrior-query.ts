@@ -3,7 +3,7 @@ import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import {
   battleWarriorFilters,
   battleWarriors,
-  battles,
+  type battles,
 } from "#src/database/schema";
 
 export const selectedWarriorOrder = (

@@ -24,7 +24,10 @@ import {
   orAccessDenied,
   type CommandRoutes,
 } from "#src/realtime/command-routes";
-import { RealtimeStoreError, storeCall } from "#src/realtime/realtime-errors";
+import {
+  type RealtimeStoreError,
+  storeCall,
+} from "#src/realtime/realtime-errors";
 
 const RATE_LIMIT = 30;
 

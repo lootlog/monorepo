@@ -12,7 +12,10 @@ import {
 } from "@lootlog/schema/air-tag";
 import type { SubscriptionScope } from "@lootlog/protocol/realtime";
 import { Effect, Schema } from "effect";
-import { RealtimeStoreError, storeCall } from "#src/realtime/realtime-errors";
+import {
+  type RealtimeStoreError,
+  storeCall,
+} from "#src/realtime/realtime-errors";
 import type {
   RedisGatewayStore,
   RedisScriptReply,

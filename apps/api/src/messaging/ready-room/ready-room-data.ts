@@ -1,7 +1,7 @@
 import type { GameCharacterOffline } from "@lootlog/protocol/rabbit/events";
 import type { ReadyRoomNpcKill } from "./ready-room-lifecycle.js";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
-import { Context, Effect, Schema } from "effect";
+import { Context, type Effect, Schema } from "effect";
 import type {
   CreatePartyGatheringRequest,
   ApplyToPartyReadyRoomRequest,

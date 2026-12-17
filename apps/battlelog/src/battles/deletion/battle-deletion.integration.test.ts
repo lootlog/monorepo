@@ -3,7 +3,7 @@ import {
   PostgreSqlContainer,
   type StartedPostgreSqlContainer,
 } from "@testcontainers/postgresql";
-import { PgClient } from "@effect/sql-pg";
+import type { PgClient } from "@effect/sql-pg";
 import { makePostgresLayer } from "@lootlog/database";
 import { Effect, Redacted } from "effect";
 import { TestClock } from "effect/testing";

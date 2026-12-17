@@ -26,7 +26,10 @@ export default {
   "**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}": (files) =>
     [
       buildCommand("oxfmt --no-error-on-unmatched-pattern", files),
-      buildCommand("oxlint --no-error-on-unmatched-pattern", files),
+      buildCommand(
+        "oxlint --no-error-on-unmatched-pattern --deny-warnings",
+        files,
+      ),
     ].flat(),
   "**/*.{json,md,css,html,yml,yaml}": (files) =>
     buildCommand("oxfmt --no-error-on-unmatched-pattern", files),

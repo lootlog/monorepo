@@ -13,7 +13,7 @@ import {
   NotificationFiltersSchema,
   type NotificationFilters,
 } from "@lootlog/schema/notifications";
-import { Capability } from "@lootlog/schema/permissions";
+import type { Capability } from "@lootlog/schema/permissions";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
 import {
   guildTable,

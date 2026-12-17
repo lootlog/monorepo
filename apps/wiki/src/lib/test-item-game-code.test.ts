@@ -6,7 +6,6 @@ const runInNewInterface = (code: string) => {
   const parseJSON = vi.fn();
   const Engine = { communication: { parseJSON }, hero: { d: { id: 77 } } };
 
-  // oxlint-disable-next-line no-new-func -- runs the snippet the tester pastes into the game console
   new Function("window", "Engine", code)({ Engine }, Engine);
 
   return parseJSON.mock.calls.map(([packet]) => packet);

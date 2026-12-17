@@ -16,7 +16,7 @@ import {
 } from "@lootlog/domain/scoring";
 import { and, eq, inArray } from "drizzle-orm";
 import { Clock, Effect } from "effect";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   eventHeroNpcTable,
   eventMapCoverageGapTable,

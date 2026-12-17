@@ -26,7 +26,7 @@ import {
   clipIntervalToWindow,
   getTrackingWindowDurationSeconds,
 } from "#src/events/monitoring/tracking-window";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import { eventTable } from "#src/database/drizzle/event.schema";
 import type { RedisService } from "#src/redis/redis.service";
 import { getEventWrappedCachePattern } from "#src/shared/cache";

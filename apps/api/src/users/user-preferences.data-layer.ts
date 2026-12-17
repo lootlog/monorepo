@@ -19,7 +19,7 @@ import type {
 import { requestApiKeyAccess } from "#src/runtime/auth/forward-auth-identity";
 import { apiKeyAccessibleGuilds } from "#src/runtime/auth/organization-scope";
 import { PermissionDeniedError } from "@lootlog/protocol/http/errors";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import { readUserLimits } from "#src/plans/entitlements";
 import {
   userSettingsTable,

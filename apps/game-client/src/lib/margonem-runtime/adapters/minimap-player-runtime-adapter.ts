@@ -32,7 +32,6 @@ type MinimapRuntimeWindow = Window & {
       handHeldMiniMapController?: {
         canUpdate?: (type: string, kind: string) => boolean | undefined;
         getColorByKind?: (kind: string) => string | undefined;
-        // oxlint-disable-next-line anti-slop/no-icon-in-symbol-names -- The game names its own method.
         // oxlint-disable-next-line anti-slop/no-shape-in-symbol-names -- The game names its own method.
         getShapeByKind?: (kind: string) => number | undefined;
         getHandHeldMiniMapWindow?: () => {
@@ -114,7 +113,6 @@ export function getMinimapClanEnemyStyle(): MinimapPlayerStyle | null {
   if (!controller?.canUpdate?.("other", CLAN_ENEMY_KIND)) return null;
 
   const color = controller.getColorByKind?.(CLAN_ENEMY_KIND);
-  // oxlint-disable-next-line anti-slop/no-shape-in-symbol-names -- The game names its own method.
   const icon = controller.getShapeByKind?.(CLAN_ENEMY_KIND);
 
   if (!color) return null;

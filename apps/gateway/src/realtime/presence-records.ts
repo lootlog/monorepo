@@ -5,7 +5,10 @@ import {
 } from "@lootlog/protocol/realtime";
 import { Effect, Option, Schema } from "effect";
 import type { RedisGatewayStore } from "#src/platform/redis-store";
-import { RealtimeStoreError, storeCall } from "#src/realtime/realtime-errors";
+import {
+  type RealtimeStoreError,
+  storeCall,
+} from "#src/realtime/realtime-errors";
 
 export type PresenceRedis = {
   readonly command: Pick<

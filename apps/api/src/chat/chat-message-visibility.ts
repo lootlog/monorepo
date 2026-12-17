@@ -2,7 +2,7 @@ import {
   AccessRequirement,
   createAccessPolicy,
 } from "@lootlog/domain/access-policy";
-import { Capability } from "@lootlog/schema/permissions";
+import type { Capability } from "@lootlog/schema/permissions";
 import { MessageType } from "#src/chat/chat-message";
 import { canReadChatNpcSource } from "#src/chat/chat-npc-visibility";
 import type { ChatStoredMessage } from "#src/chat/chat-stored-message";

@@ -1,5 +1,5 @@
 import {
-  OperationError,
+  type OperationError,
   adapterOperation,
 } from "@lootlog/instrumentation/operation";
 import { Capability } from "@lootlog/schema/permissions";

@@ -7,6 +7,6 @@
     "access": "public"
   },
   "scripts": {
-    "lint": "oxlint . --no-error-on-unmatched-pattern"
+    "lint": "oxlint . --no-error-on-unmatched-pattern --deny-warnings"
   }
 }

@@ -6,7 +6,7 @@ import { and, arrayOverlaps, count, eq, sql } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import { MessagingError, type PublishOptions } from "@lootlog/messaging";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import { lootPublicationOutboxTable } from "#src/database/drizzle/loot-publication-outbox.schema";
 import {
   lootTable,
