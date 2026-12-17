@@ -1,5 +1,4 @@
 import { isBattleDraw } from "@/components/battle/utils/battle-result-presentation";
-import { BattleResultStatus } from "@/components/battle/battle-result-status";
 import { cn } from "cn";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
@@ -58,12 +57,7 @@ export const BattleTeamsOverview: FC<BattleTeamsOverviewProps> = ({
         isUserTeam
         label={t("battleUi.team.userTeam")}
         opposingTeam={rightTeam}
-        result={
-          <BattleResultStatus
-            result={getTeamResult(leftTeamNumber)}
-            showLabel
-          />
-        }
+        result={getTeamResult(leftTeamNumber)}
         team={leftTeam}
       />
       <BattleCompactTeam
@@ -73,12 +67,7 @@ export const BattleTeamsOverview: FC<BattleTeamsOverviewProps> = ({
         isUserTeam={false}
         label={t("battleUi.team.enemyTeam")}
         opposingTeam={leftTeam}
-        result={
-          <BattleResultStatus
-            result={getTeamResult(rightTeamNumber)}
-            showLabel
-          />
-        }
+        result={getTeamResult(rightTeamNumber)}
         team={rightTeam}
         className={cn(
           "border-t border-sidebar-border",

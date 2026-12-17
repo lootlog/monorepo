@@ -28,7 +28,7 @@ type BattleResultStatusProps = {
   showLabel?: boolean;
 };
 
-const BATTLE_RESULT_STATUS_CONFIG: Record<
+export const BATTLE_RESULT_STATUS_CONFIG: Record<
   BattleResultStatusValue,
   {
     className: string;

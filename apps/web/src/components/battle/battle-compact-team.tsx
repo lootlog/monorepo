@@ -1,10 +1,15 @@
 import { BattleCompactTeamMember } from "@/components/battle/battle-compact-team-member";
+import type { BattleResultStatusValue } from "@/components/battle/battle-result-status";
+import {
+  BATTLE_TEAM_RESULT_STYLES,
+  BattleTeamResult,
+} from "@/components/battle/battle-team-result";
 import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
 import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import type { BattleWarrior as Warrior } from "@/lib/api/battlelog-types";
 import { cn } from "cn";
 import { Shield, Sword } from "lucide-react";
-import { useId, type FC, type ReactNode } from "react";
+import { useId, type FC } from "react";
 
 export type BattleCompactTeamProps = {
   align?: "start" | "end";
@@ -13,7 +18,7 @@ export type BattleCompactTeamProps = {
   isUserTeam: boolean;
   label: string;
   opposingTeam: Warrior[];
-  result?: ReactNode;
+  result: BattleResultStatusValue | null;
   team: Warrior[];
   className?: string;
 };
@@ -40,12 +45,13 @@ export const BattleCompactTeam: FC<BattleCompactTeamProps> = ({
       className={cn(
         "flex min-w-0 flex-col gap-3 py-4",
         LIST_TILE_INSET_CLASS,
+        result && BATTLE_TEAM_RESULT_STYLES[result].wash,
         className,
       )}
     >
       <div
         className={cn(
-          "flex min-h-6 min-w-0 flex-wrap items-center gap-x-2 gap-y-1",
+          "flex min-h-6 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1",
           align === "end" && "@md:flex-row-reverse",
         )}
       >
@@ -69,7 +75,7 @@ export const BattleCompactTeam: FC<BattleCompactTeamProps> = ({
             </span>
           )}
         </h2>
-        {result}
+        {result ? <BattleTeamResult result={result} /> : null}
       </div>
 
       <ul
