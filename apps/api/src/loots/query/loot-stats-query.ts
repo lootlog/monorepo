@@ -309,6 +309,17 @@ type UserLootOptions = {
   visibleRecord: SQL;
 };
 
+const inLootPeriod = (
+  createdAt: typeof loot.createdAt | typeof record.lootCreatedAt,
+  { start, end }: UserLootOptions,
+) =>
+  and(
+    gte(createdAt, sql`${start}::timestamptz at time zone 'UTC'`),
+    end === undefined
+      ? undefined
+      : lt(createdAt, sql`${end}::timestamptz at time zone 'UTC'`),
+  );
+
 const userLootSource = (
   database: LootStatsDatabase,
   options: UserLootOptions,
@@ -331,18 +342,6 @@ const userLootSource = (
       ),
   );
 
-  const firstLootId = database
-    .select({ id: loot.id })
-    .from(loot)
-    .where(
-      gte(
-        loot.createdAt,
-        sql`${options.start}::timestamptz at time zone 'UTC'`,
-      ),
-    )
-    .orderBy(asc(loot.createdAt))
-    .limit(1);
-
   return {
     characters,
     ownPlayer: and(
@@ -356,13 +355,7 @@ const userLootSource = (
       options.characterId === undefined
         ? undefined
         : eq(player.characterId, options.characterId),
-      gte(lootPlayer.lootId, firstLootId),
-      options.end === undefined
-        ? undefined
-        : lt(
-            loot.createdAt,
-            sql`${options.end}::timestamptz at time zone 'UTC'`,
-          ),
+      inLootPeriod(loot.createdAt, options),
       exists(
         new QueryBuilder()
           .select({ id: record.id })
@@ -410,16 +403,7 @@ export const buildUserLootPresenceQuery = (
       .where(
         and(
           eq(member.userId, options.discordId),
-          gte(
-            record.lootCreatedAt,
-            sql`${options.start}::timestamptz at time zone 'UTC'`,
-          ),
-          options.end === undefined
-            ? undefined
-            : lt(
-                record.lootCreatedAt,
-                sql`${options.end}::timestamptz at time zone 'UTC'`,
-              ),
+          inLootPeriod(record.lootCreatedAt, options),
         ),
       ),
   );

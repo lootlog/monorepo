@@ -1,5 +1,11 @@
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { eq } from "drizzle-orm";
+import { organizationLootRecordTable } from "#src/database/drizzle/loot.schema";
+import {
+  buildUserLootIdsQuery,
+  buildUserLootPresenceQuery,
+} from "#src/loots/query/loot-stats-query";
 import { Client } from "pg";
 import { ManagedRuntime, Schema } from "effect";
 import { Capability } from "@lootlog/schema/permissions";
@@ -71,12 +77,18 @@ const loot = async (options: {
   shared?: boolean;
   legacy?: boolean;
   dialog?: boolean;
+  createdAt?: string;
 }) => {
   const world = options.world ?? "tempest";
 
   const lootId = await one(
-    `INSERT INTO "Loot" ("uniqueId",world,"gameVersion",source,location,"createdAt","updatedAt") VALUES ($1,$2,'pl',$3::"LootSource",'map',now(),now()) RETURNING id`,
-    [crypto.randomUUID(), world, options.dialog ? "DIALOG" : "FIGHT"],
+    `INSERT INTO "Loot" ("uniqueId",world,"gameVersion",source,location,"createdAt","updatedAt") VALUES ($1,$2,'pl',$3::"LootSource",'map',coalesce($4::timestamp,now()::timestamp),now()) RETURNING id`,
+    [
+      crypto.randomUUID(),
+      world,
+      options.dialog ? "DIALOG" : "FIGHT",
+      options.createdAt,
+    ],
   );
 
   for (const guildId of options.guildIds)
@@ -198,6 +210,43 @@ describe("personal loot statistics", () => {
       expect.objectContaining({ name: "Hero", count: 1 }),
     ]);
     expect((await stats(crypto.randomUUID())).overview.totalLoots).toBe(0);
+  });
+
+  it("selects fights by creation time even when loot IDs cross the period boundaries", async () => {
+    const discordId = crypto.randomUUID();
+    const guildId = await organization(discordId);
+    const characterId = nextCharacterId++;
+    await registerCharacter(discordId, characterId);
+
+    const fight = (createdAt: string) =>
+      loot({ guildIds: [guildId], characterId, createdAt });
+
+    const inside = await fight("2030-01-01 00:00:00.001");
+    const start = await fight("2030-01-01 00:00:00");
+    await fight("2029-12-31 23:59:59.999");
+    await fight("2030-01-02 00:00:00");
+
+    const options = {
+      discordId,
+      start: "2030-01-01T01:00:00+01:00",
+      end: "2030-01-02T01:00:00+01:00",
+      visibleRecord: eq(organizationLootRecordTable.guildId, guildId),
+    };
+
+    const fights = await runtime.runPromise(
+      buildUserLootIdsQuery(database, options),
+    );
+
+    const presence = await runtime.runPromise(
+      buildUserLootPresenceQuery(database, options),
+    );
+
+    for (const rows of [fights, presence]) {
+      expect(rows.map((row) => row.lootId).sort((a, b) => a - b)).toEqual([
+        inside,
+        start,
+      ]);
+    }
   });
 
   it("narrows to one character on its world", async () => {
