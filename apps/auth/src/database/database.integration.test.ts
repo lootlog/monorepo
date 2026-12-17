@@ -1,7 +1,17 @@
 import type { RpcAccessibleGuild } from "@lootlog/rpc/api";
 import { Redis } from "effect/persistence";
 import { ApiKeyService } from "#src/auth/api-key-service";
-import { afterAll, beforeAll, describe, expect, it, spyOn } from "bun:test";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  setSystemTime,
+  spyOn,
+} from "bun:test";
 import { PgClient } from "@effect/sql-pg";
 import { makeAuthPostgresLayer, PostgresPool } from "./postgres.js";
 import {
@@ -31,6 +41,12 @@ import {
 import { AuthDatabase } from "./drizzle.js";
 import { authUsers, authApiKeys } from "./drizzle.schema.js";
 import { runAuthMigrations } from "./migrations.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 describe("Better Auth and Effect PostgreSQL interoperability", () => {
   let postgres: StartedPostgreSqlContainer;
@@ -145,7 +161,9 @@ describe("Better Auth and Effect PostgreSQL interoperability", () => {
         ).rows,
       ).toEqual([{ issuer: null }]);
 
-      const previousExpiry = new Date(Date.now() + 28 * 24 * 60 * 60 * 1000);
+      const previousExpiry = new Date(
+        fixedNow.getTime() + 28 * 24 * 60 * 60 * 1000,
+      );
 
       const session = await internalAdapter.createSession(
         user.id,
@@ -512,7 +530,7 @@ describe("Better Auth and Effect PostgreSQL interoperability", () => {
         await runtime.runPromise(
           db
             .update(authApiKeys)
-            .set({ expiresAt: new Date(Date.now() - 1000) })
+            .set({ expiresAt: new Date(fixedNow.getTime() - 1000) })
             .where(eq(authApiKeys.id, key.id)),
         );
         await expect(

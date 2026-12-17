@@ -1,5 +1,14 @@
 import { ApiKeyService } from "#src/auth/api-key-service";
-import { afterAll, describe, expect, it, mock } from "bun:test";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  mock,
+  setSystemTime,
+} from "bun:test";
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { Effect, Layer } from "effect";
@@ -9,6 +18,12 @@ import { BetterAuthRuntime } from "#src/auth/provider/better-auth";
 import { resolveBetterAuthBaseURL } from "#src/auth/provider/better-auth-url";
 import { normalizeBetterAuthRequest } from "./application.js";
 import { AuthRoutes } from "./server.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const SESSION_TOKEN_COOKIE = "local.session_token";
 
@@ -60,7 +75,7 @@ const makeRuntime = (authenticated = true) => {
       getAccessToken: mock(() =>
         Promise.resolve({
           accessToken: "provider-token",
-          accessTokenExpiresAt: new Date(Date.now() + 60_000),
+          accessTokenExpiresAt: new Date(fixedNow.getTime() + 60_000),
           scopes: ["identify"],
         }),
       ),
