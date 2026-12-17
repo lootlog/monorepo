@@ -1,4 +1,13 @@
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  setSystemTime,
+} from "bun:test";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
@@ -16,6 +25,12 @@ import type { Role } from "./timers.types.js";
 import { makeTimerSearch } from "./timer-search.data-layer.js";
 import type { TimersGuildAccess } from "./timers-data.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
 const guild = createGuildFixture({ id: "organization" });
 
 const role = (
@@ -31,8 +46,8 @@ const role = (
   lvlRangeTo,
   color: null,
   position: 0,
-  createdAt: new Date(),
-  updatedAt: new Date(),
+  createdAt: fixedNow,
+  updatedAt: fixedNow,
 });
 
 const accessWith = (roles: Role[]): TimersGuildAccess => ({
@@ -65,12 +80,12 @@ const timer = (
   timerKey: `${npcId}:${npc.name}`,
   createdById: 1,
   npc: { id: npcId, margonemType: 1, ...npc },
-  minSpawnTime: new Date(),
-  maxSpawnTime: new Date(Date.now() + 60_000),
+  minSpawnTime: fixedNow,
+  maxSpawnTime: new Date(fixedNow.getTime() + 60_000),
   latestRespBaseSeconds: 3600,
   latestRespawnRandomness: 10,
   deletedAt,
-  updatedAt: new Date(),
+  updatedAt: fixedNow,
 });
 
 describe("timer NPC search", () => {
@@ -131,7 +146,7 @@ describe("timer NPC search", () => {
           "world-a",
           600,
           { name: "Kic deleted", lvl: 50, type: "ELITE2", templateId: 901 },
-          new Date(),
+          fixedNow,
         ),
         timer("other-organization", "world-a", 500, {
           name: "Kic elite",

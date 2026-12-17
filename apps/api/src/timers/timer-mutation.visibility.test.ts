@@ -1,4 +1,4 @@
-import { expect, it } from "bun:test";
+import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import { Effect, Result } from "effect";
 import { and, eq } from "drizzle-orm";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
@@ -24,6 +24,12 @@ import { makeResetTimer } from "./timer-reset.data-layer.js";
 import { makeDeleteTimer } from "./timer-delete.data-layer.js";
 import { makeRestoreTimer } from "./timer-restore.data-layer.js";
 import { makeTimerHistory } from "./timer-history.data-layer.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 it.each([
   {
@@ -59,7 +65,7 @@ it.each([
 
     try {
       const database = boundary.database;
-      const now = new Date();
+      const now = new Date(fixedNow);
       const guild = createGuildFixture();
       const member = createMemberFixture({ globalUserId: "user" });
       const previousMember = createMemberFixture({ id: 2, userId: "previous" });
@@ -370,7 +376,7 @@ it("only offers recovery for a complete deletion in its organization and world, 
 
   try {
     const database = boundary.database;
-    const now = new Date();
+    const now = new Date(fixedNow);
     const guild = createGuildFixture();
     const otherGuild = createGuildFixture({ id: "guild-2" });
     const member = createMemberFixture({ globalUserId: "user" });

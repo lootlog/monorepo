@@ -13,6 +13,8 @@ import {
 } from "@lootlog/protocol/http/errors";
 import { makeKillRankingFixture } from "./kill-rankings-fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 const { runtime, guildId, seed, cleanup } = makeKillRankingFixture();
 
 beforeAll(seed);
@@ -24,7 +26,7 @@ test("concurrent hero renames onto one name give it to exactly one hero", async 
     Effect.gen(function* () {
       const db = yield* ApiDatabase;
       const eventId = crypto.randomUUID();
-      const now = new Date();
+      const now = new Date("2026-12-01T12:00:00.000Z");
 
       const mutations = makeEventCatalogMutations(db, {
         invalidateScopes: () => Effect.void,
@@ -108,7 +110,7 @@ test("renaming a hero deleted while the rename waits for its row is a 404", asyn
         guildId,
         name: "Deleted hero rename",
         world: "a",
-        updatedAt: new Date(),
+        updatedAt: fixedNow,
       });
       yield* db
         .insert(eventHeroNpcTable)

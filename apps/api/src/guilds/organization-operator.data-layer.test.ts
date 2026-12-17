@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, setSystemTime, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import { Effect } from "effect";
 import { Capability } from "@lootlog/schema/permissions";
@@ -36,6 +36,12 @@ import { selectAccessibleGuilds } from "#src/members/member-access-query";
 import { makeMemberDelivery } from "#src/members/member-delivery.operations";
 import { makeMemberStore } from "#src/members/member.repository";
 import { makeOrganizationOperatorData } from "./organization-operator.data-layer.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const boundaries: Array<Awaited<ReturnType<typeof createDatabaseBoundary>>> =
   [];
@@ -365,7 +371,7 @@ test("a recurring rule whose due job is skipped and loses its finalization while
     recurrence,
   );
 
-  const startedAt = Date.now();
+  const startedAt = fixedNow.getTime();
   await boundary.run(recover());
 
   const jobs = await boundary.run(

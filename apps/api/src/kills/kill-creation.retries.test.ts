@@ -26,6 +26,8 @@ import { expect, it } from "bun:test";
 import { makeKillCreation, type KillCreationCache } from "./kill-creation.js";
 import { payload } from "./kill-creation.fixtures.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 for (const { name, failingTable, failedTotalTable } of [
   {
     name: "personal",
@@ -81,7 +83,7 @@ for (const { name, failingTable, failedTotalTable } of [
           accountId: payload.accountId,
           characterId: payload.characterId,
           catchingGuildIds: ["123"],
-          updatedAt: new Date(),
+          updatedAt: fixedNow,
         }),
       );
       await boundary.run(
@@ -246,7 +248,7 @@ it("rolls back the first member's kill with its failed guild write and lets anot
           accountId: `account-${id}`,
           characterId: `character-${id}`,
           catchingGuildIds: ["123"],
-          updatedAt: new Date(),
+          updatedAt: fixedNow,
         }),
       );
     }

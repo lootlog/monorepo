@@ -5,6 +5,8 @@ import { Effect, Layer, ManagedRuntime } from "effect";
 import type { CustomThemeDefinition } from "@lootlog/schema/custom-theme";
 import { USER_PLANS } from "../src/plans/plan-catalog.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 const CUSTOM_THEME_LIMIT = USER_PLANS.free.customThemes;
 
 import {
@@ -98,7 +100,7 @@ const selectTheme = (userId: string, theme: string) =>
     Effect.flatMap(ApiDatabase, (db) =>
       db
         .insert(userSettingsTable)
-        .values({ userId, theme, updatedAt: new Date() })
+        .values({ userId, theme, updatedAt: fixedNow })
         .onConflictDoUpdate({
           target: userSettingsTable.userId,
           set: { theme },

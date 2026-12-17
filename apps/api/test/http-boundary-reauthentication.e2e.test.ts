@@ -1,11 +1,13 @@
 import { RpcUnauthorizedError } from "@lootlog/rpc/errors";
 import {
   afterAll,
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
   expect,
   it,
+  setSystemTime,
 } from "bun:test";
 import type { ApiDatabaseValue } from "../src/database/drizzle/database.js";
 import type { RedisService } from "#src/redis/redis.service";
@@ -19,6 +21,12 @@ import {
   makeHttpBoundaryFixture,
   world,
 } from "./http-boundary-fixtures.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const fixture = makeHttpBoundaryFixture();
 
@@ -64,7 +72,9 @@ describe("API HTTP boundary reauthentication", () => {
         database
           .update(memberTable)
           .set({
-            lastDiscordSyncAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
+            lastDiscordSyncAt: new Date(
+              fixedNow.getTime() - 24 * 60 * 60 * 1000,
+            ),
           })
           .where(eq(memberTable.guildId, authorizedGuildId)),
       );
@@ -96,8 +106,8 @@ describe("API HTTP boundary reauthentication", () => {
         globalUserId: other.userId,
         guildId: authorizedGuildId,
         name: "Member with expired Discord authorization",
-        lastDiscordSyncAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
-        updatedAt: new Date(),
+        lastDiscordSyncAt: new Date(fixedNow.getTime() - 24 * 60 * 60 * 1000),
+        updatedAt: fixedNow,
       }),
     );
     await issueRevokedDiscordToken(redis, other);

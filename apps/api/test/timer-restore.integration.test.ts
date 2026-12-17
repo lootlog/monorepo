@@ -1,4 +1,12 @@
-import { afterAll, beforeAll, expect, it } from "bun:test";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  expect,
+  it,
+  setSystemTime,
+} from "bun:test";
 import { Client } from "pg";
 import { and, desc, eq } from "drizzle-orm";
 import { Effect, ManagedRuntime, Result, Schema } from "effect";
@@ -19,6 +27,12 @@ import { makeResetTimer } from "../src/timers/timer-reset.data-layer.js";
 import { makeTimersCleanup } from "#src/timers/timers-cleanup";
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
 import { createGuildFixture } from "./organization-fixtures.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const client = new Client({ connectionString: requireIsolatedTestDatabase() });
 
@@ -74,7 +88,7 @@ afterAll(async () => {
 it.each(["restore", "new spawn"] as const)(
   "does not overwrite a concurrent %s with the deleted timer snapshot",
   async (competingWrite) => {
-    const now = new Date();
+    const now = new Date(fixedNow);
     const guild = createGuildFixture({ id: crypto.randomUUID() });
     await runtime.runPromise(database.insert(guildTable).values(guild));
 
@@ -221,7 +235,7 @@ it.each(["restore", "new spawn"] as const)(
 it.each(["rollback", "new spawn", "identical reset", "delete"] as const)(
   "serializes reset rollback against a concurrent %s",
   async (competingWrite) => {
-    const now = new Date();
+    const now = new Date(fixedNow);
     const guild = createGuildFixture({ id: crypto.randomUUID() });
     await runtime.runPromise(database.insert(guildTable).values(guild));
 
@@ -478,7 +492,7 @@ it.each(["rollback", "new spawn", "identical reset", "delete"] as const)(
 );
 
 it("restores a deleted manual timer until cleanup removes it with its history", async () => {
-  const now = new Date();
+  const now = new Date(fixedNow);
   const guild = createGuildFixture({ id: crypto.randomUUID() });
   await runtime.runPromise(database.insert(guildTable).values(guild));
 

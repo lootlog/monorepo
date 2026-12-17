@@ -1,10 +1,12 @@
 import {
   afterAll,
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
   expect,
   it,
+  setSystemTime,
 } from "bun:test";
 import type { ApiDatabaseValue } from "../src/database/drizzle/database.js";
 import { Schema } from "effect";
@@ -19,6 +21,12 @@ import {
   makeHttpBoundaryFixture,
   world,
 } from "./http-boundary-fixtures.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const ACTIVE_TIMERS_PER_WORLD = 121;
 
@@ -160,7 +168,7 @@ describe("API HTTP boundary timers", () => {
         .where(eq(memberTable.guildId, authorizedGuildId)),
     );
 
-    const now = new Date();
+    const now = new Date(fixedNow);
 
     const timer = (guildId: string, timerWorld: string, npcId: number) => ({
       guildId,
@@ -226,7 +234,7 @@ describe("API HTTP boundary timers", () => {
         .returning({ id: playerSnapshotTable.id }),
     );
 
-    const now = Date.now();
+    const now = fixedNow.getTime();
 
     const timer = (
       npcId: number,

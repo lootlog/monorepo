@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, setSystemTime, test } from "bun:test";
 import { Effect } from "effect";
 import { Capability } from "@lootlog/schema/permissions";
 import { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
@@ -14,6 +14,12 @@ import {
   roleTable,
 } from "#src/database/drizzle/organization.schema";
 import { makeCurrentUserGuilds } from "./current-user-guilds.data-layer.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 test("guild list waits on Discord only for missing access and at most twice", async () => {
   const boundary = await createDatabaseBoundary();
@@ -126,7 +132,7 @@ test("guild list past its max age reports every Organization as stale", async ()
           userId: "discord-1",
           guildId: "guild-a",
           globalUserId: "user-1",
-          lastDiscordSyncAt: new Date(),
+          lastDiscordSyncAt: fixedNow,
         }),
       ),
     );

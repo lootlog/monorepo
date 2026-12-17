@@ -1,4 +1,4 @@
-import { expect, it } from "bun:test";
+import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import { Effect, Result } from "effect";
 import { eq } from "drizzle-orm";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
@@ -20,6 +20,12 @@ import {
 import { makeResetTimer } from "./timer-reset.data-layer.js";
 import { makeTimerHistory } from "./timer-history.data-layer.js";
 import { createResetRollbackFixture } from "./timer-mutation.fixtures.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 it("rolls back the latest reset to its previous exact snapshot once", async () => {
   const fixture = await createResetRollbackFixture();
@@ -46,14 +52,14 @@ it("rolls back the latest reset to its previous exact snapshot once", async () =
         {
           ...foreignHistory,
           world: "other-world",
-          createdAt: new Date(Date.now() + 60_000),
+          createdAt: new Date(fixedNow.getTime() + 60_000),
         },
         {
           ...foreignHistory,
           guildId: otherGuild.id,
           actorMemberId: otherMember.id,
           timerCreatedById: otherMember.id,
-          createdAt: new Date(Date.now() + 60_000),
+          createdAt: new Date(fixedNow.getTime() + 60_000),
         },
       ]),
     );
@@ -157,7 +163,7 @@ it.each([
                 Capability.LOOTLOG_TIMERS_HEROES_READ,
                 Capability.LOOTLOG_TIMERS_WRITE,
               ],
-              updatedAt: new Date(),
+              updatedAt: fixedNow,
             })
             .returning(),
         );
@@ -187,8 +193,8 @@ it.each([
           database
             .update(timerTable)
             .set({
-              minSpawnTime: new Date(Date.now() + 300_000),
-              maxSpawnTime: new Date(Date.now() + 360_000),
+              minSpawnTime: new Date(fixedNow.getTime() + 300_000),
+              maxSpawnTime: new Date(fixedNow.getTime() + 360_000),
             })
             .where(eq(timerTable.timerKey, original.timerKey)),
         );
@@ -258,7 +264,7 @@ it("keeps the five newest timer history entries without pruning other organizati
         .values(
           Array.from({ length: 6 }, (_, index) => ({
             ...entry,
-            createdAt: new Date(Date.now() - index * 60_000),
+            createdAt: new Date(fixedNow.getTime() - index * 60_000),
           })),
         )
         .returning(),
@@ -318,7 +324,7 @@ it("refuses to reset a Hero Tracker timer and leaves it unchanged", async () => 
 
   try {
     const { database } = boundary;
-    const now = new Date();
+    const now = new Date(fixedNow);
     const guild = createGuildFixture();
     const member = createMemberFixture({ globalUserId: "user" });
     await boundary.run(database.insert(guildTable).values(guild));

@@ -11,6 +11,8 @@ import { Effect, Logger } from "effect";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import { makeEventDeletion } from "#src/events/catalog/event-deletion";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 describe("event deletion Effect module", () => {
   it.each([false, true])(
     "does not delete an absent event or an event containing hidden heroes (%s)",
@@ -24,7 +26,7 @@ describe("event deletion Effect module", () => {
               id: "guild-1",
               name: "Guild",
               ownerId: "owner",
-              updatedAt: new Date(),
+              updatedAt: fixedNow,
             }),
           );
           await boundary.run(
@@ -33,7 +35,7 @@ describe("event deletion Effect module", () => {
               guildId: "guild-1",
               name: "Event",
               world: "world",
-              updatedAt: new Date(),
+              updatedAt: fixedNow,
             }),
           );
           await boundary.run(

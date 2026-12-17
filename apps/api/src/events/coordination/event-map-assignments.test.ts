@@ -10,10 +10,24 @@ import {
 } from "#src/database/drizzle/organization.schema";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
-import { describe, expect, it, mock } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  mock,
+  setSystemTime,
+} from "bun:test";
 import { Effect, Logger } from "effect";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import { makeEventMapAssignments } from "#src/events/coordination/event-map-assignments";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 describe("event map assignments Effect module", () => {
   it("rejects an unscoped map before reading timers or publishing", async () => {
@@ -74,7 +88,7 @@ it.each([300, null])(
           id: "guild-1",
           name: "Guild",
           ownerId: "owner",
-          updatedAt: new Date(),
+          updatedAt: fixedNow,
         }),
       );
       await boundary.run(
@@ -83,7 +97,7 @@ it.each([300, null])(
           guildId: "guild-1",
           name: "Event",
           world: "world",
-          updatedAt: new Date(),
+          updatedAt: fixedNow,
         }),
       );
       await boundary.run(
@@ -100,7 +114,7 @@ it.each([300, null])(
           heroNpcId: "hero-1",
           mapId: 1,
           mapName: "Map",
-          updatedAt: new Date(),
+          updatedAt: fixedNow,
         }),
       );
 
@@ -136,7 +150,7 @@ it.each([300, null])(
 
 it("keeps members who left the Discord server off map assignments", async () => {
   const boundary = await createDatabaseBoundary();
-  const now = Date.now();
+  const now = fixedNow.getTime();
 
   try {
     await boundary.run(
@@ -144,7 +158,7 @@ it("keeps members who left the Discord server off map assignments", async () => 
         id: "guild-1",
         name: "Guild",
         ownerId: "owner",
-        updatedAt: new Date(),
+        updatedAt: fixedNow,
       }),
     );
     await boundary.run(
@@ -153,7 +167,7 @@ it("keeps members who left the Discord server off map assignments", async () => 
         guildId: "guild-1",
         name: "Event",
         world: "world",
-        updatedAt: new Date(),
+        updatedAt: fixedNow,
       }),
     );
     await boundary.run(
@@ -170,7 +184,7 @@ it("keeps members who left the Discord server off map assignments", async () => 
         heroNpcId: "hero-1",
         mapId: 1,
         mapName: "Map",
-        updatedAt: new Date(),
+        updatedAt: fixedNow,
       }),
     );
     await boundary.run(
@@ -183,7 +197,7 @@ it("keeps members who left the Discord server off map assignments", async () => 
           ...member,
           guildId: "guild-1",
           name: member.userId,
-          updatedAt: new Date(),
+          updatedAt: fixedNow,
         })),
       ),
     );

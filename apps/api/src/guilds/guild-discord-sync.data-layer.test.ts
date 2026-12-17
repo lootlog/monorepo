@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, setSystemTime, test } from "bun:test";
 import type { DiscordGuildSyncState } from "@lootlog/schema/discord";
 import { Effect } from "effect";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
@@ -9,6 +9,12 @@ import {
 } from "#src/database/drizzle/organization.schema";
 import { RateLimitedError } from "@lootlog/protocol/http/errors";
 import { makeGuildDiscordSyncData } from "./guild-discord-sync.data-layer.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
 
 const guildId = "guild-1";
 
@@ -34,8 +40,8 @@ const refreshOneMinuteAfterAttempt = async (
   const boundary = await createDatabaseBoundary();
 
   try {
-    const oneMinuteAgo = new Date(Date.now() - 60_000);
-    const tenSecondsAgo = new Date(Date.now() - 10_000);
+    const oneMinuteAgo = new Date(fixedNow.getTime() - 60_000);
+    const tenSecondsAgo = new Date(fixedNow.getTime() - 10_000);
     await boundary.run(
       boundary.database.insert(guildTable).values(createGuildFixture()),
     );
@@ -58,7 +64,7 @@ const refreshOneMinuteAfterAttempt = async (
         Effect.sync(() => {
           botCalls += 1;
 
-          return { channels: [], syncState: syncedState(new Date()) };
+          return { channels: [], syncState: syncedState(fixedNow) };
         }),
       signalChannelDeletions: Effect.void,
     });

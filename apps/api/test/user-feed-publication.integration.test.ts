@@ -100,13 +100,13 @@ describe("personal Organization activity feed publication", () => {
     await run(
       kill(guild.id, {
         id: old,
-        occurredAt: new Date(Date.now() - 25 * 3600000),
+        occurredAt: new Date(now.getTime() - 25 * 3600000),
       }),
     );
     await run(
       database
         .update(guildKillActivityTable)
-        .set({ occurredAt: new Date(Date.now() - 25 * 3600000) })
+        .set({ occurredAt: new Date(now.getTime() - 25 * 3600000) })
         .where(eq(guildKillActivityTable.id, id)),
     );
 
