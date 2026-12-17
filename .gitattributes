@@ -49,9 +49,9 @@ AGENTS.md size-limit-exempt
 # one HttpApiGroup chain, so it stays whole
 apps/api/src/contracts/events/api.ts size-limit-exempt
 
-# Each profession skill tree is one data table copied from the game, so it
-# stays whole
+# The skill importer emits one complete table per profession and one Polish tooltip dictionary.
 apps/wiki/src/lib/skills/trees/*.ts size-limit-exempt
+apps/wiki/src/lib/skills/skill-effect-templates.ts size-limit-exempt
 
 # The battle message builder ports the game battle log function as one
 # table of row keys, so it stays whole
