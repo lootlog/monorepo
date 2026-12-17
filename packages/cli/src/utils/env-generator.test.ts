@@ -259,6 +259,28 @@ describe("environment value generation", () => {
       "postgresql://activity_user:activity_password@localhost:5435/activity_db",
     );
   });
+  test("infers an unknown app's catalog database from its port", () => {
+    const variables = enhanceVariablesWithDerivedValues(
+      [
+        envVariable(
+          "POSTGRESQL_CONNECTION_URI",
+          "postgresql://user:password@localhost:5436/items",
+        ),
+      ],
+      new Map([
+        ...sharedValues,
+        ["CATALOG_DB_USER", "catalog_user"],
+        ["CATALOG_DB_PASSWORD", "catalog_password"],
+        ["CATALOG_DB_NAME", "catalog_db"],
+      ]),
+      "apps/custom",
+    );
+
+    assert.equal(
+      getValue(variables, "POSTGRESQL_CONNECTION_URI"),
+      "postgresql://catalog_user:catalog_password@localhost:5436/catalog_db",
+    );
+  });
   test("derives Auth database values", assertAuthValues);
   test("derives Search integration values", assertSearchValues);
   test("reuses generated root values", assertGeneratedRootValuesCanBeReused);
