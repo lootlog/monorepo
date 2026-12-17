@@ -234,6 +234,17 @@ Before calling a change complete, account for every applicable item:
 - **Documentation:** when shipped behavior changes, update the existing user
   guide in `apps/docs` or integration guide in `apps/developer`. Do not create
   new documentation files, READMEs, or ADRs unless the user asks.
+- **Changelog:** when a change gives players something they would notice and
+  care about, add an entry to "Co nowego" in the same change: one file in
+  `packages/changelog/src/entries/` named `<date>-<slug>.ts`, dated the day
+  the change lands, with every surface where players meet it. Write the title
+  and summary in Polish, in the player's terms: what they can now do or what
+  works differently, never how it was built. A new feature or a visible
+  improvement qualifies; refactors, performance work players cannot feel,
+  tooling, tests, developer-only changes, and minor bug fixes do not. Record a
+  fix only when players hit the bug and will want to know it is gone. Set `docs`
+  to its `apps/docs` page when the change has one. A changelog entry is product
+  content, not release metadata.
 
 ## Implementation rules
 
