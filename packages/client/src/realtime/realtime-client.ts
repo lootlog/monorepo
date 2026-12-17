@@ -16,7 +16,7 @@ import {
 } from "@lootlog/protocol/realtime";
 import {
   decodeCommandSuccess,
-  decodeRealtimeFrame,
+  decodeInboundRealtimeFrame,
   encodeRealtimeFrame,
 } from "@lootlog/protocol/realtime/codec";
 import { Predicate } from "effect";
@@ -492,7 +492,9 @@ export class RealtimeClient {
 
     if (!Predicate.isString(data))
       throw new Error("Gateway returned a non-text realtime frame");
-    const frame = decodeRealtimeFrame(data);
+    const frame = decodeInboundRealtimeFrame(data);
+
+    if (!frame) return;
 
     if ("status" in frame) {
       const pending = this.pending.get(frame.requestId);
