@@ -9,7 +9,8 @@ export const getNotificationFieldVisibility = (
   intervalType: NotificationScheduleIntervalType | undefined,
 ) => {
   const isScheduledMessage =
-    triggerType === NotificationTriggerType.SCHEDULED_MESSAGE;
+    triggerType === NotificationTriggerType.SCHEDULED_MESSAGE ||
+    triggerType === NotificationTriggerType.PERIODIC_DIGEST;
 
   const isHeroSighting = triggerType === NotificationTriggerType.HERO_SIGHTED;
 

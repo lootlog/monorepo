@@ -440,6 +440,9 @@
       "HERO_SIGHTED": "Wykrycia herosów",
       "LOOT_DRAW_RESOLVED": "Wyniki koła",
       "BINGO_MILESTONE": "Clan Bingo",
+      "GUILD_LOOT_DROPPED": "Nowe łupy gildii",
+      "PARTY_GATHERING_CREATED": "Zbiórki",
+      "PERIODIC_DIGEST": "Podsumowania okresowe",
       "SCHEDULED_MESSAGE": "Zaplanowane wiadomości"
     },
     "rows": {
@@ -508,7 +511,10 @@
       "scheduledMessage": "Zaplanowana wiadomość",
       "heroSighted": "Wykrycie herosa",
       "lootDrawResolved": "Wynik koła",
-      "bingoMilestone": "Clan Bingo"
+      "bingoMilestone": "Clan Bingo",
+      "guildLootDropped": "Nowy łup gildii",
+      "partyGatheringCreated": "Nowa zbiórka",
+      "periodicDigest": "Podsumowanie okresu"
     },
     "jobStatuses": {
       "pending": "Oczekuje",
@@ -752,7 +758,10 @@
         "scheduledMessage": "O wybranej porze, jednorazowo lub cyklicznie.",
         "heroSighted": "Gdy ktoś z Lootloga wykryje, gdzie pojawi się heros.",
         "lootDrawResolved": "Gdy ktoś zakręci kołem o legendę albo unieważni jego wynik.",
-        "bingoMilestone": "Gdy gracz zaliczy pole, linię lub pełną planszę w Clan Bingo."
+        "bingoMilestone": "Gdy gracz zaliczy pole, linię lub pełną planszę w Clan Bingo.",
+        "guildLootDropped": "Gdy w organizacji wypadnie nowy łup (np. na kanał #legendy).",
+        "partyGatheringCreated": "Gdy ktoś otworzy nową zbiórkę w grze.",
+        "periodicDigest": "Cykliczne podsumowanie aktywności organizacji."
       },
       "whenTimer": "Lootlog wyśle przypomnienie, gdy ktoś z Lootloga ustawi timer wybranego potwora.",
       "whenHeroSighting": "Lootlog wyśle wiadomość, gdy wykrywacz pokaże, gdzie na wybranym świecie pojawi się heros. O grasującym herosie nie wysyła nic.",

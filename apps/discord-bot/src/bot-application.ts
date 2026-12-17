@@ -16,7 +16,7 @@ import { DiscordBotRpcGroup } from "@lootlog/rpc/discord-bot";
 import { RpcUnavailableError } from "@lootlog/rpc/errors";
 import { serviceRpcServer } from "@lootlog/rpc/server";
 import { Client, IntentsBitField } from "discord.js";
-import { Context, Effect, FiberSet, Layer, Redacted } from "effect";
+import { Context, Effect, FiberSet, Layer, Predicate, Redacted } from "effect";
 import {
   FetchHttpClient,
   HttpRouter,
@@ -30,9 +30,14 @@ import {
   type DiscordDelivery,
 } from "#src/bot/discord-delivery.service";
 import {
+  makeDiscordScheduledEvents,
+  type DiscordScheduledEvents,
+} from "#src/bot/discord-scheduled-events.service";
+import {
   makeDiscordSync,
   type DiscordSync,
 } from "#src/bot/discord-sync.service";
+import { makeLiveBoards, type LiveBoards } from "#src/bot/live-boards.service";
 import { LootlogClient } from "#src/commands/lootlog-client";
 import { registerSlashCommands } from "#src/commands/slash-command-interactions";
 import type { CommandServices } from "#src/commands/slash-command";
@@ -45,10 +50,39 @@ const notificationRoute = consumerRoute(
   { failure: "requeue", prefetch: 10 },
 );
 
+const liveBoardTimerUpdateRoute = consumerRoute(
+  "discord-bot-live-boards-timers-update",
+  RabbitRoutingKey.GUILDS_TIMERS_UPDATE,
+  { failure: "nack", prefetch: 20 },
+);
+
+const liveBoardTimerDeleteRoute = consumerRoute(
+  "discord-bot-live-boards-timers-delete",
+  RabbitRoutingKey.GUILDS_TIMERS_DELETE,
+  { failure: "nack", prefetch: 20 },
+);
+
+const liveBoardReservationsRoute = consumerRoute(
+  "discord-bot-live-boards-reservations",
+  RabbitRoutingKey.GUILDS_RESERVATIONS_CHANGED_V2,
+  { failure: "nack", prefetch: 20 },
+);
+
+const liveBoardEventMapsRoute = consumerRoute(
+  "discord-bot-live-boards-event-maps",
+  RabbitRoutingKey.EVENT_MAP_STATUS_UPDATE,
+  { failure: "nack", prefetch: 20 },
+);
+
 export interface BotServicesValue {
   readonly client: Client;
   readonly delivery: DiscordDelivery;
   readonly sync: DiscordSync;
+  readonly scheduledEvents: DiscordScheduledEvents;
+  readonly liveBoards: LiveBoards;
+  readonly runInteraction: (
+    effect: Effect.Effect<void, never, CommandServices>,
+  ) => void;
 }
 
 export class BotServices extends Context.Service<
@@ -78,6 +112,8 @@ export class BotServices extends Context.Service<
 
       const delivery = makeDiscordDelivery(publisher, client);
       const sync = makeDiscordSync(publisher, client);
+      const scheduledEvents = makeDiscordScheduledEvents(client);
+      const liveBoards = makeLiveBoards(client);
       const runEvent = yield* FiberSet.makeRuntime<never, void, never>();
       registerDiscordEventHandlers(client, sync, runEvent);
 
@@ -87,9 +123,16 @@ export class BotServices extends Context.Service<
         never
       >();
 
-      registerSlashCommands(client, runInteraction);
+      registerSlashCommands(client, runInteraction, liveBoards);
 
-      return BotServices.of({ client, delivery, sync });
+      return BotServices.of({
+        client,
+        delivery,
+        sync,
+        scheduledEvents,
+        liveBoards,
+        runInteraction,
+      });
     }),
   );
 }
@@ -135,6 +178,16 @@ export const BotRpcHandlers = DiscordBotRpcGroup.toLayer(
           ),
           withAdapterSpan("DiscordBotRefreshGuildChannels", "discord"),
         ),
+      syncGuildScheduledEvent: (input) =>
+        services.scheduledEvents.syncGuildScheduledEvent(input).pipe(
+          Effect.mapError(
+            () =>
+              new RpcUnavailableError({
+                message: "Discord scheduled event synchronization failed",
+              }),
+          ),
+          withAdapterSpan("DiscordBotSyncGuildScheduledEvent", "discord"),
+        ),
     });
   }),
 );
@@ -157,6 +210,54 @@ const BotConsumer = Layer.effectDiscard(
     const services = yield* BotServices;
     yield* consumeEvent(rabbit, notificationRoute, (command) =>
       services.delivery.sendNotification(command),
+    );
+    yield* consumeEvent(rabbit, liveBoardTimerUpdateRoute, (event) =>
+      Effect.sync(() => {
+        const guildId =
+          "guildId" in event ? event.guildId : event.organizationId;
+
+        services.liveBoards.scheduleGuildRefresh(
+          guildId,
+          "timers",
+          services.runInteraction,
+        );
+      }),
+    );
+    yield* consumeEvent(rabbit, liveBoardTimerDeleteRoute, (event) =>
+      Effect.sync(() => {
+        const guildId =
+          "guildId" in event ? event.guildId : event.organizationId;
+
+        services.liveBoards.scheduleGuildRefresh(
+          guildId,
+          "timers",
+          services.runInteraction,
+        );
+      }),
+    );
+    yield* consumeEvent(rabbit, liveBoardReservationsRoute, (event) =>
+      Effect.sync(() => {
+        const guildId = "guildId" in event ? event.guildId : undefined;
+
+        if (Predicate.isString(guildId)) {
+          services.liveBoards.scheduleGuildRefresh(
+            guildId,
+            "reservations",
+            services.runInteraction,
+          );
+        }
+      }),
+    );
+    yield* consumeEvent(rabbit, liveBoardEventMapsRoute, (event) =>
+      Effect.sync(() => {
+        if (event.guildId) {
+          services.liveBoards.scheduleGuildRefresh(
+            event.guildId,
+            "event",
+            services.runInteraction,
+          );
+        }
+      }),
     );
   }),
 );
@@ -186,7 +287,13 @@ const RabbitLive = Layer.unwrap(
     return RabbitMessaging.layer({
       uri: Redacted.value(config.rabbitmqUri),
       connectionName: config.serviceName,
-      queues: notificationRoute.queues,
+      queues: [
+        ...notificationRoute.queues,
+        ...liveBoardTimerUpdateRoute.queues,
+        ...liveBoardTimerDeleteRoute.queues,
+        ...liveBoardReservationsRoute.queues,
+        ...liveBoardEventMapsRoute.queues,
+      ],
     });
   }),
 ).pipe(Layer.provide(BotConfig.layer));

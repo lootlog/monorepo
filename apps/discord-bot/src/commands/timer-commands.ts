@@ -1,4 +1,10 @@
-import { escapeMarkdown } from "discord.js";
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  escapeMarkdown,
+  type MessageActionRowComponentBuilder,
+} from "discord.js";
 import { npcIconUrl } from "@lootlog/domain/npc-icon";
 import { getTimerSortTimeLeft, getTimerTimeLeft } from "@lootlog/domain/timers";
 import type { RpcGuildTimer } from "@lootlog/rpc/api";
@@ -14,10 +20,17 @@ import {
   MAX_AUTOCOMPLETE_CHOICES,
   npcTypeColor,
   openInLootlog,
+  paginationRow,
+  type CommandReply,
+  type ComponentHandler,
   type SlashCommand,
 } from "./slash-command.js";
 
-const TIMERS_LIMIT = 20;
+const TIMERS_PER_PAGE = 15;
+
+const TIMERS_PAGE_PREFIX = "ll:tm";
+
+const TIMER_ACTION_PREFIX = "ll:ta";
 
 const TIMER_NPC_TYPES = [
   "ELITE2",
@@ -75,6 +88,66 @@ const timerName = (timer: Timer) =>
 
 const timerChoiceValue = (timer: Timer) => `${timer.world}|${timer.timerKey}`;
 
+const buildTimersPageReply = (
+  session: MemberSession,
+  webAppUrl: string,
+  options: {
+    readonly type: string | null;
+    readonly world?: string | undefined;
+    readonly page: number;
+  },
+): Effect.Effect<CommandReply, import("./lootlog-client.js").CommandFailure> =>
+  Effect.gen(function* () {
+    const now = yield* Clock.currentTimeMillis;
+
+    const timers = (yield* readCurrentTimers(session, options.world)).filter(
+      (timer) => options.type === null || timer.npc.type === options.type,
+    );
+
+    const totalPages = Math.max(1, Math.ceil(timers.length / TIMERS_PER_PAGE));
+    const page = Math.min(Math.max(0, options.page), totalPages - 1);
+
+    const shown = timers.slice(
+      page * TIMERS_PER_PAGE,
+      (page + 1) * TIMERS_PER_PAGE,
+    );
+
+    const lines = shown.map(
+      (timer) =>
+        `**${timerName(timer)}** · ${escapeMarkdown(timer.world)} — ${spawnWindow(timer, now)}`,
+    );
+
+    const title = [
+      COMMAND_TEXT.timers.title,
+      options.type === null ? null : npcTypeLabel(options.type),
+      options.world,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
+    const state = `${options.type ?? ""}|${options.world ?? ""}`;
+
+    return {
+      embeds: [
+        lootlogEmbed(
+          title,
+          options.type === null ? undefined : npcTypeColor(options.type),
+        ).setDescription(
+          lines.length === 0 ? COMMAND_TEXT.timers.empty : lines.join("\n"),
+        ),
+      ],
+      components: [
+        paginationRow({
+          prefix: TIMERS_PAGE_PREFIX,
+          page,
+          totalPages,
+          state,
+        }),
+        ...openInLootlog(webAppUrl, session.guildId, "/timers"),
+      ],
+    };
+  });
+
 export const timersCommand: SlashCommand = {
   definition: guildCommand("timery", COMMAND_TEXT.timers.description)
     .addStringOption((option) =>
@@ -113,41 +186,32 @@ export const timersCommand: SlashCommand = {
       const session = yield* memberSession(invocation);
       const type = invocation.options.string("typ");
       const world = invocation.options.string("swiat") ?? undefined;
-      const now = yield* Clock.currentTimeMillis;
 
-      const timers = (yield* readCurrentTimers(session, world)).filter(
-        (timer) => type === null || timer.npc.type === type,
-      );
-
-      const shown = timers.slice(0, TIMERS_LIMIT);
-
-      const lines = shown.map(
-        (timer) =>
-          `**${timerName(timer)}** · ${escapeMarkdown(timer.world)} — ${spawnWindow(timer, now)}`,
-      );
-
-      if (timers.length > shown.length)
-        lines.push(COMMAND_TEXT.timers.more(timers.length - shown.length));
-
-      const title = [
-        COMMAND_TEXT.timers.title,
-        type === null ? null : npcTypeLabel(type),
+      return yield* buildTimersPageReply(session, webAppUrl, {
+        type,
         world,
-      ]
-        .filter(Boolean)
-        .join(" · ");
+        page: 0,
+      });
+    }),
+};
 
-      return {
-        embeds: [
-          lootlogEmbed(
-            title,
-            type === null ? undefined : npcTypeColor(type),
-          ).setDescription(
-            lines.length === 0 ? COMMAND_TEXT.timers.empty : lines.join("\n"),
-          ),
-        ],
-        components: openInLootlog(webAppUrl, session.guildId, "/timers"),
-      };
+export const timersPageComponentHandler: ComponentHandler = {
+  prefix: TIMERS_PAGE_PREFIX,
+  run: (invocation) =>
+    Effect.gen(function* () {
+      const { webAppUrl } = yield* BotConfig;
+      const session = yield* memberSession(invocation);
+      const [, , rawPage, rawState] = invocation.customId.split(":");
+      const [rawType, rawWorld] = (rawState ?? "").split("|");
+      const page = Number(rawPage) || 0;
+
+      const reply = yield* buildTimersPageReply(session, webAppUrl, {
+        type: rawType ? rawType : null,
+        world: rawWorld ? rawWorld : undefined,
+        page,
+      });
+
+      return { ...reply, updateOriginal: true };
     }),
 };
 
@@ -225,9 +289,67 @@ export const timerCommand: SlashCommand = {
 
       if (timer.wasReset) embed.setFooter({ text: COMMAND_TEXT.timer.reset });
 
+      const actionTarget = `${timer.world}|${timer.timerKey}`.slice(0, 80);
+
+      const actionRow =
+        new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+          new ButtonBuilder()
+            .setCustomId(`${TIMER_ACTION_PREFIX}:rst:${actionTarget}`)
+            .setLabel(COMMAND_TEXT.actions.resetTimer)
+            .setStyle(ButtonStyle.Secondary),
+          new ButtonBuilder()
+            .setCustomId(`${TIMER_ACTION_PREFIX}:del:${actionTarget}`)
+            .setLabel(COMMAND_TEXT.actions.deleteTimer)
+            .setStyle(ButtonStyle.Danger),
+        );
+
       return {
         embeds: [embed],
-        components: openInLootlog(webAppUrl, session.guildId, "/timers"),
+        components: [
+          actionRow,
+          ...openInLootlog(webAppUrl, session.guildId, "/timers"),
+        ],
       };
+    }),
+};
+
+export const timerActionComponentHandler: ComponentHandler = {
+  prefix: TIMER_ACTION_PREFIX,
+  run: (invocation) =>
+    Effect.gen(function* () {
+      const session = yield* memberSession(invocation);
+      const [, , action, ...rest] = invocation.customId.split(":");
+      const target = rest.join(":");
+      const sep = target.indexOf("|");
+      const world = sep > 0 ? target.slice(0, sep) : "";
+      const timerKey = sep > 0 ? target.slice(sep + 1) : "";
+
+      if (!world || !timerKey) {
+        return { content: COMMAND_TEXT.timer.notFound, ephemeral: true };
+      }
+
+      if (action === "rst") {
+        const updated = yield* session.api.resetGuildTimer(timerKey, world);
+
+        return {
+          content: COMMAND_TEXT.actions.timerResetDone(
+            escapeMarkdown(updated.npc.name),
+          ),
+          ephemeral: true,
+        };
+      }
+
+      if (action === "del") {
+        yield* session.api.deleteGuildTimer(timerKey, world);
+
+        return {
+          content: COMMAND_TEXT.actions.timerDeletedDone(
+            escapeMarkdown(timerKey),
+          ),
+          ephemeral: true,
+        };
+      }
+
+      return { content: COMMAND_TEXT.timer.notFound, ephemeral: true };
     }),
 };

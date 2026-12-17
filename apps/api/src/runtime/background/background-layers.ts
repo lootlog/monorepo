@@ -42,6 +42,22 @@ import { BingoEvaluator, BingoOutboxes } from "#src/bingo/bingo-data";
 
 const decodeHeroSighting = Schema.decodeUnknownEffect(HeroSightingResponse);
 
+const decodePartyGatheringNotification = Schema.decodeUnknownOption(
+  Schema.Struct({
+    guildId: Schema.optional(Schema.String),
+    organizationId: Schema.optional(Schema.String),
+    notificationId: Schema.String,
+    world: Schema.String,
+    organizerName: Schema.optional(Schema.String),
+    description: Schema.optional(Schema.String),
+    character: Schema.optional(
+      Schema.Struct({
+        nick: Schema.optional(Schema.String),
+      }),
+    ),
+  }),
+);
+
 const decodeHeroSpotNotification = Schema.decodeUnknownOption(
   Schema.Struct({
     guildId: Schema.NonEmptyString,
@@ -195,6 +211,25 @@ export const RabbitConsumers = Layer.effectDiscard(
     );
     yield* consume(apiRabbitRoutes.bingoMilestoneNotification, (data) =>
       notificationEvents.handleBingoMilestone(data),
+    );
+    yield* consume(apiRabbitRoutes.partyGatheringNotification, (data) =>
+      Option.match(decodePartyGatheringNotification(data), {
+        onNone: () => Effect.void,
+        onSome: (parsed) => {
+          const guildId = parsed.guildId ?? parsed.organizationId;
+
+          if (!guildId) return Effect.void;
+
+          return notificationEvents.handlePartyGatheringCreated({
+            guildId,
+            notificationId: parsed.notificationId,
+            world: parsed.world,
+            organizerName:
+              parsed.character?.nick ?? parsed.organizerName ?? "Organizator",
+            description: parsed.description?.trim() || "Zbiórka grupy",
+          });
+        },
+      }),
     );
     yield* consume(apiRabbitRoutes.bingoLootCreated, (data) =>
       bingoEvaluator.evaluateLoot({

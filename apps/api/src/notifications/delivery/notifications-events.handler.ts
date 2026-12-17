@@ -27,7 +27,9 @@ import {
 import { timerNpcIdentity } from "#src/timers/timer-projection";
 import type { NotificationEventStore } from "#src/notifications/delivery/notification-event.repository";
 import {
+  GUILD_LOOT_DROPPED_TITLE,
   heroSightingAddedByHand,
+  PARTY_GATHERING_CREATED_TITLE,
   WATCHED_ITEM_DROPPED_TITLE,
   watchedItemDroppedMessage,
 } from "#src/notifications/content/notification-messages";
@@ -264,6 +266,62 @@ export const makeNotificationsEvents = (options: {
         },
         { concurrency: "unbounded", discard: true },
       );
+
+      const now = yield* Clock.currentTimeMillis;
+
+      yield* Effect.forEach(
+        event.guildIds,
+        (guildId) =>
+          Effect.gen(function* () {
+            const rules = yield* options.store.guildWorldRules(
+              "GUILD_LOOT_DROPPED",
+              guildId,
+              event.world,
+            );
+
+            const matchingRules = rules.filter((rule) => {
+              const filters = parseNotificationFilters(rule.filters);
+
+              if (filters.npcTypes && filters.npcTypes.length > 0) {
+                const npcMatch = event.npcs.some(
+                  (npc) =>
+                    npc.type !== null && filters.npcTypes?.includes(npc.type),
+                );
+
+                if (!npcMatch) return false;
+              }
+
+              return true;
+            });
+
+            if (matchingRules.length === 0) return;
+
+            const itemNamesText = event.itemNames.join(", ");
+
+            yield* scheduleInstantJobs(
+              matchingRules,
+              {
+                sourceEntityType: "guild-loot",
+                sourceEntityId: String(event.lootId),
+                sourceEventId: `guild-loot:${guildId}:${event.lootId}`,
+              },
+              now,
+              (rule) => ({
+                title: GUILD_LOOT_DROPPED_TITLE,
+                message: `${itemNamesText} (${event.world})`,
+                content: rule.contentTemplate
+                  ? rule.contentTemplate
+                      .replaceAll("{{itemNames}}", itemNamesText)
+                      .replaceAll("{{world}}", event.world)
+                  : `## Nowy łup: ${itemNamesText}\n\nŚwiat: **${event.world}**`,
+                world: event.world,
+                lootId: event.lootId,
+                guildId,
+              }),
+            );
+          }),
+        { concurrency: "unbounded", discard: true },
+      );
     },
   );
 
@@ -403,6 +461,48 @@ export const makeNotificationsEvents = (options: {
     },
   );
 
+  const handlePartyGatheringCreated = Effect.fn(
+    "notifications.events.partyGatheringCreated",
+  )(function* (event: {
+    readonly guildId: string;
+    readonly notificationId: string;
+    readonly world: string;
+    readonly organizerName: string;
+    readonly description: string;
+  }) {
+    const now = yield* Clock.currentTimeMillis;
+
+    const rules = yield* options.store.guildWorldRules(
+      "PARTY_GATHERING_CREATED",
+      event.guildId,
+      event.world,
+    );
+
+    if (rules.length === 0) return;
+
+    yield* scheduleInstantJobs(
+      rules,
+      {
+        sourceEntityType: "party-gathering",
+        sourceEntityId: event.notificationId,
+        sourceEventId: `party-gathering:${event.guildId}:${event.notificationId}`,
+      },
+      now,
+      (rule) => ({
+        title: PARTY_GATHERING_CREATED_TITLE,
+        message: `${event.organizerName}: ${event.description} (${event.world})`,
+        content: rule.contentTemplate
+          ? rule.contentTemplate
+              .replaceAll("{{description}}", event.description)
+              .replaceAll("{{organizerName}}", event.organizerName)
+              .replaceAll("{{world}}", event.world)
+          : `## Zbiórka: ${event.description}\n\nOrganizator: **${event.organizerName}** · Świat: **${event.world}**`,
+        world: event.world,
+        guildId: event.guildId,
+      }),
+    );
+  });
+
   const handleDeliveryResult = Effect.fn("notifications.events.deliveryResult")(
     (event: DiscordNotificationDeliveryResult) => options.delivery(event),
   );
@@ -424,6 +524,7 @@ export const makeNotificationsEvents = (options: {
     handleHeroSightingUpdated,
     handleLootDrawResolved,
     handleBingoMilestone,
+    handlePartyGatheringCreated,
     handleDeliveryResult,
     handleDiscordGuildChannelDeleted,
   };

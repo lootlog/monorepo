@@ -505,7 +505,10 @@ export const useNotificationRuleForm = () => {
         : undefined;
 
     const buildPayload = () => {
-      if (values.triggerType === NotificationTriggerType.SCHEDULED_MESSAGE) {
+      if (
+        values.triggerType === NotificationTriggerType.SCHEDULED_MESSAGE ||
+        values.triggerType === NotificationTriggerType.PERIODIC_DIGEST
+      ) {
         return {
           ...basePayload,
           ...getScheduledMessagePayload(values, rule?.scheduledUntil),
@@ -523,7 +526,9 @@ export const useNotificationRuleForm = () => {
 
       if (
         values.triggerType === NotificationTriggerType.LOOT_DRAW_RESOLVED ||
-        values.triggerType === NotificationTriggerType.BINGO_MILESTONE
+        values.triggerType === NotificationTriggerType.BINGO_MILESTONE ||
+        values.triggerType === NotificationTriggerType.GUILD_LOOT_DROPPED ||
+        values.triggerType === NotificationTriggerType.PARTY_GATHERING_CREATED
       ) {
         return { ...basePayload, world };
       }

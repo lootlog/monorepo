@@ -3,7 +3,14 @@ import type {
   RpcEventSummary,
   RpcEventWrapped,
 } from "@lootlog/rpc/api";
-import { escapeMarkdown, type SlashCommandSubcommandBuilder } from "discord.js";
+import {
+  ActionRowBuilder,
+  AttachmentBuilder,
+  StringSelectMenuBuilder,
+  escapeMarkdown,
+  type MessageActionRowComponentBuilder,
+  type SlashCommandSubcommandBuilder,
+} from "discord.js";
 import { Array, Clock, Effect, Match } from "effect";
 import { BotConfig } from "#src/config/bot-config";
 import { guildCommand, visibilityOption } from "./command-builders.js";
@@ -23,6 +30,7 @@ import {
   rankedLines,
   type CommandInvocation,
   type CommandReply,
+  type ComponentHandler,
   type SlashCommand,
 } from "./slash-command.js";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
@@ -38,6 +46,10 @@ const MAX_FIELD_NAME_LENGTH = 256;
 const EVENT_OPTION = "event";
 
 const EVENT_COLOR = npcTypeColor("EVENT_HERO");
+
+const EVENT_MAP_TOGGLE_PREFIX = "ll:ev:map";
+
+const EVENT_WRAPPED_FILE = "event-wrapped.png";
 
 type LootlogEvent = typeof RpcEventSummary.Type;
 
@@ -217,8 +229,14 @@ const summaryReply = (
   event: LootlogEvent,
 ): Effect.Effect<CommandReply, CommandFailure> =>
   Effect.gen(function* () {
-    const [wrapped, ranking] = yield* Effect.all(
-      [session.api.getEventWrapped(event.id), readRanking(session, event)],
+    const [wrapped, ranking, cardBytes] = yield* Effect.all(
+      [
+        session.api.getEventWrapped(event.id),
+        readRanking(session, event),
+        session.api
+          .getEventWrappedCard(event.id)
+          .pipe(Effect.catchTag("CommandFailure", () => Effect.succeed(null))),
+      ],
       { concurrency: "unbounded" },
     );
 
@@ -281,7 +299,111 @@ const summaryReply = (
         : COMMAND_TEXT.events.ownMissing,
     });
 
-    return { embeds: [embed] };
+    const files = cardBytes
+      ? [
+          new AttachmentBuilder(Buffer.from(cardBytes), {
+            name: EVENT_WRAPPED_FILE,
+          }),
+        ]
+      : [];
+
+    if (cardBytes) embed.setImage(`attachment://${EVENT_WRAPPED_FILE}`);
+
+    return { embeds: [embed], files };
+  });
+
+const mapsReply = (
+  session: MemberSession,
+  event: LootlogEvent,
+  webAppUrl: string,
+): Effect.Effect<CommandReply, CommandFailure> =>
+  Effect.gen(function* () {
+    const heroes = yield* session.api.listEventMaps(event.id);
+
+    const allMaps = heroes.flatMap((hero) =>
+      hero.maps.map((map) => ({ hero, map })),
+    );
+
+    if (allMaps.length === 0) {
+      return {
+        embeds: [
+          lootlogEmbed(
+            COMMAND_TEXT.actions.eventMapsTitle(event.name),
+            EVENT_COLOR,
+          ).setDescription(COMMAND_TEXT.actions.eventMapsEmpty),
+        ],
+        components: openInLootlog(
+          webAppUrl,
+          session.guildId,
+          `/events/${encodeURIComponent(event.id)}`,
+        ),
+      };
+    }
+
+    const embed = lootlogEmbed(
+      COMMAND_TEXT.actions.eventMapsTitle(event.name),
+      EVENT_COLOR,
+    );
+
+    for (const hero of heroes.slice(0, 10)) {
+      if (hero.maps.length === 0) continue;
+
+      const lines = hero.maps.slice(0, 12).map((map) => {
+        const assigned = map.assignedMembers
+          .map((member) =>
+            member.id === session.memberId
+              ? `**${escapeMarkdown(member.name)}**`
+              : escapeMarkdown(member.name),
+          )
+          .join(", ");
+
+        return `${map.assignedMembers.length > 0 ? "🟢" : "⚪"} **${escapeMarkdown(map.mapName)}** — ${assigned || "_wolna_"}`;
+      });
+
+      embed.addFields({
+        name: `${hero.npcName}${hero.npcLvl ? ` (${hero.npcLvl})` : ""}`.slice(
+          0,
+          MAX_FIELD_NAME_LENGTH,
+        ),
+        value: lines.join("\n").slice(0, 1024),
+      });
+    }
+
+    const selectRow =
+      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+        new StringSelectMenuBuilder()
+          .setCustomId(`${EVENT_MAP_TOGGLE_PREFIX}:${event.id}`)
+          .setPlaceholder("Przypisz się lub wypisz z mapy…")
+          .addOptions(
+            allMaps.slice(0, 25).map(({ hero, map }) => {
+              const isAssigned = map.assignedMembers.some(
+                (member) => member.id === session.memberId,
+              );
+
+              return {
+                label: `${isAssigned ? "✓ " : ""}${map.mapName}`.slice(0, 100),
+                description:
+                  `${hero.npcName} · ${isAssigned ? "kliknij aby się wypisać" : `${map.assignedMembers.length} przypisanych`}`.slice(
+                    0,
+                    100,
+                  ),
+                value: `${isAssigned ? "u" : "a"}:${map.id}`,
+              };
+            }),
+          ),
+      );
+
+    return {
+      embeds: [embed],
+      components: [
+        selectRow,
+        ...openInLootlog(
+          webAppUrl,
+          session.guildId,
+          `/events/${encodeURIComponent(event.id)}`,
+        ),
+      ],
+    };
   });
 
 const eventSubcommand =
@@ -310,6 +432,9 @@ export const eventCommand: SlashCommand = {
     )
     .addSubcommand(
       eventSubcommand("podsumowanie", COMMAND_TEXT.events.summaryDescription),
+    )
+    .addSubcommand(
+      eventSubcommand("mapy", COMMAND_TEXT.actions.eventMapsDescription),
     )
     .toJSON(),
   autocomplete: (invocation) =>
@@ -347,6 +472,10 @@ export const eventCommand: SlashCommand = {
 
       const subcommand = invocation.options.subcommand;
 
+      if (subcommand === "mapy") {
+        return yield* mapsReply(session, event, webAppUrl);
+      }
+
       const reply = Match.value(subcommand).pipe(
         Match.when("status", () => statusReply),
         Match.when("podsumowanie", () => summaryReply),
@@ -375,5 +504,48 @@ export const eventCommand: SlashCommand = {
           `/events/${encodeURIComponent(event.id)}`,
         ),
       };
+    }),
+};
+
+export const eventMapComponentHandler: ComponentHandler = {
+  prefix: EVENT_MAP_TOGGLE_PREFIX,
+  run: (invocation) =>
+    Effect.gen(function* () {
+      const { webAppUrl } = yield* BotConfig;
+      const session = yield* memberSession(invocation);
+
+      const eventId = invocation.customId.slice(
+        EVENT_MAP_TOGGLE_PREFIX.length + 1,
+      );
+
+      const selected = invocation.values[0] ?? "";
+      const [mode, mapId] = selected.split(":");
+
+      if (!eventId || !mapId) {
+        return { content: COMMAND_TEXT.events.notFound, ephemeral: true };
+      }
+
+      if (mode === "u") {
+        yield* session.api.selfUnassignEventMap(eventId, mapId);
+      } else {
+        yield* session.api.selfAssignEventMap(eventId, mapId);
+      }
+
+      const events = yield* readEvents(session);
+      const event = events.find((candidate) => candidate.id === eventId);
+
+      if (!event) {
+        return {
+          content:
+            mode === "u"
+              ? COMMAND_TEXT.actions.eventMapUnassigned
+              : COMMAND_TEXT.actions.eventMapAssigned,
+          ephemeral: true,
+        };
+      }
+
+      const updated = yield* mapsReply(session, event, webAppUrl);
+
+      return { ...updated, updateOriginal: true };
     }),
 };

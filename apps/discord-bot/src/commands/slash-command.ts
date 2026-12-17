@@ -6,6 +6,8 @@ import {
   time,
   TimestampStyles,
   type AttachmentBuilder,
+  type MessageActionRowComponentBuilder,
+  type RESTPostAPIApplicationCommandsJSONBody,
   type RESTPostAPIChatInputApplicationCommandsJSONBody,
 } from "discord.js";
 import {
@@ -14,18 +16,20 @@ import {
 } from "@lootlog/schema/npc-appearance";
 import type { Effect } from "effect";
 import type { BotConfig } from "#src/config/bot-config";
-import { COMMAND_TEXT } from "./command-messages.js";
+import { COMMAND_TEXT, type KillPeriod } from "./command-messages.js";
 import type { CommandFailure, LootlogClient } from "./lootlog-client.js";
 
 export interface CommandOptions {
   readonly subcommand: string | null;
   readonly string: (name: string) => string | null;
+  readonly integer?: (name: string) => number | null;
   readonly boolean: (name: string) => boolean | null;
   readonly user: (name: string) => string | null;
 }
 
 export interface CommandInvocation {
   readonly guildId: string;
+  readonly channelId?: string;
   readonly discordId: string;
   readonly options: CommandOptions;
   readonly appPermissions: bigint;
@@ -35,12 +39,32 @@ export interface AutocompleteInvocation extends CommandInvocation {
   readonly focused: { readonly name: string; readonly value: string };
 }
 
+export interface ComponentInvocation {
+  readonly guildId: string;
+  readonly channelId: string;
+  readonly discordId: string;
+  readonly customId: string;
+  readonly values: ReadonlyArray<string>;
+  readonly appPermissions: bigint;
+}
+
+export interface UserContextInvocation {
+  readonly guildId: string;
+  readonly discordId: string;
+  readonly targetDiscordId: string;
+  readonly appPermissions: bigint;
+}
+
 export interface CommandReply {
   readonly content?: string;
   readonly pings?: ReadonlyArray<string>;
   readonly embeds?: ReadonlyArray<EmbedBuilder>;
-  readonly components?: ReadonlyArray<ActionRowBuilder<ButtonBuilder>>;
+  readonly components?: ReadonlyArray<
+    ActionRowBuilder<MessageActionRowComponentBuilder>
+  >;
   readonly files?: ReadonlyArray<AttachmentBuilder>;
+  readonly ephemeral?: boolean;
+  readonly updateOriginal?: boolean;
 }
 
 export interface AutocompleteChoice {
@@ -62,6 +86,20 @@ export interface SlashCommand {
     CommandFailure,
     CommandServices
   >;
+}
+
+export interface UserContextCommand {
+  readonly definition: RESTPostAPIApplicationCommandsJSONBody;
+  readonly run: (
+    invocation: UserContextInvocation,
+  ) => Effect.Effect<CommandReply, CommandFailure, CommandServices>;
+}
+
+export interface ComponentHandler {
+  readonly prefix: string;
+  readonly run: (
+    invocation: ComponentInvocation,
+  ) => Effect.Effect<CommandReply, CommandFailure, CommandServices>;
 }
 
 export const VISIBILITY_OPTION = "publiczne";
@@ -90,8 +128,8 @@ export const npcTypeColor = (type: string) =>
 
 export const linkButtons = (
   ...links: ReadonlyArray<{ readonly label: string; readonly url: string }>
-) => [
-  new ActionRowBuilder<ButtonBuilder>().addComponents(
+): ReadonlyArray<ActionRowBuilder<MessageActionRowComponentBuilder>> => [
+  new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
     links.map(({ label, url }) =>
       new ButtonBuilder()
         .setStyle(ButtonStyle.Link)
@@ -112,6 +150,70 @@ export const openInLootlog = (webAppUrl: string, guildId: string, path = "") =>
     label: COMMAND_TEXT.buttons.openLootlog,
     url: organizationUrl(webAppUrl, guildId, path),
   });
+
+export const paginationRow = (options: {
+  readonly prefix: string;
+  readonly page: number;
+  readonly totalPages: number;
+  readonly state: string;
+}): ActionRowBuilder<MessageActionRowComponentBuilder> => {
+  const row = new ActionRowBuilder<MessageActionRowComponentBuilder>();
+  const suffix = options.state ? `:${options.state}` : "";
+
+  row.addComponents(
+    new ButtonBuilder()
+      .setCustomId(
+        `${options.prefix}:${Math.max(0, options.page - 1)}${suffix}`,
+      )
+      .setLabel("◀")
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(options.page <= 0),
+    new ButtonBuilder()
+      .setCustomId(`${options.prefix}:${options.page}${suffix}:r`)
+      .setLabel(
+        `Odśwież (${options.page + 1}/${Math.max(1, options.totalPages)})`,
+      )
+      .setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder()
+      .setCustomId(
+        `${options.prefix}:${Math.min(options.totalPages - 1, options.page + 1)}${suffix}`,
+      )
+      .setLabel("▶")
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(options.page >= options.totalPages - 1),
+  );
+
+  return row;
+};
+
+const QUICK_PERIODS: ReadonlyArray<{
+  readonly value: KillPeriod;
+  readonly label: string;
+}> = [
+  { value: "24h", label: "24h" },
+  { value: "7d", label: "7 dni" },
+  { value: "30d", label: "30 dni" },
+  { value: "all", label: "Całość" },
+];
+
+export const periodButtonsRow = (options: {
+  readonly prefix: string;
+  readonly activePeriod: KillPeriod;
+  readonly state: string;
+}): ActionRowBuilder<MessageActionRowComponentBuilder> =>
+  new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+    QUICK_PERIODS.map(({ value, label }) =>
+      new ButtonBuilder()
+        .setCustomId(`${options.prefix}:${value}:${options.state}`)
+        .setLabel(label)
+        .setStyle(
+          value === options.activePeriod
+            ? ButtonStyle.Primary
+            : ButtonStyle.Secondary,
+        )
+        .setDisabled(value === options.activePeriod),
+    ),
+  );
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 

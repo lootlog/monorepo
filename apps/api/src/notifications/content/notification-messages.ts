@@ -116,6 +116,10 @@ export const FALLBACK_WORLD_NAME = "Wybrany swiat";
 
 export const WATCHED_ITEM_DROPPED_TITLE = "Obserwowany item wypadł!";
 
+export const GUILD_LOOT_DROPPED_TITLE = "Nowy łup gildii";
+
+export const PARTY_GATHERING_CREATED_TITLE = "Nowa zbiórka";
+
 export const timerMaxSpawnReached = (npcLabel: string, world: string) =>
   `${npcLabel} osiąga maksymalny czas spawnu na świecie ${world}.`;
 

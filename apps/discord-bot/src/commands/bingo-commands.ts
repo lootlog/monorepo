@@ -5,12 +5,19 @@ import {
 } from "@lootlog/domain/bingo";
 import type { RpcBingoBoardSummary } from "@lootlog/rpc/api";
 import type { BingoBoardMode } from "@lootlog/schema/bingo";
-import { escapeMarkdown, type SlashCommandSubcommandBuilder } from "discord.js";
+import {
+  ActionRowBuilder,
+  AttachmentBuilder,
+  StringSelectMenuBuilder,
+  escapeMarkdown,
+  type MessageActionRowComponentBuilder,
+  type SlashCommandSubcommandBuilder,
+} from "discord.js";
 import { Effect } from "effect";
 import { BotConfig } from "#src/config/bot-config";
 import { guildCommand, visibilityOption } from "./command-builders.js";
 import { COMMAND_TEXT } from "./command-messages.js";
-import { memberSession } from "./lootlog-client.js";
+import { LootlogClient, memberSession } from "./lootlog-client.js";
 import {
   choice,
   lootlogEmbed,
@@ -19,10 +26,15 @@ import {
   openInLootlog,
   rankedLines,
   type CommandInvocation,
+  type ComponentHandler,
   type SlashCommand,
 } from "./slash-command.js";
 
 const BINGO_OPTION = "bingo";
+
+const BINGO_TILE_SELECT_PREFIX = "ll:bg:tile";
+
+const BINGO_IMAGE_NAME = "clan-bingo.png";
 
 const BINGO_COLOR = npcTypeColor("EVENT_HERO");
 
@@ -142,6 +154,47 @@ const runBingoCommand = (invocation: CommandInvocation) =>
       };
     }
 
+    if (invocation.options.subcommand === "zalicz") {
+      const targetDiscordId = invocation.options.user("gracz");
+      const tileId = invocation.options.string("pole") ?? "";
+      const completed = invocation.options.boolean("zaliczone") ?? true;
+
+      if (!targetDiscordId || !tileId) {
+        return {
+          content: "⚠️ Wybierz gracza i pole z podpowiedzi.",
+          ephemeral: true,
+        };
+      }
+
+      const client = yield* LootlogClient;
+
+      const target = yield* client.resolveMember(
+        invocation.guildId,
+        targetDiscordId,
+      );
+
+      const updated = yield* session.api.updateBingoTileProgress({
+        boardId: selected.id,
+        tileId,
+        memberId: target.memberId,
+        completed,
+      });
+
+      const tile = updated.tiles.find((candidate) => candidate.id === tileId);
+
+      return {
+        content: COMMAND_TEXT.bingo.completedSuccess(
+          `<@${targetDiscordId}>`,
+          escapeMarkdown(tile?.title ?? tileId),
+        ),
+        ephemeral: true,
+      };
+    }
+
+    const imageBytes = yield* session.api
+      .getGuildBingoBoardImage(selected.id)
+      .pipe(Effect.catchTag("CommandFailure", () => Effect.succeed(null)));
+
     const grid = renderEmojiGrid(
       detail.tiles,
       detail.board,
@@ -155,20 +208,59 @@ const runBingoCommand = (invocation: CommandInvocation) =>
       detail.board.viewerTotalPoints,
     );
 
-    return {
-      embeds: [
-        lootlogEmbed(
-          COMMAND_TEXT.bingo.boardTitle(detail.board.name),
-          BINGO_COLOR,
-        )
-          .setDescription(
-            `${summary}\n\n${grid}\n\n${COMMAND_TEXT.bingo.legend}`,
-          )
-          .setFooter({
-            text: `${detail.board.world ?? "Wszystkie światy"} · ${detail.board.mode === "LOCKOUT" ? "Lockout" : "Wyścig solo"}`,
+    const embed = lootlogEmbed(
+      COMMAND_TEXT.bingo.boardTitle(detail.board.name),
+      BINGO_COLOR,
+    )
+      .setDescription(
+        imageBytes
+          ? summary
+          : `${summary}\n\n${grid}\n\n${COMMAND_TEXT.bingo.legend}`,
+      )
+      .setFooter({
+        text: `${detail.board.world ?? "Wszystkie światy"} · ${detail.board.mode === "LOCKOUT" ? "Lockout" : "Wyścig solo"}`,
+      });
+
+    const files = imageBytes
+      ? [
+          new AttachmentBuilder(Buffer.from(imageBytes), {
+            name: BINGO_IMAGE_NAME,
           }),
-      ],
-      components: openInLootlog(webAppUrl, invocation.guildId, boardPath),
+        ]
+      : [];
+
+    if (imageBytes) embed.setImage(`attachment://${BINGO_IMAGE_NAME}`);
+
+    const components: ActionRowBuilder<MessageActionRowComponentBuilder>[] = [];
+
+    if (detail.tiles.length > 0) {
+      components.push(
+        new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+          new StringSelectMenuBuilder()
+            .setCustomId(`${BINGO_TILE_SELECT_PREFIX}:${selected.id}`)
+            .setPlaceholder(COMMAND_TEXT.bingo.tilePlaceholder)
+            .addOptions(
+              detail.tiles.slice(0, 25).map((tile) => ({
+                label: `${tile.row + 1},${tile.col + 1} · ${tile.title}`.slice(
+                  0,
+                  100,
+                ),
+                description: tile.viewerProgress
+                  ? `${tile.viewerProgress.currentCount}/${tile.viewerProgress.targetCount}`
+                  : "0/1",
+                value: tile.id,
+              })),
+            ),
+        ),
+      );
+    }
+
+    components.push(...openInLootlog(webAppUrl, invocation.guildId, boardPath));
+
+    return {
+      embeds: [embed],
+      files,
+      components,
     };
   });
 
@@ -188,6 +280,35 @@ export const bingoCommand: SlashCommand = {
           .setDescription(COMMAND_TEXT.bingo.rankingDescription),
       ),
     )
+    .addSubcommand((subcommand) =>
+      subcommand
+        .setName("zalicz")
+        .setDescription(COMMAND_TEXT.bingo.completeDescription)
+        .addUserOption((opt) =>
+          opt
+            .setName("gracz")
+            .setDescription("Członek Lootloga")
+            .setRequired(true),
+        )
+        .addStringOption((opt) =>
+          opt
+            .setName("pole")
+            .setDescription("Pole na planszy")
+            .setRequired(true)
+            .setAutocomplete(true),
+        )
+        .addBooleanOption((opt) =>
+          opt
+            .setName("zaliczone")
+            .setDescription("Zaliczyć (true) czy cofnąć (false)"),
+        )
+        .addStringOption((opt) =>
+          opt
+            .setName(BINGO_OPTION)
+            .setDescription(COMMAND_TEXT.bingo.boardOption)
+            .setAutocomplete(true),
+        ),
+    )
     .toJSON(),
   run: runBingoCommand,
   autocomplete: (invocation) =>
@@ -196,6 +317,28 @@ export const bingoCommand: SlashCommand = {
       const { items: boards } = yield* session.api.listGuildBingoBoards;
       const query = invocation.focused.value.trim().toLowerCase();
 
+      if (invocation.focused.name === "pole") {
+        const selected = selectBoard(
+          boards,
+          invocation.options.string(BINGO_OPTION),
+        );
+
+        if (!selected) return [];
+
+        const detail = yield* session.api.getGuildBingoBoard(selected.id);
+
+        return detail.tiles
+          .filter((tile) =>
+            query.length === 0
+              ? true
+              : tile.title.toLowerCase().includes(query),
+          )
+          .slice(0, MAX_AUTOCOMPLETE_CHOICES)
+          .map((tile) =>
+            choice(`${tile.row + 1},${tile.col + 1} · ${tile.title}`, tile.id),
+          );
+      }
+
       return boards
         .filter((board) =>
           query.length === 0 ? true : board.name.toLowerCase().includes(query),
@@ -203,4 +346,53 @@ export const bingoCommand: SlashCommand = {
         .slice(0, MAX_AUTOCOMPLETE_CHOICES)
         .map((board) => choice(board.name, board.id));
     }).pipe(Effect.catchTag("CommandFailure", () => Effect.succeed([]))),
+};
+
+export const bingoTileComponentHandler: ComponentHandler = {
+  prefix: BINGO_TILE_SELECT_PREFIX,
+  run: (invocation) =>
+    Effect.gen(function* () {
+      const session = yield* memberSession(invocation);
+
+      const boardId = invocation.customId.slice(
+        BINGO_TILE_SELECT_PREFIX.length + 1,
+      );
+
+      const tileId = invocation.values[0];
+
+      if (!boardId || !tileId) {
+        return { content: COMMAND_TEXT.bingo.notFound, ephemeral: true };
+      }
+
+      const detail = yield* session.api.getGuildBingoBoard(boardId);
+      const tile = detail.tiles.find((candidate) => candidate.id === tileId);
+
+      if (!tile) {
+        return { content: COMMAND_TEXT.bingo.notFound, ephemeral: true };
+      }
+
+      const isLocked = isBingoTileLockedForMember(
+        detail.board.mode,
+        tile,
+        detail.viewerMemberId,
+      );
+
+      const current = tile.viewerProgress?.currentCount ?? 0;
+      const target = tile.viewerProgress?.targetCount ?? 1;
+      const completed = Boolean(tile.viewerProgress?.completedAt);
+
+      const statusLine = isLocked
+        ? "🔒 Pole zostało już zajęte w trybie Lockout."
+        : COMMAND_TEXT.bingo.tileProgress(current, target, completed);
+
+      return {
+        embeds: [
+          lootlogEmbed(
+            `🎯 Pole (${tile.row + 1},${tile.col + 1}): ${tile.title}`,
+            BINGO_COLOR,
+          ).setDescription(statusLine),
+        ],
+        ephemeral: true,
+      };
+    }),
 };

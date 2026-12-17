@@ -1,3 +1,4 @@
+import { escapeMarkdown } from "discord.js";
 import { Effect } from "effect";
 import { REQUIRED_NOTIFICATION_PERMISSIONS } from "#src/bot/required-notification-permissions";
 import { BotConfig } from "#src/config/bot-config";
@@ -26,10 +27,77 @@ export const lootlogCommand: SlashCommand = {
         .setName("diagnostyka")
         .setDescription(text.diagnosticsDescription),
     )
+    .addSubcommand((subcommand) =>
+      subcommand
+        .setName("uprawnienia")
+        .setDescription(COMMAND_TEXT.permissions.description),
+    )
     .toJSON(),
   run: (invocation) =>
     Effect.gen(function* () {
       const { webAppUrl } = yield* BotConfig;
+
+      if (invocation.options.subcommand === "uprawnienia") {
+        const session = yield* memberSession(invocation);
+
+        const [roles, targets] = yield* Effect.all(
+          [
+            session.api.listGuildRoles,
+            session.api.listGuildNotificationTargets.pipe(
+              Effect.catchTag("CommandFailure", () => Effect.succeed([])),
+            ),
+          ],
+          { concurrency: "unbounded" },
+        );
+
+        const roleLines = roles
+          .filter((role) => role.permissions.length > 0)
+          .slice(0, 15)
+          .map((role) => {
+            const range =
+              role.lvlRangeFrom !== null || role.lvlRangeTo !== null
+                ? ` [${role.lvlRangeFrom ?? 0}–${role.lvlRangeTo ?? "∞"} lvl]`
+                : "";
+
+            return `• **${escapeMarkdown(role.name)}**${range}: \`${role.permissions.length}\` uprawnień`;
+          });
+
+        const targetLines = targets.slice(0, 15).map((target) => {
+          const state = !target.active
+            ? "⚪ wyłączony"
+            : target.canSend
+              ? "✅ gotowy"
+              : "⚠️ brak uprawnień bota";
+
+          return `• <#${target.externalId}> — ${state}`;
+        });
+
+        return {
+          embeds: [
+            lootlogEmbed(COMMAND_TEXT.permissions.title).addFields(
+              {
+                name: COMMAND_TEXT.permissions.rolesField,
+                value:
+                  roleLines.length === 0
+                    ? COMMAND_TEXT.permissions.rolesEmpty
+                    : roleLines.join("\n"),
+              },
+              {
+                name: COMMAND_TEXT.permissions.targetsField,
+                value:
+                  targetLines.length === 0
+                    ? COMMAND_TEXT.permissions.targetsEmpty
+                    : targetLines.join("\n"),
+              },
+            ),
+          ],
+          components: linkButtons({
+            label: COMMAND_TEXT.buttons.openLootlog,
+            url: organizationUrl(webAppUrl, invocation.guildId, "/settings"),
+          }),
+          ephemeral: true,
+        };
+      }
 
       if (invocation.options.subcommand !== "diagnostyka") {
         return {

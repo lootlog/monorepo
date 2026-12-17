@@ -38,7 +38,11 @@ export const makeNotificationEventStore = (database: ApiDatabaseValue) => {
   const guildWorldRules = (
     triggerType: Extract<
       NotificationTriggerType,
-      "HERO_SIGHTED" | "LOOT_DRAW_RESOLVED" | "BINGO_MILESTONE"
+      | "HERO_SIGHTED"
+      | "LOOT_DRAW_RESOLVED"
+      | "BINGO_MILESTONE"
+      | "GUILD_LOOT_DROPPED"
+      | "PARTY_GATHERING_CREATED"
     >,
     guildId: string,
     world: string | null,

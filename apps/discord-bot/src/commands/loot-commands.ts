@@ -1,11 +1,19 @@
 import type { RpcGuildLoot } from "@lootlog/rpc/api";
-import { AttachmentBuilder, escapeMarkdown } from "discord.js";
+import {
+  ActionRowBuilder,
+  AttachmentBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  escapeMarkdown,
+  type MessageActionRowComponentBuilder,
+} from "discord.js";
 import { Effect } from "effect";
 import { compareNpcsStrongestFirst } from "@lootlog/domain/npc-type";
 import { BotConfig } from "#src/config/bot-config";
 import { guildCommand, visibilityOption } from "./command-builders.js";
 import { COMMAND_TEXT, rarityLabel, rarityMark } from "./command-messages.js";
 import { killedNpcChoiceName, searchKilledNpcs } from "./kill-commands.js";
+import { WATCH_BUTTON_PREFIX } from "./watched-item-commands.js";
 import {
   LootlogClient,
   memberSession,
@@ -191,16 +199,60 @@ export const itemCommand: SlashCommand = {
   run: (invocation) =>
     Effect.gen(function* () {
       const { webAppUrl } = yield* BotConfig;
+      const client = yield* LootlogClient;
       const session = yield* memberSession(invocation);
       const name = invocation.options.string("nazwa")?.trim() ?? "";
 
-      return yield* lootsReply(
-        session,
-        webAppUrl,
-        COMMAND_TEXT.item.title(name),
-        COMMAND_TEXT.item.empty,
-        { itemNames: [name] },
+      const [reply, catalogHits] = yield* Effect.all(
+        [
+          lootsReply(
+            session,
+            webAppUrl,
+            COMMAND_TEXT.item.title(name),
+            COMMAND_TEXT.item.empty,
+            { itemNames: [name] },
+          ),
+          client.catalog
+            .searchItems({ search: name, limit: 1 })
+            .pipe(
+              Effect.catchTag("CommandFailure", () =>
+                Effect.succeed({ hits: [] }),
+              ),
+            ),
+        ],
+        { concurrency: "unbounded" },
       );
+
+      const firstHit = catalogHits.hits[0];
+
+      const latestLoot = yield* session.api
+        .listGuildLoots({ limit: 1, itemNames: [name] })
+        .pipe(
+          Effect.map(({ items }) => items[0] ?? null),
+          Effect.catchTag("CommandFailure", () => Effect.succeed(null)),
+        );
+
+      if (!firstHit || firstHit.id === undefined || !latestLoot?.world)
+        return reply;
+
+      const watchCustomId =
+        `${WATCH_BUTTON_PREFIX}:${firstHit.id}:${latestLoot.world}:${firstHit.name}`.slice(
+          0,
+          100,
+        );
+
+      const watchRow =
+        new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+          new ButtonBuilder()
+            .setCustomId(watchCustomId)
+            .setLabel(COMMAND_TEXT.watch.watchButton)
+            .setStyle(ButtonStyle.Primary),
+        );
+
+      return {
+        ...reply,
+        components: [watchRow, ...(reply.components ?? [])],
+      };
     }),
 };
 

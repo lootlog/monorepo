@@ -37,6 +37,9 @@ export const notificationTriggerTypeEnum = pgEnum("NotificationTriggerType", [
   "HERO_SIGHTED",
   "LOOT_DRAW_RESOLVED",
   "BINGO_MILESTONE",
+  "GUILD_LOOT_DROPPED",
+  "PARTY_GATHERING_CREATED",
+  "PERIODIC_DIGEST",
 ]);
 
 export const notificationScheduleStrategyEnum = pgEnum(

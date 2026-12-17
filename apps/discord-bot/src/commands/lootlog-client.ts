@@ -2,18 +2,31 @@ import {
   ApiRpcGroup,
   type RpcBingoBoardDetail,
   type RpcBingoBoardList,
+  type RpcEventHeroMaps,
   type RpcEventRankingEntry,
   type RpcEventSummary,
   type RpcEventTimer,
   type RpcEventWrapped,
+  type RpcGuildDocDetail,
+  type RpcGuildDocSummary,
   type RpcGuildKillStats,
   type RpcGuildLootPage,
+  type RpcGuildNotificationTargetSummary,
+  type RpcGuildRoleSummary,
   type RpcGuildTimer,
   type RpcNpcKillers,
+  type RpcReservation,
   type RpcReservationPage,
   type RpcReservationSpot,
+  type RpcSuccess,
   type RpcTopKilledNpcs,
+  type RpcWatchedItem,
 } from "@lootlog/rpc/api";
+import type {
+  RpcUserAbyssSummary,
+  RpcUserOpponentRecords,
+  RpcUserRecentBattles,
+} from "@lootlog/rpc/battlelog";
 import {
   CatalogRpcGroup,
   type CatalogItemSearchResult,
@@ -40,6 +53,7 @@ export class CommandFailure extends TaggedErrorClass<
     "reauthenticate",
     "forbidden",
     "not-found",
+    "bad-request",
     "unavailable",
   ]),
 }) {}
@@ -48,6 +62,7 @@ const FAILURE_REASON_BY_RPC_ERROR = new Map<string, CommandFailure["reason"]>([
   ["RpcUnauthorizedError", "reauthenticate"],
   ["RpcForbiddenError", "forbidden"],
   ["RpcNotFoundError", "not-found"],
+  ["RpcBadRequestError", "bad-request"],
 ]);
 
 const boundedCall = boundedRpcCall({ timeout: "2500 millis", retries: 1 });
@@ -86,9 +101,34 @@ interface MemberApiClient {
   readonly getEventWrapped: (
     eventId: string,
   ) => Effect.Effect<typeof RpcEventWrapped.Type, CommandFailure>;
+  readonly getEventWrappedCard: (
+    eventId: string,
+  ) => Effect.Effect<Uint8Array, CommandFailure>;
+  readonly listEventMaps: (
+    eventId: string,
+  ) => Effect.Effect<
+    ReadonlyArray<typeof RpcEventHeroMaps.Type>,
+    CommandFailure
+  >;
+  readonly selfAssignEventMap: (
+    eventId: string,
+    mapId: string,
+  ) => Effect.Effect<typeof RpcSuccess.Type, CommandFailure>;
+  readonly selfUnassignEventMap: (
+    eventId: string,
+    mapId: string,
+  ) => Effect.Effect<typeof RpcSuccess.Type, CommandFailure>;
   readonly listGuildTimers: (
     world?: string,
   ) => Effect.Effect<ReadonlyArray<typeof RpcGuildTimer.Type>, CommandFailure>;
+  readonly resetGuildTimer: (
+    timerKey: string,
+    world: string,
+  ) => Effect.Effect<typeof RpcGuildTimer.Type, CommandFailure>;
+  readonly deleteGuildTimer: (
+    timerKey: string,
+    world: string,
+  ) => Effect.Effect<typeof RpcSuccess.Type, CommandFailure>;
   readonly getGuildKillStats: (
     params: Pick<ApiPayload<"getGuildKillStats">, "period" | "npcTypes">,
   ) => Effect.Effect<typeof RpcGuildKillStats.Type, CommandFailure>;
@@ -114,6 +154,15 @@ interface MemberApiClient {
     ReadonlyArray<typeof RpcReservationSpot.Type>,
     CommandFailure
   >;
+  readonly createGuildReservation: (
+    params: Pick<
+      ApiPayload<"createGuildReservation">,
+      "spotId" | "startsAt" | "endsAt" | "comment" | "reminderMinutesBefore"
+    >,
+  ) => Effect.Effect<typeof RpcReservation.Type, CommandFailure>;
+  readonly deleteUserReservation: (
+    reservationId: number,
+  ) => Effect.Effect<typeof RpcSuccess.Type, CommandFailure>;
   readonly listGuildBingoBoards: Effect.Effect<
     typeof RpcBingoBoardList.Type,
     CommandFailure
@@ -121,6 +170,59 @@ interface MemberApiClient {
   readonly getGuildBingoBoard: (
     boardId: string,
   ) => Effect.Effect<typeof RpcBingoBoardDetail.Type, CommandFailure>;
+  readonly getGuildBingoBoardImage: (
+    boardId: string,
+  ) => Effect.Effect<Uint8Array, CommandFailure>;
+  readonly updateBingoTileProgress: (params: {
+    readonly boardId: string;
+    readonly tileId: string;
+    readonly memberId: number;
+    readonly completed: boolean;
+  }) => Effect.Effect<typeof RpcBingoBoardDetail.Type, CommandFailure>;
+  readonly listGuildDocs: Effect.Effect<
+    ReadonlyArray<typeof RpcGuildDocSummary.Type>,
+    CommandFailure
+  >;
+  readonly getGuildDoc: (
+    docId: string,
+  ) => Effect.Effect<typeof RpcGuildDocDetail.Type, CommandFailure>;
+  readonly listUserWatchedItems: Effect.Effect<
+    ReadonlyArray<typeof RpcWatchedItem.Type>,
+    CommandFailure
+  >;
+  readonly createUserWatchedItem: (params: {
+    readonly itemId: number;
+    readonly itemName: string;
+    readonly world: string;
+    readonly guildId?: string;
+  }) => Effect.Effect<typeof RpcWatchedItem.Type, CommandFailure>;
+  readonly deleteUserWatchedItem: (
+    watchedItemId: number,
+  ) => Effect.Effect<typeof RpcSuccess.Type, CommandFailure>;
+  readonly listGuildRoles: Effect.Effect<
+    ReadonlyArray<typeof RpcGuildRoleSummary.Type>,
+    CommandFailure
+  >;
+  readonly listGuildNotificationTargets: Effect.Effect<
+    ReadonlyArray<typeof RpcGuildNotificationTargetSummary.Type>,
+    CommandFailure
+  >;
+  readonly getUserAbyssSummary: (params?: {
+    readonly characterId?: string;
+    readonly world?: string;
+  }) => Effect.Effect<typeof RpcUserAbyssSummary.Type, CommandFailure>;
+  readonly getUserRecentBattles: (params?: {
+    readonly characterId?: string;
+    readonly world?: string;
+    readonly matchmaking?: boolean;
+    readonly size?: number;
+  }) => Effect.Effect<typeof RpcUserRecentBattles.Type, CommandFailure>;
+  readonly getUserOpponentRecords: (params: {
+    readonly search: string;
+    readonly characterId?: string;
+    readonly world?: string;
+    readonly size?: number;
+  }) => Effect.Effect<typeof RpcUserOpponentRecords.Type, CommandFailure>;
 }
 
 interface MemberGatewayClient {
@@ -133,6 +235,7 @@ interface MemberGatewayClient {
 export interface MemberSession {
   readonly guildId: string;
   readonly memberId: number;
+  readonly userId: string;
   readonly api: MemberApiClient;
   readonly gateway: MemberGatewayClient;
 }
@@ -142,6 +245,13 @@ export interface LootlogClientValue {
     guildId: string,
     discordId: string,
   ) => Effect.Effect<MemberSession, CommandFailure>;
+  readonly resolveMember: (
+    guildId: string,
+    discordId: string,
+  ) => Effect.Effect<
+    { readonly userId: string; readonly memberId: number },
+    CommandFailure
+  >;
   readonly catalog: {
     readonly searchItems: (params: {
       readonly search: string;
@@ -177,18 +287,19 @@ export class LootlogClient extends Context.Service<
         spanPrefix: "discord-bot.catalog-rpc",
       });
 
-      const member = Effect.fn("LootlogClient.member")(function* (
-        guildId: string,
-        discordId: string,
-      ) {
-        const { userId, memberId } = yield* runRpc(() =>
-          apiRpc.getMemberIdentity({ guildId, discordId }),
-        ).pipe(
+      const resolveMember = (guildId: string, discordId: string) =>
+        runRpc(() => apiRpc.getMemberIdentity({ guildId, discordId })).pipe(
           Effect.catchIf(
             (failure) => failure.reason === "not-found",
             () => Effect.fail(new CommandFailure({ reason: "not-linked" })),
           ),
         );
+
+      const member = Effect.fn("LootlogClient.member")(function* (
+        guildId: string,
+        discordId: string,
+      ) {
+        const { userId, memberId } = yield* resolveMember(guildId, discordId);
 
         const actor = { userId, discordId };
         const guildActor = { userId, discordId, guildId };
@@ -196,6 +307,7 @@ export class LootlogClient extends Context.Service<
         return {
           guildId,
           memberId,
+          userId,
           api: {
             listGuildEvents: runRpc(() => apiRpc.listGuildEvents(guildActor)),
             getEventRanking: (eventId) =>
@@ -206,11 +318,33 @@ export class LootlogClient extends Context.Service<
               ),
             getEventWrapped: (eventId) =>
               runRpc(() => apiRpc.getEventWrapped({ ...guildActor, eventId })),
+            getEventWrappedCard: (eventId) =>
+              runRpc(() =>
+                apiRpc.getEventWrappedCard({ ...guildActor, eventId }),
+              ),
+            listEventMaps: (eventId) =>
+              runRpc(() => apiRpc.listEventMaps({ ...guildActor, eventId })),
+            selfAssignEventMap: (eventId, mapId) =>
+              runRpc(() =>
+                apiRpc.selfAssignEventMap({ ...guildActor, eventId, mapId }),
+              ),
+            selfUnassignEventMap: (eventId, mapId) =>
+              runRpc(() =>
+                apiRpc.selfUnassignEventMap({ ...guildActor, eventId, mapId }),
+              ),
             listGuildTimers: (world) =>
               runRpc(() =>
                 apiRpc.listGuildTimers(
                   world !== undefined ? { ...guildActor, world } : guildActor,
                 ),
+              ),
+            resetGuildTimer: (timerKey, world) =>
+              runRpc(() =>
+                apiRpc.resetGuildTimer({ ...guildActor, timerKey, world }),
+              ),
+            deleteGuildTimer: (timerKey, world) =>
+              runRpc(() =>
+                apiRpc.deleteGuildTimer({ ...guildActor, timerKey, world }),
               ),
             getGuildKillStats: (params) =>
               runRpc(() =>
@@ -233,12 +367,56 @@ export class LootlogClient extends Context.Service<
             listGuildReservationSpots: runRpc(() =>
               apiRpc.listGuildReservationSpots(guildActor),
             ),
+            createGuildReservation: (params) =>
+              runRpc(() =>
+                apiRpc.createGuildReservation({ ...guildActor, ...params }),
+              ),
+            deleteUserReservation: (reservationId) =>
+              runRpc(() =>
+                apiRpc.deleteUserReservation({ ...actor, reservationId }),
+              ),
             listGuildBingoBoards: runRpc(() =>
               apiRpc.listGuildBingoBoards(guildActor),
             ),
             getGuildBingoBoard: (boardId) =>
               runRpc(() =>
                 apiRpc.getGuildBingoBoard({ ...guildActor, boardId }),
+              ),
+            getGuildBingoBoardImage: (boardId) =>
+              runRpc(() =>
+                apiRpc.getGuildBingoBoardImage({ ...guildActor, boardId }),
+              ),
+            updateBingoTileProgress: (params) =>
+              runRpc(() =>
+                apiRpc.updateBingoTileProgress({ ...guildActor, ...params }),
+              ),
+            listGuildDocs: runRpc(() => apiRpc.listGuildDocs(guildActor)),
+            getGuildDoc: (docId) =>
+              runRpc(() => apiRpc.getGuildDoc({ ...guildActor, docId })),
+            listUserWatchedItems: runRpc(() =>
+              apiRpc.listUserWatchedItems(actor),
+            ),
+            createUserWatchedItem: (params) =>
+              runRpc(() =>
+                apiRpc.createUserWatchedItem({ ...actor, ...params }),
+              ),
+            deleteUserWatchedItem: (watchedItemId) =>
+              runRpc(() =>
+                apiRpc.deleteUserWatchedItem({ ...actor, watchedItemId }),
+              ),
+            listGuildRoles: runRpc(() => apiRpc.listGuildRoles(guildActor)),
+            listGuildNotificationTargets: runRpc(() =>
+              apiRpc.listGuildNotificationTargets(guildActor),
+            ),
+            getUserAbyssSummary: (params) =>
+              runRpc(() => apiRpc.getUserAbyssSummary({ ...actor, ...params })),
+            getUserRecentBattles: (params) =>
+              runRpc(() =>
+                apiRpc.getUserRecentBattles({ ...actor, ...params }),
+              ),
+            getUserOpponentRecords: (params) =>
+              runRpc(() =>
+                apiRpc.getUserOpponentRecords({ ...actor, ...params }),
               ),
           },
           gateway: {
@@ -255,6 +433,7 @@ export class LootlogClient extends Context.Service<
 
       return LootlogClient.of({
         member,
+        resolveMember,
         catalog: {
           searchItems: (params) => runRpc(() => catalogRpc.searchItems(params)),
         },

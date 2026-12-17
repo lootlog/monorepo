@@ -24,6 +24,9 @@ export const NotificationTriggerType = {
   HERO_SIGHTED: "HERO_SIGHTED",
   LOOT_DRAW_RESOLVED: "LOOT_DRAW_RESOLVED",
   BINGO_MILESTONE: "BINGO_MILESTONE",
+  GUILD_LOOT_DROPPED: "GUILD_LOOT_DROPPED",
+  PARTY_GATHERING_CREATED: "PARTY_GATHERING_CREATED",
+  PERIODIC_DIGEST: "PERIODIC_DIGEST",
 } as const;
 
 export type NotificationTriggerType =
@@ -88,6 +91,9 @@ export const NotificationFiltersSchema = Schema.Struct({
   itemIds: Schema.optionalKey(Schema.mutable(Schema.Array(Schema.Finite))),
   npcLevelMin: Schema.optionalKey(Schema.Finite),
   npcLevelMax: Schema.optionalKey(Schema.Finite),
+  rarities: Schema.optionalKey(Schema.mutable(Schema.Array(Schema.String))),
+  npcTypes: Schema.optionalKey(Schema.mutable(Schema.Array(Schema.String))),
+  createThread: Schema.optionalKey(Schema.Boolean),
 });
 
 export type NotificationFilters = typeof NotificationFiltersSchema.Type;
@@ -147,6 +153,17 @@ export const DiscordNotificationSendCommandSchema = Schema.Struct({
       }),
     ),
   ),
+  buttons: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        label: Schema.String,
+        url: Schema.String,
+      }),
+    ),
+  ),
+  createThread: Schema.optionalKey(Schema.Boolean),
+  threadName: Schema.optionalKey(Schema.String),
+  editMessageId: Schema.optionalKey(Schema.String),
 });
 
 export type DiscordNotificationSendCommand =

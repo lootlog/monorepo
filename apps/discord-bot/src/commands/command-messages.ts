@@ -239,10 +239,99 @@ export const COMMAND_TEXT = {
       lines: number,
     ) => `**${points} pkt** (${tiles}/${totalTiles} pól · ${lines} linii)`,
     legend: "🟩 zaliczone · 🟨 w trakcie · ⬛ do zdobycia · 🔒 zajęte",
+    completeDescription: "Ręcznie zalicz lub cofnij pole Bingo dla członka",
+    tilePlaceholder: "Sprawdź szczegóły konkretnego pola…",
+    tileProgress: (current: number, target: number, completed: boolean) =>
+      completed
+        ? `✅ Zaliczone (${current}/${target})`
+        : `⏳ Postęp: ${current}/${target}`,
+    completedSuccess: (member: string, tile: string) =>
+      `✅ Zaktualizowano pole **${tile}** dla gracza **${member}**.`,
+  },
+  docs: {
+    description: "Wyświetl wspólny dokument organizacji z Lootloga",
+    docOption: "Dokument organizacji",
+    title: (title: string) => `📄 ${title}`,
+    empty: "Ten dokument jest pusty.",
+    notFound: "Nie znaleziono wybranego dokumentu.",
+    footer: (author: string | null) =>
+      author ? `Ostatnia zmiana: ${author}` : "Dokument organizacji",
+  },
+  watch: {
+    description: "Zarządzaj prywatnymi powiadomieniami o przedmiotach (DM)",
+    addDescription: "Dodaj przedmiot do obserwowanych na wybranym świecie",
+    listDescription: "Pokaż listę Twoich obserwowanych przedmiotów",
+    removeDescription: "Usuń przedmiot z obserwowanych",
+    itemOption: "Przedmiot z katalogu Lootloga",
+    worldOption: "Świat gry",
+    watchedIdOption: "Obserwowany przedmiot do usunięcia",
+    listTitle: "🔔 Twoje obserwowane przedmioty",
+    listEmpty: "Nie obserwujesz jeszcze żadnych przedmiotów.",
+    added: (name: string, world: string) =>
+      `🔔 Obserwujesz teraz **${name}** na świecie **${world}**.`,
+    removed: "✅ Usunięto przedmiot z obserwowanych.",
+    watchButton: "🔔 Obserwuj",
+  },
+  pvp: {
+    abyssDescription: "Twoje statystyki i aktualny rating w Otchłani",
+    battlesDescription: "Ostatnie zapisane walki PvP w Panelu walk",
+    opponentDescription: "Twój bilans walk PvP z konkretnym przeciwnikiem",
+    characterOption: "Postać (domyślnie ostatnio aktywna)",
+    worldOption: "Świat gry",
+    opponentOption: "Nick przeciwnika",
+    matchmakingOnlyOption: "Tylko walki z Otchłani",
+    abyssTitle: "⚔️ Otchłań — statystyki",
+    abyssEmpty: "Nie masz jeszcze zapisanych walk w Otchłani.",
+    latestRating: "🏅 Aktualny rating (z gry)",
+    peakRating: "📈 Rekord sezonu",
+    seasonDelta: "Δ Zmiana (zapisane walki)",
+    record: "⚖️ Bilans",
+    battlesTitle: "⚔️ Ostatnie walki PvP",
+    battlesEmpty: "Nie masz jeszcze zapisanych walk PvP.",
+    opponentTitle: (query: string) => `🥊 Bilans PvP: ${query}`,
+    opponentEmpty: "Brak zapisanych walk z takim przeciwnikiem.",
+  },
+  boards: {
+    description: "Przypięte tablice na żywo na tym kanale",
+    setDescription: "Utwórz lub zaktualizuj live-tablicę na tym kanale",
+    removeDescription: "Usuń live-tablicę z tego kanału",
+    kindOption: "Rodzaj tablicy",
+    worldOption: "Filtr świata (opcjonalnie)",
+    created: (kind: string) =>
+      `📌 Utworzono tablicę na żywo (**${kind}**) na tym kanale. Będzie aktualizować się automatycznie.`,
+    removed: "🗑️ Usunięto tablicę na żywo z tego kanału.",
+    notFound: "Na tym kanale nie ma aktywnej tablicy na żywo.",
+    missingPermission:
+      "⚠️ Potrzebujesz uprawnienia **Zarządzanie kanałami** lub **Administrator**, żeby konfigurować tablice na żywo.",
+  },
+  permissions: {
+    description: "Mapowanie ról Discorda i stan kanałów powiadomień",
+    title: "🛡️ Uprawnienia i kanały Lootloga",
+    rolesField: "Role z dostępem w Lootlogu",
+    rolesEmpty: "Brak skonfigurowanych ról z uprawnieniami.",
+    targetsField: "Kanały powiadomień",
+    targetsEmpty: "Brak podpiętych kanałów powiadomień.",
+  },
+  actions: {
+    resetTimer: "↺ Resetuj timer",
+    deleteTimer: "🗑️ Usuń timer",
+    timerResetDone: (name: string) => `↺ Zresetowano timer **${name}**.`,
+    timerDeletedDone: (name: string) => `🗑️ Usunięto timer **${name}**.`,
+    cancelReservation: "Anuluj rezerwację",
+    reservationCreated: (spot: string, from: string, to: string) =>
+      `✅ Zarezerwowano **${spot}** (${from} – ${to}).`,
+    reservationCancelled: "✅ Rezerwacja została anulowana.",
+    eventMapsDescription: "Mapy eventu i szybkie przypisywanie się z Discorda",
+    eventMapsTitle: (name: string) => `🗺️ Obstawka map: ${name}`,
+    eventMapsEmpty: "Ten event nie ma jeszcze skonfigurowanych map.",
+    eventMapAssigned: "✅ Przypisano Cię do wybranej mapy.",
+    eventMapUnassigned: "✅ Wypisano Cię z wybranej mapy.",
+    userContextStats: "Statystyki Lootlog",
   },
   buttons: {
     openLootlog: "Otwórz w Lootlogu",
     installation: "Instalacja dodatku",
+    refresh: "Odśwież",
   },
 } as const;
 
@@ -253,8 +342,10 @@ export const FAILURE_MESSAGES: Readonly<
     "⚠️ Nie widzę Twojego konta w Lootlogu tego serwera. Zaloguj się przez Discorda na stronie Lootloga, otwórz Lootlog tego serwera i spróbuj ponownie.",
   reauthenticate:
     "⚠️ Twoje logowanie przez Discorda w Lootlogu wygasło. Zaloguj się ponownie na stronie Lootloga.",
-  forbidden: "⚠️ Twoja rola w Lootlogu nie ma dostępu do tych danych.",
+  forbidden: "⚠️ Twoja rola w Lootlogu nie ma dostępu do tej operacji.",
   "not-found": "⚠️ Nie znaleziono tych danych w Lootlogu.",
+  "bad-request":
+    "⚠️ Nie udało się wykonać operacji — sprawdź poprawność danych, limity albo kolizję terminów.",
   unavailable: "⚠️ Lootlog chwilowo nie odpowiada. Spróbuj ponownie za chwilę.",
 };
 

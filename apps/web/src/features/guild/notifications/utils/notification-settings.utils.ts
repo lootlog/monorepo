@@ -35,6 +35,9 @@ const SUPPORTED_GUILD_NOTIFICATION_TRIGGER_TYPES = [
   NotificationTriggerType.HERO_SIGHTED,
   NotificationTriggerType.LOOT_DRAW_RESOLVED,
   NotificationTriggerType.BINGO_MILESTONE,
+  NotificationTriggerType.GUILD_LOOT_DROPPED,
+  NotificationTriggerType.PARTY_GATHERING_CREATED,
+  NotificationTriggerType.PERIODIC_DIGEST,
 ] as const;
 
 export const getNotificationTriggerTranslationKey = (
@@ -55,6 +58,12 @@ export const getNotificationTriggerTranslationKey = (
       return "settings.notifications.triggers.lootDrawResolved";
     case NotificationTriggerType.BINGO_MILESTONE:
       return "settings.notifications.triggers.bingoMilestone";
+    case NotificationTriggerType.GUILD_LOOT_DROPPED:
+      return "settings.notifications.triggers.guildLootDropped";
+    case NotificationTriggerType.PARTY_GATHERING_CREATED:
+      return "settings.notifications.triggers.partyGatheringCreated";
+    case NotificationTriggerType.PERIODIC_DIGEST:
+      return "settings.notifications.triggers.periodicDigest";
   }
 };
 

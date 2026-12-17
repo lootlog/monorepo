@@ -26,7 +26,11 @@ import { BotConfig } from "#src/config/bot-config";
 import { COMMAND_TEXT, FAILURE_MESSAGES } from "./command-messages.js";
 import { LootlogClient } from "./lootlog-client.js";
 import type { CommandInvocation, CommandReply } from "./slash-command.js";
-import { answerCommand } from "./slash-command-interactions.js";
+import {
+  answerCommand,
+  answerComponent,
+  answerUserContext,
+} from "./slash-command-interactions.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
@@ -152,6 +156,106 @@ const apiWeb = HttpRouter.toWebHandler(
           "api.listGuildLoots",
           () => Effect.fail(new RpcNotFoundError()),
           () => rpcOverrides.listGuildLoots,
+        ),
+        listGuildDocs: record(
+          "api.listGuildDocs",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.listGuildDocs,
+        ),
+        getGuildDoc: record(
+          "api.getGuildDoc",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.getGuildDoc,
+        ),
+        listUserWatchedItems: record(
+          "api.listUserWatchedItems",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.listUserWatchedItems,
+        ),
+        createUserWatchedItem: record(
+          "api.createUserWatchedItem",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.createUserWatchedItem,
+        ),
+        deleteUserWatchedItem: record(
+          "api.deleteUserWatchedItem",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.deleteUserWatchedItem,
+        ),
+        listGuildRoles: record(
+          "api.listGuildRoles",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.listGuildRoles,
+        ),
+        listGuildNotificationTargets: record(
+          "api.listGuildNotificationTargets",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.listGuildNotificationTargets,
+        ),
+        getGuildBingoBoardImage: record(
+          "api.getGuildBingoBoardImage",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.getGuildBingoBoardImage,
+        ),
+        updateBingoTileProgress: record(
+          "api.updateBingoTileProgress",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.updateBingoTileProgress,
+        ),
+        createGuildReservation: record(
+          "api.createGuildReservation",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.createGuildReservation,
+        ),
+        deleteUserReservation: record(
+          "api.deleteUserReservation",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.deleteUserReservation,
+        ),
+        resetGuildTimer: record(
+          "api.resetGuildTimer",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.resetGuildTimer,
+        ),
+        deleteGuildTimer: record(
+          "api.deleteGuildTimer",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.deleteGuildTimer,
+        ),
+        getEventWrappedCard: record(
+          "api.getEventWrappedCard",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.getEventWrappedCard,
+        ),
+        listEventMaps: record(
+          "api.listEventMaps",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.listEventMaps,
+        ),
+        selfAssignEventMap: record(
+          "api.selfAssignEventMap",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.selfAssignEventMap,
+        ),
+        selfUnassignEventMap: record(
+          "api.selfUnassignEventMap",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.selfUnassignEventMap,
+        ),
+        getUserAbyssSummary: record(
+          "api.getUserAbyssSummary",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.getUserAbyssSummary,
+        ),
+        getUserRecentBattles: record(
+          "api.getUserRecentBattles",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.getUserRecentBattles,
+        ),
+        getUserOpponentRecords: record(
+          "api.getUserOpponentRecords",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.getUserOpponentRecords,
         ),
       }),
     }),
@@ -808,5 +912,134 @@ describe("slash commands", () => {
     expect(description(boardReply)).toContain("🟩🟨🔒⬛⬜");
     expect(description(rankingReply)).toContain("Borys");
     expect(description(rankingReply)).toContain(`<@${discordId}>`);
+  });
+
+  it("displays an organization document via /dokument", async () => {
+    rpcOverrides = {
+      getMemberIdentity: () =>
+        Effect.succeed({ userId: "user-1", memberId: 42 }),
+      getGuildDoc: () =>
+        Effect.succeed({
+          id: "doc-1",
+          title: "Regulamin podziału legend",
+          updatedAt: "2026-12-01T10:00:00.000Z",
+          updatedByName: "Aldous",
+          contentText: "## Zasady\n\n• Każdy ma równy udział.",
+        }),
+    };
+
+    const reply = await invoke("dokument", { strings: { dokument: "doc-1" } });
+
+    expect(reply.embeds?.[0]?.toJSON().title).toBe(
+      COMMAND_TEXT.docs.title("Regulamin podziału legend"),
+    );
+    expect(description(reply)).toContain("Każdy ma równy udział");
+  });
+
+  it("lists watched items via /obserwuj lista", async () => {
+    rpcOverrides = {
+      getMemberIdentity: () =>
+        Effect.succeed({ userId: "user-1", memberId: 42 }),
+      listUserWatchedItems: () =>
+        Effect.succeed([
+          {
+            id: 7,
+            itemId: 901,
+            itemName: "Pierścień Przeznaczenia",
+            world: "Aldous",
+            enabled: true,
+          },
+        ]),
+    };
+
+    const reply = await invoke("obserwuj", { subcommand: "lista" });
+
+    expect(description(reply)).toContain("Pierścień Przeznaczenia");
+    expect(description(reply)).toContain("Aldous");
+  });
+
+  it("shows exact latest Abyss rating from game alongside recorded delta via /otchlan", async () => {
+    rpcOverrides = {
+      getMemberIdentity: () =>
+        Effect.succeed({ userId: "user-1", memberId: 42 }),
+      getUserAbyssSummary: () =>
+        Effect.succeed({
+          characters: [{ id: "char-1", name: "Kamil", world: "Aldous" }],
+          selectedCharacterId: "char-1",
+          latestRating: 1842,
+          latestBattleAt: "2026-12-01T11:30:00.000Z",
+          seasons: [
+            {
+              id: "abyss-1",
+              startedAt: "2026-11-01T00:00:00.000Z",
+              endedAt: "2026-12-01T11:30:00.000Z",
+              totalBattles: 40,
+              wins: 28,
+              losses: 12,
+              winRate: 70,
+              peakRating: 1910,
+              totalRatingDelta: 124,
+            },
+          ],
+        }),
+    };
+
+    const reply = await invoke("otchlan");
+    const fields = reply.embeds?.[0]?.toJSON().fields ?? [];
+
+    expect(
+      fields.find((f) => f.name === COMMAND_TEXT.pvp.latestRating)?.value,
+    ).toContain("1842");
+    expect(
+      fields.find((f) => f.name === COMMAND_TEXT.pvp.peakRating)?.value,
+    ).toContain("1910");
+    expect(
+      fields.find((f) => f.name === COMMAND_TEXT.pvp.seasonDelta)?.value,
+    ).toContain("+124");
+  });
+
+  it("handles interactive ranking period switch and user context stats", async () => {
+    rpcOverrides = {
+      getMemberIdentity: () =>
+        Effect.succeed({ userId: "user-1", memberId: 42 }),
+      getGuildKillStats: () =>
+        Effect.succeed({
+          overview: { guildUniqueKills: 5 },
+          memberRanking: [
+            {
+              member: { name: "Aldous", userId: discordId },
+              totalParticipations: 5,
+              participationsByType: { HERO: 5 },
+            },
+          ],
+        }),
+    };
+
+    const componentReply = await Effect.runPromise(
+      answerComponent({
+        guildId,
+        channelId: "chan-1",
+        discordId,
+        customId: "ll:rk:7d:HERO",
+        values: [],
+        appPermissions: 0n,
+      }).pipe(Effect.provide(services)),
+    );
+
+    expect(componentReply.updateOriginal).toBe(true);
+    expect(componentReply.embeds?.[0]?.toJSON().title).toContain(
+      "Ostatni tydzień",
+    );
+
+    const contextReply = await Effect.runPromise(
+      answerUserContext(COMMAND_TEXT.actions.userContextStats, {
+        guildId,
+        discordId,
+        targetDiscordId: discordId,
+        appPermissions: 0n,
+      }).pipe(Effect.provide(services)),
+    );
+
+    expect(contextReply.embeds?.[0]?.toJSON().title).toContain("Aldous");
   });
 });
