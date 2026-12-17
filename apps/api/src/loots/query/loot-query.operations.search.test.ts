@@ -195,5 +195,5 @@ describe("free-text loot search", () => {
     } finally {
       await boundary.dispose();
     }
-  }, 15_000);
+  });
 });

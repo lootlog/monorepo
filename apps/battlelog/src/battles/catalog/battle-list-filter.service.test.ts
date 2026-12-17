@@ -140,7 +140,7 @@ beforeAll(async () => {
   }
 
   await runtime.runPromise(syncBattleWarriorFilters(database));
-}, 60_000);
+});
 
 afterAll(() => runtime.dispose());
 

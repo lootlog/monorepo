@@ -114,11 +114,9 @@
   "apps/gateway/test/presence-offline-claims.integration.test.ts": 4,
   "apps/gateway/test/presence-offline-sweeps.integration.test.ts": 5,
   "apps/gateway/test/realtime-publication.integration.test.ts": 2,
-  "apps/search/test/search-consumers.test.ts": 2,
   "apps/web/src/features/guild/events/utils/scoring-applied-rules.test.ts": 1,
   "apps/web/src/features/guild/reservations/schedule/schedule-header.test.tsx": 1,
   "apps/web/src/features/guild/settings/members/components/refresh-members-button.test.tsx": 2,
   "apps/web/src/features/user/dashboard/components/dashboard-recent-battles.test.tsx": 1,
-  "apps/web/src/features/user/dashboard/components/dashboard-today.test.tsx": 1,
-  "packages/instrumentation/test/runtime-metrics.test.ts": 2
+  "apps/web/src/features/user/dashboard/components/dashboard-today.test.tsx": 1
 }

@@ -241,7 +241,7 @@ it("keeps application errors separate from discovery and blocks duplicate or sta
   await waitFor(() =>
     expect(screen.queryByRole("alert")).not.toBeInTheDocument(),
   );
-}, 15_000);
+});
 
 it.each(["ORGANIZER", "PARTICIPANT"] as const)(
   "retains the %s room after failed removal and removes it after retry",
@@ -802,7 +802,7 @@ it("restores hidden gatherings through their floating menu and keeps new IDs and
   expect(useChatStore.getState().draftsByGuild["guild-1"]).toBe(
     "Keep this draft",
   );
-}, 15_000);
+});
 
 it("keeps keyboard focus on the hidden gatherings menu after hiding a secondary or last gathering", async () => {
   const user = userEvent.setup();

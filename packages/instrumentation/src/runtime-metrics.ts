@@ -1,4 +1,4 @@
-import { Effect, Metric } from "effect";
+import { Clock, Effect, Metric } from "effect";
 
 export const processCpuUtilization = Metric.gauge("process.cpu.utilization", {
   description: "Process CPU seconds per elapsed second (one core equals 1)",
@@ -48,20 +48,23 @@ const recordMemoryAndPresence = Effect.gen(function* () {
   yield* Metric.update(serviceUp, 1);
 });
 
+const elapsedMillis = (from: bigint, to: bigint) =>
+  Number(to - from) / 1_000_000;
+
 export const startRuntimeMetrics = Effect.gen(function* () {
   yield* recordMemoryAndPresence;
   let previousCpu = process.cpuUsage();
-  let previousCpuTime = performance.now();
+  let previousCpuTime = yield* Clock.monotonicTimeNanos;
   yield* Effect.gen(function* () {
     while (true) {
-      const timerStarted = performance.now();
+      const timerStarted = yield* Clock.monotonicTimeNanos;
       yield* Effect.sleep("1 second");
-      const now = performance.now();
+      const now = yield* Clock.monotonicTimeNanos;
       yield* Metric.update(
         processEventLoopDelay,
-        Math.max(0, now - timerStarted - 1_000) / 1_000,
+        Math.max(0, elapsedMillis(timerStarted, now) - 1_000) / 1_000,
       );
-      const elapsed = now - previousCpuTime;
+      const elapsed = elapsedMillis(previousCpuTime, now);
 
       if (elapsed >= 10_000) {
         const cpu = process.cpuUsage();

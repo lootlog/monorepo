@@ -19,7 +19,6 @@
   "apps/battlelog/src/database/battle-read-budget.integration.test.ts": 1,
   "apps/catalog/test/catalog-writes.integration.test.ts": 1,
   "apps/discord-bot/test/discord-sync.test.ts": 1,
-  "apps/game-client/src/app-cold-start.test.tsx": 2,
   "apps/game-client/src/composition/game-event-pipeline.golden.test.ts": 1,
   "apps/game-client/src/features/air-tags/air-tag-game-event-observer.test.ts": 2,
   "apps/game-client/src/features/catching-whitelist-warning/catching-whitelist-warning.test.tsx": 3,
@@ -53,7 +52,6 @@
   "apps/gateway/test/air-tag-tracking.integration.test.ts": 3,
   "apps/gateway/test/realtime-publication.integration.test.ts": 1,
   "apps/gateway/test/redis-subscriptions.integration.test.ts": 1,
-  "apps/search/test/search-consumers.test.ts": 4,
   "apps/web/src/features/guild/loots-list/components/loots-filters/loot-search-command.test.tsx": 1,
   "apps/web/src/features/guild/settings/members/members-list.test.tsx": 1,
   "apps/web/src/features/guild/timers/use-timers-socket.test.tsx": 1,
@@ -66,7 +64,6 @@
   "packages/database/test/postgres.test.ts": 1,
   "packages/instrumentation/test/bounded-http-get.test.ts": 1,
   "packages/instrumentation/test/observability.test.ts": 4,
-  "packages/instrumentation/test/runtime-metrics.test.ts": 2,
   "packages/messaging/test/messaging.test.ts": 10,
   "packages/messaging/test/rabbit.integration.test.ts": 1
 }

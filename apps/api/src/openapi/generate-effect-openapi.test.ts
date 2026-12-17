@@ -72,4 +72,4 @@ it("exports current source contracts without depending on compiled output", asyn
   } finally {
     await rm(fixture, { recursive: true, force: true });
   }
-}, 60_000);
+});

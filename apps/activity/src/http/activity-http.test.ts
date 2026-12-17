@@ -598,7 +598,7 @@ for (const stalledOperation of ["connection", "query"] as const) {
     } finally {
       await boundary.dispose();
     }
-  }, 5000);
+  });
 }
 
 it("answers readiness before slow PostgreSQL cancellation and rejects overlapping probes until cleanup completes", async () => {
@@ -672,4 +672,4 @@ it("answers readiness before slow PostgreSQL cancellation and rejects overlappin
     releaseCleanup.resolve();
     await boundary.dispose();
   }
-}, 6000);
+});

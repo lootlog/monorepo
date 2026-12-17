@@ -427,12 +427,7 @@
         "baseline": "tools/oxlint/lootlog/baselines/no-real-time-wait-in-tests.json"
       }
     ],
-    "lootlog/no-test-timeout-or-unreasoned-skip": [
-      "error",
-      {
-        "baseline": "tools/oxlint/lootlog/baselines/no-test-timeout-or-unreasoned-skip.json"
-      }
-    ],
+    "lootlog/no-test-timeout-or-unreasoned-skip": "error",
     "lootlog/no-wall-clock-in-tests": [
       "error",
       {

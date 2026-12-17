@@ -6,7 +6,7 @@ const commitSha = "1234567890abcdef1234567890abcdef12345678";
 
 const buildTimestamp = "2026-07-23T10:20:30.000Z";
 
-describe("InformationSettingsTab", { timeout: 20_000 }, () => {
+describe("InformationSettingsTab", () => {
   beforeEach(() => {
     vi.resetModules();
     vi.stubEnv("VITE_COMMIT_SHA", commitSha);
