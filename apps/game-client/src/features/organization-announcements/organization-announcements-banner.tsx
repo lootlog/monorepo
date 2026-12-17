@@ -21,7 +21,7 @@ export const OrganizationAnnouncementsBanner = ({
   return (
     <section
       aria-label={t("organizationAnnouncements.label")}
-      className="ll:flex ll:shrink-0 ll:flex-col"
+      className="ll:flex ll:shrink-0 ll:flex-col ll:[:empty+&]:pt-px"
     >
       {announcements.map(({ guildId, guildName, text }) => (
         <Notice
@@ -29,7 +29,7 @@ export const OrganizationAnnouncementsBanner = ({
           tone="warning"
           layout="strip"
           icon=<Megaphone />
-          className="ll:mt-0 ll:items-start ll:border-t-0 ll:text-xs"
+          className="ll:items-start ll:text-xs"
         >
           <p
             tabIndex={0}
