@@ -1,18 +1,15 @@
-import { MetaItem } from "@/components/common/meta-item";
+import { RoleMeta } from "./role-meta";
 import {
   getListTileLinkClassName,
   LIST_TILE_RULE_CLASS,
   LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import { PermissionCategoryTooltip } from "@/features/guild/settings/components/permission-category-tooltip";
-import { discordRoleColorHex } from "@lootlog/domain/member-display-role";
+import { discordRoleCssColor } from "@lootlog/domain/member-display-role";
 import type { RoleResponseDtoOutput as GuildRole } from "@lootlog/client/main";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
-import { Gauge, KeyRound } from "lucide-react";
-import { useTranslation } from "react-i18next";
 import { getActivePermissionCategories } from "./active-permission-categories";
-import { RoleColorMark } from "./role-color-mark";
 
 type RoleTileProps = {
   guildId: string;
@@ -20,8 +17,7 @@ type RoleTileProps = {
 };
 
 export const RoleTile = ({ guildId, role }: RoleTileProps) => {
-  const { t } = useTranslation();
-  const color = discordRoleColorHex(role.color) ?? "FFFFFF";
+  const color = discordRoleCssColor(role.color) ?? "var(--foreground)";
   const activeCategories = getActivePermissionCategories(role.permissions);
 
   return (
@@ -31,29 +27,11 @@ export const RoleTile = ({ guildId, role }: RoleTileProps) => {
         params={{ guildId, roleId: role.id }}
         className={cn(getListTileLinkClassName(false), LIST_TILE_HOVER_CLASS)}
       >
-        <RoleColorMark color={color} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span
-            className="truncate text-sm font-semibold"
-            style={{ color: `#${color}` }}
-          >
+          <span className="truncate text-sm font-semibold" style={{ color }}>
             {role.name}
           </span>
-          <span className="flex min-w-0 items-center gap-x-3">
-            <MetaItem icon={Gauge} label={t("settings.roles.levelRangeTitle")}>
-              {t("settings.roles.levelRange", {
-                from: role.lvlRangeFrom,
-                to: role.lvlRangeTo,
-              })}
-            </MetaItem>
-            <MetaItem icon={KeyRound}>
-              {role.permissions.length > 0
-                ? t("settings.roles.permissionCountCompact", {
-                    count: role.permissions.length,
-                  })
-                : t("settings.roles.noPermissions")}
-            </MetaItem>
-          </span>
+          <RoleMeta role={role} />
         </span>
         {activeCategories.length > 0 && (
           <span className="flex shrink-0 items-center gap-1 max-sm:hidden">
