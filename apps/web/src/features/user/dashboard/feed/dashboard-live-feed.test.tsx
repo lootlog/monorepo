@@ -5,9 +5,9 @@ import {
 } from "@/lib/testing/gateway";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
-  getSettingsDocumentsControllerGetPreferencesQueryKey,
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
+  getGetPreferencesQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetUserPreferencesQueryKey,
   type PatchSettingsDocumentsDto,
   type SettingsDocumentsResponseDtoOutput,
 } from "@lootlog/client/main";
@@ -82,16 +82,15 @@ async function respond(input: RequestInfo | URL, init?: RequestInit) {
 }
 
 function seedAccount(queryClient: QueryClient) {
+  queryClient.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), [
+    { id: feedKill.guild.id, name: feedKill.guild.name },
+  ]);
   queryClient.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
-    [{ id: feedKill.guild.id, name: feedKill.guild.name }],
-  );
-  queryClient.setQueryData(
-    getUsersControllerGetUserPreferencesQueryKey(),
+    getGetUserPreferencesQueryKey(),
     createUserPreferences(),
   );
   queryClient.setQueryData(
-    getSettingsDocumentsControllerGetPreferencesQueryKey({
+    getGetPreferencesQueryKey({
       domains: "general",
     }),
     settingsDocuments(),

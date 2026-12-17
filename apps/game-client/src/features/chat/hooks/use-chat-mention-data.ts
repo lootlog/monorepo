@@ -5,10 +5,7 @@ import {
 import { buildChatMentionContext } from "@/features/chat/chat-mentions.helpers";
 import { CHAT_QUERY_GC_TIME_MS } from "@/features/chat/chat.constants";
 import { useGuildMembersSummary } from "@/hooks/api/guild-members-summary-query";
-import {
-  useMembersControllerGetMe,
-  useRolesControllerGetGuildRoles,
-} from "@lootlog/client/main";
+import { useGetCurrentMember, useGetGuildRoles } from "@lootlog/client/main";
 import { useGameStore } from "@/store/game.store";
 
 const shouldLoadChatMentionData = (
@@ -56,7 +53,7 @@ export function useChatMentionData({
     },
   );
 
-  const guildRolesQuery = useRolesControllerGetGuildRoles(
+  const guildRolesQuery = useGetGuildRoles(
     { guildId },
     {
       query: {
@@ -72,7 +69,7 @@ export function useChatMentionData({
     roles: guildRolesQuery.data,
   });
 
-  const { data: currentMember } = useMembersControllerGetMe(
+  const { data: currentMember } = useGetCurrentMember(
     { guildId },
     {
       query: {

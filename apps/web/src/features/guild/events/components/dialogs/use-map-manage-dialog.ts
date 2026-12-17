@@ -1,14 +1,14 @@
 import { filterAvailableGameMaps } from "@/utils/filter-available-game-maps";
 import {
-  useEventsAssignmentControllerAddMap,
-  useEventsAssignmentControllerAssignMapToLocation,
-  useEventsAssignmentControllerCreateLocation,
-  useEventsAssignmentControllerDeleteLocation,
-  useEventsAssignmentControllerDeleteMap,
-  useEventsAssignmentControllerReorderLocations,
-  useEventsAssignmentControllerUpdateLocation,
-  useMapTemplatesControllerGetTemplates,
-  useMapsControllerGetMaps,
+  useAddEventMap,
+  useAssignMapToEventLocation,
+  useCreateEventLocation,
+  useDeleteEventLocation,
+  useDeleteEventMap,
+  useReorderEventLocations,
+  useUpdateEventLocation,
+  useGetMapTemplates,
+  useGetMaps,
   type GameMapResponseDtoOutput,
   type MapTemplateResponseDto,
 } from "@lootlog/client/main";
@@ -49,51 +49,51 @@ export function useMapManageDialog({
     return invalidateEventMapStructureQueries(queryClient, guildId, eventId);
   };
 
-  const addMap = useEventsAssignmentControllerAddMap({
+  const addMap = useAddEventMap({
     mutation: {
       onSuccess: invalidateMapQueries,
     },
   });
 
-  const deleteMap = useEventsAssignmentControllerDeleteMap({
+  const deleteMap = useDeleteEventMap({
     mutation: {
       onSuccess: invalidateMapQueries,
     },
   });
 
-  const createLocation = useEventsAssignmentControllerCreateLocation({
+  const createLocation = useCreateEventLocation({
     mutation: {
       onSuccess: invalidateMapQueries,
     },
   });
 
-  const updateLocation = useEventsAssignmentControllerUpdateLocation({
+  const updateLocation = useUpdateEventLocation({
     mutation: {
       onSuccess: invalidateMapQueries,
     },
   });
 
-  const deleteLocation = useEventsAssignmentControllerDeleteLocation({
+  const deleteLocation = useDeleteEventLocation({
     mutation: {
       onSuccess: invalidateMapQueries,
     },
   });
 
-  const reorderLocations = useEventsAssignmentControllerReorderLocations({
+  const reorderLocations = useReorderEventLocations({
     mutation: {
       onSuccess: invalidateMapQueries,
     },
   });
 
-  const assignMapToLocation = useEventsAssignmentControllerAssignMapToLocation({
+  const assignMapToLocation = useAssignMapToEventLocation({
     mutation: {
       onSuccess: invalidateMapQueries,
     },
   });
 
-  const { data: gameMaps } = useMapsControllerGetMaps();
+  const { data: gameMaps } = useGetMaps();
 
-  const { data: templates } = useMapTemplatesControllerGetTemplates({
+  const { data: templates } = useGetMapTemplates({
     guildId,
   });
 

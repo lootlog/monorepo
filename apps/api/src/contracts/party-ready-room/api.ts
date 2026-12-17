@@ -27,7 +27,7 @@ export class PartyReadyRoomGroup extends HttpApiGroup.make(
   "party-ready-room",
 ).add(
   HttpApiEndpoint.get(
-    "PartyReadyRoomControllerActive",
+    "getActiveReadyRoom",
     "/messaging/party-gathering/active",
     {
       error: [HttpErrorResponse.pipe(HttpApiSchema.status(401))],
@@ -36,35 +36,27 @@ export class PartyReadyRoomGroup extends HttpApiGroup.make(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "PartyReadyRoomController_active"),
-  HttpApiEndpoint.get(
-    "PartyReadyRoomControllerList",
-    "/messaging/party-gathering",
-    {
-      error: [HttpErrorResponse.pipe(HttpApiSchema.status(401))],
-      success: PartyReadyRoomsResponse,
-    },
-  )
+    .annotate(OpenApi.Identifier, "getActiveReadyRoom"),
+  HttpApiEndpoint.get("listReadyRooms", "/messaging/party-gathering", {
+    error: [HttpErrorResponse.pipe(HttpApiSchema.status(401))],
+    success: PartyReadyRoomsResponse,
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "PartyReadyRoomController_list"),
-  HttpApiEndpoint.post(
-    "PartyReadyRoomControllerCreate",
-    "/messaging/party-gathering",
-    {
-      error: [
-        HttpErrorResponse.pipe(HttpApiSchema.status(401)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(403)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(409)),
-      ],
-      payload: CreatePartyGatheringRequest,
-      success: PartyReadyRoomResponse.pipe(HttpApiSchema.status(201)),
-    },
-  )
+    .annotate(OpenApi.Identifier, "listReadyRooms"),
+  HttpApiEndpoint.post("createReadyRoom", "/messaging/party-gathering", {
+    error: [
+      HttpErrorResponse.pipe(HttpApiSchema.status(401)),
+      HttpErrorResponse.pipe(HttpApiSchema.status(403)),
+      HttpErrorResponse.pipe(HttpApiSchema.status(409)),
+    ],
+    payload: CreatePartyGatheringRequest,
+    success: PartyReadyRoomResponse.pipe(HttpApiSchema.status(201)),
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "PartyReadyRoomController_create")
+    .annotate(OpenApi.Identifier, "createReadyRoom")
     .annotate(OpenApi.Summary, "Create a party gathering Ready Room"),
   HttpApiEndpoint.get(
-    "PartyReadyRoomControllerGet",
+    "getReadyRoom",
     "/messaging/party-gathering/:notificationId",
     {
       error: [
@@ -78,9 +70,9 @@ export class PartyReadyRoomGroup extends HttpApiGroup.make(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "PartyReadyRoomController_get"),
+    .annotate(OpenApi.Identifier, "getReadyRoom"),
   HttpApiEndpoint.post(
-    "PartyReadyRoomControllerApply",
+    "applyToReadyRoom",
     "/messaging/party-gathering/:notificationId/applications",
     {
       error: [
@@ -96,9 +88,9 @@ export class PartyReadyRoomGroup extends HttpApiGroup.make(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "PartyReadyRoomController_apply"),
+    .annotate(OpenApi.Identifier, "applyToReadyRoom"),
   HttpApiEndpoint.delete(
-    "PartyReadyRoomControllerWithdraw",
+    "withdrawFromReadyRoom",
     "/messaging/party-gathering/:notificationId/applications/me",
     {
       error: [
@@ -114,9 +106,9 @@ export class PartyReadyRoomGroup extends HttpApiGroup.make(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "PartyReadyRoomController_withdraw"),
+    .annotate(OpenApi.Identifier, "withdrawFromReadyRoom"),
   HttpApiEndpoint.delete(
-    "PartyReadyRoomControllerRemove",
+    "removeFromReadyRoom",
     "/messaging/party-gathering/:notificationId/participants",
     {
       error: [
@@ -132,9 +124,9 @@ export class PartyReadyRoomGroup extends HttpApiGroup.make(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "PartyReadyRoomController_remove"),
+    .annotate(OpenApi.Identifier, "removeFromReadyRoom"),
   HttpApiEndpoint.post(
-    "PartyReadyRoomControllerResolveInvitationTargets",
+    "resolveReadyRoomInvitationTargets",
     "/messaging/party-gathering/:notificationId/invitations/targets",
     {
       error: [
@@ -149,12 +141,9 @@ export class PartyReadyRoomGroup extends HttpApiGroup.make(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "PartyReadyRoomController_resolveInvitationTargets",
-    ),
+    .annotate(OpenApi.Identifier, "resolveReadyRoomInvitationTargets"),
   HttpApiEndpoint.post(
-    "PartyReadyRoomControllerObserveParty",
+    "observeReadyRoomParty",
     "/messaging/party-gathering/:notificationId/party-observation",
     {
       error: [
@@ -170,9 +159,9 @@ export class PartyReadyRoomGroup extends HttpApiGroup.make(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "PartyReadyRoomController_observeParty"),
+    .annotate(OpenApi.Identifier, "observeReadyRoomParty"),
   HttpApiEndpoint.post(
-    "PartyReadyRoomControllerCancel",
+    "cancelReadyRoom",
     "/messaging/party-gathering/:notificationId/cancel",
     {
       error: [
@@ -188,9 +177,9 @@ export class PartyReadyRoomGroup extends HttpApiGroup.make(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "PartyReadyRoomController_cancel"),
+    .annotate(OpenApi.Identifier, "cancelReadyRoom"),
   HttpApiEndpoint.post(
-    "PartyReadyRoomControllerExtend",
+    "extendReadyRoom",
     "/messaging/party-gathering/:notificationId/extension",
     {
       error: [
@@ -206,7 +195,7 @@ export class PartyReadyRoomGroup extends HttpApiGroup.make(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "PartyReadyRoomController_extend")
+    .annotate(OpenApi.Identifier, "extendReadyRoom")
     .annotate(
       OpenApi.Summary,
       "Restart the organizer's party gathering lifetime",

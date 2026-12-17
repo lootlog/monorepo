@@ -1,5 +1,5 @@
 import {
-  useUsersControllerGetCurrentUserGuilds,
+  useGetCurrentUserGuilds,
   type UserFeedResponseDtoOutput,
 } from "@lootlog/client/main";
 import {
@@ -22,7 +22,7 @@ type Props = {
 };
 
 export const LiveFeedOrganizations = ({ organizations }: Props) => {
-  const { data: guilds } = useUsersControllerGetCurrentUserGuilds({
+  const { data: guilds } = useGetCurrentUserGuilds({
     query: { enabled: false },
   });
 

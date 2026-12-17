@@ -3,7 +3,7 @@ import type { SoundSettingsFixture } from "@/test/sound-settings-fixtures";
 import { onTestFinished, vi } from "vitest";
 import { createRealtimeTest } from "@/test/realtime-test";
 import {
-  getUsersControllerGetUserPreferencesQueryKey,
+  getGetUserPreferencesQueryKey,
   type UserPreferencesResponseDtoOutput,
 } from "@lootlog/client/main";
 import {
@@ -71,10 +71,10 @@ export const createNotificationTest = () => {
     );
 
   const setUserPreferences = () => {
-    test.queryClient.setQueryData(
-      getUsersControllerGetUserPreferencesQueryKey(),
-      { ...userPreferences, mutes: { ...userPreferences.mutes } },
-    );
+    test.queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
+      ...userPreferences,
+      mutes: { ...userPreferences.mutes },
+    });
     seedSettingsDocumentValues(
       test.queryClient,
       userPreferenceValues({ mutes: { ...userPreferences.mutes } }),

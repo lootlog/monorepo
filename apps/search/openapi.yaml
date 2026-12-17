@@ -9,7 +9,7 @@ paths:
     get:
       tags:
         - health
-      operationId: HealthzController_healthCheck
+      operationId: healthCheck
       parameters: []
       responses:
         "200":
@@ -43,7 +43,7 @@ paths:
     get:
       tags:
         - Players
-      operationId: PlayersController_getPlayers
+      operationId: searchPlayers
       parameters:
         - name: limit
           in: query

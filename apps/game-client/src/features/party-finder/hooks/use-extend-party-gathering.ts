@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { partyReadyRoomControllerExtend } from "@lootlog/client/main";
+import { extendReadyRoom } from "@lootlog/client/main";
 import { decodePartyReadyRoomProjection } from "@lootlog/schema/party-ready-room";
 import { ACTIVE_GATHERINGS_QUERY_KEY } from "@/features/chat/hooks/use-active-party-gatherings";
 import { selectOwnedReadyRoom } from "@/features/party-finder/ready-room-cache";
@@ -22,7 +22,7 @@ export const useExtendPartyGathering = () => {
 
       mergeProjection(
         decodePartyReadyRoomProjection(
-          await partyReadyRoomControllerExtend(
+          await extendReadyRoom(
             { notificationId: room.notificationId },
             { expectedRevision: room.revision },
           ),

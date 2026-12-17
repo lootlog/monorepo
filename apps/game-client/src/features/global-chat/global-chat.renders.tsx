@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it, onTestFinished } from "vitest";
 import {
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
   type GlobalChatMessagesResponse,
 } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -67,7 +67,7 @@ it("global chat appends one live message to a full history", async () => {
     }),
   );
   harness.queryClient.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
+    getGetCurrentUserAccessibleGuildsQueryKey(),
     [{ id: "guild-1", name: "Guild" }],
   );
   useGlobalChatStore.setState(useGlobalChatStore.getInitialState(), true);

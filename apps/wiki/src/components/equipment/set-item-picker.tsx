@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { useState } from "react";
 import {
   type CatalogItemDtoOutput,
-  useCatalogControllerGetItems,
+  useGetItems,
 } from "@lootlog/client/catalog";
 import { CommandDialog, CommandList } from "@lootlog/ui/components/command";
 import { useDebounce } from "@lootlog/ui/hooks/use-debounce";
@@ -123,7 +123,7 @@ export function SetItemPicker({
   });
 
   const { data, isPending, isError, isFetching, isPlaceholderData } =
-    useCatalogControllerGetItems(
+    useGetItems(
       { ...toCatalogParams(search), limit: HITS },
       { query: { enabled: open, placeholderData: keepPreviousData } },
     );

@@ -1,5 +1,5 @@
 import {
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
   type SearchTimersNpcResponseDtoOutput,
 } from "@lootlog/client/main";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
@@ -24,7 +24,7 @@ export const createAddTimerFixture = ({
 
   setTestRuntimeGame();
   fixture.queryClient.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
+    getGetCurrentUserAccessibleGuildsQueryKey(),
     [createTimerGuildFixture()],
   );
 

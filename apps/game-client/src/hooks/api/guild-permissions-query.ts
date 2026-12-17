@@ -1,9 +1,9 @@
 import type { UseQueryOptions } from "@tanstack/react-query";
 import {
-  getGuildsControllerGetGuildPermissionsQueryKey,
-  getGuildsControllerGetGuildPermissionsQueryOptions,
-  guildsControllerGetGuildPermissions,
-  type GuildsControllerGetGuildPermissions200Item,
+  getGetGuildPermissionsQueryKey,
+  getGetGuildPermissionsQueryOptions,
+  getGuildPermissions,
+  type GetGuildPermissions200Item,
 } from "@lootlog/client/main";
 import { readGameClientBootstrap } from "@/lib/game-client-bootstrap";
 
@@ -11,13 +11,11 @@ const GUILD_PERMISSIONS_STALE_TIME = 5 * 60 * 1000;
 
 export const getGuildPermissionsQueryOptions = (
   guildId: string,
-  query?: Partial<
-    UseQueryOptions<GuildsControllerGetGuildPermissions200Item[]>
-  >,
+  query?: Partial<UseQueryOptions<GetGuildPermissions200Item[]>>,
 ) => {
-  const queryKey = getGuildsControllerGetGuildPermissionsQueryKey({ guildId });
+  const queryKey = getGetGuildPermissionsQueryKey({ guildId });
 
-  return getGuildsControllerGetGuildPermissionsQueryOptions(
+  return getGetGuildPermissionsQueryOptions(
     { guildId },
     {
       query: {
@@ -26,7 +24,7 @@ export const getGuildPermissionsQueryOptions = (
         queryKey,
         queryFn: async ({ signal }) =>
           (await readGameClientBootstrap("guildPermissions", queryKey)) ??
-          guildsControllerGetGuildPermissions({ guildId }, { signal }),
+          getGuildPermissions({ guildId }, { signal }),
       },
     },
   );

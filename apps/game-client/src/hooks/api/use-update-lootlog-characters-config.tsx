@@ -2,14 +2,14 @@ import { reportSettingsSave } from "@/lib/settings-persistence/settings-save-sta
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useGameStore } from "@/store/game.store";
 import {
-  getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey,
-  userLootlogConfigControllerCreateOrUpdateLootlogCharacterConfig,
+  getGetUserLootlogConfigByAccountIdQueryKey,
+  createOrUpdateLootlogCharacterConfig,
   type CreateOrUpdateLootlogCharacterConfigDto,
   type UserLootlogConfigAccountResponseDtoOutput,
 } from "@lootlog/client/main";
 
 export const LOOTLOG_CHARACTERS_CONFIG_MUTATION_KEY = [
-  "userLootlogConfigControllerCreateOrUpdateLootlogCharacterConfig",
+  "createOrUpdateLootlogCharacterConfig",
 ];
 
 export type LootlogCharacterConfigUpdater = (
@@ -21,7 +21,7 @@ export const useUpdateLootlogCharactersConfig = () => {
   const queryClient = useQueryClient();
 
   const queryKey = accountId
-    ? getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey({
+    ? getGetUserLootlogConfigByAccountIdQueryKey({
         accountId,
       })
     : ["user-lootlog-config", "unavailable"];
@@ -39,10 +39,7 @@ export const useUpdateLootlogCharactersConfig = () => {
         throw new Error("Canonical game identity is unavailable");
       }
 
-      return userLootlogConfigControllerCreateOrUpdateLootlogCharacterConfig(
-        { accountId },
-        options,
-      );
+      return createOrUpdateLootlogCharacterConfig({ accountId }, options);
     },
     onSuccess: (data) => {
       if (!hasLaterUpdates()) {

@@ -5,7 +5,7 @@ import {
   type PropsWithChildren,
 } from "react";
 import { mapValues } from "es-toolkit";
-import { useUsersControllerGetCurrentUserAccessibleGuilds } from "@lootlog/client/main";
+import { useGetCurrentUserAccessibleGuilds } from "@lootlog/client/main";
 import type { LootSnapshotEvent } from "@lootlog/protocol/realtime";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useGateway } from "@/hooks/utils/use-gateway";
@@ -14,7 +14,7 @@ import { LootUnreadContext } from "./loot-unread-context";
 
 export const LootUnreadProvider = ({ children }: PropsWithChildren) => {
   const { socket } = useGateway();
-  const { data: guilds } = useUsersControllerGetCurrentUserAccessibleGuilds();
+  const { data: guilds } = useGetCurrentUserAccessibleGuilds();
   const routeGuildId = useGuildId();
 
   const currentGuildId = findGuildByRouteId(guilds, routeGuildId)?.id;

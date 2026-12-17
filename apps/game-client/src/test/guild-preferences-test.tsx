@@ -3,9 +3,9 @@ import { onTestFinished, vi } from "vitest";
 import type { ReactNode } from "react";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
-  getUsersControllerGetUserPreferencesUrl,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetUserPreferencesQueryKey,
+  getGetUserPreferencesUrl,
   type GuildResponseDtoOutput,
   type UserPreferencesResponseDtoOutput,
 } from "@lootlog/client/main";
@@ -43,8 +43,8 @@ export const createGuildPreferencesTest = () => {
     mutations: { retry: false },
   });
 
-  const preferencesKey = getUsersControllerGetUserPreferencesQueryKey();
-  const guildsKey = getUsersControllerGetCurrentUserAccessibleGuildsQueryKey();
+  const preferencesKey = getGetUserPreferencesQueryKey();
+  const guildsKey = getGetCurrentUserAccessibleGuildsQueryKey();
 
   const setPreferences = (
     overrides: Partial<UserPreferencesResponseDtoOutput> = {},
@@ -70,7 +70,7 @@ export const createGuildPreferencesTest = () => {
   const request = vi.fn<typeof fetch>().mockImplementation((input) => {
     const url = new URL(input instanceof Request ? input.url : String(input));
 
-    if (url.pathname !== getUsersControllerGetUserPreferencesUrl())
+    if (url.pathname !== getGetUserPreferencesUrl())
       throw new Error(`Unexpected HTTP request: ${url.pathname}`);
 
     return Promise.resolve(

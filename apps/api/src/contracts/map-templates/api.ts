@@ -17,31 +17,23 @@ import {
 import { StatusOk } from "#src/contracts/shared";
 
 export class MapTemplatesGroup extends HttpApiGroup.make("map-templates").add(
-  HttpApiEndpoint.get(
-    "MapTemplatesControllerGetTemplates",
-    "/guilds/:guildId/map-templates",
-    {
-      params: MapTemplateOrganizationPath,
-      success: MapTemplatesResponse,
-    },
-  )
+  HttpApiEndpoint.get("getMapTemplates", "/guilds/:guildId/map-templates", {
+    params: MapTemplateOrganizationPath,
+    success: MapTemplatesResponse,
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "MapTemplatesController_getTemplates")
+    .annotate(OpenApi.Identifier, "getMapTemplates")
     .annotate(OpenApi.Summary, "Get map templates"),
-  HttpApiEndpoint.post(
-    "MapTemplatesControllerCreateTemplate",
-    "/guilds/:guildId/map-templates",
-    {
-      params: MapTemplateOrganizationPath,
-      payload: CreateMapTemplateSchema,
-      success: MapTemplateResponseSchema.pipe(HttpApiSchema.status(201)),
-    },
-  )
+  HttpApiEndpoint.post("createMapTemplate", "/guilds/:guildId/map-templates", {
+    params: MapTemplateOrganizationPath,
+    payload: CreateMapTemplateSchema,
+    success: MapTemplateResponseSchema.pipe(HttpApiSchema.status(201)),
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "MapTemplatesController_createTemplate")
+    .annotate(OpenApi.Identifier, "createMapTemplate")
     .annotate(OpenApi.Summary, "Create map template"),
   HttpApiEndpoint.put(
-    "MapTemplatesControllerUpdateTemplate",
+    "updateMapTemplate",
     "/guilds/:guildId/map-templates/:templateId",
     {
       params: MapTemplatePath,
@@ -50,10 +42,10 @@ export class MapTemplatesGroup extends HttpApiGroup.make("map-templates").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "MapTemplatesController_updateTemplate")
+    .annotate(OpenApi.Identifier, "updateMapTemplate")
     .annotate(OpenApi.Summary, "Update map template"),
   HttpApiEndpoint.delete(
-    "MapTemplatesControllerDeleteTemplate",
+    "deleteMapTemplate",
     "/guilds/:guildId/map-templates/:templateId",
     {
       params: MapTemplatePath,
@@ -61,6 +53,6 @@ export class MapTemplatesGroup extends HttpApiGroup.make("map-templates").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "MapTemplatesController_deleteTemplate")
+    .annotate(OpenApi.Identifier, "deleteMapTemplate")
     .annotate(OpenApi.Summary, "Delete map template"),
 ) {}

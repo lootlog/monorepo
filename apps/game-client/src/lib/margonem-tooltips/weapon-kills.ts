@@ -1,4 +1,4 @@
-import { weaponKillsControllerGetCharacterWeaponKills } from "@lootlog/client/battlelog";
+import { getCharacterWeaponKills } from "@lootlog/client/battlelog";
 import { getFixedT } from "@/i18n/get-fixed-t";
 import {
   getHeroItem,
@@ -39,7 +39,7 @@ function loadCounters(world: string, characterId: string): void {
 
   loadState = "loading";
 
-  weaponKillsControllerGetCharacterWeaponKills({ world, characterId })
+  getCharacterWeaponKills({ world, characterId })
     .then(({ weapons }) => {
       loadState = "loaded";
 

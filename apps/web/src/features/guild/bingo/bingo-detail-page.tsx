@@ -1,9 +1,9 @@
 import {
-  getBingoControllerGetBoardQueryKey,
-  getBingoControllerGetBoardQueryOptions,
-  getBingoControllerListBoardsQueryKey,
-  useBingoControllerDeleteBoard,
-  useBingoControllerUpdateBoard,
+  getGetBingoBoardQueryKey,
+  getGetBingoBoardQueryOptions,
+  getListBingoBoardsQueryKey,
+  useDeleteBingoBoard,
+  useUpdateBingoBoard,
   type BingoBoardDetailResponseDto,
   type BingoBoardDetailResponseDtoMemberProgressItem,
   type BingoBoardSummaryResponseDtoStatus,
@@ -93,13 +93,13 @@ export const BingoDetailPage = ({
   const { data: accessPolicy } = useGuildPermissions();
   const canManage = canManageEvent(accessPolicy);
 
-  const updateBoard = useBingoControllerUpdateBoard();
-  const deleteBoard = useBingoControllerDeleteBoard();
+  const updateBoard = useUpdateBingoBoard();
+  const deleteBoard = useDeleteBingoBoard();
 
   useBingoSocket({ guildId, boardId });
 
   const { data } = useQuery({
-    ...getBingoControllerGetBoardQueryOptions({ guildId, boardId }),
+    ...getGetBingoBoardQueryOptions({ guildId, boardId }),
     enabled: Boolean(guildId && boardId),
   });
 
@@ -128,10 +128,10 @@ export const BingoDetailPage = ({
   const invalidate = async () => {
     await Promise.all([
       queryClient.invalidateQueries({
-        queryKey: getBingoControllerListBoardsQueryKey({ guildId }),
+        queryKey: getListBingoBoardsQueryKey({ guildId }),
       }),
       queryClient.invalidateQueries({
-        queryKey: getBingoControllerGetBoardQueryKey({ guildId, boardId }),
+        queryKey: getGetBingoBoardQueryKey({ guildId, boardId }),
       }),
     ]);
   };
@@ -153,7 +153,7 @@ export const BingoDetailPage = ({
     try {
       await deleteBoard.mutateAsync({ pathParams: { guildId, boardId } });
       await queryClient.invalidateQueries({
-        queryKey: getBingoControllerListBoardsQueryKey({ guildId }),
+        queryKey: getListBingoBoardsQueryKey({ guildId }),
       });
       toast.success(t("bingo.toasts.deleted"));
       void navigate({ to: ROUTES.guild.bingo.base(guildId) });

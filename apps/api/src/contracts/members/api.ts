@@ -23,20 +23,16 @@ import {
 } from "./schemas.js";
 
 export class MembersGroup extends HttpApiGroup.make("members").add(
-  HttpApiEndpoint.get(
-    "MembersControllerGetMe",
-    "/guilds/:guildId/members/@me",
-    {
-      params: CurrentMemberOrganizationPath,
-      success: NullableMemberResponse,
-      error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-    },
-  )
+  HttpApiEndpoint.get("getCurrentMember", "/guilds/:guildId/members/@me", {
+    params: CurrentMemberOrganizationPath,
+    success: NullableMemberResponse,
+    error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "MembersController_getMe")
+    .annotate(OpenApi.Identifier, "getCurrentMember")
     .annotate(OpenApi.Summary, "Get current member"),
   HttpApiEndpoint.post(
-    "MembersControllerRefreshMe",
+    "refreshCurrentMember",
     "/guilds/:guildId/members/@me/refresh",
     {
       params: CurrentMemberOrganizationPath,
@@ -44,10 +40,10 @@ export class MembersGroup extends HttpApiGroup.make("members").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "MembersController_refreshMe")
+    .annotate(OpenApi.Identifier, "refreshCurrentMember")
     .annotate(OpenApi.Summary, "Refresh current member from Discord"),
   HttpApiEndpoint.post(
-    "MembersControllerRefreshMember",
+    "refreshMember",
     "/guilds/:guildId/members/:discordId/refresh",
     {
       params: MemberPath,
@@ -59,11 +55,11 @@ export class MembersGroup extends HttpApiGroup.make("members").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "MembersController_refreshMember")
+    .annotate(OpenApi.Identifier, "refreshMember")
     .annotate(OpenApi.Summary, "Refresh a member from Discord")
     .annotate(OpenApi.Description, "Admin only."),
   HttpApiEndpoint.patch(
-    "MembersControllerDeactivateMember",
+    "deactivateMember",
     "/guilds/:guildId/members/:discordId/deactivate",
     {
       params: MemberPath,
@@ -75,11 +71,11 @@ export class MembersGroup extends HttpApiGroup.make("members").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "MembersController_deactivateMember")
+    .annotate(OpenApi.Identifier, "deactivateMember")
     .annotate(OpenApi.Summary, "Deactivate member")
     .annotate(OpenApi.Description, "Admin only."),
   HttpApiEndpoint.get(
-    "MembersControllerGetMemberLootlogConfigSummary",
+    "getMemberLootlogConfigSummary",
     "/guilds/:guildId/members/:discordId/lootlog-config-summary",
     {
       params: MemberPath,
@@ -91,33 +87,26 @@ export class MembersGroup extends HttpApiGroup.make("members").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "MembersController_getMemberLootlogConfigSummary",
-    )
+    .annotate(OpenApi.Identifier, "getMemberLootlogConfigSummary")
     .annotate(OpenApi.Summary, "Get member lootlog config summary")
     .annotate(
       OpenApi.Description,
       "Retrieve a member's character configuration summary for this Lootlog (admin only). Lists only characters set up to submit loot to this Lootlog; characters set up only for other Lootlogs are never included.",
     ),
-  HttpApiEndpoint.get(
-    "MembersControllerGetGuildMembers",
-    "/guilds/:guildId/members",
-    {
-      params: MemberOrganizationPath,
-      query: MembersQuery,
-      success: MembersResponse,
-      error: [
-        HttpErrorResponse.pipe(HttpApiSchema.status(403)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-      ],
-    },
-  )
+  HttpApiEndpoint.get("getGuildMembers", "/guilds/:guildId/members", {
+    params: MemberOrganizationPath,
+    query: MembersQuery,
+    success: MembersResponse,
+    error: [
+      HttpErrorResponse.pipe(HttpApiSchema.status(403)),
+      HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+    ],
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "MembersController_getGuildMembers")
+    .annotate(OpenApi.Identifier, "getGuildMembers")
     .annotate(OpenApi.Summary, "Get guild members"),
   HttpApiEndpoint.get(
-    "MembersControllerGetGuildMemberReferences",
+    "getGuildMemberReferences",
     "/guilds/:guildId/members/references",
     {
       params: MemberOrganizationPath,
@@ -130,14 +119,14 @@ export class MembersGroup extends HttpApiGroup.make("members").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "MembersController_getGuildMemberReferences")
+    .annotate(OpenApi.Identifier, "getGuildMemberReferences")
     .annotate(OpenApi.Summary, "Get guild member references")
     .annotate(
       OpenApi.Description,
       "Retrieve limited member reference data for guild-scoped historical views",
     ),
   HttpApiEndpoint.get(
-    "MembersControllerGetGuildMembersSummary",
+    "getGuildMembersSummary",
     "/guilds/:guildId/members/summary",
     {
       params: MemberOrganizationPath,
@@ -149,14 +138,14 @@ export class MembersGroup extends HttpApiGroup.make("members").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "MembersController_getGuildMembersSummary")
+    .annotate(OpenApi.Identifier, "getGuildMembersSummary")
     .annotate(OpenApi.Summary, "Get guild members summary")
     .annotate(
       OpenApi.Description,
       "Retrieve lightweight active member data for game-client member lookups",
     ),
   HttpApiEndpoint.post(
-    "MembersControllerRefreshAllMembers",
+    "refreshAllMembers",
     "/guilds/:guildId/members/refresh-all",
     {
       params: MemberOrganizationPath,
@@ -168,11 +157,11 @@ export class MembersGroup extends HttpApiGroup.make("members").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "MembersController_refreshAllMembers")
+    .annotate(OpenApi.Identifier, "refreshAllMembers")
     .annotate(OpenApi.Summary, "Refresh all members")
     .annotate(OpenApi.Description, "Starts a refresh job; admin only."),
   HttpApiEndpoint.get(
-    "MembersControllerGetLatestRefreshJob",
+    "getLatestRefreshJob",
     "/guilds/:guildId/members/refresh-jobs/latest",
     {
       params: MemberOrganizationPath,
@@ -184,10 +173,10 @@ export class MembersGroup extends HttpApiGroup.make("members").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "MembersController_getLatestRefreshJob")
+    .annotate(OpenApi.Identifier, "getLatestRefreshJob")
     .annotate(OpenApi.Summary, "Get latest refresh job"),
   HttpApiEndpoint.get(
-    "MembersControllerGetRefreshJobStatus",
+    "getRefreshJobStatus",
     "/guilds/:guildId/members/refresh-jobs/:jobId",
     {
       params: MemberRefreshJobPath,
@@ -199,6 +188,6 @@ export class MembersGroup extends HttpApiGroup.make("members").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "MembersController_getRefreshJobStatus")
+    .annotate(OpenApi.Identifier, "getRefreshJobStatus")
     .annotate(OpenApi.Summary, "Get refresh job status"),
 ) {}

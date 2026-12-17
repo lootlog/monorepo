@@ -4,7 +4,7 @@ import {
   normalizeBattlePanelCharacterId,
 } from "@/features/user/battle-panel/battle-panel-search";
 import { ensureRouteQueryData } from "@/lib/router/route-prefetch";
-import { getBattlesControllerGetAbyssSeasonsQueryOptions } from "@lootlog/client/battlelog";
+import { getGetAbyssSeasonsQueryOptions } from "@lootlog/client/battlelog";
 import type { QueryClient } from "@tanstack/react-query";
 import type { AnySchema } from "@tanstack/react-router";
 import { findAbyssSeason } from "./abyss-formatters";
@@ -31,7 +31,7 @@ export const loadAbyssSeasonRoute = async ({
 
   const seasons = await ensureRouteQueryData(
     queryClient,
-    getBattlesControllerGetAbyssSeasonsQueryOptions({ characterId }),
+    getGetAbyssSeasonsQueryOptions({ characterId }),
   );
 
   return {

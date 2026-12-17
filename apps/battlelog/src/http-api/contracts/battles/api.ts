@@ -12,272 +12,228 @@ import {
   OpenApi,
 } from "effect/http-api";
 import {
-  BattlesControllerCreateBattle201,
-  BattlesControllerCreateBattleRequestJson,
-  BattlesControllerDeleteBattle200,
-  BattlesControllerDeleteBattlePathParams,
-  BattlesControllerGetAbyssSeasons200,
-  BattlesControllerGetAbyssSeasonsQuery,
-  BattlesControllerGetBattle200,
-  BattlesControllerGetBattleAnalytics200,
-  BattlesControllerGetBattleAnalyticsQuery,
-  BattlesControllerGetBattleDuration200,
-  BattlesControllerGetBattleDurationQuery,
-  BattlesControllerGetBattlePathParams,
-  BattlesControllerGetBattleRawData200,
-  BattlesControllerGetBattleRawDataPathParams,
-  BattlesControllerGetBattleTimeline200,
-  BattlesControllerGetBattleTimelinePathParams,
-  BattlesControllerGetCombatProfile200,
-  BattlesControllerGetCombatProfileQuery,
-  BattlesControllerGetCurrentStreak200,
-  BattlesControllerGetCurrentStreakQuery,
-  BattlesControllerGetDashboardBattles200,
-  BattlesControllerGetDashboardBattlesQuery,
-  BattlesControllerGetHeadToHead200,
-  BattlesControllerGetHeadToHeadQuery,
-  BattlesControllerGetPhGrowth200,
-  BattlesControllerGetPhGrowthQuery,
-  BattlesControllerGetPlayerVsPlayerBattles200,
-  BattlesControllerGetPlayerVsPlayerBattlesQuery,
-  BattlesControllerGetProfessionWinRate200,
-  BattlesControllerGetProfessionWinRateQuery,
-  BattlesControllerGetRatingDeltaByOpponent200,
-  BattlesControllerGetRatingDeltaByOpponentQuery,
-  BattlesControllerGetRatingGrowth200,
-  BattlesControllerGetRatingGrowthQuery,
-  BattlesControllerGetUserCharacters200,
-  BattlesControllerSearchWarriors200,
-  BattlesControllerSearchWarriorsQuery,
-  BattlesControllerUpdateBattle200,
-  BattlesControllerUpdateBattlePathParams,
-  BattlesControllerUpdateBattleRequestJson,
+  CreateBattle201,
+  CreateBattleRequestJson,
+  DeleteBattle200,
+  DeleteBattlePathParams,
+  GetAbyssSeasons200,
+  GetAbyssSeasonsQuery,
+  GetBattle200,
+  GetBattleAnalytics200,
+  GetBattleAnalyticsQuery,
+  GetBattleDuration200,
+  GetBattleDurationQuery,
+  GetBattlePathParams,
+  GetBattleRawData200,
+  GetBattleRawDataPathParams,
+  GetBattleTimeline200,
+  GetBattleTimelinePathParams,
+  GetCombatProfile200,
+  GetCombatProfileQuery,
+  GetCurrentStreak200,
+  GetCurrentStreakQuery,
+  GetDashboardBattles200,
+  GetDashboardBattlesQuery,
+  GetHeadToHead200,
+  GetHeadToHeadQuery,
+  GetPhGrowth200,
+  GetPhGrowthQuery,
+  GetPlayerVsPlayerBattles200,
+  GetPlayerVsPlayerBattlesQuery,
+  GetProfessionWinRate200,
+  GetProfessionWinRateQuery,
+  GetRatingDeltaByOpponent200,
+  GetRatingDeltaByOpponentQuery,
+  GetRatingGrowth200,
+  GetRatingGrowthQuery,
+  GetUserCharacters200,
+  SearchWarriors200,
+  SearchWarriorsQuery,
+  UpdateBattle200,
+  UpdateBattlePathParams,
+  UpdateBattleRequestJson,
 } from "./endpoints.schemas.js";
 import { BearerSecurityMiddleware } from "@lootlog/protocol/http/bearer-security";
 
 export class BattlesGroup extends HttpApiGroup.make("battles").add(
-  HttpApiEndpoint.post("BattlesControllerCreateBattle", "/battles", {
-    payload: BattlesControllerCreateBattleRequestJson,
-    success: BattlesControllerCreateBattle201.pipe(HttpApiSchema.status(201)),
+  HttpApiEndpoint.post("createBattle", "/battles", {
+    payload: CreateBattleRequestJson,
+    success: CreateBattle201.pipe(HttpApiSchema.status(201)),
     error: [BadRequest, Unauthorized, ServiceUnavailable],
   })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_createBattle")
+    .annotate(OpenApi.Identifier, "createBattle")
     .annotate(OpenApi.Summary, "Create a battle"),
-  HttpApiEndpoint.get("BattlesControllerGetDashboardBattles", "/battles/@me", {
-    query: BattlesControllerGetDashboardBattlesQuery,
-    success: BattlesControllerGetDashboardBattles200,
+  HttpApiEndpoint.get("getDashboardBattles", "/battles/@me", {
+    query: GetDashboardBattlesQuery,
+    success: GetDashboardBattles200,
     error: [BadRequest, Unauthorized],
   })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_getDashboardBattles")
+    .annotate(OpenApi.Identifier, "getDashboardBattles")
     .annotate(OpenApi.Summary, "Get authenticated user battles"),
-  HttpApiEndpoint.get(
-    "BattlesControllerGetUserCharacters",
-    "/battles/@me/characters",
-    {
-      success: BattlesControllerGetUserCharacters200,
-      error: Unauthorized,
-    },
-  )
+  HttpApiEndpoint.get("getUserCharacters", "/battles/@me/characters", {
+    success: GetUserCharacters200,
+    error: Unauthorized,
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_getUserCharacters")
+    .annotate(OpenApi.Identifier, "getUserCharacters")
     .annotate(OpenApi.Summary, "Get authenticated user battle characters"),
-  HttpApiEndpoint.get(
-    "BattlesControllerGetBattleAnalytics",
-    "/battles/@me/analytics",
-    {
-      query: BattlesControllerGetBattleAnalyticsQuery,
-      success: BattlesControllerGetBattleAnalytics200,
-      error: [Unauthorized, NotFound],
-    },
-  )
+  HttpApiEndpoint.get("getBattleAnalytics", "/battles/@me/analytics", {
+    query: GetBattleAnalyticsQuery,
+    success: GetBattleAnalytics200,
+    error: [Unauthorized, NotFound],
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_getBattleAnalytics")
+    .annotate(OpenApi.Identifier, "getBattleAnalytics")
     .annotate(OpenApi.Summary, "Get authenticated user battle analytics"),
-  HttpApiEndpoint.get(
-    "BattlesControllerGetAbyssSeasons",
-    "/battles/@me/abyss/seasons",
-    {
-      query: BattlesControllerGetAbyssSeasonsQuery,
-      success: BattlesControllerGetAbyssSeasons200,
-      error: [Unauthorized, NotFound],
-    },
-  )
+  HttpApiEndpoint.get("getAbyssSeasons", "/battles/@me/abyss/seasons", {
+    query: GetAbyssSeasonsQuery,
+    success: GetAbyssSeasons200,
+    error: [Unauthorized, NotFound],
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_getAbyssSeasons")
+    .annotate(OpenApi.Identifier, "getAbyssSeasons")
     .annotate(OpenApi.Summary, "Get authenticated user Abyss seasons"),
   HttpApiEndpoint.get(
-    "BattlesControllerGetCombatProfile",
+    "getCombatProfile",
     "/battles/@me/statistics/combat-profile",
     {
-      query: BattlesControllerGetCombatProfileQuery,
-      success: BattlesControllerGetCombatProfile200,
+      query: GetCombatProfileQuery,
+      success: GetCombatProfile200,
       error: [Unauthorized, NotFound],
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_getCombatProfile")
+    .annotate(OpenApi.Identifier, "getCombatProfile")
     .annotate(OpenApi.Summary, "Get combat profile statistics"),
   HttpApiEndpoint.get(
-    "BattlesControllerGetProfessionWinRate",
+    "getProfessionWinRate",
     "/battles/@me/statistics/profession-win-rate",
     {
-      query: BattlesControllerGetProfessionWinRateQuery,
-      success: BattlesControllerGetProfessionWinRate200,
+      query: GetProfessionWinRateQuery,
+      success: GetProfessionWinRate200,
       error: [Unauthorized, NotFound],
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_getProfessionWinRate")
+    .annotate(OpenApi.Identifier, "getProfessionWinRate")
     .annotate(OpenApi.Summary, "Get profession win rate statistics"),
-  HttpApiEndpoint.get(
-    "BattlesControllerGetHeadToHead",
-    "/battles/@me/statistics/head-to-head",
-    {
-      query: BattlesControllerGetHeadToHeadQuery,
-      success: BattlesControllerGetHeadToHead200,
-      error: [Unauthorized, NotFound],
-    },
-  )
+  HttpApiEndpoint.get("getHeadToHead", "/battles/@me/statistics/head-to-head", {
+    query: GetHeadToHeadQuery,
+    success: GetHeadToHead200,
+    error: [Unauthorized, NotFound],
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_getHeadToHead")
+    .annotate(OpenApi.Identifier, "getHeadToHead")
     .annotate(OpenApi.Summary, "Get head-to-head statistics"),
-  HttpApiEndpoint.get(
-    "BattlesControllerGetCurrentStreak",
-    "/battles/@me/statistics/streak",
-    {
-      query: BattlesControllerGetCurrentStreakQuery,
-      success: BattlesControllerGetCurrentStreak200,
-      error: [Unauthorized, NotFound],
-    },
-  )
+  HttpApiEndpoint.get("getCurrentStreak", "/battles/@me/statistics/streak", {
+    query: GetCurrentStreakQuery,
+    success: GetCurrentStreak200,
+    error: [Unauthorized, NotFound],
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_getCurrentStreak")
+    .annotate(OpenApi.Identifier, "getCurrentStreak")
     .annotate(OpenApi.Summary, "Get current battle streak statistics"),
-  HttpApiEndpoint.get(
-    "BattlesControllerGetBattleDuration",
-    "/battles/@me/statistics/duration",
-    {
-      query: BattlesControllerGetBattleDurationQuery,
-      success: BattlesControllerGetBattleDuration200,
-      error: [Unauthorized, NotFound],
-    },
-  )
+  HttpApiEndpoint.get("getBattleDuration", "/battles/@me/statistics/duration", {
+    query: GetBattleDurationQuery,
+    success: GetBattleDuration200,
+    error: [Unauthorized, NotFound],
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_getBattleDuration")
+    .annotate(OpenApi.Identifier, "getBattleDuration")
     .annotate(OpenApi.Summary, "Get battle duration statistics"),
-  HttpApiEndpoint.get(
-    "BattlesControllerGetPhGrowth",
-    "/battles/@me/statistics/ph-growth",
-    {
-      query: BattlesControllerGetPhGrowthQuery,
-      success: BattlesControllerGetPhGrowth200,
-      error: [Unauthorized, NotFound],
-    },
-  )
+  HttpApiEndpoint.get("getPhGrowth", "/battles/@me/statistics/ph-growth", {
+    query: GetPhGrowthQuery,
+    success: GetPhGrowth200,
+    error: [Unauthorized, NotFound],
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_getPhGrowth")
+    .annotate(OpenApi.Identifier, "getPhGrowth")
     .annotate(OpenApi.Summary, "Get PH growth statistics"),
   HttpApiEndpoint.get(
-    "BattlesControllerGetRatingGrowth",
+    "getRatingGrowth",
     "/battles/@me/statistics/rating-growth",
     {
-      query: BattlesControllerGetRatingGrowthQuery,
-      success: BattlesControllerGetRatingGrowth200,
+      query: GetRatingGrowthQuery,
+      success: GetRatingGrowth200,
       error: [Unauthorized, NotFound],
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_getRatingGrowth")
+    .annotate(OpenApi.Identifier, "getRatingGrowth")
     .annotate(OpenApi.Summary, "Get rating growth statistics"),
   HttpApiEndpoint.get(
-    "BattlesControllerGetRatingDeltaByOpponent",
+    "getRatingDeltaByOpponent",
     "/battles/@me/statistics/rating-delta-by-opponent",
     {
-      query: BattlesControllerGetRatingDeltaByOpponentQuery,
-      success: BattlesControllerGetRatingDeltaByOpponent200,
+      query: GetRatingDeltaByOpponentQuery,
+      success: GetRatingDeltaByOpponent200,
       error: [Unauthorized, NotFound],
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_getRatingDeltaByOpponent")
+    .annotate(OpenApi.Identifier, "getRatingDeltaByOpponent")
     .annotate(OpenApi.Summary, "Get rating delta by opponent statistics"),
   HttpApiEndpoint.get(
-    "BattlesControllerGetPlayerVsPlayerBattles",
+    "getPlayerVsPlayerBattles",
     "/battles/@me/statistics/player-vs-player",
     {
-      query: BattlesControllerGetPlayerVsPlayerBattlesQuery,
-      success: BattlesControllerGetPlayerVsPlayerBattles200,
+      query: GetPlayerVsPlayerBattlesQuery,
+      success: GetPlayerVsPlayerBattles200,
       error: [Unauthorized, NotFound],
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_getPlayerVsPlayerBattles")
+    .annotate(OpenApi.Identifier, "getPlayerVsPlayerBattles")
     .annotate(OpenApi.Summary, "Get player-vs-player battles"),
-  HttpApiEndpoint.get(
-    "BattlesControllerSearchWarriors",
-    "/battles/@me/warriors/search",
-    {
-      query: BattlesControllerSearchWarriorsQuery,
-      success: BattlesControllerSearchWarriors200,
-      error: Unauthorized,
-    },
-  )
+  HttpApiEndpoint.get("searchWarriors", "/battles/@me/warriors/search", {
+    query: SearchWarriorsQuery,
+    success: SearchWarriors200,
+    error: Unauthorized,
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_searchWarriors")
+    .annotate(OpenApi.Identifier, "searchWarriors")
     .annotate(OpenApi.Summary, "Search warriors for authenticated user"),
-  HttpApiEndpoint.get(
-    "BattlesControllerGetBattleTimeline",
-    "/battles/:battleId/timeline",
-    {
-      params: BattlesControllerGetBattleTimelinePathParams,
-      success: BattlesControllerGetBattleTimeline200,
-      error: [Unauthorized, Forbidden, NotFound],
-    },
-  )
+  HttpApiEndpoint.get("getBattleTimeline", "/battles/:battleId/timeline", {
+    params: GetBattleTimelinePathParams,
+    success: GetBattleTimeline200,
+    error: [Unauthorized, Forbidden, NotFound],
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_getBattleTimeline")
+    .annotate(OpenApi.Identifier, "getBattleTimeline")
     .annotate(OpenApi.Summary, "Get computed battle timeline"),
-  HttpApiEndpoint.get("BattlesControllerGetBattle", "/battles/:battleId", {
-    params: BattlesControllerGetBattlePathParams,
-    success: BattlesControllerGetBattle200,
+  HttpApiEndpoint.get("getBattle", "/battles/:battleId", {
+    params: GetBattlePathParams,
+    success: GetBattle200,
     error: [Unauthorized, Forbidden, NotFound],
   })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_getBattle")
+    .annotate(OpenApi.Identifier, "getBattle")
     .annotate(OpenApi.Summary, "Get a battle"),
-  HttpApiEndpoint.delete(
-    "BattlesControllerDeleteBattle",
-    "/battles/:battleId",
-    {
-      params: BattlesControllerDeleteBattlePathParams,
-      success: BattlesControllerDeleteBattle200,
-      error: [Unauthorized, Forbidden, NotFound],
-    },
-  )
-    .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_deleteBattle")
-    .annotate(OpenApi.Summary, "Delete a battle"),
-  HttpApiEndpoint.patch("BattlesControllerUpdateBattle", "/battles/:battleId", {
-    params: BattlesControllerUpdateBattlePathParams,
-    payload: BattlesControllerUpdateBattleRequestJson,
-    success: BattlesControllerUpdateBattle200,
+  HttpApiEndpoint.delete("deleteBattle", "/battles/:battleId", {
+    params: DeleteBattlePathParams,
+    success: DeleteBattle200,
     error: [Unauthorized, Forbidden, NotFound],
   })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_updateBattle")
-    .annotate(OpenApi.Summary, "Update battle visibility"),
-  HttpApiEndpoint.get(
-    "BattlesControllerGetBattleRawData",
-    "/battles/:battleId/raw",
-    {
-      params: BattlesControllerGetBattleRawDataPathParams,
-      success: BattlesControllerGetBattleRawData200,
-      error: [Unauthorized, Forbidden, NotFound],
-    },
-  )
+    .annotate(OpenApi.Identifier, "deleteBattle")
+    .annotate(OpenApi.Summary, "Delete a battle"),
+  HttpApiEndpoint.patch("updateBattle", "/battles/:battleId", {
+    params: UpdateBattlePathParams,
+    payload: UpdateBattleRequestJson,
+    success: UpdateBattle200,
+    error: [Unauthorized, Forbidden, NotFound],
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "BattlesController_getBattleRawData")
+    .annotate(OpenApi.Identifier, "updateBattle")
+    .annotate(OpenApi.Summary, "Update battle visibility"),
+  HttpApiEndpoint.get("getBattleRawData", "/battles/:battleId/raw", {
+    params: GetBattleRawDataPathParams,
+    success: GetBattleRawData200,
+    error: [Unauthorized, Forbidden, NotFound],
+  })
+    .middleware(BearerSecurityMiddleware)
+    .annotate(OpenApi.Identifier, "getBattleRawData")
     .annotate(OpenApi.Summary, "Get raw battle payload"),
 ) {}

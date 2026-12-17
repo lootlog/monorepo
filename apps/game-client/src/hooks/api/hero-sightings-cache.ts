@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import {
-  getHeroSightingsControllerGetHeroSightingHistoryQueryKey,
+  getGetHeroSightingHistoryQueryKey,
   type HeroSightingResponseDto,
 } from "@lootlog/client/main";
 import { upsertNewestHeroSighting } from "@lootlog/domain/hero-sightings";
@@ -12,7 +12,7 @@ export const upsertHeroSightings = (
 ): void => {
   for (const sighting of sightings) {
     void queryClient.invalidateQueries({
-      queryKey: getHeroSightingsControllerGetHeroSightingHistoryQueryKey(
+      queryKey: getGetHeroSightingHistoryQueryKey(
         { guildId: sighting.guildId },
         { world: sighting.world, hero: sighting.hero.key },
       ),

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import {
-  useDocsControllerGetDocuments,
+  useGetGuildDocuments,
   type GuildDocumentListResponseDtoItemsItem,
 } from "@lootlog/client/main";
 
@@ -38,7 +38,7 @@ export const useGuildDocsList = () => {
   const [documentPendingTrash, setDocumentPendingTrash] =
     useState<GuildDocumentListResponseDtoItemsItem | null>(null);
 
-  const documentsQuery = useDocsControllerGetDocuments(
+  const documentsQuery = useGetGuildDocuments(
     { guildId },
     {
       query: guildDocsListQueryOptions(guildId),

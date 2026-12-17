@@ -1,8 +1,8 @@
 import { getQueryKeyPath } from "@/lib/query-key-path";
 import type { QueryClient, QueryFilters } from "@tanstack/react-query";
 import {
-  getEventsMonitoringControllerGetActiveGapForMapQueryKey,
-  getEventsMonitoringControllerGetMapCoverageGapsQueryKey,
+  getGetActiveGapForMapQueryKey,
+  getGetMapCoverageGapsQueryKey,
   getListEventMapsQueryKey,
 } from "@lootlog/client/main";
 
@@ -50,14 +50,14 @@ export function invalidateGapQueries(
   mapId: string,
 ) {
   refreshEventQueries(queryClient, {
-    queryKey: getEventsMonitoringControllerGetActiveGapForMapQueryKey({
+    queryKey: getGetActiveGapForMapQueryKey({
       guildId,
       eventId,
       mapId,
     }),
   });
   refreshEventQueries(queryClient, {
-    queryKey: getEventsMonitoringControllerGetMapCoverageGapsQueryKey({
+    queryKey: getGetMapCoverageGapsQueryKey({
       guildId,
       eventId,
       mapId,

@@ -23,9 +23,9 @@ import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { configureApiClients } from "@lootlog/client/transport";
 import type { MemberRefreshJobUpdated } from "@lootlog/protocol/realtime/organization-events";
 import {
-  getGuildsControllerGetGuildByIdQueryKey,
-  getMembersControllerGetGuildMembersQueryKey,
-  getMembersControllerGetLatestRefreshJobQueryKey,
+  getGetGuildByIdQueryKey,
+  getGetGuildMembersQueryKey,
+  getGetLatestRefreshJobQueryKey,
 } from "@lootlog/client/main";
 import {
   createTestAccessPolicy,
@@ -41,7 +41,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const latestJobKey = getMembersControllerGetLatestRefreshJobQueryKey({
+const latestJobKey = getGetLatestRefreshJobQueryKey({
   guildId: "guild-alias",
 });
 
@@ -99,10 +99,9 @@ async function setup(routes: Record<string, () => Promise<Response>>) {
   });
 
   onTestFinished(() => client.clear());
-  client.setQueryData(
-    getGuildsControllerGetGuildByIdQueryKey({ guildId: "guild-alias" }),
-    { id: "guild-1" },
-  );
+  client.setQueryData(getGetGuildByIdQueryKey({ guildId: "guild-alias" }), {
+    id: "guild-1",
+  });
 
   const gateway = createTestGateway();
   const Router = await createOrganizationTestWrapper("/guild-alias");
@@ -130,7 +129,7 @@ it("replaces progress missed during a disconnect with the job state after rejoin
 
   client.setQueryData(latestJobKey, job(7, "PROCESSING", 1));
 
-  const membersKey = getMembersControllerGetGuildMembersQueryKey({
+  const membersKey = getGetGuildMembersQueryKey({
     guildId: "guild-alias",
   });
 

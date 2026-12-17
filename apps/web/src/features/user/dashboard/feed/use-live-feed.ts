@@ -3,10 +3,10 @@ import type { UserFeedItem } from "@lootlog/protocol/feed";
 import { useEffect, useEffectEvent, useReducer, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  useUsersControllerGetCurrentUserAccessibleGuilds,
-  getUsersControllerGetUserFeedQueryOptions,
-  getUsersControllerGetUserFeedQueryKey,
-  type UsersControllerGetUserFeedParams,
+  useGetCurrentUserAccessibleGuilds,
+  getGetUserFeedQueryOptions,
+  getGetUserFeedQueryKey,
+  type GetUserFeedParams,
 } from "@lootlog/client/main";
 import { useGateway } from "@/hooks/utils/use-gateway";
 import {
@@ -19,9 +19,7 @@ import {
 
 type FeedItem = UserFeedItem;
 
-const feedParams = (
-  filters: FeedFilters,
-): UsersControllerGetUserFeedParams => ({
+const feedParams = (filters: FeedFilters): GetUserFeedParams => ({
   ...(filters.excludedGuildIds.length > 0 && {
     excludedGuildIds: [...filters.excludedGuildIds],
   }),
@@ -39,7 +37,7 @@ type LiveFeedOptions = {
 
 export function useLiveFeed({ filters, paused, ready }: LiveFeedOptions) {
   const { socket, connected } = useGateway();
-  const { data: guilds } = useUsersControllerGetCurrentUserAccessibleGuilds();
+  const { data: guilds } = useGetCurrentUserAccessibleGuilds();
   const hasNoGuilds = guilds?.length === 0;
   const queryClient = useQueryClient();
   const [state, dispatch] = useReducer(liveFeedReducer, initialLiveFeedState);
@@ -70,7 +68,7 @@ export function useLiveFeed({ filters, paused, ready }: LiveFeedOptions) {
     let permissionsChanged = false;
     let buffered: readonly FeedItem[] = [];
     let accessRefreshTimer: ReturnType<typeof setTimeout> | undefined;
-    const queryKey = getUsersControllerGetUserFeedQueryKey();
+    const queryKey = getGetUserFeedQueryKey();
 
     const cancel = () => {
       generation += 1;
@@ -95,9 +93,7 @@ export function useLiveFeed({ filters, paused, ready }: LiveFeedOptions) {
 
       try {
         const data = await queryClient.fetchQuery({
-          ...getUsersControllerGetUserFeedQueryOptions(
-            feedParams(getFilters()),
-          ),
+          ...getGetUserFeedQueryOptions(feedParams(getFilters())),
           staleTime: 0,
           retry: false,
         });

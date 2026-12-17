@@ -1,20 +1,20 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  getUserThemesControllerGetThemesQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
-  userThemesControllerCreateTheme,
-  userThemesControllerDeleteTheme,
-  userThemesControllerShareTheme,
-  userThemesControllerUnshareTheme,
-  userThemesControllerUpdateTheme,
-  useUserThemesControllerGetThemes,
+  getGetThemesQueryKey,
+  getGetUserPreferencesQueryKey,
+  createTheme,
+  deleteTheme,
+  shareTheme,
+  unshareTheme,
+  updateTheme,
+  useGetThemes,
   type CreateUserThemeDto,
   type UpdateUserThemeDto,
   type UserThemeResponseDto,
 } from "@lootlog/client/main";
 
 export const useUserThemes = ({ enabled = true } = {}) =>
-  useUserThemesControllerGetThemes({
+  useGetThemes({
     query: {
       enabled,
       staleTime: 60_000,
@@ -25,7 +25,7 @@ const useThemeListWrite = <Variables>(
   write: (variables: Variables) => Promise<UserThemeResponseDto>,
 ) => {
   const queryClient = useQueryClient();
-  const queryKey = getUserThemesControllerGetThemesQueryKey();
+  const queryKey = getGetThemesQueryKey();
 
   return useMutation({
     mutationFn: write,
@@ -41,33 +41,26 @@ const useThemeListWrite = <Variables>(
 };
 
 export const useCreateUserTheme = () =>
-  useThemeListWrite((payload: CreateUserThemeDto) =>
-    userThemesControllerCreateTheme(payload),
-  );
+  useThemeListWrite((payload: CreateUserThemeDto) => createTheme(payload));
 
 export const useUpdateUserTheme = () =>
   useThemeListWrite(
     ({ themeId, payload }: { themeId: string; payload: UpdateUserThemeDto }) =>
-      userThemesControllerUpdateTheme({ themeId }, payload),
+      updateTheme({ themeId }, payload),
   );
 
 export const useShareUserTheme = () =>
-  useThemeListWrite((themeId: string) =>
-    userThemesControllerShareTheme({ themeId }),
-  );
+  useThemeListWrite((themeId: string) => shareTheme({ themeId }));
 
 export const useUnshareUserTheme = () =>
-  useThemeListWrite((themeId: string) =>
-    userThemesControllerUnshareTheme({ themeId }),
-  );
+  useThemeListWrite((themeId: string) => unshareTheme({ themeId }));
 
 export const useDeleteUserTheme = () => {
   const queryClient = useQueryClient();
-  const queryKey = getUserThemesControllerGetThemesQueryKey();
+  const queryKey = getGetThemesQueryKey();
 
   return useMutation({
-    mutationFn: (themeId: string) =>
-      userThemesControllerDeleteTheme({ themeId }),
+    mutationFn: (themeId: string) => deleteTheme({ themeId }),
     onSuccess: (_response, themeId) => {
       queryClient.setQueryData<UserThemeResponseDto[]>(queryKey, (themes) =>
         themes?.filter(({ id }) => id !== themeId),
@@ -77,7 +70,7 @@ export const useDeleteUserTheme = () => {
       Promise.all([
         queryClient.invalidateQueries({ queryKey }),
         queryClient.invalidateQueries({
-          queryKey: getUsersControllerGetUserPreferencesQueryKey(),
+          queryKey: getGetUserPreferencesQueryKey(),
         }),
       ]),
   });

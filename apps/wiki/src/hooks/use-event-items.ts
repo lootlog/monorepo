@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { getCatalogControllerGetItemsQueryKey } from "@lootlog/client/catalog";
+import { getGetItemsQueryKey } from "@lootlog/client/catalog";
 import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
 import { readCatalogItems } from "@/lib/catalog-pages";
 
@@ -11,7 +11,7 @@ export const eventItemsQueryOptions = (eventSlug: string) => {
   } as const;
 
   return queryOptions({
-    queryKey: [...getCatalogControllerGetItemsQueryKey(params), "all"],
+    queryKey: [...getGetItemsQueryKey(params), "all"],
     queryFn: ({ signal }) => readCatalogItems(params, { signal }),
   });
 };

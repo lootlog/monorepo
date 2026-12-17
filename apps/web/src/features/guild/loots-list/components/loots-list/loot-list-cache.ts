@@ -6,10 +6,10 @@ import type {
 import { Option, Schema } from "effect";
 import { getShortnameByProf } from "@lootlog/domain/profession";
 import {
-  getLootsControllerFetchLootByIdQueryKey,
-  getLootsControllerFetchLootsByGuildIdQueryKey,
+  getFetchLootByIdQueryKey,
+  getFetchLootsByGuildIdQueryKey,
   type LootPageResponseDto,
-  type LootsControllerFetchLootsByGuildIdParams,
+  type FetchLootsByGuildIdParams,
 } from "@lootlog/client/main";
 import type { Loot } from "@/lib/loots/loot-types";
 
@@ -25,10 +25,10 @@ const LOOT_LIST_KEY_SCOPE = "infinite";
 
 export const lootListQueryKey = (
   guildId: string,
-  params: LootsControllerFetchLootsByGuildIdParams,
+  params: FetchLootsByGuildIdParams,
 ) =>
   [
-    ...getLootsControllerFetchLootsByGuildIdQueryKey({ guildId }, params),
+    ...getFetchLootsByGuildIdQueryKey({ guildId }, params),
     LOOT_LIST_KEY_SCOPE,
   ] as const;
 
@@ -253,7 +253,7 @@ export function applyLootSnapshots(
 
   for (const loot of loots) {
     queryClient.setQueryData<Loot | null>(
-      getLootsControllerFetchLootByIdQueryKey({ guildId, lootId: loot.id }),
+      getFetchLootByIdQueryKey({ guildId, lootId: loot.id }),
       loot,
     );
   }
@@ -288,7 +288,7 @@ export function patchLoot(
   }
 
   queryClient.setQueryData<Loot | null>(
-    getLootsControllerFetchLootByIdQueryKey({ guildId, lootId }),
+    getFetchLootByIdQueryKey({ guildId, lootId }),
     (old) => (old ? apply(old) : old),
   );
 }

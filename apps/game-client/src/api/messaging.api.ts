@@ -1,5 +1,5 @@
 import {
-  messagingControllerSendNotification,
+  sendNotification,
   type CreateNotificationDto,
   type NotificationResponseDtoOutput,
 } from "@lootlog/client/main";
@@ -25,7 +25,7 @@ export function createNotification(
     execute: () => {
       if (options.npc) requireLocation(options.npc.location);
 
-      return messagingControllerSendNotification(options);
+      return sendNotification(options);
     },
   });
 }

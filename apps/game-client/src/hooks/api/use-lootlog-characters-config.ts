@@ -1,7 +1,7 @@
 import {
-  getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey,
-  useUserLootlogConfigControllerGetUserLootlogConfigByAccountId,
-  userLootlogConfigControllerGetUserLootlogConfigByAccountId,
+  getGetUserLootlogConfigByAccountIdQueryKey,
+  useGetUserLootlogConfigByAccountId,
+  getUserLootlogConfigByAccountId,
   type UserLootlogConfigAccountResponseDtoOutput,
 } from "@lootlog/client/main";
 import { LOOTLOG_CHARACTERS_CONFIG_MUTATION_KEY } from "@/hooks/api/use-update-lootlog-characters-config";
@@ -14,22 +14,18 @@ const CHARACTERS_CONFIG_STALE_TIME = 60_000;
 export const useLootlogCharactersConfig = ({ enabled = true } = {}) => {
   const accountId = useGameStore((state) => state.game?.hero.accountId ?? "");
 
-  const queryKey =
-    getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey({
-      accountId,
-    });
+  const queryKey = getGetUserLootlogConfigByAccountIdQueryKey({
+    accountId,
+  });
 
-  return useUserLootlogConfigControllerGetUserLootlogConfigByAccountId(
+  return useGetUserLootlogConfigByAccountId(
     { accountId },
     {
       query: {
         queryKey,
         queryFn: async ({ signal }) =>
           (await readGameClientBootstrap("lootlogConfig", queryKey)) ??
-          userLootlogConfigControllerGetUserLootlogConfigByAccountId(
-            { accountId },
-            { signal },
-          ),
+          getUserLootlogConfigByAccountId({ accountId }, { signal }),
         enabled: enabled && accountId !== "",
         refetchOnMount: false,
         refetchOnWindowFocus: false,
@@ -61,10 +57,9 @@ export const getFreshCharacterCatchingGuildIds = (
   accountId: string,
   characterId: string,
 ): readonly string[] | undefined => {
-  const queryKey =
-    getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey({
-      accountId,
-    });
+  const queryKey = getGetUserLootlogConfigByAccountIdQueryKey({
+    accountId,
+  });
 
   const state =
     queryClient.getQueryState<UserLootlogConfigAccountResponseDtoOutput>(

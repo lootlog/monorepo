@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import {
-  getLootsControllerFetchLootsByGuildIdQueryKey,
-  lootsControllerFetchLootsByGuildId,
-  type LootsControllerFetchLootsByGuildIdParams,
+  getFetchLootsByGuildIdQueryKey,
+  fetchLootsByGuildId,
+  type FetchLootsByGuildIdParams,
 } from "@lootlog/client/main";
 
 interface UseEventLootsOptions {
@@ -24,15 +24,12 @@ export const useEventLoots = ({
     limit,
     npcs: npcNames,
     world,
-  } satisfies LootsControllerFetchLootsByGuildIdParams;
+  } satisfies FetchLootsByGuildIdParams;
 
   return useQuery({
-    queryKey: getLootsControllerFetchLootsByGuildIdQueryKey(
-      { guildId },
-      params,
-    ),
+    queryKey: getFetchLootsByGuildIdQueryKey({ guildId }, params),
     queryFn: ({ signal }) =>
-      lootsControllerFetchLootsByGuildId({ guildId }, params, { signal }),
+      fetchLootsByGuildId({ guildId }, params, { signal }),
     select: (page) => page.items,
     enabled: !!guildId && !!world && npcNames.length > 0,
     staleTime: EVENT_LIVE_QUERY_STALE_TIME_MS,

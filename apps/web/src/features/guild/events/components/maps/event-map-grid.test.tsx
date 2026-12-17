@@ -1,6 +1,6 @@
 import { RouterProvider } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { getGuildsControllerGetGuildPermissionsQueryKey } from "@lootlog/client/main";
+import { getGetGuildPermissionsQueryKey } from "@lootlog/client/main";
 import { createOrganizationTestRouter } from "@/lib/testing/router";
 // @vitest-environment happy-dom
 
@@ -33,7 +33,7 @@ describe("EventMapGrid location sections", () => {
   it("hides collapsed map rows without unmounting them", async () => {
     const queryClient = new QueryClient();
     queryClient.setQueryData(
-      getGuildsControllerGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
+      getGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
       [],
     );
     onTestFinished(() => queryClient.clear());

@@ -2,8 +2,8 @@ import { Button } from "@/components/ui/button";
 import { SettingsSection } from "@/features/settings/components/shared/settings-section";
 import { SettingsTabLayout } from "@/features/settings/components/shared/settings-tab-layout";
 import {
-  getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey,
-  userLootlogConfigControllerCreateOrUpdateLootlogCharacterConfig,
+  getGetUserLootlogConfigByAccountIdQueryKey,
+  createOrUpdateLootlogCharacterConfig,
   type UserLootlogConfigAccountResponseDtoOutput,
 } from "@lootlog/client/main";
 import { SettingsCharacterPicker } from "@/features/settings/components/shared/settings-character-picker";
@@ -28,10 +28,9 @@ export const CatchingSettings = () => {
   const queryClient = useQueryClient();
   const accountId = useGameStore((state) => state.game?.hero.accountId ?? "");
 
-  const queryKey =
-    getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey({
-      accountId,
-    });
+  const queryKey = getGetUserLootlogConfigByAccountIdQueryKey({
+    accountId,
+  });
 
   const { data: characterList } = useCharacterList();
 
@@ -76,7 +75,7 @@ export const CatchingSettings = () => {
     }) => {
       const results = await Promise.allSettled(
         targetCharacterIds.map(async (characterId) => {
-          await userLootlogConfigControllerCreateOrUpdateLootlogCharacterConfig(
+          await createOrUpdateLootlogCharacterConfig(
             { accountId },
             {
               characterId,

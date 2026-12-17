@@ -55,22 +55,22 @@ const guildRead = Effect.fn("guildRead")(function* (guildId: string) {
   return yield* decode(OrganizationSummary, value);
 });
 
-export const updateGuildConfiguration = Effect.fn(
-  "GuildsControllerUpdateGuildConfig",
-)(function* (guildId: string, payload: UpdateOrganizationConfigRequest) {
-  const authorized = yield* authorizeGuild(
-    guildId,
-    AccessRequirement.ADMINISTER,
-  );
+export const updateGuildConfiguration = Effect.fn("updateGuildConfig")(
+  function* (guildId: string, payload: UpdateOrganizationConfigRequest) {
+    const authorized = yield* authorizeGuild(
+      guildId,
+      AccessRequirement.ADMINISTER,
+    );
 
-  const value = yield* guildConfigurationData((service) =>
-    service.updateGuildConfig(authorized.guildId, payload),
-  );
+    const value = yield* guildConfigurationData((service) =>
+      service.updateGuildConfig(authorized.guildId, payload),
+    );
 
-  return yield* decode(OrganizationSummary, value);
-});
+    return yield* decode(OrganizationSummary, value);
+  },
+);
 
-const guildWorlds = Effect.fn("GuildsControllerGetWorldsByGuildId")(function* (
+const guildWorlds = Effect.fn("getWorldsByGuildId")(function* (
   guildId: string,
 ) {
   const authorized = yield* authorizeGuild(guildId, [
@@ -162,47 +162,45 @@ export const GuildsHandlers = HttpApiBuilder.group(
   "guilds",
   (handlers) =>
     handlers
-      .handle("GuildsControllerGetManageableUserGuilds", () =>
+      .handle("getManageableUserGuilds", () =>
         toAccountOrganizationHttpResponse(manageableCurrentGuildList()),
       )
-      .handle("GuildsControllerGetGuildById", ({ params }) =>
+      .handle("getGuildById", ({ params }) =>
         toAccountOrganizationHttpResponse(
           guildRead(params.guildId).pipe(
-            Effect.withSpan("GuildsControllerGetGuildById", {
-              attributes: { operationId: "GuildsControllerGetGuildById" },
+            Effect.withSpan("getGuildById", {
+              attributes: { operationId: "getGuildById" },
             }),
           ),
         ),
       )
-      .handle("GuildsControllerUpdateGuildConfig", ({ params, payload }) =>
+      .handle("updateGuildConfig", ({ params, payload }) =>
         toAccountOrganizationHttpResponse(
           updateGuildConfiguration(params.guildId, payload),
         ),
       )
-      .handle("GuildsControllerGetWorldsByGuildId", ({ params }) =>
+      .handle("getWorldsByGuildId", ({ params }) =>
         toAccountOrganizationHttpResponse(guildWorlds(params.guildId)),
       )
-      .handle("GuildsControllerGetGuildPermissions", ({ params }) =>
+      .handle("getGuildPermissions", ({ params }) =>
         toAccountOrganizationHttpResponse(guildPermissions(params.guildId)),
       )
-      .handle("GuildsControllerGetGuildDiscordSyncStatus", ({ params }) =>
+      .handle("getGuildDiscordSyncStatus", ({ params }) =>
         toAccountOrganizationHttpResponse(
           guildDiscordSync(params.guildId, false),
         ),
       )
-      .handle("GuildsControllerRefreshGuildDiscordSync", ({ params }) =>
+      .handle("refreshGuildDiscordSync", ({ params }) =>
         toAccountOrganizationHttpResponse(
           guildDiscordSync(params.guildId, true),
         ),
       )
-      .handle("GuildsControllerGetGuildAnnouncement", ({ params }) =>
+      .handle("getGuildAnnouncement", ({ params }) =>
         toAccountOrganizationHttpResponse(guildAnnouncement(params.guildId)),
       )
-      .handle(
-        "GuildsControllerUpdateGuildAnnouncement",
-        ({ params, payload }) =>
-          toAccountOrganizationHttpResponse(
-            updateGuildAnnouncement(params.guildId, payload),
-          ),
+      .handle("updateGuildAnnouncement", ({ params, payload }) =>
+        toAccountOrganizationHttpResponse(
+          updateGuildAnnouncement(params.guildId, payload),
+        ),
       ),
 );

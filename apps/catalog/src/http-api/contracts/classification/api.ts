@@ -15,7 +15,7 @@ export class CatalogClassificationGroup extends HttpApiGroup.make(
   "CatalogClassification",
 ).add(
   HttpApiEndpoint.put(
-    "CatalogClassificationControllerUpdateItem",
+    "updateItemClassification",
     "/catalog/items/:gameVersion/:itemId/classification",
     {
       params: CatalogItemClassificationParams,
@@ -28,7 +28,7 @@ export class CatalogClassificationGroup extends HttpApiGroup.make(
       ],
     },
   )
-    .annotate(OpenApi.Identifier, "CatalogClassificationController_updateItem")
+    .annotate(OpenApi.Identifier, "updateItemClassification")
     .annotate(OpenApi.Summary, "Classify a catalog item")
     .annotate(
       OpenApi.Description,

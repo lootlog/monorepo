@@ -15,7 +15,7 @@ import { getGuildIds, getGuildNamesById } from "@/lib/api/generated-helpers";
 import {
   type ChatMessageResponseDtoOutput as ChatMessageType,
   type MemberSummaryResponseDtoOutput as GuildMember,
-  useChatControllerDeleteChatMessage,
+  useDeleteChatMessage,
 } from "@lootlog/client/main";
 import { updateChatMessagesCache } from "./chat-query-cache.helpers";
 import { useChatStore } from "@/store/chat.store";
@@ -335,7 +335,7 @@ export const ChatView = ({
     ReadonlySet<string>
   >(() => new Set());
 
-  const { mutate: deleteChatMessage } = useChatControllerDeleteChatMessage({
+  const { mutate: deleteChatMessage } = useDeleteChatMessage({
     mutation: {
       onMutate: ({ pathParams }) => {
         setDeletingMessageIds(

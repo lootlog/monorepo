@@ -4,7 +4,7 @@ import { Loader2, Megaphone } from "lucide-react";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 import { getApiErrorStatus } from "@lootlog/client/transport";
 import {
-  useGlobalChatControllerSendMessage,
+  useSendGlobalChatMessage,
   type GlobalChatMessageResponse,
   type GlobalChatViewer,
   type SendGlobalChatMessageRequest,
@@ -53,7 +53,7 @@ export const GlobalChatInput = ({
   const muted = viewer?.muted ?? false;
   const isAdmin = viewer?.isAdmin ?? false;
 
-  const { mutate, isPending } = useGlobalChatControllerSendMessage({
+  const { mutate, isPending } = useSendGlobalChatMessage({
     mutation: {
       onSuccess: (sent) => {
         onSent(sent);

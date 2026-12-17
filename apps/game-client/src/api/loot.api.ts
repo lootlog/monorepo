@@ -1,6 +1,6 @@
 import {
-  lootsControllerCreateLoot,
-  lootsControllerUpdateLoot,
+  createLoot as createLootRequest,
+  updateLoot as updateLootRequest,
   type CreateLootDto,
   type CreateLootResponseDtoOutput,
   type LootShareResponseDto,
@@ -44,7 +44,7 @@ export async function createLoot(
       });
 
       try {
-        const requestResponse = await lootsControllerCreateLoot(options);
+        const requestResponse = await createLootRequest(options);
 
         logLootCreateDebug("http-success", {
           ...debugContext,
@@ -80,6 +80,6 @@ export function updateLoot({
       endpoint: `/loots/${id}`,
       payload: rest,
     },
-    execute: () => lootsControllerUpdateLoot({ id }, rest),
+    execute: () => updateLootRequest({ id }, rest),
   });
 }

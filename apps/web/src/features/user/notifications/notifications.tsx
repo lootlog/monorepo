@@ -10,23 +10,22 @@ import { UserNotificationsInfoDialog } from "@/features/user/notifications/compo
 import { WatchFormDialog } from "@/features/user/notifications/components/watch-item-form-dialog";
 import { WatchedItemsSection } from "@/features/user/notifications/components/watched-items-section";
 import {
-  useNotificationsUserControllerGetUserTargets,
-  useNotificationsUserControllerGetWatchedItems,
-  useUsersControllerGetCurrentUserAccessibleGuilds,
+  useGetUserTargets,
+  useGetWatchedItems,
+  useGetCurrentUserAccessibleGuilds,
 } from "@lootlog/client/main";
 import { useUserLimits } from "@/hooks/api/user/use-user-limits";
 
 export const UserNotifications = () => {
   const { t } = useTranslation();
 
-  const targetsQuery = useNotificationsUserControllerGetUserTargets();
+  const targetsQuery = useGetUserTargets();
 
-  const watchedItemsQuery = useNotificationsUserControllerGetWatchedItems();
+  const watchedItemsQuery = useGetWatchedItems();
 
   const limitsQuery = useUserLimits();
 
-  const { data: guilds = [] } =
-    useUsersControllerGetCurrentUserAccessibleGuilds();
+  const { data: guilds = [] } = useGetCurrentUserAccessibleGuilds();
 
   const [isInfoDialogOpen, setIsInfoDialogOpen] = useState(false);
   const [isWatchFormOpen, setIsWatchFormOpen] = useState(false);

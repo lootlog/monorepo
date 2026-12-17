@@ -5,7 +5,7 @@ import {
 } from "@lootlog/ui/themes/custom-theme";
 import { previewThemeClass } from "@lootlog/ui/themes/resolver";
 import { getCustomThemePreview } from "@/themes/theme-preview";
-import { useUserThemesControllerGetSharedTheme } from "@lootlog/client/main";
+import { useGetSharedTheme } from "@lootlog/client/main";
 import { Button } from "@lootlog/ui/components/button";
 import {
   Dialog,
@@ -45,11 +45,10 @@ export const ImportThemeDialog = ({ trigger }: { trigger: ReactElement }) => {
   const { create, isPending: isSaving } = useCreateTheme();
   const shareToken = readShareToken(link);
 
-  const { data, isError, isFetching, isPlaceholderData } =
-    useUserThemesControllerGetSharedTheme(
-      { shareToken: shareToken ?? "" },
-      { query: { enabled: shareToken !== null, retry: false } },
-    );
+  const { data, isError, isFetching, isPlaceholderData } = useGetSharedTheme(
+    { shareToken: shareToken ?? "" },
+    { query: { enabled: shareToken !== null, retry: false } },
+  );
 
   const sharedTheme =
     shareToken !== null && !isPlaceholderData ? data : undefined;

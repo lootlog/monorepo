@@ -4,14 +4,14 @@ import {
   type QueryKey,
 } from "@tanstack/react-query";
 import {
-  getCharacterAurasControllerGetAurasQueryKey,
-  getCharacterAurasControllerGetOwnAuraQueryKey,
-  getGuildsControllerGetGuildAnnouncementQueryKey,
-  getGuildsControllerGetGuildPermissionsQueryKey,
-  getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey,
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
-  usersControllerGetGameClientBootstrap,
+  getGetAurasQueryKey,
+  getGetOwnAuraQueryKey,
+  getGetGuildAnnouncementQueryKey,
+  getGetGuildPermissionsQueryKey,
+  getGetUserLootlogConfigByAccountIdQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetUserPreferencesQueryKey,
+  getGameClientBootstrap,
 } from "@lootlog/client/main";
 import {
   decodeGuildSettingsDocuments,
@@ -26,9 +26,7 @@ import { applyGameOrganizationAccess } from "@/lib/game-access-cache";
 import { useGameStore } from "@/store/game.store";
 import { useGlobalStore } from "@/store/global.store";
 
-type BootstrapResponse = Awaited<
-  ReturnType<typeof usersControllerGetGameClientBootstrap>
->;
+type BootstrapResponse = Awaited<ReturnType<typeof getGameClientBootstrap>>;
 
 type BootstrapPartData = {
   accessibleGuilds: NonNullable<BootstrapResponse["accessibleGuilds"]>;
@@ -112,7 +110,7 @@ const BOOTSTRAP_REQUEST_TIMEOUT_MS = 10_000;
 const load = async (queryClient: QueryClient, signal: AbortSignal) => {
   const { accountId, characterId } = await waitForCharacter(signal);
 
-  const response = await usersControllerGetGameClientBootstrap(
+  const response = await getGameClientBootstrap(
     { gameAccountId: accountId, characterId },
     { signal, apiClient: { timeoutMs: BOOTSTRAP_REQUEST_TIMEOUT_MS } },
   );
@@ -139,7 +137,7 @@ const load = async (queryClient: QueryClient, signal: AbortSignal) => {
 
     seed(
       "accessibleGuilds",
-      getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
+      getGetCurrentUserAccessibleGuildsQueryKey(),
       response.accessibleGuilds,
       guilds,
     );
@@ -160,7 +158,7 @@ const load = async (queryClient: QueryClient, signal: AbortSignal) => {
     ))
       seed(
         "guildPermissions",
-        getGuildsControllerGetGuildPermissionsQueryKey({ guildId }),
+        getGetGuildPermissionsQueryKey({ guildId }),
         capabilities,
       );
 
@@ -170,39 +168,31 @@ const load = async (queryClient: QueryClient, signal: AbortSignal) => {
     ))
       seed(
         "organizationAnnouncements",
-        getGuildsControllerGetGuildAnnouncementQueryKey({ guildId }),
+        getGetGuildAnnouncementQueryKey({ guildId }),
         announcement,
       );
 
   if (response.userPreferences)
     seed(
       "userPreferences",
-      getUsersControllerGetUserPreferencesQueryKey(),
+      getGetUserPreferencesQueryKey(),
       response.userPreferences,
     );
 
   if (response.lootlogConfig)
     seed(
       "lootlogConfig",
-      getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey({
+      getGetUserLootlogConfigByAccountIdQueryKey({
         accountId,
       }),
       response.lootlogConfig,
     );
 
   if (response.characterAura)
-    seed(
-      "characterAura",
-      getCharacterAurasControllerGetOwnAuraQueryKey(),
-      response.characterAura,
-    );
+    seed("characterAura", getGetOwnAuraQueryKey(), response.characterAura);
 
   if (response.characterAuras)
-    seed(
-      "characterAuras",
-      getCharacterAurasControllerGetAurasQueryKey(),
-      response.characterAuras,
-    );
+    seed("characterAuras", getGetAurasQueryKey(), response.characterAuras);
 
   if (response.settingsDocuments)
     seed(

@@ -2,8 +2,8 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
-  getGuildsControllerGetGuildPermissionsQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetGuildPermissionsQueryKey,
 } from "@lootlog/client/main";
 import { Capability } from "@lootlog/schema/permissions";
 import { beforeEach, afterEach, expect, it, onTestFinished, vi } from "vitest";
@@ -58,7 +58,7 @@ it("renders guild metadata and hidden timers and applies each organization's rea
   );
 
   fixture.queryClient.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
+    getGetCurrentUserAccessibleGuildsQueryKey(),
     [createTimerGuildFixture()],
   );
 
@@ -116,7 +116,7 @@ it("updates twenty countdowns without adding permission observers or remounting 
   vi.setSystemTime(NOW);
   const fixture = createTimerHttpFixture();
 
-  const permissionKey = getGuildsControllerGetGuildPermissionsQueryKey({
+  const permissionKey = getGetGuildPermissionsQueryKey({
     guildId: "guild-1",
   });
 
@@ -189,7 +189,7 @@ it("keeps grouped reset pending and retryable when a refreshed snapshot changes 
 
   for (const guildId of ["guild-1", "guild-2"])
     fixture.queryClient.setQueryData(
-      getGuildsControllerGetGuildPermissionsQueryKey({ guildId }),
+      getGetGuildPermissionsQueryKey({ guildId }),
       [Capability.LOOTLOG_TIMERS_RESET],
     );
 
@@ -255,7 +255,7 @@ it.each([false, true])(
     const fixture = createTimerHttpFixture();
     const timer = createTimer("Tanroth");
     fixture.queryClient.setQueryData(
-      getGuildsControllerGetGuildPermissionsQueryKey({
+      getGetGuildPermissionsQueryKey({
         guildId: timer.guildId,
       }),
       [Capability.LOOTLOG_TIMERS_RESET],

@@ -163,7 +163,7 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
       "Recalculates every kill's points with the current rules.",
     ),
   HttpApiEndpoint.post(
-    "EventsAssignmentControllerAssignMember",
+    "assignEventMember",
     "/guilds/:guildId/events/:eventId/maps/:mapId/assign",
     {
       params: EventMapPath,
@@ -173,10 +173,10 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "EventsAssignmentController_assignMember")
+    .annotate(OpenApi.Identifier, "assignEventMember")
     .annotate(OpenApi.Summary, "Assign member to map"),
   HttpApiEndpoint.delete(
-    "EventsAssignmentControllerUnassignMember",
+    "unassignEventMember",
     "/guilds/:guildId/events/:eventId/maps/:mapId/assign",
     {
       params: EventMapPath,
@@ -186,14 +186,14 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "EventsAssignmentController_unassignMember")
+    .annotate(OpenApi.Identifier, "unassignEventMember")
     .annotate(OpenApi.Summary, "Unassign member from map")
     .annotate(
       OpenApi.Description,
       "Removes the member given by `memberId`, or every assigned member when it is omitted.",
     ),
   HttpApiEndpoint.post(
-    "EventsAssignmentControllerSelfAssignMember",
+    "selfAssignEventMember",
     "/guilds/:guildId/events/:eventId/maps/:mapId/self-assign",
     {
       params: EventMapPath,
@@ -202,10 +202,10 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "EventsAssignmentController_selfAssignMember")
+    .annotate(OpenApi.Identifier, "selfAssignEventMember")
     .annotate(OpenApi.Summary, "Self-assign to map"),
   HttpApiEndpoint.delete(
-    "EventsAssignmentControllerSelfUnassignMember",
+    "selfUnassignEventMember",
     "/guilds/:guildId/events/:eventId/maps/:mapId/self-assign",
     {
       params: EventMapPath,
@@ -214,13 +214,10 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "EventsAssignmentController_selfUnassignMember",
-    )
+    .annotate(OpenApi.Identifier, "selfUnassignEventMember")
     .annotate(OpenApi.Summary, "Self-unassign from map"),
   HttpApiEndpoint.post(
-    "EventsAssignmentControllerAddHero",
+    "addEventHero",
     "/guilds/:guildId/events/:eventId/heroes",
     {
       params: EventPath,
@@ -233,14 +230,14 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "EventsAssignmentController_addHero")
+    .annotate(OpenApi.Identifier, "addEventHero")
     .annotate(OpenApi.Summary, "Add hero to event")
     .annotate(
       OpenApi.Description,
       "Rejected with 409 when another hero or ranking entries in the event already use the name.",
     ),
   HttpApiEndpoint.delete(
-    "EventsAssignmentControllerDeleteHero",
+    "deleteEventHero",
     "/guilds/:guildId/events/:eventId/heroes/:heroId",
     {
       params: EventHeroPath,
@@ -248,14 +245,14 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "EventsAssignmentController_deleteHero")
+    .annotate(OpenApi.Identifier, "deleteEventHero")
     .annotate(OpenApi.Summary, "Delete hero")
     .annotate(
       OpenApi.Description,
       "Remove a hero from the event together with its maps, kills, kill points, tracking history and ranking entries",
     ),
   HttpApiEndpoint.patch(
-    "EventsAssignmentControllerUpdateHero",
+    "updateEventHero",
     "/guilds/:guildId/events/:eventId/heroes/:heroId",
     {
       params: EventHeroPath,
@@ -268,14 +265,14 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "EventsAssignmentController_updateHero")
+    .annotate(OpenApi.Identifier, "updateEventHero")
     .annotate(OpenApi.Summary, "Update hero")
     .annotate(
       OpenApi.Description,
       "Renaming moves the hero's ranking entries to the new name and is rejected with 409 when another hero or ranking entries in the event already use that name.",
     ),
   HttpApiEndpoint.post(
-    "EventsAssignmentControllerAddMap",
+    "addEventMap",
     "/guilds/:guildId/events/:eventId/heroes/:heroId/maps",
     {
       params: EventHeroPath,
@@ -284,10 +281,10 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "EventsAssignmentController_addMap")
+    .annotate(OpenApi.Identifier, "addEventMap")
     .annotate(OpenApi.Summary, "Add map to hero"),
   HttpApiEndpoint.delete(
-    "EventsAssignmentControllerDeleteMap",
+    "deleteEventMap",
     "/guilds/:guildId/events/:eventId/heroes/:heroId/maps/:mapId",
     {
       params: EventHeroMapPath,
@@ -295,10 +292,10 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "EventsAssignmentController_deleteMap")
+    .annotate(OpenApi.Identifier, "deleteEventMap")
     .annotate(OpenApi.Summary, "Delete map"),
   HttpApiEndpoint.get(
-    "EventsAssignmentControllerGetLocations",
+    "getEventLocations",
     "/guilds/:guildId/events/:eventId/heroes/:heroId/locations",
     {
       params: EventHeroPath,
@@ -306,11 +303,11 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "EventsAssignmentController_getLocations")
+    .annotate(OpenApi.Identifier, "getEventLocations")
     .annotate(OpenApi.Summary, "Get hero locations")
     .annotate(OpenApi.Description, "Each location includes its maps."),
   HttpApiEndpoint.post(
-    "EventsAssignmentControllerCreateLocation",
+    "createEventLocation",
     "/guilds/:guildId/events/:eventId/heroes/:heroId/locations",
     {
       params: EventHeroPath,
@@ -320,11 +317,11 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "EventsAssignmentController_createLocation")
+    .annotate(OpenApi.Identifier, "createEventLocation")
     .annotate(OpenApi.Summary, "Create location")
     .annotate(OpenApi.Description, "Locations group a hero's maps."),
   HttpApiEndpoint.delete(
-    "EventsAssignmentControllerDeleteLocation",
+    "deleteEventLocation",
     "/guilds/:guildId/events/:eventId/heroes/:heroId/locations/:locationId",
     {
       params: EventLocationPath,
@@ -333,11 +330,11 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "EventsAssignmentController_deleteLocation")
+    .annotate(OpenApi.Identifier, "deleteEventLocation")
     .annotate(OpenApi.Summary, "Delete location")
     .annotate(OpenApi.Description, "Its maps become ungrouped."),
   HttpApiEndpoint.patch(
-    "EventsAssignmentControllerUpdateLocation",
+    "updateEventLocation",
     "/guilds/:guildId/events/:eventId/heroes/:heroId/locations/:locationId",
     {
       params: EventLocationPath,
@@ -347,10 +344,10 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "EventsAssignmentController_updateLocation")
+    .annotate(OpenApi.Identifier, "updateEventLocation")
     .annotate(OpenApi.Summary, "Rename location"),
   HttpApiEndpoint.post(
-    "EventsAssignmentControllerReorderLocations",
+    "reorderEventLocations",
     "/guilds/:guildId/events/:eventId/heroes/:heroId/locations/reorder",
     {
       params: EventHeroPath,
@@ -359,10 +356,10 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "EventsAssignmentController_reorderLocations")
+    .annotate(OpenApi.Identifier, "reorderEventLocations")
     .annotate(OpenApi.Summary, "Reorder locations"),
   HttpApiEndpoint.patch(
-    "EventsAssignmentControllerAssignMapToLocation",
+    "assignMapToEventLocation",
     "/guilds/:guildId/events/:eventId/heroes/:heroId/maps/:mapId/location",
     {
       params: EventHeroMapPath,
@@ -372,10 +369,7 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "EventsAssignmentController_assignMapToLocation",
-    )
+    .annotate(OpenApi.Identifier, "assignMapToEventLocation")
     .annotate(OpenApi.Summary, "Assign map to location")
     .annotate(
       OpenApi.Description,
@@ -474,7 +468,7 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     .annotate(OpenApi.Identifier, "listEventHeroTimers")
     .annotate(OpenApi.Summary, "Get event hero timers"),
   HttpApiEndpoint.get(
-    "EventsRankingControllerGetEventHeroStats",
+    "getEventHeroStats",
     "/guilds/:guildId/events/:eventId/hero-stats",
     {
       params: EventPath,
@@ -483,7 +477,7 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "EventsRankingController_getEventHeroStats")
+    .annotate(OpenApi.Identifier, "getEventHeroStats")
     .annotate(OpenApi.Summary, "Get event hero stats"),
   HttpApiEndpoint.get(
     "listEventKillHistory",
@@ -506,7 +500,7 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
       "Read visible kills in descending (killedAt, id) order. Filter by hero or member. Cursors are opaque and scoped to the Organization, event and filters. Continuation reads current data, not a frozen snapshot. Full participants and map data are available from kill detail and timeline endpoints.",
     ),
   HttpApiEndpoint.get(
-    "EventsRankingControllerGetKillDetail",
+    "getEventKillDetail",
     "/guilds/:guildId/events/:eventId/heroes/:heroId/kills/:killId",
     {
       params: EventHeroKillPath,
@@ -515,14 +509,14 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "EventsRankingController_getKillDetail")
+    .annotate(OpenApi.Identifier, "getEventKillDetail")
     .annotate(OpenApi.Summary, "Get kill details")
     .annotate(
       OpenApi.Description,
       "Includes participants, the scoring breakdown and matching loots.",
     ),
   HttpApiEndpoint.patch(
-    "EventsRankingControllerUpdateKillPoint",
+    "updateEventKillPoint",
     "/guilds/:guildId/events/:eventId/kills/:killId/points/:killPointId",
     {
       params: EventKillPointPath,
@@ -532,14 +526,14 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "EventsRankingController_updateKillPoint")
+    .annotate(OpenApi.Identifier, "updateEventKillPoint")
     .annotate(OpenApi.Summary, "Update kill point")
     .annotate(
       OpenApi.Description,
       "Apply a signed manual points delta for a specific kill participant (OWNER/ADMIN only). Automatically recalculates ranking.",
     ),
   HttpApiEndpoint.get(
-    "EventsMonitoringControllerGetKillTimelineData",
+    "getEventKillTimeline",
     "/guilds/:guildId/events/:eventId/heroes/:heroId/kills/:killId/timeline",
     {
       params: EventHeroKillPath,
@@ -548,17 +542,14 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "EventsMonitoringController_getKillTimelineData",
-    )
+    .annotate(OpenApi.Identifier, "getEventKillTimeline")
     .annotate(OpenApi.Summary, "Get kill timeline data")
     .annotate(
       OpenApi.Description,
       "Includes map assignments and coverage gaps.",
     ),
   HttpApiEndpoint.get(
-    "EventsMonitoringControllerGetHeroCoverageGaps",
+    "getHeroCoverageGaps",
     "/guilds/:guildId/events/:eventId/heroes/:heroId/coverage-gaps",
     {
       params: EventHeroPath,
@@ -566,17 +557,14 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "EventsMonitoringController_getHeroCoverageGaps",
-    )
+    .annotate(OpenApi.Identifier, "getHeroCoverageGaps")
     .annotate(OpenApi.Summary, "Get hero coverage gaps")
     .annotate(
       OpenApi.Description,
       "Periods when the hero's maps were unassigned or uncovered.",
     ),
   HttpApiEndpoint.get(
-    "EventsMonitoringControllerGetMapCoverageGaps",
+    "getMapCoverageGaps",
     "/guilds/:guildId/events/:eventId/maps/:mapId/coverage-gaps",
     {
       params: EventMapPath,
@@ -584,17 +572,14 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "EventsMonitoringController_getMapCoverageGaps",
-    )
+    .annotate(OpenApi.Identifier, "getMapCoverageGaps")
     .annotate(OpenApi.Summary, "Get map coverage gaps")
     .annotate(
       OpenApi.Description,
       "Periods when the map was unassigned or uncovered.",
     ),
   HttpApiEndpoint.get(
-    "EventsMonitoringControllerGetActiveGapForMap",
+    "getActiveGapForMap",
     "/guilds/:guildId/events/:eventId/maps/:mapId/active-gap",
     {
       params: EventMapPath,
@@ -602,14 +587,11 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "EventsMonitoringController_getActiveGapForMap",
-    )
+    .annotate(OpenApi.Identifier, "getActiveGapForMap")
     .annotate(OpenApi.Summary, "Get active coverage gap for map")
     .annotate(OpenApi.Description, "Null when the map has no ongoing gap."),
   HttpApiEndpoint.get(
-    "EventsMonitoringControllerGetActiveGapsForHero",
+    "getActiveGapsForHero",
     "/guilds/:guildId/events/:eventId/heroes/:heroId/active-gaps",
     {
       params: EventHeroPath,
@@ -617,13 +599,10 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "EventsMonitoringController_getActiveGapsForHero",
-    )
+    .annotate(OpenApi.Identifier, "getActiveGapsForHero")
     .annotate(OpenApi.Summary, "Get all active coverage gaps for hero"),
   HttpApiEndpoint.get(
-    "EventsMonitoringControllerGetHeroPresenceStats",
+    "getHeroPresenceStats",
     "/guilds/:guildId/events/:eventId/heroes/:heroId/presence-stats",
     {
       params: EventHeroPath,
@@ -631,17 +610,14 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "EventsMonitoringController_getHeroPresenceStats",
-    )
+    .annotate(OpenApi.Identifier, "getHeroPresenceStats")
     .annotate(OpenApi.Summary, "Get presence statistics for hero")
     .annotate(
       OpenApi.Description,
       "Aggregated over the members assigned to the hero's maps.",
     ),
   HttpApiEndpoint.get(
-    "EventsMonitoringControllerGetHeroRespawnConfig",
+    "getHeroRespawnConfig",
     "/guilds/:guildId/events/:eventId/heroes/:heroId/respawn-config",
     {
       params: EventHeroPath,
@@ -649,17 +625,14 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "EventsMonitoringController_getHeroRespawnConfig",
-    )
+    .annotate(OpenApi.Identifier, "getHeroRespawnConfig")
     .annotate(OpenApi.Summary, "Get hero respawn configuration")
     .annotate(
       OpenApi.Description,
       "Includes the current respawn window and the default respawn times.",
     ),
   HttpApiEndpoint.post(
-    "EventsMonitoringControllerCloseRespawnWindow",
+    "closeRespawnWindow",
     "/guilds/:guildId/events/:eventId/heroes/:heroId/close-respawn-window",
     {
       params: EventHeroPath,
@@ -673,17 +646,14 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "EventsMonitoringController_closeRespawnWindow",
-    )
+    .annotate(OpenApi.Identifier, "closeRespawnWindow")
     .annotate(OpenApi.Summary, "Close hero respawn window")
     .annotate(
       OpenApi.Description,
       "Optionally opens a new window with the given or default times.",
     ),
   HttpApiEndpoint.post(
-    "EventsMonitoringControllerOpenRespawnWindow",
+    "openRespawnWindow",
     "/guilds/:guildId/events/:eventId/heroes/:heroId/open-respawn-window",
     {
       params: EventHeroPath,
@@ -697,10 +667,7 @@ export class EventsGroup extends HttpApiGroup.make("events").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "EventsMonitoringController_openRespawnWindow",
-    )
+    .annotate(OpenApi.Identifier, "openRespawnWindow")
     .annotate(OpenApi.Summary, "Open hero respawn window")
     .annotate(OpenApi.Description, "Uses the given or default times."),
   HttpApiEndpoint.get("listPinnedEvents", "/guilds/:guildId/pinned-events", {

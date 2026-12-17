@@ -15,7 +15,7 @@ export class GuildStatsCardGroup extends HttpApiGroup.make(
   "guild-stats-card",
 ).add(
   HttpApiEndpoint.post(
-    "AuthenticatedGuildStatsCardControllerRefreshStatsCard",
+    "refreshGuildStatsCard",
     "/guilds/:guildId/stats-card/refresh",
     {
       params: StatsCardOrganizationPath,
@@ -27,10 +27,7 @@ export class GuildStatsCardGroup extends HttpApiGroup.make(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "AuthenticatedGuildStatsCardController_refreshStatsCard",
-    )
+    .annotate(OpenApi.Identifier, "refreshGuildStatsCard")
     .annotate(OpenApi.Summary, "Refresh public guild stats card")
     .annotate(OpenApi.Description, "Regenerates the cached PNG."),
 ) {}

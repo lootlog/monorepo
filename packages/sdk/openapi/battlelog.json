@@ -15,7 +15,7 @@
     "/battles": {
       "post": {
         "tags": ["battles"],
-        "operationId": "BattlesController_createBattle",
+        "operationId": "createBattle",
         "parameters": [],
         "security": [
           {
@@ -116,7 +116,7 @@
     "/battles/@me": {
       "get": {
         "tags": ["battles"],
-        "operationId": "BattlesController_getDashboardBattles",
+        "operationId": "getDashboardBattles",
         "parameters": [
           {
             "name": "cursor",
@@ -358,7 +358,7 @@
     "/battles/@me/characters": {
       "get": {
         "tags": ["battles"],
-        "operationId": "BattlesController_getUserCharacters",
+        "operationId": "getUserCharacters",
         "parameters": [],
         "security": [
           {
@@ -432,7 +432,7 @@
     "/battles/@me/analytics": {
       "get": {
         "tags": ["battles"],
-        "operationId": "BattlesController_getBattleAnalytics",
+        "operationId": "getBattleAnalytics",
         "parameters": [
           {
             "name": "characterId",
@@ -598,7 +598,7 @@
     "/battles/@me/abyss/seasons": {
       "get": {
         "tags": ["battles"],
-        "operationId": "BattlesController_getAbyssSeasons",
+        "operationId": "getAbyssSeasons",
         "parameters": [
           {
             "name": "characterId",
@@ -702,7 +702,7 @@
     "/battles/@me/statistics/combat-profile": {
       "get": {
         "tags": ["battles"],
-        "operationId": "BattlesController_getCombatProfile",
+        "operationId": "getCombatProfile",
         "parameters": [
           {
             "name": "characterId",
@@ -940,7 +940,7 @@
     "/battles/@me/statistics/profession-win-rate": {
       "get": {
         "tags": ["battles"],
-        "operationId": "BattlesController_getProfessionWinRate",
+        "operationId": "getProfessionWinRate",
         "parameters": [
           {
             "name": "characterId",
@@ -1181,7 +1181,7 @@
     "/battles/@me/statistics/head-to-head": {
       "get": {
         "tags": ["battles"],
-        "operationId": "BattlesController_getHeadToHead",
+        "operationId": "getHeadToHead",
         "parameters": [
           {
             "name": "characterId",
@@ -1419,7 +1419,7 @@
     "/battles/@me/statistics/streak": {
       "get": {
         "tags": ["battles"],
-        "operationId": "BattlesController_getCurrentStreak",
+        "operationId": "getCurrentStreak",
         "parameters": [
           {
             "name": "characterId",
@@ -1657,7 +1657,7 @@
     "/battles/@me/statistics/duration": {
       "get": {
         "tags": ["battles"],
-        "operationId": "BattlesController_getBattleDuration",
+        "operationId": "getBattleDuration",
         "parameters": [
           {
             "name": "characterId",
@@ -1895,7 +1895,7 @@
     "/battles/@me/statistics/ph-growth": {
       "get": {
         "tags": ["battles"],
-        "operationId": "BattlesController_getPhGrowth",
+        "operationId": "getPhGrowth",
         "parameters": [
           {
             "name": "characterId",
@@ -2136,7 +2136,7 @@
     "/battles/@me/statistics/rating-growth": {
       "get": {
         "tags": ["battles"],
-        "operationId": "BattlesController_getRatingGrowth",
+        "operationId": "getRatingGrowth",
         "parameters": [
           {
             "name": "characterId",
@@ -2377,7 +2377,7 @@
     "/battles/@me/statistics/rating-delta-by-opponent": {
       "get": {
         "tags": ["battles"],
-        "operationId": "BattlesController_getRatingDeltaByOpponent",
+        "operationId": "getRatingDeltaByOpponent",
         "parameters": [
           {
             "name": "characterId",
@@ -2618,7 +2618,7 @@
     "/battles/@me/statistics/player-vs-player": {
       "get": {
         "tags": ["battles"],
-        "operationId": "BattlesController_getPlayerVsPlayerBattles",
+        "operationId": "getPlayerVsPlayerBattles",
         "parameters": [
           {
             "name": "characterId",
@@ -2872,7 +2872,7 @@
     "/battles/@me/warriors/search": {
       "get": {
         "tags": ["battles"],
-        "operationId": "BattlesController_searchWarriors",
+        "operationId": "searchWarriors",
         "parameters": [
           {
             "name": "q",
@@ -2955,7 +2955,7 @@
     "/battles/{battleId}/timeline": {
       "get": {
         "tags": ["battles"],
-        "operationId": "BattlesController_getBattleTimeline",
+        "operationId": "getBattleTimeline",
         "parameters": [
           {
             "name": "battleId",
@@ -3055,7 +3055,7 @@
     "/battles/{battleId}": {
       "get": {
         "tags": ["battles"],
-        "operationId": "BattlesController_getBattle",
+        "operationId": "getBattle",
         "parameters": [
           {
             "name": "battleId",
@@ -3153,7 +3153,7 @@
       },
       "patch": {
         "tags": ["battles"],
-        "operationId": "BattlesController_updateBattle",
+        "operationId": "updateBattle",
         "parameters": [
           {
             "name": "battleId",
@@ -3261,7 +3261,7 @@
       },
       "delete": {
         "tags": ["battles"],
-        "operationId": "BattlesController_deleteBattle",
+        "operationId": "deleteBattle",
         "parameters": [
           {
             "name": "battleId",
@@ -3361,7 +3361,7 @@
     "/battles/{battleId}/raw": {
       "get": {
         "tags": ["battles"],
-        "operationId": "BattlesController_getBattleRawData",
+        "operationId": "getBattleRawData",
         "parameters": [
           {
             "name": "battleId",
@@ -3461,7 +3461,7 @@
     "/battles/public/{battleId}": {
       "get": {
         "tags": ["public-battles"],
-        "operationId": "PublicBattlesController_getPublicBattle",
+        "operationId": "getPublicBattle",
         "parameters": [
           {
             "name": "battleId",
@@ -3543,7 +3543,7 @@
     "/battles/public/{battleId}/raw": {
       "get": {
         "tags": ["public-battles"],
-        "operationId": "PublicBattlesController_getPublicBattleRaw",
+        "operationId": "getPublicBattleRaw",
         "parameters": [
           {
             "name": "battleId",
@@ -3625,7 +3625,7 @@
     "/battles/public/{battleId}/timeline": {
       "get": {
         "tags": ["public-battles"],
-        "operationId": "PublicBattlesController_getPublicBattleTimeline",
+        "operationId": "getPublicBattleTimeline",
         "parameters": [
           {
             "name": "battleId",

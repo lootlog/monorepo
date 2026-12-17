@@ -7,10 +7,10 @@ import { AppNavigationTopBar } from "./app-navigation-top-bar";
 import { GuildSearchButton } from "./guild-search-button";
 import { resolveAppNavigation } from "@/navigation/app-navigation";
 import {
-  useMembersControllerGetGuildMembers,
-  useRolesControllerGetGuildRoles,
-  useLootlogConfigControllerGetLootlogConfig,
-  useDocsControllerGetDocument,
+  useGetGuildMembers,
+  useGetGuildRoles,
+  useGetLootlogConfig,
+  useGetGuildDocument,
   useListReservationSpots,
 } from "@lootlog/client/main";
 
@@ -72,24 +72,23 @@ const useBreadcrumbLookupData = ({
   const queryGuildId = guildId ?? "";
   const queryDocId = docId ?? "";
 
-  const { data: settingsMembers } = useMembersControllerGetGuildMembers(
+  const { data: settingsMembers } = useGetGuildMembers(
     { guildId: queryGuildId },
     { includeInactive: true },
     { query: { enabled: isSettingsMemberRoute } },
   );
 
-  const { data: settingsRoles } = useRolesControllerGetGuildRoles(
+  const { data: settingsRoles } = useGetGuildRoles(
     { guildId: queryGuildId },
     { query: { enabled: isSettingsRoleRoute } },
   );
 
-  const { data: settingsLootlogConfig } =
-    useLootlogConfigControllerGetLootlogConfig(
-      { guildId: queryGuildId },
-      { query: { enabled: isSettingsNpcRoute } },
-    );
+  const { data: settingsLootlogConfig } = useGetLootlogConfig(
+    { guildId: queryGuildId },
+    { query: { enabled: isSettingsNpcRoute } },
+  );
 
-  const { data: currentDocument } = useDocsControllerGetDocument(
+  const { data: currentDocument } = useGetGuildDocument(
     { guildId: queryGuildId, docId: queryDocId },
     { query: { enabled: isDocsDetailRoute } },
   );

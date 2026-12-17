@@ -9,7 +9,7 @@ Generated HTTP operations check successful response bodies against the
 OpenAPI response shape. A mismatch throws an `ApiError` with the original
 2xx status and no `data`. Check whether a write succeeded before retrying it.
 
-`publicGuildStatsCardControllerGetStatsCard` now returns `Promise<Blob>`.
+`getPublicGuildStatsCard` now returns `Promise<Blob>`.
 Update wrappers that return `Promise<void>` to return the blob or await the
 call and discard the result. Use `await card.arrayBuffer()` to read the PNG.
 
@@ -20,6 +20,110 @@ The `organization.reservations` topic no longer sends `reservation.created`
 or `reservation.deleted`. Listen to `reservation.changed`: its `action` is
 `created`, `updated`, `deleted` or `sharing-changed`, and
 `audienceGuildIds` lists the Organizations that show the reservation.
+
+Every generated operation is named after what it does instead of the
+NestJS controller that once served it. Most names only lose the controller
+prefix: `timersControllerGetAllTimers` is now `getAllTimers`,
+`useTimersControllerGetAllTimers` is now `useGetAllTimers`, and the
+`Params`, response, URL and query key helpers follow the same name. The
+`operationId` of each OpenAPI operation changes the same way. These
+operations also got a clearer name:
+
+| Before                                                  | After                               |
+| ------------------------------------------------------- | ----------------------------------- |
+| `eventsAssignmentControllerAddHero`                     | `addEventHero`                      |
+| `eventsAssignmentControllerAddMap`                      | `addEventMap`                       |
+| `partyReadyRoomControllerApply`                         | `applyToReadyRoom`                  |
+| `eventsAssignmentControllerAssignMember`                | `assignEventMember`                 |
+| `eventsAssignmentControllerAssignMapToLocation`         | `assignMapToEventLocation`          |
+| `partyReadyRoomControllerCancel`                        | `cancelReadyRoom`                   |
+| `bingoControllerCreateBoard`                            | `createBingoBoard`                  |
+| `catalogReportsControllerCreate`                        | `createCatalogReport`               |
+| `userEquipmentSetsControllerCreateSet`                  | `createEquipmentSet`                |
+| `eventsAssignmentControllerCreateLocation`              | `createEventLocation`               |
+| `docsControllerCreateDocument`                          | `createGuildDocument`               |
+| `lootsControllerCreateComment`                          | `createLootComment`                 |
+| `lootsControllerCreateDraw`                             | `createLootDraw`                    |
+| `mapTemplatesControllerCreateTemplate`                  | `createMapTemplate`                 |
+| `partyReadyRoomControllerCreate`                        | `createReadyRoom`                   |
+| `activitiesControllerDeleteActivity`                    | `deleteActivityLog`                 |
+| `bingoControllerDeleteBoard`                            | `deleteBingoBoard`                  |
+| `userEquipmentSetsControllerDeleteSet`                  | `deleteEquipmentSet`                |
+| `eventsAssignmentControllerDeleteHero`                  | `deleteEventHero`                   |
+| `eventsAssignmentControllerDeleteLocation`              | `deleteEventLocation`               |
+| `eventsAssignmentControllerDeleteMap`                   | `deleteEventMap`                    |
+| `globalChatControllerDeleteMessage`                     | `deleteGlobalChatMessage`           |
+| `docsControllerDeleteDocument`                          | `deleteGuildDocument`               |
+| `mapTemplatesControllerDeleteTemplate`                  | `deleteMapTemplate`                 |
+| `partyReadyRoomControllerExtend`                        | `extendReadyRoom`                   |
+| `partyReadyRoomControllerActive`                        | `getActiveReadyRoom`                |
+| `activitiesControllerFindOne`                           | `getActivityLog`                    |
+| `bingoControllerGetBoard`                               | `getBingoBoard`                     |
+| `catalogControllerGetIndex`                             | `getCatalogIndex`                   |
+| `catalogReportsControllerGetViewer`                     | `getCatalogReportViewer`            |
+| `membersControllerGetMe`                                | `getCurrentMember`                  |
+| `userEquipmentSetsControllerGetSets`                    | `getEquipmentSets`                  |
+| `eventsRankingControllerGetKillDetail`                  | `getEventKillDetail`                |
+| `eventsMonitoringControllerGetKillTimelineData`         | `getEventKillTimeline`              |
+| `eventsAssignmentControllerGetLocations`                | `getEventLocations`                 |
+| `globalChatControllerGetMessages`                       | `getGlobalChatMessages`             |
+| `globalChatControllerGetMutes`                          | `getGlobalChatMutes`                |
+| `globalChatControllerGetWorlds`                         | `getGlobalChatWorlds`               |
+| `docsControllerGetDocument`                             | `getGuildDocument`                  |
+| `docsControllerGetHistory`                              | `getGuildDocumentHistory`           |
+| `docsControllerGetHistorySnapshot`                      | `getGuildDocumentHistorySnapshot`   |
+| `docsControllerGetTrash`                                | `getGuildDocumentTrash`             |
+| `docsControllerGetDocuments`                            | `getGuildDocuments`                 |
+| `lootsControllerGetComments`                            | `getLootComments`                   |
+| `lootsControllerGetDraws`                               | `getLootDraws`                      |
+| `mapTemplatesControllerGetTemplates`                    | `getMapTemplates`                   |
+| `usersActivityControllerGetOnline`                      | `getMyOnlineActivity`               |
+| `catalogReportsControllerGetOwn`                        | `getOwnCatalogReports`              |
+| `publicGuildStatsCardControllerGetStatsCard`            | `getPublicGuildStatsCard`           |
+| `partyReadyRoomControllerGet`                           | `getReadyRoom`                      |
+| `healthzControllerCheck`                                | `healthCheck`                       |
+| `bingoControllerListBoards`                             | `listBingoBoards`                   |
+| `catalogReportsControllerList`                          | `listCatalogReports`                |
+| `activitiesControllerFindByGuild`                       | `listGuildActivityLogs`             |
+| `partyReadyRoomControllerList`                          | `listReadyRooms`                    |
+| `messagingControllerGoing`                              | `markNotificationGoing`             |
+| `globalChatControllerMuteSender`                        | `muteGlobalChatSender`              |
+| `partyReadyRoomControllerObserveParty`                  | `observeReadyRoomParty`             |
+| `globalChatControllerPinMessage`                        | `pinGlobalChatMessage`              |
+| `catalogFactsControllerPreview`                         | `previewCatalogFacts`               |
+| `docsControllerPurgeDocument`                           | `purgeGuildDocument`                |
+| `readyzControllerCheck`                                 | `readinessCheck`                    |
+| `membersControllerRefreshMe`                            | `refreshCurrentMember`              |
+| `authenticatedGuildStatsCardControllerRefreshStatsCard` | `refreshGuildStatsCard`             |
+| `partyReadyRoomControllerRemove`                        | `removeFromReadyRoom`               |
+| `eventsAssignmentControllerReorderLocations`            | `reorderEventLocations`             |
+| `bingoControllerReplaceTiles`                           | `replaceBingoTiles`                 |
+| `partyReadyRoomControllerResolveInvitationTargets`      | `resolveReadyRoomInvitationTargets` |
+| `docsControllerRestoreDocument`                         | `restoreGuildDocument`              |
+| `catalogReportsControllerReview`                        | `reviewCatalogReport`               |
+| `playersControllerGetPlayers`                           | `searchPlayers`                     |
+| `eventsAssignmentControllerSelfAssignMember`            | `selfAssignEventMember`             |
+| `eventsAssignmentControllerSelfUnassignMember`          | `selfUnassignEventMember`           |
+| `globalChatControllerSendMessage`                       | `sendGlobalChatMessage`             |
+| `catalogFactsControllerSubmit`                          | `submitCatalogFacts`                |
+| `eventsAssignmentControllerUnassignMember`              | `unassignEventMember`               |
+| `globalChatControllerUnmuteMessageSender`               | `unmuteGlobalChatMessageSender`     |
+| `globalChatControllerUnmuteSender`                      | `unmuteGlobalChatSender`            |
+| `globalChatControllerUnpinMessage`                      | `unpinGlobalChatMessage`            |
+| `bingoControllerUpdateBoard`                            | `updateBingoBoard`                  |
+| `bingoControllerUpdateTileProgress`                     | `updateBingoTileProgress`           |
+| `userEquipmentSetsControllerUpdateSet`                  | `updateEquipmentSet`                |
+| `eventsAssignmentControllerUpdateHero`                  | `updateEventHero`                   |
+| `eventsRankingControllerUpdateKillPoint`                | `updateEventKillPoint`              |
+| `eventsAssignmentControllerUpdateLocation`              | `updateEventLocation`               |
+| `docsControllerUpdateDocument`                          | `updateGuildDocument`               |
+| `catalogClassificationControllerUpdateItem`             | `updateItemClassification`          |
+| `lootlogConfigControllerUpdateNpc`                      | `updateLootlogConfigNpc`            |
+| `mapTemplatesControllerUpdateTemplate`                  | `updateMapTemplate`                 |
+| `lootsControllerVoidDraw`                               | `voidLootDraw`                      |
+| `messagingControllerVolunteer`                          | `volunteerForNotification`          |
+| `catalogReportsControllerWithdraw`                      | `withdrawCatalogReport`             |
+| `partyReadyRoomControllerWithdraw`                      | `withdrawFromReadyRoom`             |
 
 ## 2026-12-15 — Catalog NPCs of one level by type
 

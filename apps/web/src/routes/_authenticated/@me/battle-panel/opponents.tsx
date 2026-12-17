@@ -8,7 +8,7 @@ import {
   battlePanelHeadToHeadSearchParams,
   normalizeBattlePanelCharacterId,
 } from "@/features/user/battle-panel/battle-panel-search";
-import { getBattlesControllerGetHeadToHeadQueryOptions } from "@lootlog/client/battlelog";
+import { getGetHeadToHeadQueryOptions } from "@lootlog/client/battlelog";
 import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 import { buildHeadToHeadParams } from "@/features/user/battle-panel/battle-panel-request-params";
 
@@ -46,7 +46,7 @@ export const Route = createFileRoute(
       }
 
       await context.queryClient.prefetchQuery(
-        getBattlesControllerGetHeadToHeadQueryOptions(
+        getGetHeadToHeadQueryOptions(
           buildHeadToHeadParams(search, {
             characterId,
             matchmaking: false,

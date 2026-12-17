@@ -11,7 +11,7 @@ const document = OpenApi.fromApi(SearchApi);
 preserveOpenApi30Contract(
   document,
   {
-    "PlayersController_getPlayers:limit": {
+    "searchPlayers:limit": {
       schema: { ...integerSchema(1, 100), default: 10 },
     },
   },

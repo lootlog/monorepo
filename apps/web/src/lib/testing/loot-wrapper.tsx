@@ -7,10 +7,10 @@ import type { PropsWithChildren } from "react";
 import { ThemeContext } from "@/contexts/theme-context";
 import { GuildWatchedItemsProvider } from "@/contexts/guild-watched-items-provider";
 import {
-  getGuildsControllerGetGuildByIdQueryKey,
-  getGuildsControllerGetGuildPermissionsQueryKey,
-  getNotificationsUserControllerGetUserTargetsQueryKey,
-  getNotificationsUserControllerGetWatchedItemsQueryKey,
+  getGetGuildByIdQueryKey,
+  getGetGuildPermissionsQueryKey,
+  getGetUserTargetsQueryKey,
+  getGetWatchedItemsQueryKey,
   type GuildResponseDtoOutput,
 } from "@lootlog/client/main";
 import { createOrganizationTestWrapper } from "./router";
@@ -24,14 +24,8 @@ export async function createLootTestWrapper({
     defaultOptions: { queries: { staleTime: Infinity } },
   });
 
-  client.setQueryData(
-    getNotificationsUserControllerGetUserTargetsQueryKey(),
-    [],
-  );
-  client.setQueryData(
-    getNotificationsUserControllerGetWatchedItemsQueryKey(),
-    [],
-  );
+  client.setQueryData(getGetUserTargetsQueryKey(), []);
+  client.setQueryData(getGetWatchedItemsQueryKey(), []);
 
   const guild: GuildResponseDtoOutput = {
     id: "guild-1",
@@ -46,12 +40,9 @@ export async function createLootTestWrapper({
     lootDrawExcludedNpcTypes: ["HERO", "EVENT_HERO", "TITAN"],
   };
 
+  client.setQueryData(getGetGuildByIdQueryKey({ guildId: "guild-1" }), guild);
   client.setQueryData(
-    getGuildsControllerGetGuildByIdQueryKey({ guildId: "guild-1" }),
-    guild,
-  );
-  client.setQueryData(
-    getGuildsControllerGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
+    getGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
     capabilities,
   );
   client.setQueryData(sessionQueryOptions.queryKey, {

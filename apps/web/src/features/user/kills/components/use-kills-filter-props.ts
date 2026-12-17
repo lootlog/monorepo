@@ -1,7 +1,7 @@
 import { LIFETIME_KILL_STATS_PARAMS } from "@/features/kills/lifetime-kill-stats-params";
 import { TRACKABLE_NPC_TYPES } from "@lootlog/domain/npc-type";
 import { findKilledNpcType, type KilledNpcType } from "@/constants/npc";
-import { useKillsControllerGetUserKillStats } from "@lootlog/client/main";
+import { useGetUserKillStats } from "@lootlog/client/main";
 import type { KillStatsFiltersProps } from "@/features/kills/components/kill-stats-filters";
 import type { KillStatsPeriod } from "@/features/kills/kill-stats-period";
 
@@ -35,14 +35,11 @@ export const useKillsFilterProps = ({
   onMaxLvlChange,
   onPeriodChange,
 }: UseKillsFilterPropsOptions): KillStatsFiltersProps => {
-  const { data } = useKillsControllerGetUserKillStats(
-    LIFETIME_KILL_STATS_PARAMS,
-    {
-      query: {
-        staleTime: 30_000,
-      },
+  const { data } = useGetUserKillStats(LIFETIME_KILL_STATS_PARAMS, {
+    query: {
+      staleTime: 30_000,
     },
-  );
+  });
 
   const worlds = data?.overview.killsByWorld
     ? Object.keys(data.overview.killsByWorld).sort()

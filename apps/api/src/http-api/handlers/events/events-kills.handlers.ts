@@ -38,66 +38,54 @@ export const eventKillHandlers = (
             ),
           ),
       ),
-    EventsRankingControllerGetKillDetail: ({ params }) =>
-      event(
-        "EventsRankingControllerGetKillDetail",
-        read,
-        params,
-        (caller, eventId) =>
-          Effect.flatMap(stringParameter(params.heroId, "heroId"), (heroId) =>
-            Effect.flatMap(stringParameter(params.killId, "killId"), (killId) =>
-              operations.history
-                .detail(historyContext(caller, eventId), { heroId, killId })
-                .pipe(
-                  Effect.map((value) =>
-                    encodeUnknownResponse(KillDetailResponse, value),
-                  ),
-                ),
-            ),
-          ),
-      ),
-    EventsRankingControllerUpdateKillPoint: ({ params, payload }) =>
-      event(
-        "EventsRankingControllerUpdateKillPoint",
-        administer,
-        params,
-        (caller, eventId) =>
+    getEventKillDetail: ({ params }) =>
+      event("getEventKillDetail", read, params, (caller, eventId) =>
+        Effect.flatMap(stringParameter(params.heroId, "heroId"), (heroId) =>
           Effect.flatMap(stringParameter(params.killId, "killId"), (killId) =>
-            Effect.flatMap(
-              stringParameter(params.killPointId, "killPointId"),
-              (killPointId) =>
-                operations.ranking.updateKillPoint(
-                  caller.guild,
-                  eventId,
-                  killId,
-                  killPointId,
-                  payload,
-                  caller.userId,
+            operations.history
+              .detail(historyContext(caller, eventId), { heroId, killId })
+              .pipe(
+                Effect.map((value) =>
+                  encodeUnknownResponse(KillDetailResponse, value),
                 ),
-            ),
-          ).pipe(Effect.asVoid),
+              ),
+          ),
+        ),
       ),
-    EventsMonitoringControllerGetKillTimelineData: ({ params }) =>
-      event(
-        "EventsMonitoringControllerGetKillTimelineData",
-        read,
-        params,
-        (caller, eventId) =>
-          Effect.flatMap(stringParameter(params.heroId, "heroId"), (heroId) =>
-            Effect.flatMap(stringParameter(params.killId, "killId"), (killId) =>
-              operations.history
-                .timeline(historyContext(caller, eventId), {
-                  heroId,
-                  killId,
-                })
-                .pipe(
-                  Effect.map((values) =>
-                    values.map((value) =>
-                      encodeUnknownResponse(KillTimelineMapResponse, value),
-                    ),
+    updateEventKillPoint: ({ params, payload }) =>
+      event("updateEventKillPoint", administer, params, (caller, eventId) =>
+        Effect.flatMap(stringParameter(params.killId, "killId"), (killId) =>
+          Effect.flatMap(
+            stringParameter(params.killPointId, "killPointId"),
+            (killPointId) =>
+              operations.ranking.updateKillPoint(
+                caller.guild,
+                eventId,
+                killId,
+                killPointId,
+                payload,
+                caller.userId,
+              ),
+          ),
+        ).pipe(Effect.asVoid),
+      ),
+    getEventKillTimeline: ({ params }) =>
+      event("getEventKillTimeline", read, params, (caller, eventId) =>
+        Effect.flatMap(stringParameter(params.heroId, "heroId"), (heroId) =>
+          Effect.flatMap(stringParameter(params.killId, "killId"), (killId) =>
+            operations.history
+              .timeline(historyContext(caller, eventId), {
+                heroId,
+                killId,
+              })
+              .pipe(
+                Effect.map((values) =>
+                  values.map((value) =>
+                    encodeUnknownResponse(KillTimelineMapResponse, value),
                   ),
                 ),
-            ),
+              ),
           ),
+        ),
       ),
   }) satisfies EventEndpointHandlers;

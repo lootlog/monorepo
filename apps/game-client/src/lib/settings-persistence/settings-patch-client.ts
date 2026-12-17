@@ -5,8 +5,8 @@ import { useGameStore } from "@/store/game.store";
 import { getCharacterSettingsScopeId } from "@lootlog/domain/settings-documents";
 import type { SettingsDomain } from "@lootlog/schema/settings-documents";
 import {
-  getUsersControllerGetUserPreferencesQueryKey,
-  settingsDocumentsControllerPatchPreferences,
+  getGetUserPreferencesQueryKey,
+  patchPreferences,
   type SettingsDocumentsContextDto,
   type UserPreferencesResponseDtoOutput,
 } from "@lootlog/client/main";
@@ -40,7 +40,7 @@ const getCurrentSettingsContext = (): SettingsDocumentsContext => {
 
 const getCurrentUserId = () =>
   queryClient.getQueryData<UserPreferencesResponseDtoOutput>(
-    getUsersControllerGetUserPreferencesQueryKey(),
+    getGetUserPreferencesQueryKey(),
   )?.userId;
 
 export const getCurrentSettingsDocumentsQueryKey = () =>
@@ -175,7 +175,7 @@ const applyServerDocuments = (
 export const settingsPatchQueue = createSettingsPatchQueue({
   send: async (operations, { keepalive }) =>
     decodeSettingsDocuments(
-      await settingsDocumentsControllerPatchPreferences(
+      await patchPreferences(
         { operations, context: getPatchContext(operations) },
         { keepalive },
       ),

@@ -29,9 +29,9 @@ import {
 import { UnsavedChangesBar } from "@/components/ui/unsaved-changes-bar";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import {
-  getGuildsControllerGetGuildByIdQueryKey,
-  invalidateGuildsControllerGetGuildById,
-  useGuildsControllerUpdateGuildConfig,
+  getGetGuildByIdQueryKey,
+  invalidateGetGuildById,
+  useUpdateGuildConfig,
   type GuildResponseDtoOutput,
 } from "@lootlog/client/main";
 import {
@@ -51,8 +51,7 @@ export const ReservationsSettingsForm = ({
   const guildId = useGuildId();
   const queryClient = useQueryClient();
 
-  const { mutate: updateGuildConfig, isPending } =
-    useGuildsControllerUpdateGuildConfig();
+  const { mutate: updateGuildConfig, isPending } = useUpdateGuildConfig();
 
   const form = useForm<ReservationsSettingsFormValues>({
     resolver: standardSchemaResolver(createReservationsSettingsFormSchema(t)),
@@ -72,10 +71,10 @@ export const ReservationsSettingsForm = ({
         onSuccess: async (data) => {
           if (guildId) {
             queryClient.setQueryData(
-              getGuildsControllerGetGuildByIdQueryKey({ guildId }),
+              getGetGuildByIdQueryKey({ guildId }),
               data,
             );
-            await invalidateGuildsControllerGetGuildById(queryClient, {
+            await invalidateGetGuildById(queryClient, {
               guildId,
             });
           }

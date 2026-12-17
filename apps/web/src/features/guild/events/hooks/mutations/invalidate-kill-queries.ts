@@ -1,7 +1,7 @@
 import { getQueryKeyPath } from "@/lib/query-key-path";
 import type { Query, QueryClient } from "@tanstack/react-query";
 import {
-  getEventsRankingControllerGetEventHeroStatsQueryKey,
+  getGetEventHeroStatsQueryKey,
   getListPendingParticipationConfirmationsQueryKey,
   getShowEventQueryKey,
 } from "@lootlog/client/main";
@@ -39,7 +39,7 @@ export function invalidateKillQueries(
     predicate: (query) => isEventKillQuery(query, guildId, eventId),
   });
   queryClient.invalidateQueries({
-    queryKey: getEventsRankingControllerGetEventHeroStatsQueryKey({
+    queryKey: getGetEventHeroStatsQueryKey({
       guildId,
       eventId,
     }),

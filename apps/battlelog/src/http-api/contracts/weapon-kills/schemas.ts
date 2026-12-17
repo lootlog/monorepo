@@ -36,11 +36,10 @@ export const CharacterWeaponKillsResponseDto_Output = Schema.Struct({
   weapons: Schema.Array(WeaponKillsDto_Output),
 }).annotate({ identifier: "CharacterWeaponKillsResponseDto_Output" });
 
-export type WeaponKillsControllerGetCharacterWeaponKillsPathParams =
-  typeof WeaponKillsControllerGetCharacterWeaponKillsPathParams.Type;
+export type GetCharacterWeaponKillsPathParams =
+  typeof GetCharacterWeaponKillsPathParams.Type;
 
-export const WeaponKillsControllerGetCharacterWeaponKillsPathParams =
-  Schema.Struct({
-    world: Schema.String,
-    characterId: MargonemIdDto,
-  });
+export const GetCharacterWeaponKillsPathParams = Schema.Struct({
+  world: Schema.String,
+  characterId: MargonemIdDto,
+});

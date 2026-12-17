@@ -3,9 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { expect, it, onTestFinished, vi } from "vitest";
 import {
-  getGuildsControllerGetGuildPermissionsQueryKey,
-  getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey,
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
+  getGetGuildPermissionsQueryKey,
+  getGetUserLootlogConfigByAccountIdQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
 } from "@lootlog/client/main";
 import { Capability } from "@lootlog/schema/permissions";
 import { createHeroSighting } from "@/test/hero-sighting-fixtures";
@@ -39,14 +39,14 @@ const mountForm = (rejectingGuildId?: string) => {
 
   setTestRuntimeGame();
   fixture.queryClient.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
+    getGetCurrentUserAccessibleGuildsQueryKey(),
     [
       createTimerGuildFixture(),
       createTimerGuildFixture({ id: "guild-2", name: "Beta" }),
     ],
   );
   fixture.queryClient.setQueryData(
-    getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey({
+    getGetUserLootlogConfigByAccountIdQueryKey({
       accountId: "202",
     }),
     {
@@ -61,7 +61,7 @@ const mountForm = (rejectingGuildId?: string) => {
 
   for (const guildId of GUILD_IDS)
     fixture.queryClient.setQueryData(
-      getGuildsControllerGetGuildPermissionsQueryKey({ guildId }),
+      getGetGuildPermissionsQueryKey({ guildId }),
       [Capability.LOOTLOG_HERO_SIGHTINGS_WRITE],
     );
 

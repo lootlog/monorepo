@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { configureApiClients } from "@lootlog/client/transport";
 import {
-  getSettingsDocumentsControllerGetPreferencesQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
+  getGetPreferencesQueryKey,
+  getGetUserPreferencesQueryKey,
   type SettingsDocumentsResponseDtoOutput,
 } from "@lootlog/client/main";
 import {
@@ -52,11 +52,11 @@ it("keeps a queued change visible when an earlier save responds first", async ()
   });
 
   queryClient.setQueryData(
-    getUsersControllerGetUserPreferencesQueryKey(),
+    getGetUserPreferencesQueryKey(),
     createUserPreferences(),
   );
   queryClient.setQueryData(
-    getSettingsDocumentsControllerGetPreferencesQueryKey({
+    getGetPreferencesQueryKey({
       domains: "general",
     }),
     documents(DEFAULT_ACTIVITY_FEED_SETTINGS),

@@ -1,8 +1,8 @@
 import { QueryClient, queryOptions } from "@tanstack/react-query";
 import { apiKeysListApiKeys } from "@lootlog/client/auth";
 import {
-  usersControllerGetCurrentUserAccessibleGuilds,
-  usersControllerGetUserLimits,
+  getCurrentUserAccessibleGuilds,
+  getUserLimits,
 } from "@lootlog/client/main";
 
 export const createKeyQueryClient = () =>
@@ -21,12 +21,11 @@ export const apiKeysQueryOptions = (userId: string) =>
 export const keyOrganizationsQueryOptions = (userId: string) =>
   queryOptions({
     queryKey: ["key-organizations", userId],
-    queryFn: ({ signal }) =>
-      usersControllerGetCurrentUserAccessibleGuilds({ signal }),
+    queryFn: ({ signal }) => getCurrentUserAccessibleGuilds({ signal }),
   });
 
 export const keyLimitsQueryOptions = (userId: string) =>
   queryOptions({
     queryKey: ["key-limits", userId],
-    queryFn: ({ signal }) => usersControllerGetUserLimits({ signal }),
+    queryFn: ({ signal }) => getUserLimits({ signal }),
   });

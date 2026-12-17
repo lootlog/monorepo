@@ -43,20 +43,18 @@ import {
 import { ActivityConfig } from "#src/config/activity-config";
 import { ActivityApi } from "#src/http-api/activity-api";
 import type {
-  ReadyzControllerCheck200,
-  ReadyzControllerCheck503,
+  ReadinessCheck200,
+  ReadinessCheck503,
 } from "#src/http-api/contracts/health/schemas";
 import type {
-  ActivitiesControllerFindByGuildQuery,
-  ActivitiesControllerFindOne200,
-  ActivitiesControllerGetMemberActivityStats200,
+  ListGuildActivityLogsQuery,
+  GetActivityLog200,
+  GetMemberActivityStats200,
 } from "#src/http-api/contracts/guilds/schemas";
 import { Permissions } from "#src/activities/activity-permissions";
 
 export interface ActivityReadinessValue {
-  readonly check: Effect.Effect<
-    ReadyzControllerCheck200 | ReadyzControllerCheck503
-  >;
+  readonly check: Effect.Effect<ReadinessCheck200 | ReadinessCheck503>;
 }
 
 export class ActivityReadiness extends Context.Service<
@@ -157,10 +155,7 @@ const respond = <A, R>(effect: Effect.Effect<A, unknown, R>) =>
     ),
   );
 
-const activityQuery = (
-  query: ActivitiesControllerFindByGuildQuery,
-  guildId: string,
-) => ({
+const activityQuery = (query: ListGuildActivityLogsQuery, guildId: string) => ({
   ...query,
   type: query.type ? [...query.type] : undefined,
   source: query.source ? [...query.source] : undefined,
@@ -172,7 +167,7 @@ const activityResponse = ({
   details,
   actorSnapshot,
   ...activity
-}: ActivityRecord): ActivitiesControllerFindOne200 => ({
+}: ActivityRecord): GetActivityLog200 => ({
   id: activity.id,
   userId: activity.userId,
   guildId: activity.guildId,
@@ -201,7 +196,7 @@ const activityResponse = ({
 
 const memberActivityStatsResponse = (
   stats: MemberActivityStatsRecord,
-): ActivitiesControllerGetMemberActivityStats200[number] => ({
+): GetMemberActivityStats200[number] => ({
   guildId: stats.guildId,
   discordId: stats.discordId,
   source: stats.source,
@@ -214,7 +209,7 @@ const memberActivityStatsResponse = (
 
 const ActivityHandlers = Layer.mergeAll(
   HttpApiBuilder.group(ActivityApi, "users", (handlers) =>
-    handlers.handle("UsersActivityControllerGetOnline", ({ query }) =>
+    handlers.handle("getMyOnlineActivity", ({ query }) =>
       respond(
         Effect.gen(function* () {
           const request = yield* HttpServerRequest.HttpServerRequest;
@@ -230,7 +225,7 @@ const ActivityHandlers = Layer.mergeAll(
   ),
   HttpApiBuilder.group(ActivityApi, "health", (handlers) =>
     handlers
-      .handle("HealthzControllerCheck", () =>
+      .handle("healthCheck", () =>
         Effect.succeed({
           status: "ok",
           info: { process: { status: "up" } },
@@ -238,7 +233,7 @@ const ActivityHandlers = Layer.mergeAll(
           details: { process: { status: "up" } },
         }),
       )
-      .handle("ReadyzControllerCheck", () =>
+      .handle("readinessCheck", () =>
         Effect.gen(function* () {
           const readiness = yield* ActivityReadiness;
           const result = yield* readiness.check;
@@ -249,7 +244,7 @@ const ActivityHandlers = Layer.mergeAll(
   ),
   HttpApiBuilder.group(ActivityApi, "guilds", (handlers) =>
     handlers
-      .handle("ActivitiesControllerFindByGuild", ({ params, query }) =>
+      .handle("listGuildActivityLogs", ({ params, query }) =>
         respond(
           Effect.gen(function* () {
             const guildId = yield* authorize(params.guildId, Capability.ADMIN);
@@ -267,7 +262,7 @@ const ActivityHandlers = Layer.mergeAll(
           }),
         ),
       )
-      .handle("ActivitiesControllerSuggestActorNames", ({ params, query }) =>
+      .handle("suggestActorNames", ({ params, query }) =>
         respond(
           Effect.gen(function* () {
             const guildId = yield* authorize(params.guildId, Capability.ADMIN);
@@ -283,7 +278,7 @@ const ActivityHandlers = Layer.mergeAll(
           }),
         ),
       )
-      .handle("ActivitiesControllerSuggestWorlds", ({ params, query }) =>
+      .handle("suggestWorlds", ({ params, query }) =>
         respond(
           Effect.gen(function* () {
             const guildId = yield* authorize(params.guildId, Capability.ADMIN);
@@ -299,7 +294,7 @@ const ActivityHandlers = Layer.mergeAll(
           }),
         ),
       )
-      .handle("ActivitiesControllerSuggestClanNames", ({ params, query }) =>
+      .handle("suggestClanNames", ({ params, query }) =>
         respond(
           Effect.gen(function* () {
             const guildId = yield* authorize(params.guildId, Capability.ADMIN);
@@ -315,7 +310,7 @@ const ActivityHandlers = Layer.mergeAll(
           }),
         ),
       )
-      .handle("ActivitiesControllerGetMemberActivityStats", ({ params }) =>
+      .handle("getMemberActivityStats", ({ params }) =>
         respond(
           Effect.gen(function* () {
             const guildId = yield* authorize(params.guildId, Capability.ADMIN);
@@ -327,7 +322,7 @@ const ActivityHandlers = Layer.mergeAll(
           }),
         ),
       )
-      .handle("ActivitiesControllerFindOne", ({ params }) =>
+      .handle("getActivityLog", ({ params }) =>
         respond(
           Effect.gen(function* () {
             const guildId = yield* authorize(params.guildId, Capability.ADMIN);
@@ -339,7 +334,7 @@ const ActivityHandlers = Layer.mergeAll(
           }),
         ),
       )
-      .handle("ActivitiesControllerDeleteActivity", ({ params }) =>
+      .handle("deleteActivityLog", ({ params }) =>
         respond(
           Effect.gen(function* () {
             const guildId = yield* authorize(params.guildId, Capability.OWNER);

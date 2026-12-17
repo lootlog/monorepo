@@ -1,4 +1,4 @@
-import { getLootsControllerGetGuildWrappedQueryOptions } from "@lootlog/client/main";
+import { getGetGuildWrappedQueryOptions } from "@lootlog/client/main";
 import { createFileRoute } from "@tanstack/react-router";
 import { GuildWrappedPage } from "@/features/wrapped/guild-wrapped-page";
 import { WRAPPED_YEAR } from "@/features/wrapped/wrapped-year";
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_authenticated/$guildId/wrapped")({
     withRouteLoaderCancellation(abortController, async () => {
       void prefetchRouteQuery(
         context.queryClient,
-        getLootsControllerGetGuildWrappedQueryOptions({
+        getGetGuildWrappedQueryOptions({
           guildId: params.guildId,
           year: WRAPPED_YEAR,
         }),

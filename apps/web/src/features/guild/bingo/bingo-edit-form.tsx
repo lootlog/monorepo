@@ -1,7 +1,7 @@
 import { buildStarterBingoTiles } from "@lootlog/domain/bingo";
 import {
-  useBingoControllerReplaceTiles,
-  useBingoControllerUpdateBoard,
+  useReplaceBingoTiles,
+  useUpdateBingoBoard,
   type BingoBoardDetailResponseDto,
   type BingoBoardDetailResponseDtoTilesItem,
   type ReplaceBingoTilesDtoTilesItem,
@@ -101,8 +101,8 @@ export const BingoEditForm = ({
 }: BingoEditFormProps) => {
   const { t } = useTranslation();
   const fieldId = useId();
-  const updateBoard = useBingoControllerUpdateBoard();
-  const replaceTiles = useBingoControllerReplaceTiles();
+  const updateBoard = useUpdateBingoBoard();
+  const replaceTiles = useReplaceBingoTiles();
 
   const savedSettings = toSettingsDefaults(data);
 

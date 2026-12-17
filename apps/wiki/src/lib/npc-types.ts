@@ -1,4 +1,4 @@
-import type { CatalogControllerGetNpcsParams } from "@lootlog/client/catalog";
+import type { GetNpcsParams } from "@lootlog/client/catalog";
 import {
   type BossOrigin,
   bossOrigin,
@@ -97,10 +97,7 @@ export type NpcFilterType = (typeof NPC_TYPE_OPTIONS)[number];
 
 export type NpcEventChoice = "" | "exclude" | "only";
 
-type NpcCatalogFilter = Pick<
-  CatalogControllerGetNpcsParams,
-  "types" | "bossOrigins"
->;
+type NpcCatalogFilter = Pick<GetNpcsParams, "types" | "bossOrigins">;
 
 type EventFilters = Record<NpcEventChoice, NpcCatalogFilter>;
 

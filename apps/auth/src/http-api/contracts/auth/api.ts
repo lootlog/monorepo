@@ -2,23 +2,23 @@ import { HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api";
 import { ReauthenticationRequired } from "@lootlog/protocol/http/errors";
 import { ServiceUnavailable, TooManyRequests, Unauthorized } from "./errors.js";
 import {
-  AuthControllerGetScopes200,
-  AuthControllerVerify200,
-  AuthControllerVerifyHeaders,
+  GetMyScopes200,
+  VerifySession200,
+  VerifySessionHeaders,
 } from "./schemas.js";
 
 export class AuthGroup extends HttpApiGroup.make("auth").add(
-  HttpApiEndpoint.get("AuthControllerVerify", "/auth/verify", {
-    headers: AuthControllerVerifyHeaders,
+  HttpApiEndpoint.get("verifySession", "/auth/verify", {
+    headers: VerifySessionHeaders,
     error: [Unauthorized, TooManyRequests, ServiceUnavailable],
-    success: AuthControllerVerify200,
+    success: VerifySession200,
   })
-    .annotate(OpenApi.Identifier, "AuthController_verify")
+    .annotate(OpenApi.Identifier, "verifySession")
     .annotate(OpenApi.Summary, "Verify request identity"),
-  HttpApiEndpoint.get("AuthControllerGetScopes", "/auth/@me/scopes", {
+  HttpApiEndpoint.get("getMyScopes", "/auth/@me/scopes", {
     error: [Unauthorized, ReauthenticationRequired],
-    success: AuthControllerGetScopes200,
+    success: GetMyScopes200,
   })
-    .annotate(OpenApi.Identifier, "AuthController_getScopes")
+    .annotate(OpenApi.Identifier, "getMyScopes")
     .annotate(OpenApi.Summary, "Get scopes for the current user"),
 ) {}

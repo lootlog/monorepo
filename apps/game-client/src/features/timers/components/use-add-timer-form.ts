@@ -14,7 +14,7 @@ import {
 } from "@lootlog/domain/manual-timers";
 import {
   type SearchTimersNpcResponseDtoOutput,
-  useTimersControllerSearchNpcsWithTimerData,
+  useSearchNpcsWithTimerData,
 } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
@@ -112,16 +112,12 @@ export function useAddTimerForm({
     isError: npcSearchFailed,
     isFetching: npcSearchLoading,
     refetch: retryNpcSearch,
-  } = useTimersControllerSearchNpcsWithTimerData(
-    { guildId: searchGuildId },
-    npcSearchParams,
-    {
-      query: {
-        enabled: debouncedSearch.length >= 2 && !!searchGuildId,
-        staleTime: 60000,
-      },
+  } = useSearchNpcsWithTimerData({ guildId: searchGuildId }, npcSearchParams, {
+    query: {
+      enabled: debouncedSearch.length >= 2 && !!searchGuildId,
+      staleTime: 60000,
     },
-  );
+  });
 
   const suggestions = useSuggestionList(npcResults ?? []);
   const showSuggestions = suggestions.isOpen;

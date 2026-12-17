@@ -20,8 +20,8 @@ import {
 } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
-  getUsersControllerGetCurrentUserGuildsQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
+  getGetCurrentUserGuildsQueryKey,
+  getGetUserPreferencesQueryKey,
   type UserCurrentGuildResponseDtoOutput,
   type UserPreferencesResponseDtoOutput,
 } from "@lootlog/client/main";
@@ -51,9 +51,9 @@ const guilds: UserCurrentGuildResponseDtoOutput[] = ["Alpha", "Beta"].map(
   }),
 );
 
-const preferencesKey = getUsersControllerGetUserPreferencesQueryKey();
+const preferencesKey = getGetUserPreferencesQueryKey();
 
-const guildsKey = getUsersControllerGetCurrentUserGuildsQueryKey();
+const guildsKey = getGetCurrentUserGuildsQueryKey();
 
 let preferences: UserPreferencesResponseDtoOutput;
 

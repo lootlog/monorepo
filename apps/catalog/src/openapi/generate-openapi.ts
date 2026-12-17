@@ -21,7 +21,7 @@ const formArray = (items: { type: "string" }) => ({
 preserveOpenApi30Contract(
   document,
   {
-    "CatalogController_getItems:ids": {
+    "getItems:ids": {
       schema: {
         type: "array",
         items: integerSchema(Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
@@ -29,22 +29,22 @@ preserveOpenApi30Contract(
       style: "form",
       explode: true,
     },
-    "CatalogController_getItems:rarities": formArray({ type: "string" }),
-    "CatalogController_getItems:types": formArray({ type: "string" }),
-    "CatalogController_getItems:professions": formArray({ type: "string" }),
-    "CatalogController_getItems:minLevel": { schema: { type: "number" } },
-    "CatalogController_getItems:maxLevel": { schema: { type: "number" } },
-    "CatalogController_getItems:statKeys": formArray({ type: "string" }),
-    "CatalogController_getItems:excludedStatKeys": formArray({
+    "getItems:rarities": formArray({ type: "string" }),
+    "getItems:types": formArray({ type: "string" }),
+    "getItems:professions": formArray({ type: "string" }),
+    "getItems:minLevel": { schema: { type: "number" } },
+    "getItems:maxLevel": { schema: { type: "number" } },
+    "getItems:statKeys": formArray({ type: "string" }),
+    "getItems:excludedStatKeys": formArray({
       type: "string",
     }),
-    "CatalogController_getItems:legendaryBonuses": formArray({
+    "getItems:legendaryBonuses": formArray({
       type: "string",
     }),
-    "CatalogController_getItems:dropSourceTypes": formArray({ type: "string" }),
-    "CatalogController_getItems:limit": numberWithDefault(24),
-    "CatalogController_getItems:offset": numberWithDefault(0),
-    "CatalogController_getNpcs:ids": {
+    "getItems:dropSourceTypes": formArray({ type: "string" }),
+    "getItems:limit": numberWithDefault(24),
+    "getItems:offset": numberWithDefault(0),
+    "getNpcs:ids": {
       schema: {
         type: "array",
         items: integerSchema(Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
@@ -52,20 +52,20 @@ preserveOpenApi30Contract(
       style: "form",
       explode: true,
     },
-    "CatalogController_getNpcs:keys": formArray({ type: "string" }),
-    "CatalogController_getNpcs:types": formArray({ type: "string" }),
-    "CatalogController_getNpcs:bossOrigins": formArray({ type: "string" }),
-    "CatalogController_getNpcs:minLevel": { schema: { type: "number" } },
-    "CatalogController_getNpcs:maxLevel": { schema: { type: "number" } },
-    "CatalogController_getNpcs:limit": numberWithDefault(24),
-    "CatalogController_getNpcs:offset": numberWithDefault(0),
-    "CatalogReportsController_getOwn:subjectId": {
+    "getNpcs:keys": formArray({ type: "string" }),
+    "getNpcs:types": formArray({ type: "string" }),
+    "getNpcs:bossOrigins": formArray({ type: "string" }),
+    "getNpcs:minLevel": { schema: { type: "number" } },
+    "getNpcs:maxLevel": { schema: { type: "number" } },
+    "getNpcs:limit": numberWithDefault(24),
+    "getNpcs:offset": numberWithDefault(0),
+    "getOwnCatalogReports:subjectId": {
       schema: integerSchema(1, Number.MAX_SAFE_INTEGER),
     },
-    "CatalogReportsController_list:limit": {
+    "listCatalogReports:limit": {
       schema: { ...integerSchema(1, 100), default: 20 },
     },
-    "CatalogReportsController_list:offset": {
+    "listCatalogReports:offset": {
       schema: { ...integerSchema(0, Number.MAX_SAFE_INTEGER), default: 0 },
     },
   },

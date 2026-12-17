@@ -1,7 +1,7 @@
 import { availableParallelism } from "node:os";
 import { QueryClient } from "@tanstack/react-query";
 import { configureApiClients } from "@lootlog/client/transport";
-import { getCatalogControllerGetItemsQueryOptions } from "@lootlog/client/catalog";
+import { getGetItemsQueryOptions } from "@lootlog/client/catalog";
 import {
   decodeEquipmentSet,
   encodeEquipmentSet,
@@ -111,7 +111,7 @@ const runScenario = async (
   const pool = await loadBuildPool(queryClient, set, BUILD_SLOTS, filters);
 
   const { hits: symbols } = await queryClient.fetchQuery(
-    getCatalogControllerGetItemsQueryOptions(socketItemsQuery),
+    getGetItemsQueryOptions(socketItemsQuery),
   );
 
   const itemsById = new Map([

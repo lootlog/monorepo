@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import type { ServerEvent } from "@lootlog/protocol/realtime";
-import { getUsersControllerGetCurrentUserAccessibleGuildsQueryKey } from "@lootlog/client/main";
+import { getGetCurrentUserAccessibleGuildsQueryKey } from "@lootlog/client/main";
 import { useNotificationsStore } from "@/store/notifications.store";
 import { createNotificationTest } from "@/test/notification-test";
 import { measureRenders, waitForQuietTree } from "@/test/render-scenario";
@@ -37,10 +37,9 @@ const npcReport = (index: number): ServerEvent => ({
 it("notifications window presents one report on a full list", async () => {
   const test = createNotificationTest();
 
-  test.queryClient.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
-    [{ id: "guild-1", name: "Guild" }],
-  );
+  test.queryClient.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), [
+    { id: "guild-1", name: "Guild" },
+  ]);
 
   render(<Notifications />, { wrapper: test.wrapper });
   test.open();

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
 import { Users } from "lucide-react";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
-import { useEventsRankingControllerUpdateKillPoint } from "@lootlog/client/main";
+import { useUpdateEventKillPoint } from "@lootlog/client/main";
 import type { KillDetailParticipant } from "../../hooks/queries/use-kill-detail";
 import { invalidateKillQueries } from "../../hooks/mutations/invalidate-kill-queries";
 import type { KillParticipantScoring } from "../../utils/scoring-applied-rules";
@@ -34,7 +34,7 @@ export const KillParticipantsCard = ({
   const isViewer = useIsViewer();
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
 
-  const updateKillPoint = useEventsRankingControllerUpdateKillPoint({
+  const updateKillPoint = useUpdateEventKillPoint({
     mutation: {
       onSuccess: () => {
         if (guildId && eventId) {

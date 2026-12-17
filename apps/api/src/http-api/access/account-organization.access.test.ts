@@ -221,7 +221,7 @@ describe("Users and Guilds HttpApi handlers", () => {
           ]),
         );
 
-        return yield* client.guilds.GuildsControllerGetManageableUserGuilds();
+        return yield* client.guilds.getManageableUserGuilds();
       }),
     ).pipe(
       Effect.provide([
@@ -267,19 +267,19 @@ describe("Users and Guilds HttpApi handlers", () => {
         );
 
         return yield* Effect.all([
-          client.guilds.GuildsControllerGetGuildById({
+          client.guilds.getGuildById({
             params: { guildId: "guild-forbidden" },
             responseMode: "response-only",
           }),
-          client.guilds.GuildsControllerGetGuildPermissions({
+          client.guilds.getGuildPermissions({
             params: { guildId: "guild-forbidden" },
             responseMode: "response-only",
           }),
-          client.guilds.GuildsControllerGetGuildAnnouncement({
+          client.guilds.getGuildAnnouncement({
             params: { guildId: "guild-forbidden" },
             responseMode: "response-only",
           }),
-          client.guilds.GuildsControllerUpdateGuildAnnouncement({
+          client.guilds.updateGuildAnnouncement({
             params: { guildId: "guild-forbidden" },
             payload: { text: "Ogłoszenie", enabled: true },
             responseMode: "response-only",
@@ -492,15 +492,15 @@ describe("Users and Guilds HttpApi handlers", () => {
           );
 
           return yield* Effect.all([
-            client.guilds.GuildsControllerUpdateGuildAnnouncement({
+            client.guilds.updateGuildAnnouncement({
               params: { guildId: "guild-alias" },
               payload: { text: announcement.text, enabled: true },
             }),
-            client.guilds.GuildsControllerUpdateGuildAnnouncement({
+            client.guilds.updateGuildAnnouncement({
               params: { guildId: "guild-alias" },
               payload: { text: "", enabled: false },
             }),
-            client.guilds.GuildsControllerGetGuildAnnouncement({
+            client.guilds.getGuildAnnouncement({
               params: { guildId: "guild-alias" },
             }),
           ]);

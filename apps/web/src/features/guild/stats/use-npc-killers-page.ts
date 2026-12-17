@@ -2,7 +2,7 @@ import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { getOffsetPagination } from "./utils/offset-pagination";
 
-import { useKillsControllerGetNpcKillers } from "@lootlog/client/main";
+import { useGetNpcKillers } from "@lootlog/client/main";
 import { useStatsSettings } from "./hooks/use-stats-settings";
 import {
   buildNpcKillersParams,
@@ -31,7 +31,7 @@ export function useNpcKillersPage() {
 
   const npcKillersParams = buildNpcKillersParams(settings);
 
-  const { data, isLoading } = useKillsControllerGetNpcKillers(
+  const { data, isLoading } = useGetNpcKillers(
     {
       guildId,
       npcId,

@@ -1,6 +1,6 @@
 import { useLootItemByHid } from "@/hooks/api/use-loot-item-by-hid";
 import { useGuildId } from "@/hooks/context/use-guild-id";
-import { useCatalogControllerGetItems } from "@lootlog/client/catalog";
+import { useGetItems } from "@lootlog/client/catalog";
 import { useDebounce } from "@lootlog/ui/hooks/use-debounce";
 import {
   lootItemToGuildDocSnapshot,
@@ -31,7 +31,7 @@ export const useGuildDocItemCandidates = ({
   const searching = debouncedSearch.length >= SEARCH_MIN_LENGTH;
   const lootItem = useLootItemByHid(useGuildId(), itemHid).data;
 
-  const catalogQuery = useCatalogControllerGetItems(
+  const catalogQuery = useGetItems(
     { search: debouncedSearch, gameVersion: "pl", limit: SEARCH_LIMIT },
     { query: { enabled: searching } },
   );

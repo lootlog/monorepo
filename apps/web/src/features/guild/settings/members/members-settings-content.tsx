@@ -24,9 +24,9 @@ import {
   usePageScrollsDocument,
 } from "@lootlog/ui/hooks/use-page-scroll";
 import {
-  useGuildsControllerGetGuildById,
-  useMembersControllerGetGuildMembers,
-  useRolesControllerGetGuildRoles,
+  useGetGuildById,
+  useGetGuildMembers,
+  useGetGuildRoles,
 } from "@lootlog/client/main";
 import { startTransition, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -62,18 +62,15 @@ export const MembersSettingsContent = () => {
     isError,
     isFetching,
     refetch,
-  } = useMembersControllerGetGuildMembers(
-    { guildId: routeGuildId },
-    { includeInactive: true },
-  );
+  } = useGetGuildMembers({ guildId: routeGuildId }, { includeInactive: true });
 
   const [searchValue, setSearchValue] = useState("");
 
-  const { data: guild } = useGuildsControllerGetGuildById({
+  const { data: guild } = useGetGuildById({
     guildId: routeGuildId,
   });
 
-  const { data: guildRoles } = useRolesControllerGetGuildRoles({
+  const { data: guildRoles } = useGetGuildRoles({
     guildId: routeGuildId,
   });
 

@@ -8,12 +8,12 @@ import { CHAT_QUERY_GC_TIME_MS } from "@/features/chat/chat.constants";
 import { mergeChatMessageHistories } from "@/features/chat/chat.helpers";
 import { getGuildMembersSummaryQueryOptions } from "@/hooks/api/guild-members-summary-query";
 import {
-  chatControllerGetChatMessages,
-  getChatControllerGetChatMessagesQueryKey,
-  getMembersControllerGetMeQueryKey,
-  membersControllerGetMe,
-  getRolesControllerGetGuildRolesQueryKey,
-  rolesControllerGetGuildRoles,
+  getChatMessages,
+  getGetChatMessagesQueryKey,
+  getGetCurrentMemberQueryKey,
+  getCurrentMember,
+  getGetGuildRolesQueryKey,
+  getGuildRoles,
   type ChatMessageResponseDtoOutput as ChatMessageType,
   type MemberSummaryResponseDtoOutput as GuildMember,
   type NullableMemberResponseDto,
@@ -159,7 +159,7 @@ export const useChatGuildData = ({
   const messageQueries = summarizeMessageQueries(
     useQueries({
       queries: guildIdsToLoad.map((guildId) => {
-        const queryKey = getChatControllerGetChatMessagesQueryKey({ guildId });
+        const queryKey = getGetChatMessagesQueryKey({ guildId });
 
         return {
           queryKey,
@@ -167,7 +167,7 @@ export const useChatGuildData = ({
             const cachedMessagesBeforeRequest =
               queryClient.getQueryData<ChatMessageType[]>(queryKey);
 
-            const serverMessages = await chatControllerGetChatMessages(
+            const serverMessages = await getChatMessages(
               {
                 guildId,
               },
@@ -213,8 +213,8 @@ export const useChatGuildData = ({
 
   const currentMembers = useQueries({
     queries: guildIdsToLoad.map((guildId, index) => ({
-      queryKey: getMembersControllerGetMeQueryKey({ guildId }),
-      queryFn: () => membersControllerGetMe({ guildId }),
+      queryKey: getGetCurrentMemberQueryKey({ guildId }),
+      queryFn: () => getCurrentMember({ guildId }),
       enabled: Boolean(guildId) && hasMentionCandidates[index],
       gcTime: CHAT_QUERY_GC_TIME_MS,
       staleTime: 5 * 60 * 1000,
@@ -224,8 +224,8 @@ export const useChatGuildData = ({
 
   const roles = useQueries({
     queries: guildIdsToLoad.map((guildId, index) => ({
-      queryKey: getRolesControllerGetGuildRolesQueryKey({ guildId }),
-      queryFn: () => rolesControllerGetGuildRoles({ guildId }),
+      queryKey: getGetGuildRolesQueryKey({ guildId }),
+      queryFn: () => getGuildRoles({ guildId }),
       enabled: Boolean(guildId) && hasMentionCandidates[index],
       gcTime: CHAT_QUERY_GC_TIME_MS,
       staleTime: 5 * 60 * 1000,
@@ -244,7 +244,7 @@ export const useChatGuildData = ({
   const retryFailed = () => {
     for (const guildId of failedGuildIds) {
       void queryClient.refetchQueries({
-        queryKey: getChatControllerGetChatMessagesQueryKey({ guildId }),
+        queryKey: getGetChatMessagesQueryKey({ guildId }),
         exact: true,
       });
     }

@@ -12,8 +12,8 @@ import {
 } from "@/test/timer-fixtures";
 import { normalizeTimerResponse } from "@/api/timers.api";
 import {
-  getTimersControllerGetRecentTimerHistoryQueryOptions,
-  getTimersControllerGetTimerHistoryQueryOptions,
+  getGetRecentTimerHistoryQueryOptions,
+  getGetTimerHistoryQueryOptions,
 } from "@lootlog/client/main";
 import { createTimerHttpFixture } from "@/test/timer-http-fixtures";
 import { createTimerRealtimeFixture } from "@/test/timer-realtime-fixtures";
@@ -370,18 +370,18 @@ it("recovers missed history changes on reconnect without fetching closed histori
     </QueryClientProvider>,
   );
 
-  const active = getTimersControllerGetRecentTimerHistoryQueryOptions(
+  const active = getGetRecentTimerHistoryQueryOptions(
     { guildId: "guild-1", world: "luvia", limit: 10 },
     { query: { staleTime: 30_000 } },
   );
 
-  const closed = getTimersControllerGetTimerHistoryQueryOptions(
+  const closed = getGetTimerHistoryQueryOptions(
     { guildId: "guild-1", timerIdentifier: history.timerKey },
     { world: "zemyna", limit: 5 },
     { query: { staleTime: 30_000 } },
   );
 
-  const unrelated = getTimersControllerGetRecentTimerHistoryQueryOptions(
+  const unrelated = getGetRecentTimerHistoryQueryOptions(
     { guildId: "guild-2", world: "luvia", limit: 10 },
     { query: { staleTime: 30_000 } },
   );

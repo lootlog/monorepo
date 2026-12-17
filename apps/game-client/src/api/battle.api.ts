@@ -1,11 +1,11 @@
 import {
-  killsControllerCreateKill,
+  createKill as createKillRequest,
   type CreateKillDto,
   type CreateKillResponseDtoOutput,
 } from "@lootlog/client/main";
 import {
-  battlesControllerCreateBattle,
-  weaponKillsControllerRecordWeaponKills,
+  createBattle as createBattleRequest,
+  recordWeaponKills as recordWeaponKillsRequest,
   type CreateBattleDto,
   type BattleCreatedResponseDtoOutput,
   type RecordWeaponKillsDto,
@@ -25,7 +25,7 @@ export async function createKill(
       endpoint: "/kills",
       payload: params,
     },
-    execute: () => killsControllerCreateKill(params),
+    execute: () => createKillRequest(params),
     retry: GAME_EVENT_RETRY_OPTIONS,
   });
 
@@ -52,7 +52,7 @@ export async function createBattle(
       endpoint: "/battles",
       payload: options,
     },
-    execute: () => battlesControllerCreateBattle(options),
+    execute: () => createBattleRequest(options),
     retry: GAME_EVENT_RETRY_OPTIONS,
   });
 
@@ -72,7 +72,7 @@ export function recordWeaponKills(
       endpoint: "/weapon-kills",
       payload: options,
     },
-    execute: () => weaponKillsControllerRecordWeaponKills(options),
+    execute: () => recordWeaponKillsRequest(options),
     retry: GAME_EVENT_RETRY_OPTIONS,
   });
 }

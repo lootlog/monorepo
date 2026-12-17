@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { SETTINGS_DOMAINS } from "@lootlog/schema/settings-documents";
-import { getUsersControllerGetUserPreferencesUrl } from "@lootlog/client/main";
+import { getGetUserPreferencesUrl } from "@lootlog/client/main";
 import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
 import {
   createSettingsDocuments,
@@ -34,7 +34,7 @@ const respond = (harness: Harness) =>
   harness.request.mockImplementation((input, init) => {
     const url = new URL(input instanceof Request ? input.url : String(input));
 
-    if (url.pathname === getUsersControllerGetUserPreferencesUrl()) {
+    if (url.pathname === getGetUserPreferencesUrl()) {
       return Promise.resolve(
         Response.json(harness.queryClient.getQueryData(harness.preferencesKey)),
       );

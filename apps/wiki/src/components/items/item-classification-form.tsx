@@ -2,8 +2,8 @@ import { type FormEvent, useState } from "react";
 import {
   type CatalogItemDtoOutput,
   type CatalogItemsResponseDtoOutput,
-  getCatalogControllerGetItemsQueryKey,
-  useCatalogClassificationControllerUpdateItem,
+  getGetItemsQueryKey,
+  useUpdateItemClassification,
 } from "@lootlog/client/catalog";
 import { itemStatValue } from "@lootlog/domain/item-stat";
 import { Button } from "@lootlog/ui/components/button";
@@ -32,12 +32,12 @@ export function ItemClassificationForm({
   const [event, setEvent] = useState(item.event);
   const [retired, setRetired] = useState(item.retired);
 
-  const update = useCatalogClassificationControllerUpdateItem({
+  const update = useUpdateItemClassification({
     request,
     mutation: {
       onSuccess: (saved) => {
         queryClient.setQueryData<CatalogItemsResponseDtoOutput>(
-          getCatalogControllerGetItemsQueryKey(itemPageQuery(item.id)),
+          getGetItemsQueryKey(itemPageQuery(item.id)),
           (page) =>
             page && {
               ...page,

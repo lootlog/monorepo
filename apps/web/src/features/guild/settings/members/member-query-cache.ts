@@ -1,5 +1,5 @@
 import {
-  getMembersControllerGetGuildMembersQueryKey,
+  getGetGuildMembersQueryKey,
   type MemberResponseDto as GuildMember,
 } from "@lootlog/client/main";
 import type { QueryClient } from "@tanstack/react-query";
@@ -10,7 +10,7 @@ export const replaceCachedGuildMember = (
   member: GuildMember,
 ) =>
   queryClient.setQueriesData<GuildMember[]>(
-    { queryKey: getMembersControllerGetGuildMembersQueryKey({ guildId }) },
+    { queryKey: getGetGuildMembersQueryKey({ guildId }) },
     (members) =>
       members?.map((cached) =>
         cached.userId === member.userId ? member : cached,

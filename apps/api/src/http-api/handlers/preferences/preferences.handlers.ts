@@ -12,13 +12,13 @@ export const PreferencesHandlers = HttpApiBuilder.group(
   "preferences",
   (handlers) =>
     handlers
-      .handle("SettingsDocumentsControllerGetPreferences", ({ query }) =>
+      .handle("getPreferences", ({ query }) =>
         toSettingsHttpResponse(getPreferences(query)),
       )
-      .handle("SettingsDocumentsControllerGetGuildPreferences", ({ query }) =>
+      .handle("getGuildPreferences", ({ query }) =>
         toSettingsHttpResponse(getGuildPreferences(query)),
       )
-      .handle("SettingsDocumentsControllerPatchPreferences", ({ payload }) =>
+      .handle("patchPreferences", ({ payload }) =>
         toSettingsHttpResponse(patchPreferences(payload)),
       ),
 );

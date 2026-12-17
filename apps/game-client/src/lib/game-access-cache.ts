@@ -2,7 +2,7 @@ import { queryKeys } from "@/lib/query-keys";
 import { Schema } from "effect";
 import type { QueryClient, Query } from "@tanstack/react-query";
 import {
-  getGuildsControllerGetGuildPermissionsQueryKey,
+  getGetGuildPermissionsQueryKey,
   type UserCurrentGuildResponseDtoOutput,
 } from "@lootlog/client/main";
 import {
@@ -237,7 +237,7 @@ const reconcilePermissions = (
   }
 
   for (const id of changedIds) {
-    const queryKey = getGuildsControllerGetGuildPermissionsQueryKey({
+    const queryKey = getGetGuildPermissionsQueryKey({
       guildId: id,
     });
 

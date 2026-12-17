@@ -1,6 +1,6 @@
 import {
   type CatalogItemDtoOutput,
-  useCatalogControllerGetItems,
+  useGetItems,
 } from "@lootlog/client/catalog";
 import { ArticleSection } from "@/components/article/article-section";
 import { ItemLinkGrid } from "@/components/items/item-link-grid";
@@ -8,7 +8,7 @@ import { t } from "@/i18n/messages";
 import { itemSeriesQuery, otherItemVersions } from "@/lib/item-series";
 
 export function ItemVersions({ item }: { item: CatalogItemDtoOutput }) {
-  const { data } = useCatalogControllerGetItems(itemSeriesQuery(item.name));
+  const { data } = useGetItems(itemSeriesQuery(item.name));
   const versions = data && otherItemVersions(item, data.hits);
 
   if (versions?.length === 0) return null;

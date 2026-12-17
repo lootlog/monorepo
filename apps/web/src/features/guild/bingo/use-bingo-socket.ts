@@ -1,6 +1,6 @@
 import {
-  getBingoControllerGetBoardQueryKey,
-  getBingoControllerListBoardsQueryKey,
+  getGetBingoBoardQueryKey,
+  getListBingoBoardsQueryKey,
 } from "@lootlog/client/main";
 import { useGateway } from "@/hooks/utils/use-gateway";
 import type { GatewayJoin } from "@/lib/gateway-client";
@@ -22,14 +22,14 @@ export const useBingoSocket = ({ guildId, boardId }: UseBingoSocketOptions) => {
 
     const invalidate = (targetBoardId?: string) => {
       void queryClient.invalidateQueries({
-        queryKey: getBingoControllerListBoardsQueryKey({ guildId }),
+        queryKey: getListBingoBoardsQueryKey({ guildId }),
       });
 
       const boardToInvalidate = targetBoardId ?? boardId;
 
       if (boardToInvalidate) {
         void queryClient.invalidateQueries({
-          queryKey: getBingoControllerGetBoardQueryKey({
+          queryKey: getGetBingoBoardQueryKey({
             guildId,
             boardId: boardToInvalidate,
           }),

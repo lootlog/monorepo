@@ -1,7 +1,7 @@
 import {
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
-  useUsersControllerGetCurrentUserAccessibleGuilds,
-  usersControllerGetCurrentUserAccessibleGuilds,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  useGetCurrentUserAccessibleGuilds,
+  getCurrentUserAccessibleGuilds,
 } from "@lootlog/client/main";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -13,9 +13,9 @@ import { readGameClientBootstrap } from "@/lib/game-client-bootstrap";
 
 export const useAccessibleGuilds = (enabled = true) => {
   const queryClient = useQueryClient();
-  const queryKey = getUsersControllerGetCurrentUserAccessibleGuildsQueryKey();
+  const queryKey = getGetCurrentUserAccessibleGuildsQueryKey();
 
-  return useUsersControllerGetCurrentUserAccessibleGuilds({
+  return useGetCurrentUserAccessibleGuilds({
     query: {
       queryKey,
       enabled,
@@ -26,7 +26,7 @@ export const useAccessibleGuilds = (enabled = true) => {
 
         let guilds =
           (await readGameClientBootstrap("accessibleGuilds", queryKey)) ??
-          (await usersControllerGetCurrentUserAccessibleGuilds({ signal }));
+          (await getCurrentUserAccessibleGuilds({ signal }));
 
         const policy = getGameAccessPolicy(queryClient);
 
@@ -34,7 +34,7 @@ export const useAccessibleGuilds = (enabled = true) => {
           startingPolicy?.version !== policy?.version &&
           isOrganizationMetadataMissing(policy, guilds)
         )
-          guilds = await usersControllerGetCurrentUserAccessibleGuilds({
+          guilds = await getCurrentUserAccessibleGuilds({
             signal,
           });
 

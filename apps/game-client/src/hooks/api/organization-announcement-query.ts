@@ -1,16 +1,16 @@
 import {
-  getGuildsControllerGetGuildAnnouncementQueryKey,
-  getGuildsControllerGetGuildAnnouncementQueryOptions,
-  guildsControllerGetGuildAnnouncement,
+  getGetGuildAnnouncementQueryKey,
+  getGetGuildAnnouncementQueryOptions,
+  getGuildAnnouncement,
 } from "@lootlog/client/main";
 import { readGameClientBootstrap } from "@/lib/game-client-bootstrap";
 
 const ORGANIZATION_ANNOUNCEMENT_STALE_TIME = 5 * 60 * 1000;
 
 export const getOrganizationAnnouncementQueryOptions = (guildId: string) => {
-  const queryKey = getGuildsControllerGetGuildAnnouncementQueryKey({ guildId });
+  const queryKey = getGetGuildAnnouncementQueryKey({ guildId });
 
-  return getGuildsControllerGetGuildAnnouncementQueryOptions(
+  return getGetGuildAnnouncementQueryOptions(
     { guildId },
     {
       query: {
@@ -23,7 +23,7 @@ export const getOrganizationAnnouncementQueryOptions = (guildId: string) => {
           );
 
           return seeded === undefined
-            ? guildsControllerGetGuildAnnouncement({ guildId }, { signal })
+            ? getGuildAnnouncement({ guildId }, { signal })
             : seeded;
         },
       },

@@ -30,10 +30,10 @@ import type { NpcIdentityNamespace } from "@lootlog/schema/npc-identity";
 import type { CatalogMonsterLocation } from "@lootlog/protocol/rabbit/catalog";
 import type { CatalogReads } from "#src/database/catalog-store";
 import type {
-  CatalogControllerGetEventsQuery,
-  CatalogControllerGetIndexQuery,
-  CatalogControllerGetItemsQuery,
-  CatalogControllerGetNpcsQuery,
+  GetEventsQuery,
+  GetCatalogIndexQuery,
+  GetItemsQuery,
+  GetNpcsQuery,
   CatalogEventsResponseDto_Output,
   CatalogIndexResponseDto_Output,
   CatalogItemsResponseDto_Output,
@@ -106,7 +106,7 @@ const toDropRate = (rate: ItemDropRate | undefined) =>
       }
     : null;
 
-const sortBy = ({ sort, ids }: CatalogControllerGetItemsQuery) =>
+const sortBy = ({ sort, ids }: GetItemsQuery) =>
   sort === undefined || sort === "relevance"
     ? ids?.length
       ? ["firstSeenAt:desc"]
@@ -114,7 +114,7 @@ const sortBy = ({ sort, ids }: CatalogControllerGetItemsQuery) =>
     : [sort];
 
 const ATTACK_SPEED_SORTS = new Map<
-  CatalogControllerGetItemsQuery["sort"],
+  GetItemsQuery["sort"],
   (item: CatalogItemDocument) => number
 >([
   ["attackSpeed:desc", (item) => itemStatAttackSpeed(item.stat)],
@@ -198,9 +198,7 @@ export const makeCatalogModule = (
       ),
     );
 
-  const getItems = Effect.fn("Catalog.items")(function* (
-    query: CatalogControllerGetItemsQuery,
-  ) {
+  const getItems = Effect.fn("Catalog.items")(function* (query: GetItemsQuery) {
     if (
       (query.droppedBy !== undefined && !CATALOG_KEY.test(query.droppedBy)) ||
       (query.event !== undefined && !EVENT_SLUG.test(query.event))
@@ -354,7 +352,7 @@ export const makeCatalogModule = (
     } satisfies CatalogItemsResponseDto_Output;
   });
 
-  const npcOrder = (sort: CatalogControllerGetNpcsQuery["sort"]) => {
+  const npcOrder = (sort: GetNpcsQuery["sort"]) => {
     if (sort?.startsWith("name:")) return [sort];
 
     return [
@@ -366,9 +364,7 @@ export const makeCatalogModule = (
     ];
   };
 
-  const firstSeenMonthFilter = ({
-    firstSeenMonth,
-  }: CatalogControllerGetNpcsQuery) => {
+  const firstSeenMonthFilter = ({ firstSeenMonth }: GetNpcsQuery) => {
     if (firstSeenMonth === undefined) return undefined;
 
     const [year = 0, month = 1] = firstSeenMonth.split("-").map(Number);
@@ -376,7 +372,7 @@ export const makeCatalogModule = (
     return `monsterFirstSeenAt >= ${Date.UTC(year, month - 1)} AND monsterFirstSeenAt < ${Date.UTC(year, month)}`;
   };
 
-  const bossOriginFilter = ({ bossOrigins }: CatalogControllerGetNpcsQuery) => {
+  const bossOriginFilter = ({ bossOrigins }: GetNpcsQuery) => {
     if (!bossOrigins?.length) return undefined;
 
     const asked = new Set<string>(bossOrigins);
@@ -409,10 +405,7 @@ export const makeCatalogModule = (
     return `(${[`type NOT IN ${bossTypes}`, ...bosses].join(" OR ")})`;
   };
 
-  const npcLevelFilter = ({
-    minLevel,
-    maxLevel,
-  }: CatalogControllerGetNpcsQuery) => {
+  const npcLevelFilter = ({ minLevel, maxLevel }: GetNpcsQuery) => {
     if (minLevel === undefined && maxLevel === undefined) return undefined;
 
     return [
@@ -423,7 +416,7 @@ export const makeCatalogModule = (
 
   const npcsByKeys = Effect.fn("Catalog.npcsByKeys")(function* (
     keys: ReadonlyArray<string>,
-    query: CatalogControllerGetNpcsQuery,
+    query: GetNpcsQuery,
   ) {
     const found = orderBy(
       (yield* reads.npcsByUids(keys)).filter(
@@ -480,9 +473,7 @@ export const makeCatalogModule = (
     } satisfies CatalogNpcsResponseDto_Output;
   });
 
-  const getNpcs = Effect.fn("Catalog.npcs")(function* (
-    query: CatalogControllerGetNpcsQuery,
-  ) {
+  const getNpcs = Effect.fn("Catalog.npcs")(function* (query: GetNpcsQuery) {
     if (query.keys !== undefined) {
       const keys = query.keys.filter((key) => CATALOG_KEY.test(key));
 
@@ -552,7 +543,7 @@ export const makeCatalogModule = (
   });
 
   const getEvents = Effect.fn("Catalog.events")(function* (
-    query: CatalogControllerGetEventsQuery,
+    query: GetEventsQuery,
   ) {
     const filters = [
       gameVersionFilter(query.gameVersion),
@@ -617,7 +608,7 @@ export const makeCatalogModule = (
   });
 
   const getIndex = Effect.fn("Catalog.index")(function* (
-    query: CatalogControllerGetIndexQuery,
+    query: GetCatalogIndexQuery,
   ) {
     const [items, npcs] = yield* Effect.all(
       [

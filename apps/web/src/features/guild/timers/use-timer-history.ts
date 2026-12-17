@@ -1,7 +1,7 @@
 import { useQueries } from "@tanstack/react-query";
 import {
-  getTimersControllerGetRecentTimerHistoryQueryOptions,
-  getTimersControllerGetTimerHistoryQueryOptions,
+  getGetRecentTimerHistoryQueryOptions,
+  getGetTimerHistoryQueryOptions,
   type TimerResponseDto,
 } from "@lootlog/client/main";
 import { useGuildWorldScope } from "@/hooks/context/use-guild-world-scope";
@@ -30,14 +30,14 @@ export const useTimerHistory = (
   const queries =
     target?.kind === "timer"
       ? [
-          getTimersControllerGetTimerHistoryQueryOptions(
+          getGetTimerHistoryQueryOptions(
             { guildId: queryGuildId, timerIdentifier: target.timer.timerKey },
             { world: target.timer.world, limit: TIMER_HISTORY_LIMIT },
             { query: { ...QUERY_OPTIONS, enabled } },
           ),
         ]
       : (worlds ?? []).map((world) =>
-          getTimersControllerGetRecentTimerHistoryQueryOptions(
+          getGetRecentTimerHistoryQueryOptions(
             { guildId: queryGuildId, world, limit: TIMER_HISTORY_LIMIT },
             { query: { ...QUERY_OPTIONS, enabled } },
           ),

@@ -6,7 +6,7 @@ import {
   resetBattlePanelCursorPagination,
 } from "@/features/user/battle-panel/battle-panel-search";
 import { useResetRejectedBattlePanelCursor } from "@/features/user/battle-panel/components/use-reset-rejected-battle-panel-cursor";
-import { useBattlesControllerGetDashboardBattles } from "@lootlog/client/battlelog";
+import { useGetDashboardBattles } from "@lootlog/client/battlelog";
 import { useSearchParamsState } from "@/lib/router/search-params";
 import { useTranslation } from "react-i18next";
 import { useAbyssSeason } from "./use-abyss-season";
@@ -33,7 +33,7 @@ export function AbyssSeasonBattles() {
     isLoading,
     isPlaceholderData: isRefreshing,
     refetch,
-  } = useBattlesControllerGetDashboardBattles(params, {
+  } = useGetDashboardBattles(params, {
     query: { enabled: Boolean(characterId && season) },
   });
 

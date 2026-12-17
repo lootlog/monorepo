@@ -7,26 +7,24 @@ import {
 import { HttpApiBuilder } from "effect/http-api";
 import { LootlogApi } from "../../lootlog-api.js";
 
-export const getPublicStatsCard = Effect.fn(
-  "PublicGuildStatsCardControllerGetStatsCard",
-)(function* (guildId: string) {
-  const data = yield* PublicSystemData;
-  const image = yield* data.getStatsCard(guildId);
+export const getPublicStatsCard = Effect.fn("getPublicGuildStatsCard")(
+  function* (guildId: string) {
+    const data = yield* PublicSystemData;
+    const image = yield* data.getStatsCard(guildId);
 
-  return HttpServerResponse.uint8Array(image, {
-    status: 200,
-    contentType: "image/png",
-    headers: { "Cache-Control": data.cardCacheControl },
-  });
-});
+    return HttpServerResponse.uint8Array(image, {
+      status: 200,
+      contentType: "image/png",
+      headers: { "Cache-Control": data.cardCacheControl },
+    });
+  },
+);
 
 export const PublicGuildStatsCardHandlers = HttpApiBuilder.group(
   LootlogApi,
   "public-guild-stats-card",
   (handlers) =>
-    handlers.handleRaw(
-      "PublicGuildStatsCardControllerGetStatsCard",
-      ({ params }) =>
-        toPublicSystemHttpResponse(getPublicStatsCard(params.guildId)),
+    handlers.handleRaw("getPublicGuildStatsCard", ({ params }) =>
+      toPublicSystemHttpResponse(getPublicStatsCard(params.guildId)),
     ),
 );

@@ -1,5 +1,5 @@
 import {
-  getEventsRankingControllerGetEventHeroStatsQueryOptions,
+  getGetEventHeroStatsQueryOptions,
   getListEventHeroTimersQueryOptions,
   getListEventMapsQueryOptions,
   getShowEventQueryOptions,
@@ -40,7 +40,7 @@ export const prefetchEventDetailQueries = (
   if (heroStats) {
     void prefetchRouteQuery(
       queryClient,
-      getEventsRankingControllerGetEventHeroStatsQueryOptions(params),
+      getGetEventHeroStatsQueryOptions(params),
     );
   }
 

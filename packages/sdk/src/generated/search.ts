@@ -52,7 +52,7 @@ export interface HttpErrorResponse {
   details?: HttpErrorResponseDetails;
 }
 
-export type PlayersControllerGetPlayersParams = {
+export type SearchPlayersParams = {
   /**
    * @minimum 1
    * @maximum 100
@@ -62,7 +62,7 @@ export type PlayersControllerGetPlayersParams = {
   world?: string;
 };
 
-export const getPlayersControllerGetPlayersUrl = (params?: PlayersControllerGetPlayersParams,) => {
+export const getSearchPlayersUrl = (params?: SearchPlayersParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -88,9 +88,9 @@ export const getPlayersControllerGetPlayersUrl = (params?: PlayersControllerGetP
 /**
  * @summary Search players by name
  */
-export const playersControllerGetPlayers = async (params?: PlayersControllerGetPlayersParams, options?: Parameters<typeof searchFetch>[1]): Promise<PlayerHitDtoOutput[]> => {
+export const searchPlayers = async (params?: SearchPlayersParams, options?: Parameters<typeof searchFetch>[1]): Promise<PlayerHitDtoOutput[]> => {
 
-  return searchFetch<PlayerHitDtoOutput[]>(getPlayersControllerGetPlayersUrl(params),
+  return searchFetch<PlayerHitDtoOutput[]>(getSearchPlayersUrl(params),
   {
     ...options,
     method: 'GET'

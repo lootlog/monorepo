@@ -2,7 +2,7 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { getOffsetPagination } from "./utils/offset-pagination";
 
-import { useKillsControllerGetGuildKillStats } from "@lootlog/client/main";
+import { useGetGuildKillStats } from "@lootlog/client/main";
 
 import { NPC_TYPES_STRONGEST_FIRST } from "@lootlog/domain/npc-type";
 import { useStatsSettings } from "./hooks/use-stats-settings";
@@ -36,7 +36,7 @@ export const useStatsRankingModel = () => {
 
   const killStatsParams = buildGuildKillStatsParams(settings);
 
-  const { data, isLoading } = useKillsControllerGetGuildKillStats(
+  const { data, isLoading } = useGetGuildKillStats(
     { guildId },
     killStatsParams,
     {

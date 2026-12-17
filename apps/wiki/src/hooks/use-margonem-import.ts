@@ -1,9 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Option, Schema } from "effect";
-import {
-  catalogControllerGetItems,
-  getCatalogControllerGetItemsQueryKey,
-} from "@lootlog/client/catalog";
+import { getItems, getGetItemsQueryKey } from "@lootlog/client/catalog";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { catalogItemsParams } from "@/hooks/use-catalog-items-by-id";
 import { t } from "@/i18n/messages";
@@ -60,8 +57,8 @@ export const useMargonemCharacterImport = () => {
           ? { hits: [] }
           : await queryClient
               .fetchQuery({
-                queryKey: getCatalogControllerGetItemsQueryKey(params),
-                queryFn: () => catalogControllerGetItems(params),
+                queryKey: getGetItemsQueryKey(params),
+                queryFn: () => getItems(params),
               })
               .catch((cause: unknown) => {
                 throw new CatalogUnavailableError("catalog unavailable", {

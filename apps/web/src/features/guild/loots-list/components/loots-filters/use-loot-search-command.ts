@@ -6,11 +6,8 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useDebounce } from "@lootlog/ui/hooks/use-debounce";
 
-import {
-  useCatalogControllerGetItems,
-  useCatalogControllerGetNpcs,
-} from "@lootlog/client/catalog";
-import { usePlayersControllerGetPlayers } from "@lootlog/client/search";
+import { useGetItems, useGetNpcs } from "@lootlog/client/catalog";
+import { useSearchPlayers } from "@lootlog/client/search";
 
 import { lootsSearchParams, useLootsFilters } from "@/hooks/use-loots-filters";
 import type { SearchParamsPatch } from "@/lib/router/search-params";
@@ -77,17 +74,17 @@ export const useLootSearchCommand = ({
     query: { enabled: debouncedLootSearch.length >= 2 && !isHidInput },
   };
 
-  const itemsQuery = useCatalogControllerGetItems(
+  const itemsQuery = useGetItems(
     { search: debouncedLootSearch, limit: SEARCH_HITS },
     searchOptions,
   );
 
-  const npcsQuery = useCatalogControllerGetNpcs(
+  const npcsQuery = useGetNpcs(
     { search: debouncedLootSearch, limit: SEARCH_HITS },
     searchOptions,
   );
 
-  const playersQuery = usePlayersControllerGetPlayers(
+  const playersQuery = useSearchPlayers(
     { search: debouncedLootSearch, world: world || "", limit: SEARCH_HITS },
     searchOptions,
   );

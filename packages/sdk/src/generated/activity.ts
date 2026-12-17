@@ -247,12 +247,12 @@ export interface UserOnlineResponseDto {
   days: UserOnlineResponseDtoDaysItem[];
 }
 
-export type ActivitiesControllerFindByGuildPathParameters = {
+export type ListGuildActivityLogsPathParameters = {
  guildId: string,
  }
-export type ActivitiesControllerFindByGuildParams = {
-  type?: ActivitiesControllerFindByGuildTypeItem[];
-  source?: ActivitiesControllerFindByGuildSourceItem[];
+export type ListGuildActivityLogsParams = {
+  type?: ListGuildActivityLogsTypeItem[];
+  source?: ListGuildActivityLogsSourceItem[];
   userId?: string;
   playerName?: string;
   clanName?: string;
@@ -269,26 +269,26 @@ export type ActivitiesControllerFindByGuildParams = {
   limit?: number;
 };
 
-export type ActivitiesControllerFindByGuildTypeItem = typeof ActivitiesControllerFindByGuildTypeItem[keyof typeof ActivitiesControllerFindByGuildTypeItem];
+export type ListGuildActivityLogsTypeItem = typeof ListGuildActivityLogsTypeItem[keyof typeof ListGuildActivityLogsTypeItem];
 
 
-export const ActivitiesControllerFindByGuildTypeItem = {
+export const ListGuildActivityLogsTypeItem = {
   CONNECT_EVENT: 'CONNECT_EVENT',
   DISCONNECT_EVENT: 'DISCONNECT_EVENT',
 } as const;
 
-export type ActivitiesControllerFindByGuildSourceItem = typeof ActivitiesControllerFindByGuildSourceItem[keyof typeof ActivitiesControllerFindByGuildSourceItem];
+export type ListGuildActivityLogsSourceItem = typeof ListGuildActivityLogsSourceItem[keyof typeof ListGuildActivityLogsSourceItem];
 
 
-export const ActivitiesControllerFindByGuildSourceItem = {
+export const ListGuildActivityLogsSourceItem = {
   GAME: 'GAME',
   WEB_APP: 'WEB_APP',
 } as const;
 
-export type ActivitiesControllerSuggestActorNamesPathParameters = {
+export type SuggestActorNamesPathParameters = {
  guildId: string,
  }
-export type ActivitiesControllerSuggestActorNamesParams = {
+export type SuggestActorNamesParams = {
   /** @maxLength 50 */
   search?: string;
   /**
@@ -298,10 +298,10 @@ export type ActivitiesControllerSuggestActorNamesParams = {
   limit?: number;
 };
 
-export type ActivitiesControllerSuggestWorldsPathParameters = {
+export type SuggestWorldsPathParameters = {
  guildId: string,
  }
-export type ActivitiesControllerSuggestWorldsParams = {
+export type SuggestWorldsParams = {
   /** @maxLength 50 */
   search?: string;
   /**
@@ -311,10 +311,10 @@ export type ActivitiesControllerSuggestWorldsParams = {
   limit?: number;
 };
 
-export type ActivitiesControllerSuggestClanNamesPathParameters = {
+export type SuggestClanNamesPathParameters = {
  guildId: string,
  }
-export type ActivitiesControllerSuggestClanNamesParams = {
+export type SuggestClanNamesParams = {
   /** @maxLength 50 */
   search?: string;
   /**
@@ -324,26 +324,26 @@ export type ActivitiesControllerSuggestClanNamesParams = {
   limit?: number;
 };
 
-export type ActivitiesControllerGetMemberActivityStatsPathParameters = {
+export type GetMemberActivityStatsPathParameters = {
  guildId: string,
  }
-export type ActivitiesControllerFindOnePathParameters = {
+export type GetActivityLogPathParameters = {
  guildId: string,
     id: string,
  }
-export type ActivitiesControllerDeleteActivityPathParameters = {
+export type DeleteActivityLogPathParameters = {
  guildId: string,
     id: string,
  }
-export type UsersActivityControllerGetOnlineParams = {
+export type GetMyOnlineActivityParams = {
   from: string;
   to: string;
   /** @minLength 1 */
   world?: string;
 };
 
-export const getActivitiesControllerFindByGuildUrl = ({ guildId }: ActivitiesControllerFindByGuildPathParameters,
-    params?: ActivitiesControllerFindByGuildParams,) => {
+export const getListGuildActivityLogsUrl = ({ guildId }: ListGuildActivityLogsPathParameters,
+    params?: ListGuildActivityLogsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -369,10 +369,10 @@ export const getActivitiesControllerFindByGuildUrl = ({ guildId }: ActivitiesCon
 /**
  * @summary List a guild's activities
  */
-export const activitiesControllerFindByGuild = async ({ guildId }: ActivitiesControllerFindByGuildPathParameters,
-    params?: ActivitiesControllerFindByGuildParams, options?: Parameters<typeof activityFetch>[1]): Promise<PaginatedActivitiesResponseDto> => {
+export const listGuildActivityLogs = async ({ guildId }: ListGuildActivityLogsPathParameters,
+    params?: ListGuildActivityLogsParams, options?: Parameters<typeof activityFetch>[1]): Promise<PaginatedActivitiesResponseDto> => {
 
-  return activityFetch<PaginatedActivitiesResponseDto>(getActivitiesControllerFindByGuildUrl({ guildId },params),
+  return activityFetch<PaginatedActivitiesResponseDto>(getListGuildActivityLogsUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
@@ -384,8 +384,8 @@ export const activitiesControllerFindByGuild = async ({ guildId }: ActivitiesCon
 
 
 
-export const getActivitiesControllerSuggestActorNamesUrl = ({ guildId }: ActivitiesControllerSuggestActorNamesPathParameters,
-    params?: ActivitiesControllerSuggestActorNamesParams,) => {
+export const getSuggestActorNamesUrl = ({ guildId }: SuggestActorNamesPathParameters,
+    params?: SuggestActorNamesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -403,10 +403,10 @@ export const getActivitiesControllerSuggestActorNamesUrl = ({ guildId }: Activit
 /**
  * @summary Get actor name suggestions for a guild
  */
-export const activitiesControllerSuggestActorNames = async ({ guildId }: ActivitiesControllerSuggestActorNamesPathParameters,
-    params?: ActivitiesControllerSuggestActorNamesParams, options?: Parameters<typeof activityFetch>[1]): Promise<ActorNameSuggestionsResponseDtoOutput> => {
+export const suggestActorNames = async ({ guildId }: SuggestActorNamesPathParameters,
+    params?: SuggestActorNamesParams, options?: Parameters<typeof activityFetch>[1]): Promise<ActorNameSuggestionsResponseDtoOutput> => {
 
-  return activityFetch<ActorNameSuggestionsResponseDtoOutput>(getActivitiesControllerSuggestActorNamesUrl({ guildId },params),
+  return activityFetch<ActorNameSuggestionsResponseDtoOutput>(getSuggestActorNamesUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
@@ -418,8 +418,8 @@ export const activitiesControllerSuggestActorNames = async ({ guildId }: Activit
 
 
 
-export const getActivitiesControllerSuggestWorldsUrl = ({ guildId }: ActivitiesControllerSuggestWorldsPathParameters,
-    params?: ActivitiesControllerSuggestWorldsParams,) => {
+export const getSuggestWorldsUrl = ({ guildId }: SuggestWorldsPathParameters,
+    params?: SuggestWorldsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -437,10 +437,10 @@ export const getActivitiesControllerSuggestWorldsUrl = ({ guildId }: ActivitiesC
 /**
  * @summary Get world suggestions for a guild
  */
-export const activitiesControllerSuggestWorlds = async ({ guildId }: ActivitiesControllerSuggestWorldsPathParameters,
-    params?: ActivitiesControllerSuggestWorldsParams, options?: Parameters<typeof activityFetch>[1]): Promise<WorldSuggestionsResponseDtoOutput> => {
+export const suggestWorlds = async ({ guildId }: SuggestWorldsPathParameters,
+    params?: SuggestWorldsParams, options?: Parameters<typeof activityFetch>[1]): Promise<WorldSuggestionsResponseDtoOutput> => {
 
-  return activityFetch<WorldSuggestionsResponseDtoOutput>(getActivitiesControllerSuggestWorldsUrl({ guildId },params),
+  return activityFetch<WorldSuggestionsResponseDtoOutput>(getSuggestWorldsUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
@@ -452,8 +452,8 @@ export const activitiesControllerSuggestWorlds = async ({ guildId }: ActivitiesC
 
 
 
-export const getActivitiesControllerSuggestClanNamesUrl = ({ guildId }: ActivitiesControllerSuggestClanNamesPathParameters,
-    params?: ActivitiesControllerSuggestClanNamesParams,) => {
+export const getSuggestClanNamesUrl = ({ guildId }: SuggestClanNamesPathParameters,
+    params?: SuggestClanNamesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -471,10 +471,10 @@ export const getActivitiesControllerSuggestClanNamesUrl = ({ guildId }: Activiti
 /**
  * @summary Get clan name suggestions for a guild
  */
-export const activitiesControllerSuggestClanNames = async ({ guildId }: ActivitiesControllerSuggestClanNamesPathParameters,
-    params?: ActivitiesControllerSuggestClanNamesParams, options?: Parameters<typeof activityFetch>[1]): Promise<ClanNameSuggestionsResponseDtoOutput> => {
+export const suggestClanNames = async ({ guildId }: SuggestClanNamesPathParameters,
+    params?: SuggestClanNamesParams, options?: Parameters<typeof activityFetch>[1]): Promise<ClanNameSuggestionsResponseDtoOutput> => {
 
-  return activityFetch<ClanNameSuggestionsResponseDtoOutput>(getActivitiesControllerSuggestClanNamesUrl({ guildId },params),
+  return activityFetch<ClanNameSuggestionsResponseDtoOutput>(getSuggestClanNamesUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
@@ -486,7 +486,7 @@ export const activitiesControllerSuggestClanNames = async ({ guildId }: Activiti
 
 
 
-export const getActivitiesControllerGetMemberActivityStatsUrl = ({ guildId }: ActivitiesControllerGetMemberActivityStatsPathParameters,) => {
+export const getGetMemberActivityStatsUrl = ({ guildId }: GetMemberActivityStatsPathParameters,) => {
 
 
 
@@ -497,9 +497,9 @@ export const getActivitiesControllerGetMemberActivityStatsUrl = ({ guildId }: Ac
 /**
  * @summary Get activity stats for guild members by source
  */
-export const activitiesControllerGetMemberActivityStats = async ({ guildId }: ActivitiesControllerGetMemberActivityStatsPathParameters, options?: Parameters<typeof activityFetch>[1]): Promise<MemberActivityStatsResponseDto[]> => {
+export const getMemberActivityStats = async ({ guildId }: GetMemberActivityStatsPathParameters, options?: Parameters<typeof activityFetch>[1]): Promise<MemberActivityStatsResponseDto[]> => {
 
-  return activityFetch<MemberActivityStatsResponseDto[]>(getActivitiesControllerGetMemberActivityStatsUrl({ guildId }),
+  return activityFetch<MemberActivityStatsResponseDto[]>(getGetMemberActivityStatsUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -511,7 +511,7 @@ export const activitiesControllerGetMemberActivityStats = async ({ guildId }: Ac
 
 
 
-export const getActivitiesControllerFindOneUrl = ({ guildId, id }: ActivitiesControllerFindOnePathParameters,) => {
+export const getGetActivityLogUrl = ({ guildId, id }: GetActivityLogPathParameters,) => {
 
 
 
@@ -522,9 +522,9 @@ export const getActivitiesControllerFindOneUrl = ({ guildId, id }: ActivitiesCon
 /**
  * @summary Get an activity
  */
-export const activitiesControllerFindOne = async ({ guildId, id }: ActivitiesControllerFindOnePathParameters, options?: Parameters<typeof activityFetch>[1]): Promise<ActivityResponseDto> => {
+export const getActivityLog = async ({ guildId, id }: GetActivityLogPathParameters, options?: Parameters<typeof activityFetch>[1]): Promise<ActivityResponseDto> => {
 
-  return activityFetch<ActivityResponseDto>(getActivitiesControllerFindOneUrl({ guildId, id }),
+  return activityFetch<ActivityResponseDto>(getGetActivityLogUrl({ guildId, id }),
   {
     ...options,
     method: 'GET'
@@ -536,7 +536,7 @@ export const activitiesControllerFindOne = async ({ guildId, id }: ActivitiesCon
 
 
 
-export const getActivitiesControllerDeleteActivityUrl = ({ guildId, id }: ActivitiesControllerDeleteActivityPathParameters,) => {
+export const getDeleteActivityLogUrl = ({ guildId, id }: DeleteActivityLogPathParameters,) => {
 
 
 
@@ -547,9 +547,9 @@ export const getActivitiesControllerDeleteActivityUrl = ({ guildId, id }: Activi
 /**
  * @summary Delete an activity
  */
-export const activitiesControllerDeleteActivity = async ({ guildId, id }: ActivitiesControllerDeleteActivityPathParameters, options?: Parameters<typeof activityFetch>[1]): Promise<DeleteActivityResponseDtoOutput> => {
+export const deleteActivityLog = async ({ guildId, id }: DeleteActivityLogPathParameters, options?: Parameters<typeof activityFetch>[1]): Promise<DeleteActivityResponseDtoOutput> => {
 
-  return activityFetch<DeleteActivityResponseDtoOutput>(getActivitiesControllerDeleteActivityUrl({ guildId, id }),
+  return activityFetch<DeleteActivityResponseDtoOutput>(getDeleteActivityLogUrl({ guildId, id }),
   {
     ...options,
     method: 'DELETE'
@@ -561,7 +561,7 @@ export const activitiesControllerDeleteActivity = async ({ guildId, id }: Activi
 
 
 
-export const getUsersActivityControllerGetOnlineUrl = (params: UsersActivityControllerGetOnlineParams,) => {
+export const getGetMyOnlineActivityUrl = (params: GetMyOnlineActivityParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -580,9 +580,9 @@ export const getUsersActivityControllerGetOnlineUrl = (params: UsersActivityCont
  * An inclusive range of at most 365 Warsaw calendar dates. Only the latest 365 days of confirmed online intervals are retained.
  * @summary Get the signed-in user's confirmed game online time by Warsaw calendar day
  */
-export const usersActivityControllerGetOnline = async (params: UsersActivityControllerGetOnlineParams, options?: Parameters<typeof activityFetch>[1]): Promise<UserOnlineResponseDto> => {
+export const getMyOnlineActivity = async (params: GetMyOnlineActivityParams, options?: Parameters<typeof activityFetch>[1]): Promise<UserOnlineResponseDto> => {
 
-  return activityFetch<UserOnlineResponseDto>(getUsersActivityControllerGetOnlineUrl(params),
+  return activityFetch<UserOnlineResponseDto>(getGetMyOnlineActivityUrl(params),
   {
     ...options,
     method: 'GET'

@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 
 import {
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetUserPreferencesQueryKey,
   type UserCurrentGuildResponseDtoOutput,
 } from "@lootlog/client/main";
 import type { RealtimeWebSocket } from "@lootlog/client/realtime";
@@ -145,14 +145,8 @@ const setup = async (
     },
     error: null,
   });
-  client.setQueryData(
-    getUsersControllerGetUserPreferencesQueryKey(),
-    createUserPreferences(),
-  );
-  client.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
-    guilds,
-  );
+  client.setQueryData(getGetUserPreferencesQueryKey(), createUserPreferences());
+  client.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), guilds);
 
   if (openDuringCommit) socket.connect();
 
@@ -245,10 +239,9 @@ it("does not open a connection without Organizations and starts when membership 
   const client = await setup(false, []);
   expect(Wire.instances).toHaveLength(0);
   act(() => {
-    client.setQueryData(
-      getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
-      [{ id: "guild-1", vanityUrl: null }],
-    );
+    client.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), [
+      { id: "guild-1", vanityUrl: null },
+    ]);
   });
   await waitFor(() => expect(Wire.instances).toHaveLength(1));
   act(() => wireAt(0).open());
@@ -266,10 +259,7 @@ it("disconnects after losing the last Organization", async () => {
   act(() => wireAt(0).open());
   await waitFor(() => expect(wireAt(0).frames.length).toBeGreaterThan(0));
   act(() => {
-    client.setQueryData(
-      getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
-      [],
-    );
+    client.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), []);
   });
   await waitFor(() => expect(wireAt(0).readyState).toBe(3));
   expect(socket.connected).toBe(false);
@@ -309,9 +299,7 @@ it("refreshes accessible Organizations and disconnects when permissions remove t
   await act(async () => resolveResponse(Response.json([])));
   await waitFor(() =>
     expect(
-      client.getQueryData(
-        getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
-      ),
+      client.getQueryData(getGetCurrentUserAccessibleGuildsQueryKey()),
     ).toEqual([]),
   );
   await waitFor(() => expect(socket.connected).toBe(false));
@@ -354,9 +342,7 @@ it("refreshes full Organization DTOs after permissions change while keeping an a
 
   await waitFor(() =>
     expect(
-      client.getQueryData(
-        getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
-      ),
+      client.getQueryData(getGetCurrentUserAccessibleGuildsQueryKey()),
     ).toEqual([guild]),
   );
   expect(fetchGuilds).toHaveBeenCalledTimes(1);

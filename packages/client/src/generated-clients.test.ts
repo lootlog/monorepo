@@ -3,12 +3,12 @@ import { apiKeysListApiKeys } from "./generated/auth";
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "#test/bun-test";
 import {
-  getHealthzControllerHealthCheckQueryOptions,
-  getHealthzControllerHealthCheckQueryKey,
-  healthzControllerHealthCheck,
-  killsControllerGetMemberKills,
-  publicGuildStatsCardControllerGetStatsCard,
-  publicWrappedControllerGetSharedWrappedCard,
+  getHealthCheckQueryOptions,
+  getHealthCheckQueryKey,
+  healthCheck,
+  getMemberKills,
+  getPublicGuildStatsCard,
+  getSharedWrappedCard,
 } from "./generated/main";
 
 type TestFetch = (
@@ -19,23 +19,19 @@ type TestFetch = (
 describe("generated API clients", () => {
   it("checks required overview fields beside allOf while accepting null and extra fields", async () => {
     const read = (overview: Schema.Json) =>
-      killsControllerGetMemberKills(
-        { guildId: "guild", memberId: "1" },
-        undefined,
-        {
-          apiClient: {
-            baseUrl: "https://api.example.test",
-            fetch: async () =>
-              Response.json({
-                member: null,
-                overview,
-                npcs: [],
-                total: 0,
-                nextCursor: null,
-              }),
-          },
+      getMemberKills({ guildId: "guild", memberId: "1" }, undefined, {
+        apiClient: {
+          baseUrl: "https://api.example.test",
+          fetch: async () =>
+            Response.json({
+              member: null,
+              overview,
+              npcs: [],
+              total: 0,
+              nextCursor: null,
+            }),
         },
-      );
+      });
 
     await expect(read({})).rejects.toMatchObject({
       name: "ApiError",
@@ -64,8 +60,8 @@ describe("generated API clients", () => {
     };
 
     const cards = await Promise.all([
-      publicGuildStatsCardControllerGetStatsCard({ guildId: "guild" }, options),
-      publicWrappedControllerGetSharedWrappedCard({ token: "token" }, options),
+      getPublicGuildStatsCard({ guildId: "guild" }, options),
+      getSharedWrappedCard({ token: "token" }, options),
     ]);
 
     for (const card of cards) {
@@ -102,7 +98,7 @@ describe("generated API clients", () => {
       }),
     );
 
-    await healthzControllerHealthCheck({
+    await healthCheck({
       apiClient: {
         baseUrl: "https://core.example.test/api",
         fetch: fetchImplementation,
@@ -135,7 +131,7 @@ describe("generated API clients", () => {
       },
     });
 
-    const queryOptions = getHealthzControllerHealthCheckQueryOptions({
+    const queryOptions = getHealthCheckQueryOptions({
       request: {
         apiClient: {
           baseUrl: "https://wiki-request.example.test",
@@ -147,7 +143,7 @@ describe("generated API clients", () => {
     await queryClient.fetchQuery(queryOptions);
 
     expect(Array.from(queryOptions.queryKey)).toEqual(
-      Array.from(getHealthzControllerHealthCheckQueryKey()),
+      Array.from(getHealthCheckQueryKey()),
     );
     expect(fetchImplementation).toHaveBeenCalledWith(
       new URL("https://wiki-request.example.test/healthz"),

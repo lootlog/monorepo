@@ -19,7 +19,7 @@ export class UserLootlogConfigGroup extends HttpApiGroup.make(
   "user-lootlog-config",
 ).add(
   HttpApiEndpoint.get(
-    "UserLootlogConfigControllerGetUserLootlogConfigByAccountId",
+    "getUserLootlogConfigByAccountId",
     "/users/@me/lootlog-config/accounts/:accountId",
     {
       params: LootlogAccountPath,
@@ -28,13 +28,10 @@ export class UserLootlogConfigGroup extends HttpApiGroup.make(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "UserLootlogConfigController_getUserLootlogConfigByAccountId",
-    )
+    .annotate(OpenApi.Identifier, "getUserLootlogConfigByAccountId")
     .annotate(OpenApi.Summary, "Get user lootlog configuration"),
   HttpApiEndpoint.put(
-    "UserLootlogConfigControllerCreateOrUpdateLootlogCharacterConfig",
+    "createOrUpdateLootlogCharacterConfig",
     "/users/@me/lootlog-config/accounts/:accountId",
     {
       params: LootlogAccountPath,
@@ -43,16 +40,13 @@ export class UserLootlogConfigGroup extends HttpApiGroup.make(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "UserLootlogConfigController_createOrUpdateLootlogCharacterConfig",
-    )
+    .annotate(OpenApi.Identifier, "createOrUpdateLootlogCharacterConfig")
     .annotate(
       OpenApi.Summary,
       "Create or update lootlog character configuration",
     ),
   HttpApiEndpoint.post(
-    "UserLootlogConfigControllerGetPlayersCatchingGuilds",
+    "getPlayersCatchingGuilds",
     "/users/@me/lootlog-config/players/catching-guilds/batch",
     {
       payload: PlayersCatchingOrganizationsRequest,
@@ -60,10 +54,7 @@ export class UserLootlogConfigGroup extends HttpApiGroup.make(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(
-      OpenApi.Identifier,
-      "UserLootlogConfigController_getPlayersCatchingGuilds",
-    )
+    .annotate(OpenApi.Identifier, "getPlayersCatchingGuilds")
     .annotate(OpenApi.Summary, "Get visible players catching guilds")
     .annotate(
       OpenApi.Description,

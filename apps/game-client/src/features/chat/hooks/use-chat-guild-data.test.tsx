@@ -7,7 +7,7 @@ import { updateChatMessagesCache } from "@/features/chat/chat-query-cache.helper
 import { upsertChatMessage } from "@/features/chat/chat.helpers";
 import {
   type ChatMessageResponseDtoOutput as ChatMessageType,
-  getChatControllerGetChatMessagesQueryKey,
+  getGetChatMessagesQueryKey,
 } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
@@ -339,7 +339,7 @@ describe("useChatGuildData", () => {
 
     queryClients.push(queryClient);
 
-    const chatQueryKey = getChatControllerGetChatMessagesQueryKey({
+    const chatQueryKey = getGetChatMessagesQueryKey({
       guildId: "guild-1",
     });
 

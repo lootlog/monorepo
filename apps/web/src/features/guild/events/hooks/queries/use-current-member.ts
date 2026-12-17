@@ -1,7 +1,7 @@
-import { useMembersControllerGetMe } from "@lootlog/client/main";
+import { useGetCurrentMember } from "@lootlog/client/main";
 
 export const useCurrentMember = (guildId: string | undefined) =>
-  useMembersControllerGetMe(
+  useGetCurrentMember(
     { guildId: guildId ?? "" },
     {
       query: {

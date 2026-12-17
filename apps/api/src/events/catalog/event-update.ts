@@ -422,6 +422,6 @@ export const makeEventUpdate =
         },
         referenceTime,
       );
-    }).pipe(Effect.withSpan("EventsController_updateEvent"));
+    }).pipe(Effect.withSpan("updateEvent"));
 
 export type EventUpdate = ReturnType<typeof makeEventUpdate>;

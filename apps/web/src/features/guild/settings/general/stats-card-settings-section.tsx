@@ -18,7 +18,7 @@ import {
 import { Switch } from "@lootlog/ui/components/switch";
 import { API_URL } from "@/config/api";
 import {
-  useAuthenticatedGuildStatsCardControllerRefreshStatsCard,
+  useRefreshGuildStatsCard,
   type GuildResponseDtoOutput,
 } from "@lootlog/client/main";
 
@@ -50,8 +50,7 @@ export const StatsCardSettingsSection = ({
     nextRefresh?.guildId === guild.id ? nextRefresh.at : null,
   );
 
-  const refreshStatsCard =
-    useAuthenticatedGuildStatsCardControllerRefreshStatsCard();
+  const refreshStatsCard = useRefreshGuildStatsCard();
 
   const enabledValue = form.watch("publicStatsCardEnabled");
   const savedEnabled = guild.publicStatsCardEnabled;

@@ -1,6 +1,6 @@
 import {
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
-  membersControllerGetMe,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getCurrentMember,
   type UserCurrentGuildResponseDtoOutput,
 } from "@lootlog/client/main";
 import {
@@ -58,12 +58,12 @@ const confirmOrganizationAccess = (guildId: string | null) => {
   const probeGuildId =
     guildId ??
     queryClient.getQueryData<UserCurrentGuildResponseDtoOutput[]>(
-      getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
+      getGetCurrentUserAccessibleGuildsQueryKey(),
     )?.[0]?.id;
 
   if (!probeGuildId) return Promise.resolve(false);
 
-  return membersControllerGetMe({ guildId: probeGuildId }).then(
+  return getCurrentMember({ guildId: probeGuildId }).then(
     () => true,
     () => false,
   );

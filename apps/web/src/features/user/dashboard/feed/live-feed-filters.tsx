@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Server, Skull } from "lucide-react";
-import { useUsersControllerGetCurrentUserAccessibleGuilds } from "@lootlog/client/main";
+import { useGetCurrentUserAccessibleGuilds } from "@lootlog/client/main";
 import {
   ACTIVITY_FEED_NPC_CATEGORIES,
   type ActivityFeedNpcCategory,
@@ -29,8 +29,7 @@ const toggle = <T,>(values: ReadonlyArray<T>, value: T) =>
 export function LiveFeedFilters({ settings, disabled, onChange }: Props) {
   const { t } = useTranslation();
 
-  const { data: guilds = [] } =
-    useUsersControllerGetCurrentUserAccessibleGuilds();
+  const { data: guilds = [] } = useGetCurrentUserAccessibleGuilds();
 
   const excludedGuildIds = new Set(settings.excludedGuildIds);
   const excludedCategories = new Set(settings.excludedNpcCategories);

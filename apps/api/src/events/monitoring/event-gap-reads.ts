@@ -97,7 +97,7 @@ export const makeEventGapReads = (
               .orderBy(desc(eventMapCoverageGapTable.startedAt)),
           );
         }),
-      ).pipe(Effect.withSpan("EventsMonitoringController_getMapCoverageGaps")),
+      ).pipe(Effect.withSpan("getMapCoverageGaps")),
 
     getActiveGapForMap: (
       guild: { id: string },
@@ -129,7 +129,7 @@ export const makeEventGapReads = (
 
           return rows[0] ?? null;
         }),
-      ).pipe(Effect.withSpan("EventsMonitoringController_getActiveGapForMap")),
+      ).pipe(Effect.withSpan("getActiveGapForMap")),
 
     getHeroCoverageGaps: (
       guild: { id: string },
@@ -165,7 +165,7 @@ export const makeEventGapReads = (
             })),
           ),
         ),
-      ).pipe(Effect.withSpan("EventsMonitoringController_getHeroCoverageGaps")),
+      ).pipe(Effect.withSpan("getHeroCoverageGaps")),
 
     getActiveGapsForHero: (
       guild: { id: string },
@@ -190,9 +190,7 @@ export const makeEventGapReads = (
               ),
             ),
         ),
-      ).pipe(
-        Effect.withSpan("EventsMonitoringController_getActiveGapsForHero"),
-      ),
+      ).pipe(Effect.withSpan("getActiveGapsForHero")),
   };
 };
 

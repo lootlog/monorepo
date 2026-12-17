@@ -29,24 +29,24 @@ export const ReportsHandlers = HttpApiBuilder.group(
   "CatalogReports",
   (handlers) =>
     handlers
-      .handle("CatalogReportsControllerCreate", ({ payload }) =>
+      .handle("createCatalogReport", ({ payload }) =>
         asCaller((reports, caller) => reports.create(caller, payload)),
       )
-      .handle("CatalogReportsControllerGetOwn", ({ query }) =>
+      .handle("getOwnCatalogReports", ({ query }) =>
         asCaller((reports, caller) => reports.getOwn(caller, query)),
       )
-      .handle("CatalogReportsControllerWithdraw", ({ params }) =>
+      .handle("withdrawCatalogReport", ({ params }) =>
         asCaller((reports, caller) =>
           reports.withdraw(caller, params.reportId),
         ),
       )
-      .handle("CatalogReportsControllerGetViewer", () =>
+      .handle("getCatalogReportViewer", () =>
         asCaller((reports, caller) => Effect.succeed(reports.viewer(caller))),
       )
-      .handle("CatalogReportsControllerList", ({ query }) =>
+      .handle("listCatalogReports", ({ query }) =>
         asCaller((reports, caller) => reports.list(caller, query)),
       )
-      .handle("CatalogReportsControllerReview", ({ payload }) =>
+      .handle("reviewCatalogReport", ({ payload }) =>
         asCaller((reports, caller) => reports.review(caller, payload)),
       ),
 );

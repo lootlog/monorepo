@@ -6,11 +6,11 @@ import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
 import { getApiErrorStringField } from "@lootlog/client/transport";
 import {
-  getMembersControllerGetGuildMembersQueryKey,
-  getMembersControllerGetLatestRefreshJobQueryKey,
-  useMembersControllerGetLatestRefreshJob,
-  type MembersControllerGetLatestRefreshJobQueryResult,
-  useMembersControllerRefreshAllMembers,
+  getGetGuildMembersQueryKey,
+  getGetLatestRefreshJobQueryKey,
+  useGetLatestRefreshJob,
+  type GetLatestRefreshJobQueryResult,
+  useRefreshAllMembers,
 } from "@lootlog/client/main";
 import { useQueryClient } from "@tanstack/react-query";
 import { RefreshMembersStatus } from "./refresh-members-status";
@@ -23,7 +23,7 @@ export const RefreshMembersButton = () => {
   const resolvedGuildId = getResolvedGuildId(guildId);
   const queryClient = useQueryClient();
 
-  const latestRefreshJobQuery = useMembersControllerGetLatestRefreshJob(
+  const latestRefreshJobQuery = useGetLatestRefreshJob(
     { guildId: resolvedGuildId },
     {
       query: {
@@ -32,7 +32,7 @@ export const RefreshMembersButton = () => {
     },
   );
 
-  const refreshAllMembersMutation = useMembersControllerRefreshAllMembers({
+  const refreshAllMembersMutation = useRefreshAllMembers({
     mutation: {
       onSuccess: (data, variables) => {
         const currentGuildId = variables?.pathParams.guildId;
@@ -43,14 +43,14 @@ export const RefreshMembersButton = () => {
           return;
         }
 
-        queryClient.setQueryData<MembersControllerGetLatestRefreshJobQueryResult>(
-          getMembersControllerGetLatestRefreshJobQueryKey({
+        queryClient.setQueryData<GetLatestRefreshJobQueryResult>(
+          getGetLatestRefreshJobQueryKey({
             guildId: currentGuildId,
           }),
           (cached) => (cached?.id === data.id ? cached : { ...data }),
         );
         void queryClient.invalidateQueries({
-          queryKey: getMembersControllerGetGuildMembersQueryKey({
+          queryKey: getGetGuildMembersQueryKey({
             guildId: currentGuildId,
           }),
         });
@@ -64,7 +64,7 @@ export const RefreshMembersButton = () => {
 
           if (currentGuildId) {
             void queryClient.invalidateQueries({
-              queryKey: getMembersControllerGetLatestRefreshJobQueryKey({
+              queryKey: getGetLatestRefreshJobQueryKey({
                 guildId: currentGuildId,
               }),
             });

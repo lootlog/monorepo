@@ -16,9 +16,9 @@ import { SettingsTabPage } from "@/components/common/settings-tab-page";
 import { useQueryClient } from "@tanstack/react-query";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import {
-  invalidateMapTemplatesControllerGetTemplates,
-  useMapTemplatesControllerDeleteTemplate,
-  useMapTemplatesControllerGetTemplates,
+  invalidateGetMapTemplates,
+  useDeleteMapTemplate,
+  useGetMapTemplates,
   type MapTemplateResponseDto,
 } from "@lootlog/client/main";
 
@@ -33,16 +33,16 @@ export const MapTemplatesSettings = () => {
     isError,
     isFetching,
     refetch,
-  } = useMapTemplatesControllerGetTemplates({ guildId: guildId ?? "" });
+  } = useGetMapTemplates({ guildId: guildId ?? "" });
 
-  const deleteTemplate = useMapTemplatesControllerDeleteTemplate({
+  const deleteTemplate = useDeleteMapTemplate({
     mutation: {
       onSuccess: async () => {
         if (!guildId) {
           return;
         }
 
-        await invalidateMapTemplatesControllerGetTemplates(queryClient, {
+        await invalidateGetMapTemplates(queryClient, {
           guildId,
         });
       },

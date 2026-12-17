@@ -3,8 +3,8 @@ import { BattlePanelSingleBattle } from "@/features/user/battle-panel/battle-pan
 import { BattlePanelSingleBattleSkeleton } from "@/features/user/battle-panel/battle-panel-single-battle/battle-panel-single-battle-skeleton";
 import { battlePanelSingleBattleSearchParams } from "@/features/user/battle-panel/battle-panel-search";
 import {
-  getBattlesControllerGetBattleQueryOptions,
-  getBattlesControllerGetBattleRawDataQueryOptions,
+  getGetBattleQueryOptions,
+  getGetBattleRawDataQueryOptions,
 } from "@lootlog/client/battlelog";
 import {
   ignoreNotFound,
@@ -31,13 +31,13 @@ export const Route = createFileRoute(
       try {
         const [battle] = await Promise.all([
           context.queryClient.ensureQueryData(
-            getBattlesControllerGetBattleQueryOptions({
+            getGetBattleQueryOptions({
               battleId: params.battleId,
             }),
           ),
           context.queryClient
             .ensureQueryData(
-              getBattlesControllerGetBattleRawDataQueryOptions({
+              getGetBattleRawDataQueryOptions({
                 battleId: params.battleId,
               }),
             )

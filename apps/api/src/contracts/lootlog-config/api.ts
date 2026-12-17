@@ -15,24 +15,20 @@ import {
 } from "./schemas.js";
 
 export class LootlogConfigGroup extends HttpApiGroup.make("lootlog-config").add(
-  HttpApiEndpoint.get(
-    "LootlogConfigControllerGetLootlogConfig",
-    "/guilds/:guildId/lootlog-config",
-    {
-      params: LootlogConfigOrganizationPath,
-      success: LootlogConfigResponse,
-      error: [
-        HttpErrorResponse.pipe(HttpApiSchema.status(401)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(403)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-      ],
-    },
-  )
+  HttpApiEndpoint.get("getLootlogConfig", "/guilds/:guildId/lootlog-config", {
+    params: LootlogConfigOrganizationPath,
+    success: LootlogConfigResponse,
+    error: [
+      HttpErrorResponse.pipe(HttpApiSchema.status(401)),
+      HttpErrorResponse.pipe(HttpApiSchema.status(403)),
+      HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+    ],
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "LootlogConfigController_getLootlogConfig")
+    .annotate(OpenApi.Identifier, "getLootlogConfig")
     .annotate(OpenApi.Summary, "Get lootlog configuration"),
   HttpApiEndpoint.put(
-    "LootlogConfigControllerUpdateNpc",
+    "updateLootlogConfigNpc",
     "/guilds/:guildId/lootlog-config/:npcId",
     {
       params: NpcLootlogConfigPath,
@@ -46,7 +42,7 @@ export class LootlogConfigGroup extends HttpApiGroup.make("lootlog-config").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "LootlogConfigController_updateNpc")
+    .annotate(OpenApi.Identifier, "updateLootlogConfigNpc")
     .annotate(OpenApi.Summary, "Update NPC configuration")
     .annotate(
       OpenApi.Description,

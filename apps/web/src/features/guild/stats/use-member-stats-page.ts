@@ -3,7 +3,7 @@ import { findKilledNpcType } from "@/constants/npc";
 import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
-import { useKillsControllerGetMemberKills } from "@lootlog/client/main";
+import { useGetMemberKills } from "@lootlog/client/main";
 
 import { getMemberColor } from "@/utils/get-member-color";
 import { useGuildMemberMap } from "@/hooks/api/use-guild-member-map";
@@ -39,7 +39,7 @@ export function useMemberStatsPage() {
 
   const pages = useCursorStack(JSON.stringify(filterParams));
 
-  const { data, isLoading } = useKillsControllerGetMemberKills(
+  const { data, isLoading } = useGetMemberKills(
     {
       guildId,
       memberId,

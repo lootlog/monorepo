@@ -16,10 +16,9 @@ export const PlayerHitDto_Output = Schema.Struct({
   identifier: "PlayerHitDto_Output",
 });
 
-export type PlayersControllerGetPlayersQuery =
-  typeof PlayersControllerGetPlayersQuery.Type;
+export type SearchPlayersQuery = typeof SearchPlayersQuery.Type;
 
-export const PlayersControllerGetPlayersQuery = Schema.Struct({
+export const SearchPlayersQuery = Schema.Struct({
   limit: Schema.optionalKey(PageSize.annotate({ default: 10 })),
   search: Schema.optionalKey(
     Schema.Union([Schema.String, Schema.Array(Schema.String)]),
@@ -27,7 +26,6 @@ export const PlayersControllerGetPlayersQuery = Schema.Struct({
   world: Schema.optionalKey(Schema.String),
 });
 
-export type PlayersControllerGetPlayers200 =
-  typeof PlayersControllerGetPlayers200.Type;
+export type SearchPlayers200 = typeof SearchPlayers200.Type;
 
-export const PlayersControllerGetPlayers200 = Schema.Array(PlayerHitDto_Output);
+export const SearchPlayers200 = Schema.Array(PlayerHitDto_Output);

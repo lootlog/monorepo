@@ -46,7 +46,7 @@ export const BingoHandlers = HttpApiBuilder.group(
     const bingo = yield* BingoData;
 
     return handlers.handleAll({
-      BingoControllerListBoards: ({ params }) =>
+      listBingoBoards: ({ params }) =>
         toOrganizationWorkspaceHttpResponse(
           Effect.gen(function* () {
             const access = yield* requireGuild(
@@ -61,7 +61,7 @@ export const BingoHandlers = HttpApiBuilder.group(
             return yield* decode(BingoBoardListResponse, result);
           }),
         ),
-      BingoControllerCreateBoard: ({ params, payload }) =>
+      createBingoBoard: ({ params, payload }) =>
         toOrganizationWorkspaceHttpResponse(
           Effect.gen(function* () {
             const access = yield* requireGuild(
@@ -76,7 +76,7 @@ export const BingoHandlers = HttpApiBuilder.group(
             return yield* decode(BingoBoardDetailResponse, result);
           }),
         ),
-      BingoControllerGetBoard: ({ params }) =>
+      getBingoBoard: ({ params }) =>
         toOrganizationWorkspaceHttpResponse(
           Effect.gen(function* () {
             const access = yield* requireGuild(
@@ -95,7 +95,7 @@ export const BingoHandlers = HttpApiBuilder.group(
             return yield* decode(BingoBoardDetailResponse, result);
           }),
         ),
-      BingoControllerUpdateBoard: ({ params, payload }) =>
+      updateBingoBoard: ({ params, payload }) =>
         toOrganizationWorkspaceHttpResponse(
           Effect.gen(function* () {
             const access = yield* requireGuild(
@@ -115,7 +115,7 @@ export const BingoHandlers = HttpApiBuilder.group(
             return yield* decode(BingoBoardSummaryResponse, result);
           }),
         ),
-      BingoControllerDeleteBoard: ({ params }) =>
+      deleteBingoBoard: ({ params }) =>
         toOrganizationWorkspaceHttpResponse(
           Effect.gen(function* () {
             const access = yield* requireGuild(
@@ -130,7 +130,7 @@ export const BingoHandlers = HttpApiBuilder.group(
             return yield* decode(BingoMutationResponse, result);
           }),
         ),
-      BingoControllerReplaceTiles: ({ params, payload }) =>
+      replaceBingoTiles: ({ params, payload }) =>
         toOrganizationWorkspaceHttpResponse(
           Effect.gen(function* () {
             const access = yield* requireGuild(
@@ -150,7 +150,7 @@ export const BingoHandlers = HttpApiBuilder.group(
             return yield* decode(BingoBoardDetailResponse, result);
           }),
         ),
-      BingoControllerUpdateTileProgress: ({ params, payload }) =>
+      updateBingoTileProgress: ({ params, payload }) =>
         toOrganizationWorkspaceHttpResponse(
           Effect.gen(function* () {
             const access = yield* requireGuild(

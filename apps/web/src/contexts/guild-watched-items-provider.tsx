@@ -5,11 +5,11 @@ import {
 } from "./guild-watched-items-context";
 import { invalidateUserNotificationQueries } from "@/lib/user-notifications/invalidate-user-notification-queries";
 import {
-  useNotificationsUserControllerGetUserTargets,
-  useNotificationsUserControllerGetWatchedItems,
-  useNotificationsUserControllerQuickAddWatchedItem,
+  useGetUserTargets,
+  useGetWatchedItems,
+  useQuickAddWatchedItem,
   type WatchedItemResponseDto,
-  useGuildsControllerGetGuildById,
+  useGetGuildById,
 } from "@lootlog/client/main";
 
 import { useQueryClient } from "@tanstack/react-query";
@@ -24,24 +24,23 @@ const getWatchedItemGuildIds = (
 export const GuildWatchedItemsProvider = ({ children }: PropsWithChildren) => {
   const queryClient = useQueryClient();
 
-  const targetsQuery = useNotificationsUserControllerGetUserTargets();
+  const targetsQuery = useGetUserTargets();
 
-  const watchedItemsQuery = useNotificationsUserControllerGetWatchedItems();
+  const watchedItemsQuery = useGetWatchedItems();
 
   const limitsQuery = useUserLimits();
 
-  const quickAddWatchedItemMutation =
-    useNotificationsUserControllerQuickAddWatchedItem({
-      mutation: {
-        onSuccess: async () => {
-          await invalidateUserNotificationQueries(queryClient);
-        },
+  const quickAddWatchedItemMutation = useQuickAddWatchedItem({
+    mutation: {
+      onSuccess: async () => {
+        await invalidateUserNotificationQueries(queryClient);
       },
-    });
+    },
+  });
 
   const currentGuildId = useGuildId();
 
-  const guildQuery = useGuildsControllerGetGuildById({
+  const guildQuery = useGetGuildById({
     guildId: currentGuildId ?? "",
   });
 

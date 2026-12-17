@@ -1,5 +1,5 @@
 import { useGuildId } from "@/hooks/context/use-guild-id";
-import { useNotificationsGuildControllerGetGuildJobs } from "@lootlog/client/main";
+import { useGetGuildJobs } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import { refetchGuildJobsWhilePending } from "./notifications-api";
 import { NotificationHistoryList } from "./components/notification-history-list";
@@ -8,16 +8,15 @@ export const NotificationsHistoryPage = () => {
   const { t } = useTranslation();
   const guildId = useGuildId() ?? "";
 
-  const { data, isLoading, isError, isFetching, refetch } =
-    useNotificationsGuildControllerGetGuildJobs(
-      { guildId },
-      {
-        query: {
-          enabled: Boolean(guildId),
-          refetchInterval: refetchGuildJobsWhilePending,
-        },
+  const { data, isLoading, isError, isFetching, refetch } = useGetGuildJobs(
+    { guildId },
+    {
+      query: {
+        enabled: Boolean(guildId),
+        refetchInterval: refetchGuildJobsWhilePending,
       },
-    );
+    },
+  );
 
   return (
     <>

@@ -2,8 +2,8 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
-  getGuildsControllerGetGuildByIdQueryKey,
-  getMembersControllerGetGuildMembersQueryKey,
+  getGetGuildByIdQueryKey,
+  getGetGuildMembersQueryKey,
 } from "@lootlog/client/main";
 import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -26,17 +26,16 @@ it("resolves the vanity route for refresh events and invalidates its member list
     defaultOptions: { queries: { staleTime: Infinity, retry: false } },
   });
 
-  client.setQueryData(
-    getGuildsControllerGetGuildByIdQueryKey({ guildId: "our-vanity" }),
-    { id: "canonical-id" },
-  );
+  client.setQueryData(getGetGuildByIdQueryKey({ guildId: "our-vanity" }), {
+    id: "canonical-id",
+  });
 
-  const membersKey = getMembersControllerGetGuildMembersQueryKey(
+  const membersKey = getGetGuildMembersQueryKey(
     { guildId: "our-vanity" },
     { includeInactive: true },
   );
 
-  const otherKey = getMembersControllerGetGuildMembersQueryKey(
+  const otherKey = getGetGuildMembersQueryKey(
     { guildId: "other-id" },
     { includeInactive: true },
   );

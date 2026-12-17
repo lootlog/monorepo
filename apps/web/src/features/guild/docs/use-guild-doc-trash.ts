@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
 
 import {
-  useDocsControllerDeleteDocument,
-  useDocsControllerRestoreDocument,
+  useDeleteGuildDocument,
+  useRestoreGuildDocument,
 } from "@lootlog/client/main";
 
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
@@ -17,8 +17,8 @@ export const useGuildDocTrash = () => {
   const guildId = useGuildId() ?? "";
   const queryClient = useQueryClient();
   const { data: accessPolicy } = useGuildPermissions();
-  const deleteDocument = useDocsControllerDeleteDocument();
-  const restoreDocument = useDocsControllerRestoreDocument();
+  const deleteDocument = useDeleteGuildDocument();
+  const restoreDocument = useRestoreGuildDocument();
   const canUndo = canManageGuild(accessPolicy);
 
   const restore = async (docId: string) => {

@@ -1,4 +1,4 @@
-import { useLootsControllerGetUserWrapped } from "@lootlog/client/main";
+import { useGetUserWrapped } from "@lootlog/client/main";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -24,7 +24,7 @@ export const WrappedPage = () => {
 
   const isAvailable = useUserFeature("wrapped");
 
-  const query = useLootsControllerGetUserWrapped(
+  const query = useGetUserWrapped(
     { year: WRAPPED_YEAR },
     { query: { staleTime: WRAPPED_STALE_MS, enabled: isAvailable === true } },
   );

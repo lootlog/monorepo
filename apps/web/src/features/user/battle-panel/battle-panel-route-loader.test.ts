@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import { getBattlesControllerGetUserCharactersQueryKey } from "@lootlog/client/battlelog";
+import { getGetUserCharactersQueryKey } from "@lootlog/client/battlelog";
 import { describe, expect, it } from "vitest";
 import { ensureBattlePanelCharacterId } from "./battle-panel-route-loader";
 
@@ -11,16 +11,14 @@ describe("battle panel character resolution", () => {
     ).toBe("42");
     expect(queryClient.isFetching()).toBe(0);
     expect(
-      queryClient.getQueryState(
-        getBattlesControllerGetUserCharactersQueryKey(),
-      ),
+      queryClient.getQueryState(getGetUserCharactersQueryKey()),
     ).toBeUndefined();
     queryClient.clear();
   });
 
   it("selects the first available character when none was requested", async () => {
     const queryClient = new QueryClient();
-    queryClient.setQueryData(getBattlesControllerGetUserCharactersQueryKey(), {
+    queryClient.setQueryData(getGetUserCharactersQueryKey(), {
       characters: [{ id: "7" }, { id: "8" }],
     });
     expect(await ensureBattlePanelCharacterId({ queryClient })).toBe("7");
@@ -29,7 +27,7 @@ describe("battle panel character resolution", () => {
 
   it("returns no character for an empty account", async () => {
     const queryClient = new QueryClient();
-    queryClient.setQueryData(getBattlesControllerGetUserCharactersQueryKey(), {
+    queryClient.setQueryData(getGetUserCharactersQueryKey(), {
       characters: [],
     });
     expect(await ensureBattlePanelCharacterId({ queryClient })).toBeUndefined();

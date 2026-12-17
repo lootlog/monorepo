@@ -1,5 +1,5 @@
 import {
-  useKillsControllerGetUserKillCharacters,
+  useGetUserKillCharacters,
   type UserKillCharactersResponseDtoOutputCharactersItem,
 } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
@@ -28,7 +28,7 @@ export function StatisticsCharacterSelect({
   const { t } = useTranslation();
 
   const tracked =
-    useKillsControllerGetUserKillCharacters({
+    useGetUserKillCharacters({
       query: { staleTime: 60_000 },
     }).data?.characters ?? [];
 

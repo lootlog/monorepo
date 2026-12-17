@@ -1,5 +1,5 @@
 import {
-  chatControllerSendChatMessage,
+  sendChatMessage as sendChatMessageRequest,
   type ChatMessageResponseDtoOutput,
   SendMessageDtoType,
   type SendMessageDtoCharacterData,
@@ -72,7 +72,7 @@ export async function sendChatMessage({
         method: "POST",
         endpoint,
         payload,
-        request: () => chatControllerSendChatMessage({ guildId }, payload),
+        request: () => sendChatMessageRequest({ guildId }, payload),
       });
 
       return { guildId, messageId: response.id };

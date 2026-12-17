@@ -10,9 +10,9 @@ import {
 import { HttpApiBuilder } from "effect/http-api";
 import { LootlogApi } from "../../lootlog-api.js";
 
-export const refreshStatsCard = Effect.fn(
-  "AuthenticatedGuildStatsCardControllerRefreshStatsCard",
-)(function* (guildId: string) {
+export const refreshStatsCard = Effect.fn("refreshGuildStatsCard")(function* (
+  guildId: string,
+) {
   const authorization = yield* PublicSystemAuthorization;
 
   const access = yield* authorization.requireCapability({
@@ -32,9 +32,7 @@ export const GuildStatsCardHandlers = HttpApiBuilder.group(
   LootlogApi,
   "guild-stats-card",
   (handlers) =>
-    handlers.handle(
-      "AuthenticatedGuildStatsCardControllerRefreshStatsCard",
-      ({ params }) =>
-        toPublicSystemHttpResponse(refreshStatsCard(params.guildId)),
+    handlers.handle("refreshGuildStatsCard", ({ params }) =>
+      toPublicSystemHttpResponse(refreshStatsCard(params.guildId)),
     ),
 );

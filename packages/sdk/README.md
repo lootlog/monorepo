@@ -41,14 +41,14 @@ Save this complete example as `organizations.mjs`:
 
 ```js
 import { configureLootlogApi } from "@lootlog/sdk";
-import { usersControllerGetCurrentUserGuilds } from "@lootlog/sdk/main";
+import { getCurrentUserGuilds } from "@lootlog/sdk/main";
 
 const apiKey = process.env.LOOTLOG_API_KEY;
 if (!apiKey) throw new Error("Set LOOTLOG_API_KEY");
 
 configureLootlogApi({ apiKey, environment: "production" });
 
-const organizations = await usersControllerGetCurrentUserGuilds({
+const organizations = await getCurrentUserGuilds({
   signal: AbortSignal.timeout(10_000),
 });
 
@@ -92,10 +92,7 @@ latest 20 loot records for your chosen Organization and world.
 
 ```js
 import { configureLootlogApi } from "@lootlog/sdk";
-import {
-  lootsControllerFetchLootsByGuildId,
-  timersControllerGetTimers,
-} from "@lootlog/sdk/main";
+import { fetchLootsByGuildId, getTimers } from "@lootlog/sdk/main";
 
 const apiKey = process.env.LOOTLOG_API_KEY;
 const guildId = process.env.LOOTLOG_GUILD_ID;
@@ -106,7 +103,7 @@ if (!apiKey || !guildId || !world) {
 
 configureLootlogApi({ apiKey, environment: "production" });
 
-const timers = await timersControllerGetTimers(
+const timers = await getTimers(
   { guildId },
   { world },
   { signal: AbortSignal.timeout(10_000) },
@@ -122,7 +119,7 @@ console.table(
   })),
 );
 
-const loots = await lootsControllerFetchLootsByGuildId(
+const loots = await fetchLootsByGuildId(
   { guildId },
   { world, limit: 20 },
   { signal: AbortSignal.timeout(10_000) },
@@ -160,7 +157,7 @@ const filters = {
   createdAtMin: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
 };
 
-const loots = await lootsControllerFetchLootsByGuildId({ guildId }, filters, {
+const loots = await fetchLootsByGuildId({ guildId }, filters, {
   signal: AbortSignal.timeout(10_000),
 });
 ```
@@ -174,7 +171,7 @@ To load one more page, add this after the first request:
 ```js
 const lastLoot = loots.at(-1);
 const nextPage = lastLoot
-  ? await lootsControllerFetchLootsByGuildId(
+  ? await fetchLootsByGuildId(
       { guildId },
       { ...filters, cursor: lastLoot.id },
       { signal: AbortSignal.timeout(10_000) },
@@ -193,13 +190,10 @@ no `nextCursor` response wrapper; an empty page means there are no more results.
 Import operations and response types from the service you need:
 
 ```ts
-import {
-  timersControllerGetTimers,
-  type TimerResponseDto,
-} from "@lootlog/sdk/main";
+import { getTimers, type TimerResponseDto } from "@lootlog/sdk/main";
 
 // After configuring the SDK as shown above:
-const timers: TimerResponseDto[] = await timersControllerGetTimers(
+const timers: TimerResponseDto[] = await getTimers(
   { guildId: "123456789012345678" },
   { world: "fobos" },
 );
@@ -233,7 +227,7 @@ the status:
 
 ```js
 try {
-  const timers = await timersControllerGetTimers(
+  const timers = await getTimers(
     { guildId },
     { world },
     { signal: AbortSignal.timeout(10_000) },

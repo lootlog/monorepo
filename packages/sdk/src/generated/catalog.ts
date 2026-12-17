@@ -239,7 +239,7 @@ export type CatalogEventDtoOutputBoss = {
  * A Margonem event whose items are in the public catalog
  */
 export interface CatalogEventDtoOutput {
-  /** The event's slug, its name and year, such as `halloween-2026`; `CatalogControllerGetItemsQuery.event` lists its items. */
+  /** The event's slug, its name and year, such as `halloween-2026`; `GetItemsQuery.event` lists its items. */
   slug: string;
   /** The event as the game writes it, such as `Halloween 2026 r.`. */
   name: string;
@@ -279,14 +279,14 @@ export interface CatalogIndexEntryDtoOutput {
 export interface CatalogIndexResponseDtoOutput {
   /** Every item, by id. */
   items: CatalogIndexEntryDtoOutput[];
-  /** Every NPC as it is now, once per monster, as `CatalogControllerGetNpcs` lists it; by id. */
+  /** Every NPC as it is now, once per monster, as `getNpcs` lists it; by id. */
   npcs: CatalogIndexEntryDtoOutput[];
 }
 
-export type CatalogControllerGetItemsParams = {
+export type GetItemsParams = {
   search?: string;
   /** Only entries of this game edition. */
-  gameVersion?: CatalogControllerGetItemsGameVersion;
+  gameVersion?: GetItemsGameVersion;
   /**
    * @items.minimum -9007199254740991
    * @items.maximum 9007199254740991
@@ -295,16 +295,16 @@ export type CatalogControllerGetItemsParams = {
   rarities?: string[];
   types?: string[];
   /** Items of any of these categories: `equipment` for wearable gear, `crafting` for equipment-slot items meant only as crafting ingredients, and `other` for non-equippable items such as keys, bags and consumables. */
-  categories?: CatalogControllerGetItemsCategoriesItem[];
+  categories?: GetItemsCategoriesItem[];
   professions?: string[];
   minLevel?: number;
   maxLevel?: number;
   statKeys?: string[];
   excludedStatKeys?: string[];
   /** `only` keeps event items and `exclude` leaves them out, whether or not the game labels them with their event. */
-  eventItems?: CatalogControllerGetItemsEventItems;
+  eventItems?: GetItemsEventItems;
   /** `only` keeps the items the game no longer gives out and `exclude` leaves them out. */
-  retiredItems?: CatalogControllerGetItemsRetiredItems;
+  retiredItems?: GetItemsRetiredItems;
   legendaryBonuses?: string[];
   dropSourceTypes?: string[];
   /** Items of the event with this slug: its name and year, such as `wakacje-2026`. */
@@ -317,48 +317,48 @@ export type CatalogControllerGetItemsParams = {
    */
   availableSince?: string;
   /** `id:desc` lists the items Margonem added most recently first. `changedOn:desc` lists first the items the game changed most recently, by the day their latest revision was first looted; items without a change follow. `attackSpeed:desc` lists first the items that add the most attack speed to a character with at least 100 agility: their own attack speed plus 0.002 for each point of agility or all attributes. `upgradedAttackSpeed:desc` ranks the same attack speed with each item upgraded to +5 and given the +5 bonus that adds the most of it: attack speed on weapons, agility or all attributes on other pieces. */
-  sort?: CatalogControllerGetItemsSort;
+  sort?: GetItemsSort;
   limit?: number;
   offset?: number;
 };
 
-export type CatalogControllerGetItemsGameVersion = typeof CatalogControllerGetItemsGameVersion[keyof typeof CatalogControllerGetItemsGameVersion];
+export type GetItemsGameVersion = typeof GetItemsGameVersion[keyof typeof GetItemsGameVersion];
 
 
-export const CatalogControllerGetItemsGameVersion = {
+export const GetItemsGameVersion = {
   en: 'en',
   pl: 'pl',
 } as const;
 
-export type CatalogControllerGetItemsCategoriesItem = typeof CatalogControllerGetItemsCategoriesItem[keyof typeof CatalogControllerGetItemsCategoriesItem];
+export type GetItemsCategoriesItem = typeof GetItemsCategoriesItem[keyof typeof GetItemsCategoriesItem];
 
 
-export const CatalogControllerGetItemsCategoriesItem = {
+export const GetItemsCategoriesItem = {
   equipment: 'equipment',
   crafting: 'crafting',
   other: 'other',
 } as const;
 
-export type CatalogControllerGetItemsEventItems = typeof CatalogControllerGetItemsEventItems[keyof typeof CatalogControllerGetItemsEventItems];
+export type GetItemsEventItems = typeof GetItemsEventItems[keyof typeof GetItemsEventItems];
 
 
-export const CatalogControllerGetItemsEventItems = {
+export const GetItemsEventItems = {
   only: 'only',
   exclude: 'exclude',
 } as const;
 
-export type CatalogControllerGetItemsRetiredItems = typeof CatalogControllerGetItemsRetiredItems[keyof typeof CatalogControllerGetItemsRetiredItems];
+export type GetItemsRetiredItems = typeof GetItemsRetiredItems[keyof typeof GetItemsRetiredItems];
 
 
-export const CatalogControllerGetItemsRetiredItems = {
+export const GetItemsRetiredItems = {
   only: 'only',
   exclude: 'exclude',
 } as const;
 
-export type CatalogControllerGetItemsSort = typeof CatalogControllerGetItemsSort[keyof typeof CatalogControllerGetItemsSort];
+export type GetItemsSort = typeof GetItemsSort[keyof typeof GetItemsSort];
 
 
-export const CatalogControllerGetItemsSort = {
+export const GetItemsSort = {
   relevance: 'relevance',
   'id:desc': 'id:desc',
   'changedOn:desc': 'changedOn:desc',
@@ -370,10 +370,10 @@ export const CatalogControllerGetItemsSort = {
   'upgradedAttackSpeed:desc': 'upgradedAttackSpeed:desc',
 } as const;
 
-export type CatalogControllerGetNpcsParams = {
+export type GetNpcsParams = {
   search?: string;
   /** Only entries of this game edition. */
-  gameVersion?: CatalogControllerGetNpcsGameVersion;
+  gameVersion?: GetNpcsGameVersion;
   /**
    * @items.minimum -9007199254740991
    * @items.maximum 9007199254740991
@@ -390,23 +390,23 @@ export type CatalogControllerGetNpcsParams = {
    */
   firstSeenMonth?: string;
   /** The order of the NPCs, `lvl:desc` by default; NPCs of one level follow by type, strongest first (titan, colossus, hero, event hero, elite III, elite II, elite, common, then NPCs), then by name. `firstSeenOn:desc` lists first the NPCs Lootlog saw for the first time most recently; NPCs without a first sighting follow, and NPCs first seen at the same moment follow by type, strongest first. A `search` still ranks by how well a name matches before it. */
-  sort?: CatalogControllerGetNpcsSort;
+  sort?: GetNpcsSort;
   limit?: number;
   offset?: number;
 };
 
-export type CatalogControllerGetNpcsGameVersion = typeof CatalogControllerGetNpcsGameVersion[keyof typeof CatalogControllerGetNpcsGameVersion];
+export type GetNpcsGameVersion = typeof GetNpcsGameVersion[keyof typeof GetNpcsGameVersion];
 
 
-export const CatalogControllerGetNpcsGameVersion = {
+export const GetNpcsGameVersion = {
   en: 'en',
   pl: 'pl',
 } as const;
 
-export type CatalogControllerGetNpcsSort = typeof CatalogControllerGetNpcsSort[keyof typeof CatalogControllerGetNpcsSort];
+export type GetNpcsSort = typeof GetNpcsSort[keyof typeof GetNpcsSort];
 
 
-export const CatalogControllerGetNpcsSort = {
+export const GetNpcsSort = {
   'lvl:desc': 'lvl:desc',
   'lvl:asc': 'lvl:asc',
   'name:asc': 'name:asc',
@@ -414,33 +414,33 @@ export const CatalogControllerGetNpcsSort = {
   'firstSeenOn:desc': 'firstSeenOn:desc',
 } as const;
 
-export type CatalogControllerGetEventsParams = {
+export type GetEventsParams = {
   /** Only entries of this game edition. */
-  gameVersion?: CatalogControllerGetEventsGameVersion;
+  gameVersion?: GetEventsGameVersion;
 };
 
-export type CatalogControllerGetEventsGameVersion = typeof CatalogControllerGetEventsGameVersion[keyof typeof CatalogControllerGetEventsGameVersion];
+export type GetEventsGameVersion = typeof GetEventsGameVersion[keyof typeof GetEventsGameVersion];
 
 
-export const CatalogControllerGetEventsGameVersion = {
+export const GetEventsGameVersion = {
   en: 'en',
   pl: 'pl',
 } as const;
 
-export type CatalogControllerGetIndexParams = {
+export type GetCatalogIndexParams = {
   /** Only entries of this game edition. */
-  gameVersion?: CatalogControllerGetIndexGameVersion;
+  gameVersion?: GetCatalogIndexGameVersion;
 };
 
-export type CatalogControllerGetIndexGameVersion = typeof CatalogControllerGetIndexGameVersion[keyof typeof CatalogControllerGetIndexGameVersion];
+export type GetCatalogIndexGameVersion = typeof GetCatalogIndexGameVersion[keyof typeof GetCatalogIndexGameVersion];
 
 
-export const CatalogControllerGetIndexGameVersion = {
+export const GetCatalogIndexGameVersion = {
   en: 'en',
   pl: 'pl',
 } as const;
 
-export const getCatalogControllerGetItemsUrl = (params?: CatalogControllerGetItemsParams,) => {
+export const getGetItemsUrl = (params?: GetItemsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -466,9 +466,9 @@ export const getCatalogControllerGetItemsUrl = (params?: CatalogControllerGetIte
 /**
  * @summary List items in the public catalog
  */
-export const catalogControllerGetItems = async (params?: CatalogControllerGetItemsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogItemsResponseDtoOutput> => {
+export const getItems = async (params?: GetItemsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogItemsResponseDtoOutput> => {
 
-  return catalogFetch<CatalogItemsResponseDtoOutput>(getCatalogControllerGetItemsUrl(params),
+  return catalogFetch<CatalogItemsResponseDtoOutput>(getGetItemsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -480,7 +480,7 @@ export const catalogControllerGetItems = async (params?: CatalogControllerGetIte
 
 
 
-export const getCatalogControllerGetNpcsUrl = (params?: CatalogControllerGetNpcsParams,) => {
+export const getGetNpcsUrl = (params?: GetNpcsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -506,9 +506,9 @@ export const getCatalogControllerGetNpcsUrl = (params?: CatalogControllerGetNpcs
 /**
  * @summary List NPCs in the public catalog
  */
-export const catalogControllerGetNpcs = async (params?: CatalogControllerGetNpcsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogNpcsResponseDtoOutput> => {
+export const getNpcs = async (params?: GetNpcsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogNpcsResponseDtoOutput> => {
 
-  return catalogFetch<CatalogNpcsResponseDtoOutput>(getCatalogControllerGetNpcsUrl(params),
+  return catalogFetch<CatalogNpcsResponseDtoOutput>(getGetNpcsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -520,7 +520,7 @@ export const catalogControllerGetNpcs = async (params?: CatalogControllerGetNpcs
 
 
 
-export const getCatalogControllerGetEventsUrl = (params?: CatalogControllerGetEventsParams,) => {
+export const getGetEventsUrl = (params?: GetEventsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -538,9 +538,9 @@ export const getCatalogControllerGetEventsUrl = (params?: CatalogControllerGetEv
 /**
  * @summary List events in the public catalog
  */
-export const catalogControllerGetEvents = async (params?: CatalogControllerGetEventsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogEventsResponseDtoOutput> => {
+export const getEvents = async (params?: GetEventsParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogEventsResponseDtoOutput> => {
 
-  return catalogFetch<CatalogEventsResponseDtoOutput>(getCatalogControllerGetEventsUrl(params),
+  return catalogFetch<CatalogEventsResponseDtoOutput>(getGetEventsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -552,7 +552,7 @@ export const catalogControllerGetEvents = async (params?: CatalogControllerGetEv
 
 
 
-export const getCatalogControllerGetIndexUrl = (params?: CatalogControllerGetIndexParams,) => {
+export const getGetCatalogIndexUrl = (params?: GetCatalogIndexParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -570,9 +570,9 @@ export const getCatalogControllerGetIndexUrl = (params?: CatalogControllerGetInd
 /**
  * @summary List every item and NPC in the public catalog
  */
-export const catalogControllerGetIndex = async (params?: CatalogControllerGetIndexParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogIndexResponseDtoOutput> => {
+export const getCatalogIndex = async (params?: GetCatalogIndexParams, options?: Parameters<typeof catalogFetch>[1]): Promise<CatalogIndexResponseDtoOutput> => {
 
-  return catalogFetch<CatalogIndexResponseDtoOutput>(getCatalogControllerGetIndexUrl(params),
+  return catalogFetch<CatalogIndexResponseDtoOutput>(getGetCatalogIndexUrl(params),
   {
     ...options,
     method: 'GET'

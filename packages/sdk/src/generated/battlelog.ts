@@ -1554,22 +1554,22 @@ export interface PublicBattleResponseDtoOutput {
   warriors: PublicBattleResponseDtoOutputWarriorsItem[];
 }
 
-export type BattlesControllerGetDashboardBattlesParams = {
+export type GetDashboardBattlesParams = {
   cursor?: string;
   /**
    * @minimum 1
    * @maximum 100
    */
   size?: number;
-  sortOrder?: BattlesControllerGetDashboardBattlesSortOrder;
+  sortOrder?: GetDashboardBattlesSortOrder;
   includeTotal?: boolean;
   world?: string;
-  type?: BattlesControllerGetDashboardBattlesTypeItem[];
+  type?: GetDashboardBattlesTypeItem[];
   userId?: string;
   public?: boolean;
   characterId?: string[];
   search?: string;
-  result?: BattlesControllerGetDashboardBattlesResultItem[];
+  result?: GetDashboardBattlesResultItem[];
   ph?: boolean;
   matchmaking?: boolean;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
@@ -1588,35 +1588,35 @@ export type BattlesControllerGetDashboardBattlesParams = {
   maxLevel?: number;
 };
 
-export type BattlesControllerGetDashboardBattlesSortOrder = typeof BattlesControllerGetDashboardBattlesSortOrder[keyof typeof BattlesControllerGetDashboardBattlesSortOrder];
+export type GetDashboardBattlesSortOrder = typeof GetDashboardBattlesSortOrder[keyof typeof GetDashboardBattlesSortOrder];
 
 
-export const BattlesControllerGetDashboardBattlesSortOrder = {
+export const GetDashboardBattlesSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetDashboardBattlesTypeItem = typeof BattlesControllerGetDashboardBattlesTypeItem[keyof typeof BattlesControllerGetDashboardBattlesTypeItem];
+export type GetDashboardBattlesTypeItem = typeof GetDashboardBattlesTypeItem[keyof typeof GetDashboardBattlesTypeItem];
 
 
-export const BattlesControllerGetDashboardBattlesTypeItem = {
+export const GetDashboardBattlesTypeItem = {
   solo: 'solo',
   group: 'group',
 } as const;
 
-export type BattlesControllerGetDashboardBattlesResultItem = typeof BattlesControllerGetDashboardBattlesResultItem[keyof typeof BattlesControllerGetDashboardBattlesResultItem];
+export type GetDashboardBattlesResultItem = typeof GetDashboardBattlesResultItem[keyof typeof GetDashboardBattlesResultItem];
 
 
-export const BattlesControllerGetDashboardBattlesResultItem = {
+export const GetDashboardBattlesResultItem = {
   won: 'won',
   lost: 'lost',
   flee: 'flee',
 } as const;
 
-export type BattlesControllerGetBattleAnalyticsParams = {
+export type GetBattleAnalyticsParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetBattleAnalyticsPeriod;
+  period?: GetBattleAnalyticsPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -1635,10 +1635,10 @@ export type BattlesControllerGetBattleAnalyticsParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetBattleAnalyticsPeriod = typeof BattlesControllerGetBattleAnalyticsPeriod[keyof typeof BattlesControllerGetBattleAnalyticsPeriod];
+export type GetBattleAnalyticsPeriod = typeof GetBattleAnalyticsPeriod[keyof typeof GetBattleAnalyticsPeriod];
 
 
-export const BattlesControllerGetBattleAnalyticsPeriod = {
+export const GetBattleAnalyticsPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -1648,15 +1648,15 @@ export const BattlesControllerGetBattleAnalyticsPeriod = {
   '180d': '180d',
 } as const;
 
-export type BattlesControllerGetAbyssSeasonsParams = {
+export type GetAbyssSeasonsParams = {
   characterId: string;
   world?: string;
 };
 
-export type BattlesControllerGetCombatProfileParams = {
+export type GetCombatProfileParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetCombatProfilePeriod;
+  period?: GetCombatProfilePeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -1677,8 +1677,8 @@ export type BattlesControllerGetCombatProfileParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetCombatProfileSortBy;
-  sortOrder?: BattlesControllerGetCombatProfileSortOrder;
+  sortBy?: GetCombatProfileSortBy;
+  sortOrder?: GetCombatProfileSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -1690,10 +1690,10 @@ export type BattlesControllerGetCombatProfileParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetCombatProfilePeriod = typeof BattlesControllerGetCombatProfilePeriod[keyof typeof BattlesControllerGetCombatProfilePeriod];
+export type GetCombatProfilePeriod = typeof GetCombatProfilePeriod[keyof typeof GetCombatProfilePeriod];
 
 
-export const BattlesControllerGetCombatProfilePeriod = {
+export const GetCombatProfilePeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -1704,10 +1704,10 @@ export const BattlesControllerGetCombatProfilePeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetCombatProfileSortBy = typeof BattlesControllerGetCombatProfileSortBy[keyof typeof BattlesControllerGetCombatProfileSortBy];
+export type GetCombatProfileSortBy = typeof GetCombatProfileSortBy[keyof typeof GetCombatProfileSortBy];
 
 
-export const BattlesControllerGetCombatProfileSortBy = {
+export const GetCombatProfileSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -1717,18 +1717,18 @@ export const BattlesControllerGetCombatProfileSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetCombatProfileSortOrder = typeof BattlesControllerGetCombatProfileSortOrder[keyof typeof BattlesControllerGetCombatProfileSortOrder];
+export type GetCombatProfileSortOrder = typeof GetCombatProfileSortOrder[keyof typeof GetCombatProfileSortOrder];
 
 
-export const BattlesControllerGetCombatProfileSortOrder = {
+export const GetCombatProfileSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetProfessionWinRateParams = {
+export type GetProfessionWinRateParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetProfessionWinRatePeriod;
+  period?: GetProfessionWinRatePeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -1749,8 +1749,8 @@ export type BattlesControllerGetProfessionWinRateParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetProfessionWinRateSortBy;
-  sortOrder?: BattlesControllerGetProfessionWinRateSortOrder;
+  sortBy?: GetProfessionWinRateSortBy;
+  sortOrder?: GetProfessionWinRateSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -1762,10 +1762,10 @@ export type BattlesControllerGetProfessionWinRateParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetProfessionWinRatePeriod = typeof BattlesControllerGetProfessionWinRatePeriod[keyof typeof BattlesControllerGetProfessionWinRatePeriod];
+export type GetProfessionWinRatePeriod = typeof GetProfessionWinRatePeriod[keyof typeof GetProfessionWinRatePeriod];
 
 
-export const BattlesControllerGetProfessionWinRatePeriod = {
+export const GetProfessionWinRatePeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -1776,10 +1776,10 @@ export const BattlesControllerGetProfessionWinRatePeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetProfessionWinRateSortBy = typeof BattlesControllerGetProfessionWinRateSortBy[keyof typeof BattlesControllerGetProfessionWinRateSortBy];
+export type GetProfessionWinRateSortBy = typeof GetProfessionWinRateSortBy[keyof typeof GetProfessionWinRateSortBy];
 
 
-export const BattlesControllerGetProfessionWinRateSortBy = {
+export const GetProfessionWinRateSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -1789,18 +1789,18 @@ export const BattlesControllerGetProfessionWinRateSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetProfessionWinRateSortOrder = typeof BattlesControllerGetProfessionWinRateSortOrder[keyof typeof BattlesControllerGetProfessionWinRateSortOrder];
+export type GetProfessionWinRateSortOrder = typeof GetProfessionWinRateSortOrder[keyof typeof GetProfessionWinRateSortOrder];
 
 
-export const BattlesControllerGetProfessionWinRateSortOrder = {
+export const GetProfessionWinRateSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetHeadToHeadParams = {
+export type GetHeadToHeadParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetHeadToHeadPeriod;
+  period?: GetHeadToHeadPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -1821,8 +1821,8 @@ export type BattlesControllerGetHeadToHeadParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetHeadToHeadSortBy;
-  sortOrder?: BattlesControllerGetHeadToHeadSortOrder;
+  sortBy?: GetHeadToHeadSortBy;
+  sortOrder?: GetHeadToHeadSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -1834,10 +1834,10 @@ export type BattlesControllerGetHeadToHeadParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetHeadToHeadPeriod = typeof BattlesControllerGetHeadToHeadPeriod[keyof typeof BattlesControllerGetHeadToHeadPeriod];
+export type GetHeadToHeadPeriod = typeof GetHeadToHeadPeriod[keyof typeof GetHeadToHeadPeriod];
 
 
-export const BattlesControllerGetHeadToHeadPeriod = {
+export const GetHeadToHeadPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -1848,10 +1848,10 @@ export const BattlesControllerGetHeadToHeadPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetHeadToHeadSortBy = typeof BattlesControllerGetHeadToHeadSortBy[keyof typeof BattlesControllerGetHeadToHeadSortBy];
+export type GetHeadToHeadSortBy = typeof GetHeadToHeadSortBy[keyof typeof GetHeadToHeadSortBy];
 
 
-export const BattlesControllerGetHeadToHeadSortBy = {
+export const GetHeadToHeadSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -1861,18 +1861,18 @@ export const BattlesControllerGetHeadToHeadSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetHeadToHeadSortOrder = typeof BattlesControllerGetHeadToHeadSortOrder[keyof typeof BattlesControllerGetHeadToHeadSortOrder];
+export type GetHeadToHeadSortOrder = typeof GetHeadToHeadSortOrder[keyof typeof GetHeadToHeadSortOrder];
 
 
-export const BattlesControllerGetHeadToHeadSortOrder = {
+export const GetHeadToHeadSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetCurrentStreakParams = {
+export type GetCurrentStreakParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetCurrentStreakPeriod;
+  period?: GetCurrentStreakPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -1893,8 +1893,8 @@ export type BattlesControllerGetCurrentStreakParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetCurrentStreakSortBy;
-  sortOrder?: BattlesControllerGetCurrentStreakSortOrder;
+  sortBy?: GetCurrentStreakSortBy;
+  sortOrder?: GetCurrentStreakSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -1906,10 +1906,10 @@ export type BattlesControllerGetCurrentStreakParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetCurrentStreakPeriod = typeof BattlesControllerGetCurrentStreakPeriod[keyof typeof BattlesControllerGetCurrentStreakPeriod];
+export type GetCurrentStreakPeriod = typeof GetCurrentStreakPeriod[keyof typeof GetCurrentStreakPeriod];
 
 
-export const BattlesControllerGetCurrentStreakPeriod = {
+export const GetCurrentStreakPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -1920,10 +1920,10 @@ export const BattlesControllerGetCurrentStreakPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetCurrentStreakSortBy = typeof BattlesControllerGetCurrentStreakSortBy[keyof typeof BattlesControllerGetCurrentStreakSortBy];
+export type GetCurrentStreakSortBy = typeof GetCurrentStreakSortBy[keyof typeof GetCurrentStreakSortBy];
 
 
-export const BattlesControllerGetCurrentStreakSortBy = {
+export const GetCurrentStreakSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -1933,18 +1933,18 @@ export const BattlesControllerGetCurrentStreakSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetCurrentStreakSortOrder = typeof BattlesControllerGetCurrentStreakSortOrder[keyof typeof BattlesControllerGetCurrentStreakSortOrder];
+export type GetCurrentStreakSortOrder = typeof GetCurrentStreakSortOrder[keyof typeof GetCurrentStreakSortOrder];
 
 
-export const BattlesControllerGetCurrentStreakSortOrder = {
+export const GetCurrentStreakSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetBattleDurationParams = {
+export type GetBattleDurationParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetBattleDurationPeriod;
+  period?: GetBattleDurationPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -1965,8 +1965,8 @@ export type BattlesControllerGetBattleDurationParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetBattleDurationSortBy;
-  sortOrder?: BattlesControllerGetBattleDurationSortOrder;
+  sortBy?: GetBattleDurationSortBy;
+  sortOrder?: GetBattleDurationSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -1978,10 +1978,10 @@ export type BattlesControllerGetBattleDurationParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetBattleDurationPeriod = typeof BattlesControllerGetBattleDurationPeriod[keyof typeof BattlesControllerGetBattleDurationPeriod];
+export type GetBattleDurationPeriod = typeof GetBattleDurationPeriod[keyof typeof GetBattleDurationPeriod];
 
 
-export const BattlesControllerGetBattleDurationPeriod = {
+export const GetBattleDurationPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -1992,10 +1992,10 @@ export const BattlesControllerGetBattleDurationPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetBattleDurationSortBy = typeof BattlesControllerGetBattleDurationSortBy[keyof typeof BattlesControllerGetBattleDurationSortBy];
+export type GetBattleDurationSortBy = typeof GetBattleDurationSortBy[keyof typeof GetBattleDurationSortBy];
 
 
-export const BattlesControllerGetBattleDurationSortBy = {
+export const GetBattleDurationSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -2005,18 +2005,18 @@ export const BattlesControllerGetBattleDurationSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetBattleDurationSortOrder = typeof BattlesControllerGetBattleDurationSortOrder[keyof typeof BattlesControllerGetBattleDurationSortOrder];
+export type GetBattleDurationSortOrder = typeof GetBattleDurationSortOrder[keyof typeof GetBattleDurationSortOrder];
 
 
-export const BattlesControllerGetBattleDurationSortOrder = {
+export const GetBattleDurationSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetPhGrowthParams = {
+export type GetPhGrowthParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetPhGrowthPeriod;
+  period?: GetPhGrowthPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -2037,8 +2037,8 @@ export type BattlesControllerGetPhGrowthParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetPhGrowthSortBy;
-  sortOrder?: BattlesControllerGetPhGrowthSortOrder;
+  sortBy?: GetPhGrowthSortBy;
+  sortOrder?: GetPhGrowthSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -2050,10 +2050,10 @@ export type BattlesControllerGetPhGrowthParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetPhGrowthPeriod = typeof BattlesControllerGetPhGrowthPeriod[keyof typeof BattlesControllerGetPhGrowthPeriod];
+export type GetPhGrowthPeriod = typeof GetPhGrowthPeriod[keyof typeof GetPhGrowthPeriod];
 
 
-export const BattlesControllerGetPhGrowthPeriod = {
+export const GetPhGrowthPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -2064,10 +2064,10 @@ export const BattlesControllerGetPhGrowthPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetPhGrowthSortBy = typeof BattlesControllerGetPhGrowthSortBy[keyof typeof BattlesControllerGetPhGrowthSortBy];
+export type GetPhGrowthSortBy = typeof GetPhGrowthSortBy[keyof typeof GetPhGrowthSortBy];
 
 
-export const BattlesControllerGetPhGrowthSortBy = {
+export const GetPhGrowthSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -2077,18 +2077,18 @@ export const BattlesControllerGetPhGrowthSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetPhGrowthSortOrder = typeof BattlesControllerGetPhGrowthSortOrder[keyof typeof BattlesControllerGetPhGrowthSortOrder];
+export type GetPhGrowthSortOrder = typeof GetPhGrowthSortOrder[keyof typeof GetPhGrowthSortOrder];
 
 
-export const BattlesControllerGetPhGrowthSortOrder = {
+export const GetPhGrowthSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetRatingGrowthParams = {
+export type GetRatingGrowthParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetRatingGrowthPeriod;
+  period?: GetRatingGrowthPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -2109,8 +2109,8 @@ export type BattlesControllerGetRatingGrowthParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetRatingGrowthSortBy;
-  sortOrder?: BattlesControllerGetRatingGrowthSortOrder;
+  sortBy?: GetRatingGrowthSortBy;
+  sortOrder?: GetRatingGrowthSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -2122,10 +2122,10 @@ export type BattlesControllerGetRatingGrowthParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetRatingGrowthPeriod = typeof BattlesControllerGetRatingGrowthPeriod[keyof typeof BattlesControllerGetRatingGrowthPeriod];
+export type GetRatingGrowthPeriod = typeof GetRatingGrowthPeriod[keyof typeof GetRatingGrowthPeriod];
 
 
-export const BattlesControllerGetRatingGrowthPeriod = {
+export const GetRatingGrowthPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -2136,10 +2136,10 @@ export const BattlesControllerGetRatingGrowthPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetRatingGrowthSortBy = typeof BattlesControllerGetRatingGrowthSortBy[keyof typeof BattlesControllerGetRatingGrowthSortBy];
+export type GetRatingGrowthSortBy = typeof GetRatingGrowthSortBy[keyof typeof GetRatingGrowthSortBy];
 
 
-export const BattlesControllerGetRatingGrowthSortBy = {
+export const GetRatingGrowthSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -2149,18 +2149,18 @@ export const BattlesControllerGetRatingGrowthSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetRatingGrowthSortOrder = typeof BattlesControllerGetRatingGrowthSortOrder[keyof typeof BattlesControllerGetRatingGrowthSortOrder];
+export type GetRatingGrowthSortOrder = typeof GetRatingGrowthSortOrder[keyof typeof GetRatingGrowthSortOrder];
 
 
-export const BattlesControllerGetRatingGrowthSortOrder = {
+export const GetRatingGrowthSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetRatingDeltaByOpponentParams = {
+export type GetRatingDeltaByOpponentParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetRatingDeltaByOpponentPeriod;
+  period?: GetRatingDeltaByOpponentPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -2181,8 +2181,8 @@ export type BattlesControllerGetRatingDeltaByOpponentParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetRatingDeltaByOpponentSortBy;
-  sortOrder?: BattlesControllerGetRatingDeltaByOpponentSortOrder;
+  sortBy?: GetRatingDeltaByOpponentSortBy;
+  sortOrder?: GetRatingDeltaByOpponentSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -2194,10 +2194,10 @@ export type BattlesControllerGetRatingDeltaByOpponentParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetRatingDeltaByOpponentPeriod = typeof BattlesControllerGetRatingDeltaByOpponentPeriod[keyof typeof BattlesControllerGetRatingDeltaByOpponentPeriod];
+export type GetRatingDeltaByOpponentPeriod = typeof GetRatingDeltaByOpponentPeriod[keyof typeof GetRatingDeltaByOpponentPeriod];
 
 
-export const BattlesControllerGetRatingDeltaByOpponentPeriod = {
+export const GetRatingDeltaByOpponentPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -2208,10 +2208,10 @@ export const BattlesControllerGetRatingDeltaByOpponentPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetRatingDeltaByOpponentSortBy = typeof BattlesControllerGetRatingDeltaByOpponentSortBy[keyof typeof BattlesControllerGetRatingDeltaByOpponentSortBy];
+export type GetRatingDeltaByOpponentSortBy = typeof GetRatingDeltaByOpponentSortBy[keyof typeof GetRatingDeltaByOpponentSortBy];
 
 
-export const BattlesControllerGetRatingDeltaByOpponentSortBy = {
+export const GetRatingDeltaByOpponentSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -2221,18 +2221,18 @@ export const BattlesControllerGetRatingDeltaByOpponentSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetRatingDeltaByOpponentSortOrder = typeof BattlesControllerGetRatingDeltaByOpponentSortOrder[keyof typeof BattlesControllerGetRatingDeltaByOpponentSortOrder];
+export type GetRatingDeltaByOpponentSortOrder = typeof GetRatingDeltaByOpponentSortOrder[keyof typeof GetRatingDeltaByOpponentSortOrder];
 
 
-export const BattlesControllerGetRatingDeltaByOpponentSortOrder = {
+export const GetRatingDeltaByOpponentSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetPlayerVsPlayerBattlesParams = {
+export type GetPlayerVsPlayerBattlesParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetPlayerVsPlayerBattlesPeriod;
+  period?: GetPlayerVsPlayerBattlesPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -2253,8 +2253,8 @@ export type BattlesControllerGetPlayerVsPlayerBattlesParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetPlayerVsPlayerBattlesSortBy;
-  sortOrder?: BattlesControllerGetPlayerVsPlayerBattlesSortOrder;
+  sortBy?: GetPlayerVsPlayerBattlesSortBy;
+  sortOrder?: GetPlayerVsPlayerBattlesSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -2268,10 +2268,10 @@ export type BattlesControllerGetPlayerVsPlayerBattlesParams = {
   excludeBattleId?: string;
 };
 
-export type BattlesControllerGetPlayerVsPlayerBattlesPeriod = typeof BattlesControllerGetPlayerVsPlayerBattlesPeriod[keyof typeof BattlesControllerGetPlayerVsPlayerBattlesPeriod];
+export type GetPlayerVsPlayerBattlesPeriod = typeof GetPlayerVsPlayerBattlesPeriod[keyof typeof GetPlayerVsPlayerBattlesPeriod];
 
 
-export const BattlesControllerGetPlayerVsPlayerBattlesPeriod = {
+export const GetPlayerVsPlayerBattlesPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -2282,10 +2282,10 @@ export const BattlesControllerGetPlayerVsPlayerBattlesPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetPlayerVsPlayerBattlesSortBy = typeof BattlesControllerGetPlayerVsPlayerBattlesSortBy[keyof typeof BattlesControllerGetPlayerVsPlayerBattlesSortBy];
+export type GetPlayerVsPlayerBattlesSortBy = typeof GetPlayerVsPlayerBattlesSortBy[keyof typeof GetPlayerVsPlayerBattlesSortBy];
 
 
-export const BattlesControllerGetPlayerVsPlayerBattlesSortBy = {
+export const GetPlayerVsPlayerBattlesSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -2295,40 +2295,40 @@ export const BattlesControllerGetPlayerVsPlayerBattlesSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetPlayerVsPlayerBattlesSortOrder = typeof BattlesControllerGetPlayerVsPlayerBattlesSortOrder[keyof typeof BattlesControllerGetPlayerVsPlayerBattlesSortOrder];
+export type GetPlayerVsPlayerBattlesSortOrder = typeof GetPlayerVsPlayerBattlesSortOrder[keyof typeof GetPlayerVsPlayerBattlesSortOrder];
 
 
-export const BattlesControllerGetPlayerVsPlayerBattlesSortOrder = {
+export const GetPlayerVsPlayerBattlesSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerSearchWarriorsParams = {
+export type SearchWarriorsParams = {
   q: string;
 };
 
-export type BattlesControllerGetBattleTimelinePathParameters = {
+export type GetBattleTimelinePathParameters = {
  battleId: string,
  }
-export type BattlesControllerGetBattlePathParameters = {
+export type GetBattlePathParameters = {
  battleId: string,
  }
-export type BattlesControllerUpdateBattlePathParameters = {
+export type UpdateBattlePathParameters = {
  battleId: string,
  }
-export type BattlesControllerDeleteBattlePathParameters = {
+export type DeleteBattlePathParameters = {
  battleId: string,
  }
-export type BattlesControllerGetBattleRawDataPathParameters = {
+export type GetBattleRawDataPathParameters = {
  battleId: string,
  }
-export type PublicBattlesControllerGetPublicBattlePathParameters = {
+export type GetPublicBattlePathParameters = {
  battleId: string,
  }
-export type PublicBattlesControllerGetPublicBattleRawPathParameters = {
+export type GetPublicBattleRawPathParameters = {
  battleId: string,
  }
-export type PublicBattlesControllerGetPublicBattleTimelinePathParameters = {
+export type GetPublicBattleTimelinePathParameters = {
  battleId: string,
  }
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
@@ -2357,7 +2357,7 @@ const jsonRequestOptions = <Method extends string>(method: Method, body: unknown
   body: JSON.stringify(body),
 });
 
-export const getBattlesControllerCreateBattleUrl = () => {
+export const getCreateBattleUrl = () => {
 
 
 
@@ -2368,9 +2368,9 @@ export const getBattlesControllerCreateBattleUrl = () => {
 /**
  * @summary Create a battle
  */
-export const battlesControllerCreateBattle = async (createBattleDto: CreateBattleDto, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleCreatedResponseDtoOutput> => {
+export const createBattle = async (createBattleDto: CreateBattleDto, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleCreatedResponseDtoOutput> => {
 
-  return battlelogFetch<BattleCreatedResponseDtoOutput>(getBattlesControllerCreateBattleUrl(),
+  return battlelogFetch<BattleCreatedResponseDtoOutput>(getCreateBattleUrl(),
   {
     ...options,
     ...jsonRequestOptions('POST', createBattleDto, options?.headers)
@@ -2380,7 +2380,7 @@ export const battlesControllerCreateBattle = async (createBattleDto: CreateBattl
 
 
 
-export const getBattlesControllerGetDashboardBattlesUrl = (params?: BattlesControllerGetDashboardBattlesParams,) => {
+export const getGetDashboardBattlesUrl = (params?: GetDashboardBattlesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2406,9 +2406,9 @@ export const getBattlesControllerGetDashboardBattlesUrl = (params?: BattlesContr
 /**
  * @summary Get authenticated user battles
  */
-export const battlesControllerGetDashboardBattles = async (params?: BattlesControllerGetDashboardBattlesParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattlesListResponseDtoOutput> => {
+export const getDashboardBattles = async (params?: GetDashboardBattlesParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattlesListResponseDtoOutput> => {
 
-  return battlelogFetch<BattlesListResponseDtoOutput>(getBattlesControllerGetDashboardBattlesUrl(params),
+  return battlelogFetch<BattlesListResponseDtoOutput>(getGetDashboardBattlesUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2420,7 +2420,7 @@ export const battlesControllerGetDashboardBattles = async (params?: BattlesContr
 
 
 
-export const getBattlesControllerGetUserCharactersUrl = () => {
+export const getGetUserCharactersUrl = () => {
 
 
 
@@ -2431,9 +2431,9 @@ export const getBattlesControllerGetUserCharactersUrl = () => {
 /**
  * @summary Get authenticated user battle characters
  */
-export const battlesControllerGetUserCharacters = async ( options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleCharactersResponseDtoOutput> => {
+export const getUserCharacters = async ( options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleCharactersResponseDtoOutput> => {
 
-  return battlelogFetch<BattleCharactersResponseDtoOutput>(getBattlesControllerGetUserCharactersUrl(),
+  return battlelogFetch<BattleCharactersResponseDtoOutput>(getGetUserCharactersUrl(),
   {
     ...options,
     method: 'GET'
@@ -2445,7 +2445,7 @@ export const battlesControllerGetUserCharacters = async ( options?: Parameters<t
 
 
 
-export const getBattlesControllerGetBattleAnalyticsUrl = (params?: BattlesControllerGetBattleAnalyticsParams,) => {
+export const getGetBattleAnalyticsUrl = (params?: GetBattleAnalyticsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2463,9 +2463,9 @@ export const getBattlesControllerGetBattleAnalyticsUrl = (params?: BattlesContro
 /**
  * @summary Get authenticated user battle analytics
  */
-export const battlesControllerGetBattleAnalytics = async (params?: BattlesControllerGetBattleAnalyticsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleAnalyticsResponseDtoOutput> => {
+export const getBattleAnalytics = async (params?: GetBattleAnalyticsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleAnalyticsResponseDtoOutput> => {
 
-  return battlelogFetch<BattleAnalyticsResponseDtoOutput>(getBattlesControllerGetBattleAnalyticsUrl(params),
+  return battlelogFetch<BattleAnalyticsResponseDtoOutput>(getGetBattleAnalyticsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2477,7 +2477,7 @@ export const battlesControllerGetBattleAnalytics = async (params?: BattlesContro
 
 
 
-export const getBattlesControllerGetAbyssSeasonsUrl = (params: BattlesControllerGetAbyssSeasonsParams,) => {
+export const getGetAbyssSeasonsUrl = (params: GetAbyssSeasonsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2495,9 +2495,9 @@ export const getBattlesControllerGetAbyssSeasonsUrl = (params: BattlesController
 /**
  * @summary Get authenticated user Abyss seasons
  */
-export const battlesControllerGetAbyssSeasons = async (params: BattlesControllerGetAbyssSeasonsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<AbyssSeasonResponseDtoOutput[]> => {
+export const getAbyssSeasons = async (params: GetAbyssSeasonsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<AbyssSeasonResponseDtoOutput[]> => {
 
-  return battlelogFetch<AbyssSeasonResponseDtoOutput[]>(getBattlesControllerGetAbyssSeasonsUrl(params),
+  return battlelogFetch<AbyssSeasonResponseDtoOutput[]>(getGetAbyssSeasonsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2509,7 +2509,7 @@ export const battlesControllerGetAbyssSeasons = async (params: BattlesController
 
 
 
-export const getBattlesControllerGetCombatProfileUrl = (params?: BattlesControllerGetCombatProfileParams,) => {
+export const getGetCombatProfileUrl = (params?: GetCombatProfileParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2527,9 +2527,9 @@ export const getBattlesControllerGetCombatProfileUrl = (params?: BattlesControll
 /**
  * @summary Get combat profile statistics
  */
-export const battlesControllerGetCombatProfile = async (params?: BattlesControllerGetCombatProfileParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<CombatProfileResponseDtoOutput> => {
+export const getCombatProfile = async (params?: GetCombatProfileParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<CombatProfileResponseDtoOutput> => {
 
-  return battlelogFetch<CombatProfileResponseDtoOutput>(getBattlesControllerGetCombatProfileUrl(params),
+  return battlelogFetch<CombatProfileResponseDtoOutput>(getGetCombatProfileUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2541,7 +2541,7 @@ export const battlesControllerGetCombatProfile = async (params?: BattlesControll
 
 
 
-export const getBattlesControllerGetProfessionWinRateUrl = (params?: BattlesControllerGetProfessionWinRateParams,) => {
+export const getGetProfessionWinRateUrl = (params?: GetProfessionWinRateParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2559,9 +2559,9 @@ export const getBattlesControllerGetProfessionWinRateUrl = (params?: BattlesCont
 /**
  * @summary Get profession win rate statistics
  */
-export const battlesControllerGetProfessionWinRate = async (params?: BattlesControllerGetProfessionWinRateParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<ProfessionWinRateResponseDtoOutput[]> => {
+export const getProfessionWinRate = async (params?: GetProfessionWinRateParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<ProfessionWinRateResponseDtoOutput[]> => {
 
-  return battlelogFetch<ProfessionWinRateResponseDtoOutput[]>(getBattlesControllerGetProfessionWinRateUrl(params),
+  return battlelogFetch<ProfessionWinRateResponseDtoOutput[]>(getGetProfessionWinRateUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2573,7 +2573,7 @@ export const battlesControllerGetProfessionWinRate = async (params?: BattlesCont
 
 
 
-export const getBattlesControllerGetHeadToHeadUrl = (params?: BattlesControllerGetHeadToHeadParams,) => {
+export const getGetHeadToHeadUrl = (params?: GetHeadToHeadParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2591,9 +2591,9 @@ export const getBattlesControllerGetHeadToHeadUrl = (params?: BattlesControllerG
 /**
  * @summary Get head-to-head statistics
  */
-export const battlesControllerGetHeadToHead = async (params?: BattlesControllerGetHeadToHeadParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<HeadToHeadPaginatedResponseDtoOutput> => {
+export const getHeadToHead = async (params?: GetHeadToHeadParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<HeadToHeadPaginatedResponseDtoOutput> => {
 
-  return battlelogFetch<HeadToHeadPaginatedResponseDtoOutput>(getBattlesControllerGetHeadToHeadUrl(params),
+  return battlelogFetch<HeadToHeadPaginatedResponseDtoOutput>(getGetHeadToHeadUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2605,7 +2605,7 @@ export const battlesControllerGetHeadToHead = async (params?: BattlesControllerG
 
 
 
-export const getBattlesControllerGetCurrentStreakUrl = (params?: BattlesControllerGetCurrentStreakParams,) => {
+export const getGetCurrentStreakUrl = (params?: GetCurrentStreakParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2623,9 +2623,9 @@ export const getBattlesControllerGetCurrentStreakUrl = (params?: BattlesControll
 /**
  * @summary Get current battle streak statistics
  */
-export const battlesControllerGetCurrentStreak = async (params?: BattlesControllerGetCurrentStreakParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<StreakResponseDtoOutput> => {
+export const getCurrentStreak = async (params?: GetCurrentStreakParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<StreakResponseDtoOutput> => {
 
-  return battlelogFetch<StreakResponseDtoOutput>(getBattlesControllerGetCurrentStreakUrl(params),
+  return battlelogFetch<StreakResponseDtoOutput>(getGetCurrentStreakUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2637,7 +2637,7 @@ export const battlesControllerGetCurrentStreak = async (params?: BattlesControll
 
 
 
-export const getBattlesControllerGetBattleDurationUrl = (params?: BattlesControllerGetBattleDurationParams,) => {
+export const getGetBattleDurationUrl = (params?: GetBattleDurationParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2655,9 +2655,9 @@ export const getBattlesControllerGetBattleDurationUrl = (params?: BattlesControl
 /**
  * @summary Get battle duration statistics
  */
-export const battlesControllerGetBattleDuration = async (params?: BattlesControllerGetBattleDurationParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleDurationStatsResponseDtoOutput> => {
+export const getBattleDuration = async (params?: GetBattleDurationParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleDurationStatsResponseDtoOutput> => {
 
-  return battlelogFetch<BattleDurationStatsResponseDtoOutput>(getBattlesControllerGetBattleDurationUrl(params),
+  return battlelogFetch<BattleDurationStatsResponseDtoOutput>(getGetBattleDurationUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2669,7 +2669,7 @@ export const battlesControllerGetBattleDuration = async (params?: BattlesControl
 
 
 
-export const getBattlesControllerGetPhGrowthUrl = (params?: BattlesControllerGetPhGrowthParams,) => {
+export const getGetPhGrowthUrl = (params?: GetPhGrowthParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2687,9 +2687,9 @@ export const getBattlesControllerGetPhGrowthUrl = (params?: BattlesControllerGet
 /**
  * @summary Get PH growth statistics
  */
-export const battlesControllerGetPhGrowth = async (params?: BattlesControllerGetPhGrowthParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<PhGrowthDataPointResponseDtoOutput[]> => {
+export const getPhGrowth = async (params?: GetPhGrowthParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<PhGrowthDataPointResponseDtoOutput[]> => {
 
-  return battlelogFetch<PhGrowthDataPointResponseDtoOutput[]>(getBattlesControllerGetPhGrowthUrl(params),
+  return battlelogFetch<PhGrowthDataPointResponseDtoOutput[]>(getGetPhGrowthUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2701,7 +2701,7 @@ export const battlesControllerGetPhGrowth = async (params?: BattlesControllerGet
 
 
 
-export const getBattlesControllerGetRatingGrowthUrl = (params?: BattlesControllerGetRatingGrowthParams,) => {
+export const getGetRatingGrowthUrl = (params?: GetRatingGrowthParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2719,9 +2719,9 @@ export const getBattlesControllerGetRatingGrowthUrl = (params?: BattlesControlle
 /**
  * @summary Get rating growth statistics
  */
-export const battlesControllerGetRatingGrowth = async (params?: BattlesControllerGetRatingGrowthParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<RatingGrowthDataPointResponseDtoOutput[]> => {
+export const getRatingGrowth = async (params?: GetRatingGrowthParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<RatingGrowthDataPointResponseDtoOutput[]> => {
 
-  return battlelogFetch<RatingGrowthDataPointResponseDtoOutput[]>(getBattlesControllerGetRatingGrowthUrl(params),
+  return battlelogFetch<RatingGrowthDataPointResponseDtoOutput[]>(getGetRatingGrowthUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2733,7 +2733,7 @@ export const battlesControllerGetRatingGrowth = async (params?: BattlesControlle
 
 
 
-export const getBattlesControllerGetRatingDeltaByOpponentUrl = (params?: BattlesControllerGetRatingDeltaByOpponentParams,) => {
+export const getGetRatingDeltaByOpponentUrl = (params?: GetRatingDeltaByOpponentParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2751,9 +2751,9 @@ export const getBattlesControllerGetRatingDeltaByOpponentUrl = (params?: Battles
 /**
  * @summary Get rating delta by opponent statistics
  */
-export const battlesControllerGetRatingDeltaByOpponent = async (params?: BattlesControllerGetRatingDeltaByOpponentParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<RatingDeltaByOpponentResponseDtoOutput[]> => {
+export const getRatingDeltaByOpponent = async (params?: GetRatingDeltaByOpponentParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<RatingDeltaByOpponentResponseDtoOutput[]> => {
 
-  return battlelogFetch<RatingDeltaByOpponentResponseDtoOutput[]>(getBattlesControllerGetRatingDeltaByOpponentUrl(params),
+  return battlelogFetch<RatingDeltaByOpponentResponseDtoOutput[]>(getGetRatingDeltaByOpponentUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2765,7 +2765,7 @@ export const battlesControllerGetRatingDeltaByOpponent = async (params?: Battles
 
 
 
-export const getBattlesControllerGetPlayerVsPlayerBattlesUrl = (params: BattlesControllerGetPlayerVsPlayerBattlesParams,) => {
+export const getGetPlayerVsPlayerBattlesUrl = (params: GetPlayerVsPlayerBattlesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2783,9 +2783,9 @@ export const getBattlesControllerGetPlayerVsPlayerBattlesUrl = (params: BattlesC
 /**
  * @summary Get player-vs-player battles
  */
-export const battlesControllerGetPlayerVsPlayerBattles = async (params: BattlesControllerGetPlayerVsPlayerBattlesParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<PlayerVsPlayerPaginatedResponseDtoOutput> => {
+export const getPlayerVsPlayerBattles = async (params: GetPlayerVsPlayerBattlesParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<PlayerVsPlayerPaginatedResponseDtoOutput> => {
 
-  return battlelogFetch<PlayerVsPlayerPaginatedResponseDtoOutput>(getBattlesControllerGetPlayerVsPlayerBattlesUrl(params),
+  return battlelogFetch<PlayerVsPlayerPaginatedResponseDtoOutput>(getGetPlayerVsPlayerBattlesUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2797,7 +2797,7 @@ export const battlesControllerGetPlayerVsPlayerBattles = async (params: BattlesC
 
 
 
-export const getBattlesControllerSearchWarriorsUrl = (params: BattlesControllerSearchWarriorsParams,) => {
+export const getSearchWarriorsUrl = (params: SearchWarriorsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2815,9 +2815,9 @@ export const getBattlesControllerSearchWarriorsUrl = (params: BattlesControllerS
 /**
  * @summary Search warriors for authenticated user
  */
-export const battlesControllerSearchWarriors = async (params: BattlesControllerSearchWarriorsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleWarriorsSearchResponseDtoOutput> => {
+export const searchWarriors = async (params: SearchWarriorsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleWarriorsSearchResponseDtoOutput> => {
 
-  return battlelogFetch<BattleWarriorsSearchResponseDtoOutput>(getBattlesControllerSearchWarriorsUrl(params),
+  return battlelogFetch<BattleWarriorsSearchResponseDtoOutput>(getSearchWarriorsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2829,7 +2829,7 @@ export const battlesControllerSearchWarriors = async (params: BattlesControllerS
 
 
 
-export const getBattlesControllerGetBattleTimelineUrl = ({ battleId }: BattlesControllerGetBattleTimelinePathParameters,) => {
+export const getGetBattleTimelineUrl = ({ battleId }: GetBattleTimelinePathParameters,) => {
 
 
 
@@ -2840,9 +2840,9 @@ export const getBattlesControllerGetBattleTimelineUrl = ({ battleId }: BattlesCo
 /**
  * @summary Get computed battle timeline
  */
-export const battlesControllerGetBattleTimeline = async ({ battleId }: BattlesControllerGetBattleTimelinePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleTimelineResponseDtoOutput> => {
+export const getBattleTimeline = async ({ battleId }: GetBattleTimelinePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleTimelineResponseDtoOutput> => {
 
-  return battlelogFetch<BattleTimelineResponseDtoOutput>(getBattlesControllerGetBattleTimelineUrl({ battleId }),
+  return battlelogFetch<BattleTimelineResponseDtoOutput>(getGetBattleTimelineUrl({ battleId }),
   {
     ...options,
     method: 'GET'
@@ -2854,7 +2854,7 @@ export const battlesControllerGetBattleTimeline = async ({ battleId }: BattlesCo
 
 
 
-export const getBattlesControllerGetBattleUrl = ({ battleId }: BattlesControllerGetBattlePathParameters,) => {
+export const getGetBattleUrl = ({ battleId }: GetBattlePathParameters,) => {
 
 
 
@@ -2865,9 +2865,9 @@ export const getBattlesControllerGetBattleUrl = ({ battleId }: BattlesController
 /**
  * @summary Get a battle
  */
-export const battlesControllerGetBattle = async ({ battleId }: BattlesControllerGetBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleResponseDtoOutput> => {
+export const getBattle = async ({ battleId }: GetBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleResponseDtoOutput> => {
 
-  return battlelogFetch<BattleResponseDtoOutput>(getBattlesControllerGetBattleUrl({ battleId }),
+  return battlelogFetch<BattleResponseDtoOutput>(getGetBattleUrl({ battleId }),
   {
     ...options,
     method: 'GET'
@@ -2879,7 +2879,7 @@ export const battlesControllerGetBattle = async ({ battleId }: BattlesController
 
 
 
-export const getBattlesControllerUpdateBattleUrl = ({ battleId }: BattlesControllerUpdateBattlePathParameters,) => {
+export const getUpdateBattleUrl = ({ battleId }: UpdateBattlePathParameters,) => {
 
 
 
@@ -2890,10 +2890,10 @@ export const getBattlesControllerUpdateBattleUrl = ({ battleId }: BattlesControl
 /**
  * @summary Update battle visibility
  */
-export const battlesControllerUpdateBattle = async ({ battleId }: BattlesControllerUpdateBattlePathParameters,
+export const updateBattle = async ({ battleId }: UpdateBattlePathParameters,
     updateBattleDto: UpdateBattleDto, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleResponseDtoOutput> => {
 
-  return battlelogFetch<BattleResponseDtoOutput>(getBattlesControllerUpdateBattleUrl({ battleId }),
+  return battlelogFetch<BattleResponseDtoOutput>(getUpdateBattleUrl({ battleId }),
   {
     ...options,
     ...jsonRequestOptions('PATCH', updateBattleDto, options?.headers)
@@ -2903,7 +2903,7 @@ export const battlesControllerUpdateBattle = async ({ battleId }: BattlesControl
 
 
 
-export const getBattlesControllerDeleteBattleUrl = ({ battleId }: BattlesControllerDeleteBattlePathParameters,) => {
+export const getDeleteBattleUrl = ({ battleId }: DeleteBattlePathParameters,) => {
 
 
 
@@ -2914,9 +2914,9 @@ export const getBattlesControllerDeleteBattleUrl = ({ battleId }: BattlesControl
 /**
  * @summary Delete a battle
  */
-export const battlesControllerDeleteBattle = async ({ battleId }: BattlesControllerDeleteBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleDeletedResponseDtoOutput> => {
+export const deleteBattle = async ({ battleId }: DeleteBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleDeletedResponseDtoOutput> => {
 
-  return battlelogFetch<BattleDeletedResponseDtoOutput>(getBattlesControllerDeleteBattleUrl({ battleId }),
+  return battlelogFetch<BattleDeletedResponseDtoOutput>(getDeleteBattleUrl({ battleId }),
   {
     ...options,
     method: 'DELETE'
@@ -2928,7 +2928,7 @@ export const battlesControllerDeleteBattle = async ({ battleId }: BattlesControl
 
 
 
-export const getBattlesControllerGetBattleRawDataUrl = ({ battleId }: BattlesControllerGetBattleRawDataPathParameters,) => {
+export const getGetBattleRawDataUrl = ({ battleId }: GetBattleRawDataPathParameters,) => {
 
 
 
@@ -2939,9 +2939,9 @@ export const getBattlesControllerGetBattleRawDataUrl = ({ battleId }: BattlesCon
 /**
  * @summary Get raw battle payload
  */
-export const battlesControllerGetBattleRawData = async ({ battleId }: BattlesControllerGetBattleRawDataPathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleRawResponseDtoOutput> => {
+export const getBattleRawData = async ({ battleId }: GetBattleRawDataPathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleRawResponseDtoOutput> => {
 
-  return battlelogFetch<BattleRawResponseDtoOutput>(getBattlesControllerGetBattleRawDataUrl({ battleId }),
+  return battlelogFetch<BattleRawResponseDtoOutput>(getGetBattleRawDataUrl({ battleId }),
   {
     ...options,
     method: 'GET'
@@ -2953,7 +2953,7 @@ export const battlesControllerGetBattleRawData = async ({ battleId }: BattlesCon
 
 
 
-export const getPublicBattlesControllerGetPublicBattleUrl = ({ battleId }: PublicBattlesControllerGetPublicBattlePathParameters,) => {
+export const getGetPublicBattleUrl = ({ battleId }: GetPublicBattlePathParameters,) => {
 
 
 
@@ -2964,9 +2964,9 @@ export const getPublicBattlesControllerGetPublicBattleUrl = ({ battleId }: Publi
 /**
  * @summary Get a public battle
  */
-export const publicBattlesControllerGetPublicBattle = async ({ battleId }: PublicBattlesControllerGetPublicBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<PublicBattleResponseDtoOutput> => {
+export const getPublicBattle = async ({ battleId }: GetPublicBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<PublicBattleResponseDtoOutput> => {
 
-  return battlelogFetch<PublicBattleResponseDtoOutput>(getPublicBattlesControllerGetPublicBattleUrl({ battleId }),
+  return battlelogFetch<PublicBattleResponseDtoOutput>(getGetPublicBattleUrl({ battleId }),
   {
     ...options,
     method: 'GET'
@@ -2978,7 +2978,7 @@ export const publicBattlesControllerGetPublicBattle = async ({ battleId }: Publi
 
 
 
-export const getPublicBattlesControllerGetPublicBattleRawUrl = ({ battleId }: PublicBattlesControllerGetPublicBattleRawPathParameters,) => {
+export const getGetPublicBattleRawUrl = ({ battleId }: GetPublicBattleRawPathParameters,) => {
 
 
 
@@ -2989,9 +2989,9 @@ export const getPublicBattlesControllerGetPublicBattleRawUrl = ({ battleId }: Pu
 /**
  * @summary Get raw payload for a public battle
  */
-export const publicBattlesControllerGetPublicBattleRaw = async ({ battleId }: PublicBattlesControllerGetPublicBattleRawPathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleRawResponseDtoOutput> => {
+export const getPublicBattleRaw = async ({ battleId }: GetPublicBattleRawPathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleRawResponseDtoOutput> => {
 
-  return battlelogFetch<BattleRawResponseDtoOutput>(getPublicBattlesControllerGetPublicBattleRawUrl({ battleId }),
+  return battlelogFetch<BattleRawResponseDtoOutput>(getGetPublicBattleRawUrl({ battleId }),
   {
     ...options,
     method: 'GET'
@@ -3003,7 +3003,7 @@ export const publicBattlesControllerGetPublicBattleRaw = async ({ battleId }: Pu
 
 
 
-export const getPublicBattlesControllerGetPublicBattleTimelineUrl = ({ battleId }: PublicBattlesControllerGetPublicBattleTimelinePathParameters,) => {
+export const getGetPublicBattleTimelineUrl = ({ battleId }: GetPublicBattleTimelinePathParameters,) => {
 
 
 
@@ -3014,9 +3014,9 @@ export const getPublicBattlesControllerGetPublicBattleTimelineUrl = ({ battleId 
 /**
  * @summary Get computed timeline for a public battle
  */
-export const publicBattlesControllerGetPublicBattleTimeline = async ({ battleId }: PublicBattlesControllerGetPublicBattleTimelinePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleTimelineResponseDtoOutput> => {
+export const getPublicBattleTimeline = async ({ battleId }: GetPublicBattleTimelinePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleTimelineResponseDtoOutput> => {
 
-  return battlelogFetch<BattleTimelineResponseDtoOutput>(getPublicBattlesControllerGetPublicBattleTimelineUrl({ battleId }),
+  return battlelogFetch<BattleTimelineResponseDtoOutput>(getGetPublicBattleTimelineUrl({ battleId }),
   {
     ...options,
     method: 'GET'

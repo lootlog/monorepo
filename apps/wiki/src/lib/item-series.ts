@@ -1,4 +1,4 @@
-import type { CatalogControllerGetItemsParams } from "@lootlog/client/catalog";
+import type { GetItemsParams } from "@lootlog/client/catalog";
 import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
 
 const SERIES_NUMBER = /\s+[IVXLC]+$/;
@@ -14,7 +14,7 @@ export const itemSeriesQuery = (name: string) =>
     gameVersion: WIKI_GAME_VERSION,
     sort: "lvl:asc",
     limit: SERIES_LIMIT,
-  }) satisfies CatalogControllerGetItemsParams;
+  }) satisfies GetItemsParams;
 
 export const otherItemVersions = <Item extends { id: number; name: string }>(
   item: Item,

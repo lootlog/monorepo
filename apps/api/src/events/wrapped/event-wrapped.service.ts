@@ -83,7 +83,7 @@ export const makeEventWrapped = (
         );
 
       return response;
-    }).pipe(Effect.withSpan("EventsCatalogController_showEventWrapped"));
+    }).pipe(Effect.withSpan("showEventWrapped"));
   }
 
   function getWrappedUncached(

@@ -5,26 +5,26 @@ import {
   type MutateOptions,
 } from "@tanstack/react-query";
 import {
-  getUsersControllerGetUserPreferencesQueryKey,
-  useUsersControllerGetUserPreferences,
-  usersControllerGetUserPreferences,
-  usersControllerUpdateUserPreferences,
+  getGetUserPreferencesQueryKey,
+  useGetUserPreferences,
+  getUserPreferences,
+  updateUserPreferences,
   type UpdateUserPreferencesDto,
   type UserPreferencesResponseDtoOutput,
 } from "@lootlog/client/main";
 import { readGameClientBootstrap } from "@/lib/game-client-bootstrap";
 
-const MUTATION_KEY = ["usersControllerUpdateUserPreferences"];
+const MUTATION_KEY = ["updateUserPreferences"];
 
 export const useUserPreferences = (enabled = true) => {
-  const queryKey = getUsersControllerGetUserPreferencesQueryKey();
+  const queryKey = getGetUserPreferencesQueryKey();
 
-  return useUsersControllerGetUserPreferences({
+  return useGetUserPreferences({
     query: {
       queryKey,
       queryFn: async ({ signal }) =>
         (await readGameClientBootstrap("userPreferences", queryKey)) ??
-        usersControllerGetUserPreferences({ signal }),
+        getUserPreferences({ signal }),
       enabled,
       staleTime: 60_000,
       refetchOnMount: false,
@@ -40,7 +40,7 @@ export type UserPreferencesUpdater = (
 
 export const useUpdateUserPreferences = () => {
   const queryClient = useQueryClient();
-  const queryKey = getUsersControllerGetUserPreferencesQueryKey();
+  const queryKey = getGetUserPreferencesQueryKey();
 
   const hasLaterUpdates = () =>
     queryClient.isMutating({ mutationKey: MUTATION_KEY }) > 1;
@@ -49,7 +49,7 @@ export const useUpdateUserPreferences = () => {
     mutationKey: MUTATION_KEY,
     scope: { id: "user-preferences" },
     mutationFn: (payload: UpdateUserPreferencesDto) =>
-      usersControllerUpdateUserPreferences(payload),
+      updateUserPreferences(payload),
     onMutate: async (payload) => {
       reportSettingsSave.saving();
 

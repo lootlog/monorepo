@@ -1,9 +1,9 @@
 import { zip } from "es-toolkit";
 import type { ManualTimerRequest } from "@lootlog/domain/manual-timers";
 import {
-  timersControllerCreateManualTimer,
-  timersControllerCreateAutoTimer,
-  timersControllerGetAllTimers,
+  createManualTimer as createManualTimerRequest,
+  createAutoTimer as createAutoTimerRequest,
+  getAllTimers,
   type CreateAutoTimerResponseDtoOutput,
   type CreateManualTimerDto,
   type CreateTimerFromGameClientDto,
@@ -87,7 +87,7 @@ export function createAutoTimer(
     execute: () => {
       requireLocation(payload.npc.location);
 
-      return timersControllerCreateAutoTimer(payload, {
+      return createAutoTimerRequest(payload, {
         apiClient: { timeoutMs: AUTO_TIMER_REQUEST_TIMEOUT_MS },
       });
     },
@@ -143,7 +143,7 @@ export async function createManualTimer({
         method: "POST",
         endpoint: `/guilds/${guildId}/timers/manual`,
         payload,
-        request: () => timersControllerCreateManualTimer({ guildId }, payload),
+        request: () => createManualTimerRequest({ guildId }, payload),
       });
 
       return { guildId };
@@ -209,7 +209,7 @@ export async function fetchTimers(
   world: string | undefined,
   signal?: AbortSignal,
 ): Promise<Timer[]> {
-  const timers = await timersControllerGetAllTimers({ world }, { signal });
+  const timers = await getAllTimers({ world }, { signal });
 
   return timers.map(normalizeTimerResponse);
 }

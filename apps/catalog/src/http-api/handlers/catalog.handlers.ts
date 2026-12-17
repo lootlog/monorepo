@@ -9,22 +9,22 @@ export const CatalogHandlers = HttpApiBuilder.group(
   "Catalog",
   (handlers) =>
     handlers
-      .handle("CatalogControllerGetItems", ({ query }) =>
+      .handle("getItems", ({ query }) =>
         Effect.flatMap(CatalogOperations, (catalog) =>
           runSearchOperation(catalog.catalogItems(query)),
         ),
       )
-      .handle("CatalogControllerGetNpcs", ({ query }) =>
+      .handle("getNpcs", ({ query }) =>
         Effect.flatMap(CatalogOperations, (catalog) =>
           runSearchOperation(catalog.catalogNpcs(query)),
         ),
       )
-      .handle("CatalogControllerGetEvents", ({ query }) =>
+      .handle("getEvents", ({ query }) =>
         Effect.flatMap(CatalogOperations, (catalog) =>
           runSearchOperation(catalog.catalogEvents(query)),
         ),
       )
-      .handle("CatalogControllerGetIndex", ({ query }) =>
+      .handle("getCatalogIndex", ({ query }) =>
         Effect.flatMap(CatalogOperations, (catalog) =>
           runSearchOperation(catalog.catalogIndex(query)),
         ),

@@ -9,7 +9,7 @@ paths:
     get:
       tags:
         - health
-      operationId: HealthzController_check
+      operationId: healthCheck
       parameters: []
       responses:
         "200":
@@ -88,7 +88,7 @@ paths:
     get:
       tags:
         - health
-      operationId: ReadyzController_check
+      operationId: readinessCheck
       parameters: []
       responses:
         "200":
@@ -219,7 +219,7 @@ paths:
     get:
       tags:
         - guilds
-      operationId: ActivitiesController_findByGuild
+      operationId: listGuildActivityLogs
       parameters:
         - name: guildId
           in: path
@@ -341,7 +341,7 @@ paths:
     get:
       tags:
         - guilds
-      operationId: ActivitiesController_suggestActorNames
+      operationId: suggestActorNames
       parameters:
         - name: guildId
           in: path
@@ -410,7 +410,7 @@ paths:
     get:
       tags:
         - guilds
-      operationId: ActivitiesController_suggestWorlds
+      operationId: suggestWorlds
       parameters:
         - name: guildId
           in: path
@@ -479,7 +479,7 @@ paths:
     get:
       tags:
         - guilds
-      operationId: ActivitiesController_suggestClanNames
+      operationId: suggestClanNames
       parameters:
         - name: guildId
           in: path
@@ -548,7 +548,7 @@ paths:
     get:
       tags:
         - guilds
-      operationId: ActivitiesController_getMemberActivityStats
+      operationId: getMemberActivityStats
       parameters:
         - name: guildId
           in: path
@@ -605,7 +605,7 @@ paths:
     get:
       tags:
         - guilds
-      operationId: ActivitiesController_findOne
+      operationId: getActivityLog
       parameters:
         - name: guildId
           in: path
@@ -670,7 +670,7 @@ paths:
     delete:
       tags:
         - guilds
-      operationId: ActivitiesController_deleteActivity
+      operationId: deleteActivityLog
       parameters:
         - name: guildId
           in: path
@@ -736,7 +736,7 @@ paths:
     get:
       tags:
         - users
-      operationId: UsersActivityController_getOnline
+      operationId: getMyOnlineActivity
       parameters:
         - name: from
           in: query

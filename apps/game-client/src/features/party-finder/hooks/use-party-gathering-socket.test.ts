@@ -3,7 +3,7 @@ import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
-  getUsersControllerGetUserPreferencesQueryKey,
+  getGetUserPreferencesQueryKey,
   type UserPreferencesResponseDtoOutput,
 } from "@lootlog/client/main";
 import {
@@ -89,7 +89,7 @@ const prepare = () => {
         }),
       );
       test.queryClient.setQueryData<UserPreferencesResponseDtoOutput>(
-        getUsersControllerGetUserPreferencesQueryKey(),
+        getGetUserPreferencesQueryKey(),
         {
           userId: "user",
           guildsOrder: [],

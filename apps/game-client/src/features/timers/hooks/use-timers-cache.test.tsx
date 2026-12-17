@@ -14,8 +14,8 @@ import {
   createTimerHistoryFixture,
 } from "@/test/timer-fixtures";
 import {
-  getTimersControllerGetRecentTimerHistoryQueryKey,
-  getTimersControllerGetTimerHistoryQueryKey,
+  getGetRecentTimerHistoryQueryKey,
+  getGetTimerHistoryQueryKey,
 } from "@lootlog/client/main";
 
 describe("useTimersCache", () => {
@@ -174,35 +174,35 @@ describe("useTimersCache", () => {
     async (operation) => {
       const timer = createTimer();
 
-      const globalKey = getTimersControllerGetRecentTimerHistoryQueryKey({
+      const globalKey = getGetRecentTimerHistoryQueryKey({
         guildId: timer.guildId,
         world: timer.world,
         limit: 10,
       });
 
-      const detailKey = getTimersControllerGetTimerHistoryQueryKey(
+      const detailKey = getGetTimerHistoryQueryKey(
         { guildId: timer.guildId, timerIdentifier: timer.timerKey },
         { world: timer.world, limit: 5 },
       );
 
-      const closedKey = getTimersControllerGetRecentTimerHistoryQueryKey({
+      const closedKey = getGetRecentTimerHistoryQueryKey({
         guildId: timer.guildId,
         world: timer.world,
         limit: 25,
       });
 
       const unrelatedKeys = [
-        getTimersControllerGetRecentTimerHistoryQueryKey({
+        getGetRecentTimerHistoryQueryKey({
           guildId: "guild-2",
           world: timer.world,
           limit: 10,
         }),
-        getTimersControllerGetRecentTimerHistoryQueryKey({
+        getGetRecentTimerHistoryQueryKey({
           guildId: timer.guildId,
           world: "other-world",
           limit: 10,
         }),
-        getTimersControllerGetTimerHistoryQueryKey(
+        getGetTimerHistoryQueryKey(
           { guildId: timer.guildId, timerIdentifier: "other-timer" },
           { world: timer.world, limit: 5 },
         ),
@@ -271,7 +271,7 @@ describe("useTimersCache", () => {
     const oldSnapshot = Promise.withResolvers<(typeof history)[]>();
     const fresh = [{ ...history, canRestore: false }];
 
-    const queryKey = getTimersControllerGetRecentTimerHistoryQueryKey({
+    const queryKey = getGetRecentTimerHistoryQueryKey({
       guildId: history.guildId,
       world: history.world,
       limit: 10,

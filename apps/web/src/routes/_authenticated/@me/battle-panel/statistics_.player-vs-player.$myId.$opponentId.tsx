@@ -10,7 +10,7 @@ import {
   battlePanelPlayerVsPlayerSearchParams,
   normalizeBattlePanelCharacterId,
 } from "@/features/user/battle-panel/battle-panel-search";
-import { getBattlesControllerGetPlayerVsPlayerBattlesQueryOptions } from "@lootlog/client/battlelog";
+import { getGetPlayerVsPlayerBattlesQueryOptions } from "@lootlog/client/battlelog";
 import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 import { buildPlayerVsPlayerParams } from "@/features/user/battle-panel/battle-panel-request-params";
 
@@ -79,7 +79,7 @@ export const Route = createFileRoute(
         })) ?? params.myId;
 
       await context.queryClient.ensureQueryData(
-        getBattlesControllerGetPlayerVsPlayerBattlesQueryOptions(
+        getGetPlayerVsPlayerBattlesQueryOptions(
           buildPlayerVsPlayerParams(search, {
             characterId,
             opponentId: params.opponentId,

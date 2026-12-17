@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  getLootsControllerGetUserWrappedQueryKey,
-  lootsControllerShareUserWrapped,
-  lootsControllerShowUserWrappedTitle,
-  lootsControllerUnshareUserWrapped,
+  getGetUserWrappedQueryKey,
+  shareUserWrapped,
+  showUserWrappedTitle,
+  unshareUserWrapped,
   type UserWrappedGameTitleResponseDtoOutput,
   type UserWrappedResponseDtoOutput,
   type UserWrappedShareResponseDtoOutput,
@@ -17,7 +17,7 @@ const SHARE_SCOPE = { id: "wrapped-share" };
 export const useWrappedShare = (year: number) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const queryKey = getLootsControllerGetUserWrappedQueryKey({ year });
+  const queryKey = getGetUserWrappedQueryKey({ year });
 
   const writeShare = async (
     share:
@@ -38,23 +38,21 @@ export const useWrappedShare = (year: number) => {
 
   const share = useMutation({
     scope: SHARE_SCOPE,
-    mutationFn: (style: WrappedStyle) =>
-      lootsControllerShareUserWrapped({ year }, { style }),
+    mutationFn: (style: WrappedStyle) => shareUserWrapped({ year }, { style }),
     onSuccess: writeShare,
     onError: reportFailure,
   });
 
   const unshare = useMutation({
     scope: SHARE_SCOPE,
-    mutationFn: () => lootsControllerUnshareUserWrapped({ year }),
+    mutationFn: () => unshareUserWrapped({ year }),
     onSuccess: writeShare,
     onError: reportFailure,
   });
 
   const showTitle = useMutation({
     scope: SHARE_SCOPE,
-    mutationFn: (shown: boolean) =>
-      lootsControllerShowUserWrappedTitle({ year }, { shown }),
+    mutationFn: (shown: boolean) => showUserWrappedTitle({ year }, { shown }),
     onSuccess: writeShare,
     onError: () => {
       toast.error(t("wrapped.gameTitle.failed"));

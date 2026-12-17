@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { getNotificationsGuildControllerGetGuildJobsQueryOptions } from "@lootlog/client/main";
+import { getGetGuildJobsQueryOptions } from "@lootlog/client/main";
 import { prefetchRouteQuery } from "@/lib/router/route-prefetch";
 
 export const loadNotificationHistory = ({
@@ -11,7 +11,7 @@ export const loadNotificationHistory = ({
 }) => {
   void prefetchRouteQuery(
     context.queryClient,
-    getNotificationsGuildControllerGetGuildJobsQueryOptions({
+    getGetGuildJobsQueryOptions({
       guildId: params.guildId,
     }),
   );

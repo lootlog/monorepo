@@ -15,7 +15,7 @@
     "/catalog/items": {
       "get": {
         "tags": ["Catalog"],
-        "operationId": "CatalogController_getItems",
+        "operationId": "getItems",
         "parameters": [
           {
             "name": "search",
@@ -339,7 +339,7 @@
     "/catalog/npcs": {
       "get": {
         "tags": ["Catalog"],
-        "operationId": "CatalogController_getNpcs",
+        "operationId": "getNpcs",
         "parameters": [
           {
             "name": "search",
@@ -556,7 +556,7 @@
     "/catalog/events": {
       "get": {
         "tags": ["Catalog"],
-        "operationId": "CatalogController_getEvents",
+        "operationId": "getEvents",
         "parameters": [
           {
             "name": "gameVersion",
@@ -651,7 +651,7 @@
     "/catalog/index": {
       "get": {
         "tags": ["Catalog"],
-        "operationId": "CatalogController_getIndex",
+        "operationId": "getCatalogIndex",
         "parameters": [
           {
             "name": "gameVersion",
@@ -1167,7 +1167,7 @@
         "properties": {
           "slug": {
             "type": "string",
-            "description": "The event's slug, its name and year, such as `halloween-2026`; `CatalogControllerGetItemsQuery.event` lists its items."
+            "description": "The event's slug, its name and year, such as `halloween-2026`; `GetItemsQuery.event` lists its items."
           },
           "name": {
             "type": "string",
@@ -1216,7 +1216,7 @@
             "items": {
               "$ref": "#/components/schemas/CatalogIndexEntryDto_Output"
             },
-            "description": "Every NPC as it is now, once per monster, as `CatalogControllerGetNpcs` lists it; by id."
+            "description": "Every NPC as it is now, once per monster, as `getNpcs` lists it; by id."
           }
         },
         "required": ["items", "npcs"],

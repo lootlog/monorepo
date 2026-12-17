@@ -1,7 +1,7 @@
 import { Capability } from "@lootlog/schema/permissions";
 import {
-  getGuildsControllerGetGuildPermissionsQueryKey,
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
+  getGetGuildPermissionsQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
 } from "@lootlog/client/main";
 import { queryKeys } from "@/lib/query-keys";
 import { useTimersStore } from "@/store/timers.store";
@@ -34,11 +34,11 @@ export const createTimerViewFixture = (timers: Timer[] = []) => {
   setTestRuntimeGame({ hero: { characterId: "101" }, world: "gefion" });
   fixture.queryClient.setQueryData(queryKeys.timers("gefion"), timers);
   fixture.queryClient.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
+    getGetCurrentUserAccessibleGuildsQueryKey(),
     [createTimerGuildFixture()],
   );
   fixture.queryClient.setQueryData(
-    getGuildsControllerGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
+    getGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
     [Capability.LOOTLOG_TIMERS_WRITE],
   );
   const gameColumn = document.createElement("div");

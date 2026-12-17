@@ -27,10 +27,10 @@ import {
 } from "#src/npcs/npcs.service";
 import { catalogIndexSettings } from "#src/projection/catalog-indexes";
 import type {
-  CatalogControllerGetEventsQuery,
-  CatalogControllerGetIndexQuery,
-  CatalogControllerGetItemsQuery,
-  CatalogControllerGetNpcsQuery,
+  GetEventsQuery,
+  GetCatalogIndexQuery,
+  GetItemsQuery,
+  GetNpcsQuery,
   CatalogEventsResponseDto_Output,
   CatalogIndexResponseDto_Output,
   CatalogItemsResponseDto_Output,
@@ -41,16 +41,16 @@ type CatalogReadFailure = SearchOperationFailure | EffectDrizzleQueryError;
 
 export interface CatalogOperationsValue {
   readonly catalogItems: (
-    query: CatalogControllerGetItemsQuery,
+    query: GetItemsQuery,
   ) => Effect.Effect<CatalogItemsResponseDto_Output, CatalogReadFailure>;
   readonly catalogNpcs: (
-    query: CatalogControllerGetNpcsQuery,
+    query: GetNpcsQuery,
   ) => Effect.Effect<CatalogNpcsResponseDto_Output, CatalogReadFailure>;
   readonly catalogEvents: (
-    query: CatalogControllerGetEventsQuery,
+    query: GetEventsQuery,
   ) => Effect.Effect<CatalogEventsResponseDto_Output, CatalogReadFailure>;
   readonly catalogIndex: (
-    query: CatalogControllerGetIndexQuery,
+    query: GetCatalogIndexQuery,
   ) => Effect.Effect<CatalogIndexResponseDto_Output, CatalogReadFailure>;
   readonly indexItems: (
     data: IndexItemsCommand,

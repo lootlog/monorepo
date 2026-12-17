@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { waitFor } from "@testing-library/react";
 import { configureApiClients } from "@lootlog/client/transport";
-import { getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey } from "@lootlog/client/main";
+import { getGetUserLootlogConfigByAccountIdQueryKey } from "@lootlog/client/main";
 import type {
   RuntimeIngressSnapshot,
   RuntimeNpc,
@@ -71,10 +71,9 @@ const notification = (id = 500): StoredNotification => ({
   },
 });
 
-const configKey =
-  getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdQueryKey({
-    accountId: "202",
-  });
+const configKey = getGetUserLootlogConfigByAccountIdQueryKey({
+  accountId: "202",
+});
 
 const createFixture = () => {
   setTestRuntimeGame({

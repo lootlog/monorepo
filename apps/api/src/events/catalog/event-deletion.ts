@@ -102,6 +102,6 @@ export const makeEventDeletion =
       );
 
       return { success: true };
-    }).pipe(Effect.withSpan("EventsController_deleteEvent"));
+    }).pipe(Effect.withSpan("deleteEvent"));
 
 export type EventDeletion = ReturnType<typeof makeEventDeletion>;

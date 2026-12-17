@@ -5,7 +5,7 @@ import {
   configureApiClients,
   type ApiServiceConfig,
 } from "@lootlog/client/transport";
-import { getAuthControllerGetScopesQueryKey } from "@lootlog/client/auth";
+import { getGetMyScopesQueryKey } from "@lootlog/client/auth";
 import { DISCORD_AUTH_SCOPES } from "@lootlog/schema/discord";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -58,8 +58,7 @@ const renderGuard = (
 
   onTestFinished(restore);
 
-  if (scopes)
-    queryClient.setQueryData(getAuthControllerGetScopesQueryKey(), [...scopes]);
+  if (scopes) queryClient.setQueryData(getGetMyScopesQueryKey(), [...scopes]);
 
   return render(
     <QueryClientProvider client={queryClient}>

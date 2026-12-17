@@ -15,7 +15,7 @@
     "/players": {
       "get": {
         "tags": ["Players"],
-        "operationId": "PlayersController_getPlayers",
+        "operationId": "searchPlayers",
         "parameters": [
           {
             "name": "limit",

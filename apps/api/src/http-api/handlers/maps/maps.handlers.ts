@@ -8,7 +8,7 @@ import {
 import { HttpApiBuilder } from "effect/http-api";
 import { LootlogApi } from "../../lootlog-api.js";
 
-export const getMaps = Effect.fn("MapsControllerGetMaps")(function* () {
+export const getMaps = Effect.fn("getMaps")(function* () {
   const data = yield* PublicSystemData;
 
   return yield* decode(GameMapsResponse, yield* data.getMaps);
@@ -18,7 +18,5 @@ export const MapsHandlers = HttpApiBuilder.group(
   LootlogApi,
   "maps",
   (handlers) =>
-    handlers.handle("MapsControllerGetMaps", () =>
-      toPublicSystemHttpResponse(getMaps()),
-    ),
+    handlers.handle("getMaps", () => toPublicSystemHttpResponse(getMaps())),
 );

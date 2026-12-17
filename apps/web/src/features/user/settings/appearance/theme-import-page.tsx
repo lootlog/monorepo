@@ -6,7 +6,7 @@ import { DetailNotFound } from "@/components/common/detail-not-found";
 import { ROUTES } from "@/config/routes";
 import { useTheme } from "@/hooks/context/use-theme";
 import { getCustomThemePreview } from "@/themes/theme-preview";
-import { useUserThemesControllerGetSharedTheme } from "@lootlog/client/main";
+import { useGetSharedTheme } from "@lootlog/client/main";
 import { Button } from "@lootlog/ui/components/button";
 import { useParams } from "@tanstack/react-router";
 import { Layers, Link2Off, Save } from "lucide-react";
@@ -27,10 +27,7 @@ export const ThemeImportPage = () => {
     data: sharedThemeData,
     isError,
     isPlaceholderData,
-  } = useUserThemesControllerGetSharedTheme(
-    { shareToken },
-    { query: { retry: false } },
-  );
+  } = useGetSharedTheme({ shareToken }, { query: { retry: false } });
 
   const sharedTheme = isPlaceholderData ? undefined : sharedThemeData;
 

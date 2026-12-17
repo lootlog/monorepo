@@ -198,13 +198,13 @@ export const MembersHandlers = HttpApiBuilder.group(
   "members",
   (handlers) =>
     handlers
-      .handle("MembersControllerGetMe", ({ params }) =>
+      .handle("getCurrentMember", ({ params }) =>
         declaredEmptyError(getCurrentMember(params.guildId), [404]),
       )
-      .handle("MembersControllerRefreshMe", ({ params }) =>
+      .handle("refreshCurrentMember", ({ params }) =>
         orDieHttpFailure(getCurrentMember(params.guildId, true)),
       )
-      .handle("MembersControllerRefreshMember", ({ params }) =>
+      .handle("refreshMember", ({ params }) =>
         declaredEmptyError(
           Effect.flatMap(pathString(params.guildId, "guildId"), (guildId) =>
             refreshGuildMember(guildId, params.discordId),
@@ -212,7 +212,7 @@ export const MembersHandlers = HttpApiBuilder.group(
           [403, 404],
         ),
       )
-      .handle("MembersControllerDeactivateMember", ({ params }) =>
+      .handle("deactivateMember", ({ params }) =>
         declaredEmptyError(
           Effect.flatMap(pathString(params.guildId, "guildId"), (guildId) =>
             deactivateGuildMember(guildId, params.discordId),
@@ -220,7 +220,7 @@ export const MembersHandlers = HttpApiBuilder.group(
           [403, 404],
         ),
       )
-      .handle("MembersControllerGetMemberLootlogConfigSummary", ({ params }) =>
+      .handle("getMemberLootlogConfigSummary", ({ params }) =>
         declaredEmptyError(
           Effect.gen(function* () {
             const guildId = yield* pathString(params.guildId, "guildId");
@@ -239,7 +239,7 @@ export const MembersHandlers = HttpApiBuilder.group(
           [403, 404],
         ),
       )
-      .handle("MembersControllerGetGuildMembers", ({ params, query }) =>
+      .handle("getGuildMembers", ({ params, query }) =>
         declaredEmptyError(
           Effect.gen(function* () {
             const guildId = yield* pathString(params.guildId, "guildId");
@@ -264,30 +264,28 @@ export const MembersHandlers = HttpApiBuilder.group(
           [403, 404],
         ),
       )
-      .handle(
-        "MembersControllerGetGuildMemberReferences",
-        ({ params, query }) =>
-          declaredEmptyError(
-            Effect.gen(function* () {
-              const guildId = yield* pathString(params.guildId, "guildId");
+      .handle("getGuildMemberReferences", ({ params, query }) =>
+        declaredEmptyError(
+          Effect.gen(function* () {
+            const guildId = yield* pathString(params.guildId, "guildId");
 
-              const access = yield* requireGuild(guildId, [
-                Capability.LOOTLOG_ACCESS,
-              ]);
+            const access = yield* requireGuild(guildId, [
+              Capability.LOOTLOG_ACCESS,
+            ]);
 
-              const value = yield* readData((service) =>
-                service.getGuildMemberReferences(
-                  access.guildId,
-                  query.includeInactive === true,
-                ),
-              );
+            const value = yield* readData((service) =>
+              service.getGuildMemberReferences(
+                access.guildId,
+                query.includeInactive === true,
+              ),
+            );
 
-              return yield* decode(MemberReferencesResponse, value);
-            }),
-            [403, 404],
-          ),
+            return yield* decode(MemberReferencesResponse, value);
+          }),
+          [403, 404],
+        ),
       )
-      .handle("MembersControllerGetGuildMembersSummary", ({ params }) =>
+      .handle("getGuildMembersSummary", ({ params }) =>
         declaredEmptyError(
           Effect.gen(function* () {
             const guildId = yield* pathString(params.guildId, "guildId");
@@ -305,7 +303,7 @@ export const MembersHandlers = HttpApiBuilder.group(
           [403, 404],
         ),
       )
-      .handle("MembersControllerRefreshAllMembers", ({ params }) =>
+      .handle("refreshAllMembers", ({ params }) =>
         declaredEmptyError(
           Effect.gen(function* () {
             const guildId = yield* pathString(params.guildId, "guildId");
@@ -324,7 +322,7 @@ export const MembersHandlers = HttpApiBuilder.group(
           [403, 404],
         ),
       )
-      .handle("MembersControllerGetLatestRefreshJob", ({ params }) =>
+      .handle("getLatestRefreshJob", ({ params }) =>
         declaredEmptyError(
           Effect.gen(function* () {
             const guildId = yield* pathString(params.guildId, "guildId");
@@ -348,7 +346,7 @@ export const MembersHandlers = HttpApiBuilder.group(
           [403, 404],
         ),
       )
-      .handle("MembersControllerGetRefreshJobStatus", ({ params }) =>
+      .handle("getRefreshJobStatus", ({ params }) =>
         declaredEmptyError(
           Effect.gen(function* () {
             const guildId = yield* pathString(params.guildId, "guildId");

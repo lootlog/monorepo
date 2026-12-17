@@ -385,10 +385,7 @@ export const makeMessagingDataLayer = (
 
               return { notificationId, guildIds };
             }).pipe(
-              withAdapterSpan(
-                "MessagingControllerSendNotification",
-                "Redis/RabbitMessaging",
-              ),
+              withAdapterSpan("sendNotification", "Redis/RabbitMessaging"),
             ),
           ),
         volunteer: (
@@ -429,7 +426,7 @@ export const makeMessagingDataLayer = (
                 .pipe(ignorePublicationFailure);
             }).pipe(
               withAdapterSpan(
-                "MessagingControllerVolunteer",
+                "volunteerForNotification",
                 "Redis/RabbitMessaging",
               ),
             ),
@@ -565,10 +562,7 @@ export const makeMessagingDataLayer = (
 
               return { notificationId, guilds };
             }).pipe(
-              withAdapterSpan(
-                "MessagingControllerGoing",
-                "Redis/RabbitMessaging",
-              ),
+              withAdapterSpan("markNotificationGoing", "Redis/RabbitMessaging"),
             ),
           ),
       });

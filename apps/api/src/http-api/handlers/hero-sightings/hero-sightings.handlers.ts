@@ -89,21 +89,21 @@ export const HeroSightingsHandlers = HttpApiBuilder.group(
   "hero-sightings",
   (handlers) =>
     handlers
-      .handle("HeroSightingsControllerCreateHeroSighting", ({ payload }) =>
+      .handle("createHeroSighting", ({ payload }) =>
         toHttpResponse(
           Effect.flatMap(identity, (current) =>
             data((service) => service.create(current, payload)),
           ),
         ),
       )
-      .handle("HeroSightingsControllerGetAllHeroSightings", ({ query }) =>
+      .handle("getAllHeroSightings", ({ query }) =>
         toHttpResponse(
           Effect.flatMap(identity, (current) =>
             data((service) => service.getAll(current, query.world)),
           ),
         ),
       )
-      .handle("HeroSightingsControllerGetHeroSightings", ({ params, query }) =>
+      .handle("getHeroSightings", ({ params, query }) =>
         toHttpResponse(
           Effect.flatMap(
             requireGuild(
@@ -115,23 +115,21 @@ export const HeroSightingsHandlers = HttpApiBuilder.group(
           ),
         ),
       )
-      .handle(
-        "HeroSightingsControllerGetHeroSightingHistory",
-        ({ params, query }) =>
-          toHttpResponse(
-            Effect.flatMap(
-              requireGuild(
-                params.guildId,
-                Capability.LOOTLOG_HERO_SIGHTINGS_READ,
-              ),
-              (access) =>
-                data((service) =>
-                  service.getHistory(access, query.world, query.hero),
-                ),
+      .handle("getHeroSightingHistory", ({ params, query }) =>
+        toHttpResponse(
+          Effect.flatMap(
+            requireGuild(
+              params.guildId,
+              Capability.LOOTLOG_HERO_SIGHTINGS_READ,
             ),
+            (access) =>
+              data((service) =>
+                service.getHistory(access, query.world, query.hero),
+              ),
           ),
+        ),
       )
-      .handle("HeroSightingsControllerAddHeroSighting", ({ params, payload }) =>
+      .handle("addHeroSighting", ({ params, payload }) =>
         toHttpResponse(
           Effect.flatMap(
             requireGuild(
@@ -142,7 +140,7 @@ export const HeroSightingsHandlers = HttpApiBuilder.group(
           ),
         ),
       )
-      .handle("HeroSightingsControllerWithdrawHeroSighting", ({ params }) =>
+      .handle("withdrawHeroSighting", ({ params }) =>
         toHttpResponse(
           Effect.flatMap(
             requireGuild(
@@ -156,23 +154,21 @@ export const HeroSightingsHandlers = HttpApiBuilder.group(
           ),
         ),
       )
-      .handle(
-        "HeroSightingsControllerClaimHeroSighting",
-        ({ params, payload }) =>
-          toHttpResponse(
-            Effect.flatMap(
-              requireGuild(
-                params.guildId,
-                Capability.LOOTLOG_HERO_SIGHTINGS_WRITE,
-              ),
-              (access) =>
-                data((service) =>
-                  service.claim(access, sightingId(params.sightingId), payload),
-                ),
+      .handle("claimHeroSighting", ({ params, payload }) =>
+        toHttpResponse(
+          Effect.flatMap(
+            requireGuild(
+              params.guildId,
+              Capability.LOOTLOG_HERO_SIGHTINGS_WRITE,
             ),
+            (access) =>
+              data((service) =>
+                service.claim(access, sightingId(params.sightingId), payload),
+              ),
           ),
+        ),
       )
-      .handle("HeroSightingsControllerUnclaimHeroSighting", ({ params }) =>
+      .handle("unclaimHeroSighting", ({ params }) =>
         toHttpResponse(
           Effect.flatMap(
             requireGuild(

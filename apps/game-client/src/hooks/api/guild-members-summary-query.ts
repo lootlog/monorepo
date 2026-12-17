@@ -1,10 +1,10 @@
 import type { UseQueryOptions } from "@tanstack/react-query";
 import {
-  getMembersControllerGetGuildMembersSummaryQueryOptions as getGeneratedGuildMembersSummaryQueryOptions,
-  type MembersControllerGetGuildMembersSummaryQueryError,
-  type MembersControllerGetGuildMembersSummaryQueryResult,
-  useMembersControllerGetGuildMembersSummary,
-  type MembersControllerGetGuildMembersSummaryPathParameters,
+  getGetGuildMembersSummaryQueryOptions as getGeneratedGuildMembersSummaryQueryOptions,
+  type GetGuildMembersSummaryQueryError,
+  type GetGuildMembersSummaryQueryResult,
+  useGetGuildMembersSummary,
+  type GetGuildMembersSummaryPathParameters,
 } from "@lootlog/client/main";
 
 const GUILD_MEMBERS_SUMMARY_STALE_TIME = 5 * 60 * 1000;
@@ -12,20 +12,16 @@ const GUILD_MEMBERS_SUMMARY_STALE_TIME = 5 * 60 * 1000;
 const GUILD_MEMBERS_SUMMARY_GC_TIME = 30 * 60 * 1000;
 
 type GuildMembersSummaryQuery<
-  TData = MembersControllerGetGuildMembersSummaryQueryResult,
-  TError = MembersControllerGetGuildMembersSummaryQueryError,
+  TData = GetGuildMembersSummaryQueryResult,
+  TError = GetGuildMembersSummaryQueryError,
 > = Omit<
-  UseQueryOptions<
-    MembersControllerGetGuildMembersSummaryQueryResult,
-    TError,
-    TData
-  >,
+  UseQueryOptions<GetGuildMembersSummaryQueryResult, TError, TData>,
   "queryFn" | "queryKey"
 >;
 
 type GuildMembersSummaryQueryOptions<
-  TData = MembersControllerGetGuildMembersSummaryQueryResult,
-  TError = MembersControllerGetGuildMembersSummaryQueryError,
+  TData = GetGuildMembersSummaryQueryResult,
+  TError = GetGuildMembersSummaryQueryError,
 > = {
   query?: GuildMembersSummaryQuery<TData, TError>;
   request?: RequestInit;
@@ -43,10 +39,10 @@ const withGuildMembersSummaryDefaults = <TData, TError>(
 });
 
 export const getGuildMembersSummaryQueryOptions = <
-  TData = MembersControllerGetGuildMembersSummaryQueryResult,
-  TError = MembersControllerGetGuildMembersSummaryQueryError,
+  TData = GetGuildMembersSummaryQueryResult,
+  TError = GetGuildMembersSummaryQueryError,
 >(
-  pathParameters: MembersControllerGetGuildMembersSummaryPathParameters,
+  pathParameters: GetGuildMembersSummaryPathParameters,
   options?: GuildMembersSummaryQueryOptions<TData, TError>,
 ) => {
   return getGeneratedGuildMembersSummaryQueryOptions(
@@ -56,13 +52,13 @@ export const getGuildMembersSummaryQueryOptions = <
 };
 
 export const useGuildMembersSummary = <
-  TData = MembersControllerGetGuildMembersSummaryQueryResult,
-  TError = MembersControllerGetGuildMembersSummaryQueryError,
+  TData = GetGuildMembersSummaryQueryResult,
+  TError = GetGuildMembersSummaryQueryError,
 >(
-  pathParameters: MembersControllerGetGuildMembersSummaryPathParameters,
+  pathParameters: GetGuildMembersSummaryPathParameters,
   options?: GuildMembersSummaryQueryOptions<TData, TError>,
 ) => {
-  return useMembersControllerGetGuildMembersSummary(
+  return useGetGuildMembersSummary(
     pathParameters,
     withGuildMembersSummaryDefaults(options),
   );

@@ -52,13 +52,9 @@ export const CharacterAurasHandlers = HttpApiBuilder.group(
   "character-auras",
   (handlers) =>
     handlers
-      .handle("CharacterAurasControllerGetAuras", () =>
-        toHttpResponse(getCharacterAuras),
-      )
-      .handle("CharacterAurasControllerGetOwnAura", () =>
-        toHttpResponse(getOwnCharacterAura),
-      )
-      .handle("CharacterAurasControllerUpdateOwnAura", ({ payload }) =>
+      .handle("getAuras", () => toHttpResponse(getCharacterAuras))
+      .handle("getOwnAura", () => toHttpResponse(getOwnCharacterAura))
+      .handle("updateOwnAura", ({ payload }) =>
         toHttpResponse(
           withUser((data, userId) =>
             data.updateOwnAura(

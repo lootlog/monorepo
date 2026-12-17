@@ -4,9 +4,9 @@ import { RouteRetryButton } from "@/components/router/route-retry-button";
 import { PublicBattleSkeleton } from "@/features/public-battle/public-battle-skeleton";
 import { BattleDetailView } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-detail-view";
 import {
-  usePublicBattlesControllerGetPublicBattle,
-  usePublicBattlesControllerGetPublicBattleRaw,
-  usePublicBattlesControllerGetPublicBattleTimeline,
+  useGetPublicBattle,
+  useGetPublicBattleRaw,
+  useGetPublicBattleTimeline,
 } from "@lootlog/client/battlelog";
 import { getApiErrorStatus } from "@lootlog/client/transport";
 import {
@@ -27,13 +27,14 @@ export const PublicBattle = () => {
     isLoading: isBattleLoading,
     error: battleError,
     refetch,
-  } = usePublicBattlesControllerGetPublicBattle({ battleId });
+  } = useGetPublicBattle({ battleId });
 
-  const { data: rawBattle, error: rawBattleError } =
-    usePublicBattlesControllerGetPublicBattleRaw({ battleId });
+  const { data: rawBattle, error: rawBattleError } = useGetPublicBattleRaw({
+    battleId,
+  });
 
   const { data: timeline, isPending: isTimelinePending } =
-    usePublicBattlesControllerGetPublicBattleTimeline({ battleId });
+    useGetPublicBattleTimeline({ battleId });
 
   if (isBattleLoading) {
     return <PublicBattleSkeleton />;

@@ -11,9 +11,9 @@ import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-po
 import { Capability } from "@lootlog/schema/permissions";
 import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance";
 import {
-  getMembersControllerGetGuildMembersSummaryQueryKey,
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
+  getGetGuildMembersSummaryQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetUserPreferencesQueryKey,
   type MemberSummaryResponseDtoOutput,
   type UserPreferencesResponseDtoOutput,
 } from "@lootlog/client/main";
@@ -85,11 +85,11 @@ describe("OnlinePlayersList", () => {
       true,
     );
     harness.queryClient.setQueryData(
-      getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
+      getGetCurrentUserAccessibleGuildsQueryKey(),
       [createTestGuild("guild-1", "Alpha"), createTestGuild("guild-2", "Beta")],
     );
     harness.queryClient.setQueryData(
-      getUsersControllerGetUserPreferencesQueryKey(),
+      getGetUserPreferencesQueryKey(),
       preferences,
     );
     setMembers([{ id: 1, userId: "discord-1", name: "Discord User" }]);
@@ -113,7 +113,7 @@ describe("OnlinePlayersList", () => {
   const setMembers = (members: MemberSummaryResponseDtoOutput[]) => {
     for (const guildId of ["guild-1", "guild-2"])
       harness.queryClient.setQueryData(
-        getMembersControllerGetGuildMembersSummaryQueryKey({ guildId }),
+        getGetGuildMembersSummaryQueryKey({ guildId }),
         members,
       );
   };

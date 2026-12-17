@@ -1,6 +1,6 @@
 import {
-  getBingoControllerListBoardsQueryKey,
-  useBingoControllerCreateBoard,
+  getListBingoBoardsQueryKey,
+  useCreateBingoBoard,
   type CreateBingoBoardDtoMode,
 } from "@lootlog/client/main";
 import { BINGO_DEFAULT_BOARD_SIZE } from "@lootlog/schema/bingo";
@@ -47,7 +47,7 @@ export const BingoCreateDialog = ({
 }: BingoCreateDialogProps) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const createBoard = useBingoControllerCreateBoard();
+  const createBoard = useCreateBingoBoard();
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -95,7 +95,7 @@ export const BingoCreateDialog = ({
       });
 
       await queryClient.invalidateQueries({
-        queryKey: getBingoControllerListBoardsQueryKey({ guildId }),
+        queryKey: getListBingoBoardsQueryKey({ guildId }),
       });
 
       toast.success(t("bingo.toasts.created"));

@@ -2,7 +2,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import {
   type ChatMessageResponseDtoOutput as ChatMessage,
-  getChatControllerGetChatMessagesQueryKey,
+  getGetChatMessagesQueryKey,
 } from "@lootlog/client/main";
 
 import { createChatMessage } from "@/test/chat-fixtures";
@@ -11,7 +11,7 @@ import { updateChatMessagesCache } from "./chat-query-cache.helpers";
 
 const guildId = "guild-1";
 
-const queryKey = getChatControllerGetChatMessagesQueryKey({ guildId });
+const queryKey = getGetChatMessagesQueryKey({ guildId });
 
 const socketMessage = createChatMessage({
   id: "socket-message",

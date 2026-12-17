@@ -5,6 +5,5 @@ import { SearchApi } from "../search-api.js";
 export const HealthHandlers = HttpApiBuilder.group(
   SearchApi,
   "health",
-  (handlers) =>
-    handlers.handle("HealthzControllerHealthCheck", () => Effect.void),
+  (handlers) => handlers.handle("healthCheck", () => Effect.void),
 );

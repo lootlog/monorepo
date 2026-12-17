@@ -112,9 +112,7 @@ export const makeEventParticipation = (
     );
 
   return {
-    getPending: Effect.fn(
-      "EventsRankingController_getPendingParticipationConfirmations",
-    )(function* (
+    getPending: Effect.fn("listPendingParticipationConfirmations")(function* (
       guild: { id: string },
       eventId: string,
       member: { id: number },
@@ -176,138 +174,134 @@ export const makeEventParticipation = (
           .returning({ id: eventKillPointTable.id }),
       ).pipe(
         Effect.map((rows) => ({ acknowledgedCount: rows.length })),
-        Effect.withSpan(
-          "EventsRankingController_acknowledgeExpiredParticipationConfirmations",
-        ),
+        Effect.withSpan("acknowledgeExpiredParticipationConfirmations"),
       ),
 
-    confirm: Effect.fn("EventsRankingController_confirmParticipationForKill")(
-      function* (
-        guild: { id: string },
-        eventId: string,
-        killId: string,
-        member: { id: number },
-      ) {
-        const rows = yield* query(
-          "events.participation.confirm.find",
-          database
-            .select({
-              point: eventKillPointTable,
-              heroName: eventHeroNpcTable.npcName,
-            })
-            .from(eventKillPointTable)
-            .innerJoin(
-              eventHeroKillTable,
-              eq(eventHeroKillTable.id, eventKillPointTable.killId),
-            )
-            .innerJoin(
-              eventHeroNpcTable,
-              eq(eventHeroNpcTable.id, eventHeroKillTable.heroNpcId),
-            )
-            .innerJoin(eventTable, eq(eventTable.id, eventHeroNpcTable.eventId))
-            .where(
-              and(
-                eq(eventKillPointTable.killId, killId),
-                eq(eventKillPointTable.memberId, member.id),
-                eq(eventTable.id, eventId),
-                eq(eventTable.guildId, guild.id),
-              ),
-            ),
-        );
-
-        if (rows.length === 0) {
-          return yield* new ResourceNotFoundError("Kill point not found");
-        }
-
-        const unconfirmed = rows.filter(
-          ({ point }) => point.confirmedAt === null,
-        );
-
-        if (unconfirmed.length === 0) {
-          return { success: true as const, confirmedNow: false };
-        }
-
-        const now = new Date(yield* Clock.currentTimeMillis);
-
-        if (
-          unconfirmed.some(
-            ({ point }) =>
-              point.confirmationDeadlineAt !== null &&
-              point.confirmationDeadlineAt < now,
+    confirm: Effect.fn("confirmParticipationForKill")(function* (
+      guild: { id: string },
+      eventId: string,
+      killId: string,
+      member: { id: number },
+    ) {
+      const rows = yield* query(
+        "events.participation.confirm.find",
+        database
+          .select({
+            point: eventKillPointTable,
+            heroName: eventHeroNpcTable.npcName,
+          })
+          .from(eventKillPointTable)
+          .innerJoin(
+            eventHeroKillTable,
+            eq(eventHeroKillTable.id, eventKillPointTable.killId),
           )
-        ) {
-          return yield* new InvalidRequestError(
-            "Confirmation window has expired",
-          );
-        }
-
-        const confirmable = unconfirmed.filter(
-          ({ point }) => point.confirmationDeadlineAt !== null,
-        );
-
-        if (confirmable.length === 0) {
-          return { success: true as const, confirmedNow: false };
-        }
-
-        yield* query(
-          "events.participation.confirm.transaction",
-          database.transaction((transaction) =>
-            Effect.forEach(
-              confirmable,
-              ({ point }) =>
-                Effect.gen(function* () {
-                  const heroes = yield* transaction
-                    .select({ heroName: eventHeroNpcTable.npcName })
-                    .from(eventHeroKillTable)
-                    .innerJoin(
-                      eventHeroNpcTable,
-                      eq(eventHeroNpcTable.id, eventHeroKillTable.heroNpcId),
-                    )
-                    .where(eq(eventHeroKillTable.id, point.killId))
-                    .for("share");
-
-                  const heroName = heroes[0]?.heroName;
-
-                  if (heroName === undefined) return;
-
-                  const confirmed = yield* transaction
-                    .update(eventKillPointTable)
-                    .set({ confirmedAt: now })
-                    .where(
-                      and(
-                        eq(eventKillPointTable.id, point.id),
-                        isNull(eventKillPointTable.confirmedAt),
-                      ),
-                    )
-                    .returning({ id: eventKillPointTable.id });
-
-                  if (!confirmed[0]) return;
-
-                  yield* addRankingRows(transaction, [
-                    {
-                      id: Bun.randomUUIDv7(),
-                      eventId,
-                      memberId: point.memberId,
-                      heroNpcName: heroName,
-                      totalPoints: point.points,
-                      totalKills: 1,
-                      totalTimeSeconds:
-                        getTrackingDurationSecondsForRanking(point),
-                      avgAfkPercentage: point.afkPercentage,
-                      pointsModified: point.manualAdjustmentPoints !== 0,
-                      updatedAt: now,
-                    },
-                  ]);
-                }),
-              { concurrency: 1, discard: true },
+          .innerJoin(
+            eventHeroNpcTable,
+            eq(eventHeroNpcTable.id, eventHeroKillTable.heroNpcId),
+          )
+          .innerJoin(eventTable, eq(eventTable.id, eventHeroNpcTable.eventId))
+          .where(
+            and(
+              eq(eventKillPointTable.killId, killId),
+              eq(eventKillPointTable.memberId, member.id),
+              eq(eventTable.id, eventId),
+              eq(eventTable.guildId, guild.id),
             ),
           ),
-        );
-        yield* afterConfirmation(guild.id, eventId);
+      );
 
-        return { success: true as const, confirmedNow: true };
-      },
-    ),
+      if (rows.length === 0) {
+        return yield* new ResourceNotFoundError("Kill point not found");
+      }
+
+      const unconfirmed = rows.filter(
+        ({ point }) => point.confirmedAt === null,
+      );
+
+      if (unconfirmed.length === 0) {
+        return { success: true as const, confirmedNow: false };
+      }
+
+      const now = new Date(yield* Clock.currentTimeMillis);
+
+      if (
+        unconfirmed.some(
+          ({ point }) =>
+            point.confirmationDeadlineAt !== null &&
+            point.confirmationDeadlineAt < now,
+        )
+      ) {
+        return yield* new InvalidRequestError(
+          "Confirmation window has expired",
+        );
+      }
+
+      const confirmable = unconfirmed.filter(
+        ({ point }) => point.confirmationDeadlineAt !== null,
+      );
+
+      if (confirmable.length === 0) {
+        return { success: true as const, confirmedNow: false };
+      }
+
+      yield* query(
+        "events.participation.confirm.transaction",
+        database.transaction((transaction) =>
+          Effect.forEach(
+            confirmable,
+            ({ point }) =>
+              Effect.gen(function* () {
+                const heroes = yield* transaction
+                  .select({ heroName: eventHeroNpcTable.npcName })
+                  .from(eventHeroKillTable)
+                  .innerJoin(
+                    eventHeroNpcTable,
+                    eq(eventHeroNpcTable.id, eventHeroKillTable.heroNpcId),
+                  )
+                  .where(eq(eventHeroKillTable.id, point.killId))
+                  .for("share");
+
+                const heroName = heroes[0]?.heroName;
+
+                if (heroName === undefined) return;
+
+                const confirmed = yield* transaction
+                  .update(eventKillPointTable)
+                  .set({ confirmedAt: now })
+                  .where(
+                    and(
+                      eq(eventKillPointTable.id, point.id),
+                      isNull(eventKillPointTable.confirmedAt),
+                    ),
+                  )
+                  .returning({ id: eventKillPointTable.id });
+
+                if (!confirmed[0]) return;
+
+                yield* addRankingRows(transaction, [
+                  {
+                    id: Bun.randomUUIDv7(),
+                    eventId,
+                    memberId: point.memberId,
+                    heroNpcName: heroName,
+                    totalPoints: point.points,
+                    totalKills: 1,
+                    totalTimeSeconds:
+                      getTrackingDurationSecondsForRanking(point),
+                    avgAfkPercentage: point.afkPercentage,
+                    pointsModified: point.manualAdjustmentPoints !== 0,
+                    updatedAt: now,
+                  },
+                ]);
+              }),
+            { concurrency: 1, discard: true },
+          ),
+        ),
+      );
+      yield* afterConfirmation(guild.id, eventId);
+
+      return { success: true as const, confirmedNow: true };
+    }),
   };
 };
 

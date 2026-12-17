@@ -7,7 +7,7 @@ import {
 } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { getTimersControllerGetTimersQueryKey } from "@lootlog/client/main";
+import { getGetTimersQueryKey } from "@lootlog/client/main";
 import { useTimerExpiry } from "./use-timer-expiry";
 
 afterEach(() => {
@@ -23,12 +23,12 @@ it("refreshes simultaneous expiries once, preserves scope, and handles a reset t
     defaultOptions: { queries: { retry: false, gcTime: Infinity } },
   });
 
-  const queryKey = getTimersControllerGetTimersQueryKey(
+  const queryKey = getGetTimersQueryKey(
     { guildId: "one" },
     { world: "tempest" },
   );
 
-  const otherKey = getTimersControllerGetTimersQueryKey(
+  const otherKey = getGetTimersQueryKey(
     { guildId: "two" },
     { world: "tempest" },
   );
@@ -115,7 +115,7 @@ it.each([
       defaultOptions: { queries: { retry: false, gcTime: Infinity } },
     });
 
-    const queryKey = getTimersControllerGetTimersQueryKey(
+    const queryKey = getGetTimersQueryKey(
       { guildId: "one" },
       { world: "tempest" },
     );

@@ -5,7 +5,7 @@ import { NotificationsSettings } from "@/features/guild/notifications/notificati
 import { initializeTestTranslations } from "@/lib/testing/i18n";
 import { createOrganizationTestRouter } from "@/lib/testing/router";
 import {
-  getGuildsControllerGetGuildDiscordSyncStatusQueryKey,
+  getGetGuildDiscordSyncStatusQueryKey,
   type DiscordGuildSyncStateResponseDto,
 } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -228,7 +228,7 @@ describe.each([
 
     await waitFor(() => expect(client.isFetching()).toBe(0));
     await client.invalidateQueries({
-      queryKey: getGuildsControllerGetGuildDiscordSyncStatusQueryKey({
+      queryKey: getGetGuildDiscordSyncStatusQueryKey({
         guildId: "guild-1",
       }),
     });
@@ -316,7 +316,7 @@ describe.each([
     refreshSync();
     await screen.findByRole("alert");
     await client.invalidateQueries({
-      queryKey: getGuildsControllerGetGuildDiscordSyncStatusQueryKey({
+      queryKey: getGetGuildDiscordSyncStatusQueryKey({
         guildId: "guild-1",
       }),
     });
@@ -345,7 +345,7 @@ describe.each([
     refreshSync();
     await screen.findByRole("alert");
     await client.invalidateQueries({
-      queryKey: getGuildsControllerGetGuildDiscordSyncStatusQueryKey({
+      queryKey: getGetGuildDiscordSyncStatusQueryKey({
         guildId: "guild-1",
       }),
     });
@@ -375,7 +375,7 @@ describe.each([
     expect(screen.queryByRole("alert")).toBeNull();
 
     await client.invalidateQueries({
-      queryKey: getGuildsControllerGetGuildDiscordSyncStatusQueryKey({
+      queryKey: getGetGuildDiscordSyncStatusQueryKey({
         guildId: "guild-1",
       }),
     });
@@ -421,7 +421,7 @@ it("enables notification configuration only while Discord permissions are confir
   );
 
   await client.invalidateQueries({
-    queryKey: getGuildsControllerGetGuildDiscordSyncStatusQueryKey({
+    queryKey: getGetGuildDiscordSyncStatusQueryKey({
       guildId: "guild-1",
     }),
   });

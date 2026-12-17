@@ -1,21 +1,21 @@
 import {
-  characterAurasControllerGetOwnAura,
-  getCharacterAurasControllerGetOwnAuraQueryKey,
-  useCharacterAurasControllerGetOwnAura,
+  getOwnAura,
+  getGetOwnAuraQueryKey,
+  useGetOwnAura,
 } from "@lootlog/client/main";
 import { readGameClientBootstrap } from "@/lib/game-client-bootstrap";
 
 export const useOwnCharacterAura = ({
   refetchOnMount,
 }: { refetchOnMount?: "always" } = {}) => {
-  const queryKey = getCharacterAurasControllerGetOwnAuraQueryKey();
+  const queryKey = getGetOwnAuraQueryKey();
 
-  return useCharacterAurasControllerGetOwnAura({
+  return useGetOwnAura({
     query: {
       queryKey,
       queryFn: async ({ signal }) =>
         (await readGameClientBootstrap("characterAura", queryKey)) ??
-        characterAurasControllerGetOwnAura({ signal }),
+        getOwnAura({ signal }),
       refetchOnWindowFocus: false,
       refetchOnMount,
       staleTime: Infinity,

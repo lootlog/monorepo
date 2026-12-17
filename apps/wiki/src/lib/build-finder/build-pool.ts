@@ -1,9 +1,9 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { orderBy } from "es-toolkit";
 import {
-  type CatalogControllerGetItemsParams,
+  type GetItemsParams,
   type CatalogItemDtoOutput,
-  getCatalogControllerGetItemsQueryOptions,
+  getGetItemsQueryOptions,
 } from "@lootlog/client/catalog";
 import { itemForCharacter } from "@lootlog/domain/elastic-level";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
@@ -177,7 +177,7 @@ const buildPoolParams = (
   filters: BuildItemFilters,
   tier: PoolTier,
   kind: BuildItemKind,
-): CatalogControllerGetItemsParams => ({
+): GetItemsParams => ({
   ...toCatalogParams({
     ...EMPTY_ITEMS_SEARCH,
     scope: "equipment",
@@ -339,7 +339,7 @@ const loadTier = async (
   kind: BuildItemKind,
 ) => {
   const { hits } = await queryClient.fetchQuery(
-    getCatalogControllerGetItemsQueryOptions(
+    getGetItemsQueryOptions(
       buildPoolParams(character, slotId, filters, tier, kind),
     ),
   );

@@ -29,7 +29,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import type { Loot } from "@/lib/loots/loot-types";
 import { useLootPermissions } from "@/features/guild/loots-list/use-loot-permissions";
-import { useLootsControllerFetchLootById } from "@lootlog/client/main";
+import { useFetchLootById } from "@lootlog/client/main";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { LoadingSlot } from "@/components/common/loading-slot";
 
@@ -154,7 +154,7 @@ export const LootDetailsDialog: FC<LootDetailsDialogProps> = ({
     data: fetchedLoot,
     isLoading,
     isError,
-  } = useLootsControllerFetchLootById(
+  } = useFetchLootById(
     { guildId: guildId ?? "", lootId: selectedLootId ?? 0 },
     {
       query: {

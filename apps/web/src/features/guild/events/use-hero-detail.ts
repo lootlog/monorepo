@@ -2,14 +2,14 @@ import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { useCurrentMember } from "./hooks/queries/use-current-member";
 import {
   type EventOverviewResponseDto as EventOverview,
-  useEventsAssignmentControllerAssignMember,
-  useEventsAssignmentControllerSelfAssignMember,
-  useEventsAssignmentControllerSelfUnassignMember,
-  useEventsAssignmentControllerUnassignMember,
-  useEventsMonitoringControllerCloseRespawnWindow,
-  useEventsMonitoringControllerGetActiveGapsForHero,
-  useEventsMonitoringControllerOpenRespawnWindow,
-  useGuildsControllerGetGuildById,
+  useAssignEventMember,
+  useSelfAssignEventMember,
+  useSelfUnassignEventMember,
+  useUnassignEventMember,
+  useCloseRespawnWindow,
+  useGetActiveGapsForHero,
+  useOpenRespawnWindow,
+  useGetGuildById,
   useListEventHeroTimers,
   useListEventMaps,
   useListEventRanking,
@@ -173,7 +173,7 @@ export const useHeroDetail = () => {
   const { hasGuildId, hasEventRouteParams, hasHeroRouteParams } =
     getHeroRouteAvailability(guildId, eventId, heroId);
 
-  const { data: guild } = useGuildsControllerGetGuildById(
+  const { data: guild } = useGetGuildById(
     {
       guildId: queryGuildId,
     },
@@ -196,7 +196,7 @@ export const useHeroDetail = () => {
 
   const { data: currentMember } = useCurrentMember(guildId);
 
-  const assignMember = useEventsAssignmentControllerAssignMember({
+  const assignMember = useAssignEventMember({
     mutation: {
       onSuccess: (_data, variables) => {
         invalidateMapQueries(
@@ -209,7 +209,7 @@ export const useHeroDetail = () => {
     },
   });
 
-  const unassignMember = useEventsAssignmentControllerUnassignMember({
+  const unassignMember = useUnassignEventMember({
     mutation: {
       onSuccess: (_data, variables) => {
         invalidateMapQueries(
@@ -222,7 +222,7 @@ export const useHeroDetail = () => {
     },
   });
 
-  const selfAssignMember = useEventsAssignmentControllerSelfAssignMember({
+  const selfAssignMember = useSelfAssignEventMember({
     mutation: {
       onSuccess: (_data, variables) => {
         invalidateMapQueries(
@@ -235,7 +235,7 @@ export const useHeroDetail = () => {
     },
   });
 
-  const selfUnassignMember = useEventsAssignmentControllerSelfUnassignMember({
+  const selfUnassignMember = useSelfUnassignEventMember({
     mutation: {
       onSuccess: (_data, variables) => {
         invalidateMapQueries(
@@ -248,7 +248,7 @@ export const useHeroDetail = () => {
     },
   });
 
-  const closeRespawnWindow = useEventsMonitoringControllerCloseRespawnWindow({
+  const closeRespawnWindow = useCloseRespawnWindow({
     mutation: {
       onSuccess: (_data, variables) => {
         invalidateRespawnQueries(
@@ -266,7 +266,7 @@ export const useHeroDetail = () => {
     },
   });
 
-  const openRespawnWindow = useEventsMonitoringControllerOpenRespawnWindow({
+  const openRespawnWindow = useOpenRespawnWindow({
     mutation: {
       onSuccess: (_data, variables) => {
         invalidateRespawnQueries(
@@ -303,19 +303,18 @@ export const useHeroDetail = () => {
     world: event?.world,
   });
 
-  const { data: activeGaps = [] } =
-    useEventsMonitoringControllerGetActiveGapsForHero(
-      {
-        guildId: queryGuildId,
-        eventId: queryEventId,
-        heroId: queryHeroId,
+  const { data: activeGaps = [] } = useGetActiveGapsForHero(
+    {
+      guildId: queryGuildId,
+      eventId: queryEventId,
+      heroId: queryHeroId,
+    },
+    {
+      query: {
+        enabled: hasHeroRouteParams,
       },
-      {
-        query: {
-          enabled: hasHeroRouteParams,
-        },
-      },
-    );
+    },
+  );
 
   const { data: rankings = [] } = useListEventRanking(
     {

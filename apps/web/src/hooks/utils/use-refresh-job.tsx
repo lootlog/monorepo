@@ -2,20 +2,20 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRefreshJobUpdates } from "./use-refresh-job-updates";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import {
-  getMembersControllerGetLatestRefreshJobQueryKey,
-  useGuildsControllerGetGuildById,
-  type MembersControllerGetLatestRefreshJobQueryResult,
+  getGetLatestRefreshJobQueryKey,
+  useGetGuildById,
+  type GetLatestRefreshJobQueryResult,
 } from "@lootlog/client/main";
 
 export const useRefreshJob = () => {
   const queryClient = useQueryClient();
   const routeGuildId = useGuildId() ?? "";
 
-  const { data: guild } = useGuildsControllerGetGuildById({
+  const { data: guild } = useGetGuildById({
     guildId: routeGuildId,
   });
 
-  const queryKey = getMembersControllerGetLatestRefreshJobQueryKey({
+  const queryKey = getGetLatestRefreshJobQueryKey({
     guildId: routeGuildId,
   });
 
@@ -23,9 +23,7 @@ export const useRefreshJob = () => {
     guild?.id,
     async (update) => {
       const job =
-        queryClient.getQueryData<MembersControllerGetLatestRefreshJobQueryResult>(
-          queryKey,
-        );
+        queryClient.getQueryData<GetLatestRefreshJobQueryResult>(queryKey);
 
       if (job?.id !== update.jobId) {
         void queryClient.invalidateQueries(
@@ -37,7 +35,7 @@ export const useRefreshJob = () => {
       }
 
       await queryClient.cancelQueries({ queryKey });
-      queryClient.setQueryData<MembersControllerGetLatestRefreshJobQueryResult>(
+      queryClient.setQueryData<GetLatestRefreshJobQueryResult>(
         queryKey,
         (cached) =>
           cached?.id === update.jobId

@@ -1,12 +1,12 @@
 import { infiniteQueryOptions } from "@tanstack/react-query";
 import {
-  activitiesControllerFindByGuild,
-  getActivitiesControllerFindByGuildQueryKey,
-  ActivitiesControllerFindByGuildSourceItem,
-  ActivitiesControllerFindByGuildTypeItem,
-  type ActivitiesControllerFindByGuildParams,
-  type ActivitiesControllerFindByGuildSourceItem as ActivitySource,
-  type ActivitiesControllerFindByGuildTypeItem as ActivityType,
+  listGuildActivityLogs,
+  getListGuildActivityLogsQueryKey,
+  ListGuildActivityLogsSourceItem,
+  ListGuildActivityLogsTypeItem,
+  type ListGuildActivityLogsParams,
+  type ListGuildActivityLogsSourceItem as ActivitySource,
+  type ListGuildActivityLogsTypeItem as ActivityType,
 } from "@lootlog/client/activity";
 
 export type ActivityLogsQueryOptions = {
@@ -21,13 +21,9 @@ export type ActivityLogsQueryOptions = {
   name?: string;
 };
 
-const activityLogTypeValues = Object.values(
-  ActivitiesControllerFindByGuildTypeItem,
-);
+const activityLogTypeValues = Object.values(ListGuildActivityLogsTypeItem);
 
-const activityLogSourceValues = Object.values(
-  ActivitiesControllerFindByGuildSourceItem,
-);
+const activityLogSourceValues = Object.values(ListGuildActivityLogsSourceItem);
 
 const isActivityLogType = (value: string): value is ActivityType =>
   activityLogTypeValues.some((type) => type === value);
@@ -50,10 +46,7 @@ const createActivityLogsQueryParams = ({
   world,
   limit = 20,
   name,
-}: Omit<
-  ActivityLogsQueryOptions,
-  "guildId"
->): ActivitiesControllerFindByGuildParams => ({
+}: Omit<ActivityLogsQueryOptions, "guildId">): ListGuildActivityLogsParams => ({
   type: types?.length ? types : undefined,
   source: sources?.length ? sources : undefined,
   startDate: startDate || undefined,
@@ -71,7 +64,7 @@ export const activityLogsInfiniteQueryOptions = ({
   const baseParams = createActivityLogsQueryParams(options);
 
   return infiniteQueryOptions({
-    queryKey: getActivitiesControllerFindByGuildQueryKey(
+    queryKey: getListGuildActivityLogsQueryKey(
       { guildId: guildId ?? "" },
       baseParams,
     ),
@@ -82,7 +75,7 @@ export const activityLogsInfiniteQueryOptions = ({
       pageParam: string | undefined;
       signal: AbortSignal;
     }) =>
-      activitiesControllerFindByGuild(
+      listGuildActivityLogs(
         { guildId: guildId ?? "" },
         {
           ...baseParams,

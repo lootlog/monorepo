@@ -5,7 +5,7 @@ import { DetailPage } from "@/components/common/detail-page";
 import { MemberIdentity } from "@/components/common/member-identity";
 import { getDiscordAvatarUrl } from "@lootlog/domain/discord-avatar";
 import {
-  useEventsRankingControllerGetEventHeroStats,
+  useGetEventHeroStats,
   useListEventRanking,
   useShowEvent,
 } from "@lootlog/client/main";
@@ -200,7 +200,7 @@ export const EventMemberKillsPageContent = ({
     },
   );
 
-  const { data: heroStats } = useEventsRankingControllerGetEventHeroStats(
+  const { data: heroStats } = useGetEventHeroStats(
     {
       guildId: queryGuildId,
       eventId: queryEventId,

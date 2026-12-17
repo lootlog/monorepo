@@ -8922,53 +8922,53 @@ export interface DocsMutationResponseDto {
   success: boolean;
 }
 
-export type MembersControllerGetMePathParameters = {
+export type GetCurrentMemberPathParameters = {
  guildId: string,
  }
-export type MembersControllerGetMemberLootlogConfigSummaryPathParameters = {
+export type GetMemberLootlogConfigSummaryPathParameters = {
  guildId: string,
     discordId: string,
  }
-export type MembersControllerGetGuildMembersPathParameters = {
+export type GetGuildMembersPathParameters = {
  guildId: string,
  }
-export type MembersControllerGetGuildMembersParams = {
+export type GetGuildMembersParams = {
   includeInactive?: boolean;
 };
 
-export type MembersControllerGetGuildMemberReferencesPathParameters = {
+export type GetGuildMemberReferencesPathParameters = {
  guildId: string,
  }
-export type MembersControllerGetGuildMemberReferencesParams = {
+export type GetGuildMemberReferencesParams = {
   includeInactive?: boolean;
 };
 
-export type MembersControllerGetGuildMembersSummaryPathParameters = {
+export type GetGuildMembersSummaryPathParameters = {
  guildId: string,
  }
-export type MembersControllerGetLatestRefreshJobPathParameters = {
+export type GetLatestRefreshJobPathParameters = {
  guildId: string,
  }
-export type MembersControllerGetRefreshJobStatusPathParameters = {
+export type GetRefreshJobStatusPathParameters = {
  guildId: string,
     jobId: number,
  }
-export type GuildsControllerGetGuildByIdPathParameters = {
+export type GetGuildByIdPathParameters = {
  guildId: string,
  }
-export type GuildsControllerUpdateGuildConfigPathParameters = {
+export type UpdateGuildConfigPathParameters = {
  guildId: string,
  }
-export type GuildsControllerGetWorldsByGuildIdPathParameters = {
+export type GetWorldsByGuildIdPathParameters = {
  guildId: string,
  }
-export type GuildsControllerGetGuildPermissionsPathParameters = {
+export type GetGuildPermissionsPathParameters = {
  guildId: string,
  }
-export type GuildsControllerGetGuildPermissions200Item = typeof GuildsControllerGetGuildPermissions200Item[keyof typeof GuildsControllerGetGuildPermissions200Item];
+export type GetGuildPermissions200Item = typeof GetGuildPermissions200Item[keyof typeof GetGuildPermissions200Item];
 
 
-export const GuildsControllerGetGuildPermissions200Item = {
+export const GetGuildPermissions200Item = {
   OWNER: 'OWNER',
   ADMIN: 'ADMIN',
   LOOTLOG_MANAGE: 'LOOTLOG_MANAGE',
@@ -9006,20 +9006,20 @@ export const GuildsControllerGetGuildPermissions200Item = {
   LOOTLOG_DOCS_WRITE: 'LOOTLOG_DOCS_WRITE',
 } as const;
 
-export type GuildsControllerGetGuildAnnouncementPathParameters = {
+export type GetGuildAnnouncementPathParameters = {
  guildId: string,
  }
-export type GuildsControllerUpdateGuildAnnouncementPathParameters = {
+export type UpdateGuildAnnouncementPathParameters = {
  guildId: string,
  }
-export type RolesControllerGetGuildRolesPathParameters = {
+export type GetGuildRolesPathParameters = {
  guildId: string,
  }
-export type RolesControllerUpdateGuildRolePathParameters = {
+export type UpdateGuildRolePathParameters = {
  guildId: string,
     roleId: string,
  }
-export type TimersControllerGetAllTimersParams = {
+export type GetAllTimersParams = {
   /**
    * @minLength 1
    * @maxLength 64
@@ -9027,7 +9027,7 @@ export type TimersControllerGetAllTimersParams = {
   world?: string;
 };
 
-export type TimersControllerGetRecentTimerHistoryParams = {
+export type GetRecentTimerHistoryParams = {
   guildId: string;
   /**
    * @minLength 1
@@ -9041,10 +9041,10 @@ export type TimersControllerGetRecentTimerHistoryParams = {
   limit?: number;
 };
 
-export type TimersControllerGetTimersPathParameters = {
+export type GetTimersPathParameters = {
  guildId: string,
  }
-export type TimersControllerGetTimersParams = {
+export type GetTimersParams = {
   /**
    * @minLength 1
    * @maxLength 64
@@ -9052,10 +9052,10 @@ export type TimersControllerGetTimersParams = {
   world?: string;
 };
 
-export type TimersControllerSearchNpcsWithTimerDataPathParameters = {
+export type SearchNpcsWithTimerDataPathParameters = {
  guildId: string,
  }
-export type TimersControllerSearchNpcsWithTimerDataParams = {
+export type SearchNpcsWithTimerDataParams = {
   /** @maxLength 100 */
   search?: string;
   /**
@@ -9082,15 +9082,15 @@ export type TimersControllerSearchNpcsWithTimerDataParams = {
   limit?: number;
 };
 
-export type TimersControllerResetTimerPathParameters = {
+export type ResetTimerPathParameters = {
  guildId: string,
     timerIdentifier: string,
  }
-export type TimersControllerDeleteTimerPathParameters = {
+export type DeleteTimerPathParameters = {
  guildId: string,
     timerIdentifier: string,
  }
-export type TimersControllerDeleteTimerParams = {
+export type DeleteTimerParams = {
   /**
    * @minLength 1
    * @maxLength 64
@@ -9098,11 +9098,11 @@ export type TimersControllerDeleteTimerParams = {
   world?: string;
 };
 
-export type TimersControllerGetTimerHistoryPathParameters = {
+export type GetTimerHistoryPathParameters = {
  guildId: string,
     timerIdentifier: string,
  }
-export type TimersControllerGetTimerHistoryParams = {
+export type GetTimerHistoryParams = {
   /**
    * @minLength 1
    * @maxLength 64
@@ -9115,23 +9115,23 @@ export type TimersControllerGetTimerHistoryParams = {
   limit?: number;
 };
 
-export type TimersControllerRestoreTimerFromHistoryPathParameters = {
+export type RestoreTimerFromHistoryPathParameters = {
  guildId: string,
     historyEntryId: string,
  }
-export type TimersControllerCreateManualTimerPathParameters = {
+export type CreateManualTimerPathParameters = {
  guildId: string,
  }
-export type UserLootlogConfigControllerGetUserLootlogConfigByAccountIdPathParameters = {
+export type GetUserLootlogConfigByAccountIdPathParameters = {
  accountId: string,
  }
-export type UserLootlogConfigControllerCreateOrUpdateLootlogCharacterConfigPathParameters = {
+export type CreateOrUpdateLootlogCharacterConfigPathParameters = {
  accountId: string,
  }
-export type LootsControllerFetchLootsByGuildIdPathParameters = {
+export type FetchLootsByGuildIdPathParameters = {
  guildId: string,
  }
-export type LootsControllerFetchLootsByGuildIdParams = {
+export type FetchLootsByGuildIdParams = {
   /**
    * @minimum 1
    * @maximum 100
@@ -9144,9 +9144,9 @@ export type LootsControllerFetchLootsByGuildIdParams = {
   cursor?: string;
   npcs?: string[];
   players?: string[];
-  rarities?: LootsControllerFetchLootsByGuildIdRaritiesItem[];
+  rarities?: FetchLootsByGuildIdRaritiesItem[];
   professions?: string[];
-  npcTypes?: LootsControllerFetchLootsByGuildIdNpcTypesItem[];
+  npcTypes?: FetchLootsByGuildIdNpcTypesItem[];
   /**
    * @minLength 1
    * @maxLength 64
@@ -9192,20 +9192,20 @@ export type LootsControllerFetchLootsByGuildIdParams = {
   createdAtMax?: string;
 };
 
-export type LootsControllerFetchLootsByGuildIdRaritiesItem = typeof LootsControllerFetchLootsByGuildIdRaritiesItem[keyof typeof LootsControllerFetchLootsByGuildIdRaritiesItem];
+export type FetchLootsByGuildIdRaritiesItem = typeof FetchLootsByGuildIdRaritiesItem[keyof typeof FetchLootsByGuildIdRaritiesItem];
 
 
-export const LootsControllerFetchLootsByGuildIdRaritiesItem = {
+export const FetchLootsByGuildIdRaritiesItem = {
   UNIQUE: 'UNIQUE',
   HEROIC: 'HEROIC',
   LEGENDARY: 'LEGENDARY',
   UPGRADED: 'UPGRADED',
 } as const;
 
-export type LootsControllerFetchLootsByGuildIdNpcTypesItem = typeof LootsControllerFetchLootsByGuildIdNpcTypesItem[keyof typeof LootsControllerFetchLootsByGuildIdNpcTypesItem];
+export type FetchLootsByGuildIdNpcTypesItem = typeof FetchLootsByGuildIdNpcTypesItem[keyof typeof FetchLootsByGuildIdNpcTypesItem];
 
 
-export const LootsControllerFetchLootsByGuildIdNpcTypesItem = {
+export const FetchLootsByGuildIdNpcTypesItem = {
   COMMON: 'COMMON',
   ELITE: 'ELITE',
   ELITE2: 'ELITE2',
@@ -9218,24 +9218,24 @@ export const LootsControllerFetchLootsByGuildIdNpcTypesItem = {
   NPC: 'NPC',
 } as const;
 
-export type LootsControllerGetLootStatsPathParameters = {
+export type GetLootStatsPathParameters = {
  guildId: string,
  }
-export type LootsControllerGetLootStatsParams = {
-  period?: LootsControllerGetLootStatsPeriod;
+export type GetLootStatsParams = {
+  period?: GetLootStatsPeriod;
   /**
    * @minLength 1
    * @maxLength 64
    */
   world?: string;
-  npcTypes?: LootsControllerGetLootStatsNpcTypesItem[];
+  npcTypes?: GetLootStatsNpcTypesItem[];
   excludeColossus?: boolean;
 };
 
-export type LootsControllerGetLootStatsPeriod = typeof LootsControllerGetLootStatsPeriod[keyof typeof LootsControllerGetLootStatsPeriod];
+export type GetLootStatsPeriod = typeof GetLootStatsPeriod[keyof typeof GetLootStatsPeriod];
 
 
-export const LootsControllerGetLootStatsPeriod = {
+export const GetLootStatsPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -9246,10 +9246,10 @@ export const LootsControllerGetLootStatsPeriod = {
   all: 'all',
 } as const;
 
-export type LootsControllerGetLootStatsNpcTypesItem = typeof LootsControllerGetLootStatsNpcTypesItem[keyof typeof LootsControllerGetLootStatsNpcTypesItem];
+export type GetLootStatsNpcTypesItem = typeof GetLootStatsNpcTypesItem[keyof typeof GetLootStatsNpcTypesItem];
 
 
-export const LootsControllerGetLootStatsNpcTypesItem = {
+export const GetLootStatsNpcTypesItem = {
   COMMON: 'COMMON',
   ELITE: 'ELITE',
   ELITE2: 'ELITE2',
@@ -9262,10 +9262,10 @@ export const LootsControllerGetLootStatsNpcTypesItem = {
   NPC: 'NPC',
 } as const;
 
-export type LootsControllerResolveLootItemByHidPathParameters = {
+export type ResolveLootItemByHidPathParameters = {
  guildId: string,
  }
-export type LootsControllerResolveLootItemByHidParams = {
+export type ResolveLootItemByHidParams = {
   /** @minLength 1 */
   hid: string;
   /**
@@ -9275,42 +9275,42 @@ export type LootsControllerResolveLootItemByHidParams = {
   world?: string;
 };
 
-export type LootsControllerFetchLootByIdPathParameters = {
+export type FetchLootByIdPathParameters = {
  guildId: string,
     lootId: number,
  }
-export type LootsControllerDeleteLootPathParameters = {
+export type DeleteLootPathParameters = {
  guildId: string,
     lootId: number,
  }
-export type LootsControllerGetCommentsPathParameters = {
+export type GetLootCommentsPathParameters = {
  guildId: string,
     lootId: number,
  }
-export type LootsControllerCreateCommentPathParameters = {
+export type CreateLootCommentPathParameters = {
  guildId: string,
     lootId: number,
  }
-export type LootsControllerUpdateLootPathParameters = {
+export type UpdateLootPathParameters = {
  id: number,
  }
-export type LootlogConfigControllerGetLootlogConfigPathParameters = {
+export type GetLootlogConfigPathParameters = {
  guildId: string,
  }
-export type LootlogConfigControllerUpdateNpcPathParameters = {
+export type UpdateLootlogConfigNpcPathParameters = {
  guildId: string,
     npcId: number,
  }
-export type ChatControllerGetChatMessagesPathParameters = {
+export type GetChatMessagesPathParameters = {
  guildId: string,
  }
-export type ChatControllerSendChatMessagePathParameters = {
+export type SendChatMessagePathParameters = {
  guildId: string,
  }
-export type ChatControllerClearChatMessagesPathParameters = {
+export type ClearChatMessagesPathParameters = {
  guildId: string,
  }
-export type ChatControllerDeleteChatMessagePathParameters = {
+export type DeleteChatMessagePathParameters = {
  guildId: string,
     messageId: string,
  }
@@ -9382,92 +9382,92 @@ export type PreviewReservationShareInvitationPathParameters = {
 export type AcceptReservationShareInvitationPathParameters = {
  token: string,
  }
-export type NotificationsGuildControllerGetGuildTargetsPathParameters = {
+export type GetGuildTargetsPathParameters = {
  guildId: string,
  }
-export type NotificationsGuildControllerCreateGuildTargetPathParameters = {
+export type CreateGuildTargetPathParameters = {
  guildId: string,
  }
-export type NotificationsGuildControllerGetAvailableGuildTargetsPathParameters = {
+export type GetAvailableGuildTargetsPathParameters = {
  guildId: string,
  }
-export type NotificationsGuildControllerDeleteGuildTargetPathParameters = {
- guildId: string,
-    targetId: number,
- }
-export type NotificationsGuildControllerUpdateGuildTargetPathParameters = {
+export type DeleteGuildTargetPathParameters = {
  guildId: string,
     targetId: number,
  }
-export type NotificationsGuildControllerGetGuildRulesPathParameters = {
+export type UpdateGuildTargetPathParameters = {
+ guildId: string,
+    targetId: number,
+ }
+export type GetGuildRulesPathParameters = {
  guildId: string,
  }
-export type NotificationsGuildControllerCreateGuildRulePathParameters = {
+export type CreateGuildRulePathParameters = {
  guildId: string,
  }
-export type NotificationsGuildControllerDeleteGuildRulePathParameters = {
- guildId: string,
-    ruleId: number,
- }
-export type NotificationsGuildControllerUpdateGuildRulePathParameters = {
- guildId: string,
-    ruleId: number,
- }
-export type NotificationsGuildControllerRebuildGuildRuleJobsPathParameters = {
+export type DeleteGuildRulePathParameters = {
  guildId: string,
     ruleId: number,
  }
-export type NotificationsGuildControllerTriggerGuildRuleTestPathParameters = {
+export type UpdateGuildRulePathParameters = {
  guildId: string,
     ruleId: number,
  }
-export type NotificationsGuildControllerGetGuildJobsPathParameters = {
+export type RebuildGuildRuleJobsPathParameters = {
+ guildId: string,
+    ruleId: number,
+ }
+export type TriggerGuildRuleTestPathParameters = {
+ guildId: string,
+    ruleId: number,
+ }
+export type GetGuildJobsPathParameters = {
  guildId: string,
  }
-export type NotificationsGuildControllerCancelGuildJobPathParameters = {
+export type CancelGuildJobPathParameters = {
  guildId: string,
     jobId: string,
  }
-export type NotificationsUserControllerDeleteUserTargetPathParameters = {
+export type DeleteUserTargetPathParameters = {
  targetId: number,
  }
-export type NotificationsUserControllerUpdateUserTargetPathParameters = {
+export type UpdateUserTargetPathParameters = {
  targetId: number,
  }
-export type NotificationsUserControllerTriggerUserTargetTestPathParameters = {
+export type TriggerUserTargetTestPathParameters = {
  targetId: number,
  }
-export type NotificationsUserControllerDeleteUserRulePathParameters = {
+export type DeleteUserRulePathParameters = {
  ruleId: number,
  }
-export type NotificationsUserControllerUpdateUserRulePathParameters = {
+export type UpdateUserRulePathParameters = {
  ruleId: number,
  }
-export type NotificationsUserControllerDeleteWatchedItemPathParameters = {
+export type DeleteWatchedItemPathParameters = {
  watchedItemId: number,
  }
-export type MessagingControllerVolunteerPathParameters = {
+export type VolunteerForNotificationPathParameters = {
  notificationId: string,
  }
-export type PartyReadyRoomControllerGetPathParameters = {
+export type GetReadyRoomPathParameters = {
  notificationId: string,
  }
-export type PartyReadyRoomControllerApplyPathParameters = {
+export type ApplyToReadyRoomPathParameters = {
  notificationId: string,
  }
-export type PartyReadyRoomControllerWithdrawPathParameters = {
+export type WithdrawFromReadyRoomPathParameters = {
  notificationId: string,
  }
-export type PartyReadyRoomControllerRemovePathParameters = {
+export type RemoveFromReadyRoomPathParameters = {
  notificationId: string,
  }
-export type PartyReadyRoomControllerResolveInvitationTargetsPathParameters = {
+export type ResolveReadyRoomInvitationTargetsPathParameters = {
  notificationId: string,
  }
-export type PartyReadyRoomControllerObservePartyPathParameters = {
+export type ObserveReadyRoomPartyPathParameters = {
  notificationId: string,
  }
-export type PartyReadyRoomControllerCancelPathParameters = {
+export type CancelReadyRoomPathParameters = {
  notificationId: string,
  }
 export type ListEventsPathParameters = {
@@ -9509,17 +9509,17 @@ export type RecalculateEventPointsPathParameters = {
  guildId: string,
     eventId: string,
  }
-export type EventsAssignmentControllerAssignMemberPathParameters = {
+export type AssignEventMemberPathParameters = {
  guildId: string,
     eventId: string,
     mapId: string,
  }
-export type EventsAssignmentControllerUnassignMemberPathParameters = {
+export type UnassignEventMemberPathParameters = {
  guildId: string,
     eventId: string,
     mapId: string,
  }
-export type EventsAssignmentControllerUnassignMemberParams = {
+export type UnassignEventMemberParams = {
   /**
    * @minimum 1
    * @maximum 2147483647
@@ -9527,69 +9527,69 @@ export type EventsAssignmentControllerUnassignMemberParams = {
   memberId?: number;
 };
 
-export type EventsAssignmentControllerSelfAssignMemberPathParameters = {
+export type SelfAssignEventMemberPathParameters = {
  guildId: string,
     eventId: string,
     mapId: string,
  }
-export type EventsAssignmentControllerSelfUnassignMemberPathParameters = {
+export type SelfUnassignEventMemberPathParameters = {
  guildId: string,
     eventId: string,
     mapId: string,
  }
-export type EventsAssignmentControllerAddHeroPathParameters = {
+export type AddEventHeroPathParameters = {
  guildId: string,
     eventId: string,
  }
-export type EventsAssignmentControllerDeleteHeroPathParameters = {
- guildId: string,
-    eventId: string,
-    heroId: string,
- }
-export type EventsAssignmentControllerUpdateHeroPathParameters = {
+export type DeleteEventHeroPathParameters = {
  guildId: string,
     eventId: string,
     heroId: string,
  }
-export type EventsAssignmentControllerAddMapPathParameters = {
+export type UpdateEventHeroPathParameters = {
  guildId: string,
     eventId: string,
     heroId: string,
  }
-export type EventsAssignmentControllerDeleteMapPathParameters = {
+export type AddEventMapPathParameters = {
+ guildId: string,
+    eventId: string,
+    heroId: string,
+ }
+export type DeleteEventMapPathParameters = {
  guildId: string,
     eventId: string,
     heroId: string,
     mapId: string,
  }
-export type EventsAssignmentControllerGetLocationsPathParameters = {
+export type GetEventLocationsPathParameters = {
  guildId: string,
     eventId: string,
     heroId: string,
  }
-export type EventsAssignmentControllerCreateLocationPathParameters = {
+export type CreateEventLocationPathParameters = {
  guildId: string,
     eventId: string,
     heroId: string,
  }
-export type EventsAssignmentControllerDeleteLocationPathParameters = {
+export type DeleteEventLocationPathParameters = {
  guildId: string,
     eventId: string,
     heroId: string,
     locationId: string,
  }
-export type EventsAssignmentControllerUpdateLocationPathParameters = {
+export type UpdateEventLocationPathParameters = {
  guildId: string,
     eventId: string,
     heroId: string,
     locationId: string,
  }
-export type EventsAssignmentControllerReorderLocationsPathParameters = {
+export type ReorderEventLocationsPathParameters = {
  guildId: string,
     eventId: string,
     heroId: string,
  }
-export type EventsAssignmentControllerAssignMapToLocationPathParameters = {
+export type AssignMapToEventLocationPathParameters = {
  guildId: string,
     eventId: string,
     heroId: string,
@@ -9629,7 +9629,7 @@ export type ListEventHeroTimersParams = {
   world: string;
 };
 
-export type EventsRankingControllerGetEventHeroStatsPathParameters = {
+export type GetEventHeroStatsPathParameters = {
  guildId: string,
     eventId: string,
  }
@@ -9658,60 +9658,60 @@ export type ListEventKillHistoryParams = {
   memberId?: number;
 };
 
-export type EventsRankingControllerGetKillDetailPathParameters = {
+export type GetEventKillDetailPathParameters = {
  guildId: string,
     eventId: string,
     heroId: string,
     killId: string,
  }
-export type EventsRankingControllerUpdateKillPointPathParameters = {
+export type UpdateEventKillPointPathParameters = {
  guildId: string,
     eventId: string,
     killId: string,
     killPointId: string,
  }
-export type EventsMonitoringControllerGetKillTimelineDataPathParameters = {
+export type GetEventKillTimelinePathParameters = {
  guildId: string,
     eventId: string,
     heroId: string,
     killId: string,
  }
-export type EventsMonitoringControllerGetHeroCoverageGapsPathParameters = {
+export type GetHeroCoverageGapsPathParameters = {
  guildId: string,
     eventId: string,
     heroId: string,
  }
-export type EventsMonitoringControllerGetMapCoverageGapsPathParameters = {
+export type GetMapCoverageGapsPathParameters = {
  guildId: string,
     eventId: string,
     mapId: string,
  }
-export type EventsMonitoringControllerGetActiveGapForMapPathParameters = {
+export type GetActiveGapForMapPathParameters = {
  guildId: string,
     eventId: string,
     mapId: string,
  }
-export type EventsMonitoringControllerGetActiveGapsForHeroPathParameters = {
+export type GetActiveGapsForHeroPathParameters = {
  guildId: string,
     eventId: string,
     heroId: string,
  }
-export type EventsMonitoringControllerGetHeroPresenceStatsPathParameters = {
+export type GetHeroPresenceStatsPathParameters = {
  guildId: string,
     eventId: string,
     heroId: string,
  }
-export type EventsMonitoringControllerGetHeroRespawnConfigPathParameters = {
+export type GetHeroRespawnConfigPathParameters = {
  guildId: string,
     eventId: string,
     heroId: string,
  }
-export type EventsMonitoringControllerCloseRespawnWindowPathParameters = {
+export type CloseRespawnWindowPathParameters = {
  guildId: string,
     eventId: string,
     heroId: string,
  }
-export type EventsMonitoringControllerOpenRespawnWindowPathParameters = {
+export type OpenRespawnWindowPathParameters = {
  guildId: string,
     eventId: string,
     heroId: string,
@@ -9727,25 +9727,25 @@ export type UnpinEventPathParameters = {
  guildId: string,
     eventId: string,
  }
-export type MapTemplatesControllerGetTemplatesPathParameters = {
+export type GetMapTemplatesPathParameters = {
  guildId: string,
  }
-export type MapTemplatesControllerCreateTemplatePathParameters = {
+export type CreateMapTemplatePathParameters = {
  guildId: string,
  }
-export type MapTemplatesControllerUpdateTemplatePathParameters = {
- guildId: string,
-    templateId: string,
- }
-export type MapTemplatesControllerDeleteTemplatePathParameters = {
+export type UpdateMapTemplatePathParameters = {
  guildId: string,
     templateId: string,
  }
-export type KillsControllerGetGuildKillStatsPathParameters = {
+export type DeleteMapTemplatePathParameters = {
+ guildId: string,
+    templateId: string,
+ }
+export type GetGuildKillStatsPathParameters = {
  guildId: string,
  }
-export type KillsControllerGetGuildKillStatsParams = {
-  npcTypes?: KillsControllerGetGuildKillStatsNpcTypesItem[];
+export type GetGuildKillStatsParams = {
+  npcTypes?: GetGuildKillStatsNpcTypesItem[];
   /**
    * @minimum 0
    * @maximum 500
@@ -9761,13 +9761,13 @@ export type KillsControllerGetGuildKillStatsParams = {
    * @maxLength 64
    */
   world?: string;
-  period?: KillsControllerGetGuildKillStatsPeriod;
+  period?: GetGuildKillStatsPeriod;
 };
 
-export type KillsControllerGetGuildKillStatsNpcTypesItem = typeof KillsControllerGetGuildKillStatsNpcTypesItem[keyof typeof KillsControllerGetGuildKillStatsNpcTypesItem];
+export type GetGuildKillStatsNpcTypesItem = typeof GetGuildKillStatsNpcTypesItem[keyof typeof GetGuildKillStatsNpcTypesItem];
 
 
-export const KillsControllerGetGuildKillStatsNpcTypesItem = {
+export const GetGuildKillStatsNpcTypesItem = {
   COMMON: 'COMMON',
   ELITE: 'ELITE',
   ELITE2: 'ELITE2',
@@ -9780,10 +9780,10 @@ export const KillsControllerGetGuildKillStatsNpcTypesItem = {
   NPC: 'NPC',
 } as const;
 
-export type KillsControllerGetGuildKillStatsPeriod = typeof KillsControllerGetGuildKillStatsPeriod[keyof typeof KillsControllerGetGuildKillStatsPeriod];
+export type GetGuildKillStatsPeriod = typeof GetGuildKillStatsPeriod[keyof typeof GetGuildKillStatsPeriod];
 
 
-export const KillsControllerGetGuildKillStatsPeriod = {
+export const GetGuildKillStatsPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -9794,8 +9794,8 @@ export const KillsControllerGetGuildKillStatsPeriod = {
   all: 'all',
 } as const;
 
-export type KillsControllerGetUserKillStatsParams = {
-  npcTypes?: KillsControllerGetUserKillStatsNpcTypesItem[];
+export type GetUserKillStatsParams = {
+  npcTypes?: GetUserKillStatsNpcTypesItem[];
   npcType?: NpcType;
   /**
    * @minLength 1
@@ -9807,13 +9807,13 @@ export type KillsControllerGetUserKillStatsParams = {
    * @maximum 100
    */
   topNpcsLimit?: number;
-  period?: KillsControllerGetUserKillStatsPeriod;
+  period?: GetUserKillStatsPeriod;
 };
 
-export type KillsControllerGetUserKillStatsNpcTypesItem = typeof KillsControllerGetUserKillStatsNpcTypesItem[keyof typeof KillsControllerGetUserKillStatsNpcTypesItem];
+export type GetUserKillStatsNpcTypesItem = typeof GetUserKillStatsNpcTypesItem[keyof typeof GetUserKillStatsNpcTypesItem];
 
 
-export const KillsControllerGetUserKillStatsNpcTypesItem = {
+export const GetUserKillStatsNpcTypesItem = {
   COMMON: 'COMMON',
   ELITE: 'ELITE',
   ELITE2: 'ELITE2',
@@ -9826,10 +9826,10 @@ export const KillsControllerGetUserKillStatsNpcTypesItem = {
   NPC: 'NPC',
 } as const;
 
-export type KillsControllerGetUserKillStatsPeriod = typeof KillsControllerGetUserKillStatsPeriod[keyof typeof KillsControllerGetUserKillStatsPeriod];
+export type GetUserKillStatsPeriod = typeof GetUserKillStatsPeriod[keyof typeof GetUserKillStatsPeriod];
 
 
-export const KillsControllerGetUserKillStatsPeriod = {
+export const GetUserKillStatsPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -9840,8 +9840,8 @@ export const KillsControllerGetUserKillStatsPeriod = {
   all: 'all',
 } as const;
 
-export type KillsControllerGetUserKillAnalyticsParams = {
-  days?: KillsControllerGetUserKillAnalyticsDays;
+export type GetUserKillAnalyticsParams = {
+  days?: GetUserKillAnalyticsDays;
   /**
    * @minLength 1
    * @maxLength 64
@@ -9855,17 +9855,17 @@ export type KillsControllerGetUserKillAnalyticsParams = {
   characterId?: string;
 };
 
-export type KillsControllerGetUserKillAnalyticsDays = typeof KillsControllerGetUserKillAnalyticsDays[keyof typeof KillsControllerGetUserKillAnalyticsDays];
+export type GetUserKillAnalyticsDays = typeof GetUserKillAnalyticsDays[keyof typeof GetUserKillAnalyticsDays];
 
 
-export const KillsControllerGetUserKillAnalyticsDays = {
+export const GetUserKillAnalyticsDays = {
   NUMBER_7: '7',
   NUMBER_30: '30',
   NUMBER_90: '90',
   NUMBER_365: '365',
 } as const;
 
-export type KillsControllerGetUserKillActivityParams = {
+export type GetUserKillActivityParams = {
   /**
    * @minLength 1
    * @maxLength 64
@@ -9878,8 +9878,8 @@ export type KillsControllerGetUserKillActivityParams = {
   characterId?: string;
 };
 
-export type KillsControllerGetUserNpcKillsParams = {
-  npcTypes?: KillsControllerGetUserNpcKillsNpcTypesItem[];
+export type GetUserNpcKillsParams = {
+  npcTypes?: GetUserNpcKillsNpcTypesItem[];
   /**
    * @minLength 1
    * @maxLength 64
@@ -9897,8 +9897,8 @@ export type KillsControllerGetUserNpcKillsParams = {
    * @maximum 100
    */
   limit?: number;
-  sortOrder?: KillsControllerGetUserNpcKillsSortOrder;
-  sortBy?: KillsControllerGetUserNpcKillsSortBy;
+  sortOrder?: GetUserNpcKillsSortOrder;
+  sortBy?: GetUserNpcKillsSortBy;
   /**
    * @minimum 0
    * @maximum 500
@@ -9909,13 +9909,13 @@ export type KillsControllerGetUserNpcKillsParams = {
    * @maximum 500
    */
   npcLevelMax?: number;
-  period?: KillsControllerGetUserNpcKillsPeriod;
+  period?: GetUserNpcKillsPeriod;
 };
 
-export type KillsControllerGetUserNpcKillsNpcTypesItem = typeof KillsControllerGetUserNpcKillsNpcTypesItem[keyof typeof KillsControllerGetUserNpcKillsNpcTypesItem];
+export type GetUserNpcKillsNpcTypesItem = typeof GetUserNpcKillsNpcTypesItem[keyof typeof GetUserNpcKillsNpcTypesItem];
 
 
-export const KillsControllerGetUserNpcKillsNpcTypesItem = {
+export const GetUserNpcKillsNpcTypesItem = {
   COMMON: 'COMMON',
   ELITE: 'ELITE',
   ELITE2: 'ELITE2',
@@ -9928,26 +9928,26 @@ export const KillsControllerGetUserNpcKillsNpcTypesItem = {
   NPC: 'NPC',
 } as const;
 
-export type KillsControllerGetUserNpcKillsSortOrder = typeof KillsControllerGetUserNpcKillsSortOrder[keyof typeof KillsControllerGetUserNpcKillsSortOrder];
+export type GetUserNpcKillsSortOrder = typeof GetUserNpcKillsSortOrder[keyof typeof GetUserNpcKillsSortOrder];
 
 
-export const KillsControllerGetUserNpcKillsSortOrder = {
+export const GetUserNpcKillsSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type KillsControllerGetUserNpcKillsSortBy = typeof KillsControllerGetUserNpcKillsSortBy[keyof typeof KillsControllerGetUserNpcKillsSortBy];
+export type GetUserNpcKillsSortBy = typeof GetUserNpcKillsSortBy[keyof typeof GetUserNpcKillsSortBy];
 
 
-export const KillsControllerGetUserNpcKillsSortBy = {
+export const GetUserNpcKillsSortBy = {
   kills: 'kills',
   level: 'level',
 } as const;
 
-export type KillsControllerGetUserNpcKillsPeriod = typeof KillsControllerGetUserNpcKillsPeriod[keyof typeof KillsControllerGetUserNpcKillsPeriod];
+export type GetUserNpcKillsPeriod = typeof GetUserNpcKillsPeriod[keyof typeof GetUserNpcKillsPeriod];
 
 
-export const KillsControllerGetUserNpcKillsPeriod = {
+export const GetUserNpcKillsPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -9958,10 +9958,10 @@ export const KillsControllerGetUserNpcKillsPeriod = {
   all: 'all',
 } as const;
 
-export type KillsControllerGetGuildTopNpcsPathParameters = {
+export type GetGuildTopNpcsPathParameters = {
  guildId: string,
  }
-export type KillsControllerGetGuildTopNpcsParams = {
+export type GetGuildTopNpcsParams = {
   /**
    * @minimum 1
    * @maximum 100
@@ -9985,13 +9985,13 @@ export type KillsControllerGetGuildTopNpcsParams = {
    * @maximum 500
    */
   npcLevelMax?: number;
-  period?: KillsControllerGetGuildTopNpcsPeriod;
+  period?: GetGuildTopNpcsPeriod;
 };
 
-export type KillsControllerGetGuildTopNpcsPeriod = typeof KillsControllerGetGuildTopNpcsPeriod[keyof typeof KillsControllerGetGuildTopNpcsPeriod];
+export type GetGuildTopNpcsPeriod = typeof GetGuildTopNpcsPeriod[keyof typeof GetGuildTopNpcsPeriod];
 
 
-export const KillsControllerGetGuildTopNpcsPeriod = {
+export const GetGuildTopNpcsPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -10002,22 +10002,22 @@ export const KillsControllerGetGuildTopNpcsPeriod = {
   all: 'all',
 } as const;
 
-export type KillsControllerGetGuildTopKillersByTypePathParameters = {
+export type GetGuildTopKillersByTypePathParameters = {
  guildId: string,
  }
-export type KillsControllerGetGuildTopKillersByTypeParams = {
+export type GetGuildTopKillersByTypeParams = {
   /**
    * @minimum 1
    * @maximum 100
    */
   limit?: number;
-  period?: KillsControllerGetGuildTopKillersByTypePeriod;
+  period?: GetGuildTopKillersByTypePeriod;
 };
 
-export type KillsControllerGetGuildTopKillersByTypePeriod = typeof KillsControllerGetGuildTopKillersByTypePeriod[keyof typeof KillsControllerGetGuildTopKillersByTypePeriod];
+export type GetGuildTopKillersByTypePeriod = typeof GetGuildTopKillersByTypePeriod[keyof typeof GetGuildTopKillersByTypePeriod];
 
 
-export const KillsControllerGetGuildTopKillersByTypePeriod = {
+export const GetGuildTopKillersByTypePeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -10028,11 +10028,11 @@ export const KillsControllerGetGuildTopKillersByTypePeriod = {
   all: 'all',
 } as const;
 
-export type KillsControllerGetNpcKillersPathParameters = {
+export type GetNpcKillersPathParameters = {
  guildId: string,
     npcId: string,
  }
-export type KillsControllerGetNpcKillersParams = {
+export type GetNpcKillersParams = {
   /**
    * @minimum 1
    * @maximum 100
@@ -10043,13 +10043,13 @@ export type KillsControllerGetNpcKillersParams = {
    * @maxLength 64
    */
   world?: string;
-  period?: KillsControllerGetNpcKillersPeriod;
+  period?: GetNpcKillersPeriod;
 };
 
-export type KillsControllerGetNpcKillersPeriod = typeof KillsControllerGetNpcKillersPeriod[keyof typeof KillsControllerGetNpcKillersPeriod];
+export type GetNpcKillersPeriod = typeof GetNpcKillersPeriod[keyof typeof GetNpcKillersPeriod];
 
 
-export const KillsControllerGetNpcKillersPeriod = {
+export const GetNpcKillersPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -10060,11 +10060,11 @@ export const KillsControllerGetNpcKillersPeriod = {
   all: 'all',
 } as const;
 
-export type KillsControllerGetMemberKillsPathParameters = {
+export type GetMemberKillsPathParameters = {
  guildId: string,
     memberId: string,
  }
-export type KillsControllerGetMemberKillsParams = {
+export type GetMemberKillsParams = {
   /**
    * @minimum 0
    * @maximum 500
@@ -10080,7 +10080,7 @@ export type KillsControllerGetMemberKillsParams = {
    * @maxLength 64
    */
   world?: string;
-  npcTypes?: KillsControllerGetMemberKillsNpcTypesItem[];
+  npcTypes?: GetMemberKillsNpcTypesItem[];
   /** @maxLength 100 */
   search?: string;
   /**
@@ -10093,13 +10093,13 @@ export type KillsControllerGetMemberKillsParams = {
    * @maxLength 512
    */
   cursor?: string;
-  period?: KillsControllerGetMemberKillsPeriod;
+  period?: GetMemberKillsPeriod;
 };
 
-export type KillsControllerGetMemberKillsNpcTypesItem = typeof KillsControllerGetMemberKillsNpcTypesItem[keyof typeof KillsControllerGetMemberKillsNpcTypesItem];
+export type GetMemberKillsNpcTypesItem = typeof GetMemberKillsNpcTypesItem[keyof typeof GetMemberKillsNpcTypesItem];
 
 
-export const KillsControllerGetMemberKillsNpcTypesItem = {
+export const GetMemberKillsNpcTypesItem = {
   COMMON: 'COMMON',
   ELITE: 'ELITE',
   ELITE2: 'ELITE2',
@@ -10112,10 +10112,10 @@ export const KillsControllerGetMemberKillsNpcTypesItem = {
   NPC: 'NPC',
 } as const;
 
-export type KillsControllerGetMemberKillsPeriod = typeof KillsControllerGetMemberKillsPeriod[keyof typeof KillsControllerGetMemberKillsPeriod];
+export type GetMemberKillsPeriod = typeof GetMemberKillsPeriod[keyof typeof GetMemberKillsPeriod];
 
 
-export const KillsControllerGetMemberKillsPeriod = {
+export const GetMemberKillsPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -10126,44 +10126,44 @@ export const KillsControllerGetMemberKillsPeriod = {
   all: 'all',
 } as const;
 
-export type PublicGuildStatsCardControllerGetStatsCardPathParameters = {
+export type GetPublicGuildStatsCardPathParameters = {
  guildId: string,
  }
-export type DocsControllerGetDocumentsPathParameters = {
+export type GetGuildDocumentsPathParameters = {
  guildId: string,
  }
-export type DocsControllerCreateDocumentPathParameters = {
+export type CreateGuildDocumentPathParameters = {
  guildId: string,
  }
-export type DocsControllerGetTrashPathParameters = {
+export type GetGuildDocumentTrashPathParameters = {
  guildId: string,
  }
-export type DocsControllerGetHistoryPathParameters = {
+export type GetGuildDocumentHistoryPathParameters = {
  guildId: string,
     docId: string,
  }
-export type DocsControllerGetHistorySnapshotPathParameters = {
+export type GetGuildDocumentHistorySnapshotPathParameters = {
  guildId: string,
     docId: string,
     historyId: string,
  }
-export type DocsControllerGetDocumentPathParameters = {
+export type GetGuildDocumentPathParameters = {
  guildId: string,
     docId: string,
  }
-export type DocsControllerUpdateDocumentPathParameters = {
+export type UpdateGuildDocumentPathParameters = {
  guildId: string,
     docId: string,
  }
-export type DocsControllerDeleteDocumentPathParameters = {
+export type DeleteGuildDocumentPathParameters = {
  guildId: string,
     docId: string,
  }
-export type DocsControllerRestoreDocumentPathParameters = {
+export type RestoreGuildDocumentPathParameters = {
  guildId: string,
     docId: string,
  }
-export type DocsControllerPurgeDocumentPathParameters = {
+export type PurgeGuildDocumentPathParameters = {
  guildId: string,
     docId: string,
  }
@@ -10193,7 +10193,7 @@ const jsonRequestOptions = <Method extends string>(method: Method, body: unknown
   body: JSON.stringify(body),
 });
 
-export const getUsersControllerGetUserFeedUrl = () => {
+export const getGetUserFeedUrl = () => {
 
 
 
@@ -10204,9 +10204,9 @@ export const getUsersControllerGetUserFeedUrl = () => {
 /**
  * @summary Get recent activity across accessible Organizations
  */
-export const usersControllerGetUserFeed = async ( options?: Parameters<typeof mainFetch>[1]): Promise<UserFeedResponseDtoOutput> => {
+export const getUserFeed = async ( options?: Parameters<typeof mainFetch>[1]): Promise<UserFeedResponseDtoOutput> => {
 
-  return mainFetch<UserFeedResponseDtoOutput>(getUsersControllerGetUserFeedUrl(),
+  return mainFetch<UserFeedResponseDtoOutput>(getGetUserFeedUrl(),
   {
     ...options,
     method: 'GET'
@@ -10218,7 +10218,7 @@ export const usersControllerGetUserFeed = async ( options?: Parameters<typeof ma
 
 
 
-export const getUsersControllerGetUserPreferencesUrl = () => {
+export const getGetUserPreferencesUrl = () => {
 
 
 
@@ -10229,9 +10229,9 @@ export const getUsersControllerGetUserPreferencesUrl = () => {
 /**
  * @summary Get user preferences
  */
-export const usersControllerGetUserPreferences = async ( options?: Parameters<typeof mainFetch>[1]): Promise<UserPreferencesResponseDtoOutput> => {
+export const getUserPreferences = async ( options?: Parameters<typeof mainFetch>[1]): Promise<UserPreferencesResponseDtoOutput> => {
 
-  return mainFetch<UserPreferencesResponseDtoOutput>(getUsersControllerGetUserPreferencesUrl(),
+  return mainFetch<UserPreferencesResponseDtoOutput>(getGetUserPreferencesUrl(),
   {
     ...options,
     method: 'GET'
@@ -10243,7 +10243,7 @@ export const usersControllerGetUserPreferences = async ( options?: Parameters<ty
 
 
 
-export const getUsersControllerUpdateUserPreferencesUrl = () => {
+export const getUpdateUserPreferencesUrl = () => {
 
 
 
@@ -10254,9 +10254,9 @@ export const getUsersControllerUpdateUserPreferencesUrl = () => {
 /**
  * @summary Update user preferences
  */
-export const usersControllerUpdateUserPreferences = async (updateUserPreferencesDto: UpdateUserPreferencesDto, options?: Parameters<typeof mainFetch>[1]): Promise<UserPreferencesResponseDtoOutput> => {
+export const updateUserPreferences = async (updateUserPreferencesDto: UpdateUserPreferencesDto, options?: Parameters<typeof mainFetch>[1]): Promise<UserPreferencesResponseDtoOutput> => {
 
-  return mainFetch<UserPreferencesResponseDtoOutput>(getUsersControllerUpdateUserPreferencesUrl(),
+  return mainFetch<UserPreferencesResponseDtoOutput>(getUpdateUserPreferencesUrl(),
   {
     ...options,
     ...jsonRequestOptions('PATCH', updateUserPreferencesDto, options?.headers)
@@ -10266,7 +10266,7 @@ export const usersControllerUpdateUserPreferences = async (updateUserPreferences
 
 
 
-export const getUsersControllerGetCurrentUserGuildsUrl = () => {
+export const getGetCurrentUserGuildsUrl = () => {
 
 
 
@@ -10278,9 +10278,9 @@ export const getUsersControllerGetCurrentUserGuildsUrl = () => {
  * Retrieve the authenticated user's Discord guilds that also exist in Lootlog, together with Lootlog access status. The Discord guild list is cached for up to 15 minutes.
  * @summary Get current user guilds
  */
-export const usersControllerGetCurrentUserGuilds = async ( options?: Parameters<typeof mainFetch>[1]): Promise<UserCurrentGuildResponseDtoOutput[]> => {
+export const getCurrentUserGuilds = async ( options?: Parameters<typeof mainFetch>[1]): Promise<UserCurrentGuildResponseDtoOutput[]> => {
 
-  return mainFetch<UserCurrentGuildResponseDtoOutput[]>(getUsersControllerGetCurrentUserGuildsUrl(),
+  return mainFetch<UserCurrentGuildResponseDtoOutput[]>(getGetCurrentUserGuildsUrl(),
   {
     ...options,
     method: 'GET'
@@ -10292,7 +10292,7 @@ export const usersControllerGetCurrentUserGuilds = async ( options?: Parameters<
 
 
 
-export const getUsersControllerGetCurrentUserAccessibleGuildsUrl = () => {
+export const getGetCurrentUserAccessibleGuildsUrl = () => {
 
 
 
@@ -10304,9 +10304,9 @@ export const getUsersControllerGetCurrentUserAccessibleGuildsUrl = () => {
  * Retrieve the authenticated user's Lootlog guilds where cached member data indicates access
  * @summary Get accessible current user guilds
  */
-export const usersControllerGetCurrentUserAccessibleGuilds = async ( options?: Parameters<typeof mainFetch>[1]): Promise<UserCurrentGuildResponseDtoOutput[]> => {
+export const getCurrentUserAccessibleGuilds = async ( options?: Parameters<typeof mainFetch>[1]): Promise<UserCurrentGuildResponseDtoOutput[]> => {
 
-  return mainFetch<UserCurrentGuildResponseDtoOutput[]>(getUsersControllerGetCurrentUserAccessibleGuildsUrl(),
+  return mainFetch<UserCurrentGuildResponseDtoOutput[]>(getGetCurrentUserAccessibleGuildsUrl(),
   {
     ...options,
     method: 'GET'
@@ -10318,7 +10318,7 @@ export const usersControllerGetCurrentUserAccessibleGuilds = async ( options?: P
 
 
 
-export const getMembersControllerGetMeUrl = ({ guildId }: MembersControllerGetMePathParameters,) => {
+export const getGetCurrentMemberUrl = ({ guildId }: GetCurrentMemberPathParameters,) => {
 
 
 
@@ -10329,9 +10329,9 @@ export const getMembersControllerGetMeUrl = ({ guildId }: MembersControllerGetMe
 /**
  * @summary Get current member
  */
-export const membersControllerGetMe = async ({ guildId }: MembersControllerGetMePathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<NullableMemberResponseDto | null> => {
+export const getCurrentMember = async ({ guildId }: GetCurrentMemberPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<NullableMemberResponseDto | null> => {
 
-  return mainFetch<NullableMemberResponseDto | null>(getMembersControllerGetMeUrl({ guildId }),
+  return mainFetch<NullableMemberResponseDto | null>(getGetCurrentMemberUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -10343,7 +10343,7 @@ export const membersControllerGetMe = async ({ guildId }: MembersControllerGetMe
 
 
 
-export const getMembersControllerGetMemberLootlogConfigSummaryUrl = ({ guildId, discordId }: MembersControllerGetMemberLootlogConfigSummaryPathParameters,) => {
+export const getGetMemberLootlogConfigSummaryUrl = ({ guildId, discordId }: GetMemberLootlogConfigSummaryPathParameters,) => {
 
 
 
@@ -10355,9 +10355,9 @@ export const getMembersControllerGetMemberLootlogConfigSummaryUrl = ({ guildId, 
  * Retrieve a member's character configuration summary for this Lootlog (admin only). Lists only characters set up to submit loot to this Lootlog; characters set up only for other Lootlogs are never included.
  * @summary Get member lootlog config summary
  */
-export const membersControllerGetMemberLootlogConfigSummary = async ({ guildId, discordId }: MembersControllerGetMemberLootlogConfigSummaryPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<MemberLootlogConfigSummaryResponseDtoOutput> => {
+export const getMemberLootlogConfigSummary = async ({ guildId, discordId }: GetMemberLootlogConfigSummaryPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<MemberLootlogConfigSummaryResponseDtoOutput> => {
 
-  return mainFetch<MemberLootlogConfigSummaryResponseDtoOutput>(getMembersControllerGetMemberLootlogConfigSummaryUrl({ guildId, discordId }),
+  return mainFetch<MemberLootlogConfigSummaryResponseDtoOutput>(getGetMemberLootlogConfigSummaryUrl({ guildId, discordId }),
   {
     ...options,
     method: 'GET'
@@ -10369,8 +10369,8 @@ export const membersControllerGetMemberLootlogConfigSummary = async ({ guildId, 
 
 
 
-export const getMembersControllerGetGuildMembersUrl = ({ guildId }: MembersControllerGetGuildMembersPathParameters,
-    params?: MembersControllerGetGuildMembersParams,) => {
+export const getGetGuildMembersUrl = ({ guildId }: GetGuildMembersPathParameters,
+    params?: GetGuildMembersParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -10388,10 +10388,10 @@ export const getMembersControllerGetGuildMembersUrl = ({ guildId }: MembersContr
 /**
  * @summary Get guild members
  */
-export const membersControllerGetGuildMembers = async ({ guildId }: MembersControllerGetGuildMembersPathParameters,
-    params?: MembersControllerGetGuildMembersParams, options?: Parameters<typeof mainFetch>[1]): Promise<MemberResponseDto[]> => {
+export const getGuildMembers = async ({ guildId }: GetGuildMembersPathParameters,
+    params?: GetGuildMembersParams, options?: Parameters<typeof mainFetch>[1]): Promise<MemberResponseDto[]> => {
 
-  return mainFetch<MemberResponseDto[]>(getMembersControllerGetGuildMembersUrl({ guildId },params),
+  return mainFetch<MemberResponseDto[]>(getGetGuildMembersUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
@@ -10403,8 +10403,8 @@ export const membersControllerGetGuildMembers = async ({ guildId }: MembersContr
 
 
 
-export const getMembersControllerGetGuildMemberReferencesUrl = ({ guildId }: MembersControllerGetGuildMemberReferencesPathParameters,
-    params?: MembersControllerGetGuildMemberReferencesParams,) => {
+export const getGetGuildMemberReferencesUrl = ({ guildId }: GetGuildMemberReferencesPathParameters,
+    params?: GetGuildMemberReferencesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -10423,10 +10423,10 @@ export const getMembersControllerGetGuildMemberReferencesUrl = ({ guildId }: Mem
  * Retrieve limited member reference data for guild-scoped historical views
  * @summary Get guild member references
  */
-export const membersControllerGetGuildMemberReferences = async ({ guildId }: MembersControllerGetGuildMemberReferencesPathParameters,
-    params?: MembersControllerGetGuildMemberReferencesParams, options?: Parameters<typeof mainFetch>[1]): Promise<MemberReferenceResponseDtoOutput[]> => {
+export const getGuildMemberReferences = async ({ guildId }: GetGuildMemberReferencesPathParameters,
+    params?: GetGuildMemberReferencesParams, options?: Parameters<typeof mainFetch>[1]): Promise<MemberReferenceResponseDtoOutput[]> => {
 
-  return mainFetch<MemberReferenceResponseDtoOutput[]>(getMembersControllerGetGuildMemberReferencesUrl({ guildId },params),
+  return mainFetch<MemberReferenceResponseDtoOutput[]>(getGetGuildMemberReferencesUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
@@ -10438,7 +10438,7 @@ export const membersControllerGetGuildMemberReferences = async ({ guildId }: Mem
 
 
 
-export const getMembersControllerGetGuildMembersSummaryUrl = ({ guildId }: MembersControllerGetGuildMembersSummaryPathParameters,) => {
+export const getGetGuildMembersSummaryUrl = ({ guildId }: GetGuildMembersSummaryPathParameters,) => {
 
 
 
@@ -10450,9 +10450,9 @@ export const getMembersControllerGetGuildMembersSummaryUrl = ({ guildId }: Membe
  * Retrieve lightweight active member data for game-client member lookups
  * @summary Get guild members summary
  */
-export const membersControllerGetGuildMembersSummary = async ({ guildId }: MembersControllerGetGuildMembersSummaryPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<MemberSummaryResponseDtoOutput[]> => {
+export const getGuildMembersSummary = async ({ guildId }: GetGuildMembersSummaryPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<MemberSummaryResponseDtoOutput[]> => {
 
-  return mainFetch<MemberSummaryResponseDtoOutput[]>(getMembersControllerGetGuildMembersSummaryUrl({ guildId }),
+  return mainFetch<MemberSummaryResponseDtoOutput[]>(getGetGuildMembersSummaryUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -10464,7 +10464,7 @@ export const membersControllerGetGuildMembersSummary = async ({ guildId }: Membe
 
 
 
-export const getMembersControllerGetLatestRefreshJobUrl = ({ guildId }: MembersControllerGetLatestRefreshJobPathParameters,) => {
+export const getGetLatestRefreshJobUrl = ({ guildId }: GetLatestRefreshJobPathParameters,) => {
 
 
 
@@ -10475,9 +10475,9 @@ export const getMembersControllerGetLatestRefreshJobUrl = ({ guildId }: MembersC
 /**
  * @summary Get latest refresh job
  */
-export const membersControllerGetLatestRefreshJob = async ({ guildId }: MembersControllerGetLatestRefreshJobPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<NullableMemberRefreshJobResponseDto | null> => {
+export const getLatestRefreshJob = async ({ guildId }: GetLatestRefreshJobPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<NullableMemberRefreshJobResponseDto | null> => {
 
-  return mainFetch<NullableMemberRefreshJobResponseDto | null>(getMembersControllerGetLatestRefreshJobUrl({ guildId }),
+  return mainFetch<NullableMemberRefreshJobResponseDto | null>(getGetLatestRefreshJobUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -10489,7 +10489,7 @@ export const membersControllerGetLatestRefreshJob = async ({ guildId }: MembersC
 
 
 
-export const getMembersControllerGetRefreshJobStatusUrl = ({ guildId, jobId }: MembersControllerGetRefreshJobStatusPathParameters,) => {
+export const getGetRefreshJobStatusUrl = ({ guildId, jobId }: GetRefreshJobStatusPathParameters,) => {
 
 
 
@@ -10500,9 +10500,9 @@ export const getMembersControllerGetRefreshJobStatusUrl = ({ guildId, jobId }: M
 /**
  * @summary Get refresh job status
  */
-export const membersControllerGetRefreshJobStatus = async ({ guildId, jobId }: MembersControllerGetRefreshJobStatusPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<MemberRefreshJobResponseDto> => {
+export const getRefreshJobStatus = async ({ guildId, jobId }: GetRefreshJobStatusPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<MemberRefreshJobResponseDto> => {
 
-  return mainFetch<MemberRefreshJobResponseDto>(getMembersControllerGetRefreshJobStatusUrl({ guildId, jobId }),
+  return mainFetch<MemberRefreshJobResponseDto>(getGetRefreshJobStatusUrl({ guildId, jobId }),
   {
     ...options,
     method: 'GET'
@@ -10514,7 +10514,7 @@ export const membersControllerGetRefreshJobStatus = async ({ guildId, jobId }: M
 
 
 
-export const getGuildsControllerGetManageableUserGuildsUrl = () => {
+export const getGetManageableUserGuildsUrl = () => {
 
 
 
@@ -10526,9 +10526,9 @@ export const getGuildsControllerGetManageableUserGuildsUrl = () => {
  * Retrieve guilds where the authenticated user has Discord administrator permissions
  * @summary Get manageable user guilds
  */
-export const guildsControllerGetManageableUserGuilds = async ( options?: Parameters<typeof mainFetch>[1]): Promise<ManageableOrganizationResponse[]> => {
+export const getManageableUserGuilds = async ( options?: Parameters<typeof mainFetch>[1]): Promise<ManageableOrganizationResponse[]> => {
 
-  return mainFetch<ManageableOrganizationResponse[]>(getGuildsControllerGetManageableUserGuildsUrl(),
+  return mainFetch<ManageableOrganizationResponse[]>(getGetManageableUserGuildsUrl(),
   {
     ...options,
     method: 'GET'
@@ -10540,7 +10540,7 @@ export const guildsControllerGetManageableUserGuilds = async ( options?: Paramet
 
 
 
-export const getGuildsControllerGetGuildByIdUrl = ({ guildId }: GuildsControllerGetGuildByIdPathParameters,) => {
+export const getGetGuildByIdUrl = ({ guildId }: GetGuildByIdPathParameters,) => {
 
 
 
@@ -10551,9 +10551,9 @@ export const getGuildsControllerGetGuildByIdUrl = ({ guildId }: GuildsController
 /**
  * @summary Get guild by ID
  */
-export const guildsControllerGetGuildById = async ({ guildId }: GuildsControllerGetGuildByIdPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildResponseDtoOutput> => {
+export const getGuildById = async ({ guildId }: GetGuildByIdPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildResponseDtoOutput> => {
 
-  return mainFetch<GuildResponseDtoOutput>(getGuildsControllerGetGuildByIdUrl({ guildId }),
+  return mainFetch<GuildResponseDtoOutput>(getGetGuildByIdUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -10565,7 +10565,7 @@ export const guildsControllerGetGuildById = async ({ guildId }: GuildsController
 
 
 
-export const getGuildsControllerUpdateGuildConfigUrl = ({ guildId }: GuildsControllerUpdateGuildConfigPathParameters,) => {
+export const getUpdateGuildConfigUrl = ({ guildId }: UpdateGuildConfigPathParameters,) => {
 
 
 
@@ -10573,10 +10573,10 @@ export const getGuildsControllerUpdateGuildConfigUrl = ({ guildId }: GuildsContr
   return `/guilds/${guildId}/config`
 }
 
-export const guildsControllerUpdateGuildConfig = async ({ guildId }: GuildsControllerUpdateGuildConfigPathParameters,
+export const updateGuildConfig = async ({ guildId }: UpdateGuildConfigPathParameters,
     updateGuildConfigDto: UpdateGuildConfigDto, options?: Parameters<typeof mainFetch>[1]): Promise<GuildResponseDtoOutput> => {
 
-  return mainFetch<GuildResponseDtoOutput>(getGuildsControllerUpdateGuildConfigUrl({ guildId }),
+  return mainFetch<GuildResponseDtoOutput>(getUpdateGuildConfigUrl({ guildId }),
   {
     ...options,
     ...jsonRequestOptions('PATCH', updateGuildConfigDto, options?.headers)
@@ -10586,7 +10586,7 @@ export const guildsControllerUpdateGuildConfig = async ({ guildId }: GuildsContr
 
 
 
-export const getGuildsControllerGetWorldsByGuildIdUrl = ({ guildId }: GuildsControllerGetWorldsByGuildIdPathParameters,) => {
+export const getGetWorldsByGuildIdUrl = ({ guildId }: GetWorldsByGuildIdPathParameters,) => {
 
 
 
@@ -10597,9 +10597,9 @@ export const getGuildsControllerGetWorldsByGuildIdUrl = ({ guildId }: GuildsCont
 /**
  * @summary Get guild worlds
  */
-export const guildsControllerGetWorldsByGuildId = async ({ guildId }: GuildsControllerGetWorldsByGuildIdPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<string[]> => {
+export const getWorldsByGuildId = async ({ guildId }: GetWorldsByGuildIdPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<string[]> => {
 
-  return mainFetch<string[]>(getGuildsControllerGetWorldsByGuildIdUrl({ guildId }),
+  return mainFetch<string[]>(getGetWorldsByGuildIdUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -10611,7 +10611,7 @@ export const guildsControllerGetWorldsByGuildId = async ({ guildId }: GuildsCont
 
 
 
-export const getGuildsControllerGetGuildPermissionsUrl = ({ guildId }: GuildsControllerGetGuildPermissionsPathParameters,) => {
+export const getGetGuildPermissionsUrl = ({ guildId }: GetGuildPermissionsPathParameters,) => {
 
 
 
@@ -10623,21 +10623,21 @@ export const getGuildsControllerGetGuildPermissionsUrl = ({ guildId }: GuildsCon
  * Resolved for the current member.
  * @summary Get guild permissions
  */
-export const guildsControllerGetGuildPermissions = async ({ guildId }: GuildsControllerGetGuildPermissionsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildsControllerGetGuildPermissions200Item[]> => {
+export const getGuildPermissions = async ({ guildId }: GetGuildPermissionsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GetGuildPermissions200Item[]> => {
 
-  return mainFetch<GuildsControllerGetGuildPermissions200Item[]>(getGuildsControllerGetGuildPermissionsUrl({ guildId }),
+  return mainFetch<GetGuildPermissions200Item[]>(getGetGuildPermissionsUrl({ guildId }),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is GuildsControllerGetGuildPermissions200Item[] => (Array.isArray(v) && v.every((item: unknown) => (item === "OWNER" || item === "ADMIN" || item === "LOOTLOG_MANAGE" || item === "LOOTLOG_ACCESS" || item === "LOOTLOG_LOOTS_READ" || item === "LOOTLOG_LOOTS_WRITE" || item === "LOOTLOG_LOOTS_ARCHIVE" || item === "LOOTLOG_LOOTS_DRAW" || item === "LOOTLOG_LOOTS_TITANS_READ" || item === "LOOTLOG_LOOTS_HEROES_READ" || item === "LOOTLOG_TIMERS_READ" || item === "LOOTLOG_TIMERS_WRITE" || item === "LOOTLOG_TIMERS_RESET" || item === "LOOTLOG_TIMERS_DELETE" || item === "LOOTLOG_TIMERS_TITANS_READ" || item === "LOOTLOG_TIMERS_HEROES_READ" || item === "LOOTLOG_HERO_SIGHTINGS_READ" || item === "LOOTLOG_HERO_SIGHTINGS_WRITE" || item === "LOOTLOG_RESERVATIONS_READ" || item === "LOOTLOG_RESERVATIONS_WRITE" || item === "LOOTLOG_ONLINE_PLAYERS_READ" || item === "LOOTLOG_PRESENCE_LOCATION_READ" || item === "LOOTLOG_CHAT_READ" || item === "LOOTLOG_CHAT_WRITE" || item === "LOOTLOG_CHAT_TITANS_READ" || item === "LOOTLOG_CHAT_HEROES_READ" || item === "LOOTLOG_NOTIFICATIONS_READ" || item === "LOOTLOG_NOTIFICATIONS_SEND" || item === "LOOTLOG_NOTIFICATIONS_TITANS_READ" || item === "LOOTLOG_NOTIFICATIONS_HEROES_READ" || item === "LOOTLOG_EVENTS_MANAGE" || item === "LOOTLOG_EVENTS_READ" || item === "LOOTLOG_EVENTS_WRITE" || item === "LOOTLOG_DOCS_READ" || item === "LOOTLOG_DOCS_WRITE")))
+  (v): v is GetGuildPermissions200Item[] => (Array.isArray(v) && v.every((item: unknown) => (item === "OWNER" || item === "ADMIN" || item === "LOOTLOG_MANAGE" || item === "LOOTLOG_ACCESS" || item === "LOOTLOG_LOOTS_READ" || item === "LOOTLOG_LOOTS_WRITE" || item === "LOOTLOG_LOOTS_ARCHIVE" || item === "LOOTLOG_LOOTS_DRAW" || item === "LOOTLOG_LOOTS_TITANS_READ" || item === "LOOTLOG_LOOTS_HEROES_READ" || item === "LOOTLOG_TIMERS_READ" || item === "LOOTLOG_TIMERS_WRITE" || item === "LOOTLOG_TIMERS_RESET" || item === "LOOTLOG_TIMERS_DELETE" || item === "LOOTLOG_TIMERS_TITANS_READ" || item === "LOOTLOG_TIMERS_HEROES_READ" || item === "LOOTLOG_HERO_SIGHTINGS_READ" || item === "LOOTLOG_HERO_SIGHTINGS_WRITE" || item === "LOOTLOG_RESERVATIONS_READ" || item === "LOOTLOG_RESERVATIONS_WRITE" || item === "LOOTLOG_ONLINE_PLAYERS_READ" || item === "LOOTLOG_PRESENCE_LOCATION_READ" || item === "LOOTLOG_CHAT_READ" || item === "LOOTLOG_CHAT_WRITE" || item === "LOOTLOG_CHAT_TITANS_READ" || item === "LOOTLOG_CHAT_HEROES_READ" || item === "LOOTLOG_NOTIFICATIONS_READ" || item === "LOOTLOG_NOTIFICATIONS_SEND" || item === "LOOTLOG_NOTIFICATIONS_TITANS_READ" || item === "LOOTLOG_NOTIFICATIONS_HEROES_READ" || item === "LOOTLOG_EVENTS_MANAGE" || item === "LOOTLOG_EVENTS_READ" || item === "LOOTLOG_EVENTS_WRITE" || item === "LOOTLOG_DOCS_READ" || item === "LOOTLOG_DOCS_WRITE")))
 );}
 
 
 
-export const getGuildsControllerGetGuildAnnouncementUrl = ({ guildId }: GuildsControllerGetGuildAnnouncementPathParameters,) => {
+export const getGetGuildAnnouncementUrl = ({ guildId }: GetGuildAnnouncementPathParameters,) => {
 
 
 
@@ -10649,9 +10649,9 @@ export const getGuildsControllerGetGuildAnnouncementUrl = ({ guildId }: GuildsCo
  * Returns the announcement the organization's administrators show to its members in game, or null when none is set.
  * @summary Get the organization announcement
  */
-export const guildsControllerGetGuildAnnouncement = async ({ guildId }: GuildsControllerGetGuildAnnouncementPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<OrganizationAnnouncementResponseDto | null> => {
+export const getGuildAnnouncement = async ({ guildId }: GetGuildAnnouncementPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<OrganizationAnnouncementResponseDto | null> => {
 
-  return mainFetch<OrganizationAnnouncementResponseDto | null>(getGuildsControllerGetGuildAnnouncementUrl({ guildId }),
+  return mainFetch<OrganizationAnnouncementResponseDto | null>(getGetGuildAnnouncementUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -10663,7 +10663,7 @@ export const guildsControllerGetGuildAnnouncement = async ({ guildId }: GuildsCo
 
 
 
-export const getGuildsControllerUpdateGuildAnnouncementUrl = ({ guildId }: GuildsControllerUpdateGuildAnnouncementPathParameters,) => {
+export const getUpdateGuildAnnouncementUrl = ({ guildId }: UpdateGuildAnnouncementPathParameters,) => {
 
 
 
@@ -10675,10 +10675,10 @@ export const getGuildsControllerUpdateGuildAnnouncementUrl = ({ guildId }: Guild
  * Replaces the organization announcement; a null text removes it. Requires the administrator capability.
  * @summary Set or clear the organization announcement
  */
-export const guildsControllerUpdateGuildAnnouncement = async ({ guildId }: GuildsControllerUpdateGuildAnnouncementPathParameters,
+export const updateGuildAnnouncement = async ({ guildId }: UpdateGuildAnnouncementPathParameters,
     updateOrganizationAnnouncementDto: UpdateOrganizationAnnouncementDto, options?: Parameters<typeof mainFetch>[1]): Promise<OrganizationAnnouncementResponseDto | null> => {
 
-  return mainFetch<OrganizationAnnouncementResponseDto | null>(getGuildsControllerUpdateGuildAnnouncementUrl({ guildId }),
+  return mainFetch<OrganizationAnnouncementResponseDto | null>(getUpdateGuildAnnouncementUrl({ guildId }),
   {
     ...options,
     ...jsonRequestOptions('PUT', updateOrganizationAnnouncementDto, options?.headers)
@@ -10688,7 +10688,7 @@ export const guildsControllerUpdateGuildAnnouncement = async ({ guildId }: Guild
 
 
 
-export const getRolesControllerGetGuildRolesUrl = ({ guildId }: RolesControllerGetGuildRolesPathParameters,) => {
+export const getGetGuildRolesUrl = ({ guildId }: GetGuildRolesPathParameters,) => {
 
 
 
@@ -10699,9 +10699,9 @@ export const getRolesControllerGetGuildRolesUrl = ({ guildId }: RolesControllerG
 /**
  * @summary Get guild roles
  */
-export const rolesControllerGetGuildRoles = async ({ guildId }: RolesControllerGetGuildRolesPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<RoleResponseDtoOutput[]> => {
+export const getGuildRoles = async ({ guildId }: GetGuildRolesPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<RoleResponseDtoOutput[]> => {
 
-  return mainFetch<RoleResponseDtoOutput[]>(getRolesControllerGetGuildRolesUrl({ guildId }),
+  return mainFetch<RoleResponseDtoOutput[]>(getGetGuildRolesUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -10713,7 +10713,7 @@ export const rolesControllerGetGuildRoles = async ({ guildId }: RolesControllerG
 
 
 
-export const getRolesControllerUpdateGuildRoleUrl = ({ guildId, roleId }: RolesControllerUpdateGuildRolePathParameters,) => {
+export const getUpdateGuildRoleUrl = ({ guildId, roleId }: UpdateGuildRolePathParameters,) => {
 
 
 
@@ -10724,10 +10724,10 @@ export const getRolesControllerUpdateGuildRoleUrl = ({ guildId, roleId }: RolesC
 /**
  * @summary Update role permissions
  */
-export const rolesControllerUpdateGuildRole = async ({ guildId, roleId }: RolesControllerUpdateGuildRolePathParameters,
+export const updateGuildRole = async ({ guildId, roleId }: UpdateGuildRolePathParameters,
     updateRolePermissionsDto: UpdateRolePermissionsDto, options?: Parameters<typeof mainFetch>[1]): Promise<RoleResponseDtoOutput> => {
 
-  return mainFetch<RoleResponseDtoOutput>(getRolesControllerUpdateGuildRoleUrl({ guildId, roleId }),
+  return mainFetch<RoleResponseDtoOutput>(getUpdateGuildRoleUrl({ guildId, roleId }),
   {
     ...options,
     ...jsonRequestOptions('PATCH', updateRolePermissionsDto, options?.headers)
@@ -10737,7 +10737,7 @@ export const rolesControllerUpdateGuildRole = async ({ guildId, roleId }: RolesC
 
 
 
-export const getTimersControllerGetAllTimersUrl = (params?: TimersControllerGetAllTimersParams,) => {
+export const getGetAllTimersUrl = (params?: GetAllTimersParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -10755,9 +10755,9 @@ export const getTimersControllerGetAllTimersUrl = (params?: TimersControllerGetA
 /**
  * @summary Get the user's timers in every accessible guild
  */
-export const timersControllerGetAllTimers = async (params?: TimersControllerGetAllTimersParams, options?: Parameters<typeof mainFetch>[1]): Promise<TimerResponseDto[]> => {
+export const getAllTimers = async (params?: GetAllTimersParams, options?: Parameters<typeof mainFetch>[1]): Promise<TimerResponseDto[]> => {
 
-  return mainFetch<TimerResponseDto[]>(getTimersControllerGetAllTimersUrl(params),
+  return mainFetch<TimerResponseDto[]>(getGetAllTimersUrl(params),
   {
     ...options,
     method: 'GET'
@@ -10769,7 +10769,7 @@ export const timersControllerGetAllTimers = async (params?: TimersControllerGetA
 
 
 
-export const getTimersControllerGetRecentTimerHistoryUrl = (params: TimersControllerGetRecentTimerHistoryParams,) => {
+export const getGetRecentTimerHistoryUrl = (params: GetRecentTimerHistoryParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -10788,9 +10788,9 @@ export const getTimersControllerGetRecentTimerHistoryUrl = (params: TimersContro
  * Only entries the caller can see.
  * @summary Get recent timer action history
  */
-export const timersControllerGetRecentTimerHistory = async (params: TimersControllerGetRecentTimerHistoryParams, options?: Parameters<typeof mainFetch>[1]): Promise<TimerHistoryResponseDto[]> => {
+export const getRecentTimerHistory = async (params: GetRecentTimerHistoryParams, options?: Parameters<typeof mainFetch>[1]): Promise<TimerHistoryResponseDto[]> => {
 
-  return mainFetch<TimerHistoryResponseDto[]>(getTimersControllerGetRecentTimerHistoryUrl(params),
+  return mainFetch<TimerHistoryResponseDto[]>(getGetRecentTimerHistoryUrl(params),
   {
     ...options,
     method: 'GET'
@@ -10802,8 +10802,8 @@ export const timersControllerGetRecentTimerHistory = async (params: TimersContro
 
 
 
-export const getTimersControllerGetTimersUrl = ({ guildId }: TimersControllerGetTimersPathParameters,
-    params?: TimersControllerGetTimersParams,) => {
+export const getGetTimersUrl = ({ guildId }: GetTimersPathParameters,
+    params?: GetTimersParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -10821,10 +10821,10 @@ export const getTimersControllerGetTimersUrl = ({ guildId }: TimersControllerGet
 /**
  * @summary Get guild timers
  */
-export const timersControllerGetTimers = async ({ guildId }: TimersControllerGetTimersPathParameters,
-    params?: TimersControllerGetTimersParams, options?: Parameters<typeof mainFetch>[1]): Promise<TimerResponseDto[]> => {
+export const getTimers = async ({ guildId }: GetTimersPathParameters,
+    params?: GetTimersParams, options?: Parameters<typeof mainFetch>[1]): Promise<TimerResponseDto[]> => {
 
-  return mainFetch<TimerResponseDto[]>(getTimersControllerGetTimersUrl({ guildId },params),
+  return mainFetch<TimerResponseDto[]>(getGetTimersUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
@@ -10836,8 +10836,8 @@ export const timersControllerGetTimers = async ({ guildId }: TimersControllerGet
 
 
 
-export const getTimersControllerSearchNpcsWithTimerDataUrl = ({ guildId }: TimersControllerSearchNpcsWithTimerDataPathParameters,
-    params?: TimersControllerSearchNpcsWithTimerDataParams,) => {
+export const getSearchNpcsWithTimerDataUrl = ({ guildId }: SearchNpcsWithTimerDataPathParameters,
+    params?: SearchNpcsWithTimerDataParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -10864,10 +10864,10 @@ export const getTimersControllerSearchNpcsWithTimerDataUrl = ({ guildId }: Timer
  * Search the Organization's timed NPCs by name, runtime NPC id or template id, returning their latest respawn configuration. Results omit timers the caller's roles cannot view and cover every Organization world when `world` is omitted.
  * @summary Search NPCs with timer data
  */
-export const timersControllerSearchNpcsWithTimerData = async ({ guildId }: TimersControllerSearchNpcsWithTimerDataPathParameters,
-    params?: TimersControllerSearchNpcsWithTimerDataParams, options?: Parameters<typeof mainFetch>[1]): Promise<SearchTimersNpcResponseDtoOutput[]> => {
+export const searchNpcsWithTimerData = async ({ guildId }: SearchNpcsWithTimerDataPathParameters,
+    params?: SearchNpcsWithTimerDataParams, options?: Parameters<typeof mainFetch>[1]): Promise<SearchTimersNpcResponseDtoOutput[]> => {
 
-  return mainFetch<SearchTimersNpcResponseDtoOutput[]>(getTimersControllerSearchNpcsWithTimerDataUrl({ guildId },params),
+  return mainFetch<SearchTimersNpcResponseDtoOutput[]>(getSearchNpcsWithTimerDataUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
@@ -10879,7 +10879,7 @@ export const timersControllerSearchNpcsWithTimerData = async ({ guildId }: Timer
 
 
 
-export const getTimersControllerCreateAutoTimerUrl = () => {
+export const getCreateAutoTimerUrl = () => {
 
 
 
@@ -10891,9 +10891,9 @@ export const getTimersControllerCreateAutoTimerUrl = () => {
  * Resolve target guilds from character catching settings and create timers for them
  * @summary Create automatic timers
  */
-export const timersControllerCreateAutoTimer = async (createTimerFromGameClientDto: CreateTimerFromGameClientDto, options?: Parameters<typeof mainFetch>[1]): Promise<CreateAutoTimerResponseDtoOutput> => {
+export const createAutoTimer = async (createTimerFromGameClientDto: CreateTimerFromGameClientDto, options?: Parameters<typeof mainFetch>[1]): Promise<CreateAutoTimerResponseDtoOutput> => {
 
-  return mainFetch<CreateAutoTimerResponseDtoOutput>(getTimersControllerCreateAutoTimerUrl(),
+  return mainFetch<CreateAutoTimerResponseDtoOutput>(getCreateAutoTimerUrl(),
   {
     ...options,
     ...jsonRequestOptions('POST', createTimerFromGameClientDto, options?.headers)
@@ -10903,7 +10903,7 @@ export const timersControllerCreateAutoTimer = async (createTimerFromGameClientD
 
 
 
-export const getTimersControllerResetTimerUrl = ({ guildId, timerIdentifier }: TimersControllerResetTimerPathParameters,) => {
+export const getResetTimerUrl = ({ guildId, timerIdentifier }: ResetTimerPathParameters,) => {
 
 
 
@@ -10914,10 +10914,10 @@ export const getTimersControllerResetTimerUrl = ({ guildId, timerIdentifier }: T
 /**
  * @summary Reset timer
  */
-export const timersControllerResetTimer = async ({ guildId, timerIdentifier }: TimersControllerResetTimerPathParameters,
+export const resetTimer = async ({ guildId, timerIdentifier }: ResetTimerPathParameters,
     resetTimerDto: ResetTimerDto, options?: Parameters<typeof mainFetch>[1]): Promise<TimerResponseDto> => {
 
-  return mainFetch<TimerResponseDto>(getTimersControllerResetTimerUrl({ guildId, timerIdentifier }),
+  return mainFetch<TimerResponseDto>(getResetTimerUrl({ guildId, timerIdentifier }),
   {
     ...options,
     ...jsonRequestOptions('PATCH', resetTimerDto, options?.headers)
@@ -10927,8 +10927,8 @@ export const timersControllerResetTimer = async ({ guildId, timerIdentifier }: T
 
 
 
-export const getTimersControllerDeleteTimerUrl = ({ guildId, timerIdentifier }: TimersControllerDeleteTimerPathParameters,
-    params?: TimersControllerDeleteTimerParams,) => {
+export const getDeleteTimerUrl = ({ guildId, timerIdentifier }: DeleteTimerPathParameters,
+    params?: DeleteTimerParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -10946,10 +10946,10 @@ export const getTimersControllerDeleteTimerUrl = ({ guildId, timerIdentifier }: 
 /**
  * @summary Delete timer
  */
-export const timersControllerDeleteTimer = async ({ guildId, timerIdentifier }: TimersControllerDeleteTimerPathParameters,
-    params?: TimersControllerDeleteTimerParams, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+export const deleteTimer = async ({ guildId, timerIdentifier }: DeleteTimerPathParameters,
+    params?: DeleteTimerParams, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getTimersControllerDeleteTimerUrl({ guildId, timerIdentifier },params),
+  return mainFetch<void>(getDeleteTimerUrl({ guildId, timerIdentifier },params),
   {
     ...options,
     method: 'DELETE'
@@ -10961,8 +10961,8 @@ export const timersControllerDeleteTimer = async ({ guildId, timerIdentifier }: 
 
 
 
-export const getTimersControllerGetTimerHistoryUrl = ({ guildId, timerIdentifier }: TimersControllerGetTimerHistoryPathParameters,
-    params: TimersControllerGetTimerHistoryParams,) => {
+export const getGetTimerHistoryUrl = ({ guildId, timerIdentifier }: GetTimerHistoryPathParameters,
+    params: GetTimerHistoryParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -10980,10 +10980,10 @@ export const getTimersControllerGetTimerHistoryUrl = ({ guildId, timerIdentifier
 /**
  * @summary Get timer action history
  */
-export const timersControllerGetTimerHistory = async ({ guildId, timerIdentifier }: TimersControllerGetTimerHistoryPathParameters,
-    params: TimersControllerGetTimerHistoryParams, options?: Parameters<typeof mainFetch>[1]): Promise<TimerHistoryResponseDto[]> => {
+export const getTimerHistory = async ({ guildId, timerIdentifier }: GetTimerHistoryPathParameters,
+    params: GetTimerHistoryParams, options?: Parameters<typeof mainFetch>[1]): Promise<TimerHistoryResponseDto[]> => {
 
-  return mainFetch<TimerHistoryResponseDto[]>(getTimersControllerGetTimerHistoryUrl({ guildId, timerIdentifier },params),
+  return mainFetch<TimerHistoryResponseDto[]>(getGetTimerHistoryUrl({ guildId, timerIdentifier },params),
   {
     ...options,
     method: 'GET'
@@ -10995,7 +10995,7 @@ export const timersControllerGetTimerHistory = async ({ guildId, timerIdentifier
 
 
 
-export const getTimersControllerRestoreTimerFromHistoryUrl = ({ guildId, historyEntryId }: TimersControllerRestoreTimerFromHistoryPathParameters,) => {
+export const getRestoreTimerFromHistoryUrl = ({ guildId, historyEntryId }: RestoreTimerFromHistoryPathParameters,) => {
 
 
 
@@ -11007,9 +11007,9 @@ export const getTimersControllerRestoreTimerFromHistoryUrl = ({ guildId, history
  * Restore a deleted timer from a DELETE history entry, or undo the latest RESET using its previous saved state. Reset rollback rejects later timer changes. Timers owned by an active event cannot be restored.
  * @summary Restore timer from history
  */
-export const timersControllerRestoreTimerFromHistory = async ({ guildId, historyEntryId }: TimersControllerRestoreTimerFromHistoryPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<TimerResponseDto> => {
+export const restoreTimerFromHistory = async ({ guildId, historyEntryId }: RestoreTimerFromHistoryPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<TimerResponseDto> => {
 
-  return mainFetch<TimerResponseDto>(getTimersControllerRestoreTimerFromHistoryUrl({ guildId, historyEntryId }),
+  return mainFetch<TimerResponseDto>(getRestoreTimerFromHistoryUrl({ guildId, historyEntryId }),
   {
     ...options,
     method: 'POST'
@@ -11021,7 +11021,7 @@ export const timersControllerRestoreTimerFromHistory = async ({ guildId, history
 
 
 
-export const getTimersControllerCreateManualTimerUrl = ({ guildId }: TimersControllerCreateManualTimerPathParameters,) => {
+export const getCreateManualTimerUrl = ({ guildId }: CreateManualTimerPathParameters,) => {
 
 
 
@@ -11032,10 +11032,10 @@ export const getTimersControllerCreateManualTimerUrl = ({ guildId }: TimersContr
 /**
  * @summary Create manual timer
  */
-export const timersControllerCreateManualTimer = async ({ guildId }: TimersControllerCreateManualTimerPathParameters,
+export const createManualTimer = async ({ guildId }: CreateManualTimerPathParameters,
     createManualTimerDto: CreateManualTimerDto, options?: Parameters<typeof mainFetch>[1]): Promise<TimerResponseDto> => {
 
-  return mainFetch<TimerResponseDto>(getTimersControllerCreateManualTimerUrl({ guildId }),
+  return mainFetch<TimerResponseDto>(getCreateManualTimerUrl({ guildId }),
   {
     ...options,
     ...jsonRequestOptions('POST', createManualTimerDto, options?.headers)
@@ -11045,7 +11045,7 @@ export const timersControllerCreateManualTimer = async ({ guildId }: TimersContr
 
 
 
-export const getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdUrl = ({ accountId }: UserLootlogConfigControllerGetUserLootlogConfigByAccountIdPathParameters,) => {
+export const getGetUserLootlogConfigByAccountIdUrl = ({ accountId }: GetUserLootlogConfigByAccountIdPathParameters,) => {
 
 
 
@@ -11056,9 +11056,9 @@ export const getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdUrl = 
 /**
  * @summary Get user lootlog configuration
  */
-export const userLootlogConfigControllerGetUserLootlogConfigByAccountId = async ({ accountId }: UserLootlogConfigControllerGetUserLootlogConfigByAccountIdPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<UserLootlogConfigAccountResponseDtoOutput> => {
+export const getUserLootlogConfigByAccountId = async ({ accountId }: GetUserLootlogConfigByAccountIdPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<UserLootlogConfigAccountResponseDtoOutput> => {
 
-  return mainFetch<UserLootlogConfigAccountResponseDtoOutput>(getUserLootlogConfigControllerGetUserLootlogConfigByAccountIdUrl({ accountId }),
+  return mainFetch<UserLootlogConfigAccountResponseDtoOutput>(getGetUserLootlogConfigByAccountIdUrl({ accountId }),
   {
     ...options,
     method: 'GET'
@@ -11070,7 +11070,7 @@ export const userLootlogConfigControllerGetUserLootlogConfigByAccountId = async 
 
 
 
-export const getUserLootlogConfigControllerCreateOrUpdateLootlogCharacterConfigUrl = ({ accountId }: UserLootlogConfigControllerCreateOrUpdateLootlogCharacterConfigPathParameters,) => {
+export const getCreateOrUpdateLootlogCharacterConfigUrl = ({ accountId }: CreateOrUpdateLootlogCharacterConfigPathParameters,) => {
 
 
 
@@ -11081,10 +11081,10 @@ export const getUserLootlogConfigControllerCreateOrUpdateLootlogCharacterConfigU
 /**
  * @summary Create or update lootlog character configuration
  */
-export const userLootlogConfigControllerCreateOrUpdateLootlogCharacterConfig = async ({ accountId }: UserLootlogConfigControllerCreateOrUpdateLootlogCharacterConfigPathParameters,
+export const createOrUpdateLootlogCharacterConfig = async ({ accountId }: CreateOrUpdateLootlogCharacterConfigPathParameters,
     createOrUpdateLootlogCharacterConfigDto: CreateOrUpdateLootlogCharacterConfigDto, options?: Parameters<typeof mainFetch>[1]): Promise<UserLootlogConfigResponseDtoOutput> => {
 
-  return mainFetch<UserLootlogConfigResponseDtoOutput>(getUserLootlogConfigControllerCreateOrUpdateLootlogCharacterConfigUrl({ accountId }),
+  return mainFetch<UserLootlogConfigResponseDtoOutput>(getCreateOrUpdateLootlogCharacterConfigUrl({ accountId }),
   {
     ...options,
     ...jsonRequestOptions('PUT', createOrUpdateLootlogCharacterConfigDto, options?.headers)
@@ -11094,7 +11094,7 @@ export const userLootlogConfigControllerCreateOrUpdateLootlogCharacterConfig = a
 
 
 
-export const getUserLootlogConfigControllerGetPlayersCatchingGuildsUrl = () => {
+export const getGetPlayersCatchingGuildsUrl = () => {
 
 
 
@@ -11106,9 +11106,9 @@ export const getUserLootlogConfigControllerGetPlayersCatchingGuildsUrl = () => {
  * Retrieve shared accessible Lootlog guilds where visible players have catching enabled
  * @summary Get visible players catching guilds
  */
-export const userLootlogConfigControllerGetPlayersCatchingGuilds = async (userLootlogPlayersCatchingGuildsRequestDto: UserLootlogPlayersCatchingGuildsRequestDto, options?: Parameters<typeof mainFetch>[1]): Promise<UserLootlogPlayersCatchingGuildsResponseDtoOutput> => {
+export const getPlayersCatchingGuilds = async (userLootlogPlayersCatchingGuildsRequestDto: UserLootlogPlayersCatchingGuildsRequestDto, options?: Parameters<typeof mainFetch>[1]): Promise<UserLootlogPlayersCatchingGuildsResponseDtoOutput> => {
 
-  return mainFetch<UserLootlogPlayersCatchingGuildsResponseDtoOutput>(getUserLootlogConfigControllerGetPlayersCatchingGuildsUrl(),
+  return mainFetch<UserLootlogPlayersCatchingGuildsResponseDtoOutput>(getGetPlayersCatchingGuildsUrl(),
   {
     ...options,
     ...jsonRequestOptions('POST', userLootlogPlayersCatchingGuildsRequestDto, options?.headers)
@@ -11118,8 +11118,8 @@ export const userLootlogConfigControllerGetPlayersCatchingGuilds = async (userLo
 
 
 
-export const getLootsControllerFetchLootsByGuildIdUrl = ({ guildId }: LootsControllerFetchLootsByGuildIdPathParameters,
-    params?: LootsControllerFetchLootsByGuildIdParams,) => {
+export const getFetchLootsByGuildIdUrl = ({ guildId }: FetchLootsByGuildIdPathParameters,
+    params?: FetchLootsByGuildIdParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -11146,10 +11146,10 @@ export const getLootsControllerFetchLootsByGuildIdUrl = ({ guildId }: LootsContr
  * Retrieve one page of a guild's loots, newest first, with optional filters. Pass the `nextCursor` of a page as `cursor` to read the next page with the same filters; `nextCursor` is null on the last page. A cursor replayed with different filters, or one that cannot be decoded, is rejected with 400 `INVALID_CURSOR`.
  * @summary Get guild loots
  */
-export const lootsControllerFetchLootsByGuildId = async ({ guildId }: LootsControllerFetchLootsByGuildIdPathParameters,
-    params?: LootsControllerFetchLootsByGuildIdParams, options?: Parameters<typeof mainFetch>[1]): Promise<LootPageResponseDto> => {
+export const fetchLootsByGuildId = async ({ guildId }: FetchLootsByGuildIdPathParameters,
+    params?: FetchLootsByGuildIdParams, options?: Parameters<typeof mainFetch>[1]): Promise<LootPageResponseDto> => {
 
-  return mainFetch<LootPageResponseDto>(getLootsControllerFetchLootsByGuildIdUrl({ guildId },params),
+  return mainFetch<LootPageResponseDto>(getFetchLootsByGuildIdUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
@@ -11161,8 +11161,8 @@ export const lootsControllerFetchLootsByGuildId = async ({ guildId }: LootsContr
 
 
 
-export const getLootsControllerGetLootStatsUrl = ({ guildId }: LootsControllerGetLootStatsPathParameters,
-    params?: LootsControllerGetLootStatsParams,) => {
+export const getGetLootStatsUrl = ({ guildId }: GetLootStatsPathParameters,
+    params?: GetLootStatsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -11189,10 +11189,10 @@ export const getLootsControllerGetLootStatsUrl = ({ guildId }: LootsControllerGe
  * Retrieve aggregated loot statistics for a guild with optional time period and filters. A period starts its length before now, rounded down to the whole UTC hour, as kill statistics do. Timeline hours are UTC instants; days and weeks are calendar ones in Europe/Warsaw, given as their local midnight written in UTC. The strongest NPC of a loot names it: by type, then weight, level and id. legendaryItems counts every item of legendary rarity; topItems lists legends, which leave out blessings, upgrades and consumables.
  * @summary Get guild loot statistics
  */
-export const lootsControllerGetLootStats = async ({ guildId }: LootsControllerGetLootStatsPathParameters,
-    params?: LootsControllerGetLootStatsParams, options?: Parameters<typeof mainFetch>[1]): Promise<LootStatsResponseDtoOutput> => {
+export const getLootStats = async ({ guildId }: GetLootStatsPathParameters,
+    params?: GetLootStatsParams, options?: Parameters<typeof mainFetch>[1]): Promise<LootStatsResponseDtoOutput> => {
 
-  return mainFetch<LootStatsResponseDtoOutput>(getLootsControllerGetLootStatsUrl({ guildId },params),
+  return mainFetch<LootStatsResponseDtoOutput>(getGetLootStatsUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
@@ -11204,8 +11204,8 @@ export const lootsControllerGetLootStats = async ({ guildId }: LootsControllerGe
 
 
 
-export const getLootsControllerResolveLootItemByHidUrl = ({ guildId }: LootsControllerResolveLootItemByHidPathParameters,
-    params: LootsControllerResolveLootItemByHidParams,) => {
+export const getResolveLootItemByHidUrl = ({ guildId }: ResolveLootItemByHidPathParameters,
+    params: ResolveLootItemByHidParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -11224,10 +11224,10 @@ export const getLootsControllerResolveLootItemByHidUrl = ({ guildId }: LootsCont
  * Returns the item without its full loot.
  * @summary Resolve loot item by HID
  */
-export const lootsControllerResolveLootItemByHid = async ({ guildId }: LootsControllerResolveLootItemByHidPathParameters,
-    params: LootsControllerResolveLootItemByHidParams, options?: Parameters<typeof mainFetch>[1]): Promise<NullableLootItemResponseDtoOutput | null> => {
+export const resolveLootItemByHid = async ({ guildId }: ResolveLootItemByHidPathParameters,
+    params: ResolveLootItemByHidParams, options?: Parameters<typeof mainFetch>[1]): Promise<NullableLootItemResponseDtoOutput | null> => {
 
-  return mainFetch<NullableLootItemResponseDtoOutput | null>(getLootsControllerResolveLootItemByHidUrl({ guildId },params),
+  return mainFetch<NullableLootItemResponseDtoOutput | null>(getResolveLootItemByHidUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
@@ -11239,7 +11239,7 @@ export const lootsControllerResolveLootItemByHid = async ({ guildId }: LootsCont
 
 
 
-export const getLootsControllerFetchLootByIdUrl = ({ guildId, lootId }: LootsControllerFetchLootByIdPathParameters,) => {
+export const getFetchLootByIdUrl = ({ guildId, lootId }: FetchLootByIdPathParameters,) => {
 
 
 
@@ -11250,9 +11250,9 @@ export const getLootsControllerFetchLootByIdUrl = ({ guildId, lootId }: LootsCon
 /**
  * @summary Get a loot
  */
-export const lootsControllerFetchLootById = async ({ guildId, lootId }: LootsControllerFetchLootByIdPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<NullableLootResponseDto | null> => {
+export const fetchLootById = async ({ guildId, lootId }: FetchLootByIdPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<NullableLootResponseDto | null> => {
 
-  return mainFetch<NullableLootResponseDto | null>(getLootsControllerFetchLootByIdUrl({ guildId, lootId }),
+  return mainFetch<NullableLootResponseDto | null>(getFetchLootByIdUrl({ guildId, lootId }),
   {
     ...options,
     method: 'GET'
@@ -11264,7 +11264,7 @@ export const lootsControllerFetchLootById = async ({ guildId, lootId }: LootsCon
 
 
 
-export const getLootsControllerDeleteLootUrl = ({ guildId, lootId }: LootsControllerDeleteLootPathParameters,) => {
+export const getDeleteLootUrl = ({ guildId, lootId }: DeleteLootPathParameters,) => {
 
 
 
@@ -11275,9 +11275,9 @@ export const getLootsControllerDeleteLootUrl = ({ guildId, lootId }: LootsContro
 /**
  * @summary Archive loot
  */
-export const lootsControllerDeleteLoot = async ({ guildId, lootId }: LootsControllerDeleteLootPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+export const deleteLoot = async ({ guildId, lootId }: DeleteLootPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getLootsControllerDeleteLootUrl({ guildId, lootId }),
+  return mainFetch<void>(getDeleteLootUrl({ guildId, lootId }),
   {
     ...options,
     method: 'DELETE'
@@ -11289,7 +11289,7 @@ export const lootsControllerDeleteLoot = async ({ guildId, lootId }: LootsContro
 
 
 
-export const getLootsControllerCreateLootUrl = () => {
+export const getCreateLootUrl = () => {
 
 
 
@@ -11300,9 +11300,9 @@ export const getLootsControllerCreateLootUrl = () => {
 /**
  * @summary Create loot
  */
-export const lootsControllerCreateLoot = async (createLootDto: CreateLootDto, options?: Parameters<typeof mainFetch>[1]): Promise<CreateLootResponseDtoOutput> => {
+export const createLoot = async (createLootDto: CreateLootDto, options?: Parameters<typeof mainFetch>[1]): Promise<CreateLootResponseDtoOutput> => {
 
-  return mainFetch<CreateLootResponseDtoOutput>(getLootsControllerCreateLootUrl(),
+  return mainFetch<CreateLootResponseDtoOutput>(getCreateLootUrl(),
   {
     ...options,
     ...jsonRequestOptions('POST', createLootDto, options?.headers)
@@ -11312,7 +11312,7 @@ export const lootsControllerCreateLoot = async (createLootDto: CreateLootDto, op
 
 
 
-export const getLootsControllerGetCommentsUrl = ({ guildId, lootId }: LootsControllerGetCommentsPathParameters,) => {
+export const getGetLootCommentsUrl = ({ guildId, lootId }: GetLootCommentsPathParameters,) => {
 
 
 
@@ -11323,9 +11323,9 @@ export const getLootsControllerGetCommentsUrl = ({ guildId, lootId }: LootsContr
 /**
  * @summary Get loot comments
  */
-export const lootsControllerGetComments = async ({ guildId, lootId }: LootsControllerGetCommentsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<LootCommentResponseDto[]> => {
+export const getLootComments = async ({ guildId, lootId }: GetLootCommentsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<LootCommentResponseDto[]> => {
 
-  return mainFetch<LootCommentResponseDto[]>(getLootsControllerGetCommentsUrl({ guildId, lootId }),
+  return mainFetch<LootCommentResponseDto[]>(getGetLootCommentsUrl({ guildId, lootId }),
   {
     ...options,
     method: 'GET'
@@ -11337,7 +11337,7 @@ export const lootsControllerGetComments = async ({ guildId, lootId }: LootsContr
 
 
 
-export const getLootsControllerCreateCommentUrl = ({ guildId, lootId }: LootsControllerCreateCommentPathParameters,) => {
+export const getCreateLootCommentUrl = ({ guildId, lootId }: CreateLootCommentPathParameters,) => {
 
 
 
@@ -11348,10 +11348,10 @@ export const getLootsControllerCreateCommentUrl = ({ guildId, lootId }: LootsCon
 /**
  * @summary Create loot comment
  */
-export const lootsControllerCreateComment = async ({ guildId, lootId }: LootsControllerCreateCommentPathParameters,
+export const createLootComment = async ({ guildId, lootId }: CreateLootCommentPathParameters,
     createCommentDto: CreateCommentDto, options?: Parameters<typeof mainFetch>[1]): Promise<LootCommentResponseDto> => {
 
-  return mainFetch<LootCommentResponseDto>(getLootsControllerCreateCommentUrl({ guildId, lootId }),
+  return mainFetch<LootCommentResponseDto>(getCreateLootCommentUrl({ guildId, lootId }),
   {
     ...options,
     ...jsonRequestOptions('POST', createCommentDto, options?.headers)
@@ -11361,7 +11361,7 @@ export const lootsControllerCreateComment = async ({ guildId, lootId }: LootsCon
 
 
 
-export const getLootsControllerUpdateLootUrl = ({ id }: LootsControllerUpdateLootPathParameters,) => {
+export const getUpdateLootUrl = ({ id }: UpdateLootPathParameters,) => {
 
 
 
@@ -11372,10 +11372,10 @@ export const getLootsControllerUpdateLootUrl = ({ id }: LootsControllerUpdateLoo
 /**
  * @summary Update loot
  */
-export const lootsControllerUpdateLoot = async ({ id }: LootsControllerUpdateLootPathParameters,
+export const updateLoot = async ({ id }: UpdateLootPathParameters,
     updateLootDto: UpdateLootDto, options?: Parameters<typeof mainFetch>[1]): Promise<LootShareResponseDtoOutput> => {
 
-  return mainFetch<LootShareResponseDtoOutput>(getLootsControllerUpdateLootUrl({ id }),
+  return mainFetch<LootShareResponseDtoOutput>(getUpdateLootUrl({ id }),
   {
     ...options,
     ...jsonRequestOptions('PATCH', updateLootDto, options?.headers)
@@ -11385,7 +11385,7 @@ export const lootsControllerUpdateLoot = async ({ id }: LootsControllerUpdateLoo
 
 
 
-export const getLootlogConfigControllerGetLootlogConfigUrl = ({ guildId }: LootlogConfigControllerGetLootlogConfigPathParameters,) => {
+export const getGetLootlogConfigUrl = ({ guildId }: GetLootlogConfigPathParameters,) => {
 
 
 
@@ -11396,9 +11396,9 @@ export const getLootlogConfigControllerGetLootlogConfigUrl = ({ guildId }: Lootl
 /**
  * @summary Get lootlog configuration
  */
-export const lootlogConfigControllerGetLootlogConfig = async ({ guildId }: LootlogConfigControllerGetLootlogConfigPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<NullableLootlogConfigResponseDtoOutput | null> => {
+export const getLootlogConfig = async ({ guildId }: GetLootlogConfigPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<NullableLootlogConfigResponseDtoOutput | null> => {
 
-  return mainFetch<NullableLootlogConfigResponseDtoOutput | null>(getLootlogConfigControllerGetLootlogConfigUrl({ guildId }),
+  return mainFetch<NullableLootlogConfigResponseDtoOutput | null>(getGetLootlogConfigUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -11410,7 +11410,7 @@ export const lootlogConfigControllerGetLootlogConfig = async ({ guildId }: Lootl
 
 
 
-export const getLootlogConfigControllerUpdateNpcUrl = ({ guildId, npcId }: LootlogConfigControllerUpdateNpcPathParameters,) => {
+export const getUpdateLootlogConfigNpcUrl = ({ guildId, npcId }: UpdateLootlogConfigNpcPathParameters,) => {
 
 
 
@@ -11422,10 +11422,10 @@ export const getLootlogConfigControllerUpdateNpcUrl = ({ guildId, npcId }: Lootl
  * Sets the allowed rarities for one NPC type.
  * @summary Update NPC configuration
  */
-export const lootlogConfigControllerUpdateNpc = async ({ guildId, npcId }: LootlogConfigControllerUpdateNpcPathParameters,
+export const updateLootlogConfigNpc = async ({ guildId, npcId }: UpdateLootlogConfigNpcPathParameters,
     updateLootlogConfigNpcDto: UpdateLootlogConfigNpcDto, options?: Parameters<typeof mainFetch>[1]): Promise<LootlogConfigNpcResponseDtoOutput> => {
 
-  return mainFetch<LootlogConfigNpcResponseDtoOutput>(getLootlogConfigControllerUpdateNpcUrl({ guildId, npcId }),
+  return mainFetch<LootlogConfigNpcResponseDtoOutput>(getUpdateLootlogConfigNpcUrl({ guildId, npcId }),
   {
     ...options,
     ...jsonRequestOptions('PUT', updateLootlogConfigNpcDto, options?.headers)
@@ -11435,7 +11435,7 @@ export const lootlogConfigControllerUpdateNpc = async ({ guildId, npcId }: Lootl
 
 
 
-export const getChatControllerGetChatMessagesUrl = ({ guildId }: ChatControllerGetChatMessagesPathParameters,) => {
+export const getGetChatMessagesUrl = ({ guildId }: GetChatMessagesPathParameters,) => {
 
 
 
@@ -11446,9 +11446,9 @@ export const getChatControllerGetChatMessagesUrl = ({ guildId }: ChatControllerG
 /**
  * @summary Get chat messages
  */
-export const chatControllerGetChatMessages = async ({ guildId }: ChatControllerGetChatMessagesPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<ChatMessageResponseDtoOutput[]> => {
+export const getChatMessages = async ({ guildId }: GetChatMessagesPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<ChatMessageResponseDtoOutput[]> => {
 
-  return mainFetch<ChatMessageResponseDtoOutput[]>(getChatControllerGetChatMessagesUrl({ guildId }),
+  return mainFetch<ChatMessageResponseDtoOutput[]>(getGetChatMessagesUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -11460,7 +11460,7 @@ export const chatControllerGetChatMessages = async ({ guildId }: ChatControllerG
 
 
 
-export const getChatControllerSendChatMessageUrl = ({ guildId }: ChatControllerSendChatMessagePathParameters,) => {
+export const getSendChatMessageUrl = ({ guildId }: SendChatMessagePathParameters,) => {
 
 
 
@@ -11471,10 +11471,10 @@ export const getChatControllerSendChatMessageUrl = ({ guildId }: ChatControllerS
 /**
  * @summary Send chat message
  */
-export const chatControllerSendChatMessage = async ({ guildId }: ChatControllerSendChatMessagePathParameters,
+export const sendChatMessage = async ({ guildId }: SendChatMessagePathParameters,
     sendMessageDto: SendMessageDto, options?: Parameters<typeof mainFetch>[1]): Promise<ChatMessageResponseDtoOutput> => {
 
-  return mainFetch<ChatMessageResponseDtoOutput>(getChatControllerSendChatMessageUrl({ guildId }),
+  return mainFetch<ChatMessageResponseDtoOutput>(getSendChatMessageUrl({ guildId }),
   {
     ...options,
     ...jsonRequestOptions('POST', sendMessageDto, options?.headers)
@@ -11484,7 +11484,7 @@ export const chatControllerSendChatMessage = async ({ guildId }: ChatControllerS
 
 
 
-export const getChatControllerClearChatMessagesUrl = ({ guildId }: ChatControllerClearChatMessagesPathParameters,) => {
+export const getClearChatMessagesUrl = ({ guildId }: ClearChatMessagesPathParameters,) => {
 
 
 
@@ -11495,9 +11495,9 @@ export const getChatControllerClearChatMessagesUrl = ({ guildId }: ChatControlle
 /**
  * @summary Clear chat messages
  */
-export const chatControllerClearChatMessages = async ({ guildId }: ChatControllerClearChatMessagesPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<ChatMessageActionResponseDtoOutput> => {
+export const clearChatMessages = async ({ guildId }: ClearChatMessagesPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<ChatMessageActionResponseDtoOutput> => {
 
-  return mainFetch<ChatMessageActionResponseDtoOutput>(getChatControllerClearChatMessagesUrl({ guildId }),
+  return mainFetch<ChatMessageActionResponseDtoOutput>(getClearChatMessagesUrl({ guildId }),
   {
     ...options,
     method: 'DELETE'
@@ -11509,7 +11509,7 @@ export const chatControllerClearChatMessages = async ({ guildId }: ChatControlle
 
 
 
-export const getChatControllerDeleteChatMessageUrl = ({ guildId, messageId }: ChatControllerDeleteChatMessagePathParameters,) => {
+export const getDeleteChatMessageUrl = ({ guildId, messageId }: DeleteChatMessagePathParameters,) => {
 
 
 
@@ -11520,9 +11520,9 @@ export const getChatControllerDeleteChatMessageUrl = ({ guildId, messageId }: Ch
 /**
  * @summary Delete chat message
  */
-export const chatControllerDeleteChatMessage = async ({ guildId, messageId }: ChatControllerDeleteChatMessagePathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<ChatMessageActionResponseDtoOutput> => {
+export const deleteChatMessage = async ({ guildId, messageId }: DeleteChatMessagePathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<ChatMessageActionResponseDtoOutput> => {
 
-  return mainFetch<ChatMessageActionResponseDtoOutput>(getChatControllerDeleteChatMessageUrl({ guildId, messageId }),
+  return mainFetch<ChatMessageActionResponseDtoOutput>(getDeleteChatMessageUrl({ guildId, messageId }),
   {
     ...options,
     method: 'DELETE'
@@ -11922,7 +11922,7 @@ export const acceptReservationShareInvitation = async ({ token }: AcceptReservat
 
 
 
-export const getNotificationsGuildControllerGetGuildTargetsUrl = ({ guildId }: NotificationsGuildControllerGetGuildTargetsPathParameters,) => {
+export const getGetGuildTargetsUrl = ({ guildId }: GetGuildTargetsPathParameters,) => {
 
 
 
@@ -11933,9 +11933,9 @@ export const getNotificationsGuildControllerGetGuildTargetsUrl = ({ guildId }: N
 /**
  * @summary Get guild notification targets
  */
-export const notificationsGuildControllerGetGuildTargets = async ({ guildId }: NotificationsGuildControllerGetGuildTargetsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationTargetResponseDto[]> => {
+export const getGuildTargets = async ({ guildId }: GetGuildTargetsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationTargetResponseDto[]> => {
 
-  return mainFetch<NotificationTargetResponseDto[]>(getNotificationsGuildControllerGetGuildTargetsUrl({ guildId }),
+  return mainFetch<NotificationTargetResponseDto[]>(getGetGuildTargetsUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -11947,7 +11947,7 @@ export const notificationsGuildControllerGetGuildTargets = async ({ guildId }: N
 
 
 
-export const getNotificationsGuildControllerCreateGuildTargetUrl = ({ guildId }: NotificationsGuildControllerCreateGuildTargetPathParameters,) => {
+export const getCreateGuildTargetUrl = ({ guildId }: CreateGuildTargetPathParameters,) => {
 
 
 
@@ -11958,10 +11958,10 @@ export const getNotificationsGuildControllerCreateGuildTargetUrl = ({ guildId }:
 /**
  * @summary Create or reactivate guild notification target
  */
-export const notificationsGuildControllerCreateGuildTarget = async ({ guildId }: NotificationsGuildControllerCreateGuildTargetPathParameters,
+export const createGuildTarget = async ({ guildId }: CreateGuildTargetPathParameters,
     createNotificationTargetDto: CreateNotificationTargetDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationTargetResponseDto> => {
 
-  return mainFetch<NotificationTargetResponseDto>(getNotificationsGuildControllerCreateGuildTargetUrl({ guildId }),
+  return mainFetch<NotificationTargetResponseDto>(getCreateGuildTargetUrl({ guildId }),
   {
     ...options,
     ...jsonRequestOptions('POST', createNotificationTargetDto, options?.headers)
@@ -11971,7 +11971,7 @@ export const notificationsGuildControllerCreateGuildTarget = async ({ guildId }:
 
 
 
-export const getNotificationsGuildControllerGetAvailableGuildTargetsUrl = ({ guildId }: NotificationsGuildControllerGetAvailableGuildTargetsPathParameters,) => {
+export const getGetAvailableGuildTargetsUrl = ({ guildId }: GetAvailableGuildTargetsPathParameters,) => {
 
 
 
@@ -11983,9 +11983,9 @@ export const getNotificationsGuildControllerGetAvailableGuildTargetsUrl = ({ gui
  * Discord channels that can be chosen as targets.
  * @summary Get available guild notification targets
  */
-export const notificationsGuildControllerGetAvailableGuildTargets = async ({ guildId }: NotificationsGuildControllerGetAvailableGuildTargetsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildAvailableNotificationTargetsResponseDto> => {
+export const getAvailableGuildTargets = async ({ guildId }: GetAvailableGuildTargetsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildAvailableNotificationTargetsResponseDto> => {
 
-  return mainFetch<GuildAvailableNotificationTargetsResponseDto>(getNotificationsGuildControllerGetAvailableGuildTargetsUrl({ guildId }),
+  return mainFetch<GuildAvailableNotificationTargetsResponseDto>(getGetAvailableGuildTargetsUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -11997,7 +11997,7 @@ export const notificationsGuildControllerGetAvailableGuildTargets = async ({ gui
 
 
 
-export const getNotificationsGuildControllerDeleteGuildTargetUrl = ({ guildId, targetId }: NotificationsGuildControllerDeleteGuildTargetPathParameters,) => {
+export const getDeleteGuildTargetUrl = ({ guildId, targetId }: DeleteGuildTargetPathParameters,) => {
 
 
 
@@ -12008,9 +12008,9 @@ export const getNotificationsGuildControllerDeleteGuildTargetUrl = ({ guildId, t
 /**
  * @summary Delete guild notification target
  */
-export const notificationsGuildControllerDeleteGuildTarget = async ({ guildId, targetId }: NotificationsGuildControllerDeleteGuildTargetPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDtoOutput> => {
+export const deleteGuildTarget = async ({ guildId, targetId }: DeleteGuildTargetPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDtoOutput> => {
 
-  return mainFetch<SuccessResponseDtoOutput>(getNotificationsGuildControllerDeleteGuildTargetUrl({ guildId, targetId }),
+  return mainFetch<SuccessResponseDtoOutput>(getDeleteGuildTargetUrl({ guildId, targetId }),
   {
     ...options,
     method: 'DELETE'
@@ -12022,7 +12022,7 @@ export const notificationsGuildControllerDeleteGuildTarget = async ({ guildId, t
 
 
 
-export const getNotificationsGuildControllerUpdateGuildTargetUrl = ({ guildId, targetId }: NotificationsGuildControllerUpdateGuildTargetPathParameters,) => {
+export const getUpdateGuildTargetUrl = ({ guildId, targetId }: UpdateGuildTargetPathParameters,) => {
 
 
 
@@ -12033,10 +12033,10 @@ export const getNotificationsGuildControllerUpdateGuildTargetUrl = ({ guildId, t
 /**
  * @summary Update guild notification target
  */
-export const notificationsGuildControllerUpdateGuildTarget = async ({ guildId, targetId }: NotificationsGuildControllerUpdateGuildTargetPathParameters,
+export const updateGuildTarget = async ({ guildId, targetId }: UpdateGuildTargetPathParameters,
     updateNotificationTargetDto: UpdateNotificationTargetDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationTargetResponseDto> => {
 
-  return mainFetch<NotificationTargetResponseDto>(getNotificationsGuildControllerUpdateGuildTargetUrl({ guildId, targetId }),
+  return mainFetch<NotificationTargetResponseDto>(getUpdateGuildTargetUrl({ guildId, targetId }),
   {
     ...options,
     ...jsonRequestOptions('PATCH', updateNotificationTargetDto, options?.headers)
@@ -12046,7 +12046,7 @@ export const notificationsGuildControllerUpdateGuildTarget = async ({ guildId, t
 
 
 
-export const getNotificationsGuildControllerGetGuildRulesUrl = ({ guildId }: NotificationsGuildControllerGetGuildRulesPathParameters,) => {
+export const getGetGuildRulesUrl = ({ guildId }: GetGuildRulesPathParameters,) => {
 
 
 
@@ -12057,9 +12057,9 @@ export const getNotificationsGuildControllerGetGuildRulesUrl = ({ guildId }: Not
 /**
  * @summary Get guild notification rules
  */
-export const notificationsGuildControllerGetGuildRules = async ({ guildId }: NotificationsGuildControllerGetGuildRulesPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildNotificationRulesResponseDto> => {
+export const getGuildRules = async ({ guildId }: GetGuildRulesPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildNotificationRulesResponseDto> => {
 
-  return mainFetch<GuildNotificationRulesResponseDto>(getNotificationsGuildControllerGetGuildRulesUrl({ guildId }),
+  return mainFetch<GuildNotificationRulesResponseDto>(getGetGuildRulesUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -12071,7 +12071,7 @@ export const notificationsGuildControllerGetGuildRules = async ({ guildId }: Not
 
 
 
-export const getNotificationsGuildControllerCreateGuildRuleUrl = ({ guildId }: NotificationsGuildControllerCreateGuildRulePathParameters,) => {
+export const getCreateGuildRuleUrl = ({ guildId }: CreateGuildRulePathParameters,) => {
 
 
 
@@ -12082,10 +12082,10 @@ export const getNotificationsGuildControllerCreateGuildRuleUrl = ({ guildId }: N
 /**
  * @summary Create guild notification rule
  */
-export const notificationsGuildControllerCreateGuildRule = async ({ guildId }: NotificationsGuildControllerCreateGuildRulePathParameters,
+export const createGuildRule = async ({ guildId }: CreateGuildRulePathParameters,
     createNotificationRuleDto: CreateNotificationRuleDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationRuleResponseDto> => {
 
-  return mainFetch<NotificationRuleResponseDto>(getNotificationsGuildControllerCreateGuildRuleUrl({ guildId }),
+  return mainFetch<NotificationRuleResponseDto>(getCreateGuildRuleUrl({ guildId }),
   {
     ...options,
     ...jsonRequestOptions('POST', createNotificationRuleDto, options?.headers)
@@ -12095,7 +12095,7 @@ export const notificationsGuildControllerCreateGuildRule = async ({ guildId }: N
 
 
 
-export const getNotificationsGuildControllerDeleteGuildRuleUrl = ({ guildId, ruleId }: NotificationsGuildControllerDeleteGuildRulePathParameters,) => {
+export const getDeleteGuildRuleUrl = ({ guildId, ruleId }: DeleteGuildRulePathParameters,) => {
 
 
 
@@ -12106,9 +12106,9 @@ export const getNotificationsGuildControllerDeleteGuildRuleUrl = ({ guildId, rul
 /**
  * @summary Delete guild notification rule
  */
-export const notificationsGuildControllerDeleteGuildRule = async ({ guildId, ruleId }: NotificationsGuildControllerDeleteGuildRulePathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDtoOutput> => {
+export const deleteGuildRule = async ({ guildId, ruleId }: DeleteGuildRulePathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDtoOutput> => {
 
-  return mainFetch<SuccessResponseDtoOutput>(getNotificationsGuildControllerDeleteGuildRuleUrl({ guildId, ruleId }),
+  return mainFetch<SuccessResponseDtoOutput>(getDeleteGuildRuleUrl({ guildId, ruleId }),
   {
     ...options,
     method: 'DELETE'
@@ -12120,7 +12120,7 @@ export const notificationsGuildControllerDeleteGuildRule = async ({ guildId, rul
 
 
 
-export const getNotificationsGuildControllerUpdateGuildRuleUrl = ({ guildId, ruleId }: NotificationsGuildControllerUpdateGuildRulePathParameters,) => {
+export const getUpdateGuildRuleUrl = ({ guildId, ruleId }: UpdateGuildRulePathParameters,) => {
 
 
 
@@ -12131,10 +12131,10 @@ export const getNotificationsGuildControllerUpdateGuildRuleUrl = ({ guildId, rul
 /**
  * @summary Update guild notification rule
  */
-export const notificationsGuildControllerUpdateGuildRule = async ({ guildId, ruleId }: NotificationsGuildControllerUpdateGuildRulePathParameters,
+export const updateGuildRule = async ({ guildId, ruleId }: UpdateGuildRulePathParameters,
     updateNotificationRuleDto: UpdateNotificationRuleDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationRuleResponseDto> => {
 
-  return mainFetch<NotificationRuleResponseDto>(getNotificationsGuildControllerUpdateGuildRuleUrl({ guildId, ruleId }),
+  return mainFetch<NotificationRuleResponseDto>(getUpdateGuildRuleUrl({ guildId, ruleId }),
   {
     ...options,
     ...jsonRequestOptions('PATCH', updateNotificationRuleDto, options?.headers)
@@ -12144,7 +12144,7 @@ export const notificationsGuildControllerUpdateGuildRule = async ({ guildId, rul
 
 
 
-export const getNotificationsGuildControllerRebuildGuildRuleJobsUrl = ({ guildId, ruleId }: NotificationsGuildControllerRebuildGuildRuleJobsPathParameters,) => {
+export const getRebuildGuildRuleJobsUrl = ({ guildId, ruleId }: RebuildGuildRuleJobsPathParameters,) => {
 
 
 
@@ -12156,9 +12156,9 @@ export const getNotificationsGuildControllerRebuildGuildRuleJobsUrl = ({ guildId
  * Rebuilds the pending jobs of one rule.
  * @summary Rebuild guild notification jobs
  */
-export const notificationsGuildControllerRebuildGuildRuleJobs = async ({ guildId, ruleId }: NotificationsGuildControllerRebuildGuildRuleJobsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDtoOutput> => {
+export const rebuildGuildRuleJobs = async ({ guildId, ruleId }: RebuildGuildRuleJobsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDtoOutput> => {
 
-  return mainFetch<SuccessResponseDtoOutput>(getNotificationsGuildControllerRebuildGuildRuleJobsUrl({ guildId, ruleId }),
+  return mainFetch<SuccessResponseDtoOutput>(getRebuildGuildRuleJobsUrl({ guildId, ruleId }),
   {
     ...options,
     method: 'POST'
@@ -12170,7 +12170,7 @@ export const notificationsGuildControllerRebuildGuildRuleJobs = async ({ guildId
 
 
 
-export const getNotificationsGuildControllerTriggerGuildRuleTestUrl = ({ guildId, ruleId }: NotificationsGuildControllerTriggerGuildRuleTestPathParameters,) => {
+export const getTriggerGuildRuleTestUrl = ({ guildId, ruleId }: TriggerGuildRuleTestPathParameters,) => {
 
 
 
@@ -12181,9 +12181,9 @@ export const getNotificationsGuildControllerTriggerGuildRuleTestUrl = ({ guildId
 /**
  * @summary Trigger guild notification rule test
  */
-export const notificationsGuildControllerTriggerGuildRuleTest = async ({ guildId, ruleId }: NotificationsGuildControllerTriggerGuildRuleTestPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDtoOutput> => {
+export const triggerGuildRuleTest = async ({ guildId, ruleId }: TriggerGuildRuleTestPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDtoOutput> => {
 
-  return mainFetch<SuccessResponseDtoOutput>(getNotificationsGuildControllerTriggerGuildRuleTestUrl({ guildId, ruleId }),
+  return mainFetch<SuccessResponseDtoOutput>(getTriggerGuildRuleTestUrl({ guildId, ruleId }),
   {
     ...options,
     method: 'POST'
@@ -12195,7 +12195,7 @@ export const notificationsGuildControllerTriggerGuildRuleTest = async ({ guildId
 
 
 
-export const getNotificationsGuildControllerGetGuildJobsUrl = ({ guildId }: NotificationsGuildControllerGetGuildJobsPathParameters,) => {
+export const getGetGuildJobsUrl = ({ guildId }: GetGuildJobsPathParameters,) => {
 
 
 
@@ -12207,9 +12207,9 @@ export const getNotificationsGuildControllerGetGuildJobsUrl = ({ guildId }: Noti
  * Pending and recent jobs.
  * @summary Get guild notification jobs
  */
-export const notificationsGuildControllerGetGuildJobs = async ({ guildId }: NotificationsGuildControllerGetGuildJobsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationJobsResponseDto> => {
+export const getGuildJobs = async ({ guildId }: GetGuildJobsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationJobsResponseDto> => {
 
-  return mainFetch<NotificationJobsResponseDto>(getNotificationsGuildControllerGetGuildJobsUrl({ guildId }),
+  return mainFetch<NotificationJobsResponseDto>(getGetGuildJobsUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -12221,7 +12221,7 @@ export const notificationsGuildControllerGetGuildJobs = async ({ guildId }: Noti
 
 
 
-export const getNotificationsGuildControllerCancelGuildJobUrl = ({ guildId, jobId }: NotificationsGuildControllerCancelGuildJobPathParameters,) => {
+export const getCancelGuildJobUrl = ({ guildId, jobId }: CancelGuildJobPathParameters,) => {
 
 
 
@@ -12233,9 +12233,9 @@ export const getNotificationsGuildControllerCancelGuildJobUrl = ({ guildId, jobI
  * Only a pending or blocked job can be cancelled.
  * @summary Cancel guild notification job
  */
-export const notificationsGuildControllerCancelGuildJob = async ({ guildId, jobId }: NotificationsGuildControllerCancelGuildJobPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDtoOutput> => {
+export const cancelGuildJob = async ({ guildId, jobId }: CancelGuildJobPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDtoOutput> => {
 
-  return mainFetch<SuccessResponseDtoOutput>(getNotificationsGuildControllerCancelGuildJobUrl({ guildId, jobId }),
+  return mainFetch<SuccessResponseDtoOutput>(getCancelGuildJobUrl({ guildId, jobId }),
   {
     ...options,
     method: 'DELETE'
@@ -12247,7 +12247,7 @@ export const notificationsGuildControllerCancelGuildJob = async ({ guildId, jobI
 
 
 
-export const getNotificationsUserControllerGetUserTargetsUrl = () => {
+export const getGetUserTargetsUrl = () => {
 
 
 
@@ -12258,9 +12258,9 @@ export const getNotificationsUserControllerGetUserTargetsUrl = () => {
 /**
  * @summary Get user notification targets
  */
-export const notificationsUserControllerGetUserTargets = async ( options?: Parameters<typeof mainFetch>[1]): Promise<NotificationTargetWithTestTriggerResponseDto[]> => {
+export const getUserTargets = async ( options?: Parameters<typeof mainFetch>[1]): Promise<NotificationTargetWithTestTriggerResponseDto[]> => {
 
-  return mainFetch<NotificationTargetWithTestTriggerResponseDto[]>(getNotificationsUserControllerGetUserTargetsUrl(),
+  return mainFetch<NotificationTargetWithTestTriggerResponseDto[]>(getGetUserTargetsUrl(),
   {
     ...options,
     method: 'GET'
@@ -12272,7 +12272,7 @@ export const notificationsUserControllerGetUserTargets = async ( options?: Param
 
 
 
-export const getNotificationsUserControllerCreateUserTargetUrl = () => {
+export const getCreateUserTargetUrl = () => {
 
 
 
@@ -12283,9 +12283,9 @@ export const getNotificationsUserControllerCreateUserTargetUrl = () => {
 /**
  * @summary Create or reactivate user notification target
  */
-export const notificationsUserControllerCreateUserTarget = async (createNotificationTargetDto: CreateNotificationTargetDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationTargetResponseDto> => {
+export const createUserTarget = async (createNotificationTargetDto: CreateNotificationTargetDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationTargetResponseDto> => {
 
-  return mainFetch<NotificationTargetResponseDto>(getNotificationsUserControllerCreateUserTargetUrl(),
+  return mainFetch<NotificationTargetResponseDto>(getCreateUserTargetUrl(),
   {
     ...options,
     ...jsonRequestOptions('POST', createNotificationTargetDto, options?.headers)
@@ -12295,7 +12295,7 @@ export const notificationsUserControllerCreateUserTarget = async (createNotifica
 
 
 
-export const getNotificationsUserControllerDeleteUserTargetUrl = ({ targetId }: NotificationsUserControllerDeleteUserTargetPathParameters,) => {
+export const getDeleteUserTargetUrl = ({ targetId }: DeleteUserTargetPathParameters,) => {
 
 
 
@@ -12306,9 +12306,9 @@ export const getNotificationsUserControllerDeleteUserTargetUrl = ({ targetId }: 
 /**
  * @summary Delete user notification target
  */
-export const notificationsUserControllerDeleteUserTarget = async ({ targetId }: NotificationsUserControllerDeleteUserTargetPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDtoOutput> => {
+export const deleteUserTarget = async ({ targetId }: DeleteUserTargetPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDtoOutput> => {
 
-  return mainFetch<SuccessResponseDtoOutput>(getNotificationsUserControllerDeleteUserTargetUrl({ targetId }),
+  return mainFetch<SuccessResponseDtoOutput>(getDeleteUserTargetUrl({ targetId }),
   {
     ...options,
     method: 'DELETE'
@@ -12320,7 +12320,7 @@ export const notificationsUserControllerDeleteUserTarget = async ({ targetId }: 
 
 
 
-export const getNotificationsUserControllerUpdateUserTargetUrl = ({ targetId }: NotificationsUserControllerUpdateUserTargetPathParameters,) => {
+export const getUpdateUserTargetUrl = ({ targetId }: UpdateUserTargetPathParameters,) => {
 
 
 
@@ -12331,10 +12331,10 @@ export const getNotificationsUserControllerUpdateUserTargetUrl = ({ targetId }: 
 /**
  * @summary Update user notification target
  */
-export const notificationsUserControllerUpdateUserTarget = async ({ targetId }: NotificationsUserControllerUpdateUserTargetPathParameters,
+export const updateUserTarget = async ({ targetId }: UpdateUserTargetPathParameters,
     updateNotificationTargetDto: UpdateNotificationTargetDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationTargetResponseDto> => {
 
-  return mainFetch<NotificationTargetResponseDto>(getNotificationsUserControllerUpdateUserTargetUrl({ targetId }),
+  return mainFetch<NotificationTargetResponseDto>(getUpdateUserTargetUrl({ targetId }),
   {
     ...options,
     ...jsonRequestOptions('PATCH', updateNotificationTargetDto, options?.headers)
@@ -12344,7 +12344,7 @@ export const notificationsUserControllerUpdateUserTarget = async ({ targetId }: 
 
 
 
-export const getNotificationsUserControllerTriggerUserTargetTestUrl = ({ targetId }: NotificationsUserControllerTriggerUserTargetTestPathParameters,) => {
+export const getTriggerUserTargetTestUrl = ({ targetId }: TriggerUserTargetTestPathParameters,) => {
 
 
 
@@ -12355,9 +12355,9 @@ export const getNotificationsUserControllerTriggerUserTargetTestUrl = ({ targetI
 /**
  * @summary Trigger user notification target test
  */
-export const notificationsUserControllerTriggerUserTargetTest = async ({ targetId }: NotificationsUserControllerTriggerUserTargetTestPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDtoOutput> => {
+export const triggerUserTargetTest = async ({ targetId }: TriggerUserTargetTestPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDtoOutput> => {
 
-  return mainFetch<SuccessResponseDtoOutput>(getNotificationsUserControllerTriggerUserTargetTestUrl({ targetId }),
+  return mainFetch<SuccessResponseDtoOutput>(getTriggerUserTargetTestUrl({ targetId }),
   {
     ...options,
     method: 'POST'
@@ -12369,7 +12369,7 @@ export const notificationsUserControllerTriggerUserTargetTest = async ({ targetI
 
 
 
-export const getNotificationsUserControllerGetUserRulesUrl = () => {
+export const getGetUserRulesUrl = () => {
 
 
 
@@ -12380,9 +12380,9 @@ export const getNotificationsUserControllerGetUserRulesUrl = () => {
 /**
  * @summary Get user notification rules
  */
-export const notificationsUserControllerGetUserRules = async ( options?: Parameters<typeof mainFetch>[1]): Promise<NotificationRuleResponseDto[]> => {
+export const getUserRules = async ( options?: Parameters<typeof mainFetch>[1]): Promise<NotificationRuleResponseDto[]> => {
 
-  return mainFetch<NotificationRuleResponseDto[]>(getNotificationsUserControllerGetUserRulesUrl(),
+  return mainFetch<NotificationRuleResponseDto[]>(getGetUserRulesUrl(),
   {
     ...options,
     method: 'GET'
@@ -12394,7 +12394,7 @@ export const notificationsUserControllerGetUserRules = async ( options?: Paramet
 
 
 
-export const getNotificationsUserControllerCreateUserRuleUrl = () => {
+export const getCreateUserRuleUrl = () => {
 
 
 
@@ -12405,9 +12405,9 @@ export const getNotificationsUserControllerCreateUserRuleUrl = () => {
 /**
  * @summary Create user notification rule
  */
-export const notificationsUserControllerCreateUserRule = async (createNotificationRuleDto: CreateNotificationRuleDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationRuleResponseDto> => {
+export const createUserRule = async (createNotificationRuleDto: CreateNotificationRuleDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationRuleResponseDto> => {
 
-  return mainFetch<NotificationRuleResponseDto>(getNotificationsUserControllerCreateUserRuleUrl(),
+  return mainFetch<NotificationRuleResponseDto>(getCreateUserRuleUrl(),
   {
     ...options,
     ...jsonRequestOptions('POST', createNotificationRuleDto, options?.headers)
@@ -12417,7 +12417,7 @@ export const notificationsUserControllerCreateUserRule = async (createNotificati
 
 
 
-export const getNotificationsUserControllerDeleteUserRuleUrl = ({ ruleId }: NotificationsUserControllerDeleteUserRulePathParameters,) => {
+export const getDeleteUserRuleUrl = ({ ruleId }: DeleteUserRulePathParameters,) => {
 
 
 
@@ -12428,9 +12428,9 @@ export const getNotificationsUserControllerDeleteUserRuleUrl = ({ ruleId }: Noti
 /**
  * @summary Delete user notification rule
  */
-export const notificationsUserControllerDeleteUserRule = async ({ ruleId }: NotificationsUserControllerDeleteUserRulePathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDtoOutput> => {
+export const deleteUserRule = async ({ ruleId }: DeleteUserRulePathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDtoOutput> => {
 
-  return mainFetch<SuccessResponseDtoOutput>(getNotificationsUserControllerDeleteUserRuleUrl({ ruleId }),
+  return mainFetch<SuccessResponseDtoOutput>(getDeleteUserRuleUrl({ ruleId }),
   {
     ...options,
     method: 'DELETE'
@@ -12442,7 +12442,7 @@ export const notificationsUserControllerDeleteUserRule = async ({ ruleId }: Noti
 
 
 
-export const getNotificationsUserControllerUpdateUserRuleUrl = ({ ruleId }: NotificationsUserControllerUpdateUserRulePathParameters,) => {
+export const getUpdateUserRuleUrl = ({ ruleId }: UpdateUserRulePathParameters,) => {
 
 
 
@@ -12453,10 +12453,10 @@ export const getNotificationsUserControllerUpdateUserRuleUrl = ({ ruleId }: Noti
 /**
  * @summary Update user notification rule
  */
-export const notificationsUserControllerUpdateUserRule = async ({ ruleId }: NotificationsUserControllerUpdateUserRulePathParameters,
+export const updateUserRule = async ({ ruleId }: UpdateUserRulePathParameters,
     updateNotificationRuleDto: UpdateNotificationRuleDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationRuleResponseDto> => {
 
-  return mainFetch<NotificationRuleResponseDto>(getNotificationsUserControllerUpdateUserRuleUrl({ ruleId }),
+  return mainFetch<NotificationRuleResponseDto>(getUpdateUserRuleUrl({ ruleId }),
   {
     ...options,
     ...jsonRequestOptions('PATCH', updateNotificationRuleDto, options?.headers)
@@ -12466,7 +12466,7 @@ export const notificationsUserControllerUpdateUserRule = async ({ ruleId }: Noti
 
 
 
-export const getNotificationsUserControllerGetUserJobsUrl = () => {
+export const getGetUserJobsUrl = () => {
 
 
 
@@ -12478,9 +12478,9 @@ export const getNotificationsUserControllerGetUserJobsUrl = () => {
  * Pending and recent jobs.
  * @summary Get user notification jobs
  */
-export const notificationsUserControllerGetUserJobs = async ( options?: Parameters<typeof mainFetch>[1]): Promise<NotificationJobsResponseDto> => {
+export const getUserJobs = async ( options?: Parameters<typeof mainFetch>[1]): Promise<NotificationJobsResponseDto> => {
 
-  return mainFetch<NotificationJobsResponseDto>(getNotificationsUserControllerGetUserJobsUrl(),
+  return mainFetch<NotificationJobsResponseDto>(getGetUserJobsUrl(),
   {
     ...options,
     method: 'GET'
@@ -12492,7 +12492,7 @@ export const notificationsUserControllerGetUserJobs = async ( options?: Paramete
 
 
 
-export const getNotificationsUserControllerGetWatchedItemsUrl = () => {
+export const getGetWatchedItemsUrl = () => {
 
 
 
@@ -12503,9 +12503,9 @@ export const getNotificationsUserControllerGetWatchedItemsUrl = () => {
 /**
  * @summary Get watched items
  */
-export const notificationsUserControllerGetWatchedItems = async ( options?: Parameters<typeof mainFetch>[1]): Promise<WatchedItemResponseDto[]> => {
+export const getWatchedItems = async ( options?: Parameters<typeof mainFetch>[1]): Promise<WatchedItemResponseDto[]> => {
 
-  return mainFetch<WatchedItemResponseDto[]>(getNotificationsUserControllerGetWatchedItemsUrl(),
+  return mainFetch<WatchedItemResponseDto[]>(getGetWatchedItemsUrl(),
   {
     ...options,
     method: 'GET'
@@ -12517,7 +12517,7 @@ export const notificationsUserControllerGetWatchedItems = async ( options?: Para
 
 
 
-export const getNotificationsUserControllerCreateWatchedItemUrl = () => {
+export const getCreateWatchedItemUrl = () => {
 
 
 
@@ -12528,9 +12528,9 @@ export const getNotificationsUserControllerCreateWatchedItemUrl = () => {
 /**
  * @summary Create or reactivate watched item
  */
-export const notificationsUserControllerCreateWatchedItem = async (createWatchedItemDto: CreateWatchedItemDto, options?: Parameters<typeof mainFetch>[1]): Promise<WatchedItemResponseDto> => {
+export const createWatchedItem = async (createWatchedItemDto: CreateWatchedItemDto, options?: Parameters<typeof mainFetch>[1]): Promise<WatchedItemResponseDto> => {
 
-  return mainFetch<WatchedItemResponseDto>(getNotificationsUserControllerCreateWatchedItemUrl(),
+  return mainFetch<WatchedItemResponseDto>(getCreateWatchedItemUrl(),
   {
     ...options,
     ...jsonRequestOptions('POST', createWatchedItemDto, options?.headers)
@@ -12540,7 +12540,7 @@ export const notificationsUserControllerCreateWatchedItem = async (createWatched
 
 
 
-export const getNotificationsUserControllerQuickAddWatchedItemUrl = () => {
+export const getQuickAddWatchedItemUrl = () => {
 
 
 
@@ -12552,9 +12552,9 @@ export const getNotificationsUserControllerQuickAddWatchedItemUrl = () => {
  * Adds a guild scope to a watched item.
  * @summary Quick add watched item
  */
-export const notificationsUserControllerQuickAddWatchedItem = async (createWatchedItemQuickAddDto: CreateWatchedItemQuickAddDto, options?: Parameters<typeof mainFetch>[1]): Promise<WatchedItemResponseDto> => {
+export const quickAddWatchedItem = async (createWatchedItemQuickAddDto: CreateWatchedItemQuickAddDto, options?: Parameters<typeof mainFetch>[1]): Promise<WatchedItemResponseDto> => {
 
-  return mainFetch<WatchedItemResponseDto>(getNotificationsUserControllerQuickAddWatchedItemUrl(),
+  return mainFetch<WatchedItemResponseDto>(getQuickAddWatchedItemUrl(),
   {
     ...options,
     ...jsonRequestOptions('POST', createWatchedItemQuickAddDto, options?.headers)
@@ -12564,7 +12564,7 @@ export const notificationsUserControllerQuickAddWatchedItem = async (createWatch
 
 
 
-export const getNotificationsUserControllerDeleteWatchedItemUrl = ({ watchedItemId }: NotificationsUserControllerDeleteWatchedItemPathParameters,) => {
+export const getDeleteWatchedItemUrl = ({ watchedItemId }: DeleteWatchedItemPathParameters,) => {
 
 
 
@@ -12575,9 +12575,9 @@ export const getNotificationsUserControllerDeleteWatchedItemUrl = ({ watchedItem
 /**
  * @summary Delete watched item
  */
-export const notificationsUserControllerDeleteWatchedItem = async ({ watchedItemId }: NotificationsUserControllerDeleteWatchedItemPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDtoOutput> => {
+export const deleteWatchedItem = async ({ watchedItemId }: DeleteWatchedItemPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDtoOutput> => {
 
-  return mainFetch<SuccessResponseDtoOutput>(getNotificationsUserControllerDeleteWatchedItemUrl({ watchedItemId }),
+  return mainFetch<SuccessResponseDtoOutput>(getDeleteWatchedItemUrl({ watchedItemId }),
   {
     ...options,
     method: 'DELETE'
@@ -12589,7 +12589,7 @@ export const notificationsUserControllerDeleteWatchedItem = async ({ watchedItem
 
 
 
-export const getMessagingControllerSendNotificationUrl = () => {
+export const getSendNotificationUrl = () => {
 
 
 
@@ -12600,9 +12600,9 @@ export const getMessagingControllerSendNotificationUrl = () => {
 /**
  * @summary Send notification
  */
-export const messagingControllerSendNotification = async (createNotificationDto: CreateNotificationDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationResponseDtoOutput> => {
+export const sendNotification = async (createNotificationDto: CreateNotificationDto, options?: Parameters<typeof mainFetch>[1]): Promise<NotificationResponseDtoOutput> => {
 
-  return mainFetch<NotificationResponseDtoOutput>(getMessagingControllerSendNotificationUrl(),
+  return mainFetch<NotificationResponseDtoOutput>(getSendNotificationUrl(),
   {
     ...options,
     ...jsonRequestOptions('POST', createNotificationDto, options?.headers)
@@ -12612,7 +12612,7 @@ export const messagingControllerSendNotification = async (createNotificationDto:
 
 
 
-export const getMessagingControllerVolunteerUrl = ({ notificationId }: MessagingControllerVolunteerPathParameters,) => {
+export const getVolunteerForNotificationUrl = ({ notificationId }: VolunteerForNotificationPathParameters,) => {
 
 
 
@@ -12624,10 +12624,10 @@ export const getMessagingControllerVolunteerUrl = ({ notificationId }: Messaging
  * Send a volunteer request to the notification creator
  * @summary Volunteer for NPC notification
  */
-export const messagingControllerVolunteer = async ({ notificationId }: MessagingControllerVolunteerPathParameters,
+export const volunteerForNotification = async ({ notificationId }: VolunteerForNotificationPathParameters,
     createVolunteerDto: CreateVolunteerDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getMessagingControllerVolunteerUrl({ notificationId }),
+  return mainFetch<void>(getVolunteerForNotificationUrl({ notificationId }),
   {
     ...options,
     ...jsonRequestOptions('POST', createVolunteerDto, options?.headers)
@@ -12637,7 +12637,7 @@ export const messagingControllerVolunteer = async ({ notificationId }: Messaging
 
 
 
-export const getPartyReadyRoomControllerListUrl = () => {
+export const getListReadyRoomsUrl = () => {
 
 
 
@@ -12645,9 +12645,9 @@ export const getPartyReadyRoomControllerListUrl = () => {
   return `/messaging/party-gathering`
 }
 
-export const partyReadyRoomControllerList = async ( options?: Parameters<typeof mainFetch>[1]): Promise<PartyReadyRoomProjectionDtoOutput[]> => {
+export const listReadyRooms = async ( options?: Parameters<typeof mainFetch>[1]): Promise<PartyReadyRoomProjectionDtoOutput[]> => {
 
-  return mainFetch<PartyReadyRoomProjectionDtoOutput[]>(getPartyReadyRoomControllerListUrl(),
+  return mainFetch<PartyReadyRoomProjectionDtoOutput[]>(getListReadyRoomsUrl(),
   {
     ...options,
     method: 'GET'
@@ -12659,7 +12659,7 @@ export const partyReadyRoomControllerList = async ( options?: Parameters<typeof 
 
 
 
-export const getPartyReadyRoomControllerCreateUrl = () => {
+export const getCreateReadyRoomUrl = () => {
 
 
 
@@ -12670,9 +12670,9 @@ export const getPartyReadyRoomControllerCreateUrl = () => {
 /**
  * @summary Create a party gathering Ready Room
  */
-export const partyReadyRoomControllerCreate = async (createPartyGatheringDto: CreatePartyGatheringDto, options?: Parameters<typeof mainFetch>[1]): Promise<PartyReadyRoomProjectionDtoOutput> => {
+export const createReadyRoom = async (createPartyGatheringDto: CreatePartyGatheringDto, options?: Parameters<typeof mainFetch>[1]): Promise<PartyReadyRoomProjectionDtoOutput> => {
 
-  return mainFetch<PartyReadyRoomProjectionDtoOutput>(getPartyReadyRoomControllerCreateUrl(),
+  return mainFetch<PartyReadyRoomProjectionDtoOutput>(getCreateReadyRoomUrl(),
   {
     ...options,
     ...jsonRequestOptions('POST', createPartyGatheringDto, options?.headers)
@@ -12682,7 +12682,7 @@ export const partyReadyRoomControllerCreate = async (createPartyGatheringDto: Cr
 
 
 
-export const getPartyReadyRoomControllerGetUrl = ({ notificationId }: PartyReadyRoomControllerGetPathParameters,) => {
+export const getGetReadyRoomUrl = ({ notificationId }: GetReadyRoomPathParameters,) => {
 
 
 
@@ -12690,9 +12690,9 @@ export const getPartyReadyRoomControllerGetUrl = ({ notificationId }: PartyReady
   return `/messaging/party-gathering/${notificationId}`
 }
 
-export const partyReadyRoomControllerGet = async ({ notificationId }: PartyReadyRoomControllerGetPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<PartyReadyRoomProjectionDtoOutput> => {
+export const getReadyRoom = async ({ notificationId }: GetReadyRoomPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<PartyReadyRoomProjectionDtoOutput> => {
 
-  return mainFetch<PartyReadyRoomProjectionDtoOutput>(getPartyReadyRoomControllerGetUrl({ notificationId }),
+  return mainFetch<PartyReadyRoomProjectionDtoOutput>(getGetReadyRoomUrl({ notificationId }),
   {
     ...options,
     method: 'GET'
@@ -12704,7 +12704,7 @@ export const partyReadyRoomControllerGet = async ({ notificationId }: PartyReady
 
 
 
-export const getPartyReadyRoomControllerApplyUrl = ({ notificationId }: PartyReadyRoomControllerApplyPathParameters,) => {
+export const getApplyToReadyRoomUrl = ({ notificationId }: ApplyToReadyRoomPathParameters,) => {
 
 
 
@@ -12712,10 +12712,10 @@ export const getPartyReadyRoomControllerApplyUrl = ({ notificationId }: PartyRea
   return `/messaging/party-gathering/${notificationId}/applications`
 }
 
-export const partyReadyRoomControllerApply = async ({ notificationId }: PartyReadyRoomControllerApplyPathParameters,
+export const applyToReadyRoom = async ({ notificationId }: ApplyToReadyRoomPathParameters,
     partyReadyRoomApplicationDto: PartyReadyRoomApplicationDto, options?: Parameters<typeof mainFetch>[1]): Promise<PartyReadyRoomProjectionDtoOutput> => {
 
-  return mainFetch<PartyReadyRoomProjectionDtoOutput>(getPartyReadyRoomControllerApplyUrl({ notificationId }),
+  return mainFetch<PartyReadyRoomProjectionDtoOutput>(getApplyToReadyRoomUrl({ notificationId }),
   {
     ...options,
     ...jsonRequestOptions('POST', partyReadyRoomApplicationDto, options?.headers)
@@ -12725,7 +12725,7 @@ export const partyReadyRoomControllerApply = async ({ notificationId }: PartyRea
 
 
 
-export const getPartyReadyRoomControllerWithdrawUrl = ({ notificationId }: PartyReadyRoomControllerWithdrawPathParameters,) => {
+export const getWithdrawFromReadyRoomUrl = ({ notificationId }: WithdrawFromReadyRoomPathParameters,) => {
 
 
 
@@ -12733,10 +12733,10 @@ export const getPartyReadyRoomControllerWithdrawUrl = ({ notificationId }: Party
   return `/messaging/party-gathering/${notificationId}/applications/me`
 }
 
-export const partyReadyRoomControllerWithdraw = async ({ notificationId }: PartyReadyRoomControllerWithdrawPathParameters,
+export const withdrawFromReadyRoom = async ({ notificationId }: WithdrawFromReadyRoomPathParameters,
     partyReadyRoomParticipantIdentityDto: PartyReadyRoomParticipantIdentityDto, options?: Parameters<typeof mainFetch>[1]): Promise<PartyReadyRoomClientUpdateDtoOutput> => {
 
-  return mainFetch<PartyReadyRoomClientUpdateDtoOutput>(getPartyReadyRoomControllerWithdrawUrl({ notificationId }),
+  return mainFetch<PartyReadyRoomClientUpdateDtoOutput>(getWithdrawFromReadyRoomUrl({ notificationId }),
   {
     ...options,
     ...jsonRequestOptions('DELETE', partyReadyRoomParticipantIdentityDto, options?.headers)
@@ -12746,7 +12746,7 @@ export const partyReadyRoomControllerWithdraw = async ({ notificationId }: Party
 
 
 
-export const getPartyReadyRoomControllerRemoveUrl = ({ notificationId }: PartyReadyRoomControllerRemovePathParameters,) => {
+export const getRemoveFromReadyRoomUrl = ({ notificationId }: RemoveFromReadyRoomPathParameters,) => {
 
 
 
@@ -12754,10 +12754,10 @@ export const getPartyReadyRoomControllerRemoveUrl = ({ notificationId }: PartyRe
   return `/messaging/party-gathering/${notificationId}/participants`
 }
 
-export const partyReadyRoomControllerRemove = async ({ notificationId }: PartyReadyRoomControllerRemovePathParameters,
+export const removeFromReadyRoom = async ({ notificationId }: RemoveFromReadyRoomPathParameters,
     partyReadyRoomParticipantActionDto: PartyReadyRoomParticipantActionDto, options?: Parameters<typeof mainFetch>[1]): Promise<PartyReadyRoomClientUpdateDtoOutput> => {
 
-  return mainFetch<PartyReadyRoomClientUpdateDtoOutput>(getPartyReadyRoomControllerRemoveUrl({ notificationId }),
+  return mainFetch<PartyReadyRoomClientUpdateDtoOutput>(getRemoveFromReadyRoomUrl({ notificationId }),
   {
     ...options,
     ...jsonRequestOptions('DELETE', partyReadyRoomParticipantActionDto, options?.headers)
@@ -12767,7 +12767,7 @@ export const partyReadyRoomControllerRemove = async ({ notificationId }: PartyRe
 
 
 
-export const getPartyReadyRoomControllerResolveInvitationTargetsUrl = ({ notificationId }: PartyReadyRoomControllerResolveInvitationTargetsPathParameters,) => {
+export const getResolveReadyRoomInvitationTargetsUrl = ({ notificationId }: ResolveReadyRoomInvitationTargetsPathParameters,) => {
 
 
 
@@ -12775,10 +12775,10 @@ export const getPartyReadyRoomControllerResolveInvitationTargetsUrl = ({ notific
   return `/messaging/party-gathering/${notificationId}/invitations/targets`
 }
 
-export const partyReadyRoomControllerResolveInvitationTargets = async ({ notificationId }: PartyReadyRoomControllerResolveInvitationTargetsPathParameters,
+export const resolveReadyRoomInvitationTargets = async ({ notificationId }: ResolveReadyRoomInvitationTargetsPathParameters,
     partyReadyRoomResolveInvitationTargetsDto: PartyReadyRoomResolveInvitationTargetsDto, options?: Parameters<typeof mainFetch>[1]): Promise<PartyReadyRoomInvitationTargetsDtoOutput> => {
 
-  return mainFetch<PartyReadyRoomInvitationTargetsDtoOutput>(getPartyReadyRoomControllerResolveInvitationTargetsUrl({ notificationId }),
+  return mainFetch<PartyReadyRoomInvitationTargetsDtoOutput>(getResolveReadyRoomInvitationTargetsUrl({ notificationId }),
   {
     ...options,
     ...jsonRequestOptions('POST', partyReadyRoomResolveInvitationTargetsDto, options?.headers)
@@ -12788,7 +12788,7 @@ export const partyReadyRoomControllerResolveInvitationTargets = async ({ notific
 
 
 
-export const getPartyReadyRoomControllerObservePartyUrl = ({ notificationId }: PartyReadyRoomControllerObservePartyPathParameters,) => {
+export const getObserveReadyRoomPartyUrl = ({ notificationId }: ObserveReadyRoomPartyPathParameters,) => {
 
 
 
@@ -12796,10 +12796,10 @@ export const getPartyReadyRoomControllerObservePartyUrl = ({ notificationId }: P
   return `/messaging/party-gathering/${notificationId}/party-observation`
 }
 
-export const partyReadyRoomControllerObserveParty = async ({ notificationId }: PartyReadyRoomControllerObservePartyPathParameters,
+export const observeReadyRoomParty = async ({ notificationId }: ObserveReadyRoomPartyPathParameters,
     partyReadyRoomObservationDto: PartyReadyRoomObservationDto, options?: Parameters<typeof mainFetch>[1]): Promise<PartyReadyRoomProjectionDtoOutput> => {
 
-  return mainFetch<PartyReadyRoomProjectionDtoOutput>(getPartyReadyRoomControllerObservePartyUrl({ notificationId }),
+  return mainFetch<PartyReadyRoomProjectionDtoOutput>(getObserveReadyRoomPartyUrl({ notificationId }),
   {
     ...options,
     ...jsonRequestOptions('POST', partyReadyRoomObservationDto, options?.headers)
@@ -12809,7 +12809,7 @@ export const partyReadyRoomControllerObserveParty = async ({ notificationId }: P
 
 
 
-export const getPartyReadyRoomControllerCancelUrl = ({ notificationId }: PartyReadyRoomControllerCancelPathParameters,) => {
+export const getCancelReadyRoomUrl = ({ notificationId }: CancelReadyRoomPathParameters,) => {
 
 
 
@@ -12817,10 +12817,10 @@ export const getPartyReadyRoomControllerCancelUrl = ({ notificationId }: PartyRe
   return `/messaging/party-gathering/${notificationId}/cancel`
 }
 
-export const partyReadyRoomControllerCancel = async ({ notificationId }: PartyReadyRoomControllerCancelPathParameters,
+export const cancelReadyRoom = async ({ notificationId }: CancelReadyRoomPathParameters,
     partyReadyRoomExpectedRevisionDto: PartyReadyRoomExpectedRevisionDto, options?: Parameters<typeof mainFetch>[1]): Promise<PartyReadyRoomClientUpdateDtoOutput> => {
 
-  return mainFetch<PartyReadyRoomClientUpdateDtoOutput>(getPartyReadyRoomControllerCancelUrl({ notificationId }),
+  return mainFetch<PartyReadyRoomClientUpdateDtoOutput>(getCancelReadyRoomUrl({ notificationId }),
   {
     ...options,
     ...jsonRequestOptions('POST', partyReadyRoomExpectedRevisionDto, options?.headers)
@@ -13041,7 +13041,7 @@ export const recalculateEventPoints = async ({ guildId, eventId }: RecalculateEv
 
 
 
-export const getEventsAssignmentControllerAssignMemberUrl = ({ guildId, eventId, mapId }: EventsAssignmentControllerAssignMemberPathParameters,) => {
+export const getAssignEventMemberUrl = ({ guildId, eventId, mapId }: AssignEventMemberPathParameters,) => {
 
 
 
@@ -13052,10 +13052,10 @@ export const getEventsAssignmentControllerAssignMemberUrl = ({ guildId, eventId,
 /**
  * @summary Assign member to map
  */
-export const eventsAssignmentControllerAssignMember = async ({ guildId, eventId, mapId }: EventsAssignmentControllerAssignMemberPathParameters,
+export const assignEventMember = async ({ guildId, eventId, mapId }: AssignEventMemberPathParameters,
     assignMemberDto: AssignMemberDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getEventsAssignmentControllerAssignMemberUrl({ guildId, eventId, mapId }),
+  return mainFetch<void>(getAssignEventMemberUrl({ guildId, eventId, mapId }),
   {
     ...options,
     ...jsonRequestOptions('POST', assignMemberDto, options?.headers)
@@ -13065,8 +13065,8 @@ export const eventsAssignmentControllerAssignMember = async ({ guildId, eventId,
 
 
 
-export const getEventsAssignmentControllerUnassignMemberUrl = ({ guildId, eventId, mapId }: EventsAssignmentControllerUnassignMemberPathParameters,
-    params?: EventsAssignmentControllerUnassignMemberParams,) => {
+export const getUnassignEventMemberUrl = ({ guildId, eventId, mapId }: UnassignEventMemberPathParameters,
+    params?: UnassignEventMemberParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -13085,10 +13085,10 @@ export const getEventsAssignmentControllerUnassignMemberUrl = ({ guildId, eventI
  * Removes the member given by `memberId`, or every assigned member when it is omitted.
  * @summary Unassign member from map
  */
-export const eventsAssignmentControllerUnassignMember = async ({ guildId, eventId, mapId }: EventsAssignmentControllerUnassignMemberPathParameters,
-    params?: EventsAssignmentControllerUnassignMemberParams, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+export const unassignEventMember = async ({ guildId, eventId, mapId }: UnassignEventMemberPathParameters,
+    params?: UnassignEventMemberParams, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getEventsAssignmentControllerUnassignMemberUrl({ guildId, eventId, mapId },params),
+  return mainFetch<void>(getUnassignEventMemberUrl({ guildId, eventId, mapId },params),
   {
     ...options,
     method: 'DELETE'
@@ -13100,7 +13100,7 @@ export const eventsAssignmentControllerUnassignMember = async ({ guildId, eventI
 
 
 
-export const getEventsAssignmentControllerSelfAssignMemberUrl = ({ guildId, eventId, mapId }: EventsAssignmentControllerSelfAssignMemberPathParameters,) => {
+export const getSelfAssignEventMemberUrl = ({ guildId, eventId, mapId }: SelfAssignEventMemberPathParameters,) => {
 
 
 
@@ -13111,9 +13111,9 @@ export const getEventsAssignmentControllerSelfAssignMemberUrl = ({ guildId, even
 /**
  * @summary Self-assign to map
  */
-export const eventsAssignmentControllerSelfAssignMember = async ({ guildId, eventId, mapId }: EventsAssignmentControllerSelfAssignMemberPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+export const selfAssignEventMember = async ({ guildId, eventId, mapId }: SelfAssignEventMemberPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getEventsAssignmentControllerSelfAssignMemberUrl({ guildId, eventId, mapId }),
+  return mainFetch<void>(getSelfAssignEventMemberUrl({ guildId, eventId, mapId }),
   {
     ...options,
     method: 'POST'
@@ -13125,7 +13125,7 @@ export const eventsAssignmentControllerSelfAssignMember = async ({ guildId, even
 
 
 
-export const getEventsAssignmentControllerSelfUnassignMemberUrl = ({ guildId, eventId, mapId }: EventsAssignmentControllerSelfUnassignMemberPathParameters,) => {
+export const getSelfUnassignEventMemberUrl = ({ guildId, eventId, mapId }: SelfUnassignEventMemberPathParameters,) => {
 
 
 
@@ -13136,9 +13136,9 @@ export const getEventsAssignmentControllerSelfUnassignMemberUrl = ({ guildId, ev
 /**
  * @summary Self-unassign from map
  */
-export const eventsAssignmentControllerSelfUnassignMember = async ({ guildId, eventId, mapId }: EventsAssignmentControllerSelfUnassignMemberPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+export const selfUnassignEventMember = async ({ guildId, eventId, mapId }: SelfUnassignEventMemberPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getEventsAssignmentControllerSelfUnassignMemberUrl({ guildId, eventId, mapId }),
+  return mainFetch<void>(getSelfUnassignEventMemberUrl({ guildId, eventId, mapId }),
   {
     ...options,
     method: 'DELETE'
@@ -13150,7 +13150,7 @@ export const eventsAssignmentControllerSelfUnassignMember = async ({ guildId, ev
 
 
 
-export const getEventsAssignmentControllerAddHeroUrl = ({ guildId, eventId }: EventsAssignmentControllerAddHeroPathParameters,) => {
+export const getAddEventHeroUrl = ({ guildId, eventId }: AddEventHeroPathParameters,) => {
 
 
 
@@ -13162,10 +13162,10 @@ export const getEventsAssignmentControllerAddHeroUrl = ({ guildId, eventId }: Ev
  * Rejected with 409 when another hero or ranking entries in the event already use the name.
  * @summary Add hero to event
  */
-export const eventsAssignmentControllerAddHero = async ({ guildId, eventId }: EventsAssignmentControllerAddHeroPathParameters,
+export const addEventHero = async ({ guildId, eventId }: AddEventHeroPathParameters,
     createHeroDto: CreateHeroDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getEventsAssignmentControllerAddHeroUrl({ guildId, eventId }),
+  return mainFetch<void>(getAddEventHeroUrl({ guildId, eventId }),
   {
     ...options,
     ...jsonRequestOptions('POST', createHeroDto, options?.headers)
@@ -13175,7 +13175,7 @@ export const eventsAssignmentControllerAddHero = async ({ guildId, eventId }: Ev
 
 
 
-export const getEventsAssignmentControllerDeleteHeroUrl = ({ guildId, eventId, heroId }: EventsAssignmentControllerDeleteHeroPathParameters,) => {
+export const getDeleteEventHeroUrl = ({ guildId, eventId, heroId }: DeleteEventHeroPathParameters,) => {
 
 
 
@@ -13187,9 +13187,9 @@ export const getEventsAssignmentControllerDeleteHeroUrl = ({ guildId, eventId, h
  * Remove a hero from the event together with its maps, kills, kill points, tracking history and ranking entries
  * @summary Delete hero
  */
-export const eventsAssignmentControllerDeleteHero = async ({ guildId, eventId, heroId }: EventsAssignmentControllerDeleteHeroPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+export const deleteEventHero = async ({ guildId, eventId, heroId }: DeleteEventHeroPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getEventsAssignmentControllerDeleteHeroUrl({ guildId, eventId, heroId }),
+  return mainFetch<void>(getDeleteEventHeroUrl({ guildId, eventId, heroId }),
   {
     ...options,
     method: 'DELETE'
@@ -13201,7 +13201,7 @@ export const eventsAssignmentControllerDeleteHero = async ({ guildId, eventId, h
 
 
 
-export const getEventsAssignmentControllerUpdateHeroUrl = ({ guildId, eventId, heroId }: EventsAssignmentControllerUpdateHeroPathParameters,) => {
+export const getUpdateEventHeroUrl = ({ guildId, eventId, heroId }: UpdateEventHeroPathParameters,) => {
 
 
 
@@ -13213,10 +13213,10 @@ export const getEventsAssignmentControllerUpdateHeroUrl = ({ guildId, eventId, h
  * Renaming moves the hero's ranking entries to the new name and is rejected with 409 when another hero or ranking entries in the event already use that name.
  * @summary Update hero
  */
-export const eventsAssignmentControllerUpdateHero = async ({ guildId, eventId, heroId }: EventsAssignmentControllerUpdateHeroPathParameters,
+export const updateEventHero = async ({ guildId, eventId, heroId }: UpdateEventHeroPathParameters,
     updateHeroDto: UpdateHeroDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getEventsAssignmentControllerUpdateHeroUrl({ guildId, eventId, heroId }),
+  return mainFetch<void>(getUpdateEventHeroUrl({ guildId, eventId, heroId }),
   {
     ...options,
     ...jsonRequestOptions('PATCH', updateHeroDto, options?.headers)
@@ -13226,7 +13226,7 @@ export const eventsAssignmentControllerUpdateHero = async ({ guildId, eventId, h
 
 
 
-export const getEventsAssignmentControllerAddMapUrl = ({ guildId, eventId, heroId }: EventsAssignmentControllerAddMapPathParameters,) => {
+export const getAddEventMapUrl = ({ guildId, eventId, heroId }: AddEventMapPathParameters,) => {
 
 
 
@@ -13237,10 +13237,10 @@ export const getEventsAssignmentControllerAddMapUrl = ({ guildId, eventId, heroI
 /**
  * @summary Add map to hero
  */
-export const eventsAssignmentControllerAddMap = async ({ guildId, eventId, heroId }: EventsAssignmentControllerAddMapPathParameters,
+export const addEventMap = async ({ guildId, eventId, heroId }: AddEventMapPathParameters,
     createMapDto: CreateMapDto, options?: Parameters<typeof mainFetch>[1]): Promise<EventMapResponseDtoOutput> => {
 
-  return mainFetch<EventMapResponseDtoOutput>(getEventsAssignmentControllerAddMapUrl({ guildId, eventId, heroId }),
+  return mainFetch<EventMapResponseDtoOutput>(getAddEventMapUrl({ guildId, eventId, heroId }),
   {
     ...options,
     ...jsonRequestOptions('POST', createMapDto, options?.headers)
@@ -13250,7 +13250,7 @@ export const eventsAssignmentControllerAddMap = async ({ guildId, eventId, heroI
 
 
 
-export const getEventsAssignmentControllerDeleteMapUrl = ({ guildId, eventId, heroId, mapId }: EventsAssignmentControllerDeleteMapPathParameters,) => {
+export const getDeleteEventMapUrl = ({ guildId, eventId, heroId, mapId }: DeleteEventMapPathParameters,) => {
 
 
 
@@ -13261,9 +13261,9 @@ export const getEventsAssignmentControllerDeleteMapUrl = ({ guildId, eventId, he
 /**
  * @summary Delete map
  */
-export const eventsAssignmentControllerDeleteMap = async ({ guildId, eventId, heroId, mapId }: EventsAssignmentControllerDeleteMapPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+export const deleteEventMap = async ({ guildId, eventId, heroId, mapId }: DeleteEventMapPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getEventsAssignmentControllerDeleteMapUrl({ guildId, eventId, heroId, mapId }),
+  return mainFetch<void>(getDeleteEventMapUrl({ guildId, eventId, heroId, mapId }),
   {
     ...options,
     method: 'DELETE'
@@ -13275,7 +13275,7 @@ export const eventsAssignmentControllerDeleteMap = async ({ guildId, eventId, he
 
 
 
-export const getEventsAssignmentControllerGetLocationsUrl = ({ guildId, eventId, heroId }: EventsAssignmentControllerGetLocationsPathParameters,) => {
+export const getGetEventLocationsUrl = ({ guildId, eventId, heroId }: GetEventLocationsPathParameters,) => {
 
 
 
@@ -13287,9 +13287,9 @@ export const getEventsAssignmentControllerGetLocationsUrl = ({ guildId, eventId,
  * Each location includes its maps.
  * @summary Get hero locations
  */
-export const eventsAssignmentControllerGetLocations = async ({ guildId, eventId, heroId }: EventsAssignmentControllerGetLocationsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+export const getEventLocations = async ({ guildId, eventId, heroId }: GetEventLocationsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getEventsAssignmentControllerGetLocationsUrl({ guildId, eventId, heroId }),
+  return mainFetch<void>(getGetEventLocationsUrl({ guildId, eventId, heroId }),
   {
     ...options,
     method: 'GET'
@@ -13301,7 +13301,7 @@ export const eventsAssignmentControllerGetLocations = async ({ guildId, eventId,
 
 
 
-export const getEventsAssignmentControllerCreateLocationUrl = ({ guildId, eventId, heroId }: EventsAssignmentControllerCreateLocationPathParameters,) => {
+export const getCreateEventLocationUrl = ({ guildId, eventId, heroId }: CreateEventLocationPathParameters,) => {
 
 
 
@@ -13313,10 +13313,10 @@ export const getEventsAssignmentControllerCreateLocationUrl = ({ guildId, eventI
  * Locations group a hero's maps.
  * @summary Create location
  */
-export const eventsAssignmentControllerCreateLocation = async ({ guildId, eventId, heroId }: EventsAssignmentControllerCreateLocationPathParameters,
+export const createEventLocation = async ({ guildId, eventId, heroId }: CreateEventLocationPathParameters,
     createLocationDto: CreateLocationDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getEventsAssignmentControllerCreateLocationUrl({ guildId, eventId, heroId }),
+  return mainFetch<void>(getCreateEventLocationUrl({ guildId, eventId, heroId }),
   {
     ...options,
     ...jsonRequestOptions('POST', createLocationDto, options?.headers)
@@ -13326,7 +13326,7 @@ export const eventsAssignmentControllerCreateLocation = async ({ guildId, eventI
 
 
 
-export const getEventsAssignmentControllerDeleteLocationUrl = ({ guildId, eventId, heroId, locationId }: EventsAssignmentControllerDeleteLocationPathParameters,) => {
+export const getDeleteEventLocationUrl = ({ guildId, eventId, heroId, locationId }: DeleteEventLocationPathParameters,) => {
 
 
 
@@ -13338,9 +13338,9 @@ export const getEventsAssignmentControllerDeleteLocationUrl = ({ guildId, eventI
  * Its maps become ungrouped.
  * @summary Delete location
  */
-export const eventsAssignmentControllerDeleteLocation = async ({ guildId, eventId, heroId, locationId }: EventsAssignmentControllerDeleteLocationPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+export const deleteEventLocation = async ({ guildId, eventId, heroId, locationId }: DeleteEventLocationPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getEventsAssignmentControllerDeleteLocationUrl({ guildId, eventId, heroId, locationId }),
+  return mainFetch<void>(getDeleteEventLocationUrl({ guildId, eventId, heroId, locationId }),
   {
     ...options,
     method: 'DELETE'
@@ -13352,7 +13352,7 @@ export const eventsAssignmentControllerDeleteLocation = async ({ guildId, eventI
 
 
 
-export const getEventsAssignmentControllerUpdateLocationUrl = ({ guildId, eventId, heroId, locationId }: EventsAssignmentControllerUpdateLocationPathParameters,) => {
+export const getUpdateEventLocationUrl = ({ guildId, eventId, heroId, locationId }: UpdateEventLocationPathParameters,) => {
 
 
 
@@ -13363,10 +13363,10 @@ export const getEventsAssignmentControllerUpdateLocationUrl = ({ guildId, eventI
 /**
  * @summary Rename location
  */
-export const eventsAssignmentControllerUpdateLocation = async ({ guildId, eventId, heroId, locationId }: EventsAssignmentControllerUpdateLocationPathParameters,
+export const updateEventLocation = async ({ guildId, eventId, heroId, locationId }: UpdateEventLocationPathParameters,
     updateLocationDto: UpdateLocationDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getEventsAssignmentControllerUpdateLocationUrl({ guildId, eventId, heroId, locationId }),
+  return mainFetch<void>(getUpdateEventLocationUrl({ guildId, eventId, heroId, locationId }),
   {
     ...options,
     ...jsonRequestOptions('PATCH', updateLocationDto, options?.headers)
@@ -13376,7 +13376,7 @@ export const eventsAssignmentControllerUpdateLocation = async ({ guildId, eventI
 
 
 
-export const getEventsAssignmentControllerReorderLocationsUrl = ({ guildId, eventId, heroId }: EventsAssignmentControllerReorderLocationsPathParameters,) => {
+export const getReorderEventLocationsUrl = ({ guildId, eventId, heroId }: ReorderEventLocationsPathParameters,) => {
 
 
 
@@ -13387,10 +13387,10 @@ export const getEventsAssignmentControllerReorderLocationsUrl = ({ guildId, even
 /**
  * @summary Reorder locations
  */
-export const eventsAssignmentControllerReorderLocations = async ({ guildId, eventId, heroId }: EventsAssignmentControllerReorderLocationsPathParameters,
+export const reorderEventLocations = async ({ guildId, eventId, heroId }: ReorderEventLocationsPathParameters,
     reorderLocationsDto: ReorderLocationsDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getEventsAssignmentControllerReorderLocationsUrl({ guildId, eventId, heroId }),
+  return mainFetch<void>(getReorderEventLocationsUrl({ guildId, eventId, heroId }),
   {
     ...options,
     ...jsonRequestOptions('POST', reorderLocationsDto, options?.headers)
@@ -13400,7 +13400,7 @@ export const eventsAssignmentControllerReorderLocations = async ({ guildId, even
 
 
 
-export const getEventsAssignmentControllerAssignMapToLocationUrl = ({ guildId, eventId, heroId, mapId }: EventsAssignmentControllerAssignMapToLocationPathParameters,) => {
+export const getAssignMapToEventLocationUrl = ({ guildId, eventId, heroId, mapId }: AssignMapToEventLocationPathParameters,) => {
 
 
 
@@ -13412,10 +13412,10 @@ export const getEventsAssignmentControllerAssignMapToLocationUrl = ({ guildId, e
  * A null location removes the map from its location.
  * @summary Assign map to location
  */
-export const eventsAssignmentControllerAssignMapToLocation = async ({ guildId, eventId, heroId, mapId }: EventsAssignmentControllerAssignMapToLocationPathParameters,
+export const assignMapToEventLocation = async ({ guildId, eventId, heroId, mapId }: AssignMapToEventLocationPathParameters,
     assignMapLocationDto: AssignMapLocationDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getEventsAssignmentControllerAssignMapToLocationUrl({ guildId, eventId, heroId, mapId }),
+  return mainFetch<void>(getAssignMapToEventLocationUrl({ guildId, eventId, heroId, mapId }),
   {
     ...options,
     ...jsonRequestOptions('PATCH', assignMapLocationDto, options?.headers)
@@ -13585,7 +13585,7 @@ export const listEventHeroTimers = async ({ guildId, eventId }: ListEventHeroTim
 
 
 
-export const getEventsRankingControllerGetEventHeroStatsUrl = ({ guildId, eventId }: EventsRankingControllerGetEventHeroStatsPathParameters,) => {
+export const getGetEventHeroStatsUrl = ({ guildId, eventId }: GetEventHeroStatsPathParameters,) => {
 
 
 
@@ -13596,9 +13596,9 @@ export const getEventsRankingControllerGetEventHeroStatsUrl = ({ guildId, eventI
 /**
  * @summary Get event hero stats
  */
-export const eventsRankingControllerGetEventHeroStats = async ({ guildId, eventId }: EventsRankingControllerGetEventHeroStatsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<EventHeroStatsResponseDto[]> => {
+export const getEventHeroStats = async ({ guildId, eventId }: GetEventHeroStatsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<EventHeroStatsResponseDto[]> => {
 
-  return mainFetch<EventHeroStatsResponseDto[]>(getEventsRankingControllerGetEventHeroStatsUrl({ guildId, eventId }),
+  return mainFetch<EventHeroStatsResponseDto[]>(getGetEventHeroStatsUrl({ guildId, eventId }),
   {
     ...options,
     method: 'GET'
@@ -13645,7 +13645,7 @@ export const listEventKillHistory = async ({ guildId, eventId }: ListEventKillHi
 
 
 
-export const getEventsRankingControllerGetKillDetailUrl = ({ guildId, eventId, heroId, killId }: EventsRankingControllerGetKillDetailPathParameters,) => {
+export const getGetEventKillDetailUrl = ({ guildId, eventId, heroId, killId }: GetEventKillDetailPathParameters,) => {
 
 
 
@@ -13657,9 +13657,9 @@ export const getEventsRankingControllerGetKillDetailUrl = ({ guildId, eventId, h
  * Includes participants, the scoring breakdown and matching loots.
  * @summary Get kill details
  */
-export const eventsRankingControllerGetKillDetail = async ({ guildId, eventId, heroId, killId }: EventsRankingControllerGetKillDetailPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<KillDetailResponseDto> => {
+export const getEventKillDetail = async ({ guildId, eventId, heroId, killId }: GetEventKillDetailPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<KillDetailResponseDto> => {
 
-  return mainFetch<KillDetailResponseDto>(getEventsRankingControllerGetKillDetailUrl({ guildId, eventId, heroId, killId }),
+  return mainFetch<KillDetailResponseDto>(getGetEventKillDetailUrl({ guildId, eventId, heroId, killId }),
   {
     ...options,
     method: 'GET'
@@ -13671,7 +13671,7 @@ export const eventsRankingControllerGetKillDetail = async ({ guildId, eventId, h
 
 
 
-export const getEventsRankingControllerUpdateKillPointUrl = ({ guildId, eventId, killId, killPointId }: EventsRankingControllerUpdateKillPointPathParameters,) => {
+export const getUpdateEventKillPointUrl = ({ guildId, eventId, killId, killPointId }: UpdateEventKillPointPathParameters,) => {
 
 
 
@@ -13683,10 +13683,10 @@ export const getEventsRankingControllerUpdateKillPointUrl = ({ guildId, eventId,
  * Apply a signed manual points delta for a specific kill participant (OWNER/ADMIN only). Automatically recalculates ranking.
  * @summary Update kill point
  */
-export const eventsRankingControllerUpdateKillPoint = async ({ guildId, eventId, killId, killPointId }: EventsRankingControllerUpdateKillPointPathParameters,
+export const updateEventKillPoint = async ({ guildId, eventId, killId, killPointId }: UpdateEventKillPointPathParameters,
     updateKillPointDto: UpdateKillPointDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getEventsRankingControllerUpdateKillPointUrl({ guildId, eventId, killId, killPointId }),
+  return mainFetch<void>(getUpdateEventKillPointUrl({ guildId, eventId, killId, killPointId }),
   {
     ...options,
     ...jsonRequestOptions('PATCH', updateKillPointDto, options?.headers)
@@ -13696,7 +13696,7 @@ export const eventsRankingControllerUpdateKillPoint = async ({ guildId, eventId,
 
 
 
-export const getEventsMonitoringControllerGetKillTimelineDataUrl = ({ guildId, eventId, heroId, killId }: EventsMonitoringControllerGetKillTimelineDataPathParameters,) => {
+export const getGetEventKillTimelineUrl = ({ guildId, eventId, heroId, killId }: GetEventKillTimelinePathParameters,) => {
 
 
 
@@ -13708,9 +13708,9 @@ export const getEventsMonitoringControllerGetKillTimelineDataUrl = ({ guildId, e
  * Includes map assignments and coverage gaps.
  * @summary Get kill timeline data
  */
-export const eventsMonitoringControllerGetKillTimelineData = async ({ guildId, eventId, heroId, killId }: EventsMonitoringControllerGetKillTimelineDataPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<KillTimelineMapResponseDto[]> => {
+export const getEventKillTimeline = async ({ guildId, eventId, heroId, killId }: GetEventKillTimelinePathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<KillTimelineMapResponseDto[]> => {
 
-  return mainFetch<KillTimelineMapResponseDto[]>(getEventsMonitoringControllerGetKillTimelineDataUrl({ guildId, eventId, heroId, killId }),
+  return mainFetch<KillTimelineMapResponseDto[]>(getGetEventKillTimelineUrl({ guildId, eventId, heroId, killId }),
   {
     ...options,
     method: 'GET'
@@ -13722,7 +13722,7 @@ export const eventsMonitoringControllerGetKillTimelineData = async ({ guildId, e
 
 
 
-export const getEventsMonitoringControllerGetHeroCoverageGapsUrl = ({ guildId, eventId, heroId }: EventsMonitoringControllerGetHeroCoverageGapsPathParameters,) => {
+export const getGetHeroCoverageGapsUrl = ({ guildId, eventId, heroId }: GetHeroCoverageGapsPathParameters,) => {
 
 
 
@@ -13734,9 +13734,9 @@ export const getEventsMonitoringControllerGetHeroCoverageGapsUrl = ({ guildId, e
  * Periods when the hero's maps were unassigned or uncovered.
  * @summary Get hero coverage gaps
  */
-export const eventsMonitoringControllerGetHeroCoverageGaps = async ({ guildId, eventId, heroId }: EventsMonitoringControllerGetHeroCoverageGapsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<HeroCoverageGapResponseDto[]> => {
+export const getHeroCoverageGaps = async ({ guildId, eventId, heroId }: GetHeroCoverageGapsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<HeroCoverageGapResponseDto[]> => {
 
-  return mainFetch<HeroCoverageGapResponseDto[]>(getEventsMonitoringControllerGetHeroCoverageGapsUrl({ guildId, eventId, heroId }),
+  return mainFetch<HeroCoverageGapResponseDto[]>(getGetHeroCoverageGapsUrl({ guildId, eventId, heroId }),
   {
     ...options,
     method: 'GET'
@@ -13748,7 +13748,7 @@ export const eventsMonitoringControllerGetHeroCoverageGaps = async ({ guildId, e
 
 
 
-export const getEventsMonitoringControllerGetMapCoverageGapsUrl = ({ guildId, eventId, mapId }: EventsMonitoringControllerGetMapCoverageGapsPathParameters,) => {
+export const getGetMapCoverageGapsUrl = ({ guildId, eventId, mapId }: GetMapCoverageGapsPathParameters,) => {
 
 
 
@@ -13760,9 +13760,9 @@ export const getEventsMonitoringControllerGetMapCoverageGapsUrl = ({ guildId, ev
  * Periods when the map was unassigned or uncovered.
  * @summary Get map coverage gaps
  */
-export const eventsMonitoringControllerGetMapCoverageGaps = async ({ guildId, eventId, mapId }: EventsMonitoringControllerGetMapCoverageGapsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<CoverageGapResponseDto[]> => {
+export const getMapCoverageGaps = async ({ guildId, eventId, mapId }: GetMapCoverageGapsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<CoverageGapResponseDto[]> => {
 
-  return mainFetch<CoverageGapResponseDto[]>(getEventsMonitoringControllerGetMapCoverageGapsUrl({ guildId, eventId, mapId }),
+  return mainFetch<CoverageGapResponseDto[]>(getGetMapCoverageGapsUrl({ guildId, eventId, mapId }),
   {
     ...options,
     method: 'GET'
@@ -13774,7 +13774,7 @@ export const eventsMonitoringControllerGetMapCoverageGaps = async ({ guildId, ev
 
 
 
-export const getEventsMonitoringControllerGetActiveGapForMapUrl = ({ guildId, eventId, mapId }: EventsMonitoringControllerGetActiveGapForMapPathParameters,) => {
+export const getGetActiveGapForMapUrl = ({ guildId, eventId, mapId }: GetActiveGapForMapPathParameters,) => {
 
 
 
@@ -13786,9 +13786,9 @@ export const getEventsMonitoringControllerGetActiveGapForMapUrl = ({ guildId, ev
  * Null when the map has no ongoing gap.
  * @summary Get active coverage gap for map
  */
-export const eventsMonitoringControllerGetActiveGapForMap = async ({ guildId, eventId, mapId }: EventsMonitoringControllerGetActiveGapForMapPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<NullableCoverageGapResponseDto | null> => {
+export const getActiveGapForMap = async ({ guildId, eventId, mapId }: GetActiveGapForMapPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<NullableCoverageGapResponseDto | null> => {
 
-  return mainFetch<NullableCoverageGapResponseDto | null>(getEventsMonitoringControllerGetActiveGapForMapUrl({ guildId, eventId, mapId }),
+  return mainFetch<NullableCoverageGapResponseDto | null>(getGetActiveGapForMapUrl({ guildId, eventId, mapId }),
   {
     ...options,
     method: 'GET'
@@ -13800,7 +13800,7 @@ export const eventsMonitoringControllerGetActiveGapForMap = async ({ guildId, ev
 
 
 
-export const getEventsMonitoringControllerGetActiveGapsForHeroUrl = ({ guildId, eventId, heroId }: EventsMonitoringControllerGetActiveGapsForHeroPathParameters,) => {
+export const getGetActiveGapsForHeroUrl = ({ guildId, eventId, heroId }: GetActiveGapsForHeroPathParameters,) => {
 
 
 
@@ -13811,9 +13811,9 @@ export const getEventsMonitoringControllerGetActiveGapsForHeroUrl = ({ guildId, 
 /**
  * @summary Get all active coverage gaps for hero
  */
-export const eventsMonitoringControllerGetActiveGapsForHero = async ({ guildId, eventId, heroId }: EventsMonitoringControllerGetActiveGapsForHeroPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<CoverageGapResponseDto[]> => {
+export const getActiveGapsForHero = async ({ guildId, eventId, heroId }: GetActiveGapsForHeroPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<CoverageGapResponseDto[]> => {
 
-  return mainFetch<CoverageGapResponseDto[]>(getEventsMonitoringControllerGetActiveGapsForHeroUrl({ guildId, eventId, heroId }),
+  return mainFetch<CoverageGapResponseDto[]>(getGetActiveGapsForHeroUrl({ guildId, eventId, heroId }),
   {
     ...options,
     method: 'GET'
@@ -13825,7 +13825,7 @@ export const eventsMonitoringControllerGetActiveGapsForHero = async ({ guildId, 
 
 
 
-export const getEventsMonitoringControllerGetHeroPresenceStatsUrl = ({ guildId, eventId, heroId }: EventsMonitoringControllerGetHeroPresenceStatsPathParameters,) => {
+export const getGetHeroPresenceStatsUrl = ({ guildId, eventId, heroId }: GetHeroPresenceStatsPathParameters,) => {
 
 
 
@@ -13837,9 +13837,9 @@ export const getEventsMonitoringControllerGetHeroPresenceStatsUrl = ({ guildId, 
  * Aggregated over the members assigned to the hero's maps.
  * @summary Get presence statistics for hero
  */
-export const eventsMonitoringControllerGetHeroPresenceStats = async ({ guildId, eventId, heroId }: EventsMonitoringControllerGetHeroPresenceStatsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<HeroPresenceStatsResponseDto> => {
+export const getHeroPresenceStats = async ({ guildId, eventId, heroId }: GetHeroPresenceStatsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<HeroPresenceStatsResponseDto> => {
 
-  return mainFetch<HeroPresenceStatsResponseDto>(getEventsMonitoringControllerGetHeroPresenceStatsUrl({ guildId, eventId, heroId }),
+  return mainFetch<HeroPresenceStatsResponseDto>(getGetHeroPresenceStatsUrl({ guildId, eventId, heroId }),
   {
     ...options,
     method: 'GET'
@@ -13851,7 +13851,7 @@ export const eventsMonitoringControllerGetHeroPresenceStats = async ({ guildId, 
 
 
 
-export const getEventsMonitoringControllerGetHeroRespawnConfigUrl = ({ guildId, eventId, heroId }: EventsMonitoringControllerGetHeroRespawnConfigPathParameters,) => {
+export const getGetHeroRespawnConfigUrl = ({ guildId, eventId, heroId }: GetHeroRespawnConfigPathParameters,) => {
 
 
 
@@ -13863,9 +13863,9 @@ export const getEventsMonitoringControllerGetHeroRespawnConfigUrl = ({ guildId, 
  * Includes the current respawn window and the default respawn times.
  * @summary Get hero respawn configuration
  */
-export const eventsMonitoringControllerGetHeroRespawnConfig = async ({ guildId, eventId, heroId }: EventsMonitoringControllerGetHeroRespawnConfigPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<HeroRespawnConfigResponseDto> => {
+export const getHeroRespawnConfig = async ({ guildId, eventId, heroId }: GetHeroRespawnConfigPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<HeroRespawnConfigResponseDto> => {
 
-  return mainFetch<HeroRespawnConfigResponseDto>(getEventsMonitoringControllerGetHeroRespawnConfigUrl({ guildId, eventId, heroId }),
+  return mainFetch<HeroRespawnConfigResponseDto>(getGetHeroRespawnConfigUrl({ guildId, eventId, heroId }),
   {
     ...options,
     method: 'GET'
@@ -13877,7 +13877,7 @@ export const eventsMonitoringControllerGetHeroRespawnConfig = async ({ guildId, 
 
 
 
-export const getEventsMonitoringControllerCloseRespawnWindowUrl = ({ guildId, eventId, heroId }: EventsMonitoringControllerCloseRespawnWindowPathParameters,) => {
+export const getCloseRespawnWindowUrl = ({ guildId, eventId, heroId }: CloseRespawnWindowPathParameters,) => {
 
 
 
@@ -13889,10 +13889,10 @@ export const getEventsMonitoringControllerCloseRespawnWindowUrl = ({ guildId, ev
  * Optionally opens a new window with the given or default times.
  * @summary Close hero respawn window
  */
-export const eventsMonitoringControllerCloseRespawnWindow = async ({ guildId, eventId, heroId }: EventsMonitoringControllerCloseRespawnWindowPathParameters,
+export const closeRespawnWindow = async ({ guildId, eventId, heroId }: CloseRespawnWindowPathParameters,
     closeRespawnWindowDto: CloseRespawnWindowDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getEventsMonitoringControllerCloseRespawnWindowUrl({ guildId, eventId, heroId }),
+  return mainFetch<void>(getCloseRespawnWindowUrl({ guildId, eventId, heroId }),
   {
     ...options,
     ...jsonRequestOptions('POST', closeRespawnWindowDto, options?.headers)
@@ -13902,7 +13902,7 @@ export const eventsMonitoringControllerCloseRespawnWindow = async ({ guildId, ev
 
 
 
-export const getEventsMonitoringControllerOpenRespawnWindowUrl = ({ guildId, eventId, heroId }: EventsMonitoringControllerOpenRespawnWindowPathParameters,) => {
+export const getOpenRespawnWindowUrl = ({ guildId, eventId, heroId }: OpenRespawnWindowPathParameters,) => {
 
 
 
@@ -13914,10 +13914,10 @@ export const getEventsMonitoringControllerOpenRespawnWindowUrl = ({ guildId, eve
  * Uses the given or default times.
  * @summary Open hero respawn window
  */
-export const eventsMonitoringControllerOpenRespawnWindow = async ({ guildId, eventId, heroId }: EventsMonitoringControllerOpenRespawnWindowPathParameters,
+export const openRespawnWindow = async ({ guildId, eventId, heroId }: OpenRespawnWindowPathParameters,
     openRespawnWindowDto: OpenRespawnWindowDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
 
-  return mainFetch<void>(getEventsMonitoringControllerOpenRespawnWindowUrl({ guildId, eventId, heroId }),
+  return mainFetch<void>(getOpenRespawnWindowUrl({ guildId, eventId, heroId }),
   {
     ...options,
     ...jsonRequestOptions('POST', openRespawnWindowDto, options?.headers)
@@ -14002,7 +14002,7 @@ export const unpinEvent = async ({ guildId, eventId }: UnpinEventPathParameters,
 
 
 
-export const getMapsControllerGetMapsUrl = () => {
+export const getGetMapsUrl = () => {
 
 
 
@@ -14014,9 +14014,9 @@ export const getMapsControllerGetMapsUrl = () => {
  * Cached for one hour.
  * @summary Get all game maps
  */
-export const mapsControllerGetMaps = async ( options?: Parameters<typeof mainFetch>[1]): Promise<GameMapResponseDtoOutput[]> => {
+export const getMaps = async ( options?: Parameters<typeof mainFetch>[1]): Promise<GameMapResponseDtoOutput[]> => {
 
-  return mainFetch<GameMapResponseDtoOutput[]>(getMapsControllerGetMapsUrl(),
+  return mainFetch<GameMapResponseDtoOutput[]>(getGetMapsUrl(),
   {
     ...options,
     method: 'GET'
@@ -14028,7 +14028,7 @@ export const mapsControllerGetMaps = async ( options?: Parameters<typeof mainFet
 
 
 
-export const getMapTemplatesControllerGetTemplatesUrl = ({ guildId }: MapTemplatesControllerGetTemplatesPathParameters,) => {
+export const getGetMapTemplatesUrl = ({ guildId }: GetMapTemplatesPathParameters,) => {
 
 
 
@@ -14039,9 +14039,9 @@ export const getMapTemplatesControllerGetTemplatesUrl = ({ guildId }: MapTemplat
 /**
  * @summary Get map templates
  */
-export const mapTemplatesControllerGetTemplates = async ({ guildId }: MapTemplatesControllerGetTemplatesPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<MapTemplateResponseDto[]> => {
+export const getMapTemplates = async ({ guildId }: GetMapTemplatesPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<MapTemplateResponseDto[]> => {
 
-  return mainFetch<MapTemplateResponseDto[]>(getMapTemplatesControllerGetTemplatesUrl({ guildId }),
+  return mainFetch<MapTemplateResponseDto[]>(getGetMapTemplatesUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -14053,7 +14053,7 @@ export const mapTemplatesControllerGetTemplates = async ({ guildId }: MapTemplat
 
 
 
-export const getMapTemplatesControllerCreateTemplateUrl = ({ guildId }: MapTemplatesControllerCreateTemplatePathParameters,) => {
+export const getCreateMapTemplateUrl = ({ guildId }: CreateMapTemplatePathParameters,) => {
 
 
 
@@ -14064,10 +14064,10 @@ export const getMapTemplatesControllerCreateTemplateUrl = ({ guildId }: MapTempl
 /**
  * @summary Create map template
  */
-export const mapTemplatesControllerCreateTemplate = async ({ guildId }: MapTemplatesControllerCreateTemplatePathParameters,
+export const createMapTemplate = async ({ guildId }: CreateMapTemplatePathParameters,
     createMapTemplateDto: CreateMapTemplateDto, options?: Parameters<typeof mainFetch>[1]): Promise<MapTemplateResponseDto> => {
 
-  return mainFetch<MapTemplateResponseDto>(getMapTemplatesControllerCreateTemplateUrl({ guildId }),
+  return mainFetch<MapTemplateResponseDto>(getCreateMapTemplateUrl({ guildId }),
   {
     ...options,
     ...jsonRequestOptions('POST', createMapTemplateDto, options?.headers)
@@ -14077,7 +14077,7 @@ export const mapTemplatesControllerCreateTemplate = async ({ guildId }: MapTempl
 
 
 
-export const getMapTemplatesControllerUpdateTemplateUrl = ({ guildId, templateId }: MapTemplatesControllerUpdateTemplatePathParameters,) => {
+export const getUpdateMapTemplateUrl = ({ guildId, templateId }: UpdateMapTemplatePathParameters,) => {
 
 
 
@@ -14088,10 +14088,10 @@ export const getMapTemplatesControllerUpdateTemplateUrl = ({ guildId, templateId
 /**
  * @summary Update map template
  */
-export const mapTemplatesControllerUpdateTemplate = async ({ guildId, templateId }: MapTemplatesControllerUpdateTemplatePathParameters,
+export const updateMapTemplate = async ({ guildId, templateId }: UpdateMapTemplatePathParameters,
     createMapTemplateDto: CreateMapTemplateDto, options?: Parameters<typeof mainFetch>[1]): Promise<MapTemplateResponseDto> => {
 
-  return mainFetch<MapTemplateResponseDto>(getMapTemplatesControllerUpdateTemplateUrl({ guildId, templateId }),
+  return mainFetch<MapTemplateResponseDto>(getUpdateMapTemplateUrl({ guildId, templateId }),
   {
     ...options,
     ...jsonRequestOptions('PUT', createMapTemplateDto, options?.headers)
@@ -14101,7 +14101,7 @@ export const mapTemplatesControllerUpdateTemplate = async ({ guildId, templateId
 
 
 
-export const getMapTemplatesControllerDeleteTemplateUrl = ({ guildId, templateId }: MapTemplatesControllerDeleteTemplatePathParameters,) => {
+export const getDeleteMapTemplateUrl = ({ guildId, templateId }: DeleteMapTemplatePathParameters,) => {
 
 
 
@@ -14112,9 +14112,9 @@ export const getMapTemplatesControllerDeleteTemplateUrl = ({ guildId, templateId
 /**
  * @summary Delete map template
  */
-export const mapTemplatesControllerDeleteTemplate = async ({ guildId, templateId }: MapTemplatesControllerDeleteTemplatePathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<StatusOkResponseDtoOutput> => {
+export const deleteMapTemplate = async ({ guildId, templateId }: DeleteMapTemplatePathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<StatusOkResponseDtoOutput> => {
 
-  return mainFetch<StatusOkResponseDtoOutput>(getMapTemplatesControllerDeleteTemplateUrl({ guildId, templateId }),
+  return mainFetch<StatusOkResponseDtoOutput>(getDeleteMapTemplateUrl({ guildId, templateId }),
   {
     ...options,
     method: 'DELETE'
@@ -14126,7 +14126,7 @@ export const mapTemplatesControllerDeleteTemplate = async ({ guildId, templateId
 
 
 
-export const getKillsControllerCreateKillUrl = () => {
+export const getCreateKillUrl = () => {
 
 
 
@@ -14138,9 +14138,9 @@ export const getKillsControllerCreateKillUrl = () => {
  * Records an NPC kill. Guilds are auto-detected from user lootlog config (loot/timer whitelists).
  * @summary Record a kill
  */
-export const killsControllerCreateKill = async (createKillDto: CreateKillDto, options?: Parameters<typeof mainFetch>[1]): Promise<CreateKillResponseDtoOutput> => {
+export const createKill = async (createKillDto: CreateKillDto, options?: Parameters<typeof mainFetch>[1]): Promise<CreateKillResponseDtoOutput> => {
 
-  return mainFetch<CreateKillResponseDtoOutput>(getKillsControllerCreateKillUrl(),
+  return mainFetch<CreateKillResponseDtoOutput>(getCreateKillUrl(),
   {
     ...options,
     ...jsonRequestOptions('POST', createKillDto, options?.headers)
@@ -14150,8 +14150,8 @@ export const killsControllerCreateKill = async (createKillDto: CreateKillDto, op
 
 
 
-export const getKillsControllerGetGuildKillStatsUrl = ({ guildId }: KillsControllerGetGuildKillStatsPathParameters,
-    params?: KillsControllerGetGuildKillStatsParams,) => {
+export const getGetGuildKillStatsUrl = ({ guildId }: GetGuildKillStatsPathParameters,
+    params?: GetGuildKillStatsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -14178,10 +14178,10 @@ export const getKillsControllerGetGuildKillStatsUrl = ({ guildId }: KillsControl
  * Includes an overview and a member ranking.
  * @summary Get guild kill statistics
  */
-export const killsControllerGetGuildKillStats = async ({ guildId }: KillsControllerGetGuildKillStatsPathParameters,
-    params?: KillsControllerGetGuildKillStatsParams, options?: Parameters<typeof mainFetch>[1]): Promise<GuildKillStatsResponseDtoOutput> => {
+export const getGuildKillStats = async ({ guildId }: GetGuildKillStatsPathParameters,
+    params?: GetGuildKillStatsParams, options?: Parameters<typeof mainFetch>[1]): Promise<GuildKillStatsResponseDtoOutput> => {
 
-  return mainFetch<GuildKillStatsResponseDtoOutput>(getKillsControllerGetGuildKillStatsUrl({ guildId },params),
+  return mainFetch<GuildKillStatsResponseDtoOutput>(getGetGuildKillStatsUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
@@ -14193,7 +14193,7 @@ export const killsControllerGetGuildKillStats = async ({ guildId }: KillsControl
 
 
 
-export const getKillsControllerGetUserKillStatsUrl = (params?: KillsControllerGetUserKillStatsParams,) => {
+export const getGetUserKillStatsUrl = (params?: GetUserKillStatsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -14220,9 +14220,9 @@ export const getKillsControllerGetUserKillStatsUrl = (params?: KillsControllerGe
  * Across all guilds, counting each kill once.
  * @summary Get personal kill statistics
  */
-export const killsControllerGetUserKillStats = async (params?: KillsControllerGetUserKillStatsParams, options?: Parameters<typeof mainFetch>[1]): Promise<UserKillStatsResponseDtoOutput> => {
+export const getUserKillStats = async (params?: GetUserKillStatsParams, options?: Parameters<typeof mainFetch>[1]): Promise<UserKillStatsResponseDtoOutput> => {
 
-  return mainFetch<UserKillStatsResponseDtoOutput>(getKillsControllerGetUserKillStatsUrl(params),
+  return mainFetch<UserKillStatsResponseDtoOutput>(getGetUserKillStatsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -14234,7 +14234,7 @@ export const killsControllerGetUserKillStats = async (params?: KillsControllerGe
 
 
 
-export const getKillsControllerGetUserKillAnalyticsUrl = (params?: KillsControllerGetUserKillAnalyticsParams,) => {
+export const getGetUserKillAnalyticsUrl = (params?: GetUserKillAnalyticsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -14253,9 +14253,9 @@ export const getKillsControllerGetUserKillAnalyticsUrl = (params?: KillsControll
  * Calendar-day analytics in Europe/Warsaw. Current-day/hour data is partial; untimed lifetime history is never distributed backwards. The NPC ranking lists up to 500 NPCs killed in the period, most killed first. Comparisons exclude the current incomplete hour.
  * @summary Get personal kill analytics
  */
-export const killsControllerGetUserKillAnalytics = async (params?: KillsControllerGetUserKillAnalyticsParams, options?: Parameters<typeof mainFetch>[1]): Promise<UserKillAnalyticsResponseDtoOutput> => {
+export const getUserKillAnalytics = async (params?: GetUserKillAnalyticsParams, options?: Parameters<typeof mainFetch>[1]): Promise<UserKillAnalyticsResponseDtoOutput> => {
 
-  return mainFetch<UserKillAnalyticsResponseDtoOutput>(getKillsControllerGetUserKillAnalyticsUrl(params),
+  return mainFetch<UserKillAnalyticsResponseDtoOutput>(getGetUserKillAnalyticsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -14267,7 +14267,7 @@ export const killsControllerGetUserKillAnalytics = async (params?: KillsControll
 
 
 
-export const getKillsControllerGetUserKillActivityUrl = (params?: KillsControllerGetUserKillActivityParams,) => {
+export const getGetUserKillActivityUrl = (params?: GetUserKillActivityParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -14285,9 +14285,9 @@ export const getKillsControllerGetUserKillActivityUrl = (params?: KillsControlle
 /**
  * @summary Get 16 weeks of personal kill activity
  */
-export const killsControllerGetUserKillActivity = async (params?: KillsControllerGetUserKillActivityParams, options?: Parameters<typeof mainFetch>[1]): Promise<UserKillActivityResponseDtoOutput> => {
+export const getUserKillActivity = async (params?: GetUserKillActivityParams, options?: Parameters<typeof mainFetch>[1]): Promise<UserKillActivityResponseDtoOutput> => {
 
-  return mainFetch<UserKillActivityResponseDtoOutput>(getKillsControllerGetUserKillActivityUrl(params),
+  return mainFetch<UserKillActivityResponseDtoOutput>(getGetUserKillActivityUrl(params),
   {
     ...options,
     method: 'GET'
@@ -14299,7 +14299,7 @@ export const killsControllerGetUserKillActivity = async (params?: KillsControlle
 
 
 
-export const getKillsControllerGetUserNpcKillsUrl = (params?: KillsControllerGetUserNpcKillsParams,) => {
+export const getGetUserNpcKillsUrl = (params?: GetUserNpcKillsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -14326,9 +14326,9 @@ export const getKillsControllerGetUserNpcKillsUrl = (params?: KillsControllerGet
  * NPCs the authenticated user killed; `search` filters them.
  * @summary Get paginated list of killed NPCs
  */
-export const killsControllerGetUserNpcKills = async (params?: KillsControllerGetUserNpcKillsParams, options?: Parameters<typeof mainFetch>[1]): Promise<UserNpcKillsResponseDtoOutput> => {
+export const getUserNpcKills = async (params?: GetUserNpcKillsParams, options?: Parameters<typeof mainFetch>[1]): Promise<UserNpcKillsResponseDtoOutput> => {
 
-  return mainFetch<UserNpcKillsResponseDtoOutput>(getKillsControllerGetUserNpcKillsUrl(params),
+  return mainFetch<UserNpcKillsResponseDtoOutput>(getGetUserNpcKillsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -14340,8 +14340,8 @@ export const killsControllerGetUserNpcKills = async (params?: KillsControllerGet
 
 
 
-export const getKillsControllerGetGuildTopNpcsUrl = ({ guildId }: KillsControllerGetGuildTopNpcsPathParameters,
-    params?: KillsControllerGetGuildTopNpcsParams,) => {
+export const getGetGuildTopNpcsUrl = ({ guildId }: GetGuildTopNpcsPathParameters,
+    params?: GetGuildTopNpcsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -14359,10 +14359,10 @@ export const getKillsControllerGetGuildTopNpcsUrl = ({ guildId }: KillsControlle
 /**
  * @summary Get top killed NPCs in guild
  */
-export const killsControllerGetGuildTopNpcs = async ({ guildId }: KillsControllerGetGuildTopNpcsPathParameters,
-    params?: KillsControllerGetGuildTopNpcsParams, options?: Parameters<typeof mainFetch>[1]): Promise<GuildTopNpcsResponseDtoOutput> => {
+export const getGuildTopNpcs = async ({ guildId }: GetGuildTopNpcsPathParameters,
+    params?: GetGuildTopNpcsParams, options?: Parameters<typeof mainFetch>[1]): Promise<GuildTopNpcsResponseDtoOutput> => {
 
-  return mainFetch<GuildTopNpcsResponseDtoOutput>(getKillsControllerGetGuildTopNpcsUrl({ guildId },params),
+  return mainFetch<GuildTopNpcsResponseDtoOutput>(getGetGuildTopNpcsUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
@@ -14374,8 +14374,8 @@ export const killsControllerGetGuildTopNpcs = async ({ guildId }: KillsControlle
 
 
 
-export const getKillsControllerGetGuildTopKillersByTypeUrl = ({ guildId }: KillsControllerGetGuildTopKillersByTypePathParameters,
-    params?: KillsControllerGetGuildTopKillersByTypeParams,) => {
+export const getGetGuildTopKillersByTypeUrl = ({ guildId }: GetGuildTopKillersByTypePathParameters,
+    params?: GetGuildTopKillersByTypeParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -14394,10 +14394,10 @@ export const getKillsControllerGetGuildTopKillersByTypeUrl = ({ guildId }: Kills
  * Members ranked by kill count for each of the TITAN, HERO and EVENT_HERO types.
  * @summary Get top killers by NPC type in guild
  */
-export const killsControllerGetGuildTopKillersByType = async ({ guildId }: KillsControllerGetGuildTopKillersByTypePathParameters,
-    params?: KillsControllerGetGuildTopKillersByTypeParams, options?: Parameters<typeof mainFetch>[1]): Promise<GuildTopKillersByTypeResponseDtoOutput> => {
+export const getGuildTopKillersByType = async ({ guildId }: GetGuildTopKillersByTypePathParameters,
+    params?: GetGuildTopKillersByTypeParams, options?: Parameters<typeof mainFetch>[1]): Promise<GuildTopKillersByTypeResponseDtoOutput> => {
 
-  return mainFetch<GuildTopKillersByTypeResponseDtoOutput>(getKillsControllerGetGuildTopKillersByTypeUrl({ guildId },params),
+  return mainFetch<GuildTopKillersByTypeResponseDtoOutput>(getGetGuildTopKillersByTypeUrl({ guildId },params),
   {
     ...options,
     method: 'GET'
@@ -14409,8 +14409,8 @@ export const killsControllerGetGuildTopKillersByType = async ({ guildId }: Kills
 
 
 
-export const getKillsControllerGetNpcKillersUrl = ({ guildId, npcId }: KillsControllerGetNpcKillersPathParameters,
-    params?: KillsControllerGetNpcKillersParams,) => {
+export const getGetNpcKillersUrl = ({ guildId, npcId }: GetNpcKillersPathParameters,
+    params?: GetNpcKillersParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -14429,10 +14429,10 @@ export const getKillsControllerGetNpcKillersUrl = ({ guildId, npcId }: KillsCont
  * Members sorted by kill count.
  * @summary Get the killers ranking of an NPC
  */
-export const killsControllerGetNpcKillers = async ({ guildId, npcId }: KillsControllerGetNpcKillersPathParameters,
-    params?: KillsControllerGetNpcKillersParams, options?: Parameters<typeof mainFetch>[1]): Promise<NpcKillersResponseDtoOutput> => {
+export const getNpcKillers = async ({ guildId, npcId }: GetNpcKillersPathParameters,
+    params?: GetNpcKillersParams, options?: Parameters<typeof mainFetch>[1]): Promise<NpcKillersResponseDtoOutput> => {
 
-  return mainFetch<NpcKillersResponseDtoOutput>(getKillsControllerGetNpcKillersUrl({ guildId, npcId },params),
+  return mainFetch<NpcKillersResponseDtoOutput>(getGetNpcKillersUrl({ guildId, npcId },params),
   {
     ...options,
     method: 'GET'
@@ -14444,8 +14444,8 @@ export const killsControllerGetNpcKillers = async ({ guildId, npcId }: KillsCont
 
 
 
-export const getKillsControllerGetMemberKillsUrl = ({ guildId, memberId }: KillsControllerGetMemberKillsPathParameters,
-    params?: KillsControllerGetMemberKillsParams,) => {
+export const getGetMemberKillsUrl = ({ guildId, memberId }: GetMemberKillsPathParameters,
+    params?: GetMemberKillsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -14472,10 +14472,10 @@ export const getKillsControllerGetMemberKillsUrl = ({ guildId, memberId }: Kills
  * Includes an overview and the NPCs the member killed.
  * @summary Get a guild member's kill statistics
  */
-export const killsControllerGetMemberKills = async ({ guildId, memberId }: KillsControllerGetMemberKillsPathParameters,
-    params?: KillsControllerGetMemberKillsParams, options?: Parameters<typeof mainFetch>[1]): Promise<MemberKillsResponseDtoOutput> => {
+export const getMemberKills = async ({ guildId, memberId }: GetMemberKillsPathParameters,
+    params?: GetMemberKillsParams, options?: Parameters<typeof mainFetch>[1]): Promise<MemberKillsResponseDtoOutput> => {
 
-  return mainFetch<MemberKillsResponseDtoOutput>(getKillsControllerGetMemberKillsUrl({ guildId, memberId },params),
+  return mainFetch<MemberKillsResponseDtoOutput>(getGetMemberKillsUrl({ guildId, memberId },params),
   {
     ...options,
     method: 'GET'
@@ -14487,7 +14487,7 @@ export const killsControllerGetMemberKills = async ({ guildId, memberId }: Kills
 
 
 
-export const getPublicGuildStatsCardControllerGetStatsCardUrl = ({ guildId }: PublicGuildStatsCardControllerGetStatsCardPathParameters,) => {
+export const getGetPublicGuildStatsCardUrl = ({ guildId }: GetPublicGuildStatsCardPathParameters,) => {
 
 
 
@@ -14499,9 +14499,9 @@ export const getPublicGuildStatsCardControllerGetStatsCardUrl = ({ guildId }: Pu
  * A PNG image with lightweight loot statistics.
  * @summary Get public guild loot stats card
  */
-export const publicGuildStatsCardControllerGetStatsCard = async ({ guildId }: PublicGuildStatsCardControllerGetStatsCardPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<Blob> => {
+export const getPublicGuildStatsCard = async ({ guildId }: GetPublicGuildStatsCardPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<Blob> => {
 
-  return mainFetch<Blob>(getPublicGuildStatsCardControllerGetStatsCardUrl({ guildId }),
+  return mainFetch<Blob>(getGetPublicGuildStatsCardUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -14513,7 +14513,7 @@ export const publicGuildStatsCardControllerGetStatsCard = async ({ guildId }: Pu
 
 
 
-export const getDocsControllerGetDocumentsUrl = ({ guildId }: DocsControllerGetDocumentsPathParameters,) => {
+export const getGetGuildDocumentsUrl = ({ guildId }: GetGuildDocumentsPathParameters,) => {
 
 
 
@@ -14525,9 +14525,9 @@ export const getDocsControllerGetDocumentsUrl = ({ guildId }: DocsControllerGetD
  * Summaries without document content.
  * @summary Get guild documents
  */
-export const docsControllerGetDocuments = async ({ guildId }: DocsControllerGetDocumentsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildDocumentListResponseDto> => {
+export const getGuildDocuments = async ({ guildId }: GetGuildDocumentsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildDocumentListResponseDto> => {
 
-  return mainFetch<GuildDocumentListResponseDto>(getDocsControllerGetDocumentsUrl({ guildId }),
+  return mainFetch<GuildDocumentListResponseDto>(getGetGuildDocumentsUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -14539,7 +14539,7 @@ export const docsControllerGetDocuments = async ({ guildId }: DocsControllerGetD
 
 
 
-export const getDocsControllerCreateDocumentUrl = ({ guildId }: DocsControllerCreateDocumentPathParameters,) => {
+export const getCreateGuildDocumentUrl = ({ guildId }: CreateGuildDocumentPathParameters,) => {
 
 
 
@@ -14551,10 +14551,10 @@ export const getDocsControllerCreateDocumentUrl = ({ guildId }: DocsControllerCr
  * The document starts empty.
  * @summary Create guild document
  */
-export const docsControllerCreateDocument = async ({ guildId }: DocsControllerCreateDocumentPathParameters,
+export const createGuildDocument = async ({ guildId }: CreateGuildDocumentPathParameters,
     createGuildDocumentDto: CreateGuildDocumentDto, options?: Parameters<typeof mainFetch>[1]): Promise<GuildDocumentResponseDto> => {
 
-  return mainFetch<GuildDocumentResponseDto>(getDocsControllerCreateDocumentUrl({ guildId }),
+  return mainFetch<GuildDocumentResponseDto>(getCreateGuildDocumentUrl({ guildId }),
   {
     ...options,
     ...jsonRequestOptions('POST', createGuildDocumentDto, options?.headers)
@@ -14564,7 +14564,7 @@ export const docsControllerCreateDocument = async ({ guildId }: DocsControllerCr
 
 
 
-export const getDocsControllerGetTrashUrl = ({ guildId }: DocsControllerGetTrashPathParameters,) => {
+export const getGetGuildDocumentTrashUrl = ({ guildId }: GetGuildDocumentTrashPathParameters,) => {
 
 
 
@@ -14575,9 +14575,9 @@ export const getDocsControllerGetTrashUrl = ({ guildId }: DocsControllerGetTrash
 /**
  * @summary Get deleted guild documents
  */
-export const docsControllerGetTrash = async ({ guildId }: DocsControllerGetTrashPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildDocumentTrashResponseDto> => {
+export const getGuildDocumentTrash = async ({ guildId }: GetGuildDocumentTrashPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildDocumentTrashResponseDto> => {
 
-  return mainFetch<GuildDocumentTrashResponseDto>(getDocsControllerGetTrashUrl({ guildId }),
+  return mainFetch<GuildDocumentTrashResponseDto>(getGetGuildDocumentTrashUrl({ guildId }),
   {
     ...options,
     method: 'GET'
@@ -14589,7 +14589,7 @@ export const docsControllerGetTrash = async ({ guildId }: DocsControllerGetTrash
 
 
 
-export const getDocsControllerGetHistoryUrl = ({ guildId, docId }: DocsControllerGetHistoryPathParameters,) => {
+export const getGetGuildDocumentHistoryUrl = ({ guildId, docId }: GetGuildDocumentHistoryPathParameters,) => {
 
 
 
@@ -14601,9 +14601,9 @@ export const getDocsControllerGetHistoryUrl = ({ guildId, docId }: DocsControlle
  * Version metadata only; read a snapshot for its content.
  * @summary Get guild document history
  */
-export const docsControllerGetHistory = async ({ guildId, docId }: DocsControllerGetHistoryPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildDocumentHistoryResponseDto> => {
+export const getGuildDocumentHistory = async ({ guildId, docId }: GetGuildDocumentHistoryPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildDocumentHistoryResponseDto> => {
 
-  return mainFetch<GuildDocumentHistoryResponseDto>(getDocsControllerGetHistoryUrl({ guildId, docId }),
+  return mainFetch<GuildDocumentHistoryResponseDto>(getGetGuildDocumentHistoryUrl({ guildId, docId }),
   {
     ...options,
     method: 'GET'
@@ -14615,7 +14615,7 @@ export const docsControllerGetHistory = async ({ guildId, docId }: DocsControlle
 
 
 
-export const getDocsControllerGetHistorySnapshotUrl = ({ guildId, docId, historyId }: DocsControllerGetHistorySnapshotPathParameters,) => {
+export const getGetGuildDocumentHistorySnapshotUrl = ({ guildId, docId, historyId }: GetGuildDocumentHistorySnapshotPathParameters,) => {
 
 
 
@@ -14626,9 +14626,9 @@ export const getDocsControllerGetHistorySnapshotUrl = ({ guildId, docId, history
 /**
  * @summary Get guild document history snapshot
  */
-export const docsControllerGetHistorySnapshot = async ({ guildId, docId, historyId }: DocsControllerGetHistorySnapshotPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildDocumentHistorySnapshotResponseDto> => {
+export const getGuildDocumentHistorySnapshot = async ({ guildId, docId, historyId }: GetGuildDocumentHistorySnapshotPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildDocumentHistorySnapshotResponseDto> => {
 
-  return mainFetch<GuildDocumentHistorySnapshotResponseDto>(getDocsControllerGetHistorySnapshotUrl({ guildId, docId, historyId }),
+  return mainFetch<GuildDocumentHistorySnapshotResponseDto>(getGetGuildDocumentHistorySnapshotUrl({ guildId, docId, historyId }),
   {
     ...options,
     method: 'GET'
@@ -14640,7 +14640,7 @@ export const docsControllerGetHistorySnapshot = async ({ guildId, docId, history
 
 
 
-export const getDocsControllerGetDocumentUrl = ({ guildId, docId }: DocsControllerGetDocumentPathParameters,) => {
+export const getGetGuildDocumentUrl = ({ guildId, docId }: GetGuildDocumentPathParameters,) => {
 
 
 
@@ -14652,9 +14652,9 @@ export const getDocsControllerGetDocumentUrl = ({ guildId, docId }: DocsControll
  * Includes its current Lexical state.
  * @summary Get guild document
  */
-export const docsControllerGetDocument = async ({ guildId, docId }: DocsControllerGetDocumentPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildDocumentResponseDto> => {
+export const getGuildDocument = async ({ guildId, docId }: GetGuildDocumentPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildDocumentResponseDto> => {
 
-  return mainFetch<GuildDocumentResponseDto>(getDocsControllerGetDocumentUrl({ guildId, docId }),
+  return mainFetch<GuildDocumentResponseDto>(getGetGuildDocumentUrl({ guildId, docId }),
   {
     ...options,
     method: 'GET'
@@ -14666,7 +14666,7 @@ export const docsControllerGetDocument = async ({ guildId, docId }: DocsControll
 
 
 
-export const getDocsControllerUpdateDocumentUrl = ({ guildId, docId }: DocsControllerUpdateDocumentPathParameters,) => {
+export const getUpdateGuildDocumentUrl = ({ guildId, docId }: UpdateGuildDocumentPathParameters,) => {
 
 
 
@@ -14678,10 +14678,10 @@ export const getDocsControllerUpdateDocumentUrl = ({ guildId, docId }: DocsContr
  * Save document title and Lexical state; fails with 409 when `baseVersion` is older than the current version
  * @summary Update guild document
  */
-export const docsControllerUpdateDocument = async ({ guildId, docId }: DocsControllerUpdateDocumentPathParameters,
+export const updateGuildDocument = async ({ guildId, docId }: UpdateGuildDocumentPathParameters,
     updateGuildDocumentDto: UpdateGuildDocumentDto, options?: Parameters<typeof mainFetch>[1]): Promise<GuildDocumentResponseDto> => {
 
-  return mainFetch<GuildDocumentResponseDto>(getDocsControllerUpdateDocumentUrl({ guildId, docId }),
+  return mainFetch<GuildDocumentResponseDto>(getUpdateGuildDocumentUrl({ guildId, docId }),
   {
     ...options,
     ...jsonRequestOptions('PUT', updateGuildDocumentDto, options?.headers)
@@ -14691,7 +14691,7 @@ export const docsControllerUpdateDocument = async ({ guildId, docId }: DocsContr
 
 
 
-export const getDocsControllerDeleteDocumentUrl = ({ guildId, docId }: DocsControllerDeleteDocumentPathParameters,) => {
+export const getDeleteGuildDocumentUrl = ({ guildId, docId }: DeleteGuildDocumentPathParameters,) => {
 
 
 
@@ -14703,9 +14703,9 @@ export const getDocsControllerDeleteDocumentUrl = ({ guildId, docId }: DocsContr
  * Soft delete: the document can be restored until it is permanently deleted.
  * @summary Move guild document to trash
  */
-export const docsControllerDeleteDocument = async ({ guildId, docId }: DocsControllerDeleteDocumentPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<DocsMutationResponseDto> => {
+export const deleteGuildDocument = async ({ guildId, docId }: DeleteGuildDocumentPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<DocsMutationResponseDto> => {
 
-  return mainFetch<DocsMutationResponseDto>(getDocsControllerDeleteDocumentUrl({ guildId, docId }),
+  return mainFetch<DocsMutationResponseDto>(getDeleteGuildDocumentUrl({ guildId, docId }),
   {
     ...options,
     method: 'DELETE'
@@ -14717,7 +14717,7 @@ export const docsControllerDeleteDocument = async ({ guildId, docId }: DocsContr
 
 
 
-export const getDocsControllerRestoreDocumentUrl = ({ guildId, docId }: DocsControllerRestoreDocumentPathParameters,) => {
+export const getRestoreGuildDocumentUrl = ({ guildId, docId }: RestoreGuildDocumentPathParameters,) => {
 
 
 
@@ -14728,9 +14728,9 @@ export const getDocsControllerRestoreDocumentUrl = ({ guildId, docId }: DocsCont
 /**
  * @summary Restore guild document
  */
-export const docsControllerRestoreDocument = async ({ guildId, docId }: DocsControllerRestoreDocumentPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<DocsMutationResponseDto> => {
+export const restoreGuildDocument = async ({ guildId, docId }: RestoreGuildDocumentPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<DocsMutationResponseDto> => {
 
-  return mainFetch<DocsMutationResponseDto>(getDocsControllerRestoreDocumentUrl({ guildId, docId }),
+  return mainFetch<DocsMutationResponseDto>(getRestoreGuildDocumentUrl({ guildId, docId }),
   {
     ...options,
     method: 'POST'
@@ -14742,7 +14742,7 @@ export const docsControllerRestoreDocument = async ({ guildId, docId }: DocsCont
 
 
 
-export const getDocsControllerPurgeDocumentUrl = ({ guildId, docId }: DocsControllerPurgeDocumentPathParameters,) => {
+export const getPurgeGuildDocumentUrl = ({ guildId, docId }: PurgeGuildDocumentPathParameters,) => {
 
 
 
@@ -14754,9 +14754,9 @@ export const getDocsControllerPurgeDocumentUrl = ({ guildId, docId }: DocsContro
  * Fails with 409 when the document is not in trash.
  * @summary Permanently delete guild document
  */
-export const docsControllerPurgeDocument = async ({ guildId, docId }: DocsControllerPurgeDocumentPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<DocsMutationResponseDto> => {
+export const purgeGuildDocument = async ({ guildId, docId }: PurgeGuildDocumentPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<DocsMutationResponseDto> => {
 
-  return mainFetch<DocsMutationResponseDto>(getDocsControllerPurgeDocumentUrl({ guildId, docId }),
+  return mainFetch<DocsMutationResponseDto>(getPurgeGuildDocumentUrl({ guildId, docId }),
   {
     ...options,
     method: 'DELETE'

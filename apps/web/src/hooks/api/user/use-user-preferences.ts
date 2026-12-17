@@ -1,14 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  getUsersControllerGetUserPreferencesQueryKey,
-  useUsersControllerGetUserPreferences,
-  usersControllerUpdateUserPreferences,
+  getGetUserPreferencesQueryKey,
+  useGetUserPreferences,
+  updateUserPreferences,
   type UpdateUserPreferencesDto,
   type UserPreferencesResponseDtoOutput,
 } from "@lootlog/client/main";
 
 export const useUserPreferences = () =>
-  useUsersControllerGetUserPreferences({
+  useGetUserPreferences({
     query: {
       refetchOnWindowFocus: true,
       retry: false,
@@ -22,13 +22,13 @@ type UserPreferencesUpdater = (
 
 export const useUpdateUserPreferences = () => {
   const queryClient = useQueryClient();
-  const queryKey = getUsersControllerGetUserPreferencesQueryKey();
+  const queryKey = getGetUserPreferencesQueryKey();
 
   const mutation = useMutation({
-    mutationKey: ["usersControllerUpdateUserPreferences"],
+    mutationKey: ["updateUserPreferences"],
     scope: { id: "user-preferences" },
     mutationFn: (payload: UpdateUserPreferencesDto) =>
-      usersControllerUpdateUserPreferences(payload),
+      updateUserPreferences(payload),
     onMutate: async (payload) => {
       await queryClient.cancelQueries({ queryKey });
 

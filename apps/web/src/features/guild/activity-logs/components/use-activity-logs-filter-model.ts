@@ -1,16 +1,16 @@
 import {
-  type ActivitiesControllerFindByGuildSourceItem,
-  type ActivitiesControllerFindByGuildTypeItem,
-  getActivitiesControllerSuggestActorNamesQueryKey,
-  getActivitiesControllerSuggestActorNamesQueryOptions,
-  getActivitiesControllerSuggestClanNamesQueryKey,
-  getActivitiesControllerSuggestClanNamesQueryOptions,
+  type ListGuildActivityLogsSourceItem,
+  type ListGuildActivityLogsTypeItem,
+  getSuggestActorNamesQueryKey,
+  getSuggestActorNamesQueryOptions,
+  getSuggestClanNamesQueryKey,
+  getSuggestClanNamesQueryOptions,
 } from "@lootlog/client/activity";
 
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useActivityLogsFilters } from "@/hooks/use-activity-logs-filters";
 import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
-import { useGuildsControllerGetGuildById } from "@lootlog/client/main";
+import { useGetGuildById } from "@lootlog/client/main";
 import { useQuery } from "@tanstack/react-query";
 import { addDays, startOfDay } from "@/utils/date/calendar-days";
 import {
@@ -39,7 +39,7 @@ export const useActivityLogsFilterModel = () => {
   const trimmedNameSearch = debouncedNameSearch.trim();
   const trimmedClanSearch = debouncedClanSearch.trim();
 
-  const { data: guild } = useGuildsControllerGetGuildById({
+  const { data: guild } = useGetGuildById({
     guildId: guildId ?? "",
   });
 
@@ -48,13 +48,13 @@ export const useActivityLogsFilterModel = () => {
   const clanSearch = optionalText(trimmedClanSearch);
 
   const { data: nameSuggestionsResponse } = useQuery(
-    getActivitiesControllerSuggestActorNamesQueryOptions(
+    getSuggestActorNamesQueryOptions(
       { guildId: activityGuildId },
       { search: nameSearch, limit: 8 },
       {
         query: {
           enabled: Boolean(activityGuildId && trimmedNameSearch.length >= 1),
-          queryKey: getActivitiesControllerSuggestActorNamesQueryKey(
+          queryKey: getSuggestActorNamesQueryKey(
             { guildId: activityGuildId },
             { search: nameSearch, limit: 8 },
           ),
@@ -65,13 +65,13 @@ export const useActivityLogsFilterModel = () => {
   );
 
   const { data: clanNameSuggestionsResponse } = useQuery(
-    getActivitiesControllerSuggestClanNamesQueryOptions(
+    getSuggestClanNamesQueryOptions(
       { guildId: activityGuildId },
       { search: clanSearch, limit: 8 },
       {
         query: {
           enabled: Boolean(activityGuildId && trimmedClanSearch.length >= 1),
-          queryKey: getActivitiesControllerSuggestClanNamesQueryKey(
+          queryKey: getSuggestClanNamesQueryKey(
             { guildId: activityGuildId },
             { search: clanSearch, limit: 8 },
           ),
@@ -139,7 +139,7 @@ export const useActivityLogsFilterModel = () => {
   };
 
   const activityTypes: {
-    value: ActivitiesControllerFindByGuildTypeItem;
+    value: ListGuildActivityLogsTypeItem;
     label: string;
   }[] = [
     {
@@ -153,7 +153,7 @@ export const useActivityLogsFilterModel = () => {
   ];
 
   const activitySources: {
-    value: ActivitiesControllerFindByGuildSourceItem;
+    value: ListGuildActivityLogsSourceItem;
     label: string;
   }[] = [
     { value: "GAME", label: t("activityLogs.filters.sources.GAME") },

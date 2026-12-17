@@ -52,12 +52,12 @@ export const GlobalChatHandlers = HttpApiBuilder.group(
   "globalChat",
   (handlers) =>
     handlers
-      .handle("GlobalChatControllerGetWorlds", () =>
+      .handle("getGlobalChatWorlds", () =>
         declaredHttpFailure(
           withCaller((data, caller) => data.getWorlds(caller)),
         ),
       )
-      .handle("GlobalChatControllerGetMessages", ({ query }) =>
+      .handle("getGlobalChatMessages", ({ query }) =>
         declaredHttpFailure(
           withCaller((data, caller) =>
             data.getMessages(
@@ -68,46 +68,46 @@ export const GlobalChatHandlers = HttpApiBuilder.group(
           ),
         ),
       )
-      .handle("GlobalChatControllerSendMessage", ({ payload }) =>
+      .handle("sendGlobalChatMessage", ({ payload }) =>
         declaredHttpFailure(
           withCaller((data, caller) => data.sendMessage(caller, payload)),
         ),
       )
-      .handle("GlobalChatControllerDeleteMessage", ({ params, query }) =>
+      .handle("deleteGlobalChatMessage", ({ params, query }) =>
         declaredHttpFailure(
           withCaller((data, caller) =>
             data.deleteMessage(caller, query.world, params.messageId),
           ),
         ),
       )
-      .handle("GlobalChatControllerPinMessage", ({ payload }) =>
+      .handle("pinGlobalChatMessage", ({ payload }) =>
         declaredHttpFailure(
           withCaller((data, caller) => data.pinMessage(caller, payload)),
         ),
       )
-      .handle("GlobalChatControllerUnpinMessage", ({ query }) =>
+      .handle("unpinGlobalChatMessage", ({ query }) =>
         declaredHttpFailure(
           withCaller((data, caller) => data.unpinMessage(caller, query.world)),
         ),
       )
-      .handle("GlobalChatControllerGetMutes", () =>
+      .handle("getGlobalChatMutes", () =>
         declaredHttpFailure(
           withCaller((data, caller) => data.getMutes(caller)),
         ),
       )
-      .handle("GlobalChatControllerMuteSender", ({ payload }) =>
+      .handle("muteGlobalChatSender", ({ payload }) =>
         declaredHttpFailure(
           withCaller((data, caller) => data.muteSender(caller, payload)),
         ),
       )
-      .handle("GlobalChatControllerUnmuteSender", ({ params }) =>
+      .handle("unmuteGlobalChatSender", ({ params }) =>
         declaredHttpFailure(
           withCaller((data, caller) =>
             data.unmuteSender(caller, params.muteId),
           ),
         ),
       )
-      .handle("GlobalChatControllerUnmuteMessageSender", ({ params, query }) =>
+      .handle("unmuteGlobalChatMessageSender", ({ params, query }) =>
         declaredHttpFailure(
           withCaller((data, caller) =>
             data.unmuteMessageSender(caller, query.world, params.messageId),

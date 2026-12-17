@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Option, Schema } from "effect";
-import { useCatalogControllerGetItems } from "@lootlog/client/catalog";
+import { useGetItems } from "@lootlog/client/catalog";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 import { ItemCreator } from "@/components/item-creator/item-creator";
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/item-creator/")({
 function NewItemRoute() {
   const { base } = Route.useSearch();
 
-  const baseItem = useCatalogControllerGetItems(itemPageQuery(base ?? 0), {
+  const baseItem = useGetItems(itemPageQuery(base ?? 0), {
     query: { enabled: base !== undefined },
   });
 

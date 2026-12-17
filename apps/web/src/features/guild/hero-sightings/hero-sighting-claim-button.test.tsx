@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
-  getGuildsControllerGetGuildPermissionsQueryKey,
+  getGetGuildPermissionsQueryKey,
   type HeroSightingResponseDto,
 } from "@lootlog/client/main";
 import { Capability } from "@lootlog/schema/permissions";
@@ -56,7 +56,7 @@ const mount = async (
 
   onTestFinished(() => client.clear());
   client.setQueryData(
-    getGuildsControllerGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
+    getGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
     capabilities,
   );
   // SAFETY: the claim button reads only the signed-in user's internal id

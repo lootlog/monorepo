@@ -11,7 +11,7 @@ import { useSettingsUiStore } from "@/features/settings/settings-ui.store";
 import { SETTINGS_MANIFEST } from "@/features/settings/settings-manifest";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import {
-  getCharacterAurasControllerGetOwnAuraQueryKey,
+  getGetOwnAuraQueryKey,
   type OwnCharacterAuraResponseDto,
 } from "@lootlog/client/main";
 import { queryClient } from "@/lib/query-client";
@@ -265,10 +265,7 @@ describe("SettingsTabs manifest coverage", () => {
     };
 
     for (const client of [harness.queryClient, queryClient]) {
-      client.setQueryData(
-        getCharacterAurasControllerGetOwnAuraQueryKey(),
-        ownAura,
-      );
+      client.setQueryData(getGetOwnAuraQueryKey(), ownAura);
     }
 
     useSettingsUiStore.getState().reset();

@@ -9,9 +9,9 @@ import {
 import userEvent from "@testing-library/user-event";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
-  getGuildsControllerGetGuildPermissionsQueryKey,
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
+  getGetGuildPermissionsQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetUserPreferencesQueryKey,
   type ChatMessageResponseDtoOutput,
 } from "@lootlog/client/main";
 import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance";
@@ -99,11 +99,11 @@ beforeEach(() => {
       mutations: { retry: false },
     },
   });
-  queryClient.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
-    [createTestGuild("guild-1", "Alpha"), createTestGuild("guild-2", "Beta")],
-  );
-  queryClient.setQueryData(getUsersControllerGetUserPreferencesQueryKey(), {
+  queryClient.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), [
+    createTestGuild("guild-1", "Alpha"),
+    createTestGuild("guild-2", "Beta"),
+  ]);
+  queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
     userId: "user",
     guildsOrder: [],
     hiddenGuildIds: [],
@@ -113,10 +113,7 @@ beforeEach(() => {
   });
 
   for (const guildId of ["guild-1", "guild-2"]) {
-    queryClient.setQueryData(
-      getGuildsControllerGetGuildPermissionsQueryKey({ guildId }),
-      [],
-    );
+    queryClient.setQueryData(getGetGuildPermissionsQueryKey({ guildId }), []);
   }
 
   chatRequest
@@ -303,7 +300,7 @@ describe("CommandWindow", () => {
   });
   it("does not target any Lootlog before the preferences that hide some have loaded", () => {
     queryClient.removeQueries({
-      queryKey: getUsersControllerGetUserPreferencesQueryKey(),
+      queryKey: getGetUserPreferencesQueryKey(),
     });
     mount();
     expect(

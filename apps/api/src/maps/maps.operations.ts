@@ -48,13 +48,13 @@ const failure = (
   });
 
 export const makeMapsOperation = (options: MapsOperationOptions) => {
-  const fetchMaps = Effect.fn("MapsController_getMaps.fetch")(function* () {
+  const fetchMaps = Effect.fn("getMaps.fetch")(function* () {
     return yield* boundedHttpGet({
       client: options.httpClient,
       url: options.url,
       timeoutMilliseconds: 3000,
       retries: 2,
-      operationId: "MapsController_getMaps.fetch",
+      operationId: "getMaps.fetch",
       adapter: "maps-catalog",
       response: "successful",
       failure: (reason, retryable, status) =>
@@ -88,6 +88,6 @@ export const makeMapsOperation = (options: MapsOperationOptions) => {
         Effect.as([]),
       ),
     ),
-    withAdapterSpan("MapsController_getMaps", "maps-catalog"),
+    withAdapterSpan("getMaps", "maps-catalog"),
   );
 };

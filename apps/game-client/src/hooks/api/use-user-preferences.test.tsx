@@ -115,7 +115,7 @@ describe("useUpdateUserPreferences", () => {
 
     respond.mockReturnValue(deferred.promise);
     queryClient.setQueryData(
-      UsersModule.getUsersControllerGetUserPreferencesQueryKey(),
+      UsersModule.getGetUserPreferencesQueryKey(),
       previousData,
     );
 
@@ -128,7 +128,7 @@ describe("useUpdateUserPreferences", () => {
     await waitFor(() => {
       const optimistic =
         queryClient.getQueryData<UserPreferencesResponseDtoOutput>(
-          UsersModule.getUsersControllerGetUserPreferencesQueryKey(),
+          UsersModule.getGetUserPreferencesQueryKey(),
         );
 
       expect(optimistic?.chatAppearance).toEqual({
@@ -149,7 +149,7 @@ describe("useUpdateUserPreferences", () => {
 
   it("keeps saved preferences on focus until they are explicitly invalidated", async () => {
     const preferences = createTestUserPreferences();
-    const queryKey = UsersModule.getUsersControllerGetUserPreferencesQueryKey();
+    const queryKey = UsersModule.getGetUserPreferencesQueryKey();
     queryClient.setQueryData(queryKey, preferences, {
       updatedAt: fixedNow.getTime() - 120_000,
     });
@@ -182,7 +182,7 @@ describe("useUpdateUserPreferences", () => {
       Promise.withResolvers<UserPreferencesResponseDtoOutput>();
 
     const previousData = createTestUserPreferences();
-    const queryKey = UsersModule.getUsersControllerGetUserPreferencesQueryKey();
+    const queryKey = UsersModule.getGetUserPreferencesQueryKey();
 
     const readHiddenGuildIds = () =>
       queryClient.getQueryData<UserPreferencesResponseDtoOutput>(queryKey)
@@ -232,7 +232,7 @@ describe("useUpdateUserPreferences", () => {
 
     respond.mockRejectedValue(new Error("Request failed"));
     queryClient.setQueryData(
-      UsersModule.getUsersControllerGetUserPreferencesQueryKey(),
+      UsersModule.getGetUserPreferencesQueryKey(),
       previousData,
     );
 
@@ -247,7 +247,7 @@ describe("useUpdateUserPreferences", () => {
     await waitFor(() => {
       expect(
         queryClient.getQueryData<UserPreferencesResponseDtoOutput>(
-          UsersModule.getUsersControllerGetUserPreferencesQueryKey(),
+          UsersModule.getGetUserPreferencesQueryKey(),
         ),
       ).toEqual(previousData);
     });
@@ -269,7 +269,7 @@ describe("useUpdateUserPreferences", () => {
 
     respond.mockResolvedValue(serverData);
     queryClient.setQueryData(
-      UsersModule.getUsersControllerGetUserPreferencesQueryKey(),
+      UsersModule.getGetUserPreferencesQueryKey(),
       previousData,
     );
 
@@ -286,16 +286,15 @@ describe("useUpdateUserPreferences", () => {
     await waitFor(() => {
       expect(
         queryClient.getQueryData<UserPreferencesResponseDtoOutput>(
-          UsersModule.getUsersControllerGetUserPreferencesQueryKey(),
+          UsersModule.getGetUserPreferencesQueryKey(),
         ),
       ).toEqual(serverData);
     });
 
     expect(result.current.isSuccess).toBe(true);
     expect(
-      queryClient.getQueryState(
-        UsersModule.getUsersControllerGetUserPreferencesQueryKey(),
-      )?.isInvalidated,
+      queryClient.getQueryState(UsersModule.getGetUserPreferencesQueryKey())
+        ?.isInvalidated,
     ).toBe(false);
     expect(respond).toHaveBeenCalledTimes(1);
   });

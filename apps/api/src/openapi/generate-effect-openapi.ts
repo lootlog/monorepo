@@ -46,70 +46,67 @@ type JsonObject = Record<string, unknown>;
 
 const queryParameterSchemas = new Map<string, JsonObject>(
   Object.entries({
-    "TimersController_searchNpcsWithTimerData:limit": {
+    "searchNpcsWithTimerData:limit": {
       ...integerSchema(1, 100),
       default: 10,
     },
-    "TimersController_getRecentTimerHistory:limit": {
+    "getRecentTimerHistory:limit": {
       ...integerSchema(1, 100),
       default: 5,
     },
-    "TimersController_getTimerHistory:limit": {
+    "getTimerHistory:limit": {
       ...integerSchema(1, 100),
       default: 5,
     },
     "listEventKillHistory:limit": { ...integerSchema(1, 100), default: 20 },
     "listEventKillHistory:memberId": integerSchema(1, 2_147_483_647),
-    "EventsAssignmentController_unassignMember:memberId": integerSchema(
-      1,
-      2_147_483_647,
-    ),
-    "TimersController_searchNpcsWithTimerData:npcIds": {
+    "unassignEventMember:memberId": integerSchema(1, 2_147_483_647),
+    "searchNpcsWithTimerData:npcIds": {
       type: "array",
       items: integerSchema(1, 2_147_483_647),
       description: "Return timers whose runtime NPC id is in this list.",
     },
-    "TimersController_searchNpcsWithTimerData:templateIds": {
+    "searchNpcsWithTimerData:templateIds": {
       type: "array",
       items: integerSchema(1, Number.MAX_SAFE_INTEGER),
       description: "Return timers observed with a template id in this list.",
     },
-    "LootsController_fetchLootsByGuildId:limit": {
+    "fetchLootsByGuildId:limit": {
       ...integerSchema(1, 100),
       default: 20,
     },
-    "LootsController_fetchLootsByGuildId:npcLevelMin": integerSchema(0, 500),
-    "LootsController_fetchLootsByGuildId:npcLevelMax": integerSchema(0, 500),
-    "LootsController_fetchLootsByGuildId:itemLevelMin": integerSchema(0, 500),
-    "LootsController_fetchLootsByGuildId:itemLevelMax": integerSchema(0, 500),
-    "LootsController_fetchLootsByGuildId:playerLevelMin": integerSchema(0, 500),
-    "LootsController_fetchLootsByGuildId:playerLevelMax": integerSchema(0, 500),
-    "KillsController_getGuildKillStats:npcLevelMin": integerSchema(0, 500),
-    "KillsController_getGuildKillStats:npcLevelMax": integerSchema(0, 500),
-    "KillsController_getUserKillStats:topNpcsLimit": {
+    "fetchLootsByGuildId:npcLevelMin": integerSchema(0, 500),
+    "fetchLootsByGuildId:npcLevelMax": integerSchema(0, 500),
+    "fetchLootsByGuildId:itemLevelMin": integerSchema(0, 500),
+    "fetchLootsByGuildId:itemLevelMax": integerSchema(0, 500),
+    "fetchLootsByGuildId:playerLevelMin": integerSchema(0, 500),
+    "fetchLootsByGuildId:playerLevelMax": integerSchema(0, 500),
+    "getGuildKillStats:npcLevelMin": integerSchema(0, 500),
+    "getGuildKillStats:npcLevelMax": integerSchema(0, 500),
+    "getUserKillStats:topNpcsLimit": {
       ...integerSchema(1, 100),
       default: USER_TOP_NPCS_DEFAULT_LIMIT,
     },
-    "KillsController_getUserNpcKills:limit": integerSchema(1, 100),
-    "KillsController_getUserNpcKills:npcLevelMin": integerSchema(0, 500),
-    "KillsController_getUserNpcKills:npcLevelMax": integerSchema(0, 500),
-    "KillsController_getGuildTopNpcs:limit": {
+    "getUserNpcKills:limit": integerSchema(1, 100),
+    "getUserNpcKills:npcLevelMin": integerSchema(0, 500),
+    "getUserNpcKills:npcLevelMax": integerSchema(0, 500),
+    "getGuildTopNpcs:limit": {
       ...integerSchema(1, 100),
       default: GUILD_TOP_NPCS_DEFAULT_LIMIT,
     },
-    "KillsController_getGuildTopNpcs:npcLevelMin": integerSchema(0, 500),
-    "KillsController_getGuildTopNpcs:npcLevelMax": integerSchema(0, 500),
-    "KillsController_getGuildTopKillersByType:limit": {
+    "getGuildTopNpcs:npcLevelMin": integerSchema(0, 500),
+    "getGuildTopNpcs:npcLevelMax": integerSchema(0, 500),
+    "getGuildTopKillersByType:limit": {
       ...integerSchema(1, 100),
       default: GUILD_TOP_KILLERS_DEFAULT_LIMIT,
     },
-    "KillsController_getNpcKillers:limit": {
+    "getNpcKillers:limit": {
       ...integerSchema(1, 100),
       default: NPC_KILLERS_DEFAULT_LIMIT,
     },
-    "KillsController_getMemberKills:npcLevelMin": integerSchema(0, 500),
-    "KillsController_getMemberKills:npcLevelMax": integerSchema(0, 500),
-    "KillsController_getMemberKills:limit": integerSchema(1, 100),
+    "getMemberKills:npcLevelMin": integerSchema(0, 500),
+    "getMemberKills:npcLevelMax": integerSchema(0, 500),
+    "getMemberKills:limit": integerSchema(1, 100),
   }),
 );
 

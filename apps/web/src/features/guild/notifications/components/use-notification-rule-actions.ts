@@ -3,9 +3,9 @@ import { useGuildId } from "@/hooks/context/use-guild-id";
 import {
   CreateNotificationRuleDtoScheduleIntervalType as NotificationScheduleIntervalType,
   CreateNotificationRuleDtoTriggerType as NotificationTriggerType,
-  useNotificationsGuildControllerDeleteGuildRule,
-  useNotificationsGuildControllerRebuildGuildRuleJobs,
-  useNotificationsGuildControllerTriggerGuildRuleTest,
+  useDeleteGuildRule,
+  useRebuildGuildRuleJobs,
+  useTriggerGuildRuleTest,
   type GuildNotificationRulesResponseDto,
 } from "@lootlog/client/main";
 import { getApiErrorMessage } from "@lootlog/client/transport";
@@ -170,7 +170,7 @@ export const useNotificationRuleActions = ({
   const guildId = useGuildId();
   const queryClient = useQueryClient();
 
-  const deleteRule = useNotificationsGuildControllerDeleteGuildRule<
+  const deleteRule = useDeleteGuildRule<
     unknown,
     GuildNotificationCacheSnapshot | undefined
   >({
@@ -197,7 +197,7 @@ export const useNotificationRuleActions = ({
     },
   });
 
-  const rebuildRuleJobs = useNotificationsGuildControllerRebuildGuildRuleJobs({
+  const rebuildRuleJobs = useRebuildGuildRuleJobs({
     mutation: {
       onSuccess: async () => {
         if (!guildId) {
@@ -209,7 +209,7 @@ export const useNotificationRuleActions = ({
     },
   });
 
-  const triggerRuleTest = useNotificationsGuildControllerTriggerGuildRuleTest({
+  const triggerRuleTest = useTriggerGuildRuleTest({
     mutation: {
       onSuccess: async () => {
         if (!guildId) {

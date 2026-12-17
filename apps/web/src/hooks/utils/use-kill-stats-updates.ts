@@ -1,18 +1,18 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  getKillsControllerGetUserKillActivityQueryKey,
-  getKillsControllerGetUserKillAnalyticsQueryKey,
-  getKillsControllerGetUserKillStatsQueryKey,
-  getKillsControllerGetUserNpcKillsQueryKey,
+  getGetUserKillActivityQueryKey,
+  getGetUserKillAnalyticsQueryKey,
+  getGetUserKillStatsQueryKey,
+  getGetUserNpcKillsQueryKey,
 } from "@lootlog/client/main";
 import type { GatewayClient } from "@/lib/gateway-client";
 
 const queryKeys = [
-  getKillsControllerGetUserKillStatsQueryKey(),
-  getKillsControllerGetUserKillActivityQueryKey(),
-  getKillsControllerGetUserKillAnalyticsQueryKey(),
-  getKillsControllerGetUserNpcKillsQueryKey(),
+  getGetUserKillStatsQueryKey(),
+  getGetUserKillActivityQueryKey(),
+  getGetUserKillAnalyticsQueryKey(),
+  getGetUserNpcKillsQueryKey(),
 ];
 
 export function useKillStatsUpdates(socket: Pick<GatewayClient, "on" | "off">) {

@@ -1,10 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  getLootsControllerGetDrawsQueryKey,
-  invalidateLootsControllerGetDraws,
-  useLootsControllerCreateDraw,
-  useLootsControllerGetDraws,
-  useLootsControllerVoidDraw,
+  getGetLootDrawsQueryKey,
+  invalidateGetLootDraws,
+  useCreateLootDraw,
+  useGetLootDraws,
+  useVoidLootDraw,
   type LootDrawResponseDto,
 } from "@lootlog/client/main";
 import { useGuildId } from "@/hooks/context/use-guild-id";
@@ -35,10 +35,10 @@ export const useLootDraws = (lootId: number) => {
   const refresh = async () => {
     if (!guildId) return;
 
-    await invalidateLootsControllerGetDraws(queryClient, { guildId, lootId });
+    await invalidateGetLootDraws(queryClient, { guildId, lootId });
 
     const draws = queryClient.getQueryData<LootDrawResponseDto[]>(
-      getLootsControllerGetDrawsQueryKey({ guildId, lootId }),
+      getGetLootDrawsQueryKey({ guildId, lootId }),
     );
 
     if (draws) {
@@ -48,16 +48,16 @@ export const useLootDraws = (lootId: number) => {
     }
   };
 
-  const drawsQuery = useLootsControllerGetDraws(
+  const drawsQuery = useGetLootDraws(
     { guildId: guildId ?? "", lootId },
     { query: { enabled: !!guildId && !!lootId } },
   );
 
-  const createDraw = useLootsControllerCreateDraw({
+  const createDraw = useCreateLootDraw({
     mutation: { onSettled: refresh },
   });
 
-  const voidDraw = useLootsControllerVoidDraw({
+  const voidDraw = useVoidLootDraw({
     mutation: { onSettled: refresh },
   });
 

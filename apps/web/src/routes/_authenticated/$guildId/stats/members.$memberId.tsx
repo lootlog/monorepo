@@ -4,8 +4,8 @@ import { StatsDetailPageSkeleton } from "@/features/guild/stats/stats-detail-pag
 import { StatsMobileListSkeleton } from "@/features/guild/stats/components/stats-mobile-list-skeleton";
 import { buildMemberKillsParams } from "@/features/guild/stats/utils/build-stats-query-params";
 import {
-  getKillsControllerGetMemberKillsQueryOptions,
-  getMembersControllerGetGuildMemberReferencesQueryOptions,
+  getGetMemberKillsQueryOptions,
+  getGetGuildMemberReferencesQueryOptions,
 } from "@lootlog/client/main";
 
 import { readStatsSettings } from "@/features/guild/stats/hooks/use-stats-settings";
@@ -44,7 +44,7 @@ export const Route = createFileRoute(
       try {
         const [memberKills] = await Promise.all([
           context.queryClient.ensureQueryData(
-            getKillsControllerGetMemberKillsQueryOptions(
+            getGetMemberKillsQueryOptions(
               {
                 guildId: params.guildId,
                 memberId: params.memberId,
@@ -58,7 +58,7 @@ export const Route = createFileRoute(
             ),
           ),
           context.queryClient.ensureQueryData(
-            getMembersControllerGetGuildMemberReferencesQueryOptions(
+            getGetGuildMemberReferencesQueryOptions(
               { guildId: params.guildId },
               {
                 includeInactive: true,

@@ -14,7 +14,7 @@
     "/users/@me/feed": {
       "get": {
         "tags": ["users"],
-        "operationId": "UsersController_getUserFeed",
+        "operationId": "getUserFeed",
         "parameters": [],
         "security": [
           {
@@ -88,7 +88,7 @@
     "/users/@me/preferences": {
       "get": {
         "tags": ["users"],
-        "operationId": "UsersController_getUserPreferences",
+        "operationId": "getUserPreferences",
         "parameters": [],
         "security": [
           {
@@ -160,7 +160,7 @@
       },
       "patch": {
         "tags": ["users"],
-        "operationId": "UsersController_updateUserPreferences",
+        "operationId": "updateUserPreferences",
         "parameters": [],
         "security": [
           {
@@ -254,7 +254,7 @@
     "/users/@me/guilds": {
       "get": {
         "tags": ["users"],
-        "operationId": "UsersController_getCurrentUserGuilds",
+        "operationId": "getCurrentUserGuilds",
         "parameters": [],
         "security": [
           {
@@ -332,7 +332,7 @@
     "/users/@me/guilds/accessible": {
       "get": {
         "tags": ["users"],
-        "operationId": "UsersController_getCurrentUserAccessibleGuilds",
+        "operationId": "getCurrentUserAccessibleGuilds",
         "parameters": [],
         "security": [
           {
@@ -410,7 +410,7 @@
     "/guilds/{guildId}/members/@me": {
       "get": {
         "tags": ["members"],
-        "operationId": "MembersController_getMe",
+        "operationId": "getCurrentMember",
         "parameters": [
           {
             "name": "guildId",
@@ -504,7 +504,7 @@
     "/guilds/{guildId}/members/{discordId}/lootlog-config-summary": {
       "get": {
         "tags": ["members"],
-        "operationId": "MembersController_getMemberLootlogConfigSummary",
+        "operationId": "getMemberLootlogConfigSummary",
         "parameters": [
           {
             "name": "discordId",
@@ -612,7 +612,7 @@
     "/guilds/{guildId}/members": {
       "get": {
         "tags": ["members"],
-        "operationId": "MembersController_getGuildMembers",
+        "operationId": "getGuildMembers",
         "parameters": [
           {
             "name": "guildId",
@@ -721,7 +721,7 @@
     "/guilds/{guildId}/members/references": {
       "get": {
         "tags": ["members"],
-        "operationId": "MembersController_getGuildMemberReferences",
+        "operationId": "getGuildMemberReferences",
         "parameters": [
           {
             "name": "guildId",
@@ -831,7 +831,7 @@
     "/guilds/{guildId}/members/summary": {
       "get": {
         "tags": ["members"],
-        "operationId": "MembersController_getGuildMembersSummary",
+        "operationId": "getGuildMembersSummary",
         "parameters": [
           {
             "name": "guildId",
@@ -933,7 +933,7 @@
     "/guilds/{guildId}/members/refresh-jobs/latest": {
       "get": {
         "tags": ["members"],
-        "operationId": "MembersController_getLatestRefreshJob",
+        "operationId": "getLatestRefreshJob",
         "parameters": [
           {
             "name": "guildId",
@@ -1031,7 +1031,7 @@
     "/guilds/{guildId}/members/refresh-jobs/{jobId}": {
       "get": {
         "tags": ["members"],
-        "operationId": "MembersController_getRefreshJobStatus",
+        "operationId": "getRefreshJobStatus",
         "parameters": [
           {
             "name": "jobId",
@@ -1137,7 +1137,7 @@
     "/guilds/@me/manageable": {
       "get": {
         "tags": ["guilds"],
-        "operationId": "GuildsController_getManageableUserGuilds",
+        "operationId": "getManageableUserGuilds",
         "parameters": [],
         "security": [
           {
@@ -1215,7 +1215,7 @@
     "/guilds/{guildId}": {
       "get": {
         "tags": ["guilds"],
-        "operationId": "GuildsController_getGuildById",
+        "operationId": "getGuildById",
         "parameters": [
           {
             "name": "guildId",
@@ -1315,7 +1315,7 @@
     "/guilds/{guildId}/config": {
       "patch": {
         "tags": ["guilds"],
-        "operationId": "GuildsController_updateGuildConfig",
+        "operationId": "updateGuildConfig",
         "parameters": [
           {
             "name": "guildId",
@@ -1441,7 +1441,7 @@
     "/guilds/{guildId}/worlds": {
       "get": {
         "tags": ["guilds"],
-        "operationId": "GuildsController_getWorldsByGuildId",
+        "operationId": "getWorldsByGuildId",
         "parameters": [
           {
             "name": "guildId",
@@ -1544,7 +1544,7 @@
     "/guilds/{guildId}/permissions": {
       "get": {
         "tags": ["guilds"],
-        "operationId": "GuildsController_getGuildPermissions",
+        "operationId": "getGuildPermissions",
         "parameters": [
           {
             "name": "guildId",
@@ -1685,7 +1685,7 @@
     "/guilds/{guildId}/announcement": {
       "get": {
         "tags": ["guilds"],
-        "operationId": "GuildsController_getGuildAnnouncement",
+        "operationId": "getGuildAnnouncement",
         "parameters": [
           {
             "name": "guildId",
@@ -1787,7 +1787,7 @@
       },
       "put": {
         "tags": ["guilds"],
-        "operationId": "GuildsController_updateGuildAnnouncement",
+        "operationId": "updateGuildAnnouncement",
         "parameters": [
           {
             "name": "guildId",
@@ -1908,7 +1908,7 @@
     "/guilds/{guildId}/roles": {
       "get": {
         "tags": ["roles"],
-        "operationId": "RolesController_getGuildRoles",
+        "operationId": "getGuildRoles",
         "parameters": [
           {
             "name": "guildId",
@@ -1999,7 +1999,7 @@
     "/guilds/{guildId}/roles/{roleId}/permissions": {
       "patch": {
         "tags": ["roles"],
-        "operationId": "RolesController_updateGuildRole",
+        "operationId": "updateGuildRole",
         "parameters": [
           {
             "name": "roleId",
@@ -2116,7 +2116,7 @@
     "/timers": {
       "get": {
         "tags": ["timers"],
-        "operationId": "TimersController_getAllTimers",
+        "operationId": "getAllTimers",
         "parameters": [
           {
             "name": "world",
@@ -2204,7 +2204,7 @@
     "/timers/history": {
       "get": {
         "tags": ["timers"],
-        "operationId": "TimersController_getRecentTimerHistory",
+        "operationId": "getRecentTimerHistory",
         "parameters": [
           {
             "name": "guildId",
@@ -2312,7 +2312,7 @@
     "/guilds/{guildId}/timers": {
       "get": {
         "tags": ["timers"],
-        "operationId": "TimersController_getTimers",
+        "operationId": "getTimers",
         "parameters": [
           {
             "name": "guildId",
@@ -2415,7 +2415,7 @@
     "/guilds/{guildId}/timers/npcs/search": {
       "get": {
         "tags": ["timers"],
-        "operationId": "TimersController_searchNpcsWithTimerData",
+        "operationId": "searchNpcsWithTimerData",
         "parameters": [
           {
             "name": "guildId",
@@ -2568,7 +2568,7 @@
     "/timers/auto": {
       "post": {
         "tags": ["timers"],
-        "operationId": "TimersController_createAutoTimer",
+        "operationId": "createAutoTimer",
         "parameters": [],
         "security": [
           {
@@ -2677,7 +2677,7 @@
     "/guilds/{guildId}/timers/{timerIdentifier}/reset": {
       "patch": {
         "tags": ["timers"],
-        "operationId": "TimersController_resetTimer",
+        "operationId": "resetTimer",
         "parameters": [
           {
             "name": "guildId",
@@ -2804,7 +2804,7 @@
     "/guilds/{guildId}/timers/{timerIdentifier}": {
       "delete": {
         "tags": ["timers"],
-        "operationId": "TimersController_deleteTimer",
+        "operationId": "deleteTimer",
         "parameters": [
           {
             "name": "guildId",
@@ -2924,7 +2924,7 @@
     "/guilds/{guildId}/timers/{timerIdentifier}/history": {
       "get": {
         "tags": ["timers"],
-        "operationId": "TimersController_getTimerHistory",
+        "operationId": "getTimerHistory",
         "parameters": [
           {
             "name": "guildId",
@@ -3065,7 +3065,7 @@
     "/guilds/{guildId}/timers/history/{historyEntryId}/restore": {
       "post": {
         "tags": ["timers"],
-        "operationId": "TimersController_restoreTimerFromHistory",
+        "operationId": "restoreTimerFromHistory",
         "parameters": [
           {
             "name": "guildId",
@@ -3192,7 +3192,7 @@
     "/guilds/{guildId}/timers/manual": {
       "post": {
         "tags": ["timers"],
-        "operationId": "TimersController_createManualTimer",
+        "operationId": "createManualTimer",
         "parameters": [
           {
             "name": "guildId",
@@ -3310,7 +3310,7 @@
     "/users/@me/lootlog-config/accounts/{accountId}": {
       "get": {
         "tags": ["user-lootlog-config"],
-        "operationId": "UserLootlogConfigController_getUserLootlogConfigByAccountId",
+        "operationId": "getUserLootlogConfigByAccountId",
         "parameters": [
           {
             "name": "accountId",
@@ -3402,7 +3402,7 @@
       },
       "put": {
         "tags": ["user-lootlog-config"],
-        "operationId": "UserLootlogConfigController_createOrUpdateLootlogCharacterConfig",
+        "operationId": "createOrUpdateLootlogCharacterConfig",
         "parameters": [
           {
             "name": "accountId",
@@ -3496,7 +3496,7 @@
     "/users/@me/lootlog-config/players/catching-guilds/batch": {
       "post": {
         "tags": ["user-lootlog-config"],
-        "operationId": "UserLootlogConfigController_getPlayersCatchingGuilds",
+        "operationId": "getPlayersCatchingGuilds",
         "parameters": [],
         "security": [
           {
@@ -3581,7 +3581,7 @@
     "/guilds/{guildId}/loots": {
       "get": {
         "tags": ["loots"],
-        "operationId": "LootsController_fetchLootsByGuildId",
+        "operationId": "fetchLootsByGuildId",
         "parameters": [
           {
             "name": "guildId",
@@ -3889,7 +3889,7 @@
     "/guilds/{guildId}/loots/stats": {
       "get": {
         "tags": ["loots"],
-        "operationId": "LootsController_getLootStats",
+        "operationId": "getLootStats",
         "parameters": [
           {
             "name": "guildId",
@@ -4041,7 +4041,7 @@
     "/guilds/{guildId}/loots/items/resolve": {
       "get": {
         "tags": ["loots"],
-        "operationId": "LootsController_resolveLootItemByHid",
+        "operationId": "resolveLootItemByHid",
         "parameters": [
           {
             "name": "guildId",
@@ -4161,7 +4161,7 @@
     "/guilds/{guildId}/loots/{lootId}": {
       "get": {
         "tags": ["loots"],
-        "operationId": "LootsController_fetchLootById",
+        "operationId": "fetchLootById",
         "parameters": [
           {
             "name": "lootId",
@@ -4267,7 +4267,7 @@
       },
       "delete": {
         "tags": ["loots"],
-        "operationId": "LootsController_deleteLoot",
+        "operationId": "deleteLoot",
         "parameters": [
           {
             "name": "lootId",
@@ -4368,7 +4368,7 @@
     "/loots": {
       "post": {
         "tags": ["loots"],
-        "operationId": "LootsController_createLoot",
+        "operationId": "createLoot",
         "parameters": [],
         "security": [
           {
@@ -4476,7 +4476,7 @@
     "/guilds/{guildId}/loots/{lootId}/comments": {
       "get": {
         "tags": ["loots"],
-        "operationId": "LootsController_getComments",
+        "operationId": "getLootComments",
         "parameters": [
           {
             "name": "lootId",
@@ -4585,7 +4585,7 @@
       },
       "post": {
         "tags": ["loots"],
-        "operationId": "LootsController_createComment",
+        "operationId": "createLootComment",
         "parameters": [
           {
             "name": "lootId",
@@ -4703,7 +4703,7 @@
     "/loots/{id}": {
       "patch": {
         "tags": ["loots"],
-        "operationId": "LootsController_updateLoot",
+        "operationId": "updateLoot",
         "parameters": [
           {
             "name": "id",
@@ -4840,7 +4840,7 @@
     "/guilds/{guildId}/lootlog-config": {
       "get": {
         "tags": ["lootlog-config"],
-        "operationId": "LootlogConfigController_getLootlogConfig",
+        "operationId": "getLootlogConfig",
         "parameters": [
           {
             "name": "guildId",
@@ -4943,7 +4943,7 @@
     "/guilds/{guildId}/lootlog-config/{npcId}": {
       "put": {
         "tags": ["lootlog-config"],
-        "operationId": "LootlogConfigController_updateNpc",
+        "operationId": "updateLootlogConfigNpc",
         "parameters": [
           {
             "name": "npcId",
@@ -5065,7 +5065,7 @@
     "/guilds/{guildId}/chat-messages": {
       "get": {
         "tags": ["chat"],
-        "operationId": "ChatController_getChatMessages",
+        "operationId": "getChatMessages",
         "parameters": [
           {
             "name": "guildId",
@@ -5166,7 +5166,7 @@
       },
       "post": {
         "tags": ["chat"],
-        "operationId": "ChatController_sendChatMessage",
+        "operationId": "sendChatMessage",
         "parameters": [
           {
             "name": "guildId",
@@ -5274,7 +5274,7 @@
       },
       "delete": {
         "tags": ["chat"],
-        "operationId": "ChatController_clearChatMessages",
+        "operationId": "clearChatMessages",
         "parameters": [
           {
             "name": "guildId",
@@ -5374,7 +5374,7 @@
     "/guilds/{guildId}/chat-messages/{messageId}": {
       "delete": {
         "tags": ["chat"],
-        "operationId": "ChatController_deleteChatMessage",
+        "operationId": "deleteChatMessage",
         "parameters": [
           {
             "name": "messageId",
@@ -7128,7 +7128,7 @@
     "/guilds/{guildId}/notifications/targets": {
       "get": {
         "tags": ["notifications"],
-        "operationId": "NotificationsGuildController_getGuildTargets",
+        "operationId": "getGuildTargets",
         "parameters": [
           {
             "name": "guildId",
@@ -7212,7 +7212,7 @@
       },
       "post": {
         "tags": ["notifications"],
-        "operationId": "NotificationsGuildController_createGuildTarget",
+        "operationId": "createGuildTarget",
         "parameters": [
           {
             "name": "guildId",
@@ -7312,7 +7312,7 @@
     "/guilds/{guildId}/notifications/targets/available": {
       "get": {
         "tags": ["notifications"],
-        "operationId": "NotificationsGuildController_getAvailableGuildTargets",
+        "operationId": "getAvailableGuildTargets",
         "parameters": [
           {
             "name": "guildId",
@@ -7396,7 +7396,7 @@
     "/guilds/{guildId}/notifications/targets/{targetId}": {
       "delete": {
         "tags": ["notifications"],
-        "operationId": "NotificationsGuildController_deleteGuildTarget",
+        "operationId": "deleteGuildTarget",
         "parameters": [
           {
             "name": "targetId",
@@ -7495,7 +7495,7 @@
       },
       "patch": {
         "tags": ["notifications"],
-        "operationId": "NotificationsGuildController_updateGuildTarget",
+        "operationId": "updateGuildTarget",
         "parameters": [
           {
             "name": "targetId",
@@ -7606,7 +7606,7 @@
     "/guilds/{guildId}/notifications/rules": {
       "get": {
         "tags": ["notifications"],
-        "operationId": "NotificationsGuildController_getGuildRules",
+        "operationId": "getGuildRules",
         "parameters": [
           {
             "name": "guildId",
@@ -7687,7 +7687,7 @@
       },
       "post": {
         "tags": ["notifications"],
-        "operationId": "NotificationsGuildController_createGuildRule",
+        "operationId": "createGuildRule",
         "parameters": [
           {
             "name": "guildId",
@@ -7807,7 +7807,7 @@
     "/guilds/{guildId}/notifications/rules/{ruleId}": {
       "delete": {
         "tags": ["notifications"],
-        "operationId": "NotificationsGuildController_deleteGuildRule",
+        "operationId": "deleteGuildRule",
         "parameters": [
           {
             "name": "ruleId",
@@ -7906,7 +7906,7 @@
       },
       "patch": {
         "tags": ["notifications"],
-        "operationId": "NotificationsGuildController_updateGuildRule",
+        "operationId": "updateGuildRule",
         "parameters": [
           {
             "name": "ruleId",
@@ -8024,7 +8024,7 @@
     "/guilds/{guildId}/notifications/rules/{ruleId}/rebuild-jobs": {
       "post": {
         "tags": ["notifications"],
-        "operationId": "NotificationsGuildController_rebuildGuildRuleJobs",
+        "operationId": "rebuildGuildRuleJobs",
         "parameters": [
           {
             "name": "ruleId",
@@ -8126,7 +8126,7 @@
     "/guilds/{guildId}/notifications/rules/{ruleId}/test": {
       "post": {
         "tags": ["notifications"],
-        "operationId": "NotificationsGuildController_triggerGuildRuleTest",
+        "operationId": "triggerGuildRuleTest",
         "parameters": [
           {
             "name": "ruleId",
@@ -8244,7 +8244,7 @@
     "/guilds/{guildId}/notifications/jobs": {
       "get": {
         "tags": ["notifications"],
-        "operationId": "NotificationsGuildController_getGuildJobs",
+        "operationId": "getGuildJobs",
         "parameters": [
           {
             "name": "guildId",
@@ -8328,7 +8328,7 @@
     "/guilds/{guildId}/notifications/jobs/{jobId}": {
       "delete": {
         "tags": ["notifications"],
-        "operationId": "NotificationsGuildController_cancelGuildJob",
+        "operationId": "cancelGuildJob",
         "parameters": [
           {
             "name": "jobId",
@@ -8438,7 +8438,7 @@
     "/users/@me/notifications/targets": {
       "get": {
         "tags": ["notifications"],
-        "operationId": "NotificationsUserController_getUserTargets",
+        "operationId": "getUserTargets",
         "parameters": [],
         "security": [
           {
@@ -8513,7 +8513,7 @@
       },
       "post": {
         "tags": ["notifications"],
-        "operationId": "NotificationsUserController_createUserTarget",
+        "operationId": "createUserTarget",
         "parameters": [],
         "security": [
           {
@@ -8604,7 +8604,7 @@
     "/users/@me/notifications/targets/{targetId}": {
       "delete": {
         "tags": ["notifications"],
-        "operationId": "NotificationsUserController_deleteUserTarget",
+        "operationId": "deleteUserTarget",
         "parameters": [
           {
             "name": "targetId",
@@ -8695,7 +8695,7 @@
       },
       "patch": {
         "tags": ["notifications"],
-        "operationId": "NotificationsUserController_updateUserTarget",
+        "operationId": "updateUserTarget",
         "parameters": [
           {
             "name": "targetId",
@@ -8798,7 +8798,7 @@
     "/users/@me/notifications/targets/{targetId}/test": {
       "post": {
         "tags": ["notifications"],
-        "operationId": "NotificationsUserController_triggerUserTargetTest",
+        "operationId": "triggerUserTargetTest",
         "parameters": [
           {
             "name": "targetId",
@@ -8908,7 +8908,7 @@
     "/users/@me/notifications/rules": {
       "get": {
         "tags": ["notifications"],
-        "operationId": "NotificationsUserController_getUserRules",
+        "operationId": "getUserRules",
         "parameters": [],
         "security": [
           {
@@ -8983,7 +8983,7 @@
       },
       "post": {
         "tags": ["notifications"],
-        "operationId": "NotificationsUserController_createUserRule",
+        "operationId": "createUserRule",
         "parameters": [],
         "security": [
           {
@@ -9084,7 +9084,7 @@
     "/users/@me/notifications/rules/{ruleId}": {
       "delete": {
         "tags": ["notifications"],
-        "operationId": "NotificationsUserController_deleteUserRule",
+        "operationId": "deleteUserRule",
         "parameters": [
           {
             "name": "ruleId",
@@ -9175,7 +9175,7 @@
       },
       "patch": {
         "tags": ["notifications"],
-        "operationId": "NotificationsUserController_updateUserRule",
+        "operationId": "updateUserRule",
         "parameters": [
           {
             "name": "ruleId",
@@ -9285,7 +9285,7 @@
     "/users/@me/notifications/jobs": {
       "get": {
         "tags": ["notifications"],
-        "operationId": "NotificationsUserController_getUserJobs",
+        "operationId": "getUserJobs",
         "parameters": [],
         "security": [
           {
@@ -9360,7 +9360,7 @@
     "/users/@me/notifications/watched-items": {
       "get": {
         "tags": ["notifications"],
-        "operationId": "NotificationsUserController_getWatchedItems",
+        "operationId": "getWatchedItems",
         "parameters": [],
         "security": [
           {
@@ -9435,7 +9435,7 @@
       },
       "post": {
         "tags": ["notifications"],
-        "operationId": "NotificationsUserController_createWatchedItem",
+        "operationId": "createWatchedItem",
         "parameters": [],
         "security": [
           {
@@ -9536,7 +9536,7 @@
     "/users/@me/notifications/watched-items/quick-add": {
       "post": {
         "tags": ["notifications"],
-        "operationId": "NotificationsUserController_quickAddWatchedItem",
+        "operationId": "quickAddWatchedItem",
         "parameters": [],
         "security": [
           {
@@ -9638,7 +9638,7 @@
     "/users/@me/notifications/watched-items/{watchedItemId}": {
       "delete": {
         "tags": ["notifications"],
-        "operationId": "NotificationsUserController_deleteWatchedItem",
+        "operationId": "deleteWatchedItem",
         "parameters": [
           {
             "name": "watchedItemId",
@@ -9731,7 +9731,7 @@
     "/messaging": {
       "post": {
         "tags": ["messaging"],
-        "operationId": "MessagingController_sendNotification",
+        "operationId": "sendNotification",
         "parameters": [],
         "security": [
           {
@@ -9859,7 +9859,7 @@
     "/messaging/{notificationId}/volunteer": {
       "post": {
         "tags": ["messaging"],
-        "operationId": "MessagingController_volunteer",
+        "operationId": "volunteerForNotification",
         "parameters": [
           {
             "name": "notificationId",
@@ -9963,7 +9963,7 @@
     "/messaging/party-gathering": {
       "get": {
         "tags": ["party-ready-room"],
-        "operationId": "PartyReadyRoomController_list",
+        "operationId": "listReadyRooms",
         "parameters": [],
         "security": [
           {
@@ -10040,7 +10040,7 @@
       },
       "post": {
         "tags": ["party-ready-room"],
-        "operationId": "PartyReadyRoomController_create",
+        "operationId": "createReadyRoom",
         "parameters": [],
         "security": [
           {
@@ -10144,7 +10144,7 @@
     "/messaging/party-gathering/{notificationId}": {
       "get": {
         "tags": ["party-ready-room"],
-        "operationId": "PartyReadyRoomController_get",
+        "operationId": "getReadyRoom",
         "parameters": [
           {
             "name": "notificationId",
@@ -10256,7 +10256,7 @@
     "/messaging/party-gathering/{notificationId}/applications": {
       "post": {
         "tags": ["party-ready-room"],
-        "operationId": "PartyReadyRoomController_apply",
+        "operationId": "applyToReadyRoom",
         "parameters": [
           {
             "name": "notificationId",
@@ -10388,7 +10388,7 @@
     "/messaging/party-gathering/{notificationId}/applications/me": {
       "delete": {
         "tags": ["party-ready-room"],
-        "operationId": "PartyReadyRoomController_withdraw",
+        "operationId": "withdrawFromReadyRoom",
         "parameters": [
           {
             "name": "notificationId",
@@ -10520,7 +10520,7 @@
     "/messaging/party-gathering/{notificationId}/participants": {
       "delete": {
         "tags": ["party-ready-room"],
-        "operationId": "PartyReadyRoomController_remove",
+        "operationId": "removeFromReadyRoom",
         "parameters": [
           {
             "name": "notificationId",
@@ -10652,7 +10652,7 @@
     "/messaging/party-gathering/{notificationId}/invitations/targets": {
       "post": {
         "tags": ["party-ready-room"],
-        "operationId": "PartyReadyRoomController_resolveInvitationTargets",
+        "operationId": "resolveReadyRoomInvitationTargets",
         "parameters": [
           {
             "name": "notificationId",
@@ -10774,7 +10774,7 @@
     "/messaging/party-gathering/{notificationId}/party-observation": {
       "post": {
         "tags": ["party-ready-room"],
-        "operationId": "PartyReadyRoomController_observeParty",
+        "operationId": "observeReadyRoomParty",
         "parameters": [
           {
             "name": "notificationId",
@@ -10906,7 +10906,7 @@
     "/messaging/party-gathering/{notificationId}/cancel": {
       "post": {
         "tags": ["party-ready-room"],
-        "operationId": "PartyReadyRoomController_cancel",
+        "operationId": "cancelReadyRoom",
         "parameters": [
           {
             "name": "notificationId",
@@ -11870,7 +11870,7 @@
     "/guilds/{guildId}/events/{eventId}/maps/{mapId}/assign": {
       "post": {
         "tags": ["events"],
-        "operationId": "EventsAssignmentController_assignMember",
+        "operationId": "assignEventMember",
         "parameters": [
           {
             "name": "eventId",
@@ -11980,7 +11980,7 @@
       },
       "delete": {
         "tags": ["events"],
-        "operationId": "EventsAssignmentController_unassignMember",
+        "operationId": "unassignEventMember",
         "parameters": [
           {
             "name": "eventId",
@@ -12093,7 +12093,7 @@
     "/guilds/{guildId}/events/{eventId}/maps/{mapId}/self-assign": {
       "post": {
         "tags": ["events"],
-        "operationId": "EventsAssignmentController_selfAssignMember",
+        "operationId": "selfAssignEventMember",
         "parameters": [
           {
             "name": "eventId",
@@ -12193,7 +12193,7 @@
       },
       "delete": {
         "tags": ["events"],
-        "operationId": "EventsAssignmentController_selfUnassignMember",
+        "operationId": "selfUnassignEventMember",
         "parameters": [
           {
             "name": "eventId",
@@ -12295,7 +12295,7 @@
     "/guilds/{guildId}/events/{eventId}/heroes": {
       "post": {
         "tags": ["events"],
-        "operationId": "EventsAssignmentController_addHero",
+        "operationId": "addEventHero",
         "parameters": [
           {
             "name": "eventId",
@@ -12410,7 +12410,7 @@
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}": {
       "delete": {
         "tags": ["events"],
-        "operationId": "EventsAssignmentController_deleteHero",
+        "operationId": "deleteEventHero",
         "parameters": [
           {
             "name": "eventId",
@@ -12501,7 +12501,7 @@
       },
       "patch": {
         "tags": ["events"],
-        "operationId": "EventsAssignmentController_updateHero",
+        "operationId": "updateEventHero",
         "parameters": [
           {
             "name": "eventId",
@@ -12624,7 +12624,7 @@
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/maps": {
       "post": {
         "tags": ["events"],
-        "operationId": "EventsAssignmentController_addMap",
+        "operationId": "addEventMap",
         "parameters": [
           {
             "name": "eventId",
@@ -12733,7 +12733,7 @@
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/maps/{mapId}": {
       "delete": {
         "tags": ["events"],
-        "operationId": "EventsAssignmentController_deleteMap",
+        "operationId": "deleteEventMap",
         "parameters": [
           {
             "name": "eventId",
@@ -12833,7 +12833,7 @@
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/locations": {
       "get": {
         "tags": ["events"],
-        "operationId": "EventsAssignmentController_getLocations",
+        "operationId": "getEventLocations",
         "parameters": [
           {
             "name": "eventId",
@@ -12924,7 +12924,7 @@
       },
       "post": {
         "tags": ["events"],
-        "operationId": "EventsAssignmentController_createLocation",
+        "operationId": "createEventLocation",
         "parameters": [
           {
             "name": "eventId",
@@ -13034,7 +13034,7 @@
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/locations/{locationId}": {
       "delete": {
         "tags": ["events"],
-        "operationId": "EventsAssignmentController_deleteLocation",
+        "operationId": "deleteEventLocation",
         "parameters": [
           {
             "name": "eventId",
@@ -13143,7 +13143,7 @@
       },
       "patch": {
         "tags": ["events"],
-        "operationId": "EventsAssignmentController_updateLocation",
+        "operationId": "updateEventLocation",
         "parameters": [
           {
             "name": "eventId",
@@ -13263,7 +13263,7 @@
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/locations/reorder": {
       "post": {
         "tags": ["events"],
-        "operationId": "EventsAssignmentController_reorderLocations",
+        "operationId": "reorderEventLocations",
         "parameters": [
           {
             "name": "eventId",
@@ -13365,7 +13365,7 @@
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/maps/{mapId}/location": {
       "patch": {
         "tags": ["events"],
-        "operationId": "EventsAssignmentController_assignMapToLocation",
+        "operationId": "assignMapToEventLocation",
         "parameters": [
           {
             "name": "eventId",
@@ -14110,7 +14110,7 @@
     "/guilds/{guildId}/events/{eventId}/hero-stats": {
       "get": {
         "tags": ["events"],
-        "operationId": "EventsRankingController_getEventHeroStats",
+        "operationId": "getEventHeroStats",
         "parameters": [
           {
             "name": "eventId",
@@ -14364,7 +14364,7 @@
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/kills/{killId}": {
       "get": {
         "tags": ["events"],
-        "operationId": "EventsRankingController_getKillDetail",
+        "operationId": "getEventKillDetail",
         "parameters": [
           {
             "name": "eventId",
@@ -14482,7 +14482,7 @@
     "/guilds/{guildId}/events/{eventId}/kills/{killId}/points/{killPointId}": {
       "patch": {
         "tags": ["events"],
-        "operationId": "EventsRankingController_updateKillPoint",
+        "operationId": "updateEventKillPoint",
         "parameters": [
           {
             "name": "eventId",
@@ -14603,7 +14603,7 @@
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/kills/{killId}/timeline": {
       "get": {
         "tags": ["events"],
-        "operationId": "EventsMonitoringController_getKillTimelineData",
+        "operationId": "getEventKillTimeline",
         "parameters": [
           {
             "name": "eventId",
@@ -14724,7 +14724,7 @@
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/coverage-gaps": {
       "get": {
         "tags": ["events"],
-        "operationId": "EventsMonitoringController_getHeroCoverageGaps",
+        "operationId": "getHeroCoverageGaps",
         "parameters": [
           {
             "name": "eventId",
@@ -14827,7 +14827,7 @@
     "/guilds/{guildId}/events/{eventId}/maps/{mapId}/coverage-gaps": {
       "get": {
         "tags": ["events"],
-        "operationId": "EventsMonitoringController_getMapCoverageGaps",
+        "operationId": "getMapCoverageGaps",
         "parameters": [
           {
             "name": "eventId",
@@ -14930,7 +14930,7 @@
     "/guilds/{guildId}/events/{eventId}/maps/{mapId}/active-gap": {
       "get": {
         "tags": ["events"],
-        "operationId": "EventsMonitoringController_getActiveGapForMap",
+        "operationId": "getActiveGapForMap",
         "parameters": [
           {
             "name": "eventId",
@@ -15030,7 +15030,7 @@
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/active-gaps": {
       "get": {
         "tags": ["events"],
-        "operationId": "EventsMonitoringController_getActiveGapsForHero",
+        "operationId": "getActiveGapsForHero",
         "parameters": [
           {
             "name": "eventId",
@@ -15132,7 +15132,7 @@
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/presence-stats": {
       "get": {
         "tags": ["events"],
-        "operationId": "EventsMonitoringController_getHeroPresenceStats",
+        "operationId": "getHeroPresenceStats",
         "parameters": [
           {
             "name": "eventId",
@@ -15232,7 +15232,7 @@
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/respawn-config": {
       "get": {
         "tags": ["events"],
-        "operationId": "EventsMonitoringController_getHeroRespawnConfig",
+        "operationId": "getHeroRespawnConfig",
         "parameters": [
           {
             "name": "eventId",
@@ -15332,7 +15332,7 @@
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/close-respawn-window": {
       "post": {
         "tags": ["events"],
-        "operationId": "EventsMonitoringController_closeRespawnWindow",
+        "operationId": "closeRespawnWindow",
         "parameters": [
           {
             "name": "eventId",
@@ -15462,7 +15462,7 @@
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/open-respawn-window": {
       "post": {
         "tags": ["events"],
-        "operationId": "EventsMonitoringController_openRespawnWindow",
+        "operationId": "openRespawnWindow",
         "parameters": [
           {
             "name": "eventId",
@@ -15871,7 +15871,7 @@
     "/maps": {
       "get": {
         "tags": ["maps"],
-        "operationId": "MapsController_getMaps",
+        "operationId": "getMaps",
         "parameters": [],
         "security": [
           {
@@ -15942,7 +15942,7 @@
     "/guilds/{guildId}/map-templates": {
       "get": {
         "tags": ["map-templates"],
-        "operationId": "MapTemplatesController_getTemplates",
+        "operationId": "getMapTemplates",
         "parameters": [
           {
             "name": "guildId",
@@ -16026,7 +16026,7 @@
       },
       "post": {
         "tags": ["map-templates"],
-        "operationId": "MapTemplatesController_createTemplate",
+        "operationId": "createMapTemplate",
         "parameters": [
           {
             "name": "guildId",
@@ -16119,7 +16119,7 @@
     "/guilds/{guildId}/map-templates/{templateId}": {
       "put": {
         "tags": ["map-templates"],
-        "operationId": "MapTemplatesController_updateTemplate",
+        "operationId": "updateMapTemplate",
         "parameters": [
           {
             "name": "templateId",
@@ -16218,7 +16218,7 @@
       },
       "delete": {
         "tags": ["map-templates"],
-        "operationId": "MapTemplatesController_deleteTemplate",
+        "operationId": "deleteMapTemplate",
         "parameters": [
           {
             "name": "templateId",
@@ -16309,7 +16309,7 @@
     "/kills": {
       "post": {
         "tags": ["kills"],
-        "operationId": "KillsController_createKill",
+        "operationId": "createKill",
         "parameters": [],
         "security": [
           {
@@ -16401,7 +16401,7 @@
     "/guilds/{guildId}/stats/kills": {
       "get": {
         "tags": ["kills"],
-        "operationId": "KillsController_getGuildKillStats",
+        "operationId": "getGuildKillStats",
         "parameters": [
           {
             "name": "guildId",
@@ -16565,7 +16565,7 @@
     "/users/@me/stats/kills": {
       "get": {
         "tags": ["kills"],
-        "operationId": "KillsController_getUserKillStats",
+        "operationId": "getUserKillStats",
         "parameters": [
           {
             "name": "npcTypes",
@@ -16703,7 +16703,7 @@
     "/users/@me/stats/kills/analytics": {
       "get": {
         "tags": ["kills"],
-        "operationId": "KillsController_getUserKillAnalytics",
+        "operationId": "getUserKillAnalytics",
         "parameters": [
           {
             "name": "days",
@@ -16816,7 +16816,7 @@
     "/users/@me/stats/kills/activity": {
       "get": {
         "tags": ["kills"],
-        "operationId": "KillsController_getUserKillActivity",
+        "operationId": "getUserKillActivity",
         "parameters": [
           {
             "name": "world",
@@ -16911,7 +16911,7 @@
     "/users/@me/kills/npcs": {
       "get": {
         "tags": ["kills"],
-        "operationId": "KillsController_getUserNpcKills",
+        "operationId": "getUserNpcKills",
         "parameters": [
           {
             "name": "npcTypes",
@@ -17097,7 +17097,7 @@
     "/guilds/{guildId}/stats/kills/top-npcs": {
       "get": {
         "tags": ["kills"],
-        "operationId": "KillsController_getGuildTopNpcs",
+        "operationId": "getGuildTopNpcs",
         "parameters": [
           {
             "name": "guildId",
@@ -17265,7 +17265,7 @@
     "/guilds/{guildId}/stats/kills/top-killers": {
       "get": {
         "tags": ["kills"],
-        "operationId": "KillsController_getGuildTopKillersByType",
+        "operationId": "getGuildTopKillersByType",
         "parameters": [
           {
             "name": "guildId",
@@ -17387,7 +17387,7 @@
     "/guilds/{guildId}/stats/kills/npcs/{npcId}/killers": {
       "get": {
         "tags": ["kills"],
-        "operationId": "KillsController_getNpcKillers",
+        "operationId": "getNpcKillers",
         "parameters": [
           {
             "name": "npcId",
@@ -17528,7 +17528,7 @@
     "/guilds/{guildId}/stats/kills/members/{memberId}": {
       "get": {
         "tags": ["kills"],
-        "operationId": "KillsController_getMemberKills",
+        "operationId": "getMemberKills",
         "parameters": [
           {
             "name": "memberId",
@@ -17730,7 +17730,7 @@
     "/public/guilds/{guildId}/stats-card.png": {
       "get": {
         "tags": ["public-guild-stats-card"],
-        "operationId": "PublicGuildStatsCardController_getStatsCard",
+        "operationId": "getPublicGuildStatsCard",
         "parameters": [
           {
             "name": "guildId",
@@ -17814,7 +17814,7 @@
     "/guilds/{guildId}/docs": {
       "get": {
         "tags": ["docs"],
-        "operationId": "DocsController_getDocuments",
+        "operationId": "getGuildDocuments",
         "parameters": [
           {
             "name": "guildId",
@@ -17903,7 +17903,7 @@
       },
       "post": {
         "tags": ["docs"],
-        "operationId": "DocsController_createDocument",
+        "operationId": "createGuildDocument",
         "parameters": [
           {
             "name": "guildId",
@@ -18007,7 +18007,7 @@
     "/guilds/{guildId}/docs/trash": {
       "get": {
         "tags": ["docs"],
-        "operationId": "DocsController_getTrash",
+        "operationId": "getGuildDocumentTrash",
         "parameters": [
           {
             "name": "guildId",
@@ -18090,7 +18090,7 @@
     "/guilds/{guildId}/docs/{docId}/history": {
       "get": {
         "tags": ["docs"],
-        "operationId": "DocsController_getHistory",
+        "operationId": "getGuildDocumentHistory",
         "parameters": [
           {
             "name": "docId",
@@ -18182,7 +18182,7 @@
     "/guilds/{guildId}/docs/{docId}/history/{historyId}": {
       "get": {
         "tags": ["docs"],
-        "operationId": "DocsController_getHistorySnapshot",
+        "operationId": "getGuildDocumentHistorySnapshot",
         "parameters": [
           {
             "name": "docId",
@@ -18281,7 +18281,7 @@
     "/guilds/{guildId}/docs/{docId}": {
       "get": {
         "tags": ["docs"],
-        "operationId": "DocsController_getDocument",
+        "operationId": "getGuildDocument",
         "parameters": [
           {
             "name": "docId",
@@ -18371,7 +18371,7 @@
       },
       "put": {
         "tags": ["docs"],
-        "operationId": "DocsController_updateDocument",
+        "operationId": "updateGuildDocument",
         "parameters": [
           {
             "name": "docId",
@@ -18481,7 +18481,7 @@
       },
       "delete": {
         "tags": ["docs"],
-        "operationId": "DocsController_deleteDocument",
+        "operationId": "deleteGuildDocument",
         "parameters": [
           {
             "name": "docId",
@@ -18573,7 +18573,7 @@
     "/guilds/{guildId}/docs/{docId}/restore": {
       "post": {
         "tags": ["docs"],
-        "operationId": "DocsController_restoreDocument",
+        "operationId": "restoreGuildDocument",
         "parameters": [
           {
             "name": "docId",
@@ -18664,7 +18664,7 @@
     "/guilds/{guildId}/docs/{docId}/purge": {
       "delete": {
         "tags": ["docs"],
-        "operationId": "DocsController_purgeDocument",
+        "operationId": "purgeGuildDocument",
         "parameters": [
           {
             "name": "docId",

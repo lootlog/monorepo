@@ -11,7 +11,7 @@ import {
 } from "@tanstack/react-router";
 import {
   getListEventMapsQueryKey,
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
   type UserCurrentGuildResponseDtoOutput,
 } from "@lootlog/client/main";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
@@ -34,20 +34,17 @@ it.each(["guild-1", "guild-alias"])(
     });
 
     onTestFinished(() => queryClient.clear());
-    queryClient.setQueryData(
-      getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
-      [
-        {
-          id: "guild-1",
-          name: "Test guild",
-          vanityUrl: "guild-alias",
-          ownerId: "owner-1",
-          publicStatsCardEnabled: false,
-          hasLootlogAccess: true,
-          isAccessDataStale: false,
-        },
-      ] satisfies UserCurrentGuildResponseDtoOutput[],
-    );
+    queryClient.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), [
+      {
+        id: "guild-1",
+        name: "Test guild",
+        vanityUrl: "guild-alias",
+        ownerId: "owner-1",
+        publicStatsCardEnabled: false,
+        hasLootlogAccess: true,
+        isAccessDataStale: false,
+      },
+    ] satisfies UserCurrentGuildResponseDtoOutput[]);
 
     const mapsKey = getListEventMapsQueryKey({
       guildId: routeGuildId,

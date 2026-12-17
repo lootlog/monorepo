@@ -1,6 +1,6 @@
 import { isRetryableApiFailure } from "@lootlog/client/transport";
 import {
-  userLootlogConfigControllerGetPlayersCatchingGuilds,
+  getPlayersCatchingGuilds,
   type UserLootlogPlayersCatchingGuildsRequestDtoPlayersItem,
   type UserLootlogPlayersCatchingGuildsResponseDtoOutput,
 } from "@lootlog/client/main";
@@ -43,10 +43,7 @@ type CoordinatorDependencies = {
 
 const defaultDependencies: CoordinatorDependencies = {
   fetchPlayersCatchingGuilds: (players, signal) =>
-    userLootlogConfigControllerGetPlayersCatchingGuilds(
-      { players },
-      { signal },
-    ),
+    getPlayersCatchingGuilds({ players }, { signal }),
   now: () => Date.now(),
   requestTimeoutMs: CATCHING_GUILDS_REQUEST_TIMEOUT_MS,
   retryDelayMs: CATCHING_GUILDS_RETRY_DELAY_MS,

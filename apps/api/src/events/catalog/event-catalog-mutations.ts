@@ -82,7 +82,7 @@ export const makeEventCatalogMutations = (
 
   return {
     ...makeEventLocationMutations(database, redis),
-    addHero: Effect.fn("EventsAssignmentController_addHero")(function* (
+    addHero: Effect.fn("addEventHero")(function* (
       guild: { id: string },
       eventId: string,
       data: CreateEventHeroRequest,
@@ -187,7 +187,7 @@ export const makeEventCatalogMutations = (
       return hero ? { ...hero, maps: yield* heroMaps([heroId]) } : null;
     }),
 
-    updateHero: Effect.fn("EventsAssignmentController_updateHero")(function* (
+    updateHero: Effect.fn("updateEventHero")(function* (
       guild: { id: string },
       eventId: string,
       heroId: string,
@@ -254,7 +254,7 @@ export const makeEventCatalogMutations = (
       return rows.updated[0] ?? null;
     }),
 
-    deleteHero: Effect.fn("EventsAssignmentController_deleteHero")(function* (
+    deleteHero: Effect.fn("deleteEventHero")(function* (
       guild: { id: string },
       eventId: string,
       heroId: string,
@@ -285,7 +285,7 @@ export const makeEventCatalogMutations = (
       return { success: true };
     }),
 
-    addMap: Effect.fn("EventsAssignmentController_addMap")(function* (
+    addMap: Effect.fn("addEventMap")(function* (
       guild: { id: string },
       eventId: string,
       heroId: string,
@@ -351,7 +351,7 @@ export const makeEventCatalogMutations = (
       return { ...map, assignedMembers: [] };
     }),
 
-    deleteMap: Effect.fn("EventsAssignmentController_deleteMap")(function* (
+    deleteMap: Effect.fn("deleteEventMap")(function* (
       guild: { id: string },
       eventId: string,
       heroId: string,

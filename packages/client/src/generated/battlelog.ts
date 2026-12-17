@@ -1657,22 +1657,22 @@ export interface CreateBattleDto {
   events: CreateBattleDtoEventsItem[];
 }
 
-export type BattlesControllerGetDashboardBattlesParams = {
+export type GetDashboardBattlesParams = {
   cursor?: string;
   /**
    * @minimum 1
    * @maximum 100
    */
   size?: number;
-  sortOrder?: BattlesControllerGetDashboardBattlesSortOrder;
+  sortOrder?: GetDashboardBattlesSortOrder;
   includeTotal?: boolean;
   world?: string;
-  type?: BattlesControllerGetDashboardBattlesTypeItem[];
+  type?: GetDashboardBattlesTypeItem[];
   userId?: string;
   public?: boolean;
   characterId?: string[];
   search?: string;
-  result?: BattlesControllerGetDashboardBattlesResultItem[];
+  result?: GetDashboardBattlesResultItem[];
   ph?: boolean;
   matchmaking?: boolean;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
@@ -1691,35 +1691,35 @@ export type BattlesControllerGetDashboardBattlesParams = {
   maxLevel?: number;
 };
 
-export type BattlesControllerGetDashboardBattlesSortOrder = typeof BattlesControllerGetDashboardBattlesSortOrder[keyof typeof BattlesControllerGetDashboardBattlesSortOrder];
+export type GetDashboardBattlesSortOrder = typeof GetDashboardBattlesSortOrder[keyof typeof GetDashboardBattlesSortOrder];
 
 
-export const BattlesControllerGetDashboardBattlesSortOrder = {
+export const GetDashboardBattlesSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetDashboardBattlesTypeItem = typeof BattlesControllerGetDashboardBattlesTypeItem[keyof typeof BattlesControllerGetDashboardBattlesTypeItem];
+export type GetDashboardBattlesTypeItem = typeof GetDashboardBattlesTypeItem[keyof typeof GetDashboardBattlesTypeItem];
 
 
-export const BattlesControllerGetDashboardBattlesTypeItem = {
+export const GetDashboardBattlesTypeItem = {
   solo: 'solo',
   group: 'group',
 } as const;
 
-export type BattlesControllerGetDashboardBattlesResultItem = typeof BattlesControllerGetDashboardBattlesResultItem[keyof typeof BattlesControllerGetDashboardBattlesResultItem];
+export type GetDashboardBattlesResultItem = typeof GetDashboardBattlesResultItem[keyof typeof GetDashboardBattlesResultItem];
 
 
-export const BattlesControllerGetDashboardBattlesResultItem = {
+export const GetDashboardBattlesResultItem = {
   won: 'won',
   lost: 'lost',
   flee: 'flee',
 } as const;
 
-export type BattlesControllerGetBattleAnalyticsParams = {
+export type GetBattleAnalyticsParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetBattleAnalyticsPeriod;
+  period?: GetBattleAnalyticsPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -1738,10 +1738,10 @@ export type BattlesControllerGetBattleAnalyticsParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetBattleAnalyticsPeriod = typeof BattlesControllerGetBattleAnalyticsPeriod[keyof typeof BattlesControllerGetBattleAnalyticsPeriod];
+export type GetBattleAnalyticsPeriod = typeof GetBattleAnalyticsPeriod[keyof typeof GetBattleAnalyticsPeriod];
 
 
-export const BattlesControllerGetBattleAnalyticsPeriod = {
+export const GetBattleAnalyticsPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -1751,15 +1751,15 @@ export const BattlesControllerGetBattleAnalyticsPeriod = {
   '180d': '180d',
 } as const;
 
-export type BattlesControllerGetAbyssSeasonsParams = {
+export type GetAbyssSeasonsParams = {
   characterId: string;
   world?: string;
 };
 
-export type BattlesControllerGetCombatProfileParams = {
+export type GetCombatProfileParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetCombatProfilePeriod;
+  period?: GetCombatProfilePeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -1780,8 +1780,8 @@ export type BattlesControllerGetCombatProfileParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetCombatProfileSortBy;
-  sortOrder?: BattlesControllerGetCombatProfileSortOrder;
+  sortBy?: GetCombatProfileSortBy;
+  sortOrder?: GetCombatProfileSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -1793,10 +1793,10 @@ export type BattlesControllerGetCombatProfileParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetCombatProfilePeriod = typeof BattlesControllerGetCombatProfilePeriod[keyof typeof BattlesControllerGetCombatProfilePeriod];
+export type GetCombatProfilePeriod = typeof GetCombatProfilePeriod[keyof typeof GetCombatProfilePeriod];
 
 
-export const BattlesControllerGetCombatProfilePeriod = {
+export const GetCombatProfilePeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -1807,10 +1807,10 @@ export const BattlesControllerGetCombatProfilePeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetCombatProfileSortBy = typeof BattlesControllerGetCombatProfileSortBy[keyof typeof BattlesControllerGetCombatProfileSortBy];
+export type GetCombatProfileSortBy = typeof GetCombatProfileSortBy[keyof typeof GetCombatProfileSortBy];
 
 
-export const BattlesControllerGetCombatProfileSortBy = {
+export const GetCombatProfileSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -1820,18 +1820,18 @@ export const BattlesControllerGetCombatProfileSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetCombatProfileSortOrder = typeof BattlesControllerGetCombatProfileSortOrder[keyof typeof BattlesControllerGetCombatProfileSortOrder];
+export type GetCombatProfileSortOrder = typeof GetCombatProfileSortOrder[keyof typeof GetCombatProfileSortOrder];
 
 
-export const BattlesControllerGetCombatProfileSortOrder = {
+export const GetCombatProfileSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetProfessionWinRateParams = {
+export type GetProfessionWinRateParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetProfessionWinRatePeriod;
+  period?: GetProfessionWinRatePeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -1852,8 +1852,8 @@ export type BattlesControllerGetProfessionWinRateParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetProfessionWinRateSortBy;
-  sortOrder?: BattlesControllerGetProfessionWinRateSortOrder;
+  sortBy?: GetProfessionWinRateSortBy;
+  sortOrder?: GetProfessionWinRateSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -1865,10 +1865,10 @@ export type BattlesControllerGetProfessionWinRateParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetProfessionWinRatePeriod = typeof BattlesControllerGetProfessionWinRatePeriod[keyof typeof BattlesControllerGetProfessionWinRatePeriod];
+export type GetProfessionWinRatePeriod = typeof GetProfessionWinRatePeriod[keyof typeof GetProfessionWinRatePeriod];
 
 
-export const BattlesControllerGetProfessionWinRatePeriod = {
+export const GetProfessionWinRatePeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -1879,10 +1879,10 @@ export const BattlesControllerGetProfessionWinRatePeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetProfessionWinRateSortBy = typeof BattlesControllerGetProfessionWinRateSortBy[keyof typeof BattlesControllerGetProfessionWinRateSortBy];
+export type GetProfessionWinRateSortBy = typeof GetProfessionWinRateSortBy[keyof typeof GetProfessionWinRateSortBy];
 
 
-export const BattlesControllerGetProfessionWinRateSortBy = {
+export const GetProfessionWinRateSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -1892,18 +1892,18 @@ export const BattlesControllerGetProfessionWinRateSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetProfessionWinRateSortOrder = typeof BattlesControllerGetProfessionWinRateSortOrder[keyof typeof BattlesControllerGetProfessionWinRateSortOrder];
+export type GetProfessionWinRateSortOrder = typeof GetProfessionWinRateSortOrder[keyof typeof GetProfessionWinRateSortOrder];
 
 
-export const BattlesControllerGetProfessionWinRateSortOrder = {
+export const GetProfessionWinRateSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetHeadToHeadParams = {
+export type GetHeadToHeadParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetHeadToHeadPeriod;
+  period?: GetHeadToHeadPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -1924,8 +1924,8 @@ export type BattlesControllerGetHeadToHeadParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetHeadToHeadSortBy;
-  sortOrder?: BattlesControllerGetHeadToHeadSortOrder;
+  sortBy?: GetHeadToHeadSortBy;
+  sortOrder?: GetHeadToHeadSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -1937,10 +1937,10 @@ export type BattlesControllerGetHeadToHeadParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetHeadToHeadPeriod = typeof BattlesControllerGetHeadToHeadPeriod[keyof typeof BattlesControllerGetHeadToHeadPeriod];
+export type GetHeadToHeadPeriod = typeof GetHeadToHeadPeriod[keyof typeof GetHeadToHeadPeriod];
 
 
-export const BattlesControllerGetHeadToHeadPeriod = {
+export const GetHeadToHeadPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -1951,10 +1951,10 @@ export const BattlesControllerGetHeadToHeadPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetHeadToHeadSortBy = typeof BattlesControllerGetHeadToHeadSortBy[keyof typeof BattlesControllerGetHeadToHeadSortBy];
+export type GetHeadToHeadSortBy = typeof GetHeadToHeadSortBy[keyof typeof GetHeadToHeadSortBy];
 
 
-export const BattlesControllerGetHeadToHeadSortBy = {
+export const GetHeadToHeadSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -1964,18 +1964,18 @@ export const BattlesControllerGetHeadToHeadSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetHeadToHeadSortOrder = typeof BattlesControllerGetHeadToHeadSortOrder[keyof typeof BattlesControllerGetHeadToHeadSortOrder];
+export type GetHeadToHeadSortOrder = typeof GetHeadToHeadSortOrder[keyof typeof GetHeadToHeadSortOrder];
 
 
-export const BattlesControllerGetHeadToHeadSortOrder = {
+export const GetHeadToHeadSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetCurrentStreakParams = {
+export type GetCurrentStreakParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetCurrentStreakPeriod;
+  period?: GetCurrentStreakPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -1996,8 +1996,8 @@ export type BattlesControllerGetCurrentStreakParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetCurrentStreakSortBy;
-  sortOrder?: BattlesControllerGetCurrentStreakSortOrder;
+  sortBy?: GetCurrentStreakSortBy;
+  sortOrder?: GetCurrentStreakSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -2009,10 +2009,10 @@ export type BattlesControllerGetCurrentStreakParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetCurrentStreakPeriod = typeof BattlesControllerGetCurrentStreakPeriod[keyof typeof BattlesControllerGetCurrentStreakPeriod];
+export type GetCurrentStreakPeriod = typeof GetCurrentStreakPeriod[keyof typeof GetCurrentStreakPeriod];
 
 
-export const BattlesControllerGetCurrentStreakPeriod = {
+export const GetCurrentStreakPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -2023,10 +2023,10 @@ export const BattlesControllerGetCurrentStreakPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetCurrentStreakSortBy = typeof BattlesControllerGetCurrentStreakSortBy[keyof typeof BattlesControllerGetCurrentStreakSortBy];
+export type GetCurrentStreakSortBy = typeof GetCurrentStreakSortBy[keyof typeof GetCurrentStreakSortBy];
 
 
-export const BattlesControllerGetCurrentStreakSortBy = {
+export const GetCurrentStreakSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -2036,18 +2036,18 @@ export const BattlesControllerGetCurrentStreakSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetCurrentStreakSortOrder = typeof BattlesControllerGetCurrentStreakSortOrder[keyof typeof BattlesControllerGetCurrentStreakSortOrder];
+export type GetCurrentStreakSortOrder = typeof GetCurrentStreakSortOrder[keyof typeof GetCurrentStreakSortOrder];
 
 
-export const BattlesControllerGetCurrentStreakSortOrder = {
+export const GetCurrentStreakSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetBattleDurationParams = {
+export type GetBattleDurationParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetBattleDurationPeriod;
+  period?: GetBattleDurationPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -2068,8 +2068,8 @@ export type BattlesControllerGetBattleDurationParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetBattleDurationSortBy;
-  sortOrder?: BattlesControllerGetBattleDurationSortOrder;
+  sortBy?: GetBattleDurationSortBy;
+  sortOrder?: GetBattleDurationSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -2081,10 +2081,10 @@ export type BattlesControllerGetBattleDurationParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetBattleDurationPeriod = typeof BattlesControllerGetBattleDurationPeriod[keyof typeof BattlesControllerGetBattleDurationPeriod];
+export type GetBattleDurationPeriod = typeof GetBattleDurationPeriod[keyof typeof GetBattleDurationPeriod];
 
 
-export const BattlesControllerGetBattleDurationPeriod = {
+export const GetBattleDurationPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -2095,10 +2095,10 @@ export const BattlesControllerGetBattleDurationPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetBattleDurationSortBy = typeof BattlesControllerGetBattleDurationSortBy[keyof typeof BattlesControllerGetBattleDurationSortBy];
+export type GetBattleDurationSortBy = typeof GetBattleDurationSortBy[keyof typeof GetBattleDurationSortBy];
 
 
-export const BattlesControllerGetBattleDurationSortBy = {
+export const GetBattleDurationSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -2108,18 +2108,18 @@ export const BattlesControllerGetBattleDurationSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetBattleDurationSortOrder = typeof BattlesControllerGetBattleDurationSortOrder[keyof typeof BattlesControllerGetBattleDurationSortOrder];
+export type GetBattleDurationSortOrder = typeof GetBattleDurationSortOrder[keyof typeof GetBattleDurationSortOrder];
 
 
-export const BattlesControllerGetBattleDurationSortOrder = {
+export const GetBattleDurationSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetPhGrowthParams = {
+export type GetPhGrowthParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetPhGrowthPeriod;
+  period?: GetPhGrowthPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -2140,8 +2140,8 @@ export type BattlesControllerGetPhGrowthParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetPhGrowthSortBy;
-  sortOrder?: BattlesControllerGetPhGrowthSortOrder;
+  sortBy?: GetPhGrowthSortBy;
+  sortOrder?: GetPhGrowthSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -2153,10 +2153,10 @@ export type BattlesControllerGetPhGrowthParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetPhGrowthPeriod = typeof BattlesControllerGetPhGrowthPeriod[keyof typeof BattlesControllerGetPhGrowthPeriod];
+export type GetPhGrowthPeriod = typeof GetPhGrowthPeriod[keyof typeof GetPhGrowthPeriod];
 
 
-export const BattlesControllerGetPhGrowthPeriod = {
+export const GetPhGrowthPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -2167,10 +2167,10 @@ export const BattlesControllerGetPhGrowthPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetPhGrowthSortBy = typeof BattlesControllerGetPhGrowthSortBy[keyof typeof BattlesControllerGetPhGrowthSortBy];
+export type GetPhGrowthSortBy = typeof GetPhGrowthSortBy[keyof typeof GetPhGrowthSortBy];
 
 
-export const BattlesControllerGetPhGrowthSortBy = {
+export const GetPhGrowthSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -2180,18 +2180,18 @@ export const BattlesControllerGetPhGrowthSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetPhGrowthSortOrder = typeof BattlesControllerGetPhGrowthSortOrder[keyof typeof BattlesControllerGetPhGrowthSortOrder];
+export type GetPhGrowthSortOrder = typeof GetPhGrowthSortOrder[keyof typeof GetPhGrowthSortOrder];
 
 
-export const BattlesControllerGetPhGrowthSortOrder = {
+export const GetPhGrowthSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetRatingGrowthParams = {
+export type GetRatingGrowthParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetRatingGrowthPeriod;
+  period?: GetRatingGrowthPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -2212,8 +2212,8 @@ export type BattlesControllerGetRatingGrowthParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetRatingGrowthSortBy;
-  sortOrder?: BattlesControllerGetRatingGrowthSortOrder;
+  sortBy?: GetRatingGrowthSortBy;
+  sortOrder?: GetRatingGrowthSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -2225,10 +2225,10 @@ export type BattlesControllerGetRatingGrowthParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetRatingGrowthPeriod = typeof BattlesControllerGetRatingGrowthPeriod[keyof typeof BattlesControllerGetRatingGrowthPeriod];
+export type GetRatingGrowthPeriod = typeof GetRatingGrowthPeriod[keyof typeof GetRatingGrowthPeriod];
 
 
-export const BattlesControllerGetRatingGrowthPeriod = {
+export const GetRatingGrowthPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -2239,10 +2239,10 @@ export const BattlesControllerGetRatingGrowthPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetRatingGrowthSortBy = typeof BattlesControllerGetRatingGrowthSortBy[keyof typeof BattlesControllerGetRatingGrowthSortBy];
+export type GetRatingGrowthSortBy = typeof GetRatingGrowthSortBy[keyof typeof GetRatingGrowthSortBy];
 
 
-export const BattlesControllerGetRatingGrowthSortBy = {
+export const GetRatingGrowthSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -2252,18 +2252,18 @@ export const BattlesControllerGetRatingGrowthSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetRatingGrowthSortOrder = typeof BattlesControllerGetRatingGrowthSortOrder[keyof typeof BattlesControllerGetRatingGrowthSortOrder];
+export type GetRatingGrowthSortOrder = typeof GetRatingGrowthSortOrder[keyof typeof GetRatingGrowthSortOrder];
 
 
-export const BattlesControllerGetRatingGrowthSortOrder = {
+export const GetRatingGrowthSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetRatingDeltaByOpponentParams = {
+export type GetRatingDeltaByOpponentParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetRatingDeltaByOpponentPeriod;
+  period?: GetRatingDeltaByOpponentPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -2284,8 +2284,8 @@ export type BattlesControllerGetRatingDeltaByOpponentParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetRatingDeltaByOpponentSortBy;
-  sortOrder?: BattlesControllerGetRatingDeltaByOpponentSortOrder;
+  sortBy?: GetRatingDeltaByOpponentSortBy;
+  sortOrder?: GetRatingDeltaByOpponentSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -2297,10 +2297,10 @@ export type BattlesControllerGetRatingDeltaByOpponentParams = {
   matchmaking?: boolean;
 };
 
-export type BattlesControllerGetRatingDeltaByOpponentPeriod = typeof BattlesControllerGetRatingDeltaByOpponentPeriod[keyof typeof BattlesControllerGetRatingDeltaByOpponentPeriod];
+export type GetRatingDeltaByOpponentPeriod = typeof GetRatingDeltaByOpponentPeriod[keyof typeof GetRatingDeltaByOpponentPeriod];
 
 
-export const BattlesControllerGetRatingDeltaByOpponentPeriod = {
+export const GetRatingDeltaByOpponentPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -2311,10 +2311,10 @@ export const BattlesControllerGetRatingDeltaByOpponentPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetRatingDeltaByOpponentSortBy = typeof BattlesControllerGetRatingDeltaByOpponentSortBy[keyof typeof BattlesControllerGetRatingDeltaByOpponentSortBy];
+export type GetRatingDeltaByOpponentSortBy = typeof GetRatingDeltaByOpponentSortBy[keyof typeof GetRatingDeltaByOpponentSortBy];
 
 
-export const BattlesControllerGetRatingDeltaByOpponentSortBy = {
+export const GetRatingDeltaByOpponentSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -2324,18 +2324,18 @@ export const BattlesControllerGetRatingDeltaByOpponentSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetRatingDeltaByOpponentSortOrder = typeof BattlesControllerGetRatingDeltaByOpponentSortOrder[keyof typeof BattlesControllerGetRatingDeltaByOpponentSortOrder];
+export type GetRatingDeltaByOpponentSortOrder = typeof GetRatingDeltaByOpponentSortOrder[keyof typeof GetRatingDeltaByOpponentSortOrder];
 
 
-export const BattlesControllerGetRatingDeltaByOpponentSortOrder = {
+export const GetRatingDeltaByOpponentSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerGetPlayerVsPlayerBattlesParams = {
+export type GetPlayerVsPlayerBattlesParams = {
   characterId?: string;
   world?: string;
-  period?: BattlesControllerGetPlayerVsPlayerBattlesPeriod;
+  period?: GetPlayerVsPlayerBattlesPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -2356,8 +2356,8 @@ export type BattlesControllerGetPlayerVsPlayerBattlesParams = {
    * @maximum 9007199254740991
    */
   size?: number;
-  sortBy?: BattlesControllerGetPlayerVsPlayerBattlesSortBy;
-  sortOrder?: BattlesControllerGetPlayerVsPlayerBattlesSortOrder;
+  sortBy?: GetPlayerVsPlayerBattlesSortBy;
+  sortOrder?: GetPlayerVsPlayerBattlesSortOrder;
   includeTotal?: boolean;
   search?: string;
   /**
@@ -2371,10 +2371,10 @@ export type BattlesControllerGetPlayerVsPlayerBattlesParams = {
   excludeBattleId?: string;
 };
 
-export type BattlesControllerGetPlayerVsPlayerBattlesPeriod = typeof BattlesControllerGetPlayerVsPlayerBattlesPeriod[keyof typeof BattlesControllerGetPlayerVsPlayerBattlesPeriod];
+export type GetPlayerVsPlayerBattlesPeriod = typeof GetPlayerVsPlayerBattlesPeriod[keyof typeof GetPlayerVsPlayerBattlesPeriod];
 
 
-export const BattlesControllerGetPlayerVsPlayerBattlesPeriod = {
+export const GetPlayerVsPlayerBattlesPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -2385,10 +2385,10 @@ export const BattlesControllerGetPlayerVsPlayerBattlesPeriod = {
   all: 'all',
 } as const;
 
-export type BattlesControllerGetPlayerVsPlayerBattlesSortBy = typeof BattlesControllerGetPlayerVsPlayerBattlesSortBy[keyof typeof BattlesControllerGetPlayerVsPlayerBattlesSortBy];
+export type GetPlayerVsPlayerBattlesSortBy = typeof GetPlayerVsPlayerBattlesSortBy[keyof typeof GetPlayerVsPlayerBattlesSortBy];
 
 
-export const BattlesControllerGetPlayerVsPlayerBattlesSortBy = {
+export const GetPlayerVsPlayerBattlesSortBy = {
   wins: 'wins',
   losses: 'losses',
   totalBattles: 'totalBattles',
@@ -2398,44 +2398,44 @@ export const BattlesControllerGetPlayerVsPlayerBattlesSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type BattlesControllerGetPlayerVsPlayerBattlesSortOrder = typeof BattlesControllerGetPlayerVsPlayerBattlesSortOrder[keyof typeof BattlesControllerGetPlayerVsPlayerBattlesSortOrder];
+export type GetPlayerVsPlayerBattlesSortOrder = typeof GetPlayerVsPlayerBattlesSortOrder[keyof typeof GetPlayerVsPlayerBattlesSortOrder];
 
 
-export const BattlesControllerGetPlayerVsPlayerBattlesSortOrder = {
+export const GetPlayerVsPlayerBattlesSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;
 
-export type BattlesControllerSearchWarriorsParams = {
+export type SearchWarriorsParams = {
   q: string;
 };
 
-export type BattlesControllerGetBattleTimelinePathParameters = {
+export type GetBattleTimelinePathParameters = {
  battleId: string,
  }
-export type BattlesControllerGetBattlePathParameters = {
+export type GetBattlePathParameters = {
  battleId: string,
  }
-export type BattlesControllerUpdateBattlePathParameters = {
+export type UpdateBattlePathParameters = {
  battleId: string,
  }
-export type BattlesControllerDeleteBattlePathParameters = {
+export type DeleteBattlePathParameters = {
  battleId: string,
  }
-export type BattlesControllerGetBattleRawDataPathParameters = {
+export type GetBattleRawDataPathParameters = {
  battleId: string,
  }
-export type WeaponKillsControllerGetCharacterWeaponKillsPathParameters = {
+export type GetCharacterWeaponKillsPathParameters = {
  world: string,
     characterId: string,
  }
-export type PublicBattlesControllerGetPublicBattlePathParameters = {
+export type GetPublicBattlePathParameters = {
  battleId: string,
  }
-export type PublicBattlesControllerGetPublicBattleRawPathParameters = {
+export type GetPublicBattleRawPathParameters = {
  battleId: string,
  }
-export type PublicBattlesControllerGetPublicBattleTimelinePathParameters = {
+export type GetPublicBattleTimelinePathParameters = {
  battleId: string,
  }
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -2477,7 +2477,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getHealthzControllerHealthCheckUrl = () => {
+export const getHealthCheckUrl = () => {
 
 
 
@@ -2488,9 +2488,9 @@ export const getHealthzControllerHealthCheckUrl = () => {
 /**
  * @summary Health check
  */
-export const healthzControllerHealthCheck = async ( options?: Parameters<typeof battlelogFetch>[1]): Promise<void> => {
+export const healthCheck = async ( options?: Parameters<typeof battlelogFetch>[1]): Promise<void> => {
 
-  return battlelogFetch<void>(getHealthzControllerHealthCheckUrl(),
+  return battlelogFetch<void>(getHealthCheckUrl(),
   {
     ...options,
     method: 'GET'
@@ -2504,69 +2504,69 @@ export const healthzControllerHealthCheck = async ( options?: Parameters<typeof 
 
 
 
-export const getHealthzControllerHealthCheckQueryKey = () => {
+export const getHealthCheckQueryKey = () => {
     return [
     `/healthz`
     ] as const;
     }
 
 
-export const getHealthzControllerHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getHealthzControllerHealthCheckQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getHealthCheckQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof healthzControllerHealthCheck>>> = ({ signal }) => healthzControllerHealthCheck({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof healthCheck>>> = ({ signal }) => healthCheck({ signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type HealthzControllerHealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthzControllerHealthCheck>>>
-export type HealthzControllerHealthCheckQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthCheck>>>
+export type HealthCheckQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Health check */
-export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>> & Pick<
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof healthzControllerHealthCheck>>,
+          Awaited<ReturnType<typeof healthCheck>>,
           TError,
-          Awaited<ReturnType<typeof healthzControllerHealthCheck>>
+          Awaited<ReturnType<typeof healthCheck>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Health check */
-export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>> & Pick<
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof healthzControllerHealthCheck>>,
+          Awaited<ReturnType<typeof healthCheck>>,
           TError,
-          Awaited<ReturnType<typeof healthzControllerHealthCheck>>
+          Awaited<ReturnType<typeof healthCheck>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Health check */
-export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Health check */
-export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getHealthzControllerHealthCheckQueryOptions(options)
+  const queryOptions = getHealthCheckQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -2574,12 +2574,12 @@ export function useHealthzControllerHealthCheck<TData = Awaited<ReturnType<typeo
 }
 
 /** @summary Health check */
-export const prefetchHealthzControllerHealthCheckQuery = async <TData = Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthzControllerHealthCheck>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchHealthCheckQuery = async <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getHealthzControllerHealthCheckQueryOptions(options)
+  const queryOptions = getHealthCheckQueryOptions(options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -2587,35 +2587,35 @@ export const prefetchHealthzControllerHealthCheckQuery = async <TData = Awaited<
 }
 
 /**
- * @summary Invalidates the {@link useHealthzControllerHealthCheck} query
+ * @summary Invalidates the {@link useHealthCheck} query
  */
-export const invalidateHealthzControllerHealthCheck = async (
+export const invalidateHealthCheck = async (
  queryClient: QueryClient,  options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getHealthzControllerHealthCheckQueryKey() }, options);
+  await queryClient.invalidateQueries({ queryKey: getHealthCheckQueryKey() }, options);
 
   return queryClient;
 }
 
 /** @summary Health check */
-export const useSetHealthzControllerHealthCheckQueryData = () => {
+export const useSetHealthCheckQueryData = () => {
   const queryClient = useQueryClient();
-  return (updater: Awaited<ReturnType<typeof healthzControllerHealthCheck>> | undefined | ((old: Awaited<ReturnType<typeof healthzControllerHealthCheck>> | undefined) => Awaited<ReturnType<typeof healthzControllerHealthCheck>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof healthzControllerHealthCheck>>>({ exact: $exactMatch, queryKey: getHealthzControllerHealthCheckQueryKey() }, updater);
+  return (updater: Awaited<ReturnType<typeof healthCheck>> | undefined | ((old: Awaited<ReturnType<typeof healthCheck>> | undefined) => Awaited<ReturnType<typeof healthCheck>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof healthCheck>>>({ exact: $exactMatch, queryKey: getHealthCheckQueryKey() }, updater);
   };
 }
 
 /** @summary Health check */
-export const useGetHealthzControllerHealthCheckQueryData = () => {
+export const useGetHealthCheckQueryData = () => {
   const queryClient = useQueryClient();
   return () =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof healthzControllerHealthCheck>>>(getHealthzControllerHealthCheckQueryKey());
+    queryClient.getQueryData<Awaited<ReturnType<typeof healthCheck>>>(getHealthCheckQueryKey());
 }
 
 
 
-export const getBattlesControllerCreateBattleUrl = () => {
+export const getCreateBattleUrl = () => {
 
 
 
@@ -2626,9 +2626,9 @@ export const getBattlesControllerCreateBattleUrl = () => {
 /**
  * @summary Create a battle
  */
-export const battlesControllerCreateBattle = async (createBattleDto: CreateBattleDto, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleCreatedResponseDtoOutput> => {
+export const createBattle = async (createBattleDto: CreateBattleDto, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleCreatedResponseDtoOutput> => {
 
-  return battlelogFetch<BattleCreatedResponseDtoOutput>(getBattlesControllerCreateBattleUrl(),
+  return battlelogFetch<BattleCreatedResponseDtoOutput>(getCreateBattleUrl(),
   {
     ...options,
     method: 'POST',
@@ -2642,13 +2642,13 @@ export const battlesControllerCreateBattle = async (createBattleDto: CreateBattl
 
 
 
-export const getBattlesControllerCreateBattleMutationKey = () => ['battlesControllerCreateBattle'] as const;
+export const getCreateBattleMutationKey = () => ['createBattle'] as const;
 
-export const getBattlesControllerCreateBattleMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof battlesControllerCreateBattle>>, TError,BattlesControllerCreateBattleMutationVariables, TContext>, request?: SecondParameter<typeof battlelogFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof battlesControllerCreateBattle>>, TError,BattlesControllerCreateBattleMutationVariables, TContext> => {
+export const getCreateBattleMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBattle>>, TError,CreateBattleMutationVariables, TContext>, request?: SecondParameter<typeof battlelogFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createBattle>>, TError,CreateBattleMutationVariables, TContext> => {
 
-const mutationKey = getBattlesControllerCreateBattleMutationKey();
+const mutationKey = getCreateBattleMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -2658,10 +2658,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof battlesControllerCreateBattle>>, BattlesControllerCreateBattleMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createBattle>>, CreateBattleMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  battlesControllerCreateBattle(data,requestOptions)
+          return  createBattle(data,requestOptions)
         }
 
 
@@ -2671,24 +2671,24 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type BattlesControllerCreateBattleMutationResult = NonNullable<Awaited<ReturnType<typeof battlesControllerCreateBattle>>>
-    export type BattlesControllerCreateBattleMutationBody = BodyType<CreateBattleDto>
-    export type BattlesControllerCreateBattleMutationError = ErrorType<HttpErrorResponse | RequestValidationError>
-    export type BattlesControllerCreateBattleMutationVariables = {data: BodyType<CreateBattleDto>}
+    export type CreateBattleMutationResult = NonNullable<Awaited<ReturnType<typeof createBattle>>>
+    export type CreateBattleMutationBody = BodyType<CreateBattleDto>
+    export type CreateBattleMutationError = ErrorType<HttpErrorResponse | RequestValidationError>
+    export type CreateBattleMutationVariables = {data: BodyType<CreateBattleDto>}
 
     /** @summary Create a battle */
-export const useBattlesControllerCreateBattle = <TError = ErrorType<HttpErrorResponse | RequestValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof battlesControllerCreateBattle>>, TError,BattlesControllerCreateBattleMutationVariables, TContext>, request?: SecondParameter<typeof battlelogFetch>}
+export const useCreateBattle = <TError = ErrorType<HttpErrorResponse | RequestValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBattle>>, TError,CreateBattleMutationVariables, TContext>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof battlesControllerCreateBattle>>,
+        Awaited<ReturnType<typeof createBattle>>,
         TError,
-        BattlesControllerCreateBattleMutationVariables,
+        CreateBattleMutationVariables,
         TContext
       > => {
-      return useMutation(getBattlesControllerCreateBattleMutationOptions(options), queryClient);
+      return useMutation(getCreateBattleMutationOptions(options), queryClient);
     }
 
-export const getBattlesControllerGetDashboardBattlesUrl = (params?: BattlesControllerGetDashboardBattlesParams,) => {
+export const getGetDashboardBattlesUrl = (params?: GetDashboardBattlesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2714,9 +2714,9 @@ export const getBattlesControllerGetDashboardBattlesUrl = (params?: BattlesContr
 /**
  * @summary Get authenticated user battles
  */
-export const battlesControllerGetDashboardBattles = async (params?: BattlesControllerGetDashboardBattlesParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattlesListResponseDtoOutput> => {
+export const getDashboardBattles = async (params?: GetDashboardBattlesParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattlesListResponseDtoOutput> => {
 
-  return battlelogFetch<BattlesListResponseDtoOutput>(getBattlesControllerGetDashboardBattlesUrl(params),
+  return battlelogFetch<BattlesListResponseDtoOutput>(getGetDashboardBattlesUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2730,69 +2730,69 @@ export const battlesControllerGetDashboardBattles = async (params?: BattlesContr
 
 
 
-export const getBattlesControllerGetDashboardBattlesQueryKey = (params?: BattlesControllerGetDashboardBattlesParams,) => {
+export const getGetDashboardBattlesQueryKey = (params?: GetDashboardBattlesParams,) => {
     return [
     `/battles/@me`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getBattlesControllerGetDashboardBattlesQueryOptions = <TData = Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>, TError = ErrorType<HttpErrorResponse | RequestValidationError>>(params?: BattlesControllerGetDashboardBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetDashboardBattlesQueryOptions = <TData = Awaited<ReturnType<typeof getDashboardBattles>>, TError = ErrorType<HttpErrorResponse | RequestValidationError>>(params?: GetDashboardBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBattlesControllerGetDashboardBattlesQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetDashboardBattlesQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>> = ({ signal }) => battlesControllerGetDashboardBattles(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDashboardBattles>>> = ({ signal }) => getDashboardBattles(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDashboardBattles>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type BattlesControllerGetDashboardBattlesQueryResult = NonNullable<Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>>
-export type BattlesControllerGetDashboardBattlesQueryError = ErrorType<HttpErrorResponse | RequestValidationError>
+export type GetDashboardBattlesQueryResult = NonNullable<Awaited<ReturnType<typeof getDashboardBattles>>>
+export type GetDashboardBattlesQueryError = ErrorType<HttpErrorResponse | RequestValidationError>
 
 
 /** @summary Get authenticated user battles */
-export function useBattlesControllerGetDashboardBattles<TData = Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>, TError = ErrorType<HttpErrorResponse | RequestValidationError>>(
- params: undefined |  BattlesControllerGetDashboardBattlesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>, TError, TData>> & Pick<
+export function useGetDashboardBattles<TData = Awaited<ReturnType<typeof getDashboardBattles>>, TError = ErrorType<HttpErrorResponse | RequestValidationError>>(
+ params: undefined |  GetDashboardBattlesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardBattles>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>,
+          Awaited<ReturnType<typeof getDashboardBattles>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>
+          Awaited<ReturnType<typeof getDashboardBattles>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get authenticated user battles */
-export function useBattlesControllerGetDashboardBattles<TData = Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>, TError = ErrorType<HttpErrorResponse | RequestValidationError>>(
- params?: BattlesControllerGetDashboardBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>, TError, TData>> & Pick<
+export function useGetDashboardBattles<TData = Awaited<ReturnType<typeof getDashboardBattles>>, TError = ErrorType<HttpErrorResponse | RequestValidationError>>(
+ params?: GetDashboardBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardBattles>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>,
+          Awaited<ReturnType<typeof getDashboardBattles>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>
+          Awaited<ReturnType<typeof getDashboardBattles>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get authenticated user battles */
-export function useBattlesControllerGetDashboardBattles<TData = Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>, TError = ErrorType<HttpErrorResponse | RequestValidationError>>(
- params?: BattlesControllerGetDashboardBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetDashboardBattles<TData = Awaited<ReturnType<typeof getDashboardBattles>>, TError = ErrorType<HttpErrorResponse | RequestValidationError>>(
+ params?: GetDashboardBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get authenticated user battles */
-export function useBattlesControllerGetDashboardBattles<TData = Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>, TError = ErrorType<HttpErrorResponse | RequestValidationError>>(
- params?: BattlesControllerGetDashboardBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetDashboardBattles<TData = Awaited<ReturnType<typeof getDashboardBattles>>, TError = ErrorType<HttpErrorResponse | RequestValidationError>>(
+ params?: GetDashboardBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBattlesControllerGetDashboardBattlesQueryOptions(params,options)
+  const queryOptions = getGetDashboardBattlesQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -2800,12 +2800,12 @@ export function useBattlesControllerGetDashboardBattles<TData = Awaited<ReturnTy
 }
 
 /** @summary Get authenticated user battles */
-export const prefetchBattlesControllerGetDashboardBattlesQuery = async <TData = Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>, TError = ErrorType<HttpErrorResponse | RequestValidationError>>(
- queryClient: QueryClient, params?: BattlesControllerGetDashboardBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetDashboardBattlesQuery = async <TData = Awaited<ReturnType<typeof getDashboardBattles>>, TError = ErrorType<HttpErrorResponse | RequestValidationError>>(
+ queryClient: QueryClient, params?: GetDashboardBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getBattlesControllerGetDashboardBattlesQueryOptions(params,options)
+  const queryOptions = getGetDashboardBattlesQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -2813,35 +2813,35 @@ export const prefetchBattlesControllerGetDashboardBattlesQuery = async <TData = 
 }
 
 /**
- * @summary Invalidates the {@link useBattlesControllerGetDashboardBattles} query
+ * @summary Invalidates the {@link useGetDashboardBattles} query
  */
-export const invalidateBattlesControllerGetDashboardBattles = async (
- queryClient: QueryClient, params?: BattlesControllerGetDashboardBattlesParams, options?: InvalidateOptions
+export const invalidateGetDashboardBattles = async (
+ queryClient: QueryClient, params?: GetDashboardBattlesParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getBattlesControllerGetDashboardBattlesQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetDashboardBattlesQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /** @summary Get authenticated user battles */
-export const useSetBattlesControllerGetDashboardBattlesQueryData = () => {
+export const useSetGetDashboardBattlesQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: BattlesControllerGetDashboardBattlesParams | undefined,updater: Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>> | undefined | ((old: Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>> | undefined) => Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>>({ exact: $exactMatch, queryKey: getBattlesControllerGetDashboardBattlesQueryKey(params) }, updater);
+  return (params: GetDashboardBattlesParams | undefined,updater: Awaited<ReturnType<typeof getDashboardBattles>> | undefined | ((old: Awaited<ReturnType<typeof getDashboardBattles>> | undefined) => Awaited<ReturnType<typeof getDashboardBattles>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getDashboardBattles>>>({ exact: $exactMatch, queryKey: getGetDashboardBattlesQueryKey(params) }, updater);
   };
 }
 
 /** @summary Get authenticated user battles */
-export const useGetBattlesControllerGetDashboardBattlesQueryData = () => {
+export const useGetGetDashboardBattlesQueryData = () => {
   const queryClient = useQueryClient();
-  return (params?: BattlesControllerGetDashboardBattlesParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof battlesControllerGetDashboardBattles>>>(getBattlesControllerGetDashboardBattlesQueryKey(params));
+  return (params?: GetDashboardBattlesParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getDashboardBattles>>>(getGetDashboardBattlesQueryKey(params));
 }
 
 
 
-export const getBattlesControllerGetUserCharactersUrl = () => {
+export const getGetUserCharactersUrl = () => {
 
 
 
@@ -2852,9 +2852,9 @@ export const getBattlesControllerGetUserCharactersUrl = () => {
 /**
  * @summary Get authenticated user battle characters
  */
-export const battlesControllerGetUserCharacters = async ( options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleCharactersResponseDtoOutput> => {
+export const getUserCharacters = async ( options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleCharactersResponseDtoOutput> => {
 
-  return battlelogFetch<BattleCharactersResponseDtoOutput>(getBattlesControllerGetUserCharactersUrl(),
+  return battlelogFetch<BattleCharactersResponseDtoOutput>(getGetUserCharactersUrl(),
   {
     ...options,
     method: 'GET'
@@ -2868,69 +2868,69 @@ export const battlesControllerGetUserCharacters = async ( options?: Parameters<t
 
 
 
-export const getBattlesControllerGetUserCharactersQueryKey = () => {
+export const getGetUserCharactersQueryKey = () => {
     return [
     `/battles/@me/characters`
     ] as const;
     }
 
 
-export const getBattlesControllerGetUserCharactersQueryOptions = <TData = Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetUserCharactersQueryOptions = <TData = Awaited<ReturnType<typeof getUserCharacters>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserCharacters>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBattlesControllerGetUserCharactersQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetUserCharactersQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>> = ({ signal }) => battlesControllerGetUserCharacters({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUserCharacters>>> = ({ signal }) => getUserCharacters({ signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserCharacters>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type BattlesControllerGetUserCharactersQueryResult = NonNullable<Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>>
-export type BattlesControllerGetUserCharactersQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetUserCharactersQueryResult = NonNullable<Awaited<ReturnType<typeof getUserCharacters>>>
+export type GetUserCharactersQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get authenticated user battle characters */
-export function useBattlesControllerGetUserCharacters<TData = Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>, TError, TData>> & Pick<
+export function useGetUserCharacters<TData = Awaited<ReturnType<typeof getUserCharacters>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserCharacters>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>,
+          Awaited<ReturnType<typeof getUserCharacters>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>
+          Awaited<ReturnType<typeof getUserCharacters>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get authenticated user battle characters */
-export function useBattlesControllerGetUserCharacters<TData = Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>, TError, TData>> & Pick<
+export function useGetUserCharacters<TData = Awaited<ReturnType<typeof getUserCharacters>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserCharacters>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>,
+          Awaited<ReturnType<typeof getUserCharacters>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>
+          Awaited<ReturnType<typeof getUserCharacters>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get authenticated user battle characters */
-export function useBattlesControllerGetUserCharacters<TData = Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetUserCharacters<TData = Awaited<ReturnType<typeof getUserCharacters>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserCharacters>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get authenticated user battle characters */
-export function useBattlesControllerGetUserCharacters<TData = Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetUserCharacters<TData = Awaited<ReturnType<typeof getUserCharacters>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserCharacters>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBattlesControllerGetUserCharactersQueryOptions(options)
+  const queryOptions = getGetUserCharactersQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -2938,12 +2938,12 @@ export function useBattlesControllerGetUserCharacters<TData = Awaited<ReturnType
 }
 
 /** @summary Get authenticated user battle characters */
-export const prefetchBattlesControllerGetUserCharactersQuery = async <TData = Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetUserCharactersQuery = async <TData = Awaited<ReturnType<typeof getUserCharacters>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserCharacters>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getBattlesControllerGetUserCharactersQueryOptions(options)
+  const queryOptions = getGetUserCharactersQueryOptions(options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -2951,35 +2951,35 @@ export const prefetchBattlesControllerGetUserCharactersQuery = async <TData = Aw
 }
 
 /**
- * @summary Invalidates the {@link useBattlesControllerGetUserCharacters} query
+ * @summary Invalidates the {@link useGetUserCharacters} query
  */
-export const invalidateBattlesControllerGetUserCharacters = async (
+export const invalidateGetUserCharacters = async (
  queryClient: QueryClient,  options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getBattlesControllerGetUserCharactersQueryKey() }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetUserCharactersQueryKey() }, options);
 
   return queryClient;
 }
 
 /** @summary Get authenticated user battle characters */
-export const useSetBattlesControllerGetUserCharactersQueryData = () => {
+export const useSetGetUserCharactersQueryData = () => {
   const queryClient = useQueryClient();
-  return (updater: Awaited<ReturnType<typeof battlesControllerGetUserCharacters>> | undefined | ((old: Awaited<ReturnType<typeof battlesControllerGetUserCharacters>> | undefined) => Awaited<ReturnType<typeof battlesControllerGetUserCharacters>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>>({ exact: $exactMatch, queryKey: getBattlesControllerGetUserCharactersQueryKey() }, updater);
+  return (updater: Awaited<ReturnType<typeof getUserCharacters>> | undefined | ((old: Awaited<ReturnType<typeof getUserCharacters>> | undefined) => Awaited<ReturnType<typeof getUserCharacters>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getUserCharacters>>>({ exact: $exactMatch, queryKey: getGetUserCharactersQueryKey() }, updater);
   };
 }
 
 /** @summary Get authenticated user battle characters */
-export const useGetBattlesControllerGetUserCharactersQueryData = () => {
+export const useGetGetUserCharactersQueryData = () => {
   const queryClient = useQueryClient();
   return () =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof battlesControllerGetUserCharacters>>>(getBattlesControllerGetUserCharactersQueryKey());
+    queryClient.getQueryData<Awaited<ReturnType<typeof getUserCharacters>>>(getGetUserCharactersQueryKey());
 }
 
 
 
-export const getBattlesControllerGetBattleAnalyticsUrl = (params?: BattlesControllerGetBattleAnalyticsParams,) => {
+export const getGetBattleAnalyticsUrl = (params?: GetBattleAnalyticsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2997,9 +2997,9 @@ export const getBattlesControllerGetBattleAnalyticsUrl = (params?: BattlesContro
 /**
  * @summary Get authenticated user battle analytics
  */
-export const battlesControllerGetBattleAnalytics = async (params?: BattlesControllerGetBattleAnalyticsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleAnalyticsResponseDtoOutput> => {
+export const getBattleAnalytics = async (params?: GetBattleAnalyticsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleAnalyticsResponseDtoOutput> => {
 
-  return battlelogFetch<BattleAnalyticsResponseDtoOutput>(getBattlesControllerGetBattleAnalyticsUrl(params),
+  return battlelogFetch<BattleAnalyticsResponseDtoOutput>(getGetBattleAnalyticsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3013,69 +3013,69 @@ export const battlesControllerGetBattleAnalytics = async (params?: BattlesContro
 
 
 
-export const getBattlesControllerGetBattleAnalyticsQueryKey = (params?: BattlesControllerGetBattleAnalyticsParams,) => {
+export const getGetBattleAnalyticsQueryKey = (params?: GetBattleAnalyticsParams,) => {
     return [
     `/battles/@me/analytics`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getBattlesControllerGetBattleAnalyticsQueryOptions = <TData = Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: BattlesControllerGetBattleAnalyticsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetBattleAnalyticsQueryOptions = <TData = Awaited<ReturnType<typeof getBattleAnalytics>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: GetBattleAnalyticsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleAnalytics>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBattlesControllerGetBattleAnalyticsQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetBattleAnalyticsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>> = ({ signal }) => battlesControllerGetBattleAnalytics(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBattleAnalytics>>> = ({ signal }) => getBattleAnalytics(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBattleAnalytics>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type BattlesControllerGetBattleAnalyticsQueryResult = NonNullable<Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>>
-export type BattlesControllerGetBattleAnalyticsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetBattleAnalyticsQueryResult = NonNullable<Awaited<ReturnType<typeof getBattleAnalytics>>>
+export type GetBattleAnalyticsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get authenticated user battle analytics */
-export function useBattlesControllerGetBattleAnalytics<TData = Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: undefined |  BattlesControllerGetBattleAnalyticsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>, TError, TData>> & Pick<
+export function useGetBattleAnalytics<TData = Awaited<ReturnType<typeof getBattleAnalytics>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: undefined |  GetBattleAnalyticsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleAnalytics>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>,
+          Awaited<ReturnType<typeof getBattleAnalytics>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>
+          Awaited<ReturnType<typeof getBattleAnalytics>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get authenticated user battle analytics */
-export function useBattlesControllerGetBattleAnalytics<TData = Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetBattleAnalyticsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>, TError, TData>> & Pick<
+export function useGetBattleAnalytics<TData = Awaited<ReturnType<typeof getBattleAnalytics>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetBattleAnalyticsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleAnalytics>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>,
+          Awaited<ReturnType<typeof getBattleAnalytics>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>
+          Awaited<ReturnType<typeof getBattleAnalytics>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get authenticated user battle analytics */
-export function useBattlesControllerGetBattleAnalytics<TData = Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetBattleAnalyticsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetBattleAnalytics<TData = Awaited<ReturnType<typeof getBattleAnalytics>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetBattleAnalyticsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleAnalytics>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get authenticated user battle analytics */
-export function useBattlesControllerGetBattleAnalytics<TData = Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetBattleAnalyticsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetBattleAnalytics<TData = Awaited<ReturnType<typeof getBattleAnalytics>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetBattleAnalyticsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleAnalytics>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBattlesControllerGetBattleAnalyticsQueryOptions(params,options)
+  const queryOptions = getGetBattleAnalyticsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -3083,12 +3083,12 @@ export function useBattlesControllerGetBattleAnalytics<TData = Awaited<ReturnTyp
 }
 
 /** @summary Get authenticated user battle analytics */
-export const prefetchBattlesControllerGetBattleAnalyticsQuery = async <TData = Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params?: BattlesControllerGetBattleAnalyticsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetBattleAnalyticsQuery = async <TData = Awaited<ReturnType<typeof getBattleAnalytics>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params?: GetBattleAnalyticsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleAnalytics>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getBattlesControllerGetBattleAnalyticsQueryOptions(params,options)
+  const queryOptions = getGetBattleAnalyticsQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -3096,35 +3096,35 @@ export const prefetchBattlesControllerGetBattleAnalyticsQuery = async <TData = A
 }
 
 /**
- * @summary Invalidates the {@link useBattlesControllerGetBattleAnalytics} query
+ * @summary Invalidates the {@link useGetBattleAnalytics} query
  */
-export const invalidateBattlesControllerGetBattleAnalytics = async (
- queryClient: QueryClient, params?: BattlesControllerGetBattleAnalyticsParams, options?: InvalidateOptions
+export const invalidateGetBattleAnalytics = async (
+ queryClient: QueryClient, params?: GetBattleAnalyticsParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getBattlesControllerGetBattleAnalyticsQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetBattleAnalyticsQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /** @summary Get authenticated user battle analytics */
-export const useSetBattlesControllerGetBattleAnalyticsQueryData = () => {
+export const useSetGetBattleAnalyticsQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: BattlesControllerGetBattleAnalyticsParams | undefined,updater: Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>> | undefined | ((old: Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>> | undefined) => Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>>({ exact: $exactMatch, queryKey: getBattlesControllerGetBattleAnalyticsQueryKey(params) }, updater);
+  return (params: GetBattleAnalyticsParams | undefined,updater: Awaited<ReturnType<typeof getBattleAnalytics>> | undefined | ((old: Awaited<ReturnType<typeof getBattleAnalytics>> | undefined) => Awaited<ReturnType<typeof getBattleAnalytics>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getBattleAnalytics>>>({ exact: $exactMatch, queryKey: getGetBattleAnalyticsQueryKey(params) }, updater);
   };
 }
 
 /** @summary Get authenticated user battle analytics */
-export const useGetBattlesControllerGetBattleAnalyticsQueryData = () => {
+export const useGetGetBattleAnalyticsQueryData = () => {
   const queryClient = useQueryClient();
-  return (params?: BattlesControllerGetBattleAnalyticsParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof battlesControllerGetBattleAnalytics>>>(getBattlesControllerGetBattleAnalyticsQueryKey(params));
+  return (params?: GetBattleAnalyticsParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getBattleAnalytics>>>(getGetBattleAnalyticsQueryKey(params));
 }
 
 
 
-export const getBattlesControllerGetAbyssSeasonsUrl = (params: BattlesControllerGetAbyssSeasonsParams,) => {
+export const getGetAbyssSeasonsUrl = (params: GetAbyssSeasonsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -3142,9 +3142,9 @@ export const getBattlesControllerGetAbyssSeasonsUrl = (params: BattlesController
 /**
  * @summary Get authenticated user Abyss seasons
  */
-export const battlesControllerGetAbyssSeasons = async (params: BattlesControllerGetAbyssSeasonsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<AbyssSeasonResponseDtoOutput[]> => {
+export const getAbyssSeasons = async (params: GetAbyssSeasonsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<AbyssSeasonResponseDtoOutput[]> => {
 
-  return battlelogFetch<AbyssSeasonResponseDtoOutput[]>(getBattlesControllerGetAbyssSeasonsUrl(params),
+  return battlelogFetch<AbyssSeasonResponseDtoOutput[]>(getGetAbyssSeasonsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3158,69 +3158,69 @@ export const battlesControllerGetAbyssSeasons = async (params: BattlesController
 
 
 
-export const getBattlesControllerGetAbyssSeasonsQueryKey = (params?: BattlesControllerGetAbyssSeasonsParams,) => {
+export const getGetAbyssSeasonsQueryKey = (params?: GetAbyssSeasonsParams,) => {
     return [
     `/battles/@me/abyss/seasons`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getBattlesControllerGetAbyssSeasonsQueryOptions = <TData = Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params: BattlesControllerGetAbyssSeasonsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetAbyssSeasonsQueryOptions = <TData = Awaited<ReturnType<typeof getAbyssSeasons>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params: GetAbyssSeasonsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAbyssSeasons>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBattlesControllerGetAbyssSeasonsQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetAbyssSeasonsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>> = ({ signal }) => battlesControllerGetAbyssSeasons(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAbyssSeasons>>> = ({ signal }) => getAbyssSeasons(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAbyssSeasons>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type BattlesControllerGetAbyssSeasonsQueryResult = NonNullable<Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>>
-export type BattlesControllerGetAbyssSeasonsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetAbyssSeasonsQueryResult = NonNullable<Awaited<ReturnType<typeof getAbyssSeasons>>>
+export type GetAbyssSeasonsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get authenticated user Abyss seasons */
-export function useBattlesControllerGetAbyssSeasons<TData = Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: BattlesControllerGetAbyssSeasonsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>, TError, TData>> & Pick<
+export function useGetAbyssSeasons<TData = Awaited<ReturnType<typeof getAbyssSeasons>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: GetAbyssSeasonsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAbyssSeasons>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>,
+          Awaited<ReturnType<typeof getAbyssSeasons>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>
+          Awaited<ReturnType<typeof getAbyssSeasons>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get authenticated user Abyss seasons */
-export function useBattlesControllerGetAbyssSeasons<TData = Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: BattlesControllerGetAbyssSeasonsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>, TError, TData>> & Pick<
+export function useGetAbyssSeasons<TData = Awaited<ReturnType<typeof getAbyssSeasons>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: GetAbyssSeasonsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAbyssSeasons>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>,
+          Awaited<ReturnType<typeof getAbyssSeasons>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>
+          Awaited<ReturnType<typeof getAbyssSeasons>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get authenticated user Abyss seasons */
-export function useBattlesControllerGetAbyssSeasons<TData = Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: BattlesControllerGetAbyssSeasonsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetAbyssSeasons<TData = Awaited<ReturnType<typeof getAbyssSeasons>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: GetAbyssSeasonsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAbyssSeasons>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get authenticated user Abyss seasons */
-export function useBattlesControllerGetAbyssSeasons<TData = Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: BattlesControllerGetAbyssSeasonsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetAbyssSeasons<TData = Awaited<ReturnType<typeof getAbyssSeasons>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: GetAbyssSeasonsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAbyssSeasons>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBattlesControllerGetAbyssSeasonsQueryOptions(params,options)
+  const queryOptions = getGetAbyssSeasonsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -3228,12 +3228,12 @@ export function useBattlesControllerGetAbyssSeasons<TData = Awaited<ReturnType<t
 }
 
 /** @summary Get authenticated user Abyss seasons */
-export const prefetchBattlesControllerGetAbyssSeasonsQuery = async <TData = Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params: BattlesControllerGetAbyssSeasonsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetAbyssSeasonsQuery = async <TData = Awaited<ReturnType<typeof getAbyssSeasons>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params: GetAbyssSeasonsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAbyssSeasons>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getBattlesControllerGetAbyssSeasonsQueryOptions(params,options)
+  const queryOptions = getGetAbyssSeasonsQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -3241,35 +3241,35 @@ export const prefetchBattlesControllerGetAbyssSeasonsQuery = async <TData = Awai
 }
 
 /**
- * @summary Invalidates the {@link useBattlesControllerGetAbyssSeasons} query
+ * @summary Invalidates the {@link useGetAbyssSeasons} query
  */
-export const invalidateBattlesControllerGetAbyssSeasons = async (
- queryClient: QueryClient, params: BattlesControllerGetAbyssSeasonsParams, options?: InvalidateOptions
+export const invalidateGetAbyssSeasons = async (
+ queryClient: QueryClient, params: GetAbyssSeasonsParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getBattlesControllerGetAbyssSeasonsQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetAbyssSeasonsQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /** @summary Get authenticated user Abyss seasons */
-export const useSetBattlesControllerGetAbyssSeasonsQueryData = () => {
+export const useSetGetAbyssSeasonsQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: BattlesControllerGetAbyssSeasonsParams | undefined,updater: Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>> | undefined | ((old: Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>> | undefined) => Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>>({ exact: $exactMatch, queryKey: getBattlesControllerGetAbyssSeasonsQueryKey(params) }, updater);
+  return (params: GetAbyssSeasonsParams | undefined,updater: Awaited<ReturnType<typeof getAbyssSeasons>> | undefined | ((old: Awaited<ReturnType<typeof getAbyssSeasons>> | undefined) => Awaited<ReturnType<typeof getAbyssSeasons>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getAbyssSeasons>>>({ exact: $exactMatch, queryKey: getGetAbyssSeasonsQueryKey(params) }, updater);
   };
 }
 
 /** @summary Get authenticated user Abyss seasons */
-export const useGetBattlesControllerGetAbyssSeasonsQueryData = () => {
+export const useGetGetAbyssSeasonsQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: BattlesControllerGetAbyssSeasonsParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof battlesControllerGetAbyssSeasons>>>(getBattlesControllerGetAbyssSeasonsQueryKey(params));
+  return (params: GetAbyssSeasonsParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getAbyssSeasons>>>(getGetAbyssSeasonsQueryKey(params));
 }
 
 
 
-export const getBattlesControllerGetCombatProfileUrl = (params?: BattlesControllerGetCombatProfileParams,) => {
+export const getGetCombatProfileUrl = (params?: GetCombatProfileParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -3287,9 +3287,9 @@ export const getBattlesControllerGetCombatProfileUrl = (params?: BattlesControll
 /**
  * @summary Get combat profile statistics
  */
-export const battlesControllerGetCombatProfile = async (params?: BattlesControllerGetCombatProfileParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<CombatProfileResponseDtoOutput> => {
+export const getCombatProfile = async (params?: GetCombatProfileParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<CombatProfileResponseDtoOutput> => {
 
-  return battlelogFetch<CombatProfileResponseDtoOutput>(getBattlesControllerGetCombatProfileUrl(params),
+  return battlelogFetch<CombatProfileResponseDtoOutput>(getGetCombatProfileUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3303,69 +3303,69 @@ export const battlesControllerGetCombatProfile = async (params?: BattlesControll
 
 
 
-export const getBattlesControllerGetCombatProfileQueryKey = (params?: BattlesControllerGetCombatProfileParams,) => {
+export const getGetCombatProfileQueryKey = (params?: GetCombatProfileParams,) => {
     return [
     `/battles/@me/statistics/combat-profile`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getBattlesControllerGetCombatProfileQueryOptions = <TData = Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: BattlesControllerGetCombatProfileParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetCombatProfileQueryOptions = <TData = Awaited<ReturnType<typeof getCombatProfile>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: GetCombatProfileParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCombatProfile>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBattlesControllerGetCombatProfileQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetCombatProfileQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>> = ({ signal }) => battlesControllerGetCombatProfile(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCombatProfile>>> = ({ signal }) => getCombatProfile(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCombatProfile>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type BattlesControllerGetCombatProfileQueryResult = NonNullable<Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>>
-export type BattlesControllerGetCombatProfileQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetCombatProfileQueryResult = NonNullable<Awaited<ReturnType<typeof getCombatProfile>>>
+export type GetCombatProfileQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get combat profile statistics */
-export function useBattlesControllerGetCombatProfile<TData = Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: undefined |  BattlesControllerGetCombatProfileParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>, TError, TData>> & Pick<
+export function useGetCombatProfile<TData = Awaited<ReturnType<typeof getCombatProfile>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: undefined |  GetCombatProfileParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCombatProfile>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>,
+          Awaited<ReturnType<typeof getCombatProfile>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>
+          Awaited<ReturnType<typeof getCombatProfile>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get combat profile statistics */
-export function useBattlesControllerGetCombatProfile<TData = Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetCombatProfileParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>, TError, TData>> & Pick<
+export function useGetCombatProfile<TData = Awaited<ReturnType<typeof getCombatProfile>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetCombatProfileParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCombatProfile>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>,
+          Awaited<ReturnType<typeof getCombatProfile>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>
+          Awaited<ReturnType<typeof getCombatProfile>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get combat profile statistics */
-export function useBattlesControllerGetCombatProfile<TData = Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetCombatProfileParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetCombatProfile<TData = Awaited<ReturnType<typeof getCombatProfile>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetCombatProfileParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCombatProfile>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get combat profile statistics */
-export function useBattlesControllerGetCombatProfile<TData = Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetCombatProfileParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetCombatProfile<TData = Awaited<ReturnType<typeof getCombatProfile>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetCombatProfileParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCombatProfile>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBattlesControllerGetCombatProfileQueryOptions(params,options)
+  const queryOptions = getGetCombatProfileQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -3373,12 +3373,12 @@ export function useBattlesControllerGetCombatProfile<TData = Awaited<ReturnType<
 }
 
 /** @summary Get combat profile statistics */
-export const prefetchBattlesControllerGetCombatProfileQuery = async <TData = Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params?: BattlesControllerGetCombatProfileParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetCombatProfileQuery = async <TData = Awaited<ReturnType<typeof getCombatProfile>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params?: GetCombatProfileParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCombatProfile>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getBattlesControllerGetCombatProfileQueryOptions(params,options)
+  const queryOptions = getGetCombatProfileQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -3386,35 +3386,35 @@ export const prefetchBattlesControllerGetCombatProfileQuery = async <TData = Awa
 }
 
 /**
- * @summary Invalidates the {@link useBattlesControllerGetCombatProfile} query
+ * @summary Invalidates the {@link useGetCombatProfile} query
  */
-export const invalidateBattlesControllerGetCombatProfile = async (
- queryClient: QueryClient, params?: BattlesControllerGetCombatProfileParams, options?: InvalidateOptions
+export const invalidateGetCombatProfile = async (
+ queryClient: QueryClient, params?: GetCombatProfileParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getBattlesControllerGetCombatProfileQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetCombatProfileQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /** @summary Get combat profile statistics */
-export const useSetBattlesControllerGetCombatProfileQueryData = () => {
+export const useSetGetCombatProfileQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: BattlesControllerGetCombatProfileParams | undefined,updater: Awaited<ReturnType<typeof battlesControllerGetCombatProfile>> | undefined | ((old: Awaited<ReturnType<typeof battlesControllerGetCombatProfile>> | undefined) => Awaited<ReturnType<typeof battlesControllerGetCombatProfile>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>>({ exact: $exactMatch, queryKey: getBattlesControllerGetCombatProfileQueryKey(params) }, updater);
+  return (params: GetCombatProfileParams | undefined,updater: Awaited<ReturnType<typeof getCombatProfile>> | undefined | ((old: Awaited<ReturnType<typeof getCombatProfile>> | undefined) => Awaited<ReturnType<typeof getCombatProfile>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getCombatProfile>>>({ exact: $exactMatch, queryKey: getGetCombatProfileQueryKey(params) }, updater);
   };
 }
 
 /** @summary Get combat profile statistics */
-export const useGetBattlesControllerGetCombatProfileQueryData = () => {
+export const useGetGetCombatProfileQueryData = () => {
   const queryClient = useQueryClient();
-  return (params?: BattlesControllerGetCombatProfileParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof battlesControllerGetCombatProfile>>>(getBattlesControllerGetCombatProfileQueryKey(params));
+  return (params?: GetCombatProfileParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getCombatProfile>>>(getGetCombatProfileQueryKey(params));
 }
 
 
 
-export const getBattlesControllerGetProfessionWinRateUrl = (params?: BattlesControllerGetProfessionWinRateParams,) => {
+export const getGetProfessionWinRateUrl = (params?: GetProfessionWinRateParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -3432,9 +3432,9 @@ export const getBattlesControllerGetProfessionWinRateUrl = (params?: BattlesCont
 /**
  * @summary Get profession win rate statistics
  */
-export const battlesControllerGetProfessionWinRate = async (params?: BattlesControllerGetProfessionWinRateParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<ProfessionWinRateResponseDtoOutput[]> => {
+export const getProfessionWinRate = async (params?: GetProfessionWinRateParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<ProfessionWinRateResponseDtoOutput[]> => {
 
-  return battlelogFetch<ProfessionWinRateResponseDtoOutput[]>(getBattlesControllerGetProfessionWinRateUrl(params),
+  return battlelogFetch<ProfessionWinRateResponseDtoOutput[]>(getGetProfessionWinRateUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3448,69 +3448,69 @@ export const battlesControllerGetProfessionWinRate = async (params?: BattlesCont
 
 
 
-export const getBattlesControllerGetProfessionWinRateQueryKey = (params?: BattlesControllerGetProfessionWinRateParams,) => {
+export const getGetProfessionWinRateQueryKey = (params?: GetProfessionWinRateParams,) => {
     return [
     `/battles/@me/statistics/profession-win-rate`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getBattlesControllerGetProfessionWinRateQueryOptions = <TData = Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: BattlesControllerGetProfessionWinRateParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetProfessionWinRateQueryOptions = <TData = Awaited<ReturnType<typeof getProfessionWinRate>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: GetProfessionWinRateParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfessionWinRate>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBattlesControllerGetProfessionWinRateQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetProfessionWinRateQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>> = ({ signal }) => battlesControllerGetProfessionWinRate(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getProfessionWinRate>>> = ({ signal }) => getProfessionWinRate(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getProfessionWinRate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type BattlesControllerGetProfessionWinRateQueryResult = NonNullable<Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>>
-export type BattlesControllerGetProfessionWinRateQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetProfessionWinRateQueryResult = NonNullable<Awaited<ReturnType<typeof getProfessionWinRate>>>
+export type GetProfessionWinRateQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get profession win rate statistics */
-export function useBattlesControllerGetProfessionWinRate<TData = Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: undefined |  BattlesControllerGetProfessionWinRateParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>, TError, TData>> & Pick<
+export function useGetProfessionWinRate<TData = Awaited<ReturnType<typeof getProfessionWinRate>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: undefined |  GetProfessionWinRateParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfessionWinRate>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>,
+          Awaited<ReturnType<typeof getProfessionWinRate>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>
+          Awaited<ReturnType<typeof getProfessionWinRate>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get profession win rate statistics */
-export function useBattlesControllerGetProfessionWinRate<TData = Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetProfessionWinRateParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>, TError, TData>> & Pick<
+export function useGetProfessionWinRate<TData = Awaited<ReturnType<typeof getProfessionWinRate>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetProfessionWinRateParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfessionWinRate>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>,
+          Awaited<ReturnType<typeof getProfessionWinRate>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>
+          Awaited<ReturnType<typeof getProfessionWinRate>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get profession win rate statistics */
-export function useBattlesControllerGetProfessionWinRate<TData = Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetProfessionWinRateParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetProfessionWinRate<TData = Awaited<ReturnType<typeof getProfessionWinRate>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetProfessionWinRateParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfessionWinRate>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get profession win rate statistics */
-export function useBattlesControllerGetProfessionWinRate<TData = Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetProfessionWinRateParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetProfessionWinRate<TData = Awaited<ReturnType<typeof getProfessionWinRate>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetProfessionWinRateParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfessionWinRate>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBattlesControllerGetProfessionWinRateQueryOptions(params,options)
+  const queryOptions = getGetProfessionWinRateQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -3518,12 +3518,12 @@ export function useBattlesControllerGetProfessionWinRate<TData = Awaited<ReturnT
 }
 
 /** @summary Get profession win rate statistics */
-export const prefetchBattlesControllerGetProfessionWinRateQuery = async <TData = Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params?: BattlesControllerGetProfessionWinRateParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetProfessionWinRateQuery = async <TData = Awaited<ReturnType<typeof getProfessionWinRate>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params?: GetProfessionWinRateParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfessionWinRate>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getBattlesControllerGetProfessionWinRateQueryOptions(params,options)
+  const queryOptions = getGetProfessionWinRateQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -3531,35 +3531,35 @@ export const prefetchBattlesControllerGetProfessionWinRateQuery = async <TData =
 }
 
 /**
- * @summary Invalidates the {@link useBattlesControllerGetProfessionWinRate} query
+ * @summary Invalidates the {@link useGetProfessionWinRate} query
  */
-export const invalidateBattlesControllerGetProfessionWinRate = async (
- queryClient: QueryClient, params?: BattlesControllerGetProfessionWinRateParams, options?: InvalidateOptions
+export const invalidateGetProfessionWinRate = async (
+ queryClient: QueryClient, params?: GetProfessionWinRateParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getBattlesControllerGetProfessionWinRateQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetProfessionWinRateQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /** @summary Get profession win rate statistics */
-export const useSetBattlesControllerGetProfessionWinRateQueryData = () => {
+export const useSetGetProfessionWinRateQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: BattlesControllerGetProfessionWinRateParams | undefined,updater: Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>> | undefined | ((old: Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>> | undefined) => Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>>({ exact: $exactMatch, queryKey: getBattlesControllerGetProfessionWinRateQueryKey(params) }, updater);
+  return (params: GetProfessionWinRateParams | undefined,updater: Awaited<ReturnType<typeof getProfessionWinRate>> | undefined | ((old: Awaited<ReturnType<typeof getProfessionWinRate>> | undefined) => Awaited<ReturnType<typeof getProfessionWinRate>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getProfessionWinRate>>>({ exact: $exactMatch, queryKey: getGetProfessionWinRateQueryKey(params) }, updater);
   };
 }
 
 /** @summary Get profession win rate statistics */
-export const useGetBattlesControllerGetProfessionWinRateQueryData = () => {
+export const useGetGetProfessionWinRateQueryData = () => {
   const queryClient = useQueryClient();
-  return (params?: BattlesControllerGetProfessionWinRateParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof battlesControllerGetProfessionWinRate>>>(getBattlesControllerGetProfessionWinRateQueryKey(params));
+  return (params?: GetProfessionWinRateParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getProfessionWinRate>>>(getGetProfessionWinRateQueryKey(params));
 }
 
 
 
-export const getBattlesControllerGetHeadToHeadUrl = (params?: BattlesControllerGetHeadToHeadParams,) => {
+export const getGetHeadToHeadUrl = (params?: GetHeadToHeadParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -3577,9 +3577,9 @@ export const getBattlesControllerGetHeadToHeadUrl = (params?: BattlesControllerG
 /**
  * @summary Get head-to-head statistics
  */
-export const battlesControllerGetHeadToHead = async (params?: BattlesControllerGetHeadToHeadParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<HeadToHeadPaginatedResponseDtoOutput> => {
+export const getHeadToHead = async (params?: GetHeadToHeadParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<HeadToHeadPaginatedResponseDtoOutput> => {
 
-  return battlelogFetch<HeadToHeadPaginatedResponseDtoOutput>(getBattlesControllerGetHeadToHeadUrl(params),
+  return battlelogFetch<HeadToHeadPaginatedResponseDtoOutput>(getGetHeadToHeadUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3593,69 +3593,69 @@ export const battlesControllerGetHeadToHead = async (params?: BattlesControllerG
 
 
 
-export const getBattlesControllerGetHeadToHeadQueryKey = (params?: BattlesControllerGetHeadToHeadParams,) => {
+export const getGetHeadToHeadQueryKey = (params?: GetHeadToHeadParams,) => {
     return [
     `/battles/@me/statistics/head-to-head`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getBattlesControllerGetHeadToHeadQueryOptions = <TData = Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: BattlesControllerGetHeadToHeadParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetHeadToHeadQueryOptions = <TData = Awaited<ReturnType<typeof getHeadToHead>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: GetHeadToHeadParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeadToHead>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBattlesControllerGetHeadToHeadQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetHeadToHeadQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>> = ({ signal }) => battlesControllerGetHeadToHead(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHeadToHead>>> = ({ signal }) => getHeadToHead(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeadToHead>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type BattlesControllerGetHeadToHeadQueryResult = NonNullable<Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>>
-export type BattlesControllerGetHeadToHeadQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetHeadToHeadQueryResult = NonNullable<Awaited<ReturnType<typeof getHeadToHead>>>
+export type GetHeadToHeadQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get head-to-head statistics */
-export function useBattlesControllerGetHeadToHead<TData = Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: undefined |  BattlesControllerGetHeadToHeadParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>, TError, TData>> & Pick<
+export function useGetHeadToHead<TData = Awaited<ReturnType<typeof getHeadToHead>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: undefined |  GetHeadToHeadParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeadToHead>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>,
+          Awaited<ReturnType<typeof getHeadToHead>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>
+          Awaited<ReturnType<typeof getHeadToHead>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get head-to-head statistics */
-export function useBattlesControllerGetHeadToHead<TData = Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetHeadToHeadParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>, TError, TData>> & Pick<
+export function useGetHeadToHead<TData = Awaited<ReturnType<typeof getHeadToHead>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetHeadToHeadParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeadToHead>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>,
+          Awaited<ReturnType<typeof getHeadToHead>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>
+          Awaited<ReturnType<typeof getHeadToHead>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get head-to-head statistics */
-export function useBattlesControllerGetHeadToHead<TData = Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetHeadToHeadParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetHeadToHead<TData = Awaited<ReturnType<typeof getHeadToHead>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetHeadToHeadParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeadToHead>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get head-to-head statistics */
-export function useBattlesControllerGetHeadToHead<TData = Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetHeadToHeadParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetHeadToHead<TData = Awaited<ReturnType<typeof getHeadToHead>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetHeadToHeadParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeadToHead>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBattlesControllerGetHeadToHeadQueryOptions(params,options)
+  const queryOptions = getGetHeadToHeadQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -3663,12 +3663,12 @@ export function useBattlesControllerGetHeadToHead<TData = Awaited<ReturnType<typ
 }
 
 /** @summary Get head-to-head statistics */
-export const prefetchBattlesControllerGetHeadToHeadQuery = async <TData = Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params?: BattlesControllerGetHeadToHeadParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetHeadToHeadQuery = async <TData = Awaited<ReturnType<typeof getHeadToHead>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params?: GetHeadToHeadParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeadToHead>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getBattlesControllerGetHeadToHeadQueryOptions(params,options)
+  const queryOptions = getGetHeadToHeadQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -3676,35 +3676,35 @@ export const prefetchBattlesControllerGetHeadToHeadQuery = async <TData = Awaite
 }
 
 /**
- * @summary Invalidates the {@link useBattlesControllerGetHeadToHead} query
+ * @summary Invalidates the {@link useGetHeadToHead} query
  */
-export const invalidateBattlesControllerGetHeadToHead = async (
- queryClient: QueryClient, params?: BattlesControllerGetHeadToHeadParams, options?: InvalidateOptions
+export const invalidateGetHeadToHead = async (
+ queryClient: QueryClient, params?: GetHeadToHeadParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getBattlesControllerGetHeadToHeadQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetHeadToHeadQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /** @summary Get head-to-head statistics */
-export const useSetBattlesControllerGetHeadToHeadQueryData = () => {
+export const useSetGetHeadToHeadQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: BattlesControllerGetHeadToHeadParams | undefined,updater: Awaited<ReturnType<typeof battlesControllerGetHeadToHead>> | undefined | ((old: Awaited<ReturnType<typeof battlesControllerGetHeadToHead>> | undefined) => Awaited<ReturnType<typeof battlesControllerGetHeadToHead>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>>({ exact: $exactMatch, queryKey: getBattlesControllerGetHeadToHeadQueryKey(params) }, updater);
+  return (params: GetHeadToHeadParams | undefined,updater: Awaited<ReturnType<typeof getHeadToHead>> | undefined | ((old: Awaited<ReturnType<typeof getHeadToHead>> | undefined) => Awaited<ReturnType<typeof getHeadToHead>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getHeadToHead>>>({ exact: $exactMatch, queryKey: getGetHeadToHeadQueryKey(params) }, updater);
   };
 }
 
 /** @summary Get head-to-head statistics */
-export const useGetBattlesControllerGetHeadToHeadQueryData = () => {
+export const useGetGetHeadToHeadQueryData = () => {
   const queryClient = useQueryClient();
-  return (params?: BattlesControllerGetHeadToHeadParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof battlesControllerGetHeadToHead>>>(getBattlesControllerGetHeadToHeadQueryKey(params));
+  return (params?: GetHeadToHeadParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getHeadToHead>>>(getGetHeadToHeadQueryKey(params));
 }
 
 
 
-export const getBattlesControllerGetCurrentStreakUrl = (params?: BattlesControllerGetCurrentStreakParams,) => {
+export const getGetCurrentStreakUrl = (params?: GetCurrentStreakParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -3722,9 +3722,9 @@ export const getBattlesControllerGetCurrentStreakUrl = (params?: BattlesControll
 /**
  * @summary Get current battle streak statistics
  */
-export const battlesControllerGetCurrentStreak = async (params?: BattlesControllerGetCurrentStreakParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<StreakResponseDtoOutput> => {
+export const getCurrentStreak = async (params?: GetCurrentStreakParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<StreakResponseDtoOutput> => {
 
-  return battlelogFetch<StreakResponseDtoOutput>(getBattlesControllerGetCurrentStreakUrl(params),
+  return battlelogFetch<StreakResponseDtoOutput>(getGetCurrentStreakUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3738,69 +3738,69 @@ export const battlesControllerGetCurrentStreak = async (params?: BattlesControll
 
 
 
-export const getBattlesControllerGetCurrentStreakQueryKey = (params?: BattlesControllerGetCurrentStreakParams,) => {
+export const getGetCurrentStreakQueryKey = (params?: GetCurrentStreakParams,) => {
     return [
     `/battles/@me/statistics/streak`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getBattlesControllerGetCurrentStreakQueryOptions = <TData = Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: BattlesControllerGetCurrentStreakParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetCurrentStreakQueryOptions = <TData = Awaited<ReturnType<typeof getCurrentStreak>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: GetCurrentStreakParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentStreak>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBattlesControllerGetCurrentStreakQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetCurrentStreakQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>> = ({ signal }) => battlesControllerGetCurrentStreak(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCurrentStreak>>> = ({ signal }) => getCurrentStreak(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCurrentStreak>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type BattlesControllerGetCurrentStreakQueryResult = NonNullable<Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>>
-export type BattlesControllerGetCurrentStreakQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetCurrentStreakQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentStreak>>>
+export type GetCurrentStreakQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get current battle streak statistics */
-export function useBattlesControllerGetCurrentStreak<TData = Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: undefined |  BattlesControllerGetCurrentStreakParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>, TError, TData>> & Pick<
+export function useGetCurrentStreak<TData = Awaited<ReturnType<typeof getCurrentStreak>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: undefined |  GetCurrentStreakParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentStreak>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>,
+          Awaited<ReturnType<typeof getCurrentStreak>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>
+          Awaited<ReturnType<typeof getCurrentStreak>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get current battle streak statistics */
-export function useBattlesControllerGetCurrentStreak<TData = Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetCurrentStreakParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>, TError, TData>> & Pick<
+export function useGetCurrentStreak<TData = Awaited<ReturnType<typeof getCurrentStreak>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetCurrentStreakParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentStreak>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>,
+          Awaited<ReturnType<typeof getCurrentStreak>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>
+          Awaited<ReturnType<typeof getCurrentStreak>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get current battle streak statistics */
-export function useBattlesControllerGetCurrentStreak<TData = Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetCurrentStreakParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetCurrentStreak<TData = Awaited<ReturnType<typeof getCurrentStreak>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetCurrentStreakParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentStreak>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get current battle streak statistics */
-export function useBattlesControllerGetCurrentStreak<TData = Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetCurrentStreakParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetCurrentStreak<TData = Awaited<ReturnType<typeof getCurrentStreak>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetCurrentStreakParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentStreak>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBattlesControllerGetCurrentStreakQueryOptions(params,options)
+  const queryOptions = getGetCurrentStreakQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -3808,12 +3808,12 @@ export function useBattlesControllerGetCurrentStreak<TData = Awaited<ReturnType<
 }
 
 /** @summary Get current battle streak statistics */
-export const prefetchBattlesControllerGetCurrentStreakQuery = async <TData = Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params?: BattlesControllerGetCurrentStreakParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetCurrentStreakQuery = async <TData = Awaited<ReturnType<typeof getCurrentStreak>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params?: GetCurrentStreakParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentStreak>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getBattlesControllerGetCurrentStreakQueryOptions(params,options)
+  const queryOptions = getGetCurrentStreakQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -3821,35 +3821,35 @@ export const prefetchBattlesControllerGetCurrentStreakQuery = async <TData = Awa
 }
 
 /**
- * @summary Invalidates the {@link useBattlesControllerGetCurrentStreak} query
+ * @summary Invalidates the {@link useGetCurrentStreak} query
  */
-export const invalidateBattlesControllerGetCurrentStreak = async (
- queryClient: QueryClient, params?: BattlesControllerGetCurrentStreakParams, options?: InvalidateOptions
+export const invalidateGetCurrentStreak = async (
+ queryClient: QueryClient, params?: GetCurrentStreakParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getBattlesControllerGetCurrentStreakQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetCurrentStreakQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /** @summary Get current battle streak statistics */
-export const useSetBattlesControllerGetCurrentStreakQueryData = () => {
+export const useSetGetCurrentStreakQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: BattlesControllerGetCurrentStreakParams | undefined,updater: Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>> | undefined | ((old: Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>> | undefined) => Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>>({ exact: $exactMatch, queryKey: getBattlesControllerGetCurrentStreakQueryKey(params) }, updater);
+  return (params: GetCurrentStreakParams | undefined,updater: Awaited<ReturnType<typeof getCurrentStreak>> | undefined | ((old: Awaited<ReturnType<typeof getCurrentStreak>> | undefined) => Awaited<ReturnType<typeof getCurrentStreak>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getCurrentStreak>>>({ exact: $exactMatch, queryKey: getGetCurrentStreakQueryKey(params) }, updater);
   };
 }
 
 /** @summary Get current battle streak statistics */
-export const useGetBattlesControllerGetCurrentStreakQueryData = () => {
+export const useGetGetCurrentStreakQueryData = () => {
   const queryClient = useQueryClient();
-  return (params?: BattlesControllerGetCurrentStreakParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof battlesControllerGetCurrentStreak>>>(getBattlesControllerGetCurrentStreakQueryKey(params));
+  return (params?: GetCurrentStreakParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getCurrentStreak>>>(getGetCurrentStreakQueryKey(params));
 }
 
 
 
-export const getBattlesControllerGetBattleDurationUrl = (params?: BattlesControllerGetBattleDurationParams,) => {
+export const getGetBattleDurationUrl = (params?: GetBattleDurationParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -3867,9 +3867,9 @@ export const getBattlesControllerGetBattleDurationUrl = (params?: BattlesControl
 /**
  * @summary Get battle duration statistics
  */
-export const battlesControllerGetBattleDuration = async (params?: BattlesControllerGetBattleDurationParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleDurationStatsResponseDtoOutput> => {
+export const getBattleDuration = async (params?: GetBattleDurationParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleDurationStatsResponseDtoOutput> => {
 
-  return battlelogFetch<BattleDurationStatsResponseDtoOutput>(getBattlesControllerGetBattleDurationUrl(params),
+  return battlelogFetch<BattleDurationStatsResponseDtoOutput>(getGetBattleDurationUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3883,69 +3883,69 @@ export const battlesControllerGetBattleDuration = async (params?: BattlesControl
 
 
 
-export const getBattlesControllerGetBattleDurationQueryKey = (params?: BattlesControllerGetBattleDurationParams,) => {
+export const getGetBattleDurationQueryKey = (params?: GetBattleDurationParams,) => {
     return [
     `/battles/@me/statistics/duration`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getBattlesControllerGetBattleDurationQueryOptions = <TData = Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: BattlesControllerGetBattleDurationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetBattleDurationQueryOptions = <TData = Awaited<ReturnType<typeof getBattleDuration>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: GetBattleDurationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleDuration>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBattlesControllerGetBattleDurationQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetBattleDurationQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>> = ({ signal }) => battlesControllerGetBattleDuration(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBattleDuration>>> = ({ signal }) => getBattleDuration(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBattleDuration>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type BattlesControllerGetBattleDurationQueryResult = NonNullable<Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>>
-export type BattlesControllerGetBattleDurationQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetBattleDurationQueryResult = NonNullable<Awaited<ReturnType<typeof getBattleDuration>>>
+export type GetBattleDurationQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get battle duration statistics */
-export function useBattlesControllerGetBattleDuration<TData = Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: undefined |  BattlesControllerGetBattleDurationParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>, TError, TData>> & Pick<
+export function useGetBattleDuration<TData = Awaited<ReturnType<typeof getBattleDuration>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: undefined |  GetBattleDurationParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleDuration>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>,
+          Awaited<ReturnType<typeof getBattleDuration>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>
+          Awaited<ReturnType<typeof getBattleDuration>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get battle duration statistics */
-export function useBattlesControllerGetBattleDuration<TData = Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetBattleDurationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>, TError, TData>> & Pick<
+export function useGetBattleDuration<TData = Awaited<ReturnType<typeof getBattleDuration>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetBattleDurationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleDuration>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>,
+          Awaited<ReturnType<typeof getBattleDuration>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>
+          Awaited<ReturnType<typeof getBattleDuration>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get battle duration statistics */
-export function useBattlesControllerGetBattleDuration<TData = Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetBattleDurationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetBattleDuration<TData = Awaited<ReturnType<typeof getBattleDuration>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetBattleDurationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleDuration>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get battle duration statistics */
-export function useBattlesControllerGetBattleDuration<TData = Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetBattleDurationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetBattleDuration<TData = Awaited<ReturnType<typeof getBattleDuration>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetBattleDurationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleDuration>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBattlesControllerGetBattleDurationQueryOptions(params,options)
+  const queryOptions = getGetBattleDurationQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -3953,12 +3953,12 @@ export function useBattlesControllerGetBattleDuration<TData = Awaited<ReturnType
 }
 
 /** @summary Get battle duration statistics */
-export const prefetchBattlesControllerGetBattleDurationQuery = async <TData = Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params?: BattlesControllerGetBattleDurationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetBattleDurationQuery = async <TData = Awaited<ReturnType<typeof getBattleDuration>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params?: GetBattleDurationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleDuration>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getBattlesControllerGetBattleDurationQueryOptions(params,options)
+  const queryOptions = getGetBattleDurationQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -3966,35 +3966,35 @@ export const prefetchBattlesControllerGetBattleDurationQuery = async <TData = Aw
 }
 
 /**
- * @summary Invalidates the {@link useBattlesControllerGetBattleDuration} query
+ * @summary Invalidates the {@link useGetBattleDuration} query
  */
-export const invalidateBattlesControllerGetBattleDuration = async (
- queryClient: QueryClient, params?: BattlesControllerGetBattleDurationParams, options?: InvalidateOptions
+export const invalidateGetBattleDuration = async (
+ queryClient: QueryClient, params?: GetBattleDurationParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getBattlesControllerGetBattleDurationQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetBattleDurationQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /** @summary Get battle duration statistics */
-export const useSetBattlesControllerGetBattleDurationQueryData = () => {
+export const useSetGetBattleDurationQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: BattlesControllerGetBattleDurationParams | undefined,updater: Awaited<ReturnType<typeof battlesControllerGetBattleDuration>> | undefined | ((old: Awaited<ReturnType<typeof battlesControllerGetBattleDuration>> | undefined) => Awaited<ReturnType<typeof battlesControllerGetBattleDuration>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>>({ exact: $exactMatch, queryKey: getBattlesControllerGetBattleDurationQueryKey(params) }, updater);
+  return (params: GetBattleDurationParams | undefined,updater: Awaited<ReturnType<typeof getBattleDuration>> | undefined | ((old: Awaited<ReturnType<typeof getBattleDuration>> | undefined) => Awaited<ReturnType<typeof getBattleDuration>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getBattleDuration>>>({ exact: $exactMatch, queryKey: getGetBattleDurationQueryKey(params) }, updater);
   };
 }
 
 /** @summary Get battle duration statistics */
-export const useGetBattlesControllerGetBattleDurationQueryData = () => {
+export const useGetGetBattleDurationQueryData = () => {
   const queryClient = useQueryClient();
-  return (params?: BattlesControllerGetBattleDurationParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof battlesControllerGetBattleDuration>>>(getBattlesControllerGetBattleDurationQueryKey(params));
+  return (params?: GetBattleDurationParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getBattleDuration>>>(getGetBattleDurationQueryKey(params));
 }
 
 
 
-export const getBattlesControllerGetPhGrowthUrl = (params?: BattlesControllerGetPhGrowthParams,) => {
+export const getGetPhGrowthUrl = (params?: GetPhGrowthParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -4012,9 +4012,9 @@ export const getBattlesControllerGetPhGrowthUrl = (params?: BattlesControllerGet
 /**
  * @summary Get PH growth statistics
  */
-export const battlesControllerGetPhGrowth = async (params?: BattlesControllerGetPhGrowthParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<PhGrowthDataPointResponseDtoOutput[]> => {
+export const getPhGrowth = async (params?: GetPhGrowthParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<PhGrowthDataPointResponseDtoOutput[]> => {
 
-  return battlelogFetch<PhGrowthDataPointResponseDtoOutput[]>(getBattlesControllerGetPhGrowthUrl(params),
+  return battlelogFetch<PhGrowthDataPointResponseDtoOutput[]>(getGetPhGrowthUrl(params),
   {
     ...options,
     method: 'GET'
@@ -4028,69 +4028,69 @@ export const battlesControllerGetPhGrowth = async (params?: BattlesControllerGet
 
 
 
-export const getBattlesControllerGetPhGrowthQueryKey = (params?: BattlesControllerGetPhGrowthParams,) => {
+export const getGetPhGrowthQueryKey = (params?: GetPhGrowthParams,) => {
     return [
     `/battles/@me/statistics/ph-growth`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getBattlesControllerGetPhGrowthQueryOptions = <TData = Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: BattlesControllerGetPhGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetPhGrowthQueryOptions = <TData = Awaited<ReturnType<typeof getPhGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: GetPhGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPhGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBattlesControllerGetPhGrowthQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetPhGrowthQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>> = ({ signal }) => battlesControllerGetPhGrowth(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPhGrowth>>> = ({ signal }) => getPhGrowth(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPhGrowth>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type BattlesControllerGetPhGrowthQueryResult = NonNullable<Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>>
-export type BattlesControllerGetPhGrowthQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetPhGrowthQueryResult = NonNullable<Awaited<ReturnType<typeof getPhGrowth>>>
+export type GetPhGrowthQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get PH growth statistics */
-export function useBattlesControllerGetPhGrowth<TData = Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: undefined |  BattlesControllerGetPhGrowthParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>, TError, TData>> & Pick<
+export function useGetPhGrowth<TData = Awaited<ReturnType<typeof getPhGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: undefined |  GetPhGrowthParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPhGrowth>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>,
+          Awaited<ReturnType<typeof getPhGrowth>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>
+          Awaited<ReturnType<typeof getPhGrowth>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get PH growth statistics */
-export function useBattlesControllerGetPhGrowth<TData = Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetPhGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>, TError, TData>> & Pick<
+export function useGetPhGrowth<TData = Awaited<ReturnType<typeof getPhGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetPhGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPhGrowth>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>,
+          Awaited<ReturnType<typeof getPhGrowth>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>
+          Awaited<ReturnType<typeof getPhGrowth>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get PH growth statistics */
-export function useBattlesControllerGetPhGrowth<TData = Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetPhGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetPhGrowth<TData = Awaited<ReturnType<typeof getPhGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetPhGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPhGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get PH growth statistics */
-export function useBattlesControllerGetPhGrowth<TData = Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetPhGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetPhGrowth<TData = Awaited<ReturnType<typeof getPhGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetPhGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPhGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBattlesControllerGetPhGrowthQueryOptions(params,options)
+  const queryOptions = getGetPhGrowthQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -4098,12 +4098,12 @@ export function useBattlesControllerGetPhGrowth<TData = Awaited<ReturnType<typeo
 }
 
 /** @summary Get PH growth statistics */
-export const prefetchBattlesControllerGetPhGrowthQuery = async <TData = Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params?: BattlesControllerGetPhGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetPhGrowthQuery = async <TData = Awaited<ReturnType<typeof getPhGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params?: GetPhGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPhGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getBattlesControllerGetPhGrowthQueryOptions(params,options)
+  const queryOptions = getGetPhGrowthQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -4111,35 +4111,35 @@ export const prefetchBattlesControllerGetPhGrowthQuery = async <TData = Awaited<
 }
 
 /**
- * @summary Invalidates the {@link useBattlesControllerGetPhGrowth} query
+ * @summary Invalidates the {@link useGetPhGrowth} query
  */
-export const invalidateBattlesControllerGetPhGrowth = async (
- queryClient: QueryClient, params?: BattlesControllerGetPhGrowthParams, options?: InvalidateOptions
+export const invalidateGetPhGrowth = async (
+ queryClient: QueryClient, params?: GetPhGrowthParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getBattlesControllerGetPhGrowthQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetPhGrowthQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /** @summary Get PH growth statistics */
-export const useSetBattlesControllerGetPhGrowthQueryData = () => {
+export const useSetGetPhGrowthQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: BattlesControllerGetPhGrowthParams | undefined,updater: Awaited<ReturnType<typeof battlesControllerGetPhGrowth>> | undefined | ((old: Awaited<ReturnType<typeof battlesControllerGetPhGrowth>> | undefined) => Awaited<ReturnType<typeof battlesControllerGetPhGrowth>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>>({ exact: $exactMatch, queryKey: getBattlesControllerGetPhGrowthQueryKey(params) }, updater);
+  return (params: GetPhGrowthParams | undefined,updater: Awaited<ReturnType<typeof getPhGrowth>> | undefined | ((old: Awaited<ReturnType<typeof getPhGrowth>> | undefined) => Awaited<ReturnType<typeof getPhGrowth>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getPhGrowth>>>({ exact: $exactMatch, queryKey: getGetPhGrowthQueryKey(params) }, updater);
   };
 }
 
 /** @summary Get PH growth statistics */
-export const useGetBattlesControllerGetPhGrowthQueryData = () => {
+export const useGetGetPhGrowthQueryData = () => {
   const queryClient = useQueryClient();
-  return (params?: BattlesControllerGetPhGrowthParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof battlesControllerGetPhGrowth>>>(getBattlesControllerGetPhGrowthQueryKey(params));
+  return (params?: GetPhGrowthParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getPhGrowth>>>(getGetPhGrowthQueryKey(params));
 }
 
 
 
-export const getBattlesControllerGetRatingGrowthUrl = (params?: BattlesControllerGetRatingGrowthParams,) => {
+export const getGetRatingGrowthUrl = (params?: GetRatingGrowthParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -4157,9 +4157,9 @@ export const getBattlesControllerGetRatingGrowthUrl = (params?: BattlesControlle
 /**
  * @summary Get rating growth statistics
  */
-export const battlesControllerGetRatingGrowth = async (params?: BattlesControllerGetRatingGrowthParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<RatingGrowthDataPointResponseDtoOutput[]> => {
+export const getRatingGrowth = async (params?: GetRatingGrowthParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<RatingGrowthDataPointResponseDtoOutput[]> => {
 
-  return battlelogFetch<RatingGrowthDataPointResponseDtoOutput[]>(getBattlesControllerGetRatingGrowthUrl(params),
+  return battlelogFetch<RatingGrowthDataPointResponseDtoOutput[]>(getGetRatingGrowthUrl(params),
   {
     ...options,
     method: 'GET'
@@ -4173,69 +4173,69 @@ export const battlesControllerGetRatingGrowth = async (params?: BattlesControlle
 
 
 
-export const getBattlesControllerGetRatingGrowthQueryKey = (params?: BattlesControllerGetRatingGrowthParams,) => {
+export const getGetRatingGrowthQueryKey = (params?: GetRatingGrowthParams,) => {
     return [
     `/battles/@me/statistics/rating-growth`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getBattlesControllerGetRatingGrowthQueryOptions = <TData = Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: BattlesControllerGetRatingGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetRatingGrowthQueryOptions = <TData = Awaited<ReturnType<typeof getRatingGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: GetRatingGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRatingGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBattlesControllerGetRatingGrowthQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetRatingGrowthQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>> = ({ signal }) => battlesControllerGetRatingGrowth(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRatingGrowth>>> = ({ signal }) => getRatingGrowth(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRatingGrowth>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type BattlesControllerGetRatingGrowthQueryResult = NonNullable<Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>>
-export type BattlesControllerGetRatingGrowthQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetRatingGrowthQueryResult = NonNullable<Awaited<ReturnType<typeof getRatingGrowth>>>
+export type GetRatingGrowthQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get rating growth statistics */
-export function useBattlesControllerGetRatingGrowth<TData = Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: undefined |  BattlesControllerGetRatingGrowthParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>, TError, TData>> & Pick<
+export function useGetRatingGrowth<TData = Awaited<ReturnType<typeof getRatingGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: undefined |  GetRatingGrowthParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRatingGrowth>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>,
+          Awaited<ReturnType<typeof getRatingGrowth>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>
+          Awaited<ReturnType<typeof getRatingGrowth>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get rating growth statistics */
-export function useBattlesControllerGetRatingGrowth<TData = Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetRatingGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>, TError, TData>> & Pick<
+export function useGetRatingGrowth<TData = Awaited<ReturnType<typeof getRatingGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetRatingGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRatingGrowth>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>,
+          Awaited<ReturnType<typeof getRatingGrowth>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>
+          Awaited<ReturnType<typeof getRatingGrowth>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get rating growth statistics */
-export function useBattlesControllerGetRatingGrowth<TData = Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetRatingGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetRatingGrowth<TData = Awaited<ReturnType<typeof getRatingGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetRatingGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRatingGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get rating growth statistics */
-export function useBattlesControllerGetRatingGrowth<TData = Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetRatingGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetRatingGrowth<TData = Awaited<ReturnType<typeof getRatingGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetRatingGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRatingGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBattlesControllerGetRatingGrowthQueryOptions(params,options)
+  const queryOptions = getGetRatingGrowthQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -4243,12 +4243,12 @@ export function useBattlesControllerGetRatingGrowth<TData = Awaited<ReturnType<t
 }
 
 /** @summary Get rating growth statistics */
-export const prefetchBattlesControllerGetRatingGrowthQuery = async <TData = Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params?: BattlesControllerGetRatingGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetRatingGrowthQuery = async <TData = Awaited<ReturnType<typeof getRatingGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params?: GetRatingGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRatingGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getBattlesControllerGetRatingGrowthQueryOptions(params,options)
+  const queryOptions = getGetRatingGrowthQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -4256,35 +4256,35 @@ export const prefetchBattlesControllerGetRatingGrowthQuery = async <TData = Awai
 }
 
 /**
- * @summary Invalidates the {@link useBattlesControllerGetRatingGrowth} query
+ * @summary Invalidates the {@link useGetRatingGrowth} query
  */
-export const invalidateBattlesControllerGetRatingGrowth = async (
- queryClient: QueryClient, params?: BattlesControllerGetRatingGrowthParams, options?: InvalidateOptions
+export const invalidateGetRatingGrowth = async (
+ queryClient: QueryClient, params?: GetRatingGrowthParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getBattlesControllerGetRatingGrowthQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetRatingGrowthQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /** @summary Get rating growth statistics */
-export const useSetBattlesControllerGetRatingGrowthQueryData = () => {
+export const useSetGetRatingGrowthQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: BattlesControllerGetRatingGrowthParams | undefined,updater: Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>> | undefined | ((old: Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>> | undefined) => Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>>({ exact: $exactMatch, queryKey: getBattlesControllerGetRatingGrowthQueryKey(params) }, updater);
+  return (params: GetRatingGrowthParams | undefined,updater: Awaited<ReturnType<typeof getRatingGrowth>> | undefined | ((old: Awaited<ReturnType<typeof getRatingGrowth>> | undefined) => Awaited<ReturnType<typeof getRatingGrowth>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getRatingGrowth>>>({ exact: $exactMatch, queryKey: getGetRatingGrowthQueryKey(params) }, updater);
   };
 }
 
 /** @summary Get rating growth statistics */
-export const useGetBattlesControllerGetRatingGrowthQueryData = () => {
+export const useGetGetRatingGrowthQueryData = () => {
   const queryClient = useQueryClient();
-  return (params?: BattlesControllerGetRatingGrowthParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof battlesControllerGetRatingGrowth>>>(getBattlesControllerGetRatingGrowthQueryKey(params));
+  return (params?: GetRatingGrowthParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getRatingGrowth>>>(getGetRatingGrowthQueryKey(params));
 }
 
 
 
-export const getBattlesControllerGetRatingDeltaByOpponentUrl = (params?: BattlesControllerGetRatingDeltaByOpponentParams,) => {
+export const getGetRatingDeltaByOpponentUrl = (params?: GetRatingDeltaByOpponentParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -4302,9 +4302,9 @@ export const getBattlesControllerGetRatingDeltaByOpponentUrl = (params?: Battles
 /**
  * @summary Get rating delta by opponent statistics
  */
-export const battlesControllerGetRatingDeltaByOpponent = async (params?: BattlesControllerGetRatingDeltaByOpponentParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<RatingDeltaByOpponentResponseDtoOutput[]> => {
+export const getRatingDeltaByOpponent = async (params?: GetRatingDeltaByOpponentParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<RatingDeltaByOpponentResponseDtoOutput[]> => {
 
-  return battlelogFetch<RatingDeltaByOpponentResponseDtoOutput[]>(getBattlesControllerGetRatingDeltaByOpponentUrl(params),
+  return battlelogFetch<RatingDeltaByOpponentResponseDtoOutput[]>(getGetRatingDeltaByOpponentUrl(params),
   {
     ...options,
     method: 'GET'
@@ -4318,69 +4318,69 @@ export const battlesControllerGetRatingDeltaByOpponent = async (params?: Battles
 
 
 
-export const getBattlesControllerGetRatingDeltaByOpponentQueryKey = (params?: BattlesControllerGetRatingDeltaByOpponentParams,) => {
+export const getGetRatingDeltaByOpponentQueryKey = (params?: GetRatingDeltaByOpponentParams,) => {
     return [
     `/battles/@me/statistics/rating-delta-by-opponent`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getBattlesControllerGetRatingDeltaByOpponentQueryOptions = <TData = Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: BattlesControllerGetRatingDeltaByOpponentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetRatingDeltaByOpponentQueryOptions = <TData = Awaited<ReturnType<typeof getRatingDeltaByOpponent>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: GetRatingDeltaByOpponentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRatingDeltaByOpponent>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBattlesControllerGetRatingDeltaByOpponentQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetRatingDeltaByOpponentQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>> = ({ signal }) => battlesControllerGetRatingDeltaByOpponent(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRatingDeltaByOpponent>>> = ({ signal }) => getRatingDeltaByOpponent(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRatingDeltaByOpponent>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type BattlesControllerGetRatingDeltaByOpponentQueryResult = NonNullable<Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>>
-export type BattlesControllerGetRatingDeltaByOpponentQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetRatingDeltaByOpponentQueryResult = NonNullable<Awaited<ReturnType<typeof getRatingDeltaByOpponent>>>
+export type GetRatingDeltaByOpponentQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get rating delta by opponent statistics */
-export function useBattlesControllerGetRatingDeltaByOpponent<TData = Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: undefined |  BattlesControllerGetRatingDeltaByOpponentParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>, TError, TData>> & Pick<
+export function useGetRatingDeltaByOpponent<TData = Awaited<ReturnType<typeof getRatingDeltaByOpponent>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: undefined |  GetRatingDeltaByOpponentParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRatingDeltaByOpponent>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>,
+          Awaited<ReturnType<typeof getRatingDeltaByOpponent>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>
+          Awaited<ReturnType<typeof getRatingDeltaByOpponent>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get rating delta by opponent statistics */
-export function useBattlesControllerGetRatingDeltaByOpponent<TData = Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetRatingDeltaByOpponentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>, TError, TData>> & Pick<
+export function useGetRatingDeltaByOpponent<TData = Awaited<ReturnType<typeof getRatingDeltaByOpponent>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetRatingDeltaByOpponentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRatingDeltaByOpponent>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>,
+          Awaited<ReturnType<typeof getRatingDeltaByOpponent>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>
+          Awaited<ReturnType<typeof getRatingDeltaByOpponent>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get rating delta by opponent statistics */
-export function useBattlesControllerGetRatingDeltaByOpponent<TData = Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetRatingDeltaByOpponentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetRatingDeltaByOpponent<TData = Awaited<ReturnType<typeof getRatingDeltaByOpponent>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetRatingDeltaByOpponentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRatingDeltaByOpponent>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get rating delta by opponent statistics */
-export function useBattlesControllerGetRatingDeltaByOpponent<TData = Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params?: BattlesControllerGetRatingDeltaByOpponentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetRatingDeltaByOpponent<TData = Awaited<ReturnType<typeof getRatingDeltaByOpponent>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetRatingDeltaByOpponentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRatingDeltaByOpponent>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBattlesControllerGetRatingDeltaByOpponentQueryOptions(params,options)
+  const queryOptions = getGetRatingDeltaByOpponentQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -4388,12 +4388,12 @@ export function useBattlesControllerGetRatingDeltaByOpponent<TData = Awaited<Ret
 }
 
 /** @summary Get rating delta by opponent statistics */
-export const prefetchBattlesControllerGetRatingDeltaByOpponentQuery = async <TData = Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params?: BattlesControllerGetRatingDeltaByOpponentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetRatingDeltaByOpponentQuery = async <TData = Awaited<ReturnType<typeof getRatingDeltaByOpponent>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params?: GetRatingDeltaByOpponentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRatingDeltaByOpponent>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getBattlesControllerGetRatingDeltaByOpponentQueryOptions(params,options)
+  const queryOptions = getGetRatingDeltaByOpponentQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -4401,35 +4401,35 @@ export const prefetchBattlesControllerGetRatingDeltaByOpponentQuery = async <TDa
 }
 
 /**
- * @summary Invalidates the {@link useBattlesControllerGetRatingDeltaByOpponent} query
+ * @summary Invalidates the {@link useGetRatingDeltaByOpponent} query
  */
-export const invalidateBattlesControllerGetRatingDeltaByOpponent = async (
- queryClient: QueryClient, params?: BattlesControllerGetRatingDeltaByOpponentParams, options?: InvalidateOptions
+export const invalidateGetRatingDeltaByOpponent = async (
+ queryClient: QueryClient, params?: GetRatingDeltaByOpponentParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getBattlesControllerGetRatingDeltaByOpponentQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetRatingDeltaByOpponentQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /** @summary Get rating delta by opponent statistics */
-export const useSetBattlesControllerGetRatingDeltaByOpponentQueryData = () => {
+export const useSetGetRatingDeltaByOpponentQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: BattlesControllerGetRatingDeltaByOpponentParams | undefined,updater: Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>> | undefined | ((old: Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>> | undefined) => Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>>({ exact: $exactMatch, queryKey: getBattlesControllerGetRatingDeltaByOpponentQueryKey(params) }, updater);
+  return (params: GetRatingDeltaByOpponentParams | undefined,updater: Awaited<ReturnType<typeof getRatingDeltaByOpponent>> | undefined | ((old: Awaited<ReturnType<typeof getRatingDeltaByOpponent>> | undefined) => Awaited<ReturnType<typeof getRatingDeltaByOpponent>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getRatingDeltaByOpponent>>>({ exact: $exactMatch, queryKey: getGetRatingDeltaByOpponentQueryKey(params) }, updater);
   };
 }
 
 /** @summary Get rating delta by opponent statistics */
-export const useGetBattlesControllerGetRatingDeltaByOpponentQueryData = () => {
+export const useGetGetRatingDeltaByOpponentQueryData = () => {
   const queryClient = useQueryClient();
-  return (params?: BattlesControllerGetRatingDeltaByOpponentParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof battlesControllerGetRatingDeltaByOpponent>>>(getBattlesControllerGetRatingDeltaByOpponentQueryKey(params));
+  return (params?: GetRatingDeltaByOpponentParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getRatingDeltaByOpponent>>>(getGetRatingDeltaByOpponentQueryKey(params));
 }
 
 
 
-export const getBattlesControllerGetPlayerVsPlayerBattlesUrl = (params: BattlesControllerGetPlayerVsPlayerBattlesParams,) => {
+export const getGetPlayerVsPlayerBattlesUrl = (params: GetPlayerVsPlayerBattlesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -4447,9 +4447,9 @@ export const getBattlesControllerGetPlayerVsPlayerBattlesUrl = (params: BattlesC
 /**
  * @summary Get player-vs-player battles
  */
-export const battlesControllerGetPlayerVsPlayerBattles = async (params: BattlesControllerGetPlayerVsPlayerBattlesParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<PlayerVsPlayerPaginatedResponseDtoOutput> => {
+export const getPlayerVsPlayerBattles = async (params: GetPlayerVsPlayerBattlesParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<PlayerVsPlayerPaginatedResponseDtoOutput> => {
 
-  return battlelogFetch<PlayerVsPlayerPaginatedResponseDtoOutput>(getBattlesControllerGetPlayerVsPlayerBattlesUrl(params),
+  return battlelogFetch<PlayerVsPlayerPaginatedResponseDtoOutput>(getGetPlayerVsPlayerBattlesUrl(params),
   {
     ...options,
     method: 'GET'
@@ -4463,69 +4463,69 @@ export const battlesControllerGetPlayerVsPlayerBattles = async (params: BattlesC
 
 
 
-export const getBattlesControllerGetPlayerVsPlayerBattlesQueryKey = (params?: BattlesControllerGetPlayerVsPlayerBattlesParams,) => {
+export const getGetPlayerVsPlayerBattlesQueryKey = (params?: GetPlayerVsPlayerBattlesParams,) => {
     return [
     `/battles/@me/statistics/player-vs-player`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getBattlesControllerGetPlayerVsPlayerBattlesQueryOptions = <TData = Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params: BattlesControllerGetPlayerVsPlayerBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetPlayerVsPlayerBattlesQueryOptions = <TData = Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params: GetPlayerVsPlayerBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBattlesControllerGetPlayerVsPlayerBattlesQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetPlayerVsPlayerBattlesQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>> = ({ signal }) => battlesControllerGetPlayerVsPlayerBattles(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>> = ({ signal }) => getPlayerVsPlayerBattles(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type BattlesControllerGetPlayerVsPlayerBattlesQueryResult = NonNullable<Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>>
-export type BattlesControllerGetPlayerVsPlayerBattlesQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetPlayerVsPlayerBattlesQueryResult = NonNullable<Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>>
+export type GetPlayerVsPlayerBattlesQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get player-vs-player battles */
-export function useBattlesControllerGetPlayerVsPlayerBattles<TData = Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: BattlesControllerGetPlayerVsPlayerBattlesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>, TError, TData>> & Pick<
+export function useGetPlayerVsPlayerBattles<TData = Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: GetPlayerVsPlayerBattlesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>,
+          Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>
+          Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get player-vs-player battles */
-export function useBattlesControllerGetPlayerVsPlayerBattles<TData = Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: BattlesControllerGetPlayerVsPlayerBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>, TError, TData>> & Pick<
+export function useGetPlayerVsPlayerBattles<TData = Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: GetPlayerVsPlayerBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>,
+          Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>
+          Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get player-vs-player battles */
-export function useBattlesControllerGetPlayerVsPlayerBattles<TData = Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: BattlesControllerGetPlayerVsPlayerBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetPlayerVsPlayerBattles<TData = Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: GetPlayerVsPlayerBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get player-vs-player battles */
-export function useBattlesControllerGetPlayerVsPlayerBattles<TData = Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: BattlesControllerGetPlayerVsPlayerBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetPlayerVsPlayerBattles<TData = Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: GetPlayerVsPlayerBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBattlesControllerGetPlayerVsPlayerBattlesQueryOptions(params,options)
+  const queryOptions = getGetPlayerVsPlayerBattlesQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -4533,12 +4533,12 @@ export function useBattlesControllerGetPlayerVsPlayerBattles<TData = Awaited<Ret
 }
 
 /** @summary Get player-vs-player battles */
-export const prefetchBattlesControllerGetPlayerVsPlayerBattlesQuery = async <TData = Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params: BattlesControllerGetPlayerVsPlayerBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetPlayerVsPlayerBattlesQuery = async <TData = Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params: GetPlayerVsPlayerBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getBattlesControllerGetPlayerVsPlayerBattlesQueryOptions(params,options)
+  const queryOptions = getGetPlayerVsPlayerBattlesQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -4546,35 +4546,35 @@ export const prefetchBattlesControllerGetPlayerVsPlayerBattlesQuery = async <TDa
 }
 
 /**
- * @summary Invalidates the {@link useBattlesControllerGetPlayerVsPlayerBattles} query
+ * @summary Invalidates the {@link useGetPlayerVsPlayerBattles} query
  */
-export const invalidateBattlesControllerGetPlayerVsPlayerBattles = async (
- queryClient: QueryClient, params: BattlesControllerGetPlayerVsPlayerBattlesParams, options?: InvalidateOptions
+export const invalidateGetPlayerVsPlayerBattles = async (
+ queryClient: QueryClient, params: GetPlayerVsPlayerBattlesParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getBattlesControllerGetPlayerVsPlayerBattlesQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetPlayerVsPlayerBattlesQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /** @summary Get player-vs-player battles */
-export const useSetBattlesControllerGetPlayerVsPlayerBattlesQueryData = () => {
+export const useSetGetPlayerVsPlayerBattlesQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: BattlesControllerGetPlayerVsPlayerBattlesParams | undefined,updater: Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>> | undefined | ((old: Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>> | undefined) => Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>>({ exact: $exactMatch, queryKey: getBattlesControllerGetPlayerVsPlayerBattlesQueryKey(params) }, updater);
+  return (params: GetPlayerVsPlayerBattlesParams | undefined,updater: Awaited<ReturnType<typeof getPlayerVsPlayerBattles>> | undefined | ((old: Awaited<ReturnType<typeof getPlayerVsPlayerBattles>> | undefined) => Awaited<ReturnType<typeof getPlayerVsPlayerBattles>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>>({ exact: $exactMatch, queryKey: getGetPlayerVsPlayerBattlesQueryKey(params) }, updater);
   };
 }
 
 /** @summary Get player-vs-player battles */
-export const useGetBattlesControllerGetPlayerVsPlayerBattlesQueryData = () => {
+export const useGetGetPlayerVsPlayerBattlesQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: BattlesControllerGetPlayerVsPlayerBattlesParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof battlesControllerGetPlayerVsPlayerBattles>>>(getBattlesControllerGetPlayerVsPlayerBattlesQueryKey(params));
+  return (params: GetPlayerVsPlayerBattlesParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>>(getGetPlayerVsPlayerBattlesQueryKey(params));
 }
 
 
 
-export const getBattlesControllerSearchWarriorsUrl = (params: BattlesControllerSearchWarriorsParams,) => {
+export const getSearchWarriorsUrl = (params: SearchWarriorsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -4592,9 +4592,9 @@ export const getBattlesControllerSearchWarriorsUrl = (params: BattlesControllerS
 /**
  * @summary Search warriors for authenticated user
  */
-export const battlesControllerSearchWarriors = async (params: BattlesControllerSearchWarriorsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleWarriorsSearchResponseDtoOutput> => {
+export const searchWarriors = async (params: SearchWarriorsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleWarriorsSearchResponseDtoOutput> => {
 
-  return battlelogFetch<BattleWarriorsSearchResponseDtoOutput>(getBattlesControllerSearchWarriorsUrl(params),
+  return battlelogFetch<BattleWarriorsSearchResponseDtoOutput>(getSearchWarriorsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -4608,69 +4608,69 @@ export const battlesControllerSearchWarriors = async (params: BattlesControllerS
 
 
 
-export const getBattlesControllerSearchWarriorsQueryKey = (params?: BattlesControllerSearchWarriorsParams,) => {
+export const getSearchWarriorsQueryKey = (params?: SearchWarriorsParams,) => {
     return [
     `/battles/@me/warriors/search`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getBattlesControllerSearchWarriorsQueryOptions = <TData = Awaited<ReturnType<typeof battlesControllerSearchWarriors>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params: BattlesControllerSearchWarriorsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerSearchWarriors>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getSearchWarriorsQueryOptions = <TData = Awaited<ReturnType<typeof searchWarriors>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params: SearchWarriorsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchWarriors>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBattlesControllerSearchWarriorsQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getSearchWarriorsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof battlesControllerSearchWarriors>>> = ({ signal }) => battlesControllerSearchWarriors(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchWarriors>>> = ({ signal }) => searchWarriors(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof battlesControllerSearchWarriors>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchWarriors>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type BattlesControllerSearchWarriorsQueryResult = NonNullable<Awaited<ReturnType<typeof battlesControllerSearchWarriors>>>
-export type BattlesControllerSearchWarriorsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type SearchWarriorsQueryResult = NonNullable<Awaited<ReturnType<typeof searchWarriors>>>
+export type SearchWarriorsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Search warriors for authenticated user */
-export function useBattlesControllerSearchWarriors<TData = Awaited<ReturnType<typeof battlesControllerSearchWarriors>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: BattlesControllerSearchWarriorsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerSearchWarriors>>, TError, TData>> & Pick<
+export function useSearchWarriors<TData = Awaited<ReturnType<typeof searchWarriors>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: SearchWarriorsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchWarriors>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerSearchWarriors>>,
+          Awaited<ReturnType<typeof searchWarriors>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerSearchWarriors>>
+          Awaited<ReturnType<typeof searchWarriors>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Search warriors for authenticated user */
-export function useBattlesControllerSearchWarriors<TData = Awaited<ReturnType<typeof battlesControllerSearchWarriors>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: BattlesControllerSearchWarriorsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerSearchWarriors>>, TError, TData>> & Pick<
+export function useSearchWarriors<TData = Awaited<ReturnType<typeof searchWarriors>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: SearchWarriorsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchWarriors>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerSearchWarriors>>,
+          Awaited<ReturnType<typeof searchWarriors>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerSearchWarriors>>
+          Awaited<ReturnType<typeof searchWarriors>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Search warriors for authenticated user */
-export function useBattlesControllerSearchWarriors<TData = Awaited<ReturnType<typeof battlesControllerSearchWarriors>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: BattlesControllerSearchWarriorsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerSearchWarriors>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useSearchWarriors<TData = Awaited<ReturnType<typeof searchWarriors>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: SearchWarriorsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchWarriors>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Search warriors for authenticated user */
-export function useBattlesControllerSearchWarriors<TData = Awaited<ReturnType<typeof battlesControllerSearchWarriors>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- params: BattlesControllerSearchWarriorsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerSearchWarriors>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useSearchWarriors<TData = Awaited<ReturnType<typeof searchWarriors>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: SearchWarriorsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchWarriors>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBattlesControllerSearchWarriorsQueryOptions(params,options)
+  const queryOptions = getSearchWarriorsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -4678,12 +4678,12 @@ export function useBattlesControllerSearchWarriors<TData = Awaited<ReturnType<ty
 }
 
 /** @summary Search warriors for authenticated user */
-export const prefetchBattlesControllerSearchWarriorsQuery = async <TData = Awaited<ReturnType<typeof battlesControllerSearchWarriors>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, params: BattlesControllerSearchWarriorsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerSearchWarriors>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchSearchWarriorsQuery = async <TData = Awaited<ReturnType<typeof searchWarriors>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params: SearchWarriorsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchWarriors>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getBattlesControllerSearchWarriorsQueryOptions(params,options)
+  const queryOptions = getSearchWarriorsQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -4691,35 +4691,35 @@ export const prefetchBattlesControllerSearchWarriorsQuery = async <TData = Await
 }
 
 /**
- * @summary Invalidates the {@link useBattlesControllerSearchWarriors} query
+ * @summary Invalidates the {@link useSearchWarriors} query
  */
-export const invalidateBattlesControllerSearchWarriors = async (
- queryClient: QueryClient, params: BattlesControllerSearchWarriorsParams, options?: InvalidateOptions
+export const invalidateSearchWarriors = async (
+ queryClient: QueryClient, params: SearchWarriorsParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getBattlesControllerSearchWarriorsQueryKey(params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getSearchWarriorsQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /** @summary Search warriors for authenticated user */
-export const useSetBattlesControllerSearchWarriorsQueryData = () => {
+export const useSetSearchWarriorsQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: BattlesControllerSearchWarriorsParams | undefined,updater: Awaited<ReturnType<typeof battlesControllerSearchWarriors>> | undefined | ((old: Awaited<ReturnType<typeof battlesControllerSearchWarriors>> | undefined) => Awaited<ReturnType<typeof battlesControllerSearchWarriors>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof battlesControllerSearchWarriors>>>({ exact: $exactMatch, queryKey: getBattlesControllerSearchWarriorsQueryKey(params) }, updater);
+  return (params: SearchWarriorsParams | undefined,updater: Awaited<ReturnType<typeof searchWarriors>> | undefined | ((old: Awaited<ReturnType<typeof searchWarriors>> | undefined) => Awaited<ReturnType<typeof searchWarriors>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof searchWarriors>>>({ exact: $exactMatch, queryKey: getSearchWarriorsQueryKey(params) }, updater);
   };
 }
 
 /** @summary Search warriors for authenticated user */
-export const useGetBattlesControllerSearchWarriorsQueryData = () => {
+export const useGetSearchWarriorsQueryData = () => {
   const queryClient = useQueryClient();
-  return (params: BattlesControllerSearchWarriorsParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof battlesControllerSearchWarriors>>>(getBattlesControllerSearchWarriorsQueryKey(params));
+  return (params: SearchWarriorsParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof searchWarriors>>>(getSearchWarriorsQueryKey(params));
 }
 
 
 
-export const getBattlesControllerGetBattleTimelineUrl = ({ battleId }: BattlesControllerGetBattleTimelinePathParameters,) => {
+export const getGetBattleTimelineUrl = ({ battleId }: GetBattleTimelinePathParameters,) => {
 
 
 
@@ -4730,9 +4730,9 @@ export const getBattlesControllerGetBattleTimelineUrl = ({ battleId }: BattlesCo
 /**
  * @summary Get computed battle timeline
  */
-export const battlesControllerGetBattleTimeline = async ({ battleId }: BattlesControllerGetBattleTimelinePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleTimelineResponseDtoOutput> => {
+export const getBattleTimeline = async ({ battleId }: GetBattleTimelinePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleTimelineResponseDtoOutput> => {
 
-  return battlelogFetch<BattleTimelineResponseDtoOutput>(getBattlesControllerGetBattleTimelineUrl({ battleId }),
+  return battlelogFetch<BattleTimelineResponseDtoOutput>(getGetBattleTimelineUrl({ battleId }),
   {
     ...options,
     method: 'GET'
@@ -4746,69 +4746,69 @@ export const battlesControllerGetBattleTimeline = async ({ battleId }: BattlesCo
 
 
 
-export const getBattlesControllerGetBattleTimelineQueryKey = ({ battleId }: BattlesControllerGetBattleTimelinePathParameters,) => {
+export const getGetBattleTimelineQueryKey = ({ battleId }: GetBattleTimelinePathParameters,) => {
     return [
     `/battles/${battleId}/timeline`
     ] as const;
     }
 
 
-export const getBattlesControllerGetBattleTimelineQueryOptions = <TData = Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ battleId }: BattlesControllerGetBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetBattleTimelineQueryOptions = <TData = Awaited<ReturnType<typeof getBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ battleId }: GetBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBattlesControllerGetBattleTimelineQueryKey({ battleId });
+  const queryKey =  queryOptions?.queryKey ?? getGetBattleTimelineQueryKey({ battleId });
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>> = ({ signal }) => battlesControllerGetBattleTimeline({ battleId }, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBattleTimeline>>> = ({ signal }) => getBattleTimeline({ battleId }, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBattleTimeline>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type BattlesControllerGetBattleTimelineQueryResult = NonNullable<Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>>
-export type BattlesControllerGetBattleTimelineQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetBattleTimelineQueryResult = NonNullable<Awaited<ReturnType<typeof getBattleTimeline>>>
+export type GetBattleTimelineQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get computed battle timeline */
-export function useBattlesControllerGetBattleTimeline<TData = Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: BattlesControllerGetBattleTimelinePathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>, TError, TData>> & Pick<
+export function useGetBattleTimeline<TData = Awaited<ReturnType<typeof getBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetBattleTimelinePathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleTimeline>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>,
+          Awaited<ReturnType<typeof getBattleTimeline>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>
+          Awaited<ReturnType<typeof getBattleTimeline>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get computed battle timeline */
-export function useBattlesControllerGetBattleTimeline<TData = Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: BattlesControllerGetBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>, TError, TData>> & Pick<
+export function useGetBattleTimeline<TData = Awaited<ReturnType<typeof getBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleTimeline>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>,
+          Awaited<ReturnType<typeof getBattleTimeline>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>
+          Awaited<ReturnType<typeof getBattleTimeline>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get computed battle timeline */
-export function useBattlesControllerGetBattleTimeline<TData = Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: BattlesControllerGetBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetBattleTimeline<TData = Awaited<ReturnType<typeof getBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get computed battle timeline */
-export function useBattlesControllerGetBattleTimeline<TData = Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- { battleId }: BattlesControllerGetBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetBattleTimeline<TData = Awaited<ReturnType<typeof getBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ { battleId }: GetBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBattlesControllerGetBattleTimelineQueryOptions({ battleId },options)
+  const queryOptions = getGetBattleTimelineQueryOptions({ battleId },options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -4816,12 +4816,12 @@ export function useBattlesControllerGetBattleTimeline<TData = Awaited<ReturnType
 }
 
 /** @summary Get computed battle timeline */
-export const prefetchBattlesControllerGetBattleTimelineQuery = async <TData = Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, { battleId }: BattlesControllerGetBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetBattleTimelineQuery = async <TData = Awaited<ReturnType<typeof getBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, { battleId }: GetBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getBattlesControllerGetBattleTimelineQueryOptions({ battleId },options)
+  const queryOptions = getGetBattleTimelineQueryOptions({ battleId },options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -4829,35 +4829,35 @@ export const prefetchBattlesControllerGetBattleTimelineQuery = async <TData = Aw
 }
 
 /**
- * @summary Invalidates the {@link useBattlesControllerGetBattleTimeline} query
+ * @summary Invalidates the {@link useGetBattleTimeline} query
  */
-export const invalidateBattlesControllerGetBattleTimeline = async (
- queryClient: QueryClient, { battleId }: BattlesControllerGetBattleTimelinePathParameters, options?: InvalidateOptions
+export const invalidateGetBattleTimeline = async (
+ queryClient: QueryClient, { battleId }: GetBattleTimelinePathParameters, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getBattlesControllerGetBattleTimelineQueryKey({ battleId }) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetBattleTimelineQueryKey({ battleId }) }, options);
 
   return queryClient;
 }
 
 /** @summary Get computed battle timeline */
-export const useSetBattlesControllerGetBattleTimelineQueryData = () => {
+export const useSetGetBattleTimelineQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ battleId }: BattlesControllerGetBattleTimelinePathParameters,updater: Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>> | undefined | ((old: Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>> | undefined) => Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>>({ exact: $exactMatch, queryKey: getBattlesControllerGetBattleTimelineQueryKey({ battleId }) }, updater);
+  return ({ battleId }: GetBattleTimelinePathParameters,updater: Awaited<ReturnType<typeof getBattleTimeline>> | undefined | ((old: Awaited<ReturnType<typeof getBattleTimeline>> | undefined) => Awaited<ReturnType<typeof getBattleTimeline>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getBattleTimeline>>>({ exact: $exactMatch, queryKey: getGetBattleTimelineQueryKey({ battleId }) }, updater);
   };
 }
 
 /** @summary Get computed battle timeline */
-export const useGetBattlesControllerGetBattleTimelineQueryData = () => {
+export const useGetGetBattleTimelineQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ battleId }: BattlesControllerGetBattleTimelinePathParameters,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof battlesControllerGetBattleTimeline>>>(getBattlesControllerGetBattleTimelineQueryKey({ battleId }));
+  return ({ battleId }: GetBattleTimelinePathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getBattleTimeline>>>(getGetBattleTimelineQueryKey({ battleId }));
 }
 
 
 
-export const getBattlesControllerGetBattleUrl = ({ battleId }: BattlesControllerGetBattlePathParameters,) => {
+export const getGetBattleUrl = ({ battleId }: GetBattlePathParameters,) => {
 
 
 
@@ -4868,9 +4868,9 @@ export const getBattlesControllerGetBattleUrl = ({ battleId }: BattlesController
 /**
  * @summary Get a battle
  */
-export const battlesControllerGetBattle = async ({ battleId }: BattlesControllerGetBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleResponseDtoOutput> => {
+export const getBattle = async ({ battleId }: GetBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleResponseDtoOutput> => {
 
-  return battlelogFetch<BattleResponseDtoOutput>(getBattlesControllerGetBattleUrl({ battleId }),
+  return battlelogFetch<BattleResponseDtoOutput>(getGetBattleUrl({ battleId }),
   {
     ...options,
     method: 'GET'
@@ -4884,69 +4884,69 @@ export const battlesControllerGetBattle = async ({ battleId }: BattlesController
 
 
 
-export const getBattlesControllerGetBattleQueryKey = ({ battleId }: BattlesControllerGetBattlePathParameters,) => {
+export const getGetBattleQueryKey = ({ battleId }: GetBattlePathParameters,) => {
     return [
     `/battles/${battleId}`
     ] as const;
     }
 
 
-export const getBattlesControllerGetBattleQueryOptions = <TData = Awaited<ReturnType<typeof battlesControllerGetBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ battleId }: BattlesControllerGetBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetBattleQueryOptions = <TData = Awaited<ReturnType<typeof getBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ battleId }: GetBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBattlesControllerGetBattleQueryKey({ battleId });
+  const queryKey =  queryOptions?.queryKey ?? getGetBattleQueryKey({ battleId });
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof battlesControllerGetBattle>>> = ({ signal }) => battlesControllerGetBattle({ battleId }, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBattle>>> = ({ signal }) => getBattle({ battleId }, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattle>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBattle>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type BattlesControllerGetBattleQueryResult = NonNullable<Awaited<ReturnType<typeof battlesControllerGetBattle>>>
-export type BattlesControllerGetBattleQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetBattleQueryResult = NonNullable<Awaited<ReturnType<typeof getBattle>>>
+export type GetBattleQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get a battle */
-export function useBattlesControllerGetBattle<TData = Awaited<ReturnType<typeof battlesControllerGetBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: BattlesControllerGetBattlePathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattle>>, TError, TData>> & Pick<
+export function useGetBattle<TData = Awaited<ReturnType<typeof getBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetBattlePathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattle>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetBattle>>,
+          Awaited<ReturnType<typeof getBattle>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetBattle>>
+          Awaited<ReturnType<typeof getBattle>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get a battle */
-export function useBattlesControllerGetBattle<TData = Awaited<ReturnType<typeof battlesControllerGetBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: BattlesControllerGetBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattle>>, TError, TData>> & Pick<
+export function useGetBattle<TData = Awaited<ReturnType<typeof getBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattle>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetBattle>>,
+          Awaited<ReturnType<typeof getBattle>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetBattle>>
+          Awaited<ReturnType<typeof getBattle>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get a battle */
-export function useBattlesControllerGetBattle<TData = Awaited<ReturnType<typeof battlesControllerGetBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: BattlesControllerGetBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetBattle<TData = Awaited<ReturnType<typeof getBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get a battle */
-export function useBattlesControllerGetBattle<TData = Awaited<ReturnType<typeof battlesControllerGetBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- { battleId }: BattlesControllerGetBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetBattle<TData = Awaited<ReturnType<typeof getBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ { battleId }: GetBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBattlesControllerGetBattleQueryOptions({ battleId },options)
+  const queryOptions = getGetBattleQueryOptions({ battleId },options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -4954,12 +4954,12 @@ export function useBattlesControllerGetBattle<TData = Awaited<ReturnType<typeof 
 }
 
 /** @summary Get a battle */
-export const prefetchBattlesControllerGetBattleQuery = async <TData = Awaited<ReturnType<typeof battlesControllerGetBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, { battleId }: BattlesControllerGetBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetBattleQuery = async <TData = Awaited<ReturnType<typeof getBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, { battleId }: GetBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getBattlesControllerGetBattleQueryOptions({ battleId },options)
+  const queryOptions = getGetBattleQueryOptions({ battleId },options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -4967,35 +4967,35 @@ export const prefetchBattlesControllerGetBattleQuery = async <TData = Awaited<Re
 }
 
 /**
- * @summary Invalidates the {@link useBattlesControllerGetBattle} query
+ * @summary Invalidates the {@link useGetBattle} query
  */
-export const invalidateBattlesControllerGetBattle = async (
- queryClient: QueryClient, { battleId }: BattlesControllerGetBattlePathParameters, options?: InvalidateOptions
+export const invalidateGetBattle = async (
+ queryClient: QueryClient, { battleId }: GetBattlePathParameters, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getBattlesControllerGetBattleQueryKey({ battleId }) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetBattleQueryKey({ battleId }) }, options);
 
   return queryClient;
 }
 
 /** @summary Get a battle */
-export const useSetBattlesControllerGetBattleQueryData = () => {
+export const useSetGetBattleQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ battleId }: BattlesControllerGetBattlePathParameters,updater: Awaited<ReturnType<typeof battlesControllerGetBattle>> | undefined | ((old: Awaited<ReturnType<typeof battlesControllerGetBattle>> | undefined) => Awaited<ReturnType<typeof battlesControllerGetBattle>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof battlesControllerGetBattle>>>({ exact: $exactMatch, queryKey: getBattlesControllerGetBattleQueryKey({ battleId }) }, updater);
+  return ({ battleId }: GetBattlePathParameters,updater: Awaited<ReturnType<typeof getBattle>> | undefined | ((old: Awaited<ReturnType<typeof getBattle>> | undefined) => Awaited<ReturnType<typeof getBattle>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getBattle>>>({ exact: $exactMatch, queryKey: getGetBattleQueryKey({ battleId }) }, updater);
   };
 }
 
 /** @summary Get a battle */
-export const useGetBattlesControllerGetBattleQueryData = () => {
+export const useGetGetBattleQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ battleId }: BattlesControllerGetBattlePathParameters,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof battlesControllerGetBattle>>>(getBattlesControllerGetBattleQueryKey({ battleId }));
+  return ({ battleId }: GetBattlePathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getBattle>>>(getGetBattleQueryKey({ battleId }));
 }
 
 
 
-export const getBattlesControllerUpdateBattleUrl = ({ battleId }: BattlesControllerUpdateBattlePathParameters,) => {
+export const getUpdateBattleUrl = ({ battleId }: UpdateBattlePathParameters,) => {
 
 
 
@@ -5006,10 +5006,10 @@ export const getBattlesControllerUpdateBattleUrl = ({ battleId }: BattlesControl
 /**
  * @summary Update battle visibility
  */
-export const battlesControllerUpdateBattle = async ({ battleId }: BattlesControllerUpdateBattlePathParameters,
+export const updateBattle = async ({ battleId }: UpdateBattlePathParameters,
     updateBattleDto: UpdateBattleDto, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleResponseDtoOutput> => {
 
-  return battlelogFetch<BattleResponseDtoOutput>(getBattlesControllerUpdateBattleUrl({ battleId }),
+  return battlelogFetch<BattleResponseDtoOutput>(getUpdateBattleUrl({ battleId }),
   {
     ...options,
     method: 'PATCH',
@@ -5023,13 +5023,13 @@ export const battlesControllerUpdateBattle = async ({ battleId }: BattlesControl
 
 
 
-export const getBattlesControllerUpdateBattleMutationKey = () => ['battlesControllerUpdateBattle'] as const;
+export const getUpdateBattleMutationKey = () => ['updateBattle'] as const;
 
-export const getBattlesControllerUpdateBattleMutationOptions = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof battlesControllerUpdateBattle>>, TError,BattlesControllerUpdateBattleMutationVariables, TContext>, request?: SecondParameter<typeof battlelogFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof battlesControllerUpdateBattle>>, TError,BattlesControllerUpdateBattleMutationVariables, TContext> => {
+export const getUpdateBattleMutationOptions = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateBattle>>, TError,UpdateBattleMutationVariables, TContext>, request?: SecondParameter<typeof battlelogFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateBattle>>, TError,UpdateBattleMutationVariables, TContext> => {
 
-const mutationKey = getBattlesControllerUpdateBattleMutationKey();
+const mutationKey = getUpdateBattleMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -5039,10 +5039,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof battlesControllerUpdateBattle>>, BattlesControllerUpdateBattleMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateBattle>>, UpdateBattleMutationVariables> = (props) => {
           const {pathParams,data} = props ?? {};
 
-          return  battlesControllerUpdateBattle(pathParams,data,requestOptions)
+          return  updateBattle(pathParams,data,requestOptions)
         }
 
 
@@ -5052,24 +5052,24 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type BattlesControllerUpdateBattleMutationResult = NonNullable<Awaited<ReturnType<typeof battlesControllerUpdateBattle>>>
-    export type BattlesControllerUpdateBattleMutationBody = BodyType<UpdateBattleDto>
-    export type BattlesControllerUpdateBattleMutationError = ErrorType<RequestValidationError | HttpErrorResponse>
-    export type BattlesControllerUpdateBattleMutationVariables = {pathParams: BattlesControllerUpdateBattlePathParameters;data: BodyType<UpdateBattleDto>}
+    export type UpdateBattleMutationResult = NonNullable<Awaited<ReturnType<typeof updateBattle>>>
+    export type UpdateBattleMutationBody = BodyType<UpdateBattleDto>
+    export type UpdateBattleMutationError = ErrorType<RequestValidationError | HttpErrorResponse>
+    export type UpdateBattleMutationVariables = {pathParams: UpdateBattlePathParameters;data: BodyType<UpdateBattleDto>}
 
     /** @summary Update battle visibility */
-export const useBattlesControllerUpdateBattle = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof battlesControllerUpdateBattle>>, TError,BattlesControllerUpdateBattleMutationVariables, TContext>, request?: SecondParameter<typeof battlelogFetch>}
+export const useUpdateBattle = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateBattle>>, TError,UpdateBattleMutationVariables, TContext>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof battlesControllerUpdateBattle>>,
+        Awaited<ReturnType<typeof updateBattle>>,
         TError,
-        BattlesControllerUpdateBattleMutationVariables,
+        UpdateBattleMutationVariables,
         TContext
       > => {
-      return useMutation(getBattlesControllerUpdateBattleMutationOptions(options), queryClient);
+      return useMutation(getUpdateBattleMutationOptions(options), queryClient);
     }
 
-export const getBattlesControllerDeleteBattleUrl = ({ battleId }: BattlesControllerDeleteBattlePathParameters,) => {
+export const getDeleteBattleUrl = ({ battleId }: DeleteBattlePathParameters,) => {
 
 
 
@@ -5080,9 +5080,9 @@ export const getBattlesControllerDeleteBattleUrl = ({ battleId }: BattlesControl
 /**
  * @summary Delete a battle
  */
-export const battlesControllerDeleteBattle = async ({ battleId }: BattlesControllerDeleteBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleDeletedResponseDtoOutput> => {
+export const deleteBattle = async ({ battleId }: DeleteBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleDeletedResponseDtoOutput> => {
 
-  return battlelogFetch<BattleDeletedResponseDtoOutput>(getBattlesControllerDeleteBattleUrl({ battleId }),
+  return battlelogFetch<BattleDeletedResponseDtoOutput>(getDeleteBattleUrl({ battleId }),
   {
     ...options,
     method: 'DELETE'
@@ -5096,13 +5096,13 @@ export const battlesControllerDeleteBattle = async ({ battleId }: BattlesControl
 
 
 
-export const getBattlesControllerDeleteBattleMutationKey = () => ['battlesControllerDeleteBattle'] as const;
+export const getDeleteBattleMutationKey = () => ['deleteBattle'] as const;
 
-export const getBattlesControllerDeleteBattleMutationOptions = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof battlesControllerDeleteBattle>>, TError,BattlesControllerDeleteBattleMutationVariables, TContext>, request?: SecondParameter<typeof battlelogFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof battlesControllerDeleteBattle>>, TError,BattlesControllerDeleteBattleMutationVariables, TContext> => {
+export const getDeleteBattleMutationOptions = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteBattle>>, TError,DeleteBattleMutationVariables, TContext>, request?: SecondParameter<typeof battlelogFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteBattle>>, TError,DeleteBattleMutationVariables, TContext> => {
 
-const mutationKey = getBattlesControllerDeleteBattleMutationKey();
+const mutationKey = getDeleteBattleMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -5112,10 +5112,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof battlesControllerDeleteBattle>>, BattlesControllerDeleteBattleMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteBattle>>, DeleteBattleMutationVariables> = (props) => {
           const {pathParams} = props ?? {};
 
-          return  battlesControllerDeleteBattle(pathParams,requestOptions)
+          return  deleteBattle(pathParams,requestOptions)
         }
 
 
@@ -5125,24 +5125,24 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type BattlesControllerDeleteBattleMutationResult = NonNullable<Awaited<ReturnType<typeof battlesControllerDeleteBattle>>>
+    export type DeleteBattleMutationResult = NonNullable<Awaited<ReturnType<typeof deleteBattle>>>
 
-    export type BattlesControllerDeleteBattleMutationError = ErrorType<RequestValidationError | HttpErrorResponse>
-    export type BattlesControllerDeleteBattleMutationVariables = {pathParams: BattlesControllerDeleteBattlePathParameters}
+    export type DeleteBattleMutationError = ErrorType<RequestValidationError | HttpErrorResponse>
+    export type DeleteBattleMutationVariables = {pathParams: DeleteBattlePathParameters}
 
     /** @summary Delete a battle */
-export const useBattlesControllerDeleteBattle = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof battlesControllerDeleteBattle>>, TError,BattlesControllerDeleteBattleMutationVariables, TContext>, request?: SecondParameter<typeof battlelogFetch>}
+export const useDeleteBattle = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteBattle>>, TError,DeleteBattleMutationVariables, TContext>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof battlesControllerDeleteBattle>>,
+        Awaited<ReturnType<typeof deleteBattle>>,
         TError,
-        BattlesControllerDeleteBattleMutationVariables,
+        DeleteBattleMutationVariables,
         TContext
       > => {
-      return useMutation(getBattlesControllerDeleteBattleMutationOptions(options), queryClient);
+      return useMutation(getDeleteBattleMutationOptions(options), queryClient);
     }
 
-export const getBattlesControllerGetBattleRawDataUrl = ({ battleId }: BattlesControllerGetBattleRawDataPathParameters,) => {
+export const getGetBattleRawDataUrl = ({ battleId }: GetBattleRawDataPathParameters,) => {
 
 
 
@@ -5153,9 +5153,9 @@ export const getBattlesControllerGetBattleRawDataUrl = ({ battleId }: BattlesCon
 /**
  * @summary Get raw battle payload
  */
-export const battlesControllerGetBattleRawData = async ({ battleId }: BattlesControllerGetBattleRawDataPathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleRawResponseDtoOutput> => {
+export const getBattleRawData = async ({ battleId }: GetBattleRawDataPathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleRawResponseDtoOutput> => {
 
-  return battlelogFetch<BattleRawResponseDtoOutput>(getBattlesControllerGetBattleRawDataUrl({ battleId }),
+  return battlelogFetch<BattleRawResponseDtoOutput>(getGetBattleRawDataUrl({ battleId }),
   {
     ...options,
     method: 'GET'
@@ -5169,69 +5169,69 @@ export const battlesControllerGetBattleRawData = async ({ battleId }: BattlesCon
 
 
 
-export const getBattlesControllerGetBattleRawDataQueryKey = ({ battleId }: BattlesControllerGetBattleRawDataPathParameters,) => {
+export const getGetBattleRawDataQueryKey = ({ battleId }: GetBattleRawDataPathParameters,) => {
     return [
     `/battles/${battleId}/raw`
     ] as const;
     }
 
 
-export const getBattlesControllerGetBattleRawDataQueryOptions = <TData = Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ battleId }: BattlesControllerGetBattleRawDataPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetBattleRawDataQueryOptions = <TData = Awaited<ReturnType<typeof getBattleRawData>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ battleId }: GetBattleRawDataPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleRawData>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getBattlesControllerGetBattleRawDataQueryKey({ battleId });
+  const queryKey =  queryOptions?.queryKey ?? getGetBattleRawDataQueryKey({ battleId });
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>> = ({ signal }) => battlesControllerGetBattleRawData({ battleId }, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBattleRawData>>> = ({ signal }) => getBattleRawData({ battleId }, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBattleRawData>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type BattlesControllerGetBattleRawDataQueryResult = NonNullable<Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>>
-export type BattlesControllerGetBattleRawDataQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetBattleRawDataQueryResult = NonNullable<Awaited<ReturnType<typeof getBattleRawData>>>
+export type GetBattleRawDataQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get raw battle payload */
-export function useBattlesControllerGetBattleRawData<TData = Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: BattlesControllerGetBattleRawDataPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>, TError, TData>> & Pick<
+export function useGetBattleRawData<TData = Awaited<ReturnType<typeof getBattleRawData>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetBattleRawDataPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleRawData>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>,
+          Awaited<ReturnType<typeof getBattleRawData>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>
+          Awaited<ReturnType<typeof getBattleRawData>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get raw battle payload */
-export function useBattlesControllerGetBattleRawData<TData = Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: BattlesControllerGetBattleRawDataPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>, TError, TData>> & Pick<
+export function useGetBattleRawData<TData = Awaited<ReturnType<typeof getBattleRawData>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetBattleRawDataPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleRawData>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>,
+          Awaited<ReturnType<typeof getBattleRawData>>,
           TError,
-          Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>
+          Awaited<ReturnType<typeof getBattleRawData>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get raw battle payload */
-export function useBattlesControllerGetBattleRawData<TData = Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: BattlesControllerGetBattleRawDataPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetBattleRawData<TData = Awaited<ReturnType<typeof getBattleRawData>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetBattleRawDataPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleRawData>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get raw battle payload */
-export function useBattlesControllerGetBattleRawData<TData = Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- { battleId }: BattlesControllerGetBattleRawDataPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetBattleRawData<TData = Awaited<ReturnType<typeof getBattleRawData>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ { battleId }: GetBattleRawDataPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleRawData>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getBattlesControllerGetBattleRawDataQueryOptions({ battleId },options)
+  const queryOptions = getGetBattleRawDataQueryOptions({ battleId },options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -5239,12 +5239,12 @@ export function useBattlesControllerGetBattleRawData<TData = Awaited<ReturnType<
 }
 
 /** @summary Get raw battle payload */
-export const prefetchBattlesControllerGetBattleRawDataQuery = async <TData = Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, { battleId }: BattlesControllerGetBattleRawDataPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetBattleRawDataQuery = async <TData = Awaited<ReturnType<typeof getBattleRawData>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, { battleId }: GetBattleRawDataPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleRawData>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getBattlesControllerGetBattleRawDataQueryOptions({ battleId },options)
+  const queryOptions = getGetBattleRawDataQueryOptions({ battleId },options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -5252,35 +5252,35 @@ export const prefetchBattlesControllerGetBattleRawDataQuery = async <TData = Awa
 }
 
 /**
- * @summary Invalidates the {@link useBattlesControllerGetBattleRawData} query
+ * @summary Invalidates the {@link useGetBattleRawData} query
  */
-export const invalidateBattlesControllerGetBattleRawData = async (
- queryClient: QueryClient, { battleId }: BattlesControllerGetBattleRawDataPathParameters, options?: InvalidateOptions
+export const invalidateGetBattleRawData = async (
+ queryClient: QueryClient, { battleId }: GetBattleRawDataPathParameters, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getBattlesControllerGetBattleRawDataQueryKey({ battleId }) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetBattleRawDataQueryKey({ battleId }) }, options);
 
   return queryClient;
 }
 
 /** @summary Get raw battle payload */
-export const useSetBattlesControllerGetBattleRawDataQueryData = () => {
+export const useSetGetBattleRawDataQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ battleId }: BattlesControllerGetBattleRawDataPathParameters,updater: Awaited<ReturnType<typeof battlesControllerGetBattleRawData>> | undefined | ((old: Awaited<ReturnType<typeof battlesControllerGetBattleRawData>> | undefined) => Awaited<ReturnType<typeof battlesControllerGetBattleRawData>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>>({ exact: $exactMatch, queryKey: getBattlesControllerGetBattleRawDataQueryKey({ battleId }) }, updater);
+  return ({ battleId }: GetBattleRawDataPathParameters,updater: Awaited<ReturnType<typeof getBattleRawData>> | undefined | ((old: Awaited<ReturnType<typeof getBattleRawData>> | undefined) => Awaited<ReturnType<typeof getBattleRawData>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getBattleRawData>>>({ exact: $exactMatch, queryKey: getGetBattleRawDataQueryKey({ battleId }) }, updater);
   };
 }
 
 /** @summary Get raw battle payload */
-export const useGetBattlesControllerGetBattleRawDataQueryData = () => {
+export const useGetGetBattleRawDataQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ battleId }: BattlesControllerGetBattleRawDataPathParameters,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof battlesControllerGetBattleRawData>>>(getBattlesControllerGetBattleRawDataQueryKey({ battleId }));
+  return ({ battleId }: GetBattleRawDataPathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getBattleRawData>>>(getGetBattleRawDataQueryKey({ battleId }));
 }
 
 
 
-export const getWeaponKillsControllerRecordWeaponKillsUrl = () => {
+export const getRecordWeaponKillsUrl = () => {
 
 
 
@@ -5292,9 +5292,9 @@ export const getWeaponKillsControllerRecordWeaponKillsUrl = () => {
  * Credits the finishing blows the character dealt to players in the submitted battle log to its main weapon, and returns that weapon's counter. A resubmitted log counts once.
  * @summary Record finishing blows dealt with a weapon
  */
-export const weaponKillsControllerRecordWeaponKills = async (recordWeaponKillsDto: RecordWeaponKillsDto, options?: Parameters<typeof battlelogFetch>[1]): Promise<WeaponKillsDtoOutput> => {
+export const recordWeaponKills = async (recordWeaponKillsDto: RecordWeaponKillsDto, options?: Parameters<typeof battlelogFetch>[1]): Promise<WeaponKillsDtoOutput> => {
 
-  return battlelogFetch<WeaponKillsDtoOutput>(getWeaponKillsControllerRecordWeaponKillsUrl(),
+  return battlelogFetch<WeaponKillsDtoOutput>(getRecordWeaponKillsUrl(),
   {
     ...options,
     method: 'POST',
@@ -5308,13 +5308,13 @@ export const weaponKillsControllerRecordWeaponKills = async (recordWeaponKillsDt
 
 
 
-export const getWeaponKillsControllerRecordWeaponKillsMutationKey = () => ['weaponKillsControllerRecordWeaponKills'] as const;
+export const getRecordWeaponKillsMutationKey = () => ['recordWeaponKills'] as const;
 
-export const getWeaponKillsControllerRecordWeaponKillsMutationOptions = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof weaponKillsControllerRecordWeaponKills>>, TError,WeaponKillsControllerRecordWeaponKillsMutationVariables, TContext>, request?: SecondParameter<typeof battlelogFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof weaponKillsControllerRecordWeaponKills>>, TError,WeaponKillsControllerRecordWeaponKillsMutationVariables, TContext> => {
+export const getRecordWeaponKillsMutationOptions = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordWeaponKills>>, TError,RecordWeaponKillsMutationVariables, TContext>, request?: SecondParameter<typeof battlelogFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recordWeaponKills>>, TError,RecordWeaponKillsMutationVariables, TContext> => {
 
-const mutationKey = getWeaponKillsControllerRecordWeaponKillsMutationKey();
+const mutationKey = getRecordWeaponKillsMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -5324,10 +5324,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof weaponKillsControllerRecordWeaponKills>>, WeaponKillsControllerRecordWeaponKillsMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordWeaponKills>>, RecordWeaponKillsMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  weaponKillsControllerRecordWeaponKills(data,requestOptions)
+          return  recordWeaponKills(data,requestOptions)
         }
 
 
@@ -5337,27 +5337,27 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type WeaponKillsControllerRecordWeaponKillsMutationResult = NonNullable<Awaited<ReturnType<typeof weaponKillsControllerRecordWeaponKills>>>
-    export type WeaponKillsControllerRecordWeaponKillsMutationBody = BodyType<RecordWeaponKillsDto>
-    export type WeaponKillsControllerRecordWeaponKillsMutationError = ErrorType<RequestValidationError | HttpErrorResponse>
-    export type WeaponKillsControllerRecordWeaponKillsMutationVariables = {data: BodyType<RecordWeaponKillsDto>}
+    export type RecordWeaponKillsMutationResult = NonNullable<Awaited<ReturnType<typeof recordWeaponKills>>>
+    export type RecordWeaponKillsMutationBody = BodyType<RecordWeaponKillsDto>
+    export type RecordWeaponKillsMutationError = ErrorType<RequestValidationError | HttpErrorResponse>
+    export type RecordWeaponKillsMutationVariables = {data: BodyType<RecordWeaponKillsDto>}
 
     /**
  * Credits the finishing blows the character dealt to players in the submitted battle log to its main weapon, and returns that weapon's counter. A resubmitted log counts once.
  * @summary Record finishing blows dealt with a weapon
  */
-export const useWeaponKillsControllerRecordWeaponKills = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof weaponKillsControllerRecordWeaponKills>>, TError,WeaponKillsControllerRecordWeaponKillsMutationVariables, TContext>, request?: SecondParameter<typeof battlelogFetch>}
+export const useRecordWeaponKills = <TError = ErrorType<RequestValidationError | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordWeaponKills>>, TError,RecordWeaponKillsMutationVariables, TContext>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof weaponKillsControllerRecordWeaponKills>>,
+        Awaited<ReturnType<typeof recordWeaponKills>>,
         TError,
-        WeaponKillsControllerRecordWeaponKillsMutationVariables,
+        RecordWeaponKillsMutationVariables,
         TContext
       > => {
-      return useMutation(getWeaponKillsControllerRecordWeaponKillsMutationOptions(options), queryClient);
+      return useMutation(getRecordWeaponKillsMutationOptions(options), queryClient);
     }
 
-export const getWeaponKillsControllerGetCharacterWeaponKillsUrl = ({ world, characterId }: WeaponKillsControllerGetCharacterWeaponKillsPathParameters,) => {
+export const getGetCharacterWeaponKillsUrl = ({ world, characterId }: GetCharacterWeaponKillsPathParameters,) => {
 
 
 
@@ -5368,9 +5368,9 @@ export const getWeaponKillsControllerGetCharacterWeaponKillsUrl = ({ world, char
 /**
  * @summary Get the weapon kill counters of a character
  */
-export const weaponKillsControllerGetCharacterWeaponKills = async ({ world, characterId }: WeaponKillsControllerGetCharacterWeaponKillsPathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<CharacterWeaponKillsResponseDtoOutput> => {
+export const getCharacterWeaponKills = async ({ world, characterId }: GetCharacterWeaponKillsPathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<CharacterWeaponKillsResponseDtoOutput> => {
 
-  return battlelogFetch<CharacterWeaponKillsResponseDtoOutput>(getWeaponKillsControllerGetCharacterWeaponKillsUrl({ world, characterId }),
+  return battlelogFetch<CharacterWeaponKillsResponseDtoOutput>(getGetCharacterWeaponKillsUrl({ world, characterId }),
   {
     ...options,
     method: 'GET'
@@ -5384,69 +5384,69 @@ export const weaponKillsControllerGetCharacterWeaponKills = async ({ world, char
 
 
 
-export const getWeaponKillsControllerGetCharacterWeaponKillsQueryKey = ({ world, characterId }: WeaponKillsControllerGetCharacterWeaponKillsPathParameters,) => {
+export const getGetCharacterWeaponKillsQueryKey = ({ world, characterId }: GetCharacterWeaponKillsPathParameters,) => {
     return [
     `/weapon-kills/${world}/${characterId}`
     ] as const;
     }
 
 
-export const getWeaponKillsControllerGetCharacterWeaponKillsQueryOptions = <TData = Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ world, characterId }: WeaponKillsControllerGetCharacterWeaponKillsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetCharacterWeaponKillsQueryOptions = <TData = Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ world, characterId }: GetCharacterWeaponKillsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getWeaponKillsControllerGetCharacterWeaponKillsQueryKey({ world, characterId });
+  const queryKey =  queryOptions?.queryKey ?? getGetCharacterWeaponKillsQueryKey({ world, characterId });
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>> = ({ signal }) => weaponKillsControllerGetCharacterWeaponKills({ world, characterId }, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCharacterWeaponKills>>> = ({ signal }) => getCharacterWeaponKills({ world, characterId }, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: world !== null && world !== undefined && characterId !== null && characterId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: world !== null && world !== undefined && characterId !== null && characterId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type WeaponKillsControllerGetCharacterWeaponKillsQueryResult = NonNullable<Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>>
-export type WeaponKillsControllerGetCharacterWeaponKillsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetCharacterWeaponKillsQueryResult = NonNullable<Awaited<ReturnType<typeof getCharacterWeaponKills>>>
+export type GetCharacterWeaponKillsQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get the weapon kill counters of a character */
-export function useWeaponKillsControllerGetCharacterWeaponKills<TData = Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: WeaponKillsControllerGetCharacterWeaponKillsPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>, TError, TData>> & Pick<
+export function useGetCharacterWeaponKills<TData = Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetCharacterWeaponKillsPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>,
+          Awaited<ReturnType<typeof getCharacterWeaponKills>>,
           TError,
-          Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>
+          Awaited<ReturnType<typeof getCharacterWeaponKills>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get the weapon kill counters of a character */
-export function useWeaponKillsControllerGetCharacterWeaponKills<TData = Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: WeaponKillsControllerGetCharacterWeaponKillsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>, TError, TData>> & Pick<
+export function useGetCharacterWeaponKills<TData = Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetCharacterWeaponKillsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>,
+          Awaited<ReturnType<typeof getCharacterWeaponKills>>,
           TError,
-          Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>
+          Awaited<ReturnType<typeof getCharacterWeaponKills>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get the weapon kill counters of a character */
-export function useWeaponKillsControllerGetCharacterWeaponKills<TData = Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: WeaponKillsControllerGetCharacterWeaponKillsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetCharacterWeaponKills<TData = Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetCharacterWeaponKillsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get the weapon kill counters of a character */
-export function useWeaponKillsControllerGetCharacterWeaponKills<TData = Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- { world, characterId }: WeaponKillsControllerGetCharacterWeaponKillsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetCharacterWeaponKills<TData = Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ { world, characterId }: GetCharacterWeaponKillsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getWeaponKillsControllerGetCharacterWeaponKillsQueryOptions({ world, characterId },options)
+  const queryOptions = getGetCharacterWeaponKillsQueryOptions({ world, characterId },options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -5454,12 +5454,12 @@ export function useWeaponKillsControllerGetCharacterWeaponKills<TData = Awaited<
 }
 
 /** @summary Get the weapon kill counters of a character */
-export const prefetchWeaponKillsControllerGetCharacterWeaponKillsQuery = async <TData = Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, { world, characterId }: WeaponKillsControllerGetCharacterWeaponKillsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetCharacterWeaponKillsQuery = async <TData = Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, { world, characterId }: GetCharacterWeaponKillsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getWeaponKillsControllerGetCharacterWeaponKillsQueryOptions({ world, characterId },options)
+  const queryOptions = getGetCharacterWeaponKillsQueryOptions({ world, characterId },options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -5467,35 +5467,35 @@ export const prefetchWeaponKillsControllerGetCharacterWeaponKillsQuery = async <
 }
 
 /**
- * @summary Invalidates the {@link useWeaponKillsControllerGetCharacterWeaponKills} query
+ * @summary Invalidates the {@link useGetCharacterWeaponKills} query
  */
-export const invalidateWeaponKillsControllerGetCharacterWeaponKills = async (
- queryClient: QueryClient, { world, characterId }: WeaponKillsControllerGetCharacterWeaponKillsPathParameters, options?: InvalidateOptions
+export const invalidateGetCharacterWeaponKills = async (
+ queryClient: QueryClient, { world, characterId }: GetCharacterWeaponKillsPathParameters, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getWeaponKillsControllerGetCharacterWeaponKillsQueryKey({ world, characterId }) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetCharacterWeaponKillsQueryKey({ world, characterId }) }, options);
 
   return queryClient;
 }
 
 /** @summary Get the weapon kill counters of a character */
-export const useSetWeaponKillsControllerGetCharacterWeaponKillsQueryData = () => {
+export const useSetGetCharacterWeaponKillsQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ world, characterId }: WeaponKillsControllerGetCharacterWeaponKillsPathParameters,updater: Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>> | undefined | ((old: Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>> | undefined) => Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>>({ exact: $exactMatch, queryKey: getWeaponKillsControllerGetCharacterWeaponKillsQueryKey({ world, characterId }) }, updater);
+  return ({ world, characterId }: GetCharacterWeaponKillsPathParameters,updater: Awaited<ReturnType<typeof getCharacterWeaponKills>> | undefined | ((old: Awaited<ReturnType<typeof getCharacterWeaponKills>> | undefined) => Awaited<ReturnType<typeof getCharacterWeaponKills>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getCharacterWeaponKills>>>({ exact: $exactMatch, queryKey: getGetCharacterWeaponKillsQueryKey({ world, characterId }) }, updater);
   };
 }
 
 /** @summary Get the weapon kill counters of a character */
-export const useGetWeaponKillsControllerGetCharacterWeaponKillsQueryData = () => {
+export const useGetGetCharacterWeaponKillsQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ world, characterId }: WeaponKillsControllerGetCharacterWeaponKillsPathParameters,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof weaponKillsControllerGetCharacterWeaponKills>>>(getWeaponKillsControllerGetCharacterWeaponKillsQueryKey({ world, characterId }));
+  return ({ world, characterId }: GetCharacterWeaponKillsPathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getCharacterWeaponKills>>>(getGetCharacterWeaponKillsQueryKey({ world, characterId }));
 }
 
 
 
-export const getPublicBattlesControllerGetPublicBattleUrl = ({ battleId }: PublicBattlesControllerGetPublicBattlePathParameters,) => {
+export const getGetPublicBattleUrl = ({ battleId }: GetPublicBattlePathParameters,) => {
 
 
 
@@ -5506,9 +5506,9 @@ export const getPublicBattlesControllerGetPublicBattleUrl = ({ battleId }: Publi
 /**
  * @summary Get a public battle
  */
-export const publicBattlesControllerGetPublicBattle = async ({ battleId }: PublicBattlesControllerGetPublicBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<PublicBattleResponseDtoOutput> => {
+export const getPublicBattle = async ({ battleId }: GetPublicBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<PublicBattleResponseDtoOutput> => {
 
-  return battlelogFetch<PublicBattleResponseDtoOutput>(getPublicBattlesControllerGetPublicBattleUrl({ battleId }),
+  return battlelogFetch<PublicBattleResponseDtoOutput>(getGetPublicBattleUrl({ battleId }),
   {
     ...options,
     method: 'GET'
@@ -5522,69 +5522,69 @@ export const publicBattlesControllerGetPublicBattle = async ({ battleId }: Publi
 
 
 
-export const getPublicBattlesControllerGetPublicBattleQueryKey = ({ battleId }: PublicBattlesControllerGetPublicBattlePathParameters,) => {
+export const getGetPublicBattleQueryKey = ({ battleId }: GetPublicBattlePathParameters,) => {
     return [
     `/battles/public/${battleId}`
     ] as const;
     }
 
 
-export const getPublicBattlesControllerGetPublicBattleQueryOptions = <TData = Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ battleId }: PublicBattlesControllerGetPublicBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetPublicBattleQueryOptions = <TData = Awaited<ReturnType<typeof getPublicBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ battleId }: GetPublicBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getPublicBattlesControllerGetPublicBattleQueryKey({ battleId });
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicBattleQueryKey({ battleId });
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>> = ({ signal }) => publicBattlesControllerGetPublicBattle({ battleId }, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicBattle>>> = ({ signal }) => getPublicBattle({ battleId }, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicBattle>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type PublicBattlesControllerGetPublicBattleQueryResult = NonNullable<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>>
-export type PublicBattlesControllerGetPublicBattleQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetPublicBattleQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicBattle>>>
+export type GetPublicBattleQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get a public battle */
-export function usePublicBattlesControllerGetPublicBattle<TData = Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: PublicBattlesControllerGetPublicBattlePathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>, TError, TData>> & Pick<
+export function useGetPublicBattle<TData = Awaited<ReturnType<typeof getPublicBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetPublicBattlePathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattle>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>,
+          Awaited<ReturnType<typeof getPublicBattle>>,
           TError,
-          Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>
+          Awaited<ReturnType<typeof getPublicBattle>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get a public battle */
-export function usePublicBattlesControllerGetPublicBattle<TData = Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: PublicBattlesControllerGetPublicBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>, TError, TData>> & Pick<
+export function useGetPublicBattle<TData = Awaited<ReturnType<typeof getPublicBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetPublicBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattle>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>,
+          Awaited<ReturnType<typeof getPublicBattle>>,
           TError,
-          Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>
+          Awaited<ReturnType<typeof getPublicBattle>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get a public battle */
-export function usePublicBattlesControllerGetPublicBattle<TData = Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: PublicBattlesControllerGetPublicBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetPublicBattle<TData = Awaited<ReturnType<typeof getPublicBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetPublicBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get a public battle */
-export function usePublicBattlesControllerGetPublicBattle<TData = Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- { battleId }: PublicBattlesControllerGetPublicBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetPublicBattle<TData = Awaited<ReturnType<typeof getPublicBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ { battleId }: GetPublicBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getPublicBattlesControllerGetPublicBattleQueryOptions({ battleId },options)
+  const queryOptions = getGetPublicBattleQueryOptions({ battleId },options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -5592,12 +5592,12 @@ export function usePublicBattlesControllerGetPublicBattle<TData = Awaited<Return
 }
 
 /** @summary Get a public battle */
-export const prefetchPublicBattlesControllerGetPublicBattleQuery = async <TData = Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, { battleId }: PublicBattlesControllerGetPublicBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetPublicBattleQuery = async <TData = Awaited<ReturnType<typeof getPublicBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, { battleId }: GetPublicBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getPublicBattlesControllerGetPublicBattleQueryOptions({ battleId },options)
+  const queryOptions = getGetPublicBattleQueryOptions({ battleId },options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -5605,35 +5605,35 @@ export const prefetchPublicBattlesControllerGetPublicBattleQuery = async <TData 
 }
 
 /**
- * @summary Invalidates the {@link usePublicBattlesControllerGetPublicBattle} query
+ * @summary Invalidates the {@link useGetPublicBattle} query
  */
-export const invalidatePublicBattlesControllerGetPublicBattle = async (
- queryClient: QueryClient, { battleId }: PublicBattlesControllerGetPublicBattlePathParameters, options?: InvalidateOptions
+export const invalidateGetPublicBattle = async (
+ queryClient: QueryClient, { battleId }: GetPublicBattlePathParameters, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getPublicBattlesControllerGetPublicBattleQueryKey({ battleId }) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetPublicBattleQueryKey({ battleId }) }, options);
 
   return queryClient;
 }
 
 /** @summary Get a public battle */
-export const useSetPublicBattlesControllerGetPublicBattleQueryData = () => {
+export const useSetGetPublicBattleQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ battleId }: PublicBattlesControllerGetPublicBattlePathParameters,updater: Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>> | undefined | ((old: Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>> | undefined) => Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>>({ exact: $exactMatch, queryKey: getPublicBattlesControllerGetPublicBattleQueryKey({ battleId }) }, updater);
+  return ({ battleId }: GetPublicBattlePathParameters,updater: Awaited<ReturnType<typeof getPublicBattle>> | undefined | ((old: Awaited<ReturnType<typeof getPublicBattle>> | undefined) => Awaited<ReturnType<typeof getPublicBattle>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getPublicBattle>>>({ exact: $exactMatch, queryKey: getGetPublicBattleQueryKey({ battleId }) }, updater);
   };
 }
 
 /** @summary Get a public battle */
-export const useGetPublicBattlesControllerGetPublicBattleQueryData = () => {
+export const useGetGetPublicBattleQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ battleId }: PublicBattlesControllerGetPublicBattlePathParameters,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattle>>>(getPublicBattlesControllerGetPublicBattleQueryKey({ battleId }));
+  return ({ battleId }: GetPublicBattlePathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getPublicBattle>>>(getGetPublicBattleQueryKey({ battleId }));
 }
 
 
 
-export const getPublicBattlesControllerGetPublicBattleRawUrl = ({ battleId }: PublicBattlesControllerGetPublicBattleRawPathParameters,) => {
+export const getGetPublicBattleRawUrl = ({ battleId }: GetPublicBattleRawPathParameters,) => {
 
 
 
@@ -5644,9 +5644,9 @@ export const getPublicBattlesControllerGetPublicBattleRawUrl = ({ battleId }: Pu
 /**
  * @summary Get raw payload for a public battle
  */
-export const publicBattlesControllerGetPublicBattleRaw = async ({ battleId }: PublicBattlesControllerGetPublicBattleRawPathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleRawResponseDtoOutput> => {
+export const getPublicBattleRaw = async ({ battleId }: GetPublicBattleRawPathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleRawResponseDtoOutput> => {
 
-  return battlelogFetch<BattleRawResponseDtoOutput>(getPublicBattlesControllerGetPublicBattleRawUrl({ battleId }),
+  return battlelogFetch<BattleRawResponseDtoOutput>(getGetPublicBattleRawUrl({ battleId }),
   {
     ...options,
     method: 'GET'
@@ -5660,69 +5660,69 @@ export const publicBattlesControllerGetPublicBattleRaw = async ({ battleId }: Pu
 
 
 
-export const getPublicBattlesControllerGetPublicBattleRawQueryKey = ({ battleId }: PublicBattlesControllerGetPublicBattleRawPathParameters,) => {
+export const getGetPublicBattleRawQueryKey = ({ battleId }: GetPublicBattleRawPathParameters,) => {
     return [
     `/battles/public/${battleId}/raw`
     ] as const;
     }
 
 
-export const getPublicBattlesControllerGetPublicBattleRawQueryOptions = <TData = Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ battleId }: PublicBattlesControllerGetPublicBattleRawPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetPublicBattleRawQueryOptions = <TData = Awaited<ReturnType<typeof getPublicBattleRaw>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ battleId }: GetPublicBattleRawPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleRaw>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getPublicBattlesControllerGetPublicBattleRawQueryKey({ battleId });
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicBattleRawQueryKey({ battleId });
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>> = ({ signal }) => publicBattlesControllerGetPublicBattleRaw({ battleId }, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicBattleRaw>>> = ({ signal }) => getPublicBattleRaw({ battleId }, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleRaw>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type PublicBattlesControllerGetPublicBattleRawQueryResult = NonNullable<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>>
-export type PublicBattlesControllerGetPublicBattleRawQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetPublicBattleRawQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicBattleRaw>>>
+export type GetPublicBattleRawQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get raw payload for a public battle */
-export function usePublicBattlesControllerGetPublicBattleRaw<TData = Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: PublicBattlesControllerGetPublicBattleRawPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>, TError, TData>> & Pick<
+export function useGetPublicBattleRaw<TData = Awaited<ReturnType<typeof getPublicBattleRaw>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetPublicBattleRawPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleRaw>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>,
+          Awaited<ReturnType<typeof getPublicBattleRaw>>,
           TError,
-          Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>
+          Awaited<ReturnType<typeof getPublicBattleRaw>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get raw payload for a public battle */
-export function usePublicBattlesControllerGetPublicBattleRaw<TData = Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: PublicBattlesControllerGetPublicBattleRawPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>, TError, TData>> & Pick<
+export function useGetPublicBattleRaw<TData = Awaited<ReturnType<typeof getPublicBattleRaw>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetPublicBattleRawPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleRaw>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>,
+          Awaited<ReturnType<typeof getPublicBattleRaw>>,
           TError,
-          Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>
+          Awaited<ReturnType<typeof getPublicBattleRaw>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get raw payload for a public battle */
-export function usePublicBattlesControllerGetPublicBattleRaw<TData = Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: PublicBattlesControllerGetPublicBattleRawPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetPublicBattleRaw<TData = Awaited<ReturnType<typeof getPublicBattleRaw>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetPublicBattleRawPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleRaw>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get raw payload for a public battle */
-export function usePublicBattlesControllerGetPublicBattleRaw<TData = Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- { battleId }: PublicBattlesControllerGetPublicBattleRawPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetPublicBattleRaw<TData = Awaited<ReturnType<typeof getPublicBattleRaw>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ { battleId }: GetPublicBattleRawPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleRaw>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getPublicBattlesControllerGetPublicBattleRawQueryOptions({ battleId },options)
+  const queryOptions = getGetPublicBattleRawQueryOptions({ battleId },options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -5730,12 +5730,12 @@ export function usePublicBattlesControllerGetPublicBattleRaw<TData = Awaited<Ret
 }
 
 /** @summary Get raw payload for a public battle */
-export const prefetchPublicBattlesControllerGetPublicBattleRawQuery = async <TData = Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, { battleId }: PublicBattlesControllerGetPublicBattleRawPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetPublicBattleRawQuery = async <TData = Awaited<ReturnType<typeof getPublicBattleRaw>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, { battleId }: GetPublicBattleRawPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleRaw>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getPublicBattlesControllerGetPublicBattleRawQueryOptions({ battleId },options)
+  const queryOptions = getGetPublicBattleRawQueryOptions({ battleId },options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -5743,35 +5743,35 @@ export const prefetchPublicBattlesControllerGetPublicBattleRawQuery = async <TDa
 }
 
 /**
- * @summary Invalidates the {@link usePublicBattlesControllerGetPublicBattleRaw} query
+ * @summary Invalidates the {@link useGetPublicBattleRaw} query
  */
-export const invalidatePublicBattlesControllerGetPublicBattleRaw = async (
- queryClient: QueryClient, { battleId }: PublicBattlesControllerGetPublicBattleRawPathParameters, options?: InvalidateOptions
+export const invalidateGetPublicBattleRaw = async (
+ queryClient: QueryClient, { battleId }: GetPublicBattleRawPathParameters, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getPublicBattlesControllerGetPublicBattleRawQueryKey({ battleId }) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetPublicBattleRawQueryKey({ battleId }) }, options);
 
   return queryClient;
 }
 
 /** @summary Get raw payload for a public battle */
-export const useSetPublicBattlesControllerGetPublicBattleRawQueryData = () => {
+export const useSetGetPublicBattleRawQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ battleId }: PublicBattlesControllerGetPublicBattleRawPathParameters,updater: Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>> | undefined | ((old: Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>> | undefined) => Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>>({ exact: $exactMatch, queryKey: getPublicBattlesControllerGetPublicBattleRawQueryKey({ battleId }) }, updater);
+  return ({ battleId }: GetPublicBattleRawPathParameters,updater: Awaited<ReturnType<typeof getPublicBattleRaw>> | undefined | ((old: Awaited<ReturnType<typeof getPublicBattleRaw>> | undefined) => Awaited<ReturnType<typeof getPublicBattleRaw>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getPublicBattleRaw>>>({ exact: $exactMatch, queryKey: getGetPublicBattleRawQueryKey({ battleId }) }, updater);
   };
 }
 
 /** @summary Get raw payload for a public battle */
-export const useGetPublicBattlesControllerGetPublicBattleRawQueryData = () => {
+export const useGetGetPublicBattleRawQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ battleId }: PublicBattlesControllerGetPublicBattleRawPathParameters,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleRaw>>>(getPublicBattlesControllerGetPublicBattleRawQueryKey({ battleId }));
+  return ({ battleId }: GetPublicBattleRawPathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getPublicBattleRaw>>>(getGetPublicBattleRawQueryKey({ battleId }));
 }
 
 
 
-export const getPublicBattlesControllerGetPublicBattleTimelineUrl = ({ battleId }: PublicBattlesControllerGetPublicBattleTimelinePathParameters,) => {
+export const getGetPublicBattleTimelineUrl = ({ battleId }: GetPublicBattleTimelinePathParameters,) => {
 
 
 
@@ -5782,9 +5782,9 @@ export const getPublicBattlesControllerGetPublicBattleTimelineUrl = ({ battleId 
 /**
  * @summary Get computed timeline for a public battle
  */
-export const publicBattlesControllerGetPublicBattleTimeline = async ({ battleId }: PublicBattlesControllerGetPublicBattleTimelinePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleTimelineResponseDtoOutput> => {
+export const getPublicBattleTimeline = async ({ battleId }: GetPublicBattleTimelinePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleTimelineResponseDtoOutput> => {
 
-  return battlelogFetch<BattleTimelineResponseDtoOutput>(getPublicBattlesControllerGetPublicBattleTimelineUrl({ battleId }),
+  return battlelogFetch<BattleTimelineResponseDtoOutput>(getGetPublicBattleTimelineUrl({ battleId }),
   {
     ...options,
     method: 'GET'
@@ -5798,69 +5798,69 @@ export const publicBattlesControllerGetPublicBattleTimeline = async ({ battleId 
 
 
 
-export const getPublicBattlesControllerGetPublicBattleTimelineQueryKey = ({ battleId }: PublicBattlesControllerGetPublicBattleTimelinePathParameters,) => {
+export const getGetPublicBattleTimelineQueryKey = ({ battleId }: GetPublicBattleTimelinePathParameters,) => {
     return [
     `/battles/public/${battleId}/timeline`
     ] as const;
     }
 
 
-export const getPublicBattlesControllerGetPublicBattleTimelineQueryOptions = <TData = Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ battleId }: PublicBattlesControllerGetPublicBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const getGetPublicBattleTimelineQueryOptions = <TData = Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>({ battleId }: GetPublicBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getPublicBattlesControllerGetPublicBattleTimelineQueryKey({ battleId });
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicBattleTimelineQueryKey({ battleId });
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>> = ({ signal }) => publicBattlesControllerGetPublicBattleTimeline({ battleId }, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicBattleTimeline>>> = ({ signal }) => getPublicBattleTimeline({ battleId }, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type PublicBattlesControllerGetPublicBattleTimelineQueryResult = NonNullable<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>>
-export type PublicBattlesControllerGetPublicBattleTimelineQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+export type GetPublicBattleTimelineQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicBattleTimeline>>>
+export type GetPublicBattleTimelineQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
 
 
 /** @summary Get computed timeline for a public battle */
-export function usePublicBattlesControllerGetPublicBattleTimeline<TData = Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: PublicBattlesControllerGetPublicBattleTimelinePathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>, TError, TData>> & Pick<
+export function useGetPublicBattleTimeline<TData = Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetPublicBattleTimelinePathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>,
+          Awaited<ReturnType<typeof getPublicBattleTimeline>>,
           TError,
-          Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>
+          Awaited<ReturnType<typeof getPublicBattleTimeline>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get computed timeline for a public battle */
-export function usePublicBattlesControllerGetPublicBattleTimeline<TData = Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: PublicBattlesControllerGetPublicBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>, TError, TData>> & Pick<
+export function useGetPublicBattleTimeline<TData = Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetPublicBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>,
+          Awaited<ReturnType<typeof getPublicBattleTimeline>>,
           TError,
-          Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>
+          Awaited<ReturnType<typeof getPublicBattleTimeline>>
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get computed timeline for a public battle */
-export function usePublicBattlesControllerGetPublicBattleTimeline<TData = Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- pathParams: PublicBattlesControllerGetPublicBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetPublicBattleTimeline<TData = Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ pathParams: GetPublicBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get computed timeline for a public battle */
-export function usePublicBattlesControllerGetPublicBattleTimeline<TData = Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- { battleId }: PublicBattlesControllerGetPublicBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export function useGetPublicBattleTimeline<TData = Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ { battleId }: GetPublicBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getPublicBattlesControllerGetPublicBattleTimelineQueryOptions({ battleId },options)
+  const queryOptions = getGetPublicBattleTimelineQueryOptions({ battleId },options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -5868,12 +5868,12 @@ export function usePublicBattlesControllerGetPublicBattleTimeline<TData = Awaite
 }
 
 /** @summary Get computed timeline for a public battle */
-export const prefetchPublicBattlesControllerGetPublicBattleTimelineQuery = async <TData = Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
- queryClient: QueryClient, { battleId }: PublicBattlesControllerGetPublicBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
+export const prefetchGetPublicBattleTimelineQuery = async <TData = Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, { battleId }: GetPublicBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getPublicBattlesControllerGetPublicBattleTimelineQueryOptions({ battleId },options)
+  const queryOptions = getGetPublicBattleTimelineQueryOptions({ battleId },options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -5881,30 +5881,30 @@ export const prefetchPublicBattlesControllerGetPublicBattleTimelineQuery = async
 }
 
 /**
- * @summary Invalidates the {@link usePublicBattlesControllerGetPublicBattleTimeline} query
+ * @summary Invalidates the {@link useGetPublicBattleTimeline} query
  */
-export const invalidatePublicBattlesControllerGetPublicBattleTimeline = async (
- queryClient: QueryClient, { battleId }: PublicBattlesControllerGetPublicBattleTimelinePathParameters, options?: InvalidateOptions
+export const invalidateGetPublicBattleTimeline = async (
+ queryClient: QueryClient, { battleId }: GetPublicBattleTimelinePathParameters, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getPublicBattlesControllerGetPublicBattleTimelineQueryKey({ battleId }) }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetPublicBattleTimelineQueryKey({ battleId }) }, options);
 
   return queryClient;
 }
 
 /** @summary Get computed timeline for a public battle */
-export const useSetPublicBattlesControllerGetPublicBattleTimelineQueryData = () => {
+export const useSetGetPublicBattleTimelineQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ battleId }: PublicBattlesControllerGetPublicBattleTimelinePathParameters,updater: Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>> | undefined | ((old: Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>> | undefined) => Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>>({ exact: $exactMatch, queryKey: getPublicBattlesControllerGetPublicBattleTimelineQueryKey({ battleId }) }, updater);
+  return ({ battleId }: GetPublicBattleTimelinePathParameters,updater: Awaited<ReturnType<typeof getPublicBattleTimeline>> | undefined | ((old: Awaited<ReturnType<typeof getPublicBattleTimeline>> | undefined) => Awaited<ReturnType<typeof getPublicBattleTimeline>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getPublicBattleTimeline>>>({ exact: $exactMatch, queryKey: getGetPublicBattleTimelineQueryKey({ battleId }) }, updater);
   };
 }
 
 /** @summary Get computed timeline for a public battle */
-export const useGetPublicBattlesControllerGetPublicBattleTimelineQueryData = () => {
+export const useGetGetPublicBattleTimelineQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ battleId }: PublicBattlesControllerGetPublicBattleTimelinePathParameters,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof publicBattlesControllerGetPublicBattleTimeline>>>(getPublicBattlesControllerGetPublicBattleTimelineQueryKey({ battleId }));
+  return ({ battleId }: GetPublicBattleTimelinePathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getPublicBattleTimeline>>>(getGetPublicBattleTimelineQueryKey({ battleId }));
 }
 
 function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }

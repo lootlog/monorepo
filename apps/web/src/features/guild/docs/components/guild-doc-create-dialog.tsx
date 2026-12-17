@@ -12,7 +12,7 @@ import {
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
-import { useDocsControllerCreateDocument } from "@lootlog/client/main";
+import { useCreateGuildDocument } from "@lootlog/client/main";
 import { invalidateGuildDocsQueries } from "../docs-api";
 import { useTranslation } from "react-i18next";
 
@@ -33,7 +33,7 @@ export const GuildDocCreateDialog = ({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
-  const createDocument = useDocsControllerCreateDocument();
+  const createDocument = useCreateGuildDocument();
   const trimmedTitle = title.trim();
   const titleTooLong = trimmedTitle.length > 120;
 

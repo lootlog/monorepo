@@ -3,9 +3,9 @@ import { PublicBattle } from "@/features/public-battle/public-battle";
 import { PublicBattleSkeleton } from "@/features/public-battle/public-battle-skeleton";
 import { battlePanelSingleBattleSearchParams } from "@/features/user/battle-panel/battle-panel-search";
 import {
-  getPublicBattlesControllerGetPublicBattleQueryOptions,
-  getPublicBattlesControllerGetPublicBattleRawQueryOptions,
-  getPublicBattlesControllerGetPublicBattleTimelineQueryOptions,
+  getGetPublicBattleQueryOptions,
+  getGetPublicBattleRawQueryOptions,
+  getGetPublicBattleTimelineQueryOptions,
 } from "@lootlog/client/battlelog";
 import {
   ignoreNotFound,
@@ -25,20 +25,20 @@ export const Route = createFileRoute("/battles/$id")({
       try {
         await Promise.all([
           context.queryClient.ensureQueryData(
-            getPublicBattlesControllerGetPublicBattleQueryOptions({
+            getGetPublicBattleQueryOptions({
               battleId: params.id,
             }),
           ),
           context.queryClient
             .ensureQueryData(
-              getPublicBattlesControllerGetPublicBattleRawQueryOptions({
+              getGetPublicBattleRawQueryOptions({
                 battleId: params.id,
               }),
             )
             .catch(ignoreNotFound),
         ]);
         void context.queryClient.prefetchQuery(
-          getPublicBattlesControllerGetPublicBattleTimelineQueryOptions({
+          getGetPublicBattleTimelineQueryOptions({
             battleId: params.id,
           }),
         );

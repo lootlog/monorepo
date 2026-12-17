@@ -4,7 +4,7 @@ import type {
   BattleResponseDtoOutput,
   BattleResponseDtoOutputWarriorsItem,
   BattleWarriorsSearchResponseDtoOutputWarriorsItem,
-  BattlesControllerGetDashboardBattlesParams,
+  GetDashboardBattlesParams,
   BattlesListResponseDtoOutput,
   BattlesListResponseDtoOutputBattlesItem,
   BattlesListResponseDtoOutputBattlesItemWarriorsItem,
@@ -26,7 +26,7 @@ export type BattleWarrior =
 
 export type BattleListResponse = BattlesListResponseDtoOutput;
 
-export type BattleListParams = BattlesControllerGetDashboardBattlesParams;
+export type BattleListParams = GetDashboardBattlesParams;
 
 export type AbyssSeason = AbyssSeasonResponseDtoOutput;
 

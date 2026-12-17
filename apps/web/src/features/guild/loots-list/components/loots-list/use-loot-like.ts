@@ -1,8 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  lootsControllerLikeLoot,
-  lootsControllerUnlikeLoot,
-} from "@lootlog/client/main";
+import { likeLoot, unlikeLoot } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
 import { useIsViewer } from "@/hooks/auth/use-is-viewer";
@@ -33,9 +30,7 @@ export const useLootLike = (loot: Loot) => {
   const { mutate } = useMutation({
     scope: { id: `loot-like:${key}` },
     mutationFn: ({ like }: { like: boolean; previous: Loot["likes"] }) => {
-      const request = like
-        ? lootsControllerLikeLoot
-        : lootsControllerUnlikeLoot;
+      const request = like ? likeLoot : unlikeLoot;
 
       return request({ guildId: guildId ?? "", lootId: loot.id });
     },

@@ -8,7 +8,7 @@ import { airTagReceiveController } from "@/features/air-tags/air-tag-receive-con
 import { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import type { AirTagTarget } from "@lootlog/schema/air-tag";
 import {
-  getMembersControllerGetGuildMembersSummaryQueryKey,
+  getGetGuildMembersSummaryQueryKey,
   type UserCurrentGuildResponseDtoOutput,
 } from "@lootlog/client/main";
 
@@ -308,7 +308,7 @@ describe("Public API", () => {
       getPublicApi().subscribe("guilds:changed", listener);
 
       queryClient.setQueryData(
-        getMembersControllerGetGuildMembersSummaryQueryKey({
+        getGetGuildMembersSummaryQueryKey({
           guildId: "guild-1",
         }),
         [],

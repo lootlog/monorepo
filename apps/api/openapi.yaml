@@ -8,7 +8,7 @@ paths:
     get:
       tags:
         - users
-      operationId: UsersController_getUserFeed
+      operationId: getUserFeed
       parameters:
         - name: excludedGuildIds
           in: query
@@ -75,7 +75,7 @@ paths:
     delete:
       tags:
         - users
-      operationId: UsersController_deleteAccount
+      operationId: deleteAccount
       parameters: []
       security:
         - bearer: []
@@ -124,7 +124,7 @@ paths:
     get:
       tags:
         - users
-      operationId: UsersController_getUserPreferences
+      operationId: getUserPreferences
       parameters: []
       security:
         - bearer: []
@@ -165,7 +165,7 @@ paths:
     patch:
       tags:
         - users
-      operationId: UsersController_updateUserPreferences
+      operationId: updateUserPreferences
       parameters: []
       security:
         - bearer: []
@@ -219,7 +219,7 @@ paths:
     get:
       tags:
         - users
-      operationId: UsersController_getUserLimits
+      operationId: getUserLimits
       parameters: []
       security:
         - bearer: []
@@ -290,7 +290,7 @@ paths:
     get:
       tags:
         - users
-      operationId: UsersController_getUserFeatures
+      operationId: getUserFeatures
       parameters: []
       security:
         - bearer: []
@@ -333,7 +333,7 @@ paths:
     get:
       tags:
         - users
-      operationId: UsersController_getCurrentUserGuilds
+      operationId: getCurrentUserGuilds
       parameters: []
       security:
         - bearer: []
@@ -378,7 +378,7 @@ paths:
     post:
       tags:
         - users
-      operationId: UsersController_refreshCurrentUserGuilds
+      operationId: refreshCurrentUserGuilds
       parameters: []
       security:
         - bearer: []
@@ -423,7 +423,7 @@ paths:
     get:
       tags:
         - users
-      operationId: UsersController_getCurrentUserAccessibleGuilds
+      operationId: getCurrentUserAccessibleGuilds
       parameters: []
       security:
         - bearer: []
@@ -468,7 +468,7 @@ paths:
     get:
       tags:
         - users
-      operationId: UsersController_getGameClientBootstrap
+      operationId: getGameClientBootstrap
       parameters:
         - name: gameAccountId
           in: query
@@ -523,7 +523,7 @@ paths:
     get:
       tags:
         - members
-      operationId: MembersController_getMe
+      operationId: getCurrentMember
       parameters:
         - name: guildId
           in: path
@@ -577,7 +577,7 @@ paths:
     post:
       tags:
         - members
-      operationId: MembersController_refreshMe
+      operationId: refreshCurrentMember
       parameters:
         - name: guildId
           in: path
@@ -625,7 +625,7 @@ paths:
     post:
       tags:
         - members
-      operationId: MembersController_refreshMember
+      operationId: refreshMember
       parameters:
         - name: discordId
           in: path
@@ -686,7 +686,7 @@ paths:
     patch:
       tags:
         - members
-      operationId: MembersController_deactivateMember
+      operationId: deactivateMember
       parameters:
         - name: discordId
           in: path
@@ -747,7 +747,7 @@ paths:
     get:
       tags:
         - members
-      operationId: MembersController_getMemberLootlogConfigSummary
+      operationId: getMemberLootlogConfigSummary
       parameters:
         - name: discordId
           in: path
@@ -808,7 +808,7 @@ paths:
     get:
       tags:
         - members
-      operationId: MembersController_getGuildMembers
+      operationId: getGuildMembers
       parameters:
         - name: guildId
           in: path
@@ -869,7 +869,7 @@ paths:
     get:
       tags:
         - members
-      operationId: MembersController_getGuildMemberReferences
+      operationId: getGuildMemberReferences
       parameters:
         - name: guildId
           in: path
@@ -931,7 +931,7 @@ paths:
     get:
       tags:
         - members
-      operationId: MembersController_getGuildMembersSummary
+      operationId: getGuildMembersSummary
       parameters:
         - name: guildId
           in: path
@@ -988,7 +988,7 @@ paths:
     post:
       tags:
         - members
-      operationId: MembersController_refreshAllMembers
+      operationId: refreshAllMembers
       parameters:
         - name: guildId
           in: path
@@ -1043,7 +1043,7 @@ paths:
     get:
       tags:
         - members
-      operationId: MembersController_getLatestRefreshJob
+      operationId: getLatestRefreshJob
       parameters:
         - name: guildId
           in: path
@@ -1097,7 +1097,7 @@ paths:
     get:
       tags:
         - members
-      operationId: MembersController_getRefreshJobStatus
+      operationId: getRefreshJobStatus
       parameters:
         - name: jobId
           in: path
@@ -1156,7 +1156,7 @@ paths:
     get:
       tags:
         - guilds
-      operationId: GuildsController_getManageableUserGuilds
+      operationId: getManageableUserGuilds
       parameters: []
       security:
         - bearer: []
@@ -1201,7 +1201,7 @@ paths:
     get:
       tags:
         - guilds
-      operationId: GuildsController_getGuildById
+      operationId: getGuildById
       parameters:
         - name: guildId
           in: path
@@ -1256,7 +1256,7 @@ paths:
     patch:
       tags:
         - guilds
-      operationId: GuildsController_updateGuildConfig
+      operationId: updateGuildConfig
       parameters:
         - name: guildId
           in: path
@@ -1324,7 +1324,7 @@ paths:
     get:
       tags:
         - guilds
-      operationId: GuildsController_getWorldsByGuildId
+      operationId: getWorldsByGuildId
       parameters:
         - name: guildId
           in: path
@@ -1381,7 +1381,7 @@ paths:
     get:
       tags:
         - guilds
-      operationId: GuildsController_getGuildPermissions
+      operationId: getGuildPermissions
       parameters:
         - name: guildId
           in: path
@@ -1475,7 +1475,7 @@ paths:
     get:
       tags:
         - guilds
-      operationId: GuildsController_getGuildDiscordSyncStatus
+      operationId: getGuildDiscordSyncStatus
       parameters:
         - name: guildId
           in: path
@@ -1530,7 +1530,7 @@ paths:
     post:
       tags:
         - guilds
-      operationId: GuildsController_refreshGuildDiscordSync
+      operationId: refreshGuildDiscordSync
       parameters:
         - name: guildId
           in: path
@@ -1587,7 +1587,7 @@ paths:
     get:
       tags:
         - guilds
-      operationId: GuildsController_getGuildAnnouncement
+      operationId: getGuildAnnouncement
       parameters:
         - name: guildId
           in: path
@@ -1643,7 +1643,7 @@ paths:
     put:
       tags:
         - guilds
-      operationId: GuildsController_updateGuildAnnouncement
+      operationId: updateGuildAnnouncement
       parameters:
         - name: guildId
           in: path
@@ -1708,7 +1708,7 @@ paths:
     get:
       tags:
         - roles
-      operationId: RolesController_getGuildRoles
+      operationId: getGuildRoles
       parameters:
         - name: guildId
           in: path
@@ -1758,7 +1758,7 @@ paths:
     patch:
       tags:
         - roles
-      operationId: RolesController_updateGuildRole
+      operationId: updateGuildRole
       parameters:
         - name: roleId
           in: path
@@ -1824,7 +1824,7 @@ paths:
     get:
       tags:
         - timers
-      operationId: TimersController_getAllTimers
+      operationId: getAllTimers
       parameters:
         - name: world
           in: query
@@ -1875,7 +1875,7 @@ paths:
     get:
       tags:
         - timers
-      operationId: TimersController_getRecentTimerHistory
+      operationId: getRecentTimerHistory
       parameters:
         - name: guildId
           in: query
@@ -1940,7 +1940,7 @@ paths:
     get:
       tags:
         - timers
-      operationId: TimersController_getTimers
+      operationId: getTimers
       parameters:
         - name: guildId
           in: path
@@ -1998,7 +1998,7 @@ paths:
     get:
       tags:
         - timers
-      operationId: TimersController_getHeroTimers
+      operationId: getHeroTimers
       parameters:
         - name: guildId
           in: path
@@ -2058,7 +2058,7 @@ paths:
     get:
       tags:
         - timers
-      operationId: TimersController_searchNpcsWithTimerData
+      operationId: searchNpcsWithTimerData
       parameters:
         - name: guildId
           in: path
@@ -2152,7 +2152,7 @@ paths:
     post:
       tags:
         - timers
-      operationId: TimersController_createAutoTimer
+      operationId: createAutoTimer
       parameters: []
       security:
         - bearer: []
@@ -2211,7 +2211,7 @@ paths:
     patch:
       tags:
         - timers
-      operationId: TimersController_resetTimer
+      operationId: resetTimer
       parameters:
         - name: guildId
           in: path
@@ -2281,7 +2281,7 @@ paths:
     delete:
       tags:
         - timers
-      operationId: TimersController_deleteTimer
+      operationId: deleteTimer
       parameters:
         - name: guildId
           in: path
@@ -2348,7 +2348,7 @@ paths:
     get:
       tags:
         - timers
-      operationId: TimersController_getTimerHistory
+      operationId: getTimerHistory
       parameters:
         - name: guildId
           in: path
@@ -2429,7 +2429,7 @@ paths:
     post:
       tags:
         - timers
-      operationId: TimersController_restoreTimerFromHistory
+      operationId: restoreTimerFromHistory
       parameters:
         - name: guildId
           in: path
@@ -2499,7 +2499,7 @@ paths:
     post:
       tags:
         - timers
-      operationId: TimersController_createManualTimer
+      operationId: createManualTimer
       parameters:
         - name: guildId
           in: path
@@ -2563,7 +2563,7 @@ paths:
     post:
       tags:
         - hero-sightings
-      operationId: HeroSightingsController_createHeroSighting
+      operationId: createHeroSighting
       parameters: []
       security:
         - bearer: []
@@ -2615,7 +2615,7 @@ paths:
     get:
       tags:
         - hero-sightings
-      operationId: HeroSightingsController_getAllHeroSightings
+      operationId: getAllHeroSightings
       parameters:
         - name: world
           in: query
@@ -2667,7 +2667,7 @@ paths:
     get:
       tags:
         - hero-sightings
-      operationId: HeroSightingsController_getHeroSightings
+      operationId: getHeroSightings
       parameters:
         - name: guildId
           in: path
@@ -2732,7 +2732,7 @@ paths:
     post:
       tags:
         - hero-sightings
-      operationId: HeroSightingsController_addHeroSighting
+      operationId: addHeroSighting
       parameters:
         - name: guildId
           in: path
@@ -2803,7 +2803,7 @@ paths:
     post:
       tags:
         - hero-sightings
-      operationId: HeroSightingsController_withdrawHeroSighting
+      operationId: withdrawHeroSighting
       parameters:
         - name: guildId
           in: path
@@ -2871,7 +2871,7 @@ paths:
     get:
       tags:
         - hero-sightings
-      operationId: HeroSightingsController_getHeroSightingHistory
+      operationId: getHeroSightingHistory
       parameters:
         - name: guildId
           in: path
@@ -2944,7 +2944,7 @@ paths:
     post:
       tags:
         - hero-sightings
-      operationId: HeroSightingsController_claimHeroSighting
+      operationId: claimHeroSighting
       parameters:
         - name: guildId
           in: path
@@ -3017,7 +3017,7 @@ paths:
     delete:
       tags:
         - hero-sightings
-      operationId: HeroSightingsController_unclaimHeroSighting
+      operationId: unclaimHeroSighting
       parameters:
         - name: guildId
           in: path
@@ -3079,7 +3079,7 @@ paths:
     get:
       tags:
         - user-lootlog-config
-      operationId: UserLootlogConfigController_getUserLootlogConfigByAccountId
+      operationId: getUserLootlogConfigByAccountId
       parameters:
         - name: accountId
           in: path
@@ -3132,7 +3132,7 @@ paths:
     put:
       tags:
         - user-lootlog-config
-      operationId: UserLootlogConfigController_createOrUpdateLootlogCharacterConfig
+      operationId: createOrUpdateLootlogCharacterConfig
       parameters:
         - name: accountId
           in: path
@@ -3186,7 +3186,7 @@ paths:
     post:
       tags:
         - user-lootlog-config
-      operationId: UserLootlogConfigController_getPlayersCatchingGuilds
+      operationId: getPlayersCatchingGuilds
       parameters: []
       security:
         - bearer: []
@@ -3235,7 +3235,7 @@ paths:
     get:
       tags:
         - preferences
-      operationId: SettingsDocumentsController_getPreferences
+      operationId: getPreferences
       parameters:
         - name: domains
           in: query
@@ -3304,7 +3304,7 @@ paths:
     patch:
       tags:
         - preferences
-      operationId: SettingsDocumentsController_patchPreferences
+      operationId: patchPreferences
       parameters: []
       security:
         - bearer: []
@@ -3362,7 +3362,7 @@ paths:
     get:
       tags:
         - preferences
-      operationId: SettingsDocumentsController_getGuildPreferences
+      operationId: getGuildPreferences
       parameters:
         - name: domains
           in: query
@@ -3420,7 +3420,7 @@ paths:
     get:
       tags:
         - loots
-      operationId: LootsController_fetchLootsByGuildId
+      operationId: fetchLootsByGuildId
       parameters:
         - name: guildId
           in: path
@@ -3623,7 +3623,7 @@ paths:
     get:
       tags:
         - loots
-      operationId: LootsController_getLootStats
+      operationId: getLootStats
       parameters:
         - name: guildId
           in: path
@@ -3724,7 +3724,7 @@ paths:
     get:
       tags:
         - loots
-      operationId: LootsController_getUserLootStats
+      operationId: getUserLootStats
       parameters:
         - name: days
           in: query
@@ -3791,7 +3791,7 @@ paths:
     get:
       tags:
         - loots
-      operationId: LootsController_getUserWrapped
+      operationId: getUserWrapped
       parameters:
         - name: year
           in: path
@@ -3845,7 +3845,7 @@ paths:
     put:
       tags:
         - loots
-      operationId: LootsController_shareUserWrapped
+      operationId: shareUserWrapped
       parameters:
         - name: year
           in: path
@@ -3904,7 +3904,7 @@ paths:
     delete:
       tags:
         - loots
-      operationId: LootsController_unshareUserWrapped
+      operationId: unshareUserWrapped
       parameters:
         - name: year
           in: path
@@ -3958,7 +3958,7 @@ paths:
     put:
       tags:
         - loots
-      operationId: LootsController_showUserWrappedTitle
+      operationId: showUserWrappedTitle
       parameters:
         - name: year
           in: path
@@ -4018,7 +4018,7 @@ paths:
     get:
       tags:
         - loots
-      operationId: LootsController_getWrappedTitles
+      operationId: getWrappedTitles
       parameters: []
       security:
         - bearer: []
@@ -4061,7 +4061,7 @@ paths:
     get:
       tags:
         - loots
-      operationId: LootsController_getGuildWrapped
+      operationId: getGuildWrapped
       parameters:
         - name: guildId
           in: path
@@ -4122,7 +4122,7 @@ paths:
     get:
       tags:
         - loots
-      operationId: LootsController_resolveLootItemByHid
+      operationId: resolveLootItemByHid
       parameters:
         - name: guildId
           in: path
@@ -4191,7 +4191,7 @@ paths:
     get:
       tags:
         - loots
-      operationId: LootsController_fetchLootById
+      operationId: fetchLootById
       parameters:
         - name: lootId
           in: path
@@ -4250,7 +4250,7 @@ paths:
     delete:
       tags:
         - loots
-      operationId: LootsController_deleteLoot
+      operationId: deleteLoot
       parameters:
         - name: lootId
           in: path
@@ -4306,7 +4306,7 @@ paths:
     post:
       tags:
         - loots
-      operationId: LootsController_createLoot
+      operationId: createLoot
       parameters: []
       security:
         - bearer: []
@@ -4364,7 +4364,7 @@ paths:
     get:
       tags:
         - loots
-      operationId: LootsController_getComments
+      operationId: getLootComments
       parameters:
         - name: lootId
           in: path
@@ -4425,7 +4425,7 @@ paths:
     post:
       tags:
         - loots
-      operationId: LootsController_createComment
+      operationId: createLootComment
       parameters:
         - name: lootId
           in: path
@@ -4491,7 +4491,7 @@ paths:
     get:
       tags:
         - loots
-      operationId: LootsController_getDraws
+      operationId: getLootDraws
       parameters:
         - name: lootId
           in: path
@@ -4553,7 +4553,7 @@ paths:
     post:
       tags:
         - loots
-      operationId: LootsController_createDraw
+      operationId: createLootDraw
       parameters:
         - name: lootId
           in: path
@@ -4628,7 +4628,7 @@ paths:
     post:
       tags:
         - loots
-      operationId: LootsController_voidDraw
+      operationId: voidLootDraw
       parameters:
         - name: lootId
           in: path
@@ -4706,7 +4706,7 @@ paths:
     put:
       tags:
         - loots
-      operationId: LootsController_likeLoot
+      operationId: likeLoot
       parameters:
         - name: lootId
           in: path
@@ -4766,7 +4766,7 @@ paths:
     delete:
       tags:
         - loots
-      operationId: LootsController_unlikeLoot
+      operationId: unlikeLoot
       parameters:
         - name: lootId
           in: path
@@ -4827,7 +4827,7 @@ paths:
     patch:
       tags:
         - loots
-      operationId: LootsController_updateLoot
+      operationId: updateLoot
       parameters:
         - name: id
           in: path
@@ -4902,7 +4902,7 @@ paths:
     get:
       tags:
         - lootlog-config
-      operationId: LootlogConfigController_getLootlogConfig
+      operationId: getLootlogConfig
       parameters:
         - name: guildId
           in: path
@@ -4958,7 +4958,7 @@ paths:
     put:
       tags:
         - lootlog-config
-      operationId: LootlogConfigController_updateNpc
+      operationId: updateLootlogConfigNpc
       parameters:
         - name: npcId
           in: path
@@ -5026,7 +5026,7 @@ paths:
     get:
       tags:
         - health
-      operationId: HealthzController_healthCheck
+      operationId: healthCheck
       parameters: []
       security: []
       responses:
@@ -5061,7 +5061,7 @@ paths:
     get:
       tags:
         - chat
-      operationId: ChatController_getChatMessages
+      operationId: getChatMessages
       parameters:
         - name: guildId
           in: path
@@ -5117,7 +5117,7 @@ paths:
     post:
       tags:
         - chat
-      operationId: ChatController_sendChatMessage
+      operationId: sendChatMessage
       parameters:
         - name: guildId
           in: path
@@ -5177,7 +5177,7 @@ paths:
     delete:
       tags:
         - chat
-      operationId: ChatController_clearChatMessages
+      operationId: clearChatMessages
       parameters:
         - name: guildId
           in: path
@@ -5232,7 +5232,7 @@ paths:
     delete:
       tags:
         - chat
-      operationId: ChatController_deleteChatMessage
+      operationId: deleteChatMessage
       parameters:
         - name: messageId
           in: path
@@ -5293,7 +5293,7 @@ paths:
     get:
       tags:
         - globalChat
-      operationId: GlobalChatController_getWorlds
+      operationId: getGlobalChatWorlds
       parameters: []
       security:
         - bearer: []
@@ -5338,7 +5338,7 @@ paths:
     get:
       tags:
         - globalChat
-      operationId: GlobalChatController_getMessages
+      operationId: getGlobalChatMessages
       parameters:
         - name: world
           in: query
@@ -5400,7 +5400,7 @@ paths:
     post:
       tags:
         - globalChat
-      operationId: GlobalChatController_sendMessage
+      operationId: sendGlobalChatMessage
       parameters: []
       security:
         - bearer: []
@@ -5459,7 +5459,7 @@ paths:
     delete:
       tags:
         - globalChat
-      operationId: GlobalChatController_deleteMessage
+      operationId: deleteGlobalChatMessage
       parameters:
         - name: messageId
           in: path
@@ -5519,7 +5519,7 @@ paths:
     put:
       tags:
         - globalChat
-      operationId: GlobalChatController_pinMessage
+      operationId: pinGlobalChatMessage
       parameters: []
       security:
         - bearer: []
@@ -5575,7 +5575,7 @@ paths:
     delete:
       tags:
         - globalChat
-      operationId: GlobalChatController_unpinMessage
+      operationId: unpinGlobalChatMessage
       parameters:
         - name: world
           in: query
@@ -5629,7 +5629,7 @@ paths:
     get:
       tags:
         - globalChat
-      operationId: GlobalChatController_getMutes
+      operationId: getGlobalChatMutes
       parameters: []
       security:
         - bearer: []
@@ -5673,7 +5673,7 @@ paths:
     post:
       tags:
         - globalChat
-      operationId: GlobalChatController_muteSender
+      operationId: muteGlobalChatSender
       parameters: []
       security:
         - bearer: []
@@ -5730,7 +5730,7 @@ paths:
     delete:
       tags:
         - globalChat
-      operationId: GlobalChatController_unmuteSender
+      operationId: unmuteGlobalChatSender
       parameters:
         - name: muteId
           in: path
@@ -5783,7 +5783,7 @@ paths:
     delete:
       tags:
         - globalChat
-      operationId: GlobalChatController_unmuteMessageSender
+      operationId: unmuteGlobalChatMessageSender
       parameters:
         - name: messageId
           in: path
@@ -6760,7 +6760,7 @@ paths:
     get:
       tags:
         - notifications
-      operationId: NotificationsGuildController_getGuildTargets
+      operationId: getGuildTargets
       parameters:
         - name: guildId
           in: path
@@ -6808,7 +6808,7 @@ paths:
     post:
       tags:
         - notifications
-      operationId: NotificationsGuildController_createGuildTarget
+      operationId: createGuildTarget
       parameters:
         - name: guildId
           in: path
@@ -6863,7 +6863,7 @@ paths:
     get:
       tags:
         - notifications
-      operationId: NotificationsGuildController_getAvailableGuildTargets
+      operationId: getAvailableGuildTargets
       parameters:
         - name: guildId
           in: path
@@ -6911,7 +6911,7 @@ paths:
     delete:
       tags:
         - notifications
-      operationId: NotificationsGuildController_deleteGuildTarget
+      operationId: deleteGuildTarget
       parameters:
         - name: targetId
           in: path
@@ -6968,7 +6968,7 @@ paths:
     patch:
       tags:
         - notifications
-      operationId: NotificationsGuildController_updateGuildTarget
+      operationId: updateGuildTarget
       parameters:
         - name: targetId
           in: path
@@ -7032,7 +7032,7 @@ paths:
     get:
       tags:
         - notifications
-      operationId: NotificationsGuildController_getGuildRules
+      operationId: getGuildRules
       parameters:
         - name: guildId
           in: path
@@ -7078,7 +7078,7 @@ paths:
     post:
       tags:
         - notifications
-      operationId: NotificationsGuildController_createGuildRule
+      operationId: createGuildRule
       parameters:
         - name: guildId
           in: path
@@ -7145,7 +7145,7 @@ paths:
     delete:
       tags:
         - notifications
-      operationId: NotificationsGuildController_deleteGuildRule
+      operationId: deleteGuildRule
       parameters:
         - name: ruleId
           in: path
@@ -7202,7 +7202,7 @@ paths:
     patch:
       tags:
         - notifications
-      operationId: NotificationsGuildController_updateGuildRule
+      operationId: updateGuildRule
       parameters:
         - name: ruleId
           in: path
@@ -7268,7 +7268,7 @@ paths:
     post:
       tags:
         - notifications
-      operationId: NotificationsGuildController_rebuildGuildRuleJobs
+      operationId: rebuildGuildRuleJobs
       parameters:
         - name: ruleId
           in: path
@@ -7327,7 +7327,7 @@ paths:
     post:
       tags:
         - notifications
-      operationId: NotificationsGuildController_triggerGuildRuleTest
+      operationId: triggerGuildRuleTest
       parameters:
         - name: ruleId
           in: path
@@ -7393,7 +7393,7 @@ paths:
     get:
       tags:
         - notifications
-      operationId: NotificationsGuildController_getGuildJobs
+      operationId: getGuildJobs
       parameters:
         - name: guildId
           in: path
@@ -7441,7 +7441,7 @@ paths:
     delete:
       tags:
         - notifications
-      operationId: NotificationsGuildController_cancelGuildJob
+      operationId: cancelGuildJob
       parameters:
         - name: jobId
           in: path
@@ -7503,7 +7503,7 @@ paths:
     get:
       tags:
         - notifications
-      operationId: NotificationsUserController_getUserTargets
+      operationId: getUserTargets
       parameters: []
       security:
         - bearer: []
@@ -7546,7 +7546,7 @@ paths:
     post:
       tags:
         - notifications
-      operationId: NotificationsUserController_createUserTarget
+      operationId: createUserTarget
       parameters: []
       security:
         - bearer: []
@@ -7596,7 +7596,7 @@ paths:
     delete:
       tags:
         - notifications
-      operationId: NotificationsUserController_deleteUserTarget
+      operationId: deleteUserTarget
       parameters:
         - name: targetId
           in: path
@@ -7648,7 +7648,7 @@ paths:
     patch:
       tags:
         - notifications
-      operationId: NotificationsUserController_updateUserTarget
+      operationId: updateUserTarget
       parameters:
         - name: targetId
           in: path
@@ -7707,7 +7707,7 @@ paths:
     post:
       tags:
         - notifications
-      operationId: NotificationsUserController_triggerUserTargetTest
+      operationId: triggerUserTargetTest
       parameters:
         - name: targetId
           in: path
@@ -7768,7 +7768,7 @@ paths:
     get:
       tags:
         - notifications
-      operationId: NotificationsUserController_getUserRules
+      operationId: getUserRules
       parameters: []
       security:
         - bearer: []
@@ -7811,7 +7811,7 @@ paths:
     post:
       tags:
         - notifications
-      operationId: NotificationsUserController_createUserRule
+      operationId: createUserRule
       parameters: []
       security:
         - bearer: []
@@ -7867,7 +7867,7 @@ paths:
     delete:
       tags:
         - notifications
-      operationId: NotificationsUserController_deleteUserRule
+      operationId: deleteUserRule
       parameters:
         - name: ruleId
           in: path
@@ -7919,7 +7919,7 @@ paths:
     patch:
       tags:
         - notifications
-      operationId: NotificationsUserController_updateUserRule
+      operationId: updateUserRule
       parameters:
         - name: ruleId
           in: path
@@ -7980,7 +7980,7 @@ paths:
     get:
       tags:
         - notifications
-      operationId: NotificationsUserController_getUserJobs
+      operationId: getUserJobs
       parameters: []
       security:
         - bearer: []
@@ -8023,7 +8023,7 @@ paths:
     get:
       tags:
         - notifications
-      operationId: NotificationsUserController_getWatchedItems
+      operationId: getWatchedItems
       parameters: []
       security:
         - bearer: []
@@ -8066,7 +8066,7 @@ paths:
     post:
       tags:
         - notifications
-      operationId: NotificationsUserController_createWatchedItem
+      operationId: createWatchedItem
       parameters: []
       security:
         - bearer: []
@@ -8122,7 +8122,7 @@ paths:
     post:
       tags:
         - notifications
-      operationId: NotificationsUserController_quickAddWatchedItem
+      operationId: quickAddWatchedItem
       parameters: []
       security:
         - bearer: []
@@ -8179,7 +8179,7 @@ paths:
     delete:
       tags:
         - notifications
-      operationId: NotificationsUserController_deleteWatchedItem
+      operationId: deleteWatchedItem
       parameters:
         - name: watchedItemId
           in: path
@@ -8232,7 +8232,7 @@ paths:
     post:
       tags:
         - messaging
-      operationId: MessagingController_sendNotification
+      operationId: sendNotification
       parameters: []
       security:
         - bearer: []
@@ -8299,7 +8299,7 @@ paths:
     post:
       tags:
         - messaging
-      operationId: MessagingController_volunteer
+      operationId: volunteerForNotification
       parameters:
         - name: notificationId
           in: path
@@ -8354,7 +8354,7 @@ paths:
     put:
       tags:
         - messaging
-      operationId: MessagingController_going
+      operationId: markNotificationGoing
       parameters:
         - name: notificationId
           in: path
@@ -8427,7 +8427,7 @@ paths:
     get:
       tags:
         - party-ready-room
-      operationId: PartyReadyRoomController_active
+      operationId: getActiveReadyRoom
       parameters:
         - name: world
           in: query
@@ -8478,7 +8478,7 @@ paths:
     get:
       tags:
         - party-ready-room
-      operationId: PartyReadyRoomController_list
+      operationId: listReadyRooms
       parameters: []
       security:
         - bearer: []
@@ -8521,7 +8521,7 @@ paths:
     post:
       tags:
         - party-ready-room
-      operationId: PartyReadyRoomController_create
+      operationId: createReadyRoom
       parameters: []
       security:
         - bearer: []
@@ -8578,7 +8578,7 @@ paths:
     get:
       tags:
         - party-ready-room
-      operationId: PartyReadyRoomController_get
+      operationId: getReadyRoom
       parameters:
         - name: notificationId
           in: path
@@ -8639,7 +8639,7 @@ paths:
     post:
       tags:
         - party-ready-room
-      operationId: PartyReadyRoomController_apply
+      operationId: applyToReadyRoom
       parameters:
         - name: notificationId
           in: path
@@ -8712,7 +8712,7 @@ paths:
     delete:
       tags:
         - party-ready-room
-      operationId: PartyReadyRoomController_withdraw
+      operationId: withdrawFromReadyRoom
       parameters:
         - name: notificationId
           in: path
@@ -8785,7 +8785,7 @@ paths:
     delete:
       tags:
         - party-ready-room
-      operationId: PartyReadyRoomController_remove
+      operationId: removeFromReadyRoom
       parameters:
         - name: notificationId
           in: path
@@ -8858,7 +8858,7 @@ paths:
     post:
       tags:
         - party-ready-room
-      operationId: PartyReadyRoomController_resolveInvitationTargets
+      operationId: resolveReadyRoomInvitationTargets
       parameters:
         - name: notificationId
           in: path
@@ -8925,7 +8925,7 @@ paths:
     post:
       tags:
         - party-ready-room
-      operationId: PartyReadyRoomController_observeParty
+      operationId: observeReadyRoomParty
       parameters:
         - name: notificationId
           in: path
@@ -8998,7 +8998,7 @@ paths:
     post:
       tags:
         - party-ready-room
-      operationId: PartyReadyRoomController_cancel
+      operationId: cancelReadyRoom
       parameters:
         - name: notificationId
           in: path
@@ -9071,7 +9071,7 @@ paths:
     post:
       tags:
         - party-ready-room
-      operationId: PartyReadyRoomController_extend
+      operationId: extendReadyRoom
       parameters:
         - name: notificationId
           in: path
@@ -9620,7 +9620,7 @@ paths:
     post:
       tags:
         - events
-      operationId: EventsAssignmentController_assignMember
+      operationId: assignEventMember
       parameters:
         - name: eventId
           in: path
@@ -9684,7 +9684,7 @@ paths:
     delete:
       tags:
         - events
-      operationId: EventsAssignmentController_unassignMember
+      operationId: unassignEventMember
       parameters:
         - name: eventId
           in: path
@@ -9751,7 +9751,7 @@ paths:
     post:
       tags:
         - events
-      operationId: EventsAssignmentController_selfAssignMember
+      operationId: selfAssignEventMember
       parameters:
         - name: eventId
           in: path
@@ -9809,7 +9809,7 @@ paths:
     delete:
       tags:
         - events
-      operationId: EventsAssignmentController_selfUnassignMember
+      operationId: selfUnassignEventMember
       parameters:
         - name: eventId
           in: path
@@ -9868,7 +9868,7 @@ paths:
     post:
       tags:
         - events
-      operationId: EventsAssignmentController_addHero
+      operationId: addEventHero
       parameters:
         - name: eventId
           in: path
@@ -9935,7 +9935,7 @@ paths:
     delete:
       tags:
         - events
-      operationId: EventsAssignmentController_deleteHero
+      operationId: deleteEventHero
       parameters:
         - name: eventId
           in: path
@@ -9988,7 +9988,7 @@ paths:
     patch:
       tags:
         - events
-      operationId: EventsAssignmentController_updateHero
+      operationId: updateEventHero
       parameters:
         - name: eventId
           in: path
@@ -10060,7 +10060,7 @@ paths:
     post:
       tags:
         - events
-      operationId: EventsAssignmentController_addMap
+      operationId: addEventMap
       parameters:
         - name: eventId
           in: path
@@ -10123,7 +10123,7 @@ paths:
     delete:
       tags:
         - events
-      operationId: EventsAssignmentController_deleteMap
+      operationId: deleteEventMap
       parameters:
         - name: eventId
           in: path
@@ -10181,7 +10181,7 @@ paths:
     get:
       tags:
         - events
-      operationId: EventsAssignmentController_getLocations
+      operationId: getEventLocations
       parameters:
         - name: eventId
           in: path
@@ -10234,7 +10234,7 @@ paths:
     post:
       tags:
         - events
-      operationId: EventsAssignmentController_createLocation
+      operationId: createEventLocation
       parameters:
         - name: eventId
           in: path
@@ -10296,7 +10296,7 @@ paths:
     delete:
       tags:
         - events
-      operationId: EventsAssignmentController_deleteLocation
+      operationId: deleteEventLocation
       parameters:
         - name: eventId
           in: path
@@ -10360,7 +10360,7 @@ paths:
     patch:
       tags:
         - events
-      operationId: EventsAssignmentController_updateLocation
+      operationId: updateEventLocation
       parameters:
         - name: eventId
           in: path
@@ -10430,7 +10430,7 @@ paths:
     post:
       tags:
         - events
-      operationId: EventsAssignmentController_reorderLocations
+      operationId: reorderEventLocations
       parameters:
         - name: eventId
           in: path
@@ -10489,7 +10489,7 @@ paths:
     patch:
       tags:
         - events
-      operationId: EventsAssignmentController_assignMapToLocation
+      operationId: assignMapToEventLocation
       parameters:
         - name: eventId
           in: path
@@ -10922,7 +10922,7 @@ paths:
     get:
       tags:
         - events
-      operationId: EventsRankingController_getEventHeroStats
+      operationId: getEventHeroStats
       parameters:
         - name: eventId
           in: path
@@ -11072,7 +11072,7 @@ paths:
     get:
       tags:
         - events
-      operationId: EventsRankingController_getKillDetail
+      operationId: getEventKillDetail
       parameters:
         - name: eventId
           in: path
@@ -11141,7 +11141,7 @@ paths:
     patch:
       tags:
         - events
-      operationId: EventsRankingController_updateKillPoint
+      operationId: updateEventKillPoint
       parameters:
         - name: eventId
           in: path
@@ -11212,7 +11212,7 @@ paths:
     get:
       tags:
         - events
-      operationId: EventsMonitoringController_getKillTimelineData
+      operationId: getEventKillTimeline
       parameters:
         - name: eventId
           in: path
@@ -11283,7 +11283,7 @@ paths:
     get:
       tags:
         - events
-      operationId: EventsMonitoringController_getHeroCoverageGaps
+      operationId: getHeroCoverageGaps
       parameters:
         - name: eventId
           in: path
@@ -11343,7 +11343,7 @@ paths:
     get:
       tags:
         - events
-      operationId: EventsMonitoringController_getMapCoverageGaps
+      operationId: getMapCoverageGaps
       parameters:
         - name: eventId
           in: path
@@ -11403,7 +11403,7 @@ paths:
     get:
       tags:
         - events
-      operationId: EventsMonitoringController_getActiveGapForMap
+      operationId: getActiveGapForMap
       parameters:
         - name: eventId
           in: path
@@ -11461,7 +11461,7 @@ paths:
     get:
       tags:
         - events
-      operationId: EventsMonitoringController_getActiveGapsForHero
+      operationId: getActiveGapsForHero
       parameters:
         - name: eventId
           in: path
@@ -11520,7 +11520,7 @@ paths:
     get:
       tags:
         - events
-      operationId: EventsMonitoringController_getHeroPresenceStats
+      operationId: getHeroPresenceStats
       parameters:
         - name: eventId
           in: path
@@ -11578,7 +11578,7 @@ paths:
     get:
       tags:
         - events
-      operationId: EventsMonitoringController_getHeroRespawnConfig
+      operationId: getHeroRespawnConfig
       parameters:
         - name: eventId
           in: path
@@ -11636,7 +11636,7 @@ paths:
     post:
       tags:
         - events
-      operationId: EventsMonitoringController_closeRespawnWindow
+      operationId: closeRespawnWindow
       parameters:
         - name: eventId
           in: path
@@ -11710,7 +11710,7 @@ paths:
     post:
       tags:
         - events
-      operationId: EventsMonitoringController_openRespawnWindow
+      operationId: openRespawnWindow
       parameters:
         - name: eventId
           in: path
@@ -11944,7 +11944,7 @@ paths:
     get:
       tags:
         - maps
-      operationId: MapsController_getMaps
+      operationId: getMaps
       parameters: []
       security: []
       responses:
@@ -11986,7 +11986,7 @@ paths:
     get:
       tags:
         - map-templates
-      operationId: MapTemplatesController_getTemplates
+      operationId: getMapTemplates
       parameters:
         - name: guildId
           in: path
@@ -12034,7 +12034,7 @@ paths:
     post:
       tags:
         - map-templates
-      operationId: MapTemplatesController_createTemplate
+      operationId: createMapTemplate
       parameters:
         - name: guildId
           in: path
@@ -12087,7 +12087,7 @@ paths:
     put:
       tags:
         - map-templates
-      operationId: MapTemplatesController_updateTemplate
+      operationId: updateMapTemplate
       parameters:
         - name: templateId
           in: path
@@ -12144,7 +12144,7 @@ paths:
     delete:
       tags:
         - map-templates
-      operationId: MapTemplatesController_deleteTemplate
+      operationId: deleteMapTemplate
       parameters:
         - name: templateId
           in: path
@@ -12196,7 +12196,7 @@ paths:
     post:
       tags:
         - kills
-      operationId: KillsController_createKill
+      operationId: createKill
       parameters: []
       security:
         - bearer: []
@@ -12247,7 +12247,7 @@ paths:
     get:
       tags:
         - kills
-      operationId: KillsController_getGuildKillStats
+      operationId: getGuildKillStats
       parameters:
         - name: guildId
           in: path
@@ -12357,7 +12357,7 @@ paths:
     get:
       tags:
         - kills
-      operationId: KillsController_getUserKillStats
+      operationId: getUserKillStats
       parameters:
         - name: npcTypes
           in: query
@@ -12453,7 +12453,7 @@ paths:
     get:
       tags:
         - kills
-      operationId: KillsController_getUserKillAnalytics
+      operationId: getUserKillAnalytics
       parameters:
         - name: days
           in: query
@@ -12525,7 +12525,7 @@ paths:
     get:
       tags:
         - kills
-      operationId: KillsController_getUserKillActivity
+      operationId: getUserKillActivity
       parameters:
         - name: world
           in: query
@@ -12581,7 +12581,7 @@ paths:
     get:
       tags:
         - kills
-      operationId: KillsController_getUserKillCharacters
+      operationId: getUserKillCharacters
       parameters: []
       security:
         - bearer: []
@@ -12624,7 +12624,7 @@ paths:
     get:
       tags:
         - kills
-      operationId: KillsController_getUserNpcKills
+      operationId: getUserNpcKills
       parameters:
         - name: npcTypes
           in: query
@@ -12757,7 +12757,7 @@ paths:
     get:
       tags:
         - kills
-      operationId: KillsController_getGuildTopNpcs
+      operationId: getGuildTopNpcs
       parameters:
         - name: guildId
           in: path
@@ -12867,7 +12867,7 @@ paths:
     get:
       tags:
         - kills
-      operationId: KillsController_getGuildTopKillersByType
+      operationId: getGuildTopKillersByType
       parameters:
         - name: guildId
           in: path
@@ -12946,7 +12946,7 @@ paths:
     get:
       tags:
         - kills
-      operationId: KillsController_getNpcKillers
+      operationId: getNpcKillers
       parameters:
         - name: npcId
           in: path
@@ -13038,7 +13038,7 @@ paths:
     get:
       tags:
         - kills
-      operationId: KillsController_getMemberKills
+      operationId: getMemberKills
       parameters:
         - name: memberId
           in: path
@@ -13174,7 +13174,7 @@ paths:
     post:
       tags:
         - guild-stats-card
-      operationId: AuthenticatedGuildStatsCardController_refreshStatsCard
+      operationId: refreshGuildStatsCard
       parameters:
         - name: guildId
           in: path
@@ -13230,7 +13230,7 @@ paths:
     get:
       tags:
         - public-guild-stats-card
-      operationId: PublicGuildStatsCardController_getStatsCard
+      operationId: getPublicGuildStatsCard
       parameters:
         - name: guildId
           in: path
@@ -13282,7 +13282,7 @@ paths:
     get:
       tags:
         - public-wrapped
-      operationId: PublicWrappedController_getSharedWrapped
+      operationId: getSharedWrapped
       parameters:
         - name: token
           in: path
@@ -13333,7 +13333,7 @@ paths:
     get:
       tags:
         - public-wrapped
-      operationId: PublicWrappedController_getSharedWrappedCard
+      operationId: getSharedWrappedCard
       parameters:
         - name: token
           in: path
@@ -13385,7 +13385,7 @@ paths:
     get:
       tags:
         - docs
-      operationId: DocsController_getDocuments
+      operationId: getGuildDocuments
       parameters:
         - name: guildId
           in: path
@@ -13434,7 +13434,7 @@ paths:
     post:
       tags:
         - docs
-      operationId: DocsController_createDocument
+      operationId: createGuildDocument
       parameters:
         - name: guildId
           in: path
@@ -13494,7 +13494,7 @@ paths:
     get:
       tags:
         - docs
-      operationId: DocsController_getTrash
+      operationId: getGuildDocumentTrash
       parameters:
         - name: guildId
           in: path
@@ -13541,7 +13541,7 @@ paths:
     get:
       tags:
         - docs
-      operationId: DocsController_getHistory
+      operationId: getGuildDocumentHistory
       parameters:
         - name: docId
           in: path
@@ -13594,7 +13594,7 @@ paths:
     get:
       tags:
         - docs
-      operationId: DocsController_getHistorySnapshot
+      operationId: getGuildDocumentHistorySnapshot
       parameters:
         - name: docId
           in: path
@@ -13651,7 +13651,7 @@ paths:
     get:
       tags:
         - docs
-      operationId: DocsController_getDocument
+      operationId: getGuildDocument
       parameters:
         - name: docId
           in: path
@@ -13703,7 +13703,7 @@ paths:
     put:
       tags:
         - docs
-      operationId: DocsController_updateDocument
+      operationId: updateGuildDocument
       parameters:
         - name: docId
           in: path
@@ -13767,7 +13767,7 @@ paths:
     delete:
       tags:
         - docs
-      operationId: DocsController_deleteDocument
+      operationId: deleteGuildDocument
       parameters:
         - name: docId
           in: path
@@ -13820,7 +13820,7 @@ paths:
     post:
       tags:
         - docs
-      operationId: DocsController_restoreDocument
+      operationId: restoreGuildDocument
       parameters:
         - name: docId
           in: path
@@ -13872,7 +13872,7 @@ paths:
     delete:
       tags:
         - docs
-      operationId: DocsController_purgeDocument
+      operationId: purgeGuildDocument
       parameters:
         - name: docId
           in: path
@@ -13925,7 +13925,7 @@ paths:
     get:
       tags:
         - user-themes
-      operationId: UserThemesController_getThemes
+      operationId: getThemes
       parameters: []
       security:
         - bearer: []
@@ -13968,7 +13968,7 @@ paths:
     post:
       tags:
         - user-themes
-      operationId: UserThemesController_createTheme
+      operationId: createTheme
       parameters: []
       security:
         - bearer: []
@@ -14023,7 +14023,7 @@ paths:
     get:
       tags:
         - user-themes
-      operationId: UserThemesController_getTheme
+      operationId: getTheme
       parameters:
         - name: themeId
           in: path
@@ -14075,7 +14075,7 @@ paths:
     patch:
       tags:
         - user-themes
-      operationId: UserThemesController_updateTheme
+      operationId: updateTheme
       parameters:
         - name: themeId
           in: path
@@ -14133,7 +14133,7 @@ paths:
     delete:
       tags:
         - user-themes
-      operationId: UserThemesController_deleteTheme
+      operationId: deleteTheme
       parameters:
         - name: themeId
           in: path
@@ -14187,7 +14187,7 @@ paths:
     post:
       tags:
         - user-themes
-      operationId: UserThemesController_shareTheme
+      operationId: shareTheme
       parameters:
         - name: themeId
           in: path
@@ -14240,7 +14240,7 @@ paths:
     delete:
       tags:
         - user-themes
-      operationId: UserThemesController_unshareTheme
+      operationId: unshareTheme
       parameters:
         - name: themeId
           in: path
@@ -14293,7 +14293,7 @@ paths:
     get:
       tags:
         - user-themes
-      operationId: UserThemesController_getSharedTheme
+      operationId: getSharedTheme
       parameters:
         - name: shareToken
           in: path
@@ -14344,7 +14344,7 @@ paths:
     get:
       tags:
         - user-equipment-sets
-      operationId: UserEquipmentSetsController_getSets
+      operationId: getEquipmentSets
       parameters: []
       security:
         - bearer: []
@@ -14388,7 +14388,7 @@ paths:
     post:
       tags:
         - user-equipment-sets
-      operationId: UserEquipmentSetsController_createSet
+      operationId: createEquipmentSet
       parameters: []
       security:
         - bearer: []
@@ -14443,7 +14443,7 @@ paths:
     patch:
       tags:
         - user-equipment-sets
-      operationId: UserEquipmentSetsController_updateSet
+      operationId: updateEquipmentSet
       parameters:
         - name: setId
           in: path
@@ -14502,7 +14502,7 @@ paths:
     delete:
       tags:
         - user-equipment-sets
-      operationId: UserEquipmentSetsController_deleteSet
+      operationId: deleteEquipmentSet
       parameters:
         - name: setId
           in: path
@@ -14555,7 +14555,7 @@ paths:
     get:
       tags:
         - character-auras
-      operationId: CharacterAurasController_getAuras
+      operationId: getAuras
       parameters: []
       security:
         - bearer: []
@@ -14598,7 +14598,7 @@ paths:
     get:
       tags:
         - character-auras
-      operationId: CharacterAurasController_getOwnAura
+      operationId: getOwnAura
       parameters: []
       security:
         - bearer: []
@@ -14640,7 +14640,7 @@ paths:
     put:
       tags:
         - character-auras
-      operationId: CharacterAurasController_updateOwnAura
+      operationId: updateOwnAura
       parameters: []
       security:
         - bearer: []
@@ -14691,7 +14691,7 @@ paths:
     get:
       tags:
         - bingo
-      operationId: BingoController_listBoards
+      operationId: listBingoBoards
       parameters:
         - name: guildId
           in: path
@@ -14740,7 +14740,7 @@ paths:
     post:
       tags:
         - bingo
-      operationId: BingoController_createBoard
+      operationId: createBingoBoard
       parameters:
         - name: guildId
           in: path
@@ -14796,7 +14796,7 @@ paths:
     get:
       tags:
         - bingo
-      operationId: BingoController_getBoard
+      operationId: getBingoBoard
       parameters:
         - name: guildId
           in: path
@@ -14855,7 +14855,7 @@ paths:
     patch:
       tags:
         - bingo
-      operationId: BingoController_updateBoard
+      operationId: updateBingoBoard
       parameters:
         - name: guildId
           in: path
@@ -14922,7 +14922,7 @@ paths:
     delete:
       tags:
         - bingo
-      operationId: BingoController_deleteBoard
+      operationId: deleteBingoBoard
       parameters:
         - name: guildId
           in: path
@@ -14982,7 +14982,7 @@ paths:
     put:
       tags:
         - bingo
-      operationId: BingoController_replaceTiles
+      operationId: replaceBingoTiles
       parameters:
         - name: guildId
           in: path
@@ -15050,7 +15050,7 @@ paths:
     post:
       tags:
         - bingo
-      operationId: BingoController_updateTileProgress
+      operationId: updateBingoTileProgress
       parameters:
         - name: guildId
           in: path

@@ -1,4 +1,4 @@
-import { useUsersControllerGetCurrentUserGuilds } from "@lootlog/client/main";
+import { useGetCurrentUserGuilds } from "@lootlog/client/main";
 import { findGuildByRouteId } from "@/lib/current-user-guilds";
 
 type ReservationSourceOrganization = {
@@ -9,7 +9,7 @@ type ReservationSourceOrganization = {
 export function useReservationOrganizationIcon(
   sourceOrganization: ReservationSourceOrganization,
 ) {
-  const { data: guilds } = useUsersControllerGetCurrentUserGuilds();
+  const { data: guilds } = useGetCurrentUserGuilds();
   const organizationPathSegment = sourceOrganization.calendarPath.split("/")[1];
 
   const currentGuild = findGuildByRouteId(guilds, organizationPathSegment);

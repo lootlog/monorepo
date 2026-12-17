@@ -8,7 +8,7 @@ export const PlayersHandlers = HttpApiBuilder.group(
   SearchApi,
   "Players",
   (handlers) =>
-    handlers.handle("PlayersControllerGetPlayers", ({ query }) =>
+    handlers.handle("searchPlayers", ({ query }) =>
       Effect.flatMap(SearchOperations, (search) =>
         runSearchOperation(search.searchPlayers(query)),
       ),

@@ -1,7 +1,7 @@
 import {
-  getNotificationsGuildControllerGetGuildRulesQueryOptions,
-  getNotificationsGuildControllerGetGuildTargetsQueryOptions,
-  getGuildsControllerGetGuildDiscordSyncStatusQueryOptions,
+  getGetGuildRulesQueryOptions,
+  getGetGuildTargetsQueryOptions,
+  getGetGuildDiscordSyncStatusQueryOptions,
 } from "@lootlog/client/main";
 import { createFileRoute } from "@tanstack/react-router";
 import { NotificationsChannelsPage } from "@/features/guild/notifications/notifications-channels-page";
@@ -23,19 +23,19 @@ export const Route = createFileRoute(
       void Promise.all([
         prefetchRouteQuery(
           context.queryClient,
-          getNotificationsGuildControllerGetGuildTargetsQueryOptions({
+          getGetGuildTargetsQueryOptions({
             guildId: params.guildId,
           }),
         ),
         prefetchRouteQuery(
           context.queryClient,
-          getNotificationsGuildControllerGetGuildRulesQueryOptions({
+          getGetGuildRulesQueryOptions({
             guildId: params.guildId,
           }),
         ),
         prefetchRouteQuery(
           context.queryClient,
-          getGuildsControllerGetGuildDiscordSyncStatusQueryOptions({
+          getGetGuildDiscordSyncStatusQueryOptions({
             guildId: params.guildId,
           }),
         ),

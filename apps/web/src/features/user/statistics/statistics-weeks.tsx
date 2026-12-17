@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useKillsControllerGetUserKillActivity } from "@lootlog/client/main";
+import { useGetUserKillActivity } from "@lootlog/client/main";
 import { ChartSection } from "@/components/common/chart-section";
 import { StatisticsDelta } from "./statistics-delta";
 import { StatisticsWeekChart } from "./statistics-week-chart";
@@ -13,7 +13,7 @@ type StatisticsWeeksProps = {
 export function StatisticsWeeks({ world, characterId }: StatisticsWeeksProps) {
   const { t } = useTranslation();
 
-  const activity = useKillsControllerGetUserKillActivity(
+  const activity = useGetUserKillActivity(
     { world, characterId },
     { query: { staleTime: 60_000 } },
   );

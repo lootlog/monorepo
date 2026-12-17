@@ -151,18 +151,18 @@ export const MapTemplatesHandlers = HttpApiBuilder.group(
   "map-templates",
   (handlers) =>
     handlers
-      .handle("MapTemplatesControllerGetTemplates", ({ params }) =>
+      .handle("getMapTemplates", ({ params }) =>
         toHttpResponse(getMapTemplates(params.guildId)),
       )
-      .handle("MapTemplatesControllerCreateTemplate", ({ params, payload }) =>
+      .handle("createMapTemplate", ({ params, payload }) =>
         toHttpResponse(createMapTemplate(params.guildId, payload)),
       )
-      .handle("MapTemplatesControllerUpdateTemplate", ({ params, payload }) =>
+      .handle("updateMapTemplate", ({ params, payload }) =>
         toHttpResponse(
           updateMapTemplate(params.guildId, params.templateId, payload),
         ),
       )
-      .handle("MapTemplatesControllerDeleteTemplate", ({ params }) =>
+      .handle("deleteMapTemplate", ({ params }) =>
         toHttpResponse(deleteMapTemplate(params.guildId, params.templateId)),
       ),
 );

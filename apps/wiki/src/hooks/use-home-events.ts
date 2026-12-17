@@ -1,10 +1,10 @@
 import { type QueryClient, useQueries } from "@tanstack/react-query";
 import {
-  type CatalogControllerGetItemsParams,
+  type GetItemsParams,
   type CatalogEventDtoOutput,
-  getCatalogControllerGetEventsQueryOptions,
-  getCatalogControllerGetItemsQueryOptions,
-  useCatalogControllerGetEvents,
+  getGetEventsQueryOptions,
+  getGetItemsQueryOptions,
+  useGetEvents,
 } from "@lootlog/client/catalog";
 import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
 import { isHeroTrackersEvent } from "@/lib/hero-trackers";
@@ -15,13 +15,13 @@ const HOME_EVENTS_SHOWN = 4;
 const HOME_EVENT_CANDIDATES = 8;
 
 const equipmentItemsOptions = (slug: string) =>
-  getCatalogControllerGetItemsQueryOptions({
+  getGetItemsQueryOptions({
     gameVersion: WIKI_GAME_VERSION,
     event: slug,
     categories: ["equipment"],
     sort: "lvl:desc",
     limit: 64,
-  } satisfies CatalogControllerGetItemsParams);
+  } satisfies GetItemsParams);
 
 const candidateEvents = (events: readonly CatalogEventDtoOutput[]) =>
   events
@@ -30,7 +30,7 @@ const candidateEvents = (events: readonly CatalogEventDtoOutput[]) =>
 
 export const prefetchHomeEvents = async (queryClient: QueryClient) => {
   const { events } = await queryClient.ensureQueryData(
-    getCatalogControllerGetEventsQueryOptions(WIKI_EVENTS_QUERY),
+    getGetEventsQueryOptions(WIKI_EVENTS_QUERY),
   );
 
   await Promise.all(
@@ -41,7 +41,7 @@ export const prefetchHomeEvents = async (queryClient: QueryClient) => {
 };
 
 export const useHomeEvents = () => {
-  const events = useCatalogControllerGetEvents(WIKI_EVENTS_QUERY);
+  const events = useGetEvents(WIKI_EVENTS_QUERY);
   const candidates = events.data ? candidateEvents(events.data.events) : [];
 
   const items = useQueries({

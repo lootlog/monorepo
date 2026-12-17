@@ -20,11 +20,11 @@ import {
   unsetPath,
 } from "@lootlog/domain/settings-paths";
 import {
-  getSettingsDocumentsControllerGetGuildPreferencesQueryKey,
-  getSettingsDocumentsControllerGetPreferencesQueryKey,
+  getGetGuildPreferencesQueryKey,
+  getGetPreferencesQueryKey,
   type PatchSettingsDocumentsDtoOperationsItem,
-  type SettingsDocumentsControllerGetGuildPreferencesParams,
-  type SettingsDocumentsControllerGetPreferencesParams,
+  type GetGuildPreferencesParams,
+  type GetPreferencesParams,
 } from "@lootlog/client/main";
 
 const settingsDocumentsSchema = Schema.toEncoded(
@@ -70,8 +70,8 @@ const ALL_SETTINGS_DOMAINS = SETTINGS_DOMAINS.join(",");
 
 export const getSettingsDocumentsParams = (
   context: SettingsDocumentsContext,
-): SettingsDocumentsControllerGetPreferencesParams => {
-  const params: SettingsDocumentsControllerGetPreferencesParams = {
+): GetPreferencesParams => {
+  const params: GetPreferencesParams = {
     domains: ALL_SETTINGS_DOMAINS,
   };
 
@@ -86,25 +86,20 @@ export const getSettingsDocumentsParams = (
 
 export const getSettingsDocumentsQueryKey = (
   context: SettingsDocumentsContext,
-) =>
-  getSettingsDocumentsControllerGetPreferencesQueryKey(
-    getSettingsDocumentsParams(context),
-  );
+) => getGetPreferencesQueryKey(getSettingsDocumentsParams(context));
 
 export const getGuildTimersDocumentsParams = (
   guildIds: readonly string[],
-): SettingsDocumentsControllerGetGuildPreferencesParams => ({
+): GetGuildPreferencesParams => ({
   domains: "timers",
   guildIds: [...new Set(guildIds)].sort().join(","),
 });
 
 export const getGuildTimersDocumentsQueryKey = (guildIds: readonly string[]) =>
-  getSettingsDocumentsControllerGetGuildPreferencesQueryKey(
-    getGuildTimersDocumentsParams(guildIds),
-  );
+  getGetGuildPreferencesQueryKey(getGuildTimersDocumentsParams(guildIds));
 
 export const GUILD_TIMERS_DOCUMENTS_QUERY_KEY_PREFIX =
-  getSettingsDocumentsControllerGetGuildPreferencesQueryKey();
+  getGetGuildPreferencesQueryKey();
 
 export const splitSettingsPath = (key: string) => {
   const separatorIndex = key.indexOf(".");

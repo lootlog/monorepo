@@ -77,32 +77,34 @@ export const makeEventHeroSummary = (
   };
 
   return {
-    getTimers: Effect.fn("EventsRankingController_getEventHeroTimers")(
-      function* (guild: { id: string }, eventId: string, world: string) {
-        const { heroNpcs } = yield* eventWithHeroes(guild.id, eventId);
+    getTimers: Effect.fn("listEventHeroTimers")(function* (
+      guild: { id: string },
+      eventId: string,
+      world: string,
+    ) {
+      const { heroNpcs } = yield* eventWithHeroes(guild.id, eventId);
 
-        if (heroNpcs.length === 0) return [];
+      if (heroNpcs.length === 0) return [];
 
-        const values = yield* timers.getTimersForEventHeroFilters(
-          guild.id,
-          world,
-          heroNpcs,
-        );
+      const values = yield* timers.getTimersForEventHeroFilters(
+        guild.id,
+        world,
+        heroNpcs,
+      );
 
-        return values.map((timer) => {
-          const npc = isObjectRecord(timer.npc) ? timer.npc : {};
+      return values.map((timer) => {
+        const npc = isObjectRecord(timer.npc) ? timer.npc : {};
 
-          return {
-            npcLvl: Schema.is(Schema.Finite)(npc.lvl) ? npc.lvl : null,
-            npcId: timer.npcId,
-            world: timer.world,
-            minSpawnTime: timer.minSpawnTime,
-            maxSpawnTime: timer.maxSpawnTime,
-            npc: extractEventTimerNpc(timer.npc),
-          };
-        });
-      },
-    ),
+        return {
+          npcLvl: Schema.is(Schema.Finite)(npc.lvl) ? npc.lvl : null,
+          npcId: timer.npcId,
+          world: timer.world,
+          minSpawnTime: timer.minSpawnTime,
+          maxSpawnTime: timer.maxSpawnTime,
+          npc: extractEventTimerNpc(timer.npc),
+        };
+      });
+    }),
 
     getStats: (guild: { id: string }, eventId: string) =>
       cachedStats(
@@ -175,7 +177,7 @@ export const makeEventHeroSummary = (
             ),
           }));
         }),
-      ).pipe(Effect.withSpan("EventsRankingController_getEventHeroStats")),
+      ).pipe(Effect.withSpan("getEventHeroStats")),
   };
 };
 

@@ -1,3 +1,4 @@
+import * as Exit from "effect/Exit";
 import * as Schema from "effect/Schema";
 import { GameVersion } from "@lootlog/schema/game-version";
 import {
@@ -47,7 +48,7 @@ class RecordingFormatError extends Error {
 export const extractRecordingFacts = (json: string): RecordingExtraction => {
   const decoded = decodeRecording(json);
 
-  if (decoded._tag === "Failure") {
+  if (Exit.isFailure(decoded)) {
     throw new RecordingFormatError("Not a protocol recording");
   }
 

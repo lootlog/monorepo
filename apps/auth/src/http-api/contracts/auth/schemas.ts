@@ -4,21 +4,20 @@ import {
   AUTH_USER_ID_HEADER,
 } from "@lootlog/schema/api-key-access";
 
-export type AuthControllerVerifyHeaders =
-  typeof AuthControllerVerifyHeaders.Type;
+export type VerifySessionHeaders = typeof VerifySessionHeaders.Type;
 
-export const AuthControllerVerifyHeaders = Schema.Struct({
+export const VerifySessionHeaders = Schema.Struct({
   [AUTH_USER_ID_HEADER]: Schema.optionalKey(Schema.String),
   [AUTH_DISCORD_ID_HEADER]: Schema.optionalKey(Schema.String),
   authorization: Schema.optionalKey(Schema.String),
 });
 
-export type AuthControllerVerify200 = typeof AuthControllerVerify200.Type;
+export type VerifySession200 = typeof VerifySession200.Type;
 
-export const AuthControllerVerify200 = Schema.Struct({
+export const VerifySession200 = Schema.Struct({
   status: Schema.Literal("OK"),
 });
 
-export type AuthControllerGetScopes200 = typeof AuthControllerGetScopes200.Type;
+export type GetMyScopes200 = typeof GetMyScopes200.Type;
 
-export const AuthControllerGetScopes200 = Schema.Array(Schema.String);
+export const GetMyScopes200 = Schema.Array(Schema.String);

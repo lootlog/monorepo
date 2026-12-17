@@ -1,6 +1,6 @@
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import {
-  useTimersControllerSearchNpcsWithTimerData,
+  useSearchNpcsWithTimerData,
   type SearchTimersNpcResponseDtoOutput,
 } from "@lootlog/client/main";
 import {
@@ -89,7 +89,7 @@ export const useTimerAddForm = (onClose: () => void) => {
   const targetWorld = world ?? chosenWorld;
   const search = useDebounce(name.trim(), 300);
 
-  const npcSearch = useTimersControllerSearchNpcsWithTimerData(
+  const npcSearch = useSearchNpcsWithTimerData(
     { guildId: guildId ?? "" },
     { world: targetWorld, search, limit: 10 },
     {

@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { useCatalogReportsControllerGetViewer } from "@lootlog/client/catalog";
+import { useGetCatalogReportViewer } from "@lootlog/client/catalog";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
 import { HorizontalMenu } from "@lootlog/ui/components/horizontal-menu";
@@ -30,7 +30,7 @@ function ModerationRoute() {
   const { session, isPending } = useSession();
   const request = useSignedInCatalogRequest();
 
-  const viewer = useCatalogReportsControllerGetViewer({
+  const viewer = useGetCatalogReportViewer({
     query: { enabled: session !== null },
     request,
   });

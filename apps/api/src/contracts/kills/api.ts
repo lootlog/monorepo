@@ -36,101 +36,89 @@ import {
 } from "./schemas.js";
 
 export class KillsGroup extends HttpApiGroup.make("kills").add(
-  HttpApiEndpoint.post("KillsControllerCreateKill", "/kills", {
+  HttpApiEndpoint.post("createKill", "/kills", {
     payload: CreateKillRequest,
     success: CreateKillResponse.pipe(HttpApiSchema.status(201)),
     error: HttpErrorResponse.pipe(HttpApiSchema.status(400)),
   })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "KillsController_createKill")
+    .annotate(OpenApi.Identifier, "createKill")
     .annotate(OpenApi.Summary, "Record a kill")
     .annotate(
       OpenApi.Description,
       "Records an NPC kill. Guilds are auto-detected from user lootlog config (loot/timer whitelists).",
     ),
-  HttpApiEndpoint.get(
-    "KillsControllerGetGuildKillStats",
-    "/guilds/:guildId/stats/kills",
-    {
-      params: KillOrganizationPath,
-      query: GuildKillStatsQuery,
-      success: GuildKillStatsResponse,
-      error: [403, 404].map((status) =>
-        HttpErrorResponse.pipe(HttpApiSchema.status(status)),
-      ),
-    },
-  )
+  HttpApiEndpoint.get("getGuildKillStats", "/guilds/:guildId/stats/kills", {
+    params: KillOrganizationPath,
+    query: GuildKillStatsQuery,
+    success: GuildKillStatsResponse,
+    error: [403, 404].map((status) =>
+      HttpErrorResponse.pipe(HttpApiSchema.status(status)),
+    ),
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "KillsController_getGuildKillStats")
+    .annotate(OpenApi.Identifier, "getGuildKillStats")
     .annotate(OpenApi.Summary, "Get guild kill statistics")
     .annotate(
       OpenApi.Description,
       "Includes an overview and a member ranking.",
     ),
-  HttpApiEndpoint.get(
-    "KillsControllerGetUserKillStats",
-    "/users/@me/stats/kills",
-    {
-      query: UserKillStatsQuery,
-      success: UserKillStatsResponse,
-    },
-  )
+  HttpApiEndpoint.get("getUserKillStats", "/users/@me/stats/kills", {
+    query: UserKillStatsQuery,
+    success: UserKillStatsResponse,
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "KillsController_getUserKillStats")
+    .annotate(OpenApi.Identifier, "getUserKillStats")
     .annotate(OpenApi.Summary, "Get personal kill statistics")
     .annotate(
       OpenApi.Description,
       "Across all guilds, counting each kill once.",
     ),
   HttpApiEndpoint.get(
-    "KillsControllerGetUserKillAnalytics",
+    "getUserKillAnalytics",
     "/users/@me/stats/kills/analytics",
     { query: UserKillAnalyticsQuery, success: UserKillAnalyticsResponse },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "KillsController_getUserKillAnalytics")
+    .annotate(OpenApi.Identifier, "getUserKillAnalytics")
     .annotate(OpenApi.Summary, "Get personal kill analytics")
     .annotate(
       OpenApi.Description,
       "Calendar-day analytics in Europe/Warsaw. Current-day/hour data is partial; untimed lifetime history is never distributed backwards. The NPC ranking lists up to 500 NPCs killed in the period, most killed first. Comparisons exclude the current incomplete hour.",
     ),
   HttpApiEndpoint.get(
-    "KillsControllerGetUserKillActivity",
+    "getUserKillActivity",
     "/users/@me/stats/kills/activity",
     { query: UserKillActivityQuery, success: UserKillActivityResponse },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "KillsController_getUserKillActivity")
+    .annotate(OpenApi.Identifier, "getUserKillActivity")
     .annotate(OpenApi.Summary, "Get 16 weeks of personal kill activity"),
   HttpApiEndpoint.get(
-    "KillsControllerGetUserKillCharacters",
+    "getUserKillCharacters",
     "/users/@me/stats/kills/characters",
     { success: UserKillCharactersResponse },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "KillsController_getUserKillCharacters")
+    .annotate(OpenApi.Identifier, "getUserKillCharacters")
     .annotate(OpenApi.Summary, "List characters with personal kills")
     .annotate(
       OpenApi.Description,
       "Characters of the authenticated user with kills recorded since per-character tracking began, most recently active first.",
     ),
-  HttpApiEndpoint.get(
-    "KillsControllerGetUserNpcKills",
-    "/users/@me/kills/npcs",
-    {
-      query: UserNpcKillsQuery,
-      success: UserNpcKillsResponse,
-    },
-  )
+  HttpApiEndpoint.get("getUserNpcKills", "/users/@me/kills/npcs", {
+    query: UserNpcKillsQuery,
+    success: UserNpcKillsResponse,
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "KillsController_getUserNpcKills")
+    .annotate(OpenApi.Identifier, "getUserNpcKills")
     .annotate(OpenApi.Summary, "Get paginated list of killed NPCs")
     .annotate(
       OpenApi.Description,
       "NPCs the authenticated user killed; `search` filters them.",
     ),
   HttpApiEndpoint.get(
-    "KillsControllerGetGuildTopNpcs",
+    "getGuildTopNpcs",
     "/guilds/:guildId/stats/kills/top-npcs",
     {
       params: KillOrganizationPath,
@@ -142,10 +130,10 @@ export class KillsGroup extends HttpApiGroup.make("kills").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "KillsController_getGuildTopNpcs")
+    .annotate(OpenApi.Identifier, "getGuildTopNpcs")
     .annotate(OpenApi.Summary, "Get top killed NPCs in guild"),
   HttpApiEndpoint.get(
-    "KillsControllerGetGuildTopKillersByType",
+    "getGuildTopKillersByType",
     "/guilds/:guildId/stats/kills/top-killers",
     {
       params: KillOrganizationPath,
@@ -157,14 +145,14 @@ export class KillsGroup extends HttpApiGroup.make("kills").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "KillsController_getGuildTopKillersByType")
+    .annotate(OpenApi.Identifier, "getGuildTopKillersByType")
     .annotate(OpenApi.Summary, "Get top killers by NPC type in guild")
     .annotate(
       OpenApi.Description,
       "Members ranked by kill count for each of the TITAN, HERO and EVENT_HERO types.",
     ),
   HttpApiEndpoint.get(
-    "KillsControllerGetNpcKillers",
+    "getNpcKillers",
     "/guilds/:guildId/stats/kills/npcs/:npcId/killers",
     {
       params: NpcKillersPath,
@@ -177,11 +165,11 @@ export class KillsGroup extends HttpApiGroup.make("kills").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "KillsController_getNpcKillers")
+    .annotate(OpenApi.Identifier, "getNpcKillers")
     .annotate(OpenApi.Summary, "Get the killers ranking of an NPC")
     .annotate(OpenApi.Description, "Members sorted by kill count."),
   HttpApiEndpoint.get(
-    "KillsControllerGetMemberKills",
+    "getMemberKills",
     "/guilds/:guildId/stats/kills/members/:memberId",
     {
       params: MemberKillsPath,
@@ -194,7 +182,7 @@ export class KillsGroup extends HttpApiGroup.make("kills").add(
     },
   )
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "KillsController_getMemberKills")
+    .annotate(OpenApi.Identifier, "getMemberKills")
     .annotate(OpenApi.Summary, "Get a guild member's kill statistics")
     .annotate(
       OpenApi.Description,

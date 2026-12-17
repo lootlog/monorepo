@@ -2,7 +2,7 @@ import { BandSection } from "@lootlog/ui/components/band-section";
 import type { TFunction } from "i18next";
 import { useParams } from "@tanstack/react-router";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
-import { useEventsMonitoringControllerGetKillTimelineData } from "@lootlog/client/main";
+import { useGetEventKillTimeline } from "@lootlog/client/main";
 import { KillMapsTimelineTable } from "./kill-maps-timeline-table";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { COVERAGE_SEGMENT_BG_CLASS_NAMES } from "../../utils/get-map-coverage-color-class-name";
@@ -33,7 +33,7 @@ export const KillMapsTimelineSection = ({
     isError,
     isFetching,
     refetch,
-  } = useEventsMonitoringControllerGetKillTimelineData(
+  } = useGetEventKillTimeline(
     { guildId: guildId ?? "", eventId, heroId, killId },
     { query: { enabled: Boolean(guildId), placeholderData: undefined } },
   );

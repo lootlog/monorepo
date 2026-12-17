@@ -2,8 +2,8 @@
 
 import { initializeTestTranslations } from "@/lib/testing/i18n";
 import {
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
-  getUsersControllerGetCurrentUserGuildsQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetCurrentUserGuildsQueryKey,
   type GuildResponseDtoOutput,
   type UserCurrentGuildResponseDtoOutput,
 } from "@lootlog/client/main";
@@ -107,14 +107,8 @@ const renderInit = async (
   });
 
   onTestFinished(() => queryClient.clear());
-  queryClient.setQueryData(
-    getUsersControllerGetCurrentUserGuildsQueryKey(),
-    [],
-  );
-  queryClient.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
-    [],
-  );
+  queryClient.setQueryData(getGetCurrentUserGuildsQueryKey(), []);
+  queryClient.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), []);
 
   const root = createRootRoute();
 
@@ -198,15 +192,12 @@ it.each([404, 503])(
       expect(router.state.location.pathname).toBe("/guild-1"),
     );
     expect(fetch).toHaveBeenCalledTimes(4);
+    expect(queryClient.getQueryData(getGetCurrentUserGuildsQueryKey())).toEqual(
+      refreshedGuilds,
+    );
     expect(
-      queryClient.getQueryData(
-        getUsersControllerGetCurrentUserGuildsQueryKey(),
-      ),
-    ).toEqual(refreshedGuilds);
-    expect(
-      queryClient.getQueryState(
-        getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
-      )?.isInvalidated,
+      queryClient.getQueryState(getGetCurrentUserAccessibleGuildsQueryKey())
+        ?.isInvalidated,
     ).toBe(true);
   },
 );
@@ -271,9 +262,9 @@ it("opens the initialized organization even when refreshing the Discord server l
 
   await waitFor(() => expect(router.state.location.pathname).toBe("/guild-1"));
   expect(refreshGuilds).toHaveBeenCalledTimes(1);
-  expect(
-    queryClient.getQueryData(getUsersControllerGetCurrentUserGuildsQueryKey()),
-  ).toEqual([]);
+  expect(queryClient.getQueryData(getGetCurrentUserGuildsQueryKey())).toEqual(
+    [],
+  );
 });
 
 it("lets an expired session return to sign-in without retrying unauthorized requests", async () => {

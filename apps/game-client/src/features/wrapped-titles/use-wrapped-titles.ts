@@ -1,5 +1,5 @@
 import {
-  useLootsControllerGetWrappedTitles,
+  useGetWrappedTitles,
   type WrappedTitlesResponseDtoOutput,
 } from "@lootlog/client/main";
 import type { WrappedTitle } from "@lootlog/domain/wrapped";
@@ -80,16 +80,15 @@ export const useWrappedTitles = () => {
   const gameVersion =
     useGameStore((state) => state.game?.gameVersion) ?? GameVersion.PL;
 
-  const { data: titleByAccountId = NO_ACCOUNT_TITLES } =
-    useLootsControllerGetWrappedTitles({
-      query: {
-        enabled: shown && (canvas || legacyTips !== null),
-        refetchInterval: (query) => refreshIntervalOf(query.state.data),
-        refetchOnWindowFocus: false,
-        select: (response) => titleByAccountIdOf(response, gameVersion),
-        staleTime: TITLES_REFRESH_INTERVAL_MS,
-      },
-    });
+  const { data: titleByAccountId = NO_ACCOUNT_TITLES } = useGetWrappedTitles({
+    query: {
+      enabled: shown && (canvas || legacyTips !== null),
+      refetchInterval: (query) => refreshIntervalOf(query.state.data),
+      refetchOnWindowFocus: false,
+      select: (response) => titleByAccountIdOf(response, gameVersion),
+      staleTime: TITLES_REFRESH_INTERVAL_MS,
+    },
+  });
 
   const targets = resolveWrappedTitleTargets(
     shown ? titleByAccountId : NO_ACCOUNT_TITLES,

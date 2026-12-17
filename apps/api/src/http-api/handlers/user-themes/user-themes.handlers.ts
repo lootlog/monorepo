@@ -156,28 +156,26 @@ export const UserThemesHandlers = HttpApiBuilder.group(
   "user-themes",
   (handlers) =>
     handlers
-      .handle("UserThemesControllerGetThemes", () =>
-        toHttpResponse(getUserThemes()),
-      )
-      .handle("UserThemesControllerCreateTheme", ({ payload }) =>
+      .handle("getThemes", () => toHttpResponse(getUserThemes()))
+      .handle("createTheme", ({ payload }) =>
         toHttpResponse(createUserTheme(payload)),
       )
-      .handle("UserThemesControllerGetTheme", ({ params }) =>
+      .handle("getTheme", ({ params }) =>
         toHttpResponse(getUserTheme(params.themeId)),
       )
-      .handle("UserThemesControllerUpdateTheme", ({ params, payload }) =>
+      .handle("updateTheme", ({ params, payload }) =>
         toHttpResponse(updateUserTheme(params.themeId, payload)),
       )
-      .handle("UserThemesControllerDeleteTheme", ({ params }) =>
+      .handle("deleteTheme", ({ params }) =>
         toHttpResponse(deleteUserTheme(params.themeId)),
       )
-      .handle("UserThemesControllerShareTheme", ({ params }) =>
+      .handle("shareTheme", ({ params }) =>
         toHttpResponse(shareUserTheme(params.themeId)),
       )
-      .handle("UserThemesControllerUnshareTheme", ({ params }) =>
+      .handle("unshareTheme", ({ params }) =>
         toHttpResponse(unshareUserTheme(params.themeId)),
       )
-      .handle("UserThemesControllerGetSharedTheme", ({ params }) =>
+      .handle("getSharedTheme", ({ params }) =>
         toHttpResponse(getSharedUserTheme(params.shareToken)),
       ),
 );

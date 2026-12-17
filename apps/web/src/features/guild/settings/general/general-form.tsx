@@ -20,12 +20,12 @@ import { UnsavedChangesBar } from "@/components/ui/unsaved-changes-bar";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  getGuildsControllerGetGuildByIdQueryKey,
-  invalidateGuildsControllerGetGuildById,
-  useGuildsControllerGetGuildById,
-  useGuildsControllerUpdateGuildConfig,
-  invalidateUsersControllerGetCurrentUserAccessibleGuilds,
-  invalidateUsersControllerGetCurrentUserGuilds,
+  getGetGuildByIdQueryKey,
+  invalidateGetGuildById,
+  useGetGuildById,
+  useUpdateGuildConfig,
+  invalidateGetCurrentUserAccessibleGuilds,
+  invalidateGetCurrentUserGuilds,
 } from "@lootlog/client/main";
 
 import {
@@ -40,12 +40,11 @@ export const GeneralForm = () => {
   const guildId = useGuildId();
   const queryClient = useQueryClient();
 
-  const { data: guild } = useGuildsControllerGetGuildById({
+  const { data: guild } = useGetGuildById({
     guildId: guildId ?? "",
   });
 
-  const { mutate: updateGuildConfig, isPending } =
-    useGuildsControllerUpdateGuildConfig();
+  const { mutate: updateGuildConfig, isPending } = useUpdateGuildConfig();
 
   const navigate = useNavigate();
 
@@ -80,15 +79,13 @@ export const GeneralForm = () => {
         onSuccess: async (data) => {
           if (guildId) {
             queryClient.setQueryData(
-              getGuildsControllerGetGuildByIdQueryKey({ guildId }),
+              getGetGuildByIdQueryKey({ guildId }),
               data,
             );
             await Promise.all([
-              invalidateGuildsControllerGetGuildById(queryClient, { guildId }),
-              invalidateUsersControllerGetCurrentUserAccessibleGuilds(
-                queryClient,
-              ),
-              invalidateUsersControllerGetCurrentUserGuilds(queryClient),
+              invalidateGetGuildById(queryClient, { guildId }),
+              invalidateGetCurrentUserAccessibleGuilds(queryClient),
+              invalidateGetCurrentUserGuilds(queryClient),
             ]);
           }
 

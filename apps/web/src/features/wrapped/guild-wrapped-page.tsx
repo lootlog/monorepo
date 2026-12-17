@@ -1,4 +1,4 @@
-import { useLootsControllerGetGuildWrapped } from "@lootlog/client/main";
+import { useGetGuildWrapped } from "@lootlog/client/main";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { getRouteErrorStatus } from "@/lib/router/route-errors";
@@ -28,7 +28,7 @@ export const GuildWrappedPage = () => {
 
   const isAvailable = useUserFeature("wrapped");
 
-  const query = useLootsControllerGetGuildWrapped(
+  const query = useGetGuildWrapped(
     { guildId, year: WRAPPED_YEAR },
     { query: { staleTime: WRAPPED_STALE_MS, enabled: isAvailable === true } },
   );

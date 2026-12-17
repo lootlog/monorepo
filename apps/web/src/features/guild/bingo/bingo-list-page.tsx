@@ -1,4 +1,4 @@
-import { getBingoControllerListBoardsQueryOptions } from "@lootlog/client/main";
+import { getListBingoBoardsQueryOptions } from "@lootlog/client/main";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { ListTileSkeleton } from "@/components/common/list-tile-skeleton";
@@ -32,7 +32,7 @@ export const BingoListPage = () => {
   useBingoSocket({ guildId });
 
   const { data, isLoading, isError, isFetching, refetch } = useQuery({
-    ...getBingoControllerListBoardsQueryOptions({ guildId }),
+    ...getListBingoBoardsQueryOptions({ guildId }),
     enabled: Boolean(guildId),
   });
 

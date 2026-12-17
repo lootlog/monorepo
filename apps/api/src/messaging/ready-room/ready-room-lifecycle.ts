@@ -104,9 +104,7 @@ export const createRoom = (
       .pipe(ignorePublicationFailure);
 
     return createReadyRoomProjection(result.aggregate, identity.discordId);
-  }).pipe(
-    withAdapterSpan("PartyReadyRoomControllerCreate.redis", "ReadyRoomRedis"),
-  );
+  }).pipe(withAdapterSpan("createReadyRoom.redis", "ReadyRoomRedis"));
 
 export const cancelAggregate = Effect.fnUntraced(function* (
   context: ReadyRoomContext,
@@ -194,9 +192,7 @@ export const cancelRoom = (
       identity.discordId,
       viewerGuildIds,
     );
-  }).pipe(
-    withAdapterSpan("PartyReadyRoomControllerCancel.redis", "ReadyRoomRedis"),
-  );
+  }).pipe(withAdapterSpan("cancelReadyRoom.redis", "ReadyRoomRedis"));
 
 export const extendRoom = (
   context: ReadyRoomContext,
@@ -239,9 +235,7 @@ export const extendRoom = (
       identity.discordId,
       viewerGuildIds,
     );
-  }).pipe(
-    withAdapterSpan("PartyReadyRoomControllerExtend.redis", "ReadyRoomRedis"),
-  );
+  }).pipe(withAdapterSpan("extendReadyRoom.redis", "ReadyRoomRedis"));
 
 export interface ReadyRoomNpcKill {
   readonly guildIds: ReadonlyArray<string>;

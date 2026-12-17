@@ -11,7 +11,7 @@ import {
   removePlayerVsPlayerFilter,
 } from "@/features/user/battle-panel/components/battle-panel-active-filter-helpers";
 import {
-  useBattlesControllerGetPlayerVsPlayerBattles,
+  useGetPlayerVsPlayerBattles,
   type PlayerVsPlayerPaginatedResponseDtoOutput,
 } from "@lootlog/client/battlelog";
 import { useParams } from "@tanstack/react-router";
@@ -147,7 +147,7 @@ export function usePlayerVsPlayerPage() {
   };
 
   const { data, isLoading, isError, error, isFetching, refetch } =
-    useBattlesControllerGetPlayerVsPlayerBattles(
+    useGetPlayerVsPlayerBattles(
       buildPlayerVsPlayerParams(queryState, requestIds),
     );
 

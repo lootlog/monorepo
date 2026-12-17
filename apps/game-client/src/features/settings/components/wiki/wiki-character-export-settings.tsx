@@ -1,4 +1,4 @@
-import { userEquipmentSetsControllerCreateSet } from "@lootlog/client/main";
+import { createEquipmentSet } from "@lootlog/client/main";
 import {
   getApiErrorNumberDetail,
   getApiErrorStatus,
@@ -53,7 +53,7 @@ export const WikiCharacterExportSettings = () => {
 
   const save = useMutation({
     mutationFn: (set: { name: string; code: string }) =>
-      userEquipmentSetsControllerCreateSet(set),
+      createEquipmentSet(set),
   });
 
   const hero =

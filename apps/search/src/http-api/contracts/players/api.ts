@@ -5,17 +5,14 @@ import {
   HttpApiSchema,
   OpenApi,
 } from "effect/http-api";
-import {
-  PlayersControllerGetPlayers200,
-  PlayersControllerGetPlayersQuery,
-} from "./schemas.js";
+import { SearchPlayers200, SearchPlayersQuery } from "./schemas.js";
 
 export class PlayersGroup extends HttpApiGroup.make("Players").add(
-  HttpApiEndpoint.get("PlayersControllerGetPlayers", "/players", {
+  HttpApiEndpoint.get("searchPlayers", "/players", {
     error: SearchUnavailable.pipe(HttpApiSchema.status(503)),
-    query: PlayersControllerGetPlayersQuery,
-    success: PlayersControllerGetPlayers200,
+    query: SearchPlayersQuery,
+    success: SearchPlayers200,
   })
-    .annotate(OpenApi.Identifier, "PlayersController_getPlayers")
+    .annotate(OpenApi.Identifier, "searchPlayers")
     .annotate(OpenApi.Summary, "Search players by name"),
 ) {}

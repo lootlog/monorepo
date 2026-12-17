@@ -9,7 +9,7 @@ paths:
     get:
       tags:
         - health
-      operationId: HealthzController_healthCheck
+      operationId: healthCheck
       parameters: []
       responses:
         "200":
@@ -25,7 +25,7 @@ paths:
     get:
       tags:
         - auth
-      operationId: AuthController_verify
+      operationId: verifySession
       parameters:
         - name: x-auth-user-id
           in: header
@@ -85,7 +85,7 @@ paths:
     get:
       tags:
         - auth
-      operationId: AuthController_getScopes
+      operationId: getMyScopes
       parameters: []
       responses:
         "200":

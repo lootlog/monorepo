@@ -1,9 +1,9 @@
 import { useGlobalStore } from "@/store/global.store";
 import { useGameStore } from "@/store/game.store";
 import {
-  getSettingsDocumentsControllerGetPreferencesQueryKey,
-  settingsDocumentsControllerGetGuildPreferences,
-  settingsDocumentsControllerGetPreferences,
+  getGetPreferencesQueryKey,
+  getGuildPreferences,
+  getPreferences,
 } from "@lootlog/client/main";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -36,14 +36,12 @@ export const useSettingsDocuments = () => {
   );
 
   const params = getSettingsDocumentsParams(useSettingsDocumentsContext());
-  const queryKey = getSettingsDocumentsControllerGetPreferencesQueryKey(params);
+  const queryKey = getGetPreferencesQueryKey(params);
 
   return useQuery({
     queryFn: async ({ signal }) =>
       (await readGameClientBootstrap("settingsDocuments", queryKey)) ??
-      decodeSettingsDocuments(
-        await settingsDocumentsControllerGetPreferences(params, { signal }),
-      ),
+      decodeSettingsDocuments(await getPreferences(params, { signal })),
     queryKey,
     enabled: gameInitialized,
     ...QUERY_OPTIONS,
@@ -63,7 +61,7 @@ export const useGuildTimersDocuments = (guildIds: readonly string[]) => {
     queryFn: async ({ signal }): Promise<GuildSettingsDocuments> =>
       (await readGameClientBootstrap("guildTimerDocuments", queryKey)) ??
       decodeGuildSettingsDocuments(
-        await settingsDocumentsControllerGetGuildPreferences(params, {
+        await getGuildPreferences(params, {
           signal,
         }),
       ),

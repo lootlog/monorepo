@@ -1,9 +1,9 @@
 import {
-  getGuildsControllerGetGuildDiscordSyncStatusQueryKey,
-  getGuildsControllerRefreshGuildDiscordSyncMutationKey,
-  invalidateNotificationsGuildControllerGetAvailableGuildTargets,
-  useGuildsControllerGetGuildDiscordSyncStatus,
-  useGuildsControllerRefreshGuildDiscordSync,
+  getGetGuildDiscordSyncStatusQueryKey,
+  getRefreshGuildDiscordSyncMutationKey,
+  invalidateGetAvailableGuildTargets,
+  useGetGuildDiscordSyncStatus,
+  useRefreshGuildDiscordSync,
 } from "@lootlog/client/main";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@lootlog/ui/lib/toast";
@@ -17,17 +17,14 @@ export const useGuildDiscordSync = () => {
   const queryClient = useQueryClient();
   const { t } = useTranslation();
 
-  const query = useGuildsControllerGetGuildDiscordSyncStatus(
+  const query = useGetGuildDiscordSyncStatus(
     { guildId: guildId ?? "" },
     { query: { enabled: Boolean(guildId), placeholderData: undefined } },
   );
 
-  const refreshMutation = useGuildsControllerRefreshGuildDiscordSync({
+  const refreshMutation = useRefreshGuildDiscordSync({
     mutation: {
-      mutationKey: [
-        ...getGuildsControllerRefreshGuildDiscordSyncMutationKey(),
-        guildId,
-      ],
+      mutationKey: [...getRefreshGuildDiscordSyncMutationKey(), guildId],
       onError: (error) => {
         if (error.status === 429 && error.retryAt === undefined) {
           toast.error(t("common.cooldown.rateLimited"));
@@ -35,13 +32,10 @@ export const useGuildDiscordSync = () => {
       },
       onSuccess: async (data, { pathParams }) => {
         queryClient.setQueryData(
-          getGuildsControllerGetGuildDiscordSyncStatusQueryKey(pathParams),
+          getGetGuildDiscordSyncStatusQueryKey(pathParams),
           data,
         );
-        await invalidateNotificationsGuildControllerGetAvailableGuildTargets(
-          queryClient,
-          pathParams,
-        );
+        await invalidateGetAvailableGuildTargets(queryClient, pathParams);
       },
     },
   });

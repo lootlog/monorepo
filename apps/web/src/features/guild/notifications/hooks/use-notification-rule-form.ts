@@ -13,15 +13,15 @@ import {
   CreateNotificationRuleDtoScheduleStrategy as NotificationScheduleStrategy,
   CreateNotificationRuleDtoTriggerType as NotificationTriggerType,
   type NotificationTargetResponseDto,
-  useNotificationsGuildControllerCreateGuildRule,
-  useNotificationsGuildControllerGetGuildRules,
-  useNotificationsGuildControllerGetGuildTargets,
-  useNotificationsGuildControllerUpdateGuildRule,
-  useRolesControllerGetGuildRoles,
-  useGuildsControllerGetWorldsByGuildId,
+  useCreateGuildRule,
+  useGetGuildRules,
+  useGetGuildTargets,
+  useUpdateGuildRule,
+  useGetGuildRoles,
+  useGetWorldsByGuildId,
   type SearchTimersNpcResponseDtoOutput,
-  type TimersControllerSearchNpcsWithTimerDataParams,
-  useTimersControllerSearchNpcsWithTimerData,
+  type SearchNpcsWithTimerDataParams,
+  useSearchNpcsWithTimerData,
 } from "@lootlog/client/main";
 
 import { useQueryClient } from "@tanstack/react-query";
@@ -75,7 +75,7 @@ const NUMERIC_NPC_SEARCH_PATTERN = /^\d+$/;
 const getTimerNpcSearchParams = (
   search: string,
   world: string | undefined,
-): TimersControllerSearchNpcsWithTimerDataParams => {
+): SearchNpcsWithTimerDataParams => {
   const term = search.trim();
 
   const criteria = NUMERIC_NPC_SEARCH_PATTERN.test(term)
@@ -166,19 +166,19 @@ const useNotificationRuleData = (
 ) => {
   const queryGuildId = guildId ?? "";
 
-  const targetsQuery = useNotificationsGuildControllerGetGuildTargets({
+  const targetsQuery = useGetGuildTargets({
     guildId: queryGuildId,
   });
 
-  const rulesQuery = useNotificationsGuildControllerGetGuildRules({
+  const rulesQuery = useGetGuildRules({
     guildId: queryGuildId,
   });
 
-  const { data: worlds = [] } = useGuildsControllerGetWorldsByGuildId({
+  const { data: worlds = [] } = useGetWorldsByGuildId({
     guildId: queryGuildId,
   });
 
-  const { data: guildRoles = [] } = useRolesControllerGetGuildRoles({
+  const { data: guildRoles = [] } = useGetGuildRoles({
     guildId: queryGuildId,
   });
 
@@ -223,7 +223,7 @@ const useTimerNpcSelection = (
 
   const searchPathParams = { guildId: guildId ?? "" };
 
-  const selectedNpcQuery = useTimersControllerSearchNpcsWithTimerData(
+  const selectedNpcQuery = useSearchNpcsWithTimerData(
     searchPathParams,
     selectedNpcSearchParams,
     {
@@ -240,7 +240,7 @@ const useTimerNpcSelection = (
 
   const hasNpcSearch = npcSearch.trim().length > 0;
 
-  const searchedNpcQuery = useTimersControllerSearchNpcsWithTimerData(
+  const searchedNpcQuery = useSearchNpcsWithTimerData(
     searchPathParams,
     searchedNpcSearchParams,
     {
@@ -298,7 +298,7 @@ export const useNotificationRuleForm = () => {
 
   const targets = targetsQuery.data ?? [];
 
-  const createRule = useNotificationsGuildControllerCreateGuildRule({
+  const createRule = useCreateGuildRule({
     mutation: {
       onSuccess: async () => {
         if (!guildId) {
@@ -310,7 +310,7 @@ export const useNotificationRuleForm = () => {
     },
   });
 
-  const updateRule = useNotificationsGuildControllerUpdateGuildRule({
+  const updateRule = useUpdateGuildRule({
     mutation: {
       onSuccess: async () => {
         if (!guildId) {

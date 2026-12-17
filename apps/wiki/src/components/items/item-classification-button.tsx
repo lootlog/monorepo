@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Tags } from "lucide-react";
 import {
   type CatalogItemDtoOutput,
-  useCatalogReportsControllerGetViewer,
+  useGetCatalogReportViewer,
 } from "@lootlog/client/catalog";
 import { Button } from "@lootlog/ui/components/button";
 import {
@@ -32,7 +32,7 @@ export function ItemClassificationButton({
   const request = useSignedInCatalogRequest();
   const [open, setOpen] = useState(false);
 
-  const viewer = useCatalogReportsControllerGetViewer({
+  const viewer = useGetCatalogReportViewer({
     query: { enabled: session !== null },
     request,
   });

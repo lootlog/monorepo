@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  getSettingsDocumentsControllerGetPreferencesQueryKey,
-  settingsDocumentsControllerPatchPreferences,
-  useSettingsDocumentsControllerGetPreferences,
+  getGetPreferencesQueryKey,
+  patchPreferences,
+  useGetPreferences,
   type SettingsDocumentsResponseDtoOutput,
 } from "@lootlog/client/main";
 import {
@@ -43,10 +43,10 @@ const withSettings = (
 export function useActivityFeedSettings() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const queryKey = getSettingsDocumentsControllerGetPreferencesQueryKey(params);
+  const queryKey = getGetPreferencesQueryKey(params);
   const { data: preferences } = useUserPreferences();
 
-  const query = useSettingsDocumentsControllerGetPreferences(params, {
+  const query = useGetPreferences(params, {
     query: { staleTime: 60_000, retry: false },
   });
 
@@ -59,7 +59,7 @@ export function useActivityFeedSettings() {
     mutationFn: (patch: Partial<ActivityFeedSettings>) => {
       if (!preferences) throw new Error("User preferences are not loaded");
 
-      return settingsDocumentsControllerPatchPreferences({
+      return patchPreferences({
         operations: [
           {
             domain: "general",

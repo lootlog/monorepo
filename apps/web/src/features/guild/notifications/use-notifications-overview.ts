@@ -1,9 +1,9 @@
 import { useGuildDiscordSync } from "@/hooks/api/use-guild-discord-sync";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import {
-  useNotificationsGuildControllerGetGuildJobs,
-  useNotificationsGuildControllerGetGuildRules,
-  useNotificationsGuildControllerGetGuildTargets,
+  useGetGuildJobs,
+  useGetGuildRules,
+  useGetGuildTargets,
   type NotificationJobsResponseDto,
 } from "@lootlog/client/main";
 import { groupBy, minBy } from "es-toolkit";
@@ -19,7 +19,7 @@ export const useNotificationsOverview = () => {
   const hasGuildId = Boolean(guildId);
   const sync = useGuildDiscordSync();
 
-  const targetsQuery = useNotificationsGuildControllerGetGuildTargets(
+  const targetsQuery = useGetGuildTargets(
     { guildId },
     {
       query: {
@@ -28,7 +28,7 @@ export const useNotificationsOverview = () => {
     },
   );
 
-  const rulesQuery = useNotificationsGuildControllerGetGuildRules(
+  const rulesQuery = useGetGuildRules(
     { guildId },
     {
       query: {
@@ -37,7 +37,7 @@ export const useNotificationsOverview = () => {
     },
   );
 
-  const jobsQuery = useNotificationsGuildControllerGetGuildJobs(
+  const jobsQuery = useGetGuildJobs(
     { guildId },
     {
       query: {

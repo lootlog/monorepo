@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useUsersActivityControllerGetOnline } from "@lootlog/client/activity";
+import { useGetMyOnlineActivity } from "@lootlog/client/activity";
 import { ChartSection } from "@/components/common/chart-section";
 import { KillStatsActivity } from "@/components/common/kill-analytics/kill-stats-activity";
 import { StatsSectionColumns } from "@/components/common/stats-section-columns";
@@ -20,7 +20,7 @@ const rangeEnding = (to: string, days: number) => {
 export function StatisticsActivity({ data, search }: StatisticsTabProps) {
   const { t } = useTranslation();
 
-  const online = useUsersActivityControllerGetOnline(
+  const online = useGetMyOnlineActivity(
     {
       ...rangeEnding(data.meta.endDate, search.days),
       world: search.world,

@@ -1,5 +1,5 @@
 import { isLootDrawItem } from "@lootlog/domain/loot-draw";
-import { useGuildsControllerGetGuildById } from "@lootlog/client/main";
+import { useGetGuildById } from "@lootlog/client/main";
 import { useLootPermissions } from "@/features/guild/loots-list/use-loot-permissions";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import type { Item, Loot } from "@/lib/loots/loot-types";
@@ -7,7 +7,7 @@ import type { Item, Loot } from "@/lib/loots/loot-types";
 export const useLootDrawRules = () => {
   const guildId = useGuildId();
 
-  const { data: guild } = useGuildsControllerGetGuildById({
+  const { data: guild } = useGetGuildById({
     guildId: guildId ?? "",
   });
 

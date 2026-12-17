@@ -15,11 +15,11 @@ import { BearerSecurityMiddleware } from "#src/contracts/api-shared";
 import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 
 const group = HttpApiGroup.make("validation").add(
-  TimersGroup.endpoints.TimersControllerCreateAutoTimer,
-  MessagingGroup.endpoints.MessagingControllerSendNotification,
-  LootsGroup.endpoints.LootsControllerCreateLoot,
-  LootsGroup.endpoints.LootsControllerFetchLootsByGuildId,
-  KillsGroup.endpoints.KillsControllerGetGuildTopNpcs,
+  TimersGroup.endpoints.createAutoTimer,
+  MessagingGroup.endpoints.sendNotification,
+  LootsGroup.endpoints.createLoot,
+  LootsGroup.endpoints.fetchLootsByGuildId,
+  KillsGroup.endpoints.getGuildTopNpcs,
 );
 
 const api = HttpApi.make("ValidationTest")
@@ -39,11 +39,11 @@ const boundary = HttpRouter.toWebHandler(
     Layer.provide(
       HttpApiBuilder.group(api, "validation", (handlers) =>
         handlers
-          .handle("TimersControllerCreateAutoTimer", accepted)
-          .handle("MessagingControllerSendNotification", accepted)
-          .handle("LootsControllerCreateLoot", accepted)
-          .handle("LootsControllerFetchLootsByGuildId", accepted)
-          .handle("KillsControllerGetGuildTopNpcs", accepted),
+          .handle("createAutoTimer", accepted)
+          .handle("sendNotification", accepted)
+          .handle("createLoot", accepted)
+          .handle("fetchLootsByGuildId", accepted)
+          .handle("getGuildTopNpcs", accepted),
       ),
     ),
     Layer.provide(

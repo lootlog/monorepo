@@ -18,7 +18,7 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { getLootsControllerFetchLootByIdQueryKey } from "@lootlog/client/main";
+import { getFetchLootByIdQueryKey } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
 import { afterEach, expect, it, vi } from "vitest";
 import "@/i18n/config";
@@ -29,7 +29,7 @@ import { LootLikeButton } from "./loot-like-button";
 
 afterEach(cleanup);
 
-const lootKey = getLootsControllerFetchLootByIdQueryKey({
+const lootKey = getFetchLootByIdQueryKey({
   guildId: "guild-1",
   lootId: 1,
 });

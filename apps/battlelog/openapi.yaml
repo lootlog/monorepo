@@ -9,7 +9,7 @@ paths:
     get:
       tags:
         - health
-      operationId: HealthzController_healthCheck
+      operationId: healthCheck
       parameters: []
       responses:
         "200":
@@ -43,7 +43,7 @@ paths:
     post:
       tags:
         - battles
-      operationId: BattlesController_createBattle
+      operationId: createBattle
       parameters: []
       security:
         - bearer: []
@@ -99,7 +99,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getDashboardBattles
+      operationId: getDashboardBattles
       parameters:
         - name: cursor
           in: query
@@ -253,7 +253,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getUserCharacters
+      operationId: getUserCharacters
       parameters: []
       security:
         - bearer: []
@@ -295,7 +295,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getBattleAnalytics
+      operationId: getBattleAnalytics
       parameters:
         - name: characterId
           in: query
@@ -402,7 +402,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getAbyssSeasons
+      operationId: getAbyssSeasons
       parameters:
         - name: characterId
           in: query
@@ -462,7 +462,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getCombatProfile
+      operationId: getCombatProfile
       parameters:
         - name: characterId
           in: query
@@ -621,7 +621,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getProfessionWinRate
+      operationId: getProfessionWinRate
       parameters:
         - name: characterId
           in: query
@@ -782,7 +782,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getHeadToHead
+      operationId: getHeadToHead
       parameters:
         - name: characterId
           in: query
@@ -941,7 +941,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getCurrentStreak
+      operationId: getCurrentStreak
       parameters:
         - name: characterId
           in: query
@@ -1100,7 +1100,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getBattleDuration
+      operationId: getBattleDuration
       parameters:
         - name: characterId
           in: query
@@ -1259,7 +1259,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getPhGrowth
+      operationId: getPhGrowth
       parameters:
         - name: characterId
           in: query
@@ -1420,7 +1420,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getRatingGrowth
+      operationId: getRatingGrowth
       parameters:
         - name: characterId
           in: query
@@ -1581,7 +1581,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getRatingDeltaByOpponent
+      operationId: getRatingDeltaByOpponent
       parameters:
         - name: characterId
           in: query
@@ -1742,7 +1742,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getPlayerVsPlayerBattles
+      operationId: getPlayerVsPlayerBattles
       parameters:
         - name: characterId
           in: query
@@ -1911,7 +1911,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_searchWarriors
+      operationId: searchWarriors
       parameters:
         - name: q
           in: query
@@ -1958,7 +1958,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getBattleTimeline
+      operationId: getBattleTimeline
       parameters:
         - name: battleId
           in: path
@@ -2013,7 +2013,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getBattle
+      operationId: getBattle
       parameters:
         - name: battleId
           in: path
@@ -2067,7 +2067,7 @@ paths:
     patch:
       tags:
         - battles
-      operationId: BattlesController_updateBattle
+      operationId: updateBattle
       parameters:
         - name: battleId
           in: path
@@ -2127,7 +2127,7 @@ paths:
     delete:
       tags:
         - battles
-      operationId: BattlesController_deleteBattle
+      operationId: deleteBattle
       parameters:
         - name: battleId
           in: path
@@ -2182,7 +2182,7 @@ paths:
     get:
       tags:
         - battles
-      operationId: BattlesController_getBattleRawData
+      operationId: getBattleRawData
       parameters:
         - name: battleId
           in: path
@@ -2237,7 +2237,7 @@ paths:
     post:
       tags:
         - weapon-kills
-      operationId: WeaponKillsController_recordWeaponKills
+      operationId: recordWeaponKills
       parameters: []
       security:
         - bearer: []
@@ -2286,7 +2286,7 @@ paths:
     get:
       tags:
         - weapon-kills
-      operationId: WeaponKillsController_getCharacterWeaponKills
+      operationId: getCharacterWeaponKills
       parameters:
         - name: world
           in: path
@@ -2338,7 +2338,7 @@ paths:
     get:
       tags:
         - public-battles
-      operationId: PublicBattlesController_getPublicBattle
+      operationId: getPublicBattle
       parameters:
         - name: battleId
           in: path
@@ -2387,7 +2387,7 @@ paths:
     get:
       tags:
         - public-battles
-      operationId: PublicBattlesController_getPublicBattleRaw
+      operationId: getPublicBattleRaw
       parameters:
         - name: battleId
           in: path
@@ -2436,7 +2436,7 @@ paths:
     get:
       tags:
         - public-battles
-      operationId: PublicBattlesController_getPublicBattleTimeline
+      operationId: getPublicBattleTimeline
       parameters:
         - name: battleId
           in: path

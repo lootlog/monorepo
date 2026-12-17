@@ -20,14 +20,14 @@ const boundedInteger = (
 preserveOpenApi30Contract(
   document,
   {
-    "ActivitiesController_findByGuild:limit": boundedInteger(1, 100, 50),
-    "ActivitiesController_suggestActorNames:limit": boundedInteger(1, 50, 10),
-    "ActivitiesController_suggestWorlds:limit": boundedInteger(1, 50, 20),
-    "ActivitiesController_suggestClanNames:limit": boundedInteger(1, 50, 10),
+    "listGuildActivityLogs:limit": boundedInteger(1, 100, 50),
+    "suggestActorNames:limit": boundedInteger(1, 50, 10),
+    "suggestWorlds:limit": boundedInteger(1, 50, 20),
+    "suggestClanNames:limit": boundedInteger(1, 50, 10),
   },
   {
-    "ReadyzController_check:200": "PostgreSQL is available",
-    "ReadyzController_check:503": "PostgreSQL is unavailable or timed out",
+    "readinessCheck:200": "PostgreSQL is available",
+    "readinessCheck:503": "PostgreSQL is unavailable or timed out",
   },
 );
 

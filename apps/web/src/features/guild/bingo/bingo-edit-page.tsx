@@ -1,7 +1,7 @@
 import {
-  getBingoControllerGetBoardQueryKey,
-  getBingoControllerGetBoardQueryOptions,
-  getBingoControllerListBoardsQueryKey,
+  getGetBingoBoardQueryKey,
+  getGetBingoBoardQueryOptions,
+  getListBingoBoardsQueryKey,
 } from "@lootlog/client/main";
 import { PageSkeleton } from "@/components/common/page-skeleton";
 import { useGuildId } from "@/hooks/context/use-guild-id";
@@ -17,7 +17,7 @@ export const BingoEditPage = ({ boardId }: BingoEditPageProps) => {
   const queryClient = useQueryClient();
 
   const { data } = useQuery({
-    ...getBingoControllerGetBoardQueryOptions({ guildId, boardId }),
+    ...getGetBingoBoardQueryOptions({ guildId, boardId }),
     enabled: Boolean(guildId && boardId),
   });
 
@@ -34,10 +34,10 @@ export const BingoEditPage = ({ boardId }: BingoEditPageProps) => {
       onInvalidate={async () => {
         await Promise.all([
           queryClient.invalidateQueries({
-            queryKey: getBingoControllerListBoardsQueryKey({ guildId }),
+            queryKey: getListBingoBoardsQueryKey({ guildId }),
           }),
           queryClient.invalidateQueries({
-            queryKey: getBingoControllerGetBoardQueryKey({ guildId, boardId }),
+            queryKey: getGetBingoBoardQueryKey({ guildId, boardId }),
           }),
         ]);
       }}

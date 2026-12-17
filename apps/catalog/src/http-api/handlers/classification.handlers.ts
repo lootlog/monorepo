@@ -9,18 +9,16 @@ export const ClassificationHandlers = HttpApiBuilder.group(
   CatalogApi,
   "CatalogClassification",
   (handlers) =>
-    handlers.handle(
-      "CatalogClassificationControllerUpdateItem",
-      ({ params, payload }) =>
-        Effect.gen(function* () {
-          const caller = yield* forwardedCatalogCaller;
-          const operations = yield* CatalogOperations;
+    handlers.handle("updateItemClassification", ({ params, payload }) =>
+      Effect.gen(function* () {
+        const caller = yield* forwardedCatalogCaller;
+        const operations = yield* CatalogOperations;
 
-          return yield* operations.updateItemClassification(
-            caller,
-            params,
-            payload,
-          );
-        }).pipe(Effect.catch(applicationErrorHttpResponse)),
+        return yield* operations.updateItemClassification(
+          caller,
+          params,
+          payload,
+        );
+      }).pipe(Effect.catch(applicationErrorHttpResponse)),
     ),
 );

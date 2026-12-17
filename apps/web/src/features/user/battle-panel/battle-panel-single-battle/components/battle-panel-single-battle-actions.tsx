@@ -3,8 +3,8 @@ import type { Battle } from "@/lib/api/battlelog-types";
 import { ROUTES } from "@/config/routes";
 import { useBattleSharing } from "../hooks/use-battle-sharing";
 import {
-  invalidateBattlesControllerGetBattleRawData,
-  useBattlesControllerDeleteBattle,
+  invalidateGetBattleRawData,
+  useDeleteBattle,
 } from "@lootlog/client/battlelog";
 
 import { DETAIL_BAR_TOOLBAR_CELL_CLASS } from "@/components/common/detail-bar";
@@ -44,7 +44,7 @@ export const BattlePanelSingleBattleActions: FC<
     pendingAction,
   } = useBattleSharing();
 
-  const { mutateAsync: deleteBattle } = useBattlesControllerDeleteBattle();
+  const { mutateAsync: deleteBattle } = useDeleteBattle();
   const [isDeletePending, setIsDeletePending] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [deletedBattleId, setDeletedBattleId] = useState<string | null>(null);
@@ -82,7 +82,7 @@ export const BattlePanelSingleBattleActions: FC<
       try {
         await Promise.allSettled([
           ...createBattleVisibilityInvalidations(queryClient, [battle.id]),
-          invalidateBattlesControllerGetBattleRawData(queryClient, {
+          invalidateGetBattleRawData(queryClient, {
             battleId: battle.id,
           }),
         ]);

@@ -1,9 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Option, Schema } from "effect";
-import {
-  partyReadyRoomControllerApply,
-  partyReadyRoomControllerWithdraw,
-} from "@lootlog/client/main";
+import { applyToReadyRoom, withdrawFromReadyRoom } from "@lootlog/client/main";
 import {
   decodePartyReadyRoomClientUpdate,
   decodePartyReadyRoomProjection,
@@ -130,7 +127,7 @@ export function useReadyRoomCharacterSwitch(): void {
     ) => {
       applyUpdate(
         decodePartyReadyRoomClientUpdate(
-          await partyReadyRoomControllerWithdraw(
+          await withdrawFromReadyRoom(
             { notificationId },
             { participantId: participant.participantId },
           ),
@@ -151,7 +148,7 @@ export function useReadyRoomCharacterSwitch(): void {
         try {
           mergeProjection(
             decodePartyReadyRoomProjection(
-              await partyReadyRoomControllerApply(
+              await applyToReadyRoom(
                 { notificationId },
                 { world: gatheringWorld, character },
               ),

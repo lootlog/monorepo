@@ -6,7 +6,7 @@ import type { WatchedItemScope } from "@/lib/user-notifications/watched-item-sco
 import { getUserNotificationsErrorMessage } from "@/lib/user-notifications/get-user-notifications-error-message";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNotificationsUserControllerDeleteWatchedItem } from "@lootlog/client/main";
+import { useDeleteWatchedItem } from "@lootlog/client/main";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
@@ -90,7 +90,7 @@ export function useWatchableItemActions(
     getWatchedItemId,
   } = useGuildWatchedItems();
 
-  const deleteWatchedItem = useNotificationsUserControllerDeleteWatchedItem({
+  const deleteWatchedItem = useDeleteWatchedItem({
     mutation: {
       onSuccess: async () => {
         await invalidateUserNotificationQueries(queryClient);

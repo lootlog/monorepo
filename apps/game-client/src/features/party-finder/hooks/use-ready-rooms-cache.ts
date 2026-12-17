@@ -3,7 +3,7 @@ import {
   type PartyReadyRoomClientUpdate,
   type PartyReadyRoomProjection,
 } from "@lootlog/schema/party-ready-room";
-import { partyReadyRoomControllerGet } from "@lootlog/client/main";
+import { getReadyRoom } from "@lootlog/client/main";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { queryClient as gameQueryClient } from "@/lib/query-client";
 import { queryKeys } from "@/lib/query-keys";
@@ -70,7 +70,7 @@ export const useRefreshReadyRoom = () => {
 
   return async (notificationId: string) => {
     const projection = decodePartyReadyRoomProjection(
-      await partyReadyRoomControllerGet({ notificationId }),
+      await getReadyRoom({ notificationId }),
     );
 
     mergeProjection(projection);

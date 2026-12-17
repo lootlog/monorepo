@@ -1,6 +1,6 @@
 import {
-  getBingoControllerGetBoardQueryKey,
-  getBingoControllerListBoardsQueryKey,
+  getGetBingoBoardQueryKey,
+  getListBingoBoardsQueryKey,
 } from "@lootlog/client/main";
 import { useSocket } from "@/contexts/socket-context";
 import { useReconnectCatchUp } from "@/hooks/use-reconnect-catch-up";
@@ -17,14 +17,14 @@ export const useBingoSocket = (
 
   const invalidate = (targetGuildId: string, targetBoardId?: string) => {
     void queryClient.invalidateQueries({
-      queryKey: getBingoControllerListBoardsQueryKey({
+      queryKey: getListBingoBoardsQueryKey({
         guildId: targetGuildId,
       }),
     });
 
     if (targetBoardId) {
       void queryClient.invalidateQueries({
-        queryKey: getBingoControllerGetBoardQueryKey({
+        queryKey: getGetBingoBoardQueryKey({
           guildId: targetGuildId,
           boardId: targetBoardId,
         }),

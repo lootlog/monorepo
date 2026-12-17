@@ -6,10 +6,10 @@ import {
   OpenApi,
 } from "effect/http-api";
 import {
-  CatalogControllerGetEventsQuery,
-  CatalogControllerGetIndexQuery,
-  CatalogControllerGetItemsQuery,
-  CatalogControllerGetNpcsQuery,
+  GetEventsQuery,
+  GetCatalogIndexQuery,
+  GetItemsQuery,
+  GetNpcsQuery,
   CatalogEventsResponseDto_Output,
   CatalogIndexResponseDto_Output,
   CatalogItemsResponseDto_Output,
@@ -18,39 +18,39 @@ import {
 
 export class CatalogGroup extends HttpApiGroup.make("Catalog")
   .add(
-    HttpApiEndpoint.get("CatalogControllerGetItems", "/catalog/items", {
+    HttpApiEndpoint.get("getItems", "/catalog/items", {
       error: SearchUnavailable.pipe(HttpApiSchema.status(503)),
-      query: CatalogControllerGetItemsQuery,
+      query: GetItemsQuery,
       success: CatalogItemsResponseDto_Output,
     })
-      .annotate(OpenApi.Identifier, "CatalogController_getItems")
+      .annotate(OpenApi.Identifier, "getItems")
       .annotate(OpenApi.Summary, "List items in the public catalog"),
   )
   .add(
-    HttpApiEndpoint.get("CatalogControllerGetNpcs", "/catalog/npcs", {
+    HttpApiEndpoint.get("getNpcs", "/catalog/npcs", {
       error: SearchUnavailable.pipe(HttpApiSchema.status(503)),
-      query: CatalogControllerGetNpcsQuery,
+      query: GetNpcsQuery,
       success: CatalogNpcsResponseDto_Output,
     })
-      .annotate(OpenApi.Identifier, "CatalogController_getNpcs")
+      .annotate(OpenApi.Identifier, "getNpcs")
       .annotate(OpenApi.Summary, "List NPCs in the public catalog"),
   )
   .add(
-    HttpApiEndpoint.get("CatalogControllerGetEvents", "/catalog/events", {
+    HttpApiEndpoint.get("getEvents", "/catalog/events", {
       error: SearchUnavailable.pipe(HttpApiSchema.status(503)),
-      query: CatalogControllerGetEventsQuery,
+      query: GetEventsQuery,
       success: CatalogEventsResponseDto_Output,
     })
-      .annotate(OpenApi.Identifier, "CatalogController_getEvents")
+      .annotate(OpenApi.Identifier, "getEvents")
       .annotate(OpenApi.Summary, "List events in the public catalog"),
   )
   .add(
-    HttpApiEndpoint.get("CatalogControllerGetIndex", "/catalog/index", {
+    HttpApiEndpoint.get("getCatalogIndex", "/catalog/index", {
       error: SearchUnavailable.pipe(HttpApiSchema.status(503)),
-      query: CatalogControllerGetIndexQuery,
+      query: GetCatalogIndexQuery,
       success: CatalogIndexResponseDto_Output,
     })
-      .annotate(OpenApi.Identifier, "CatalogController_getIndex")
+      .annotate(OpenApi.Identifier, "getCatalogIndex")
       .annotate(
         OpenApi.Summary,
         "List every item and NPC in the public catalog",

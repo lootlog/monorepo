@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { getGuildMembersSummaryQueryOptions } from "@/hooks/api/guild-members-summary-query";
 import { mapGuildMembersByUserId } from "@/lib/api/generated-helpers";
 import {
-  getMembersControllerGetGuildMembersSummaryQueryKey,
+  getGetGuildMembersSummaryQueryKey,
   type MemberSummaryResponseDtoOutput,
 } from "@lootlog/client/main";
 import type { StoredNotification } from "@/store/notifications.store";
@@ -123,7 +123,7 @@ export const useNotificationGuildMembers = (
 
     guildIdsToInvalidate.forEach((guildId) => {
       void queryClient.invalidateQueries({
-        queryKey: getMembersControllerGetGuildMembersSummaryQueryKey({
+        queryKey: getGetGuildMembersSummaryQueryKey({
           guildId,
         }),
       });

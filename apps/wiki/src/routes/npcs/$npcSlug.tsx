@@ -6,9 +6,9 @@ import {
   redirect,
 } from "@tanstack/react-router";
 import {
-  getCatalogControllerGetItemsQueryOptions,
-  getCatalogControllerGetNpcsQueryOptions,
-  useCatalogControllerGetNpcs,
+  getGetItemsQueryOptions,
+  getGetNpcsQueryOptions,
+  useGetNpcs,
 } from "@lootlog/client/catalog";
 import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
@@ -45,7 +45,7 @@ export const Route = createFileRoute("/npcs/$npcSlug")({
     if (!query) throw notFound();
 
     const npcs = await queryClient
-      .ensureQueryData(getCatalogControllerGetNpcsQueryOptions(query))
+      .ensureQueryData(getGetNpcsQueryOptions(query))
       .catch(() => undefined);
 
     if (!npcs) return { npc: undefined, drops: [] };
@@ -63,9 +63,7 @@ export const Route = createFileRoute("/npcs/$npcSlug")({
     }
 
     const drops = await queryClient
-      .ensureQueryData(
-        getCatalogControllerGetItemsQueryOptions(npcDropsQuery(npc.key)),
-      )
+      .ensureQueryData(getGetItemsQueryOptions(npcDropsQuery(npc.key)))
       .catch(() => undefined);
 
     return { npc, drops: drops?.hits ?? [] };
@@ -85,7 +83,7 @@ function NpcRoute() {
 
   const query = npcPageQuery(npcSlug);
 
-  const npcQuery = useCatalogControllerGetNpcs(query ?? {}, {
+  const npcQuery = useGetNpcs(query ?? {}, {
     query: { enabled: query !== undefined },
   });
 

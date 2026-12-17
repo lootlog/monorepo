@@ -131,34 +131,34 @@ export const UsersHandlers = HttpApiBuilder.group(
   "users",
   (handlers) =>
     handlers
-      .handle("UsersControllerGetUserFeed", ({ query }) =>
+      .handle("getUserFeed", ({ query }) =>
         toRecordsHttpResponse(getUserFeed(query)),
       )
-      .handle("UsersControllerDeleteAccount", deleteCurrentAccountHttpResponse)
-      .handle("UsersControllerGetUserPreferences", () =>
+      .handle("deleteAccount", deleteCurrentAccountHttpResponse)
+      .handle("getUserPreferences", () =>
         toAccountOrganizationHttpResponse(getCurrentUserPreferences()),
       )
-      .handle("UsersControllerUpdateUserPreferences", ({ payload }) =>
+      .handle("updateUserPreferences", ({ payload }) =>
         toAccountOrganizationHttpResponse(
           updateCurrentUserPreferences(payload),
         ),
       )
-      .handle("UsersControllerGetUserLimits", () =>
+      .handle("getUserLimits", () =>
         toAccountOrganizationHttpResponse(getCurrentUserLimits()),
       )
-      .handle("UsersControllerGetUserFeatures", () =>
+      .handle("getUserFeatures", () =>
         toAccountOrganizationHttpResponse(getCurrentUserFeatures()),
       )
-      .handle("UsersControllerGetCurrentUserGuilds", () =>
+      .handle("getCurrentUserGuilds", () =>
         toAccountOrganizationHttpResponse(getCurrentUserGuilds(false)),
       )
-      .handle("UsersControllerRefreshCurrentUserGuilds", () =>
+      .handle("refreshCurrentUserGuilds", () =>
         toAccountOrganizationHttpResponse(getCurrentUserGuilds(true)),
       )
-      .handle("UsersControllerGetCurrentUserAccessibleGuilds", () =>
+      .handle("getCurrentUserAccessibleGuilds", () =>
         toAccountOrganizationHttpResponse(getCurrentUserAccessibleGuilds()),
       )
-      .handle("UsersControllerGetGameClientBootstrap", ({ query }) =>
+      .handle("getGameClientBootstrap", ({ query }) =>
         getGameClientBootstrap(query),
       ),
 );

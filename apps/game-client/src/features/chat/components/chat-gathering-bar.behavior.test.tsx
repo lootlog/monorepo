@@ -8,11 +8,11 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
-  getGuildsControllerGetGuildPermissionsQueryKey,
-  getMembersControllerGetGuildMembersSummaryQueryKey,
-  getMembersControllerGetMeQueryKey,
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
-  getUsersControllerGetUserPreferencesQueryKey,
+  getGetGuildPermissionsQueryKey,
+  getGetGuildMembersSummaryQueryKey,
+  getGetCurrentMemberQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetUserPreferencesQueryKey,
 } from "@lootlog/client/main";
 import type { PartyGatheringSummary } from "@lootlog/schema/party-ready-room";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -79,19 +79,19 @@ const setup = async (rooms: PartyGatheringSummary[] = []) => {
   useChatStore.setState(useChatStore.getInitialState(), true);
   setTestRuntimeGame({ hero: { accountId: "account-1", characterId: "101" } });
   harness.queryClient.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
+    getGetCurrentUserAccessibleGuildsQueryKey(),
     [{ id: "guild-1", name: "Guild" }],
   );
+  harness.queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
+    guildsOrder: [],
+    hiddenGuildIds: [],
+  });
   harness.queryClient.setQueryData(
-    getUsersControllerGetUserPreferencesQueryKey(),
-    { guildsOrder: [], hiddenGuildIds: [] },
-  );
-  harness.queryClient.setQueryData(
-    getGuildsControllerGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
+    getGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
     [],
   );
   harness.queryClient.setQueryData(
-    getMembersControllerGetMeQueryKey({ guildId: "guild-1" }),
+    getGetCurrentMemberQueryKey({ guildId: "guild-1" }),
     createChatMember(),
   );
 
@@ -1142,7 +1142,7 @@ it("updates the observed party count for an observer without refetching", async 
   const requests = harness.discovery.mock.calls.length;
   act(() =>
     harness.queryClient.setQueryData(
-      getMembersControllerGetGuildMembersSummaryQueryKey({
+      getGetGuildMembersSummaryQueryKey({
         guildId: "guild-1",
       }),
       [{ id: 1, userId: "organizer", name: "Organizer member" }],

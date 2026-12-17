@@ -1,9 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CALCULATOR_GROUPS } from "@/components/calculators/calculator-list";
-import {
-  catalogControllerGetEvents,
-  catalogControllerGetIndex,
-} from "@lootlog/client/catalog";
+import { getEvents, getCatalogIndex } from "@lootlog/client/catalog";
 import {
   WIKI_GAME_VERSION,
   itemPageParams,
@@ -36,14 +33,8 @@ export const Route = createFileRoute("/sitemap.xml")({
         const options = { apiClient: { timeoutMs: CATALOG_TIMEOUT_MS } };
 
         const catalog = await Promise.all([
-          catalogControllerGetIndex(
-            { gameVersion: WIKI_GAME_VERSION },
-            options,
-          ),
-          catalogControllerGetEvents(
-            { gameVersion: WIKI_GAME_VERSION },
-            options,
-          ),
+          getCatalogIndex({ gameVersion: WIKI_GAME_VERSION }, options),
+          getEvents({ gameVersion: WIKI_GAME_VERSION }, options),
         ]).catch(() => undefined);
 
         if (!catalog) {

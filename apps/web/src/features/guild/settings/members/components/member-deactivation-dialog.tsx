@@ -1,9 +1,9 @@
 import { ConfirmDialog } from "@lootlog/ui/components/confirm-dialog";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  getMembersControllerGetGuildMembersQueryKey,
-  getMembersControllerGetMemberLootlogConfigSummaryQueryKey,
-  useMembersControllerDeactivateMember,
+  getGetGuildMembersQueryKey,
+  getGetMemberLootlogConfigSummaryQueryKey,
+  useDeactivateMember,
   type MemberResponseDto as GuildMember,
 } from "@lootlog/client/main";
 
@@ -28,7 +28,7 @@ export const MemberDeactivationDialog = ({
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
-  const deactivateMemberMutation = useMembersControllerDeactivateMember({
+  const deactivateMemberMutation = useDeactivateMember({
     mutation: {
       onSuccess: (data, variables) => {
         const currentGuildId = variables.pathParams.guildId;
@@ -39,17 +39,15 @@ export const MemberDeactivationDialog = ({
 
         void Promise.all([
           queryClient.invalidateQueries({
-            queryKey: getMembersControllerGetGuildMembersQueryKey({
+            queryKey: getGetGuildMembersQueryKey({
               guildId: currentGuildId,
             }),
           }),
           queryClient.invalidateQueries({
-            queryKey: getMembersControllerGetMemberLootlogConfigSummaryQueryKey(
-              {
-                guildId: currentGuildId,
-                discordId: data.userId,
-              },
-            ),
+            queryKey: getGetMemberLootlogConfigSummaryQueryKey({
+              guildId: currentGuildId,
+              discordId: data.userId,
+            }),
           }),
         ]);
       },

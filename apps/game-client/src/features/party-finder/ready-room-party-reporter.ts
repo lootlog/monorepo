@@ -1,7 +1,4 @@
-import {
-  partyReadyRoomControllerGet,
-  partyReadyRoomControllerObserveParty,
-} from "@lootlog/client/main";
+import { getReadyRoom, observeReadyRoomParty } from "@lootlog/client/main";
 import {
   getApiErrorStatus,
   getApiErrorStringField,
@@ -13,9 +10,7 @@ import {
   type PartyReadyRoomProjection,
 } from "@lootlog/schema/party-ready-room";
 
-type ObservePartyBody = Parameters<
-  typeof partyReadyRoomControllerObserveParty
->[1];
+type ObservePartyBody = Parameters<typeof observeReadyRoomParty>[1];
 
 export type ReadyRoomPartyObservation = {
   scope: string;
@@ -105,7 +100,7 @@ export function createReadyRoomPartyReporter(
     try {
       if (current.attempts > 1) {
         const projection = decodePartyReadyRoomProjection(
-          await partyReadyRoomControllerGet(
+          await getReadyRoom(
             { notificationId: current.observation.notificationId },
             { apiClient: { timeoutMs: READY_ROOM_PARTY_REQUEST_TIMEOUT_MS } },
           ),
@@ -125,7 +120,7 @@ export function createReadyRoomPartyReporter(
       current.sentAt = Date.now();
 
       const projection = decodePartyReadyRoomProjection(
-        await partyReadyRoomControllerObserveParty(
+        await observeReadyRoomParty(
           { notificationId: current.observation.notificationId },
           current.observation.body,
           { apiClient: { timeoutMs: READY_ROOM_PARTY_REQUEST_TIMEOUT_MS } },

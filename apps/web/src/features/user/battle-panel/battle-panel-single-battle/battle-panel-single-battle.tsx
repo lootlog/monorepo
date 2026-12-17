@@ -3,9 +3,9 @@ import { BattlePanelSingleBattleActions } from "@/features/user/battle-panel/bat
 import { getRecentOpponentBattleContext } from "@/features/user/battle-panel/battle-panel-single-battle/components/recent-opponent-battle-context";
 import { RecentOpponentBattlesSection } from "@/features/user/battle-panel/battle-panel-single-battle/components/recent-opponent-battles-section";
 import {
-  useBattlesControllerGetBattle,
-  useBattlesControllerGetBattleRawData,
-  useBattlesControllerGetBattleTimeline,
+  useGetBattle,
+  useGetBattleRawData,
+  useGetBattleTimeline,
 } from "@lootlog/client/battlelog";
 import { getApiErrorStatus } from "@lootlog/client/transport";
 import { useParams } from "@tanstack/react-router";
@@ -15,15 +15,15 @@ export const BattlePanelSingleBattle = () => {
     from: "/_authenticated/@me/battle-panel/battles_/$battleId",
   });
 
-  const { data: battle } = useBattlesControllerGetBattle({ battleId });
+  const { data: battle } = useGetBattle({ battleId });
 
-  const { data: rawBattle, error: rawBattleError } =
-    useBattlesControllerGetBattleRawData({
-      battleId,
-    });
+  const { data: rawBattle, error: rawBattleError } = useGetBattleRawData({
+    battleId,
+  });
 
-  const { data: timeline, isPending: isTimelinePending } =
-    useBattlesControllerGetBattleTimeline({ battleId });
+  const { data: timeline, isPending: isTimelinePending } = useGetBattleTimeline(
+    { battleId },
+  );
 
   const shouldShowRecentOpponentBattles =
     getRecentOpponentBattleContext(battle) !== null;

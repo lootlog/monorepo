@@ -1,7 +1,7 @@
 import type { BonusKey } from "@lootlog/domain/item-creation";
 import type {
-  CatalogControllerGetItemsSort,
-  CatalogControllerGetNpcsSort,
+  GetItemsSort,
+  GetNpcsSort,
   CatalogNpcDtoOutputType,
 } from "@lootlog/client/catalog";
 import { createTranslationLookup } from "@lootlog/ui/i18n/translation-lookup";
@@ -66,9 +66,9 @@ itemCreator.bonusLabels satisfies Record<BonusKey, string>;
 
 referenceBuilds.archetypes satisfies Record<ReferenceArchetypeId, string>;
 
-filters.sortOptions satisfies Record<CatalogControllerGetItemsSort, string>;
+filters.sortOptions satisfies Record<GetItemsSort, string>;
 
-npcs.sortOptions satisfies Record<CatalogControllerGetNpcsSort, string>;
+npcs.sortOptions satisfies Record<GetNpcsSort, string>;
 
 const messages = {
   meta,

@@ -16,7 +16,7 @@ import {
 import { useSettingsStore } from "@/store/settings.store";
 import { LOOTLOG_APP_URL } from "@/config/app";
 import { resolveDefaultWindowPosition } from "@/components/draggable-window/window-default-placement";
-import { membersControllerGetMe } from "@lootlog/client/main";
+import { getCurrentMember } from "@lootlog/client/main";
 import { configureGameApiClients } from "@/lib/configure-api-clients";
 import { queryClient } from "@/lib/query-client";
 import { resetTransientRuntimeState } from "@/composition/runtime-state";
@@ -150,7 +150,7 @@ describe("login window", () => {
       ).toBeNull(),
     );
 
-    await membersControllerGetMe({ guildId: "guild" }).catch(() => null);
+    await getCurrentMember({ guildId: "guild" }).catch(() => null);
 
     await waitFor(() =>
       expect(screen.getByRole("status")).toHaveTextContent(

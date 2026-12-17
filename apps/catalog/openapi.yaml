@@ -9,7 +9,7 @@ paths:
     get:
       tags:
         - health
-      operationId: HealthzController_healthCheck
+      operationId: healthCheck
       parameters: []
       responses:
         "200":
@@ -45,7 +45,7 @@ paths:
     get:
       tags:
         - Catalog
-      operationId: CatalogController_getItems
+      operationId: getItems
       parameters:
         - name: search
           in: query
@@ -266,7 +266,7 @@ paths:
     get:
       tags:
         - Catalog
-      operationId: CatalogController_getNpcs
+      operationId: getNpcs
       parameters:
         - name: search
           in: query
@@ -405,7 +405,7 @@ paths:
     get:
       tags:
         - Catalog
-      operationId: CatalogController_getEvents
+      operationId: getEvents
       parameters:
         - name: gameVersion
           in: query
@@ -460,7 +460,7 @@ paths:
     get:
       tags:
         - Catalog
-      operationId: CatalogController_getIndex
+      operationId: getCatalogIndex
       parameters:
         - name: gameVersion
           in: query
@@ -515,7 +515,7 @@ paths:
     post:
       tags:
         - CatalogReports
-      operationId: CatalogReportsController_create
+      operationId: createCatalogReport
       parameters: []
       responses:
         "201":
@@ -572,7 +572,7 @@ paths:
     get:
       tags:
         - CatalogReports
-      operationId: CatalogReportsController_list
+      operationId: listCatalogReports
       parameters:
         - name: status
           in: query
@@ -643,7 +643,7 @@ paths:
     get:
       tags:
         - CatalogReports
-      operationId: CatalogReportsController_getOwn
+      operationId: getOwnCatalogReports
       parameters:
         - name: subjectType
           in: query
@@ -707,7 +707,7 @@ paths:
     delete:
       tags:
         - CatalogReports
-      operationId: CatalogReportsController_withdraw
+      operationId: withdrawCatalogReport
       parameters:
         - name: reportId
           in: path
@@ -758,7 +758,7 @@ paths:
     get:
       tags:
         - CatalogReports
-      operationId: CatalogReportsController_getViewer
+      operationId: getCatalogReportViewer
       parameters: []
       responses:
         "200":
@@ -799,7 +799,7 @@ paths:
     post:
       tags:
         - CatalogReports
-      operationId: CatalogReportsController_review
+      operationId: reviewCatalogReport
       parameters: []
       responses:
         "204":
@@ -857,7 +857,7 @@ paths:
     post:
       tags:
         - CatalogFacts
-      operationId: CatalogFactsController_preview
+      operationId: previewCatalogFacts
       parameters: []
       responses:
         "200":
@@ -909,7 +909,7 @@ paths:
     post:
       tags:
         - CatalogFacts
-      operationId: CatalogFactsController_submit
+      operationId: submitCatalogFacts
       parameters: []
       responses:
         "200":
@@ -961,7 +961,7 @@ paths:
     put:
       tags:
         - CatalogClassification
-      operationId: CatalogClassificationController_updateItem
+      operationId: updateItemClassification
       parameters:
         - name: gameVersion
           in: path
@@ -1927,7 +1927,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/CatalogIndexEntryDto_Output"
-          description: Every NPC as it is now, once per monster, as `CatalogControllerGetNpcs` lists it; by id.
+          description: Every NPC as it is now, once per monster, as `getNpcs` lists it; by id.
       required:
         - items
         - npcs
@@ -1960,7 +1960,7 @@ components:
       properties:
         slug:
           type: string
-          description: The event's slug, its name and year, such as `halloween-2026`; `CatalogControllerGetItemsQuery.event` lists its items.
+          description: The event's slug, its name and year, such as `halloween-2026`; `GetItemsQuery.event` lists its items.
         name:
           type: string
           description: The event as the game writes it, such as `Halloween 2026 r.`.

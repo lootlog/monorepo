@@ -5,17 +5,13 @@ import { UserOnlineQuery, UserOnlineResponse } from "./schemas.js";
 import { Unauthorized } from "../shared.js";
 
 export class UsersGroup extends HttpApiGroup.make("users").add(
-  HttpApiEndpoint.get(
-    "UsersActivityControllerGetOnline",
-    "/users/@me/activity/online",
-    {
-      query: UserOnlineQuery,
-      success: UserOnlineResponse,
-      error: Unauthorized,
-    },
-  )
+  HttpApiEndpoint.get("getMyOnlineActivity", "/users/@me/activity/online", {
+    query: UserOnlineQuery,
+    success: UserOnlineResponse,
+    error: Unauthorized,
+  })
     .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "UsersActivityController_getOnline")
+    .annotate(OpenApi.Identifier, "getMyOnlineActivity")
     .annotate(
       OpenApi.Description,
       `An inclusive range of at most ${ONLINE_HISTORY_RETENTION_DAYS} Warsaw calendar dates. Only the latest ${ONLINE_HISTORY_RETENTION_DAYS} days of confirmed online intervals are retained.`,

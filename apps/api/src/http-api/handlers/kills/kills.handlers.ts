@@ -151,40 +151,40 @@ export const KillsHandlers = HttpApiBuilder.group(
   "kills",
   (handlers) =>
     handlers
-      .handle("KillsControllerCreateKill", ({ payload }) =>
+      .handle("createKill", ({ payload }) =>
         toRecordsHttpResponse(createKill(payload)),
       )
-      .handle("KillsControllerGetGuildKillStats", ({ params, query }) =>
+      .handle("getGuildKillStats", ({ params, query }) =>
         toRecordsHttpResponse(
           getGuildKillStats(optionalPathString(params.guildId), query),
         ),
       )
-      .handle("KillsControllerGetUserKillAnalytics", ({ query }) =>
+      .handle("getUserKillAnalytics", ({ query }) =>
         toRecordsHttpResponse(getUserKillAnalytics(query)),
       )
-      .handle("KillsControllerGetUserKillActivity", ({ query }) =>
+      .handle("getUserKillActivity", ({ query }) =>
         toRecordsHttpResponse(getUserKillActivity(query)),
       )
-      .handle("KillsControllerGetUserKillCharacters", () =>
+      .handle("getUserKillCharacters", () =>
         toRecordsHttpResponse(getUserKillCharacters()),
       )
-      .handle("KillsControllerGetUserKillStats", ({ query }) =>
+      .handle("getUserKillStats", ({ query }) =>
         toRecordsHttpResponse(getUserKillStats(query)),
       )
-      .handle("KillsControllerGetUserNpcKills", ({ query }) =>
+      .handle("getUserNpcKills", ({ query }) =>
         toRecordsHttpResponse(getUserNpcKills(query)),
       )
-      .handle("KillsControllerGetGuildTopNpcs", ({ params, query }) =>
+      .handle("getGuildTopNpcs", ({ params, query }) =>
         toRecordsHttpResponse(
           getGuildTopNpcs(optionalPathString(params.guildId), query),
         ),
       )
-      .handle("KillsControllerGetGuildTopKillersByType", ({ params, query }) =>
+      .handle("getGuildTopKillersByType", ({ params, query }) =>
         toRecordsHttpResponse(
           getGuildTopKillersByType(optionalPathString(params.guildId), query),
         ),
       )
-      .handle("KillsControllerGetNpcKillers", ({ params, query }) =>
+      .handle("getNpcKillers", ({ params, query }) =>
         toRecordsHttpResponse(
           getNpcKillers(
             optionalPathString(params.guildId),
@@ -193,7 +193,7 @@ export const KillsHandlers = HttpApiBuilder.group(
           ),
         ),
       )
-      .handle("KillsControllerGetMemberKills", ({ params, query }) =>
+      .handle("getMemberKills", ({ params, query }) =>
         toRecordsHttpResponse(
           getMemberKills(
             optionalPathString(params.guildId),

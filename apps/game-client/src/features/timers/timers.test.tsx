@@ -11,8 +11,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
-  getGuildsControllerGetGuildPermissionsQueryKey,
-  getGuildsControllerGetWorldsByGuildIdQueryKey,
+  getGetGuildPermissionsQueryKey,
+  getGetWorldsByGuildIdQueryKey,
 } from "@lootlog/client/main";
 import { Capability } from "@lootlog/schema/permissions";
 import { queryKeys } from "@/lib/query-keys";
@@ -102,7 +102,7 @@ it.each([
       setTestRuntimeGame({ hero: { characterId: "101" }, world: "luvia" });
       useSettingsStore.setState({ allowWorldSelection: selectWorld });
 
-      const worldsKey = getGuildsControllerGetWorldsByGuildIdQueryKey({
+      const worldsKey = getGetWorldsByGuildIdQueryKey({
         guildId: "guild-1",
       });
 
@@ -168,7 +168,7 @@ it("closes the add timer overlay with Escape and keeps the window open", async (
 it("offers no manual timer to a member who cannot write timers", () => {
   mountTimers((fixture) =>
     fixture.queryClient.setQueryData(
-      getGuildsControllerGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
+      getGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
       [Capability.LOOTLOG_TIMERS_READ],
     ),
   );

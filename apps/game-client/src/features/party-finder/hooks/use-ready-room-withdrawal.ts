@@ -4,7 +4,7 @@ import {
 } from "@lootlog/schema/party-ready-room";
 import { useMutation } from "@tanstack/react-query";
 import { getCurrentReadyRoomCharacterIdentity } from "@/features/party-finder/ready-room-character-identity";
-import { partyReadyRoomControllerWithdraw } from "@lootlog/client/main";
+import { withdrawFromReadyRoom } from "@lootlog/client/main";
 import { selectReadyRoomParticipantForCharacter } from "@/features/party-finder/ready-room-cache";
 import { useReadyRoomsCache } from "@/features/party-finder/hooks/use-ready-rooms-cache";
 
@@ -27,8 +27,7 @@ export const useReadyRoomWithdrawal = (
     }: {
       notificationId: string;
       participantId: string;
-    }) =>
-      partyReadyRoomControllerWithdraw({ notificationId }, { participantId }),
+    }) => withdrawFromReadyRoom({ notificationId }, { participantId }),
     onSuccess: (update) => {
       applyUpdate(decodePartyReadyRoomClientUpdate(update));
     },

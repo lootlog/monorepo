@@ -25,36 +25,36 @@ type ParameterPatch = {
 
 const parameterSchemas = new Map<string, ParameterPatch>(
   Object.entries({
-    "BattlesController_getDashboardBattles:size": {
+    "getDashboardBattles:size": {
       schema: { type: "number", minimum: 1, maximum: 100, default: 20 },
     },
-    "BattlesController_getDashboardBattles:minLevel": {
+    "getDashboardBattles:minLevel": {
       schema: { type: "number", minimum: 1, maximum: 1000 },
     },
-    "BattlesController_getDashboardBattles:maxLevel": {
+    "getDashboardBattles:maxLevel": {
       schema: { type: "number", minimum: 1, maximum: 1000 },
     },
-    "BattlesController_getDashboardBattles:includeTotal": boolean,
-    "BattlesController_getDashboardBattles:public": boolean,
-    "BattlesController_getDashboardBattles:ph": boolean,
-    "BattlesController_getDashboardBattles:matchmaking": boolean,
-    "BattlesController_getBattleAnalytics:minLevel": integer(),
-    "BattlesController_getBattleAnalytics:maxLevel": integer(),
-    "BattlesController_getBattleAnalytics:ph": boolean,
-    "BattlesController_getBattleAnalytics:matchmaking": boolean,
+    "getDashboardBattles:includeTotal": boolean,
+    "getDashboardBattles:public": boolean,
+    "getDashboardBattles:ph": boolean,
+    "getDashboardBattles:matchmaking": boolean,
+    "getBattleAnalytics:minLevel": integer(),
+    "getBattleAnalytics:maxLevel": integer(),
+    "getBattleAnalytics:ph": boolean,
+    "getBattleAnalytics:matchmaking": boolean,
   }),
 );
 
 const statisticOperations = [
-  "BattlesController_getCombatProfile",
-  "BattlesController_getProfessionWinRate",
-  "BattlesController_getHeadToHead",
-  "BattlesController_getCurrentStreak",
-  "BattlesController_getBattleDuration",
-  "BattlesController_getPhGrowth",
-  "BattlesController_getRatingGrowth",
-  "BattlesController_getRatingDeltaByOpponent",
-  "BattlesController_getPlayerVsPlayerBattles",
+  "getCombatProfile",
+  "getProfessionWinRate",
+  "getHeadToHead",
+  "getCurrentStreak",
+  "getBattleDuration",
+  "getPhGrowth",
+  "getRatingGrowth",
+  "getRatingDeltaByOpponent",
+  "getPlayerVsPlayerBattles",
 ] as const;
 
 for (const operationId of statisticOperations) {

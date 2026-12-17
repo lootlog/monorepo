@@ -7,9 +7,9 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useSocket } from "@/contexts/socket-context";
 import { getGuildMembersSummaryQueryOptions } from "@/hooks/api/guild-members-summary-query";
 import {
-  getMembersControllerGetGuildMembersSummaryQueryKey,
-  getMembersControllerGetMeQueryKey,
-  membersControllerGetMe,
+  getGetGuildMembersSummaryQueryKey,
+  getGetCurrentMemberQueryKey,
+  getCurrentMember,
 } from "@lootlog/client/main";
 import { useNotificationPresenter } from "@/features/notifications/hooks/use-notification-presenter";
 import {
@@ -182,10 +182,10 @@ export const useChatMessagesListener = ({
       if (sourceNpc === "skip") return;
 
       const currentMember = await queryClient.fetchQuery({
-        queryKey: getMembersControllerGetMeQueryKey({
+        queryKey: getGetCurrentMemberQueryKey({
           guildId: data.guildId,
         }),
-        queryFn: () => membersControllerGetMe({ guildId: data.guildId }),
+        queryFn: () => getCurrentMember({ guildId: data.guildId }),
         staleTime: 5 * 60 * 1000,
       });
 
@@ -244,7 +244,7 @@ export const useChatMessagesListener = ({
     if (
       prefetchMembers &&
       !queryClient.getQueryData(
-        getMembersControllerGetGuildMembersSummaryQueryKey({
+        getGetGuildMembersSummaryQueryKey({
           guildId: data.guildId,
         }),
       )

@@ -1,5 +1,5 @@
 import { createBattleVisibilityInvalidations } from "../../battle-visibility-queries";
-import { useBattlesControllerUpdateBattle } from "@lootlog/client/battlelog";
+import { useUpdateBattle } from "@lootlog/client/battlelog";
 
 import { BATTLELOG_PUBLIC_URL } from "@/config/addon";
 import { useRef, useState } from "react";
@@ -14,7 +14,7 @@ const composeBattleUrl = (battleId: string) => {
 
 export const useBattleSharing = () => {
   const queryClient = useQueryClient();
-  const { mutateAsync: editBattle } = useBattlesControllerUpdateBattle();
+  const { mutateAsync: editBattle } = useUpdateBattle();
 
   const [pendingAction, setPendingAction] = useState<{
     battleId: string;

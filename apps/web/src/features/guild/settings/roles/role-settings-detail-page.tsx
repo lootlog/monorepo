@@ -6,7 +6,7 @@ import { RoleSettingsDetailSkeleton } from "./role-settings-detail-skeleton";
 import { PermissionCategoryTooltip } from "@/features/guild/settings/components/permission-category-tooltip";
 import { RolesForm } from "@/features/guild/settings/roles/components/roles-form";
 import { discordRoleCssColor } from "@lootlog/domain/member-display-role";
-import { useRolesControllerGetGuildRoles } from "@lootlog/client/main";
+import { useGetGuildRoles } from "@lootlog/client/main";
 import { useParams } from "@tanstack/react-router";
 import { ShieldX } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -25,7 +25,7 @@ export const RoleSettingsDetailPage = () => {
     isError,
     isFetching,
     refetch,
-  } = useRolesControllerGetGuildRoles({ guildId });
+  } = useGetGuildRoles({ guildId });
 
   const role = roles?.find((item) => item.id === roleId) ?? null;
 

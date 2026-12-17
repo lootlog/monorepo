@@ -7,7 +7,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
-import { partyReadyRoomControllerList } from "@lootlog/client/main";
+import { listReadyRooms } from "@lootlog/client/main";
 import { queryClient as gameQueryClient } from "@/lib/query-client";
 import { queryKeys } from "@/lib/query-keys";
 import { useGlobalStore } from "@/store/global.store";
@@ -52,7 +52,7 @@ export const clearReadyRoomCache = (
 };
 
 const decodeProjections = (
-  projections: Awaited<ReturnType<typeof partyReadyRoomControllerList>>,
+  projections: Awaited<ReturnType<typeof listReadyRooms>>,
 ): PartyReadyRoomProjection[] =>
   projections.flatMap((projection) =>
     projection.schemaVersion === 3
@@ -78,7 +78,7 @@ export const useReadyRooms = <TData = ReadyRoomCache>(
         readReadyRoomCache(queryClient),
       );
 
-      const projections = await partyReadyRoomControllerList({ signal });
+      const projections = await listReadyRooms({ signal });
 
       return {
         ...applyAuthoritativeReadyRoomSync(

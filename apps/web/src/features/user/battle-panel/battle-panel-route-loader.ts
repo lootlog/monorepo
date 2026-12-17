@@ -4,14 +4,14 @@ import {
   normalizeBattlePanelCharacterId,
 } from "@/features/user/battle-panel/battle-panel-search";
 import {
-  getBattlesControllerGetBattleDurationQueryOptions,
-  getBattlesControllerGetCombatProfileQueryOptions,
-  getBattlesControllerGetCurrentStreakQueryOptions,
-  getBattlesControllerGetHeadToHeadQueryOptions,
-  getBattlesControllerGetPhGrowthQueryOptions,
-  getBattlesControllerGetProfessionWinRateQueryOptions,
-  getBattlesControllerGetRatingGrowthQueryOptions,
-  getBattlesControllerGetUserCharactersQueryOptions,
+  getGetBattleDurationQueryOptions,
+  getGetCombatProfileQueryOptions,
+  getGetCurrentStreakQueryOptions,
+  getGetHeadToHeadQueryOptions,
+  getGetPhGrowthQueryOptions,
+  getGetProfessionWinRateQueryOptions,
+  getGetRatingGrowthQueryOptions,
+  getGetUserCharactersQueryOptions,
 } from "@lootlog/client/battlelog";
 import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 import { prefetchRouteQuery } from "@/lib/router/route-prefetch";
@@ -34,7 +34,7 @@ export const ensureBattlePanelCharacterId = async ({
   }
 
   const charactersResponse = await queryClient.ensureQueryData(
-    getBattlesControllerGetUserCharactersQueryOptions(),
+    getGetUserCharactersQueryOptions(),
   );
 
   return characterId ?? charactersResponse.characters[0]?.id;
@@ -45,38 +45,23 @@ export const prefetchBattleAnalytics = (
   params: BattleAnalyticsParams,
 ) =>
   Promise.all([
+    prefetchRouteQuery(queryClient, getGetCombatProfileQueryOptions(params)),
+    prefetchRouteQuery(queryClient, getGetCurrentStreakQueryOptions(params)),
+    prefetchRouteQuery(queryClient, getGetBattleDurationQueryOptions(params)),
     prefetchRouteQuery(
       queryClient,
-      getBattlesControllerGetCombatProfileQueryOptions(params),
-    ),
-    prefetchRouteQuery(
-      queryClient,
-      getBattlesControllerGetCurrentStreakQueryOptions(params),
-    ),
-    prefetchRouteQuery(
-      queryClient,
-      getBattlesControllerGetBattleDurationQueryOptions(params),
-    ),
-    prefetchRouteQuery(
-      queryClient,
-      getBattlesControllerGetHeadToHeadQueryOptions({
+      getGetHeadToHeadQueryOptions({
         ...params,
         size: LEADERBOARD_SIZE,
       }),
     ),
     prefetchRouteQuery(
       queryClient,
-      getBattlesControllerGetProfessionWinRateQueryOptions(params),
+      getGetProfessionWinRateQueryOptions(params),
     ),
     params.matchmaking
-      ? prefetchRouteQuery(
-          queryClient,
-          getBattlesControllerGetRatingGrowthQueryOptions(params),
-        )
-      : prefetchRouteQuery(
-          queryClient,
-          getBattlesControllerGetPhGrowthQueryOptions(params),
-        ),
+      ? prefetchRouteQuery(queryClient, getGetRatingGrowthQueryOptions(params))
+      : prefetchRouteQuery(queryClient, getGetPhGrowthQueryOptions(params)),
   ]).catch(() => undefined);
 
 export const loadBattlePanelStatistics = ({

@@ -172,14 +172,13 @@ export const CatalogItemsResponseDto_Output = Schema.Struct({
   identifier: "CatalogItemsResponseDto_Output",
 });
 
-export type CatalogControllerGetItemsQuery =
-  typeof CatalogControllerGetItemsQuery.Type;
+export type GetItemsQuery = typeof GetItemsQuery.Type;
 
 const CatalogGameVersion = GameVersionSchema.annotate({
   description: "Only entries of this game edition.",
 });
 
-export const CatalogControllerGetItemsQuery = Schema.Struct({
+export const GetItemsQuery = Schema.Struct({
   search: Schema.optionalKey(Schema.String),
   gameVersion: Schema.optionalKey(CatalogGameVersion),
   ids: Schema.optionalKey(Schema.Array(SafeInteger)),
@@ -345,10 +344,9 @@ const CatalogNpcSort = Schema.Literals([
     "The order of the NPCs, `lvl:desc` by default; NPCs of one level follow by type, strongest first (titan, colossus, hero, event hero, elite III, elite II, elite, common, then NPCs), then by name. `firstSeenOn:desc` lists first the NPCs Lootlog saw for the first time most recently; NPCs without a first sighting follow, and NPCs first seen at the same moment follow by type, strongest first. A `search` still ranks by how well a name matches before it.",
 });
 
-export type CatalogControllerGetNpcsQuery =
-  typeof CatalogControllerGetNpcsQuery.Type;
+export type GetNpcsQuery = typeof GetNpcsQuery.Type;
 
-export const CatalogControllerGetNpcsQuery = Schema.Struct({
+export const GetNpcsQuery = Schema.Struct({
   search: Schema.optionalKey(Schema.String),
   gameVersion: Schema.optionalKey(CatalogGameVersion),
   ids: Schema.optionalKey(
@@ -397,7 +395,7 @@ export const CatalogControllerGetNpcsQuery = Schema.Struct({
 const CatalogEventDto_Output = Schema.Struct({
   slug: Schema.String.annotate({
     description:
-      "The event's slug, its name and year, such as `halloween-2026`; `CatalogControllerGetItemsQuery.event` lists its items.",
+      "The event's slug, its name and year, such as `halloween-2026`; `GetItemsQuery.event` lists its items.",
   }),
   name: Schema.String.annotate({
     description:
@@ -434,10 +432,9 @@ export const CatalogEventsResponseDto_Output = Schema.Struct({
   identifier: "CatalogEventsResponseDto_Output",
 });
 
-export type CatalogControllerGetEventsQuery =
-  typeof CatalogControllerGetEventsQuery.Type;
+export type GetEventsQuery = typeof GetEventsQuery.Type;
 
-export const CatalogControllerGetEventsQuery = Schema.Struct({
+export const GetEventsQuery = Schema.Struct({
   gameVersion: Schema.optionalKey(CatalogGameVersion),
 });
 
@@ -459,7 +456,7 @@ export const CatalogIndexResponseDto_Output = Schema.Struct({
   }),
   npcs: Schema.Array(CatalogIndexEntryDto_Output).annotate({
     description:
-      "Every NPC as it is now, once per monster, as `CatalogControllerGetNpcs` lists it; by id.",
+      "Every NPC as it is now, once per monster, as `getNpcs` lists it; by id.",
   }),
 }).annotate({
   description:
@@ -467,9 +464,8 @@ export const CatalogIndexResponseDto_Output = Schema.Struct({
   identifier: "CatalogIndexResponseDto_Output",
 });
 
-export type CatalogControllerGetIndexQuery =
-  typeof CatalogControllerGetIndexQuery.Type;
+export type GetCatalogIndexQuery = typeof GetCatalogIndexQuery.Type;
 
-export const CatalogControllerGetIndexQuery = Schema.Struct({
+export const GetCatalogIndexQuery = Schema.Struct({
   gameVersion: Schema.optionalKey(CatalogGameVersion),
 });

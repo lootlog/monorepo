@@ -16,7 +16,7 @@ import {
   buildCurrentCharacterPayload,
   getGuildNamesById,
 } from "@/lib/api/generated-helpers";
-import { usePartyReadyRoomControllerApply } from "@lootlog/client/main";
+import { useApplyToReadyRoom } from "@lootlog/client/main";
 
 import {
   type StoredNotification,
@@ -69,7 +69,7 @@ export const NotificationsList: FC<NotificationsListProps> = ({
   const { isReady: isMutesReady, mutes } = useCurrentUserNotificationMutes();
 
   const { isPending: isJoiningReadyRoom, mutate: applyToReadyRoom } =
-    usePartyReadyRoomControllerApply();
+    useApplyToReadyRoom();
 
   const { mergeProjection: mergeReadyRoomProjection } = useReadyRoomsCache();
 

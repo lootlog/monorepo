@@ -5,8 +5,8 @@ import {
 } from "@/lib/testing/gateway";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
-  getUsersControllerGetUserFeedQueryKey,
-  getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
+  getGetUserFeedQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
 } from "@lootlog/client/main";
 // @vitest-environment happy-dom
 import { act, cleanup, renderHook } from "@testing-library/react";
@@ -110,7 +110,7 @@ function renderFeed(
   });
 
   queryClient.setQueryData(
-    getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
+    getGetCurrentUserAccessibleGuildsQueryKey(),
     organizationIds.map((id) => ({ id })),
   );
   onTestFinished(() => queryClient.clear());
@@ -602,15 +602,11 @@ it.each([false, true])(
     act(() => deliverLifecycleEvent("access.updated"));
     expect(result.current.state.items).toEqual(feedResponse().items);
     expect(result.current.state.pending).toBeUndefined();
-    expect(
-      queryClient.getQueryData(getUsersControllerGetUserFeedQueryKey()),
-    ).toBeUndefined();
+    expect(queryClient.getQueryData(getGetUserFeedQueryKey())).toBeUndefined();
     await act(() => vi.advanceTimersByTimeAsync(5000));
     expect(result.current.state.items).toEqual([]);
     expect(result.current.state.isError).toBe(true);
-    expect(
-      queryClient.getQueryData(getUsersControllerGetUserFeedQueryKey()),
-    ).toBeUndefined();
+    expect(queryClient.getQueryData(getGetUserFeedQueryKey())).toBeUndefined();
   },
 );
 
@@ -756,9 +752,7 @@ it("prunes revoked organizations immediately while retaining allowed rows during
   expect(result.current.state.items).toEqual([allowed]);
   expect(result.current.state.items?.[0]).toBe(originalAllowed);
   expect(result.current.state.pending).toBeUndefined();
-  expect(
-    queryClient.getQueryData(getUsersControllerGetUserFeedQueryKey()),
-  ).toBeUndefined();
+  expect(queryClient.getQueryData(getGetUserFeedQueryKey())).toBeUndefined();
   expect(mocks.request).toHaveBeenCalledTimes(1);
   await act(() => vi.advanceTimersByTimeAsync(65000));
   expect(result.current.state.items).toEqual([allowed]);
@@ -824,10 +818,9 @@ it("keeps an empty feed healthy on resume during an outage and loads history whe
 
   mocks.request.mockResolvedValue(feedResponse());
   act(() =>
-    queryClient.setQueryData(
-      getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
-      [{ id: feedKill.guild.id }],
-    ),
+    queryClient.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), [
+      { id: feedKill.guild.id },
+    ]),
   );
   await act(() => vi.advanceTimersByTimeAsync(0));
   expect(result.current.state.items).toEqual(feedResponse().items);
@@ -840,10 +833,7 @@ it("clears a scrolled feed when the last accessible Organization is removed", as
   await act(() => vi.advanceTimersByTimeAsync(0));
   act(() => result.current.setAtTop(false));
   act(() =>
-    queryClient.setQueryData(
-      getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
-      [],
-    ),
+    queryClient.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), []),
   );
   await act(() => vi.advanceTimersByTimeAsync(0));
   expect(result.current.state.items).toEqual([]);

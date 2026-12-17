@@ -1,12 +1,12 @@
 import type { KilledNpcType } from "@/constants/npc";
 import { omitBy } from "es-toolkit";
 import type {
-  KillsControllerGetGuildKillStatsParams,
-  KillsControllerGetGuildTopNpcsParams,
-  KillsControllerGetMemberKillsParams,
-  KillsControllerGetNpcKillersParams,
-  LootsControllerGetLootStatsParams,
-  LootsControllerGetLootStatsPeriod,
+  GetGuildKillStatsParams,
+  GetGuildTopNpcsParams,
+  GetMemberKillsParams,
+  GetNpcKillersParams,
+  GetLootStatsParams,
+  GetLootStatsPeriod,
 } from "@lootlog/client/main";
 
 import type { KillStatsPeriod } from "@/features/kills/kill-stats-period";
@@ -31,7 +31,7 @@ const withDefinedEntries = <T extends Record<string, unknown>>(params: T) => {
 
 export const buildGuildKillStatsParams = (
   settings: StatsSettings,
-): KillsControllerGetGuildKillStatsParams | undefined =>
+): GetGuildKillStatsParams | undefined =>
   withDefinedEntries({
     npcLevelMin: parseKillStatsLevel(settings.minLvl),
     npcLevelMax: parseKillStatsLevel(settings.maxLvl),
@@ -47,7 +47,7 @@ export const buildGuildTopNpcsParams = (filters: {
   minLvl?: number;
   maxLvl?: number;
   period?: KillStatsPeriod;
-}): KillsControllerGetGuildTopNpcsParams =>
+}): GetGuildTopNpcsParams =>
   withDefinedEntries({
     limit: filters.limit,
     npcType: filters.npcType,
@@ -61,7 +61,7 @@ export const buildGuildTopNpcsParams = (filters: {
 export const buildMemberKillsParams = (
   settings: StatsSettings,
   cursor?: string,
-): KillsControllerGetMemberKillsParams =>
+): GetMemberKillsParams =>
   withDefinedEntries({
     world: settings.world ?? undefined,
     npcTypes: settings.npcType === "ALL" ? undefined : [settings.npcType],
@@ -75,7 +75,7 @@ export const buildMemberKillsParams = (
 
 export const buildNpcKillersParams = (
   settings: StatsSettings,
-): KillsControllerGetNpcKillersParams =>
+): GetNpcKillersParams =>
   withDefinedEntries({
     limit: NPC_KILLERS_LIMIT,
     world: settings.world ?? undefined,
@@ -83,10 +83,10 @@ export const buildNpcKillersParams = (
   }) ?? {};
 
 export const buildLootStatsParams = (filters: {
-  period: LootsControllerGetLootStatsPeriod;
+  period: GetLootStatsPeriod;
   world: string | null;
   excludeColossus: boolean;
-}): LootsControllerGetLootStatsParams | undefined =>
+}): GetLootStatsParams | undefined =>
   withDefinedEntries({
     period: filters.period,
     world: filters.world ?? undefined,

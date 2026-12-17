@@ -1,8 +1,5 @@
 import { keepPreviousData } from "@tanstack/react-query";
-import {
-  useCatalogControllerGetItems,
-  useCatalogControllerGetNpcs,
-} from "@lootlog/client/catalog";
+import { useGetItems, useGetNpcs } from "@lootlog/client/catalog";
 import { useDebounce } from "@lootlog/ui/hooks/use-debounce";
 import { useTestItems } from "@/hooks/use-test-items";
 import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
@@ -22,7 +19,7 @@ export function useWikiSearchHits(query: string, enabled: boolean) {
     placeholderData: keepPreviousData,
   };
 
-  const items = useCatalogControllerGetItems(
+  const items = useGetItems(
     {
       search: debouncedQuery,
       gameVersion: WIKI_GAME_VERSION,
@@ -31,7 +28,7 @@ export function useWikiSearchHits(query: string, enabled: boolean) {
     { query: queryOptions },
   );
 
-  const npcs = useCatalogControllerGetNpcs(
+  const npcs = useGetNpcs(
     {
       search: debouncedQuery,
       gameVersion: WIKI_GAME_VERSION,

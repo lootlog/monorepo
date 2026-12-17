@@ -5,13 +5,13 @@ import {
 } from "@lootlog/domain/access-policy";
 import type { QueryClient } from "@tanstack/react-query";
 import {
-  getGuildsControllerGetGuildByIdQueryOptions,
-  getGuildsControllerGetGuildPermissionsQueryOptions,
-  getGuildsControllerGetWorldsByGuildIdQueryOptions,
+  getGetGuildByIdQueryOptions,
+  getGetGuildPermissionsQueryOptions,
+  getGetWorldsByGuildIdQueryOptions,
   getListEventHeroTimersQueryOptions,
   getListEventsQueryOptions,
   getListPinnedEventsQueryOptions,
-  getMembersControllerGetMeQueryOptions,
+  getGetCurrentMemberQueryOptions,
 } from "@lootlog/client/main";
 import {
   rethrowNotFoundOrError,
@@ -39,20 +39,17 @@ export const loadOrganization = async (
   const loadQuery = startup ? fetchRouteQueryData : ensureRouteQueryData;
 
   const [guild, guildMember, permissions] = await Promise.all([
+    loadQuery(queryClient, getGetGuildByIdQueryOptions({ guildId }, { query })),
     loadQuery(
       queryClient,
-      getGuildsControllerGetGuildByIdQueryOptions({ guildId }, { query }),
-    ),
-    loadQuery(
-      queryClient,
-      getMembersControllerGetMeQueryOptions(
+      getGetCurrentMemberQueryOptions(
         { guildId },
         { query: { staleTime: 30_000, ...query } },
       ),
     ),
     loadQuery(
       queryClient,
-      getGuildsControllerGetGuildPermissionsQueryOptions(
+      getGetGuildPermissionsQueryOptions(
         { guildId },
         { query: { staleTime: 30_000, ...query } },
       ),
@@ -76,7 +73,7 @@ const loadOrganizationShell = (
   const prefetches: Promise<unknown>[] = [
     ensureRouteQueryData(
       queryClient,
-      getGuildsControllerGetWorldsByGuildIdQueryOptions({ guildId }),
+      getGetWorldsByGuildIdQueryOptions({ guildId }),
     ),
   ];
 

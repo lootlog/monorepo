@@ -7,7 +7,7 @@ import {
   SearchParamString,
   searchParamLiteral,
 } from "@/lib/router/search-params";
-import { LootsControllerGetLootStatsPeriod } from "@lootlog/client/main";
+import { GetLootStatsPeriod } from "@lootlog/client/main";
 
 export const statsSearchParams = defineSearchParams(
   {
@@ -24,6 +24,6 @@ export const statsSearchParams = defineSearchParams(
 export type StatsSearch = ReturnType<typeof statsSearchParams.read>;
 
 export const lootStatsSearchParams = defineSearchParams({
-  period: searchParamLiteral(Object.values(LootsControllerGetLootStatsPeriod)),
+  period: searchParamLiteral(Object.values(GetLootStatsPeriod)),
   excludeColossus: SearchParamBoolean,
 });

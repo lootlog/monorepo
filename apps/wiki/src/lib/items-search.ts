@@ -1,7 +1,7 @@
 import {
-  type CatalogControllerGetItemsCategoriesItem,
-  type CatalogControllerGetItemsParams,
-  CatalogControllerGetItemsSort,
+  type GetItemsCategoriesItem,
+  type GetItemsParams,
+  GetItemsSort,
 } from "@lootlog/client/catalog";
 import { isEquippableItemType } from "@lootlog/domain/item-type";
 import { WIKI_GAME_VERSION } from "@/lib/catalog-links";
@@ -71,7 +71,7 @@ export const activeScopeTab = (scope: ItemSearchScope): ItemScopeTab =>
 
 const SCOPE_CATEGORIES: Record<
   ItemSearchScope,
-  CatalogControllerGetItemsCategoriesItem[] | undefined
+  GetItemsCategoriesItem[] | undefined
 > = {
   equipment: ["equipment"],
   crafting: ["crafting"],
@@ -79,7 +79,7 @@ const SCOPE_CATEGORIES: Record<
   all: undefined,
 };
 
-export const SORT_OPTIONS = Object.values(CatalogControllerGetItemsSort);
+export const SORT_OPTIONS = Object.values(GetItemsSort);
 
 type SortOption = (typeof SORT_OPTIONS)[number];
 
@@ -208,9 +208,7 @@ export const readLevel = (value: string) => {
   return Number.isInteger(level) && level > 0 ? level : undefined;
 };
 
-export const toCatalogParams = (
-  search: ItemsSearch,
-): CatalogControllerGetItemsParams => {
+export const toCatalogParams = (search: ItemsSearch): GetItemsParams => {
   const categories = SCOPE_CATEGORIES[effectiveScope(search)];
 
   return {

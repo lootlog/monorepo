@@ -3,8 +3,8 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 import {
-  useKillsControllerGetUserKillAnalytics,
-  useKillsControllerGetUserKillStats,
+  useGetUserKillAnalytics,
+  useGetUserKillStats,
 } from "@lootlog/client/main";
 import { FilterBar } from "@/components/common/filter-bar";
 import { PageTabsLayout } from "@/components/layout/page-tabs-layout";
@@ -37,7 +37,7 @@ export function Statistics() {
     void navigate({ search: (current) => ({ ...current, ...changes }) });
   };
 
-  const analytics = useKillsControllerGetUserKillAnalytics(
+  const analytics = useGetUserKillAnalytics(
     {
       days: ({ 7: "7", 30: "30", 90: "90", 365: "365" } as const)[search.days],
       world: search.world,
@@ -47,12 +47,9 @@ export function Statistics() {
     { query: { staleTime: 30_000, enabled: !isLoots } },
   );
 
-  const lifetime = useKillsControllerGetUserKillStats(
-    LIFETIME_KILL_STATS_PARAMS,
-    {
-      query: { staleTime: 60_000 },
-    },
-  );
+  const lifetime = useGetUserKillStats(LIFETIME_KILL_STATS_PARAMS, {
+    query: { staleTime: 60_000 },
+  });
 
   const worlds = Object.keys(lifetime.data?.overview.killsByWorld ?? {});
 

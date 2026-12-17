@@ -2,10 +2,10 @@ import { useGuildId } from "@/hooks/context/use-guild-id";
 import { filterAvailableGameMaps } from "@/utils/filter-available-game-maps";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import {
-  invalidateMapTemplatesControllerGetTemplates,
-  useMapTemplatesControllerCreateTemplate,
-  useMapTemplatesControllerUpdateTemplate,
-  useMapsControllerGetMaps,
+  invalidateGetMapTemplates,
+  useCreateMapTemplate,
+  useUpdateMapTemplate,
+  useGetMaps,
   type GameMapResponseDtoOutput,
   type MapTemplateResponseDto,
 } from "@lootlog/client/main";
@@ -58,17 +58,17 @@ export const useMapTemplateForm = ({
   const { t } = useTranslation();
   const guildId = useGuildId();
   const queryClient = useQueryClient();
-  const { data: gameMaps } = useMapsControllerGetMaps();
+  const { data: gameMaps } = useGetMaps();
 
   const { mutate: createTemplate, isPending: isCreating } =
-    useMapTemplatesControllerCreateTemplate({
+    useCreateMapTemplate({
       mutation: {
         onSuccess: async () => {
           if (!guildId) {
             return;
           }
 
-          await invalidateMapTemplatesControllerGetTemplates(queryClient, {
+          await invalidateGetMapTemplates(queryClient, {
             guildId,
           });
         },
@@ -76,14 +76,14 @@ export const useMapTemplateForm = ({
     });
 
   const { mutate: updateTemplate, isPending: isUpdating } =
-    useMapTemplatesControllerUpdateTemplate({
+    useUpdateMapTemplate({
       mutation: {
         onSuccess: async () => {
           if (!guildId) {
             return;
           }
 
-          await invalidateMapTemplatesControllerGetTemplates(queryClient, {
+          await invalidateGetMapTemplates(queryClient, {
             guildId,
           });
         },

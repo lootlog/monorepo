@@ -1,13 +1,13 @@
 import { StatsSectionColumns } from "@/components/common/stats-section-columns";
 import type { Period } from "@lootlog/schema/http-scalars";
 import {
-  useBattlesControllerGetBattleDuration,
-  useBattlesControllerGetCombatProfile,
-  useBattlesControllerGetCurrentStreak,
-  useBattlesControllerGetHeadToHead,
-  useBattlesControllerGetPhGrowth,
-  useBattlesControllerGetProfessionWinRate,
-  useBattlesControllerGetRatingGrowth,
+  useGetBattleDuration,
+  useGetCombatProfile,
+  useGetCurrentStreak,
+  useGetHeadToHead,
+  useGetPhGrowth,
+  useGetProfessionWinRate,
+  useGetRatingGrowth,
 } from "@lootlog/client/battlelog";
 import { LEADERBOARD_SIZE } from "@/components/common/stats-leaderboard-section";
 import type { LinkProps } from "@tanstack/react-router";
@@ -45,21 +45,21 @@ export function BattleAnalyticsOverview({
   const { t } = useTranslation();
   const rated = params.matchmaking;
 
-  const combatProfileQuery = useBattlesControllerGetCombatProfile(params);
-  const streakQuery = useBattlesControllerGetCurrentStreak(params);
-  const durationQuery = useBattlesControllerGetBattleDuration(params);
-  const professionQuery = useBattlesControllerGetProfessionWinRate(params);
+  const combatProfileQuery = useGetCombatProfile(params);
+  const streakQuery = useGetCurrentStreak(params);
+  const durationQuery = useGetBattleDuration(params);
+  const professionQuery = useGetProfessionWinRate(params);
 
-  const opponentsQuery = useBattlesControllerGetHeadToHead({
+  const opponentsQuery = useGetHeadToHead({
     ...params,
     size: LEADERBOARD_SIZE,
   });
 
-  const phGrowthQuery = useBattlesControllerGetPhGrowth(params, {
+  const phGrowthQuery = useGetPhGrowth(params, {
     query: { enabled: !rated },
   });
 
-  const ratingGrowthQuery = useBattlesControllerGetRatingGrowth(params, {
+  const ratingGrowthQuery = useGetRatingGrowth(params, {
     query: { enabled: rated },
   });
 

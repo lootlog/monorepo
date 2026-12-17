@@ -6,11 +6,11 @@ import {
   type MemberSummaryResponseDtoOutput,
   type NullableMemberResponseDto,
   type RoleResponseDtoOutput,
-  getChatControllerGetChatMessagesQueryKey,
-  getGuildsControllerGetGuildPermissionsQueryKey,
-  getMembersControllerGetMeQueryKey,
-  getMembersControllerGetGuildMembersSummaryQueryKey,
-  getRolesControllerGetGuildRolesQueryKey,
+  getGetChatMessagesQueryKey,
+  getGetGuildPermissionsQueryKey,
+  getGetCurrentMemberQueryKey,
+  getGetGuildMembersSummaryQueryKey,
+  getGetGuildRolesQueryKey,
 } from "@lootlog/client/main";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactElement } from "react";
@@ -30,7 +30,7 @@ export const clearRequest = vi.fn<typeof fetch>();
 
 export const mockScrollIntoView = vi.fn<HTMLElement["scrollIntoView"]>();
 
-export const chatQueryKey = getChatControllerGetChatMessagesQueryKey({
+export const chatQueryKey = getGetChatMessagesQueryKey({
   guildId: "guild-1",
 });
 
@@ -94,19 +94,19 @@ export const render = (ui: ReactElement) => {
   const guild = { guildId: "guild-1" };
   const { queryClient } = chatInputFixture;
   queryClient.setQueryData(
-    getGuildsControllerGetGuildPermissionsQueryKey(guild),
+    getGetGuildPermissionsQueryKey(guild),
     chatInputFixture.guildPermissions,
   );
   queryClient.setQueryData(
-    getMembersControllerGetMeQueryKey(guild),
+    getGetCurrentMemberQueryKey(guild),
     chatInputFixture.currentMember,
   );
   queryClient.setQueryData(
-    getMembersControllerGetGuildMembersSummaryQueryKey(guild),
+    getGetGuildMembersSummaryQueryKey(guild),
     chatInputFixture.guildMembers,
   );
   queryClient.setQueryData(
-    getRolesControllerGetGuildRolesQueryKey(guild),
+    getGetGuildRolesQueryKey(guild),
     chatInputFixture.guildRoles,
   );
 

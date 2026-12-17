@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Flag } from "lucide-react";
 import {
   type CatalogReportDtoOutputSubjectType,
-  type CatalogReportsControllerGetOwnParams,
-  useCatalogReportsControllerGetOwn,
+  type GetOwnCatalogReportsParams,
+  useGetOwnCatalogReports,
 } from "@lootlog/client/catalog";
 import { Button } from "@lootlog/ui/components/button";
 import {
@@ -40,9 +40,9 @@ export function ReportButton({
     subjectType,
     gameVersion: WIKI_GAME_VERSION,
     subjectId,
-  } satisfies CatalogReportsControllerGetOwnParams;
+  } satisfies GetOwnCatalogReportsParams;
 
-  const { data } = useCatalogReportsControllerGetOwn(subject, {
+  const { data } = useGetOwnCatalogReports(subject, {
     query: { enabled: session !== null },
     request,
   });

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { getOffsetPagination } from "./utils/offset-pagination";
 
 import {
-  useKillsControllerGetGuildTopNpcs,
+  useGetGuildTopNpcs,
   type GuildTopNpcsResponseDtoOutputTopNpcsItem,
 } from "@lootlog/client/main";
 
@@ -50,15 +50,11 @@ export const useStatsNpcsListModel = () => {
     period: settings.period,
   });
 
-  const { data, isLoading } = useKillsControllerGetGuildTopNpcs(
-    { guildId },
-    topNpcsParams,
-    {
-      query: {
-        enabled: Boolean(guildId),
-      },
+  const { data, isLoading } = useGetGuildTopNpcs({ guildId }, topNpcsParams, {
+    query: {
+      enabled: Boolean(guildId),
     },
-  );
+  });
 
   const topNpcs = data?.topNpcs ?? [];
 

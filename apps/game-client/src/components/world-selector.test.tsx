@@ -1,6 +1,6 @@
 import { render as renderUi, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { getGuildsControllerGetWorldsByGuildIdQueryKey } from "@lootlog/client/main";
+import { getGetWorldsByGuildIdQueryKey } from "@lootlog/client/main";
 import {
   createGuildPreferencesTest,
   createTestGuild,
@@ -20,7 +20,7 @@ describe("WorldSelector", () => {
       createTestGuild("guild-1", "Alpha"),
     ]);
     harness.queryClient.setQueryData(
-      getGuildsControllerGetWorldsByGuildIdQueryKey({ guildId: "guild-1" }),
+      getGetWorldsByGuildIdQueryKey({ guildId: "guild-1" }),
       ["tempest"],
     );
     useGameStore.getState().replaceGame({

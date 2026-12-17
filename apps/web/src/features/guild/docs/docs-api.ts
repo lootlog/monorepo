@@ -1,44 +1,44 @@
 import {
-  getDocsControllerGetDocumentQueryKey,
-  getDocsControllerGetDocumentQueryOptions,
-  getDocsControllerGetDocumentsQueryKey,
-  getDocsControllerGetDocumentsQueryOptions,
-  getDocsControllerGetTrashQueryKey,
-  getDocsControllerGetTrashQueryOptions,
-  invalidateDocsControllerGetDocument,
-  invalidateDocsControllerGetDocuments,
-  invalidateDocsControllerGetTrash,
+  getGetGuildDocumentQueryKey,
+  getGetGuildDocumentQueryOptions,
+  getGetGuildDocumentsQueryKey,
+  getGetGuildDocumentsQueryOptions,
+  getGetGuildDocumentTrashQueryKey,
+  getGetGuildDocumentTrashQueryOptions,
+  invalidateGetGuildDocument,
+  invalidateGetGuildDocuments,
+  invalidateGetGuildDocumentTrash,
 } from "@lootlog/client/main";
 import type { QueryClient } from "@tanstack/react-query";
 
 export const guildDocsListQueryOptions = (guildId: string) =>
-  getDocsControllerGetDocumentsQueryOptions(
+  getGetGuildDocumentsQueryOptions(
     { guildId },
     {
       query: {
-        queryKey: getDocsControllerGetDocumentsQueryKey({ guildId }),
+        queryKey: getGetGuildDocumentsQueryKey({ guildId }),
         staleTime: 30_000,
       },
     },
   );
 
 export const guildDocDetailQueryOptions = (guildId: string, docId: string) =>
-  getDocsControllerGetDocumentQueryOptions(
+  getGetGuildDocumentQueryOptions(
     { guildId, docId },
     {
       query: {
-        queryKey: getDocsControllerGetDocumentQueryKey({ guildId, docId }),
+        queryKey: getGetGuildDocumentQueryKey({ guildId, docId }),
         staleTime: 30_000,
       },
     },
   );
 
 export const guildDocsTrashQueryOptions = (guildId: string) =>
-  getDocsControllerGetTrashQueryOptions(
+  getGetGuildDocumentTrashQueryOptions(
     { guildId },
     {
       query: {
-        queryKey: getDocsControllerGetTrashQueryKey({ guildId }),
+        queryKey: getGetGuildDocumentTrashQueryKey({ guildId }),
         staleTime: 30_000,
       },
     },
@@ -50,9 +50,8 @@ export const invalidateGuildDocsQueries = async (
   docId?: string,
 ) => {
   await Promise.all([
-    invalidateDocsControllerGetDocuments(queryClient, { guildId }),
-    invalidateDocsControllerGetTrash(queryClient, { guildId }),
-    docId &&
-      invalidateDocsControllerGetDocument(queryClient, { guildId, docId }),
+    invalidateGetGuildDocuments(queryClient, { guildId }),
+    invalidateGetGuildDocumentTrash(queryClient, { guildId }),
+    docId && invalidateGetGuildDocument(queryClient, { guildId, docId }),
   ]);
 };

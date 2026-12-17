@@ -22,7 +22,7 @@ import {
   createTimerFixture,
   createTimerHistoryFixture,
 } from "@/test/timer-fixtures";
-import { getTimersControllerGetRecentTimerHistoryQueryOptions } from "@lootlog/client/main";
+import { getGetRecentTimerHistoryQueryOptions } from "@lootlog/client/main";
 import { createTimerHttpFixture } from "@/test/timer-http-fixtures";
 import { useTimerActions } from "./use-timer-actions";
 
@@ -231,7 +231,7 @@ describe("useTimerActions", () => {
       );
 
       const histories = ["guild-1", "guild-2"].map((guildId) =>
-        getTimersControllerGetRecentTimerHistoryQueryOptions(
+        getGetRecentTimerHistoryQueryOptions(
           { guildId, world: "luvia", limit: 10 },
           { query: { staleTime: 30_000 } },
         ),

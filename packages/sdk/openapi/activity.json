@@ -15,7 +15,7 @@
     "/guilds/{guildId}/activity-logs": {
       "get": {
         "tags": ["guilds"],
-        "operationId": "ActivitiesController_findByGuild",
+        "operationId": "listGuildActivityLogs",
         "parameters": [
           {
             "name": "guildId",
@@ -210,7 +210,7 @@
     "/guilds/{guildId}/activity-logs/actor-name-suggestions": {
       "get": {
         "tags": ["guilds"],
-        "operationId": "ActivitiesController_suggestActorNames",
+        "operationId": "suggestActorNames",
         "parameters": [
           {
             "name": "guildId",
@@ -330,7 +330,7 @@
     "/guilds/{guildId}/activity-logs/world-suggestions": {
       "get": {
         "tags": ["guilds"],
-        "operationId": "ActivitiesController_suggestWorlds",
+        "operationId": "suggestWorlds",
         "parameters": [
           {
             "name": "guildId",
@@ -450,7 +450,7 @@
     "/guilds/{guildId}/activity-logs/clan-name-suggestions": {
       "get": {
         "tags": ["guilds"],
-        "operationId": "ActivitiesController_suggestClanNames",
+        "operationId": "suggestClanNames",
         "parameters": [
           {
             "name": "guildId",
@@ -570,7 +570,7 @@
     "/guilds/{guildId}/member-activity-stats": {
       "get": {
         "tags": ["guilds"],
-        "operationId": "ActivitiesController_getMemberActivityStats",
+        "operationId": "getMemberActivityStats",
         "parameters": [
           {
             "name": "guildId",
@@ -673,7 +673,7 @@
     "/guilds/{guildId}/activity-logs/{id}": {
       "get": {
         "tags": ["guilds"],
-        "operationId": "ActivitiesController_findOne",
+        "operationId": "getActivityLog",
         "parameters": [
           {
             "name": "guildId",
@@ -789,7 +789,7 @@
       },
       "delete": {
         "tags": ["guilds"],
-        "operationId": "ActivitiesController_deleteActivity",
+        "operationId": "deleteActivityLog",
         "parameters": [
           {
             "name": "guildId",
@@ -907,7 +907,7 @@
     "/users/@me/activity/online": {
       "get": {
         "tags": ["users"],
-        "operationId": "UsersActivityController_getOnline",
+        "operationId": "getMyOnlineActivity",
         "parameters": [
           {
             "name": "from",

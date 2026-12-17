@@ -7,8 +7,8 @@ import { ACTIVE_GATHERINGS_QUERY_KEY } from "@/features/chat/hooks/use-active-pa
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { decodePartyReadyRoomClientUpdate } from "@lootlog/schema/party-ready-room";
 import {
-  getChatControllerGetChatMessagesQueryKey,
-  partyReadyRoomControllerCancel,
+  getGetChatMessagesQueryKey,
+  cancelReadyRoom,
 } from "@lootlog/client/main";
 
 import { selectOwnedReadyRoom } from "@/features/party-finder/ready-room-cache";
@@ -34,7 +34,7 @@ export const useCancelPartyGathering = () => {
         throw new Error("No active party gathering");
       }
 
-      const response = await partyReadyRoomControllerCancel(
+      const response = await cancelReadyRoom(
         { notificationId: ownedReadyRoom.notificationId },
         { expectedRevision: ownedReadyRoom.revision },
       );
@@ -60,7 +60,7 @@ export const useCancelPartyGathering = () => {
       await Promise.all(
         ownedReadyRoom.guildIds.map((guildId) =>
           queryClient.invalidateQueries({
-            queryKey: getChatControllerGetChatMessagesQueryKey({ guildId }),
+            queryKey: getGetChatMessagesQueryKey({ guildId }),
             exact: true,
             refetchType: "active",
           }),

@@ -1,6 +1,6 @@
 import { render, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { getChatControllerGetChatMessagesQueryKey } from "@lootlog/client/main";
+import { getGetChatMessagesQueryKey } from "@lootlog/client/main";
 import { useWindowsStore } from "@/store/windows.store";
 import { createRealtimeTest } from "@/test/realtime-test";
 import { createChatMessage } from "@/test/chat-fixtures";
@@ -11,7 +11,7 @@ describe("Chat", () => {
     const harness = createRealtimeTest();
     useWindowsStore.getState().setOpen("chat", false);
 
-    const key = getChatControllerGetChatMessagesQueryKey({
+    const key = getGetChatMessagesQueryKey({
       guildId: "guild-1",
     });
 

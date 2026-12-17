@@ -3,9 +3,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   type CatalogReportDtoOutputStatus,
   CatalogReportDtoOutputStatus as ReportStatus,
-  getCatalogReportsControllerListQueryKey,
-  useCatalogReportsControllerList,
-  useCatalogReportsControllerReview,
+  getListCatalogReportsQueryKey,
+  useListCatalogReports,
+  useReviewCatalogReport,
 } from "@lootlog/client/catalog";
 import { getApiErrorStatus } from "@lootlog/client/transport";
 import { Flag } from "lucide-react";
@@ -32,7 +32,7 @@ export function ModerationQueue() {
   const [offset, setOffset] = useState(0);
   const params = { status, limit: PAGE_SIZE, offset };
 
-  const { data, isError, isPending } = useCatalogReportsControllerList(params, {
+  const { data, isError, isPending } = useListCatalogReports(params, {
     request,
   });
 
@@ -41,7 +41,7 @@ export function ModerationQueue() {
     status: CatalogReportDtoOutputStatus;
   }>();
 
-  const review = useCatalogReportsControllerReview({
+  const review = useReviewCatalogReport({
     request,
     mutation: {
       onSuccess: () => {
@@ -52,7 +52,7 @@ export function ModerationQueue() {
       onSettled: () => {
         setReviewing(undefined);
         void queryClient.invalidateQueries({
-          queryKey: getCatalogReportsControllerListQueryKey(),
+          queryKey: getListCatalogReportsQueryKey(),
         });
       },
     },

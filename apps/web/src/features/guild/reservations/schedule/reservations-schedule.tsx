@@ -14,7 +14,7 @@ import { resolveReservationSettings } from "@lootlog/domain/reservations";
 import {
   useDeleteReservation,
   useListSpotReservations,
-  useGuildsControllerGetGuildById,
+  useGetGuildById,
 } from "@lootlog/client/main";
 
 import { ROUTES } from "@/config/routes";
@@ -87,7 +87,7 @@ export function ReservationsSchedule() {
     t("layout.navigation.reservations"),
   );
 
-  const guildQuery = useGuildsControllerGetGuildById({ guildId });
+  const guildQuery = useGetGuildById({ guildId });
   const settings = resolveReservationSettings(guildQuery.data);
   const organizationId = guildQuery.data?.id;
   const searchStorageKey = useReservationSearchStorageKey(organizationId);

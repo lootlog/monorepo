@@ -6,7 +6,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useTimersControllerGetTimerHistory } from "@lootlog/client/main";
+import { useGetTimerHistory } from "@lootlog/client/main";
 
 import type { TimerWithTimeLeft } from "@/features/timers/utils/timers-utils";
 import { History } from "lucide-react";
@@ -33,7 +33,7 @@ export const TimerHistoryPopover: FC<TimerHistoryPopoverProps> = ({
     isError,
     isFetching,
     refetch,
-  } = useTimersControllerGetTimerHistory(
+  } = useGetTimerHistory(
     {
       guildId: timer.guildId,
       timerIdentifier: timer.timerKey,

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
-  useCatalogFactsControllerPreview,
-  useCatalogFactsControllerSubmit,
+  usePreviewCatalogFacts,
+  useSubmitCatalogFacts,
 } from "@lootlog/client/catalog";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 import { Button } from "@lootlog/ui/components/button";
@@ -36,8 +36,8 @@ type ReadState =
 export function RecordingImport() {
   const request = useSignedInCatalogRequest();
   const [read, setRead] = useState<ReadState>({ status: "idle" });
-  const preview = useCatalogFactsControllerPreview({ request });
-  const submit = useCatalogFactsControllerSubmit({ request });
+  const preview = usePreviewCatalogFacts({ request });
+  const submit = useSubmitCatalogFacts({ request });
 
   const choose = async (file: File | undefined) => {
     preview.reset();
