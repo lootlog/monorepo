@@ -24,6 +24,14 @@ export const makeEventCreation =
   (
     database: Pick<typeof ApiDatabase.Service, "transaction">,
     redis: Pick<RedisService, "invalidateScopes">,
+    onEventCreated?: (event: {
+      readonly id: string;
+      readonly guildId: string;
+      readonly name: string;
+      readonly world: string;
+      readonly startsAt: Date | null;
+      readonly endsAt: Date | null;
+    }) => Effect.Effect<void>,
   ) =>
   (data: CreateEventRequest, guild: { id: string }) => {
     const normalized = Effect.try({
@@ -172,6 +180,21 @@ export const makeEventCreation =
             Effect.logWarning("Failed to invalidate event read cache", error),
           ),
         );
+
+      if (onEventCreated) {
+        yield* onEventCreated({
+          id: created.id,
+          guildId: guild.id,
+          name: created.name,
+          world: created.world,
+          startsAt: created.startsAt,
+          endsAt: created.endsAt,
+        }).pipe(
+          Effect.catchCause((cause) =>
+            Effect.logWarning("Failed to run onEventCreated hook", cause),
+          ),
+        );
+      }
 
       return attachComputedEventActive(
         created,

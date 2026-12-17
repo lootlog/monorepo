@@ -12,7 +12,10 @@ import {
 import { and, desc, eq } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
-import { notificationTargetTable } from "#src/database/drizzle/notification.schema";
+import {
+  discordLiveBoardTable,
+  notificationTargetTable,
+} from "#src/database/drizzle/notification.schema";
 import type {
   CreateNotificationTargetRequest,
   UpdateNotificationTargetRequest,
@@ -262,6 +265,20 @@ export const makeNotificationGuildTargets = (
 
   const removeChannel = Effect.fn("notifications.guildTargets.deleteChannel")(
     function* (guildId: string, channelId: string) {
+      yield* database
+        .delete(discordLiveBoardTable)
+        .where(
+          and(
+            eq(discordLiveBoardTable.guildId, guildId),
+            eq(discordLiveBoardTable.channelId, channelId),
+          ),
+        )
+        .pipe(
+          Effect.mapError(
+            databaseFailure("notifications.targets.deleteChannelBoards"),
+          ),
+        );
+
       const rows = yield* database
         .select({ id: notificationTargetTable.id })
         .from(notificationTargetTable)

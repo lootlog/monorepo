@@ -440,6 +440,9 @@
       "HERO_SIGHTED": "Wykrycia herosów",
       "LOOT_DRAW_RESOLVED": "Wyniki koła",
       "BINGO_MILESTONE": "Clan Bingo",
+      "GUILD_LOOT_DROPPED": "Nowe łupy gildii",
+      "PARTY_GATHERING_CREATED": "Zbiórki",
+      "PERIODIC_DIGEST": "Podsumowania okresowe",
       "SCHEDULED_MESSAGE": "Zaplanowane wiadomości"
     },
     "rows": {
@@ -508,7 +511,10 @@
       "scheduledMessage": "Zaplanowana wiadomość",
       "heroSighted": "Wykrycie herosa",
       "lootDrawResolved": "Wynik koła",
-      "bingoMilestone": "Clan Bingo"
+      "bingoMilestone": "Clan Bingo",
+      "guildLootDropped": "Nowy łup gildii",
+      "partyGatheringCreated": "Nowa zbiórka",
+      "periodicDigest": "Podsumowanie okresu"
     },
     "jobStatuses": {
       "pending": "Oczekuje",
@@ -666,6 +672,10 @@
       "scheduleAnchor": "Punkt odniesienia",
       "scheduleOffsetMinutes": "Wyprzedzenie (minuty)",
       "targets": "Kanały docelowe",
+      "rarities": "Rzadkość przedmiotów",
+      "npcTypes": "Typ potwora",
+      "createThread": "Utwórz wątek pod wiadomością",
+      "createThreadDescription": "Bot automatycznie założy publiczny wątek do dyskusji pod wysłanym powiadomieniem.",
       "enabled": "Aktywność reguły",
       "enabledDescription": "Wyłączona reguła nie będzie planować nowych powiadomień."
     },
@@ -680,7 +690,23 @@
       "scheduleTimeOfDay": "np. 19:00",
       "scheduledUntil": "Opcjonalnie",
       "targets": "Wybierz kanały docelowe",
-      "searchTargets": "Szukaj kanałów"
+      "searchTargets": "Szukaj kanałów",
+      "rarities": "Wszystkie rzadkości",
+      "npcTypes": "Wszystkie typy potworów"
+    },
+    "rarities": {
+      "LEGENDARY": "Legendarny",
+      "HEROIC": "Heroiczny",
+      "UNIQUE": "Unikatowy",
+      "UPGRADED": "Ulepszony"
+    },
+    "npcTypes": {
+      "TITAN": "Tytan",
+      "COLOSSUS": "Kolos",
+      "HERO": "Heros",
+      "EVENT_HERO": "Heros eventowy",
+      "ELITE2": "Elita II",
+      "ELITE": "Elita"
     },
     "templateEditor": {
       "insertVariable": "Wstaw zmienną",
@@ -692,7 +718,50 @@
       "emptySuggestions": "Brak pasujących sugestii.",
       "previewLabel": "Podgląd wiadomości",
       "previewNotice": "Zmienne zostały zastąpione przykładowymi danymi. Wygląd może się nieznacznie różnić od wiadomości na Discordzie.",
+      "templates": {
+        "TIMER_BEFORE_SPAWN": {
+          "simple": "**{{npcName}}** respi od {{minSpawnTime}} do {{maxSpawnTime}}",
+          "detailed": "**{{ruleName}}**\n🐉 **{{npcName}}** (ID: {{npcId}})\n🌍 {{world}}\n⏰ {{minSpawnTime}} – {{maxSpawnTime}}",
+          "minimal": "{{npcName}} - {{minSpawnTime}}"
+        },
+        "SCHEDULED_MESSAGE": {
+          "simple": "## {{ruleName}}\n\n{{scheduledFor}}",
+          "minimal": "{{ruleName}}"
+        },
+        "HERO_SIGHTED": {
+          "simple": "**{{heroName}}** ({{heroLevel}}) — {{state}}: **{{mapName}}**",
+          "detailed": "## {{heroName}} ({{heroLevel}})\n\n{{state}}: **{{mapName}}**\n🌍 {{world}}\n🔎 Wykrył: {{detectedBy}}",
+          "minimal": "{{heroName}} - {{mapName}}"
+        },
+        "LOOT_DRAW_RESOLVED": {
+          "simple": "## Koło: {{itemName}}\n\n{{outcome}}\nZakręcił: **{{drawnBy}}** · Świat: **{{world}}**",
+          "detailed": "## 🎡 {{itemName}}\n\n{{outcome}}\n🐉 {{npcName}}\n🌍 {{world}}\n🎲 Zakręcił: {{drawnBy}}",
+          "minimal": "{{itemName}}: {{outcome}}"
+        },
+        "BINGO_MILESTONE": {
+          "simple": "## {{boardName}} — {{milestoneLabel}}\n\n**{{memberName}}** zalicza pole **{{tileTitle}}**\n{{summary}}\nPostęp: **{{completedTileCount}}/{{totalTileCount}}** pól · **{{completedLinesCount}}** linii · **{{totalPoints}}** pkt"
+        },
+        "GUILD_LOOT_DROPPED": {
+          "simple": "## Nowy łup na świecie {{world}}\n{{itemNames}}"
+        },
+        "PARTY_GATHERING_CREATED": {
+          "simple": "## Zbiórka na świecie {{world}}\n**{{organizerName}}** — {{description}}"
+        },
+        "PERIODIC_DIGEST": {
+          "simple": "## {{ruleName}} — {{periodLabel}}\nBicia organizacji **{{totalKills}}** · Zapisane łupy **{{totalLoots}}**\n\n**Najczęściej bite potwory**\n{{topNpcs}}"
+        }
+      },
       "previewValues": {
+        "boardName": "Zimowe bingo",
+        "memberName": "Grimm",
+        "tileTitle": "Pokonaj Tanrotha",
+        "milestoneLabel": "Pierwsza linia",
+        "summary": "Ukończono pierwszy rząd.",
+        "itemNames": "Miecz, tarcza",
+        "description": "Wyruszamy na Tanrotha",
+        "organizerName": "Grimm",
+        "periodLabel": "Ostatnie 7 dni",
+        "topNpcs": "1. Tanroth — 12",
         "ruleName": "Timer herosów",
         "npcName": "Tanroth",
         "world": "Berufs",
@@ -708,6 +777,22 @@
         "reason": "Gracz z wrogiej frakcji"
       },
       "variables": {
+        "boardName": "Nazwa planszy",
+        "memberName": "Gracz",
+        "tileTitle": "Nazwa pola",
+        "milestoneLabel": "Osiągnięcie",
+        "summary": "Podsumowanie",
+        "completedTileCount": "Zaliczone pola",
+        "totalTileCount": "Wszystkie pola",
+        "completedLinesCount": "Ukończone linie",
+        "totalPoints": "Suma punktów",
+        "itemNames": "Nazwy przedmiotów",
+        "description": "Opis zbiórki",
+        "organizerName": "Organizator",
+        "periodLabel": "Okres podsumowania",
+        "totalKills": "Liczba bić",
+        "totalLoots": "Liczba łupów",
+        "topNpcs": "Najczęściej bite potwory",
         "ruleName": "Nazwa reguły",
         "npcName": "Nazwa NPC",
         "npcId": "ID NPC",
@@ -752,7 +837,10 @@
         "scheduledMessage": "O wybranej porze, jednorazowo lub cyklicznie.",
         "heroSighted": "Gdy ktoś z Lootloga wykryje, gdzie pojawi się heros.",
         "lootDrawResolved": "Gdy ktoś zakręci kołem o legendę albo unieważni jego wynik.",
-        "bingoMilestone": "Gdy gracz zaliczy pole, linię lub pełną planszę w Clan Bingo."
+        "bingoMilestone": "Gdy gracz zaliczy pole, linię lub pełną planszę w Clan Bingo.",
+        "guildLootDropped": "Gdy w organizacji wypadnie nowy łup (np. na kanał #legendy).",
+        "partyGatheringCreated": "Gdy ktoś otworzy nową zbiórkę w grze.",
+        "periodicDigest": "Cykliczne podsumowanie aktywności organizacji."
       },
       "whenTimer": "Lootlog wyśle przypomnienie, gdy ktoś z Lootloga ustawi timer wybranego potwora.",
       "whenHeroSighting": "Lootlog wyśle wiadomość, gdy wykrywacz pokaże, gdzie na wybranym świecie pojawi się heros. O grasującym herosie nie wysyła nic.",

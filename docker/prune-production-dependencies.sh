@@ -1,7 +1,7 @@
 #!/bin/sh
-# Reduces a production install to what the entry point loads.
+# Reduces a production install to what the service and its migration command load.
 #
-# Bundling the entry point into a throwaway directory proves every static
+# Bundling all runtime entry points into a throwaway directory proves every static
 # import resolves and lists the packages it reaches. Every other package is
 # removed, except those shipping native binaries, which their loaders require
 # through computed paths that a bundler cannot follow. Inside the packages
@@ -17,7 +17,16 @@ entry_point="$2"
 packages="$PWD/node_modules/.bun"
 
 resolve_check="$(mktemp -d)"
-(cd "$app_directory" && bun build "$entry_point" --target=bun --ignore-dce-annotations --outdir="$resolve_check/out" --metafile="$resolve_check/meta.json" >/dev/null)
+(
+  cd "$app_directory"
+  set -- "$entry_point"
+  for migration in scripts/migrate.ts src/database/migrate.ts src/database/drizzle/migrate.ts; do
+    if [ -f "$migration" ]; then
+      set -- "$@" "$migration"
+    fi
+  done
+  bun build "$@" --target=bun --ignore-dce-annotations --outdir="$resolve_check/out" --metafile="$resolve_check/meta.json" >/dev/null
+)
 grep -o 'node_modules/\.bun/[^/"]*' "$resolve_check/meta.json" | sed 's|^node_modules/\.bun/||' | sort -u > "$resolve_check/reachable"
 
 for package in "$packages"/*; do

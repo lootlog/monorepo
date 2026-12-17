@@ -7,7 +7,12 @@ import {
   type DiscordNotificationDeliveryResult,
   type DiscordNotificationSendCommand,
 } from "@lootlog/schema/notifications";
-import { ChannelType } from "discord.js";
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  ChannelType,
+} from "discord.js";
 import {
   discordErrorCode,
   isRetryableDiscordError,
@@ -61,6 +66,23 @@ const messageNonce = (notificationJobId: string) =>
     .digest("hex")
     .slice(0, 25);
 
+const messageComponents = (command: DiscordNotificationSendCommand) => {
+  if (!command.buttons || command.buttons.length === 0) return undefined;
+
+  return [
+    new ActionRowBuilder<ButtonBuilder>().addComponents(
+      command.buttons
+        .slice(0, 5)
+        .map(({ label, url }) =>
+          new ButtonBuilder()
+            .setStyle(ButtonStyle.Link)
+            .setLabel(label.slice(0, 80))
+            .setURL(url),
+        ),
+    ),
+  ];
+};
+
 const messageOptions = (command: DiscordNotificationSendCommand) => ({
   content: truncateToDiscordLimit(notificationContent(command)),
   allowedMentions:
@@ -69,6 +91,7 @@ const messageOptions = (command: DiscordNotificationSendCommand) => ({
       : command.allowedMentions,
   nonce: messageNonce(command.notificationJobId),
   enforceNonce: true,
+  components: messageComponents(command),
   files: command.files?.map(({ name, base64 }) => ({
     attachment: Buffer.from(base64, "base64"),
     name,
@@ -91,12 +114,27 @@ const deliveryFailure = (
         : isRetryableDiscordError(cause)),
   });
 
-type DeliveryMessage = { readonly id: string };
+type DeliveryMessage = {
+  readonly id: string;
+  readonly startThread?: (options: {
+    readonly name: string;
+    readonly autoArchiveDuration?: number;
+  }) => Promise<object>;
+};
 
 type MessageSender = {
   readonly send: (
     options: ReturnType<typeof messageOptions>,
   ) => Promise<DeliveryMessage>;
+  readonly messages?: {
+    readonly edit: (
+      messageId: string,
+      options: {
+        readonly content?: string;
+        readonly components?: ReturnType<typeof messageComponents>;
+      },
+    ) => Promise<DeliveryMessage>;
+  };
 };
 
 export interface DiscordDeliveryClient {
@@ -214,9 +252,47 @@ export const makeDiscordDelivery = (
       );
     }
 
+    const options = messageOptions(command);
+
+    const editMessageId = command.editMessageId;
+
+    if (editMessageId && channel.messages) {
+      const edit = channel.messages.edit.bind(channel.messages);
+
+      const edited = yield* step("send", () =>
+        edit(editMessageId, {
+          content: options.content,
+          components: options.components,
+        }),
+      );
+
+      return { id: edited.id };
+    }
+
     const send = channel.send.bind(channel);
 
-    const message = yield* step("send", () => send(messageOptions(command)));
+    const message = yield* step("send", () => send(options));
+
+    if (command.createThread && message.startThread) {
+      const startThread = message.startThread.bind(message);
+
+      const threadName = (
+        command.threadName?.trim() ||
+        command.title.trim() ||
+        "Dyskusja"
+      ).slice(0, 100);
+
+      yield* Effect.tryPromise(() =>
+        startThread({ name: threadName, autoArchiveDuration: 1440 }),
+      ).pipe(
+        Effect.catchCause((cause) =>
+          Effect.logWarning(
+            "Discord notification thread creation failed",
+            cause,
+          ),
+        ),
+      );
+    }
 
     return { id: message.id };
   });

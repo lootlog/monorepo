@@ -346,6 +346,9 @@ const notificationRuleInputFields = {
       }),
     ),
   ),
+  rarities: Schema.optionalKey(Schema.Array(Schema.String)),
+  npcTypes: Schema.optionalKey(Schema.Array(Schema.String)),
+  createThread: Schema.optionalKey(Schema.Boolean),
   enabled: Schema.optionalKey(Schema.Boolean),
 };
 
@@ -391,6 +394,7 @@ export const CreateNotificationRuleRequest = Schema.Struct({
   .check(
     Schema.makeFilter((data) =>
       data.triggerType === "SCHEDULED_MESSAGE" ||
+      data.triggerType === "PERIODIC_DIGEST" ||
       (data.world !== undefined && data.world.length > 0)
         ? undefined
         : {

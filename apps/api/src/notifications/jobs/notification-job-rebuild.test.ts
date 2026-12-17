@@ -1,3 +1,4 @@
+import { makeNotificationDeliveryResult } from "#src/notifications/delivery/notification-delivery-result";
 import {
   afterEach,
   beforeEach,
@@ -215,8 +216,13 @@ const staleTimerJob = (
 
 const instantEvents = (
   fixture: Awaited<ReturnType<typeof seedTimerNotifications>>,
+  party?: Pick<
+    Parameters<typeof makeNotificationsEvents>[0],
+    "isGatheringActive" | "editDiscordMessage"
+  >,
 ) =>
   makeNotificationsEvents({
+    ...party,
     store: makeNotificationEventStore(fixture.database),
     scheduler: fixture.scheduler,
     matching: fixture.matching,
@@ -226,12 +232,113 @@ const instantEvents = (
       fixture.scheduler,
     ),
     findGuilds: () => Effect.succeed([]),
-    delivery: () => Effect.void,
+    delivery: makeNotificationDeliveryResult(
+      { find: fixture.store.findJob, record: fixture.store.recordDelivery },
+      fixture.scheduler,
+      () => Effect.void,
+      () => Effect.void,
+    ),
     rebuild: fixture.makeRebuild(false),
     content: makeNotificationContent(),
   });
 
 describe("notification job rebuild", () => {
+  it("schedules matching organization loot alerts with no personal watches", async () => {
+    const fixture = await seedTimerNotifications({
+      rules: ["LEGENDARY", "COMMON"].map((rarity, index) => ({
+        ...timerRule(index + 1, []),
+        triggerType: "GUILD_LOOT_DROPPED",
+        filters: { rarities: [rarity] },
+      })),
+      links: [
+        { ruleId: 1, targetId: 1 },
+        { ruleId: 2, targetId: 2 },
+      ],
+      now: fixedNow.getTime(),
+    });
+
+    try {
+      await fixture.boundary.run(
+        instantEvents(fixture).handleLootCreated({
+          version: 2,
+          lootId: 11,
+          guildIds: ["guild-1"],
+          world: "fobos",
+          itemIds: [17],
+          itemNames: ["Miecz"],
+          itemRarities: ["LEGENDARY"],
+          npcs: [],
+        }),
+      );
+
+      expect((await fixture.jobs()).map((job) => job.targetId)).toEqual([1]);
+    } finally {
+      await fixture.boundary.dispose();
+    }
+  });
+
+  it("closes only the late Discord message when a gathering ends between deliveries", async () => {
+    const fixture = await seedTimerNotifications({
+      rules: [
+        {
+          ...timerRule(7, []),
+          triggerType: "PARTY_GATHERING_CREATED",
+          filters: {},
+        },
+      ],
+      links: [
+        { ruleId: 7, targetId: 1 },
+        { ruleId: 7, targetId: 2 },
+      ],
+      now: fixedNow.getTime(),
+    });
+
+    try {
+      let active = true;
+      const edits: string[] = [];
+
+      const events = instantEvents(fixture, {
+        isGatheringActive: () => Effect.succeed(active),
+        editDiscordMessage: ({ editMessageId }) =>
+          Effect.sync(() => {
+            edits.push(editMessageId);
+          }),
+      });
+
+      const gathering = {
+        guildId: "guild-1",
+        notificationId: "room-1",
+        world: "fobos",
+        description: "Heros",
+        organizerName: "Tropiciel",
+      };
+
+      await fixture.boundary.run(events.handlePartyGatheringCreated(gathering));
+      const jobs = await fixture.jobs();
+
+      const deliver = (index: number) =>
+        fixture.boundary.run(
+          events.handleDeliveryResult({
+            notificationJobId: jobs[index]?.id ?? "",
+            success: true,
+            retryable: false,
+            deliveredAt: fixedNow.toISOString(),
+            providerMessageId: "message-" + index,
+          }),
+        );
+
+      await deliver(0);
+      expect(edits).toEqual([]);
+      active = false;
+      await fixture.boundary.run(events.handlePartyGatheringClosed(gathering));
+      expect(edits).toEqual(["message-0"]);
+      await deliver(1);
+      expect(edits).toEqual(["message-0", "message-1"]);
+    } finally {
+      await fixture.boundary.dispose();
+    }
+  });
+
   it("preserves the deployed timer source entity identifier", () => {
     expect(
       timerSourceEntityId({

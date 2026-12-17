@@ -35,6 +35,9 @@ const SUPPORTED_GUILD_NOTIFICATION_TRIGGER_TYPES = [
   NotificationTriggerType.HERO_SIGHTED,
   NotificationTriggerType.LOOT_DRAW_RESOLVED,
   NotificationTriggerType.BINGO_MILESTONE,
+  NotificationTriggerType.GUILD_LOOT_DROPPED,
+  NotificationTriggerType.PARTY_GATHERING_CREATED,
+  NotificationTriggerType.PERIODIC_DIGEST,
 ] as const;
 
 export const getNotificationTriggerTranslationKey = (
@@ -55,6 +58,12 @@ export const getNotificationTriggerTranslationKey = (
       return "settings.notifications.triggers.lootDrawResolved";
     case NotificationTriggerType.BINGO_MILESTONE:
       return "settings.notifications.triggers.bingoMilestone";
+    case NotificationTriggerType.GUILD_LOOT_DROPPED:
+      return "settings.notifications.triggers.guildLootDropped";
+    case NotificationTriggerType.PARTY_GATHERING_CREATED:
+      return "settings.notifications.triggers.partyGatheringCreated";
+    case NotificationTriggerType.PERIODIC_DIGEST:
+      return "settings.notifications.triggers.periodicDigest";
   }
 };
 
@@ -148,51 +157,6 @@ export const getGuildNotificationRuleScheduleTranslationKey = (
 
   return "settings.notifications.schedule.minSpawnBefore";
 };
-
-export const TIMER_PRESET_SIMPLE =
-  "**{{npcName}}** respi od {{minSpawnTime}} do {{maxSpawnTime}}";
-
-export const TIMER_PRESET_DETAILED =
-  "**{{ruleName}}**\n🐉 **{{npcName}}** (ID: {{npcId}})\n🌍 {{world}}\n⏰ {{minSpawnTime}} – {{maxSpawnTime}}";
-
-export const TIMER_PRESET_MINIMAL = "{{npcName}} - {{minSpawnTime}}";
-
-export const SCHEDULED_PRESET_SIMPLE = "## {{ruleName}}\n\n{{scheduledFor}}";
-
-export const SCHEDULED_PRESET_MINIMAL = "{{ruleName}}";
-
-export const HERO_SIGHTING_PRESET_SIMPLE =
-  "**{{heroName}}** ({{heroLevel}}) — {{state}}: **{{mapName}}**";
-
-export const HERO_SIGHTING_PRESET_DETAILED =
-  "## {{heroName}} ({{heroLevel}})\n\n{{state}}: **{{mapName}}**\n🌍 {{world}}\n🔎 Wykrył: {{detectedBy}}";
-
-export const HERO_SIGHTING_PRESET_MINIMAL = "{{heroName}} - {{mapName}}";
-
-export const getDefaultHeroSightingContentTemplate = () =>
-  HERO_SIGHTING_PRESET_SIMPLE;
-
-export const LOOT_DRAW_PRESET_SIMPLE =
-  "## Koło: {{itemName}}\n\n{{outcome}}\nZakręcił: **{{drawnBy}}** · Świat: **{{world}}**";
-
-export const LOOT_DRAW_PRESET_DETAILED =
-  "## 🎡 {{itemName}}\n\n{{outcome}}\n🐉 {{npcName}}\n🌍 {{world}}\n🎲 Zakręcił: {{drawnBy}}";
-
-export const LOOT_DRAW_PRESET_MINIMAL = "{{itemName}}: {{outcome}}";
-
-export const getDefaultLootDrawContentTemplate = () => LOOT_DRAW_PRESET_SIMPLE;
-
-const BINGO_MILESTONE_PRESET_SIMPLE =
-  "## {{boardName}} — {{milestoneLabel}}\n\n**{{memberName}}** zalicza pole **{{tileTitle}}**\n{{summary}}\nPostęp: **{{completedTileCount}}/{{totalTileCount}}** pól · **{{completedLinesCount}}** linii · **{{totalPoints}}** pkt";
-
-export const getDefaultBingoMilestoneContentTemplate = () =>
-  BINGO_MILESTONE_PRESET_SIMPLE;
-
-export const getDefaultGuildNotificationRuleContentTemplate = () =>
-  TIMER_PRESET_SIMPLE;
-
-export const getDefaultScheduledMessageContentTemplate = () =>
-  SCHEDULED_PRESET_SIMPLE;
 
 export const getJobStatusLabel = (status: string, t: (key: string) => string) =>
   t(`settings.notifications.jobStatuses.${status.toLowerCase()}`);

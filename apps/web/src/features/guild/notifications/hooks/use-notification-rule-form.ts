@@ -389,6 +389,7 @@ export const useNotificationRuleForm = () => {
     isScheduledMessage,
     isHeroSighting,
     isLootDraw,
+    isGuildLoot,
     isTimerRule,
     isRecurring,
     showScheduledAtField,
@@ -496,6 +497,7 @@ export const useNotificationRuleForm = () => {
       contentTemplate: values.contentTemplate.trim(),
       triggerType: values.triggerType,
       targetIds: values.targetIds.map((targetId) => Number(targetId)),
+      createThread: values.createThread ?? false,
       enabled: values.enabled,
     };
 
@@ -505,7 +507,10 @@ export const useNotificationRuleForm = () => {
         : undefined;
 
     const buildPayload = () => {
-      if (values.triggerType === NotificationTriggerType.SCHEDULED_MESSAGE) {
+      if (
+        values.triggerType === NotificationTriggerType.SCHEDULED_MESSAGE ||
+        values.triggerType === NotificationTriggerType.PERIODIC_DIGEST
+      ) {
         return {
           ...basePayload,
           ...getScheduledMessagePayload(values, rule?.scheduledUntil),
@@ -521,9 +526,19 @@ export const useNotificationRuleForm = () => {
         };
       }
 
+      if (values.triggerType === NotificationTriggerType.GUILD_LOOT_DROPPED) {
+        return {
+          ...basePayload,
+          world,
+          rarities: values.rarities ?? [],
+          npcTypes: values.npcTypes ?? [],
+        };
+      }
+
       if (
         values.triggerType === NotificationTriggerType.LOOT_DRAW_RESOLVED ||
-        values.triggerType === NotificationTriggerType.BINGO_MILESTONE
+        values.triggerType === NotificationTriggerType.BINGO_MILESTONE ||
+        values.triggerType === NotificationTriggerType.PARTY_GATHERING_CREATED
       ) {
         return { ...basePayload, world };
       }
@@ -592,6 +607,7 @@ export const useNotificationRuleForm = () => {
     isScheduledMessage,
     isHeroSighting,
     isLootDraw,
+    isGuildLoot,
     isTimerRule,
     isRecurring,
     showScheduledAtField,

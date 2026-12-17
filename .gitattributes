@@ -93,3 +93,16 @@ apps/wiki/src/lib/build-finder/build-search.ts size-limit-exempt
 # The sidebar is the vendored shadcn primitive family that shares one context
 # and one set of size tokens, so it stays whole
 packages/ui/src/components/sidebar.tsx size-limit-exempt
+
+# The API RPC contract declares every member and operator RPC in one RpcGroup
+# chain, and its handler registry wires them in one boundary, so both stay whole
+packages/rpc/src/api.ts size-limit-exempt
+apps/api/src/rpc/api-rpc-server.ts size-limit-exempt
+
+# The notifications HTTP schema contract and domain event handler each own one
+# cohesive notification boundary across all trigger types, so both stay whole
+apps/api/src/contracts/notifications/schemas.ts size-limit-exempt
+apps/api/src/notifications/delivery/notifications-events.handler.ts size-limit-exempt
+
+# Discord command messages form one Polish translation namespace shared by all commands.
+apps/discord-bot/src/commands/command-messages.ts size-limit-exempt

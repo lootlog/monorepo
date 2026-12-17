@@ -283,7 +283,8 @@ export const makeNotificationJobRebuild = (
     yield* scheduler.cancel({ ruleId });
 
     if (
-      rule.triggerType === NotificationTriggerType.SCHEDULED_MESSAGE &&
+      (rule.triggerType === NotificationTriggerType.SCHEDULED_MESSAGE ||
+        rule.triggerType === NotificationTriggerType.PERIODIC_DIGEST) &&
       rule.enabled &&
       rule.scheduledAt
     ) {
