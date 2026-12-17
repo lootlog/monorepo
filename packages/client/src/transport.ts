@@ -336,6 +336,27 @@ const parseRetryAt = (value: string | null, now: number) => {
   return Number.isNaN(new Date(retryAt).getTime()) ? undefined : retryAt;
 };
 
+const normalizeInvitation = (body: Schema.Json | undefined) => {
+  if (
+    !isObject(body) ||
+    Array.isArray(body) ||
+    "invitePath" in body ||
+    !Predicate.isString(body.inviteUrl)
+  )
+    return body;
+
+  const { inviteUrl, ...invitation } = body;
+
+  try {
+    const invitePath = new URL(inviteUrl).pathname;
+
+    if (/^\/reservation-sharing\/invitations\/[\w-]+$/u.test(invitePath))
+      return { ...invitation, invitePath };
+  } catch {}
+
+  return body;
+};
+
 export type ResponseGuard<T> = (value: unknown) => value is T;
 
 export function executeApiRequest<T>(
@@ -391,7 +412,15 @@ export async function executeApiRequest<T>(
     throw error;
   }
 
-  if (validate && !validate(data)) {
+  const result =
+    validate &&
+    service === "main" &&
+    method === "POST" &&
+    path.endsWith("/reservation-share-invitations")
+      ? normalizeInvitation(data)
+      : data;
+
+  if (validate && !validate(result)) {
     const error = new ApiError({
       message: "Invalid API response",
       method,
@@ -403,7 +432,7 @@ export async function executeApiRequest<T>(
     throw error;
   }
 
-  return data;
+  return result;
 }
 
 export const isApiError = (error: unknown): error is ApiError<unknown> => {

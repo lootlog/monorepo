@@ -5,7 +5,7 @@ import {
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import {
   createTimerGuildFixture,
-  createTimerFixture,
+  createTimerResponseFixture,
 } from "@/test/timer-fixtures";
 import { createTimerHttpFixture } from "@/test/timer-http-fixtures";
 
@@ -18,7 +18,7 @@ export const createAddTimerFixture = ({
 } = {}) => {
   const fixture = createTimerHttpFixture((request) =>
     request.method === "POST"
-      ? Response.json(createTimerFixture(), { status: createStatus })
+      ? Response.json(createTimerResponseFixture(), { status: createStatus })
       : Response.json(npcResults),
   );
 

@@ -31,7 +31,7 @@ it("preserves hero edits across query refreshes and initializes new editing sess
         fetch: async (input, init) => {
           requests.push(new Request(input, init));
 
-          return Response.json({});
+          return new Response(null, { status: 204 });
         },
       },
     }),

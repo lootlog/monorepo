@@ -9,6 +9,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReservationSpotsResponseDtoItem } from "@lootlog/client/main";
+import { createSpot } from "./reservation-spot.fixture";
 import { ReservationCard } from "./reservation-card";
 import { createMemberDirectoryTestWrapper } from "@/lib/testing/member-directory";
 
@@ -28,20 +29,12 @@ const render = (ui: React.ReactNode) => renderTestingLibrary(ui, { wrapper });
 
 afterEach(cleanup);
 
-const spot: ReservationSpotsResponseDtoItem = {
-  id: "driady",
+const spot = createSpot("driady", {
   name: "Driady",
   level: 284,
-  images: [],
-  maps: [],
-  isPinned: false,
   isAvailableNow: true,
-  availableUntil: null,
-  activeReservationCount: 0,
   hasPartnerReservations: true,
-  currentReservation: null,
-  nextReservation: null,
-};
+});
 
 describe("ReservationCard", () => {
   it("pins the spot from its pin button", () => {

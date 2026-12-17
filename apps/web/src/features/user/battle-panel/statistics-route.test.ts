@@ -2,7 +2,10 @@
 import { createElement, type ReactNode } from "react";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
-import { useBattlesControllerGetCombatProfile } from "@lootlog/client/battlelog";
+import {
+  type CombatProfileResponseDtoOutput,
+  useBattlesControllerGetCombatProfile,
+} from "@lootlog/client/battlelog";
 
 import {
   createMemoryHistory,
@@ -92,9 +95,60 @@ it("reuses the loader combat-profile response when its generated hook mounts", a
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: string | URL | Request) => {
-      requests.push(
-        new URL(input instanceof Request ? input.url : input).pathname,
+      const { pathname } = new URL(
+        input instanceof Request ? input.url : input,
       );
+
+      requests.push(pathname);
+
+      if (pathname.endsWith("/combat-profile")) {
+        return Response.json({
+          summary: {
+            totalBattles: 0,
+            wins: 0,
+            losses: 0,
+            winRate: 0,
+            totalPH: 0,
+            totalRatingDelta: 0,
+            avgTurns: 0,
+            avgDuration: 0,
+            damagePerTurn: 0,
+            mitigationRate: 0,
+            controlRate: 0,
+          },
+          damageMix: [],
+          mitigationMix: [],
+          spellUsage: [],
+          matchupByProfession: [],
+          phTrend: [],
+          ratingTrend: [],
+          highlights: [],
+        } satisfies CombatProfileResponseDtoOutput);
+      }
+
+      if (pathname.endsWith("/streak")) {
+        return Response.json({
+          current: { type: "none", count: 0 },
+          longest: { wins: 0, losses: 0 },
+        });
+      }
+
+      if (pathname.endsWith("/duration")) {
+        return Response.json({
+          avgWinDuration: 0,
+          avgLossDuration: 0,
+          fastest: null,
+          longest: null,
+        });
+      }
+
+      if (pathname.endsWith("/head-to-head")) {
+        return Response.json({
+          records: [],
+          pagination: { size: 10, hasNext: false, hasPrev: false },
+          meta: { performance: { queryTime: 0 } },
+        });
+      }
 
       return Response.json([]);
     }),

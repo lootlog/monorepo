@@ -9,7 +9,7 @@ import { configureApiClients } from "@lootlog/client/transport";
 import { queryKeys } from "@/lib/query-keys";
 import { settingsPatchQueue } from "@/lib/settings-persistence/settings-patch-client";
 import {
-  createTimerFixture,
+  createTimerResponseFixture,
   createTimerHistoryFixture,
 } from "./timer-fixtures";
 
@@ -46,7 +46,7 @@ export const createTimerHttpFixture = (
   );
   const history = createTimerHistoryFixture();
 
-  const restored = createTimerFixture({
+  const restored = createTimerResponseFixture({
     timerKey: history.timerKey,
     npcId: history.npcId,
   });

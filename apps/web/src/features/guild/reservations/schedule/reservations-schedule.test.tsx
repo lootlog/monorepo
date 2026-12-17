@@ -27,6 +27,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Toaster } from "@lootlog/ui/components/sonner";
 import { createTopBarSlots } from "@/lib/testing/top-bar-slots";
+import { createSpot } from "../reservation-spot.fixture";
 import { ReservationsSchedule } from "./reservations-schedule";
 
 await initializeTestTranslations();
@@ -90,10 +91,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+type CalendarItems = ReturnType<typeof interval>[];
+
 const renderSchedule = async (
-  availability: (request: Request) => Promise<Response>,
-  calendarItems: ReturnType<typeof interval>[] = [],
-  laterCalendar?: (request: Request) => Promise<Response>,
+  availability: (request: Request) => Promise<CalendarItems | Response>,
+  calendarItems: CalendarItems = [],
+  laterCalendar?: (request: Request) => Promise<CalendarItems | Response>,
   routeGuildId = "guild-1",
 ) => {
   client = new QueryClient({
@@ -128,17 +131,22 @@ const renderSchedule = async (
       if (url.pathname.endsWith("/reservation-spots/driady/reservations")) {
         requests.push(url);
 
-        if (
-          url.searchParams.get("from") ===
-          new Date(2026, 0, 1, 12, 15).toISOString()
-        )
-          return availability(request);
-        calendarRequests += 1;
+        const from = url.searchParams.get("from");
+        const to = url.searchParams.get("to");
 
-        if (calendarRequests > 1 && laterCalendar)
-          return laterCalendar(request);
+        const isAvailability =
+          from === new Date(2026, 0, 1, 12, 15).toISOString();
 
-        return Response.json({ items: calendarItems });
+        if (!isAvailability) calendarRequests += 1;
+
+        const refresh = calendarRequests > 1 ? laterCalendar : undefined;
+        const read = isAvailability ? availability : refresh;
+
+        const items = read ? await read(request) : calendarItems;
+
+        if (items instanceof Response) return items;
+
+        return Response.json({ items, window: { from, to } });
       }
 
       if (url.pathname === `/guilds/${routeGuildId}`)
@@ -146,11 +154,13 @@ const renderSchedule = async (
           id: "guild-1",
           name: "Organization",
           ownerId: "owner",
+          publicStatsCardEnabled: false,
+          lootDrawExcludedNpcTypes: [],
           ...settings,
         });
 
       if (url.pathname.endsWith("/reservation-spots"))
-        return Response.json([{ id: "driady", name: "Driady" }]);
+        return Response.json([createSpot("driady", { name: "Driady" })]);
 
       if (url.pathname === `/guilds/${routeGuildId}/permissions`)
         return Response.json([
@@ -261,14 +271,10 @@ const swipe = async (direction: -1 | 1) => {
 
 describe("ReservationsSchedule nearest free slot", () => {
   it("ignores partner reservations while finding the nearest local range", async () => {
-    const { requests, writes } = await renderSchedule(async () =>
-      Response.json({
-        items: [
-          interval(new Date(2026, 0, 1, 12), new Date(2026, 0, 2, 9), false, 2),
-          interval(new Date(2026, 0, 1, 12, 30), new Date(2026, 0, 1, 13)),
-        ],
-      }),
-    );
+    const { requests, writes } = await renderSchedule(async () => [
+      interval(new Date(2026, 0, 1, 12), new Date(2026, 0, 2, 9), false, 2),
+      interval(new Date(2026, 0, 1, 12, 30), new Date(2026, 0, 1, 13)),
+    ]);
 
     fireEvent.click(action());
     await screen.findByRole("dialog");
@@ -293,7 +299,7 @@ describe("ReservationsSchedule nearest free slot", () => {
     let count = 0;
     await renderSchedule(async () =>
       ++count === 1
-        ? Response.json({ items: [interval(now, new Date(2026, 0, 8, 13))] })
+        ? [interval(now, new Date(2026, 0, 8, 13))]
         : Response.json({ message: "offline" }, { status: 503 }),
     );
     fireEvent.click(action());
@@ -305,12 +311,12 @@ describe("ReservationsSchedule nearest free slot", () => {
     await screen.findByText("reservations.schedule.nearestFreeSlot.error");
   });
   it("prevents duplicate availability requests while one is pending", async () => {
-    let resolveRequest: ((response: Response) => void) | undefined;
+    let resolveRequest: ((response: CalendarItems) => void) | undefined;
     let count = 0;
     await renderSchedule(() => {
       count += 1;
 
-      return new Promise<Response>((resolve) => {
+      return new Promise<CalendarItems | Response>((resolve) => {
         resolveRequest = resolve;
       });
     });
@@ -319,14 +325,12 @@ describe("ReservationsSchedule nearest free slot", () => {
     fireEvent.click(button);
     await waitFor(() => expect(count).toBe(1));
     expect(button.disabled).toBe(true);
-    resolveRequest?.(Response.json({ items: [] }));
+    resolveRequest?.([]);
     await screen.findByRole("dialog");
     expect(button.disabled).toBe(false);
   });
   it("moves exactly one day on swipe and keeps prior week data available", async () => {
-    const { requests } = await renderSchedule(async () =>
-      Response.json({ items: [] }),
-    );
+    const { requests } = await renderSchedule(async () => []);
 
     const navigation = () =>
       document.querySelector('[data-slot="schedule-date-navigation"]')
@@ -340,13 +344,13 @@ describe("ReservationsSchedule nearest free slot", () => {
     expect(requests).toHaveLength(1);
   });
   it("requests the adjacent week and keeps cached reservations until it arrives", async () => {
-    let completeNextWeek: ((response: Response) => void) | undefined;
+    let completeNextWeek: ((response: CalendarItems) => void) | undefined;
 
     const { requests } = await renderSchedule(
-      async () => Response.json({ items: [] }),
+      async () => [],
       [interval(new Date(2026, 0, 5, 10), new Date(2026, 0, 5, 11))],
       () =>
-        new Promise<Response>((resolve) => {
+        new Promise<CalendarItems | Response>((resolve) => {
           completeNextWeek = resolve;
         }),
     );
@@ -363,7 +367,7 @@ describe("ReservationsSchedule nearest free slot", () => {
       new Date(2026, 0, 13).toISOString(),
     );
     expect(screen.getAllByText("Cached author").length).toBeGreaterThan(0);
-    completeNextWeek?.(Response.json({ items: [] }));
+    completeNextWeek?.([]);
     await waitFor(() =>
       expect(screen.queryAllByText("Cached author")).toHaveLength(0),
     );
@@ -375,17 +379,14 @@ it.each(["guild-1", "organization-alias"])(
   async (routeGuildId) => {
     let revision = 1;
 
-    const response = () =>
-      Response.json({
-        items: [
-          interval(
-            new Date(2026, 0, 1, 13),
-            new Date(2026, 0, 1, 14),
-            true,
-            revision,
-          ),
-        ],
-      });
+    const response = () => [
+      interval(
+        new Date(2026, 0, 1, 13),
+        new Date(2026, 0, 1, 14),
+        true,
+        revision,
+      ),
+    ];
 
     const { requests, gateway } = await renderSchedule(
       async () => response(),

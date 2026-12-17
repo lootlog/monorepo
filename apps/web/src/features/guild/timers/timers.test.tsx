@@ -55,6 +55,17 @@ const timer: TimerResponseDto = {
   },
 };
 
+const member = {
+  id: 3,
+  userId: "user-3",
+  guildId: "one",
+  type: "USER",
+  name: "Kaz",
+  active: true,
+  roles: [],
+  updatedAt: timer.updatedAt,
+} satisfies NonNullable<TimerResponseDto["member"]>;
+
 beforeEach(() => {
   vi.stubGlobal("localStorage", new MemoryStorage());
 });
@@ -102,7 +113,14 @@ async function mount(
 
           if (url.pathname.endsWith("/preferences")) {
             return Response.json({
-              domains: { timers: { effective: timerSettings } },
+              domains: {
+                timers: {
+                  effective: timerSettings,
+                  layers: [],
+                  sources: {},
+                  schemaVersion: 1,
+                },
+              },
             });
           }
 
@@ -279,7 +297,7 @@ it("reads every world one at a time when the Organization shows all worlds", asy
     const world = url.searchParams.get("world") ?? "";
 
     return Response.json([
-      { ...timer, world, member: { name: `Member ${world}` } },
+      { ...timer, world, member: { ...member, name: `Member ${world}` } },
     ]);
   });
 
@@ -468,15 +486,7 @@ it("restores a deleted timer from the timer history", async () => {
               npcId: 1,
               npc: timer.npc,
               action: "DELETE",
-              member: {
-                id: 3,
-                userId: "user-3",
-                guildId: "one",
-                type: "USER",
-                name: "Kaz",
-                active: true,
-                roles: [],
-              },
+              member,
               minSpawnTime: timer.minSpawnTime,
               maxSpawnTime: timer.maxSpawnTime,
               canRestore: true,

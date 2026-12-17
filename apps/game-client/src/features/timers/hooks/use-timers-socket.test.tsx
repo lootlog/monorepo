@@ -7,8 +7,7 @@ import { SocketProvider } from "@/contexts/socket-context";
 import { queryKeys } from "@/lib/query-keys";
 import {
   createTimerDeletedEventFixture,
-  createTimerEventFixture,
-  createTimerFixture,
+  createTimerResponseFixture,
   createTimerHistoryFixture,
 } from "@/test/timer-fixtures";
 import { normalizeTimerResponse } from "@/api/timers.api";
@@ -60,7 +59,7 @@ it("loads one initial timer snapshot after joining so pre-join changes cannot be
 });
 
 it("loads timers while the gateway is unreachable and catches up when the first join succeeds", async () => {
-  let timers = [createTimerFixture()];
+  let timers = [createTimerResponseFixture()];
   const fixture = createTimerHttpFixture(() => Response.json(timers));
   fixture.queryClient.removeQueries({ queryKey: queryKeys.allTimers() });
   const gateway = createTimerRealtimeFixture();
@@ -101,8 +100,8 @@ it("loads timers while the gateway is unreachable and catches up when the first 
 });
 
 it("replaces a timer list still loading from the unreachable fallback when the first join succeeds", async () => {
-  const early = createTimerFixture();
-  const current = createTimerFixture({ ...early, wasReset: true });
+  const early = createTimerResponseFixture();
+  const current = { ...early, wasReset: true };
   const earlyResponse = Promise.withResolvers<Response>();
 
   const fixture = createTimerHttpFixture(() =>
@@ -159,7 +158,7 @@ it("updates world cache only while joined and subscribed, including listener cle
   );
 
   const view = render(content(true));
-  const event = createTimerEventFixture();
+  const event = createTimerResponseFixture();
   const timer = normalizeTimerResponse(event);
 
   const created = {
@@ -228,7 +227,7 @@ it("stores a socket timer in the same shape as a loaded one, keeping who reset i
       data: {
         organizationId: "guild-1",
         payload: {
-          ...createTimerEventFixture(),
+          ...createTimerResponseFixture(),
           member: {
             id: 7,
             userId: "user-7",
@@ -263,9 +262,9 @@ it("stores a socket timer in the same shape as a loaded one, keeping who reset i
 it("refreshes an active timer snapshot after a socket reconnect with unchanged permissions", async () => {
   setTestRuntimeGame();
   useGlobalStore.setState({ gameState: { gameInitialized: true } });
-  const event = createTimerEventFixture();
+  const event = createTimerResponseFixture();
   const timer = normalizeTimerResponse(event);
-  let snapshot = [timer];
+  let snapshot = [event];
   let unavailable = false;
 
   const fixture = createTimerHttpFixture(() =>
@@ -296,7 +295,7 @@ it("refreshes an active timer snapshot after a socket reconnect with unchanged p
       expect(fixture.queryClient.getQueryState(key)?.fetchStatus).toBe("idle"),
     );
     act(() => getSocket().disconnect());
-    snapshot = [createTimerFixture({ ...timer, wasReset: true })];
+    snapshot = [{ ...event, wasReset: true }];
     act(() => {
       getSocket().connect();
       gateway.wire.open();

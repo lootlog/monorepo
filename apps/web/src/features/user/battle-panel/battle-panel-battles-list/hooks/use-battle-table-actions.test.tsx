@@ -78,11 +78,20 @@ beforeEach(() => {
     configureApiClients({
       battlelog: {
         baseUrl: "https://battlelog.test",
-        fetch: async (_input, init) => {
-          if (init?.method === "DELETE") await mocks.remove();
-          else await mocks.update();
+        fetch: async (input, init) => {
+          if (init?.method === "DELETE") {
+            await mocks.remove();
 
-          return Response.json({});
+            return Response.json({ message: "Deleted" });
+          }
+
+          await mocks.update();
+
+          const id = new URL(new Request(input, init).url).pathname
+            .split("/")
+            .pop();
+
+          return Response.json(createBattle({ id, public: true }));
         },
       },
     }),

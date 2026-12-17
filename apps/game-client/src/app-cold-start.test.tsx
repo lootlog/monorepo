@@ -117,6 +117,7 @@ it("starts an initialized character with one bootstrap request, without repeatin
     if (path === "/users/@me/game-client/bootstrap")
       return Response.json({
         accessibleGuilds,
+        guildPermissions: null,
         userPreferences,
         lootlogConfig: {},
         settingsDocuments: documents,

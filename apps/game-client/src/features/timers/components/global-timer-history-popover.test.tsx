@@ -9,6 +9,7 @@ import { SocketProvider } from "@/contexts/socket-context";
 import { useTimersSocket } from "../hooks/use-timers-socket";
 import { createTimerRealtimeFixture } from "@/test/timer-realtime-fixtures";
 import {
+  createTimerResponseFixture,
   createTimerFixture,
   createTimerHistoryFixture,
 } from "@/test/timer-fixtures";
@@ -207,7 +208,7 @@ it("retries failed history loading and reset rollback without losing the active 
         maxSpawnTime: previousTimer.maxSpawnTime,
       });
 
-      return Response.json(previousTimer);
+      return Response.json(createTimerResponseFixture(previousTimer));
     }
 
     historyRequests += 1;

@@ -1,6 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, expect, it } from "vitest";
 import {
+  type GameClientBootstrapResponseDtoOutput,
   getGuildsControllerGetGuildPermissionsQueryKey,
   getUsersControllerGetCurrentUserAccessibleGuildsQueryKey,
   getUsersControllerGetUserPreferencesQueryKey,
@@ -25,6 +26,18 @@ const guild = {
   isAccessDataStale: false,
 };
 
+const bootstrap: GameClientBootstrapResponseDtoOutput = {
+  accessibleGuilds: [guild],
+  guildPermissions: null,
+  userPreferences: null,
+  lootlogConfig: null,
+  settingsDocuments: null,
+  guildTimerDocuments: null,
+  organizationAnnouncements: null,
+  characterAura: null,
+  characterAuras: null,
+};
+
 afterEach(() => {
   useGameStore.setState({ game: null });
   useGlobalStore.setState({ gameState: { gameInitialized: false } });
@@ -40,13 +53,7 @@ it("leaves an unavailable part, and every later refetch, to the query's own endp
         const request = new Request(input, init);
         requests.push(new URL(request.url).search);
 
-        return Response.json({
-          accessibleGuilds: [guild],
-          userPreferences: null,
-          lootlogConfig: null,
-          settingsDocuments: null,
-          guildTimerDocuments: null,
-        });
+        return Response.json(bootstrap);
       },
     },
   });
@@ -85,11 +92,8 @@ it("answers a guild's permissions query only for guilds the bootstrap read", asy
       baseUrl: "https://api.example.test",
       fetch: async () =>
         Response.json({
+          ...bootstrap,
           accessibleGuilds: [guild, { ...guild, id: "guild-2" }],
-          userPreferences: null,
-          lootlogConfig: null,
-          settingsDocuments: null,
-          guildTimerDocuments: null,
           guildPermissions: { "guild-1": ["LOOTLOG_ACCESS"] },
         }),
     },

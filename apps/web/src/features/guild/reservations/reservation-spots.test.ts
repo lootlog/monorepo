@@ -1,28 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { ReservationSpotsResponseDtoItem } from "@lootlog/client/main";
+import { createSpot } from "./reservation-spot.fixture";
 import {
   getVisibleReservationSpots,
   setReservationSpotPinned,
 } from "./reservation-spots";
-
-const createSpot = (
-  id: string,
-  options: Partial<ReservationSpotsResponseDtoItem> = {},
-): ReservationSpotsResponseDtoItem => ({
-  id,
-  name: id,
-  level: 100,
-  images: [],
-  maps: [],
-  isPinned: false,
-  isAvailableNow: false,
-  availableUntil: null,
-  activeReservationCount: 0,
-  hasPartnerReservations: false,
-  currentReservation: null,
-  nextReservation: null,
-  ...options,
-});
 
 describe("reservation spot presentation", () => {
   const spots = [

@@ -3,7 +3,12 @@ import { act, screen } from "@testing-library/react";
 import { RealtimeClient } from "@lootlog/client/realtime";
 import { expect, it, vi } from "vitest";
 import { createTestAccessPolicy } from "@/lib/testing/gateway";
-import { loot, lootPage, mount } from "./use-live-loot-list.fixtures";
+import {
+  accessibleGuild,
+  loot,
+  lootPage,
+  mount,
+} from "./use-live-loot-list.fixtures";
 
 it("retains visible loots through reconnect, background refresh and its failure", async () => {
   let resolvePending: (response: Response) => void = () => undefined;
@@ -103,7 +108,7 @@ it("keeps fetched loots when joining before the route alias is resolved", async 
   });
   expect(screen.getByRole("status").textContent).toContain('"ids":[1]');
   await act(async () => {
-    resolveGuilds(Response.json([{ id: "one", vanityUrl: "alias" }]));
+    resolveGuilds(Response.json([accessibleGuild]));
     await vi.advanceTimersByTimeAsync(1);
   });
   expect(screen.getByRole("status").textContent).toContain('"ids":[1]');

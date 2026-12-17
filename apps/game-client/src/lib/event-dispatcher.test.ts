@@ -17,7 +17,10 @@ import { useNpcDetectorStore } from "@/store/npc-detector.store";
 import { useDialogStore } from "@/store/game-store/dialog.store";
 import { useLootStore } from "@/store/game-store/loot.store";
 import { useBattleStore } from "@/store/game-store/battle.store";
-import { createBattleWarrior } from "@/processors/battle-test-fixtures";
+import {
+  battleSubmissionResponse,
+  createBattleWarrior,
+} from "@/processors/battle-test-fixtures";
 import { useGlobalStore } from "@/store/global.store";
 import { useNpcsStore } from "@/store/npcs.store";
 import { npcsDetectionProcessor } from "@/processors/npcs-detection-processor";
@@ -322,7 +325,7 @@ it("labels a fight loot only with the battle that just ended", async () => {
           }
 
           return Promise.resolve(
-            Response.json({ id: 999, submittedGuilds: [], rejectedGuilds: [] }),
+            Response.json(battleSubmissionResponse(request)),
           );
         },
       },
