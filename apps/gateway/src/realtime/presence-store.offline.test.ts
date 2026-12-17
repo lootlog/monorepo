@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { GameCharacterOffline } from "@lootlog/protocol/rabbit/events";
-import { Effect, Fiber } from "effect";
+import { Effect, Exit, Fiber } from "effect";
 import { TestClock } from "effect/testing";
 import { PresenceStore } from "./presence-store.js";
 import type { SessionData } from "#src/realtime/session";
@@ -124,18 +124,12 @@ describe("game character offline grace", () => {
     const { store } = offlineStore(new StalledRedis(), () => 0);
     const fiber = Effect.runFork(store.sweepOffline);
     await started.promise;
+    await Effect.runPromise(Fiber.interrupt(fiber));
+    stalled.resolve(null);
 
-    try {
-      const interrupted = await Promise.race([
-        Effect.runPromise(Fiber.interrupt(fiber)).then(() => true),
-        Bun.sleep(100).then(() => false),
-      ]);
-
-      expect(interrupted).toBe(true);
-    } finally {
-      stalled.resolve(null);
-      await Effect.runPromise(Fiber.interrupt(fiber));
-    }
+    expect(
+      Exit.hasInterrupts(await Effect.runPromise(Fiber.await(fiber))),
+    ).toBe(true);
   });
 
   test("bounds lease release during shutdown when Redis stops responding", async () => {

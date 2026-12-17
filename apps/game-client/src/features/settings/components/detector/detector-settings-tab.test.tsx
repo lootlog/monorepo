@@ -138,11 +138,7 @@ describe("DetectorSettingsTab", () => {
 
     await user.click(screen.getByRole("switch", { name: "Heros: Wykrywaj" }));
     expect(document.getElementById("HERO-detect")).toBeChecked();
-    await act(async () => {
-      resolveFirst?.();
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    });
-    expect(document.getElementById("HERO-detect")).toBeChecked();
+    await act(async () => resolveFirst?.());
 
     await waitFor(() => expect(harness.request).toHaveBeenCalledTimes(2));
     expect(document.getElementById("HERO-detect")).toBeChecked();

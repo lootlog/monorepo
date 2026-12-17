@@ -40,12 +40,12 @@ describe("airTagGameEventObserver", () => {
   });
   afterEach(() => {
     airTagRuntime.shutdown();
+    vi.useRealTimers();
   });
   it("batches a native other CREATE into the current map observation", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     dispatcher().handleEvent({ other: { "42": other } });
-    await new Promise<void>((resolve) =>
-      setTimeout(resolve, AIR_TAG_BATCH_INTERVAL_MS + 10),
-    );
+    await vi.advanceTimersByTimeAsync(AIR_TAG_BATCH_INTERVAL_MS);
     expect(test.wire.frames).toEqual([
       expect.objectContaining({
         type: "air-tag.observation",
@@ -64,10 +64,9 @@ describe("airTagGameEventObserver", () => {
     ]);
   });
   it("ignores events without other data", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     dispatcher().handleEvent({});
-    await new Promise<void>((resolve) =>
-      setTimeout(resolve, AIR_TAG_BATCH_INTERVAL_MS + 10),
-    );
+    await vi.advanceTimersByTimeAsync(AIR_TAG_BATCH_INTERVAL_MS);
     expect(test.wire.frames).toEqual([]);
   });
   it("forgets targets when Margonem reloads the map without deleting its players", () => {

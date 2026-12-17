@@ -123,9 +123,13 @@ it("a scoped key cannot suppress later personal or other-organization kill recor
       }),
     );
     const personalHints: string[] = [];
+    const hinted = Promise.withResolvers<void>();
 
     const createKill = makeKillCreation(database, cache, undefined, (userId) =>
-      Effect.sync(() => personalHints.push(userId)),
+      Effect.sync(() => {
+        personalHints.push(userId);
+        hinted.resolve();
+      }),
     );
 
     const personalRequest = createKill("discord-1", payload).pipe(
@@ -164,7 +168,7 @@ it("a scoped key cannot suppress later personal or other-organization kill recor
       deduplicated: true,
       updated: 0,
     });
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await hinted.promise;
     expect(personalHints).toEqual(["user"]);
 
     for (const [table, kills] of [

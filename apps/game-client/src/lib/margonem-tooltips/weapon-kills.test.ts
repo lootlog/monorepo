@@ -167,8 +167,9 @@ it("keeps a counter recorded while an older read was in flight", async () => {
 
   await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
   setWeaponKills("555", 4);
+  heroItems.set("555", weapon);
   answerRead(Response.json({ weapons: [{ itemId: "555", kills: 3 }] }));
-  await new Promise((resolve) => setTimeout(resolve, 10));
+  await waitFor(() => expect(weapon.setTip).toHaveBeenCalled());
 
   expect(getTip(weapon)).toMatch(/Zabici gracze:.*>4</);
 });

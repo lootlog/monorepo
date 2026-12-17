@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, it } from "bun:test";
 import { Client } from "pg";
 import { and, desc, eq } from "drizzle-orm";
-import { Effect, ManagedRuntime, Result, Schema } from "effect";
+import { Effect, ManagedRuntime, Result } from "effect";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import { ApiDatabase, ApiDatabaseLive } from "#src/database/drizzle/database";
@@ -19,6 +19,7 @@ import { makeResetTimer } from "../src/timers/timer-reset.data-layer.js";
 import { makeTimersCleanup } from "#src/timers/timers-cleanup";
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
 import { createGuildFixture } from "./organization-fixtures.js";
+import { waitForLockWaiters } from "./lock-waiter-fixtures.js";
 
 const client = new Client({ connectionString: requireIsolatedTestDatabase() });
 
@@ -26,26 +27,8 @@ const runtime = ManagedRuntime.make(ApiDatabaseLive);
 
 let database: typeof ApiDatabase.Service;
 
-const waitForTimerLocks = async (expected: number) => {
-  let blocked = 0;
-  const deadline = Date.now() + 5000;
-
-  while (blocked < expected && Date.now() < deadline) {
-    const result =
-      await client.query(`SELECT count(*)::int AS count FROM pg_stat_activity
-      WHERE datname = current_database() AND pid <> pg_backend_pid()
-        AND wait_event_type = 'Lock' AND query LIKE '%"Timer"%'`);
-
-    blocked =
-      Schema.decodeSync(Schema.Array(Schema.Struct({ count: Schema.Finite })))(
-        result.rows,
-      )[0]?.count ?? 0;
-
-    if (blocked < expected) await Bun.sleep(10);
-  }
-
-  return blocked;
-};
+const waitForTimerLocks = (expected: number) =>
+  waitForLockWaiters(client, '"Timer"', expected);
 
 beforeAll(async () => {
   database = await runtime.runPromise(ApiDatabase);
@@ -162,10 +145,8 @@ it.each(["restore", "new spawn"] as const)(
       runtime.runPromise(restore(access, deletion.id).pipe(Effect.result)),
     );
 
-    let blocked = 0;
-
     try {
-      blocked = await waitForTimerLocks(restoreCount);
+      await waitForTimerLocks(restoreCount);
 
       if (competingWrite === "new spawn") {
         await runtime.runPromise(
@@ -177,7 +158,6 @@ it.each(["restore", "new spawn"] as const)(
     }
 
     const results = await Promise.all(pending);
-    expect(blocked).toBe(restoreCount);
     expect(results.filter(Result.isFailure)).toMatchObject([
       {
         failure: { kind: "conflict", body: { code: "EXISTING_TIMER" } },
@@ -375,11 +355,10 @@ it.each(["rollback", "new spawn", "identical reset", "delete"] as const)(
       runtime.runPromise(restore(access, resetEntry.id).pipe(Effect.result)),
     );
 
-    let blocked = 0;
     let deletion: Promise<void> | undefined;
 
     try {
-      blocked = await waitForTimerLocks(count);
+      await waitForTimerLocks(count);
 
       if (competingWrite === "delete") {
         deletion = runtime.runPromise(
@@ -389,7 +368,7 @@ it.each(["rollback", "new spawn", "identical reset", "delete"] as const)(
             original.world,
           ),
         );
-        expect(await waitForTimerLocks(2)).toBe(2);
+        await waitForTimerLocks(2);
       }
     } finally {
       release.resolve();
@@ -397,7 +376,6 @@ it.each(["rollback", "new spawn", "identical reset", "delete"] as const)(
     }
 
     const results = await Promise.all(pending);
-    expect(blocked).toBe(count);
 
     if (deletion) {
       await deletion;

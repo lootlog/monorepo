@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { Effect, Metric } from "effect";
+import { Effect, Fiber, Metric } from "effect";
+import { TestClock } from "effect/testing";
 import type { SubscriptionScope } from "@lootlog/protocol/realtime";
 import { decodeRealtimeFrame } from "@lootlog/protocol/realtime/codec";
 import {
@@ -262,11 +263,10 @@ test("lets a host callback run while a synchronous command burst is draining", a
   for (let index = 0; index < 100; index += 1)
     ingress.message(connection, "command");
 
-  const handledAtHostCallback = await new Promise<number>((resolve) => {
-    setImmediate(() => resolve(handled));
-  });
+  const hostCallback = Promise.withResolvers<number>();
+  setImmediate(() => hostCallback.resolve(handled));
 
-  expect(handledAtHostCallback).toBeLessThan(100);
+  expect(await hostCallback.promise).toBeLessThan(100);
   await drained.promise;
   expect(handled).toBe(100);
 });
@@ -410,59 +410,77 @@ test("drain refuses new sessions, closes local sockets and waits for their disco
 
   await Effect.runPromise(hub.start);
 
-  const cleanedUp: string[] = [];
-
-  const ingress = new CommandIngress(
-    () => Effect.void,
-    () => {},
-    (connection) =>
-      Effect.sleep("20 millis").pipe(
-        Effect.andThen(
-          Effect.sync(() => cleanedUp.push(connection.data.connectionId)),
-        ),
-      ),
-    (_label, task) => {
-      Effect.runFork(task);
-    },
-  );
-
-  const transport = createGatewayWebSocket({ hub, ingress });
-  const closes: Array<{ readonly id: string; readonly code?: number }> = [];
-
-  const connect = (connectionId: string): TransportSocket => {
-    const connection: TransportSocket = {
-      ...socket(connectionId),
-      close: (code) => {
-        closes.push({ id: connectionId, code });
-        transport.close(connection, code);
-      },
-    };
-
-    transport.open(connection);
-
-    return connection;
-  };
-
-  const established = ["first", "second", "third"].map(connect);
-  expect(hub.getLocalSockets()).toEqual(established);
-
   await Effect.runPromise(
-    drainGateway(
-      { hub, ingress },
-      { endpointRemoval: 0, closeSpread: "20 millis", cleanup: "1 second" },
-    ),
-  );
+    Effect.gen(function* () {
+      const services = yield* Effect.context<never>();
+      const cleanupsStarted = Promise.withResolvers<void>();
+      const cleanedUp: string[] = [];
+      let cleanups = 0;
 
-  expect(hub.unavailableReason()).toBe("draining");
-  expect(closes).toEqual(
-    ["first", "second", "third"].map((id) => ({ id, code: 1012 })),
-  );
-  expect(cleanedUp.toSorted()).toEqual(["first", "second", "third"]);
-  expect(ingress.getDiagnostics().retainedConnections).toBe(0);
+      const ingress = new CommandIngress(
+        () => Effect.void,
+        () => {},
+        (connection) =>
+          Effect.sync(() => {
+            cleanups += 1;
 
-  connect("late");
-  expect(closes.at(-1)).toEqual({ id: "late", code: 1013 });
-  expect(hub.getLocalSockets()).toEqual([]);
+            if (cleanups === 3) cleanupsStarted.resolve();
+          }).pipe(
+            Effect.andThen(Effect.sleep("20 millis")),
+            Effect.andThen(
+              Effect.sync(() => cleanedUp.push(connection.data.connectionId)),
+            ),
+          ),
+        (_label, task) => {
+          Effect.runForkWith(services)(task);
+        },
+      );
+
+      const transport = createGatewayWebSocket({ hub, ingress });
+      const closes: Array<{ readonly id: string; readonly code?: number }> = [];
+
+      const connect = (connectionId: string): TransportSocket => {
+        const connection: TransportSocket = {
+          ...socket(connectionId),
+          close: (code) => {
+            closes.push({ id: connectionId, code });
+            transport.close(connection, code);
+          },
+        };
+
+        transport.open(connection);
+
+        return connection;
+      };
+
+      const established = ["first", "second", "third"].map(connect);
+      expect(hub.getLocalSockets()).toEqual(established);
+
+      const drain = yield* drainGateway(
+        { hub, ingress },
+        { endpointRemoval: 0, closeSpread: "20 millis", cleanup: "1 second" },
+      ).pipe(Effect.forkChild);
+
+      yield* Effect.promise(() => cleanupsStarted.promise);
+      expect(hub.unavailableReason()).toBe("draining");
+      expect(closes).toEqual(
+        ["first", "second", "third"].map((id) => ({ id, code: 1012 })),
+      );
+      expect(cleanedUp).toEqual([]);
+
+      yield* TestClock.adjust("20 millis");
+      expect(cleanedUp.toSorted()).toEqual(["first", "second", "third"]);
+      expect(drain.pollUnsafe()).toBeUndefined();
+
+      yield* TestClock.adjust("30 millis");
+      yield* Fiber.join(drain);
+      expect(ingress.getDiagnostics().retainedConnections).toBe(0);
+
+      connect("late");
+      expect(closes.at(-1)).toEqual({ id: "late", code: 1013 });
+      expect(hub.getLocalSockets()).toEqual([]);
+    }).pipe(Effect.provide(TestClock.layer())),
+  );
 });
 
 test("announces the connection before join", async () => {

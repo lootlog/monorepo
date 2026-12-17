@@ -20,9 +20,12 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useBattleSwitch } from "./use-battle-switch";
 
 afterEach(() => {
+  openings.clear();
   cleanup();
   vi.restoreAllMocks();
 });
+
+const openings = new Map<string, Promise<void>>();
 
 const Probe = () => {
   const { openBattle, pendingBattleId } = useBattleSwitch();
@@ -31,13 +34,17 @@ const Probe = () => {
     <>
       <button
         type="button"
-        onClick={(event) => void openBattle(event, "battle-a")}
+        onClick={(event) => {
+          openings.set("battle-a", openBattle(event, "battle-a"));
+        }}
       >
         A
       </button>
       <button
         type="button"
-        onClick={(event) => void openBattle(event, "battle-b")}
+        onClick={(event) => {
+          openings.set("battle-b", openBattle(event, "battle-b"));
+        }}
       >
         B
       </button>
@@ -100,7 +107,7 @@ it("opens the battle picked last when an earlier pick loads later", async () => 
 
   await act(async () => {
     loads.get("battle-a")?.();
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await openings.get("battle-a");
   });
 
   expect(router.state.location.pathname).toBe(

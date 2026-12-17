@@ -1,8 +1,11 @@
 import { Effect } from "effect";
-import { describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, test, vi } from "bun:test";
 import { makeGamePingSocket } from "../../test/realtime-fixtures.js";
 import { AirTagService } from "./air-tag-service.js";
-import { admitConnectionBatch } from "./air-tag-store.js";
+import {
+  admitConnectionBatch,
+  THREAT_BROADCAST_THROTTLE_MS,
+} from "./air-tag-store.js";
 import type { SessionData } from "./session.js";
 
 describe("AirTagService", () => {
@@ -110,7 +113,13 @@ describe("AirTagService batches with nothing to merge", () => {
 });
 
 describe("AirTagService map threats", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   test("publishes a map threat again when the first publication fails", async () => {
+    vi.useFakeTimers();
+
     const threatEvent = {
       revision: 300,
       enemies: [{ targetId: "enemy", nickname: "Rival", ageMs: 0 }],
@@ -133,6 +142,7 @@ describe("AirTagService map threats", () => {
     ];
 
     const threatPublications: unknown[] = [];
+    const republished = Promise.withResolvers<void>();
     let failures = 1;
 
     const service = new AirTagService(
@@ -165,6 +175,7 @@ describe("AirTagService map threats", () => {
           }
 
           threatPublications.push(event.data);
+          republished.resolve();
         },
       },
     );
@@ -203,7 +214,8 @@ describe("AirTagService map threats", () => {
     ).resolves.toMatchObject({ status: "accepted" });
     expect(threatPublications).toHaveLength(0);
 
-    await Bun.sleep(1_100);
+    vi.advanceTimersByTime(THREAT_BROADCAST_THROTTLE_MS);
+    await republished.promise;
 
     expect(threatPublications).toEqual([
       expect.objectContaining({ mapId: 7, mapName: "Map", revision: 1_300 }),

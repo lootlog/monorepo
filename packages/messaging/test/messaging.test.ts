@@ -44,11 +44,22 @@ const makeMessage = (): ConsumeMessage => ({
 
 const makeChannel = () => {
   let consumer: ((message: ConsumeMessage | null) => void) | undefined;
-  const ack = mock((_message: ConsumeMessage) => undefined);
+  const settlements: Array<ReturnType<typeof Promise.withResolvers<void>>> = [];
+  let settledCount = 0;
+
+  const settlement = (index: number) =>
+    (settlements[index] ??= Promise.withResolvers<void>());
+
+  const settle = () => settlement(settledCount++).resolve();
+
+  const ack = mock((_message: ConsumeMessage) => {
+    settle();
+  });
 
   const nack = mock(
-    (_message: ConsumeMessage, _allUpTo?: boolean, _requeue?: boolean) =>
-      undefined,
+    (_message: ConsumeMessage, _allUpTo?: boolean, _requeue?: boolean) => {
+      settle();
+    },
   );
 
   const publish = mock(
@@ -94,6 +105,8 @@ const makeChannel = () => {
     publish,
     cancel,
     dispatch: (message: ConsumeMessage) => consumer?.(message),
+    settled: (deliveries: number) =>
+      Effect.promise(() => settlement(deliveries - 1).promise),
   };
 };
 
@@ -130,7 +143,7 @@ describe("RabbitMessaging", () => {
   });
 
   test("acks a successful delivery", async () => {
-    const { channel, ack, dispatch } = makeChannel();
+    const { channel, ack, dispatch, settled } = makeChannel();
 
     await runWithChannel(
       channel,
@@ -144,7 +157,7 @@ describe("RabbitMessaging", () => {
           (_delivery: RabbitDelivery) => Effect.void,
         );
         dispatch(makeMessage());
-        yield* Effect.sleep(1);
+        yield* settled(1);
       }),
     );
 
@@ -152,7 +165,7 @@ describe("RabbitMessaging", () => {
   });
 
   test("starts a separate trace for each delivery", async () => {
-    const { channel, dispatch } = makeChannel();
+    const { channel, dispatch, settled } = makeChannel();
     const deliveryTraceIds: string[] = [];
 
     const startupTraceId = await runWithChannel(
@@ -174,7 +187,7 @@ describe("RabbitMessaging", () => {
         );
         dispatch(makeMessage());
         dispatch(makeMessage());
-        yield* Effect.sleep(1);
+        yield* settled(2);
 
         return (yield* Effect.currentSpan).traceId;
       }).pipe(Effect.orDie, Effect.withSpan("startup")),
@@ -185,7 +198,7 @@ describe("RabbitMessaging", () => {
   });
 
   test("requeues a failed delivery when requested", async () => {
-    const { channel, nack, dispatch } = makeChannel();
+    const { channel, nack, dispatch, settled } = makeChannel();
 
     await runWithChannel(
       channel,
@@ -199,7 +212,7 @@ describe("RabbitMessaging", () => {
           () => Effect.fail("failed"),
         );
         dispatch(makeMessage());
-        yield* Effect.sleep(1);
+        yield* settled(1);
       }),
     );
 
@@ -207,7 +220,7 @@ describe("RabbitMessaging", () => {
   });
 
   test("requeues synchronous handler throws", async () => {
-    const { channel, nack, dispatch } = makeChannel();
+    const { channel, nack, dispatch, settled } = makeChannel();
 
     await runWithChannel(
       channel,
@@ -223,7 +236,7 @@ describe("RabbitMessaging", () => {
           },
         );
         expect(() => dispatch(makeMessage())).not.toThrow();
-        yield* Effect.sleep(1);
+        yield* settled(1);
       }),
     );
 
@@ -231,7 +244,7 @@ describe("RabbitMessaging", () => {
   });
 
   test("requeues handler defects", async () => {
-    const { channel, nack, dispatch } = makeChannel();
+    const { channel, nack, dispatch, settled } = makeChannel();
 
     await runWithChannel(
       channel,
@@ -245,7 +258,7 @@ describe("RabbitMessaging", () => {
           () => Effect.die("malformed delivery"),
         );
         dispatch(makeMessage());
-        yield* Effect.sleep(1);
+        yield* settled(1);
       }),
     );
 
@@ -253,7 +266,7 @@ describe("RabbitMessaging", () => {
   });
 
   test("dead-letters a failed delivery through broker nack", async () => {
-    const { channel, nack, publish, dispatch } = makeChannel();
+    const { channel, nack, publish, dispatch, settled } = makeChannel();
 
     await runWithChannel(
       channel,
@@ -267,7 +280,7 @@ describe("RabbitMessaging", () => {
           () => Effect.fail("failed"),
         );
         dispatch(makeMessage());
-        yield* Effect.sleep(1);
+        yield* settled(1);
       }),
     );
 
@@ -276,7 +289,7 @@ describe("RabbitMessaging", () => {
   });
 
   test("routes failures through retry and then the dead-letter exchange", async () => {
-    const { channel, ack, publish, dispatch } = makeChannel();
+    const { channel, ack, publish, dispatch, settled } = makeChannel();
 
     const logs: Array<{
       readonly logLevel: string;
@@ -314,12 +327,12 @@ describe("RabbitMessaging", () => {
         );
 
         dispatch(makeMessage());
-        yield* Effect.sleep(1);
+        yield* settled(1);
 
         const exhausted = makeMessage();
         exhausted.properties.headers = { "x-lootlog-retry-count": 1 };
         dispatch(exhausted);
-        yield* Effect.sleep(1);
+        yield* settled(2);
       }).pipe(Effect.provide(Logger.layer([logger]))),
     );
 
@@ -349,7 +362,7 @@ describe("RabbitMessaging", () => {
   });
 
   test("dead-letters an unprocessable delivery without retrying it", async () => {
-    const { channel, ack, publish, dispatch } = makeChannel();
+    const { channel, ack, publish, dispatch, settled } = makeChannel();
 
     await runWithChannel(
       channel,
@@ -372,7 +385,7 @@ describe("RabbitMessaging", () => {
           () => new UnprocessableDelivery({ cause: "invalid payload" }),
         );
         dispatch(makeMessage());
-        yield* Effect.sleep(1);
+        yield* settled(1);
       }),
     );
 
@@ -383,7 +396,7 @@ describe("RabbitMessaging", () => {
   });
 
   test("rejects an unprocessable delivery instead of requeueing it", async () => {
-    const { channel, nack, dispatch } = makeChannel();
+    const { channel, nack, dispatch, settled } = makeChannel();
 
     await runWithChannel(
       channel,
@@ -397,7 +410,7 @@ describe("RabbitMessaging", () => {
           () => new UnprocessableDelivery({ cause: "invalid payload" }),
         );
         dispatch(makeMessage());
-        yield* Effect.sleep(1);
+        yield* settled(1);
       }),
     );
 

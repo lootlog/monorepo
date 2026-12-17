@@ -1,3 +1,4 @@
+import { waitFor } from "@lootlog/database/wait-for";
 import { describe, expect, test } from "bun:test";
 import { Effect } from "effect";
 import type { RedisScriptReply } from "#src/platform/redis-store";
@@ -5,12 +6,7 @@ import { makeGuildStore } from "#src/guilds/guild-store";
 import { CACHE_TTL, getUserGuildsCacheKey } from "#src/guilds/cache-keys";
 import { RpcUnavailableError } from "@lootlog/rpc/errors";
 import { useDragonfly } from "./dragonfly-fixtures.js";
-import {
-  uniquePrefix,
-  guilds,
-  openStore,
-  waitFor,
-} from "./realtime-redis-fixtures.js";
+import { uniquePrefix, guilds, openStore } from "./realtime-redis-fixtures.js";
 
 describe("realtime Dragonfly integration: guild cache", () => {
   useDragonfly();

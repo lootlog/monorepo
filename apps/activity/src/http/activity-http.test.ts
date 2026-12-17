@@ -630,16 +630,19 @@ it("answers readiness before slow PostgreSQL cancellation and rejects overlappin
     ActivityReadiness.layer.pipe(Layer.provide(database)),
   );
 
-  const watchdog = setTimeout(() => releaseCleanup.resolve(), 4500);
+  let cleanupReleased = false;
+
+  const watchdog = setTimeout(() => {
+    cleanupReleased = true;
+    releaseCleanup.resolve();
+  }, 4500);
 
   try {
-    const startedAt = performance.now();
-
     const unready = await boundary.handler(
       new Request("https://activity/readyz"),
     );
 
-    expect(performance.now() - startedAt).toBeLessThan(4000);
+    expect(cleanupReleased).toBe(false);
     expect(unready.status).toBe(503);
     expect(await unready.json()).toEqual(unreadyResponse);
     await cleanupStarted.promise;
@@ -658,7 +661,6 @@ it("answers readiness before slow PostgreSQL cancellation and rejects overlappin
 
     releaseCleanup.resolve();
     await cleanupFinished.promise;
-    await Bun.sleep(0);
 
     const ready = await boundary.handler(
       new Request("https://activity/readyz"),

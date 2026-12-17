@@ -1,3 +1,4 @@
+import { waitFor } from "@lootlog/database/wait-for";
 import { describe, expect, test } from "bun:test";
 import { Capability } from "@lootlog/schema/permissions";
 import { Effect } from "effect";
@@ -11,7 +12,6 @@ import {
   lootFeed,
   startFederatedInstance,
   eventsOfType,
-  waitFor,
 } from "./realtime-redis-fixtures.js";
 
 describe("realtime Dragonfly integration: realtime federation", () => {

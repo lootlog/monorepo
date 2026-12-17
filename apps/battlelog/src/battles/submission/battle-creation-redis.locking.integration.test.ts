@@ -1,3 +1,4 @@
+import { waitFor } from "@lootlog/database/wait-for";
 import { expect, it } from "bun:test";
 import { Effect, Exit } from "effect";
 import {
@@ -11,13 +12,18 @@ import {
   userId,
   lockKey,
   waitForLock,
+  lockTtlMs,
+  commandCalls,
   integration,
   useBattleRedisIntegration,
 } from "./battle-creation-redis.integration.fixtures.js";
 
 useBattleRedisIntegration();
 
-it("renews the real Lua lock beyond its TTL while concurrent callers create one canonical battle", async () => {
+const scriptCalls = async () =>
+  (await commandCalls("evalsha")) + (await commandCalls("eval"));
+
+it("renews the real Lua lock while concurrent callers create one canonical battle", async () => {
   const blocker = await integration.pool.connect();
   const creations: Promise<{ battleId: string }>[] = [];
 
@@ -32,7 +38,15 @@ it("renews the real Lua lock beyond its TTL while concurrent callers create one 
       ),
     );
     const token = await waitForLock();
-    await Bun.sleep(1_250);
+    let shortestTtl = Number.POSITIVE_INFINITY;
+
+    await waitFor(async () => {
+      const ttl = await lockTtlMs();
+      const renewed = ttl > shortestTtl;
+      shortestTtl = Math.min(shortestTtl, ttl);
+
+      return renewed;
+    });
     expect(
       await integration.runtime.runPromise(
         integration.services.redis.get(lockKey),
@@ -43,6 +57,7 @@ it("renews the real Lua lock beyond its TTL while concurrent callers create one 
         integration.services.redisApi.send<number>("PTTL", lockKey),
       ),
     ).toBeGreaterThan(0);
+    const lockAttempts = await commandCalls("set");
     creations.push(
       integration.runtime.runPromise(
         integration.services.battles.createBattle({
@@ -51,7 +66,7 @@ it("renews the real Lua lock beyond its TTL while concurrent callers create one 
         }),
       ),
     );
-    await Bun.sleep(100);
+    await waitFor(async () => (await commandCalls("set")) >= lockAttempts + 2);
     expect(
       await integration.runtime.runPromise(
         integration.services.redis.get(lockKey),
@@ -92,7 +107,8 @@ it("does not renew or release another owner's real Redis lock after ownership ch
     await integration.runtime.runPromise(
       integration.services.redis.set(lockKey, "replacement-owner", 5),
     );
-    await Bun.sleep(250);
+    const scriptRuns = await scriptCalls();
+    await waitFor(async () => (await scriptCalls()) > scriptRuns);
     expect(
       await integration.runtime.runPromise(
         integration.services.redisApi.send<number>("PTTL", lockKey),

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { eq, sql } from "drizzle-orm";
-import { Effect, Result } from "effect";
+import { eq } from "drizzle-orm";
+import { Deferred, Effect, Result } from "effect";
+import { Client } from "pg";
 import { ApiDatabase } from "../src/database/drizzle/database.js";
 import {
   eventHeroNpcTable,
@@ -11,13 +12,26 @@ import {
   ResourceConflictError,
   ResourceNotFoundError,
 } from "@lootlog/protocol/http/errors";
+import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
 import { makeKillRankingFixture } from "./kill-rankings-fixtures.js";
+import { waitForLockWaiters } from "./lock-waiter-fixtures.js";
 
 const { runtime, guildId, seed, cleanup } = makeKillRankingFixture();
 
-beforeAll(seed);
+const client = new Client({ connectionString: requireIsolatedTestDatabase() });
 
-afterAll(cleanup);
+const heroRowWaiters = (count: number) =>
+  Effect.promise(() => waitForLockWaiters(client, '"EventHeroNpc"', count));
+
+beforeAll(async () => {
+  await client.connect();
+  await seed();
+});
+
+afterAll(async () => {
+  await client.end();
+  await cleanup();
+});
 
 test("concurrent hero renames onto one name give it to exactly one hero", async () => {
   await runtime.runPromise(
@@ -49,6 +63,8 @@ test("concurrent hero renames onto one name give it to exactly one hero", async 
       const guild = { id: guildId };
       const npcName = "Wspólna nazwa";
 
+      const heroesLocked = yield* Deferred.make<void>();
+
       const holdHeroes = db.transaction((transaction) =>
         Effect.gen(function* () {
           yield* transaction
@@ -56,14 +72,15 @@ test("concurrent hero renames onto one name give it to exactly one hero", async 
             .from(eventHeroNpcTable)
             .where(eq(eventHeroNpcTable.eventId, eventId))
             .for("update");
-          yield* transaction.execute(sql`select pg_sleep(0.5)`);
+          yield* Deferred.succeed(heroesLocked, undefined);
+          yield* heroRowWaiters(2);
         }),
       );
 
       const rename = (heroId: string) =>
         Effect.result(
           Effect.andThen(
-            Effect.sleep("100 millis"),
+            Deferred.await(heroesLocked),
             mutations.updateHero(guild, eventId, heroId, { npcName }),
           ),
         );
@@ -114,12 +131,15 @@ test("renaming a hero deleted while the rename waits for its row is a 404", asyn
         .insert(eventHeroNpcTable)
         .values({ id: heroId, eventId, npcName: "Heros" });
 
+      const heroDeleted = yield* Deferred.make<void>();
+
       const deleteHero = db.transaction((transaction) =>
         Effect.gen(function* () {
           yield* transaction
             .delete(eventHeroNpcTable)
             .where(eq(eventHeroNpcTable.id, heroId));
-          yield* transaction.execute(sql`select pg_sleep(0.5)`);
+          yield* Deferred.succeed(heroDeleted, undefined);
+          yield* heroRowWaiters(1);
         }),
       );
 
@@ -128,7 +148,7 @@ test("renaming a hero deleted while the rename waits for its row is a 404", asyn
           deleteHero,
           Effect.result(
             Effect.andThen(
-              Effect.sleep("100 millis"),
+              Deferred.await(heroDeleted),
               mutations.updateHero({ id: guildId }, eventId, heroId, {
                 npcName: "Nowa nazwa",
               }),

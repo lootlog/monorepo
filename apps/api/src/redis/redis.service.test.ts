@@ -4,8 +4,9 @@ import {
   makeRedisService,
   type RedisCommandTransport,
 } from "./redis.service.js";
-import { Effect, Schema } from "effect";
+import { Effect, Fiber, Schema } from "effect";
 import { Redis } from "effect/persistence";
+import { TestClock } from "effect/testing";
 
 type RedisReply = string | number | null | ReadonlyArray<RedisReply>;
 
@@ -354,46 +355,55 @@ describe("RedisService", () => {
 
   it("does not take over a released lease after the waiting request's deadline", async () => {
     const client = createRedisClient();
-    client.get.mockResolvedValueOnce(null).mockImplementation(async () => {
-      await Bun.sleep(10);
-
-      return null;
-    });
     client.set.mockResolvedValueOnce(null).mockResolvedValue("OK");
     const service = createRedisService(client);
     const factory = vi.fn(async () => ({ value: 2 }));
 
     await expect(
-      Effect.runPromise(
-        service.getOrSetJson({
-          key: "late-takeover",
-          ttlSeconds: 60,
-          codec: valueCodec,
-          waitTimeoutMs: 5,
-          waitIntervalMs: 1,
-          factory: fromPromise(factory),
-        }),
-      ),
+      Effect.gen(function* () {
+        const clock = yield* TestClock.testClockWith(Effect.succeed);
+        client.get.mockResolvedValueOnce(null).mockImplementation(async () => {
+          await Effect.runPromise(clock.adjust("10 millis"));
+
+          return null;
+        });
+
+        const fill = yield* Effect.forkChild(
+          service.getOrSetJson({
+            key: "late-takeover",
+            ttlSeconds: 60,
+            codec: valueCodec,
+            waitTimeoutMs: 5,
+            waitIntervalMs: 1,
+            factory: fromPromise(factory),
+          }),
+        );
+
+        yield* TestClock.adjust("1 millis");
+
+        return yield* Fiber.join(fill);
+      }).pipe(Effect.provide(TestClock.layer()), Effect.runPromise),
     ).rejects.toThrow("Cache fill wait timed out");
     expect(factory).not.toHaveBeenCalled();
   });
 
   it("releases a lease acquired after the wait deadline without starting another fill", async () => {
-    const clock = vi.spyOn(performance, "now").mockReturnValue(0);
     const client = createRedisClient();
     client.get.mockResolvedValue(null);
-    client.set.mockResolvedValueOnce(null).mockImplementation(async () => {
-      clock.mockReturnValue(21);
-
-      return "OK";
-    });
     client.eval.mockResolvedValue(1);
     const service = createRedisService(client);
     const factory = vi.fn(async () => ({ value: 2 }));
 
-    try {
-      await expect(
-        Effect.runPromise(
+    await expect(
+      Effect.gen(function* () {
+        const clock = yield* TestClock.testClockWith(Effect.succeed);
+        client.set.mockResolvedValueOnce(null).mockImplementation(async () => {
+          await Effect.runPromise(clock.adjust("21 millis"));
+
+          return "OK";
+        });
+
+        const fill = yield* Effect.forkChild(
           service.getOrSetJson({
             key: "delayed-acquisition",
             ttlSeconds: 60,
@@ -402,18 +412,20 @@ describe("RedisService", () => {
             waitIntervalMs: 1,
             factory: fromPromise(factory),
           }),
-        ),
-      ).rejects.toThrow("Cache fill wait timed out");
-      expect(factory).not.toHaveBeenCalled();
-      expect(client.eval).toHaveBeenCalledWith(
-        expect.stringContaining('redis.call("del", KEYS[1])'),
-        "1",
-        "lootlog:delayed-acquisition:single-flight",
-        expect.any(String),
-      );
-    } finally {
-      clock.mockRestore();
-    }
+        );
+
+        yield* TestClock.adjust("1 millis");
+
+        return yield* Fiber.join(fill);
+      }).pipe(Effect.provide(TestClock.layer()), Effect.runPromise),
+    ).rejects.toThrow("Cache fill wait timed out");
+    expect(factory).not.toHaveBeenCalled();
+    expect(client.eval).toHaveBeenCalledWith(
+      expect.stringContaining('redis.call("del", KEYS[1])'),
+      "1",
+      "lootlog:delayed-acquisition:single-flight",
+      expect.any(String),
+    );
   });
 
   it("returns the completed fill without repeating SQL when publication fails", async () => {

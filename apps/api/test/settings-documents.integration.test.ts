@@ -1,10 +1,11 @@
 import { afterAll, beforeAll, expect, it } from "bun:test";
 import { Client } from "pg";
-import { Effect, Layer, ManagedRuntime, Schema } from "effect";
+import { Effect, Layer, ManagedRuntime } from "effect";
 import { ApiDatabaseLive } from "#src/database/drizzle/database";
 import { SettingsDocumentsRepository } from "#src/settings-documents/settings-documents.repository";
 import { makeSettingsDocuments } from "#src/settings-documents/settings-documents.service";
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
+import { waitForLockWaiters } from "./lock-waiter-fixtures.js";
 
 const client = new Client({ connectionString: requireIsolatedTestDatabase() });
 
@@ -38,29 +39,11 @@ afterAll(async () => {
 });
 
 const releaseAfterBlockedWrites = async (count: number) => {
-  let blocked = 0;
-
   try {
-    const deadline = Date.now() + 5000;
-
-    while (blocked < count && Date.now() < deadline) {
-      const result =
-        await client.query(`SELECT count(*)::int AS count FROM pg_stat_activity
-        WHERE datname = current_database() AND pid <> pg_backend_pid()
-          AND wait_event_type = 'Lock' AND query LIKE '%UserSettingDocument%'`);
-
-      blocked =
-        Schema.decodeSync(
-          Schema.Array(Schema.Struct({ count: Schema.Finite })),
-        )(result.rows)[0]?.count ?? 0;
-
-      if (blocked < count) await Bun.sleep(10);
-    }
+    await waitForLockWaiters(client, "UserSettingDocument", count);
   } finally {
     await client.query("SELECT pg_advisory_unlock(783219)");
   }
-
-  return blocked;
 };
 
 const makeServices = async () => {
@@ -118,10 +101,9 @@ it.each([false, true])(
       ),
     ];
 
-    const blocked = await releaseAfterBlockedWrites(2);
+    await releaseAfterBlockedWrites(2);
 
     await Promise.all(patches);
-    expect(blocked).toBe(2);
 
     const documents = await runtime.runPromise(
       repository.findDocuments(userId, ["general"], [scope]),

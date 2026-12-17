@@ -157,12 +157,27 @@ describe("RabbitMessaging real broker integration", () => {
 
     const inspection = await amqp.connect(rabbitUri);
     const channel = await inspection.createChannel();
+    const deadLettered = Promise.withResolvers<void>();
 
     try {
       await Effect.runPromise(
         Effect.scoped(
           Effect.gen(function* () {
             const messaging = yield* RabbitMessaging;
+            yield* Effect.promise(async () => {
+              const { queue } = await channel.assertQueue("", {
+                exclusive: true,
+              });
+
+              await channel.bindQueue(
+                queue,
+                RabbitExchange.DEAD_LETTER,
+                deadLetterRoutingKey(RabbitRoutingKey.GUILDS_LOOTS_CREATE),
+              );
+              await channel.consume(queue, () => deadLettered.resolve(), {
+                noAck: true,
+              });
+            });
             yield* messaging.consume(
               {
                 queue: mainQueue,
@@ -191,16 +206,9 @@ describe("RabbitMessaging real broker integration", () => {
               content: new TextEncoder().encode('{"id":"message-1"}'),
               messageId: "message-1",
             });
-            yield* Effect.gen(function* () {
-              while (true) {
-                const queue = yield* Effect.promise(() =>
-                  channel.checkQueue(deadLetterQueue),
-                );
-
-                if (queue.messageCount === 1) break;
-                yield* Effect.sleep("25 millis");
-              }
-            }).pipe(Effect.timeout("10 seconds"));
+            yield* Effect.promise(() => deadLettered.promise).pipe(
+              Effect.timeout("10 seconds"),
+            );
           }).pipe(
             Effect.provide(
               RabbitMessaging.layer({

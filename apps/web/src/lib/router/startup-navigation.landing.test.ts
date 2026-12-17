@@ -195,16 +195,19 @@ it("returns to the dashboard even if the inaccessible preference cannot be remov
 });
 
 it("opens an organization with its sidebar pins and loot list already loaded", async () => {
+  let answerPinnedEvents: (response: Response) => void = () => undefined;
+
+  const pinnedEvents = new Promise<Response>((resolve) => {
+    answerPinnedEvents = resolve;
+  });
+
   const { router, queryClient } = createNavigation({
     permissions: [
       Capability.LOOTLOG_LOOTS_READ,
       Capability.LOOTLOG_EVENTS_READ,
     ],
     organizationResponse: (path) => {
-      if (path === "/guilds/42/pinned-events")
-        return new Promise<Response>((resolve) =>
-          setTimeout(() => resolve(Response.json([])), 20),
-        );
+      if (path === "/guilds/42/pinned-events") return pinnedEvents;
 
       if (path === "/guilds/42/events" || path === "/guilds/42/worlds")
         return Response.json([]);
@@ -217,7 +220,24 @@ it("opens an organization with its sidebar pins and loot list already loaded", a
   });
 
   await router.load();
-  await router.navigate({ href: "/42?rarities=legendary" });
+  let opened = false;
+
+  const opening = router
+    .navigate({ href: "/42?rarities=legendary" })
+    .then(() => {
+      opened = true;
+    });
+
+  await vi.waitFor(() =>
+    expect(
+      queryClient
+        .getQueryCache()
+        .find({ queryKey: ["/guilds/42/loots"], exact: false })?.state.data,
+    ).toBeDefined(),
+  );
+  expect(opened).toBe(false);
+  answerPinnedEvents(Response.json([]));
+  await opening;
 
   expect(
     queryClient.getQueryData(getListPinnedEventsQueryKey({ guildId: "42" })),

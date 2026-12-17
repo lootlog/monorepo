@@ -238,6 +238,11 @@ const swipe = async (direction: -1 | 1) => {
   vi.spyOn(surface, "getBoundingClientRect").mockReturnValue(
     new DOMRect(0, 0, 390, 800),
   );
+  const frozenNow = Date.now();
+  vi.useFakeTimers({
+    now: frozenNow,
+    toFake: ["Date", "setTimeout", "clearTimeout"],
+  });
   fireEvent.touchStart(grid, {
     touches: [{ clientX: 200, clientY: 400, identifier: 1 }],
   });
@@ -250,9 +255,8 @@ const swipe = async (direction: -1 | 1) => {
     ],
     touches: [],
   });
-  await act(
-    async () => new Promise<void>((resolve) => setTimeout(resolve, 250)),
-  );
+  await act(() => vi.advanceTimersByTimeAsync(0));
+  vi.useFakeTimers({ now: frozenNow, toFake: ["Date"] });
 };
 
 describe("ReservationsSchedule nearest free slot", () => {
@@ -413,9 +417,7 @@ it.each(["guild-1", "organization-alias"])(
       changed(["other"]);
       changed(["guild-1"], "other-spot");
     });
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
+    expect(client.isFetching()).toBe(0);
     expect(requests).toHaveLength(initialRequests);
 
     revision = 2;

@@ -105,19 +105,14 @@ it("opens each Organization on its own remembered world without touching the URL
   storeGuildWorld("one", "tempest");
   const { router, navigate } = await mount("/one/timers");
 
-  const settle = () =>
-    act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    });
-
   expect(screen.getByRole("status").textContent).toBe("tempest");
-  await settle();
+  expect(router.state.status).toBe("idle");
   expect(router.history.location.search).toBe("");
 
   await navigate("/two/timers");
 
   expect(screen.getByRole("status").textContent).toBe("all");
-  await settle();
+  expect(router.state.status).toBe("idle");
   expect(router.history.location.search).toBe("");
   expect(readStoredGuildWorld("two")).toBeNull();
 });

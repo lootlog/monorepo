@@ -12,6 +12,8 @@ import { useLootStore } from "@/store/game-store/loot.store";
 import { useGlobalStore } from "@/store/global.store";
 import { usePartyStore } from "@/store/party.store";
 import { EventDispatcher } from "@/lib/event-dispatcher";
+import { BattleEventProcessor } from "@/processors/battle-event-processor";
+import { useLogsStore } from "@/store/logs.store";
 import { gameEventObservers } from "./feature-observers";
 import {
   margonemRuntimeBridge,
@@ -856,6 +858,7 @@ describe("game event pipeline golden replay", () => {
       .mockReturnValue(Date.parse("2026-07-26T18:52:57.000Z"));
 
     resetPipelineState();
+    const handleBattle = vi.spyOn(BattleEventProcessor.prototype, "handle");
     const dispatcher = createDispatcher();
     pipelineWindow.successData = vi.fn<() => string>(() => "game-result");
     margonemRuntimeBridge.install();
@@ -866,6 +869,14 @@ describe("game event pipeline golden replay", () => {
     }
 
     await vi.waitFor(() => expect(requestsFor("/battles")).toHaveLength(1));
+
+    const battleSubmissions = () =>
+      useLogsStore
+        .getState()
+        .actions.filter(({ actionType }) => actionType === "create_battle");
+
+    const submitted = battleSubmissions().length;
+    const handled = handleBattle.mock.results.length;
     dateNow.mockReturnValue(Date.parse("2026-07-26T18:53:07.001Z"));
     dispatchRuntimeEvent({
       ...compactKeuktaEvent,
@@ -873,11 +884,15 @@ describe("game event pipeline golden replay", () => {
     });
 
     runtimeEventPipeline.flush();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    const replay = handleBattle.mock.results.slice(handled);
+    expect(replay).not.toHaveLength(0);
+    await Promise.all(replay.map(({ value }) => value));
+    expect(battleSubmissions()).toHaveLength(submitted);
     expect(requestsFor("/battles")).toHaveLength(1);
 
     dispatcher.cleanup();
     dateNow.mockRestore();
+    handleBattle.mockRestore();
   });
 
   it("records the hero's finishing blow when the final packet patches only the victim's HP", async () => {

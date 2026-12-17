@@ -1,3 +1,4 @@
+import { waitFor } from "@lootlog/database/wait-for";
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { Effect } from "effect";
 import { makeReadCacheFixture } from "./read-cache-fixtures.js";
@@ -6,7 +7,7 @@ import { makeRedisService, type RedisService } from "#src/redis/redis.service";
 
 const fixture = makeReadCacheFixture();
 
-const { runtime, codec, prefix, fromPromise, pexpire } = fixture;
+const { runtime, codec, prefix, fromPromise, pexpire, commandCalls } = fixture;
 
 let cache: RedisService;
 
@@ -33,12 +34,13 @@ describe("Read cache Dragonfly single-flight fills", () => {
     expect(await Effect.runPromise(cache.setNxGet(key, "d", 30))).toBe(first!);
   });
 
-  it("shares a fill slower than the former two-second deadline across service instances", async () => {
+  it("shares one in-flight fill across service instances", async () => {
     const second = makeRedisService(await runtime.runPromise(Redis.Redis), {
       prefix,
     });
 
     const started = Promise.withResolvers<void>();
+    const finish = Promise.withResolvers<void>();
     let executions = 0;
 
     const options = {
@@ -48,7 +50,7 @@ describe("Read cache Dragonfly single-flight fills", () => {
       factory: fromPromise(async () => {
         executions++;
         started.resolve();
-        await Bun.sleep(2_150);
+        await finish.promise;
 
         return { value: 1 };
       }),
@@ -61,11 +63,12 @@ describe("Read cache Dragonfly single-flight fills", () => {
       Effect.runPromise(second.getOrSetJson(options)),
     );
 
+    finish.resolve();
     const values = await Promise.all([owner, ...waiters]);
     expect(executions).toBe(1);
 
     for (const value of values) expect(value).toEqual({ value: 1 });
-  }, 10_000);
+  });
 
   it("fails busy best-effort reads without running SQL and leaves the owner intact", async () => {
     const started = Promise.withResolvers<void>();
@@ -212,6 +215,7 @@ describe("Read cache Dragonfly single-flight fills", () => {
     );
     const controller = new AbortController();
     let executions = 0;
+    const reads = await commandCalls("get");
 
     const result = Effect.runPromiseExit(
       cache.getOrSetJson({
@@ -228,11 +232,10 @@ describe("Read cache Dragonfly single-flight fills", () => {
       { signal: controller.signal },
     );
 
-    await Bun.sleep(10);
+    await waitFor(async () => (await commandCalls("get")) >= reads + 2);
     controller.abort();
     await result;
     await Effect.runPromise(cache.del("cancelled-fill:single-flight"));
-    await Bun.sleep(20);
     expect(executions).toBe(0);
     expect(await Effect.runPromise(cache.get("cancelled-fill"))).toBeNull();
   });

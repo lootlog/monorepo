@@ -11,7 +11,15 @@ import {
 } from "vitest";
 import { startContentEntrance } from "./content-entrance";
 
-const flushMutations = () => new Promise((resolve) => setTimeout(resolve));
+const nextMutations = (root: Node) =>
+  new Promise<void>((resolve) => {
+    const observer = new MutationObserver(() => {
+      observer.disconnect();
+      resolve();
+    });
+
+    observer.observe(root, { childList: true, subtree: true });
+  });
 
 const revealPlaceholder = (placeholder: Element) => {
   placeholder.dispatchEvent(
@@ -32,7 +40,7 @@ const mountSection = () => {
   document.body.append(root);
   startContentEntrance(root);
 
-  return { placeholder, section };
+  return { root, placeholder, section };
 };
 
 describe("content entrance", () => {
@@ -59,32 +67,35 @@ describe("content entrance", () => {
     ]);
 
   it("fades in content that replaces a placeholder the player saw, without moving it", async () => {
-    const { placeholder, section } = mountSection();
+    const { root, placeholder, section } = mountSection();
     const content = document.createElement("article");
 
     revealPlaceholder(placeholder);
+    const handedOff = nextMutations(root);
     placeholder.replaceWith(content);
-    await flushMutations();
+    await handedOff;
 
     expect(animatedProperties()).toEqual([[content, "opacity"]]);
     expect(section.contains(content)).toBe(true);
   });
 
   it("shows content at once when its placeholder never became visible", async () => {
-    const { placeholder } = mountSection();
+    const { root, placeholder } = mountSection();
 
+    const handedOff = nextMutations(root);
     placeholder.replaceWith(document.createElement("article"));
-    await flushMutations();
+    await handedOff;
 
     expect(animate).not.toHaveBeenCalled();
   });
 
   it("leaves content elsewhere alone while a placeholder is still loading", async () => {
-    const { placeholder, section } = mountSection();
+    const { root, placeholder, section } = mountSection();
 
     revealPlaceholder(placeholder);
+    const inserted = nextMutations(root);
     section.before(document.createElement("aside"));
-    await flushMutations();
+    await inserted;
 
     expect(animate).not.toHaveBeenCalled();
   });
@@ -105,11 +116,12 @@ describe("content entrance", () => {
         }) satisfies MediaQueryList,
     );
 
-    const { placeholder } = mountSection();
+    const { root, placeholder } = mountSection();
 
     revealPlaceholder(placeholder);
+    const handedOff = nextMutations(root);
     placeholder.replaceWith(document.createElement("article"));
-    await flushMutations();
+    await handedOff;
 
     expect(animate).not.toHaveBeenCalled();
   });
