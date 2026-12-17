@@ -249,17 +249,21 @@ export class LootEventProcessor {
     label: "loot" | "dialog loot",
     remember: (() => void) | undefined,
   ): void {
-    createLoot(payload, debugContext)
+    const submission = createLoot(payload, debugContext)
       .then((response) => {
-        useLootStore.getState().setLastLootId(response.id);
+        useLootStore.getState().settleLootSubmission(submission, response.id);
         reportSubmissionOutcome("loot", "logged");
         logLootCreateDebug("completed", {
           ...debugContext,
           lastLootId: response.id,
           response,
         });
+
+        return response.id;
       })
       .catch((error) => {
+        useLootStore.getState().settleLootSubmission(submission, null);
+
         const refusedBySettings =
           getApiErrorStringField(error, "code") ===
           NO_LOOTLOG_ACCEPTS_LOOT_CODE;
@@ -272,7 +276,11 @@ export class LootEventProcessor {
           error,
         });
         console.warn(`[LootEventProcessor] Failed to create ${label}:`, error);
+
+        return null;
       });
+
+    useLootStore.getState().trackLootSubmission(submission);
   }
 
   private resolveAcceptance(

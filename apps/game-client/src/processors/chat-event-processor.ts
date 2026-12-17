@@ -15,16 +15,17 @@ export class ChatEventProcessor {
   }
 
   private async handleUpdateLoot(message: string): Promise<void> {
-    const lastLootId = useLootStore.getState().lastLootId;
+    const { lastLootId, pendingLoot } = useLootStore.getState();
+    const lootId = lastLootId ?? (await pendingLoot);
 
-    if (!lastLootId) return;
+    if (!lootId) return;
 
     try {
-      const confirmedShare = await updateLoot({ msg: message, id: lastLootId });
+      const confirmedShare = await updateLoot({ msg: message, id: lootId });
 
       if (Object.keys(confirmedShare).length === 0) return;
 
-      if (useLootStore.getState().lastLootId === lastLootId) {
+      if (useLootStore.getState().lastLootId === lootId) {
         useLootStore.getState().setLastLootId(null);
       }
     } catch (error) {
