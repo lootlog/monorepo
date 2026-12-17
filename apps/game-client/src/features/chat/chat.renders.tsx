@@ -18,6 +18,11 @@ import { Chat } from "./chat";
 
 const HISTORY_START_MS = Date.parse("2026-04-22T10:00:00.000Z");
 
+const GUILDS = [
+  { id: "guild-1", name: "Guild" },
+  { id: "guild-2", name: "Second guild" },
+];
+
 const historyMessage = (index: number) =>
   createChatMessage({
     id: `history-${index}`,
@@ -26,54 +31,68 @@ const historyMessage = (index: number) =>
     timestamp: new Date(HISTORY_START_MS + index * 1_000).toISOString(),
   });
 
-it("chat transcript receives one message on a full history", async () => {
+it("chat transcript receives another unread message on a full history", async () => {
   const harness = createRealtimeTest();
 
   const history = Array.from({ length: CHAT_VISIBLE_MESSAGE_LIMIT }, (_, i) =>
     historyMessage(i),
   );
 
-  harness.chatHistoryRequest.mockImplementation(() =>
-    Promise.resolve(Response.json(history)),
+  harness.chatHistoryRequest.mockImplementation((input) =>
+    Promise.resolve(
+      Response.json(
+        String(input instanceof Request ? input.url : input).includes(
+          "/guilds/guild-1/",
+        )
+          ? history
+          : [],
+      ),
+    ),
   );
   useChatStore.setState(useChatStore.getInitialState(), true);
   setTestRuntimeGame({ hero: { accountId: "1", characterId: "1" } });
   harness.queryClient.setQueryData(
     getUsersControllerGetCurrentUserAccessibleGuildsQueryKey(),
-    [{ id: "guild-1", name: "Guild" }],
+    GUILDS,
   );
   harness.queryClient.setQueryData(
     getUsersControllerGetUserPreferencesQueryKey(),
     { guildsOrder: [], hiddenGuildIds: [] },
   );
-  harness.queryClient.setQueryData(
-    getGuildsControllerGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
-    [Capability.LOOTLOG_CHAT_READ, Capability.LOOTLOG_CHAT_WRITE],
-  );
-  harness.queryClient.setQueryData(
-    getMembersControllerGetMeQueryKey({ guildId: "guild-1" }),
-    createChatMember(),
-  );
+
+  for (const { id: guildId } of GUILDS) {
+    harness.queryClient.setQueryData(
+      getGuildsControllerGetGuildPermissionsQueryKey({ guildId }),
+      [Capability.LOOTLOG_CHAT_READ, Capability.LOOTLOG_CHAT_WRITE],
+    );
+    harness.queryClient.setQueryData(
+      getMembersControllerGetMeQueryKey({ guildId }),
+      createChatMember(),
+    );
+  }
+
   useWindowsStore.getState().setOpen("chat", true);
 
   render(<Chat />, { wrapper: harness.wrapper });
   harness.open();
-  await harness.join(["guild-1"]);
+  await harness.join(GUILDS.map((guild) => guild.id));
   await screen.findByText(`Historia ${CHAT_VISIBLE_MESSAGE_LIMIT - 1}`);
-  await waitForQuietTree();
 
-  await measureRenders("chat-transcript-append", () =>
+  const receive = (index: number) =>
     harness.receive({
       v: 1,
       type: "chat.created",
-      data: {
-        organizationId: "guild-1",
-        payload: historyMessage(CHAT_VISIBLE_MESSAGE_LIMIT),
-      },
-    }),
+      data: { organizationId: "guild-1", payload: historyMessage(index) },
+    });
+
+  await receive(CHAT_VISIBLE_MESSAGE_LIMIT);
+  await waitForQuietTree();
+
+  await measureRenders("chat-transcript-append", () =>
+    receive(CHAT_VISIBLE_MESSAGE_LIMIT + 1),
   );
 
   expect(
-    screen.getByText(`Historia ${CHAT_VISIBLE_MESSAGE_LIMIT}`),
+    screen.getByText(`Historia ${CHAT_VISIBLE_MESSAGE_LIMIT + 1}`),
   ).toBeInTheDocument();
 });
