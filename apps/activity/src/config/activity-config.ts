@@ -18,7 +18,7 @@ import { Config, Context, Effect, Layer, Option, Redacted } from "effect";
 export interface ActivityConfigValue extends BaseServiceConfiguration {
   readonly databaseUrl: Redacted.Redacted<string>;
   readonly rabbitmqUri: Redacted.Redacted<string>;
-  readonly redisUrl?: Redacted.Redacted<string>;
+  readonly redisUrl: Redacted.Redacted<string>;
   readonly apiRpc: RpcUpstream;
   readonly rpc: {
     readonly port: number;
@@ -55,19 +55,12 @@ export class ActivityConfig extends Context.Service<
           message:
             "ACTIVITY_EVENT_SIGNATURE_SECRET must contain at least 32 characters",
         });
-      const redisHost = yield* Config.option(Config.String("REDIS_HOST"));
 
       return ActivityConfig.of({
         ...base,
         databaseUrl: yield* Config.Redacted("POSTGRESQL_CONNECTION_URI"),
         rabbitmqUri: yield* Config.Redacted("RABBITMQ_URI"),
-        redisUrl: Option.isSome(redisHost)
-          ? yield* redisUrlConfig
-          : environment === RuntimeEnvironment.LOCAL
-            ? undefined
-            : yield* new InvalidServiceConfiguration({
-                message: `REDIS_HOST is required when ENV=${environment}`,
-              }),
+        redisUrl: yield* redisUrlConfig,
         apiRpc: yield* rpcUpstreamConfig("activity", "api"),
         rpc: {
           port: yield* rpcPortConfig,

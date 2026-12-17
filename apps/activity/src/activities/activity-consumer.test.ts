@@ -148,6 +148,7 @@ describe("Activity RabbitMQ topology", () => {
         serviceNamespace: "test",
         databaseUrl: Redacted.make("postgresql://unused"),
         rabbitmqUri: Redacted.make("amqp://unused"),
+        redisUrl: Redacted.make("redis://unused"),
         apiRpc: testRpcUpstream,
         rpc: { port: 0, callerTokens: {} },
         signatureSecret: Redacted.make("a".repeat(32)),
