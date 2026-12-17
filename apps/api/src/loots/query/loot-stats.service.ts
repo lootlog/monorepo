@@ -34,6 +34,7 @@ import {
   buildLootStatsQueries,
   runLootStatsQuery,
 } from "#src/loots/query/loot-stats-query";
+import { buildMemberLootSummaryQueries } from "#src/loots/query/member-loot-summary-query";
 import { currentStatsPeriodStart } from "#src/kills/kill-stats-period";
 
 type Role = typeof roleTable.$inferSelect;
@@ -131,6 +132,71 @@ export class LootStatsService {
     }).pipe(
       Effect.map(({ value, computedAt }) => ({ ...value, computedAt })),
       withAdapterSpan("LootsController_getLootStats", "loot-stats"),
+    );
+  }
+
+  getMemberLootSummaryEffect(
+    guildId: string,
+    accessPolicy: AccessPolicy,
+    roles: Role[],
+    period: Period = DEFAULT_PERIOD,
+  ) {
+    const permissions = getEffectiveCapabilities(accessPolicy);
+
+    const visibility = buildLootNpcVisibilityCondition(
+      organizationLootRecordTable.npcVisibility,
+      permissions,
+      roles,
+    );
+
+    return Effect.gen(
+      function* (this: LootStatsService) {
+        const queries = buildMemberLootSummaryQueries(this.database, {
+          guildId,
+          dateFrom: (yield* currentStatsPeriodStart(period)) ?? null,
+          visibility,
+        });
+
+        const [totals, latestNotable] = yield* Effect.all(
+          [
+            runLootStatsQuery(
+              "loot-stats.member-summary-totals",
+              queries.totals,
+            ),
+            runLootStatsQuery(
+              "loot-stats.member-summary-latest",
+              queries.latestNotable,
+            ),
+          ] as const,
+          { concurrency: "unbounded" },
+        );
+
+        const latestByMember = new Map(
+          latestNotable.map((row) => [
+            row.member_id,
+            {
+              itemName: row.item_name,
+              rarity: row.rarity ?? "HEROIC",
+              createdAt: row.created_at.toISOString(),
+            },
+          ]),
+        );
+
+        return {
+          members: totals.map((row) => ({
+            memberId: row.member_id,
+            userId: row.user_id,
+            name: row.name,
+            avatar: row.avatar,
+            totalLoots: Number(row.total_loots),
+            legendaryLoots: Number(row.legendary_loots),
+            heroicLoots: Number(row.heroic_loots),
+            lastNotableLoot: latestByMember.get(row.member_id) ?? null,
+          })),
+        };
+      }.bind(this),
+    ).pipe(
+      withAdapterSpan("LootStatsService_getMemberLootSummary", "loot-stats"),
     );
   }
 

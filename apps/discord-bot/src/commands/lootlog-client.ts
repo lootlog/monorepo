@@ -8,6 +8,8 @@ import {
   type RpcEventWrapped,
   type RpcGuildKillStats,
   type RpcGuildLootPage,
+  type RpcGuildMemberLootSummary,
+  type RpcGuildMemberSummary,
   type RpcGuildTimer,
   type RpcNpcKillers,
   type RpcReservationPage,
@@ -107,6 +109,13 @@ interface MemberApiClient {
       "limit" | "players" | "npcs" | "rarities" | "itemNames"
     >,
   ) => Effect.Effect<typeof RpcGuildLootPage.Type, CommandFailure>;
+  readonly listGuildMembersSummary: Effect.Effect<
+    ReadonlyArray<typeof RpcGuildMemberSummary.Type>,
+    CommandFailure
+  >;
+  readonly getGuildMemberLootSummary: (
+    params: Pick<ApiPayload<"getGuildMemberLootSummary">, "period">,
+  ) => Effect.Effect<typeof RpcGuildMemberLootSummary.Type, CommandFailure>;
   readonly listUserReservations: (
     status?: ApiPayload<"listUserReservations">["status"],
   ) => Effect.Effect<typeof RpcReservationPage.Type, CommandFailure>;
@@ -224,6 +233,13 @@ export class LootlogClient extends Context.Service<
               runRpc(() => apiRpc.getNpcKillers({ ...guildActor, ...params })),
             listGuildLoots: (params) =>
               runRpc(() => apiRpc.listGuildLoots({ ...guildActor, ...params })),
+            listGuildMembersSummary: runRpc(() =>
+              apiRpc.listGuildMembersSummary(guildActor),
+            ),
+            getGuildMemberLootSummary: (params) =>
+              runRpc(() =>
+                apiRpc.getGuildMemberLootSummary({ ...guildActor, ...params }),
+              ),
             listUserReservations: (status) =>
               runRpc(() =>
                 apiRpc.listUserReservations(

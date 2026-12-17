@@ -230,6 +230,35 @@ export const RpcGuildLootPage = Schema.Struct({
   items: Schema.Array(RpcGuildLoot),
 });
 
+export const RpcGuildMemberSummary = Schema.Struct({
+  id: Schema.Finite,
+  userId: Schema.String,
+  name: Schema.String,
+  avatar: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  color: Schema.optionalKey(Schema.NullOr(Schema.Finite)),
+});
+
+export const RpcMemberLootSummary = Schema.Struct({
+  memberId: Schema.Finite,
+  userId: Schema.String,
+  name: Schema.String,
+  avatar: Schema.NullOr(Schema.String),
+  totalLoots: Schema.Finite,
+  legendaryLoots: Schema.Finite,
+  heroicLoots: Schema.Finite,
+  lastNotableLoot: Schema.NullOr(
+    Schema.Struct({
+      itemName: Schema.String,
+      rarity: Schema.String,
+      createdAt: Schema.String,
+    }),
+  ),
+});
+
+export const RpcGuildMemberLootSummary = Schema.Struct({
+  members: Schema.Array(RpcMemberLootSummary),
+});
+
 export const RpcReservation = Schema.Struct({
   spotName: Schema.String,
   startsAt: Schema.String,
@@ -414,6 +443,19 @@ export class ApiRpcGroup extends RpcGroup.make(
       itemNames: Schema.optional(Schema.Array(Schema.String)),
     },
     success: RpcGuildLootPage,
+    error: MemberReadError,
+  }).annotate(RpcCallers, ["discord-bot"]),
+  Rpc.make("listGuildMembersSummary", {
+    payload: MemberGuildActor,
+    success: Schema.Array(RpcGuildMemberSummary),
+    error: MemberReadError,
+  }).annotate(RpcCallers, ["discord-bot"]),
+  Rpc.make("getGuildMemberLootSummary", {
+    payload: {
+      ...MemberGuildActor,
+      period: Schema.optional(Period),
+    },
+    success: RpcGuildMemberLootSummary,
     error: MemberReadError,
   }).annotate(RpcCallers, ["discord-bot"]),
   Rpc.make("listUserReservations", {
