@@ -18,7 +18,10 @@ import { useSettingsStore } from "@/store/settings.store";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { LOOT_CREATE_DEBUG_PREFIX } from "@/lib/loot-create-debug";
 import { LootEventProcessor } from "./loot-event-processor";
-import { createBattleWarrior } from "./battle-test-fixtures";
+import {
+  battleSubmissionResponse,
+  createBattleWarrior,
+} from "./battle-test-fixtures";
 import type { GameEvent, LootEvent } from "@lootlog/margonem/game-events";
 
 const createLootEvent = (
@@ -91,12 +94,13 @@ const createFixture = (responseGate?: Promise<void>) => {
   let rejectionCode: string | undefined;
 
   const fetch: typeof globalThis.fetch = (input, init) => {
-    requests.push(new Request(input, init));
+    const request = new Request(input, init);
+    requests.push(request);
 
     return Promise.resolve(responseGate).then(() =>
       Response.json(
         rejectionCode === undefined
-          ? { id: 999, submittedGuilds: [], rejectedGuilds: [] }
+          ? battleSubmissionResponse(request)
           : { code: rejectionCode },
         { status },
       ),

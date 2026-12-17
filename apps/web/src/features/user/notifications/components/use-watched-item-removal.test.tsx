@@ -39,7 +39,7 @@ const deletes = vi.fn<() => Response>();
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
-  deletes.mockImplementation(() => Response.json({}));
+  deletes.mockImplementation(() => Response.json({ success: true }));
   onTestFinished(
     configureApiClients({
       main: {

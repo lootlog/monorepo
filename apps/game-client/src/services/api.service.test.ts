@@ -1,3 +1,4 @@
+import { createChatMessage } from "@/test/chat-fixtures";
 import { configureApiClients } from "@lootlog/client/transport";
 import { beforeEach, describe, expect, it, vi, onTestFinished } from "vitest";
 import { MessageType, sendChatMessage } from "@/api/chat.api";
@@ -368,8 +369,9 @@ describe("api.service logging", () => {
   });
 
   it("logs sendChatMessage partial success and returns message ids", async () => {
+    const message = createChatMessage();
     http
-      .mockResolvedValueOnce(Response.json({ id: "message-1" }))
+      .mockResolvedValueOnce(Response.json(message))
       .mockResolvedValueOnce(
         Response.json({ message: "boom" }, { status: 500 }),
       );
@@ -416,7 +418,7 @@ describe("api.service logging", () => {
         expect.objectContaining({
           endpoint: "/guilds/guild-1/chat-messages",
           method: "POST",
-          response: { id: "message-1" },
+          response: message,
           statusCode: null,
           status: "success",
         }),

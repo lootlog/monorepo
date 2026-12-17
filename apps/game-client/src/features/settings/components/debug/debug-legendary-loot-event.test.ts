@@ -1,3 +1,4 @@
+import { battleSubmissionResponse } from "@/processors/battle-test-fixtures";
 import {
   afterEach,
   beforeEach,
@@ -46,11 +47,10 @@ describe("debug legendary loot event", () => {
     requests.length = 0;
 
     const fetch: typeof globalThis.fetch = (input, init) => {
-      requests.push(new Request(input, init));
+      const request = new Request(input, init);
+      requests.push(request);
 
-      return Promise.resolve(
-        Response.json({ id: 999, submittedGuilds: [], rejectedGuilds: [] }),
-      );
+      return Promise.resolve(Response.json(battleSubmissionResponse(request)));
     };
 
     onTestFinished(

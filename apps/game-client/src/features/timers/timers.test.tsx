@@ -26,7 +26,10 @@ import { useGameStore } from "@/store/game.store";
 import { useWindowsStore } from "@/store/windows.store";
 import { useSettingsStore } from "@/store/settings.store";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
-import { createTimerFixture } from "@/test/timer-fixtures";
+import {
+  createTimerFixture,
+  createTimerResponseFixture,
+} from "@/test/timer-fixtures";
 import { createTimerViewFixture } from "./timer-view-fixtures";
 import { Timers } from "./timers";
 
@@ -217,15 +220,7 @@ it("retries a failed world request and displays the recovered timer", async () =
             requests.length === 1
               ? Response.json({ message: "offline" }, { status: 503 })
               : Response.json([
-                  {
-                    ...createVisibleTimer(),
-                    npc: {
-                      ...createVisibleTimer().npc,
-                      wt: "85",
-                      margonemType: "2",
-                      location: "Ruins",
-                    },
-                  },
+                  createTimerResponseFixture(createVisibleTimer()),
                 ]),
           );
         },

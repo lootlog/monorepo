@@ -1,7 +1,12 @@
+import { addResponseGuards } from "./response-guards";
 import { mkdirSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { API_SERVICE_NAMES } from "@lootlog/schema/api-services";
-import { fixRequestOptionsType } from "./generation";
+import {
+  decodeJsonObject,
+  fixRequestOptionsType,
+  serviceSpecPath,
+} from "./generation";
 
 const generatedRoot = resolve("src/generated");
 
@@ -33,5 +38,12 @@ for (const service of API_SERVICE_NAMES) {
 }
 
 for (const service of API_SERVICE_NAMES) {
-  fixRequestOptionsType(resolve(generatedRoot, `${service}.ts`));
+  const path = resolve(generatedRoot, `${service}.ts`);
+  fixRequestOptionsType(path);
+  addResponseGuards(
+    path,
+    decodeJsonObject(
+      Bun.YAML.parse(await Bun.file(serviceSpecPath(service)).text()),
+    ),
+  );
 }

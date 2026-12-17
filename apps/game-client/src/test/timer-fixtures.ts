@@ -1,5 +1,6 @@
 import type {
   TimerHistoryResponseDto,
+  TimerResponseDto,
   UserCurrentGuildResponseDtoOutput,
 } from "@lootlog/client/main";
 import { NpcType } from "@/api/npcs.api";
@@ -33,33 +34,31 @@ export const createTimerFixture = (overrides: Partial<Timer> = {}): Timer => ({
   ...overrides,
 });
 
-export const createTimerEventFixture = (
-  overrides: Partial<TimerUpdated> = {},
-): TimerUpdated => ({
-  guildId: "guild-1",
-  timerKey: "timer-1",
-  world: "luvia",
-  npcId: 10,
-  minSpawnTime: "2026-04-22T10:00:00.000Z",
-  maxSpawnTime: "2026-04-22T10:05:00.000Z",
-  updatedAt: "2026-04-22T09:59:00.000Z",
-  wasReset: false,
-  deletedAt: null,
-  entranceClosesAt: null,
-  npc: {
-    id: 10,
-    templateId: null,
-    name: "Tanroth",
-    lvl: 120,
-    prof: "W",
-    icon: "icon.gif",
-    wt: "85",
-    type: NpcType.HERO,
-    margonemType: "2",
-    location: "Ruins",
-  },
-  ...overrides,
-});
+export const createTimerResponseFixture = (
+  overrides: Partial<Timer> = {},
+): TimerResponseDto & TimerUpdated => {
+  const timer = createTimerFixture(overrides);
+
+  return {
+    deletedAt: timer.deletedAt ?? null,
+    entranceClosesAt: timer.entranceClosesAt ?? null,
+    guildId: timer.guildId,
+    timerKey: timer.timerKey,
+    world: timer.world,
+    npcId: timer.npcId,
+    minSpawnTime: timer.minSpawnTime,
+    maxSpawnTime: timer.maxSpawnTime,
+    updatedAt: timer.updatedAt,
+    wasReset: timer.wasReset,
+    npc: {
+      ...timer.npc,
+      templateId: null,
+      location: timer.npc.location ?? "",
+      wt: String(timer.npc.wt),
+      margonemType: String(timer.npc.margonemType),
+    },
+  };
+};
 
 export const createTimerDeletedEventFixture = (
   timer: Pick<TimerUpdated, "guildId" | "timerKey" | "world" | "npcId">,

@@ -62,6 +62,8 @@ it.each(["self", "manager"] as const)(
     });
 
     const timer = {
+      world: event.world,
+      npc: { name: hero.npcName, icon: hero.npcIcon },
       npcId: 1,
       minSpawnTime: "2026-09-25T13:00:00Z",
       maxSpawnTime: "2026-09-25T16:00:00Z",
@@ -85,7 +87,7 @@ it.each(["self", "manager"] as const)(
             if (request.method === "POST" && path.endsWith("assign")) {
               assignments.push(request);
 
-              return Response.json({});
+              return new Response(null, { status: 204 });
             }
 
             if (path.endsWith(`/events/${event.id}`))
@@ -93,15 +95,41 @@ it.each(["self", "manager"] as const)(
 
             if (path.endsWith("/maps"))
               return Response.json({
-                eventId: event.id,
+                id: event.id,
                 heroNpcs: [{ ...hero, locations: [], maps: [map] }],
               });
 
             if (path.endsWith("/timers")) return Response.json([timer]);
 
+            if (path === `/guilds/${event.guildId}`)
+              return Response.json({
+                id: event.guildId,
+                name: "Grupa",
+                ownerId: "owner",
+                publicStatsCardEnabled: false,
+                reservationMaxDurationMinutes: 120,
+                reservationMinDurationMinutes: 15,
+                reservationTimeGranularityMinutes: 15,
+                reservationMaxAdvanceDays: 7,
+                reservationActiveLimitPerSpot: 1,
+                lootDrawExcludedNpcTypes: [],
+              });
+
+            if (path.endsWith("/members/@me")) return Response.json(null);
+
             if (path.endsWith("/members"))
               return Response.json([
-                { id: 7, name: "Gracz", avatar: null, userId: "user-7" },
+                {
+                  id: 7,
+                  name: "Gracz",
+                  avatar: null,
+                  userId: "user-7",
+                  guildId: event.guildId,
+                  type: "USER",
+                  active: true,
+                  roles: [],
+                  updatedAt: event.updatedAt,
+                },
               ]);
 
             return Response.json([]);

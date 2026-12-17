@@ -1,3 +1,4 @@
+import { createChatMessage } from "@/test/chat-fixtures";
 import { act, renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
@@ -101,7 +102,7 @@ describe("usePartyGatheringOrchestration", () => {
       Promise.resolve(Response.json(projection)),
     );
     sendChat.mockImplementation(() =>
-      Promise.resolve(Response.json({ id: "message-1" })),
+      Promise.resolve(Response.json(createChatMessage())),
     );
     notify.mockImplementation(() =>
       Promise.resolve(

@@ -17,6 +17,7 @@ import { useGameStore } from "@/store/game.store";
 import { useTimersStore } from "@/store/timers.store";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import {
+  createTimerResponseFixture,
   createTimerFixture,
   createTimerMemberFixture,
 } from "@/test/timer-fixtures";
@@ -103,7 +104,7 @@ describe("SingleTimer", () => {
         const resetTimer = { ...storedTimer, wasReset: true };
         records.set(storedTimer.world, resetTimer);
 
-        return Response.json(resetTimer);
+        return Response.json(createTimerResponseFixture(resetTimer));
       });
 
       useTimersStore.setState((state) => ({

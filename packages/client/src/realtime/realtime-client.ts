@@ -10,7 +10,7 @@ import {
   REALTIME_SERVER_CLOSE_RECONNECT_WINDOW_MS,
   type ClientCommand,
   type CommandSuccess,
-  type ServerEvent,
+  type ReceivedServerEvent as ServerEvent,
   type SessionJoined,
   type SubscriptionScope,
 } from "@lootlog/protocol/realtime";

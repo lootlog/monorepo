@@ -18,6 +18,7 @@ import {
 } from "@/test/test-runtime-window";
 import { getFixedT } from "@/i18n/get-fixed-t";
 import {
+  createTimerResponseFixture,
   createTimerFixture,
   createTimerHistoryFixture,
 } from "@/test/timer-fixtures";
@@ -57,7 +58,7 @@ const mountActions = (
       ((request) =>
         request.method === "DELETE"
           ? new Response(null, { status: 204 })
-          : Response.json(createTimerFixture())),
+          : Response.json(createTimerResponseFixture())),
   );
 
   const timer = {
@@ -219,7 +220,7 @@ describe("useTimerActions", () => {
             completedGuilds.add(guildId);
 
             return Response.json(
-              createTimerFixture({ guildId, wasReset: true }),
+              createTimerResponseFixture({ guildId, wasReset: true }),
             );
           }
 
@@ -256,7 +257,7 @@ describe("useTimerActions", () => {
       completedGuilds.add("guild-1");
       await act(async () => {
         firstReset.resolve(
-          Response.json(createTimerFixture({ wasReset: true })),
+          Response.json(createTimerResponseFixture({ wasReset: true })),
         );
         await firstReset.promise;
       });
@@ -332,7 +333,9 @@ describe("useTimerActions", () => {
         if (failing.has(guildId))
           return Response.json({ message: "unavailable" }, { status: 503 });
 
-        return Response.json(createTimerFixture({ guildId, wasReset: true }));
+        return Response.json(
+          createTimerResponseFixture({ guildId, wasReset: true }),
+        );
       },
       ["guild-1", "guild-2", "guild-4"],
     );

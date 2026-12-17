@@ -82,7 +82,7 @@ async function renderDetail() {
             return Promise.resolve(
               lootsFail
                 ? Response.json({}, { status: 503 })
-                : Response.json([]),
+                : Response.json({ items: [], nextCursor: null }),
             );
 
           if (path.endsWith("/kills/kill-1")) {

@@ -47,7 +47,7 @@ function renderMapManagement(
   onTestFinished(
     configureApiClients({ main: { baseUrl: "https://api.test", fetch } }),
   );
-  client.setQueryData(queryKey, { eventId: "event-1", heroNpcs: [hero] });
+  client.setQueryData(queryKey, { id: pathParams.eventId, heroNpcs: [hero] });
 
   const hook = renderHook(
     () => {
@@ -98,7 +98,7 @@ it("shows created and deleted locations after mutations refresh an open dialog",
 
     if (pathname.endsWith("/events/event-1/maps")) {
       return Response.json({
-        eventId: "event-1",
+        id: pathParams.eventId,
         heroNpcs: [{ ...hero, locations }],
       });
     }
@@ -158,7 +158,7 @@ it("restores the latest server locations when saving a reordered list fails", as
   const currentLocations = [updatedFirstLocation, secondLocation, newLocation];
   act(() => {
     client.setQueryData(queryKey, {
-      eventId: "event-1",
+      id: pathParams.eventId,
       heroNpcs: [{ ...hero, locations: currentLocations }],
     });
   });
@@ -211,7 +211,7 @@ it("keeps the reordered list until its refresh completes, then follows later ser
   await act(async () => {
     finishRefresh(
       Response.json({
-        eventId: "event-1",
+        id: pathParams.eventId,
         heroNpcs: [{ ...hero, locations: [secondLocation, firstLocation] }],
       }),
     );
@@ -221,7 +221,7 @@ it("keeps the reordered list until its refresh completes, then follows later ser
 
   act(() => {
     client.setQueryData(queryKey, {
-      eventId: "event-1",
+      id: pathParams.eventId,
       heroNpcs: [{ ...hero, locations: [firstLocation] }],
     });
   });

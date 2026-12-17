@@ -66,7 +66,7 @@ it("keeps selected hero maps current and closes management if that hero disappea
 
           if (path.endsWith("/maps")) {
             return Response.json({
-              eventId: event.id,
+              id: event.id,
               heroNpcs: [{ ...hero, locations: [], maps: [map] }],
             });
           }
@@ -156,7 +156,7 @@ it("keeps selected hero maps current and closes management if that hero disappea
     client.setQueryData(
       getListEventMapsQueryKey({ guildId: "guild-1", eventId: "event-1" }),
       {
-        eventId: event.id,
+        id: event.id,
         heroNpcs: [updatedHero],
       },
     );

@@ -647,14 +647,27 @@ type OrganizationEventPayloads = EveryUnreadPayload<{
   >;
 }>;
 
-export type ServerEventPayload<Type extends ServerEvent["type"]> =
-  Type extends keyof OrganizationEventPayloads
-    ? OrganizationEventPayloads[Type]
-    : Extract<ServerEvent, { type: Type }>["data"] extends infer Data
-      ? Data extends { readonly payload: infer Payload }
-        ? Payload
-        : Data
-      : never;
+type ReceivedEvents = {
+  [
+    Event in ServerEvent as Event["type"]
+  ]: Event["type"] extends keyof OrganizationEventPayloads
+    ? Event & {
+        readonly data: {
+          readonly payload: OrganizationEventPayloads[Event["type"]];
+        };
+      }
+    : Event;
+};
+
+export type ReceivedServerEvent = ReceivedEvents[keyof ReceivedEvents];
+
+type EventPayload<Data> = Data extends { readonly payload: infer Payload }
+  ? Payload
+  : Data;
+
+export type ServerEventPayload<Type extends ServerEvent["type"]> = EventPayload<
+  ReceivedEvents[Type]["data"]
+>;
 
 export const RealtimeFrame = Schema.Union([
   ClientCommand,
@@ -665,8 +678,6 @@ export const RealtimeFrame = Schema.Union([
 export type RealtimeFrame = typeof RealtimeFrame.Type;
 
 export const decodeClientCommand = Schema.decodeUnknownSync(ClientCommand);
-
-export const decodeServerEvent = Schema.decodeUnknownSync(ServerEvent);
 
 export const decodeRealtimeFrame = Schema.decodeUnknownSync(RealtimeFrame);
 
@@ -679,4 +690,9 @@ export const isServerEventType = (type: string): boolean =>
 
 export const isServerEventFrame = (
   frame: RealtimeFrame,
-): frame is ServerEvent => "type" in frame && isServerEventType(frame.type);
+): frame is ReceivedServerEvent =>
+  "type" in frame && isServerEventType(frame.type);
+
+export const decodeServerEvent = Schema.decodeUnknownSync(
+  ServerEvent.pipe(Schema.refine(isServerEventFrame)),
+);

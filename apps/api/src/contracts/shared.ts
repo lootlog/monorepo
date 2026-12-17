@@ -1,9 +1,14 @@
+import { HttpApiSchema } from "effect/http-api";
 import * as Schema from "effect/Schema";
 import {
   FiniteNumber,
   PositiveSafeInteger,
 } from "@lootlog/schema/http-scalars";
 import { NpcTypeSchema } from "@lootlog/schema/npc-type";
+
+export const PngCard = Schema.Uint8Array.pipe(
+  HttpApiSchema.asUint8Array({ contentType: "image/png" }),
+);
 
 export type StatusOk = typeof StatusOk.Type;
 

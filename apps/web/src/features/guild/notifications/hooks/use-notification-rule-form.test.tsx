@@ -28,6 +28,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const testTrigger = {
+  limit: 5,
+  used: 0,
+  remaining: 5,
+  windowSeconds: 60,
+  nextAvailableAt: null,
+};
+
 const scheduledRule = {
   id: 1,
   ownerType: "GUILD",
@@ -54,6 +62,14 @@ const scheduledRule = {
   updatedAt: "2026-09-01T00:00:00.000Z",
   targets: [],
 } satisfies NotificationRuleResponseDto;
+
+const ruleLimits = {
+  ruleLimit: 10,
+  ruleCount: 2,
+  maxNpcsPerRule: 10,
+  testTriggerLimit: testTrigger.limit,
+  testTriggerWindowSeconds: testTrigger.windowSeconds,
+};
 
 const timers = [
   { npcId: 100, templateId: 900, world: "Aldous", name: "Kic" },
@@ -98,8 +114,8 @@ const renderEditedRule = async (
   const requests: Request[] = [];
 
   const rules = [
-    { ...scheduledRule, ...overrides },
-    { ...scheduledRule, id: 2, name: "Second rule" },
+    { ...scheduledRule, testTrigger, ...overrides },
+    { ...scheduledRule, testTrigger, id: 2, name: "Second rule" },
   ];
 
   onTestFinished(() => client.clear());
@@ -118,7 +134,7 @@ const renderEditedRule = async (
           }
 
           if (url.pathname.endsWith("/rules")) {
-            return Response.json({ items: rules });
+            return Response.json({ items: rules, limits: ruleLimits });
           }
 
           if (url.pathname.endsWith("/timers/npcs/search")) {
@@ -276,9 +292,11 @@ it("preserves edited fields and refreshes untouched fields across rule refetches
         guildId: "test-org",
       }),
       {
+        limits: ruleLimits,
         items: [
           {
             ...scheduledRule,
+            testTrigger,
             name: "Changed remotely",
             scheduledAt: "2099-09-03T10:00:00.000Z",
           },
@@ -336,7 +354,10 @@ it("lets a recovered NPC search replace a failed selected-label lookup", async (
       }
 
       if (url.pathname.endsWith("/rules")) {
-        return Response.json({ items: [] });
+        return Response.json({
+          items: [],
+          limits: { ...ruleLimits, ruleCount: 0 },
+        });
       }
 
       return Response.json([]);

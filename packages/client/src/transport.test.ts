@@ -48,7 +48,7 @@ describe("API client transport", () => {
       },
     });
 
-    const response = await executeApiRequest<{ ok: boolean }>(
+    const response = await executeApiRequest(
       "main",
       "/users?guildId=one&guildId=two",
       {
@@ -111,13 +111,13 @@ describe("API client transport", () => {
       .mockResolvedValue(Response.json({ source: "second" }));
 
     const [firstResponse, secondResponse] = await Promise.all([
-      executeApiRequest<{ source: string }>("search", "/items", {
+      executeApiRequest("search", "/items", {
         apiClient: {
           baseUrl: "https://first.example.test",
           fetch: firstFetch,
         },
       }),
-      executeApiRequest<{ source: string }>("search", "/items", {
+      executeApiRequest("search", "/items", {
         apiClient: {
           baseUrl: "https://second.example.test",
           fetch: secondFetch,
@@ -125,8 +125,8 @@ describe("API client transport", () => {
       }),
     ]);
 
-    expect(firstResponse.source).toBe("first");
-    expect(secondResponse.source).toBe("second");
+    expect(firstResponse).toEqual({ source: "first" });
+    expect(secondResponse).toEqual({ source: "second" });
     expect(String(firstFetch.mock.calls[0]?.[0])).toBe(
       "https://first.example.test/items",
     );
@@ -406,10 +406,10 @@ describe("API client transport", () => {
     };
 
     await expect(
-      executeApiRequest<string>("main", "/status", requestOptions),
+      executeApiRequest("main", "/status", requestOptions),
     ).resolves.toBe("ready");
     await expect(
-      executeApiRequest<void>("main", "/empty", requestOptions),
+      executeApiRequest("main", "/empty", requestOptions),
     ).resolves.toBeUndefined();
   });
 

@@ -1,3 +1,4 @@
+import { addResponseGuards } from "@lootlog/client/scripts/response-guards";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "yaml";
@@ -43,6 +44,10 @@ for (const service of PUBLIC_API_SERVICES) {
     ),
   );
   fixRequestOptionsType(generatedPath);
+  addResponseGuards(
+    generatedPath,
+    await Bun.file(`${root}/openapi/${service}.json`).json(),
+  );
 }
 
 const formatting = Bun.spawnSync(

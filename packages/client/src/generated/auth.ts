@@ -272,7 +272,8 @@ export const healthzControllerHealthCheck = async ( options?: Parameters<typeof 
     method: 'GET'
 
 
-  }
+  },
+  (v): v is void => v === undefined || v === null
 );}
 
 
@@ -409,7 +410,8 @@ export const authControllerVerify = async ( options?: Parameters<typeof authFetc
     method: 'GET'
 
 
-  }
+  },
+  (v): v is AuthControllerVerify200 => (isResponseObject(v) && (v["status"] === "OK"))
 );}
 
 
@@ -546,7 +548,8 @@ export const authControllerGetScopes = async ( options?: Parameters<typeof authF
     method: 'GET'
 
 
-  }
+  },
+  (v): v is string[] => (Array.isArray(v) && v.every((item: unknown) => typeof item === "string"))
 );}
 
 
@@ -680,7 +683,8 @@ export const apiKeysListApiKeys = async ( options?: Parameters<typeof authFetch>
     method: 'GET'
 
 
-  }
+  },
+  (v): v is ApiKeysListApiKeys200 => (isResponseObject(v) && (Array.isArray(v["keys"]) && v["keys"].every((item: unknown) => (isResponseObject(item) && (Array.isArray(item["organizationIds"]) && item["organizationIds"].every((item: unknown) => typeof item === "string")) && (item["mode"] === "read" || item["mode"] === "read-write") && typeof item["personalData"] === "boolean" && typeof item["id"] === "string" && typeof item["name"] === "string" && (item["start"] === null || typeof item["start"] === "string") && typeof item["createdAt"] === "string" && (item["expiresAt"] === null || typeof item["expiresAt"] === "string")))))
 );}
 
 
@@ -807,7 +811,8 @@ export const apiKeysCreateApiKey = async (apiKeysCreateApiKeyBody: ApiKeysCreate
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(apiKeysCreateApiKeyBody)
-  }
+  },
+  (v): v is ApiKeysCreateApiKey200 => (isResponseObject(v) && (Array.isArray(v["organizationIds"]) && v["organizationIds"].every((item: unknown) => typeof item === "string")) && (v["mode"] === "read" || v["mode"] === "read-write") && typeof v["personalData"] === "boolean" && typeof v["id"] === "string" && typeof v["name"] === "string" && (v["start"] === null || typeof v["start"] === "string") && typeof v["createdAt"] === "string" && (v["expiresAt"] === null || typeof v["expiresAt"] === "string") && typeof v["key"] === "string")
 );}
 
 
@@ -876,7 +881,8 @@ export const apiKeysRenameApiKey = async ({ id }: ApiKeysRenameApiKeyPathParamet
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(apiKeysRenameApiKeyBody)
-  }
+  },
+  (v): v is ApiKeysRenameApiKey200 => (isResponseObject(v) && (Array.isArray(v["organizationIds"]) && v["organizationIds"].every((item: unknown) => typeof item === "string")) && (v["mode"] === "read" || v["mode"] === "read-write") && typeof v["personalData"] === "boolean" && typeof v["id"] === "string" && typeof v["name"] === "string" && (v["start"] === null || typeof v["start"] === "string") && typeof v["createdAt"] === "string" && (v["expiresAt"] === null || typeof v["expiresAt"] === "string"))
 );}
 
 
@@ -944,7 +950,8 @@ export const apiKeysDeleteApiKey = async ({ id }: ApiKeysDeleteApiKeyPathParamet
     method: 'DELETE'
 
 
-  }
+  },
+  (v): v is ApiKeysDeleteApiKey200 => (isResponseObject(v) && (v["success"] === true))
 );}
 
 
@@ -995,3 +1002,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getApiKeysDeleteApiKeyMutationOptions(options), queryClient);
     }
+
+function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }
+
+

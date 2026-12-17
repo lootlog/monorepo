@@ -8,7 +8,7 @@ import { useTimers } from "./use-timers";
 import { createGameAccessCache } from "@/lib/game-access-cache";
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
-import { createTimerFixture } from "@/test/timer-fixtures";
+import { createTimerResponseFixture } from "@/test/timer-fixtures";
 
 it("does not refetch fresh timer data on focus or remount", async () => {
   const fixture = createTimerHttpFixture(() => Response.json([]));
@@ -36,8 +36,8 @@ it("does not refetch fresh timer data on focus or remount", async () => {
 });
 
 it("completes one initial request while applying the latest policy before exposing its rows", async () => {
-  const allowed = createTimerFixture({ guildId: "a" });
-  const removed = createTimerFixture({ guildId: "removed" });
+  const allowed = createTimerResponseFixture({ guildId: "a" });
+  const removed = createTimerResponseFixture({ guildId: "removed" });
   const response = Promise.withResolvers<Response>();
   const fixture = createTimerHttpFixture(() => response.promise);
   fixture.queryClient.removeQueries({ queryKey: queryKeys.allTimers() });

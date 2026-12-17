@@ -34,17 +34,6 @@ import { RetryButton } from "@/components/common/retry-button";
 
 type CreatedInvitation = { id: string; inviteUrl: string };
 
-type InvitationLink = { invitePath: string } | { inviteUrl: string };
-
-function buildInvitationUrl(invitation: InvitationLink): string {
-  const invitePath =
-    "invitePath" in invitation
-      ? invitation.invitePath
-      : new URL(invitation.inviteUrl).pathname;
-
-  return new URL(invitePath, window.location.origin).toString();
-}
-
 const SHARE_TILE_CLASS = cn(
   "flex min-h-14 items-center gap-3 py-2",
   LIST_TILE_RULE_CLASS,
@@ -76,7 +65,10 @@ export function ReservationSharingSettings() {
       onSuccess: async (invitation) => {
         setCreatedInvitation({
           id: invitation.id,
-          inviteUrl: buildInvitationUrl(invitation),
+          inviteUrl: new URL(
+            invitation.invitePath,
+            window.location.origin,
+          ).toString(),
         });
         await refresh();
       },

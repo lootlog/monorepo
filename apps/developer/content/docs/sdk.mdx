@@ -81,6 +81,11 @@ for (const timer of timers)
 Pass `{ signal }` as the last argument to cancel a read with an
 `AbortController`.
 
+The public stats card operation `publicGuildStatsCardControllerGetStatsCard`
+returns a PNG as a `Blob`. Use `await card.arrayBuffer()` to read the bytes.
+If you typed a wrapper as `Promise<void>`, change it to `Promise<Blob>` or
+await the call and discard its result.
+
 ## Read every page
 
 Lists return `{ items, nextCursor }`. Pass the cursor back with the same
@@ -121,6 +126,8 @@ try {
   else throw error;
 }
 ```
+
+Generated operations check successful response bodies against the expected JSON shape. If a body has the wrong shape, the SDK throws an error with the original 2xx status and leaves `data` undefined. A write may already have succeeded.
 
 The SDK never retries a write on its own. See
 [errors, pages and limits](/docs/errors) for when a retry is safe.

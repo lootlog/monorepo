@@ -22,6 +22,23 @@ export const createBattleWarrior = (
   ...overrides,
 });
 
+export const battleSubmissionResponse = (request: Request) => {
+  const path = new URL(request.url).pathname;
+
+  switch (path) {
+    case "/battles":
+      return { battleId: "battle-1" };
+    case "/weapon-kills":
+      return { itemId: "987654", kills: 1 };
+    case "/kills":
+      return { updated: 1 };
+    case "/loots":
+      return { id: 999, submittedGuilds: [], rejectedGuilds: [] };
+    default:
+      throw new Error(`Unexpected battle submission: ${path}`);
+  }
+};
+
 export const createBattleTest = () => {
   useBattleStore.setState(useBattleStore.getInitialState(), true);
   useBattleStore.getState().clearEvents();
@@ -43,12 +60,7 @@ export const createBattleTest = () => {
     requests.push(request);
 
     return Promise.resolve(
-      Response.json(
-        new URL(request.url).pathname === "/battles"
-          ? { battleId: "battle-1" }
-          : { updated: 1 },
-        { status },
-      ),
+      Response.json(battleSubmissionResponse(request), { status }),
     );
   };
 

@@ -9,6 +9,7 @@ import { Capability } from "@lootlog/schema/permissions";
 import { beforeEach, afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { useTimersStore } from "@/store/timers.store";
 import {
+  createTimerResponseFixture,
   createTimerFixture,
   createTimerGuildFixture,
   createTimerMemberFixture,
@@ -172,7 +173,10 @@ it("keeps grouped reset pending and retryable when a refreshed snapshot changes 
   };
 
   const fixture = createTimerHttpFixture((request) => {
-    if (recovering) return Response.json({ ...secondTimer, wasReset: true });
+    if (recovering)
+      return Response.json(
+        createTimerResponseFixture({ ...secondTimer, wasReset: true }),
+      );
 
     return new URL(request.url).pathname.includes("/guild-1/")
       ? firstResponse.promise
@@ -213,7 +217,9 @@ it("keeps grouped reset pending and retryable when a refreshed snapshot changes 
   await user.click(screen.getByRole("button", { name: "Zresetuj" }));
   await waitFor(() => expect(fixture.requests).toHaveLength(2));
   await act(async () => {
-    firstResponse.resolve(Response.json(updatedFirst));
+    firstResponse.resolve(
+      Response.json(createTimerResponseFixture(updatedFirst)),
+    );
     await firstResponse.promise;
   });
   view.rerender(content([updatedFirst, secondTimer]));

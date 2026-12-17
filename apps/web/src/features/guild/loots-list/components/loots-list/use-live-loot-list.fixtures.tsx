@@ -54,6 +54,16 @@ function Probe() {
   );
 }
 
+export const accessibleGuild = {
+  id: "one",
+  name: "One",
+  vanityUrl: "alias",
+  ownerId: "owner",
+  publicStatsCardEnabled: false,
+  hasLootlogAccess: true,
+  isAccessDataStale: false,
+};
+
 export const loot = {
   id: 1,
   uniqueId: "one",
@@ -68,6 +78,8 @@ export const loot = {
   createdAt: "2026-09-16T00:00:00.000Z",
   updatedAt: "2026-09-16T00:00:00.000Z",
   commentsCount: 0,
+  likes: [],
+  standingDraws: [],
 };
 
 export const lootPage = (items: Array<typeof loot>) => ({
@@ -107,8 +119,13 @@ export async function mount(
 
     return Promise.resolve(
       Response.json([
-        { id: "one", vanityUrl: "alias" },
-        { id: "two", vanityUrl: "second-alias" },
+        accessibleGuild,
+        {
+          ...accessibleGuild,
+          id: "two",
+          name: "Two",
+          vanityUrl: "second-alias",
+        },
       ]),
     );
   });
