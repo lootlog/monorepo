@@ -108,6 +108,7 @@ export function usePartyReadyRoomObserver(): void {
     typeof createReadyRoomPartyReporter
   > | null>(null);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- creates the ready room party reporter while mounted
   useEffect(() => {
     const current = createReadyRoomPartyReporter(
       () => readObservation(queryClient),
@@ -123,6 +124,7 @@ export function usePartyReadyRoomObserver(): void {
     };
   }, [queryClient]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- flushes the party observation to the ready room reporter
   useEffect(() => {
     reporter.current?.flush();
   }, [

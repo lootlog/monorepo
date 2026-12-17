@@ -21,6 +21,7 @@ export const useSettingsControlHighlight = <TElement extends HTMLElement>(
     (state) => state.clearPendingScroll,
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scrolls the requested settings control into view and clears the request in its store
   useEffect(() => {
     if (!pendingScroll) return;
     ref.current?.scrollIntoView({ block: "center", behavior: "smooth" });

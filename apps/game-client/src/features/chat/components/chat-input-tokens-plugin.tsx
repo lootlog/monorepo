@@ -109,6 +109,7 @@ export const ChatInputTokensPlugin: FC<ChatInputTokensPluginProps> = ({
 }) => {
   const [editor] = useLexicalComposerContext();
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- Lexical update listener that rebuilds mention tokens when the text and context disagree
   useEffect(() => {
     const reconcileTokens = () => {
       const shouldRebuild = editor.getEditorState().read(() => {

@@ -95,6 +95,7 @@ export const useNotificationGuildMembers = (
     memberQueries.map((query) => query.data),
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- refetches guild members referenced by notifications but missing from the cache
   useEffect(() => {
     const guildIdsToInvalidate = new Set<string>();
     const nextInvalidatedMemberKeys = new Set<string>();

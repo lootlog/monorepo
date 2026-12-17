@@ -84,11 +84,13 @@ export const ConnectionStatus: FC = () => {
     null,
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- socket heartbeat latency subscription
   useEffect(
     () => socket?.subscribeHeartbeatLatency(setHeartbeatLatencyMs),
     [socket],
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- interval that probes the socket latency while it is shown
   useEffect(() => {
     if (!socket || !latencyVisible) return;
     socket.probeLatency();

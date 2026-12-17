@@ -165,6 +165,7 @@ export function ChatGatheringBar({
     requestAnimationFrame(() => hiddenTriggerRef.current?.focus());
   };
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- window listener for the join-visible-gathering hotkey event
   useEffect(() => {
     const join = () => {
       if (!isVisible || !barRef.current?.getClientRects().length) return;
@@ -210,6 +211,7 @@ export function ChatGatheringBar({
       appliedHidden,
     ].some(Boolean);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the failed join mutation once the bar moves on to another gathering
   useEffect(() => {
     if (
       applyError &&

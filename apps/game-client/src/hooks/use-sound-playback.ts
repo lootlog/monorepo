@@ -25,8 +25,10 @@ export const useSoundPlayback = () => {
   const masterVolume = useSettingsStore((state) => state.masterVolume);
   const soundsMuted = useSettingsStore((state) => state.soundsMuted);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- holds the shared sound playback while mounted
   useEffect(() => acquireSoundPlayback(), []);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- preloads the configured sounds into the audio cache
   useEffect(() => {
     if (!soundSettings || soundsMuted || masterVolume === 0) {
       return;

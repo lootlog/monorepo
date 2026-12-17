@@ -1,7 +1,25 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import type { WindowAnimationPhase } from "@/hooks/ui/use-window-presence";
 import { useWindowsStore, type WindowId } from "@/store/windows.store";
-import { releaseWindowFocus } from "./use-draggable-window-frame";
+
+export const releaseWindowFocus = (
+  element: HTMLElement,
+  returnFocusTo: HTMLElement | null,
+) => {
+  const activeElement = document.activeElement;
+
+  if (!(activeElement instanceof HTMLElement)) return;
+
+  if (!element.contains(activeElement)) return;
+
+  if (returnFocusTo?.isConnected) {
+    returnFocusTo.focus({ preventScroll: true });
+
+    return;
+  }
+
+  activeElement.blur();
+};
 
 export const useWindowFocusLifecycle = (
   id: WindowId,

@@ -83,6 +83,7 @@ export const useChatMessagesListener = ({
     sessionResolved: !isSessionPending,
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- flushes the chat cache batcher on unmount
   useEffect(
     () => () => {
       chatCacheBatcher.flush();
@@ -90,6 +91,7 @@ export const useChatMessagesListener = ({
     [chatCacheBatcher],
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the chat caches when the account or session changes
   useEffect(() => {
     const previous = previousAccountCacheIdentityRef.current;
     const sessionResolved = !isSessionPending;
@@ -118,6 +120,7 @@ export const useChatMessagesListener = ({
     queryClient,
   ]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- drops cached chat messages outside the joined guilds
   useEffect(() => {
     if (!joined) {
       return;
@@ -127,6 +130,7 @@ export const useChatMessagesListener = ({
     removeChatMessagesQueriesOutsideGuilds(queryClient, joinedGuilds);
   }, [chatCacheBatcher, joined, joinedGuilds, queryClient]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway access listener that discards chat caches the policy forbids
   useEffect(() => {
     const discardAllPending = () => {
       permissionGenerationRef.current += 1;
@@ -253,6 +257,7 @@ export const useChatMessagesListener = ({
     void presentMention(data);
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners for chat messages
   useEffect(() => {
     if (!socket || !connected) return;
 

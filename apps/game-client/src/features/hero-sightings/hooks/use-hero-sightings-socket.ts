@@ -14,6 +14,7 @@ export const useHeroSightingsSocket = () => {
     upsertHeroSightings(queryClient, [sighting]);
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listener for hero sighting updates
   useEffect(() => {
     if (!connected || !joined || !socket) return;
 

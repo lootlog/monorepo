@@ -34,6 +34,7 @@ export function useSelectedLootlogGuildInitialization(): void {
 
   const ensureGuildId = useSettingsStore((state) => state.ensureGuildId);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keeps the persisted selected guild in its store among the visible guilds
   useEffect(() => {
     if (
       !queryEnabled ||

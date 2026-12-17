@@ -33,6 +33,7 @@ export function WhoIsHereAirTagRow({
   const { nickname, lvl, prof } = enemy;
   const clanName = enemy.clan?.name;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- attaches Margonem's player tip markup to the row element
   useEffect(() => {
     const element = row.current;
 

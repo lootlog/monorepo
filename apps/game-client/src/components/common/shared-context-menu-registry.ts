@@ -66,6 +66,7 @@ export const useSharedContextMenuTarget = (
     throw new Error("useSharedContextMenuTarget requires SharedContextMenu");
   }
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- publishes this menu entry to the shared context menu registry
   useLayoutEffect(() => {
     if (entry) {
       registry.set(key, entry);
@@ -76,6 +77,7 @@ export const useSharedContextMenuTarget = (
     }
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- removes this menu entry from the shared context menu registry on unmount
   useLayoutEffect(
     () => () => {
       if (published.current) registry.delete(key);

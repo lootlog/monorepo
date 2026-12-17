@@ -22,6 +22,7 @@ export const useTimersSocket = () => {
     removeTimer(data);
   });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners for timer changes
   useEffect(() => {
     if (!connected || !joined || !socket) {
       return;

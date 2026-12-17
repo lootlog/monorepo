@@ -33,6 +33,7 @@ export const useTimerFilters = (
       : DEFAULT_TIMERS_FILTERS,
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- initializes the persisted per-character filters in their store for the current scope
   useEffect(() => {
     if (scopeKey) initializeCharacterFilters(scopeKey);
   }, [scopeKey, legacyTimersFilters, initializeCharacterFilters]);

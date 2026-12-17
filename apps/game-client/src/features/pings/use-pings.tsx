@@ -20,6 +20,7 @@ export const usePings = () => {
   const pointerRef = useRef<PingPointer | null>(null);
   const active = mapPings.active || battlePings.active;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- window pointer and key listeners while a ping is being placed
   useEffect(() => {
     if (!active) {
       return;
@@ -45,12 +46,14 @@ export const usePings = () => {
     };
   }, [active]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- cancels the ping in progress when the socket is not joined
   useEffect(() => {
     if (!connected || !joined) {
       pingInteractionController.cancel();
     }
   }, [connected, joined]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- cancels the ping in progress on unmount
   useEffect(() => onPingCancel, []);
 
   const onPingStart = (event: KeyboardEvent | MouseEvent) => {

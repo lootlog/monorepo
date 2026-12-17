@@ -8,10 +8,12 @@ export const useAirTags = (): void => {
   const connected = useGlobalStore((state) => state.socketState.connected);
   const joined = useGlobalStore((state) => state.socketState.joined);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- configures the air tag runtime with the connection state
   useEffect(() => {
     airTagRuntime.configure({ connected, joined });
   }, [connected, joined]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners for air tag scope updates
   useEffect(() => {
     if (!connected || !joined) {
       return;
@@ -44,6 +46,7 @@ export const useAirTags = (): void => {
     };
   }, [connected, joined]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- shuts the air tag runtime down on unmount
   useEffect(() => {
     return () => airTagRuntime.shutdown();
   }, []);

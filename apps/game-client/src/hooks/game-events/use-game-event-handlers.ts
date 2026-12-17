@@ -20,6 +20,7 @@ export const useGameEventHandlers = (
   const gameInitialized = useGlobalStore((s) => s.gameState.gameInitialized);
   const dispatcher = useRef<EventDispatcher | null>(null);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- registers the Margonem event dispatcher and its observers while mounted
   useEffect(() => {
     const registered = new EventDispatcher({ observers });
     registered.register();
@@ -31,6 +32,7 @@ export const useGameEventHandlers = (
     };
   }, [observers]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- replays the initial Margonem events once the game is initialized
   useEffect(() => {
     if (gameInitialized) dispatcher.current?.handleInitialEvents();
   }, [gameInitialized]);

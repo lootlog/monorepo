@@ -31,6 +31,7 @@ export function LoginWindow() {
   const signedIn = state === "signedIn";
   const busy = state === "checking";
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- window focus listener that rechecks the session after sign-in in another tab
   useEffect(() => {
     if (signedIn) return;
 

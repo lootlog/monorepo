@@ -64,6 +64,7 @@ export const useDrag = ({
   const isLockedRef = useRef(isLocked);
   const onDragStopRef = useRef(onDragStop);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keeps the latest position, lock and stop callback for the document drag listeners
   useEffect(() => {
     positionRef.current = position;
     isLockedRef.current = isLocked;
@@ -112,6 +113,7 @@ export const useDrag = ({
 
   const queuePositionRef = useRef(queuePosition);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keeps the latest position queue for the animation frame callback
   useEffect(() => {
     queuePositionRef.current = queuePosition;
   });
@@ -148,6 +150,7 @@ export const useDrag = ({
 
   const finishDragRef = useRef(finishDrag);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keeps the latest finish handler for the document drag listeners
   useEffect(() => {
     finishDragRef.current = finishDrag;
   });
@@ -203,6 +206,7 @@ export const useDrag = ({
     evt.stopPropagation();
   };
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- cancels the pending position frame and releases the drag session on unmount
   useEffect(
     () => () => {
       if (positionFrameRef.current !== null) {
@@ -228,6 +232,7 @@ export const useDrag = ({
     [ref],
   );
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the inline drag styles from the element after a drag ends
   useLayoutEffect(() => {
     if (isDragging || !hasDragStylesRef.current) return;
     const draggableElement = ref.current;
@@ -239,6 +244,7 @@ export const useDrag = ({
     hasDragStylesRef.current = false;
   }, [position, isDragging, ref]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- document pointer listeners while dragging
   useEffect(() => {
     if (!isDragging) return;
 

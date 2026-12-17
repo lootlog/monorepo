@@ -119,10 +119,6 @@ export const SocketProvider = ({
 
   const hasBeenUnavailable = useRef(false);
 
-  useEffect(() => {
-    if (connectionState === "reconnecting") hasBeenUnavailable.current = true;
-  }, [connectionState]);
-
   const [joinedCharacterIdentity, setJoinedCharacterIdentity] = useState<
     string | null
   >(null);
@@ -169,6 +165,7 @@ export const SocketProvider = ({
 
   const previousCharacterIdentity = useRef(characterIdentity);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- connects the gateway socket for the current character and disconnects the previous one
   useEffect(() => {
     if (previousCharacterIdentity.current === characterIdentity) return;
     const previous = previousCharacterIdentity.current;
@@ -179,11 +176,13 @@ export const SocketProvider = ({
     if (characterIdentity !== null) socket.connect();
   }, [characterIdentity, socket]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- publishes the socket state to the global store that the public API and non-React readers subscribe to
   useEffect(() => {
     setSocketState({ connected, joined, joinedGuilds });
   }, [connected, joined, joinedGuilds, setSocketState]);
 
   // oxlint-disable-next-line react-doctor/effect-needs-cleanup -- The join callback sets retryTimer only before cleanup, which clears it.
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- joins the gateway with the current character and retries failed joins
   useEffect(() => {
     let cancelled = false;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -262,6 +261,7 @@ export const SocketProvider = ({
     };
   }, [gameInitialized, connected, socket, characterIdentity, joinRetry]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners for connection, join and access updates
   useEffect(() => {
     const accessCache = createGameAccessCache(queryClient);
 
@@ -315,6 +315,16 @@ export const SocketProvider = ({
       );
     };
 
+    const rememberReconnecting = () => {
+      if (socket.connectionState === "reconnecting")
+        hasBeenUnavailable.current = true;
+    };
+
+    rememberReconnecting();
+
+    const unsubscribeConnectionState =
+      socket.subscribeConnectionState(rememberReconnecting);
+
     socket.on("disconnect", handleDisconnect);
     socket.on("join", handleJoin);
     socket.on("access.updated", handlePermissionsUpdated);
@@ -329,6 +339,7 @@ export const SocketProvider = ({
 
       for (const release of releasePolicies) release?.();
 
+      unsubscribeConnectionState();
       socket.off("disconnect", handleDisconnect);
       socket.off("join", handleJoin);
       socket.off("access.updated", handlePermissionsUpdated);

@@ -65,6 +65,7 @@ const insertConstrainedText = (text: string) => {
 export const ChatInputConstraintsPlugin: FC = () => {
   const [editor] = useLexicalComposerContext();
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- registers the Lexical commands that block line breaks and pasted formatting
   useEffect(() => {
     return mergeRegister(
       editor.registerCommand(
@@ -107,6 +108,7 @@ export const ChatInputConstraintsPlugin: FC = () => {
     );
   }, [editor]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- Lexical update listener that trims the message to the length limit
   useEffect(() => {
     return editor.registerUpdateListener(({ editorState }) => {
       const messageLength = editorState.read(() =>
@@ -128,6 +130,7 @@ export const ChatInputConstraintsPlugin: FC = () => {
     });
   }, [editor]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- DOM key and beforeinput listeners that keep typing away from Margonem's own handlers
   useEffect(() => {
     const stopKeyPressPropagation = (event: KeyboardEvent) => {
       event.stopPropagation();

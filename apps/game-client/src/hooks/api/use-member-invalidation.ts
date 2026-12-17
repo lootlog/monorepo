@@ -22,6 +22,7 @@ export const useMemberInvalidation = (
   const guildMembers = mapGuildMembersByUserId(data);
   const checkedIdsRef = useRef<Set<string>>(new Set());
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- refetches the members query when a referenced member is missing from it
   useEffect(() => {
     if (!guildId || !memberIds || !data) {
       checkedIdsRef.current.clear();

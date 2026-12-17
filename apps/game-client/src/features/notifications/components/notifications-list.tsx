@@ -121,6 +121,7 @@ export const NotificationsList: FC<NotificationsListProps> = ({
     .map((notification) => notification.listKey)
     .join("\n");
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- animates rows in the DOM from their previous positions after layout
   useLayoutEffect(() => {
     const listContent = listContentRef.current;
     const viewport = scrollViewportRef.current;
@@ -166,6 +167,7 @@ export const NotificationsList: FC<NotificationsListProps> = ({
     previousRowTopsRef.current = nextRowTops;
   }, [motionEnabled, renderedListKeys]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scrolls the list to the top when a new notification animates in
   useEffect(() => {
     if (latestNotificationAnimationCycle === 0) return;
     scrollViewportRef.current?.scrollTo({
@@ -174,6 +176,7 @@ export const NotificationsList: FC<NotificationsListProps> = ({
     });
   }, [latestNotificationAnimationCycle]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- animation frame and timer that stage a bulk render after the first paint
   useEffect(() => {
     if (!shouldStageBulkRender) {
       return;
@@ -196,6 +199,7 @@ export const NotificationsList: FC<NotificationsListProps> = ({
     };
   }, [latestNotificationAnimationCycle, shouldStageBulkRender]);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears pending manual removal timers on unmount and removes their notifications
   useEffect(
     () => () => {
       for (const [
@@ -211,14 +215,8 @@ export const NotificationsList: FC<NotificationsListProps> = ({
     [removeNotification],
   );
 
-  const updateMutesRef = useRef(updateMutes);
-
-  useEffect(() => {
-    updateMutesRef.current = updateMutes;
-  }, [updateMutes]);
-
   const handleUpdateMutes = (mutesPatch: NotificationMutesPatch) => {
-    updateMutesRef.current(mutesPatch);
+    updateMutes(mutesPatch);
   };
 
   const handleJoinReadyRoom = (notification: StoredNotification) => {

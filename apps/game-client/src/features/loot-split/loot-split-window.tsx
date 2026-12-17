@@ -49,6 +49,7 @@ export const LootSplitWindow = () => {
 
   const newestSplitId = splits[0]?.id;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- opens the loot split window in its store once per new shared split
   useEffect(() => {
     if (
       !newestSplitId ||

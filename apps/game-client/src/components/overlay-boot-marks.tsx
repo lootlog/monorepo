@@ -7,10 +7,12 @@ export const OverlayBootMarks = () => {
   const fetchStarted = useRef(false);
   const settled = useRef(false);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- records the overlay-committed boot milestone after the first commit
   useEffect(() => {
     markBootMilestone("overlay-committed");
   }, []);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- records the overlay-settled boot milestone once the first fetches finish
   useEffect(() => {
     if (settled.current) return;
 

@@ -53,6 +53,7 @@ export const useTimerRemovalBoundary = (
       )
     : undefined;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that refreshes the timers at the next removal boundary
   useEffect(() => {
     if (nextBoundary === undefined) {
       return;

@@ -48,6 +48,7 @@ export const ChatMentionSuggestions: FC<ChatMentionSuggestionsProps> = ({
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const showLoading = useDelayedVisibility(isLoading);
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scrolls the selected suggestion into view in the DOM list
   useEffect(() => {
     if (!isOpen || selectedIndex < 0) {
       return;

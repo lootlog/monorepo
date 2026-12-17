@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import type { NotificationsSettings } from "@lootlog/schema/account-preferences";
 import { useShallow } from "zustand/react/shallow";
 import {
@@ -207,12 +207,9 @@ export const useVisibleNotifications = ({
       world,
     });
 
-  const scheduledExpirationsRef = useRef(scheduledExpirations);
+  const getScheduledExpirations = useEffectEvent(() => scheduledExpirations);
 
-  useEffect(() => {
-    scheduledExpirationsRef.current = scheduledExpirations;
-  }, [scheduledExpirations]);
-
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer and visibility listener that remove expired notifications
   useEffect(() => {
     if (!autoCleanup || nearestExpirationTimeMs === null) {
       return;
@@ -235,7 +232,7 @@ export const useVisibleNotifications = ({
       for (const {
         expirationTimeMs,
         notificationId,
-      } of scheduledExpirationsRef.current) {
+      } of getScheduledExpirations()) {
         if (currentTimeMs >= expirationTimeMs) {
           expiredNotificationIds.push(notificationId);
 

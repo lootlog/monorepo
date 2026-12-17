@@ -101,6 +101,7 @@ export function useChatInputController({
 
   const editorRef = useRef<ChatInputEditorHandle>(null);
   const currentGuildRef = useRef(selectedGuildId);
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- lets send completions that resolve later skip input updates after the chat switched guild
   useEffect(() => {
     currentGuildRef.current = selectedGuildId;
   }, [selectedGuildId]);
@@ -243,6 +244,7 @@ export function useChatInputController({
 
   const isClearConfirmOpen = isClearChatCommand && clearConfirmRequested;
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- moves editor focus on the next animation frame when a focus request targets this chat
   useEffect(() => {
     if (focusRequest?.guildId !== selectedGuildId) return;
 
@@ -270,6 +272,7 @@ export function useChatInputController({
     });
   };
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- restores editor focus and caret on the next animation frame after a send settles
   useEffect(() => {
     if (isPending || pendingFocusCaretRef.current === null) {
       return;
