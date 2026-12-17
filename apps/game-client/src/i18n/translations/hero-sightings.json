@@ -26,6 +26,7 @@
     "none": "nikt nie obstawia"
   },
   "actions": {
+    "showOlder": "Pokaż starsze",
     "add": "Dodaj herosa",
     "claim": "Obstawiam",
     "unclaim": "Wycofaj",
@@ -43,6 +44,8 @@
     "manualTitle": "Dodane ręcznie"
   },
   "emptyState": {
+    "noRecent": "Brak nowych wykryć",
+    "olderHint": "Kliknij ikonę archiwum obok +, aby zobaczyć starsze wpisy.",
     "title": "Brak wykrytych herosów",
     "description": "Herosi pojawią się tu, gdy ktoś z Twojego Lootloga użyje wykrywacza."
   },

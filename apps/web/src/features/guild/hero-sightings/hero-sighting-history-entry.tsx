@@ -1,4 +1,7 @@
-import type { HeroSightingResponseDto } from "@lootlog/client/main";
+import type {
+  HeroSightingResponseDto,
+  TimerResponseDto,
+} from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import {
   DATE_TIME_WITH_SECONDS_FORMAT,
@@ -12,6 +15,7 @@ import { HeroSightingStatusIcon } from "./hero-sighting-status-icon";
 import { HeroSightingStatusLabel } from "./hero-sighting-status-label";
 
 type HeroSightingHistoryEntryProps = {
+  timer: TimerResponseDto | undefined;
   sighting: HeroSightingResponseDto;
   now: number;
 };
@@ -19,11 +23,12 @@ type HeroSightingHistoryEntryProps = {
 const FACT_LABEL_CLASS = "text-xs text-muted-foreground";
 
 export const HeroSightingHistoryEntry = ({
+  timer,
   sighting,
   now,
 }: HeroSightingHistoryEntryProps) => {
   const { t } = useTranslation();
-  const status = getHeroSightingStatus(sighting, now);
+  const status = getHeroSightingStatus(sighting, now, timer);
 
   const lastSeenByOther =
     sighting.lastSeenBy.memberId !== sighting.detectedBy.memberId;
@@ -53,7 +58,11 @@ export const HeroSightingHistoryEntry = ({
             </h3>
             <HeroSightingStatusLabel status={status} className="text-xs" />
           </div>
-          <HeroSightingClaimButton sighting={sighting} />
+          <HeroSightingClaimButton
+            sighting={sighting}
+            now={now}
+            timer={timer}
+          />
         </div>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
           {times.map((time) => (

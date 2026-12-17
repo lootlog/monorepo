@@ -14,6 +14,8 @@ const claimBy = (userId: string, memberId: number) => ({
   createdAt: "2026-11-03T12:01:00.000Z",
 });
 
+const now = Date.parse("2026-11-03T12:55:00Z");
+
 const sightings = [
   createHeroSighting({ claims: [claimBy("user-2", 2)] }),
   createHeroSighting({
@@ -28,6 +30,7 @@ const sightings = [
 it("merges one hero's sightings across Organizations while grouping, counting each claimer once", () => {
   const [row, ...rest] = projectHeroSightingRows(sightings, {
     guildId: "guild-1",
+    now,
     isGrouping: true,
   });
 
@@ -40,6 +43,7 @@ it("merges one hero's sightings across Organizations while grouping, counting ea
 it("shows only the selected Lootlog's sightings while grouping is off", () => {
   const rows = projectHeroSightingRows(sightings, {
     guildId: "guild-2",
+    now,
     isGrouping: false,
   });
 
@@ -64,7 +68,7 @@ it("names who confirmed the hero last unless the detector did, across Organizati
           lastSeenBy: { ...lastSeenBy, memberId: 7 },
         }),
       ],
-      { guildId: "guild-1", isGrouping: true },
+      { guildId: "guild-1", now, isGrouping: true },
     )[0];
 
   expect(project(friend)?.refreshedBy?.userId).toBe("user-2");
@@ -95,7 +99,7 @@ it("lists a hero that will spawn above a roaming one confirmed later, ended sigh
       }),
       createHeroSighting({ id: 3, hero: hero("spawning"), state: "SPAWNING" }),
     ],
-    { guildId: "guild-1", isGrouping: false },
+    { guildId: "guild-1", now, isGrouping: false },
   );
 
   expect(rows.map((row) => row.hero.key)).toEqual([
@@ -120,4 +124,23 @@ it("lets only the author remove a sighting, and only while it is open and still 
 
   expect(removable).toEqual([own]);
   expect(isWithdrawableHeroSighting(own, undefined)).toBe(false);
+});
+
+it("keeps a days-old report out of a fresh group and makes it available separately on demand", () => {
+  const reports = [
+    createHeroSighting({ guildId: "old", lastSeenAt: "2026-10-10T12:00:00Z" }),
+    createHeroSighting(),
+  ];
+
+  const scope = { now, guildId: "guild-1", isGrouping: true };
+  expect(
+    projectHeroSightingRows(reports, scope).flatMap((row) =>
+      row.sightings.map((report) => report.guildId),
+    ),
+  ).toEqual(["guild-1"]);
+  expect(
+    projectHeroSightingRows(reports, { ...scope, showOlder: true }).map(
+      (row) => row.archived,
+    ),
+  ).toEqual([false, true]);
 });

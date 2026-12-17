@@ -148,20 +148,61 @@ export const isHeroSightingClaimedBy = (
   userId !== undefined &&
   sighting.claims.some((claim) => claim.member.userId === userId);
 
-export const isHeroSightingClaimable = (sighting: {
+type DatedSighting = {
   readonly closedAt: string | null;
   readonly state: string;
-}): boolean =>
-  sighting.closedAt === null && sighting.state === HeroSightingState.SPAWNING;
+  readonly lastSeenAt: string;
+};
+
+type SightingTimer = {
+  readonly updatedAt: string;
+  readonly maxSpawnTime: string;
+  readonly deletedAt?: string | null;
+};
+
+const RECENT_SIGHTING_MS = 60 * 60 * 1000;
+
+const PENDING_SIGHTING_MS = 24 * RECENT_SIGHTING_MS;
+
+export const heroSightingArchiveAt = (
+  sighting: DatedSighting,
+  timer?: SightingTimer,
+): number => {
+  if (sighting.closedAt !== null)
+    return Date.parse(sighting.closedAt) + RECENT_SIGHTING_MS;
+  const seen = Date.parse(sighting.lastSeenAt);
+
+  if (sighting.state === HeroSightingState.ROAMING)
+    return seen + RECENT_SIGHTING_MS;
+  const fallback = seen + PENDING_SIGHTING_MS;
+
+  return timer && !timer.deletedAt && Date.parse(timer.updatedAt) <= seen
+    ? Math.max(fallback, Date.parse(timer.maxSpawnTime))
+    : fallback;
+};
+
+export const isHeroSightingArchived = (
+  sighting: DatedSighting,
+  now: number,
+  timer?: SightingTimer,
+): boolean => now >= heroSightingArchiveAt(sighting, timer);
 
 export const isCurrentHeroSighting = (
-  sighting: {
-    readonly closedAt: string | null;
-    readonly state: string;
-    readonly lastSeenAt: string;
-  },
+  sighting: DatedSighting,
   now: number,
-): boolean => sighting.closedAt === null && !isHeroSightingStale(sighting, now);
+  timer?: SightingTimer,
+): boolean =>
+  sighting.closedAt === null &&
+  !isHeroSightingStale(sighting, now) &&
+  !isHeroSightingArchived(sighting, now, timer);
+
+export const isHeroSightingClaimable = (
+  sighting: DatedSighting,
+  archived: boolean,
+): boolean =>
+  !archived &&
+  sighting.closedAt === null &&
+  sighting.state === HeroSightingState.SPAWNING;
 
 export type KnownHero = {
   readonly key: string;
@@ -220,3 +261,16 @@ export const suggestKnownHeroes = (
     .filter((hero) => normalizeSearchText(hero.name).includes(query))
     .slice(0, MAX_SUGGESTED_HEROES);
 };
+
+export const isSightedHeroTimer = (
+  timer: {
+    readonly guildId: string;
+    readonly world: string;
+    readonly npc?: { readonly name: string; readonly type: string } | null;
+  },
+  sighting: Pick<SightingIdentity, "guildId" | "world" | "hero">,
+): boolean =>
+  (timer.npc?.type === "HERO" || timer.npc?.type === "EVENT_HERO") &&
+  timer.guildId === sighting.guildId &&
+  timer.world === sighting.world &&
+  getHeroSightingKey(timer.npc.name) === sighting.hero.key;

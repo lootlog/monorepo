@@ -3,9 +3,10 @@ import { EmptyState } from "@/components/empty-state";
 import type { HeroSightingRow } from "@/features/hero-sightings/hero-sighting-rows";
 import { HeroSightingItem } from "@/features/hero-sightings/components/hero-sighting-item";
 import type { HeroSightingMemberColors } from "@/features/hero-sightings/hooks/use-hero-sighting-member-colors";
-import { useNow } from "@/hooks/ui/use-now";
 
 type HeroSightingsListProps = {
+  now: number;
+  hasOlderOnly: boolean;
   rows: readonly HeroSightingRow[];
   userId: string | undefined;
   writableGuildIds: ReadonlySet<string>;
@@ -13,19 +14,22 @@ type HeroSightingsListProps = {
 };
 
 export function HeroSightingsList({
+  now,
+  hasOlderOnly,
   rows,
   userId,
   writableGuildIds,
   memberColors,
 }: HeroSightingsListProps) {
   const { t } = useTranslation("heroSightings");
-  const now = useNow(60_000);
 
   if (rows.length === 0) {
     return (
       <EmptyState
-        title={t("emptyState.title")}
-        description={t("emptyState.description")}
+        title={t(hasOlderOnly ? "emptyState.noRecent" : "emptyState.title")}
+        description={t(
+          hasOlderOnly ? "emptyState.olderHint" : "emptyState.description",
+        )}
       />
     );
   }
