@@ -124,6 +124,7 @@ const createFixture = () => {
       rejectionCode = code;
     },
     succeed: () => {
+      rejectionCode = undefined;
       status = 200;
     },
   };
@@ -518,44 +519,37 @@ it.each<[string, () => Promise<void>]>([
   expect(await fixture.payload(1)).toMatchObject({ source: "DIALOG" });
 });
 
-it("stops resubmitting loot the Lootlog settings refused until the refusal expires", async () => {
-  const fixture = createFixture();
-  const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
-  useSettingsStore.getState().setLootDebugLoggingEnabled(true);
-  seedCatchingGuildIds(["guild-1"]);
+it.each(["fight", "dialog"] as const)(
+  "submits the next matching %s drop after a settings refusal without a realtime update",
+  async (source) => {
+    const fixture = createFixture();
+    seedCatchingGuildIds(["guild-1"]);
 
-  const loot = (rarity: string, endedAt = NOW) => {
-    endBattle(endedAt);
-    fixture.processor.handleLootFromBattle(createLootEvent("fight", rarity));
-  };
+    const submit = (id: number) => {
+      const event = createLootEvent(source, "unique", id);
 
-  const refused = (count: number) =>
-    waitFor(() =>
-      expect(
-        log.mock.calls.filter(([, details]) => details.stage === "failed"),
-      ).toHaveLength(count),
-    );
+      if (source === "fight") {
+        endBattle();
+        fixture.processor.handleLootFromBattle(event);
+      } else {
+        setDialogNpcContext(501, createRuntimeNpc());
+        fixture.processor.handleDialogLoot(event);
+      }
+    };
 
-  fixture.rejectWith("INVALID_REQUEST");
-  loot("unique");
-  await refused(1);
-  fixture.rejectWith("NO_GUILD_CONFIG_ACCEPTS_THIS_LOOT");
-  loot("unique");
-  await refused(2);
+    const warning = vi
+      .spyOn(console, "warn")
+      .mockImplementation(() => undefined);
 
-  loot("unique");
-  loot("heroic");
-  await refused(3);
-  expect(fixture.requests).toHaveLength(3);
-  seedCatchingGuildIds(["guild-1", "guild-2"]);
-  loot("unique");
-  await refused(4);
-  seedCatchingGuildIds(["guild-1"]);
-
-  vi.spyOn(Date, "now").mockReturnValue(NOW + 10 * 60_000);
-  loot("unique", NOW + 10 * 60_000);
-  await refused(5);
-});
+    fixture.rejectWith("NO_GUILD_CONFIG_ACCEPTS_THIS_LOOT");
+    submit(1);
+    await waitFor(() => expect(warning).toHaveBeenCalled());
+    fixture.succeed();
+    submit(2);
+    await waitFor(() => expect(useLootStore.getState().lastLootId).toBe(999));
+    expect(fixture.requests).toHaveLength(2);
+  },
+);
 
 it("ignores dialog loot without a tracked NPC", () => {
   const fixture = createFixture();

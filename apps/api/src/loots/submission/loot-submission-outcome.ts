@@ -2,10 +2,10 @@ import { once } from "es-toolkit";
 import {
   resolveLootAcceptance,
   type LootAcceptance,
+  type LootAcceptanceConfig,
 } from "@lootlog/domain/loot-acceptance";
 import type { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import type { guildTable } from "#src/database/drizzle/organization.schema";
-import type { lootlogConfigNpcTable } from "#src/database/drizzle/loot.schema";
 import type {
   CreateLootRequest,
   CreateLootResponse,
@@ -20,8 +20,6 @@ type CreateLootRejectedGuild = CreateLootResponse["rejectedGuilds"][number];
 type CreateLootRejectedGuildReason = CreateLootRejectedGuild["reason"];
 
 type Guild = typeof guildTable.$inferSelect;
-
-type LootlogConfigNpc = typeof lootlogConfigNpcTable.$inferSelect;
 
 export type LootSubmissionData = {
   guildId: string;
@@ -56,7 +54,7 @@ export function mapRejectedGuilds(
 export function resolveAcceptanceOutcome(options: {
   catchingGuildIds: readonly string[];
   guildById: ReadonlyMap<string, Guild>;
-  lootlogConfigs: Array<{ id: string; npcs: LootlogConfigNpc[] }>;
+  lootlogConfigs: Array<LootAcceptanceConfig & { id: string }>;
   members: Array<{ id: number; guildId: string }>;
   organizationIds: readonly string[];
   primaryNpcType: NpcType;
