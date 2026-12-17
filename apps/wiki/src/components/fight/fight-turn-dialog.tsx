@@ -137,7 +137,7 @@ export function FightTurnDialog({
               </ul>
             </I18nextProvider>
             <div className="grid min-h-0 flex-1 gap-6 overflow-y-auto p-4 [scrollbar-width:thin] md:grid-cols-2">
-              <div className="flex flex-col gap-6">
+              <div className="flex min-w-0 flex-col gap-6">
                 {turn.entries.flatMap(({ row, event }) =>
                   event?.kind === "strike"
                     ? [
@@ -178,7 +178,7 @@ export function FightTurnDialog({
                   </div>
                 </section>
               </div>
-              <div className="flex flex-col gap-1">
+              <div className="flex min-w-0 flex-col gap-1">
                 <FightTurnState before={turn.before} after={turn.after} />
                 <p className="text-xs text-muted-foreground">
                   {t("fightPage.turn.changes")}
