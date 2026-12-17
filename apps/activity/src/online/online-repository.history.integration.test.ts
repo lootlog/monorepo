@@ -13,6 +13,8 @@ import {
 } from "./online-repository.integration.fixtures.js";
 import { OnlineRepository } from "./online-repository.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 describe("durable private online history", () => {
   let harness: OnlineRepositoryHarness;
 
@@ -221,8 +223,9 @@ describe("durable private online history", () => {
   it("keeps offline users fresh from a healthy collector and does not replace degraded with older health", async () => {
     const result = await harness.run(
       Effect.gen(function* () {
+        yield* TestClock.setTime(fixedNow.getTime());
         const repo = yield* OnlineRepository;
-        const observedAt = new Date().toISOString();
+        const observedAt = fixedNow.toISOString();
         yield* repo.ingest({
           version: 1,
           type: "collector",
@@ -259,7 +262,7 @@ describe("durable private online history", () => {
         });
 
         return { fresh, stale, unavailable };
-      }),
+      }).pipe(Effect.provide(TestClock.layer())),
     );
 
     expect(result.fresh.status).toBe("fresh");
@@ -269,7 +272,7 @@ describe("durable private online history", () => {
   });
 
   it("persists a degraded gateway lease across newer healthy peers and repository restarts", async () => {
-    const now = Date.now();
+    const now = fixedNow.getTime();
 
     const first = await harness.run(
       Effect.gen(function* () {

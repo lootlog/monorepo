@@ -12,6 +12,8 @@ import { ActivitySource, ActivityType } from "#src/database/schema";
 import { ActivityRepository } from "./activity-repository.js";
 import type { CreateActivity } from "./activity-model.js";
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
 describe("ActivityRepository", () => {
   let postgres: StartedPostgreSqlContainer;
   let pool: pg.Pool;
@@ -389,7 +391,7 @@ describe("ActivityRepository", () => {
   ])(
     "persists a redelivered Gateway activity exactly once when %s",
     async (_, offset, redeliveryDelay) => {
-      const key = `connect_event_session-${offset}_guild-gateway_${Date.now() + offset}`;
+      const key = `connect_event_session-${offset}_guild-gateway_${fixedNow.getTime() + offset}`;
 
       const activity = {
         userId: "user-gateway",
