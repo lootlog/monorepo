@@ -15,10 +15,10 @@ import {
   getResetBattleListFilters,
   removeBattleListFilter,
 } from "@/features/user/battle-panel/components/battle-panel-active-filter-helpers";
-import { useQueryStates } from "nuqs";
+import { useSearchParamsState } from "@/lib/router/search-params";
 
 import {
-  battlePanelBattlesSearchParsers,
+  battlePanelBattlesSearchParams,
   getBattlePanelCursorPaginationForCursor,
   getBattlePanelPageIndex,
   getSelectedWarriorsFromSearch,
@@ -33,23 +33,18 @@ import {
   buildDashboardBattlesParams,
 } from "@/features/user/battle-panel/battle-panel-request-params";
 
-const optionalQueryValue = <Value,>(value: Value | null | undefined) =>
-  value ?? undefined;
-
 export const BattlePanelBattlesList = () => {
   const { t } = useTranslation();
   const characters = useBattleCharacters();
 
-  const [queryState, setQueryState] = useQueryStates(
-    battlePanelBattlesSearchParsers,
+  const [queryState, setQueryState] = useSearchParamsState(
+    battlePanelBattlesSearchParams,
   );
 
   const pageSize = BATTLE_PANEL_PAGE_SIZE;
   const pageIndex = getBattlePanelPageIndex(queryState.page);
 
-  const selectedWarriors = getSelectedWarriorsFromSearch(
-    optionalQueryValue(queryState.search),
-  );
+  const selectedWarriors = getSelectedWarriorsFromSearch(queryState.search);
 
   const {
     data: battlesResponse,
@@ -66,7 +61,7 @@ export const BattlePanelBattlesList = () => {
   useResetRejectedBattlePanelCursor({
     cursor: queryState.cursor,
     error: battlesError,
-    reset: () => void setQueryState(resetBattlePanelCursorPagination()),
+    reset: () => setQueryState(resetBattlePanelCursorPagination()),
   });
 
   const worlds = [
@@ -74,13 +69,13 @@ export const BattlePanelBattlesList = () => {
   ].sort();
 
   const filters: BattleFilters = {
-    world: optionalQueryValue(queryState.world),
-    type: optionalQueryValue(queryState.type),
-    search: optionalQueryValue(queryState.search),
-    result: optionalQueryValue(queryState.result),
-    ph: optionalQueryValue(queryState.ph),
-    matchmaking: optionalQueryValue(queryState.matchmaking),
-    characterId: optionalQueryValue(queryState.characterId),
+    world: queryState.world,
+    type: queryState.type,
+    search: queryState.search,
+    result: queryState.result,
+    ph: queryState.ph,
+    matchmaking: queryState.matchmaking,
+    characterId: queryState.characterId,
     minLevel: queryState.minLevel,
     maxLevel: queryState.maxLevel,
   };
@@ -170,7 +165,7 @@ export const BattlePanelBattlesList = () => {
         battlesResponse={battlesResponse}
         clearFiltersLabel={t("battlePanel.filters.clear")}
         params={{
-          cursor: optionalQueryValue(queryState.cursor),
+          cursor: queryState.cursor,
           size: pageSize,
           world: filters.world,
           type: filters.type,
@@ -179,8 +174,8 @@ export const BattlePanelBattlesList = () => {
           ph: filters.ph,
           matchmaking: filters.matchmaking,
           characterId: filters.characterId,
-          startDate: optionalQueryValue(queryState.startDate),
-          endDate: optionalQueryValue(queryState.endDate),
+          startDate: queryState.startDate,
+          endDate: queryState.endDate,
           minLevel: filters.minLevel,
           maxLevel: filters.maxLevel,
         }}

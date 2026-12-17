@@ -3,6 +3,7 @@ import { ChevronLink } from "@lootlog/ui/components/chevron-link";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
+import { lootsSearchParams } from "@/hooks/use-loots-filters";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { Package } from "lucide-react";
 import { useEventLoots } from "../../hooks/queries/use-event-loots";
@@ -55,9 +56,7 @@ export const EventHeroLoots = ({
             render=<Link
               to="/$guildId"
               params={{ guildId }}
-              search={{
-                npcs: activeHeroName ?? heroNpcNames.join(","),
-              }}
+              search={lootsSearchParams.write({ npcs: npcNamesToFetch })}
             />
           >
             {t("events.loots.showAll")}

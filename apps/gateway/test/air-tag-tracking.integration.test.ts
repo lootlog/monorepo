@@ -2,7 +2,7 @@ import { waitFor } from "@lootlog/database/wait-for";
 import { describe, expect, test } from "bun:test";
 import { AIR_TAG_REPORTER_LEASE_MS } from "@lootlog/schema/air-tag";
 import { Effect, Schema } from "effect";
-import { AirTagService } from "#src/realtime/air-tag-service";
+import type { AirTagService } from "#src/realtime/air-tag-service";
 import { useDragonfly } from "./dragonfly-fixtures.js";
 import {
   awaitContainerClock,

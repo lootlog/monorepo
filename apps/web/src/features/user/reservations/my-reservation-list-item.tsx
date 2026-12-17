@@ -1,6 +1,4 @@
 import { cn } from "cn";
-import { format } from "date-fns";
-import { pl } from "date-fns/locale";
 import { Link } from "@tanstack/react-router";
 import { Bell, Clock3, Pencil, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -25,6 +23,7 @@ import {
 } from "@lootlog/ui/lib/list-tile";
 import { MetaItem } from "@/components/common/meta-item";
 import { useReservationOrganizationIcon } from "@/hooks/use-reservation-organization-icon";
+import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 
 type MyReservationListItemProps = {
   reservation: MyReservationsResponseDtoItemsItem;
@@ -89,11 +88,12 @@ export function MyReservationListItem({
             </span>
             <span className="flex min-w-0 items-center gap-x-3">
               <MetaItem icon={Clock3} className="shrink-0">
-                {format(new Date(reservation.startsAt), "EEE, d MMM, HH:mm", {
-                  locale: pl,
-                })}
+                {timestampToDate(
+                  reservation.startsAt,
+                  "weekdayDayMonthShortTime",
+                )}
                 {" – "}
-                {format(new Date(reservation.endsAt), "HH:mm", { locale: pl })}
+                {timestampToDate(reservation.endsAt, "time")}
               </MetaItem>
               {reservation.reminderMinutesBefore !== null && (
                 <MetaItem icon={Bell} className="min-w-0">

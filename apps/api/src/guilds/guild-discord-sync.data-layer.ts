@@ -5,7 +5,7 @@ import type {
 import { notificationChannelMetadata } from "#src/notifications/targets/notification-channel-metadata";
 import { and, asc, eq, notInArray } from "drizzle-orm";
 import { Clock, Effect, Predicate } from "effect";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   discordGuildChannelSnapshotTable,
   discordGuildSyncStateTable,

@@ -69,7 +69,6 @@
     "@aklinker1/zero-zip": "1.0.1",
     "@lootlog/typescript-config": "workspace:*",
     "@napi-rs/canvas": "^1.2.1",
-    "@tailwindcss/postcss": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

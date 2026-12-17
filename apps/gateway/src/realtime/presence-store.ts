@@ -1,4 +1,4 @@
-import { GameCharacterOffline } from "@lootlog/protocol/rabbit/events";
+import type { GameCharacterOffline } from "@lootlog/protocol/rabbit/events";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import {
   PRESENCE_EXPIRY_MS,

@@ -12,15 +12,6 @@
           }
         ]
       }
-    },
-    {
-      "files": [
-        "src/routes/items.tsx",
-        "src/components/equipment/equipment-set-provider.tsx"
-      ],
-      "rules": {
-        "react/set-state-in-effect": "off"
-      }
     }
   ]
 }

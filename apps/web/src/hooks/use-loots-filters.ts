@@ -1,33 +1,48 @@
+import { Schema } from "effect";
 import {
-  createLoader,
-  createSerializer,
-  parseAsArrayOf,
-  parseAsString,
-  type inferParserType,
-} from "nuqs";
+  defineSearchParams,
+  SearchParamString,
+  searchParamList,
+} from "@/lib/router/search-params";
 import { createQueryFilters } from "./create-query-filters";
 
-const lootsFiltersParsers = {
-  search: parseAsString.withDefault(""),
-  npcTypes: parseAsArrayOf(parseAsString).withDefault([]),
-  npcs: parseAsArrayOf(parseAsString).withDefault([]),
-  npcLevelMin: parseAsString.withDefault(""),
-  npcLevelMax: parseAsString.withDefault(""),
-  rarities: parseAsArrayOf(parseAsString).withDefault([]),
-  professions: parseAsArrayOf(parseAsString).withDefault([]),
-  itemLevelMin: parseAsString.withDefault(""),
-  itemLevelMax: parseAsString.withDefault(""),
-  hid: parseAsString.withDefault(""),
-  itemNames: parseAsArrayOf(parseAsString).withDefault([]),
-  players: parseAsArrayOf(parseAsString).withDefault([]),
-  playerLevelMin: parseAsString.withDefault(""),
-  playerLevelMax: parseAsString.withDefault(""),
-};
+const SearchParamStrings = searchParamList(Schema.String);
 
-export type LootsFilters = inferParserType<typeof lootsFiltersParsers>;
+export const lootsSearchParams = defineSearchParams(
+  {
+    search: SearchParamString,
+    npcTypes: SearchParamStrings,
+    npcs: SearchParamStrings,
+    npcLevelMin: SearchParamString,
+    npcLevelMax: SearchParamString,
+    rarities: SearchParamStrings,
+    professions: SearchParamStrings,
+    itemLevelMin: SearchParamString,
+    itemLevelMax: SearchParamString,
+    hid: SearchParamString,
+    itemNames: SearchParamStrings,
+    players: SearchParamStrings,
+    playerLevelMin: SearchParamString,
+    playerLevelMax: SearchParamString,
+  },
+  {
+    search: "",
+    npcTypes: [],
+    npcs: [],
+    npcLevelMin: "",
+    npcLevelMax: "",
+    rarities: [],
+    professions: [],
+    itemLevelMin: "",
+    itemLevelMax: "",
+    hid: "",
+    itemNames: [],
+    players: [],
+    playerLevelMin: "",
+    playerLevelMax: "",
+  },
+);
 
-export const useLootsFilters = createQueryFilters(lootsFiltersParsers);
+export type LootsFilters = ReturnType<typeof lootsSearchParams.read>;
 
-export const loadLootsFilters = createLoader(lootsFiltersParsers);
-
-export const serializeLootsFilters = createSerializer(lootsFiltersParsers);
+export const useLootsFilters = createQueryFilters(lootsSearchParams);

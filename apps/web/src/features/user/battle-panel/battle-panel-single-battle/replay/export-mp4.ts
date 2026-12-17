@@ -10,41 +10,6 @@ import { renderFrame } from "./replay-renderer";
 
 const VIDEO_FPS = 30;
 
-const KEYFRAME_INTERVAL = 60;
-
-const H264_CODEC_CANDIDATES = [
-  "avc1.640028",
-  "avc1.420028",
-  "avc1.42001f",
-] as const;
-
-const pickSupportedVideoConfig = async (
-  width: number,
-  height: number,
-): Promise<VideoEncoderConfig | null> => {
-  const EncoderCtor = globalThis.VideoEncoder;
-
-  if (!EncoderCtor || !globalThis.VideoFrame) return null;
-
-  for (const codec of H264_CODEC_CANDIDATES) {
-    const config: VideoEncoderConfig = {
-      codec,
-      width,
-      height,
-      bitrate: width >= 1080 ? 5_500_000 : 3_500_000,
-      framerate: VIDEO_FPS,
-    };
-
-    try {
-      const support = await EncoderCtor.isConfigSupported(config);
-
-      if (support.supported) return config;
-    } catch {}
-  }
-
-  return null;
-};
-
 const exportWithMediaRecorder = async (
   params: ReplayExportParams,
   canvas: HTMLCanvasElement,
@@ -153,9 +118,7 @@ export const exportReplayToMp4 = async (
 
   if (!ctx) throw new Error("Could not initialize 2D canvas context");
 
-  const videoConfig = await pickSupportedVideoConfig(width, height);
-
-  if (!videoConfig) {
+  if (!globalThis.VideoEncoder) {
     return exportWithMediaRecorder(params, canvas, ctx);
   }
 
@@ -166,36 +129,41 @@ export const exportReplayToMp4 = async (
     progress: 0,
   });
 
-  const { Muxer, ArrayBufferTarget } = await import("mp4-muxer");
+  const {
+    BufferTarget,
+    CanvasSource,
+    Mp4OutputFormat,
+    Output,
+    QUALITY_HIGH,
+    canEncodeVideo,
+  } = await import("mediabunny");
 
   throwIfAborted(params.signal);
 
-  const target = new ArrayBufferTarget();
-
-  const muxer = new Muxer({
-    target,
-    fastStart: "in-memory",
-    firstTimestampBehavior: "offset",
-    video: {
-      codec: "avc",
-      width,
-      height,
-    },
+  const canEncodeAvc = await canEncodeVideo("avc", {
+    width,
+    height,
+    quality: QUALITY_HIGH,
+    frameRate: VIDEO_FPS,
   });
 
-  let videoError: Error | null = null;
+  if (!canEncodeAvc) {
+    return exportWithMediaRecorder(params, canvas, ctx);
+  }
 
-  const videoEncoder = new VideoEncoder({
-    output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
-    error: (error) => {
-      videoError = error instanceof Error ? error : new Error(String(error));
-    },
+  const output = new Output({
+    format: new Mp4OutputFormat({ fastStart: "in-memory" }),
+    target: new BufferTarget(),
   });
 
-  videoEncoder.configure(videoConfig);
+  const source = new CanvasSource(canvas, {
+    codec: "avc",
+    quality: QUALITY_HIGH,
+  });
+
+  output.addVideoTrack(source, { frameRate: VIDEO_FPS });
 
   const frameStepMs = 1000 / VIDEO_FPS;
-  const frameDurationUs = Math.round(1_000_000 / VIDEO_FPS);
 
   const totalFrames = Math.max(
     1,
@@ -203,30 +171,17 @@ export const exportReplayToMp4 = async (
   );
 
   try {
+    await output.start();
+
     for (let frame = 0; frame < totalFrames; frame += 1) {
       throwIfAborted(params.signal);
-
-      if (videoError) throw videoError;
-
-      while (videoEncoder.encodeQueueSize > 8) {
-        await yieldToMainThread();
-        throwIfAborted(params.signal);
-      }
 
       renderFrame(ctx, params.timeline, frame * frameStepMs, params.layout, {
         ...params.renderOptions,
         reducedMotion: false,
       });
 
-      const videoFrame = new VideoFrame(canvas, {
-        timestamp: frame * frameDurationUs,
-        duration: frameDurationUs,
-      });
-
-      videoEncoder.encode(videoFrame, {
-        keyFrame: frame % KEYFRAME_INTERVAL === 0,
-      });
-      videoFrame.close();
+      await source.add(frame / VIDEO_FPS, 1 / VIDEO_FPS);
 
       if (frame % 4 === 0 || frame === totalFrames - 1) {
         params.onProgress?.({
@@ -239,10 +194,6 @@ export const exportReplayToMp4 = async (
       }
     }
 
-    await videoEncoder.flush();
-
-    if (videoError) throw videoError;
-
     params.onProgress?.({
       phase: "muxing",
       completedFrames: totalFrames,
@@ -250,12 +201,16 @@ export const exportReplayToMp4 = async (
       progress: 0.94,
     });
 
-    muxer.finalize();
-  } finally {
-    if (videoEncoder.state !== "closed") videoEncoder.close();
+    await output.finalize();
+  } catch (error) {
+    await output.cancel();
+
+    throw error;
   }
 
-  throwIfAborted(params.signal);
+  const { buffer } = output.target;
+
+  if (!buffer) throw new Error("MP4 export produced no data");
 
   params.onProgress?.({
     phase: "muxing",
@@ -265,7 +220,7 @@ export const exportReplayToMp4 = async (
   });
 
   return {
-    blob: new Blob([target.buffer], { type: "video/mp4" }),
+    blob: new Blob([buffer], { type: "video/mp4" }),
     filename: buildExportFilename(params.battleId, params.layout, "mp4"),
     mimeType: "video/mp4",
     extension: "mp4",

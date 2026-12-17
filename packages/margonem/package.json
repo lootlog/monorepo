@@ -18,7 +18,7 @@
     "./tooltip": "./src/tooltip.ts"
   },
   "scripts": {
-    "lint": "oxlint src",
+    "lint": "oxlint src --deny-warnings",
     "typecheck": "bun check"
   },
   "devDependencies": {

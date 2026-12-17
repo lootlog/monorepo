@@ -1,5 +1,5 @@
 import { RolesData } from "#src/guilds/roles-data";
-import { OrganizationWorkspaceOperationError } from "#src/guilds/organization-workspace-access";
+import type { OrganizationWorkspaceOperationError } from "#src/guilds/organization-workspace-access";
 import {
   pathString,
   optionalPathString,

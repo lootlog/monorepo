@@ -11,7 +11,7 @@ import type { CanonicalRabbitEvent } from "@lootlog/protocol/rabbit/events";
 import { selectEventKillPoints } from "#src/events/kills/event-point-query";
 import { and, eq, ne } from "drizzle-orm";
 import { Clock, Effect } from "effect";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   eventHeroKillTable,
   eventHeroNpcTable,

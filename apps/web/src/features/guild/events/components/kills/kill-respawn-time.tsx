@@ -1,5 +1,4 @@
 import type { KillHistoryEntry } from "@lootlog/client/main";
-import { differenceInSeconds } from "date-fns";
 import { useTranslation } from "react-i18next";
 import { formatDuration } from "@/utils/date/format-duration";
 
@@ -21,9 +20,8 @@ export const KillRespawnTime = ({ kill }: KillRespawnTimeProps) => {
     );
   }
 
-  const respawnTimeSeconds = differenceInSeconds(
-    new Date(kill.killedAt),
-    new Date(kill.minSpawnTimeAtKill),
+  const respawnTimeSeconds = Math.trunc(
+    (Date.parse(kill.killedAt) - Date.parse(kill.minSpawnTimeAtKill)) / 1000,
   );
 
   return (

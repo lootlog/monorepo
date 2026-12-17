@@ -1,7 +1,6 @@
 import type { GatewayClientEvents, GatewayJoin } from "@/lib/gateway-client";
 import { invalidateReservationQueries } from "./invalidate-reservation-queries";
 import { useEffect, useRef, useState } from "react";
-import { addDays, differenceInCalendarDays, startOfWeek } from "date-fns";
 import {
   keepPreviousData,
   useQuery,
@@ -44,6 +43,11 @@ import { ScheduleHeader } from "./schedule-header";
 import { ScheduleStatus } from "./schedule-status";
 import type { ReservationRange } from "./types";
 import { useCompactScheduleLayout } from "./use-compact-schedule-layout";
+import {
+  addDays,
+  differenceInCalendarDays,
+  startOfWeek,
+} from "@/utils/date/calendar-days";
 
 type ReservationChangedPayload = GatewayClientEvents[
   | "reservation.changed"
@@ -78,7 +82,7 @@ export function ReservationsSchedule() {
     number | null
   >(null);
 
-  const weekStart = startOfWeek(date, { weekStartsOn: 1 });
+  const weekStart = startOfWeek(date);
   const weekEnd = addDays(weekStart, 7);
   const swipePreviewStart = addDays(weekStart, -1);
   const swipePreviewEnd = addDays(weekEnd, 1);

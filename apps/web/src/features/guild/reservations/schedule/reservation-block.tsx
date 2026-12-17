@@ -1,4 +1,3 @@
-import { format } from "date-fns";
 import { CalendarClock, MessageSquareText, Trash2 } from "lucide-react";
 import { useEffect, useEffectEvent, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,6 +13,7 @@ import { cn } from "cn";
 import { MemberIdentity } from "@/components/common/member-identity";
 import { ReservationBlockAvatar } from "./reservation-block-avatar";
 import type { ReservationSegment } from "./types";
+import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 
 type ReservationBlockProps = {
   segment: ReservationSegment;
@@ -56,7 +56,7 @@ export function ReservationBlock({
   const showDetails = durationMinutes >= 90;
 
   const isPartner = !reservation.sourceOrganization.isCurrent;
-  const time = `${format(segment.segmentStart, "HH:mm")}–${format(segment.segmentEnd, "HH:mm")}`;
+  const time = `${timestampToDate(segment.segmentStart, "time")}–${timestampToDate(segment.segmentEnd, "time")}`;
 
   const block = (
     <button

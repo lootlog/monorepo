@@ -1,21 +1,16 @@
-import { adapterOperation } from "@lootlog/instrumentation/operation";
 import { isObjectRecord } from "@lootlog/schema/records";
-import {
-  activeEventCondition,
-  eventHeroScope,
-} from "#src/events/event-scope-query";
-import { invalidateEventCache } from "#src/events/catalog/event-cache-invalidation";
-import { makeEventMapRead } from "./event-map-read.js";
-import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import { activeEventCondition } from "#src/events/event-scope-query";
+import { makeEventCatalogLookups } from "#src/events/catalog/event-catalog-lookups";
+import { makeEventLocationMutations } from "#src/events/catalog/event-location-mutations";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { Clock, Effect, Schema } from "effect";
-import {
+import type {
   ApiDatabase,
-  type ApiDatabaseValue,
+  ApiDatabaseValue,
 } from "#src/database/drizzle/database";
 import {
   eventHeroNpcTable,
   eventMapCoverageGapTable,
-  eventMapLocationTable,
   eventMapTable,
   eventRankingTable,
   eventTable,
@@ -29,13 +24,9 @@ import {
 } from "@lootlog/protocol/http/errors";
 import { TIMER_TYPES } from "@lootlog/domain/npc-identity";
 import type {
-  AssignEventMapLocationRequest,
   CreateEventHeroRequest,
-  CreateEventLocationRequest,
   CreateEventMapRequest,
-  ReorderEventLocationsRequest,
   UpdateEventHeroRequest,
-  UpdateEventLocationRequest,
 } from "#src/contracts/events/schemas";
 
 type Transaction = Parameters<
@@ -86,87 +77,11 @@ export const makeEventCatalogMutations = (
   database: typeof ApiDatabase.Service,
   redis: Pick<RedisService, "invalidateScopes" | "deleteByPattern">,
 ) => {
-  const query = adapterOperation("events.catalog.drizzle");
-
-  const invalidate = (guildId: string, eventId: string) =>
-    invalidateEventCache(
-      redis,
-      guildId,
-      eventId,
-      "Failed to invalidate event read cache",
-    );
-
-  const findHero = (guildId: string, eventId: string, heroId: string) =>
-    query(
-      "events.catalog.findHero",
-      database
-        .select({ hero: eventHeroNpcTable })
-        .from(eventHeroNpcTable)
-        .innerJoin(eventTable, eq(eventTable.id, eventHeroNpcTable.eventId))
-        .where(eventHeroScope(guildId, eventId, heroId))
-        .limit(1),
-    ).pipe(Effect.map((rows) => rows[0]?.hero ?? null));
-
-  const findMap = (
-    guildId: string,
-    eventId: string,
-    heroId: string,
-    mapId: string,
-  ) =>
-    query(
-      "events.catalog.findMap",
-      database
-        .select({ map: eventMapTable })
-        .from(eventMapTable)
-        .innerJoin(
-          eventHeroNpcTable,
-          eq(eventHeroNpcTable.id, eventMapTable.heroNpcId),
-        )
-        .innerJoin(eventTable, eq(eventTable.id, eventHeroNpcTable.eventId))
-        .where(
-          and(
-            eq(eventMapTable.id, mapId),
-            eq(eventHeroNpcTable.id, heroId),
-            eq(eventTable.id, eventId),
-            eq(eventTable.guildId, guildId),
-          ),
-        )
-        .limit(1),
-    ).pipe(Effect.map((rows) => rows[0]?.map ?? null));
-
-  const findLocation = (
-    guildId: string,
-    eventId: string,
-    heroId: string,
-    locationId: string,
-  ) =>
-    query(
-      "events.catalog.findLocation",
-      database
-        .select({ location: eventMapLocationTable })
-        .from(eventMapLocationTable)
-        .innerJoin(
-          eventHeroNpcTable,
-          eq(eventHeroNpcTable.id, eventMapLocationTable.heroNpcId),
-        )
-        .innerJoin(eventTable, eq(eventTable.id, eventHeroNpcTable.eventId))
-        .where(
-          and(
-            eq(eventMapLocationTable.id, locationId),
-            eq(eventHeroNpcTable.id, heroId),
-            eq(eventTable.id, eventId),
-            eq(eventTable.guildId, guildId),
-          ),
-        )
-        .limit(1),
-    ).pipe(Effect.map((rows) => rows[0]?.location ?? null));
-
-  const { hydrateMaps, heroMaps, heroMapLayouts } = makeEventMapRead(
-    database,
-    query,
-  );
+  const { query, invalidate, findHero, findMap, heroMaps } =
+    makeEventCatalogLookups(database, redis);
 
   return {
+    ...makeEventLocationMutations(database, redis),
     addHero: Effect.fn("EventsAssignmentController_addHero")(function* (
       guild: { id: string },
       eventId: string,
@@ -451,245 +366,6 @@ export const makeEventCatalogMutations = (
       yield* invalidate(guild.id, eventId);
 
       return { success: true };
-    }),
-
-    getLocations: Effect.fn("EventsAssignmentController_getLocations")(
-      function* (guild: { id: string }, eventId: string, heroId: string) {
-        if (!(yield* findHero(guild.id, eventId, heroId)))
-          return yield* new ResourceNotFoundError("Hero not found");
-
-        const layoutOf = yield* heroMapLayouts([heroId]);
-
-        return layoutOf(heroId).locations;
-      },
-    ),
-
-    createLocation: Effect.fn("EventsAssignmentController_createLocation")(
-      function* (
-        guild: { id: string },
-        eventId: string,
-        heroId: string,
-        data: CreateEventLocationRequest,
-      ) {
-        if (!(yield* findHero(guild.id, eventId, heroId)))
-          return yield* new ResourceNotFoundError("Hero not found");
-
-        const duplicate = yield* query(
-          "events.catalog.createLocation.duplicate",
-          database
-            .select({ id: eventMapLocationTable.id })
-            .from(eventMapLocationTable)
-            .where(
-              and(
-                eq(eventMapLocationTable.heroNpcId, heroId),
-                eq(eventMapLocationTable.name, data.name),
-              ),
-            )
-            .limit(1),
-        );
-
-        if (duplicate[0])
-          return yield* new InvalidRequestError(
-            "Location with this name already exists",
-          );
-
-        const maxRows = yield* query(
-          "events.catalog.createLocation.order",
-          database
-            .select({
-              order: sql<number>`coalesce(max(${eventMapLocationTable.order}), -1)`,
-            })
-            .from(eventMapLocationTable)
-            .where(eq(eventMapLocationTable.heroNpcId, heroId)),
-        );
-
-        const rows = yield* query(
-          "events.catalog.createLocation",
-          database
-            .insert(eventMapLocationTable)
-            .values({
-              id: Bun.randomUUIDv7(),
-              heroNpcId: heroId,
-              name: data.name,
-              order: (maxRows[0]?.order ?? -1) + 1,
-              updatedAt: new Date(yield* Clock.currentTimeMillis),
-            })
-            .returning(),
-        );
-
-        yield* invalidate(guild.id, eventId);
-
-        return rows[0] ? { ...rows[0], maps: [] } : null;
-      },
-    ),
-
-    updateLocation: Effect.fn("EventsAssignmentController_updateLocation")(
-      function* (
-        guild: { id: string },
-        eventId: string,
-        heroId: string,
-        locationId: string,
-        data: UpdateEventLocationRequest,
-      ) {
-        const location = yield* findLocation(
-          guild.id,
-          eventId,
-          heroId,
-          locationId,
-        );
-
-        if (!location)
-          return yield* new ResourceNotFoundError("Location not found");
-
-        if (data.name && data.name !== location.name) {
-          const duplicate = yield* query(
-            "events.catalog.updateLocation.duplicate",
-            database
-              .select({ id: eventMapLocationTable.id })
-              .from(eventMapLocationTable)
-              .where(
-                and(
-                  eq(eventMapLocationTable.heroNpcId, heroId),
-                  eq(eventMapLocationTable.name, data.name),
-                  ne(eventMapLocationTable.id, locationId),
-                ),
-              )
-              .limit(1),
-          );
-
-          if (duplicate[0])
-            return yield* new InvalidRequestError(
-              "Location with this name already exists",
-            );
-        }
-
-        const rows = yield* query(
-          "events.catalog.updateLocation",
-          database
-            .update(eventMapLocationTable)
-            .set({
-              name: data.name ?? location.name,
-              updatedAt: new Date(yield* Clock.currentTimeMillis),
-            })
-            .where(eq(eventMapLocationTable.id, locationId))
-            .returning(),
-        );
-
-        yield* invalidate(guild.id, eventId);
-
-        return rows[0]
-          ? { ...rows[0], maps: yield* heroMaps([heroId], locationId) }
-          : null;
-      },
-    ),
-
-    deleteLocation: Effect.fn("EventsAssignmentController_deleteLocation")(
-      function* (
-        guild: { id: string },
-        eventId: string,
-        heroId: string,
-        locationId: string,
-      ) {
-        if (!(yield* findLocation(guild.id, eventId, heroId, locationId)))
-          return yield* new ResourceNotFoundError("Location not found");
-        yield* query(
-          "events.catalog.deleteLocation",
-          database
-            .delete(eventMapLocationTable)
-            .where(eq(eventMapLocationTable.id, locationId)),
-        );
-        yield* invalidate(guild.id, eventId);
-
-        return { success: true };
-      },
-    ),
-
-    reorderLocations: Effect.fn("EventsAssignmentController_reorderLocations")(
-      function* (
-        guild: { id: string },
-        eventId: string,
-        heroId: string,
-        data: ReorderEventLocationsRequest,
-      ) {
-        if (!(yield* findHero(guild.id, eventId, heroId)))
-          return yield* new ResourceNotFoundError("Hero not found");
-
-        const locations =
-          data.locationIds.length === 0
-            ? []
-            : yield* query(
-                "events.catalog.reorderLocations.find",
-                database
-                  .select({ id: eventMapLocationTable.id })
-                  .from(eventMapLocationTable)
-                  .where(
-                    and(
-                      eq(eventMapLocationTable.heroNpcId, heroId),
-                      inArray(eventMapLocationTable.id, data.locationIds),
-                    ),
-                  ),
-              );
-
-        if (locations.length !== data.locationIds.length)
-          return yield* new InvalidRequestError(
-            "Some locations not found or do not belong to this hero",
-          );
-        yield* query(
-          "events.catalog.reorderLocations",
-          database.transaction((transaction) =>
-            Effect.forEach(
-              data.locationIds,
-              (id, order) =>
-                transaction
-                  .update(eventMapLocationTable)
-                  .set({ order, updatedAt: new Date() })
-                  .where(eq(eventMapLocationTable.id, id)),
-              { discard: true },
-            ),
-          ),
-        );
-        yield* invalidate(guild.id, eventId);
-
-        return { success: true };
-      },
-    ),
-
-    assignMapToLocation: Effect.fn(
-      "EventsAssignmentController_assignMapToLocation",
-    )(function* (
-      guild: { id: string },
-      eventId: string,
-      heroId: string,
-      mapId: string,
-      data: AssignEventMapLocationRequest,
-    ) {
-      if (!(yield* findMap(guild.id, eventId, heroId, mapId)))
-        return yield* new ResourceNotFoundError("Map not found");
-      const locationId = data.locationId ?? null;
-
-      const location = locationId
-        ? yield* findLocation(guild.id, eventId, heroId, locationId)
-        : null;
-
-      if (locationId && !location)
-        return yield* new ResourceNotFoundError("Location not found");
-
-      const rows = yield* query(
-        "events.catalog.assignMapToLocation",
-        database
-          .update(eventMapTable)
-          .set({
-            locationId,
-            updatedAt: new Date(yield* Clock.currentTimeMillis),
-          })
-          .where(eq(eventMapTable.id, mapId))
-          .returning(),
-      );
-
-      const hydrated = yield* hydrateMaps(rows);
-      yield* invalidate(guild.id, eventId);
-
-      return hydrated[0] ? { ...hydrated[0], location } : null;
     }),
   };
 };

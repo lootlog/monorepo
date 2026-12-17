@@ -12,7 +12,7 @@ import { useActivityLogsFilters } from "@/hooks/use-activity-logs-filters";
 import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
 import { useGuildsControllerGetGuildById } from "@lootlog/client/main";
 import { useQuery } from "@tanstack/react-query";
-import { isAfter, isBefore, startOfDay, subDays } from "date-fns";
+import { addDays, startOfDay } from "@/utils/date/calendar-days";
 import {
   getActivityLogSources,
   getActivityLogTypes,
@@ -88,7 +88,7 @@ export const useActivityLogsFilterModel = () => {
   const endDateValue = getDateValue(filters.endDate);
   const now = useMinuteTimestamp();
   const today = startOfDay(now);
-  const minSelectableDate = startOfDay(subDays(today, 7));
+  const minSelectableDate = addDays(today, -7);
 
   const normalizedStartDate = startDateValue
     ? startOfDay(startDateValue)
@@ -97,24 +97,17 @@ export const useActivityLogsFilterModel = () => {
   const isStartDateDisabled = (date: Date) => {
     const normalizedDate = startOfDay(date);
 
-    return (
-      isBefore(normalizedDate, minSelectableDate) ||
-      isAfter(normalizedDate, today)
-    );
+    return normalizedDate < minSelectableDate || normalizedDate > today;
   };
 
   const isEndDateDisabled = (date: Date) => {
     const normalizedDate = startOfDay(date);
 
-    if (isBefore(normalizedDate, minSelectableDate)) {
+    if (normalizedDate < minSelectableDate || normalizedDate > today) {
       return true;
     }
 
-    if (isAfter(normalizedDate, today)) {
-      return true;
-    }
-
-    if (normalizedStartDate && isBefore(normalizedDate, normalizedStartDate)) {
+    if (normalizedStartDate && normalizedDate < normalizedStartDate) {
       return true;
     }
 
@@ -124,29 +117,22 @@ export const useActivityLogsFilterModel = () => {
   const updateFilters = (newFilters: Partial<typeof filters>) => {
     const isTyping = "name" in newFilters || "clanName" in newFilters;
 
-    return setFilters(
-      (currentFilters) => {
-        const mergedFilters = {
-          ...currentFilters,
-          ...newFilters,
-        };
+    const mergedFilters = {
+      ...filters,
+      ...newFilters,
+    };
 
-        return {
-          types: (() => {
-            const nextTypes = getActivityLogTypes(mergedFilters.types);
+    const nextTypes = getActivityLogTypes(mergedFilters.types);
+    const nextSources = getActivityLogSources(mergedFilters.sources);
 
-            return nextTypes.length > 0 ? nextTypes : null;
-          })(),
-          sources: (() => {
-            const nextSources = getActivityLogSources(mergedFilters.sources);
-
-            return nextSources.length > 0 ? nextSources : null;
-          })(),
-          startDate: mergedFilters.startDate || null,
-          endDate: mergedFilters.endDate || null,
-          name: mergedFilters.name || null,
-          clanName: mergedFilters.clanName || null,
-        };
+    setFilters(
+      {
+        types: nextTypes.length > 0 ? nextTypes : null,
+        sources: nextSources.length > 0 ? nextSources : null,
+        startDate: mergedFilters.startDate || null,
+        endDate: mergedFilters.endDate || null,
+        name: mergedFilters.name || null,
+        clanName: mergedFilters.clanName || null,
       },
       { history: isTyping ? "replace" : "push" },
     );

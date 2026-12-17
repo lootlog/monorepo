@@ -1,7 +1,7 @@
 import { describe, expect, spyOn, test } from "bun:test";
 import { Effect, Exit } from "effect";
 import {
-  RecordingHub,
+  type RecordingHub,
   READ,
   session,
   socket,

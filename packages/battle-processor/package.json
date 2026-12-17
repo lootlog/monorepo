@@ -15,7 +15,7 @@
     "./warrior": "./src/warrior.ts"
   },
   "scripts": {
-    "lint": "oxlint src test",
+    "lint": "oxlint src test --deny-warnings",
     "typecheck": "bun check",
     "test": "bun test"
   },

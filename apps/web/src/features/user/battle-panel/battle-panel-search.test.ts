@@ -1,22 +1,24 @@
 import { describe, expect, it } from "vitest";
+import { parseSearch } from "@/lib/router/search-string";
 import {
   BATTLE_PANEL_FIRST_PAGE,
-  battlePanelBattlesSearchSchema,
+  battlePanelBattlesSearchParams,
+  battlePanelHeadToHeadSearchParams,
+  battlePanelPlayerVsPlayerSearchParams,
+  battlePanelSingleBattleSearchParams,
+  battlePanelStatisticsSearchParams,
   getBattlePanelCursorPaginationForCursor,
   getBattlePanelPageIndex,
   getNextBattlePanelPage,
   getPreviousBattlePanelPage,
-  loadBattlePanelBattlesSearch,
-  loadBattlePanelHeadToHeadSearch,
-  loadBattlePanelPlayerVsPlayerSearch,
-  loadBattlePanelSingleBattleSearch,
-  loadBattlePanelStatisticsSearch,
 } from "./battle-panel-search";
 
 describe("battle panel search params", () => {
   it("parses battle list filters and keeps page with cursor", () => {
-    const result = loadBattlePanelBattlesSearch(
-      "?world=aldous&type=solo,group&result=won,flee&search=foo&ph=true&characterId=char-1,char-2&startDate=2025-01-01&endDate=2025-01-02&minLevel=40&maxLevel=300&cursor=abc&page=3&matchmaking=true",
+    const result = battlePanelBattlesSearchParams.read(
+      parseSearch(
+        "?world=aldous&type=solo,group&result=won,flee&search=foo&ph=true&characterId=char-1,char-2&startDate=2025-01-01&endDate=2025-01-02&minLevel=40&maxLevel=300&cursor=abc&page=3&matchmaking=true",
+      ),
     );
 
     expect(result).toEqual({
@@ -37,22 +39,16 @@ describe("battle panel search params", () => {
   });
 
   it("uses battle list defaults and ignores invalid values", () => {
-    const result = loadBattlePanelBattlesSearch(
-      "?type=raid&result=draw&page=oops&minLevel=oops&maxLevel=oops",
+    const result = battlePanelBattlesSearchParams.read(
+      parseSearch(
+        "?type=raid&result=draw&page=oops&minLevel=oops&maxLevel=oops",
+      ),
     );
 
     expect(result).toEqual({
-      cursor: null,
       page: BATTLE_PANEL_FIRST_PAGE,
-      world: null,
       type: [],
-      search: null,
       result: [],
-      ph: null,
-      matchmaking: null,
-      startDate: null,
-      endDate: null,
-      characterId: null,
       minLevel: 1,
       maxLevel: 500,
     });
@@ -60,46 +56,36 @@ describe("battle panel search params", () => {
 
   it("parses statistics defaults and filters", () => {
     expect(
-      loadBattlePanelStatisticsSearch(
-        "?characterId=char-1&period=90d&minLevel=20&maxLevel=250&ph=true&matchmaking=false",
+      battlePanelStatisticsSearchParams.read(
+        parseSearch(
+          "?characterId=char-1&period=90d&minLevel=20&maxLevel=250&ph=true&matchmaking=false",
+        ),
       ),
     ).toEqual({
       characterId: "char-1",
       period: "90d",
       minLevel: 20,
       maxLevel: 250,
-      startDate: null,
-      endDate: null,
       ph: true,
       matchmaking: false,
     });
 
-    expect(loadBattlePanelStatisticsSearch("?period=invalid")).toEqual({
-      characterId: null,
-      period: "30d",
-      minLevel: 1,
-      maxLevel: 500,
-      startDate: null,
-      endDate: null,
-      ph: null,
-      matchmaking: null,
-    });
+    expect(
+      battlePanelStatisticsSearchParams.read(parseSearch("?period=invalid")),
+    ).toEqual({ period: "30d", minLevel: 1, maxLevel: 500 });
   });
 
   it("parses H2H pagination, search and sorting defaults", () => {
     expect(
-      loadBattlePanelHeadToHeadSearch(
-        "?cursor=abc&page=2&search=Opponent&sortBy=winRate&sortOrder=asc",
+      battlePanelHeadToHeadSearchParams.read(
+        parseSearch(
+          "?cursor=abc&page=2&search=Opponent&sortBy=winRate&sortOrder=asc",
+        ),
       ),
     ).toEqual({
-      characterId: null,
       period: "30d",
       minLevel: 1,
       maxLevel: 500,
-      startDate: null,
-      endDate: null,
-      ph: null,
-      matchmaking: null,
       cursor: "abc",
       page: 2,
       search: "Opponent",
@@ -109,82 +95,44 @@ describe("battle panel search params", () => {
   });
 
   it("parses PvP pagination filters", () => {
-    expect(loadBattlePanelPlayerVsPlayerSearch("?cursor=abc&page=4")).toEqual({
-      characterId: null,
+    expect(
+      battlePanelPlayerVsPlayerSearchParams.read(
+        parseSearch("?cursor=abc&page=4"),
+      ),
+    ).toEqual({
       period: "30d",
       minLevel: 1,
       maxLevel: 500,
-      startDate: null,
-      endDate: null,
-      ph: null,
-      matchmaking: null,
       cursor: "abc",
       page: 4,
-      seasonId: null,
     });
   });
 
   it("parses single battle turn without defaulting missing values", () => {
-    expect(loadBattlePanelSingleBattleSearch("?turn=12")).toEqual({
-      turn: 12,
-    });
-    expect(loadBattlePanelSingleBattleSearch("?turn=bad")).toEqual({
-      turn: null,
-    });
+    expect(
+      battlePanelSingleBattleSearchParams.read(parseSearch("?turn=12")),
+    ).toEqual({ turn: 12 });
+    expect(
+      battlePanelSingleBattleSearchParams.read(parseSearch("?turn=bad")),
+    ).toEqual({ turn: undefined });
   });
 });
 
-describe("battle panel battle list route search schema", () => {
+describe("battle panel battle list route search", () => {
   it("normalizes scalar battle result values from route validation input", () => {
-    const result = battlePanelBattlesSearchSchema["~standard"].validate({
-      result: "lost",
-    });
-
-    expect(result).toEqual({
-      value: {
-        result: ["lost"],
-      },
-    });
-  });
-
-  it("normalizes comma separated and repeated array params", () => {
-    const result = battlePanelBattlesSearchSchema["~standard"].validate({
-      type: "solo,group",
-      result: ["lost,flee", "won"],
-      characterId: "char-1,char-2",
-    });
-
-    expect(result).toEqual({
-      value: {
-        type: ["solo", "group"],
-        result: ["lost", "flee", "won"],
-        characterId: ["char-1", "char-2"],
-      },
-    });
-  });
-
-  it("keeps the Abyss filter through route validation", () => {
-    const result = battlePanelBattlesSearchSchema["~standard"].validate({
-      matchmaking: "true",
-    });
-
-    expect(result).toEqual({
-      value: {
-        matchmaking: true,
-      },
+    expect(battlePanelBattlesSearchParams.decode({ result: "lost" })).toEqual({
+      result: ["lost"],
     });
   });
 
   it("omits invalid battle list values during route validation", () => {
-    const result = battlePanelBattlesSearchSchema["~standard"].validate({
-      type: "raid",
-      result: "draw",
-      page: "oops",
-    });
-
-    expect(result).toEqual({
-      value: {},
-    });
+    expect(
+      battlePanelBattlesSearchParams.decode({
+        type: "raid",
+        result: "draw",
+        page: "oops",
+      }),
+    ).toEqual({ type: [], result: [], page: undefined });
   });
 });
 

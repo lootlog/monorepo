@@ -5,19 +5,16 @@ import {
   getBattlesControllerGetDashboardBattlesQueryOptions,
   getBattlesControllerGetUserCharactersQueryOptions,
 } from "@lootlog/client/battlelog";
-import {
-  battlePanelBattlesSearchSchema,
-  loadBattlePanelBattlesSearch,
-} from "@/features/user/battle-panel/battle-panel-search";
+import { battlePanelBattlesSearchParams } from "@/features/user/battle-panel/battle-panel-search";
 import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 import { ensureRouteQueryData } from "@/lib/router/route-prefetch";
 import { buildDashboardBattlesParams } from "@/features/user/battle-panel/battle-panel-request-params";
 
 export const Route = createFileRoute("/_authenticated/@me/battle-panel/")({
-  validateSearch: battlePanelBattlesSearchSchema,
+  validateSearch: battlePanelBattlesSearchParams.decode,
   loader: ({ abortController, context, location }) =>
     withRouteLoaderCancellation(abortController, async () => {
-      const search = loadBattlePanelBattlesSearch(location.searchStr);
+      const search = battlePanelBattlesSearchParams.read(location.search);
 
       await Promise.all([
         ensureRouteQueryData(

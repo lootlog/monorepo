@@ -1,6 +1,6 @@
 import { DateTimePicker } from "@lootlog/ui/components/date-time-picker";
 import { Label } from "@lootlog/ui/components/label";
-import { isBefore, startOfDay } from "date-fns";
+import { startOfDay } from "@/utils/date/calendar-days";
 import { useTranslation } from "react-i18next";
 import type { useActivityLogsFilterModel } from "./use-activity-logs-filter-model";
 
@@ -39,7 +39,7 @@ export const ActivityLogsDateRangeFields = ({
             const shouldClearEndDate =
               date &&
               endDateValue &&
-              isBefore(startOfDay(endDateValue), startOfDay(date));
+              startOfDay(endDateValue) < startOfDay(date);
 
             updateFilters({
               startDate: date?.toISOString() ?? "",

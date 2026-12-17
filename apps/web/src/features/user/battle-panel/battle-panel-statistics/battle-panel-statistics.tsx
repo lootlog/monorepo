@@ -5,9 +5,9 @@ import { useBattlesControllerGetUserCharacters } from "@lootlog/client/battlelog
 import { StatisticsFilterToolbar } from "./components/statistics-filter-toolbar";
 import { StatisticsStackedFilters } from "./components/statistics-stacked-filters";
 import { FilterBar } from "@/components/common/filter-bar";
-import { useQueryStates } from "nuqs";
+import { useSearchParamsState } from "@/lib/router/search-params";
 import {
-  battlePanelStatisticsSearchParsers,
+  battlePanelStatisticsSearchParams,
   normalizeBattlePanelCharacterId,
 } from "@/features/user/battle-panel/battle-panel-search";
 import { BattleCharacterSelect } from "@/features/user/battle-panel/components/battle-character-select";
@@ -27,18 +27,18 @@ export function BattlePanelStatistics() {
 
   const characters = charactersResponse?.characters;
 
-  const [queryState, setQueryState] = useQueryStates(
-    battlePanelStatisticsSearchParsers,
+  const [queryState, setQueryState] = useSearchParamsState(
+    battlePanelStatisticsSearchParams,
   );
 
   const currentCharacterId = normalizeBattlePanelCharacterId(
     queryState.characterId,
   );
 
-  const period = queryState.period ?? "30d";
+  const period = queryState.period;
   const minLevel = queryState.minLevel;
   const maxLevel = queryState.maxLevel;
-  const ph = queryState.ph ?? undefined;
+  const ph = queryState.ph;
   const selectedCharacterId = currentCharacterId ?? characters?.[0]?.id;
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- writes the default character into the URL so the other battle panel tabs inherit it
@@ -47,7 +47,7 @@ export function BattlePanelStatistics() {
       const firstCharacterId = characters[0]?.id;
 
       if (firstCharacterId) {
-        void setQueryState({
+        setQueryState({
           characterId: firstCharacterId,
         });
       }
@@ -56,7 +56,7 @@ export function BattlePanelStatistics() {
 
   const setFilters = (values: Parameters<typeof setQueryState>[0]) => {
     startTransition(() => {
-      void setQueryState(values);
+      setQueryState(values);
     });
   };
 
@@ -98,8 +98,8 @@ export function BattlePanelStatistics() {
     period,
     minLevel,
     maxLevel,
-    startDate: queryState.startDate ?? undefined,
-    endDate: queryState.endDate ?? undefined,
+    startDate: queryState.startDate,
+    endDate: queryState.endDate,
     ph,
     matchmaking: false,
   };

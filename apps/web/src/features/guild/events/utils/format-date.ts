@@ -1,15 +1,13 @@
-import { format } from "date-fns";
-import { pl } from "date-fns/locale";
 import {
   DATE_FORMAT,
   timestampToDate,
 } from "@/utils/date/parse-timestamp-to-date";
 
 export const formatTime = (date: Date): string =>
-  format(date, "HH:mm:ss", { locale: pl });
+  timestampToDate(date, "timeWithSeconds");
 
 export const formatTimeShort = (date: Date): string =>
-  format(date, "HH:mm", { locale: pl });
+  timestampToDate(date, "time");
 
 const formatDate = (date: Date): string => timestampToDate(date, DATE_FORMAT);
 

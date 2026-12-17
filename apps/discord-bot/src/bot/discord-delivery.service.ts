@@ -1,6 +1,6 @@
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
-import { Cause, Clock, Duration, Effect, Result, Schema } from "effect";
+import { Cause, Clock, type Duration, Effect, Result, Schema } from "effect";
 import { RabbitRoutingKey as RoutingKey } from "@lootlog/protocol/rabbit/topology";
 import {
   NotificationTargetType,

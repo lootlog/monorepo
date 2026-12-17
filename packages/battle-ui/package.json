@@ -10,7 +10,7 @@
     "./i18n/translations/*.json": "./src/i18n/translations/*.json"
   },
   "scripts": {
-    "lint": "oxlint .",
+    "lint": "oxlint . --deny-warnings",
     "typecheck": "bun check",
     "test": "vitest run"
   },

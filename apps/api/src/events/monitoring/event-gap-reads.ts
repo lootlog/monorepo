@@ -6,7 +6,7 @@ import { eventMapScope } from "#src/events/event-scope-query";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import { eventReadCacheEntry } from "#src/events/catalog/event-read-cache.service";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   eventHeroNpcTable,
   eventMapCoverageGapTable,

@@ -9,7 +9,7 @@ import { DEFAULT_RESPAWN_RANDOMNESS } from "@lootlog/domain/timers";
 import { normalizeNpcIcon } from "@lootlog/domain/npc-icon";
 import { getNpcTypeRoutingTier } from "@lootlog/schema/npc-routing";
 import { closeKilledHeroSighting } from "#src/hero-sightings/hero-sightings.data-layer";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   eventHeroNpcTable,
   eventTable,

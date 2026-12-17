@@ -7,7 +7,7 @@ import { calculateMemberBingoScore } from "@lootlog/domain/bingo";
 import { canViewLoot } from "@lootlog/domain/loot-visibility";
 import { canReadNpcFeatureSource } from "@lootlog/domain/npc-permissions";
 import { BingoTileConditionKind } from "@lootlog/schema/bingo";
-import { Capability } from "@lootlog/schema/permissions";
+import type { Capability } from "@lootlog/schema/permissions";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import type {
   BingoActivityEntry,

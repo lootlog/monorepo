@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "bun check",
-    "lint": "oxlint .",
+    "lint": "oxlint . --deny-warnings",
     "test": "vitest run"
   },
   "dependencies": {

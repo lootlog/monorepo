@@ -2,7 +2,7 @@ import { adapterOperation } from "@lootlog/instrumentation/operation";
 import { activeEventCondition } from "#src/events/event-scope-query";
 import { and, desc, eq, gt, inArray, lte, or } from "drizzle-orm";
 import { Effect } from "effect";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   eventHeroNpcTable,
   eventTable,

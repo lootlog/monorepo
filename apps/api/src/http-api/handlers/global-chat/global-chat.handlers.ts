@@ -1,7 +1,7 @@
 import type { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import {
   type GlobalChatCaller,
-  GlobalChatRateLimited,
+  type GlobalChatRateLimited,
   type GlobalChatFailure,
   GlobalChatData,
 } from "#src/global-chat/global-chat-data";

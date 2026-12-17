@@ -1,16 +1,14 @@
-import { Schema, SchemaTransformation } from "effect";
+import { Schema } from "effect";
 import { Period } from "@lootlog/schema/http-scalars";
-import { requiredWithFallback } from "@lootlog/schema/stored-value";
 import type { SearchWarrior } from "@/lib/api/battlelog-types";
 import {
-  createLoader,
-  createStandardSchemaV1,
-  parseAsArrayOf,
-  parseAsBoolean,
-  parseAsInteger,
-  parseAsString,
-  parseAsStringLiteral,
-} from "nuqs";
+  defineSearchParams,
+  SearchParamBoolean,
+  SearchParamInteger,
+  SearchParamString,
+  searchParamList,
+  searchParamLiteral,
+} from "@/lib/router/search-params";
 
 export const BATTLE_PANEL_FIRST_PAGE = 1;
 
@@ -30,352 +28,87 @@ const BATTLE_TYPE_VALUES = ["solo", "group"] as const;
 
 const BATTLE_RESULT_VALUES = ["won", "lost", "flee"] as const;
 
-type BattlePanelBattleResult = (typeof BATTLE_RESULT_VALUES)[number];
-
-type BattlePanelBattleType = (typeof BATTLE_TYPE_VALUES)[number];
-
-type BattlePanelBattlesRouteSearch = Partial<{
-  cursor: string;
-  page: number;
-  world: string;
-  type: BattlePanelBattleType[];
-  search: string;
-  result: BattlePanelBattleResult[];
-  ph: boolean;
-  matchmaking: boolean;
-  startDate: string;
-  endDate: string;
-  characterId: string[];
-  minLevel: number;
-  maxLevel: number;
-}>;
-
-const battlePanelBaseSearchParsers = {
-  characterId: parseAsString,
-  period: parseAsStringLiteral(Period.literals).withDefault("30d"),
-  minLevel: parseAsInteger.withDefault(1),
-  maxLevel: parseAsInteger.withDefault(500),
-  startDate: parseAsString,
-  endDate: parseAsString,
-  ph: parseAsBoolean,
-  matchmaking: parseAsBoolean,
+const levelRangeFields = {
+  minLevel: SearchParamInteger,
+  maxLevel: SearchParamInteger,
 };
 
-const battlePanelCursorSearchParsers = {
-  cursor: parseAsString,
-  page: parseAsInteger.withDefault(BATTLE_PANEL_FIRST_PAGE),
+const levelRangeDefaults = { minLevel: 1, maxLevel: 500 } as const;
+
+const baseFields = {
+  ...levelRangeFields,
+  characterId: SearchParamString,
+  period: searchParamLiteral(Period.literals),
+  startDate: SearchParamString,
+  endDate: SearchParamString,
+  ph: SearchParamBoolean,
+  matchmaking: SearchParamBoolean,
 };
 
-export const battlePanelBattlesSearchParsers = {
-  ...battlePanelCursorSearchParsers,
-  world: parseAsString,
-  type: parseAsArrayOf(parseAsStringLiteral(BATTLE_TYPE_VALUES)),
-  search: parseAsString,
-  result: parseAsArrayOf(parseAsStringLiteral(BATTLE_RESULT_VALUES)),
-  ph: parseAsBoolean,
-  matchmaking: parseAsBoolean,
-  startDate: parseAsString,
-  endDate: parseAsString,
-  characterId: parseAsArrayOf(parseAsString),
-  minLevel: parseAsInteger.withDefault(1),
-  maxLevel: parseAsInteger.withDefault(500),
+const baseDefaults = { ...levelRangeDefaults, period: "30d" } as const;
+
+const cursorFields = {
+  cursor: SearchParamString,
+  page: SearchParamInteger,
 };
 
-export const battlePanelStatisticsSearchParsers = {
-  ...battlePanelBaseSearchParsers,
-};
+const cursorDefaults = { page: BATTLE_PANEL_FIRST_PAGE } as const;
 
-export const battlePanelAbyssSearchParsers = {
-  characterId: parseAsString,
-};
-
-export const battlePanelAbyssSeasonSearchParsers = {
-  characterId: parseAsString,
-  ...battlePanelCursorSearchParsers,
-};
-
-export const battlePanelHeadToHeadSearchParsers = {
-  ...battlePanelBaseSearchParsers,
-  ...battlePanelCursorSearchParsers,
-  search: parseAsString,
-  sortBy: parseAsStringLiteral(HEAD_TO_HEAD_SORT_BY_VALUES).withDefault(
-    "totalBattles",
-  ),
-  sortOrder: parseAsStringLiteral(SORT_ORDER_VALUES).withDefault("desc"),
-};
-
-export const battlePanelPlayerVsPlayerSearchParsers = {
-  ...battlePanelBaseSearchParsers,
-  ...battlePanelCursorSearchParsers,
-  seasonId: parseAsString,
-};
-
-export const battlePanelSingleBattleSearchParsers = {
-  turn: parseAsInteger,
-};
-
-const isString = Schema.is(Schema.String);
-
-const RouteSearchString = requiredWithFallback(
-  Schema.Union([
-    Schema.String,
-    Schema.Array(Schema.Unknown).pipe(
-      Schema.decodeTo(
-        Schema.UndefinedOr(Schema.String),
-        SchemaTransformation.transform<
-          string | undefined,
-          ReadonlyArray<unknown>
-        >({
-          decode: (values) => values.find(isString),
-          encode: (value) => (value === undefined ? [] : [value]),
-        }),
-      ),
-    ),
-  ]),
-  undefined,
-);
-
-const RouteSearchStrings = requiredWithFallback(
-  Schema.Union([
-    Schema.String.pipe(
-      Schema.decodeTo(
-        Schema.Array(Schema.Unknown),
-        SchemaTransformation.transform<ReadonlyArray<unknown>, string>({
-          decode: (value) => [value],
-          encode: String,
-        }),
-      ),
-    ),
-    Schema.Array(Schema.Unknown),
-  ]),
-  [],
-).pipe(
-  Schema.decodeTo(
-    Schema.UndefinedOr(Schema.Array(Schema.String)),
-    SchemaTransformation.transform<
-      ReadonlyArray<string> | undefined,
-      ReadonlyArray<unknown>
-    >({
-      decode: (values) => {
-        const parts = values.flatMap((value) =>
-          isString(value)
-            ? value
-                .split(",")
-                .map((part) => part.trim())
-                .filter(Boolean)
-            : [],
-        );
-
-        return parts.length ? parts : undefined;
-      },
-      encode: (values) => values ?? [],
-    }),
-  ),
-);
-
-const routeSearchLiterals = <Value extends string>(allowed: readonly Value[]) =>
-  RouteSearchStrings.pipe(
-    Schema.decodeTo(
-      Schema.UndefinedOr(Schema.Array(Schema.Literals(allowed))),
-      SchemaTransformation.transform<
-        ReadonlyArray<Value> | undefined,
-        ReadonlyArray<string> | undefined
-      >({
-        decode: (values) => {
-          const selected = values?.filter((value): value is Value =>
-            allowed.some((candidate) => candidate === value),
-          );
-
-          return selected?.length ? selected : undefined;
-        },
-        encode: (values) => values,
-      }),
-    ),
-  );
-
-const RouteSearchInteger = requiredWithFallback(
-  Schema.Union([
-    Schema.Finite,
-    RouteSearchString.pipe(
-      Schema.decodeTo(
-        Schema.UndefinedOr(Schema.Number),
-        SchemaTransformation.transform<number | undefined, string | undefined>({
-          decode: (value) => {
-            const parsed = value ? Number.parseInt(value, 10) : Number.NaN;
-
-            return Number.isNaN(parsed) ? undefined : parsed;
-          },
-          encode: (value) => value?.toString(),
-        }),
-      ),
-    ),
-  ]),
-  undefined,
-);
-
-const RouteSearchBoolean = requiredWithFallback(
-  Schema.Union([
-    Schema.Boolean,
-    RouteSearchString.pipe(
-      Schema.decodeTo(
-        Schema.UndefinedOr(Schema.Boolean),
-        SchemaTransformation.transform<boolean | undefined, string | undefined>(
-          {
-            decode: (value) => {
-              if (value === "true") return true;
-
-              if (value === "false") return false;
-
-              return undefined;
-            },
-            encode: (value) => value?.toString(),
-          },
-        ),
-      ),
-    ),
-  ]),
-  undefined,
-);
-
-const decodeBattlePanelBattlesRouteSearch = Schema.decodeUnknownSync(
-  requiredWithFallback(
-    Schema.Struct({
-      cursor: Schema.optional(RouteSearchString),
-      page: Schema.optional(RouteSearchInteger),
-      world: Schema.optional(RouteSearchString),
-      type: Schema.optional(routeSearchLiterals(BATTLE_TYPE_VALUES)),
-      search: Schema.optional(RouteSearchString),
-      result: Schema.optional(routeSearchLiterals(BATTLE_RESULT_VALUES)),
-      ph: Schema.optional(RouteSearchBoolean),
-      matchmaking: Schema.optional(RouteSearchBoolean),
-      startDate: Schema.optional(RouteSearchString),
-      endDate: Schema.optional(RouteSearchString),
-      characterId: Schema.optional(RouteSearchStrings),
-      minLevel: Schema.optional(RouteSearchInteger),
-      maxLevel: Schema.optional(RouteSearchInteger),
-    }),
-    {},
-  ),
-);
-
-const toBattlePanelBattlesRouteSearch = (
-  input: ReturnType<typeof decodeBattlePanelBattlesRouteSearch>,
-): BattlePanelBattlesRouteSearch => {
-  const search: BattlePanelBattlesRouteSearch = {};
-
-  if (input.cursor !== undefined) search.cursor = input.cursor;
-
-  if (input.page !== undefined) search.page = input.page;
-
-  if (input.world !== undefined) search.world = input.world;
-
-  if (input.type !== undefined) search.type = [...input.type];
-
-  if (input.search !== undefined) search.search = input.search;
-
-  if (input.result !== undefined) search.result = [...input.result];
-
-  if (input.ph !== undefined) search.ph = input.ph;
-
-  if (input.matchmaking !== undefined) search.matchmaking = input.matchmaking;
-
-  if (input.startDate !== undefined) search.startDate = input.startDate;
-
-  if (input.endDate !== undefined) search.endDate = input.endDate;
-
-  if (input.characterId !== undefined)
-    search.characterId = [...input.characterId];
-
-  if (input.minLevel !== undefined) search.minLevel = input.minLevel;
-
-  if (input.maxLevel !== undefined) search.maxLevel = input.maxLevel;
-
-  return search;
-};
-
-export const battlePanelBattlesSearchSchema = {
-  "~standard": {
-    version: 1 as const,
-    vendor: "lootlog",
-    validate(input: Parameters<typeof decodeBattlePanelBattlesRouteSearch>[0]) {
-      return {
-        value: toBattlePanelBattlesRouteSearch(
-          decodeBattlePanelBattlesRouteSearch(input),
-        ),
-      };
-    },
-  },
-};
-
-export const battlePanelStatisticsSearchSchema = createStandardSchemaV1(
-  battlePanelStatisticsSearchParsers,
+export const battlePanelBattlesSearchParams = defineSearchParams(
   {
-    partialOutput: true,
+    ...cursorFields,
+    ...levelRangeFields,
+    world: SearchParamString,
+    type: searchParamList(Schema.Literals(BATTLE_TYPE_VALUES)),
+    search: SearchParamString,
+    result: searchParamList(Schema.Literals(BATTLE_RESULT_VALUES)),
+    ph: SearchParamBoolean,
+    matchmaking: SearchParamBoolean,
+    startDate: SearchParamString,
+    endDate: SearchParamString,
+    characterId: searchParamList(Schema.String),
   },
+  { ...cursorDefaults, ...levelRangeDefaults },
 );
 
-export const battlePanelHeadToHeadSearchSchema = createStandardSchemaV1(
-  battlePanelHeadToHeadSearchParsers,
+export const battlePanelStatisticsSearchParams = defineSearchParams(
+  baseFields,
+  baseDefaults,
+);
+
+export const battlePanelAbyssSearchParams = defineSearchParams({
+  characterId: SearchParamString,
+});
+
+export const battlePanelAbyssSeasonSearchParams = defineSearchParams(
+  { ...cursorFields, characterId: SearchParamString },
+  cursorDefaults,
+);
+
+export const battlePanelHeadToHeadSearchParams = defineSearchParams(
   {
-    partialOutput: true,
+    ...baseFields,
+    ...cursorFields,
+    search: SearchParamString,
+    sortBy: searchParamLiteral(HEAD_TO_HEAD_SORT_BY_VALUES),
+    sortOrder: searchParamLiteral(SORT_ORDER_VALUES),
   },
-);
-
-export const battlePanelPlayerVsPlayerSearchSchema = createStandardSchemaV1(
-  battlePanelPlayerVsPlayerSearchParsers,
   {
-    partialOutput: true,
+    ...baseDefaults,
+    ...cursorDefaults,
+    sortBy: "totalBattles",
+    sortOrder: "desc",
   },
 );
 
-export const battlePanelAbyssSearchSchema = createStandardSchemaV1(
-  battlePanelAbyssSearchParsers,
-  {
-    partialOutput: true,
-  },
+export const battlePanelPlayerVsPlayerSearchParams = defineSearchParams(
+  { ...baseFields, ...cursorFields, seasonId: SearchParamString },
+  { ...baseDefaults, ...cursorDefaults },
 );
 
-export const battlePanelAbyssSeasonSearchSchema = createStandardSchemaV1(
-  battlePanelAbyssSeasonSearchParsers,
-  {
-    partialOutput: true,
-  },
-);
-
-export const battlePanelSingleBattleSearchSchema = createStandardSchemaV1(
-  battlePanelSingleBattleSearchParsers,
-  {
-    partialOutput: true,
-  },
-);
-
-export const loadBattlePanelBattlesSearch = createLoader(
-  battlePanelBattlesSearchParsers,
-);
-
-export const loadBattlePanelStatisticsSearch = createLoader(
-  battlePanelStatisticsSearchParsers,
-);
-
-export const loadBattlePanelHeadToHeadSearch = createLoader(
-  battlePanelHeadToHeadSearchParsers,
-);
-
-export const loadBattlePanelPlayerVsPlayerSearch = createLoader(
-  battlePanelPlayerVsPlayerSearchParsers,
-);
-
-export const loadBattlePanelAbyssSearch = createLoader(
-  battlePanelAbyssSearchParsers,
-);
-
-export const loadBattlePanelAbyssSeasonSearch = createLoader(
-  battlePanelAbyssSeasonSearchParsers,
-);
-
-export const loadBattlePanelSingleBattleSearch = createLoader(
-  battlePanelSingleBattleSearchParsers,
-);
+export const battlePanelSingleBattleSearchParams = defineSearchParams({
+  turn: SearchParamInteger,
+});
 
 export const getBattlePanelPageIndex = (page: number): number =>
   Math.max(page, BATTLE_PANEL_FIRST_PAGE) - 1;

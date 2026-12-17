@@ -11,10 +11,7 @@ const renderLootDetailsLink = (lootId: number) => (
   <Link
     to="."
     resetScroll={false}
-    search={(previous: Record<string, string | string[]>) => ({
-      ...previous,
-      lootId: String(lootId),
-    })}
+    search={(previous) => ({ ...previous, lootId })}
   />
 );
 

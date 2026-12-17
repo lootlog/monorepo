@@ -7,7 +7,7 @@ import { TestClock } from "effect/testing";
 import { RealtimeStoreError } from "./realtime-errors.js";
 import type { SessionData } from "#src/realtime/session";
 import {
-  MemoryRedis,
+  type MemoryRedis,
   READ,
   LOCATION,
   session,

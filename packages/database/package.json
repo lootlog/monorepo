@@ -19,7 +19,7 @@
     "./redis-command-calls": "./src/redis-command-calls.ts"
   },
   "scripts": {
-    "lint": "oxlint src test && effect-tsgo diagnostics --project tsconfig.json --severity error,warning --strict",
+    "lint": "oxlint src test --deny-warnings && effect-tsgo diagnostics --project tsconfig.json --severity error,warning --strict",
     "typecheck": "bun check",
     "test": "bun test --path-ignore-patterns='**/*.integration.*'",
     "test:integration": "bun test .integration."

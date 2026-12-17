@@ -5,8 +5,7 @@ import { BattlePanelH2hSkeleton } from "@/features/user/battle-panel/battle-pane
 import { BattlePanelH2hCardSkeleton } from "@/features/user/battle-panel/components/battle-panel-h2h-card-skeleton";
 import { ensureBattlePanelCharacterId } from "@/features/user/battle-panel/battle-panel-route-loader";
 import {
-  battlePanelHeadToHeadSearchSchema,
-  loadBattlePanelHeadToHeadSearch,
+  battlePanelHeadToHeadSearchParams,
   normalizeBattlePanelCharacterId,
 } from "@/features/user/battle-panel/battle-panel-search";
 import { getBattlesControllerGetHeadToHeadQueryOptions } from "@lootlog/client/battlelog";
@@ -22,14 +21,14 @@ export const Route = createFileRoute(
       tab: true,
     }),
   },
-  validateSearch: battlePanelHeadToHeadSearchSchema,
+  validateSearch: battlePanelHeadToHeadSearchParams.decode,
   loader: ({ abortController, context, location, preload }) =>
     withRouteLoaderCancellation(abortController, async () => {
       if (preload) {
         return null;
       }
 
-      const search = loadBattlePanelHeadToHeadSearch(location.searchStr);
+      const search = battlePanelHeadToHeadSearchParams.read(location.search);
 
       const characterId = await ensureBattlePanelCharacterId({
         queryClient: context.queryClient,
@@ -40,7 +39,7 @@ export const Route = createFileRoute(
         throw redirect({
           to: "/@me/battle-panel/opponents",
           search: {
-            ...search,
+            ...battlePanelHeadToHeadSearchParams.decode(location.search),
             characterId,
           },
         });

@@ -1,12 +1,14 @@
-import { useQueryStates, type UseQueryStatesKeysMap } from "nuqs";
+import {
+  type SearchParams,
+  useSearchParamsState,
+} from "@/lib/router/search-params";
 
-export const createQueryFilters = <T extends UseQueryStatesKeysMap>(
-  schema: T,
+export const createQueryFilters = <State extends object, Search>(
+  params: SearchParams<State, Search>,
 ) => {
   return () => {
-    const [filters, setFilters] = useQueryStates(schema, {
+    const [filters, setFilters] = useSearchParamsState(params, {
       history: "push",
-      shallow: true,
     });
 
     const hasActiveFilters = Object.values(filters).some((value) => {

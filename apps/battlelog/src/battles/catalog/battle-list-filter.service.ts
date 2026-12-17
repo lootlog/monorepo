@@ -19,7 +19,7 @@ import { EmptyFilter } from "drizzle-orm/relations";
 import { Effect } from "effect";
 import type { BattleListQuery } from "#src/battles/catalog/query-battles";
 import type { DrizzleDatabase } from "#src/database/database";
-import { battles, battleWarriorFilters } from "#src/database/schema";
+import { type battles, battleWarriorFilters } from "#src/database/schema";
 
 type BattleListFilterDatabase = {
   query: {

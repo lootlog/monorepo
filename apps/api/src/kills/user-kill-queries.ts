@@ -11,8 +11,8 @@ import {
   toNpcKillPage,
 } from "./npc-kill-page.js";
 import { and, desc, eq, gte, ilike, inArray, lte, sql } from "drizzle-orm";
-import { Effect, Schema } from "effect";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import { Effect, type Schema } from "effect";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   userKillCharacterTable,
   type userKillBucketTable,

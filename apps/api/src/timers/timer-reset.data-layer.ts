@@ -10,7 +10,7 @@ import { upsertActorCharacter } from "./timer-actor-snapshot.js";
 import { and, eq } from "drizzle-orm";
 import { findActiveGuildMember } from "#src/members/member-access-query";
 import { Clock, Effect } from "effect";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   timerHistoryEntryTable,
   timerTable,

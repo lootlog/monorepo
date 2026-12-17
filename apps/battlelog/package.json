@@ -14,7 +14,7 @@
     "build": "bun build src/main.ts --target=bun --packages=external --outdir=dist/src --sourcemap=linked",
     "start": "bun dist/src/main.js",
     "start:debug": "bun --env-file=.env --inspect --watch src/main.ts",
-    "lint": "oxlint src test && effect-tsgo diagnostics --project tsconfig.json --severity error,warning --strict",
+    "lint": "oxlint src test --deny-warnings && effect-tsgo diagnostics --project tsconfig.json --severity error,warning --strict",
     "typecheck": "bun check -p tsconfig.json",
     "format": "oxfmt src test",
     "test": "bun test --path-ignore-patterns='**/*.integration.*' src test",
@@ -28,7 +28,6 @@
     "test:integration": "bun test .integration."
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1186.0",
     "@effect/platform-bun": "catalog:",
     "@effect/sql-pg": "catalog:",
     "@lootlog/battle-processor": "workspace:*",

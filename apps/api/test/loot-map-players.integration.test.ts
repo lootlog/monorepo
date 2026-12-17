@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "bun:test";
 import type { MapPlayersSnapshot } from "@lootlog/protocol/loot-summary";
 import { eq } from "drizzle-orm";
-import { ApiDatabase } from "#src/database/drizzle/database";
+import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   playerSnapshotTable,
   organizationLootRecordTable,
