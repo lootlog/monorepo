@@ -61,7 +61,7 @@ export function ReservationsSchedule() {
 
   const { t } = useTranslation();
   const guildId = useGuildId() ?? "";
-  const { containerRef, isCompact } = useCompactScheduleLayout();
+  const { containerRef, isCompact, layout } = useCompactScheduleLayout();
   const { data: accessPolicy } = useGuildPermissions();
   const { socket } = useGateway();
   const queryClient = useQueryClient();
@@ -189,7 +189,7 @@ export function ReservationsSchedule() {
   const header = (
     <ScheduleHeader
       date={date}
-      isCompact={isCompact}
+      layout={layout}
       settings={settings}
       settingsHref={
         guildId

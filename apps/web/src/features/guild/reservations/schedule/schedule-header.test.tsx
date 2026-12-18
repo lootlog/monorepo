@@ -34,6 +34,7 @@ await initializeTestTranslations({
     "Znajdź najbliższy wolny termin",
   "reservations.schedule.header.info": "Zasady rezerwacji",
   "reservations.schedule.header.more": "Więcej akcji",
+  "reservations.schedule.header.settingsShort": "Ustawienia",
   "reservations.schedule.header.settings": "Ustawienia rezerwacji",
   "reservations.schedule.header.today": "Dzisiaj",
 });
@@ -64,7 +65,7 @@ const renderHeader = async ({
     <TopBarSlots>
       <ScheduleHeader
         date={date}
-        isCompact={isCompact}
+        layout={isCompact ? "compact" : "wide"}
         settings={DEFAULT_RESERVATION_SETTINGS}
         settingsHref="/guild/settings/reservations"
         canManageReservationSettings={canManageReservationSettings}
@@ -189,6 +190,10 @@ describe("ScheduleHeader", () => {
     });
 
     expect(header?.contains(toolbar)).toBe(true);
+    expect(
+      within(toolbar).getByRole("button", { name: "Ustawienia rezerwacji" })
+        .textContent,
+    ).toBe("Ustawienia");
     expect(
       within(
         container.querySelector('[data-slot="schedule-date-navigation"]')!,

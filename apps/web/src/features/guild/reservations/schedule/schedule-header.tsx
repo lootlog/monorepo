@@ -26,14 +26,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@lootlog/ui/components/dropdown-menu";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@lootlog/ui/components/tooltip";
 import { cn } from "cn";
 import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
 import { ReservationSettingsInfoDialog } from "./reservation-settings-info-dialog";
+import type { ScheduleLayout } from "./use-compact-schedule-layout";
 import { ScheduleBar } from "./schedule-bar";
 import { ScheduleIconButton } from "./schedule-icon-button";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
@@ -46,7 +42,7 @@ import {
 
 type ScheduleHeaderProps = {
   date: Date;
-  isCompact: boolean;
+  layout: ScheduleLayout;
   settings: ReservationSettings;
   settingsHref?: string;
   canManageReservationSettings: boolean;
@@ -101,7 +97,7 @@ const getScheduleDateLabels = (date: Date, isCompact: boolean) => {
 
 export function ScheduleHeader({
   date,
-  isCompact,
+  layout,
   settings,
   settingsHref,
   canManageReservationSettings,
@@ -112,6 +108,7 @@ export function ScheduleHeader({
   onFindNearestFreeSlot,
   onAddReservation,
 }: ScheduleHeaderProps) {
+  const isCompact = layout === "compact";
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [infoOpen, setInfoOpen] = useState(false);
@@ -143,7 +140,11 @@ export function ScheduleHeader({
   const iconButtonSize = compactValue(isCompact, "icon-lg", "icon-sm");
 
   const addButton = (
-    <CreateButton toolbar iconOnly={isCompact} onClick={onAddReservation}>
+    <CreateButton
+      toolbar
+      iconOnly={isCompact || layout === "narrow"}
+      onClick={onAddReservation}
+    >
       {t("reservations.schedule.header.addReservation")}
     </CreateButton>
   );
@@ -160,6 +161,22 @@ export function ScheduleHeader({
     </Button>
   );
 
+  const findSlotButton =
+    layout === "wide" ? (
+      <Button type="button" {...TOOLBAR_BUTTON} onClick={onFindNearestFreeSlot}>
+        <WandSparkles />
+        {t("reservations.schedule.header.findNearestSlot")}
+      </Button>
+    ) : (
+      <ScheduleIconButton
+        label={t("reservations.schedule.header.findNearestSlot")}
+        {...TOOLBAR_ICON_BUTTON}
+        onClick={onFindNearestFreeSlot}
+      >
+        <WandSparkles />
+      </ScheduleIconButton>
+    );
+
   const compactActions = (
     <HeaderSlotPortal slot="actions">
       <div
@@ -169,15 +186,7 @@ export function ScheduleHeader({
       >
         <TopBarItemGroup>
           {todayButton}
-          {canReserve && (
-            <ScheduleIconButton
-              label={t("reservations.schedule.header.findNearestSlot")}
-              {...TOOLBAR_ICON_BUTTON}
-              onClick={onFindNearestFreeSlot}
-            >
-              <WandSparkles />
-            </ScheduleIconButton>
-          )}
+          {canReserve && findSlotButton}
           {canManageReservationSettings ? (
             <DropdownMenu>
               <DropdownMenuTrigger
@@ -228,37 +237,20 @@ export function ScheduleHeader({
     >
       {rulesButton}
       {canManageReservationSettings && (
-        <ScheduleIconButton
-          label={t("reservations.schedule.header.settings")}
-          {...TOOLBAR_ICON_BUTTON}
+        <Button
+          type="button"
+          aria-label={t("reservations.schedule.header.settings")}
+          {...TOOLBAR_BUTTON}
           disabled={!settingsHref}
           onClick={() => settingsHref && navigate({ to: settingsHref })}
         >
           <Settings />
-        </ScheduleIconButton>
+          {t("reservations.schedule.header.settingsShort")}
+        </Button>
       )}
       {canReserve && (
         <>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  type="button"
-                  {...TOOLBAR_BUTTON}
-                  icon=<WandSparkles />
-                  aria-label={t("reservations.schedule.header.findNearestSlot")}
-                  onClick={onFindNearestFreeSlot}
-                />
-              }
-            >
-              <span className="max-xl:sr-only">
-                {t("reservations.schedule.header.findNearestSlot")}
-              </span>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="xl:hidden">
-              {t("reservations.schedule.header.findNearestSlot")}
-            </TooltipContent>
-          </Tooltip>
+          {findSlotButton}
           {addButton}
         </>
       )}
