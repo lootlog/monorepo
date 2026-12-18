@@ -648,10 +648,13 @@ export class CombatTotals {
 
       if (warrior.team !== caster.team || warrior.isDead || hp <= 0) continue;
 
+      const restored = Math.min(hpShare, 100 - hp);
+
       this.groupHealShares.set(
         id,
-        (this.groupHealShares.get(id) ?? 0) + Math.min(hpShare, 100 - hp),
+        (this.groupHealShares.get(id) ?? 0) + restored,
       );
+      this.lastHp.set(id, hp + restored);
     }
   }
 

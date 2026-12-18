@@ -702,6 +702,19 @@ describe("BattleProcessor", () => {
       expect(findWarrior(result, "Attacker")?.activeHealing).toBe(0);
     });
 
+    it("should not heal the same missing hp twice when group heals follow each other", () => {
+      const result = processBattleWithStatisticsParity(
+        duel([
+          "2=100.00;3=100.00;tspell=Szybki cios;skillId=38",
+          "2=100.00;3=90.00;+dmg=10000;-dmg=10000",
+          "1=100.00;1=100.00;tspell=Fala leczenia;skillId=199;healall_per=12",
+          "1=100.00;1=100.00;tspell=Fala leczenia;skillId=199;healall_per=12",
+        ]),
+      );
+
+      expect(findWarrior(result, "Ally")?.estimatedGroupHealing).toBe(10_000);
+    });
+
     it("should credit periodic damage to the opponent only in a one on one battle", () => {
       const moves = ["2=90.00;0;poison=500,12", "2=85.00;0;wound=250"];
 
