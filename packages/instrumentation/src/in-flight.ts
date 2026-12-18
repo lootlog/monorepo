@@ -17,8 +17,9 @@ export const makeInFlight = <A, E>() => {
         return effect.pipe(
           Effect.onExit((exit) =>
             Effect.sync(() => {
-              if (requests.get(key) === request) requests.delete(key);
-            }).pipe(Effect.andThen(Deferred.done(request, exit))),
+              requests.delete(key);
+              Deferred.doneUnsafe(request, exit);
+            }),
           ),
           Effect.forkDetach,
           Effect.andThen(restore(Deferred.await(request))),

@@ -1,6 +1,5 @@
 import { Effect, Schema } from "effect";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
-import { PartyReadyRoomAggregateSchema } from "@lootlog/schema/party-ready-room";
 import {
   FIND_ACTIVE_READY_ROOM_IDS_SCRIPT,
   COMMIT_READY_ROOM_SCRIPT,
@@ -49,10 +48,9 @@ class ReadyRoomContended extends TaggedErrorClass<
 type ReadyRoomFailure = RedisError | ReadyRoomContended;
 
 export interface ReadyRoomRedis {
-  readonly getJson: <S extends Schema.ConstraintDecoder<unknown>>(
-    key: string,
-    schema: S,
-  ) => Effect.Effect<S["Type"] | null, RedisError>;
+  readonly getRooms: (
+    keys: readonly string[],
+  ) => Effect.Effect<ReadonlyArray<ReadyRoomAggregate | null>, RedisError>;
   readonly eval: (
     script: string,
     keys: ReadonlyArray<string>,
@@ -196,7 +194,11 @@ export const makeReadyRoomRepository = (
   });
 
   const get = (notificationId: string) =>
-    redis.getJson(roomKey(notificationId), PartyReadyRoomAggregateSchema);
+    redis
+      .getRooms([roomKey(notificationId)])
+      .pipe(Effect.map(([room]) => room ?? null));
+
+  const getMany = (ids: readonly string[]) => redis.getRooms(ids.map(roomKey));
 
   return {
     get,
@@ -213,9 +215,7 @@ export const makeReadyRoomRepository = (
               Effect.orDie,
             ),
           ),
-          Effect.flatMap((ids) =>
-            Effect.forEach(ids, get, { concurrency: "unbounded" }),
-          ),
+          Effect.flatMap(getMany),
           Effect.map((rooms) =>
             rooms.filter(
               (room): room is ReadyRoomAggregate =>
@@ -244,7 +244,7 @@ export const makeReadyRoomRepository = (
 
             const ids = [...new Set(result)];
 
-            return Effect.forEach(ids, get, { concurrency: "unbounded" }).pipe(
+            return getMany(ids).pipe(
               Effect.tap((aggregates) => {
                 const missing = ids.filter((_, index) => !aggregates[index]);
 

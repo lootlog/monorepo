@@ -1,3 +1,4 @@
+import { readFixtureRooms } from "#src/messaging/ready-room/ready-room.fixtures";
 import { SchemaErrorResponseLive } from "@lootlog/protocol/http/schema-error-response";
 import { spyOn } from "bun:test";
 import { BunHttpServer } from "@effect/platform-bun";
@@ -145,15 +146,7 @@ export const createReadyRoomActiveHarness = async () => {
   const stateEvents: PartyGatheringUpdateEnvelope[] = [];
 
   const redis: ReadyRoomRedis = {
-    getJson: (key, schema) => {
-      const room = rooms.find((room) =>
-        key.endsWith(`:${room.notificationId}`),
-      );
-
-      return room
-        ? Schema.decodeEffect(schema)(room).pipe(Effect.orDie)
-        : Effect.succeed(null);
-    },
+    getRooms: readFixtureRooms(rooms),
     eval: (script, _keys, args) => {
       if (script === CREATE_READY_ROOM_SCRIPT) {
         rooms.push(

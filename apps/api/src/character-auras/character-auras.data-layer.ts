@@ -223,25 +223,32 @@ export const makeCharacterAurasData = (
             .limit(1)
             .pipe(Effect.map((rows) => rows.length > 0));
 
+    const grantQueries = {
+      grantedUserIds: generalAuraHolderIds,
+      personalGrants: database
+        .select({
+          userId: userPersonalCharacterAuraGrantTable.userId,
+          auraId: userPersonalCharacterAuraGrantTable.auraId,
+        })
+        .from(userPersonalCharacterAuraGrantTable),
+    };
+
     const holders = cache.holders(
-      Effect.all({
-        auras: database
-          .select({
-            userId: characterAuraTable.userId,
-            gameVersion: characterAuraTable.gameVersion,
-            gameAccountId: characterAuraTable.accountId,
-            characterId: characterAuraTable.characterId,
-            auraId: characterAuraTable.auraId,
-          })
-          .from(characterAuraTable),
-        grantedUserIds: generalAuraHolderIds,
-        personalGrants: database
-          .select({
-            userId: userPersonalCharacterAuraGrantTable.userId,
-            auraId: userPersonalCharacterAuraGrantTable.auraId,
-          })
-          .from(userPersonalCharacterAuraGrantTable),
-      }),
+      Effect.all(
+        {
+          auras: database
+            .select({
+              userId: characterAuraTable.userId,
+              gameVersion: characterAuraTable.gameVersion,
+              gameAccountId: characterAuraTable.accountId,
+              characterId: characterAuraTable.characterId,
+              auraId: characterAuraTable.auraId,
+            })
+            .from(characterAuraTable),
+          ...grantQueries,
+        },
+        { concurrency: 3 },
+      ),
     );
 
     const announce = (characters: ReadonlyArray<CharacterAuraCharacter>) =>
@@ -395,15 +402,10 @@ export const makeCharacterAurasData = (
           return yield* getOwnAura(userId);
         }),
       listGrantHolders: Effect.gen(function* () {
-        const [granted, personalGrants] = yield* Effect.all([
-          generalAuraHolderIds,
-          database
-            .select({
-              userId: userPersonalCharacterAuraGrantTable.userId,
-              auraId: userPersonalCharacterAuraGrantTable.auraId,
-            })
-            .from(userPersonalCharacterAuraGrantTable),
-        ]).pipe(Effect.mapError(operationError));
+        const { grantedUserIds: granted, personalGrants } = yield* Effect.all(
+          grantQueries,
+          { concurrency: 2 },
+        ).pipe(Effect.mapError(operationError));
 
         const grantedUserIds = new Set(granted);
 
@@ -429,13 +431,16 @@ export const makeCharacterAurasData = (
       }),
       getGrants: (userId) =>
         Effect.gen(function* () {
-          const [granted, personalGrants] = yield* Effect.all([
-            isGranted(userId),
-            database
-              .select({ auraId: userPersonalCharacterAuraGrantTable.auraId })
-              .from(userPersonalCharacterAuraGrantTable)
-              .where(eq(userPersonalCharacterAuraGrantTable.userId, userId)),
-          ]).pipe(Effect.mapError(operationError));
+          const [granted, personalGrants] = yield* Effect.all(
+            [
+              isGranted(userId),
+              database
+                .select({ auraId: userPersonalCharacterAuraGrantTable.auraId })
+                .from(userPersonalCharacterAuraGrantTable)
+                .where(eq(userPersonalCharacterAuraGrantTable.userId, userId)),
+            ],
+            { concurrency: 2 },
+          ).pipe(Effect.mapError(operationError));
 
           const personal = new Set(personalGrants.map((row) => row.auraId));
 

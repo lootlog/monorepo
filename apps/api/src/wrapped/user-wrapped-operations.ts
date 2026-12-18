@@ -16,7 +16,7 @@ import {
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import { userWrappedTable } from "#src/database/drizzle/user.schema";
 import { DAY_MS, HOUR_MS } from "#src/kills/kill-stats-period";
-import { makeInFlight } from "#src/shared/in-flight";
+import { makeInFlight } from "@lootlog/instrumentation/in-flight";
 import { makeShareToken } from "#src/shared/share-token";
 import {
   WRAPPED_SECTIONS,

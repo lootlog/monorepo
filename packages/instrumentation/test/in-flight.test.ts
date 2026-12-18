@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { Deferred, Effect } from "effect";
-import { makeInFlight } from "./in-flight.js";
+import { Deferred, Effect, Fiber } from "effect";
+import { makeInFlight } from "../src/in-flight.js";
 
 describe("makeInFlight", () => {
   it("runs one computation for concurrent callers of a key and a new one afterwards", async () => {
@@ -38,6 +38,37 @@ describe("makeInFlight", () => {
     expect(result.shared).toEqual([1, 1]);
     expect(result.other).toBe(2);
     expect(result.afterwards).toBe(3);
+  });
+
+  it("keeps a shared read alive when the first caller disconnects", async () => {
+    const inFlight = makeInFlight<number, never>();
+
+    const value = await Effect.runPromise(
+      Effect.gen(function* () {
+        const started = yield* Deferred.make<void>();
+        const release = yield* Deferred.make<number>();
+
+        const first = yield* inFlight(
+          "guild",
+          Deferred.succeed(started, undefined).pipe(
+            Effect.andThen(Deferred.await(release)),
+          ),
+        ).pipe(Effect.forkChild);
+
+        yield* Deferred.await(started);
+        yield* Fiber.interrupt(first);
+
+        const next = yield* inFlight("guild", Effect.succeed(2)).pipe(
+          Effect.forkChild({ startImmediately: true }),
+        );
+
+        yield* Deferred.succeed(release, 1);
+
+        return yield* Fiber.join(next);
+      }),
+    );
+
+    expect(value).toBe(1);
   });
 
   it("hands a failure to every waiting caller and frees the key", async () => {

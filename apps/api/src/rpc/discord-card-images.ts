@@ -1,14 +1,6 @@
 import sharp from "sharp";
 import { Effect } from "effect";
 
-const escapeXml = (value: string) =>
-  value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&apos;");
-
 const truncate = (value: string, max: number) =>
   value.length <= max ? value : `${value.slice(0, max - 1)}…`;
 
@@ -149,7 +141,7 @@ const renderBingoCellSvg = (options: {
   const textElements = titleLines
     .map(
       (line, index) =>
-        `<text x="${options.x + options.cellSize / 2}" y="${options.y + 42 + index * 18}" text-anchor="middle" fill="#f4f4f5" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">${escapeXml(line)}</text>`,
+        `<text x="${options.x + options.cellSize / 2}" y="${options.y + 42 + index * 18}" text-anchor="middle" fill="#f4f4f5" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">${Bun.escapeHTML(line)}</text>`,
     )
     .join("");
 
@@ -157,7 +149,7 @@ const renderBingoCellSvg = (options: {
     <rect x="${options.x}" y="${options.y}" width="${options.cellSize}" height="${options.cellSize}" rx="12" fill="${palette.fill}" stroke="${palette.stroke}" stroke-width="2" />
     <text x="${options.x + 10}" y="${options.y + 18}" fill="#71717a" font-family="DejaVu Sans, sans-serif" font-size="11">${options.row + 1},${options.col + 1}</text>
     ${textElements}
-    <text x="${options.x + options.cellSize / 2}" y="${options.y + options.cellSize - 14}" text-anchor="middle" fill="${palette.badgeColor}" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700">${escapeXml(palette.statusText)}</text>
+    <text x="${options.x + options.cellSize / 2}" y="${options.y + options.cellSize - 14}" text-anchor="middle" fill="${palette.badgeColor}" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700">${Bun.escapeHTML(palette.statusText)}</text>
   </g>`;
 };
 
@@ -201,8 +193,8 @@ export const renderBingoBoardPng = (input: BingoBoardImageInput) =>
 
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
       <rect width="${width}" height="${height}" rx="20" fill="#09090b" />
-      <text x="${padding}" y="${padding + 30}" fill="#f5a524" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700">${escapeXml(truncate(input.name, 42))}</text>
-      <text x="${padding}" y="${padding + 56}" fill="#a1a1aa" font-family="DejaVu Sans, sans-serif" font-size="14">${escapeXml(subtitle)}</text>
+      <text x="${padding}" y="${padding + 30}" fill="#f5a524" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700">${Bun.escapeHTML(truncate(input.name, 42))}</text>
+      <text x="${padding}" y="${padding + 56}" fill="#a1a1aa" font-family="DejaVu Sans, sans-serif" font-size="14">${Bun.escapeHTML(subtitle)}</text>
       ${cells.join("\n")}
       <text x="${width - padding}" y="${height - 14}" text-anchor="end" fill="#52525b" font-family="DejaVu Sans, sans-serif" font-size="12">lootlog.pl · Clan Bingo</text>
     </svg>`;
@@ -244,8 +236,8 @@ export const renderEventWrappedCardPng = (input: EventWrappedCardInput) =>
 
         return `<g>
           <rect x="${x}" y="128" width="150" height="86" rx="14" fill="#18181b" stroke="#27272a" stroke-width="1.5" />
-          <text x="${x + 16}" y="158" fill="#a1a1aa" font-family="DejaVu Sans, sans-serif" font-size="13">${escapeXml(stat.label)}</text>
-          <text x="${x + 16}" y="196" fill="#fafafa" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700">${escapeXml(stat.value)}</text>
+          <text x="${x + 16}" y="158" fill="#a1a1aa" font-family="DejaVu Sans, sans-serif" font-size="13">${Bun.escapeHTML(stat.label)}</text>
+          <text x="${x + 16}" y="196" fill="#fafafa" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700">${Bun.escapeHTML(stat.value)}</text>
         </g>`;
       })
       .join("");
@@ -259,15 +251,15 @@ export const renderEventWrappedCardPng = (input: EventWrappedCardInput) =>
     const leaderLines = leaders
       .map(
         (line, index) =>
-          `<text x="52" y="${286 + index * 30}" fill="#e4e4e7" font-family="DejaVu Sans, sans-serif" font-size="16">${escapeXml(truncate(line, 70))}</text>`,
+          `<text x="52" y="${286 + index * 30}" fill="#e4e4e7" font-family="DejaVu Sans, sans-serif" font-size="16">${Bun.escapeHTML(truncate(line, 70))}</text>`,
       )
       .join("");
 
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
       <rect width="${width}" height="${height}" rx="24" fill="#09090b" />
       <rect x="18" y="18" width="${width - 36}" height="${height - 36}" rx="18" fill="#111114" stroke="#27272a" stroke-width="1.5" />
-      <text x="36" y="66" fill="#f5a524" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700">${escapeXml(truncate(input.eventName, 44))}</text>
-      <text x="36" y="96" fill="#a1a1aa" font-family="DejaVu Sans, sans-serif" font-size="15">Podsumowanie eventu · Świat ${escapeXml(input.world)}</text>
+      <text x="36" y="66" fill="#f5a524" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700">${Bun.escapeHTML(truncate(input.eventName, 44))}</text>
+      <text x="36" y="96" fill="#a1a1aa" font-family="DejaVu Sans, sans-serif" font-size="15">Podsumowanie eventu · Świat ${Bun.escapeHTML(input.world)}</text>
       ${statBoxes}
       <rect x="36" y="236" width="${width - 72}" height="128" rx="14" fill="#18181b" stroke="#27272a" stroke-width="1.5" />
       <text x="52" y="260" fill="#f5a524" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="700">LIDERZY EVENTU</text>

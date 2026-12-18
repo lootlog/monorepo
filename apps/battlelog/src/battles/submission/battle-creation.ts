@@ -212,6 +212,8 @@ export const makeBattleCreation = (
         (w) => w.originalId === data.characterId,
       );
 
+      const events = encodeBattleEvents(data.events);
+
       const [, battle] = yield* Effect.all(
         [
           userWarrior
@@ -388,7 +390,7 @@ export const makeBattleCreation = (
                 yield* tx.insert(battleTimelines).values({
                   battleId: battleId.id,
                   userId,
-                  events: encodeBattleEvents(data.events),
+                  events,
                 });
                 yield* tx.insert(battleRecordedOutbox).values({
                   event: battleRecordedFact(data, userId, analysis, battleId),

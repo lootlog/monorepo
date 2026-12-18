@@ -1,7 +1,6 @@
+import { makeInFlight } from "@lootlog/instrumentation/in-flight";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import {
-  type DiscordGuildChannel,
-  type DiscordGuildSyncState,
   type DiscordGuildSyncStatus,
   DISCORD_ADMINISTRATOR_PERMISSION,
 } from "@lootlog/schema/discord";
@@ -16,35 +15,27 @@ import type {
   GuildUpdated,
 } from "@lootlog/protocol/rabbit/events";
 import { RabbitRoutingKey as RoutingKey } from "@lootlog/protocol/rabbit/topology";
-import { Clock, Deferred, Effect, Schema, Semaphore } from "effect";
+import { Clock, Effect, Schema, Semaphore } from "effect";
 import {
-  ChannelType,
   DiscordAPIError,
-  PermissionsBitField,
   type Client,
   type Guild,
   type GuildBasedChannel,
-  type GuildMember,
   type Role,
 } from "discord.js";
 import { ContextLogger } from "@lootlog/instrumentation";
-import { REQUIRED_NOTIFICATION_PERMISSIONS } from "./required-notification-permissions.js";
+import {
+  type GuildSyncContext,
+  type SyncableGuildChannel,
+  channelPermissionsState,
+  channelProjectionKey,
+  channelSnapshot,
+  isSyncableGuildChannel,
+  syncStateFromContext,
+  unavailableSyncState,
+} from "./discord-channel-projection.js";
 import { DiscordSdkReadFailure, discordSdkRead } from "./discord-sdk-read.js";
 import type { EventPublisher } from "@lootlog/messaging";
-
-type ChannelPermissionsState = ReturnType<typeof channelPermissionsState>;
-
-type SyncableGuildChannel = Extract<
-  GuildBasedChannel,
-  { type: ChannelType.GuildText | ChannelType.GuildAnnouncement }
->;
-
-type GuildSyncContext = {
-  botMember: GuildMember;
-  syncedAt: string;
-  channels: SyncableGuildChannel[];
-  channelPermissions: ChannelPermissionsState[];
-};
 
 type ChannelSource = "cache" | "rest";
 
@@ -80,147 +71,6 @@ const failure = (operation: string, cause: unknown) =>
     cause,
   });
 
-const isSupportedChannelType = (channelType: ChannelType) =>
-  channelType === ChannelType.GuildText ||
-  channelType === ChannelType.GuildAnnouncement;
-
-const isSyncableGuildChannel = (
-  channel: GuildBasedChannel,
-): channel is SyncableGuildChannel => isSupportedChannelType(channel.type);
-
-const permissionState = (
-  permissions: Readonly<PermissionsBitField> | null | undefined,
-) => {
-  const requiredPermissions: string[] = [];
-  const grantedPermissions: string[] = [];
-  const missingPermissions: string[] = [];
-
-  for (const permission of REQUIRED_NOTIFICATION_PERMISSIONS) {
-    requiredPermissions.push(permission.name);
-
-    if (permissions?.has(permission.flag)) {
-      grantedPermissions.push(permission.name);
-    } else {
-      missingPermissions.push(permission.name);
-    }
-  }
-
-  return {
-    hasRequiredPermissions: missingPermissions.length === 0,
-    requiredPermissions,
-    grantedPermissions,
-    missingPermissions,
-  };
-};
-
-const channelPermissionsState = (
-  channel: GuildBasedChannel,
-  botUserId: string,
-) => {
-  const permissions = channel.permissionsFor(botUserId);
-
-  return {
-    canView: permissions?.has(PermissionsBitField.Flags.ViewChannel) ?? false,
-    canSend: permissions?.has(PermissionsBitField.Flags.SendMessages) ?? false,
-    ...permissionState(permissions),
-  };
-};
-
-const unavailableSyncState = (
-  guildId: string,
-  options?: {
-    status?: DiscordGuildSyncStatus;
-    lastAttemptAt?: string | null;
-    lastError?: string | null;
-  },
-): DiscordGuildSyncState => {
-  const updatedAt = options?.lastAttemptAt ?? new Date().toISOString();
-
-  return {
-    guildId,
-    status: options?.status ?? "STALE",
-    ...permissionState(undefined),
-    channelCount: 0,
-    selectableChannelCount: 0,
-    lastAttemptAt: options?.lastAttemptAt ?? updatedAt,
-    lastSuccessAt: null,
-    lastError: options?.lastError ?? "Discord sync status is unavailable",
-    updatedAt,
-  };
-};
-
-const syncState = (options: {
-  guildId: string;
-  botPermissions: Readonly<PermissionsBitField>;
-  channelPermissions: ChannelPermissionsState[];
-  syncedAt: string;
-  status: DiscordGuildSyncStatus;
-  lastError?: string | null;
-}): DiscordGuildSyncState => ({
-  guildId: options.guildId,
-  status: options.status,
-  ...permissionState(options.botPermissions),
-  channelCount: options.channelPermissions.length,
-  selectableChannelCount: options.channelPermissions.filter(
-    (channel) => channel.hasRequiredPermissions,
-  ).length,
-  lastAttemptAt: options.syncedAt,
-  lastSuccessAt: options.status === "SYNCED" ? options.syncedAt : null,
-  lastError: options.lastError ?? null,
-  updatedAt: options.syncedAt,
-});
-
-const syncStateFromContext = (
-  guildId: string,
-  context: GuildSyncContext,
-  options?: { status?: DiscordGuildSyncStatus; lastError?: string | null },
-) =>
-  syncState({
-    guildId,
-    botPermissions: context.botMember.permissions,
-    channelPermissions: context.channelPermissions,
-    syncedAt: context.syncedAt,
-    status: options?.status ?? "SYNCED",
-    lastError: options?.lastError,
-  });
-
-const channelSnapshot = (
-  channel: SyncableGuildChannel,
-  botUserId: string,
-  syncedAt: string,
-): DiscordGuildChannel => {
-  const permissions = channelPermissionsState(channel, botUserId);
-
-  return {
-    guildId: channel.guild.id,
-    channelId: channel.id,
-    name: channel.name,
-    channelType:
-      channel.type === ChannelType.GuildAnnouncement
-        ? "GuildAnnouncement"
-        : "GuildText",
-    parentId: channel.parentId ?? null,
-    position: channel.rawPosition,
-    active: true,
-    ...permissions,
-    lastSyncedAt: syncedAt,
-  };
-};
-
-const channelProjectionKey = (channel: SyncableGuildChannel) =>
-  JSON.stringify({
-    type: channel.type,
-    name: channel.name,
-    parentId: channel.parentId ?? null,
-    position: channel.rawPosition,
-    overwrites: Array.from(channel.permissionOverwrites.cache.values())
-      .map(
-        (overwrite) =>
-          `${overwrite.id}:${overwrite.type}:${overwrite.allow.bitfield}:${overwrite.deny.bitfield}`,
-      )
-      .sort(),
-  });
-
 const isGuildNotFoundError = (cause: unknown) =>
   cause instanceof DiscordAPIError &&
   [10_004, 50_001].includes(Number(cause.code));
@@ -247,12 +97,9 @@ export const makeDiscordSync = (publisher: EventPublisher, client: Client) => {
   const logger = new ContextLogger("DiscordSync");
   const guildLocks = new Map<string, Semaphore.Semaphore>();
 
-  const inFlightRefreshes = new Map<
-    string,
-    Deferred.Deferred<
-      CanonicalRabbitEvent<typeof RoutingKey.DISCORD_GUILD_CHANNELS_SYNCED>,
-      DiscordSyncFailure
-    >
+  const inFlightRefreshes = makeInFlight<
+    CanonicalRabbitEvent<typeof RoutingKey.DISCORD_GUILD_CHANNELS_SYNCED>,
+    DiscordSyncFailure
   >();
 
   const withGuildLock =
@@ -408,29 +255,7 @@ export const makeDiscordSync = (publisher: EventPublisher, client: Client) => {
     });
 
   const coalescedGuildChannelsPayload = (guildId: string) =>
-    Effect.gen(function* () {
-      const pending = inFlightRefreshes.get(guildId);
-
-      if (pending) return yield* Deferred.await(pending);
-
-      const deferred = yield* Deferred.make<
-        CanonicalRabbitEvent<typeof RoutingKey.DISCORD_GUILD_CHANNELS_SYNCED>,
-        DiscordSyncFailure
-      >();
-
-      inFlightRefreshes.set(guildId, deferred);
-
-      yield* loadGuildChannelsPayload(guildId).pipe(
-        Effect.onExit((exit) => {
-          inFlightRefreshes.delete(guildId);
-
-          return Effect.asVoid(Deferred.done(deferred, exit));
-        }),
-        Effect.forkDetach,
-      );
-
-      return yield* Deferred.await(deferred);
-    });
+    inFlightRefreshes(guildId, loadGuildChannelsPayload(guildId));
 
   const publishSyncFailed = (guildId: string, cause: DiscordSyncFailure) =>
     Effect.gen(function* () {

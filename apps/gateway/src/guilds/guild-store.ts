@@ -17,7 +17,7 @@ import {
   type RedisScriptReply,
   GatewayRedis,
 } from "#src/platform/redis-store";
-import { SingleFlight } from "#src/platform/single-flight";
+import { makeInFlight } from "@lootlog/instrumentation/in-flight";
 
 const CachedGuildDataJson = Schema.fromJsonString(
   Schema.Union([
@@ -175,18 +175,14 @@ export const makeGuildStore = (
     return guilds;
   });
 
-  const pendingFetches = new SingleFlight<
-    string,
-    UserGuildData[],
-    GuildStoreFailure
-  >();
+  const pendingFetches = makeInFlight<UserGuildData[], GuildStoreFailure>();
 
   const sharedFetch = (
     options: GetUserGuildsOptions,
     cacheKey: string,
     revision: string,
   ) =>
-    pendingFetches.run(
+    pendingFetches(
       `${cacheKey}\n${revision}`,
       fetchAndCommit(options, cacheKey, revision),
     );

@@ -36,9 +36,23 @@ export interface RedisGetOrSetJsonOptions<T, E> extends CacheFillOptions<
 
 const DEFAULT_SCAN_COUNT = 500;
 
+const JSON_READ_BATCH_SIZE = 100;
+
 const DEFAULT_DELETE_BATCH_SIZE = 500;
 
 const READ_CACHE_GENERATION_TTL_SECONDS = 3_600;
+
+const READ_JSON_BATCH_SCRIPT = `
+local values = redis.call("MGET", unpack(KEYS))
+local missing = {}
+for i, value in ipairs(values) do
+  if not value then table.insert(missing, KEYS[i]) end
+end
+if #missing > 0 and redis.call("EXISTS", unpack(missing)) > 0 then
+  return redis.error_reply("WRONGTYPE Expected a string for each JSON key")
+end
+return values
+`;
 
 const RELEASE_LOCK_SCRIPT = `
 if redis.call("get", KEYS[1]) == ARGV[1] then
@@ -92,6 +106,10 @@ export interface RedisService {
     key: string,
     codec: Pick<JsonCodec<T>, "parse">,
   ) => Effect.Effect<T | null, Redis.RedisError>;
+  readonly getJsonMany: <T>(
+    keys: readonly string[],
+    codec: Pick<JsonCodec<T>, "parse">,
+  ) => Effect.Effect<Array<T | null>, Redis.RedisError>;
   readonly setJson: <T>(
     key: string,
     value: T,
@@ -241,17 +259,48 @@ export const makeRedisService = (
           Effect.map((result) => result === 1),
         );
 
+  const parseJson = <T>(
+    key: string,
+    value: string,
+    codec: Pick<JsonCodec<T>, "parse">,
+  ) => {
+    try {
+      return Effect.succeed(codec.parse(value));
+    } catch {
+      return del(key).pipe(Effect.as(null));
+    }
+  };
+
   const getJson: RedisService["getJson"] = (key, codec) =>
     get(key).pipe(
-      Effect.flatMap((cached) =>
-        cached === null
-          ? Effect.succeed(null)
-          : Effect.try({
-              try: () => codec.parse(cached),
-              catch: () => null,
-            }).pipe(Effect.catch(() => del(key).pipe(Effect.as(null)))),
+      Effect.flatMap((value) =>
+        value === null ? Effect.succeed(null) : parseJson(key, value, codec),
       ),
     );
+
+  const getJsonMany: RedisService["getJsonMany"] = (keys, codec) => {
+    if (keys.length === 0) return Effect.succeed([]);
+
+    if (keys.length === 1 && keys[0] !== undefined)
+      return getJson(keys[0], codec).pipe(Effect.map((value) => [value]));
+
+    return Effect.forEach(chunk(keys, JSON_READ_BATCH_SIZE), (batch) => {
+      return evalScript<Array<string | null>>(
+        READ_JSON_BATCH_SCRIPT,
+        batch,
+      ).pipe(
+        Effect.flatMap((values) =>
+          Effect.forEach(batch, (key, index) => {
+            const value = values[index];
+
+            return value !== null && value !== undefined
+              ? parseJson(key, value, codec)
+              : Effect.succeed(null);
+          }),
+        ),
+      );
+    }).pipe(Effect.map((pages) => pages.flat()));
+  };
 
   const cacheFillStore: CacheFillStore<Redis.RedisError> = {
     getJson,
@@ -312,6 +361,7 @@ export const makeRedisService = (
     expire: (key, ttlSeconds) =>
       send(IntegerReply, "EXPIRE", prefixKey(key), String(ttlSeconds)),
     getJson,
+    getJsonMany,
     setJson: (key, value, ttlSeconds, codec = DEFAULT_JSON_SERIALIZER) =>
       set(key, codec.stringify(value), ttlSeconds),
     invalidateScopes: (...scopes) =>

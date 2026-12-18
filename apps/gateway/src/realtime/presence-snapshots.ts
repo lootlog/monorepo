@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { SingleFlight } from "#src/platform/single-flight";
+import { makeInFlight } from "@lootlog/instrumentation/in-flight";
 import {
   type Basic,
   type Precise,
@@ -18,11 +18,7 @@ export type CachedSnapshot = {
 const SNAPSHOT_MAX_AGE_MS = 1_000;
 
 export class PresenceSnapshots {
-  private readonly pending = new SingleFlight<
-    string,
-    CachedSnapshot,
-    unknown
-  >();
+  private readonly pending = makeInFlight<CachedSnapshot, unknown>();
 
   private readonly cached = new Map<string, CachedSnapshot>();
 
@@ -47,7 +43,7 @@ export class PresenceSnapshots {
 
         const readAt = this.now();
 
-        return this.pending.run(
+        return this.pending(
           JSON.stringify([organizationId, revision]),
           readOrganization(this.redis, organizationId, this.now).pipe(
             Effect.timeout("10 seconds"),

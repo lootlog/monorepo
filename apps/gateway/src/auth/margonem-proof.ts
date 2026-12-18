@@ -3,7 +3,7 @@ import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import { verify as verifySignatureValue } from "node:crypto";
 import { Cause, Clock, Effect, Option, Schema, Context, Layer } from "effect";
 import type { HttpClient as HttpClientValue } from "effect/http/HttpClient";
-import { SingleFlight } from "#src/platform/single-flight";
+import { makeInFlight } from "@lootlog/instrumentation/in-flight";
 import {
   type GatewayConfiguration,
   GatewayConfig,
@@ -143,11 +143,7 @@ const makeSigningKeySource = (
   let cachedKey: { readonly pem: string; readonly expiresAt: number } | null =
     null;
 
-  const pendingKeys = new SingleFlight<
-    string,
-    string,
-    MargonemSigningKeyFailure
-  >();
+  const pendingKeys = makeInFlight<string, MargonemSigningKeyFailure>();
 
   let forcedRefreshAfter = 0;
 
@@ -202,7 +198,7 @@ const makeSigningKeySource = (
     if (!forceRefresh && cachedKey && cachedKey.expiresAt > now)
       return cachedKey.pem;
 
-    return yield* pendingKeys.run(
+    return yield* pendingKeys(
       "signing-key",
       Effect.suspend(() => {
         if (forceRefresh && now < forcedRefreshAfter)

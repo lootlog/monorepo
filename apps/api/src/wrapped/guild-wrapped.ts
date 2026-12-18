@@ -26,7 +26,7 @@ import { buildLootVisibilityCacheScope } from "#src/loots/loot-visibility-cache"
 import { buildLootNpcVisibilityCondition } from "#src/loots/loot-visibility";
 import { runLootStatsQuery } from "#src/loots/query/loot-stats-query";
 import type { RedisService } from "#src/redis/redis.service";
-import { makeInFlight } from "#src/shared/in-flight";
+import { makeInFlight } from "@lootlog/instrumentation/in-flight";
 import {
   buildGuildWrappedKillQueries,
   buildOrganizationLootCountsQuery,
