@@ -25,6 +25,7 @@ import type { useChatGuildData } from "../hooks/use-chat-guild-data";
 import {
   getMessageRows,
   getViewportPosition,
+  isTranscriptAtEnd,
 } from "../hooks/use-transcript-follow";
 import type { ChatRenderableMessage } from "../chat.helpers";
 import { subscribeToChatScrollToMessage } from "../chat-scroll-to-message";
@@ -60,7 +61,7 @@ export type ChatTranscriptProps = {
   selectedGuildId: string;
   isActive?: boolean;
   unreadIds?: ReadonlySet<string>;
-  onMessagesSeen?: (ids: string[]) => void;
+  onMessagesSeen?: (ids: string[], atEnd: boolean) => void;
   position?: ChatScrollPosition;
   onPositionChange?: (position: ChatScrollPosition) => void;
 };
@@ -170,6 +171,7 @@ export const ChatTranscript = ({
 
   const observeVisible = useEffectEvent(() => {
     if (
+      unreadIds?.size === 0 ||
       !restored.current ||
       !isActive ||
       document.visibilityState === "hidden" ||
@@ -199,7 +201,8 @@ export const ChatTranscript = ({
       return row.kind === "npc-group" ? row.messageIds : [row.message.id];
     });
 
-    if (ids.length > 0) onMessagesSeen?.(ids);
+    if (ids.length > 0)
+      onMessagesSeen?.(ids, isTranscriptAtEnd(viewport.current));
   });
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- visibility listener that marks the visible messages read
@@ -209,7 +212,7 @@ export const ChatTranscript = ({
 
     return () =>
       document.removeEventListener("visibilitychange", observeVisible);
-  }, [isActive, visibleMessageIds, unreadIds]);
+  }, [isActive, visibleMessageIds, unreadIds, end]);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- restores the saved scroll position on the next animation frame
   useLayoutEffect(() => {

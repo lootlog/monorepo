@@ -19,7 +19,7 @@ export function ChatFilterSwitcher({ value, onValueChange, unread }: Props) {
   const { t } = useTranslation("chat");
 
   const options = [
-    { value: "all", unread: unread.ids.size > 0 },
+    { value: "all", unread: false },
     { value: "normal", unread: unread.conversations },
     { value: "reports", unread: unread.reports },
   ] as const;
@@ -37,14 +37,11 @@ export function ChatFilterSwitcher({ value, onValueChange, unread }: Props) {
             key={option.value}
             value={option.value}
             aria-label={t(`filters.${option.value}`)}
+            title={option.unread ? t("navigation.unread") : undefined}
           >
             <span aria-hidden className="ll:size-2 ll:shrink-0" />
             {t(`filters.${option.value}`)}
-            <UnreadDot
-              aria-label={option.unread ? t("navigation.unread") : undefined}
-              aria-hidden={!option.unread}
-              className={cn(!option.unread && "ll:invisible")}
-            />
+            <UnreadDot className={cn(!option.unread && "ll:invisible")} />
           </SegmentedControlItem>
         ))}
       </SegmentedControl>

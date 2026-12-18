@@ -20,6 +20,9 @@ export const getMessageRows = (viewport: HTMLElement): HTMLElement[] => {
   );
 };
 
+export const isTranscriptAtEnd = (element: HTMLElement) =>
+  element.scrollHeight - element.clientHeight - element.scrollTop <= 1;
+
 export const getViewportPosition = (
   viewport: HTMLElement,
 ): ChatScrollPosition => {
@@ -44,8 +47,7 @@ export const getViewportPosition = (
   const row = rows[low];
 
   return {
-    atEnd:
-      viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop <= 1,
+    atEnd: isTranscriptAtEnd(viewport),
     messageId: row?.dataset.messageId,
     offset: row ? rowTop - box.top : 0,
   };
@@ -84,7 +86,7 @@ export const useTranscriptFollow = (
       element &&
       !pointerHeld.current &&
       !window.getSelection()?.toString() &&
-      element.scrollHeight - element.clientHeight - element.scrollTop <= 1
+      isTranscriptAtEnd(element)
     ) {
       scrollToEnd({ behavior: "instant" });
     }

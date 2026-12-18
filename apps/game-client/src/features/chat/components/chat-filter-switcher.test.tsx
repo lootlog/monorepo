@@ -24,6 +24,9 @@ it("orders the filters, preserves selection on a repeated click, and supports ke
     "Rozmowy",
     "Zdarzenia",
   ]);
+  expect(buttons[0]).not.toHaveAccessibleDescription();
+  expect(buttons[1]).toHaveAccessibleDescription("Nieprzeczytane wiadomości");
+  expect(buttons[2]).not.toHaveAccessibleDescription();
   await user.click(buttons[0]!);
   expect(onValueChange).not.toHaveBeenCalled();
   await user.keyboard("{ArrowRight}{Enter}");

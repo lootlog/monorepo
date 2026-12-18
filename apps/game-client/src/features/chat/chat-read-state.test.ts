@@ -1,7 +1,8 @@
 import {
+  getCurrentChatMessages,
   groupDuplicateChatMessages,
   getMessagesForSelectedGuild,
-  getVisibleChatMessageAliases,
+  getReadChatMessageIds,
 } from "./chat.helpers";
 import { describe, expect, it } from "vitest";
 import { createChatMessage } from "@/test/chat-fixtures";
@@ -32,6 +33,34 @@ describe("chat read state", () => {
     );
     expect(getChatUnreadSummary(read, first.guildId).attention).toBe(1);
     expect(receiveChatMessage(read, first)).toBe(read);
+  });
+
+  it("clears older conversations at the bottom without clearing reports or another organization", () => {
+    const older = createChatMessage({ id: "older", message: "Earlier" });
+    const latest = createChatMessage({ id: "latest", message: "Later" });
+    const report = createChatMessage({ id: "report", type: "NPC" });
+    const other = createChatMessage({ id: "other", guildId: "other" });
+    const cache = { [older.guildId]: [older, report, latest], other: [other] };
+    const state = Object.values(cache).flat().reduce(receiveChatMessage, {});
+    const { groups } = getCurrentChatMessages(cache, older.guildId, "normal");
+
+    const scrolled = markChatMessagesRead(
+      state,
+      getReadChatMessageIds(groups, [older.id], false),
+    );
+
+    expect(getChatUnreadSummary(scrolled, older.guildId).ids).toEqual(
+      new Set(["latest", "report"]),
+    );
+
+    const read = markChatMessagesRead(
+      state,
+      getReadChatMessageIds(groups, [latest.id], true),
+    );
+
+    expect(getChatUnreadSummary(read, "all").ids).toEqual(
+      new Set(["report", "other"]),
+    );
   });
 
   it("removes unread metadata when history is deleted or evicted", () => {
@@ -118,7 +147,7 @@ describe("chat read state", () => {
 
     const read = markChatMessagesRead(
       received,
-      getVisibleChatMessageAliases(groups, [first.id]),
+      getReadChatMessageIds(groups, [first.id]),
     );
 
     expect(groups).toHaveLength(1);
@@ -141,7 +170,7 @@ describe("chat read state", () => {
 
     const read = markChatMessagesRead(
       received,
-      getVisibleChatMessageAliases(groups, [first.id]),
+      getReadChatMessageIds(groups, [first.id]),
     );
 
     expect(getChatUnreadSummary(read, "a").ids.size).toBe(0);

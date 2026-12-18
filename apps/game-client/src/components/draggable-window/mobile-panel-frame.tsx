@@ -1,3 +1,4 @@
+import { WindowTitle } from "./window-title";
 import { cn } from "cn";
 import { Blend, Maximize2, Minimize2, X } from "lucide-react";
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
@@ -21,6 +22,7 @@ const ICON_SIZE = 16;
 type MobilePanelFrameProps = {
   id: MobilePanelWindowId;
   title: string;
+  titleAction?: React.ReactNode;
   actions?: ReactNode;
   children: ReactNode;
   closable?: boolean;
@@ -33,6 +35,7 @@ export const MobilePanelFrame = ({
   id,
   title,
   actions,
+  titleAction,
   children,
   closable = true,
   onClose,
@@ -177,12 +180,7 @@ export const MobilePanelFrame = ({
             <div className="ll:flex ll:items-center ll:gap-0.5 ll:justify-self-start">
               {actions}
             </div>
-            <p
-              id={titleId}
-              className="ll:m-0 ll:min-w-0 ll:truncate ll:text-center ll:text-sm ll:font-semibold ll:leading-none ll:tracking-wide ll:text-foreground"
-            >
-              {title}
-            </p>
+            <WindowTitle id={titleId} title={title} action={titleAction} />
             <div className="ll:flex ll:items-center ll:gap-0.5 ll:justify-self-end">
               {isPortrait ? (
                 <IconButton

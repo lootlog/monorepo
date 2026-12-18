@@ -33,6 +33,7 @@ export function DraggableWindowFrame(props: DraggableWindowFrameProps) {
     children,
     id,
     actions,
+    titleAction,
     title,
     onClose,
     minWidth,
@@ -145,6 +146,7 @@ export function DraggableWindowFrame(props: DraggableWindowFrameProps) {
               title={title}
               titleId={titleId}
               actions={actions}
+              titleAction={titleAction}
               closable={closable}
               opacity={opacity}
               isLocked={isLocked}

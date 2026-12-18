@@ -734,7 +734,7 @@ it("hides a frozen hovered target and makes the next visible gathering the hotke
   expect(screen.getByRole("textbox", { name: "Wiadomość…" })).toBeVisible();
 });
 
-it("restores hidden gatherings through their floating menu and keeps new IDs and other characters visible", async () => {
+it("restores hidden gatherings through the gatherings menu and keeps new IDs and other characters visible", async () => {
   const user = userEvent.setup();
   const gathering = createGathering({ description: "Original gathering" });
   const harness = await setup([gathering]);
@@ -768,16 +768,14 @@ it("restores hidden gatherings through their floating menu and keeps new IDs and
     expect(screen.queryByRole("button", { name: "Zgłoś się" })).toBeNull(),
   );
 
-  await user.click(screen.getByRole("button", { name: "Ukryte zbiórki (1)" }));
+  await user.click(screen.getByRole("button", { name: "Zbiórki (1)" }));
   await user.click(
     await screen.findByRole("button", {
       name: "Przywróć zbiórkę: Original gathering",
     }),
   );
   await waitFor(() =>
-    expect(
-      screen.getByRole("button", { name: "Ukryte zbiórki (0)" }),
-    ).toHaveFocus(),
+    expect(screen.getByRole("button", { name: "Zbiórki (1)" })).toHaveFocus(),
   );
   await openGatheringMenu();
   await user.click(screen.getByRole("button", { name: "Ukryj zbiórkę" }));
@@ -794,18 +792,14 @@ it("restores hidden gatherings through their floating menu and keeps new IDs and
   await harness.refresh();
   expect(await screen.findByText("New gathering")).toBeVisible();
   expect(screen.queryByText("Original gathering")).toBeNull();
-  await user.click(
-    await screen.findByRole("button", { name: "Ukryte zbiórki (1)" }),
-  );
+  await user.click(await screen.findByRole("button", { name: "Zbiórki (2)" }));
   await user.click(
     await screen.findByRole("button", {
       name: "Przywróć zbiórkę: Original gathering",
     }),
   );
   await waitFor(() =>
-    expect(
-      screen.getByRole("button", { name: "Ukryte zbiórki (0)" }),
-    ).toHaveFocus(),
+    expect(screen.getByRole("button", { name: "Zbiórki (2)" })).toHaveFocus(),
   );
   expandGatherings();
   expect(await screen.findByText("Original gathering")).toBeVisible();
@@ -835,7 +829,7 @@ it("keeps keyboard focus on the hidden gatherings menu after hiding a secondary 
   await user.keyboard("{Enter}");
 
   const menu = await screen.findByRole("button", {
-    name: "Ukryte zbiórki (1)",
+    name: "Zbiórki (2)",
   });
 
   await waitFor(() => expect(menu).toHaveFocus());
@@ -1096,7 +1090,7 @@ it("applies directly from the hidden tab without restoring the gathering and sur
   await openGatheringMenu();
   fireEvent.click(screen.getByRole("button", { name: "Ukryj zbiórkę" }));
   const hiddenBefore = useHiddenPartyGatheringsStore.getState().hiddenByScope;
-  fireEvent.click(screen.getByRole("button", { name: "Ukryte zbiórki (1)" }));
+  fireEvent.click(screen.getByRole("button", { name: "Zbiórki (1)" }));
   harness.mutation.mockResolvedValue(
     Response.json({ message: "Failed" }, { status: 500 }),
   );

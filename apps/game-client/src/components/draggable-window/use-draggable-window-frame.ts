@@ -17,6 +17,7 @@ export type DraggableWindowFrameProps = {
   children: React.ReactNode;
   id: WindowId;
   actions?: React.ReactNode;
+  titleAction?: React.ReactNode;
   title: string;
   onClose?: () => void;
   variant?: "default" | "small";

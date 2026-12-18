@@ -38,7 +38,8 @@ export function ChatHiddenGatherings({
   const { t } = useTranslation("chat");
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(gatherings.length > 0);
-  const label = t("gatherings.hidden", { count: gatherings.length });
+  const count = gatherings.length + activeGatherings.length;
+  const label = t("gatherings.total", { count });
   const visible = hidden ? gatherings : activeGatherings;
 
   return (
@@ -51,21 +52,21 @@ export function ChatHiddenGatherings({
     >
       <PopoverTrigger asChild>
         <Button
-          variant="secondary"
+          variant="quiet"
+          data-ll-draggable="false"
           size="xs"
           ref={triggerRef}
           type="button"
           aria-label={label}
-          className="ll:min-w-6 ll:h-6 ll:gap-1 ll:px-1 ll:bg-black/85 ll:shadow-sm ll:focus-visible:outline-2 ll:focus-visible:outline-ring"
+          title={label}
+          className="ll:gap-0.5 ll:px-0.5"
         >
           <UsersRound aria-hidden size={14} />
-          <span className="ll:text-[10px] ll:tabular-nums">
-            ({gatherings.length + activeGatherings.length})
-          </span>
+          <span className="ll:text-[10px] ll:tabular-nums">{count}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        side="top"
+        side="bottom"
         align="end"
         aria-label={t("gatherings.listTitle")}
         className="ll:w-[240px] ll:max-w-[calc(100vw-32px)] ll:overflow-hidden ll:p-0"
