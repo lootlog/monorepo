@@ -179,7 +179,7 @@
       },
       "maxAdvance": {
         "label": "Wyprzedzenie (dni)",
-        "description": "Jak daleko w przyszłość gracze mogą tworzyć rezerwacje."
+        "description": "Ile dni wcześniej można zarezerwować expowisko."
       },
       "activeLimit": {
         "label": "Limit na gracza",

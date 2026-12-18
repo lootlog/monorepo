@@ -1721,7 +1721,7 @@
 
 .wrapped .status h1 {
   margin: 0;
-  font-family: var(--display);
+  font-family: var(--font-sans, system-ui), sans-serif;
   font-size: 30px;
   font-weight: 800;
   line-height: 1.1;
