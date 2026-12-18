@@ -139,6 +139,9 @@ korzystać, zaloguj się raz na stronie Lootloga przez Discord.
 | `/ranking`                                                              | Ranking bić członków z przyciskami zmiany okresu (`24h`, `7 dni`, `30 dni`, `Całość`) |
 | `/statystyki`                                                           | Twoje bicia (lub wskazanego członka) z przełącznikiem okresu; także pod PPM na graczu |
 | `/npc`                                                                  | Kto najczęściej bije wybranego potwora                                                |
+| `/noob-dnia`                                                            | Losowanie członka serwera na dany dzień według czasu polskiego                        |
+| `/pasozyt`, `/pechowiec`                                                | Kto potrzebował najmniej bić na legendę i kto bił najwięcej bez legendy               |
+| `/pojedynek`                                                            | Porównanie bić i łupów dwóch graczy                                                   |
 | `/online`                                                               | Ile postaci członków jest w grze na każdym świecie, w tym AFK                         |
 | `/rezerwacje moje`, `/rezerwacje miejsca`, `/rezerwacje zarezerwuj`     | Twoje rezerwacje (z anulowaniem), zajętość expowisk i szybka rezerwacja z Discorda    |
 | `/event ranking`, `/event status`, `/event podsumowanie`, `/event mapy` | Punkty, okna respawnu, karta PNG podsumowania i przypisywanie się do map eventu       |
@@ -154,8 +157,14 @@ korzystać, zaloguj się raz na stronie Lootloga przez Discord.
   prywatne.
 - `/ranking`, `/statystyki` i `/npc` mają opcję `okres`: od ostatnich 24
   godzin do całej historii.
-- Publiczne rankingi nie oznaczają graczy. Wyjątkiem są publiczne
-  `/statystyki` innego członka, bo dotyczą tylko jego.
+- `/noob-dnia`, `/pasozyt`, `/pechowiec` i `/pojedynek` uwzględniają tylko osoby,
+  które nadal są na serwerze Discord. Jeśli bot nie może tego sprawdzić, nie poda wyniku.
+- W `/pojedynek` puchar wskazuje zwycięzcę, a pogrubione liczby pokazują, za co
+  gracz zdobył punkty. Wygrywa większa liczba bić, legend i herosów oraz mniejsza
+  liczba bić na legendę. Jeśli nikt nie zdobył legendy, czwarty punkt zależy od
+  liczby wszystkich łupów. Za remis w danej kategorii nikt nie dostaje punktu.
+- Publiczne rankingi nie oznaczają graczy. Publiczne odpowiedzi na
+  `/noob-dnia`, `/pojedynek` i `/statystyki` mogą oznaczyć innych graczy.
 - Czasy respawnów i rezerwacji Discord pokazuje w Twojej strefie czasowej i
   odlicza na bieżąco.
 

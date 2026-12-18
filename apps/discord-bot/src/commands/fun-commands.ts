@@ -3,7 +3,7 @@ import type {
   RpcGuildKillStats,
   RpcGuildMemberLootSummary,
 } from "@lootlog/rpc/api";
-import { escapeMarkdown } from "discord.js";
+import { escapeMarkdown, userMention } from "discord.js";
 import { Effect } from "effect";
 import { BotConfig } from "#src/config/bot-config";
 import {
@@ -12,8 +12,13 @@ import {
   readPeriod,
   visibilityOption,
 } from "./command-builders.js";
-import { COMMAND_TEXT, PERIOD_LABELS, rarityMark } from "./command-messages.js";
-import { memberSession } from "./lootlog-client.js";
+import {
+  COMMAND_TEXT,
+  PERIOD_LABELS,
+  rarityLabel,
+  type KillPeriod,
+} from "./command-messages.js";
+import { memberSession, type MemberSession } from "./lootlog-client.js";
 import {
   discordTime,
   lootlogEmbed,
@@ -21,6 +26,7 @@ import {
   pingInPublic,
   rankedLines,
   type SlashCommand,
+  type CommandInvocation,
 } from "./slash-command.js";
 
 const PODIUM_LIMIT = 5;
@@ -84,7 +90,6 @@ const warsawDateParts = (now: Date) => {
 interface CombinedMemberStats {
   readonly userId: string;
   readonly name: string;
-  readonly avatar: string | null;
   readonly kills: number;
   readonly totalLoots: number;
   readonly legendaryLoots: number;
@@ -102,7 +107,6 @@ const combineKillAndLootStats = (
     byUserId.set(entry.member.userId, {
       userId: entry.member.userId,
       name: entry.member.name,
-      avatar: null,
       kills: entry.totalParticipations,
       totalLoots: 0,
       legendaryLoots: 0,
@@ -117,7 +121,6 @@ const combineKillAndLootStats = (
     byUserId.set(entry.userId, {
       userId: entry.userId,
       name: existing?.name ?? entry.name,
-      avatar: entry.avatar,
       kills: existing?.kills ?? 0,
       totalLoots: entry.totalLoots,
       legendaryLoots: entry.legendaryLoots,
@@ -128,6 +131,38 @@ const combineKillAndLootStats = (
 
   return byUserId;
 };
+
+const memberStats = (session: MemberSession, period: KillPeriod) =>
+  Effect.gen(function* () {
+    const [killStats, lootSummary] = yield* Effect.all(
+      [
+        session.api.getGuildKillStats({ period }),
+        session.api.getGuildMemberLootSummary({ period }),
+      ],
+      { concurrency: "unbounded" },
+    );
+
+    return combineKillAndLootStats(
+      killStats.memberRanking,
+      lootSummary.members,
+    );
+  });
+
+const currentRankingMembers = (
+  invocation: CommandInvocation,
+  session: MemberSession,
+  period: KillPeriod,
+) =>
+  Effect.gen(function* () {
+    const stats = yield* memberStats(session, period);
+    const candidates = [...stats.values()].filter((member) => member.kills > 0);
+
+    const present = yield* invocation.fetchMemberIds(
+      candidates.map((member) => member.userId),
+    );
+
+    return candidates.filter((member) => present.has(member.userId));
+  });
 
 export const parasiteCommand: SlashCommand = {
   definition: guildCommand("pasozyt", COMMAND_TEXT.parasite.description)
@@ -140,20 +175,11 @@ export const parasiteCommand: SlashCommand = {
       const session = yield* memberSession(invocation);
       const period = readPeriod(invocation.options);
 
-      const [killStats, lootSummary] = yield* Effect.all(
-        [
-          session.api.getGuildKillStats({ period }),
-          session.api.getGuildMemberLootSummary({ period }),
-        ],
-        { concurrency: "unbounded" },
+      const combined = yield* currentRankingMembers(
+        invocation,
+        session,
+        period,
       );
-
-      const combined = [
-        ...combineKillAndLootStats(
-          killStats.memberRanking,
-          lootSummary.members,
-        ).values(),
-      ].filter((member) => member.kills > 0);
 
       const legendaryQualified = combined
         .filter((member) => member.legendaryLoots > 0)
@@ -203,13 +229,12 @@ export const parasiteCommand: SlashCommand = {
               ? COMMAND_TEXT.parasite.legendaryDetail(
                   entry.legendaryLoots,
                   formatRatio(entry.kills, entry.legendaryLoots),
-                  entry.kills,
-                  entry.heroicLoots,
+                  formatCount(entry.kills),
                 )
               : COMMAND_TEXT.parasite.heroicDetail(
                   entry.heroicLoots,
                   formatRatio(entry.kills, entry.heroicLoots),
-                  entry.kills,
+                  formatCount(entry.kills),
                 ),
           isOwn: (entry) => entry.userId === invocation.discordId,
           ownDiscordId: invocation.discordId,
@@ -219,9 +244,7 @@ export const parasiteCommand: SlashCommand = {
         embed
           .setDescription([`_${subtitle}_`, "", ...lines].join("\n"))
           .setFooter({
-            text: isLegendaryMode
-              ? COMMAND_TEXT.parasite.footerLegendary(ranked.length)
-              : COMMAND_TEXT.parasite.footerHeroic(ranked.length),
+            text: COMMAND_TEXT.rankingSize(ranked.length),
           });
       }
 
@@ -243,20 +266,11 @@ export const unluckyCommand: SlashCommand = {
       const session = yield* memberSession(invocation);
       const period = readPeriod(invocation.options);
 
-      const [killStats, lootSummary] = yield* Effect.all(
-        [
-          session.api.getGuildKillStats({ period }),
-          session.api.getGuildMemberLootSummary({ period }),
-        ],
-        { concurrency: "unbounded" },
+      const combined = yield* currentRankingMembers(
+        invocation,
+        session,
+        period,
       );
-
-      const combined = [
-        ...combineKillAndLootStats(
-          killStats.memberRanking,
-          lootSummary.members,
-        ).values(),
-      ].filter((member) => member.kills > 0);
 
       const dryMembers = combined
         .filter((member) => member.legendaryLoots === 0)
@@ -281,7 +295,10 @@ export const unluckyCommand: SlashCommand = {
           limit: PODIUM_LIMIT,
           name: (entry) => escapeMarkdown(entry.name),
           detail: (entry) =>
-            COMMAND_TEXT.unlucky.detail(entry.kills, entry.heroicLoots),
+            COMMAND_TEXT.unlucky.detail(
+              formatCount(entry.kills),
+              entry.heroicLoots,
+            ),
           isOwn: (entry) => entry.userId === invocation.discordId,
           ownDiscordId: invocation.discordId,
           ownMissing: COMMAND_TEXT.unlucky.ownMissing,
@@ -292,7 +309,7 @@ export const unluckyCommand: SlashCommand = {
             [`_${COMMAND_TEXT.unlucky.subtitle}_`, "", ...lines].join("\n"),
           )
           .setFooter({
-            text: COMMAND_TEXT.unlucky.footer(dryMembers.length),
+            text: COMMAND_TEXT.rankingSize(dryMembers.length),
           });
       }
 
@@ -336,11 +353,11 @@ const compareLuck = (
     label: COMMAND_TEXT.duel.luckCategory,
     leftValue:
       left.legendaryLoots > 0
-        ? `\`${formatRatio(left.kills, left.legendaryLoots)}\``
+        ? formatRatio(left.kills, left.legendaryLoots)
         : "—",
     rightValue:
       right.legendaryLoots > 0
-        ? `\`${formatRatio(right.kills, right.legendaryLoots)}\``
+        ? formatRatio(right.kills, right.legendaryLoots)
         : "—",
     winner:
       leftRatio < rightRatio
@@ -351,13 +368,36 @@ const compareLuck = (
   };
 };
 
-const formatNotableLoot = (loot: LootEntry["lastNotableLoot"]) => {
-  if (!loot) return `_${COMMAND_TEXT.duel.noNotable}_`;
+const duelPlayerField = (
+  member: CombinedMemberStats,
+  side: "left" | "right",
+  categories: readonly DuelCategory[],
+  winner: CombinedMemberStats | null,
+) => {
+  const lines = categories.map((category) => {
+    const value = side === "left" ? category.leftValue : category.rightValue;
 
-  const mark = rarityMark(loot.rarity) ?? "";
-  const prefix = mark ? `${mark} ` : "";
+    return `${category.label} · ${category.winner === side ? `**${value}**` : value}`;
+  });
 
-  return `${prefix}**${escapeMarkdown(loot.itemName)}** · ${discordTime(loot.createdAt)}`;
+  const loot = member.lastNotableLoot;
+
+  if (loot) {
+    const rarity = rarityLabel(loot.rarity);
+
+    lines.push(
+      "",
+      COMMAND_TEXT.duel.lastNotableField,
+      escapeMarkdown(loot.itemName),
+      [rarity, discordTime(loot.createdAt)].filter(Boolean).join(" · "),
+    );
+  }
+
+  return {
+    name: winner === member ? `🏆 ${member.name}` : member.name,
+    value: lines.join("\n"),
+    inline: true,
+  };
 };
 
 const emptyDuelStats = (
@@ -366,7 +406,6 @@ const emptyDuelStats = (
 ): CombinedMemberStats => ({
   userId,
   name: fallbackName,
-  avatar: null,
   kills: 0,
   totalLoots: 0,
   legendaryLoots: 0,
@@ -403,24 +442,23 @@ export const duelCommand: SlashCommand = {
 
       const period = readPeriod(invocation.options);
 
-      const [killStats, lootSummary] = yield* Effect.all(
-        [
-          session.api.getGuildKillStats({ period }),
-          session.api.getGuildMemberLootSummary({ period }),
-        ],
-        { concurrency: "unbounded" },
-      );
+      const present = yield* invocation.fetchMemberIds([leftId, rightId]);
 
-      const byUserId = combineKillAndLootStats(
-        killStats.memberRanking,
-        lootSummary.members,
-      );
+      if (present.size !== 2) {
+        return { content: COMMAND_TEXT.duel.missingMember };
+      }
 
-      const left = byUserId.get(leftId) ?? emptyDuelStats(leftId, "Gracz 1");
-      const right = byUserId.get(rightId) ?? emptyDuelStats(rightId, "Gracz 2");
+      const byUserId = yield* memberStats(session, period);
 
-      const leftName = escapeMarkdown(left.name);
-      const rightName = escapeMarkdown(right.name);
+      const left =
+        byUserId.get(leftId) ??
+        emptyDuelStats(leftId, COMMAND_TEXT.duel.firstPlayer);
+
+      const right =
+        byUserId.get(rightId) ??
+        emptyDuelStats(rightId, COMMAND_TEXT.duel.secondPlayer);
+
+      const title = COMMAND_TEXT.duel.title(PERIOD_LABELS[period]);
 
       if (
         left.kills === 0 &&
@@ -431,16 +469,9 @@ export const duelCommand: SlashCommand = {
         return {
           ...pingInPublic(invocation, leftId, rightId),
           embeds: [
-            lootlogEmbed(
-              COMMAND_TEXT.duel.title(left.name, right.name),
-              DUEL_DRAW_COLOR,
-            )
-              .setDescription(
-                `<@${leftId}> **vs** <@${rightId}>\n\n${COMMAND_TEXT.duel.emptyBoth}`,
-              )
-              .setFooter({
-                text: COMMAND_TEXT.duel.footer(PERIOD_LABELS[period]),
-              }),
+            lootlogEmbed(title, DUEL_DRAW_COLOR).setDescription(
+              `${userMention(leftId)} vs ${userMention(rightId)}\n${COMMAND_TEXT.duel.emptyBoth}`,
+            ),
           ],
           components: openInLootlog(webAppUrl, session.guildId, "/stats"),
         };
@@ -474,46 +505,19 @@ export const duelCommand: SlashCommand = {
       const winner =
         leftScore > rightScore ? left : rightScore > leftScore ? right : null;
 
-      const verdict = winner
-        ? COMMAND_TEXT.duel.scoreWin(
-            leftScore,
-            rightScore,
-            escapeMarkdown(winner.name),
-          )
-        : COMMAND_TEXT.duel.scoreDraw(leftScore, rightScore);
+      const score = COMMAND_TEXT.duel.score(leftScore, rightScore);
 
       const embed = lootlogEmbed(
-        COMMAND_TEXT.duel.title(left.name, right.name),
+        title,
         winner ? DUEL_WIN_COLOR : DUEL_DRAW_COLOR,
       )
-        .setDescription(`<@${leftId}> **vs** <@${rightId}>\n${verdict}`)
-        .addFields(
-          ...categories.map((category) => ({
-            name: category.label,
-            value: [
-              `${category.winner === "left" ? "✅ " : ""}${leftName}: **${category.leftValue}**`,
-              `${category.winner === "right" ? "✅ " : ""}${rightName}: **${category.rightValue}**`,
-            ].join("\n"),
-            inline: true,
-          })),
+        .setDescription(
+          `${userMention(leftId)}  **${score}**  ${userMention(rightId)}`,
         )
-        .setFooter({
-          text: COMMAND_TEXT.duel.footer(PERIOD_LABELS[period]),
-        });
-
-      if (left.lastNotableLoot || right.lastNotableLoot) {
-        embed.addFields({
-          name: COMMAND_TEXT.duel.lastNotableField,
-          value: [
-            `${leftName}: ${formatNotableLoot(left.lastNotableLoot)}`,
-            `${rightName}: ${formatNotableLoot(right.lastNotableLoot)}`,
-          ].join("\n"),
-        });
-      }
-
-      if (winner?.avatar) {
-        embed.setThumbnail(getDiscordAvatarUrl(winner.userId, winner.avatar));
-      }
+        .addFields(
+          duelPlayerField(left, "left", categories, winner),
+          duelPlayerField(right, "right", categories, winner),
+        );
 
       return {
         ...pingInPublic(invocation, leftId, rightId),
@@ -533,25 +537,19 @@ export const noobOfTheDayCommand: SlashCommand = {
       const members = yield* session.api.listGuildMembersSummary;
       const today = warsawDateParts(new Date());
 
-      if (members.length === 0) {
-        return {
-          embeds: [
-            lootlogEmbed(
-              COMMAND_TEXT.noobOfTheDay.title(today.display),
-              NOOB_COLOR,
-            ).setDescription(COMMAND_TEXT.noobOfTheDay.empty),
-          ],
-        };
-      }
-
-      const sorted = [...members].sort((left, right) =>
-        left.userId.localeCompare(right.userId),
+      const present = yield* invocation.fetchMemberIds(
+        members.map((member) => member.userId),
       );
 
-      const winnerIndex =
-        fnv1a(`noob-dnia:${session.guildId}:${today.iso}`) % sorted.length;
+      const sorted = members
+        .filter((member) => present.has(member.userId))
+        .sort((left, right) => left.userId.localeCompare(right.userId));
 
-      const winner = sorted[winnerIndex];
+      const winner = sorted.length
+        ? sorted[
+            fnv1a(`noob-dnia:${session.guildId}:${today.iso}`) % sorted.length
+          ]
+        : undefined;
 
       if (!winner) {
         return {
@@ -564,19 +562,11 @@ export const noobOfTheDayCommand: SlashCommand = {
         };
       }
 
-      const reasonIndex =
-        fnv1a(`noob-dnia-reason:${session.guildId}:${today.iso}`) %
-        COMMAND_TEXT.noobOfTheDay.reasons.length;
-
-      const reason =
-        COMMAND_TEXT.noobOfTheDay.reasons[reasonIndex] ??
-        COMMAND_TEXT.noobOfTheDay.reasons[0];
-
       const embed = lootlogEmbed(
         COMMAND_TEXT.noobOfTheDay.title(today.display),
         NOOB_COLOR,
       )
-        .setDescription(COMMAND_TEXT.noobOfTheDay.body(winner.userId, reason))
+        .setDescription(userMention(winner.userId))
         .setThumbnail(getDiscordAvatarUrl(winner.userId, winner.avatar))
         .setFooter({ text: COMMAND_TEXT.noobOfTheDay.footer });
 

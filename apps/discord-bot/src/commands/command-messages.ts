@@ -1,6 +1,20 @@
 import type { Period } from "@lootlog/schema/http-scalars";
 import type { CommandFailure } from "./lootlog-client.js";
 
+const lootPlural = new Intl.PluralRules("pl-PL");
+
+const lootWords = {
+  legendary: { one: "legenda", few: "legendy", many: "legend" },
+  heroic: { one: "heros", few: "herosy", many: "herosów" },
+};
+
+const lootCount = (count: number, rarity: keyof typeof lootWords) => {
+  const form = lootPlural.select(count);
+  const words = lootWords[rarity];
+
+  return `${count.toLocaleString("pl-PL")} ${words[form === "one" || form === "few" ? form : "many"]}`;
+};
+
 const NPC_TYPE_LABELS = new Map(
   Object.entries({
     TITAN: "Tytan",
@@ -350,85 +364,53 @@ export const COMMAND_TEXT = {
     eventMapUnassigned: "✅ Wypisano Cię z wybranej mapy.",
     userContextStats: "Statystyki Lootlog",
   },
+  rankingSize: (count: number) => `Graczy w rankingu · ${count}`,
   parasite: {
     description: "Kto zgarnia najwięcej łupów przy najmniejszej liczbie bić",
     title: (period: string) => `🧲 Pasożyt · ${period}`,
-    subtitleLegendary:
-      "Najlepszy stosunek legend do włożonej pracy — im mniej bić na legę, tym wyżej.",
-    subtitleHeroicFallback:
-      "W tym okresie nie spadła jeszcze żadna lega — klasyfikacja według herosów.",
-    empty:
-      "Brak danych z bić i łupów w wybranym okresie — tym razem nikt nie podpadł.",
-    legendaryDetail: (
-      legends: number,
-      killsPerLegend: string,
-      kills: number,
-      heroics: number,
-    ) =>
-      `**${legends}** 🟧 · \`${killsPerLegend}\` bić/legę (${kills} bić${heroics > 0 ? ` · ${heroics} 🟦` : ""})`,
-    heroicDetail: (heroics: number, killsPerHeroic: string, kills: number) =>
-      `**${heroics}** 🟦 · \`${killsPerHeroic}\` bić/herosa (${kills} bić)`,
-    ownMissing: "W tym okresie nie załapałeś się na żadną legę ani herosa.",
-    footerLegendary: (qualified: number) =>
-      `Uwzględniono ${qualified} osób z min. 1 biciem i 1 legą`,
-    footerHeroic: (qualified: number) =>
-      `Brak leg w okresie · uwzględniono ${qualified} osób z min. 1 biciem i 1 herosem`,
+    subtitleLegendary: "Najmniej bić na legendę",
+    subtitleHeroicFallback: "Bez legend · najmniej bić na herosa",
+    empty: "Brak graczy z biciami i legendą lub herosem w tym okresie.",
+    legendaryDetail: (legends: number, ratio: string, kills: string) =>
+      `\`${ratio}\` bić/legę · ${lootCount(legends, "legendary")} · ${kills} bić`,
+    heroicDetail: (heroics: number, ratio: string, kills: string) =>
+      `\`${ratio}\` bić/herosa · ${lootCount(heroics, "heroic")} · ${kills} bić`,
+    ownMissing: "Nie masz bić z legendą lub herosem w tym okresie.",
   },
   unlucky: {
-    description: "Kto wbił najwięcej bić bez ani jednej legendy",
+    description: "Kto ma najwięcej bić bez legendy",
     title: (period: string) => `🪦 Pechowiec · ${period}`,
-    subtitle: "Najwięcej bić przy okrągłym zerze w kolumnie legend.",
+    subtitle: "Najwięcej bić bez legendy",
     emptyNoKills: "Nikt jeszcze nie ma bić w wybranym okresie.",
-    emptyAllLucky:
-      "Cud — każdy, kto cokolwiek ubił w tym okresie, ma już na koncie legę.",
-    detail: (kills: number, heroics: number) =>
-      `**${kills}** bić · \`0\` 🟧${heroics > 0 ? ` · ${heroics} 🟦` : " · nawet bez 🟦"}`,
-    ownMissing:
-      "Masz już legę albo 0 bić w tym okresie — klątwa Cię nie dotyczy.",
-    footer: (dryCount: number) =>
-      `${dryCount} osób bije w tym okresie bez ani jednej legendy`,
+    emptyAllLucky: "Każdy gracz z biciami zdobył już legendę.",
+    detail: (kills: string, heroics: number) =>
+      `\`${kills}\` bić · ${lootCount(heroics, "heroic")}`,
+    ownMissing: "Masz już legendę lub nie masz bić w tym okresie.",
   },
   duel: {
     description: "Porównaj dwóch graczy na prawdziwych statystykach z Lootloga",
     playerOption: "Gracz do porównania",
     opponentOption: "Drugi gracz (domyślnie Ty)",
+    missingMember: "Obaj gracze muszą być na tym serwerze Discord.",
     selfError: "Pojedynek z samym sobą nie ma sensu — wybierz innego gracza.",
-    title: (left: string, right: string) => `⚔️ ${left} vs ${right}`,
+    title: (period: string) => `⚔️ Pojedynek · ${period}`,
+    firstPlayer: "Gracz 1",
+    secondPlayer: "Gracz 2",
     emptyBoth: "Żaden z graczy nie ma jeszcze bić ani łupów w tym okresie.",
-    scoreWin: (leftScore: number, rightScore: number, winnerName: string) =>
-      `🏆 Wynik: **${leftScore} : ${rightScore}** — wygrywa **${winnerName}**`,
-    scoreDraw: (leftScore: number, rightScore: number) =>
-      `🤝 Remis **${leftScore} : ${rightScore}** — nikt nie odpuścił`,
-    killsCategory: "⚔️ Bicia",
-    legendsCategory: "🟧 Legendy",
-    heroicsCategory: "🟦 Herosy",
-    luckCategory: "🧲 Fart (bicia / legę)",
-    lootsCategory: "💰 Wszystkie łupy",
-    lastNotableField: "🎁 Ostatni mocny drop",
-    noNotable: "brak leg i herosów w okresie",
-    footer: (period: string) => `Pojedynek na statystykach · ${period}`,
+    score: (left: number, right: number) =>
+      left === right ? `${left} : ${right} · remis` : `${left} : ${right}`,
+    killsCategory: "Bicia",
+    legendsCategory: "Legendy",
+    heroicsCategory: "Herosy",
+    luckCategory: "Bić na legendę",
+    lootsCategory: "Wszystkie łupy",
+    lastNotableField: "Ostatni mocny drop",
   },
   noobOfTheDay: {
     description: "Sprawdź, kto dziś jest noobem dnia na serwerze",
     title: (dateLabel: string) => `🤡 Noob dnia · ${dateLabel}`,
     empty: "Nie ma jeszcze kogo wylosować.",
-    body: (userId: string, reason: string) => `<@${userId}>\n\n> ${reason}`,
     footer: "Kolejne losowanie o północy czasu polskiego",
-    reasons: [
-      "Ma trzy postacie na respie. Wszystkie AFK.",
-      "Na herosa woła cały klan. Na podział już tylko kolegów.",
-      "Na aukcji lega za 500m, u niego dla klanowiczów po znajomości 2g.",
-      "Na obstawce herosa eventowego robi sobie mikrodrzemkę. Budzi się na następny event.",
-      "Rezerwuje na dwie godziny, wpada na ostatnie pięć minut.",
-      "Po dwóch biciach bez legi już pisze na forum, że zmniejszyli drop.",
-      "W PvP najwięcej obrażeń zadaje na czacie prywatnym.",
-      "Najdroższa rzecz w eq to strój.",
-      "Od trzech respów jest już za rogiem.",
-      "O tym, że heros padł, wie pierwszy. Bo odświeża lootlog.",
-      "Na głosowym krzyczy „U MNIE HEROS!”. Na pytanie „gdzie?” jeszcze głośniej „U MNIE!”",
-      "Ma całą turę do namysłu i dalej bije w zły cel.",
-      "Na „kto bije?” cisza. Na „komu lega?” pierwszy.",
-    ],
   },
   buttons: {
     openLootlog: "Otwórz w Lootlogu",
