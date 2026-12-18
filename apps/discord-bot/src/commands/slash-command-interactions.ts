@@ -52,6 +52,7 @@ import {
   type AutocompleteChoice,
   type AutocompleteInvocation,
   type CommandInvocation,
+  type CommandMember,
   type CommandReply,
   type CommandServices,
   type ComponentHandler,
@@ -228,13 +229,13 @@ const commandInvocation = (
     | AutocompleteInteraction<"cached" | "raw">,
   user: (name: string) => string | null,
 ): CommandInvocation => ({
-  fetchMemberIds: (ids) =>
+  fetchMembers: (ids) =>
     Effect.gen(function* () {
       const guild = interaction.guild;
 
       if (!guild) return yield* new CommandFailure({ reason: "unavailable" });
 
-      const present = new Set<string>();
+      const present = new Map<string, CommandMember>();
 
       for (const user of Arr.chunksOf(ids, DISCORD_MEMBER_BATCH_SIZE)) {
         const members = yield* Effect.tryPromise({
@@ -242,7 +243,13 @@ const commandInvocation = (
           catch: () => new CommandFailure({ reason: "unavailable" }),
         });
 
-        for (const id of members.keys()) present.add(id);
+        for (const [id, member] of members) {
+          present.set(id, {
+            displayName: member.displayName,
+            username: member.user.username,
+            avatarUrl: member.displayAvatarURL({ size: 128 }),
+          });
+        }
       }
 
       return present;

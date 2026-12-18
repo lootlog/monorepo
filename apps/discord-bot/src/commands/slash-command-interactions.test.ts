@@ -389,15 +389,28 @@ const invoke = (
     readonly subcommand?: string;
     readonly strings?: Readonly<Record<string, string>>;
     readonly booleans?: Readonly<Record<string, boolean>>;
+    readonly displayNames?: Readonly<Record<string, string>>;
     readonly currentMembers?: readonly string[];
     readonly users?: Readonly<Record<string, string>>;
   } = {},
 ): Promise<CommandReply> => {
   const invocation: CommandInvocation = {
-    fetchMemberIds: (ids) =>
+    fetchMembers: (ids) =>
       Effect.succeed(
-        new Set(
-          ids.filter((id) => options.currentMembers?.includes(id) ?? true),
+        new Map(
+          ids
+            .filter((id) => options.currentMembers?.includes(id) ?? true)
+            .map(
+              (id) =>
+                [
+                  id,
+                  {
+                    displayName: options.displayNames?.[id] ?? id,
+                    username: id,
+                    avatarUrl: "https://cdn.discordapp.com/embed/avatars/0.png",
+                  },
+                ] as const,
+            ),
         ),
       ),
     guildId,
@@ -1174,6 +1187,7 @@ describe("slash commands", () => {
     expect(selfReply.content).toBe(COMMAND_TEXT.duel.selfError);
 
     const duelReply = await invoke("pojedynek", {
+      displayNames: { [discordId]: "Alfa", "discord-2": "Beta" },
       users: { gracz: "discord-2" },
       booleans: { publiczne: true },
     });
@@ -1189,6 +1203,7 @@ describe("slash commands", () => {
 
     expect(duelReply.pings).toEqual(["discord-2"]);
     expect(description(duelReply)).toContain("**3 : 1**");
+    expect(description(duelReply)).toContain("@discord-2");
     const fields = duelReply.embeds?.[0]?.data.fields;
     const alfa = fields?.find((field) => field.name.includes("Alfa"));
     const beta = fields?.find((field) => field.name.includes("Beta"));
@@ -1211,24 +1226,34 @@ describe("slash commands", () => {
       listGuildMembersSummary: () => Effect.succeed(membersA),
     };
 
-    const first = await invoke("noob-dnia", { booleans: { publiczne: true } });
+    const displayNames = { "discord-2": "Nowy nick", "discord-3": "Cezar" };
+
+    const first = await invoke("noob-dnia", {
+      displayNames,
+      booleans: { publiczne: true },
+    });
 
     rpcOverrides = {
       ...rpcOverrides,
       listGuildMembersSummary: () => Effect.succeed([...membersA].reverse()),
     };
 
-    const second = await invoke("noob-dnia");
+    const second = await invoke("noob-dnia", { displayNames });
 
     expect(description(first)).toBe(description(second));
+    expect(description(second)).toContain("Nowy nick");
+    expect(description(second)).toContain("@discord-2");
+    expect(description(second)).not.toContain("<@");
+    expect(second.pings).toBeUndefined();
 
     const afterRemoval = await invoke("noob-dnia", {
+      displayNames,
       currentMembers: ["discord-3"],
       booleans: { publiczne: true },
     });
 
     expect(afterRemoval.pings).toEqual(["discord-3"]);
-    expect(description(afterRemoval)).toContain("<@discord-3>");
+    expect(description(afterRemoval)).toContain("Cezar");
 
     const empty = await invoke("noob-dnia", { currentMembers: [] });
     expect(description(empty)).toBe(COMMAND_TEXT.noobOfTheDay.empty);

@@ -27,10 +27,16 @@ export interface CommandOptions {
   readonly user: (name: string) => string | null;
 }
 
+export interface CommandMember {
+  readonly displayName: string;
+  readonly username: string;
+  readonly avatarUrl: string;
+}
+
 export interface CommandInvocation {
-  readonly fetchMemberIds: (
+  readonly fetchMembers: (
     ids: readonly string[],
-  ) => Effect.Effect<ReadonlySet<string>, CommandFailure>;
+  ) => Effect.Effect<ReadonlyMap<string, CommandMember>, CommandFailure>;
   readonly guildId: string;
   readonly channelId?: string;
   readonly discordId: string;
