@@ -24,7 +24,7 @@
     "partyMemberCountUnknown": "Liczba osób w grupie niedostępna",
     "shortcutUnset": "Skrót nieustawiony",
     "hide": "Ukryj zbiórkę",
-    "hidden": "Ukryte zbiórki ({{count}})",
+    "total": "Zbiórki ({{count}})",
     "restore": "Przywróć zbiórkę",
     "restoreNamed": "Przywróć zbiórkę: {{name}}",
     "invite": "Zaproś zgłoszonych",

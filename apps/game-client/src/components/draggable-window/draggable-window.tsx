@@ -35,6 +35,7 @@ export const DraggableWindow: FC<DraggableWindowProps> = ({
           id={windowProps.id}
           title={windowProps.title}
           actions={windowProps.actions}
+          titleAction={windowProps.titleAction}
           closable={windowProps.closable}
           onClose={windowProps.onClose}
           animationPhase={phase}

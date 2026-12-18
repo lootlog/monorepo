@@ -1,3 +1,4 @@
+import { WindowTitle } from "./window-title";
 import type { FC } from "react";
 import { Blend, Lock, Unlock, X } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
@@ -10,6 +11,7 @@ const ICON_SIZE = 14;
 
 interface WindowTitleBarProps {
   title: string;
+  titleAction?: React.ReactNode;
   titleId: string;
   actions?: React.ReactNode;
   closable: boolean;
@@ -25,6 +27,7 @@ export const WindowTitleBar: FC<WindowTitleBarProps> = ({
   title,
   titleId,
   actions,
+  titleAction,
   closable,
   opacity,
   isLocked,
@@ -57,12 +60,7 @@ export const WindowTitleBar: FC<WindowTitleBarProps> = ({
       >
         {actions}
       </div>
-      <p
-        id={titleId}
-        className="ll:min-w-0 ll:truncate ll:text-center ll:text-xs ll:font-semibold ll:leading-none ll:tracking-wide ll:text-foreground"
-      >
-        {title}
-      </p>
+      <WindowTitle id={titleId} title={title} action={titleAction} />
       <div
         className="ll:flex ll:items-center ll:justify-self-end"
         data-ll-draggable="false"

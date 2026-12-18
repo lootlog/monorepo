@@ -189,17 +189,15 @@ export const groupDuplicateChatMessages = (messages: ChatMessageType[]) => {
   );
 };
 
-export const deduplicateChatMessages = (messages: ChatMessageType[]) =>
-  groupDuplicateChatMessages(messages).map((group) => group.message);
-
-export const getVisibleChatMessageAliases = (
+export const getReadChatMessageIds = (
   groups: ChatMessageGroup[],
   visibleIds: readonly string[],
+  atEnd = false,
 ) => {
   const visible = new Set(visibleIds);
 
   return groups.flatMap((group) =>
-    visible.has(group.message.id) ? group.messageIds : [],
+    atEnd || visible.has(group.message.id) ? group.messageIds : [],
   );
 };
 
@@ -313,15 +311,20 @@ export const getCurrentChatMessages = (
   chatFilter: ChatFilter,
   hiddenNpcTypes: ReadonlySet<NpcTypeEnum> = EMPTY_HIDDEN_NPC_TYPES,
 ) => {
-  const filteredMessages = filterChatMessages(
-    deduplicateChatMessages(
+  const groups = groupDuplicateChatMessages(
+    filterChatMessages(
       getMessagesForSelectedGuild(messageCache, selectedGuildId),
+      chatFilter,
+      hiddenNpcTypes,
     ),
-    chatFilter,
-    hiddenNpcTypes,
   );
 
-  return filteredMessages.slice(-CHAT_VISIBLE_MESSAGE_LIMIT);
+  return {
+    groups,
+    messages: groups
+      .slice(-CHAT_VISIBLE_MESSAGE_LIMIT)
+      .map((group) => group.message),
+  };
 };
 
 export const mergeChatMessageHistories = (

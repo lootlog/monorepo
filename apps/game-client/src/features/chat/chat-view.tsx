@@ -22,9 +22,7 @@ import { useChatStore } from "@/store/chat.store";
 import { useGameStore } from "@/store/game.store";
 import { useWindowsStore } from "@/store/windows.store";
 import {
-  groupDuplicateChatMessages,
-  getVisibleChatMessageAliases,
-  getMessagesForSelectedGuild,
+  getReadChatMessageIds,
   getChatRenderableMessages,
   getCurrentChatMessages,
   getNextSelectedGuildId,
@@ -268,27 +266,32 @@ export const ChatView = ({
 
   const unreadGuildIds = getUnreadGuildIds(
     readState,
-    (visibleGuilds ?? []).map((guild) => guild.id),
+    (visibleGuilds ?? [])
+      .map((guild) => guild.id)
+      .filter(
+        (id) =>
+          !filtersVisible ||
+          (effectiveSelectedGuildId !== "all" &&
+            id !== effectiveSelectedGuildId),
+      ),
   );
 
   const effectiveFilter = filtersVisible ? chatFilter : "all";
 
+  const { messages, groups } = getCurrentChatMessages(
+    messagesByGuildId,
+    effectiveSelectedGuildId,
+    effectiveFilter,
+    hiddenNpcTypes,
+  );
+
   const currentMessages = resolveChatReplyNames(
-    getCurrentChatMessages(
-      messagesByGuildId,
-      effectiveSelectedGuildId,
-      effectiveFilter,
-      hiddenNpcTypes,
-    ),
+    messages,
     messagesByGuildId,
     membersByGuildId,
   );
 
   const currentRenderableMessages = getChatRenderableMessages(currentMessages);
-
-  const selectedMessageGroups = groupDuplicateChatMessages(
-    getMessagesForSelectedGuild(messagesByGuildId, effectiveSelectedGuildId),
-  );
 
   const positionKey = `${world}:${characterId}:${effectiveSelectedGuildId}:${effectiveFilter}`;
 
@@ -371,108 +374,101 @@ export const ChatView = ({
     });
   };
 
-  const content = (
+  return (
     <ChatGatheringBar isVisible={isOpen}>
-      {(gatheringBar, hiddenGatherings, ownGathering) => (
-        <div className="ll:flex ll:size-full ll:min-h-0 ll:flex-col">
-          <ChatViewHeader
-            selectedGuildId={selectedGuildId}
-            onGuildChange={setSelectedGuildId}
-            unreadGuildIds={unreadGuildIds}
-          />
-          {filtersVisible && (
-            <ChatFilterSwitcher
-              value={effectiveFilter}
-              onValueChange={useChatStore.getState().setChatFilter}
-              unread={unread}
+      {(gatheringBar, gatheringsMenu, ownGathering) => (
+        <DraggableWindow
+          isOpen={isOpen}
+          id="chat"
+          contentClassName="ll:-mx-1 ll:-mb-1"
+          title={t("window.title")}
+          titleAction={gatheringsMenu}
+          onClose={() => useWindowsStore.getState().setOpen("chat", false)}
+          minHeight={180}
+          actions=<ChatWindowActions />
+        >
+          <div className="ll:flex ll:size-full ll:min-h-0 ll:flex-col">
+            <ChatViewHeader
+              selectedGuildId={selectedGuildId}
+              onGuildChange={setSelectedGuildId}
+              unreadGuildIds={unreadGuildIds}
             />
-          )}
-          <OrganizationAnnouncementsBanner
-            selectedGuildId={effectiveSelectedGuildId}
-          />
-          <div className="ll:relative ll:shrink-0 ll:z-10">{gatheringBar}</div>
-          <ChatConnectionStatus
-            status={{
-              partialError,
-              hasData: hasMessagesResponse,
-              refreshing,
-            }}
-            failedGuildCount={failedGuildIds.length}
-            onRetry={retryChatData}
-          />
-          <div className="ll:relative ll:min-h-0 ll:flex-1 ll:overflow-hidden">
-            <div className="ll:absolute ll:right-2 ll:bottom-2 ll:z-20">
-              {hiddenGatherings}
+            {filtersVisible && (
+              <ChatFilterSwitcher
+                value={effectiveFilter}
+                onValueChange={useChatStore.getState().setChatFilter}
+                unread={unread}
+              />
+            )}
+            <OrganizationAnnouncementsBanner
+              selectedGuildId={effectiveSelectedGuildId}
+            />
+            <div className="ll:relative ll:shrink-0 ll:z-10">
+              {gatheringBar}
             </div>
-            <AsyncContent
-              error={initialError}
-              errorLabel={t("states.loadError")}
-              isLoading={initialLoading}
-              loadingLabel={t("states.loading")}
+            <ChatConnectionStatus
+              status={{
+                partialError,
+                hasData: hasMessagesResponse,
+                refreshing,
+              }}
+              failedGuildCount={failedGuildIds.length}
               onRetry={retryChatData}
-              retryLabel={t("actions.retry", { ns: "common" })}
-            >
-              {hasNoGuilds ? (
-                <NoLootlogEmptyState />
-              ) : (
-                <ChatMessageList
-                  key={positionKey}
-                  appearance={chatAppearance}
-                  npcTypeColors={npcTypeColors}
-                  ariaLabel={t("window.title")}
-                  emptyStateTitle={t(`emptyState.${effectiveFilter}.title`)}
-                  emptyStateDescription={t(
-                    `emptyState.${effectiveFilter}.description`,
-                  )}
-                  guildNamesById={guildNamesById}
-                  membersByGuildId={membersByGuildId}
-                  mentionContextsByGuildId={mentionContextsByGuildId}
-                  onReplyToMessage={handleReplyToMessage}
-                  onDeleteMessage={handleDeleteMessage}
-                  deletingMessageIds={deletingMessageIds}
-                  renderables={currentRenderableMessages}
-                  selectedGuildId={effectiveSelectedGuildId}
-                  isActive={isOpen}
-                  unreadIds={unread.ids}
-                  onMessagesSeen={(ids) =>
-                    setReadState((current) =>
-                      markChatMessagesRead(
-                        current,
-                        getVisibleChatMessageAliases(
-                          selectedMessageGroups,
-                          ids,
+            />
+            <div className="ll:relative ll:min-h-0 ll:flex-1 ll:overflow-hidden">
+              <AsyncContent
+                error={initialError}
+                errorLabel={t("states.loadError")}
+                isLoading={initialLoading}
+                loadingLabel={t("states.loading")}
+                onRetry={retryChatData}
+                retryLabel={t("actions.retry", { ns: "common" })}
+              >
+                {hasNoGuilds ? (
+                  <NoLootlogEmptyState />
+                ) : (
+                  <ChatMessageList
+                    key={positionKey}
+                    appearance={chatAppearance}
+                    npcTypeColors={npcTypeColors}
+                    ariaLabel={t("window.title")}
+                    emptyStateTitle={t(`emptyState.${effectiveFilter}.title`)}
+                    emptyStateDescription={t(
+                      `emptyState.${effectiveFilter}.description`,
+                    )}
+                    guildNamesById={guildNamesById}
+                    membersByGuildId={membersByGuildId}
+                    mentionContextsByGuildId={mentionContextsByGuildId}
+                    onReplyToMessage={handleReplyToMessage}
+                    onDeleteMessage={handleDeleteMessage}
+                    deletingMessageIds={deletingMessageIds}
+                    renderables={currentRenderableMessages}
+                    selectedGuildId={effectiveSelectedGuildId}
+                    isActive={isOpen}
+                    unreadIds={unread.ids}
+                    onMessagesSeen={(ids, atEnd) =>
+                      setReadState((current) =>
+                        markChatMessagesRead(
+                          current,
+                          getReadChatMessageIds(groups, ids, atEnd),
                         ),
-                      ),
-                    )
-                  }
-                  position={getPosition(positionKey)}
-                  onPositionChange={(position) => {
-                    savePosition(positionKey, position);
-                  }}
-                />
-              )}
-            </AsyncContent>
+                      )
+                    }
+                    position={getPosition(positionKey)}
+                    onPositionChange={(position) => {
+                      savePosition(positionKey, position);
+                    }}
+                  />
+                )}
+              </AsyncContent>
+            </div>
+            <ChatComposeArea
+              guildId={resolvedComposeGuildId}
+              ownGathering={ownGathering}
+            />
           </div>
-          <ChatComposeArea
-            guildId={resolvedComposeGuildId}
-            ownGathering={ownGathering}
-          />
-        </div>
+        </DraggableWindow>
       )}
     </ChatGatheringBar>
-  );
-
-  return (
-    <DraggableWindow
-      isOpen={isOpen}
-      id="chat"
-      contentClassName="ll:-mx-1 ll:-mb-1"
-      title={t("window.title")}
-      onClose={() => useWindowsStore.getState().setOpen("chat", false)}
-      minHeight={180}
-      actions=<ChatWindowActions />
-    >
-      {content}
-    </DraggableWindow>
   );
 };

@@ -5,7 +5,7 @@ import { CHAT_MESSAGE_LIMIT } from "@lootlog/schema/chat";
 import type { ChatMessageResponseDto as ChatMessageType } from "@lootlog/client/main";
 import {
   areChatRenderablesEqual,
-  deduplicateChatMessages,
+  groupDuplicateChatMessages,
   filterChatMessages,
   getCurrentChatMessages,
   getChatRenderableMessages,
@@ -162,7 +162,11 @@ describe("chat helpers", () => {
       ]),
     );
 
-    const messages = getCurrentChatMessages(messagesByGuildId, "all", "all");
+    const { messages } = getCurrentChatMessages(
+      messagesByGuildId,
+      "all",
+      "all",
+    );
 
     expect(messages).toHaveLength(500);
     expect(messages[0]?.id).toBe("message-100");
@@ -227,12 +231,12 @@ describe("chat helpers", () => {
     });
 
     expect(
-      deduplicateChatMessages([
+      groupDuplicateChatMessages([
         original,
         notificationMessage,
         laterDuplicate,
         laterNpcMessage,
-      ]).map((message) => message.id),
+      ]).map((group) => group.message.id),
     ).toEqual(["message-1", "message-3", "message-4"]);
 
     expect(
@@ -247,7 +251,7 @@ describe("chat helpers", () => {
         { "guild-1": [makeChatMessage(), duplicate, npcMessage] },
         "guild-1",
         "reports",
-      ).map((message) => message.id),
+      ).messages.map((message) => message.id),
     ).toEqual(["message-3"]);
   });
 
