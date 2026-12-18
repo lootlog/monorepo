@@ -14,10 +14,14 @@ import { Context, Effect, Layer, Schema } from "effect";
 import { resolveReservationSettings } from "@lootlog/domain/reservations";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import { findActiveGuild } from "./active-guild-lookup.js";
-import type { guildTable } from "#src/database/drizzle/organization.schema";
-import { findActiveGuildMember } from "#src/members/member-access-query";
+import { and, eq } from "drizzle-orm";
+import {
+  guildTable,
+  memberTable,
+} from "#src/database/drizzle/organization.schema";
+import { activeGuildMemberJoin } from "#src/members/member-access-query";
 import type { UserOrganizationPermissionsResponse } from "#src/contracts/guilds/schemas";
-import { isOrganizationOperational } from "#src/guilds/organization-operational";
+import { operationalGuild } from "#src/guilds/organization-operational";
 
 export class InternalGuildsOperationError extends TaggedErrorClass<
   InternalGuildsOperationError,
@@ -117,16 +121,22 @@ export class InternalGuildsData extends Context.Service<
           findActiveGuild: (idOrVanityUrl) =>
             findActiveGuild(database, idOrVanityUrl),
           findActiveMemberIdentity: (guildId, discordId) =>
-            Effect.all([
-              findActiveGuildMember(database, discordId, guildId),
-              isOrganizationOperational(database, guildId),
-            ]).pipe(
-              Effect.map(([member, operational]) =>
-                operational && member?.globalUserId
-                  ? { userId: member.globalUserId, memberId: member.id }
-                  : null,
+            database
+              .select({
+                userId: memberTable.globalUserId,
+                memberId: memberTable.id,
+              })
+              .from(guildTable)
+              .innerJoin(memberTable, activeGuildMemberJoin(discordId))
+              .where(and(eq(guildTable.id, guildId), operationalGuild))
+              .limit(1)
+              .pipe(
+                Effect.map(([member]) =>
+                  member?.userId
+                    ? { userId: member.userId, memberId: member.memberId }
+                    : null,
+                ),
               ),
-            ),
           ...makeUserGuildPermissionsPersistence(database),
         };
 

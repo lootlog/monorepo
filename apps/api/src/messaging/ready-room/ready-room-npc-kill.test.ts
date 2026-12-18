@@ -1,3 +1,4 @@
+import { readFixtureRooms } from "#src/messaging/ready-room/ready-room.fixtures";
 import { expect, it } from "bun:test";
 import { Effect, Layer, Schema } from "effect";
 import { ApiDatabase } from "#src/database/drizzle/database";
@@ -59,15 +60,7 @@ it("ends only gatherings whose every Lootlog recorded the kill", async () => {
   const endedMessages: unknown[] = [];
 
   const redis: ReadyRoomRedis = {
-    getJson: (key, schema) => {
-      const found = rooms.find((entry) =>
-        key.endsWith(`:${entry.notificationId}`),
-      );
-
-      return found
-        ? Schema.decodeEffect(schema)(found).pipe(Effect.orDie)
-        : Effect.succeed(null);
-    },
+    getRooms: readFixtureRooms(rooms),
     eval: (script, keys, args) => {
       if (script === FIND_ACTIVE_READY_ROOM_IDS_SCRIPT) {
         return Effect.succeed(

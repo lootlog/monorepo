@@ -7,12 +7,17 @@ import { makeChatOperations } from "#src/chat/chat.data-layer";
 import { makeReadyRoomDataLayer } from "#src/messaging/ready-room/ready-room.data-layer";
 import type { ReadyRoomRedis } from "#src/messaging/ready-room/ready-room.repository";
 import { makeReadyRoomPublicationOutbox } from "#src/messaging/ready-room/ready-room-publication-outbox";
-import type { PartyGatheringUpdateEnvelope } from "@lootlog/schema/party-ready-room";
+import {
+  type PartyGatheringUpdateEnvelope,
+  PartyReadyRoomAggregateSchema,
+} from "@lootlog/schema/party-ready-room";
 import { ApiRedis } from "#src/runtime/infrastructure/api-redis";
 import { makeChatEvents, makeChatRedis } from "#src/runtime/features/chat";
 
+const roomCodec = makeJsonCodec(PartyReadyRoomAggregateSchema);
+
 export const makeReadyRoomRedis = (redis: RedisService): ReadyRoomRedis => ({
-  getJson: (key, schema) => redis.getJson(key, makeJsonCodec(schema)),
+  getRooms: (keys) => redis.getJsonMany(keys, roomCodec),
   eval: redis.eval,
 });
 

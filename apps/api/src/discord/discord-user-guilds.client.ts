@@ -16,7 +16,7 @@ import {
 } from "discord-api-types/v10";
 import type { LockRetry, RedisLockManager } from "#src/redis/redlock";
 import { Clock, Effect, Option, Schema } from "effect";
-import { makeInFlight } from "#src/shared/in-flight";
+import { makeInFlight } from "@lootlog/instrumentation/in-flight";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import type { RedisError } from "effect/persistence/Redis";
 import { decodeJsonUnknownEffect } from "#src/shared/schema/json";

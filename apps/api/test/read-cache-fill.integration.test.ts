@@ -18,6 +18,34 @@ describe("Read cache Dragonfly single-flight fills", () => {
 
   afterAll(fixture.close);
 
+  it("keeps batch positions for missing and corrupt entries and removes only the corrupt value", async () => {
+    await Effect.runPromise(cache.setJson("second", { value: 2 }, 30));
+    await Effect.runPromise(cache.set("corrupt", "{bad-json", 30));
+    await Effect.runPromise(cache.setJson("fourth", { value: 4 }, 30));
+
+    await expect(
+      Effect.runPromise(
+        cache.getJsonMany(["missing", "second", "corrupt", "fourth"], codec),
+      ),
+    ).resolves.toEqual([null, { value: 2 }, null, { value: 4 }]);
+    expect(await Effect.runPromise(cache.get("corrupt"))).toBeNull();
+    expect(await Effect.runPromise(cache.getJson("fourth", codec))).toEqual({
+      value: 4,
+    });
+  });
+
+  it("fails a batch on a non-string key so a caller cannot prune it as missing", async () => {
+    await Effect.runPromise(cache.rpush("list", "retained"));
+
+    try {
+      await expect(
+        Effect.runPromise(cache.getJsonMany(["missing", "list"], codec)),
+      ).rejects.toBeInstanceOf(Redis.RedisError);
+    } finally {
+      await Effect.runPromise(cache.del("list"));
+    }
+  });
+
   it("gives every report after the first the value the first one claimed", async () => {
     const key = `boss-kill-${crypto.randomUUID()}`;
 

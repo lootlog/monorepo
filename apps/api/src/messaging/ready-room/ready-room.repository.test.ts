@@ -45,7 +45,7 @@ describe("Effect Ready Room repository", () => {
     }> = [];
 
     const redis: ReadyRoomRedis = {
-      getJson: () => Effect.succeed(null),
+      getRooms: () => Effect.succeed([]),
       eval: (
         script: string,
         keys: ReadonlyArray<string>,
@@ -78,7 +78,7 @@ describe("Effect Ready Room repository", () => {
 
   test("maps a Redis CAS mismatch to a typed conflict result", async () => {
     const redis: ReadyRoomRedis = {
-      getJson: () => Effect.succeed(null),
+      getRooms: () => Effect.succeed([]),
       eval: (script: string) => {
         expect(script).toBe(COMMIT_READY_ROOM_SCRIPT);
 
@@ -100,7 +100,7 @@ describe("Effect Ready Room repository", () => {
     let evalCount = 0;
 
     const redis: ReadyRoomRedis = {
-      getJson: () => Effect.succeed(null),
+      getRooms: () => Effect.succeed([]),
       eval: () => {
         evalCount += 1;
 

@@ -1,3 +1,4 @@
+import { readFixtureRooms } from "#src/messaging/ready-room/ready-room.fixtures";
 import { expect, it } from "bun:test";
 import { Effect, Layer, Schema } from "effect";
 import { decodeRabbitEventJson } from "@lootlog/protocol/rabbit/events";
@@ -99,15 +100,7 @@ it("expires only the disconnected character's existing gathering or application,
   const gatheringUpdates: unknown[] = [];
 
   const redis: ReadyRoomRedis = {
-    getJson: (key, schema) => {
-      const room = rooms.find((candidate) =>
-        key.endsWith(`:${candidate.notificationId}`),
-      );
-
-      return room
-        ? Schema.decodeEffect(schema)(room).pipe(Effect.orDie)
-        : Effect.succeed(null);
-    },
+    getRooms: readFixtureRooms(rooms),
     eval: (script, _keys, args) => {
       if (
         [

@@ -1,4 +1,3 @@
-import { makeJsonCodec } from "@lootlog/database/redis-cache-fill";
 import {
   afterAll,
   afterEach,
@@ -27,7 +26,10 @@ import {
   type PartyGatheringUpdateEnvelope,
 } from "@lootlog/schema/party-ready-room";
 import type { ReadyRoomAggregate } from "#src/messaging/ready-room/ready-room.types";
-import { makeGatheringUpdatePublisher } from "#src/runtime/features/ready-room";
+import {
+  makeGatheringUpdatePublisher,
+  makeReadyRoomRedis,
+} from "#src/runtime/features/ready-room";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
@@ -51,7 +53,7 @@ describe("Ready Room revision CAS integration", () => {
     );
 
     const readyRedis: ReadyRoomRedis = {
-      getJson: (key, schema) => redis.getJson(key, makeJsonCodec(schema)),
+      ...makeReadyRoomRedis(redis),
       eval: (script, keys, args) => {
         const isolatedKeys = keys.map((key) => publicationKeys.get(key) ?? key);
 
