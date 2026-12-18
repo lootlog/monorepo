@@ -10,6 +10,7 @@ import {
 } from "../src/users/user-feed.js";
 import type { UserFeedQuery } from "#src/contracts/users/feed-schemas";
 import { refreshOrganizationLootRecordFactsSql } from "./loot-fixtures.js";
+import { hashNpcKey } from "@lootlog/domain/npc-identity";
 
 const fixture = makeUserFeedFixture();
 
@@ -196,6 +197,34 @@ describe("personal Organization activity feed loots", () => {
 
     expect(await feed({ withLootOnly: true })).toEqual(
       expect.arrayContaining(["kill:11", `loot:${templateLoot}`]),
+    );
+
+    const colossusKillId = hashNpcKey("Wernoradzki Drakolisz");
+
+    await run(
+      kill(guild.id, {
+        npcId: colossusKillId,
+        npcName: "Wernoradzki Drakolisz",
+        npcType: "COLOSSUS",
+      }),
+    );
+
+    const colossusLoot = await insertLoot(
+      guild.id,
+      {
+        npcId: 173_890,
+        runtimeNpcId: 173_890,
+        type: "COLOSSUS",
+        name: "Wernoradzki Drakolisz",
+      },
+      lootAt(5000),
+    );
+
+    expect(await feed({ withLootOnly: true })).toEqual(
+      expect.arrayContaining([
+        `kill:${colossusKillId}`,
+        `loot:${colossusLoot}`,
+      ]),
     );
 
     const busy = await seed();

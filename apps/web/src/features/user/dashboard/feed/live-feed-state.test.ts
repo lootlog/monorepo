@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { UserFeedResponseDto } from "@lootlog/client/main";
 import { DEFAULT_ACTIVITY_FEED_SETTINGS } from "@lootlog/domain/activity-feed";
+import { hashNpcKey } from "@lootlog/domain/npc-identity";
 import { feedKill } from "./live-feed-test-data";
 import {
   groupFeedItems,
@@ -238,6 +239,27 @@ it("attaches loot to the closest kill of its NPC and keeps late or unrelated loo
     "loot:4",
     "kill:earlier",
   ]);
+});
+
+it("attaches colossus loot to its kill, which is identified by the colossus name", () => {
+  const colossus = {
+    ...feedKill.npc,
+    name: "Wernoradzki Drakolisz",
+    type: "COLOSSUS",
+  };
+
+  const groups = groupFeedItems([
+    lootAt(5, "2026-09-06T12:00:05Z", { ...colossus, id: 173_890 }),
+    {
+      ...feedKill,
+      groupKey: "kill:colossus",
+      npc: { ...colossus, id: hashNpcKey(colossus.name) },
+    },
+  ]);
+
+  expect(
+    groups.map(({ key, loots }) => [key, loots.map(({ lootId }) => lootId)]),
+  ).toEqual([["kill:colossus", [5]]]);
 });
 
 it("keeps twenty loot events and only the hidden kills that can still receive loot", () => {

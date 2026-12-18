@@ -102,7 +102,12 @@ export const makeUserFeedFixture = () => {
 
   const insertLoot = async (
     guildId: string,
-    npc: { npcId: number; type: string; runtimeNpcId?: number },
+    npc: {
+      npcId: number;
+      type: string;
+      runtimeNpcId?: number;
+      name?: string;
+    },
     recordedAt: Date,
   ) => {
     const [loot] = Schema.decodeSync(
@@ -111,7 +116,7 @@ export const makeUserFeedFixture = () => {
       (
         await client.query(
           `WITH loot AS (INSERT INTO "Loot" ("uniqueId",world,"gameVersion",source,location,"updatedAt") VALUES ($1,'tempest','pl','FIGHT','map',now()) RETURNING id,world,"createdAt"),
-        npc AS (INSERT INTO "NpcSnapshot" ("npcId",name,type,lvl,prof,"gameVersion") VALUES ($2,$1,$3::"NpcType",100,'WARRIOR','pl') RETURNING id),
+        npc AS (INSERT INTO "NpcSnapshot" ("npcId",name,type,lvl,prof,"gameVersion") VALUES ($2,coalesce($7,$1),$3::"NpcType",100,'WARRIOR','pl') RETURNING id),
         linked AS (INSERT INTO "LootNpc" ("lootId","npcSnapshotId","runtimeNpcId") SELECT loot.id, npc.id, $6::integer FROM loot, npc)
         INSERT INTO "OrganizationLootRecord" ("lootId","guildId","createdAt","updatedAt","lootWorld","lootCreatedAt","lootRarityMask","npcTypeMask","npcVisibility") SELECT id,$4,$5,now(),world,"createdAt",0,0,'{[-1,0)}' FROM loot RETURNING "lootId" AS id`,
           [
@@ -121,6 +126,7 @@ export const makeUserFeedFixture = () => {
             guildId,
             recordedAt,
             npc.runtimeNpcId ?? null,
+            npc.name ?? null,
           ],
         )
       ).rows,

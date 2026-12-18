@@ -17,12 +17,14 @@ import {
   isNull,
   lt,
   lte,
+  ne,
   notInArray,
   or,
   sql,
   type SQL,
 } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
+import { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { Clock, Effect, Schema, Struct } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import { guildKillActivityTable } from "#src/database/drizzle/kill-statistics.schema";
@@ -203,6 +205,7 @@ export const buildUserFeedQuery = (
         npcType: sql`coalesce(${npcSnapshotTable.type}::text, 'COMMON')`.as(
           "top_npc_type",
         ),
+        npcName: sql`${npcSnapshotTable.name}`.as("top_npc_name"),
       })
       .from(lootNpcTable)
       .innerJoin(
@@ -237,7 +240,17 @@ export const buildUserFeedQuery = (
         and(
           eq(kills.guildId, loots.guildId),
           eq(kills.world, loots.world),
-          eq(kills.npcId, lootNpcs.npcId),
+          or(
+            and(
+              eq(lootNpcs.npcType, NpcTypeEnum.COLOSSUS),
+              eq(kills.type, NpcTypeEnum.COLOSSUS),
+              eq(kills.name, lootNpcs.npcName),
+            ),
+            and(
+              ne(lootNpcs.npcType, NpcTypeEnum.COLOSSUS),
+              eq(kills.npcId, lootNpcs.npcId),
+            ),
+          ),
           eq(
             kills.minute,
             sql`date_trunc('minute', ${loots.occurredAt} - ${ACTIVITY_FEED_LOOT_AFTER_KILL_MS} * interval '1 millisecond') + ${killMinuteOffset} * interval '1 minute'`,
