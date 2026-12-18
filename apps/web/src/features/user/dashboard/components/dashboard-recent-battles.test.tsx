@@ -75,7 +75,7 @@ function renderCard(battles: BattlesListResponseDto["battles"]) {
   return requests;
 }
 
-it("shows opponent levels, world and the player-relative outcome with a battle detail link", async () => {
+it("shows both characters with level and profession, world and the player-relative outcome with a battle detail link", async () => {
   const requests = renderCard([
     createBattle({
       id: "recent-1",
@@ -101,10 +101,13 @@ it("shows opponent levels, world and the player-relative outcome with a battle d
     }),
   ]);
 
-  const opponent = await screen.findByText("Rywal (110)");
+  const opponent = await screen.findByText("Rywal");
   expect(opponent.closest("a")?.getAttribute("href")).toBe(
     "/@me/battle-panel/battles/recent-1",
   );
+  expect(screen.getByText("110w")).toBeTruthy();
+  expect(screen.getByText("Wild")).toBeTruthy();
+  expect(screen.getByText("100w")).toBeTruthy();
   expect(screen.getByRole("img", { name: "Wygrana" })).toBeTruthy();
   expect(screen.getByText(/Luvia/)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Usuń" }));

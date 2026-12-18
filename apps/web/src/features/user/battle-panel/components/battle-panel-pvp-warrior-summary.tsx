@@ -1,7 +1,7 @@
 import { DENSE_TEXT_CLASS } from "@lootlog/ui/lib/typography";
 import { formatLevel } from "@lootlog/domain/profession";
 import { PlayerTile } from "@/components/battle/player-tile";
-import { BattleListWarriorName } from "@/components/battle/battle-list-warrior-name";
+import { BattleDamageTags } from "@/components/battle/battle-damage-tags";
 import type { BattleDamageTagWarrior } from "@/components/battle/utils/battle-damage-tag-data";
 import { cn } from "cn";
 
@@ -33,15 +33,25 @@ export function BattlePanelPvpWarriorSummary({
         />
       </div>
       <div className="min-w-0 leading-tight">
-        <BattleListWarriorName
-          name={warrior.name}
-          warrior={warrior}
-          opponent={opposingWarrior}
-          className={cn("truncate font-semibold", DENSE_TEXT_CLASS)}
-        />
-        <span className="text-xs tabular-nums text-muted-foreground">
-          ({formatLevel(warrior.lvl, warrior.prof)})
+        <span
+          className={cn("block truncate font-semibold", DENSE_TEXT_CLASS)}
+          title={warrior.name}
+        >
+          {warrior.name}
         </span>
+        <div className="mt-0.5 flex min-h-5 min-w-0 items-center gap-1 text-xs text-muted-foreground">
+          <span className="tabular-nums">
+            {formatLevel(warrior.lvl, warrior.prof)}
+          </span>
+          {opposingWarrior && (
+            <BattleDamageTags
+              warrior={warrior}
+              opposingTeam={[opposingWarrior]}
+              className="relative z-1"
+              badgeProps={{ tabIndex: -1 }}
+            />
+          )}
+        </div>
       </div>
     </div>
   );
