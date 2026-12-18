@@ -1,6 +1,6 @@
 import { NpcSearchTile } from "@/components/tiles/npc-search-tile";
 import { ItemSearchHitContent } from "@/components/tiles/item-search-hit-content";
-import { PlayerSearchTile } from "@/components/tiles/player-search-tile";
+import { CharacterAvatar } from "@/components/filters/character-avatar";
 import { formatLevel } from "@lootlog/domain/profession";
 import { ItemImage } from "@lootlog/ui/components/item-image";
 import { DisplayItemRarity } from "@lootlog/domain/item-rarity";
@@ -48,11 +48,7 @@ export const LootSearchHitContent = ({ hit }: { hit: LootSearchHit }) => {
     case "player":
       return (
         <>
-          <PlayerSearchTile
-            icon={hit.player.icon}
-            name={hit.player.name}
-            className="mr-0 scale-75"
-          />
+          <CharacterAvatar icon={hit.player.icon} />
           <span className="min-w-0 truncate font-medium">
             {hit.player.name}
           </span>
