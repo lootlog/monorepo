@@ -3,16 +3,24 @@ import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
 } from "@lootlog/ui/components/chart";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 // oxlint-disable-next-line react-doctor/prefer-dynamic-import -- this chart module is itself the lazily loaded chunk
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid } from "recharts";
+import {
+  ComposedChart,
+  Bar,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+} from "recharts";
 import { useTranslation } from "react-i18next";
 import type { LootStatsResponseDtoTimelineItem } from "@lootlog/client/main";
 import { LOOT_RARITY_COLORS } from "@lootlog/ui/lib/item-rarity-colors";
 import { getLootRarityChartConfig } from "./loot-rarity-chart-config";
 import { ChartSection } from "@/components/common/chart-section";
-import { CHART_SERIES_ANIMATION } from "@/lib/motion";
 import {
   formatStatisticsDay,
   formatStatisticsHour,
@@ -49,13 +57,9 @@ export const LootTimelineChart: React.FC<LootTimelineChartProps> = ({
 
   const chartData =
     data?.map((point) => ({
-      date: hourly
-        ? formatStatisticsHour(point.date)
-        : formatStatisticsDay(point.date.slice(0, 10)),
-      fullDate: point.date,
+      date: point.date,
       LEGENDARY: point.byRarity.LEGENDARY ?? 0,
       HEROIC: point.byRarity.HEROIC ?? 0,
-      total: point.total,
     })) ?? [];
 
   return (
@@ -64,17 +68,24 @@ export const LootTimelineChart: React.FC<LootTimelineChartProps> = ({
       description={t("loots.stats.timeline.description")}
       isLoading={isLoading}
       emptyMessage={
-        chartData.length === 0 ? t("loots.stats.timeline.noData") : undefined
+        chartData.some((point) => point.LEGENDARY || point.HEROIC)
+          ? undefined
+          : t("loots.stats.timeline.noData")
       }
     >
       <ChartContainer
         config={getLootRarityChartConfig(t)}
         className="h-64 w-full"
       >
-        <AreaChart data={chartData}>
+        <ComposedChart data={chartData} barGap={1} accessibilityLayer>
           <CartesianGrid strokeDasharray="3 3" vertical={false} />
           <XAxis
             dataKey="date"
+            tickFormatter={
+              hourly
+                ? formatStatisticsHour
+                : (date: string) => formatStatisticsDay(date.slice(0, 10))
+            }
             tickLine={false}
             axisLine={false}
             tickMargin={8}
@@ -86,41 +97,39 @@ export const LootTimelineChart: React.FC<LootTimelineChartProps> = ({
             tickMargin={8}
             fontSize={11}
             width={35}
+            allowDecimals={false}
           />
           <ChartTooltip
             content=<ChartTooltipContent
-              labelFormatter={(_, payload) => {
-                const item = chartData.find(
-                  (point) => point === payload[0]?.payload,
-                );
-
-                if (!item) return "";
-
-                return (
-                  hourly ? tooltipHourFormatter : tooltipDayFormatter
-                ).format(new Date(item.fullDate));
-              }}
+              labelFormatter={(date) =>
+                (hourly ? tooltipHourFormatter : tooltipDayFormatter).format(
+                  new Date(String(date)),
+                )
+              }
             />
           />
-          <Area
-            {...CHART_SERIES_ANIMATION}
-            type="monotone"
-            dataKey="LEGENDARY"
-            stackId="1"
-            stroke={LOOT_RARITY_COLORS.LEGENDARY}
-            fill={LOOT_RARITY_COLORS.LEGENDARY}
-            fillOpacity={0.6}
-          />
-          <Area
-            {...CHART_SERIES_ANIMATION}
-            type="monotone"
-            dataKey="HEROIC"
-            stackId="1"
-            stroke={LOOT_RARITY_COLORS.HEROIC}
-            fill={LOOT_RARITY_COLORS.HEROIC}
-            fillOpacity={0.6}
-          />
-        </AreaChart>
+          <ChartLegend itemSorter={null} content=<ChartLegendContent /> />
+          {(["LEGENDARY", "HEROIC"] as const).map((rarity) =>
+            chartData.length > 30 ? (
+              <Line
+                key={rarity}
+                dataKey={rarity}
+                stroke={LOOT_RARITY_COLORS[rarity]}
+                strokeWidth={2}
+                dot={false}
+                isAnimationActive={false}
+              />
+            ) : (
+              <Bar
+                key={rarity}
+                dataKey={rarity}
+                maxBarSize={32}
+                fill={LOOT_RARITY_COLORS[rarity]}
+                isAnimationActive={false}
+              />
+            ),
+          )}
+        </ComposedChart>
       </ChartContainer>
     </ChartSection>
   );

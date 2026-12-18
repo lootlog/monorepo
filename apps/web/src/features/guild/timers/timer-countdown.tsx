@@ -9,7 +9,10 @@ import { useChangeCount } from "@lootlog/ui/hooks/use-change-count";
 import { cn } from "cn";
 import { DoorOpen } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { TIMER_PHASE_TEXT_CLASS } from "./timer-phase-text-class";
+import {
+  COUNTDOWN_CLASS,
+  TIMER_PHASE_TEXT_CLASS,
+} from "./timer-phase-text-class";
 
 type TimerCountdownProps = {
   timeLeft: TimerTimeLeft;
@@ -30,7 +33,8 @@ export const TimerCountdown = ({
   return (
     <span
       className={cn(
-        "flex shrink-0 items-center gap-1 text-[15px] leading-5 font-semibold tabular-nums transition-colors duration-500 motion-reduce:transition-none",
+        COUNTDOWN_CLASS,
+        "flex items-center gap-1",
         TIMER_PHASE_TEXT_CLASS[phase],
         className,
       )}

@@ -1,3 +1,4 @@
+import { DialogForm } from "@/components/common/dialog-form";
 import { invalidateReservationQueries } from "./invalidate-reservation-queries";
 import { ReservationFormFields } from "./reservation-form-fields";
 import { toReminderOffset, type ReminderValue } from "./reservation-reminder";
@@ -7,8 +8,6 @@ import { useTranslation } from "react-i18next";
 import type { ReservationSettings } from "@lootlog/domain/reservations";
 import { toast } from "@lootlog/ui/lib/toast";
 import { useCreateReservation } from "@lootlog/client/main";
-import { Button } from "@lootlog/ui/components/button";
-import { DialogFooter } from "@lootlog/ui/components/dialog";
 import { getReservationErrorMessage } from "../get-reservation-error-message";
 import {
   getReservationEarliestStartDate,
@@ -103,8 +102,12 @@ export function ReservationForm({
   const maxStart = getReservationLatestStartDate(settings);
 
   return (
-    <form
-      className="space-y-4"
+    <DialogForm
+      cancelLabel={t("common.cancel")}
+      confirmLabel={t("reservations.schedule.dialog.submit")}
+      confirmDisabled={!startsAt || !endsAt}
+      isPending={createMutation.isPending}
+      onCancel={onCancel}
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -123,18 +126,6 @@ export function ReservationForm({
         minStart={minStart}
         maxStart={maxStart}
       />
-      <DialogFooter className="pt-1">
-        <Button type="button" variant="ghost" onClick={onCancel}>
-          {t("common.cancel")}
-        </Button>
-        <Button
-          type="submit"
-          disabled={!startsAt || !endsAt}
-          loading={createMutation.isPending}
-        >
-          {t("reservations.schedule.dialog.submit")}
-        </Button>
-      </DialogFooter>
-    </form>
+    </DialogForm>
   );
 }

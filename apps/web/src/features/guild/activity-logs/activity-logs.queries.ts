@@ -9,6 +9,8 @@ import {
   type ListGuildActivityLogsTypeItem as ActivityType,
 } from "@lootlog/client/activity";
 
+export const ACTIVITY_LOGS_PAGE_LIMIT = 20;
+
 export type ActivityLogsQueryOptions = {
   guildId?: string;
   types?: ActivityType[];
@@ -44,7 +46,7 @@ const createActivityLogsQueryParams = ({
   endDate,
   clanName,
   world,
-  limit = 20,
+  limit = ACTIVITY_LOGS_PAGE_LIMIT,
   name,
 }: Omit<ActivityLogsQueryOptions, "guildId">): ListGuildActivityLogsParams => ({
   type: types?.length ? types : undefined,

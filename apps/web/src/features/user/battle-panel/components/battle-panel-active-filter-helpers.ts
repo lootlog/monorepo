@@ -1,3 +1,4 @@
+import { getPeriodOptionLabel } from "@/components/filters/period-option-label";
 import type { TOptions } from "i18next";
 import type { Period } from "@lootlog/schema/http-scalars";
 import type { BattleFilters } from "@/features/user/battle-panel/battle-panel-battles-list/utils/battle-filter-handlers";
@@ -332,7 +333,7 @@ export const buildPlayerVsPlayerFilterLabels = ({
     chips.push({
       id: "period",
       label: translate("battlePanel.filters.chips.period", {
-        value: translate(`battlePanel.filters.periodOptions.${period}`),
+        value: getPeriodOptionLabel(translate, period),
       }),
     });
   }

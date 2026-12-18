@@ -43,12 +43,14 @@ export const StatsLeaderboardSection = ({
           <div
             key={index}
             className={cn(
-              "flex h-[49px] items-center",
+              "flex min-h-[49px] items-center gap-3 py-1.5",
               LIST_TILE_RULE_CLASS,
               LIST_TILE_INSET_CLASS,
             )}
           >
-            <Skeleton className="h-6 w-full" />
+            <Skeleton className="size-6 shrink-0 rounded-md" />
+            <Skeleton className="h-3.5 w-32 max-w-1/2" />
+            <Skeleton className="ml-auto h-3.5 w-10 shrink-0" />
           </div>
         ))}
       </div>

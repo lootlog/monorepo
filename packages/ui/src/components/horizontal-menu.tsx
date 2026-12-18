@@ -22,11 +22,25 @@ export function HorizontalMenu({
 
     if (!viewport) return;
 
-    const reveal = (element: HTMLElement) => {
+    const nativeFade = CSS.supports("animation-timeline: scroll()");
+
+    const updateFade = () => {
+      const { scrollLeft, scrollWidth, clientWidth } = viewport;
+      viewport.style.setProperty(
+        "--scroll-area-overflow-x-start",
+        `${Math.max(0, scrollLeft)}px`,
+      );
+      viewport.style.setProperty(
+        "--scroll-area-overflow-x-end",
+        `${Math.max(0, scrollWidth - clientWidth - scrollLeft)}px`,
+      );
+    };
+
+    const reveal = (element: HTMLElement, instant = false) => {
       viewport.scrollTo({
         left:
           element.offsetLeft - (viewport.clientWidth - element.offsetWidth) / 2,
-        behavior: getPrefersReducedMotion() ? "instant" : "smooth",
+        behavior: instant || getPrefersReducedMotion() ? "instant" : "smooth",
       });
     };
 
@@ -46,9 +60,13 @@ export function HorizontalMenu({
       const activeChanged = active !== previous;
       previousActive = active;
 
+      if (active && !previous) reveal(active, true);
+
+      if (!nativeFade) updateFade();
+
       if (!active) return;
 
-      if (activeChanged || recenter) scheduleReveal(active);
+      if (previous && (activeChanged || recenter)) scheduleReveal(active);
       const slide = activeChanged && previous !== null;
 
       if (!slide) highlight.style.transition = "none";
@@ -69,6 +87,8 @@ export function HorizontalMenu({
       scheduleReveal(link);
     };
 
+    if (!nativeFade)
+      viewport.addEventListener("scroll", updateFade, { passive: true });
     list.addEventListener("click", onInteraction);
     update();
     const resize = new ResizeObserver(() => update(true));
@@ -83,6 +103,7 @@ export function HorizontalMenu({
     });
 
     return () => {
+      viewport.removeEventListener("scroll", updateFade);
       list.removeEventListener("click", onInteraction);
       cancelAnimationFrame(scrollFrame);
       resize.disconnect();
@@ -94,7 +115,8 @@ export function HorizontalMenu({
     <nav className={cn("min-w-0 shrink-0", className)} {...props}>
       <div
         ref={viewportRef}
-        className="h-full overflow-x-auto px-0 [scrollbar-width:none] sm:px-1 [&::-webkit-scrollbar]:hidden"
+        data-scroll-fade-viewport
+        className="scroll-fade-x scroll-fade-6 [--scroll-fade-reveal:1.5rem] scroll-px-6 opaque:mask-none h-full overflow-x-auto px-0 [scrollbar-width:none] sm:px-1 [&::-webkit-scrollbar]:hidden"
       >
         <ul
           ref={listRef}

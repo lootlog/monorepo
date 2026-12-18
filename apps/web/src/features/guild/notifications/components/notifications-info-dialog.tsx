@@ -1,12 +1,6 @@
-import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
+import { NotificationHelpDialog } from "@/components/common/notification-help-dialog";
 import { CalendarClock, Hash, ListChecks, Gauge, Clock3 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@lootlog/ui/components/dialog";
 
 type NotificationsInfoDialogProps = {
   open: boolean;
@@ -48,23 +42,11 @@ export const NotificationsInfoDialog = ({
   ];
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader className="pb-4 px-1">
-          <DialogTitle>{t("settings.notifications.info.title")}</DialogTitle>
-        </DialogHeader>
-        <div className="flex flex-col gap-4 px-5 pt-2 pb-5">
-          {sections.map((section) => (
-            <section key={section.title}>
-              <SectionCardHeader
-                icon={section.icon}
-                title={section.title}
-                description={section.description}
-              />
-            </section>
-          ))}
-        </div>
-      </DialogContent>
-    </Dialog>
+    <NotificationHelpDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t("settings.notifications.info.title")}
+      sections={sections}
+    />
   );
 };

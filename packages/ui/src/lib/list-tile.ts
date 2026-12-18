@@ -1,12 +1,15 @@
 import { cn } from "cn";
+import { DENSE_TEXT_CLASS } from "./typography";
 
 export const LIST_TILE_INSET_CLASS = "px-3 sm:px-4";
 
 export const LIST_GROUP_HEADING_CLASS =
   "flex h-9 items-center gap-2 border-b border-sidebar-border text-xs font-semibold text-muted-foreground";
 
-export const LIST_BAND_HEADING_CLASS =
-  "glass-bar -mt-px h-10 border-y border-border text-[13px] text-foreground [--glass-bar-tint:color-mix(in_oklab,var(--muted)_45%,var(--background))]";
+export const LIST_BAND_HEADING_CLASS = `glass-bar -mt-px h-10 border-y border-border ${DENSE_TEXT_CLASS} text-foreground [--glass-bar-tint:color-mix(in_oklab,var(--muted)_45%,var(--background))]`;
+
+export const LIST_TILE_DESCRIPTION_CLASS =
+  "text-sm wrap-anywhere text-text-supporting";
 
 export const LIST_TILE_RULE_CLASS = "isolate border-b border-sidebar-border";
 

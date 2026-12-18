@@ -1,5 +1,5 @@
 import { Skeleton } from "@lootlog/ui/components/skeleton";
-import { SkeletonLine } from "@/components/common/skeleton-line";
+import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 
 const leadingRows = [1, 2, 3, 4, 5, 6];
 

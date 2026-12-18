@@ -1,7 +1,7 @@
 import { UserNotificationsPageSkeleton } from "./notifications-page-skeleton";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollArea } from "@lootlog/ui/components/scroll-area";
+import { UserNotificationsLayout } from "./user-notifications-layout";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { InfoButton } from "@/components/common/info-button";
 import { SettingsListError } from "@/components/common/settings-list-error";
@@ -50,24 +50,21 @@ export const UserNotifications = () => {
 
   if (!targetsQuery.data || !watchedItemsQuery.data || !limitsQuery.data) {
     return (
-      <div className="flex h-full min-h-0 flex-col">
-        <ScrollArea data-under-top-bar className="min-h-0 flex-1">
-          <h1 className="sr-only">{t("settings.userNotifications.title")}</h1>
-          <SettingsListError
-            title={t("settings.userNotifications.loadError")}
-            isRetrying={
-              targetsQuery.isFetching ||
-              watchedItemsQuery.isFetching ||
-              limitsQuery.isFetching
-            }
-            onRetry={() => {
-              void targetsQuery.refetch();
-              void watchedItemsQuery.refetch();
-              void limitsQuery.refetch();
-            }}
-          />
-        </ScrollArea>
-      </div>
+      <UserNotificationsLayout>
+        <SettingsListError
+          title={t("settings.userNotifications.loadError")}
+          isRetrying={
+            targetsQuery.isFetching ||
+            watchedItemsQuery.isFetching ||
+            limitsQuery.isFetching
+          }
+          onRetry={() => {
+            void targetsQuery.refetch();
+            void watchedItemsQuery.refetch();
+            void limitsQuery.refetch();
+          }}
+        />
+      </UserNotificationsLayout>
     );
   }
 
@@ -75,31 +72,28 @@ export const UserNotifications = () => {
 
   return (
     <>
-      <div className="flex h-full min-h-0 flex-col">
-        <ScrollArea data-under-top-bar className="min-h-0 flex-1">
-          <h1 className="sr-only">{t("settings.userNotifications.title")}</h1>
-          <BandSection
-            id="user-notifications-dm"
-            title={t("settings.userNotifications.dm.sectionTitle")}
-            tiled
-          >
-            <DmTargetTile dmTarget={dmTarget} />
-          </BandSection>
-          <WatchedItemsSection
-            watchedItems={watchedItems}
-            watchedItemsLimit={watchedItemsLimit}
-            guilds={guilds}
-            canAddWatch={hasActiveDm}
-            onAddWatch={() => setIsWatchFormOpen(true)}
-            trailing={
-              <InfoButton
-                label={t("settings.userNotifications.infoDialog.title")}
-                onClick={() => setIsInfoDialogOpen(true)}
-              />
-            }
-          />
-        </ScrollArea>
-      </div>
+      <UserNotificationsLayout>
+        <BandSection
+          id="user-notifications-dm"
+          title={t("settings.userNotifications.dm.sectionTitle")}
+          tiled
+        >
+          <DmTargetTile dmTarget={dmTarget} />
+        </BandSection>
+        <WatchedItemsSection
+          watchedItems={watchedItems}
+          watchedItemsLimit={watchedItemsLimit}
+          guilds={guilds}
+          canAddWatch={hasActiveDm}
+          onAddWatch={() => setIsWatchFormOpen(true)}
+          trailing={
+            <InfoButton
+              label={t("settings.userNotifications.infoDialog.title")}
+              onClick={() => setIsInfoDialogOpen(true)}
+            />
+          }
+        />
+      </UserNotificationsLayout>
 
       <UserNotificationsInfoDialog
         open={isInfoDialogOpen}

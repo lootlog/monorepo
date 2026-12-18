@@ -1,4 +1,4 @@
-import { EventEditSkeleton } from "./event-edit-skeleton";
+import { EventEditRulebookSkeleton } from "./event-edit-rulebook-skeleton";
 import { EventLoadError } from "./components/event-load-error";
 import { useEventEditRoute } from "./hooks/queries/use-event-edit-route";
 import { BandSection } from "@lootlog/ui/components/band-section";
@@ -73,7 +73,7 @@ export const EventEditRulebookPage = () => {
   };
 
   if (isLoading) {
-    return <EventEditSkeleton />;
+    return <EventEditRulebookSkeleton />;
   }
 
   if (error || !event) {

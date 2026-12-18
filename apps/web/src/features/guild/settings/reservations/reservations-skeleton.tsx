@@ -30,7 +30,7 @@ export const ReservationsSettingsSkeleton = () => {
           >
             <div className="grid gap-4 md:grid-cols-2">
               {fields.map((field) => (
-                <div key={field} className="grid gap-2">
+                <div key={field} className="grid min-w-0 grid-cols-1 gap-2">
                   <span className="text-sm leading-none font-medium">
                     {t(`settings.reservations.fields.${field}.label`)}
                   </span>
@@ -38,7 +38,7 @@ export const ReservationsSettingsSkeleton = () => {
                   {i18n.exists(
                     `settings.reservations.fields.${field}.description`,
                   ) ? (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm wrap-anywhere text-muted-foreground">
                       {t(`settings.reservations.fields.${field}.description`)}
                     </p>
                   ) : null}

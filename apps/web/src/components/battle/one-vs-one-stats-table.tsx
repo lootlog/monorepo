@@ -1,3 +1,4 @@
+import { DENSE_TEXT_CLASS } from "@lootlog/ui/lib/typography";
 import { useBattleStatsSearchScroll } from "./use-battle-stats-search-scroll";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
@@ -248,7 +249,7 @@ export function OneVsOneStatsTable({
         )}
       >
         <Table
-          className={cn(compact && "leading-[1.35]")}
+          className={DENSE_TEXT_CLASS}
           style={{
             tableLayout: "fixed",
             width: "100%",

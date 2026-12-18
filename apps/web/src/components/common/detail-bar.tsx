@@ -44,7 +44,7 @@ export const DetailBar = ({ meta, actions }: DetailBarProps) => (
     {actions && (
       <div
         data-mobile-actions
-        className="relative flex max-w-full max-md:w-full flex-wrap items-center justify-center gap-2 py-2 @max-[26rem]/detail-bar:has-[>button:nth-of-type(4)]:grid @max-[26rem]/detail-bar:grid-cols-2 @max-[36rem]/detail-bar:w-full before:pointer-events-none before:absolute before:-top-px before:left-[-100vw] before:h-px before:w-[200vw] before:bg-border"
+        className="relative flex max-w-full max-md:w-full flex-wrap items-center justify-center gap-2 py-2 @max-[26rem]/detail-bar:has-[>:nth-child(4_of_button,[data-slot=skeleton])]:grid @max-[26rem]/detail-bar:grid-cols-2 @max-[36rem]/detail-bar:w-full before:pointer-events-none before:absolute before:-top-px before:left-[-100vw] before:h-px before:w-[200vw] before:bg-border"
       >
         {actions}
       </div>

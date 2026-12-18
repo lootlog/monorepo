@@ -43,7 +43,7 @@ export const LootDrawDialogBody = ({
       <DialogHeader className="shrink-0 border-b border-border px-4 py-3 pr-12 text-left">
         <div className="flex min-w-0 items-center gap-3">
           <WatchableItemTile item={item} watchContext={{ world: loot.world }} />
-          <DialogTitle className="line-clamp-2 px-0 pt-0 text-base">
+          <DialogTitle className="line-clamp-2 px-0 pt-0">
             {t("loots.details.draw.openFor", { item: item.name })}
           </DialogTitle>
         </div>

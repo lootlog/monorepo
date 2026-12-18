@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { DateTimePicker } from "@lootlog/ui/components/date-time-picker";
 import { Label } from "@lootlog/ui/components/label";
 import { startOfDay } from "@/utils/date/calendar-days";
@@ -26,14 +27,17 @@ export const ActivityLogsDateRangeFields = ({
   labelClassName,
 }: ActivityLogsDateRangeFieldsProps) => {
   const { t } = useTranslation();
+  const startId = useId();
+  const endId = useId();
 
   return (
     <>
       <div className="space-y-2">
-        <Label className={labelClassName}>
+        <Label htmlFor={startId} className={labelClassName}>
           {t("activityLogs.filters.startDate")}
         </Label>
         <DateTimePicker
+          id={startId}
           value={startDateValue}
           onChange={(date) => {
             const shouldClearEndDate =
@@ -55,10 +59,11 @@ export const ActivityLogsDateRangeFields = ({
         />
       </div>
       <div className="space-y-2">
-        <Label className={labelClassName}>
+        <Label htmlFor={endId} className={labelClassName}>
           {t("activityLogs.filters.endDate")}
         </Label>
         <DateTimePicker
+          id={endId}
           value={endDateValue}
           onChange={(date) =>
             updateFilters({ endDate: date?.toISOString() ?? "" })

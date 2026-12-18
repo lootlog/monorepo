@@ -1,10 +1,11 @@
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { useTranslation } from "react-i18next";
 import { minBy, upperFirst } from "es-toolkit";
 import { ChevronRight, WandSparkles } from "lucide-react";
 import { useListSpotReservations } from "@lootlog/client/main";
 import type { ReservationSettings } from "@lootlog/domain/reservations";
 import { Button } from "@lootlog/ui/components/button";
-import { Dialog, DialogContent } from "@lootlog/ui/components/dialog";
+import { Dialog } from "@lootlog/ui/components/dialog";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
 import { isSameDay } from "@/utils/date/calendar-days";
@@ -82,7 +83,7 @@ export function ReservationSearchDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="flex max-h-[92dvh] flex-col">
+      <ScrollableDialogContent width="lg">
         <IconDialogHeader
           icon={WandSparkles}
           title={t("reservations.schedule.header.findNearestSlot")}
@@ -215,7 +216,7 @@ export function ReservationSearchDialog({
             )}
           </div>
         </div>
-      </DialogContent>
+      </ScrollableDialogContent>
     </Dialog>
   );
 }

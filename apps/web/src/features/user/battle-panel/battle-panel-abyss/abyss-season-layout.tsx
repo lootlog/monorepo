@@ -1,3 +1,5 @@
+import { usePresentedPathname } from "@/lib/router/use-presented-location";
+import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import {
   formatBattleMetric,
@@ -7,23 +9,24 @@ import { DetailBar } from "@/components/common/detail-bar";
 import { DetailBarFact } from "@/components/common/detail-bar-fact";
 import { DetailBarFacts } from "@/components/common/detail-bar-facts";
 import { DetailNotFound } from "@/components/common/detail-not-found";
-import { SkeletonLine } from "@/components/common/skeleton-line";
+import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 import { HeaderSlotPortal } from "@/components/layout/header-slot-portal";
 import { TopBarTitle } from "@/components/layout/top-bar-title";
 import { StatisticsQueryPanel } from "@/features/user/battle-panel/battle-panel-statistics/components/statistics-query-panel";
 import { useBattleCharacters } from "@/components/filters/use-battle-characters";
 import { ROUTES } from "@/config/routes";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
-import { Outlet, useLocation } from "@tanstack/react-router";
+import { Outlet } from "@tanstack/react-router";
 import { Trophy } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { getAbyssSeasonRangeLabel } from "./abyss-formatters";
+import { AbyssSeasonRecord } from "./abyss-season-record";
+import {
+  formatOptionalBattleMetric,
+  getAbyssSeasonRangeLabel,
+} from "./abyss-formatters";
 import { AbyssSeasonTabs, type AbyssSeasonTab } from "./abyss-season-tabs";
 import { useAbyssSeason } from "./use-abyss-season";
-
-const formatOptionalNumber = (value: number | null) =>
-  value === null ? "–" : formatBattleMetric(value);
 
 const getActiveTab = (pathname: string): AbyssSeasonTab =>
   pathname.endsWith("/opponents")
@@ -36,7 +39,7 @@ export function AbyssSeasonLayout() {
   const { t } = useTranslation();
   const { characterId, season, seasonsQuery } = useAbyssSeason();
   const characters = useBattleCharacters();
-  const pathname = useLocation({ select: (location) => location.pathname });
+  const pathname = usePresentedPathname();
   const character = characters.find((entry) => entry.id === characterId);
 
   if (!characterId || (seasonsQuery.data && !season)) {
@@ -65,19 +68,7 @@ export function AbyssSeasonLayout() {
         )}
       </DetailBarFact>
       <DetailBarFact label={t("battlePanel.abyss.seasonsTable.record")}>
-        {fact(
-          season && (
-            <span>
-              <span className={BATTLE_TEXT_COLORS.result.won}>
-                {season.wins}
-              </span>
-              <span className="px-1 text-muted-foreground">–</span>
-              <span className={BATTLE_TEXT_COLORS.result.lost}>
-                {season.losses}
-              </span>
-            </span>
-          ),
-        )}
+        {fact(season && <AbyssSeasonRecord season={season} />)}
       </DetailBarFact>
       <DetailBarFact label={t("battlePanel.abyss.seasonsTable.winRate")}>
         {fact(season && `${formatBattleMetric(season.winRate)}%`)}
@@ -98,10 +89,10 @@ export function AbyssSeasonLayout() {
         )}
       </DetailBarFact>
       <DetailBarFact label={t("battlePanel.abyss.seasonsTable.peakRating")}>
-        {fact(season && formatOptionalNumber(season.peakRating))}
+        {fact(season && formatOptionalBattleMetric(season.peakRating))}
       </DetailBarFact>
       <DetailBarFact label={t("battlePanel.abyss.seasonsTable.points")}>
-        {fact(season && formatOptionalNumber(season.totalPointsGained))}
+        {fact(season && formatOptionalBattleMetric(season.totalPointsGained))}
       </DetailBarFact>
     </DetailBarFacts>
   );
@@ -121,13 +112,20 @@ export function AbyssSeasonLayout() {
       <ScrollArea data-under-top-bar className="min-h-0 flex-1">
         <StatisticsQueryPanel query={seasonsQuery}>
           <DetailBar meta={meta} />
+          {season ? (
+            <>
+              {" "}
+              <AbyssSeasonTabs
+                seasonId={season.id}
+                characterId={characterId}
+                activeId={getActiveTab(pathname.replace(/\/$/, ""))}
+              />
+              <Outlet />
+            </>
+          ) : (
+            <Skeleton className="h-(--page-tabs-height) w-full rounded-none" />
+          )}
         </StatisticsQueryPanel>
-        <AbyssSeasonTabs
-          seasonId={season?.id ?? ""}
-          characterId={characterId}
-          activeId={getActiveTab(pathname)}
-        />
-        {season && <Outlet />}
       </ScrollArea>
     </div>
   );

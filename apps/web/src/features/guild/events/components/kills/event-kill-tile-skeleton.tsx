@@ -2,7 +2,7 @@ import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
-import { SkeletonLine } from "@/components/common/skeleton-line";
+import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { cn } from "cn";
 
@@ -30,8 +30,8 @@ export const EventKillTileSkeleton = ({
         <div className="text-sm">
           <SkeletonLine className="h-3.5 w-28 max-w-full" />
         </div>
-        <div className="mt-0.5 text-2xs">
-          <SkeletonLine className="h-2.5 w-20" />
+        <div className="mt-0.5 text-xs">
+          <SkeletonLine className="h-3 w-20" />
         </div>
       </div>
     </div>

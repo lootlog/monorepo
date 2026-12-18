@@ -1,3 +1,4 @@
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { canManageGuild } from "@/lib/guild-permissions";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
@@ -127,13 +128,7 @@ export const MembersSettingsContent = () => {
     }
 
     if (!members) {
-      return (
-        <div aria-hidden="true">
-          {Array.from({ length: 12 }, (_, index) => (
-            <MemberTileSkeleton key={index} />
-          ))}
-        </div>
-      );
+      return <CardListSkeleton rows={12} card={<MemberTileSkeleton />} />;
     }
 
     if (filteredMembers.length === 0) {

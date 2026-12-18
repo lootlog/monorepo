@@ -1,5 +1,5 @@
 import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
-import { SkeletonLine } from "@/components/common/skeleton-line";
+import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { cn } from "cn";
 import { BattleTeamMemberSkeleton } from "./battle-team-member-skeleton";
@@ -22,7 +22,7 @@ export const BattleTeamSkeleton = ({
   >
     <div
       className={cn(
-        "flex h-6 items-center gap-2",
+        "flex h-6 items-center justify-between gap-3 text-xs",
         align === "end" && "@md:flex-row-reverse",
       )}
     >

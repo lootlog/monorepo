@@ -1,18 +1,15 @@
+import { IconDialogHeader } from "@/components/common/icon-dialog-header";
+import { CalendarClock } from "lucide-react";
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { useTranslation } from "react-i18next";
 import type { MyReservationsResponseDtoItemsItem } from "@lootlog/client/main";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@lootlog/ui/components/dialog";
+import { Dialog } from "@lootlog/ui/components/dialog";
 import {
   Drawer,
   DrawerContent,
   DrawerHeader,
   DrawerTitle,
 } from "@lootlog/ui/components/drawer";
-import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
 import { EditMyReservationForm } from "./edit-my-reservation-form";
 
@@ -47,7 +44,7 @@ export function EditMyReservationDialog({
           <DrawerHeader className="border-b text-left">
             <DrawerTitle>{t("reservations.my.editDialogTitle")}</DrawerTitle>
           </DrawerHeader>
-          <ScrollArea className="min-h-0 px-4 py-4">{form}</ScrollArea>
+          {form}
         </DrawerContent>
       </Drawer>
     );
@@ -55,12 +52,13 @@ export function EditMyReservationDialog({
 
   return (
     <Dialog open={dialogOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md" aria-describedby={undefined}>
-        <DialogHeader className="border-b pb-3">
-          <DialogTitle>{t("reservations.my.editDialogTitle")}</DialogTitle>
-        </DialogHeader>
-        <div className="px-4 pb-4 pt-4">{form}</div>
-      </DialogContent>
+      <ScrollableDialogContent width="lg" aria-describedby={undefined}>
+        <IconDialogHeader
+          icon={CalendarClock}
+          title={t("reservations.my.editDialogTitle")}
+        />
+        {form}
+      </ScrollableDialogContent>
     </Dialog>
   );
 }

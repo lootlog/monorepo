@@ -14,6 +14,7 @@
   },
   "summary": {
     "title": "Bilans walki",
+    "legendaryActivations": "Aktywacje bonusów legendarnych",
     "damageComposition": "Skład zadanych obrażeń",
     "metrics": {
       "damageDealt": "Zadane obrażenia",

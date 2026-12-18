@@ -2,7 +2,7 @@ import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { InfiniteListStatusRow } from "@/components/common/infinite-list-status-row";
 import { ResultsSurface } from "@/components/common/results-surface";
-import { TableRowsSkeleton } from "@/components/ui/table-rows-skeleton";
+
 import {
   useResetScrollTop,
   useVirtualInfiniteScroll,
@@ -23,14 +23,12 @@ import { useMediaQuery } from "usehooks-ts";
 import { useTranslation } from "react-i18next";
 import { activityLogsInfiniteQueryOptions } from "./activity-logs.queries";
 import { ActivityLogsFilterFields } from "./components/activity-logs-filter-fields";
-import { ActivityLogsMobileListSkeleton } from "./components/activity-logs-mobile-list-skeleton";
+import { ActivityLogsResultsSkeleton } from "./components/activity-logs-results-skeleton";
 import { ActivityLogsTable } from "./components/activity-logs-table";
 import { ActorNameSelector } from "./components/actor-name-selector";
 import { useActivityLogsFilterModel } from "./components/use-activity-logs-filter-model";
 import { RetryButton } from "@/components/common/retry-button";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
-
-const ACTIVITY_LOGS_PAGE_LIMIT = 20;
 
 export const ActivityLogs = () => {
   "use no memo";
@@ -80,7 +78,6 @@ export const ActivityLogs = () => {
       name: filters.name,
       world: world ?? undefined,
       clanName: filters.clanName,
-      limit: ACTIVITY_LOGS_PAGE_LIMIT,
     }),
   );
 
@@ -125,15 +122,7 @@ export const ActivityLogs = () => {
     }
 
     if (isLoading) {
-      return usesTable ? (
-        <TableRowsSkeleton
-          rows={ACTIVITY_LOGS_PAGE_LIMIT}
-          withHeader
-          rowContent="text"
-        />
-      ) : (
-        <ActivityLogsMobileListSkeleton rows={ACTIVITY_LOGS_PAGE_LIMIT} />
-      );
+      return <ActivityLogsResultsSkeleton />;
     }
 
     if (activities.length === 0) {

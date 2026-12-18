@@ -5,6 +5,7 @@ import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import * as React from "react";
 
 import { cn } from "cn";
+import { DIALOG_TITLE_CLASS } from "@lootlog/ui/lib/dialog-layout";
 
 type DrawerContextValue = {
   modal: DrawerPrimitive.Root.Props["modal"];
@@ -195,7 +196,7 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
   return (
     <DrawerPrimitive.Title
       data-slot="drawer-title"
-      className={cn("text-foreground font-semibold", className)}
+      className={cn(DIALOG_TITLE_CLASS, "text-foreground", className)}
       {...props}
     />
   );

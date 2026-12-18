@@ -14,7 +14,7 @@ import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { KillStatsStackedFilters } from "@/features/kills/components/kill-stats-stacked-filters";
 import { TRACKABLE_NPC_TYPES } from "@lootlog/domain/npc-type";
 import { StatsCountCell } from "@/components/common/stats-count-cell";
-import { StatsMobileListSkeleton } from "./components/stats-mobile-list-skeleton";
+import { StatsMobileListSkeleton } from "@/components/common/stats-mobile-list-skeleton";
 import { StatsNpcCell } from "@/components/common/stats-npc-cell";
 import { RankBadge } from "@/components/common/rank-badge";
 import {

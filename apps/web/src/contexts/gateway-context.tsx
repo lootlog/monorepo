@@ -4,6 +4,7 @@ import type { GatewayClient } from "@/lib/gateway-client";
 export type GatewayProviderValue = {
   connected: boolean;
   joined: boolean;
+  initializing?: boolean;
   socket: GatewayClient;
 };
 

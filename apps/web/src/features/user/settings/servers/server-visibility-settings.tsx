@@ -1,9 +1,10 @@
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { TOOLBAR_BUTTON } from "@/components/common/toolbar-button";
 import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
-import { ListTileSkeleton } from "@/components/common/list-tile-skeleton";
+import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
@@ -133,12 +134,16 @@ export const ServerVisibilitySettings = () => {
     if (isLoading) {
       return (
         <div role="status" aria-label={t("settings.servers.loading")}>
-          {Array.from({ length: 6 }, (_, index) => (
-            <ListTileSkeleton
-              key={index}
-              trailing={<Skeleton className="h-5 w-8 shrink-0 rounded-full" />}
-            />
-          ))}
+          <CardListSkeleton
+            rows={6}
+            card={
+              <ListTileSkeleton
+                trailing={
+                  <Skeleton className="h-5 w-8 shrink-0 rounded-full" />
+                }
+              />
+            }
+          />
         </div>
       );
     }

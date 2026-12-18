@@ -146,12 +146,6 @@ function buildUserSidebarRegistry(): RegistryItem[] {
       visible: alwaysVisible,
     },
     {
-      id: "user-wrapped",
-      labelKey: "layout.navigation.wrapped",
-      path: ROUTES.user.wrapped,
-      visible: (_, isWrappedAvailable) => isWrappedAvailable,
-    },
-    {
       id: "user-notifications",
       labelKey: "layout.navigation.notifications",
       shortLabelKey: "layout.navigation.short.notifications",
@@ -165,6 +159,12 @@ function buildUserSidebarRegistry(): RegistryItem[] {
       groupKey: "layout.navigation.groups.account",
       path: ROUTES.user.settings.base,
       visible: alwaysVisible,
+    },
+    {
+      id: "user-wrapped",
+      labelKey: "layout.navigation.wrapped",
+      path: ROUTES.user.wrapped,
+      visible: (_, isWrappedAvailable) => isWrappedAvailable,
     },
   ];
 }
@@ -235,14 +235,6 @@ function buildOrganizationSidebarRegistry(
         accessPolicy?.allows(Capability.LOOTLOG_LOOTS_READ) ?? false,
     },
     {
-      id: "organization-wrapped",
-      labelKey: "layout.navigation.wrapped",
-      path: ROUTES.guild.wrapped(organizationId),
-      visible: (accessPolicy, isWrappedAvailable) =>
-        isWrappedAvailable &&
-        (accessPolicy?.allows(Capability.LOOTLOG_LOOTS_READ) ?? false),
-    },
-    {
       id: "organization-activity",
       labelKey: "layout.navigation.activityLogs",
       groupKey: "layout.navigation.groups.management",
@@ -263,6 +255,14 @@ function buildOrganizationSidebarRegistry(
       path: ROUTES.guild.settings.base(organizationId),
       visible: canManage,
     },
+    {
+      id: "organization-wrapped",
+      labelKey: "layout.navigation.wrapped",
+      path: ROUTES.guild.wrapped(organizationId),
+      visible: (accessPolicy, isWrappedAvailable) =>
+        isWrappedAvailable &&
+        (accessPolicy?.allows(Capability.LOOTLOG_LOOTS_READ) ?? false),
+    },
   ];
 }
 
@@ -279,7 +279,7 @@ export function getOrganizationLandingItemId(
 
 const TAB_BAR_TAB_COUNT = 4;
 
-export type AppTabBarSections = {
+type AppTabBarSections = {
   tabs: AppNavigationSidebarItem[];
   overflow: AppNavigationSidebarItem[];
 };

@@ -1,6 +1,7 @@
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
-import { ListTileSkeleton } from "@/components/common/list-tile-skeleton";
+import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useGetLootlogConfig, NpcType } from "@lootlog/client/main";
 import { SearchX, Settings2 } from "lucide-react";
@@ -57,11 +58,7 @@ export const NpcsSettingsContent = () => {
 
     if (!config) {
       return (
-        <div aria-hidden="true">
-          {Array.from({ length: 8 }, (_, index) => (
-            <ListTileSkeleton key={index} media="none" />
-          ))}
-        </div>
+        <CardListSkeleton rows={8} card={<ListTileSkeleton media="none" />} />
       );
     }
 

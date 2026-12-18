@@ -34,7 +34,7 @@ export const EventRankingPoints = ({
       <span className="text-sm font-bold text-primary tabular-nums @md/ranking:text-base">
         {formatPoints(ranking.totalPoints)}
       </span>
-      <span className="text-2xs font-medium text-primary/75 @md/ranking:text-xs">
+      <span className="text-xs font-medium text-primary">
         {t("events.common.pointsShort")}
       </span>
     </>
@@ -93,7 +93,7 @@ export const EventRankingPoints = ({
       </Tooltip>
 
       <PopoverContent className="w-80 overflow-hidden p-0" align="end">
-        <div className="max-h-[70vh] overflow-hidden">
+        <div className="flex max-h-(--available-height) flex-col">
           <div className="border-b border-border p-3">
             <div className="flex items-center gap-2">
               <History className="size-4 text-muted-foreground" />
@@ -102,7 +102,7 @@ export const EventRankingPoints = ({
               </h2>
             </div>
           </div>
-          <ScrollArea className="h-60">
+          <ScrollArea className="min-h-0 max-h-60">
             {ranking.editHistory.length > 0 ? (
               <div className="space-y-2 p-2">
                 {ranking.editHistory.map((entry) => (

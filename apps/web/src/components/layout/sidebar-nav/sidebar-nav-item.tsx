@@ -1,19 +1,8 @@
 import { SidebarNavButton } from "@/components/layout/sidebar-nav/sidebar-nav-button";
 import { type MouseEvent, type ReactNode, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import * as m from "framer-motion/m";
-import type { Variants } from "framer-motion";
 import type { MenuItem } from "./types";
 import { ThemeInteractiveFrame } from "@/themes/adapters";
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, x: -8 },
-  visible: {
-    opacity: 1,
-    x: 0,
-    transition: { type: "spring", stiffness: 500, damping: 40 },
-  },
-};
 
 export const SidebarNavItem = ({
   url,
@@ -77,8 +66,7 @@ export const SidebarNavItem = ({
   );
 
   return (
-    <m.li
-      variants={itemVariants}
+    <li
       className="relative w-full list-none px-2"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -86,6 +74,6 @@ export const SidebarNavItem = ({
       <ThemeInteractiveFrame isHovered={isHovered} isActive={isActive}>
         {buttonContent}
       </ThemeInteractiveFrame>
-    </m.li>
+    </li>
   );
 };

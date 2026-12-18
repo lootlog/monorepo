@@ -34,7 +34,7 @@ export const BattlePanelBattleCard = ({
   onSelectionChange,
 }: BattlePanelBattleCardProps) => {
   const { t } = useTranslation();
-  const { leftTeam, rightTeam, userWarrior } = getBattleTeams(battle);
+  const { leftTeam, rightTeam, userWarrior, duel } = getBattleTeams(battle);
   const result = getBattleResult(battle);
   const exactTime = timestampToDate(battle.createdAt);
 
@@ -69,7 +69,7 @@ export const BattlePanelBattleCard = ({
             </span>
             <time
               dateTime={battle.createdAt}
-              className="text-2xs tabular-nums text-muted-foreground"
+              className="text-xs tabular-nums text-muted-foreground"
             >
               {exactTime}
             </time>
@@ -85,20 +85,25 @@ export const BattlePanelBattleCard = ({
       >
         <div className="grid min-w-0 grid-cols-2 gap-3">
           <div className="min-w-0">
-            <p className="mb-1 text-2xs text-muted-foreground">
+            <p className="mb-1 text-xs text-muted-foreground">
               {t("battlePanel.list.columns.yourTeam")}
             </p>
             <BattlePanelTeamSummary
               team={leftTeam}
+              opponent={duel?.right}
               userWarrior={userWarrior}
               maxVisibleWarriors={5}
             />
           </div>
           <div className="min-w-0">
-            <p className="mb-1 text-2xs text-muted-foreground">
+            <p className="mb-1 text-xs text-muted-foreground">
               {t("battlePanel.list.columns.opponents")}
             </p>
-            <BattlePanelTeamSummary team={rightTeam} maxVisibleWarriors={5} />
+            <BattlePanelTeamSummary
+              team={rightTeam}
+              opponent={duel?.left}
+              maxVisibleWarriors={5}
+            />
           </div>
         </div>
       </Link>

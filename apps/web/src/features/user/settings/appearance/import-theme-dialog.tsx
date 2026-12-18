@@ -1,3 +1,5 @@
+import { DialogForm } from "@/components/common/dialog-form";
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import {
   customThemeStyle,
@@ -6,13 +8,7 @@ import {
 import { previewThemeClass } from "@lootlog/ui/themes/resolver";
 import { getCustomThemePreview } from "@/themes/theme-preview";
 import { useGetSharedTheme } from "@lootlog/client/main";
-import { Button } from "@lootlog/ui/components/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogTrigger,
-} from "@lootlog/ui/components/dialog";
+import { Dialog, DialogTrigger } from "@lootlog/ui/components/dialog";
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import { Spinner } from "@lootlog/ui/components/spinner";
@@ -89,13 +85,20 @@ export const ImportThemeDialog = ({ trigger }: { trigger: ReactElement }) => {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger render={trigger} />
-      <DialogContent>
+      <ScrollableDialogContent width="lg">
         <IconDialogHeader
           icon={Download}
           title={t("settings.appearance.import.dialogTitle")}
           description={t("settings.appearance.import.dialogDescription")}
         />
-        <form className="space-y-4 p-5" onSubmit={handleSubmit}>
+        <DialogForm
+          onSubmit={handleSubmit}
+          cancelLabel={t("common.cancel")}
+          confirmLabel={t("settings.appearance.import.save")}
+          confirmDisabled={!sharedTheme}
+          isPending={isSaving}
+          onCancel={() => handleOpenChange(false)}
+        >
           <div className="space-y-2">
             <Label htmlFor={inputId}>
               {t("settings.appearance.import.linkLabel")}
@@ -106,10 +109,15 @@ export const ImportThemeDialog = ({ trigger }: { trigger: ReactElement }) => {
               value={link}
               placeholder={t("settings.appearance.import.linkPlaceholder")}
               aria-invalid={message !== null}
+              aria-describedby={message ? `${inputId}-error` : undefined}
               onChange={(event) => setLink(event.target.value)}
             />
             {message && (
-              <p className="text-xs text-destructive" role="alert">
+              <p
+                id={`${inputId}-error`}
+                className="text-xs text-destructive"
+                role="alert"
+              >
                 {message}
               </p>
             )}
@@ -136,21 +144,8 @@ export const ImportThemeDialog = ({ trigger }: { trigger: ReactElement }) => {
             shareToken !== null &&
             isFetching && <Spinner className="mx-auto size-5" />
           )}
-
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => handleOpenChange(false)}
-            >
-              {t("common.cancel")}
-            </Button>
-            <Button type="submit" disabled={!sharedTheme} loading={isSaving}>
-              {t("settings.appearance.import.save")}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
+        </DialogForm>
+      </ScrollableDialogContent>
     </Dialog>
   );
 };

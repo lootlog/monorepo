@@ -6,6 +6,7 @@ import React, {
   useState,
   useSyncExternalStore,
 } from "react";
+import { useTimeout } from "usehooks-ts";
 import { useKillStatsUpdates } from "@/hooks/utils/use-kill-stats-updates";
 import {
   socket,
@@ -43,19 +44,30 @@ export const GatewayProvider: React.FC<Props> = ({ children }) => {
   const { user } = useUser();
   const { data: guilds } = useGetCurrentUserAccessibleGuilds();
   const connected = useSyncExternalStore(subscribeConnection, isConnected);
-  const [joined, setJoined] = useState(false);
+
+  const [phase, setPhase] = useState<"initial" | "joined" | "disconnected">(
+    "initial",
+  );
+
+  const joined = phase === "joined";
 
   const canConnect = Boolean(user && guilds?.length);
 
+  useTimeout(
+    () =>
+      setPhase((current) => (current === "initial" ? "disconnected" : current)),
+    phase === "initial" && canConnect ? 3000 : null,
+  );
+
   const handleDisconnect = useEffectEvent(() => {
-    setJoined(false);
+    setPhase("disconnected");
   });
 
   const handleJoin = useEffectEvent((data: GatewayJoin) => {
     if (data.recover)
       void reconcileEventPolicyQueries(queryClient, data.accessPolicyChanges);
 
-    setJoined(true);
+    setPhase("joined");
   });
 
   const emitJoin = useEffectEvent(() => {
@@ -108,6 +120,7 @@ export const GatewayProvider: React.FC<Props> = ({ children }) => {
     connected,
     socket,
     joined,
+    initializing: phase === "initial" && canConnect,
   };
 
   return (

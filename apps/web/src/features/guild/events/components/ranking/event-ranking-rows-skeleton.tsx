@@ -1,9 +1,9 @@
-import { CardListSkeleton } from "@/components/common/card-list-skeleton";
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
-import { SkeletonLine } from "@/components/common/skeleton-line";
+import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 import { TableRowsSkeleton } from "@/components/ui/table-rows-skeleton";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { cn } from "cn";

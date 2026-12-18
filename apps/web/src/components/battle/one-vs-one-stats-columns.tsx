@@ -136,7 +136,7 @@ export const getOneVsOneStatsColumns = ({
           <TableCell
             className={cn(
               "sticky left-0 z-10 border-r border-border/70 bg-background font-medium shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)] hover:bg-background",
-              compact ? "h-auto px-2 py-1.5 leading-[1.35]" : "py-2",
+              compact ? "h-auto px-2 py-1.5" : "py-2",
               row.stat.color,
             )}
             style={{

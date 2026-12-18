@@ -13,19 +13,18 @@ export const getBattleTeams = (battle: Battle) => {
     (warrior) => warrior.originalId === battle.characterId,
   );
 
-  if (userWarrior?.team === 1) {
-    return {
-      leftTeam: attackingTeam,
-      rightTeam: defendingTeam,
-      userWarrior,
-    };
-  }
+  const leftTeam = userWarrior?.team === 1 ? attackingTeam : defendingTeam;
+  const rightTeam = userWarrior?.team === 1 ? defendingTeam : attackingTeam;
 
-  return {
-    leftTeam: defendingTeam,
-    rightTeam: attackingTeam,
-    userWarrior,
-  };
+  const duel =
+    battle.type === "1v1" &&
+    leftTeam.length === 1 &&
+    rightTeam.length === 1 &&
+    battle.warriors.length === 2
+      ? { left: leftTeam[0], right: rightTeam[0] }
+      : undefined;
+
+  return { leftTeam, rightTeam, userWarrior, duel };
 };
 
 export const isBattleDraw = (

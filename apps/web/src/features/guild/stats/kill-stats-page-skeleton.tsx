@@ -1,6 +1,8 @@
+import { StatsComputedAt } from "@/components/common/stats-computed-at";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { useMediaQuery } from "usehooks-ts";
-import { ChartSection } from "@/components/common/chart-section";
+import { KillStatsTimeline } from "./components/kill-stats-timeline";
+import { useStatsNpcType } from "./hooks/use-stats-npc-type";
 import { StatsSectionColumns } from "@/components/common/stats-section-columns";
 import { useTranslation } from "react-i18next";
 import { KillStatsOverview } from "@/components/common/kill-analytics/kill-stats-overview";
@@ -11,15 +13,18 @@ import { StatsLeaderboardSection } from "@/components/common/stats-leaderboard-s
 
 export const KillStatsPageSkeleton = () => {
   const { t } = useTranslation();
+  const [npcType] = useStatsNpcType();
   const usesFilterBar = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
 
   return (
     <div aria-busy="true">
       <FilterBar ariaLabel={t("kills.filters.title")}>
-        {usesFilterBar && <StatsFiltersSkeleton />}
+        {usesFilterBar && <StatsFiltersSkeleton count={2} />}
       </FilterBar>
+      <StatsComputedAt isLoading />
       <KillStatsOverview
         isLoading
+        selectedType={npcType}
         types={TRACKABLE_NPC_TYPES.map((type) => ({
           type,
           kills: 0,
@@ -29,17 +34,24 @@ export const KillStatsPageSkeleton = () => {
       <StatsSectionColumns className="xl:grid-cols-2">
         <StatsLeaderboardSection
           title={t("kills.memberRanking.title")}
+          description={t("kills.memberRanking.description", {
+            type: t(`npcType.${npcType}`),
+          })}
           isLoading
         >
           {null}
         </StatsLeaderboardSection>
-        <StatsLeaderboardSection title={t("kills.topNpcs.title")} isLoading>
+        <StatsLeaderboardSection
+          title={t("kills.topNpcs.title")}
+          description={t("kills.topNpcs.description", {
+            type: t(`npcType.${npcType}`),
+          })}
+          isLoading
+        >
           {null}
         </StatsLeaderboardSection>
       </StatsSectionColumns>
-      <ChartSection title={t("statistics.daily")} isLoading>
-        {null}
-      </ChartSection>
+      <KillStatsTimeline isLoading />
     </div>
   );
 };

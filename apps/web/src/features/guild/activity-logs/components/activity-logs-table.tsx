@@ -1,14 +1,10 @@
+import { ActivityLogsTableLayout } from "./activity-logs-table-layout";
 import { TanStackTableHeader } from "@/components/ui/tanstack-table-header";
 import { VirtualTableSpacerRow } from "@/components/ui/virtual-table-spacer-row";
 import { coreTableFeatures } from "@/lib/tanstack-table-features";
 import { getRelativeTime } from "@/utils/date/get-relative-time";
 import type { PaginatedActivitiesResponseDtoDataItem as Activity } from "@lootlog/client/activity";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableRow,
-} from "@lootlog/ui/components/table";
+import { TableBody, TableCell, TableRow } from "@lootlog/ui/components/table";
 import { flexRender, useTable } from "@tanstack/react-table";
 import type { VirtualItem } from "@tanstack/react-virtual";
 import { cn } from "cn";
@@ -124,16 +120,7 @@ export const ActivityLogsTable = ({
   }
 
   return (
-    <Table className="min-w-[960px] table-fixed border-b">
-      <colgroup>
-        <col className="w-[170px]" />
-        <col />
-        <col className="w-[180px]" />
-        <col className="w-[120px]" />
-        <col className="w-[120px]" />
-        <col className="w-[150px]" />
-        <col className="w-14" />
-      </colgroup>
+    <ActivityLogsTableLayout>
       <TanStackTableHeader
         table={table}
         className={FILTERED_TABLE_HEADER_CLASS}
@@ -171,6 +158,6 @@ export const ActivityLogsTable = ({
           height={bottomPadding}
         />
       </TableBody>
-    </Table>
+    </ActivityLogsTableLayout>
   );
 };

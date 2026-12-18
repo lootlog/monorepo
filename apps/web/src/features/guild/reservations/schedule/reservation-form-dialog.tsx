@@ -1,5 +1,6 @@
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
-import { Dialog, DialogContent } from "@lootlog/ui/components/dialog";
+import { Dialog } from "@lootlog/ui/components/dialog";
 import {
   Drawer,
   DrawerContent,
@@ -9,7 +10,6 @@ import {
 } from "@lootlog/ui/components/drawer";
 import { CalendarPlus } from "lucide-react";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
-import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { useTranslation } from "react-i18next";
 import type { ReservationSettings } from "@lootlog/domain/reservations";
 import { ReservationForm } from "./reservation-form";
@@ -65,7 +65,7 @@ export function ReservationFormDialog({
             <DrawerTitle>{title}</DrawerTitle>
             <DrawerDescription>{description}</DrawerDescription>
           </DrawerHeader>
-          <ScrollArea className="min-h-0 p-4">{form}</ScrollArea>
+          {form}
         </DrawerContent>
       </Drawer>
     );
@@ -73,14 +73,14 @@ export function ReservationFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <ScrollableDialogContent width="lg">
         <IconDialogHeader
           icon={CalendarPlus}
           title={title}
           description={description}
         />
-        <div className="p-5">{form}</div>
-      </DialogContent>
+        {form}
+      </ScrollableDialogContent>
     </Dialog>
   );
 }

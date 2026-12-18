@@ -1,3 +1,5 @@
+import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
+import { useMediaQuery } from "usehooks-ts";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { cn } from "cn";
 import type { ReactNode } from "react";
@@ -19,8 +21,12 @@ export const TableRowsSkeleton = ({
   withNpcTile = false,
   mobileList,
 }: TableRowsSkeletonProps) => {
-  const tableRows = (
-    <div className={cn(mobileList && "hidden xl:block")}>
+  const usesTable = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
+
+  if (mobileList && !usesTable) return mobileList;
+
+  return (
+    <div aria-hidden="true">
       {withHeader && (
         <div className="flex h-10 items-center gap-4 border-b border-border px-4">
           <Skeleton className="h-3 w-24" />
@@ -47,16 +53,5 @@ export const TableRowsSkeleton = ({
         </div>
       ))}
     </div>
-  );
-
-  if (!mobileList) {
-    return tableRows;
-  }
-
-  return (
-    <>
-      <div className="xl:hidden">{mobileList}</div>
-      {tableRows}
-    </>
   );
 };

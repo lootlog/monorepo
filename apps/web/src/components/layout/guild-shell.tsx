@@ -2,7 +2,7 @@ import { AppContentFrame } from "@/components/layout/app-content-frame";
 import { GuildNavigationTopBar } from "@/components/layout/guild-navigation-top-bar";
 import { GuildTabBar } from "@/components/layout/guild-tab-bar";
 import { AppTopBar } from "@/components/layout/app-top-bar";
-import { SidebarTrigger } from "@lootlog/ui/components/sidebar";
+import { SidebarTrigger, useSidebar } from "@lootlog/ui/components/sidebar";
 import { GuildSearchContext } from "@/contexts/guild-search-context";
 import { HeaderSlotsContext } from "@/contexts/header-slots-context";
 import { useHeaderSlotTargets } from "@/hooks/use-header-slot-targets";
@@ -18,6 +18,7 @@ type GuildShellProps = {
 export const GuildShell: FC<GuildShellProps> = ({ children, variant }) => {
   const { t } = useTranslation();
 
+  const { isMobile } = useSidebar();
   const { slots, titleRef, actionsRef, contextRef } = useHeaderSlotTargets();
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -53,7 +54,7 @@ export const GuildShell: FC<GuildShellProps> = ({ children, variant }) => {
         >
           {children}
         </AppContentFrame>
-        {variant === "ready" && <GuildTabBar />}
+        {isMobile && variant === "ready" && <GuildTabBar />}
       </HeaderSlotsContext.Provider>
     </GuildSearchContext.Provider>
   );

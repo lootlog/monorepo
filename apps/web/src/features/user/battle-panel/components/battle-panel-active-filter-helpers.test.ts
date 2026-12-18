@@ -1,4 +1,6 @@
-import type { TOptions } from "i18next";
+import i18n from "@/i18n/config";
+import common from "@/i18n/translations/common.json";
+import { Period } from "@lootlog/schema/http-scalars";
 import { describe, expect, it } from "vitest";
 import {
   buildBattleListFilterLabels,
@@ -12,17 +14,7 @@ import {
   removePlayerVsPlayerFilter,
 } from "./battle-panel-active-filter-helpers";
 
-const translate = (key: string, options?: TOptions) => {
-  if (!options) {
-    return key;
-  }
-
-  const suffix = Object.entries(options)
-    .map(([name, value]) => `${name}:${value}`)
-    .join(",");
-
-  return `${key}(${suffix})`;
-};
+const translate = i18n.t.bind(i18n);
 
 describe("battle panel active filter helpers", () => {
   it("builds battle list chip labels in a stable order", () => {
@@ -53,12 +45,8 @@ describe("battle panel active filter helpers", () => {
       "matchmaking",
       "level",
     ]);
-    expect(chips[1]?.label).toBe(
-      "battlePanel.filters.chips.world(value:AETHER)",
-    );
-    expect(chips[7]?.label).toBe(
-      "battlePanel.filters.chips.levelRange(min:30,max:180)",
-    );
+    expect(chips[1]?.label).toContain("AETHER");
+    expect(chips[7]?.label).toContain("30-180");
   });
 
   it("removes individual battle list filters and resets level range", () => {
@@ -105,10 +93,18 @@ describe("battle panel active filter helpers", () => {
       "matchmaking",
       "level",
     ]);
-    expect(chips[2]?.label).toBe(
-      "battlePanel.filters.chips.period(value:battlePanel.filters.periodOptions.7d)",
-    );
   });
+
+  it.each(Period.literals.filter((period) => period !== "30d"))(
+    "uses the selector's Polish label in the active %s chip",
+    (period) => {
+      const chips = buildPlayerVsPlayerFilterLabels({ period, translate });
+
+      expect(chips.find((chip) => chip.id === "period")?.label).toContain(
+        common.periodOptions[period],
+      );
+    },
+  );
 
   it("resets H2H filters and removes H2H period chips", () => {
     expect(

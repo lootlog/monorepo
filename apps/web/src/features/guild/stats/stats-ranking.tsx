@@ -15,7 +15,7 @@ import { StatsCountCell } from "@/components/common/stats-count-cell";
 import { getDiscordAvatarUrl } from "@lootlog/domain/discord-avatar";
 import { useId } from "react";
 import { Users } from "lucide-react";
-import { StatsMobileListSkeleton } from "./components/stats-mobile-list-skeleton";
+import { StatsMobileListSkeleton } from "@/components/common/stats-mobile-list-skeleton";
 import { RankBadge } from "@/components/common/rank-badge";
 import {
   STATS_TABLE_COUNT_COLUMN_ID,

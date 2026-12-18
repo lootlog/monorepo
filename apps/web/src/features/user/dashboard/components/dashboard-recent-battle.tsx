@@ -1,3 +1,4 @@
+import { BattleListWarriorName } from "@/components/battle/battle-list-warrior-name";
 import { TileChevron } from "@/components/common/tile-chevron";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
@@ -27,7 +28,7 @@ export function DashboardRecentBattle({
   actions: ReactNode;
 }) {
   const { t } = useTranslation();
-  const { rightTeam } = getBattleTeams(battle);
+  const { rightTeam, duel } = getBattleTeams(battle);
 
   const opponents = rightTeam
     .map(({ name, lvl }) => `${name} (${lvl})`)
@@ -48,9 +49,12 @@ export function DashboardRecentBattle({
       >
         <BattleResultStatus result={getBattleResult(battle)} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold" title={opponents}>
-            {opponents || t("statistics.recentBattles.unknownOpponent")}
-          </p>
+          <BattleListWarriorName
+            name={opponents || t("statistics.recentBattles.unknownOpponent")}
+            warrior={duel?.right}
+            opponent={duel?.left}
+            className="truncate text-sm font-semibold"
+          />
           <p className="mt-1 truncate text-xs text-muted-foreground">
             {upperFirst(battle.world)} ·{" "}
             <RelativeTime at={battle.createdAt} now={now} />

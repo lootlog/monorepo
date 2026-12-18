@@ -1,3 +1,4 @@
+import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { WeeklyActivityHeatmap } from "@/components/common/activity-heatmap/weekly-activity-heatmap";
 import { formatIsoWeekday } from "@/components/common/kill-analytics/format-statistics-date";
 import { summarizeActivityDistributions } from "@/components/common/kill-analytics/summarize-activity-distributions";
@@ -8,11 +9,17 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
 type KillStatsActivityProps = {
-  cells: GuildKillStatsResponseDtoHourlyWeekdayItem[];
   title?: string;
-};
+} & (
+  | { isLoading: true; cells?: never }
+  | { isLoading?: false; cells: GuildKillStatsResponseDtoHourlyWeekdayItem[] }
+);
 
-export const KillStatsActivity = ({ cells, title }: KillStatsActivityProps) => {
+export const KillStatsActivity = ({
+  cells = [],
+  isLoading,
+  title,
+}: KillStatsActivityProps) => {
   const { t } = useTranslation();
   const heading = title ?? t("kills.activity.title");
   const id = useId();
@@ -24,13 +31,22 @@ export const KillStatsActivity = ({ cells, title }: KillStatsActivityProps) => {
     <BandSection
       id={id}
       title={heading}
-      description={t("kills.activity.summary", {
-        weekday: formatIsoWeekday(topWeekday?.weekday ?? 1),
-        hour: `${topHour?.hour ?? 0}:00`,
-      })}
+      description={
+        isLoading
+          ? undefined
+          : t("kills.activity.summary", {
+              weekday: formatIsoWeekday(topWeekday?.weekday ?? 1),
+              hour: `${topHour?.hour ?? 0}:00`,
+            })
+      }
       wide
     >
-      <WeeklyActivityHeatmap cells={cells} label={heading} />
+      {isLoading && <Skeleton className="h-5 w-3/4 max-w-md" />}
+      <WeeklyActivityHeatmap
+        isLoading={isLoading}
+        cells={cells}
+        label={heading}
+      />
     </BandSection>
   );
 };

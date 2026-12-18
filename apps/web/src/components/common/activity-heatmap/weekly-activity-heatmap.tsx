@@ -1,3 +1,4 @@
+import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import {
   Tooltip,
@@ -28,11 +29,13 @@ const MOVES = new Map([
 type WeeklyActivityHeatmapProps = {
   cells: WeeklyActivityCell[];
   label: string;
+  isLoading?: boolean;
 };
 
 export function WeeklyActivityHeatmap({
   cells,
   label,
+  isLoading,
 }: WeeklyActivityHeatmapProps) {
   const { t } = useTranslation();
   const buttons = useRef(new Map<number, HTMLButtonElement>());
@@ -83,45 +86,52 @@ export function WeeklyActivityHeatmap({
               >
                 {formatIsoWeekday(weekday, true)}
               </span>
-              {HOURS.map((hour) => {
-                const index = (weekday - 1) * 24 + hour;
-                const value = kills.get(index) ?? 0;
+              {isLoading ? (
+                <>
+                  <Skeleton className="aspect-square w-full rounded-[3px]" />
+                  <Skeleton className="col-span-23 rounded-[3px]" />
+                </>
+              ) : (
+                HOURS.map((hour) => {
+                  const index = (weekday - 1) * 24 + hour;
+                  const value = kills.get(index) ?? 0;
 
-                return (
-                  <Tooltip key={hour}>
-                    <TooltipTrigger
-                      render=<button type="button" />
-                      ref={(element) => {
-                        if (element) buttons.current.set(index, element);
-                        else buttons.current.delete(index);
-                      }}
-                      aria-label={describe(index)}
-                      tabIndex={activeIndex === index ? 0 : -1}
-                      className={cn(
-                        "block aspect-square w-full cursor-default rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
-                        activityLevelClasses[activityLevel(value, maximum)],
-                        index === peakIndex &&
-                          value > 0 &&
-                          "ring-1 ring-foreground/80",
-                      )}
-                      onFocus={() => setFocused(index)}
-                      onKeyDown={(event) => {
-                        const row = index - (index % 24);
-                        let next = index + (MOVES.get(event.key) ?? 0);
+                  return (
+                    <Tooltip key={hour}>
+                      <TooltipTrigger
+                        render=<button type="button" />
+                        ref={(element) => {
+                          if (element) buttons.current.set(index, element);
+                          else buttons.current.delete(index);
+                        }}
+                        aria-label={describe(index)}
+                        tabIndex={activeIndex === index ? 0 : -1}
+                        className={cn(
+                          "block aspect-square w-full cursor-default rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+                          activityLevelClasses[activityLevel(value, maximum)],
+                          index === peakIndex &&
+                            value > 0 &&
+                            "ring-1 ring-foreground/80",
+                        )}
+                        onFocus={() => setFocused(index)}
+                        onKeyDown={(event) => {
+                          const row = index - (index % 24);
+                          let next = index + (MOVES.get(event.key) ?? 0);
 
-                        if (event.key === "Home") next = row;
+                          if (event.key === "Home") next = row;
 
-                        if (event.key === "End") next = row + 23;
+                          if (event.key === "End") next = row + 23;
 
-                        if (next === index) return;
-                        event.preventDefault();
-                        buttons.current.get(clamp(next, 0, 167))?.focus();
-                      }}
-                    />
-                    <TooltipContent>{describe(index)}</TooltipContent>
-                  </Tooltip>
-                );
-              })}
+                          if (next === index) return;
+                          event.preventDefault();
+                          buttons.current.get(clamp(next, 0, 167))?.focus();
+                        }}
+                      />
+                      <TooltipContent>{describe(index)}</TooltipContent>
+                    </Tooltip>
+                  );
+                })
+              )}
             </div>
           ))}
         </div>

@@ -1,9 +1,6 @@
-import { ListTileSkeleton } from "@/components/common/list-tile-skeleton";
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
+import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
 
 export const MapTemplateRowsSkeleton = () => (
-  <div aria-hidden="true">
-    {Array.from({ length: 4 }, (_, index) => (
-      <ListTileSkeleton key={index} actions={2} />
-    ))}
-  </div>
+  <CardListSkeleton rows={4} card={<ListTileSkeleton actions={2} />} />
 );

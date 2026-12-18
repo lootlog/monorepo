@@ -33,7 +33,7 @@ import { StatsTableResults } from "./components/stats-table-results";
 import { DetailPage } from "@/components/common/detail-page";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { StatsDetailPageSkeleton } from "./stats-detail-page-skeleton";
-import { StatsMobileListSkeleton } from "./components/stats-mobile-list-skeleton";
+import { StatsMobileListSkeleton } from "@/components/common/stats-mobile-list-skeleton";
 import { useNpcKillersPage } from "./use-npc-killers-page";
 import { useIsViewer } from "@/hooks/auth/use-is-viewer";
 

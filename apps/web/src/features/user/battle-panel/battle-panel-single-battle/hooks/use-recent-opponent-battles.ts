@@ -1,9 +1,6 @@
 import type { Battle } from "@/lib/api/battlelog-types";
-import {
-  getPlayerVsPlayerBattles,
-  getGetBattleQueryOptions,
-} from "@lootlog/client/battlelog";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { getPlayerVsPlayerBattles } from "@lootlog/client/battlelog";
+import { useQuery } from "@tanstack/react-query";
 import { getRecentOpponentBattleContext } from "../components/recent-opponent-battle-context";
 
 export const useRecentOpponentBattles = (battle: Battle | undefined) => {
@@ -39,31 +36,8 @@ export const useRecentOpponentBattles = (battle: Battle | undefined) => {
 
   const battles = query.data?.battles ?? [];
 
-  const battleDetailsQueries = useQueries({
-    queries: battles.map((recentBattle) =>
-      getGetBattleQueryOptions({
-        battleId: recentBattle.battleId,
-      }),
-    ),
-  });
-
-  const battleDetailsById = battleDetailsQueries.reduce<
-    Record<string, Battle | undefined>
-  >((detailsById, detailQuery, index) => {
-    const recentBattle = battles[index];
-
-    if (!recentBattle) {
-      return detailsById;
-    }
-
-    detailsById[recentBattle.battleId] = detailQuery.data;
-
-    return detailsById;
-  }, {});
-
   return {
     ...query,
-    battleDetailsById,
     battles,
     context,
   };

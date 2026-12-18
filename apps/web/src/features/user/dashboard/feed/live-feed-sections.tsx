@@ -1,4 +1,5 @@
-import { AnimatePresence } from "framer-motion";
+import { groupBy } from "es-toolkit";
+import { useGetCurrentUserGuilds } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 import {
@@ -14,10 +15,11 @@ const TIME_SECTIONS = [
   { key: "earlier", maxAgeMs: FEED_WINDOW_MS },
 ] as const;
 
-const sectionOf = (group: FeedGroup, now: number) =>
-  TIME_SECTIONS.find(
-    ({ maxAgeMs }) => now - Date.parse(group.occurredAt) < maxAgeMs,
-  )?.key ?? "earlier";
+const sectionOf = (group: FeedGroup, now: number) => {
+  const age = now - Date.parse(group.occurredAt);
+
+  return TIME_SECTIONS.find(({ maxAgeMs }) => age < maxAgeMs)?.key ?? "earlier";
+};
 
 type Props = {
   titleId: string;
@@ -33,14 +35,19 @@ export function LiveFeedSections({
   now,
 }: Props) {
   const { t } = useTranslation();
+
+  const { data: guilds } = useGetCurrentUserGuilds({
+    query: { enabled: false },
+  });
+
+  const guildIcons = new Map(guilds?.map(({ id, icon }) => [id, icon]));
+  const sections = groupBy(groups, (group) => sectionOf(group, now));
   const animated = new Set(animatedKeys);
 
   return TIME_SECTIONS.map(({ key }) => {
-    const sectionGroups = groups.filter(
-      (group) => sectionOf(group, now) === key,
-    );
+    const sectionGroups = sections[key];
 
-    if (sectionGroups.length === 0) return null;
+    if (!sectionGroups) return null;
 
     return (
       <section key={key} aria-labelledby={`${titleId}-${key}`}>
@@ -51,16 +58,15 @@ export function LiveFeedSections({
           {t(`statistics.feedSection.${key}`)}
         </h3>
         <ol>
-          <AnimatePresence initial={false}>
-            {sectionGroups.map((group) => (
-              <AnimatedLiveFeedRow
-                key={group.key}
-                animateEntry={animated.has(group.key)}
-                group={group}
-                now={now}
-              />
-            ))}
-          </AnimatePresence>
+          {sectionGroups.map((group) => (
+            <AnimatedLiveFeedRow
+              key={group.key}
+              animateEntry={animated.has(group.key)}
+              group={group}
+              guildIcons={guildIcons}
+              now={now}
+            />
+          ))}
         </ol>
       </section>
     );

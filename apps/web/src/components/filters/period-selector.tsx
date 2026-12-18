@@ -1,3 +1,4 @@
+import { getPeriodOptionLabel } from "./period-option-label";
 import { Calendar } from "lucide-react";
 import { FilterPopover } from "@lootlog/ui/components/filter-popover";
 import type { Period } from "@lootlog/schema/http-scalars";
@@ -28,10 +29,7 @@ export function PeriodSelector<TPeriod extends Period>({
 
   const periodOptions = options.map((period) => ({
     value: period,
-    label:
-      period === "all"
-        ? (allLabel ?? t("common.periodOptions.all"))
-        : t(`common.periodOptions.${period}`),
+    label: getPeriodOptionLabel(t, period, allLabel),
   }));
 
   return (

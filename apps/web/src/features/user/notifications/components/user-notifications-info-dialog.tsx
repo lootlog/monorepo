@@ -1,12 +1,6 @@
-import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
+import { NotificationHelpDialog } from "@/components/common/notification-help-dialog";
 import { Eye, Gauge, ShieldAlert, Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@lootlog/ui/components/dialog";
 
 type UserNotificationsInfoDialogProps = {
   open: boolean;
@@ -41,28 +35,18 @@ export const UserNotificationsInfoDialog = ({
   const { t } = useTranslation();
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader className="px-1 pb-4">
-          <DialogTitle>
-            {t("settings.userNotifications.infoDialog.title")}
-          </DialogTitle>
-        </DialogHeader>
-        <div className="flex flex-col gap-4 px-5 pb-5 pt-2">
-          {sections.map(({ key, icon: Icon }) => (
-            <section key={key}>
-              <SectionCardHeader
-                icon={Icon}
-                title={t(`settings.userNotifications.infoDialog.${key}.title`)}
-                description={t(
-                  `settings.userNotifications.infoDialog.${key}.description`,
-                  { limit: watchedItemsLimit },
-                )}
-              />
-            </section>
-          ))}
-        </div>
-      </DialogContent>
-    </Dialog>
+    <NotificationHelpDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t("settings.userNotifications.infoDialog.title")}
+      sections={sections.map(({ key, icon }) => ({
+        icon,
+        title: t(`settings.userNotifications.infoDialog.${key}.title`),
+        description: t(
+          `settings.userNotifications.infoDialog.${key}.description`,
+          { limit: watchedItemsLimit },
+        ),
+      }))}
+    />
   );
 };

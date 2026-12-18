@@ -1,10 +1,8 @@
+import { StatisticsTilesSkeleton } from "./statistics-tiles-skeleton";
 import { useTranslation } from "react-i18next";
-import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { KillStatsOverview } from "@/components/common/kill-analytics/kill-stats-overview";
 import { KillAnalyticsTrendSkeleton } from "@/components/common/kill-analytics/kill-analytics-trend-skeleton";
-import { StatsTile } from "@lootlog/ui/components/stats-tile";
-import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import { TRACKABLE_NPC_TYPES } from "@lootlog/domain/npc-type";
 import { StatsLeaderboardSection } from "@/components/common/stats-leaderboard-section";
 import { StatsSectionColumns } from "@/components/common/stats-section-columns";
@@ -27,17 +25,7 @@ export function StatisticsOverviewSkeleton() {
         title={t("kills.records.title")}
         tiled
       >
-        <StatsTileGrid className="sm:grid-cols-2 xl:grid-cols-4">
-          {Array.from({ length: 4 }, (_, index) => (
-            <StatsTile
-              key={index}
-              media={<Skeleton className="size-10 shrink-0 rounded-lg" />}
-              label=""
-              value={<Skeleton className="h-7 w-24" />}
-              detail={<Skeleton className="h-4 w-16" />}
-            />
-          ))}
-        </StatsTileGrid>
+        <StatisticsTilesSkeleton section="records" />
       </BandSection>
       <StatsSectionColumns className="xl:grid-cols-3 xl:*:first:col-span-2">
         <KillAnalyticsTrendSkeleton title={t("statistics.daily")} />

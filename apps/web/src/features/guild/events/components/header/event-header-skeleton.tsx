@@ -1,5 +1,5 @@
 import { DetailBar } from "@/components/common/detail-bar";
-import { SkeletonLine } from "@/components/common/skeleton-line";
+import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";

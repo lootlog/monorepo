@@ -1,3 +1,4 @@
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import {
   BINGO_TILE_PRESETS,
   type BingoTilePreset,
@@ -10,16 +11,12 @@ import type {
 import type { BingoTileConditionKind } from "@lootlog/schema/bingo";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import { Button } from "@lootlog/ui/components/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-} from "@lootlog/ui/components/dialog";
+import { Dialog, DialogFooter } from "@lootlog/ui/components/dialog";
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import { Textarea } from "@lootlog/ui/components/textarea";
 import { SlidersHorizontal, Trash2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { BingoConditionFields } from "./bingo-condition-fields";
 import { BingoLootCollectionWarning } from "./bingo-loot-collection-warning";
@@ -54,6 +51,7 @@ export const BingoTileEditorDialog = ({
   onClear,
 }: BingoTileEditorDialogProps) => {
   const { t } = useTranslation();
+  const fieldId = useId();
 
   const [title, setTitle] = useState(initialTile?.title ?? "");
 
@@ -113,20 +111,23 @@ export const BingoTileEditorDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[92vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+      <ScrollableDialogContent width="2xl">
         <IconDialogHeader
           icon={SlidersHorizontal}
           title={t("bingo.tileEditor.title", { row: row + 1, col: col + 1 })}
         />
 
-        <form
-          onSubmit={handleSubmit}
-          className="flex flex-1 flex-col overflow-hidden"
-        >
-          <div className="space-y-4 overflow-y-auto p-5">
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
+          <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-5">
             <div className="space-y-2">
-              <Label>{t("bingo.tileEditor.presets")}</Label>
-              <div className="flex flex-wrap gap-1.5">
+              <Label id={`${fieldId}-presets`}>
+                {t("bingo.tileEditor.presets")}
+              </Label>
+              <div
+                role="group"
+                aria-labelledby={`${fieldId}-presets`}
+                className="flex flex-wrap gap-1.5"
+              >
                 {BINGO_TILE_PRESETS.map((preset) => (
                   <Button
                     key={preset.id}
@@ -143,8 +144,11 @@ export const BingoTileEditorDialog = ({
 
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5 sm:col-span-2">
-                <Label>{t("bingo.tileEditor.tileTitle")}</Label>
+                <Label htmlFor={`${fieldId}-tileTitle`}>
+                  {t("bingo.tileEditor.tileTitle")}
+                </Label>
                 <Input
+                  id={`${fieldId}-tileTitle`}
                   value={title}
                   onChange={(event) => setTitle(event.target.value)}
                   placeholder={t("bingo.tileEditor.tileTitlePlaceholder")}
@@ -153,8 +157,11 @@ export const BingoTileEditorDialog = ({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>{t("bingo.tileEditor.customPoints")}</Label>
+                <Label htmlFor={`${fieldId}-customPoints`}>
+                  {t("bingo.tileEditor.customPoints")}
+                </Label>
                 <Input
+                  id={`${fieldId}-customPoints`}
                   type="number"
                   min={0}
                   max={1000}
@@ -166,8 +173,11 @@ export const BingoTileEditorDialog = ({
             </div>
 
             <div className="space-y-1.5">
-              <Label>{t("bingo.tileEditor.tileDescription")}</Label>
+              <Label htmlFor={`${fieldId}-tileDescription`}>
+                {t("bingo.tileEditor.tileDescription")}
+              </Label>
               <Textarea
+                id={`${fieldId}-tileDescription`}
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
                 placeholder={t("bingo.tileEditor.tileDescriptionPlaceholder")}
@@ -177,11 +187,18 @@ export const BingoTileEditorDialog = ({
             </div>
 
             <div className="space-y-2">
-              <Label>{t("bingo.tileEditor.conditionKind")}</Label>
-              <div className="flex flex-wrap gap-1.5">
+              <Label id={`${fieldId}-conditionKind`}>
+                {t("bingo.tileEditor.conditionKind")}
+              </Label>
+              <div
+                role="group"
+                aria-labelledby={`${fieldId}-conditionKind`}
+                className="flex flex-wrap gap-1.5"
+              >
                 {BINGO_CONDITION_KIND_ORDER.map((kind) => (
                   <Button
                     key={kind}
+                    aria-pressed={condition.kind === kind}
                     type="button"
                     size="sm"
                     variant={condition.kind === kind ? "default" : "outline"}
@@ -194,8 +211,11 @@ export const BingoTileEditorDialog = ({
             </div>
 
             <div className="space-y-1.5">
-              <Label>{t("bingo.tileEditor.targetCount")}</Label>
+              <Label htmlFor={`${fieldId}-targetCount`}>
+                {t("bingo.tileEditor.targetCount")}
+              </Label>
               <Input
+                id={`${fieldId}-targetCount`}
                 type="number"
                 min={1}
                 max={100000}
@@ -224,38 +244,35 @@ export const BingoTileEditorDialog = ({
             ) : null}
           </div>
 
-          <DialogFooter className="flex items-center justify-between border-t border-border/60 px-5 py-3">
-            <div>
-              {initialTile ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="text-destructive hover:text-destructive"
-                  icon={<Trash2 className="size-4" />}
-                  onClick={() => {
-                    onClear();
-                    onOpenChange(false);
-                  }}
-                >
-                  {t("bingo.actions.clearTile")}
-                </Button>
-              ) : null}
-            </div>
-            <div className="flex items-center gap-2">
+          <DialogFooter className="border-t bg-muted/30 px-5 py-3 sm:items-center">
+            {initialTile ? (
               <Button
                 type="button"
-                variant="outline"
-                onClick={() => onOpenChange(false)}
+                variant="ghost"
+                className="text-destructive hover:text-destructive sm:mr-auto"
+                icon={<Trash2 className="size-4" />}
+                onClick={() => {
+                  onClear();
+                  onOpenChange(false);
+                }}
               >
-                {t("bingo.actions.cancel")}
+                {t("bingo.actions.clearTile")}
               </Button>
-              <Button type="submit" disabled={!title.trim()}>
-                {t("bingo.actions.applyTile")}
-              </Button>
-            </div>
+            ) : null}
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              {t("bingo.actions.cancel")}
+            </Button>
+            <Button type="submit" disabled={!title.trim()}>
+              {t("bingo.actions.applyTile")}
+            </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </ScrollableDialogContent>
     </Dialog>
   );
 };

@@ -144,7 +144,7 @@ export const BingoBoardCell = ({
             ? t("bingo.board.clickToConfigure")
             : t("bingo.board.emptyCell")}
         </span>
-        <span className="text-[10px] text-muted-foreground/70">
+        <span className="text-xs text-muted-foreground">
           {t("bingo.board.coord", { row: row + 1, col: col + 1 })}
         </span>
       </button>
@@ -176,7 +176,7 @@ export const BingoBoardCell = ({
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+        <span className="inline-flex min-w-0 items-center gap-1 text-xs font-medium wrap-anywhere text-muted-foreground">
           <Icon className="size-3.5 shrink-0" />
           <span>{t(`bingo.conditionKind.${tile.conditionKind}`)}</span>
         </span>
@@ -197,7 +197,7 @@ export const BingoBoardCell = ({
           ) : view.isLockedByOther ? (
             <Lock className="size-3.5 text-muted-foreground" />
           ) : null}
-          <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
+          <Badge variant="outline" size="sm" className="shrink-0">
             {t("bingo.units.points", { points: view.tilePoints })}
           </Badge>
         </div>
@@ -207,19 +207,19 @@ export const BingoBoardCell = ({
         <div className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">
           {tile.title}
         </div>
-        <div className="line-clamp-2 text-[11px] leading-tight text-muted-foreground">
+        <div className="line-clamp-2 text-xs leading-tight text-muted-foreground">
           {formatBingoConditionSummary(tile.condition, t)}
         </div>
       </div>
 
       {editable ? (
-        <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
           <span>{t("bingo.board.coord", { row: row + 1, col: col + 1 })}</span>
           <span>{t("bingo.board.clickToConfigure")}</span>
         </div>
       ) : (
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[11px]">
+          <div className="flex items-center justify-between gap-1 text-xs">
             <span className="inline-flex items-center gap-1 font-medium text-foreground">
               {view.isStreak ? (
                 <Flame className="size-3 text-amber-500" />
@@ -227,7 +227,7 @@ export const BingoBoardCell = ({
               {view.progressLabel}
             </span>
             {tile.lockedByMember ? (
-              <span className="inline-flex max-w-[110px] items-center gap-1 truncate text-[10px] text-muted-foreground">
+              <span className="inline-flex max-w-[110px] items-center gap-1 truncate text-xs text-muted-foreground">
                 <Crown className="size-3 shrink-0 text-amber-500" />
                 <span className="truncate">{tile.lockedByMember.name}</span>
               </span>

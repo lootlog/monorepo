@@ -1,3 +1,4 @@
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import {
   FILTERED_TABLE_HEADER_CLASS,
   RESULTS_TABLE_MEDIA_QUERY,
@@ -276,19 +277,23 @@ export const BattlesTable = ({
             aria-busy={isLoading || isRefreshing}
             className={cn("flex flex-col", isRefreshing && "opacity-60")}
           >
-            {isLoading
-              ? Array.from({ length: loadingRowCount }).map((_, index) => (
-                  <BattlePanelBattleCardSkeleton key={index} />
-                ))
-              : battles.map((battle) => (
-                  <BattlePanelBattleCard
-                    key={battle.id}
-                    actions={renderBattleActions(battle)}
-                    battle={battle}
-                    isChecked={selectedBattleIds.has(battle.id)}
-                    onSelectionChange={handleSelectionChange}
-                  />
-                ))}
+            {isLoading ? (
+              <CardListSkeleton
+                rows={loadingRowCount}
+                className="flex flex-col"
+                card={<BattlePanelBattleCardSkeleton />}
+              />
+            ) : (
+              battles.map((battle) => (
+                <BattlePanelBattleCard
+                  key={battle.id}
+                  actions={renderBattleActions(battle)}
+                  battle={battle}
+                  isChecked={selectedBattleIds.has(battle.id)}
+                  onSelectionChange={handleSelectionChange}
+                />
+              ))
+            )}
           </div>
         ) : (
           <Table

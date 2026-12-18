@@ -1,7 +1,8 @@
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import { GameMapPicker } from "@/components/common/game-map-picker";
 import { Button } from "@lootlog/ui/components/button";
-import { Dialog, DialogContent } from "@lootlog/ui/components/dialog";
+import { Dialog } from "@lootlog/ui/components/dialog";
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import {
@@ -67,7 +68,7 @@ export const MapManageDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl p-0 gap-0 overflow-hidden max-h-[90vh] flex flex-col">
+      <ScrollableDialogContent width="2xl">
         <IconDialogHeader
           icon={MapPin}
           title={t("events.maps.manage")}
@@ -222,7 +223,7 @@ export const MapManageDialog = ({
             {t("events.common.close")}
           </Button>
         </div>
-      </DialogContent>
+      </ScrollableDialogContent>
     </Dialog>
   );
 };

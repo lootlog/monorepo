@@ -1,3 +1,4 @@
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
@@ -133,11 +134,11 @@ export function Reservations() {
     </div>
   ) : spotsQuery.isPending ? (
     <div aria-hidden="true" className="overflow-hidden">
-      <div className={getReservationCollectionClassName(viewMode)}>
-        {Array.from({ length: 8 }).map((_, index) => (
-          <ReservationCardSkeleton key={index} viewMode={viewMode} />
-        ))}
-      </div>
+      <CardListSkeleton
+        rows={8}
+        className={getReservationCollectionClassName(viewMode)}
+        card={<ReservationCardSkeleton viewMode={viewMode} />}
+      />
     </div>
   ) : sortedSpots.length === 0 ? (
     <div className="p-3">

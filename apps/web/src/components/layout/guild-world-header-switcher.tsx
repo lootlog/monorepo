@@ -19,7 +19,7 @@ export const GuildWorldHeaderSwitcher = () => {
           variant={isMobile ? "ghost" : "outline"}
           indicator={!isMobile}
           align="end"
-          width="w-auto max-w-52"
+          width="w-auto max-w-52 max-md:max-w-[30vw]"
           iconClassName="text-primary"
           contentClassName="w-48 max-w-none"
         />

@@ -1,6 +1,7 @@
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Dialog, DialogContent } from "@lootlog/ui/components/dialog";
+import { Dialog } from "@lootlog/ui/components/dialog";
 import { Label } from "@lootlog/ui/components/label";
 import { Button } from "@lootlog/ui/components/button";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
@@ -106,7 +107,7 @@ export const MemberAssignmentModal = ({
         if (!pendingAction) onOpenChange(nextOpen);
       }}
     >
-      <DialogContent className="sm:max-w-md p-0 gap-0 overflow-hidden max-h-[85vh] flex flex-col">
+      <ScrollableDialogContent>
         <IconDialogHeader
           icon={Users}
           title={t("events.maps.assign")}
@@ -302,7 +303,7 @@ export const MemberAssignmentModal = ({
             {t("events.common.close")}
           </Button>
         </div>
-      </DialogContent>
+      </ScrollableDialogContent>
     </Dialog>
   );
 };

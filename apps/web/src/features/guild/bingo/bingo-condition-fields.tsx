@@ -1,9 +1,6 @@
+import { useId } from "react";
 import type { BingoBoardDetailResponseDtoTilesItemCondition } from "@lootlog/client/main";
-import {
-  BINGO_LOOT_RARITIES,
-  BINGO_NPC_TYPES,
-  type BingoLootRarity,
-} from "@lootlog/schema/bingo";
+import { BINGO_LOOT_RARITIES, BINGO_NPC_TYPES } from "@lootlog/schema/bingo";
 import type { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { Button } from "@lootlog/ui/components/button";
 import { Input } from "@lootlog/ui/components/input";
@@ -12,17 +9,7 @@ import { Switch } from "@lootlog/ui/components/switch";
 import { xor } from "es-toolkit";
 import { useTranslation } from "react-i18next";
 
-const parseLevel = (raw: string): number | null => {
-  const trimmed = raw.trim();
-
-  if (!trimmed) return null;
-
-  const value = Number(trimmed);
-
-  return Number.isFinite(value)
-    ? Math.max(1, Math.min(500, Math.trunc(value)))
-    : null;
-};
+import { BingoLevelRange } from "./bingo-level-range";
 
 type BingoConditionFieldsProps = {
   readonly condition: BingoBoardDetailResponseDtoTilesItemCondition;
@@ -36,43 +23,64 @@ export const BingoConditionFields = ({
   onChange,
 }: BingoConditionFieldsProps) => {
   const { t } = useTranslation();
+  const fieldId = useId();
 
   if (condition.kind === "MANUAL") return null;
 
-  if (condition.kind === "LOOT") {
-    const toggleRarity = (rarity: BingoLootRarity) =>
-      onChange({ ...condition, rarities: xor(condition.rarities, [rarity]) });
+  if (condition.kind === "LOOT" || condition.kind === "KILL") {
+    const loot = condition.kind === "LOOT" ? condition : null;
 
     const toggleNpcType = (npcType: NpcTypeEnum) =>
       onChange({ ...condition, npcTypes: xor(condition.npcTypes, [npcType]) });
 
     return (
       <div className="space-y-4 rounded-lg border border-border/70 bg-muted/20 p-3.5">
-        <div className="space-y-2">
-          <Label>{t("bingo.tileEditor.rarities")}</Label>
-          <div className="flex flex-wrap gap-1.5">
-            {BINGO_LOOT_RARITIES.map((rarity) => (
-              <Button
-                key={rarity}
-                type="button"
-                size="sm"
-                variant={
-                  condition.rarities.includes(rarity) ? "default" : "outline"
-                }
-                onClick={() => toggleRarity(rarity)}
-              >
-                {t(`itemRarity.${rarity}`, { defaultValue: rarity })}
-              </Button>
-            ))}
+        {loot && (
+          <div className="space-y-2">
+            <Label id={`${fieldId}-rarities`}>
+              {t("bingo.tileEditor.rarities")}
+            </Label>
+            <div
+              role="group"
+              aria-labelledby={`${fieldId}-rarities`}
+              className="flex flex-wrap gap-1.5"
+            >
+              {BINGO_LOOT_RARITIES.map((rarity) => (
+                <Button
+                  key={rarity}
+                  aria-pressed={loot.rarities.includes(rarity)}
+                  type="button"
+                  size="sm"
+                  variant={
+                    loot.rarities.includes(rarity) ? "default" : "outline"
+                  }
+                  onClick={() =>
+                    onChange({
+                      ...loot,
+                      rarities: xor(loot.rarities, [rarity]),
+                    })
+                  }
+                >
+                  {t(`itemRarity.${rarity}`, { defaultValue: rarity })}
+                </Button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="space-y-2">
-          <Label>{t("bingo.tileEditor.npcTypes")}</Label>
-          <div className="flex flex-wrap gap-1.5">
+          <Label id={`${fieldId}-npcTypes`}>
+            {t("bingo.tileEditor.npcTypes")}
+          </Label>
+          <div
+            role="group"
+            aria-labelledby={`${fieldId}-npcTypes`}
+            className="flex flex-wrap gap-1.5"
+          >
             {BINGO_NPC_TYPES.map((npcType) => (
               <Button
                 key={npcType}
+                aria-pressed={condition.npcTypes.includes(npcType)}
                 type="button"
                 size="sm"
                 variant={
@@ -86,10 +94,13 @@ export const BingoConditionFields = ({
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className={loot ? "grid gap-3 sm:grid-cols-2" : undefined}>
           <div className="space-y-1.5">
-            <Label>{t("bingo.tileEditor.npcNamePattern")}</Label>
+            <Label htmlFor={`${fieldId}-npcNamePattern`}>
+              {t("bingo.tileEditor.npcNamePattern")}
+            </Label>
             <Input
+              id={`${fieldId}-npcNamePattern`}
               value={condition.npcNamePattern ?? ""}
               onChange={(event) =>
                 onChange({
@@ -100,128 +111,32 @@ export const BingoConditionFields = ({
               placeholder={t("bingo.tileEditor.npcNamePlaceholder")}
             />
           </div>
-          <div className="space-y-1.5">
-            <Label>{t("bingo.tileEditor.itemNamePattern")}</Label>
-            <Input
-              value={condition.itemNamePattern ?? ""}
-              onChange={(event) =>
-                onChange({
-                  ...condition,
-                  itemNamePattern: event.target.value || null,
-                })
-              }
-              placeholder={t("bingo.tileEditor.itemNamePlaceholder")}
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1.5">
-            <Label>{t("bingo.tileEditor.minLvl")}</Label>
-            <Input
-              type="number"
-              min={1}
-              max={500}
-              value={condition.minNpcLvl ?? ""}
-              onChange={(event) =>
-                onChange({
-                  ...condition,
-                  minNpcLvl: parseLevel(event.target.value),
-                })
-              }
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label>{t("bingo.tileEditor.maxLvl")}</Label>
-            <Input
-              type="number"
-              min={1}
-              max={500}
-              value={condition.maxNpcLvl ?? ""}
-              onChange={(event) =>
-                onChange({
-                  ...condition,
-                  maxNpcLvl: parseLevel(event.target.value),
-                })
-              }
-            />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (condition.kind === "KILL") {
-    const toggleNpcType = (npcType: NpcTypeEnum) =>
-      onChange({ ...condition, npcTypes: xor(condition.npcTypes, [npcType]) });
-
-    return (
-      <div className="space-y-4 rounded-lg border border-border/70 bg-muted/20 p-3.5">
-        <div className="space-y-2">
-          <Label>{t("bingo.tileEditor.npcTypes")}</Label>
-          <div className="flex flex-wrap gap-1.5">
-            {BINGO_NPC_TYPES.map((npcType) => (
-              <Button
-                key={npcType}
-                type="button"
-                size="sm"
-                variant={
-                  condition.npcTypes.includes(npcType) ? "default" : "outline"
+          {loot && (
+            <div className="space-y-1.5">
+              <Label htmlFor={`${fieldId}-itemNamePattern`}>
+                {t("bingo.tileEditor.itemNamePattern")}
+              </Label>
+              <Input
+                id={`${fieldId}-itemNamePattern`}
+                value={loot.itemNamePattern ?? ""}
+                onChange={(event) =>
+                  onChange({
+                    ...loot,
+                    itemNamePattern: event.target.value || null,
+                  })
                 }
-                onClick={() => toggleNpcType(npcType)}
-              >
-                {t(`npcType.${npcType}`, { defaultValue: npcType })}
-              </Button>
-            ))}
-          </div>
+                placeholder={t("bingo.tileEditor.itemNamePlaceholder")}
+              />
+            </div>
+          )}
         </div>
 
-        <div className="space-y-1.5">
-          <Label>{t("bingo.tileEditor.npcNamePattern")}</Label>
-          <Input
-            value={condition.npcNamePattern ?? ""}
-            onChange={(event) =>
-              onChange({
-                ...condition,
-                npcNamePattern: event.target.value || null,
-              })
-            }
-            placeholder={t("bingo.tileEditor.npcNamePlaceholder")}
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1.5">
-            <Label>{t("bingo.tileEditor.minLvl")}</Label>
-            <Input
-              type="number"
-              min={1}
-              max={500}
-              value={condition.minNpcLvl ?? ""}
-              onChange={(event) =>
-                onChange({
-                  ...condition,
-                  minNpcLvl: parseLevel(event.target.value),
-                })
-              }
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label>{t("bingo.tileEditor.maxLvl")}</Label>
-            <Input
-              type="number"
-              min={1}
-              max={500}
-              value={condition.maxNpcLvl ?? ""}
-              onChange={(event) =>
-                onChange({
-                  ...condition,
-                  maxNpcLvl: parseLevel(event.target.value),
-                })
-              }
-            />
-          </div>
-        </div>
+        <BingoLevelRange
+          minimum={condition.minNpcLvl}
+          maximum={condition.maxNpcLvl}
+          onMinimumChange={(minNpcLvl) => onChange({ ...condition, minNpcLvl })}
+          onMaximumChange={(maxNpcLvl) => onChange({ ...condition, maxNpcLvl })}
+        />
       </div>
     );
   }
@@ -230,8 +145,11 @@ export const BingoConditionFields = ({
     return (
       <div className="space-y-4 rounded-lg border border-border/70 bg-muted/20 p-3.5">
         <div className="space-y-1.5">
-          <Label>{t("bingo.tileEditor.heroNamePattern")}</Label>
+          <Label htmlFor={`${fieldId}-heroNamePattern`}>
+            {t("bingo.tileEditor.heroNamePattern")}
+          </Label>
           <Input
+            id={`${fieldId}-heroNamePattern`}
             value={condition.heroNamePattern ?? ""}
             onChange={(event) =>
               onChange({
@@ -242,38 +160,16 @@ export const BingoConditionFields = ({
             placeholder={t("bingo.tileEditor.heroNamePlaceholder")}
           />
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1.5">
-            <Label>{t("bingo.tileEditor.minLvl")}</Label>
-            <Input
-              type="number"
-              min={1}
-              max={500}
-              value={condition.minHeroLvl ?? ""}
-              onChange={(event) =>
-                onChange({
-                  ...condition,
-                  minHeroLvl: parseLevel(event.target.value),
-                })
-              }
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label>{t("bingo.tileEditor.maxLvl")}</Label>
-            <Input
-              type="number"
-              min={1}
-              max={500}
-              value={condition.maxHeroLvl ?? ""}
-              onChange={(event) =>
-                onChange({
-                  ...condition,
-                  maxHeroLvl: parseLevel(event.target.value),
-                })
-              }
-            />
-          </div>
-        </div>
+        <BingoLevelRange
+          minimum={condition.minHeroLvl}
+          maximum={condition.maxHeroLvl}
+          onMinimumChange={(minHeroLvl) =>
+            onChange({ ...condition, minHeroLvl })
+          }
+          onMaximumChange={(maxHeroLvl) =>
+            onChange({ ...condition, maxHeroLvl })
+          }
+        />
         <p className="text-xs text-muted-foreground">
           {t("bingo.tileEditor.heroSightingHint")}
         </p>
@@ -284,11 +180,18 @@ export const BingoConditionFields = ({
   return (
     <div className="space-y-4 rounded-lg border border-border/70 bg-muted/20 p-3.5">
       <div className="space-y-2">
-        <Label>{t("bingo.tileEditor.battleMetric")}</Label>
-        <div className="flex flex-wrap gap-1.5">
+        <Label id={`${fieldId}-battleMetric`}>
+          {t("bingo.tileEditor.battleMetric")}
+        </Label>
+        <div
+          role="group"
+          aria-labelledby={`${fieldId}-battleMetric`}
+          className="flex flex-wrap gap-1.5"
+        >
           {(["WIN_STREAK", "WINS"] as const).map((metric) => (
             <Button
               key={metric}
+              aria-pressed={condition.metric === metric}
               type="button"
               size="sm"
               variant={condition.metric === metric ? "default" : "outline"}
@@ -300,10 +203,11 @@ export const BingoConditionFields = ({
         </div>
       </div>
       <div className="flex items-center justify-between gap-3">
-        <Label className="text-sm">
+        <Label htmlFor={`${fieldId}-matchmakingOnly`} className="text-sm">
           {t("bingo.tileEditor.matchmakingOnly")}
         </Label>
         <Switch
+          id={`${fieldId}-matchmakingOnly`}
           checked={condition.matchmakingOnly}
           onCheckedChange={(matchmakingOnly) =>
             onChange({ ...condition, matchmakingOnly })
@@ -311,8 +215,11 @@ export const BingoConditionFields = ({
         />
       </div>
       <div className="flex items-center justify-between gap-3">
-        <Label className="text-sm">{t("bingo.tileEditor.excludeFlee")}</Label>
+        <Label htmlFor={`${fieldId}-excludeFlee`} className="text-sm">
+          {t("bingo.tileEditor.excludeFlee")}
+        </Label>
         <Switch
+          id={`${fieldId}-excludeFlee`}
           checked={condition.excludeFlee}
           onCheckedChange={(excludeFlee) =>
             onChange({ ...condition, excludeFlee })

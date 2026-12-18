@@ -1,3 +1,7 @@
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
+import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
+import { StatsLeaderboardSection } from "@/components/common/stats-leaderboard-section";
+import { RecentKillsSkeleton } from "./components/kills/recent-kills-skeleton";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { useTranslation } from "react-i18next";
@@ -20,17 +24,27 @@ export const EventDetailSkeleton = () => {
               title={t("events.heroes.title")}
               tiled
             >
-              <TableRowsSkeleton rows={3} withHeader />
+              <TableRowsSkeleton
+                rows={3}
+                withHeader
+                withNpcTile
+                mobileList={
+                  <CardListSkeleton
+                    rows={3}
+                    card={<ListTileSkeleton actions={1} />}
+                  />
+                }
+              />
             </BandSection>
           }
           ranking={
-            <BandSection
-              id="event-ranking-skeleton"
+            <StatsLeaderboardSection
               title={t("events.ranking.title")}
-              tiled
+              loadingRows={10}
+              isLoading
             >
-              <TableRowsSkeleton rows={5} withHeader />
-            </BandSection>
+              {null}
+            </StatsLeaderboardSection>
           }
           activity={
             <>
@@ -39,7 +53,7 @@ export const EventDetailSkeleton = () => {
                 title={t("events.kills.recentTitle")}
                 tiled
               >
-                <TableRowsSkeleton rows={10} withHeader />
+                <RecentKillsSkeleton rows={10} />
               </BandSection>
               <BandSection
                 id="event-loots-skeleton"

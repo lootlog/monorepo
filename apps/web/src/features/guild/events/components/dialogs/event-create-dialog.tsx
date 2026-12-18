@@ -1,6 +1,7 @@
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import { DateTimePicker } from "@lootlog/ui/components/date-time-picker";
-import { Dialog, DialogContent } from "@lootlog/ui/components/dialog";
+import { Dialog } from "@lootlog/ui/components/dialog";
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import { Textarea } from "@lootlog/ui/components/textarea";
@@ -32,6 +33,8 @@ export const EventCreateDialog = ({
     setStep,
   } = useEventCreateDialog({ open, onOpenChange });
 
+  const modeId = useId();
+  const dateId = useId();
   const nameInputId = useId();
   const worldInputId = useId();
   const participationInputId = useId();
@@ -44,7 +47,7 @@ export const EventCreateDialog = ({
         if (!createEvent.isPending) handleClose(nextOpen);
       }}
     >
-      <DialogContent className="sm:max-w-3xl p-0 gap-0 overflow-hidden max-h-[90vh] flex flex-col">
+      <ScrollableDialogContent width="3xl">
         <IconDialogHeader
           icon={Trophy}
           title={t("events.createDialog.title")}
@@ -57,10 +60,11 @@ export const EventCreateDialog = ({
 
         {step === 1 ? (
           <div className="p-5 space-y-4 overflow-y-auto">
-            <p className="text-sm text-muted-foreground">
+            <p id={modeId} className="text-sm text-muted-foreground">
               {t("events.scoring.modeHint")}
             </p>
             <ScoringModeSelector
+              aria-labelledby={modeId}
               value={scoringMode}
               onChange={(nextMode) =>
                 form.setValue("scoringMode", nextMode, {
@@ -97,29 +101,23 @@ export const EventCreateDialog = ({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2">
-                <Label>{t("events.createDialog.startsAtLabel")}</Label>
-                <DateTimePicker
-                  value={form.watch("startsAt")}
-                  onChange={(value) => form.setValue("startsAt", value)}
-                  placeholder={t("events.createDialog.startsAtPlaceholder")}
-                  timeLabel={t("common.dateTimePicker.time")}
-                  clearLabel={t("common.dateTimePicker.clear")}
-                  className="w-full"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>{t("events.createDialog.endsAtLabel")}</Label>
-                <DateTimePicker
-                  value={form.watch("endsAt")}
-                  onChange={(value) => form.setValue("endsAt", value)}
-                  placeholder={t("events.createDialog.endsAtPlaceholder")}
-                  timeLabel={t("common.dateTimePicker.time")}
-                  clearLabel={t("common.dateTimePicker.clear")}
-                  className="w-full"
-                />
-              </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(["startsAt", "endsAt"] as const).map((field) => (
+                <div key={field} className="min-w-0 space-y-2">
+                  <Label htmlFor={`${dateId}-${field}`}>
+                    {t(`events.createDialog.${field}Label`)}
+                  </Label>
+                  <DateTimePicker
+                    id={`${dateId}-${field}`}
+                    value={form.watch(field)}
+                    onChange={(value) => form.setValue(field, value)}
+                    placeholder={t(`events.createDialog.${field}Placeholder`)}
+                    timeLabel={t("common.dateTimePicker.time")}
+                    clearLabel={t("common.dateTimePicker.clear")}
+                    className="w-full"
+                  />
+                </div>
+              ))}
             </div>
 
             <div className="space-y-2">
@@ -199,7 +197,7 @@ export const EventCreateDialog = ({
             onConfirm={form.handleSubmit(onSubmit)}
           />
         )}
-      </DialogContent>
+      </ScrollableDialogContent>
     </Dialog>
   );
 };

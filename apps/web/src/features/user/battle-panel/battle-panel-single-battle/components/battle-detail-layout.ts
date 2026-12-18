@@ -38,7 +38,7 @@ export const BATTLE_DETAIL_LOG_SCROLLER_CLASS_NAME =
 export const BATTLE_DETAIL_RAIL_CLASS_NAME = `${BATTLE_DETAIL_COLUMN_CLASS_NAME} border-l border-border`;
 
 export const BATTLE_DETAIL_PANELS_UNDER_TABS_CLASS_NAME =
-  "[--filter-bar-height:var(--page-tabs-height)]";
+  "[--filter-bar-height:var(--band-tabs-height)]";
 
 export const BATTLE_DETAIL_TABS_CLASS_NAME =
-  "glass-bar sticky top-(--page-sticky-top) z-30 h-(--page-tabs-height)";
+  "glass-bar sticky top-(--page-sticky-top) z-30";

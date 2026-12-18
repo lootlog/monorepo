@@ -3,7 +3,7 @@ import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
-import { SkeletonLine } from "@/components/common/skeleton-line";
+import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { BattlePanelTeamColumnSkeleton } from "./battle-panel-team-column-skeleton";
 
@@ -23,14 +23,14 @@ export const BattlePanelPvpBattleCardSkeleton = () => (
       <BattlePanelTeamColumnSkeleton />
     </div>
     <div className="mt-3 flex items-end justify-between gap-3">
-      <div className="text-2xs">
+      <div className="text-xs">
         <SkeletonLine className="h-2.5 w-24" />
       </div>
       <div className="flex flex-col items-end">
         <div className="text-sm">
           <SkeletonLine className="h-3.5 w-8" />
         </div>
-        <div className="text-2xs">
+        <div className="text-xs">
           <SkeletonLine className="h-2.5 w-16" />
         </div>
       </div>

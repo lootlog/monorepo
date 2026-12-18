@@ -1,8 +1,9 @@
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { DetailBarFact } from "@/components/common/detail-bar-fact";
 import { DetailBarFacts } from "@/components/common/detail-bar-facts";
 import { DetailSkeleton } from "@/components/common/detail-skeleton";
-import { ListTileSkeleton } from "@/components/common/list-tile-skeleton";
-import { SkeletonLine } from "@/components/common/skeleton-line";
+import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
+import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 import { StatsSectionColumns } from "@/components/common/stats-section-columns";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
@@ -55,9 +56,7 @@ export const BingoDetailSkeleton = () => {
           title={t("bingo.leaderboard.title")}
           tiled
         >
-          {Array.from({ length: 5 }, (_, index) => (
-            <ListTileSkeleton key={index} media="none" />
-          ))}
+          <CardListSkeleton rows={5} card={<ListTileSkeleton media="none" />} />
         </BandSection>
       </StatsSectionColumns>
     </DetailSkeleton>

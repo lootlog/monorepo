@@ -1,3 +1,4 @@
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { CreateButton } from "@/components/common/create-button";
 
 import { EmptyState } from "@lootlog/ui/components/empty-state";
@@ -55,14 +56,10 @@ export const Events = () => {
   const renderContent = () => {
     if (isLoading) {
       return (
-        <div aria-hidden="true">
-          {Array.from({ length: 4 }, (_, index) => (
-            <EventListCardSkeleton
-              key={index}
-              canDeleteEvent={canDeleteEvent}
-            />
-          ))}
-        </div>
+        <CardListSkeleton
+          rows={4}
+          card={<EventListCardSkeleton canDeleteEvent={canDeleteEvent} />}
+        />
       );
     }
 

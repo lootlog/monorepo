@@ -1,3 +1,4 @@
+import type { LegendaryTotalWarrior } from "@lootlog/battle-processor/warrior";
 import type { Battle, BattleWarrior } from "./battle-types";
 import { getBattleTeamPresentation } from "./battle-team-presentation";
 
@@ -9,6 +10,16 @@ export const BATTLE_SUMMARY_METRICS = [
 ] as const;
 
 type BattleSummaryMetric = (typeof BATTLE_SUMMARY_METRICS)[number];
+
+const LEGENDARY_ACTIVATIONS = [
+  "legbonCurse",
+  "legbonVerycrit",
+  "legbonHolytouch",
+  "legbonAnguish",
+  "legbonGlare",
+  "legbonCleanse",
+  "legbonLastheal",
+] as const satisfies readonly (keyof LegendaryTotalWarrior)[];
 
 const BATTLE_DAMAGE_SEGMENTS = [
   "meleeDamage",
@@ -43,14 +54,15 @@ const METRIC_VALUE: Record<
   avoidedAttacks: (warrior) => warrior.evasions + warrior.blocks,
 };
 
-const getSegments = <TKey extends keyof BattleWarrior & string>(
+const teamTotal = (
   team: BattleWarrior[],
-  keys: readonly TKey[],
-  getValue: (warrior: BattleWarrior, key: TKey) => number,
-): BattleSegmentValue<TKey>[] => {
-  const values = keys.map((key) => ({
+  key: BattleDamageSegment | keyof LegendaryTotalWarrior,
+) => team.reduce((sum, warrior) => sum + warrior[key], 0);
+
+const getDamageSegments = (team: BattleWarrior[]) => {
+  const values = BATTLE_DAMAGE_SEGMENTS.map((key) => ({
     key,
-    value: team.reduce((sum, warrior) => sum + getValue(warrior, key), 0),
+    value: teamTotal(team, key),
   }));
 
   const total = values.reduce((sum, segment) => sum + segment.value, 0);
@@ -70,17 +82,21 @@ const getTeamSummary = (team: BattleWarrior[]): BattleTeamSummary => ({
     criticalHits: getMetricTotal(team, "criticalHits"),
     avoidedAttacks: getMetricTotal(team, "avoidedAttacks"),
   },
-  damageSegments: getSegments(
-    team,
-    BATTLE_DAMAGE_SEGMENTS,
-    (warrior, key) => warrior[key],
-  ),
+  damageSegments: getDamageSegments(team),
 });
 
 export const getBattleTeamSummaries = (battle: Battle) => {
   const { leftTeam, rightTeam } = getBattleTeamPresentation(battle);
 
   return {
+    leftTeam,
+    rightTeam,
+    legendary: LEGENDARY_ACTIVATIONS.flatMap((key) => {
+      const friendly = teamTotal(leftTeam, key);
+      const enemy = teamTotal(rightTeam, key);
+
+      return friendly > 0 || enemy > 0 ? [{ key, friendly, enemy }] : [];
+    }),
     friendly: getTeamSummary(leftTeam),
     enemy: getTeamSummary(rightTeam),
   };

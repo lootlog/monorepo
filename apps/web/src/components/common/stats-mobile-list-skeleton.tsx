@@ -2,14 +2,14 @@ import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
-import { SkeletonLine } from "@/components/common/skeleton-line";
+import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { cn } from "cn";
 
 const TYPE_COUNT_WIDTHS = ["w-12", "w-14", "w-14", "w-16", "w-16"];
 
 type StatsMobileListSkeletonProps = {
-  media: "avatar" | "npcTile";
+  media: "avatar" | "npcTile" | "item";
   withTypeCounts?: boolean;
   rows?: number;
 };
@@ -28,7 +28,9 @@ export const StatsMobileListSkeleton = ({
       >
         <div className="flex min-w-0 items-center gap-3">
           <Skeleton className="size-6 shrink-0 rounded-md" />
-          {media === "avatar" ? (
+          {media === "item" ? (
+            <Skeleton className="size-8 shrink-0 rounded-lg" />
+          ) : media === "avatar" ? (
             <Skeleton className="size-8 shrink-0 rounded-full" />
           ) : (
             <Skeleton className="h-10 w-8 shrink-0 rounded-lg" />
@@ -39,7 +41,7 @@ export const StatsMobileListSkeleton = ({
             >
               <SkeletonLine className="h-3.5 w-32 max-w-full" />
             </div>
-            {media === "npcTile" && (
+            {media !== "avatar" && (
               <div className="text-xs">
                 <SkeletonLine className="h-3 w-24 max-w-full" />
               </div>

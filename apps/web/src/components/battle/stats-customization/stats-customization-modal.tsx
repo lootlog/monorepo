@@ -116,7 +116,7 @@ export const StatsCustomizationModal = ({
       ) : (
         <DialogTrigger render={triggerButton} />
       )}
-      <DialogContent className="max-sm:w-screen max-sm:h-dvh max-sm:max-w-none max-sm:rounded-none sm:max-w-2xl sm:h-[80vh] flex flex-col overflow-hidden">
+      <DialogContent className="max-sm:w-screen max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-none max-sm:rounded-none sm:max-w-2xl sm:h-[80vh] flex flex-col overflow-hidden">
         <DialogHeader className="flex-shrink-0 py-4">
           <DialogTitle>{t("battleUi.customization.title")}</DialogTitle>
         </DialogHeader>

@@ -1,3 +1,4 @@
+import { DENSE_TEXT_CLASS } from "@lootlog/ui/lib/typography";
 import { Table } from "@lootlog/ui/components/table";
 import { type ColumnDef, useTable } from "@tanstack/react-table";
 import { cn } from "cn";
@@ -46,7 +47,7 @@ export const BattleBreakdownTable = ({
   });
 
   return (
-    <Table className="text-sm">
+    <Table className={DENSE_TEXT_CLASS}>
       <TanStackTableHeader
         table={table}
         rowClassName="hover:bg-transparent"

@@ -1,5 +1,5 @@
 import { InlineSearchFieldSkeleton } from "@/components/common/inline-search-field-skeleton";
-import { CardListSkeleton } from "@/components/common/card-list-skeleton";
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { TablePaginationFooterSkeleton } from "@/components/ui/table-pagination-footer-skeleton";
 import { TableRowsSkeleton } from "@/components/ui/table-rows-skeleton";

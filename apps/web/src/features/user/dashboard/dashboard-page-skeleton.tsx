@@ -1,9 +1,10 @@
+import { MyReservationsCardSkeleton } from "@/features/user/reservations/my-reservations-card-skeleton";
+import { DashboardRecentBattlesSkeleton } from "./components/dashboard-recent-battles-skeleton";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { Clock, Crown, Swords, Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { BandSection } from "@lootlog/ui/components/band-section";
-import { ListTileSkeleton } from "@/components/common/list-tile-skeleton";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import { DashboardColumns } from "./dashboard-columns";
@@ -41,7 +42,11 @@ export function DashboardPageSkeleton() {
                     ? t("kills.records.streak")
                     : t(`statistics.today.${key}`)
                 }
-                value={<Skeleton className="h-7 w-16" />}
+                value={
+                  <Skeleton
+                    className={key === "online" ? "h-7 w-20" : "h-7 w-16"}
+                  />
+                }
               />
             ))}
           </StatsTileGrid>
@@ -53,6 +58,7 @@ export function DashboardPageSkeleton() {
               title={t("statistics.feedTitle")}
               tiled
             >
+              <div aria-hidden className="h-px" />
               <LiveFeedSkeleton />
             </BandSection>
           }
@@ -62,8 +68,7 @@ export function DashboardPageSkeleton() {
               title={t("reservations.my.title")}
               tiled
             >
-              <ListTileSkeleton />
-              <ListTileSkeleton />
+              <MyReservationsCardSkeleton />
             </BandSection>
           }
           aside={
@@ -72,9 +77,7 @@ export function DashboardPageSkeleton() {
               title={t("statistics.recentBattles.title")}
               tiled
             >
-              {Array.from({ length: 5 }, (_, key) => (
-                <ListTileSkeleton key={key} actions={2} />
-              ))}
+              <DashboardRecentBattlesSkeleton />
             </BandSection>
           }
         />

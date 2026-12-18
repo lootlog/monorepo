@@ -75,7 +75,7 @@ export const LootItemDraw = ({
               name: winner.name,
             })}
             title={t("loots.details.draw.wonBy", { name: winner.name })}
-            className="absolute left-1/2 top-1.5 max-w-16 -translate-x-1/2 truncate whitespace-nowrap rounded-full bg-primary/15 px-1.5 text-[11px] font-semibold leading-4 text-primary transition-colors hover:bg-primary/25"
+            className="absolute left-1/2 top-1.5 max-w-16 -translate-x-1/2 truncate whitespace-nowrap rounded-full bg-primary/15 px-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/25"
           >
             {winner.name}
           </button>

@@ -1,5 +1,5 @@
 import { BandSection } from "@lootlog/ui/components/band-section";
-import { SkeletonLine } from "@/components/common/skeleton-line";
+import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { useTranslation } from "react-i18next";
 import { SettingsTabSkeleton } from "@/components/common/settings-tab-skeleton";

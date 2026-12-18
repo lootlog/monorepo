@@ -1,7 +1,4 @@
-import {
-  useGetCurrentUserGuilds,
-  type UserFeedResponseDto,
-} from "@lootlog/client/main";
+import type { FeedGroup } from "./live-feed-state";
 import {
   Avatar,
   AvatarFallback,
@@ -18,14 +15,11 @@ import { Link } from "@tanstack/react-router";
 const VISIBLE_ORGANIZATIONS = 3;
 
 type Props = {
-  organizations: UserFeedResponseDto["items"][number]["guild"][];
+  guildIcons: ReadonlyMap<string, string | null | undefined> | undefined;
+  organizations: FeedGroup["organizations"];
 };
 
-export const LiveFeedOrganizations = ({ organizations }: Props) => {
-  const { data: guilds } = useGetCurrentUserGuilds({
-    query: { enabled: false },
-  });
-
+export const LiveFeedOrganizations = ({ organizations, guildIcons }: Props) => {
   const hidden = organizations.slice(VISIBLE_ORGANIZATIONS);
 
   return (
@@ -45,10 +39,7 @@ export const LiveFeedOrganizations = ({ organizations }: Props) => {
             >
               <Avatar className="size-6 rounded-md" aria-hidden>
                 <AvatarImage
-                  src={
-                    guilds?.find((guild) => guild.id === organization.id)
-                      ?.icon ?? undefined
-                  }
+                  src={guildIcons?.get(organization.id) ?? undefined}
                   alt=""
                 />
                 <AvatarFallback className="rounded-none text-[0.625rem] font-medium">

@@ -1,7 +1,7 @@
-import { CardListSkeleton } from "@/components/common/card-list-skeleton";
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { FilterBar } from "@/components/common/filter-bar";
 import { InlineSearchFieldSkeleton } from "@/components/common/inline-search-field-skeleton";
-import { ListTileSkeleton } from "@/components/common/list-tile-skeleton";
+import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 
 export const PageSkeleton = () => (

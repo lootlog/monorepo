@@ -1,5 +1,8 @@
+import { DmTargetLayout } from "./components/dm-target-layout";
+import { UserNotificationsLayout } from "./user-notifications-layout";
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { BandSection } from "@lootlog/ui/components/band-section";
-import { ListTileSkeleton } from "@/components/common/list-tile-skeleton";
+import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { useTranslation } from "react-i18next";
 
@@ -7,18 +10,19 @@ export const UserNotificationsPageSkeleton = () => {
   const { t } = useTranslation();
 
   return (
-    <div aria-busy="true" className="min-h-0 flex-1 overflow-hidden">
+    <UserNotificationsLayout loading>
       <BandSection
         id="user-notifications-dm-skeleton"
         title={t("settings.userNotifications.dm.sectionTitle")}
         tiled
       >
-        <ListTileSkeleton
-          className="py-1"
-          trailing={
-            <Skeleton className="h-8 w-40 shrink-0 rounded-lg max-sm:hidden" />
-          }
-        />
+        <DmTargetLayout
+          status={<Skeleton className="h-4 w-20" />}
+          actions={<Skeleton className="h-8 w-44 max-w-full rounded-control" />}
+        >
+          <Skeleton className="h-4 w-96 max-w-full" />
+          <Skeleton className="h-3 w-36 max-w-full" />
+        </DmTargetLayout>
       </BandSection>
       <BandSection
         id="user-notifications-watched-items-skeleton"
@@ -27,15 +31,13 @@ export const UserNotificationsPageSkeleton = () => {
         tiled
         trailing={
           <div className="flex items-center gap-1">
-            <Skeleton className="h-8 w-32 rounded-lg" />
-            <Skeleton className="size-8 rounded-md" />
+            <Skeleton className="size-11 rounded-control md:h-10 md:w-32" />
+            <Skeleton className="size-10 rounded-control" />
           </div>
         }
       >
-        {Array.from({ length: 4 }, (_, index) => (
-          <ListTileSkeleton key={index} actions={1} />
-        ))}
+        <CardListSkeleton rows={4} card={<ListTileSkeleton actions={1} />} />
       </BandSection>
-    </div>
+    </UserNotificationsLayout>
   );
 };

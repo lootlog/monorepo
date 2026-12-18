@@ -1,4 +1,5 @@
-import { ListTileSkeleton } from "@/components/common/list-tile-skeleton";
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
+import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
 import { FilterBar } from "@/components/common/filter-bar";
 import { InlineSearchFieldSkeleton } from "@/components/common/inline-search-field-skeleton";
 import type { ComponentProps, ReactNode } from "react";
@@ -20,8 +21,6 @@ export const SettingsListSkeleton = ({
       search={<InlineSearchFieldSkeleton />}
       createAction={createAction}
     />
-    {Array.from({ length: tiles }, (_, index) => (
-      <ListTileSkeleton key={index} {...tile} />
-    ))}
+    <CardListSkeleton rows={tiles} card={<ListTileSkeleton {...tile} />} />
   </SettingsTabSkeleton>
 );

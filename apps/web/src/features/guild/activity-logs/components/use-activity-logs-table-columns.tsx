@@ -85,7 +85,7 @@ export const useActivityLogsTableColumns = (): ColumnDef<
           </span>
           <time
             dateTime={activity.createdAt}
-            className="truncate text-2xs tabular-nums text-muted-foreground"
+            className="truncate text-xs tabular-nums text-muted-foreground"
           >
             {timestampToDate(activity.createdAt, DATE_TIME_WITH_SECONDS_FORMAT)}
           </time>

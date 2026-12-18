@@ -1,12 +1,9 @@
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { useId, useState, type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import { Button } from "@lootlog/ui/components/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-} from "@lootlog/ui/components/dialog";
+import { Dialog, DialogFooter } from "@lootlog/ui/components/dialog";
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import { Textarea } from "@lootlog/ui/components/textarea";
@@ -21,7 +18,7 @@ interface ManualPointsEditDialogProps {
   description: string;
   currentPoints: number;
   isPending?: boolean;
-  finalFocus?: ComponentProps<typeof DialogContent>["finalFocus"];
+  finalFocus?: ComponentProps<typeof ScrollableDialogContent>["finalFocus"];
   onSubmit: (values: {
     pointsDelta: number;
     comment?: string;
@@ -72,8 +69,6 @@ export const ManualPointsEditDialog = ({
       return;
     }
 
-    if (parsedPointsDelta === null) return;
-
     try {
       await onSubmit({ pointsDelta: parsedPointsDelta, comment: commentValue });
       onOpenChange(false);
@@ -87,16 +82,16 @@ export const ManualPointsEditDialog = ({
         if (!isPending) onOpenChange(nextOpen);
       }}
     >
-      <DialogContent
-        className="sm:max-w-md gap-0 overflow-hidden p-0"
-        finalFocus={finalFocus}
-      >
+      <ScrollableDialogContent finalFocus={finalFocus}>
         <IconDialogHeader
           icon={Pencil}
           title={title}
           description={description}
         />
-        <form className="space-y-4 p-5" onSubmit={handleSubmit}>
+        <form
+          className="min-h-0 space-y-4 overflow-y-auto p-5"
+          onSubmit={handleSubmit}
+        >
           <div className="space-y-2">
             <Label htmlFor={pointsInputId}>
               {t("events.points.deltaLabel")}
@@ -111,14 +106,14 @@ export const ManualPointsEditDialog = ({
               autoFocus
             />
           </div>
-          <div className="grid grid-cols-3 gap-2 text-sm">
-            <div className="px-3 py-2">
+          <div className="grid gap-2 text-sm tabular-nums sm:grid-cols-3">
+            <div className="flex items-center justify-between gap-2 sm:block sm:px-3 sm:py-2">
               <p className="text-xs text-muted-foreground">
                 {t("events.points.currentValueLabel")}
               </p>
               <p className="font-semibold">{formatPoints(currentPoints)}</p>
             </div>
-            <div className="px-3 py-2">
+            <div className="flex items-center justify-between gap-2 sm:block sm:px-3 sm:py-2">
               <p className="text-xs text-muted-foreground">
                 {t("events.points.deltaPreviewLabel")}
               </p>
@@ -128,7 +123,7 @@ export const ManualPointsEditDialog = ({
                   : formatSignedPoints(parsedPointsDelta)}
               </p>
             </div>
-            <div className="px-3 py-2">
+            <div className="flex items-center justify-between gap-2 sm:block sm:px-3 sm:py-2">
               <p className="text-xs text-muted-foreground">
                 {t("events.points.resultValueLabel")}
               </p>
@@ -168,7 +163,7 @@ export const ManualPointsEditDialog = ({
             </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </ScrollableDialogContent>
     </Dialog>
   );
 };

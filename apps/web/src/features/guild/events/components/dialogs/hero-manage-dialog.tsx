@@ -1,10 +1,11 @@
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { DialogActionFooter } from "@/components/common/dialog-action-footer";
 import { useId } from "react";
 import { useForm } from "react-hook-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
-import { Dialog, DialogContent } from "@lootlog/ui/components/dialog";
+import { Dialog } from "@lootlog/ui/components/dialog";
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import { Swords, Plus, Pencil, Info } from "lucide-react";
@@ -119,7 +120,7 @@ export const HeroManageDialog = ({
         if (!isPending) onOpenChange(nextOpen);
       }}
     >
-      <DialogContent className="sm:max-w-md p-0 gap-0 overflow-hidden">
+      <ScrollableDialogContent>
         <IconDialogHeader
           icon={Swords}
           title={isEditing ? t("events.heroes.edit") : t("events.heroes.add")}
@@ -129,9 +130,9 @@ export const HeroManageDialog = ({
         <form
           id="hero-manage-form"
           onSubmit={handleSubmit(onSubmit)}
-          className="p-5 space-y-4"
+          className="min-h-0 overflow-y-auto p-5 space-y-4"
         >
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor={npcIdInputId}>
                 {t("events.createDialog.heroIdLabel")}
@@ -141,7 +142,6 @@ export const HeroManageDialog = ({
                 type="number"
                 placeholder={t("events.createDialog.heroIdPlaceholder")}
                 {...register("npcId")}
-                disabled={false}
                 className="font-mono"
               />
             </div>
@@ -194,7 +194,7 @@ export const HeroManageDialog = ({
           isPending={isPending}
           onCancel={() => onOpenChange(false)}
         />
-      </DialogContent>
+      </ScrollableDialogContent>
     </Dialog>
   );
 };

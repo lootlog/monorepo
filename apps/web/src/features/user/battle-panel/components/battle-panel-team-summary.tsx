@@ -1,3 +1,4 @@
+import { BattleListWarriorName } from "@/components/battle/battle-list-warrior-name";
 import { formatLevel } from "@lootlog/domain/profession";
 import { PlayerTile } from "@/components/tiles/player-tile";
 import { PlayerTooltipContent } from "@/components/tiles/player-tooltip-content";
@@ -16,6 +17,7 @@ type BattlePanelTeamSummaryProps = {
   maxVisibleWarriors?: number;
   team: BattleWarrior[];
   userWarrior?: BattleWarrior;
+  opponent?: BattleWarrior;
 };
 
 const getVisibleWarriorCount = (teamSize: number, maxVisible: number) =>
@@ -43,6 +45,7 @@ export const BattlePanelTeamSummary = ({
   maxVisibleWarriors = 8,
   team,
   userWarrior,
+  opponent,
 }: BattlePanelTeamSummaryProps) => {
   const isUserWarrior = (warrior: BattleWarrior) =>
     warrior.originalId === userWarrior?.originalId;
@@ -54,10 +57,13 @@ export const BattlePanelTeamSummary = ({
       <div className={cn("flex min-w-0 items-center gap-2", className)}>
         {renderSprite(soloWarrior, false, false)}
         <div className="flex min-w-0 flex-col gap-0.5 leading-tight">
-          <span className="truncate text-[13px] font-medium">
-            {soloWarrior.name}
-          </span>
-          <span className="truncate text-2xs tabular-nums text-muted-foreground">
+          <BattleListWarriorName
+            className="truncate text-sm font-medium"
+            name={soloWarrior.name}
+            warrior={soloWarrior}
+            opponent={opponent}
+          />
+          <span className="truncate text-xs tabular-nums text-muted-foreground">
             {formatLevel(soloWarrior.lvl, soloWarrior.prof)}
           </span>
         </div>

@@ -1,3 +1,4 @@
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
@@ -81,13 +82,7 @@ export const NotificationHistoryList = ({
     }
 
     if (isLoading) {
-      return (
-        <div aria-hidden="true">
-          {Array.from({ length: 8 }, (_, index) => (
-            <NotificationTileSkeleton key={index} />
-          ))}
-        </div>
-      );
+      return <CardListSkeleton rows={8} card={<NotificationTileSkeleton />} />;
     }
 
     if (historyJobs.length === 0) {

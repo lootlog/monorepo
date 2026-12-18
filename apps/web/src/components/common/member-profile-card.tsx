@@ -59,7 +59,7 @@ export const MemberProfileCard = ({
         }}
       >
         {!member.active && (
-          <span className="absolute top-2 right-2 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white">
+          <span className="absolute top-2 right-2 rounded-full bg-black/55 px-2 py-0.5 text-xs font-medium text-white">
             {t("common.memberProfile.leftServer")}
           </span>
         )}
@@ -110,7 +110,7 @@ export const MemberProfileCard = ({
         </div>
 
         <p
-          className="mt-2.5 text-lg leading-snug font-semibold break-words"
+          className="mt-2.5 text-base leading-snug font-semibold break-words"
           style={roleColor ? { color: roleColor } : undefined}
         >
           {member.name}

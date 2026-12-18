@@ -1,3 +1,5 @@
+import { DialogForm } from "@/components/common/dialog-form";
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import {
   getGetBingoBoardQueryKey,
   getListBingoBoardsQueryKey,
@@ -7,12 +9,7 @@ import {
   type UpdateBingoTileProgressDto,
 } from "@lootlog/client/main";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
-import { Button } from "@lootlog/ui/components/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-} from "@lootlog/ui/components/dialog";
+import { Dialog } from "@lootlog/ui/components/dialog";
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import {
@@ -25,7 +22,7 @@ import {
 import { toast } from "@lootlog/ui/lib/toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { ClipboardCheck } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 type BingoManualProgressDialogProps = {
@@ -50,6 +47,7 @@ export const BingoManualProgressDialog = ({
   onOpenChange,
 }: BingoManualProgressDialogProps) => {
   const { t } = useTranslation();
+  const fieldId = useId();
   const queryClient = useQueryClient();
   const updateProgress = useUpdateBingoTileProgress();
 
@@ -138,21 +136,30 @@ export const BingoManualProgressDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
+      <ScrollableDialogContent width="lg">
         <IconDialogHeader
           icon={ClipboardCheck}
           title={t("bingo.manualDialog.title")}
           description={t("bingo.manualDialog.description")}
         />
-        <form onSubmit={handleSubmit} className="space-y-4 p-5">
+        <DialogForm
+          onSubmit={handleSubmit}
+          cancelLabel={t("bingo.actions.cancel")}
+          onCancel={() => onOpenChange(false)}
+          confirmLabel={t("bingo.manualDialog.submit")}
+          confirmDisabled={!memberId || !tileId}
+          isPending={updateProgress.isPending}
+        >
           <div className="space-y-1.5">
-            <Label>{t("bingo.manualDialog.member")}</Label>
+            <Label htmlFor={`${fieldId}-member`}>
+              {t("bingo.manualDialog.member")}
+            </Label>
             <Select
               items={memberItems}
               value={memberId}
               onValueChange={(value) => setMemberId(value ?? "")}
             >
-              <SelectTrigger>
+              <SelectTrigger className="w-full" id={`${fieldId}-member`}>
                 <SelectValue
                   placeholder={t("bingo.manualDialog.memberPlaceholder")}
                 />
@@ -168,13 +175,15 @@ export const BingoManualProgressDialog = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label>{t("bingo.manualDialog.tile")}</Label>
+            <Label htmlFor={`${fieldId}-tile`}>
+              {t("bingo.manualDialog.tile")}
+            </Label>
             <Select
               items={tileItems}
               value={tileId}
               onValueChange={(value) => setTileId(value ?? "")}
             >
-              <SelectTrigger>
+              <SelectTrigger className="w-full" id={`${fieldId}-tile`}>
                 <SelectValue
                   placeholder={t("bingo.manualDialog.tilePlaceholder")}
                 />
@@ -189,10 +198,13 @@ export const BingoManualProgressDialog = ({
             </Select>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label>{t("bingo.manualDialog.currentCount")}</Label>
+              <Label htmlFor={`${fieldId}-currentCount`}>
+                {t("bingo.manualDialog.currentCount")}
+              </Label>
               <Input
+                id={`${fieldId}-currentCount`}
                 type="number"
                 min={0}
                 max={100000}
@@ -202,7 +214,9 @@ export const BingoManualProgressDialog = ({
             </div>
 
             <div className="space-y-1.5">
-              <Label>{t("bingo.manualDialog.completed")}</Label>
+              <Label htmlFor={`${fieldId}-completed`}>
+                {t("bingo.manualDialog.completed")}
+              </Label>
               <Select
                 items={completedItems}
                 value={completedChoice}
@@ -212,7 +226,7 @@ export const BingoManualProgressDialog = ({
                   }
                 }}
               >
-                <SelectTrigger>
+                <SelectTrigger className="w-full" id={`${fieldId}-completed`}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -227,33 +241,19 @@ export const BingoManualProgressDialog = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label>{t("bingo.manualDialog.note")}</Label>
+            <Label htmlFor={`${fieldId}-note`}>
+              {t("bingo.manualDialog.note")}
+            </Label>
             <Input
+              id={`${fieldId}-note`}
               value={note}
               onChange={(event) => setNote(event.target.value)}
               placeholder={t("bingo.manualDialog.notePlaceholder")}
               maxLength={200}
             />
           </div>
-
-          <DialogFooter className="pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={updateProgress.isPending}
-            >
-              {t("bingo.actions.cancel")}
-            </Button>
-            <Button
-              type="submit"
-              disabled={updateProgress.isPending || !memberId || !tileId}
-            >
-              {t("bingo.manualDialog.submit")}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
+        </DialogForm>
+      </ScrollableDialogContent>
     </Dialog>
   );
 };

@@ -1,8 +1,10 @@
+import { DialogFooter } from "@lootlog/ui/components/dialog";
 import type { ReactNode } from "react";
 import { Button } from "@lootlog/ui/components/button";
 
 type DialogActionFooterProps = {
   cancelLabel: string;
+  confirmDisabled?: boolean;
   confirmForm?: string;
   confirmIcon?: ReactNode;
   confirmLabel: ReactNode;
@@ -15,6 +17,7 @@ type DialogActionFooterProps = {
 
 export const DialogActionFooter = ({
   cancelLabel,
+  confirmDisabled,
   confirmForm,
   confirmIcon,
   confirmLabel,
@@ -24,13 +27,13 @@ export const DialogActionFooter = ({
   onCancel,
   onConfirm,
 }: DialogActionFooterProps) => (
-  <div className="px-5 py-3 border-t bg-muted/30 shrink-0 flex gap-2">
+  <DialogFooter className="border-t bg-muted/30 px-5 py-3">
     <Button
       type="button"
       variant="outline"
       onClick={onCancel}
       disabled={isPending}
-      className="flex-1"
+      className="sm:flex-1"
     >
       {cancelLabel}
     </Button>
@@ -39,12 +42,12 @@ export const DialogActionFooter = ({
       form={confirmForm}
       loading={isPending}
       variant={confirmVariant}
-      disabled={isPending}
+      disabled={isPending || confirmDisabled}
       icon={confirmIcon}
       onClick={onConfirm}
-      className="flex-1"
+      className="sm:flex-1"
     >
       {confirmLabel}
     </Button>
-  </div>
+  </DialogFooter>
 );

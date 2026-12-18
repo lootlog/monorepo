@@ -1,9 +1,6 @@
-import { Button } from "@lootlog/ui/components/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-} from "@lootlog/ui/components/dialog";
+import { DialogForm } from "@/components/common/dialog-form";
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
+import { Dialog } from "@lootlog/ui/components/dialog";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import { Hash } from "lucide-react";
 import {
@@ -45,7 +42,7 @@ export const NotificationTargetDialog = (
 
   return (
     <Dialog open={open} onOpenChange={handleDialogOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-hidden sm:max-w-lg">
+      <ScrollableDialogContent width="lg">
         <IconDialogHeader
           icon={Hash}
           title={t(
@@ -61,9 +58,17 @@ export const NotificationTargetDialog = (
         />
 
         <Form {...form}>
-          <form
+          <DialogForm
             onSubmit={form.handleSubmit(handleSubmit)}
-            className="flex flex-col gap-5 px-5 py-5"
+            cancelLabel={t("settings.notifications.actions.cancel")}
+            confirmLabel={
+              isCreateMode
+                ? t("settings.notifications.actions.create")
+                : t("settings.notifications.actions.save")
+            }
+            confirmDisabled={isCreateMode && availableChannels.length === 0}
+            isPending={isSubmitting}
+            onCancel={() => handleDialogOpenChange(false)}
           >
             {isCreateMode ? (
               <FormField
@@ -188,32 +193,9 @@ export const NotificationTargetDialog = (
                 )}
               />
             ) : null}
-
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => handleDialogOpenChange(false)}
-                disabled={isSubmitting}
-              >
-                {t("settings.notifications.actions.cancel")}
-              </Button>
-              <Button
-                type="submit"
-                loading={isSubmitting}
-                disabled={
-                  isSubmitting ||
-                  (isCreateMode && availableChannels.length === 0)
-                }
-              >
-                {isCreateMode
-                  ? t("settings.notifications.actions.create")
-                  : t("settings.notifications.actions.save")}
-              </Button>
-            </DialogFooter>
-          </form>
+          </DialogForm>
         </Form>
-      </DialogContent>
+      </ScrollableDialogContent>
     </Dialog>
   );
 };

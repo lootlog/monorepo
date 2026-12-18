@@ -45,6 +45,7 @@ export function StatisticsWeeks({ world, characterId }: StatisticsWeeksProps) {
           />
         )
       }
+      loadingDescription
       isLoading={activity.isPending}
       emptyMessage={activity.isError ? t("statistics.loadError") : undefined}
     >

@@ -31,9 +31,8 @@
     },
     "tabBar": {
       "ariaLabel": "Sekcje",
-      "more": "Więcej",
-      "moreWithSection": "{{section}}. Więcej sekcji",
-      "expand": "{{section}}. Pokaż zakładki"
+      "menu": "Menu",
+      "menuWithSection": "Menu, bieżąca sekcja: {{section}}"
     }
   },
   "guildsSelector": {

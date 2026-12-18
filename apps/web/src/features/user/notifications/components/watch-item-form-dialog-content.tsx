@@ -1,10 +1,10 @@
 import { useWatchItemForm } from "./use-watch-item-form";
 
-import { Info } from "lucide-react";
+import { Eye, Info } from "lucide-react";
 
-import { Button } from "@lootlog/ui/components/button";
+import { DialogForm } from "@/components/common/dialog-form";
 import { Checkbox } from "@lootlog/ui/components/checkbox";
-import { DialogHeader, DialogTitle } from "@lootlog/ui/components/dialog";
+import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import {
   Form,
   FormControl,
@@ -60,15 +60,18 @@ export const WatchFormDialogContent = ({
 
   return (
     <>
-      <DialogHeader className="px-1 pb-4">
-        <DialogTitle>
-          {t("settings.userNotifications.watchForm.title")}
-        </DialogTitle>
-      </DialogHeader>
+      <IconDialogHeader
+        icon={Eye}
+        title={t("settings.userNotifications.watchForm.title")}
+      />
       <Form {...form}>
-        <form
+        <DialogForm
           onSubmit={form.handleSubmit(handleCreateWatchedItem)}
-          className="flex flex-col gap-4 p-4"
+          cancelLabel={t("common.cancel")}
+          confirmLabel={t("settings.userNotifications.actions.addWatch")}
+          isPending={createWatchedItem.isPending}
+          onCancel={() => onOpenChange(false)}
+          confirmDisabled={!hasActiveDm || isWatchedItemLimitReached}
         >
           <div className="space-y-3">
             <FormField
@@ -76,7 +79,7 @@ export const WatchFormDialogContent = ({
               name="guildIds"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                  <FormLabel>
                     {t("settings.userNotifications.fields.guilds")}
                   </FormLabel>
                   <FormControl
@@ -105,7 +108,7 @@ export const WatchFormDialogContent = ({
               name="world"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                  <FormLabel>
                     {t("settings.notifications.fields.world")}
                   </FormLabel>
                   <FormControl
@@ -127,7 +130,7 @@ export const WatchFormDialogContent = ({
                   name="manualItemId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                      <FormLabel>
                         {t("settings.userNotifications.manualEntry.itemId")}
                       </FormLabel>
                       <FormControl
@@ -155,7 +158,7 @@ export const WatchFormDialogContent = ({
                   name="manualItemName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                      <FormLabel>
                         {t("settings.userNotifications.manualEntry.itemName")}
                       </FormLabel>
                       <FormControl
@@ -184,7 +187,7 @@ export const WatchFormDialogContent = ({
                 name="item"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                    <FormLabel>
                       {t("settings.userNotifications.fields.item")}
                     </FormLabel>
                     <FormControl
@@ -276,19 +279,7 @@ export const WatchFormDialogContent = ({
               </p>
             ) : null}
           </div>
-
-          <Button
-            type="submit"
-            loading={createWatchedItem.isPending}
-            disabled={
-              createWatchedItem.isPending ||
-              !hasActiveDm ||
-              isWatchedItemLimitReached
-            }
-          >
-            {t("settings.userNotifications.actions.addWatch")}
-          </Button>
-        </form>
+        </DialogForm>
       </Form>
     </>
   );

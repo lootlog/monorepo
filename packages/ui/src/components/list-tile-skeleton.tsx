@@ -9,7 +9,8 @@ import {
 } from "@lootlog/ui/lib/list-tile";
 
 type ListTileSkeletonProps = {
-  media?: "box" | "none";
+  media?: "box" | "badge" | "none";
+  children?: ReactNode;
   trailing?: ReactNode;
   actions?: number;
   className?: string;
@@ -17,6 +18,7 @@ type ListTileSkeletonProps = {
 
 export const ListTileSkeleton = ({
   media = "box",
+  children,
   trailing,
   actions = 0,
   className,
@@ -24,14 +26,25 @@ export const ListTileSkeleton = ({
   <div data-list-tile className={cn(LIST_TILE_RULE_CLASS, className)}>
     <div className="flex h-full items-center">
       <div className={getListTileLinkClassName(actions > 0)}>
-        {media === "box" && <Skeleton className="size-9 shrink-0 rounded-lg" />}
+        {media !== "none" && (
+          <Skeleton
+            className={cn(
+              "shrink-0",
+              media === "badge" ? "size-6 rounded-md" : "size-9 rounded-lg",
+            )}
+          />
+        )}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex h-5 items-center">
-            <Skeleton className="h-4 w-2/3" />
-          </div>
-          <div className="text-xs leading-tight">
-            <SkeletonLine className="h-3 w-1/2" />
-          </div>
+          {children ?? (
+            <>
+              <div className="flex h-5 items-center">
+                <Skeleton className="h-4 w-2/3" />
+              </div>
+              <div className="text-xs leading-tight">
+                <SkeletonLine className="h-3 w-1/2" />
+              </div>
+            </>
+          )}
         </div>
         {trailing}
       </div>

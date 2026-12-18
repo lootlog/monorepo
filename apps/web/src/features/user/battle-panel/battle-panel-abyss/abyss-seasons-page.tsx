@@ -1,3 +1,4 @@
+import { BattleCharacterFallback } from "../components/battle-character-fallback";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { StatisticsQueryPanel } from "@/features/user/battle-panel/battle-panel-statistics/components/statistics-query-panel";
@@ -23,11 +24,11 @@ export function AbyssSeasonsPage() {
     battlePanelAbyssSearchParams,
   );
 
-  const characters = useGetUserCharacters().data?.characters;
+  const charactersQuery = useGetUserCharacters();
 
   const characterId =
     normalizeBattlePanelCharacterId(queryState.characterId) ??
-    characters?.[0]?.id;
+    charactersQuery.data?.characters[0]?.id;
 
   const seasonsQuery = useGetAbyssSeasons(
     { characterId: characterId ?? "" },
@@ -39,17 +40,14 @@ export function AbyssSeasonsPage() {
   const renderSeasons = () => {
     if (!characterId) {
       return (
-        <div className="p-3">
-          <EmptyState
-            fill
-            icon={Swords}
-            title={t("battlePanel.statistics.empty.title")}
-          />
-        </div>
+        <BattleCharacterFallback
+          query={charactersQuery}
+          loading={<AbyssSeasonsListSkeleton />}
+        />
       );
     }
 
-    if (seasonsQuery.isLoading) return <AbyssSeasonsListSkeleton />;
+    if (seasonsQuery.isPending) return <AbyssSeasonsListSkeleton />;
 
     return (
       <StatisticsQueryPanel query={seasonsQuery}>

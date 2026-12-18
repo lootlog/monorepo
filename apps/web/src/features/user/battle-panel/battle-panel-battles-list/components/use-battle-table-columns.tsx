@@ -123,10 +123,14 @@ export function useBattleTableColumns({
       id: "leftTeam",
       header: t("battlePanel.list.columns.yourTeam"),
       cell: ({ row }) => {
-        const { leftTeam, userWarrior } = getBattleTeams(row.original);
+        const { leftTeam, userWarrior, duel } = getBattleTeams(row.original);
 
         return (
-          <BattlePanelTeamSummary team={leftTeam} userWarrior={userWarrior} />
+          <BattlePanelTeamSummary
+            team={leftTeam}
+            opponent={duel?.right}
+            userWarrior={userWarrior}
+          />
         );
       },
       enableSorting: false,
@@ -135,9 +139,11 @@ export function useBattleTableColumns({
       id: "rightTeam",
       header: t("battlePanel.list.columns.opponents"),
       cell: ({ row }) => {
-        const { rightTeam } = getBattleTeams(row.original);
+        const { rightTeam, duel } = getBattleTeams(row.original);
 
-        return <BattlePanelTeamSummary team={rightTeam} />;
+        return (
+          <BattlePanelTeamSummary team={rightTeam} opponent={duel?.left} />
+        );
       },
       enableSorting: false,
     },
@@ -171,7 +177,7 @@ export function useBattleTableColumns({
             </span>
             <time
               dateTime={battle.createdAt}
-              className="truncate text-2xs tabular-nums text-muted-foreground"
+              className="truncate text-xs tabular-nums text-muted-foreground"
             >
               {exactTime}
             </time>

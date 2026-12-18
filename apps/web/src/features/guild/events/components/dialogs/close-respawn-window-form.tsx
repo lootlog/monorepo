@@ -118,8 +118,11 @@ export const CloseRespawnWindowForm = ({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleConfirm)}>
-        <div className="p-5 space-y-4">
+      <form
+        className="flex min-h-0 flex-col"
+        onSubmit={form.handleSubmit(handleConfirm)}
+      >
+        <div className="min-h-0 space-y-4 overflow-y-auto p-5">
           <p className="text-sm text-muted-foreground">
             {t("events.respawn.closeWindowDesc")}
           </p>

@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EventEditSettingsPage } from "@/features/guild/events/event-edit-settings-page";
-import { EventEditSkeleton } from "@/features/guild/events/event-edit-skeleton";
+import { EventSettingsFields } from "@/features/guild/events/event-settings-fields";
 
 export const Route = createFileRoute(
   "/_authenticated/$guildId/events_/$eventId_/edit/settings",
 )({
   component: EventEditSettingsPage,
-  pendingComponent: EventEditSkeleton,
+  pendingComponent: EventSettingsFields,
 });

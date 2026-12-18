@@ -18,7 +18,7 @@ export const DetailBarFact = ({
       className,
     )}
   >
-    <span className="text-2xs leading-4 text-muted-foreground">{label}</span>
+    <span className="text-xs text-muted-foreground">{label}</span>
     <span className="block min-w-0 truncate text-sm leading-5 font-medium tabular-nums">
       {children}
     </span>

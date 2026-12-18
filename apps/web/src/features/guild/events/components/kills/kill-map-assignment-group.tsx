@@ -94,11 +94,11 @@ export const KillMapAssignmentGroup = ({
               key={period.id}
               className="flex min-h-8 items-center justify-between gap-3 border-t border-border/50 first:border-t-0"
             >
-              <span className="text-2xs tabular-nums text-muted-foreground">
+              <span className="text-xs tabular-nums text-muted-foreground">
                 {formatTimeShort(new Date(period.assignedAt))} –{" "}
                 {formatTimeShort(new Date(period.unassignedAt))}
               </span>
-              <span className="text-2xs font-medium tabular-nums">
+              <span className="text-xs font-medium tabular-nums">
                 {formatDuration(period.durationSeconds, "human")}
               </span>
             </div>

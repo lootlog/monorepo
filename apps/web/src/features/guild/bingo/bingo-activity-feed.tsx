@@ -50,7 +50,7 @@ export const BingoActivityFeed = ({ items }: BingoActivityFeedProps) => {
             </span>
             <time
               dateTime={item.occurredAt}
-              className="shrink-0 text-2xs tabular-nums text-muted-foreground"
+              className="shrink-0 text-xs tabular-nums text-muted-foreground"
             >
               {timeFormatter.format(new Date(item.occurredAt))}
             </time>

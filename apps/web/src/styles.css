@@ -3,6 +3,10 @@
 @source "../../../packages/battle-ui/src/**/*.{ts,tsx}";
 
 @layer utilities {
+  body:has([data-slot="unsaved-changes-bar"]) [data-slot="mobile-navigation"] {
+    display: none;
+  }
+
   @media (width < 48rem) {
     [data-mobile-actions]
       > :is(button, a, [data-action-wrapper], [data-slot="skeleton"]) {
@@ -38,7 +42,7 @@
       }
 
       > :last-child {
-        @apply h-11 flex-none flex-row gap-1.5 px-1.5 text-[13px];
+        @apply h-11 flex-none flex-row gap-1.5 px-1.5 text-(length:--text-dense)/4.5;
       }
     }
 
@@ -56,7 +60,7 @@
       }
 
       > [data-toolbar-filter] {
-        @apply h-10 min-w-0 flex-auto flex-row gap-1.5 pr-0 pl-2 text-[13px];
+        @apply h-10 min-w-0 flex-auto flex-row gap-1.5 pr-0 pl-2 text-(length:--text-dense)/4.5;
       }
 
       [data-slot="filter-chevron"] {

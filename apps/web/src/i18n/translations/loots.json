@@ -20,13 +20,14 @@
     },
     "timeline": {
       "title": "Łupy w czasie",
-      "description": "Legendarne i heroiczne przedmioty w kolejnych dniach",
-      "noData": "W tym okresie nic nie wypadło"
+      "description": "Legendarne i heroiczne przedmioty w wybranym okresie",
+      "noData": "Brak legend i heroików w tym okresie"
     },
     "topNpcs": {
-      "title": "Skąd wypada najwięcej",
-      "description": "Potwory z największą liczbą przedmiotów",
-      "noData": "W tym okresie nic nie wypadło"
+      "title": "Łupy z potworów",
+      "description": "Do 10 potworów według liczby legend, przy remisie decydują heroiki",
+      "total": "Razem {{value}}",
+      "noData": "Brak legend i heroików w tym okresie"
     },
     "topContributors": {
       "title": "Kto zapisuje najwięcej",

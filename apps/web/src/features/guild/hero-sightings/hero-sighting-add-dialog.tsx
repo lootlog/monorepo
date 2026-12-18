@@ -1,3 +1,5 @@
+import { DialogForm } from "@/components/common/dialog-form";
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { AddHeroSightingDtoState } from "@lootlog/client/main";
 import {
@@ -5,7 +7,7 @@ import {
   type KnownHero,
 } from "@lootlog/domain/hero-sightings";
 import { getShortnameByProf } from "@lootlog/domain/profession";
-import { Dialog, DialogContent } from "@lootlog/ui/components/dialog";
+import { Dialog } from "@lootlog/ui/components/dialog";
 import {
   Form,
   FormControl,
@@ -26,10 +28,8 @@ import { Schema } from "effect";
 import { upperFirst } from "es-toolkit";
 import type { TFunction } from "i18next";
 import { Radar } from "lucide-react";
-import { useId } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { DialogActionFooter } from "@/components/common/dialog-action-footer";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import { useGuildWorldScope } from "@/hooks/context/use-guild-world-scope";
 import { HeroSightingNameField } from "./hero-sighting-name-field";
@@ -108,7 +108,6 @@ export const HeroSightingAddDialog = ({
   knownHeroes,
 }: HeroSightingAddDialogProps) => {
   const { t } = useTranslation();
-  const formId = useId();
   const { guildId, world, worlds } = useGuildWorldScope({ enabled: open });
 
   const defaultValues: FormValues = {
@@ -165,149 +164,105 @@ export const HeroSightingAddDialog = ({
         else close();
       }}
     >
-      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-md">
+      <ScrollableDialogContent>
         <IconDialogHeader
           icon={Radar}
           title={t("heroSightings.add.title")}
           description={t("heroSightings.add.description")}
         />
         <Form {...form}>
-          <form id={formId} noValidate onSubmit={form.handleSubmit(submit)}>
-            <div className="space-y-4 p-5">
-              {world === null && (
-                <FormField
-                  control={form.control}
-                  name="world"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("heroSightings.add.world")}</FormLabel>
-                      <Select
-                        value={field.value || null}
-                        onValueChange={(value) => field.onChange(value ?? "")}
-                        items={(worlds ?? []).map((value) => ({
-                          value,
-                          label: upperFirst(value),
-                        }))}
-                      >
-                        <FormControl
-                          render={
-                            <SelectTrigger className="w-full">
-                              <SelectValue
-                                placeholder={t(
-                                  "heroSightings.add.worldPlaceholder",
-                                )}
-                              />
-                            </SelectTrigger>
-                          }
-                        />
-                        <SelectContent>
-                          {(worlds ?? []).map((value) => (
-                            <SelectItem key={value} value={value}>
-                              {upperFirst(value)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              )}
-
-              <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3">
-                <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("heroSightings.add.hero")}</FormLabel>
-                      <FormControl
-                        render={
-                          <HeroSightingNameField
-                            value={field.value}
-                            knownHeroes={knownHeroes}
-                            suggestionsLabel={t(
-                              "heroSightings.add.knownHeroes",
-                            )}
-                            placeholder={t("heroSightings.add.heroPlaceholder")}
-                            onBlur={field.onBlur}
-                            onChange={(name) => {
-                              field.onChange(name);
-                              form.setValue("prof", "");
-                              form.setValue("state", defaultValues.state);
-                            }}
-                            onPickHero={(hero) => {
-                              field.onChange(hero.name);
-                              form.setValue("lvl", String(hero.lvl), {
-                                shouldValidate: form.formState.isSubmitted,
-                              });
-                              form.setValue("prof", hero.prof ?? "");
-                              form.setValue("state", defaultValues.state);
-                            }}
-                            onPasteDetection={(detection) => {
-                              form.reset(
-                                {
-                                  world: form.getValues("world"),
-                                  name: detection.heroName,
-                                  lvl: String(detection.heroLvl),
-                                  prof:
-                                    (detection.heroProf &&
-                                      getShortnameByProf(detection.heroProf)) ||
-                                    "",
-                                  state: detection.state,
-                                  mapName: detection.mapName,
-                                },
-                                { keepDefaultValues: true },
-                              );
-                            }}
-                          />
-                        }
-                      />
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="lvl"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("heroSightings.add.level")}</FormLabel>
-                      <FormControl
-                        render={
-                          <Input
-                            {...field}
-                            type="number"
-                            inputMode="numeric"
-                            min={MIN_LEVEL}
-                            max={MAX_LEVEL}
-                            step={1}
-                            autoComplete="off"
-                          />
-                        }
-                      />
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <p className="col-span-2 -mt-1 text-sm text-muted-foreground">
-                  {t("heroSightings.add.heroHint")}
-                </p>
-              </div>
-
+          <DialogForm
+            cancelLabel={t("common.cancel")}
+            confirmLabel={t("heroSightings.add.submit")}
+            isPending={isPending}
+            onCancel={close}
+            noValidate
+            onSubmit={form.handleSubmit(submit)}
+          >
+            {world === null && (
               <FormField
                 control={form.control}
-                name="mapName"
+                name="world"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("heroSightings.add.map")}</FormLabel>
+                    <FormLabel>{t("heroSightings.add.world")}</FormLabel>
+                    <Select
+                      value={field.value || null}
+                      onValueChange={(value) => field.onChange(value ?? "")}
+                      items={(worlds ?? []).map((value) => ({
+                        value,
+                        label: upperFirst(value),
+                      }))}
+                    >
+                      <FormControl
+                        render={
+                          <SelectTrigger className="w-full">
+                            <SelectValue
+                              placeholder={t(
+                                "heroSightings.add.worldPlaceholder",
+                              )}
+                            />
+                          </SelectTrigger>
+                        }
+                      />
+                      <SelectContent>
+                        {(worlds ?? []).map((value) => (
+                          <SelectItem key={value} value={value}>
+                            {upperFirst(value)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
+
+            <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("heroSightings.add.hero")}</FormLabel>
                     <FormControl
                       render={
-                        <Input
-                          {...field}
-                          maxLength={200}
-                          autoComplete="off"
-                          placeholder={t("heroSightings.add.mapPlaceholder")}
+                        <HeroSightingNameField
+                          value={field.value}
+                          knownHeroes={knownHeroes}
+                          suggestionsLabel={t("heroSightings.add.knownHeroes")}
+                          placeholder={t("heroSightings.add.heroPlaceholder")}
+                          onBlur={field.onBlur}
+                          onChange={(name) => {
+                            field.onChange(name);
+                            form.setValue("prof", "");
+                            form.setValue("state", defaultValues.state);
+                          }}
+                          onPickHero={(hero) => {
+                            field.onChange(hero.name);
+                            form.setValue("lvl", String(hero.lvl), {
+                              shouldValidate: form.formState.isSubmitted,
+                            });
+                            form.setValue("prof", hero.prof ?? "");
+                            form.setValue("state", defaultValues.state);
+                          }}
+                          onPasteDetection={(detection) => {
+                            form.reset(
+                              {
+                                world: form.getValues("world"),
+                                name: detection.heroName,
+                                lvl: String(detection.heroLvl),
+                                prof:
+                                  (detection.heroProf &&
+                                    getShortnameByProf(detection.heroProf)) ||
+                                  "",
+                                state: detection.state,
+                                mapName: detection.mapName,
+                              },
+                              { keepDefaultValues: true },
+                            );
+                          }}
                         />
                       }
                     />
@@ -315,17 +270,57 @@ export const HeroSightingAddDialog = ({
                   </FormItem>
                 )}
               />
+              <FormField
+                control={form.control}
+                name="lvl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("heroSightings.add.level")}</FormLabel>
+                    <FormControl
+                      render={
+                        <Input
+                          {...field}
+                          type="number"
+                          inputMode="numeric"
+                          min={MIN_LEVEL}
+                          max={MAX_LEVEL}
+                          step={1}
+                          autoComplete="off"
+                        />
+                      }
+                    />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <p className="col-span-2 -mt-1 text-sm text-muted-foreground">
+                {t("heroSightings.add.heroHint")}
+              </p>
             </div>
-          </form>
+
+            <FormField
+              control={form.control}
+              name="mapName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("heroSightings.add.map")}</FormLabel>
+                  <FormControl
+                    render={
+                      <Input
+                        {...field}
+                        maxLength={200}
+                        autoComplete="off"
+                        placeholder={t("heroSightings.add.mapPlaceholder")}
+                      />
+                    }
+                  />
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </DialogForm>
         </Form>
-        <DialogActionFooter
-          cancelLabel={t("common.cancel")}
-          confirmForm={formId}
-          confirmLabel={t("heroSightings.add.submit")}
-          isPending={isPending}
-          onCancel={close}
-        />
-      </DialogContent>
+      </ScrollableDialogContent>
     </Dialog>
   );
 };

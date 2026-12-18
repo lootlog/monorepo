@@ -1,3 +1,4 @@
+import { DENSE_TEXT_CLASS } from "@lootlog/ui/lib/typography";
 import {
   Table,
   TableBody,
@@ -86,7 +87,7 @@ export function ExpandableDataTable<TData extends Warrior>({
   }
 
   return (
-    <Table className="min-w-[700px] text-[13px]">
+    <Table className={cn("min-w-[700px]", DENSE_TEXT_CLASS)}>
       <TableHeader className={cn(SCROLLER_STICKY_TABLE_HEADER_CLASS, "z-20")}>
         {table.getHeaderGroups().map((headerGroup) => (
           <TableRow key={headerGroup.id} className="hover:bg-transparent">

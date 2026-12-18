@@ -5,7 +5,7 @@ import {
 import { useMediaQuery } from "usehooks-ts";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
-import { TableRowsSkeleton } from "@/components/ui/table-rows-skeleton";
+import { RecentKillsSkeleton } from "./recent-kills-skeleton";
 import { useTranslation } from "react-i18next";
 import { useTable } from "@tanstack/react-table";
 import { CircleAlert, Skull } from "lucide-react";
@@ -52,6 +52,7 @@ type EventKillsTablePreviewProps = EventKillsTableBaseProps & {
   onRetry: () => void;
   isRetrying?: boolean;
   variant: "preview";
+  limit?: number;
 };
 
 type EventKillsTableProps =
@@ -196,16 +197,7 @@ export const EventKillsTable = (props: EventKillsTableProps) => {
 
   const renderPreviewContent = () => {
     if (isLoading) {
-      return (
-        <div aria-busy="true" aria-label={t("events.kills.loading")}>
-          <TableRowsSkeleton
-            rows={5}
-            trailingColumns={3}
-            withHeader
-            withNpcTile
-          />
-        </div>
-      );
+      return <RecentKillsSkeleton rows={props.limit ?? 5} />;
     }
 
     if (hasError && kills.length === 0) {

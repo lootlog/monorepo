@@ -1,4 +1,4 @@
-import { ListTileSkeleton } from "@/components/common/list-tile-skeleton";
+import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 
 export const MemberTileSkeleton = () => (

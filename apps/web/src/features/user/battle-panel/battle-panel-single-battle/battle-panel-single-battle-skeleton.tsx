@@ -1,3 +1,6 @@
+import { BattleDetailPanelTabs } from "./components/battle-detail-panel-tabs";
+import { getBattleDetailPanels } from "./components/battle-detail-panels";
+import { useBattleDetailPanelStore } from "./components/battle-detail-panel.store";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { DetailBar } from "@/components/common/detail-bar";
 import { ListGroupHeading } from "@lootlog/ui/components/list-group-heading";
@@ -6,7 +9,7 @@ import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
-import { SkeletonLine } from "@/components/common/skeleton-line";
+import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { cn } from "cn";
@@ -27,7 +30,7 @@ import { BattleHpTimelineChartSkeleton } from "./components/battle-hp-timeline-c
 import { BattleTeamSkeleton } from "./components/battle-team-skeleton";
 import { BATTLE_SURFACE_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 
-const metadataItems = ["w-28", "w-14", "w-14", "w-16"];
+const metadataItems = ["w-28", "w-14", "w-20", "w-16", "w-28"];
 
 const summaryRows = Array.from({ length: 4 });
 
@@ -49,13 +52,32 @@ const logEntryPattern = [
 
 const logEntries = [...logEntryPattern, ...logEntryPattern];
 
-export const BattlePanelSingleBattleSkeleton = () => {
+export const BattlePanelSingleBattleSkeleton = ({
+  publicView = false,
+}: {
+  publicView?: boolean;
+}) => {
   const { t } = useTranslation();
   const isWide = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
 
   const hasOverviewRail = useMediaQuery(
     BATTLE_DETAIL_OVERVIEW_RAIL_MEDIA_QUERY,
   );
+
+  const activePanel = useBattleDetailPanelStore((state) => state.activePanel);
+
+  const setActivePanel = useBattleDetailPanelStore(
+    (state) => state.setActivePanel,
+  );
+
+  const { panels } = getBattleDetailPanels({
+    isWide,
+    hasOverviewRail,
+    isDuel: false,
+    hasRecentBattles: false,
+  });
+
+  const visiblePanel = panels.includes(activePanel) ? activePanel : "log";
 
   const teams = (
     <div className="grid grid-cols-1 border-b border-sidebar-border @md:grid-cols-2">
@@ -162,8 +184,22 @@ export const BattlePanelSingleBattleSkeleton = () => {
       <div aria-busy="true" className={BATTLE_DETAIL_CONTENT_CLASS_NAME}>
         <DetailBar
           meta={metadataItems.map((widthClassName, index) => (
-            <SkeletonLine key={index} className={cn("h-3", widthClassName)} />
+            <span key={index} className="text-xs leading-tight">
+              <SkeletonLine className={cn("h-3", widthClassName)} />
+            </span>
           ))}
+          actions={
+            <>
+              <Skeleton className="h-10 w-28 rounded-md" />
+              {!publicView && (
+                <>
+                  <Skeleton className="h-10 w-24 rounded-md xl:hidden" />
+                  <Skeleton className="h-10 w-28 rounded-md" />
+                  <Skeleton className="size-10 rounded-md" />
+                </>
+              )}
+            </>
+          }
         />
 
         {isWide ? (
@@ -199,7 +235,18 @@ export const BattlePanelSingleBattleSkeleton = () => {
           <div className={cn("@container", BATTLE_DETAIL_COLUMNS_CLASS_NAME)}>
             {teams}
             <BattleHpTimelineChartSkeleton />
-            {log}
+            <div inert>
+              <BattleDetailPanelTabs
+                activePanel={visiblePanel}
+                panels={panels}
+                onActivePanelChange={setActivePanel}
+              />
+              {visiblePanel === "summary"
+                ? summary
+                : visiblePanel === "stats"
+                  ? stats
+                  : log}
+            </div>
           </div>
         )}
       </div>
