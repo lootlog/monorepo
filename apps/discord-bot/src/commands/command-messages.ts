@@ -394,8 +394,6 @@ export const COMMAND_TEXT = {
     missingMember: "Obaj gracze muszą być na tym serwerze Discord.",
     selfError: "Pojedynek z samym sobą nie ma sensu — wybierz innego gracza.",
     title: (period: string) => `⚔️ Pojedynek · ${period}`,
-    firstPlayer: "Gracz 1",
-    secondPlayer: "Gracz 2",
     emptyBoth: "Żaden z graczy nie ma jeszcze bić ani łupów w tym okresie.",
     score: (left: number, right: number) =>
       left === right ? `${left} : ${right} · remis` : `${left} : ${right}`,

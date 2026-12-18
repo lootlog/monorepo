@@ -1,9 +1,8 @@
-import { getDiscordAvatarUrl } from "@lootlog/domain/discord-avatar";
 import type {
   RpcGuildKillStats,
   RpcGuildMemberLootSummary,
 } from "@lootlog/rpc/api";
-import { escapeMarkdown, userMention } from "discord.js";
+import { escapeMarkdown } from "discord.js";
 import { Effect } from "effect";
 import { BotConfig } from "#src/config/bot-config";
 import {
@@ -27,6 +26,7 @@ import {
   rankedLines,
   type SlashCommand,
   type CommandInvocation,
+  type CommandMember,
 } from "./slash-command.js";
 
 const PODIUM_LIMIT = 5;
@@ -157,7 +157,7 @@ const currentRankingMembers = (
     const stats = yield* memberStats(session, period);
     const candidates = [...stats.values()].filter((member) => member.kills > 0);
 
-    const present = yield* invocation.fetchMemberIds(
+    const present = yield* invocation.fetchMembers(
       candidates.map((member) => member.userId),
     );
 
@@ -400,17 +400,22 @@ const duelPlayerField = (
   };
 };
 
-const emptyDuelStats = (
+const memberLogin = (member: CommandMember) =>
+  `@${escapeMarkdown(member.username)}`;
+
+const duelStats = (
+  stats: ReadonlyMap<string, CombinedMemberStats>,
   userId: string,
-  fallbackName: string,
+  member: CommandMember,
 ): CombinedMemberStats => ({
   userId,
-  name: fallbackName,
   kills: 0,
   totalLoots: 0,
   legendaryLoots: 0,
   heroicLoots: 0,
   lastNotableLoot: null,
+  ...stats.get(userId),
+  name: member.displayName,
 });
 
 export const duelCommand: SlashCommand = {
@@ -442,21 +447,19 @@ export const duelCommand: SlashCommand = {
 
       const period = readPeriod(invocation.options);
 
-      const present = yield* invocation.fetchMemberIds([leftId, rightId]);
+      const present = yield* invocation.fetchMembers([leftId, rightId]);
 
-      if (present.size !== 2) {
+      const leftMember = present.get(leftId);
+      const rightMember = present.get(rightId);
+
+      if (!leftMember || !rightMember) {
         return { content: COMMAND_TEXT.duel.missingMember };
       }
 
       const byUserId = yield* memberStats(session, period);
 
-      const left =
-        byUserId.get(leftId) ??
-        emptyDuelStats(leftId, COMMAND_TEXT.duel.firstPlayer);
-
-      const right =
-        byUserId.get(rightId) ??
-        emptyDuelStats(rightId, COMMAND_TEXT.duel.secondPlayer);
+      const left = duelStats(byUserId, leftId, leftMember);
+      const right = duelStats(byUserId, rightId, rightMember);
 
       const title = COMMAND_TEXT.duel.title(PERIOD_LABELS[period]);
 
@@ -470,7 +473,7 @@ export const duelCommand: SlashCommand = {
           ...pingInPublic(invocation, leftId, rightId),
           embeds: [
             lootlogEmbed(title, DUEL_DRAW_COLOR).setDescription(
-              `${userMention(leftId)} vs ${userMention(rightId)}\n${COMMAND_TEXT.duel.emptyBoth}`,
+              `${memberLogin(leftMember)} vs ${memberLogin(rightMember)}\n${COMMAND_TEXT.duel.emptyBoth}`,
             ),
           ],
           components: openInLootlog(webAppUrl, session.guildId, "/stats"),
@@ -512,7 +515,7 @@ export const duelCommand: SlashCommand = {
         winner ? DUEL_WIN_COLOR : DUEL_DRAW_COLOR,
       )
         .setDescription(
-          `${userMention(leftId)}  **${score}**  ${userMention(rightId)}`,
+          `${memberLogin(leftMember)}  **${score}**  ${memberLogin(rightMember)}`,
         )
         .addFields(
           duelPlayerField(left, "left", categories, winner),
@@ -537,13 +540,13 @@ export const noobOfTheDayCommand: SlashCommand = {
       const members = yield* session.api.listGuildMembersSummary;
       const today = warsawDateParts(new Date());
 
-      const present = yield* invocation.fetchMemberIds(
+      const present = yield* invocation.fetchMembers(
         members.map((member) => member.userId),
       );
 
-      const sorted = members
-        .filter((member) => present.has(member.userId))
-        .sort((left, right) => left.userId.localeCompare(right.userId));
+      const sorted = [...present].sort(([left], [right]) =>
+        left.localeCompare(right),
+      );
 
       const winner = sorted.length
         ? sorted[
@@ -562,16 +565,24 @@ export const noobOfTheDayCommand: SlashCommand = {
         };
       }
 
+      const [winnerId, member] = winner;
+      const login = memberLogin(member);
+
+      const label =
+        member.displayName === member.username
+          ? login
+          : `**${escapeMarkdown(member.displayName)}** · ${login}`;
+
       const embed = lootlogEmbed(
         COMMAND_TEXT.noobOfTheDay.title(today.display),
         NOOB_COLOR,
       )
-        .setDescription(userMention(winner.userId))
-        .setThumbnail(getDiscordAvatarUrl(winner.userId, winner.avatar))
+        .setDescription(label)
+        .setThumbnail(member.avatarUrl)
         .setFooter({ text: COMMAND_TEXT.noobOfTheDay.footer });
 
       return {
-        ...pingInPublic(invocation, winner.userId),
+        ...pingInPublic(invocation, winnerId),
         embeds: [embed],
       };
     }),
