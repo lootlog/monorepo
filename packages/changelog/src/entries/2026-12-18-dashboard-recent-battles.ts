@@ -6,5 +6,5 @@ export default {
   surfaces: ["web"],
   title: "Czytelniejsze ostatnie walki na dashboardzie",
   summary:
-    "Kafelek ostatnich walk pokazuje teraz Twoją postać i przeciwnika: outfit, poziom z profesją oraz żywioł każdej ze stron, a obok świat i czas walki.",
+    "Kafelek ostatnich walk pokazuje teraz Twoją postać i przeciwnika: poziom z profesją oraz żywioł każdej ze stron, a obok świat i czas walki.",
 } satisfies ChangelogEntry;
