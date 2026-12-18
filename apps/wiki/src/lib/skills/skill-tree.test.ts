@@ -127,6 +127,15 @@ describe("worn skill weapons", () => {
     expect([...weapons].sort()).toEqual(["1h", "h", "poison", "sw", "wound"]);
   });
 
+  it("meet both elemental requirements with a fire wand and a lightning orb", () => {
+    const weapons = armed(
+      ["WAND_WEAPON", "fire=7114"],
+      ["ORB_WEAPON", "light=2741,4112"],
+    );
+
+    expect([...weapons].sort()).toEqual(["fire", "light", "orb"]);
+  });
+
   it("meet a damage requirement with the main weapon, not with the arrows", () => {
     const hunter = (bow: string, quiver: string) =>
       armed(["DISTANCE_WEAPON", bow], ["QUIVER", quiver]);
