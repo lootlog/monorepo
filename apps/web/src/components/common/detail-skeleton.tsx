@@ -1,19 +1,13 @@
-import type { ReactNode } from "react";
-import { DetailBar } from "./detail-bar";
+import type { ComponentProps } from "react";
+import { DetailBody } from "./detail-body";
 
-type DetailSkeletonProps = {
-  meta: ReactNode;
-  actions?: ReactNode;
-  children: ReactNode;
-};
+type DetailSkeletonProps = Pick<
+  ComponentProps<typeof DetailBody>,
+  "meta" | "actions" | "children"
+>;
 
-export const DetailSkeleton = ({
-  meta,
-  actions,
-  children,
-}: DetailSkeletonProps) => (
-  <div aria-busy="true" className="min-h-0 flex-1 overflow-clip">
-    <DetailBar meta={meta} actions={actions} />
-    {children}
+export const DetailSkeleton = (props: DetailSkeletonProps) => (
+  <div className="flex h-full min-h-0 flex-col">
+    <DetailBody {...props} busy />
   </div>
 );

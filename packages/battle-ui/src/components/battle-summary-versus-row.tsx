@@ -1,3 +1,4 @@
+import { DENSE_TEXT_CLASS } from "@lootlog/ui/lib/typography";
 import { cn } from "cn";
 import type { FC } from "react";
 import { BATTLE_TEXT_COLORS } from "../lib/battle-color-palette";
@@ -21,8 +22,8 @@ export const BattleSummaryVersusRow: FC<BattleSummaryVersusRowProps> = ({
   const friendlyShare = total === 0 ? 0.5 : friendlyValue / total;
 
   return (
-    <li className="flex flex-col gap-1">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-baseline gap-2">
+    <li className={cn(DENSE_TEXT_CLASS, "flex flex-col gap-1")}>
+      <div className="grid grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-baseline gap-2">
         <span
           className={cn(
             "tabular-nums",
@@ -33,7 +34,9 @@ export const BattleSummaryVersusRow: FC<BattleSummaryVersusRowProps> = ({
         >
           {formatNumber(friendlyValue)}
         </span>
-        <span className="text-xs text-muted-foreground">{label}</span>
+        <span className="text-center wrap-anywhere text-muted-foreground">
+          {label}
+        </span>
         <span
           className={cn(
             "text-right tabular-nums",

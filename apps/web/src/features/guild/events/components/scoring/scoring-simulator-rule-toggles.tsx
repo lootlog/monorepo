@@ -23,9 +23,9 @@ export function ScoringSimulatorRuleToggles({
 
   return (
     <div>
-      <p className="text-2xs uppercase tracking-[0.18em] font-semibold text-muted-foreground mb-2">
+      <h3 className="mb-2 text-sm font-semibold">
         {t("events.scoring.simulator.activeRules")}
-      </p>
+      </h3>
       <div className="space-y-1">
         {rules.map((rule) => {
           const isActive = overrides[rule.id] ?? rule.enabled !== false;
@@ -37,8 +37,8 @@ export function ScoringSimulatorRuleToggles({
               className={cn(
                 "relative w-full rounded-md text-left transition-colors",
                 isActive
-                  ? "bg-card hover:bg-card"
-                  : "opacity-40 hover:opacity-60",
+                  ? "bg-card"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Switch
@@ -51,17 +51,17 @@ export function ScoringSimulatorRuleToggles({
                 htmlFor={`${ruleIdPrefix}-${rule.id}`}
                 className="flex items-center gap-2 w-full cursor-pointer py-1.5 pl-12 pr-2.5"
               >
-                <span className="text-[12px] flex-1 truncate">
+                <span className="min-w-0 flex-1 text-sm wrap-anywhere">
                   {rule.name || t("events.scoring.unnamedRule")}
                 </span>
                 {isActive &&
                   (fired ? (
                     <CheckCircle2 className="size-3.5 text-signal-ready shrink-0" />
                   ) : (
-                    <Minus className="size-3.5 text-muted-foreground/30 shrink-0" />
+                    <Minus className="size-3.5 text-muted-foreground shrink-0" />
                   ))}
                 {!isActive && (
-                  <XCircle className="size-3.5 text-muted-foreground/30 shrink-0" />
+                  <XCircle className="size-3.5 text-muted-foreground shrink-0" />
                 )}
               </label>
             </div>

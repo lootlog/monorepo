@@ -1,3 +1,4 @@
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { invalidateReservationQueries } from "./invalidate-reservation-queries";
 import { useState } from "react";
 import { Bell, CalendarClock, MessageSquareText, Trash2 } from "lucide-react";
@@ -6,11 +7,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
 import { useDeleteReservation } from "@lootlog/client/main";
 import { Button } from "@lootlog/ui/components/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-} from "@lootlog/ui/components/dialog";
+import { Dialog, DialogFooter } from "@lootlog/ui/components/dialog";
 import {
   Drawer,
   DrawerContent,
@@ -222,7 +219,7 @@ export function ReservationDetails({
             <DrawerTitle>{title}</DrawerTitle>
             <DrawerDescription>{description}</DrawerDescription>
           </DrawerHeader>
-          <div className="space-y-4 p-4">
+          <div className="min-h-0 overflow-y-auto space-y-4 p-4">
             {content}
             {footer}
           </div>
@@ -238,17 +235,17 @@ export function ReservationDetails({
         if (!deleteMutation.isPending) onOpenChange(open);
       }}
     >
-      <DialogContent className="sm:max-w-md">
+      <ScrollableDialogContent>
         <IconDialogHeader
           icon={CalendarClock}
           title={title}
           description={description}
         />
-        <div className="space-y-4 p-5">
+        <div className="min-h-0 overflow-y-auto space-y-4 p-5">
           {content}
           {footer}
         </div>
-      </DialogContent>
+      </ScrollableDialogContent>
     </Dialog>
   );
 }

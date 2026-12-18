@@ -1,6 +1,6 @@
+import { StatisticsQueryState } from "@/components/common/statistics-query-state";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useGetLootStats } from "@lootlog/client/main";
-import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 
 import { StatsComputedAt } from "@/components/common/stats-computed-at";
@@ -8,27 +8,10 @@ import { LootOverviewCards } from "@/components/common/loot-stats/loot-overview-
 import { LootStatsFilterBar } from "./components/loot-stats-filter-bar";
 import { LootTopContributors } from "./components/loot-top-contributors";
 import { LootTopItems } from "./components/loot-top-items";
-import { LootTimelineChartSkeleton } from "@/components/common/loot-stats/loot-timeline-chart-skeleton";
-import { LootTopNpcsChartSkeleton } from "@/components/common/loot-stats/loot-top-npcs-chart-skeleton";
+import { LootStatsBreakdown } from "@/components/common/loot-stats/loot-stats-breakdown";
 import { StatsSectionColumns } from "@/components/common/stats-section-columns";
 import { useLootStatsSettings } from "./hooks/use-loot-stats-settings";
 import { buildLootStatsParams } from "./utils/build-stats-query-params";
-
-const LootTimelineChart = lazy(() =>
-  import("@/components/common/loot-stats/loot-timeline-chart").then(
-    (module) => ({
-      default: module.LootTimelineChart,
-    }),
-  ),
-);
-
-const LootTopNpcsChart = lazy(() =>
-  import("@/components/common/loot-stats/loot-top-npcs-chart").then(
-    (module) => ({
-      default: module.LootTopNpcsChart,
-    }),
-  ),
-);
 
 export const LootStats = () => {
   const { t } = useTranslation();
@@ -39,14 +22,31 @@ export const LootStats = () => {
 
   const lootStatsParams = buildLootStatsParams(settings);
 
-  const { data, isLoading } = useGetLootStats(
-    { guildId: guildId ?? "" },
-    lootStatsParams,
-    {
-      query: {
-        enabled: Boolean(guildId),
-      },
+  const query = useGetLootStats({ guildId: guildId ?? "" }, lootStatsParams, {
+    query: {
+      enabled: Boolean(guildId),
     },
+  });
+
+  const { data, isPending: isLoading } = query;
+
+  const content = (
+    <>
+      <StatsComputedAt computedAt={data?.computedAt} isLoading={isLoading} />
+      <LootOverviewCards data={data?.overview} isLoading={isLoading} />
+      <LootStatsBreakdown
+        data={data}
+        isLoading={isLoading}
+        hourly={settings.period === "24h" || settings.period === "3d"}
+      />
+      <StatsSectionColumns fill className="xl:grid-cols-2">
+        <LootTopContributors
+          data={data?.topContributors}
+          isLoading={isLoading}
+        />
+        <LootTopItems data={data?.topItems} isLoading={isLoading} />
+      </StatsSectionColumns>
+    </>
   );
 
   return (
@@ -60,27 +60,9 @@ export const LootStats = () => {
         onClearFilters={resetFilters}
       />
 
-      <StatsComputedAt computedAt={data?.computedAt} />
-      <LootOverviewCards data={data?.overview} isLoading={isLoading} />
-      <StatsSectionColumns className="xl:grid-cols-3 xl:*:first:col-span-2">
-        <Suspense fallback={<LootTimelineChartSkeleton />}>
-          <LootTimelineChart
-            data={data?.timeline}
-            hourly={settings.period === "24h" || settings.period === "3d"}
-            isLoading={isLoading}
-          />
-        </Suspense>
-        <Suspense fallback={<LootTopNpcsChartSkeleton />}>
-          <LootTopNpcsChart data={data?.topNpcs} isLoading={isLoading} />
-        </Suspense>
-      </StatsSectionColumns>
-      <StatsSectionColumns fill className="xl:grid-cols-2">
-        <LootTopContributors
-          data={data?.topContributors}
-          isLoading={isLoading}
-        />
-        <LootTopItems data={data?.topItems} isLoading={isLoading} />
-      </StatsSectionColumns>
+      <StatisticsQueryState query={query} loading={content}>
+        {content}
+      </StatisticsQueryState>
     </div>
   );
 };

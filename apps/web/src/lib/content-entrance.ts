@@ -16,11 +16,27 @@ export const startContentEntrance = (root: HTMLElement) => {
   const observer = new MutationObserver((records) => {
     const handoffParents = new Set<Node>();
 
+    let placeholderPaths: Set<Node> | undefined;
+    let checkedRemoval = false;
+
     for (const record of records) {
+      if (handoffParents.has(record.target)) continue;
+
       for (const node of record.removedNodes) {
-        if (containsAny(node, seenPlaceholders)) {
-          handoffParents.add(record.target);
+        if (!(node instanceof Element)) continue;
+
+        if (checkedRemoval) {
+          placeholderPaths ??= collectPlaceholderPaths(seenPlaceholders);
+
+          if (!placeholderPaths.has(node)) continue;
+        } else {
+          checkedRemoval = true;
+
+          if (!containsAny(node, seenPlaceholders)) continue;
         }
+
+        handoffParents.add(record.target);
+        break;
       }
     }
 
@@ -70,6 +86,21 @@ export const startContentEntrance = (root: HTMLElement) => {
       isObserving = true;
     }
   });
+};
+
+const collectPlaceholderPaths = (elements: Set<Element>) => {
+  const paths = new Set<Node>();
+
+  for (const element of elements) {
+    let node: Node | null = element;
+
+    while (node && !paths.has(node)) {
+      paths.add(node);
+      node = node.parentNode;
+    }
+  }
+
+  return paths;
 };
 
 const containsAny = (node: Node, elements: Set<Element>) => {

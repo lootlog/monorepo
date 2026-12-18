@@ -48,6 +48,16 @@ export const useNotificationsOverview = () => {
   );
 
   const limits = rulesQuery.data?.limits;
+  const targets = targetsQuery.data ?? [];
+
+  const rules =
+    rulesQuery.data?.items.filter((rule) =>
+      isSupportedGuildNotificationTrigger(rule.triggerType),
+    ) ?? [];
+
+  const isLoading = targetsQuery.isLoading || rulesQuery.isLoading;
+  const checkingPermissions = sync.query.isLoading;
+
   const pendingJobs = jobsQuery.data?.pending ?? [];
   const historyJobs = jobsQuery.data?.history ?? [];
 
@@ -58,22 +68,20 @@ export const useNotificationsOverview = () => {
     guildId,
     sync,
     hasRequiredPermissions: sync.permissionStatus === "ok",
-    isLoading: targetsQuery.isLoading || rulesQuery.isLoading,
     rulesLoad: {
+      isLoading: isLoading || (!rules.length && checkingPermissions),
       isError: rulesQuery.isError && !rulesQuery.data,
       isRetrying: rulesQuery.isFetching,
       retry: () => void rulesQuery.refetch(),
     },
     targetsLoad: {
+      isLoading: isLoading || (!targets.length && checkingPermissions),
       isError: targetsQuery.isError && !targetsQuery.data,
       isRetrying: targetsQuery.isFetching,
       retry: () => void targetsQuery.refetch(),
     },
-    targets: targetsQuery.data ?? [],
-    rules:
-      rulesQuery.data?.items.filter((rule) =>
-        isSupportedGuildNotificationTrigger(rule.triggerType),
-      ) ?? [],
+    targets,
+    rules,
     limits,
     isRuleLimitReached:
       limits !== undefined && limits.ruleCount >= limits.ruleLimit,

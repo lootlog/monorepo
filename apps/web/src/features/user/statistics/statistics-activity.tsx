@@ -1,3 +1,4 @@
+import { StatisticsTilesSkeleton } from "./statistics-tiles-skeleton";
 import { useTranslation } from "react-i18next";
 import { useGetMyOnlineActivity } from "@lootlog/client/activity";
 import { ChartSection } from "@/components/common/chart-section";
@@ -43,13 +44,17 @@ export function StatisticsActivity({ data, search }: StatisticsTabProps) {
 
   return (
     <>
-      <StatisticsPlayTimeTiles
-        playTime={playTime}
-        available={available}
-        world={search.world}
-        characterSelected={Boolean(search.characterId)}
-        formatDuration={formatOnlineDuration}
-      />
+      {online.isPending ? (
+        <StatisticsTilesSkeleton section="playTime" />
+      ) : (
+        <StatisticsPlayTimeTiles
+          playTime={playTime}
+          available={available}
+          world={search.world}
+          characterSelected={Boolean(search.characterId)}
+          formatDuration={formatOnlineDuration}
+        />
+      )}
       <StatsSectionColumns className="xl:grid-cols-3 xl:*:first:col-span-2">
         <ChartSection
           title={t("statistics.onlineTitle")}

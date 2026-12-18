@@ -36,6 +36,8 @@ export const WatchedItemsSection = ({
     (watchedItem) => !removingIds.has(watchedItem.id),
   );
 
+  const guildNames = new Map(guilds.map(({ id, name }) => [id, name]));
+
   const watchedItemsCount = watchedItems.length;
   const canAdd = canAddWatch && watchedItemsCount < watchedItemsLimit;
   const addLabel = t("settings.userNotifications.actions.addWatch");
@@ -67,13 +69,11 @@ export const WatchedItemsSection = ({
             );
 
             const guildLabels = selectedGuildIdsForItem
-              .map(
-                (guildId) => guilds.find((guild) => guild.id === guildId)?.name,
-              )
+              .map((guildId) => guildNames.get(guildId))
               .filter((label): label is string => Boolean(label));
 
             const missingGuildIds = selectedGuildIdsForItem.filter(
-              (guildId) => !guilds.some((guild) => guild.id === guildId),
+              (guildId) => !guildNames.has(guildId),
             );
 
             return (

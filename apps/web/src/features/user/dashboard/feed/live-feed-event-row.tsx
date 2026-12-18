@@ -1,12 +1,14 @@
+import {
+  FEED_ROW_CLASS,
+  FEED_LOOT_CLASS,
+  FEED_ORGANIZATIONS_CLASS,
+} from "./live-feed-layout";
 import { activityFeedNpcCategory } from "@lootlog/domain/activity-feed";
 import { Skull } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 import { NpcTile } from "@/components/tiles/npc-tile";
-import {
-  LIST_TILE_INSET_CLASS,
-  LIST_TILE_HOVER_CLASS,
-} from "@lootlog/ui/lib/list-tile";
+import { LIST_TILE_HOVER_CLASS } from "@lootlog/ui/lib/list-tile";
 import { LOOT_RARITY_SURFACE_CLASS } from "@lootlog/ui/lib/item-rarity-colors";
 import { npcCategoryAppearance } from "../npc-category-appearance";
 import { LiveFeedEventLoot } from "./live-feed-event-loot";
@@ -18,9 +20,10 @@ import { describeFeedGroup, type FeedGroup } from "./live-feed-state";
 type Props = {
   group: FeedGroup;
   now: number;
+  guildIcons?: ReadonlyMap<string, string | null | undefined>;
 };
 
-export function LiveFeedEventRow({ group, now }: Props) {
+export function LiveFeedEventRow({ group, now, guildIcons }: Props) {
   const { t } = useTranslation();
   const { npc, world, location, legendary } = describeFeedGroup(group);
 
@@ -31,9 +34,8 @@ export function LiveFeedEventRow({ group, now }: Props) {
   return (
     <div
       className={cn(
-        "grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3 @lg:grid-cols-[2.5rem_minmax(0,1fr)_auto_auto]",
+        FEED_ROW_CLASS,
         LIST_TILE_HOVER_CLASS,
-        LIST_TILE_INSET_CLASS,
         legendary && LOOT_RARITY_SURFACE_CLASS.LEGENDARY,
       )}
       style={appearance.style}
@@ -77,12 +79,15 @@ export function LiveFeedEventRow({ group, now }: Props) {
         />
       </div>
       {group.loots.length > 0 && (
-        <div className="col-span-2 col-start-2 row-start-2 flex min-w-0 @lg:col-span-1 @lg:col-start-3 @lg:row-start-1 @lg:justify-end">
+        <div className={FEED_LOOT_CLASS}>
           <LiveFeedEventLoot loots={group.loots} />
         </div>
       )}
-      <div className="col-start-3 row-start-1 @lg:col-start-4">
-        <LiveFeedOrganizations organizations={group.organizations} />
+      <div className={FEED_ORGANIZATIONS_CLASS}>
+        <LiveFeedOrganizations
+          organizations={group.organizations}
+          guildIcons={guildIcons}
+        />
       </div>
     </div>
   );

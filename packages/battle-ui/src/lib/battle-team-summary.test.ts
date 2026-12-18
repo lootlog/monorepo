@@ -39,6 +39,33 @@ describe("getBattleTeamSummaries", () => {
     expect(enemy.metrics.healing).toBe(40);
   });
 
+  it("compares recorded bonus activations without counting healing or passive values as triggers", () => {
+    const { legendary } = getBattleTeamSummaries({
+      characterId: "me",
+      warriors: [
+        createBattleWarrior({
+          originalId: "enemy",
+          team: 1,
+          legbonCurse: 2,
+          legbonFacadeValue: 12,
+        }),
+        createBattleWarrior({
+          originalId: "me",
+          team: 2,
+          legbonCurse: 1,
+          legbonLastheal: 1,
+          legbonLasthealValue: 5000,
+          legbonAnguishDamageTaken: 100,
+        }),
+      ],
+    });
+
+    expect(legendary).toEqual([
+      { key: "legbonCurse", friendly: 1, enemy: 2 },
+      { key: "legbonLastheal", friendly: 1, enemy: 0 },
+    ]);
+  });
+
   it("reports damage type shares of the summed segments and drops empty ones", () => {
     const battle: Battle = {
       characterId: "me",

@@ -40,7 +40,7 @@ export const PageHeader = ({
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <h1
             id={id}
-            className="min-w-0 break-words text-lg font-semibold leading-tight"
+            className="min-w-0 break-words text-base font-semibold leading-tight"
           >
             {title}
           </h1>

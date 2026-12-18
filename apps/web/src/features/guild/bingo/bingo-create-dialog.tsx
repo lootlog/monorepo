@@ -1,3 +1,5 @@
+import { DialogForm } from "@/components/common/dialog-form";
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import {
   getListBingoBoardsQueryKey,
   useCreateBingoBoard,
@@ -5,12 +7,7 @@ import {
 } from "@lootlog/client/main";
 import { BINGO_DEFAULT_BOARD_SIZE } from "@lootlog/schema/bingo";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
-import { Button } from "@lootlog/ui/components/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-} from "@lootlog/ui/components/dialog";
+import { Dialog } from "@lootlog/ui/components/dialog";
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import { OptionCardGroup } from "@lootlog/ui/components/option-card-group";
@@ -57,6 +54,7 @@ export const BingoCreateDialog = ({
   const [points, setPoints] = useState<BingoPoints>(DEFAULT_POINTS);
   const [populateStarterTiles, setPopulateStarterTiles] = useState(true);
 
+  const modeId = useId();
   const nameId = useId();
   const descId = useId();
   const worldId = useId();
@@ -114,125 +112,113 @@ export const BingoCreateDialog = ({
         if (!createBoard.isPending) onOpenChange(nextOpen);
       }}
     >
-      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+      <ScrollableDialogContent width="2xl">
         <IconDialogHeader
           icon={Grid3x3}
           title={t("bingo.createDialog.title")}
           description={t("bingo.createDialog.description")}
         />
-        <form
+        <DialogForm
           onSubmit={handleSubmit}
-          className="flex flex-1 flex-col overflow-hidden"
+          cancelLabel={t("bingo.actions.cancel")}
+          onCancel={() => onOpenChange(false)}
+          confirmLabel={
+            createBoard.isPending
+              ? t("bingo.actions.creating")
+              : t("bingo.actions.createBoard")
+          }
+          confirmDisabled={!name.trim()}
+          isPending={createBoard.isPending}
         >
-          <div className="space-y-4 overflow-y-auto p-5">
-            <div className="space-y-1.5">
-              <Label htmlFor={nameId}>{t("bingo.createDialog.name")}</Label>
-              <Input
-                id={nameId}
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder={t("bingo.createDialog.namePlaceholder")}
-                maxLength={100}
-                required
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor={descId}>
-                {t("bingo.createDialog.descriptionLabel")}
-              </Label>
-              <Textarea
-                id={descId}
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                placeholder={t("bingo.createDialog.descriptionPlaceholder")}
-                maxLength={500}
-                rows={2}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor={worldId}>{t("bingo.createDialog.world")}</Label>
-              <Input
-                id={worldId}
-                value={world}
-                onChange={(event) => setWorld(event.target.value)}
-                placeholder={t("bingo.createDialog.worldPlaceholder")}
-                maxLength={64}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label>{t("bingo.createDialog.mode")}</Label>
-              <OptionCardGroup
-                value={mode}
-                onChange={setMode}
-                options={[
-                  {
-                    value: "RACE",
-                    title: t("bingo.mode.RACE"),
-                    description: t("bingo.modeDescription.RACE"),
-                  },
-                  {
-                    value: "LOCKOUT",
-                    title: t("bingo.mode.LOCKOUT"),
-                    description: t("bingo.modeDescription.LOCKOUT"),
-                  },
-                ]}
-              />
-            </div>
-
-            <BingoBoardSizeField value={size} onChange={setSize} />
-
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {BINGO_POINT_FIELDS.map((field) => (
-                <BingoPointsField
-                  key={field}
-                  id={`${pointsId}-${field}`}
-                  label={t(`bingo.createDialog.${field}`)}
-                  value={points[field]}
-                  onChange={(event) =>
-                    setPoints((previous) => ({
-                      ...previous,
-                      [field]: Math.max(0, Number(event.target.value) || 0),
-                    }))
-                  }
-                />
-              ))}
-            </div>
-
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-muted/20 p-3">
-              <Label htmlFor={starterId} className="cursor-pointer text-sm">
-                {t("bingo.createDialog.populateStarter")}
-              </Label>
-              <Switch
-                id={starterId}
-                checked={populateStarterTiles}
-                onCheckedChange={setPopulateStarterTiles}
-              />
-            </div>
+          <div className="space-y-1.5">
+            <Label htmlFor={nameId}>{t("bingo.createDialog.name")}</Label>
+            <Input
+              id={nameId}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder={t("bingo.createDialog.namePlaceholder")}
+              maxLength={100}
+              required
+            />
           </div>
 
-          <DialogFooter className="border-t border-border/60 px-5 py-3">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={createBoard.isPending}
-            >
-              {t("bingo.actions.cancel")}
-            </Button>
-            <Button
-              type="submit"
-              disabled={createBoard.isPending || !name.trim()}
-            >
-              {createBoard.isPending
-                ? t("bingo.actions.creating")
-                : t("bingo.actions.createBoard")}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
+          <div className="space-y-1.5">
+            <Label htmlFor={descId}>
+              {t("bingo.createDialog.descriptionLabel")}
+            </Label>
+            <Textarea
+              id={descId}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder={t("bingo.createDialog.descriptionPlaceholder")}
+              maxLength={500}
+              rows={2}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor={worldId}>{t("bingo.createDialog.world")}</Label>
+            <Input
+              id={worldId}
+              value={world}
+              onChange={(event) => setWorld(event.target.value)}
+              placeholder={t("bingo.createDialog.worldPlaceholder")}
+              maxLength={64}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label id={modeId}>{t("bingo.createDialog.mode")}</Label>
+            <OptionCardGroup
+              aria-labelledby={modeId}
+              value={mode}
+              onChange={setMode}
+              options={[
+                {
+                  value: "RACE",
+                  title: t("bingo.mode.RACE"),
+                  description: t("bingo.modeDescription.RACE"),
+                },
+                {
+                  value: "LOCKOUT",
+                  title: t("bingo.mode.LOCKOUT"),
+                  description: t("bingo.modeDescription.LOCKOUT"),
+                },
+              ]}
+            />
+          </div>
+
+          <BingoBoardSizeField value={size} onChange={setSize} />
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {BINGO_POINT_FIELDS.map((field) => (
+              <BingoPointsField
+                key={field}
+                id={`${pointsId}-${field}`}
+                label={t(`bingo.createDialog.${field}`)}
+                value={points[field]}
+                onChange={(event) =>
+                  setPoints((previous) => ({
+                    ...previous,
+                    [field]: Math.max(0, Number(event.target.value) || 0),
+                  }))
+                }
+              />
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-muted/20 p-3">
+            <Label htmlFor={starterId} className="cursor-pointer text-sm">
+              {t("bingo.createDialog.populateStarter")}
+            </Label>
+            <Switch
+              id={starterId}
+              checked={populateStarterTiles}
+              onCheckedChange={setPopulateStarterTiles}
+            />
+          </div>
+        </DialogForm>
+      </ScrollableDialogContent>
     </Dialog>
   );
 };

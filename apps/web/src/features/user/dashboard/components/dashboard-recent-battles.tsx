@@ -6,14 +6,9 @@ import { useGetDashboardBattles } from "@lootlog/client/battlelog";
 import { Link } from "@tanstack/react-router";
 import { Swords } from "lucide-react";
 import { BandSection } from "@lootlog/ui/components/band-section";
-import {
-  LIST_TILE_INSET_CLASS,
-  LIST_TILE_RULE_CLASS,
-} from "@lootlog/ui/lib/list-tile";
-import { cn } from "cn";
+import { DashboardRecentBattlesSkeleton } from "./dashboard-recent-battles-skeleton";
 import { useTranslation } from "react-i18next";
 import { ChevronLink } from "@lootlog/ui/components/chevron-link";
-import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { StatisticsQueryState } from "@/components/common/statistics-query-state";
 import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
 import { DashboardRecentBattle } from "./dashboard-recent-battle";
@@ -49,24 +44,9 @@ export function DashboardRecentBattles() {
         query={query}
         compact
         loading={
-          <ul role="status" aria-label={t("common.loading")}>
-            {Array.from(
-              { length: DASHBOARD_RECENT_BATTLES_PARAMS.size },
-              (_, key) => (
-                <li
-                  key={key}
-                  className={cn(
-                    "py-3",
-                    LIST_TILE_RULE_CLASS,
-                    LIST_TILE_INSET_CLASS,
-                  )}
-                >
-                  <Skeleton className="h-5 w-40 max-w-full" />
-                  <Skeleton className="mt-1 h-4 w-28 max-w-full" />
-                </li>
-              ),
-            )}
-          </ul>
+          <div role="status" aria-label={t("common.loading")}>
+            <DashboardRecentBattlesSkeleton />
+          </div>
         }
       >
         {query.data?.battles.length === 0 ? (

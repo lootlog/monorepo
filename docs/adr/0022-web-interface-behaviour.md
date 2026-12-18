@@ -44,7 +44,7 @@ are shaped the way they are.
 
 ### Motion and touch
 
-- **`TabBar`** (`apps/web/src/components/layout/tab-bar.tsx`): geometry and fades derive from the scroll-progress motion value with `useTransform`, so the bar follows scrolling on the compositor without a React render per frame. `searchRoom` stays a motion value even without search, because `useMotionTemplate` drops a literal `0` and produces an invalid `calc()` width.
+- **`MobileNavigation`** (`packages/ui/src/components/mobile-navigation.tsx`): keep destinations visible while scrolling so switching pages always takes one tap. The bar and the page reserve the same height through CSS, including the bottom safe area.
 - **`buildSparkStyles`** (`packages/ui/src/components/ember-sparks.tsx`): embers are seeded by their caller, such as a loot id, so they stay stable across renders, and their count stays small because each running ember costs main-thread work every frame.
 - **`usePauseSparksWhileScrolling`** (`packages/ui/src/hooks/use-pause-sparks-while-scrolling.ts`): one capturing scroll listener serves every mounted ember and only toggles `data-scrolling` on the document element, so embers pause in CSS without a React render.
 - **`LootDrawDialogBody`** (`apps/web/src/features/guild/loots-list/components/loot-draw/loot-draw-dialog-body.tsx`): only the draw this viewer just ran spins; while it spins the body keeps the editor's height so nothing moves under the wheel, and without motion the result shows at once.
@@ -74,7 +74,9 @@ are shaped the way they are.
 
 ### Code splitting and startup
 
-- **Chart modules** (`apps/web/src/components/common/loot-stats/loot-timeline-chart.tsx`, `loot-top-npcs-chart.tsx`, `apps/web/src/features/user/statistics/statistics-play-time-chart-content.tsx`, `statistics-week-chart-content.tsx`): Recharts is imported statically despite `prefer-dynamic-import`, because each module is itself the lazily loaded boundary and Recharts must live in the same chunk as the chart that composes it.
+- **Route chunks** (`apps/web/vite.config.ts`): group the route tree's static dependencies after vendors and shared entry points. Route placeholders share many tiny modules. Bundling their static imports together limits startup requests while dynamic imports keep page implementations separate.
+
+- **Chart modules** (`apps/web/src/components/common/loot-stats/loot-timeline-chart.tsx`, `apps/web/src/features/user/statistics/statistics-play-time-chart-content.tsx`, `statistics-week-chart-content.tsx`): Recharts is imported statically despite `prefer-dynamic-import`, because each module is itself the lazily loaded boundary and Recharts must live in the same chunk as the chart that composes it.
 - **`AppErrorBoundary`** (`apps/web/src/components/router/app-error-boundary.tsx`): `componentDidCatch` calls `releaseStartupScreen()`, because the router never resolves after a crash and the startup screen would cover the recovery actions.
 - **`useLottieAnimation`** (`apps/web/src/themes/cat/use-lottie-animation.ts`): the `queryClient` is passed explicitly, because loading indicators can render before the root route mounts `QueryClientProvider`.
 

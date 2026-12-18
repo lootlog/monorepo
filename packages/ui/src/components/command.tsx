@@ -55,16 +55,16 @@ function CommandDialog({
 
   return (
     <Dialog {...props}>
-      <DialogHeader className="sr-only">
-        <DialogTitle>{title ?? labels.commandPaletteTitle}</DialogTitle>
-        <DialogDescription>
-          {description ?? labels.commandPaletteDescription}
-        </DialogDescription>
-      </DialogHeader>
       <DialogContent
         className={cn("overflow-hidden p-0", className)}
         showCloseButton={showCloseButton}
       >
+        <DialogHeader className="sr-only">
+          <DialogTitle>{title ?? labels.commandPaletteTitle}</DialogTitle>
+          <DialogDescription>
+            {description ?? labels.commandPaletteDescription}
+          </DialogDescription>
+        </DialogHeader>
         <Command
           shouldFilter={shouldFilter}
           value={value}

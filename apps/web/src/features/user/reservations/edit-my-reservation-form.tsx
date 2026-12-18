@@ -1,3 +1,4 @@
+import { DialogForm } from "@/components/common/dialog-form";
 import { ReservationFormFields } from "@/features/guild/reservations/schedule/reservation-form-fields";
 import {
   toReminderOffset,
@@ -15,7 +16,6 @@ import {
   useUpdateMyReservation,
 } from "@lootlog/client/main";
 
-import { Button } from "@lootlog/ui/components/button";
 import { getReservationErrorMessage } from "@/features/guild/reservations/get-reservation-error-message";
 import {
   getReservationEarliestStartDate,
@@ -112,8 +112,12 @@ export function EditMyReservationForm({
   const maxStart = getReservationLatestStartDate(settings);
 
   return (
-    <form
-      className="space-y-4"
+    <DialogForm
+      cancelLabel={t("common.cancel")}
+      confirmLabel={t("common.save")}
+      confirmDisabled={!startsAt || !endsAt}
+      isPending={updateMutation.isPending}
+      onCancel={onCancel}
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -132,18 +136,6 @@ export function EditMyReservationForm({
         minStart={minStart}
         maxStart={maxStart}
       />
-      <div className="flex justify-end gap-2 pt-1">
-        <Button type="button" variant="outline" onClick={onCancel}>
-          {t("common.cancel")}
-        </Button>
-        <Button
-          type="submit"
-          disabled={!startsAt || !endsAt}
-          loading={updateMutation.isPending}
-        >
-          {t("common.save")}
-        </Button>
-      </div>
-    </form>
+    </DialogForm>
   );
 }

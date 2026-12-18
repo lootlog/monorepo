@@ -106,11 +106,11 @@ export const GuildDocHistoryDialog = ({
             <span className="truncate text-sm font-medium leading-tight">
               {versionLabel}
             </span>
-            <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">
+            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
               {editedAt}
             </span>
           </div>
-          <p className="mt-1 truncate pl-1 text-2xs text-muted-foreground">
+          <p className="mt-1 truncate pl-1 text-xs text-muted-foreground">
             <Trans
               i18nKey="docs.history.editedBy"
               values={{ action: actionLabel }}
@@ -121,7 +121,7 @@ export const GuildDocHistoryDialog = ({
                     fallback={{ name: actorName }}
                     display="name"
                     className="pointer-events-auto"
-                    nameClassName="text-2xs font-normal"
+                    nameClassName="text-xs font-normal"
                   />
                 ),
               }}

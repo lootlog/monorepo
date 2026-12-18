@@ -1,15 +1,14 @@
-import { EventEditSkeleton } from "./event-edit-skeleton";
+import {
+  EventSettingsFields,
+  type EventSettingsFormData,
+} from "./event-settings-fields";
 import { EventLoadError } from "./components/event-load-error";
 import { useEventEditRoute } from "./hooks/queries/use-event-edit-route";
-import { BandSection } from "@lootlog/ui/components/band-section";
-import { useId } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
 import { UnsavedChangesBar } from "@/components/ui/unsaved-changes-bar";
-import { Input } from "@lootlog/ui/components/input";
-import { Label } from "@lootlog/ui/components/label";
 import {
   fromDateTimeLocalValueToIso,
   toDateTimeLocalValue,
@@ -20,15 +19,6 @@ import {
 } from "@lootlog/client/main";
 
 import { invalidateEventDetailQueries } from "./hooks/mutations/invalidate-event-queries";
-
-interface EventSettingsFormData {
-  name: string;
-  startsAt: string;
-  endsAt: string;
-  assignmentTimeoutMinutes: number;
-  participationConfirmationMinutes: number;
-  mapAssignmentCap: number;
-}
 
 const toSettingsDefaults = (
   event: EventOverviewResponseDto,
@@ -43,7 +33,6 @@ const toSettingsDefaults = (
 
 export const EventEditSettingsPage = () => {
   const { t } = useTranslation();
-  const fieldIdPrefix = useId();
   const { event, error, isLoading, refetch, routeParams } = useEventEditRoute();
 
   const queryClient = useQueryClient();
@@ -133,7 +122,7 @@ export const EventEditSettingsPage = () => {
   };
 
   if (isLoading) {
-    return <EventEditSkeleton />;
+    return <EventSettingsFields />;
   }
 
   if (error || !event) {
@@ -153,108 +142,7 @@ export const EventEditSettingsPage = () => {
       <h1 className="sr-only">{event.name}</h1>
 
       <form className="pb-24" onSubmit={form.handleSubmit(onSubmit)}>
-        <BandSection
-          id="event-settings-general"
-          title={t("events.settings.sections.general")}
-        >
-          <div className="grid gap-4">
-            <div className="space-y-2">
-              <Label htmlFor={`${fieldIdPrefix}-name`}>
-                {t("events.settings.nameLabel")}
-              </Label>
-              <Input
-                id={`${fieldIdPrefix}-name`}
-                {...form.register("name", { required: true })}
-              />
-            </div>
-
-            <div className="grid gap-3 md:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor={`${fieldIdPrefix}-startsAt`}>
-                  {t("events.settings.startsAt")}
-                </Label>
-                <Input
-                  type="datetime-local"
-                  id={`${fieldIdPrefix}-startsAt`}
-                  {...form.register("startsAt")}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor={`${fieldIdPrefix}-endsAt`}>
-                  {t("events.settings.endsAt")}
-                </Label>
-                <Input
-                  type="datetime-local"
-                  id={`${fieldIdPrefix}-endsAt`}
-                  {...form.register("endsAt")}
-                />
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {t("events.settings.datesHint")}
-            </p>
-          </div>
-        </BandSection>
-        <BandSection
-          id="event-settings-assignments"
-          title={t("events.settings.sections.assignments")}
-        >
-          <div className="grid gap-4 md:grid-cols-3">
-            <div className="space-y-2">
-              <Label htmlFor={`${fieldIdPrefix}-assignmentTimeoutMinutes`}>
-                {t("events.settings.assignmentTimeout")}
-              </Label>
-              <Input
-                type="number"
-                min={0}
-                id={`${fieldIdPrefix}-assignmentTimeoutMinutes`}
-                {...form.register("assignmentTimeoutMinutes", {
-                  valueAsNumber: true,
-                })}
-              />
-              <p className="text-xs text-muted-foreground">
-                {t("events.settings.assignmentTimeoutDescription")}
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <Label
-                htmlFor={`${fieldIdPrefix}-participationConfirmationMinutes`}
-              >
-                {t("events.settings.participationConfirmation")}
-              </Label>
-              <Input
-                type="number"
-                min={0}
-                id={`${fieldIdPrefix}-participationConfirmationMinutes`}
-                {...form.register("participationConfirmationMinutes", {
-                  valueAsNumber: true,
-                })}
-              />
-              <p className="text-xs text-muted-foreground">
-                {t("events.settings.participationConfirmationDescription")}
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor={`${fieldIdPrefix}-mapAssignmentCap`}>
-                {t("events.settings.mapAssignmentCap")}
-              </Label>
-              <Input
-                type="number"
-                min={0}
-                id={`${fieldIdPrefix}-mapAssignmentCap`}
-                {...form.register("mapAssignmentCap", {
-                  valueAsNumber: true,
-                })}
-              />
-              <p className="text-xs text-muted-foreground">
-                {t("events.settings.mapAssignmentCapDescription")}
-              </p>
-            </div>
-          </div>
-        </BandSection>
-
+        <EventSettingsFields register={form.register} />
         <UnsavedChangesBar
           isDirty={form.formState.isDirty}
           isSubmitting={form.formState.isSubmitting}

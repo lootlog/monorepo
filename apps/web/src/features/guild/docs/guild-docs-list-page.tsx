@@ -1,3 +1,4 @@
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { CreateButton } from "@/components/common/create-button";
 import { TOOLBAR_BUTTON } from "@/components/common/toolbar-button";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
@@ -13,7 +14,7 @@ import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { GuildDocCreateDialog } from "./components/guild-doc-create-dialog";
 import { GuildDocTrashDialog } from "./components/guild-doc-trash-dialog";
 import { GuildDocTile } from "./guild-doc-tile";
-import { ListTileSkeleton } from "@/components/common/list-tile-skeleton";
+import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
 
 import { useGuildDocsList } from "./use-guild-docs-list";
 import { RetryButton } from "@/components/common/retry-button";
@@ -105,11 +106,10 @@ export const GuildDocsListPage = () => {
 
     if (documentsQuery.isLoading) {
       return (
-        <div aria-hidden="true">
-          {Array.from({ length: 6 }).map((_, index) => (
-            <ListTileSkeleton key={index} actions={canWrite ? 1 : 0} />
-          ))}
-        </div>
+        <CardListSkeleton
+          rows={6}
+          card={<ListTileSkeleton actions={canWrite ? 1 : 0} />}
+        />
       );
     }
 

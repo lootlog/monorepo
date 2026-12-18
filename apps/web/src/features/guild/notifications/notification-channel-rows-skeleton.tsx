@@ -1,9 +1,6 @@
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { NotificationRuleRowSkeleton } from "./notification-rule-row-skeleton";
 
 export const NotificationChannelRowsSkeleton = () => (
-  <div aria-hidden="true">
-    {Array.from({ length: 4 }, (_, index) => (
-      <NotificationRuleRowSkeleton key={index} />
-    ))}
-  </div>
+  <CardListSkeleton rows={4} card={<NotificationRuleRowSkeleton channel />} />
 );

@@ -17,18 +17,18 @@ export const MemberKillBreakdown = ({ kill }: MemberKillBreakdownProps) => {
   return (
     <>
       <div className="mb-2">
-        <p className="text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+        <p className="text-sm font-semibold">
           {t("events.kills.scoringBreakdown")}
         </p>
         {(kill.isManualClose || hasManualPointsAdjustment) && (
           <div className="mt-1 flex flex-wrap items-center gap-2">
             {kill.isManualClose && (
-              <span className="text-2xs font-medium text-signal-timer">
+              <span className="text-xs font-medium text-signal-timer">
                 {t("events.kills.manualClose")}
               </span>
             )}
             {hasManualPointsAdjustment && (
-              <span className="inline-flex items-center gap-1 text-2xs font-medium text-signal-timer">
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-signal-timer">
                 <Info className="size-3" />
                 {t("events.points.modified")}
               </span>

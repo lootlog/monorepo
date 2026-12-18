@@ -47,6 +47,13 @@
 
 /* The app bar (`AppTopBar`, 3.5rem) stays pinned over the scrolling document. */
 @media (width < 48rem) {
+  html:has([data-slot="mobile-navigation"]) {
+    --mobile-navigation-height: 3.75rem;
+    --tab-bar-offset: calc(
+      var(--mobile-navigation-height) + 1px + env(safe-area-inset-bottom)
+    );
+  }
+
   html:has(.app-content-frame) {
     scroll-padding-top: 3.5rem;
   }

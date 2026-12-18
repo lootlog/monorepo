@@ -1,3 +1,5 @@
+import { StatisticsTableSkeleton } from "./statistics-table-skeleton";
+import { StatisticsActivitySkeleton } from "./statistics-activity-skeleton";
 import { LIFETIME_KILL_STATS_PARAMS } from "@/features/kills/lifetime-kill-stats-params";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -58,7 +60,7 @@ export function Statistics() {
 
   const inset =
     data === undefined
-      ? analytics.isError || search.tab !== "overview"
+      ? analytics.isError
       : data.meta.coverage === "unavailable";
 
   const filterProps: StatisticsFiltersProps = {
@@ -126,7 +128,11 @@ export function Statistics() {
               loading={
                 search.tab === "overview" ? (
                   <StatisticsOverviewSkeleton />
-                ) : undefined
+                ) : isMonsters ? (
+                  <StatisticsTableSkeleton tab="monsters" />
+                ) : (
+                  <StatisticsActivitySkeleton />
+                )
               }
             >
               {data && (

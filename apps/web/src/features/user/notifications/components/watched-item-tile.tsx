@@ -3,7 +3,6 @@ import { Globe, Hash, Trash2, TriangleAlert, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 import { Button } from "@lootlog/ui/components/button";
-import { ItemImage } from "@lootlog/ui/components/item-image";
 import {
   Tooltip,
   TooltipContent,
@@ -64,10 +63,6 @@ export const WatchedItemTile = ({
           }}
         />
       );
-    }
-
-    if (displayIcon) {
-      return <ItemImage icon={displayIcon} rarity={rarity} />;
     }
 
     return (

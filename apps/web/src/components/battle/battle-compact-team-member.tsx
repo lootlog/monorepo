@@ -59,7 +59,7 @@ export const BattleCompactTeamMember: FC<BattleCompactTeamMemberProps> = ({
           )}
           {member.fled && <BattleWarriorStatusIcon status="fled" />}
         </div>
-        <div className="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+        <div className="mt-0.5 flex min-h-5 min-w-0 items-center gap-1 text-xs text-muted-foreground">
           <span className="tabular-nums">
             {formatLevel(member.lvl, member.prof)}
           </span>

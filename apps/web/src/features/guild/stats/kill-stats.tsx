@@ -1,9 +1,9 @@
-import type { KilledNpcType } from "@/constants/npc";
+import { StatisticsQueryState } from "@/components/common/statistics-query-state";
+import { useStatsNpcType } from "./hooks/use-stats-npc-type";
 import { countActiveKillStatsFilters } from "@/features/kills/components/count-active-kill-stats-filters";
 import { useGetGuildKillStats } from "@lootlog/client/main";
 import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { useLocalStorage } from "usehooks-ts";
 import { FilterBar } from "@/components/common/filter-bar";
 import { StatsComputedAt } from "@/components/common/stats-computed-at";
 import { StatsSectionColumns } from "@/components/common/stats-section-columns";
@@ -24,19 +24,11 @@ import { buildGuildKillStatsParams } from "./utils/build-stats-query-params";
 import { formatNumber } from "@lootlog/domain/locale";
 import { parseKillStatsLevel } from "@/features/kills/parse-kill-stats-level";
 
-const NPC_TYPE_STORAGE_KEY = "stats-top-npcs-type";
-
 export const KillStats = () => {
   const { t } = useTranslation();
   const { guildId } = useParams({ from: "/_authenticated/$guildId" });
 
-  const [storedNpcType, setNpcType] = useLocalStorage<KilledNpcType>(
-    NPC_TYPE_STORAGE_KEY,
-    "ELITE2",
-  );
-
-  const npcType =
-    TRACKABLE_NPC_TYPES.find((type) => type === storedNpcType) ?? "ELITE2";
+  const [npcType, setNpcType] = useStatsNpcType();
 
   const {
     settings,
@@ -49,15 +41,13 @@ export const KillStats = () => {
 
   const killStatsParams = buildGuildKillStatsParams(settings);
 
-  const { data, isLoading } = useGetGuildKillStats(
-    { guildId },
-    killStatsParams,
-    {
-      query: {
-        enabled: Boolean(guildId),
-      },
+  const query = useGetGuildKillStats({ guildId }, killStatsParams, {
+    query: {
+      enabled: Boolean(guildId),
     },
-  );
+  });
+
+  const { data, isPending: isLoading } = query;
 
   const filterProps: KillStatsFiltersProps = {
     period: settings.period,
@@ -70,19 +60,9 @@ export const KillStats = () => {
     },
   };
 
-  return (
-    <div>
-      <h1 className="sr-only">{t("common.stats.kills")}</h1>
-      <FilterBar
-        ariaLabel={t("kills.filters.title")}
-        stackedFilters={<KillStatsStackedFilters {...filterProps} />}
-        activeFilterCount={countActiveKillStatsFilters(filterProps)}
-        clearFiltersLabel={t("kills.filters.clear")}
-        onClearFilters={resetFilters}
-      >
-        <KillStatsFilters {...filterProps} />
-      </FilterBar>
-      <StatsComputedAt computedAt={data?.computedAt} />
+  const content = (
+    <>
+      <StatsComputedAt computedAt={data?.computedAt} isLoading={isLoading} />
       <KillStatsOverview
         total={data?.overview.guildUniqueKills}
         totalDetail={t("kills.overview.participations", {
@@ -126,6 +106,24 @@ export const KillStats = () => {
           <KillStatsActivity cells={data.hourlyWeekday} />
         </>
       )}
+    </>
+  );
+
+  return (
+    <div>
+      <h1 className="sr-only">{t("common.stats.kills")}</h1>
+      <FilterBar
+        ariaLabel={t("kills.filters.title")}
+        stackedFilters={<KillStatsStackedFilters {...filterProps} />}
+        activeFilterCount={countActiveKillStatsFilters(filterProps)}
+        clearFiltersLabel={t("kills.filters.clear")}
+        onClearFilters={resetFilters}
+      >
+        <KillStatsFilters {...filterProps} />
+      </FilterBar>
+      <StatisticsQueryState query={query} loading={content}>
+        {content}
+      </StatisticsQueryState>
     </div>
   );
 };

@@ -1,3 +1,8 @@
+import { DetailSkeleton } from "@/components/common/detail-skeleton";
+import { SettingsListError } from "@/components/common/settings-list-error";
+import { BandSection } from "@lootlog/ui/components/band-section";
+import { Skeleton } from "@lootlog/ui/components/skeleton";
+import { ThemeSettingRow } from "./theme-setting-row";
 import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar";
 import { MetaItem } from "@/components/common/meta-item";
 import { DetailNotFound } from "@/components/common/detail-not-found";
@@ -26,13 +31,16 @@ export const ThemeEditorPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { selection, setTheme } = useTheme();
-  const { data: userThemes } = useUserThemes();
+  const { data: userThemes, isError, isFetching, refetch } = useUserThemes();
 
   const { themeId } = useParams({
     from: "/_authenticated/@me/settings/appearance_/themes/$themeId",
   });
 
   const theme = userThemes?.find(({ id }) => id === themeId) ?? null;
+
+  const preference = toCustomThemePreference(themeId);
+  const isActive = selection === preference;
 
   if (userThemes && !theme) {
     return (
@@ -46,10 +54,56 @@ export const ThemeEditorPage = () => {
     );
   }
 
-  if (!theme) return null;
+  if (!theme) {
+    if (isError)
+      return (
+        <SettingsListError
+          title={t("settings.appearance.editor.loadError")}
+          isRetrying={isFetching}
+          onRetry={() => void refetch()}
+        />
+      );
 
-  const preference = toCustomThemePreference(theme.id);
-  const isActive = selection === preference;
+    return (
+      <DetailSkeleton
+        meta={<Skeleton className="h-4 w-44" />}
+        actions={Array.from({ length: isActive ? 3 : 4 }, (_, index) => (
+          <Skeleton key={index} className="h-10 w-24 rounded-md" />
+        ))}
+      >
+        <BandSection
+          id="theme-editor-name"
+          title={t("settings.appearance.editor.nameSection")}
+        >
+          <Skeleton className="h-9 w-full max-w-sm" />
+        </BandSection>
+        <BandSection
+          id="theme-editor-colors"
+          title={t("settings.appearance.editor.colors.title")}
+          tiled
+        >
+          <ul>
+            {["accent", "background", "separator"].map((key) => (
+              <ThemeSettingRow
+                key={key}
+                label={t(
+                  key === "separator"
+                    ? "settings.appearance.editor.tokens.separator"
+                    : `settings.appearance.editor.colors.${key}`,
+                )}
+                description={t(
+                  `settings.appearance.editor.colors.${key}Description`,
+                )}
+              >
+                <Skeleton className="h-9 w-12" />
+                <Skeleton className="h-9 w-28" />
+              </ThemeSettingRow>
+            ))}
+          </ul>
+        </BandSection>
+      </DetailSkeleton>
+    );
+  }
 
   const baseTitle = t(
     `settings.appearance.themes.${theme.definition.baseThemeId}.title`,

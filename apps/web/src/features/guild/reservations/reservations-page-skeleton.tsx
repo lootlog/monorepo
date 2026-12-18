@@ -1,3 +1,4 @@
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { FilterBar } from "@/components/common/filter-bar";
 import { InlineSearchFieldSkeleton } from "@/components/common/inline-search-field-skeleton";
 import { useViewMode } from "@/hooks/use-view-mode";
@@ -25,11 +26,11 @@ export const ReservationsPageSkeleton = () => {
           <Skeleton className="h-10 w-20 rounded-control" />
         )}
       </FilterBar>
-      <div className={getReservationCollectionClassName(viewMode)}>
-        {Array.from({ length: 8 }).map((_, index) => (
-          <ReservationCardSkeleton key={index} viewMode={viewMode} />
-        ))}
-      </div>
+      <CardListSkeleton
+        rows={8}
+        className={getReservationCollectionClassName(viewMode)}
+        card={<ReservationCardSkeleton viewMode={viewMode} />}
+      />
     </div>
   );
 };

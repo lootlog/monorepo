@@ -1,7 +1,5 @@
-import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
-import { LootTimelineChartSkeleton } from "@/components/common/loot-stats/loot-timeline-chart-skeleton";
-import { LootTopNpcsChartSkeleton } from "@/components/common/loot-stats/loot-top-npcs-chart-skeleton";
+import { LootStatsBreakdown } from "@/components/common/loot-stats/loot-stats-breakdown";
 import { StatsSectionColumns } from "@/components/common/stats-section-columns";
 import { LootOverviewCards } from "@/components/common/loot-stats/loot-overview-cards";
 import { StatisticsLegends } from "./statistics-legends";
@@ -13,18 +11,6 @@ import { STATISTICS_PREVIEW_SIZE } from "./statistics-top-npcs";
 import { StatisticsQueryState } from "@/components/common/statistics-query-state";
 import type { StatisticsSearch } from "./statistics-search";
 import { useStatisticsLootStats } from "./use-statistics-loot-stats";
-
-const LootTimelineChart = lazy(() =>
-  import("@/components/common/loot-stats/loot-timeline-chart").then(
-    (module) => ({ default: module.LootTimelineChart }),
-  ),
-);
-
-const LootTopNpcsChart = lazy(() =>
-  import("@/components/common/loot-stats/loot-top-npcs-chart").then(
-    (module) => ({ default: module.LootTopNpcsChart }),
-  ),
-);
 
 export function StatisticsLoots({ search }: { search: StatisticsSearch }) {
   const { t } = useTranslation();
@@ -38,14 +24,7 @@ export function StatisticsLoots({ search }: { search: StatisticsSearch }) {
         caughtLegendaryItems={data?.overview.caughtLegendaryItems}
         isLoading={isLoading}
       />
-      <StatsSectionColumns className="xl:grid-cols-3 xl:*:first:col-span-2">
-        <Suspense fallback={<LootTimelineChartSkeleton />}>
-          <LootTimelineChart data={data?.timeline} isLoading={isLoading} />
-        </Suspense>
-        <Suspense fallback={<LootTopNpcsChartSkeleton />}>
-          <LootTopNpcsChart data={data?.topNpcs} isLoading={isLoading} />
-        </Suspense>
-      </StatsSectionColumns>
+      <LootStatsBreakdown data={data} isLoading={isLoading} />
       <StatsSectionColumns fill className="xl:grid-cols-2">
         <StatisticsLegends
           legends={data?.legends}

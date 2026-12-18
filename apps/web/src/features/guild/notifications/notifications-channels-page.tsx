@@ -1,6 +1,6 @@
 import { CreateButton } from "@/components/common/create-button";
 
-import { GuildDiscordSyncNotice } from "@/components/common/guild-discord-sync-notice";
+import { NotificationPermissionsNotice } from "./notification-permissions-notice";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
@@ -47,7 +47,8 @@ export const NotificationsChannelsPage = () => {
       );
     }
 
-    if (overview.isLoading) return <NotificationChannelRowsSkeleton />;
+    if (overview.targetsLoad.isLoading)
+      return <NotificationChannelRowsSkeleton />;
 
     if (channels.length === 0) {
       return normalizedSearch ? (
@@ -82,11 +83,7 @@ export const NotificationsChannelsPage = () => {
   return (
     <>
       <h1 className="sr-only">{t("settings.notifications.tabs.channels")}</h1>
-      {!hasRequiredPermissions && (
-        <div className="px-3 pb-3">
-          <GuildDiscordSyncNotice sync={overview.sync} />
-        </div>
-      )}
+      <NotificationPermissionsNotice sync={overview.sync} />
       <ResultsSurface
         search={
           <KillStatsSearch

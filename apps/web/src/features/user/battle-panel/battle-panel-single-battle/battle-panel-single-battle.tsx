@@ -37,6 +37,7 @@ export const BattlePanelSingleBattle = () => {
       isTimelinePending={isTimelinePending}
       isTimelineUnavailable={getApiErrorStatus(rawBattleQuery.error) === 404}
       rawBattle={rawBattleQuery.data?.rawData}
+      replayPending={rawBattleQuery.isPending}
       replayRetry={getReplayRetry(rawBattleQuery)}
       showVisibility
       sideContent={

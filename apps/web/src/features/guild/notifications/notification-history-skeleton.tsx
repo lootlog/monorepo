@@ -1,3 +1,4 @@
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { NotificationTileSkeleton } from "./notification-tile-skeleton";
 import { NotificationsTabSkeleton } from "./notifications-tab-skeleton";
@@ -10,8 +11,6 @@ export const NotificationHistorySkeleton = () => (
       </>
     }
   >
-    {Array.from({ length: 8 }, (_, index) => (
-      <NotificationTileSkeleton key={index} />
-    ))}
+    <CardListSkeleton rows={8} card={<NotificationTileSkeleton />} />
   </NotificationsTabSkeleton>
 );

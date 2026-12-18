@@ -1,6 +1,7 @@
+import { DENSE_TEXT_CLASS } from "@lootlog/ui/lib/typography";
 import { formatLevel } from "@lootlog/domain/profession";
 import { PlayerTile } from "@/components/battle/player-tile";
-import { BattleDamageTags } from "@/components/battle/battle-damage-tags";
+import { BattleListWarriorName } from "@/components/battle/battle-list-warrior-name";
 import type { BattleDamageTagWarrior } from "@/components/battle/utils/battle-damage-tag-data";
 import { cn } from "cn";
 
@@ -32,19 +33,15 @@ export function BattlePanelPvpWarriorSummary({
         />
       </div>
       <div className="min-w-0 leading-tight">
-        <div className="truncate text-xs font-semibold">{warrior.name}</div>
-        <div className="flex min-w-0 items-center gap-1 text-2xs text-muted-foreground">
-          <span className="shrink-0">
-            ({formatLevel(warrior.lvl, warrior.prof)})
-          </span>
-          {opposingWarrior ? (
-            <BattleDamageTags
-              warrior={warrior}
-              opposingTeam={[opposingWarrior]}
-              className="shrink-0 flex-nowrap"
-            />
-          ) : null}
-        </div>
+        <BattleListWarriorName
+          name={warrior.name}
+          warrior={warrior}
+          opponent={opposingWarrior}
+          className={cn("truncate font-semibold", DENSE_TEXT_CLASS)}
+        />
+        <span className="text-xs tabular-nums text-muted-foreground">
+          ({formatLevel(warrior.lvl, warrior.prof)})
+        </span>
       </div>
     </div>
   );

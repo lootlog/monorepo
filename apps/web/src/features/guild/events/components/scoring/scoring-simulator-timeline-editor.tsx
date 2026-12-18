@@ -62,7 +62,7 @@ export const ScoringSimulatorTimelineEditor = ({
   ] as const;
 
   return (
-    <div className="grid content-start gap-4">
+    <div className="@container/timeline grid min-w-0 content-start gap-4">
       <div className="grid gap-1.5">
         <p className="text-xs font-medium text-muted-foreground">
           {t("events.scoring.simulator.presets")}
@@ -82,7 +82,7 @@ export const ScoringSimulatorTimelineEditor = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid gap-2 @[22rem]/timeline:grid-cols-3">
         {clocks.map((clock) => (
           <ScoringField
             key={clock.key}
@@ -146,12 +146,15 @@ export const ScoringSimulatorTimelineEditor = ({
               </Button>
             </div>
             {participant.intervals.map((interval, intervalIndex) => (
-              <div key={interval.id} className="flex items-center gap-2">
+              <div
+                key={interval.id}
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 @[19rem]/timeline:grid-cols-[repeat(2,minmax(0,1fr))_auto]"
+              >
                 {(["from", "to"] as const).map((edge) => (
                   <Input
                     key={edge}
                     type="time"
-                    className="w-28 tabular-nums"
+                    className="col-start-1 tabular-nums @[19rem]/timeline:col-auto"
                     value={interval[edge]}
                     onChange={(event) =>
                       updateParticipant(participant.id, (current) => ({
@@ -173,7 +176,7 @@ export const ScoringSimulatorTimelineEditor = ({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="text-muted-foreground"
+                  className="col-start-2 row-span-2 row-start-1 text-muted-foreground @[19rem]/timeline:col-auto @[19rem]/timeline:row-auto"
                   onClick={() =>
                     updateParticipant(participant.id, (current) => ({
                       ...current,

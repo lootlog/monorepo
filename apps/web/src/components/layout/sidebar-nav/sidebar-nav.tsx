@@ -1,10 +1,7 @@
 import { SIDEBAR_CATEGORY_CLASS } from "./sidebar-category";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { useId, type ReactNode } from "react";
-import * as m from "framer-motion/m";
-import type { Variants } from "framer-motion";
 import { cn } from "cn";
-import { CollapsePresence } from "@/components/common/collapse-presence";
 import { useSidebar } from "@lootlog/ui/components/sidebar";
 import { Button } from "@lootlog/ui/components/button";
 import { X } from "lucide-react";
@@ -13,25 +10,11 @@ import { GuildsSelector } from "@/components/layout/guilds-selector";
 import type { MenuItem } from "./types";
 import { SidebarNavItem } from "./sidebar-nav-item";
 import { useWarmRouteChunks } from "@/lib/router/use-warm-route-chunks";
-import { EASE_EMPHASIZED } from "@/lib/motion";
 import {
   ThemeSidebarBackground,
   ThemeSidebarFooterDecoration,
 } from "@/themes/adapters";
 import { useThemeMeta } from "@/themes/use-theme-meta";
-
-const groupVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.05, delayChildren: 0.1 } },
-};
-
-const headingRuleVariants: Variants = {
-  hidden: { scaleX: 0 },
-  visible: {
-    scaleX: 1,
-    transition: { duration: 0.4, ease: EASE_EMPHASIZED },
-  },
-};
 
 interface SidebarNavProps {
   items: MenuItem[];
@@ -62,9 +45,9 @@ export const SidebarNav = ({
       .map((item) => `${basePath}${item.path}`),
   );
 
-  const groups: { heading?: string; items: MenuItem[] }[] = [];
+  const groups: { heading?: string; items: [MenuItem, ...MenuItem[]] }[] = [];
 
-  for (const item of items) {
+  for (const item of enabledItems) {
     const currentGroup = groups[groups.length - 1];
 
     if (currentGroup && currentGroup.heading === item.group) {
@@ -113,70 +96,63 @@ export const SidebarNav = ({
           <nav key={basePath} aria-label={ariaLabel} className="pt-3.5">
             {groups.map(({ heading, items: groupItems }, groupIndex) => {
               const headingId = `${groupIdPrefix}-${groupIndex}`;
-              const visibleItems = groupItems.filter((item) => item.enabled);
 
               return (
-                <CollapsePresence
-                  key={heading ?? ""}
-                  open={visibleItems.length > 0}
-                  className="-my-1"
+                <div
+                  key={groupItems[0].path}
+                  role={heading ? "group" : undefined}
+                  aria-labelledby={heading ? headingId : undefined}
+                  className={cn(
+                    "-my-1 py-1",
+                    (heading || groupIndex > 0) && "pt-5",
+                  )}
                 >
-                  <m.div
-                    role={heading ? "group" : undefined}
-                    aria-labelledby={heading ? headingId : undefined}
-                    initial="hidden"
-                    animate="visible"
-                    variants={groupVariants}
-                    className={cn("py-1", heading && "pt-5")}
-                  >
-                    {heading && (
-                      <div className="flex items-center gap-2.5 pr-2 pb-2 pl-5">
-                        <span id={headingId} className={SIDEBAR_CATEGORY_CLASS}>
-                          {heading}
-                        </span>
-                        <m.span
-                          aria-hidden="true"
-                          variants={headingRuleVariants}
-                          className="h-px flex-1 origin-left bg-sidebar-border"
-                        />
-                      </div>
+                  {heading && (
+                    <div className="flex items-center gap-2.5 pr-2 pb-2 pl-5">
+                      <span id={headingId} className={SIDEBAR_CATEGORY_CLASS}>
+                        {heading}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="h-px flex-1 origin-left bg-sidebar-border"
+                      />
+                    </div>
+                  )}
+                  <ul
+                    className={cn(
+                      "flex flex-col",
+                      isMobile ? "gap-0.5" : "gap-1.5",
                     )}
-                    <ul
-                      className={cn(
-                        "flex flex-col",
-                        isMobile ? "gap-0.5" : "gap-1.5",
-                      )}
-                    >
-                      {visibleItems.map(
-                        ({
-                          active,
-                          icon,
-                          path,
-                          label,
-                          available,
-                          badge,
-                          isHighlighted,
-                        }) => (
-                          <SidebarNavItem
-                            key={path}
-                            url={`${basePath}${path}`}
-                            available={available}
-                            isActive={active}
-                            icon={icon}
-                            label={label}
-                            badge={badge}
-                            isHighlighted={isHighlighted}
-                            isCatTheme={family === "cat"}
-                            size={isMobile ? "touch" : "default"}
-                            onItemClick={() => {
-                              if (isMobile) setOpenMobile(false);
-                            }}
-                          />
-                        ),
-                      )}
-                    </ul>
-                  </m.div>
-                </CollapsePresence>
+                  >
+                    {groupItems.map(
+                      ({
+                        active,
+                        icon,
+                        path,
+                        label,
+                        available,
+                        badge,
+                        isHighlighted,
+                      }) => (
+                        <SidebarNavItem
+                          key={path}
+                          url={`${basePath}${path}`}
+                          available={available}
+                          isActive={active}
+                          icon={icon}
+                          label={label}
+                          badge={badge}
+                          isHighlighted={isHighlighted}
+                          isCatTheme={family === "cat"}
+                          size={isMobile ? "touch" : "default"}
+                          onItemClick={() => {
+                            if (isMobile) setOpenMobile(false);
+                          }}
+                        />
+                      ),
+                    )}
+                  </ul>
+                </div>
               );
             })}
           </nav>

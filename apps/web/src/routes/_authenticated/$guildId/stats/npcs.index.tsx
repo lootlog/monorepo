@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { statsSearchParams } from "@/features/guild/stats/stats-search";
-import { StatsMobileListSkeleton } from "@/features/guild/stats/components/stats-mobile-list-skeleton";
+import { StatsMobileListSkeleton } from "@/components/common/stats-mobile-list-skeleton";
 import { StatsNpcsList } from "@/features/guild/stats/stats-npcs-list";
 import { StatsTablePageSkeleton } from "@/features/guild/stats/stats-table-page-skeleton";
 

@@ -15,7 +15,7 @@ import { BattleReplayStudio } from "./battle-replay-studio";
 
 type BattleReplayDialogProps = {
   readonly battle: Battle;
-  readonly rawBattle: RawBattle;
+  readonly rawBattle: RawBattle | undefined;
 };
 
 export function BattleReplayDialog({
@@ -29,8 +29,11 @@ export function BattleReplayDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button {...DETAIL_BAR_BUTTON}>
-            <Clapperboard className="size-4" />
+          <Button
+            {...DETAIL_BAR_BUTTON}
+            loading={!rawBattle}
+            icon={<Clapperboard className="size-4" />}
+          >
             {t("battlePanel.single.replay.openButton")}
           </Button>
         }
@@ -41,7 +44,7 @@ export function BattleReplayDialog({
             {t("battlePanel.single.replay.dialogTitle")}
           </DialogTitle>
         </DialogHeader>
-        {open ? (
+        {open && rawBattle ? (
           <BattleReplayStudio battle={battle} rawBattle={rawBattle} />
         ) : null}
       </DialogContent>

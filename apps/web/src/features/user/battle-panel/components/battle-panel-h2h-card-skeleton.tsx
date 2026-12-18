@@ -3,7 +3,7 @@ import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
-import { SkeletonLine } from "@/components/common/skeleton-line";
+import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { BattlePanelWarriorSkeleton } from "./battle-panel-warrior-skeleton";
 
@@ -30,7 +30,7 @@ export const BattlePanelH2hCardSkeleton = ({
         <div className="text-sm">
           <SkeletonLine className="h-3.5 w-12" />
         </div>
-        <div className="text-2xs">
+        <div className="text-xs">
           <SkeletonLine className="h-2.5 w-14" />
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { CopyLinkField } from "@/components/common/copy-link-field";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import { ROUTES } from "@/config/routes";
@@ -9,7 +10,6 @@ import type { UserThemeResponseDto } from "@lootlog/client/main";
 import { Button } from "@lootlog/ui/components/button";
 import {
   Dialog,
-  DialogContent,
   DialogFooter,
   DialogTrigger,
 } from "@lootlog/ui/components/dialog";
@@ -44,7 +44,7 @@ export const ShareThemeDialog = ({ theme, trigger }: ShareThemeDialogProps) => {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger render={trigger} />
-      <DialogContent>
+      <ScrollableDialogContent width="lg">
         <IconDialogHeader
           icon={Share2}
           title={t("settings.appearance.editor.share.title", {
@@ -52,7 +52,7 @@ export const ShareThemeDialog = ({ theme, trigger }: ShareThemeDialogProps) => {
           })}
           description={t("settings.appearance.editor.share.description")}
         />
-        <div className="space-y-4 p-5">
+        <div className="min-h-0 overflow-y-auto space-y-4 p-5">
           <div className="flex min-h-9 flex-col justify-center">
             {theme.shareToken ? (
               <CopyLinkField
@@ -109,7 +109,7 @@ export const ShareThemeDialog = ({ theme, trigger }: ShareThemeDialogProps) => {
             </Button>
           </DialogFooter>
         </div>
-      </DialogContent>
+      </ScrollableDialogContent>
     </Dialog>
   );
 };

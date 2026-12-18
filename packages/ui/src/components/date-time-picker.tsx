@@ -16,7 +16,10 @@ import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import type { Matcher } from "react-day-picker";
 
-export interface DateTimePickerProps {
+export interface DateTimePickerProps extends Pick<
+  React.ComponentProps<typeof PopoverTrigger>,
+  "id" | "aria-invalid" | "aria-describedby"
+> {
   value?: Date;
   onChange?: (date: Date | undefined) => void;
   placeholder: string;
@@ -74,7 +77,11 @@ export function DateTimePicker({
   timeLabel,
   clearLabel,
   required = false,
+  id,
+  "aria-invalid": invalid,
+  "aria-describedby": describedBy,
 }: DateTimePickerProps) {
+  const timeId = React.useId();
   const [open, setOpen] = React.useState(false);
 
   const [timeDraft, setTimeDraft] = React.useState(getCurrentTimeValue);
@@ -130,6 +137,9 @@ export function DateTimePicker({
     <div className="flex min-w-0 items-center gap-1">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
+          id={id}
+          aria-invalid={invalid}
+          aria-describedby={describedBy}
           render={
             <Button
               variant="outline"
@@ -160,8 +170,11 @@ export function DateTimePicker({
             locale={locale}
           />
           <div className="flex flex-col gap-2 border-t p-3">
-            <Label className="text-xs text-muted-foreground">{timeLabel}</Label>
+            <Label htmlFor={timeId} className="text-xs text-muted-foreground">
+              {timeLabel}
+            </Label>
             <Input
+              id={timeId}
               type="time"
               value={timeValue}
               onChange={handleTimeChange}

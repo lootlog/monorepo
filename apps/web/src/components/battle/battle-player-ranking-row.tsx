@@ -1,3 +1,4 @@
+import { DENSE_TEXT_CLASS } from "@lootlog/ui/lib/typography";
 import { formatLevel } from "@lootlog/domain/profession";
 import { cn } from "cn";
 import type { FC } from "react";
@@ -16,7 +17,12 @@ export const BattlePlayerRankingRow: FC<BattlePlayerRankingRowProps> = ({
   isCurrentCharacter,
   position,
 }) => (
-  <li className="grid grid-cols-[1.25rem_minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-2 text-[13px]">
+  <li
+    className={cn(
+      "grid grid-cols-[1.25rem_minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-2",
+      DENSE_TEXT_CLASS,
+    )}
+  >
     <span className="text-right text-xs tabular-nums text-muted-foreground">
       {position}
     </span>

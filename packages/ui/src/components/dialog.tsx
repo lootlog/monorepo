@@ -3,10 +3,14 @@
 import { useAnimatedHeight } from "@lootlog/ui/hooks/use-animated-height";
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { XIcon } from "lucide-react";
+import { DialogCloseButton } from "@lootlog/ui/components/dialog-close-button";
 
 import { cn } from "cn";
-import { useUiLabels } from "@lootlog/ui/components/ui-labels";
+import {
+  DIALOG_FOOTER_CLASS,
+  DIALOG_POPUP_CLASS,
+  DIALOG_TITLE_CLASS,
+} from "@lootlog/ui/lib/dialog-layout";
 import { ThemeDecoration } from "@lootlog/ui/components/theme-decoration";
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
@@ -51,7 +55,6 @@ function DialogContent({
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
 }) {
-  const labels = useUiLabels();
   const animatedHeightRef = useAnimatedHeight(ref);
 
   return (
@@ -61,22 +64,15 @@ function DialogContent({
         ref={animatedHeightRef}
         data-slot="dialog-content"
         className={cn(
-          "bg-background fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] overflow-hidden rounded-lg border p-0 shadow-lg transition-[scale,opacity] duration-200 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none sm:max-w-lg",
+          DIALOG_POPUP_CLASS,
+          "p-0 transition-[scale,opacity] duration-200 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none",
           className,
         )}
         {...props}
       >
         <ThemeDecoration />
         {children}
-        {showCloseButton && (
-          <DialogPrimitive.Close
-            data-slot="dialog-close"
-            className="ring-offset-background focus:ring-ring data-open:bg-accent data-open:text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
-          >
-            <XIcon />
-            <span className="sr-only">{labels.close}</span>
-          </DialogPrimitive.Close>
-        )}
+        {showCloseButton && <DialogCloseButton />}
       </DialogPrimitive.Popup>
     </DialogPortal>
   );
@@ -96,10 +92,7 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-footer"
-      className={cn(
-        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
-        className,
-      )}
+      className={cn(DIALOG_FOOTER_CLASS, className)}
       {...props}
     />
   );
@@ -109,7 +102,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-lg leading-none font-semibold px-4 pt-4", className)}
+      className={cn(DIALOG_TITLE_CLASS, "px-4 pt-4 pr-12", className)}
       {...props}
     />
   );
@@ -122,7 +115,10 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn("text-muted-foreground text-sm px-4", className)}
+      className={cn(
+        "text-muted-foreground text-sm wrap-anywhere px-4",
+        className,
+      )}
       {...props}
     />
   );

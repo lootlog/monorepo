@@ -27,7 +27,7 @@ export const BattleDetailPanelTabs: FC<BattleDetailPanelTabsProps> = ({
       <TabsList
         variant="underline"
         aria-label={t("battlePanel.single.panels.label")}
-        className="h-full"
+        size="band"
       >
         {panels.map((panel) => (
           <TabsTrigger key={panel} value={panel}>

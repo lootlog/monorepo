@@ -1,6 +1,9 @@
 import { PlayerTile } from "@/components/tiles/player-tile";
 import type { WatchedItemScope } from "@/lib/user-notifications/watched-item-scope";
-import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
+import {
+  LIST_GROUP_HEADING_CLASS,
+  LIST_TILE_INSET_CLASS,
+} from "@lootlog/ui/lib/list-tile";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 import type { LootRosterPlayer } from "./build-loot-roster";
@@ -27,7 +30,8 @@ export const LootPlayersGrid = ({
     <div className="@container">
       <h3
         className={cn(
-          "border-b border-border/70 bg-muted/20 py-2 text-2xs font-semibold uppercase tracking-wide text-muted-foreground",
+          LIST_GROUP_HEADING_CLASS,
+          "bg-muted/20",
           LIST_TILE_INSET_CLASS,
         )}
       >

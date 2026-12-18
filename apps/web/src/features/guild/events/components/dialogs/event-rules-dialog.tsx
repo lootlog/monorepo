@@ -1,7 +1,8 @@
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
 import { useTranslation } from "react-i18next";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
-import { Dialog, DialogContent } from "@lootlog/ui/components/dialog";
+import { Dialog } from "@lootlog/ui/components/dialog";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { BookOpen, BookText, Scale } from "lucide-react";
 import { ScoringRulesOverview } from "../stats/scoring-rules-overview";
@@ -35,14 +36,14 @@ export const EventRulesDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl p-0 gap-0 overflow-hidden max-h-[90vh] flex flex-col">
+      <ScrollableDialogContent width="2xl">
         <IconDialogHeader
           icon={BookText}
           title={t("events.rulesDialog.title")}
           description={eventName}
         />
 
-        <ScrollArea className="flex-1">
+        <ScrollArea className="min-h-0 flex-1">
           <div className="p-5 space-y-5">
             <div className="space-y-2">
               <SectionCardHeader
@@ -77,7 +78,7 @@ export const EventRulesDialog = ({
             </div>
           </div>
         </ScrollArea>
-      </DialogContent>
+      </ScrollableDialogContent>
     </Dialog>
   );
 };

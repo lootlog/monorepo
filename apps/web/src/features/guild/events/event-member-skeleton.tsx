@@ -2,7 +2,7 @@ import { DetailSkeleton } from "@/components/common/detail-skeleton";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
-import { SkeletonLine } from "@/components/common/skeleton-line";
+import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 import { Clock, Moon, Sparkles, Swords } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SkeletonFilterBar } from "./components/skeleton-filter-bar";

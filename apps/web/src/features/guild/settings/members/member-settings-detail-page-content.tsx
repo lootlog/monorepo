@@ -2,12 +2,12 @@ import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar";
 import { canManageGuild } from "@/lib/guild-permissions";
 import { OrganizationPresenceStatus } from "@/components/common/organization-presence-status";
 import { useMemberActivity } from "@/features/guild/settings/members/use-member-activity";
-import { MetaItem } from "@/components/common/meta-item";
+import { MemberDetailMeta } from "./member-detail-meta";
 import { ROUTES } from "@/config/routes";
 import { DetailNotFound } from "@/components/common/detail-not-found";
 import { SettingsListError } from "@/components/common/settings-list-error";
 import { MemberSettingsDetailSkeleton } from "./member-settings-detail-skeleton";
-import { RefreshCw, UserRoundX } from "lucide-react";
+import { UserRoundX } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { getMemberColor } from "@/utils/get-member-color";
@@ -125,7 +125,15 @@ export const MemberSettingsDetailPageContent = () => {
       }
       nameStyle={{ color: memberColor }}
       meta={
-        <>
+        <MemberDetailMeta
+          syncLabel={
+            member.lastDiscordSyncAt
+              ? t("settings.members.discordSync.lastConfirmedCompact", {
+                  time: getRelativeTime(member.lastDiscordSyncAt),
+                })
+              : t("settings.members.discordSync.neverSyncedCompact")
+          }
+        >
           <MemberAccessBadges
             accessState={getMemberAccessState({
               member,
@@ -134,17 +142,7 @@ export const MemberSettingsDetailPageContent = () => {
             isOnlineOnWeb={isOnlineOnWeb}
             isOnlineInGame={isOnlineInGame}
           />
-          <MetaItem
-            icon={RefreshCw}
-            label={t("settings.members.table.discord")}
-          >
-            {member.lastDiscordSyncAt
-              ? t("settings.members.discordSync.lastConfirmedCompact", {
-                  time: getRelativeTime(member.lastDiscordSyncAt),
-                })
-              : t("settings.members.discordSync.neverSyncedCompact")}
-          </MetaItem>
-        </>
+        </MemberDetailMeta>
       }
       actions={
         <>

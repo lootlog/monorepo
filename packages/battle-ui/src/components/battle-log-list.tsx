@@ -1,3 +1,4 @@
+import { DENSE_TEXT_CLASS } from "@lootlog/ui/lib/typography";
 import {
   useState,
   useEffect,
@@ -233,7 +234,7 @@ export const BattleLogList: FC<BattleLogListProps> = ({
   ]);
 
   return (
-    <div className="text-[13px] leading-[1.35]">
+    <div className={DENSE_TEXT_CLASS}>
       <ul>
         <BattleHeader warriors={warriors} characterId={characterId} />
       </ul>

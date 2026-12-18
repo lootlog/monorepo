@@ -1,6 +1,6 @@
 import { CreateButton } from "@/components/common/create-button";
 
-import { GuildDiscordSyncNotice } from "@/components/common/guild-discord-sync-notice";
+import { NotificationPermissionsNotice } from "./notification-permissions-notice";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
@@ -36,11 +36,7 @@ export const NotificationsSettings = () => {
   return (
     <>
       <h1 className="sr-only">{t("settings.notifications.title")}</h1>
-      {!hasRequiredPermissions && (
-        <div className="px-3 pb-3">
-          <GuildDiscordSyncNotice sync={overview.sync} />
-        </div>
-      )}
+      <NotificationPermissionsNotice sync={overview.sync} />
       <ResultsSurface
         search={
           <KillStatsSearch
@@ -97,7 +93,7 @@ export const NotificationsSettings = () => {
             isRetrying={overview.rulesLoad.isRetrying}
             onRetry={overview.rulesLoad.retry}
           />
-        ) : overview.isLoading ? (
+        ) : overview.rulesLoad.isLoading ? (
           <NotificationRuleGroupsSkeleton />
         ) : (
           <NotificationRuleGroups

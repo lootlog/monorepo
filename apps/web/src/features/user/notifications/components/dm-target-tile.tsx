@@ -1,19 +1,15 @@
-import {
-  LIST_TILE_INSET_CLASS,
-  LIST_TILE_RULE_CLASS,
-} from "@lootlog/ui/lib/list-tile";
+import { LIST_TILE_DESCRIPTION_CLASS } from "@lootlog/ui/lib/list-tile";
 import { invalidateUserNotificationQueries } from "@/lib/user-notifications/invalidate-user-notification-queries";
 import {
   BellOff,
   BellRing,
   CircleCheck,
   FlaskConical,
-  MessageCircleMore,
   TriangleAlert,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
-import { cn } from "cn";
+import { DmTargetLayout } from "./dm-target-layout";
 import { Button } from "@lootlog/ui/components/button";
 import {
   useCreateUserTarget,
@@ -172,111 +168,108 @@ export const DmTargetTile = ({ dmTarget }: DmTargetTileProps) => {
 
   const testTrigger = dmTarget?.testTrigger;
 
+  const description = !hasActiveDm
+    ? getDmHint(hasDmTarget, dmTarget?.canSend, t)
+    : dmTarget?.displayName
+      ? t("settings.userNotifications.dm.targetLabel", {
+          name: dmTarget.displayName,
+        })
+      : null;
+
   return (
-    <div data-list-tile className={cn("@container", LIST_TILE_RULE_CLASS)}>
-      <div
-        className={cn(
-          "flex flex-col gap-3 py-3 @2xl:flex-row @2xl:items-center",
-          LIST_TILE_INSET_CLASS,
-          !hasActiveDm && "bg-signal-timer/[0.06]",
-        )}
-      >
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-            <MessageCircleMore
-              aria-hidden
-              className="size-4 text-muted-foreground"
-            />
+    <DmTargetLayout
+      needsSetup={!hasActiveDm}
+      status={
+        hasActiveDm ? (
+          <span className="flex shrink-0 items-center gap-1 text-xs text-primary">
+            <CircleCheck aria-hidden className="size-3.5" />
+            {t("settings.userNotifications.dm.active")}
           </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="flex min-w-0 items-center gap-2">
-              <span className="min-w-0 truncate text-sm font-semibold">
-                {t("settings.userNotifications.dm.title")}
-              </span>
-              {hasActiveDm ? (
-                <span className="flex shrink-0 items-center gap-1 text-xs text-primary">
-                  <CircleCheck aria-hidden className="size-3.5" />
-                  {t("settings.userNotifications.dm.active")}
-                </span>
-              ) : (
-                <span className="flex shrink-0 items-center gap-1 text-xs text-signal-timer">
-                  <TriangleAlert aria-hidden className="size-3.5" />
-                  {t("settings.userNotifications.dm.actionRequired")}
-                </span>
-              )}
-            </span>
-            <span className="text-[13px] leading-5 text-text-supporting">
-              {hasActiveDm && dmTarget?.displayName
-                ? t("settings.userNotifications.dm.targetLabel", {
-                    name: dmTarget.displayName,
-                  })
-                : getDmHint(hasDmTarget, dmTarget?.canSend, t)}
-            </span>
-            {hasActiveDm && testTrigger && (
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {testTrigger.nextAvailableAt
-                  ? t("settings.userNotifications.dm.testNextAvailable", {
-                      date: timestampToDate(
-                        testTrigger.nextAvailableAt,
-                        DATE_TIME_WITH_SECONDS_FORMAT,
-                      ),
-                    })
-                  : t("settings.userNotifications.dm.testUsage", {
-                      used: testTrigger.used,
-                      limit: testTrigger.limit,
-                      minutes: Math.floor(testTrigger.windowSeconds / 60),
-                    })}
-              </span>
-            )}
+        ) : (
+          <span className="flex shrink-0 items-center gap-1 text-xs text-signal-timer">
+            <TriangleAlert aria-hidden className="size-3.5" />
+            {t("settings.userNotifications.dm.actionRequired")}
           </span>
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2 pl-12 @2xl:pl-0">
-          {hasActiveDm ? (
-            <>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={isDmActionPending || testTrigger?.remaining === 0}
-                onClick={handleTriggerDmTest}
-                loading={triggerUserTargetTest.isPending}
-                icon=<FlaskConical className="size-4" />
-              >
-                {t("settings.userNotifications.dm.test")}
-              </Button>
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                      disabled={isDmActionPending}
-                      onClick={handleDisableDm}
-                      loading={isDisablePending}
-                      icon=<BellOff className="size-4" />
-                    >
-                      {t("settings.userNotifications.dm.deactivate")}
-                    </Button>
-                  }
-                />
-                <TooltipContent className="max-w-xs">
-                  {t("settings.userNotifications.dm.deactivateHint")}
-                </TooltipContent>
-              </Tooltip>
-            </>
-          ) : (
+        )
+      }
+      actions={
+        hasActiveDm ? (
+          <>
             <Button
+              variant="outline"
+              aria-label={t("settings.userNotifications.dm.test")}
               size="sm"
-              disabled={isDmActionPending}
-              onClick={handleEnableDm}
-              loading={isEnablePending}
-              icon=<BellRing className="size-4" />
+              disabled={isDmActionPending || testTrigger?.remaining === 0}
+              onClick={handleTriggerDmTest}
+              loading={triggerUserTargetTest.isPending}
+              icon=<FlaskConical className="size-4" />
             >
-              {t("settings.userNotifications.dm.configure")}
+              <span className="@max-md:hidden">
+                {t("settings.userNotifications.dm.test")}
+              </span>
+              <span className="@md:hidden">
+                {t("settings.userNotifications.dm.testShort")}
+              </span>
             </Button>
-          )}
-        </div>
-      </div>
-    </div>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    aria-label={t("settings.userNotifications.dm.deactivate")}
+                    size="sm"
+                    className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    disabled={isDmActionPending}
+                    onClick={handleDisableDm}
+                    loading={isDisablePending}
+                    icon=<BellOff className="size-4" />
+                  >
+                    <span className="@max-md:hidden">
+                      {t("settings.userNotifications.dm.deactivate")}
+                    </span>
+                    <span className="@md:hidden">
+                      {t("settings.userNotifications.dm.deactivateShort")}
+                    </span>
+                  </Button>
+                }
+              />
+              <TooltipContent className="max-w-xs">
+                {t("settings.userNotifications.dm.deactivateHint")}
+              </TooltipContent>
+            </Tooltip>
+          </>
+        ) : (
+          <Button
+            size="sm"
+            disabled={isDmActionPending}
+            onClick={handleEnableDm}
+            loading={isEnablePending}
+            icon=<BellRing className="size-4" />
+          >
+            {t("settings.userNotifications.dm.configure")}
+          </Button>
+        )
+      }
+    >
+      {description && (
+        <span className={LIST_TILE_DESCRIPTION_CLASS}>{description}</span>
+      )}
+      {hasActiveDm && testTrigger && (
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {testTrigger.nextAvailableAt
+            ? t("settings.userNotifications.dm.testNextAvailable", {
+                date: timestampToDate(
+                  testTrigger.nextAvailableAt,
+                  DATE_TIME_WITH_SECONDS_FORMAT,
+                ),
+              })
+            : t("settings.userNotifications.dm.testUsage", {
+                used: testTrigger.used,
+                limit: testTrigger.limit,
+                minutes: Math.floor(testTrigger.windowSeconds / 60),
+              })}
+        </span>
+      )}
+    </DmTargetLayout>
   );
 };

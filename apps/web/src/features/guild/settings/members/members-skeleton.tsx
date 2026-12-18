@@ -1,3 +1,4 @@
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { FilterBar } from "@/components/common/filter-bar";
 import { InlineSearchFieldSkeleton } from "@/components/common/inline-search-field-skeleton";
@@ -10,8 +11,6 @@ export const MembersSettingsSkeleton = () => (
       <Skeleton className="h-10 w-32 rounded-md" />
       <Skeleton className="h-10 w-45.5 rounded-lg max-sm:w-10" />
     </FilterBar>
-    {Array.from({ length: 12 }, (_, index) => (
-      <MemberTileSkeleton key={index} />
-    ))}
+    <CardListSkeleton rows={12} card={<MemberTileSkeleton />} />
   </SettingsTabSkeleton>
 );

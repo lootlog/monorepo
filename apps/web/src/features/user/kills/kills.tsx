@@ -16,7 +16,7 @@ import { TanStackTableHeader } from "@/components/ui/tanstack-table-header";
 import { TableRowsSkeleton } from "@/components/ui/table-rows-skeleton";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { ResultsSurface } from "@/components/common/results-surface";
-import { CardListSkeleton } from "@/components/common/card-list-skeleton";
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { AlertCircle, SearchX, Skull } from "lucide-react";
 import {
   useKillsFilterProps,

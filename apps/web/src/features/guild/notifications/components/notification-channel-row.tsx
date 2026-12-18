@@ -2,6 +2,7 @@ import {
   getListTileLinkClassName,
   LIST_TILE_ACTIONS_CLASS,
   LIST_TILE_RULE_CLASS,
+  LIST_TILE_DESCRIPTION_CLASS,
   LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import type {
@@ -106,7 +107,7 @@ export const NotificationChannelRow = ({
                 </span>
               )}
             </span>
-            <span className="text-[13px] leading-5 text-text-supporting">
+            <span className={LIST_TILE_DESCRIPTION_CLASS}>
               {ruleNames.length > 0
                 ? t("settings.notifications.rows.usedBy", {
                     rules: ruleNames.join(", "),

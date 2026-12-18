@@ -1,4 +1,5 @@
-import { ListTileSkeleton } from "@/components/common/list-tile-skeleton";
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
+import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
 import { TableRowsSkeleton } from "@/components/ui/table-rows-skeleton";
 
 export const AbyssSeasonsListSkeleton = () => (
@@ -7,8 +8,8 @@ export const AbyssSeasonsListSkeleton = () => (
     withHeader
     trailingColumns={6}
     rowContent="text"
-    mobileList={Array.from({ length: 6 }, (_, index) => (
-      <ListTileSkeleton key={index} media="none" />
-    ))}
+    mobileList={
+      <CardListSkeleton rows={6} card={<ListTileSkeleton media="none" />} />
+    }
   />
 );

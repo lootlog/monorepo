@@ -1,3 +1,4 @@
+import { formatBattleMetric } from "@lootlog/battle-ui/lib/value-utils";
 import type { AbyssSeason } from "@/lib/api/battlelog-types";
 import {
   DATE_FORMAT,
@@ -17,3 +18,6 @@ export const findAbyssSeason = (seasons: AbyssSeason[], seasonId: string) =>
     (season) =>
       getAbyssSeasonStart(season.id) === getAbyssSeasonStart(seasonId),
   );
+
+export const formatOptionalBattleMetric = (value: number | null) =>
+  value === null ? "–" : formatBattleMetric(value);

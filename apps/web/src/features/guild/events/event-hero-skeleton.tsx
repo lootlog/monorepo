@@ -1,12 +1,13 @@
+import { StatsLeaderboardSection } from "@/components/common/stats-leaderboard-section";
+import { RecentKillsSkeleton } from "./components/kills/recent-kills-skeleton";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { DetailBar } from "@/components/common/detail-bar";
-import { SkeletonLine } from "@/components/common/skeleton-line";
+import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { useTranslation } from "react-i18next";
 import { HeroDetailResponsiveLayout } from "./components/heroes/hero-detail-responsive-layout";
 import { EmbeddedLootRowsSkeleton } from "./components/shared/embedded-loot-rows-skeleton";
-import { TableRowsSkeleton } from "@/components/ui/table-rows-skeleton";
 
 export const EventHeroSkeleton = () => {
   const { t } = useTranslation();
@@ -39,19 +40,19 @@ export const EventHeroSkeleton = () => {
           }
           sidebar={
             <>
-              <BandSection
-                id="hero-ranking-skeleton"
+              <StatsLeaderboardSection
                 title={t("events.ranking.title")}
-                tiled
+                loadingRows={5}
+                isLoading
               >
-                <TableRowsSkeleton rows={5} withHeader />
-              </BandSection>
+                {null}
+              </StatsLeaderboardSection>
               <BandSection
                 id="hero-kills-skeleton"
                 title={t("events.kills.recentTitle")}
                 tiled
               >
-                <TableRowsSkeleton rows={5} withHeader />
+                <RecentKillsSkeleton rows={5} />
               </BandSection>
               <BandSection
                 id="hero-loots-skeleton"

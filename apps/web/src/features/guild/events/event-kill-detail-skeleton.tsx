@@ -1,6 +1,6 @@
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { DetailBar } from "@/components/common/detail-bar";
-import { SkeletonLine } from "@/components/common/skeleton-line";
+import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { useTranslation } from "react-i18next";

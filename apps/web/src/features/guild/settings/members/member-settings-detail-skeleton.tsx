@@ -1,7 +1,8 @@
+import { MemberDetailMeta } from "./member-detail-meta";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { DetailField } from "@/components/common/detail-field";
-import { ListTileSkeleton } from "@/components/common/list-tile-skeleton";
-import { SkeletonLine } from "@/components/common/skeleton-line";
+import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
+import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { useTranslation } from "react-i18next";
 import { DetailSkeleton } from "@/components/common/detail-skeleton";
@@ -47,17 +48,7 @@ export const MemberSettingsDetailSkeleton = () => {
 
   return (
     <DetailSkeleton
-      meta={
-        <>
-          <span className="flex items-center gap-2">
-            <Skeleton className="h-5.5 w-27 rounded-full" />
-            <Skeleton className="h-5.5 w-30 rounded-full" />
-          </span>
-          <span className="text-xs leading-tight">
-            <SkeletonLine className="h-3 w-20" />
-          </span>
-        </>
-      }
+      meta={<MemberDetailMeta loading />}
       actions={
         <>
           <Skeleton className="h-10 w-47 rounded-lg" />

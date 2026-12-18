@@ -48,12 +48,6 @@
       "won": "Zwycięstwa",
       "lost": "Porażki",
       "flee": "Ucieczki"
-    },
-    "periodOptions": {
-      "7d": "Ostatnie 7 dni",
-      "30d": "Ostatnie 30 dni",
-      "90d": "Ostatnie 90 dni",
-      "all": "Cały czas"
     }
   },
   "actions": {

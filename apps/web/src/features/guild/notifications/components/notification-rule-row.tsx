@@ -3,6 +3,7 @@ import {
   getListTileLinkClassName,
   LIST_TILE_ACTIONS_CLASS,
   LIST_TILE_RULE_CLASS,
+  LIST_TILE_DESCRIPTION_CLASS,
   LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import type {
@@ -96,7 +97,7 @@ export const NotificationRuleRow = ({
                 </Badge>
               )}
             </span>
-            <span className="text-[13px] leading-5 text-text-supporting">
+            <span className={LIST_TILE_DESCRIPTION_CLASS}>
               {viewModel.summary.join(" · ")}
             </span>
             <span className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
@@ -127,13 +128,13 @@ export const NotificationRuleRow = ({
             </span>
           </span>
           {nextJob && (
-            <span className="flex shrink-0 flex-col items-end gap-0.5 text-right">
-              <span className="text-2xs text-muted-foreground">
+            <span className="flex max-w-2/5 shrink-0 flex-col items-end gap-0.5 text-right wrap-anywhere">
+              <span className="text-xs text-muted-foreground">
                 {t("settings.notifications.rows.nextDelivery")}
               </span>
               <NotificationJobCountdown scheduledFor={nextJob.scheduledFor} />
               {nextJob.blockedReason && (
-                <span className="text-2xs text-signal-timer">
+                <span className="text-xs text-signal-timer">
                   {getJobErrorMessage(nextJob.blockedReason, t)}
                 </span>
               )}

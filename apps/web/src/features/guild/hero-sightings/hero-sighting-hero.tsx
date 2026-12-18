@@ -18,7 +18,7 @@ export const HeroSightingHero = ({
 
   return (
     <h3 id={id} className="flex min-w-0 items-baseline gap-1.5">
-      <span className="min-w-0 truncate text-[15px] leading-5 font-semibold">
+      <span className="min-w-0 truncate text-sm font-semibold">
         {sighting.hero.name}
       </span>
       <span className="shrink-0 text-xs text-muted-foreground tabular-nums">

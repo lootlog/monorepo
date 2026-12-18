@@ -1,3 +1,4 @@
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import {
   CalendarClock,
   Clock3,
@@ -9,7 +10,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ReservationSettings } from "@lootlog/domain/reservations";
-import { Dialog, DialogContent } from "@lootlog/ui/components/dialog";
+import { Dialog } from "@lootlog/ui/components/dialog";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 
 type ReservationSettingsInfoDialogProps = {
@@ -86,7 +87,7 @@ export const ReservationSettingsInfoDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-xl">
+      <ScrollableDialogContent width="xl">
         <IconDialogHeader
           icon={Info}
           title={t("reservations.schedule.infoDialog.title")}
@@ -129,7 +130,7 @@ export const ReservationSettingsInfoDialog = ({
             </ul>
           </div>
         </div>
-      </DialogContent>
+      </ScrollableDialogContent>
     </Dialog>
   );
 };

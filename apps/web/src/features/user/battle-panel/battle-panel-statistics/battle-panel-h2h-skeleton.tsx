@@ -1,7 +1,7 @@
-import { CardListSkeleton } from "@/components/common/card-list-skeleton";
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { DetailSkeleton } from "@/components/common/detail-skeleton";
 import { ResultsSurface } from "@/components/common/results-surface";
-import { SkeletonLine } from "@/components/common/skeleton-line";
+import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 import { TablePaginationFooterSkeleton } from "@/components/ui/table-pagination-footer-skeleton";
 import { TableRowsSkeleton } from "@/components/ui/table-rows-skeleton";
 import { Skeleton } from "@lootlog/ui/components/skeleton";

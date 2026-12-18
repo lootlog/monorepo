@@ -52,7 +52,7 @@ export const HistoryDialog = ({
               <History aria-hidden="true" className="size-4 text-primary" />
             </span>
             <div className="min-w-0 flex-1">
-              <DrawerTitle className="text-base">{title}</DrawerTitle>
+              <DrawerTitle>{title}</DrawerTitle>
               <DrawerDescription className="mt-0.5 text-xs">
                 {description}
               </DrawerDescription>

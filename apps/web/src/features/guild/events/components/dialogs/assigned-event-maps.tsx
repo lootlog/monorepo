@@ -37,13 +37,11 @@ export function AssignedEventMaps({
       key: `location:${location.id}`,
       name: location.name,
       maps: location.maps,
-      unassigned: false,
     })),
     {
       key: "unassigned",
       name: t("events.locations.noLocation"),
       maps,
-      unassigned: true,
     },
   ];
 
@@ -62,13 +60,7 @@ export function AssignedEventMaps({
               (group) =>
                 group.maps.length > 0 && (
                   <div key={group.key} className="space-y-1">
-                    <p
-                      className={
-                        group.unassigned
-                          ? "text-2xs font-medium text-muted-foreground/60 uppercase"
-                          : "text-2xs font-medium text-muted-foreground uppercase"
-                      }
-                    >
+                    <p className="text-xs font-medium text-muted-foreground">
                       {group.name}
                     </p>
                     <div className="flex flex-wrap gap-1.5">

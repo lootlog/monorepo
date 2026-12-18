@@ -1,8 +1,7 @@
-import { useUserFeature } from "@/hooks/api/user/use-user-feature";
+import { useGuildNavigation } from "./use-guild-navigation";
 import { useSidebar } from "@lootlog/ui/components/sidebar";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
-import { useGuildId } from "@/hooks/context/use-guild-id";
 import { Lock } from "lucide-react";
 import type { FC } from "react";
 import { SidebarNav } from "./sidebar-nav/sidebar-nav";
@@ -10,14 +9,7 @@ import type { MenuItem } from "./sidebar-nav/types";
 import { GuildSidebarHeader } from "./guild-sidebar-header";
 import { GuildPinnedEventsSection } from "./guild-pinned-events-section";
 import { CollapsePresence } from "@/components/common/collapse-presence";
-import { useActiveBingoCount } from "@/hooks/api/use-active-bingo-count";
-import { useActiveEventCount } from "@/hooks/api/use-active-event-count";
-import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
-import { useMatches } from "@tanstack/react-router";
-import {
-  resolveAppNavigation,
-  type AppNavigationItemId,
-} from "@/navigation/app-navigation";
+import type { AppNavigationItemId } from "@/navigation/app-navigation";
 import { APP_NAVIGATION_ICONS } from "@/navigation/app-navigation-icons";
 
 function getNavigationIcon(id: AppNavigationItemId, highlighted: boolean) {
@@ -33,45 +25,12 @@ type GuildsSidebarNavProps = {
 export const GuildsSidebarNav: FC<GuildsSidebarNavProps> = ({
   routeFailure,
 }) => {
-  const guildId = useGuildId();
-  const { data: accessPolicy } = useGuildPermissions();
   const { setOpenMobile } = useSidebar();
   const { t } = useTranslation();
-  const matches = useMatches();
-  const isWrappedAvailable = useUserFeature("wrapped") ?? false;
+  const { guildId, sidebarItems, canViewEvents, badges } = useGuildNavigation();
 
-  const navigation = resolveAppNavigation({
-    matches,
-    accessPolicy,
-    isWrappedAvailable,
-  });
-
-  const eventsNavigationItem = navigation.sidebarItems.find(
-    ({ id }) => id === "organization-events",
-  );
-
-  const bingoNavigationItem = navigation.sidebarItems.find(
-    ({ id }) => id === "organization-bingo",
-  );
-
-  const activeEventsGuildId = eventsNavigationItem?.visible
-    ? (guildId ?? "")
-    : "";
-
-  const activeBingoGuildId = bingoNavigationItem?.visible
-    ? (guildId ?? "")
-    : "";
-
-  const activeEventCount = useActiveEventCount(activeEventsGuildId);
-  const activeBingoCount = useActiveBingoCount(activeBingoGuildId);
-
-  const activeCountByItemId: Partial<Record<AppNavigationItemId, number>> = {
-    "organization-events": activeEventCount,
-    "organization-bingo": activeBingoCount,
-  };
-
-  const menuItems: MenuItem[] = navigation.sidebarItems.map((item) => {
-    const activeCount = activeCountByItemId[item.id] ?? 0;
+  const menuItems: MenuItem[] = sidebarItems.map((item) => {
+    const activeCount = badges[item.id] ?? 0;
     const hasActiveCount = activeCount > 0;
 
     return {
@@ -115,7 +74,7 @@ export const GuildsSidebarNav: FC<GuildsSidebarNavProps> = ({
           <GuildPinnedEventsSection
             key={guildId}
             guildId={guildId ?? ""}
-            enabled={Boolean(eventsNavigationItem?.visible)}
+            enabled={canViewEvents}
             onNavigate={handleItemClick}
           />
         </>

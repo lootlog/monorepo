@@ -1,3 +1,4 @@
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { useState } from "react";
 import { useSearch } from "@tanstack/react-router";
 import { CalendarX2, SearchX } from "lucide-react";
@@ -9,7 +10,7 @@ import {
 } from "@lootlog/client/main";
 
 import { EmptyState } from "@lootlog/ui/components/empty-state";
-import { ListTileSkeleton } from "@/components/common/list-tile-skeleton";
+import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
@@ -108,9 +109,10 @@ export function MyReservations() {
             errorMessage={t("reservations.loadError")}
             loading={
               <div role="status" aria-label={t("common.loading")}>
-                {Array.from({ length: 6 }, (_, index) => (
-                  <ListTileSkeleton key={index} actions={isUpcoming ? 2 : 0} />
-                ))}
+                <CardListSkeleton
+                  rows={6}
+                  card={<ListTileSkeleton actions={isUpcoming ? 2 : 0} />}
+                />
               </div>
             }
           >

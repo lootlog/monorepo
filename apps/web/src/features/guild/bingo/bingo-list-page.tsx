@@ -1,9 +1,10 @@
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { CreateButton } from "@/components/common/create-button";
 
 import { getListBingoBoardsQueryOptions } from "@lootlog/client/main";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
-import { ListTileSkeleton } from "@/components/common/list-tile-skeleton";
+import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
 import { RetryButton } from "@/components/common/retry-button";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { ROUTES } from "@/config/routes";
@@ -54,13 +55,7 @@ export const BingoListPage = () => {
 
   const renderContent = () => {
     if (isLoading) {
-      return (
-        <div aria-hidden="true">
-          {Array.from({ length: 4 }, (_, index) => (
-            <ListTileSkeleton key={index} />
-          ))}
-        </div>
-      );
+      return <CardListSkeleton rows={4} card={<ListTileSkeleton />} />;
     }
 
     if (isError) {

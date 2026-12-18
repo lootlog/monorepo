@@ -1,6 +1,7 @@
+import { useSidebar } from "@lootlog/ui/components/sidebar";
 import { AppContentFrame } from "@/components/layout/app-content-frame";
 import { AppNavigationTopBar } from "./app-navigation-top-bar";
-import { UserTabBar } from "./user-tab-bar";
+import { AppTabBar } from "./app-tab-bar";
 import { HeaderSlotsContext } from "@/contexts/header-slots-context";
 import { useHeaderSlotTargets } from "@/hooks/use-header-slot-targets";
 import { useMatches } from "@tanstack/react-router";
@@ -14,6 +15,7 @@ type UserShellProps = {
 export const UserShell: FC<UserShellProps> = ({ children }) => {
   const matches = useMatches();
 
+  const { isMobile } = useSidebar();
   const { slots, titleRef, actionsRef, contextRef } = useHeaderSlotTargets();
 
   const navigationInfo = resolveAppNavigation({ matches });
@@ -32,7 +34,7 @@ export const UserShell: FC<UserShellProps> = ({ children }) => {
       >
         {children}
       </AppContentFrame>
-      <UserTabBar />
+      {isMobile && <AppTabBar items={navigationInfo.sidebarItems} />}
     </HeaderSlotsContext.Provider>
   );
 };

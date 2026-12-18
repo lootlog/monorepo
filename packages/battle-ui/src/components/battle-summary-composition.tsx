@@ -1,3 +1,4 @@
+import { DENSE_TEXT_CLASS } from "@lootlog/ui/lib/typography";
 import { cn } from "cn";
 import type { FC } from "react";
 import type { BattleSegmentValue } from "../lib/battle-team-summary";
@@ -26,7 +27,13 @@ export const BattleSummaryComposition: FC<BattleSummaryCompositionProps> = ({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span className={cn("truncate text-xs font-semibold", teamClassName)}>
+      <span
+        className={cn(
+          DENSE_TEXT_CLASS,
+          "wrap-anywhere font-semibold",
+          teamClassName,
+        )}
+      >
         {teamLabel}
       </span>
       <div
@@ -41,11 +48,22 @@ export const BattleSummaryComposition: FC<BattleSummaryCompositionProps> = ({
           />
         ))}
       </div>
-      <ul className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+      <ul
+        className={cn(
+          DENSE_TEXT_CLASS,
+          "flex flex-wrap gap-x-3 gap-y-0.5 text-muted-foreground",
+        )}
+      >
         {segments.map((segment) => (
-          <li key={segment.key} className="flex items-center gap-1.5">
+          <li
+            key={segment.key}
+            className="flex min-w-0 flex-wrap items-center gap-x-1.5 wrap-anywhere"
+          >
             <span
-              className={cn("size-2 rounded-full", colors[segment.key])}
+              className={cn(
+                "size-2 shrink-0 rounded-full",
+                colors[segment.key],
+              )}
               aria-hidden
             />
             {getLabel(segment.key)}

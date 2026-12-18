@@ -4,7 +4,10 @@ import { useChangeCount } from "@lootlog/ui/hooks/use-change-count";
 import { cn } from "cn";
 import { subscribeToSecondClock } from "@/hooks/utils/second-clock";
 import { formatDuration } from "@/utils/date/format-duration";
-import { TIMER_PHASE_TEXT_CLASS } from "@/features/guild/timers/timer-phase-text-class";
+import {
+  COUNTDOWN_CLASS,
+  TIMER_PHASE_TEXT_CLASS,
+} from "@/features/guild/timers/timer-phase-text-class";
 
 const URGENT_REMAINING_SECONDS = 10;
 
@@ -50,7 +53,7 @@ export const NotificationJobCountdown = ({
     <span
       title={label}
       className={cn(
-        "shrink-0 text-[15px] leading-5 font-semibold tabular-nums transition-colors duration-500 motion-reduce:transition-none",
+        COUNTDOWN_CLASS,
         remainingSeconds <= URGENT_REMAINING_SECONDS
           ? TIMER_PHASE_TEXT_CLASS.window
           : "text-primary",

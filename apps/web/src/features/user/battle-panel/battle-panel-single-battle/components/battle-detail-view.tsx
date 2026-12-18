@@ -46,6 +46,7 @@ const getBattleCharacterId = (battle: Battle | undefined) =>
 
 type BattleDetailViewLayoutProps = BattleDetailViewProps & {
   actions?: ReactNode;
+  replayPending: boolean;
   replayRetry?: ReplayRetry;
   showVisibility?: boolean;
 };
@@ -58,6 +59,7 @@ export function BattleDetailView({
   isTimelineUnavailable,
   rawBattle,
   replayRetry,
+  replayPending,
   showVisibility = false,
   sideContent,
   timeline,
@@ -99,12 +101,8 @@ export function BattleDetailView({
     timeline,
   });
 
-  const hasReplayData = Boolean(
-    battle && rawBattle && rawBattle.events.length > 0,
-  );
-
   const detailActions =
-    hasReplayData && battle && rawBattle ? (
+    battle && (replayPending || rawBattle?.events.length) ? (
       <>
         <BattleReplayDialog
           key={battle.id}

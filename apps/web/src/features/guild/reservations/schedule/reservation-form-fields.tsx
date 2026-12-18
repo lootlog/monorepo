@@ -46,7 +46,10 @@ export function ReservationFormFields({
   maxStart,
 }: ReservationFormFieldsProps) {
   const { t } = useTranslation();
+  const startId = useId();
+  const endId = useId();
   const commentId = useId();
+  const reminderId = useId();
   const targetsQuery = useGetUserTargets();
 
   const hasActiveDm = Boolean(
@@ -71,8 +74,11 @@ export function ReservationFormFields({
     <>
       <div className="grid gap-4 sm:grid-cols-2 sm:gap-3">
         <div className="min-w-0 space-y-2">
-          <Label>{t("reservations.schedule.dialog.startDate")}</Label>
+          <Label htmlFor={startId}>
+            {t("reservations.schedule.dialog.startDate")}
+          </Label>
           <DateTimePicker
+            id={startId}
             value={startsAt}
             onChange={setStartsAt}
             min={minStart}
@@ -85,8 +91,11 @@ export function ReservationFormFields({
           />
         </div>
         <div className="min-w-0 space-y-2">
-          <Label>{t("reservations.schedule.dialog.endDate")}</Label>
+          <Label htmlFor={endId}>
+            {t("reservations.schedule.dialog.endDate")}
+          </Label>
           <DateTimePicker
+            id={endId}
             value={endsAt}
             onChange={setEndsAt}
             min={minEnd}
@@ -117,7 +126,9 @@ export function ReservationFormFields({
         </p>
       </div>
       <div className="space-y-2">
-        <Label>{t("reservations.schedule.dialog.reminder")}</Label>
+        <Label htmlFor={reminderId}>
+          {t("reservations.schedule.dialog.reminder")}
+        </Label>
         <Select
           value={reminder}
           onValueChange={(value) => value && setReminder(value)}
@@ -126,7 +137,7 @@ export function ReservationFormFields({
             label: t(`reservations.reminders.${value}`),
           }))}
         >
-          <SelectTrigger className="w-full">
+          <SelectTrigger id={reminderId} className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

@@ -32,15 +32,8 @@ export function RecentOpponentBattlesList({
 }: RecentOpponentBattlesListProps) {
   const { t } = useTranslation();
 
-  const {
-    battleDetailsById,
-    battles,
-    context,
-    isError,
-    isFetching,
-    isLoading,
-    refetch,
-  } = useRecentOpponentBattles(battle);
+  const { battles, context, isError, isFetching, isLoading, refetch } =
+    useRecentOpponentBattles(battle);
 
   const { pendingBattleId, prefetchBattle, openBattle } = useBattleSwitch();
 
@@ -60,7 +53,7 @@ export function RecentOpponentBattlesList({
           Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="grid h-14 grid-cols-[32px_minmax(0,1fr)_76px] items-center gap-2 px-3 sm:px-4"
+              className="grid min-h-14 grid-cols-[32px_minmax(0,1fr)_76px] items-center gap-2 px-3 sm:px-4"
             >
               <Skeleton className="size-6 rounded-md" />
               <div className="flex min-w-0 items-center gap-3.5">
@@ -92,22 +85,6 @@ export function RecentOpponentBattlesList({
             const exactTime = timestampToDate(recentBattle.createdAt);
 
             const relativeTime = getRelativeTime(recentBattle.createdAt);
-            const battleDetails = battleDetailsById[recentBattle.battleId];
-
-            const detailedOpponentWarrior = battleDetails?.warriors.find(
-              (warrior) => warrior.originalId === context.opponentId,
-            );
-
-            const detailedUserWarrior = battleDetails?.warriors.find(
-              (warrior) => warrior.originalId === context.characterId,
-            );
-
-            const opponentWarriorForTags =
-              detailedOpponentWarrior ?? recentBattle.opponentWarrior;
-
-            const userWarriorForTags =
-              detailedUserWarrior ?? recentBattle.userWarrior;
-
             const isCurrentBattle = recentBattle.battleId === battle?.id;
             const isPending = recentBattle.battleId === pendingBattleId;
 
@@ -125,7 +102,7 @@ export function RecentOpponentBattlesList({
                   void openBattle(event, recentBattle.battleId)
                 }
                 className={cn(
-                  "grid h-14 grid-cols-[32px_minmax(0,1fr)_76px] items-center gap-1 px-3 text-left sm:px-4 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0",
+                  "grid min-h-14 grid-cols-[32px_minmax(0,1fr)_76px] items-center gap-1 px-3 py-1 text-left sm:px-4 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0",
                   isCurrentBattle &&
                     "relative z-10 bg-primary/10 ring-1 ring-inset ring-primary/45",
                   isPending && "bg-muted/40",
@@ -136,15 +113,15 @@ export function RecentOpponentBattlesList({
                 ) : (
                   <BattleResultStatus result={result} />
                 )}
-                <div className="flex min-w-0 items-center gap-3.5 overflow-hidden">
+                <div className="flex min-w-0 items-center gap-3.5">
                   <BattlePanelPvpWarriorSummary
-                    warrior={userWarriorForTags}
-                    opposingWarrior={opponentWarriorForTags}
+                    warrior={recentBattle.userWarrior}
+                    opposingWarrior={recentBattle.opponentWarrior}
                     className="max-w-[calc(50%-0.4375rem)]"
                   />
                   <BattlePanelPvpWarriorSummary
-                    warrior={opponentWarriorForTags}
-                    opposingWarrior={userWarriorForTags}
+                    warrior={recentBattle.opponentWarrior}
+                    opposingWarrior={recentBattle.userWarrior}
                     className="max-w-[calc(50%-0.4375rem)]"
                   />
                 </div>

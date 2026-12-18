@@ -9,6 +9,7 @@ type ChartSectionProps = {
   description?: string;
   actions?: ReactNode;
   isLoading?: boolean;
+  loadingDescription?: boolean;
   emptyMessage?: string;
   flush?: boolean;
   children: ReactNode;
@@ -19,6 +20,7 @@ export const ChartSection = ({
   description,
   actions,
   isLoading = false,
+  loadingDescription = false,
   emptyMessage,
   flush = false,
   children,
@@ -31,10 +33,18 @@ export const ChartSection = ({
     wide
     tiled={flush}
   >
+    {isLoading && loadingDescription && !description && (
+      <Skeleton className="h-5 w-3/4 max-w-md" />
+    )}
     {isLoading ? (
       <Skeleton aria-busy className="h-64 w-full rounded-lg" />
     ) : emptyMessage ? (
-      <EmptyState icon={Inbox} title={emptyMessage} compact />
+      <EmptyState
+        icon={Inbox}
+        title={emptyMessage}
+        compact
+        className="min-h-64"
+      />
     ) : (
       children
     )}

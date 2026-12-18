@@ -1,3 +1,4 @@
+import { StatisticsQueryState } from "@/components/common/statistics-query-state";
 import type { KilledNpcType } from "@/constants/npc";
 import { formatLevel } from "@lootlog/domain/profession";
 import { StatsLeaderboardNpcMedia } from "@/components/common/stats-leaderboard-npc-media";
@@ -42,11 +43,13 @@ export const TopNpcsCard = ({
     period,
   });
 
-  const { data, isLoading } = useGetGuildTopNpcs({ guildId }, topNpcsParams, {
+  const query = useGetGuildTopNpcs({ guildId }, topNpcsParams, {
     query: {
       enabled: Boolean(guildId),
     },
   });
+
+  const { data, isPending: isLoading } = query;
 
   const topNpcs = data?.topNpcs?.slice(0, LEADERBOARD_SIZE) ?? [];
 
@@ -55,7 +58,7 @@ export const TopNpcsCard = ({
     Boolean(maxLvl) ||
     (period !== undefined && period !== "all");
 
-  return (
+  const content = (
     <StatsLeaderboardSection
       title={t("kills.topNpcs.title")}
       description={t("kills.topNpcs.description", {
@@ -104,5 +107,11 @@ export const TopNpcsCard = ({
         />
       ))}
     </StatsLeaderboardSection>
+  );
+
+  return (
+    <StatisticsQueryState query={query} loading={content} compact>
+      {content}
+    </StatisticsQueryState>
   );
 };

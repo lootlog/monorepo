@@ -89,7 +89,7 @@ export const createEventHeroesTableColumns = ({
                 </span>
               </div>
               {!showStandings && (
-                <div className="mt-1 text-2xs leading-none text-muted-foreground">
+                <div className="mt-1 text-xs leading-none text-muted-foreground">
                   {t("events.heroes.columns.idValue", {
                     id: hero.npcId ?? EMPTY_VALUE,
                   })}

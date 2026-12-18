@@ -1,3 +1,4 @@
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { useScoringSimulator } from "./use-scoring-simulator";
 import { ScoringSimulatorResults } from "./scoring-simulator-results";
 import { ScoringSimulatorRuleToggles } from "./scoring-simulator-rule-toggles";
@@ -7,7 +8,7 @@ import { ScoringSimulatorTimelineResults } from "./scoring-simulator-timeline-re
 import { useTranslation } from "react-i18next";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import { AnimatedToggleGroup } from "@lootlog/ui/components/animated-toggle-group";
-import { Dialog, DialogContent } from "@lootlog/ui/components/dialog";
+import { Dialog } from "@lootlog/ui/components/dialog";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import type { EventScoringRules } from "@lootlog/domain/scoring";
 import { FlaskConical } from "lucide-react";
@@ -34,7 +35,7 @@ export const ScoringSimulatorDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl">
+      <ScrollableDialogContent width="4xl">
         <IconDialogHeader
           icon={FlaskConical}
           title={t("events.scoring.simulator.dialogTitle")}
@@ -70,9 +71,9 @@ export const ScoringSimulatorDialog = ({
                   className="grid content-start gap-2"
                   aria-label={t("events.scoring.simulator.results")}
                 >
-                  <p className="text-xs font-medium text-muted-foreground">
+                  <h3 className="text-sm font-semibold">
                     {t("events.scoring.simulator.results")}
-                  </p>
+                  </h3>
                   <ScoringSimulatorTimelineResults
                     result={simulator.timelineResult}
                     rules={simulator.rulesWithOverrides}
@@ -99,7 +100,7 @@ export const ScoringSimulatorDialog = ({
             </div>
           </div>
         </ScrollArea>
-      </DialogContent>
+      </ScrollableDialogContent>
     </Dialog>
   );
 };

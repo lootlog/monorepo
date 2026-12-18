@@ -84,6 +84,7 @@ export const RecentKillsPreview = ({
 
       <EventKillsTable
         variant="preview"
+        limit={limit}
         eventId={eventId}
         guildId={guildId}
         hasError={isError}

@@ -8,6 +8,17 @@
 @import "./special-palettes.css";
 @source "../**/*.{ts,tsx}";
 
+:root {
+  --text-dense: 0.8125rem;
+  --band-tabs-height: var(--page-tabs-height, 3rem);
+}
+
+@media (width >= 80rem) {
+  :root {
+    --band-tabs-height: calc(var(--spacing) * 10 - 1px);
+  }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @media (prefers-reduced-motion: reduce) {

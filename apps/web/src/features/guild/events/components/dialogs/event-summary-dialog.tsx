@@ -165,7 +165,7 @@ export const EventSummaryDialog = ({
         <header className="shrink-0 border-b border-border px-4 py-4 sm:px-6">
           <div className="flex items-start justify-between gap-4 pr-1">
             <div className="min-w-0">
-              <DialogTitle className="px-0 pt-0 text-base">
+              <DialogTitle className="px-0 pt-0">
                 {t("events.summaryDialog.title")}
               </DialogTitle>
               <DialogDescription className="mt-1 truncate px-0 text-xs">

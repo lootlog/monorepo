@@ -4,9 +4,8 @@ import type {
 } from "@lootlog/client/main";
 import type { TimerCountdownMode } from "@lootlog/domain/timers";
 import { MapPin } from "lucide-react";
-import { cn } from "cn";
 import { useTranslation } from "react-i18next";
-import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
+import { HERO_SIGHTING_ROW_CLASS } from "./hero-sighting-layout";
 import { MemberIdentity } from "@/components/common/member-identity";
 import { RelativeTime } from "@/components/common/relative-time";
 import { HeroSightingClaimButton } from "./hero-sighting-claim-button";
@@ -55,14 +54,7 @@ export const HeroSightingRow = ({
   };
 
   return (
-    <article
-      aria-labelledby={titleId}
-      className={cn(
-        "grid grid-cols-[2.25rem_minmax(0,1fr)_auto] gap-x-3 gap-y-2.5 py-3",
-        "xl:grid-cols-[2.25rem_minmax(0,1fr)_minmax(0,1fr)_12rem_minmax(0,0.5fr)_11.5rem] xl:items-center xl:gap-x-4",
-        LIST_TILE_INSET_CLASS,
-      )}
-    >
+    <article aria-labelledby={titleId} className={HERO_SIGHTING_ROW_CLASS}>
       <HeroSightingStatusIcon
         status={status}
         className="size-9 rounded-lg xl:row-start-1"

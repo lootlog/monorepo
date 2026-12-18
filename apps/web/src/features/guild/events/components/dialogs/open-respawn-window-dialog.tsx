@@ -1,7 +1,8 @@
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
-import { Dialog, DialogContent } from "@lootlog/ui/components/dialog";
+import { Dialog } from "@lootlog/ui/components/dialog";
 import { Timer } from "lucide-react";
 import {
   OpenRespawnWindowForm,
@@ -40,7 +41,7 @@ export const OpenRespawnWindowDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md p-0 gap-0 overflow-hidden">
+      <ScrollableDialogContent>
         <IconDialogHeader
           icon={Timer}
           title={t("events.respawn.openWindow")}
@@ -53,7 +54,7 @@ export const OpenRespawnWindowDialog = ({
           onCancel={() => handleOpenChange(false)}
           isLoading={isLoading}
         />
-      </DialogContent>
+      </ScrollableDialogContent>
     </Dialog>
   );
 };

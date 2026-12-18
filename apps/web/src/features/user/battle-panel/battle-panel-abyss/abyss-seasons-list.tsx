@@ -25,16 +25,17 @@ import { cn } from "cn";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useMediaQuery } from "usehooks-ts";
-import { getAbyssSeasonRangeLabel } from "./abyss-formatters";
+import { AbyssSeasonRecord } from "./abyss-season-record";
+import {
+  formatOptionalBattleMetric,
+  getAbyssSeasonRangeLabel,
+} from "./abyss-formatters";
 import { TableRowLinkCell } from "@/components/common/table-row-link-cell";
 
 type AbyssSeasonsListProps = {
   characterId: string;
   seasons: AbyssSeason[];
 };
-
-const formatOptionalNumber = (value: number | null) =>
-  value === null ? "–" : formatBattleMetric(value);
 
 const getColumnClassName = (columnId: string) => {
   if (columnId === "range") return "";
@@ -46,14 +47,6 @@ const getRatingClassName = (season: AbyssSeason) =>
   season.totalRatingDelta >= 0
     ? BATTLE_TEXT_COLORS.result.won
     : BATTLE_TEXT_COLORS.result.lost;
-
-const renderRecord = (season: AbyssSeason) => (
-  <>
-    <span className={BATTLE_TEXT_COLORS.result.won}>{season.wins}</span>
-    <span className="px-1 text-muted-foreground">–</span>
-    <span className={BATTLE_TEXT_COLORS.result.lost}>{season.losses}</span>
-  </>
-);
 
 export function AbyssSeasonsList({
   characterId,
@@ -97,7 +90,9 @@ export function AbyssSeasonsList({
     {
       id: "record",
       header: () => t("battlePanel.abyss.seasonsTable.record"),
-      cell: ({ row: { original: season } }) => renderRecord(season),
+      cell: ({ row: { original: season } }) => (
+        <AbyssSeasonRecord season={season} />
+      ),
     },
     {
       id: "winRate",
@@ -118,13 +113,13 @@ export function AbyssSeasonsList({
       id: "peakRating",
       header: () => t("battlePanel.abyss.seasonsTable.peakRating"),
       cell: ({ row: { original: season } }) =>
-        formatOptionalNumber(season.peakRating),
+        formatOptionalBattleMetric(season.peakRating),
     },
     {
       id: "points",
       header: () => t("battlePanel.abyss.seasonsTable.points"),
       cell: ({ row: { original: season } }) =>
-        formatOptionalNumber(season.totalPointsGained),
+        formatOptionalBattleMetric(season.totalPointsGained),
     },
     {
       id: "open",
@@ -164,7 +159,9 @@ export function AbyssSeasonsList({
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="text-sm">{renderRange(season)}</span>
                 <span className="flex flex-wrap gap-x-3 text-xs tabular-nums text-muted-foreground">
-                  <span className="font-semibold">{renderRecord(season)}</span>
+                  <span className="font-semibold">
+                    <AbyssSeasonRecord season={season} />
+                  </span>
                   <span>{formatBattleMetric(season.winRate)}%</span>
                   <span className={getRatingClassName(season)}>
                     {t("battlePanel.abyss.ratingValue", {

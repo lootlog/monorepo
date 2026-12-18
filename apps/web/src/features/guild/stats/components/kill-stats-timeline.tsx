@@ -1,3 +1,4 @@
+import { KillAnalyticsTrendSkeleton } from "@/components/common/kill-analytics/kill-analytics-trend-skeleton";
 import type { GuildKillStatsResponseDtoTimeline } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import { ChartSection } from "@/components/common/chart-section";
@@ -19,13 +20,7 @@ export const KillStatsTimeline = ({
   const title =
     data?.unit === "hour" ? t("statistics.hourly") : t("statistics.daily");
 
-  if (isLoading) {
-    return (
-      <ChartSection title={title} isLoading>
-        {null}
-      </ChartSection>
-    );
-  }
+  if (isLoading) return <KillAnalyticsTrendSkeleton title={title} />;
 
   if (!data) return null;
 

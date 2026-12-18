@@ -1,8 +1,7 @@
 import { HeaderSlotPortal } from "@/components/layout/header-slot-portal";
 import { TopBarTitle } from "@/components/layout/top-bar-title";
-import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import type { CSSProperties, ReactNode, Ref } from "react";
-import { DetailBar } from "./detail-bar";
+import { DetailBody } from "./detail-body";
 
 type DetailPageProps = {
   name: string;
@@ -30,9 +29,8 @@ export const DetailPage = ({
         {name}
       </TopBarTitle>
     </HeaderSlotPortal>
-    <ScrollArea data-under-top-bar ref={scrollRef} className="min-h-0 flex-1">
-      <DetailBar meta={meta} actions={actions} />
+    <DetailBody meta={meta} actions={actions} scrollRef={scrollRef}>
       {children}
-    </ScrollArea>
+    </DetailBody>
   </div>
 );

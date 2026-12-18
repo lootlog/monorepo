@@ -28,7 +28,7 @@ export const AppNavigationSheet = ({
         className="bg-sidebar text-sidebar-foreground data-nested-drawer-open:brightness-60"
       >
         <DrawerTitle className="sr-only">
-          {t("layout.navigation.tabBar.more")}
+          {t("layout.navigation.tabBar.menu")}
         </DrawerTitle>
         <DrawerDescription className="sr-only">
           {t("common.uiLabels.sidebarDescription")}

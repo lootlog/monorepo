@@ -1,3 +1,4 @@
+import { MyReservationsCardSkeleton } from "@/features/user/reservations/my-reservations-card-skeleton";
 import { ChevronLink } from "@lootlog/ui/components/chevron-link";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -10,7 +11,6 @@ import {
 
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { BandSection } from "@lootlog/ui/components/band-section";
-import { ListTileSkeleton } from "@/components/common/list-tile-skeleton";
 import { ROUTES } from "@/config/routes";
 import { StatisticsQueryState } from "@/components/common/statistics-query-state";
 import { EditMyReservationDialog } from "./edit-my-reservation-dialog";
@@ -45,9 +45,7 @@ export function MyReservationsCard() {
         errorMessage={t("reservations.loadError")}
         loading={
           <div role="status" aria-label={t("common.loading")}>
-            {Array.from({ length: 3 }, (_, index) => (
-              <ListTileSkeleton key={index} actions={2} />
-            ))}
+            <MyReservationsCardSkeleton />
           </div>
         }
       >

@@ -1,63 +1,61 @@
 import { useSidebar } from "@lootlog/ui/components/sidebar";
-import { TabBar } from "@/components/layout/tab-bar";
+import { MobileNavigation } from "@lootlog/ui/components/mobile-navigation";
 import { Link } from "@tanstack/react-router";
-import { Ellipsis } from "lucide-react";
+import { Menu } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type {
-  AppNavigationItemId,
-  AppTabBarSections,
+import {
+  resolveTabBarSections,
+  type AppNavigationItemId,
+  type AppNavigationSidebarItem,
 } from "@/navigation/app-navigation";
 import { APP_NAVIGATION_ICONS } from "@/navigation/app-navigation-icons";
 
 type AppTabBarProps = {
-  sections: AppTabBarSections;
+  items: readonly AppNavigationSidebarItem[];
   badges?: Partial<Record<AppNavigationItemId, number>>;
-  onSearch?: () => void;
 };
 
-export const AppTabBar = ({ sections, badges, onSearch }: AppTabBarProps) => {
+export const AppTabBar = ({ items, badges }: AppTabBarProps) => {
   const { t } = useTranslation();
-  const { setOpenMobile } = useSidebar();
-
-  const activeOverflow = sections.overflow.find((section) => section.active);
+  const { openMobile, setOpenMobile } = useSidebar();
+  const { tabs, overflow } = resolveTabBarSections(items);
+  const current = items.find((item) => item.active && !tabs.includes(item));
 
   return (
-    <TabBar
+    <MobileNavigation
       ariaLabel={t("layout.navigation.tabBar.ariaLabel")}
-      tabs={sections.tabs.map((section) => ({
-        id: section.id,
-        label: section.label,
-        shortLabel: section.shortLabel,
-        icon: APP_NAVIGATION_ICONS[section.id],
-        active: section.active,
-        badge: badges?.[section.id],
-        render: <Link to={section.href} />,
-      }))}
-      more={{
-        shortLabel: t("layout.navigation.tabBar.more"),
-        icon: Ellipsis,
-        activeSection: activeOverflow && {
-          icon: APP_NAVIGATION_ICONS[activeOverflow.id],
-          label: activeOverflow.label,
+      items={[
+        ...tabs.map((section) => ({
+          id: section.id,
+          label: section.shortLabel,
+          icon: APP_NAVIGATION_ICONS[section.id],
+          active: section.active,
+          badge: badges?.[section.id],
+          render: <Link to={section.href} />,
+        })),
+        {
+          id: "menu",
+          label: t("layout.navigation.tabBar.menu"),
+          icon: Menu,
+          active: Boolean(current),
+          badge: overflow.some((item) => (badges?.[item.id] ?? 0) > 0),
+          render: (
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={openMobile}
+              aria-label={
+                current
+                  ? t("layout.navigation.tabBar.menuWithSection", {
+                      section: current.label,
+                    })
+                  : undefined
+              }
+              onClick={() => setOpenMobile(true)}
+            />
+          ),
         },
-        ariaLabel: activeOverflow
-          ? t("layout.navigation.tabBar.moreWithSection", {
-              section: activeOverflow.label,
-            })
-          : undefined,
-        badged: sections.overflow.some(
-          (section) => (badges?.[section.id] ?? 0) > 0,
-        ),
-        onOpen: () => setOpenMobile(true),
-      }}
-      search={
-        onSearch
-          ? { ariaLabel: t("layout.navigation.search"), onOpen: onSearch }
-          : undefined
-      }
-      expandLabel={(section) =>
-        t("layout.navigation.tabBar.expand", { section })
-      }
+      ]}
     />
   );
 };

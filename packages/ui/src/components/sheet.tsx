@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
-import { XIcon } from "lucide-react";
+import { DialogCloseButton } from "@lootlog/ui/components/dialog-close-button";
 
 import { cn } from "cn";
-import { useUiLabels } from "@lootlog/ui/components/ui-labels";
+import { DIALOG_TITLE_CLASS } from "@lootlog/ui/lib/dialog-layout";
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
@@ -48,8 +48,6 @@ function SheetContent({
   keepMounted?: SheetPrimitive.Portal.Props["keepMounted"];
   closeLabel?: string;
 }) {
-  const labels = useUiLabels();
-
   return (
     <SheetPortal keepMounted={keepMounted}>
       <SheetOverlay />
@@ -70,10 +68,7 @@ function SheetContent({
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-open:bg-secondary absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
-          <XIcon className="size-4" />
-          <span className="sr-only">{closeLabel ?? labels.close}</span>
-        </SheetPrimitive.Close>
+        <DialogCloseButton label={closeLabel} />
       </SheetPrimitive.Popup>
     </SheetPortal>
   );
@@ -103,7 +98,7 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("text-foreground font-semibold", className)}
+      className={cn(DIALOG_TITLE_CLASS, "text-foreground", className)}
       {...props}
     />
   );

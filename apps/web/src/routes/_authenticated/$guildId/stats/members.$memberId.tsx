@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { MemberStatsPage } from "@/features/guild/stats/member-stats-page";
 import { StatsDetailPageSkeleton } from "@/features/guild/stats/stats-detail-page-skeleton";
-import { StatsMobileListSkeleton } from "@/features/guild/stats/components/stats-mobile-list-skeleton";
+import { StatsMobileListSkeleton } from "@/components/common/stats-mobile-list-skeleton";
 import { buildMemberKillsParams } from "@/features/guild/stats/utils/build-stats-query-params";
 import {
   getGetMemberKillsQueryOptions,

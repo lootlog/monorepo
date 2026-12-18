@@ -1,3 +1,4 @@
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import {
   LIST_BAND_HEADING_CLASS,
   LIST_GROUP_HEADING_CLASS,
@@ -22,9 +23,7 @@ export const NotificationRuleGroupsSkeleton = () => (
         >
           <Skeleton className="h-3.5 w-44" />
         </div>
-        {Array.from({ length: size }, (_, index) => (
-          <NotificationRuleRowSkeleton key={index} />
-        ))}
+        <CardListSkeleton rows={size} card={<NotificationRuleRowSkeleton />} />
       </div>
     ))}
   </div>

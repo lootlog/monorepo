@@ -1,3 +1,4 @@
+import { BattleCharacterFallback } from "../components/battle-character-fallback";
 import type { Period } from "@lootlog/schema/http-scalars";
 import { isLevelRangeActive } from "@/features/user/battle-panel/components/battle-panel-filter-state";
 import { startTransition, useEffect } from "react";
@@ -11,12 +12,9 @@ import {
   normalizeBattlePanelCharacterId,
 } from "@/features/user/battle-panel/battle-panel-search";
 import { BattleCharacterSelect } from "@/features/user/battle-panel/components/battle-character-select";
-import { StatisticsQueryPanel } from "./components/statistics-query-panel";
 import { BattleAnalyticsOverview } from "./components/battle-analytics-overview";
 import { useTranslation } from "react-i18next";
 import { BattlePanelStatisticsSkeleton } from "./battle-panel-statistics-skeleton";
-import { EmptyState } from "@lootlog/ui/components/empty-state";
-import { Swords } from "lucide-react";
 
 export function BattlePanelStatistics() {
   const { t } = useTranslation();
@@ -74,22 +72,11 @@ export function BattlePanelStatistics() {
   };
 
   if (!selectedCharacterId) {
-    if (charactersQuery.isError) {
-      return <StatisticsQueryPanel query={charactersQuery} />;
-    }
-
-    if (isLoadingCharacters) {
-      return <BattlePanelStatisticsSkeleton />;
-    }
-
     return (
-      <div className="p-3">
-        <EmptyState
-          fill
-          icon={Swords}
-          title={t("battlePanel.statistics.empty.title")}
-        />
-      </div>
+      <BattleCharacterFallback
+        query={charactersQuery}
+        loading={<BattlePanelStatisticsSkeleton />}
+      />
     );
   }
 

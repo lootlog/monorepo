@@ -1,3 +1,4 @@
+import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@lootlog/ui/components/badge";
@@ -6,7 +7,7 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@lootlog/ui/components/alert";
-import { Dialog, DialogContent } from "@lootlog/ui/components/dialog";
+import { Dialog } from "@lootlog/ui/components/dialog";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import { Clock3 } from "lucide-react";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
@@ -66,12 +67,12 @@ export const NotificationJobDetailDialog = ({
 
   return (
     <Dialog open={job !== null} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-hidden sm:max-w-xl">
+      <ScrollableDialogContent width="xl">
         <IconDialogHeader
           icon={Clock3}
           title={t("settings.notifications.jobDetail.title")}
         />
-        <ScrollArea className="max-h-[calc(90vh-180px)]">
+        <ScrollArea className="min-h-0">
           <div className="flex flex-col gap-5 px-5 py-5">
             <section>
               <SectionCardHeader
@@ -172,7 +173,7 @@ export const NotificationJobDetailDialog = ({
                   {title ? (
                     <p className="mb-2 text-sm font-semibold">{title}</p>
                   ) : null}
-                  <p className="whitespace-pre-wrap text-sm text-muted-foreground">
+                  <p className="whitespace-pre-wrap wrap-anywhere text-sm text-muted-foreground">
                     {message}
                   </p>
                 </div>
@@ -236,7 +237,7 @@ export const NotificationJobDetailDialog = ({
             ) : null}
           </div>
         </ScrollArea>
-      </DialogContent>
+      </ScrollableDialogContent>
     </Dialog>
   );
 };

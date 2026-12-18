@@ -915,6 +915,8 @@
       "actionRequired": "Wymaga konfiguracji",
       "configure": "Włącz powiadomienia",
       "test": "Testuj powiadomienie",
+      "testShort": "Testuj",
+      "deactivateShort": "Wyłącz",
       "deactivate": "Wyłącz powiadomienia",
       "deactivateHint": "Wstrzymuje wszystkie powiadomienia. Obserwowane przedmioty pozostaną zapisane – możesz je włączyć ponownie w dowolnym momencie.",
       "requiredHint": "Włącz powiadomienia, aby otrzymywać informacje o obserwowanych przedmiotach.",
@@ -1182,6 +1184,7 @@
       "description": "Zacznij od motywu, który jest najbliżej tego, czego szukasz. Potem zmienisz kolory, tapetę, czcionkę i zaokrąglenia."
     },
     "editor": {
+      "loadError": "Nie udało się wczytać motywu.",
       "breadcrumb": "Motyw",
       "randomize": "Losuj",
       "backToList": "Wróć do wyglądu",

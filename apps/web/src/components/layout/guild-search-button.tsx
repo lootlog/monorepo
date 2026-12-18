@@ -34,7 +34,7 @@ export const GuildSearchButton = ({ onClick }: GuildSearchButtonProps) => {
         size="icon"
         onClick={onClick}
         aria-label={t("layout.navigation.search")}
-        className="@4xl/top-bar:hidden max-md:hidden"
+        className="@4xl/top-bar:hidden max-md:size-11 max-md:rounded-full"
       >
         <Search aria-hidden="true" />
       </Button>

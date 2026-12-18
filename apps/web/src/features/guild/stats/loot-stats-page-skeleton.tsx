@@ -1,11 +1,11 @@
+import { StatsComputedAt } from "@/components/common/stats-computed-at";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { useMediaQuery } from "usehooks-ts";
 import { useTranslation } from "react-i18next";
 import { LootOverviewCards } from "@/components/common/loot-stats/loot-overview-cards";
 import { LootTopContributors } from "./components/loot-top-contributors";
 import { LootTopItems } from "./components/loot-top-items";
-import { LootTimelineChartSkeleton } from "@/components/common/loot-stats/loot-timeline-chart-skeleton";
-import { LootTopNpcsChartSkeleton } from "@/components/common/loot-stats/loot-top-npcs-chart-skeleton";
+import { LootStatsBreakdown } from "@/components/common/loot-stats/loot-stats-breakdown";
 import { StatsSectionColumns } from "@/components/common/stats-section-columns";
 import { FilterBar } from "@/components/common/filter-bar";
 import { StatsFiltersSkeleton } from "./components/stats-filters-skeleton";
@@ -17,13 +17,11 @@ export const LootStatsPageSkeleton = () => {
   return (
     <div aria-busy="true">
       <FilterBar ariaLabel={t("kills.filters.title")}>
-        {usesFilterBar && <StatsFiltersSkeleton />}
+        {usesFilterBar && <StatsFiltersSkeleton count={2} />}
       </FilterBar>
+      <StatsComputedAt isLoading />
       <LootOverviewCards isLoading />
-      <StatsSectionColumns className="xl:grid-cols-3 xl:*:first:col-span-2">
-        <LootTimelineChartSkeleton />
-        <LootTopNpcsChartSkeleton />
-      </StatsSectionColumns>
+      <LootStatsBreakdown isLoading />
       <StatsSectionColumns fill className="xl:grid-cols-2">
         <LootTopContributors isLoading />
         <LootTopItems isLoading />

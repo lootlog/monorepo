@@ -1,7 +1,5 @@
 import { formatPoints } from "../../utils/format-points";
-import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
 import { Badge } from "@lootlog/ui/components/badge";
-import { Trophy } from "lucide-react";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 import type { evaluateEventScoring } from "../../utils/scoring-applied-rules";
@@ -22,64 +20,55 @@ export function ScoringSimulatorResults({
   const isCapped = result.basePoints + result.bonusPoints > hardCapPoints;
 
   return (
-    <div className="bg-muted/20 p-3">
-      <SectionCardHeader
-        icon={Trophy}
-        title={t("events.scoring.simulator.results")}
-        className="mb-3"
-      />
-      <div className="flex items-baseline gap-4">
-        <div className="text-center">
-          <p className="text-2xs text-muted-foreground/60">
+    <section className="min-w-0">
+      <h3 className="mb-2 text-sm font-semibold">
+        {t("events.scoring.simulator.results")}
+      </h3>
+      <dl className="grid grid-cols-3 gap-3 wrap-anywhere">
+        <div>
+          <dt className="text-xs text-muted-foreground">
             {t("events.scoring.simulator.base")}
-          </p>
-          <p className="text-lg font-mono font-bold">
+          </dt>
+          <dd className="text-base font-semibold tabular-nums">
             {formatPoints(result.basePoints)}
-          </p>
+          </dd>
         </div>
-        <span className="text-muted-foreground/40 text-lg">+</span>
-        <div className="text-center">
-          <p className="text-2xs text-muted-foreground/60">
+        <div>
+          <dt className="text-xs text-muted-foreground">
             {t("events.scoring.simulator.bonus")}
-          </p>
-          <p
+          </dt>
+          <dd
             className={cn(
-              "text-lg font-mono font-bold",
+              "text-base font-semibold tabular-nums",
               SCORING_TONE_TEXT_CLASS.bonus,
             )}
           >
             {formatPoints(result.bonusPoints)}
-          </p>
+          </dd>
         </div>
-        <span className="text-muted-foreground/40 text-lg">=</span>
-        <div className="text-center">
-          <p className="text-2xs text-muted-foreground/60">
+        <div>
+          <dt className="text-xs text-muted-foreground">
             {t("events.scoring.simulator.total")}
-          </p>
-          <p
+          </dt>
+          <dd
             className={cn(
-              "text-xl font-mono font-bold",
+              "text-base font-semibold tabular-nums",
               isCapped && SCORING_TONE_TEXT_CLASS.adjusted,
             )}
           >
             {formatPoints(result.totalPoints)}
             {isCapped && (
-              <span
-                className={cn(
-                  "text-2xs font-normal ml-1",
-                  SCORING_TONE_TEXT_CLASS.adjusted,
-                )}
-              >
+              <span className="ml-1 text-xs font-normal">
                 {t("events.scoring.simulator.capped")}
               </span>
             )}
-          </p>
+          </dd>
         </div>
-      </div>
+      </dl>
 
       {result.appliedRules.length > 0 ? (
         <div className="mt-2 pt-2 border-t border-border/40">
-          <p className="text-2xs text-muted-foreground/60 mb-1">
+          <p className="text-xs text-muted-foreground mb-1">
             {t("events.scoring.simulator.firedRules")}:
           </p>
           <div className="flex flex-wrap gap-1">
@@ -92,7 +81,7 @@ export function ScoringSimulatorResults({
                   ]
                 }
                 size="sm"
-                className="font-normal"
+                className="h-auto min-h-5 max-w-full flex-wrap wrap-anywhere font-normal"
               >
                 {rule.ruleName ?? rule.ruleId}
                 {rule.actionType !== "ZERO_BASE" && (
@@ -109,10 +98,10 @@ export function ScoringSimulatorResults({
           </div>
         </div>
       ) : (
-        <p className="mt-2 pt-2 border-t border-border/40 text-2xs text-muted-foreground/50">
+        <p className="mt-2 pt-2 border-t border-border/40 text-xs text-muted-foreground">
           {t("events.scoring.simulator.noRulesFired")}
         </p>
       )}
-    </div>
+    </section>
   );
 }

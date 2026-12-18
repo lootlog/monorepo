@@ -1,3 +1,4 @@
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { FilterBar } from "@/components/common/filter-bar";
 import { InlineSearchFieldSkeleton } from "@/components/common/inline-search-field-skeleton";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
@@ -11,8 +12,6 @@ export const EventsPageSkeleton = () => (
       }
       search={<InlineSearchFieldSkeleton />}
     />
-    {Array.from({ length: 4 }, (_, index) => (
-      <EventListCardSkeleton key={index} />
-    ))}
+    <CardListSkeleton rows={4} card={<EventListCardSkeleton />} />
   </div>
 );
