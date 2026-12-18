@@ -1,14 +1,20 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-const COMPACT_SCHEDULE_MAX_WIDTH = 840;
+function getScheduleLayout(width: number) {
+  if (width < 840) return "compact";
 
-function shouldUseCompactSchedule(width: number): boolean {
-  return width < COMPACT_SCHEDULE_MAX_WIDTH;
+  if (width < 920) return "narrow";
+
+  if (width < 1120) return "regular";
+
+  return "wide";
 }
+
+export type ScheduleLayout = ReturnType<typeof getScheduleLayout>;
 
 export function useCompactScheduleLayout() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [isCompact, setIsCompact] = useState(true);
+  const [layout, setLayout] = useState<ScheduleLayout>("compact");
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- ResizeObserver that switches the schedule layout by container width
   useLayoutEffect(() => {
@@ -17,9 +23,7 @@ export function useCompactScheduleLayout() {
     if (!container) return;
 
     const updateLayout = () => {
-      setIsCompact(
-        shouldUseCompactSchedule(container.getBoundingClientRect().width),
-      );
+      setLayout(getScheduleLayout(container.getBoundingClientRect().width));
     };
 
     updateLayout();
@@ -36,5 +40,5 @@ export function useCompactScheduleLayout() {
     return () => resizeObserver.disconnect();
   }, []);
 
-  return { containerRef, isCompact };
+  return { containerRef, layout, isCompact: layout === "compact" } as const;
 }
