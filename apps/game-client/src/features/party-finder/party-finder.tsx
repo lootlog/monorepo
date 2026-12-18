@@ -14,7 +14,6 @@ import { useAccountOwnedReadyRoom } from "@/features/party-finder/hooks/use-read
 import { usePartyStore } from "@/store/party.store";
 import { useCancelPartyGathering } from "@/features/party-finder/hooks/use-cancel-party-gathering";
 import { useExtendPartyGathering } from "@/features/party-finder/hooks/use-extend-party-gathering";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { useTranslation } from "react-i18next";
 import { ReadyRoomParticipantsList } from "@/features/party-finder/components/ready-room-participants-list";
 import { useReadyRoomInvitations } from "@/features/party-finder/hooks/use-ready-room-invitations";
@@ -101,9 +100,7 @@ export const PartyFinder = () => {
           )}
           <ReadyRoomExpiry expiresAt={readyRoom.expiresAt} />
         </div>
-        <ScrollArea className="ll:flex-1">
-          <ReadyRoomParticipantsList room={readyRoom} />
-        </ScrollArea>
+        <ReadyRoomParticipantsList room={readyRoom} />
         <WindowFooter>
           {isOrganizerCharacter ? (
             <Button

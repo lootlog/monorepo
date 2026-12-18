@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "@/components/empty-state";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import type { HeroSightingRow } from "@/features/hero-sightings/hero-sighting-rows";
 import { HeroSightingItem } from "@/features/hero-sightings/components/hero-sighting-item";
 import type { HeroSightingMemberColors } from "@/features/hero-sightings/hooks/use-hero-sighting-member-colors";
@@ -35,18 +36,20 @@ export function HeroSightingsList({
   }
 
   return (
-    <ul className="ll:m-0 ll:list-none ll:p-0">
-      {rows.map((row) => (
-        <li key={row.key}>
-          <HeroSightingItem
-            row={row}
-            now={now}
-            userId={userId}
-            writableGuildIds={writableGuildIds}
-            memberColors={memberColors}
-          />
-        </li>
-      ))}
-    </ul>
+    <ScrollArea className="ll:h-full ll:w-full!">
+      <ul className="ll:m-0 ll:list-none ll:p-0">
+        {rows.map((row) => (
+          <li key={row.key}>
+            <HeroSightingItem
+              row={row}
+              now={now}
+              userId={userId}
+              writableGuildIds={writableGuildIds}
+              memberColors={memberColors}
+            />
+          </li>
+        ))}
+      </ul>
+    </ScrollArea>
   );
 }

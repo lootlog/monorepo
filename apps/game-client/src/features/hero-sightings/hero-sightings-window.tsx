@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { AsyncContent } from "@/components/async-content";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
 import { IconButton } from "@/components/ui/icon-button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { AddHeroSightingPanel } from "@/features/hero-sightings/components/add-hero-sighting-panel";
 import { HeroDetectionNotice } from "@/features/hero-sightings/components/hero-detection-notice";
 import { HeroSightingsList } from "@/features/hero-sightings/components/hero-sightings-list";
@@ -122,16 +121,14 @@ export const HeroSightingsWindow = ({ isOpen }: HeroSightingsWindowProps) => {
             onRetry={() => void query.refetch()}
             retryLabel={t("actions.retry", { ns: "common" })}
           >
-            <ScrollArea className="ll:h-full ll:w-full!">
-              <HeroSightingsList
-                rows={rows}
-                hasOlderOnly={hasOlderOnly}
-                now={now}
-                userId={userId}
-                writableGuildIds={writableGuildIds}
-                memberColors={memberColors}
-              />
-            </ScrollArea>
+            <HeroSightingsList
+              rows={rows}
+              hasOlderOnly={hasOlderOnly}
+              now={now}
+              userId={userId}
+              writableGuildIds={writableGuildIds}
+              memberColors={memberColors}
+            />
           </AsyncContent>
         </div>
         {addOpen ? (

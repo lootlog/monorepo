@@ -3,6 +3,7 @@ import {
   getListBingoBoardsQueryOptions,
   type BingoBoardSummaryResponseDto,
 } from "@lootlog/client/main";
+import { EmptyState } from "@/components/empty-state";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSelectedLootlogGuildId } from "@/hooks/use-selected-lootlog-guild";
@@ -75,12 +76,10 @@ export const BingoWindow = ({ isOpen }: BingoWindowProps) => {
       minWidth={320}
       minHeight={260}
     >
-      <ScrollArea className="ll:h-full ll:pr-1">
-        {emptyMessage ? (
-          <div className="ll:p-3 ll:text-center ll:text-xs ll:text-white/60">
-            {emptyMessage}
-          </div>
-        ) : (
+      {emptyMessage ? (
+        <EmptyState description={emptyMessage} />
+      ) : (
+        <ScrollArea className="ll:h-full ll:pr-1">
           <div className="ll:space-y-2 ll:p-1">
             {boards.length > 1 ? (
               <div className="ll:flex ll:flex-wrap ll:gap-1">
@@ -130,8 +129,8 @@ export const BingoWindow = ({ isOpen }: BingoWindowProps) => {
               </>
             ) : null}
           </div>
-        )}
-      </ScrollArea>
+        </ScrollArea>
+      )}
     </DraggableWindow>
   );
 };
