@@ -13,8 +13,9 @@
     "maxPlaceholder": "Do",
     "npcTypesLabel": "Typy potworów",
     "npcTypes": "Typy",
-    "npcTypesOnly": "Tylko",
-    "npcTypesOnlyLabel": "Pokaż tylko: {{type}}",
+    "npcTypesNone": "Brak typów",
+    "npcTypesHint": "Pokazuj na liście",
+    "npcTypesAll": "Wszystkie",
     "listsLabel": "Twoje listy timerów",
     "listsHint": "Kliknij, aby filtrować po liście. Prawy przycisk myszy pokazuje tylko tę listę.",
     "listsAll": "Wszystkie"

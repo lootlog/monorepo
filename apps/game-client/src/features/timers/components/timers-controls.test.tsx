@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { NpcType } from "@/api/npcs.api";
+import { TIMER_NPC_TYPES } from "../constants/timer-npc-types";
 import { getCharacterFilterKey } from "@/lib/character-filter-scope";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { useTimersStore } from "@/store/timers.store";
@@ -48,10 +49,17 @@ beforeEach(() => {
 
 afterEach(resetStore);
 
+const renderFilters = () =>
+  render(
+    <QueryClientProvider client={createTimerHttpFixture().queryClient}>
+      <TimersFilters filtersKey="guild-1" world="luvia" />
+    </QueryClientProvider>,
+  );
+
 describe("timers controls", () => {
   it("updates actual search, clamped level ranges, npc types, and color filters", async () => {
     const user = userEvent.setup();
-    render(<TimersFilters filtersKey="guild-1" world="luvia" />);
+    renderFilters();
     fireEvent.change(screen.getByPlaceholderText("Szukaj…"), {
       target: { value: "tan" },
     });
@@ -93,7 +101,7 @@ describe("timers controls", () => {
     ).toEqual(["red", "custom-1"]);
   });
 
-  it("selects only one npc type by right-click or its visible button and preserves the other filters", async () => {
+  it("selects only one npc type by right-click and restores all of them, preserving the other filters", async () => {
     const user = userEvent.setup();
     useTimersStore.getState().setTimersFilters(scopeKey, "guild-1", {
       ...useTimersStore.getState().timersFilters[filtersKey]!,
@@ -104,7 +112,7 @@ describe("timers controls", () => {
         NpcType.TITAN,
       ],
     });
-    render(<TimersFilters filtersKey="guild-1" world="luvia" />);
+    renderFilters();
     await user.click(screen.getByRole("button", { name: "Typy potworów" }));
     const button = await screen.findByRole("button", { name: "Elita II" });
     const event = createEvent.contextMenu(button);
@@ -117,12 +125,17 @@ describe("timers controls", () => {
       selectedColors: ["red"],
       selectedLists: [],
     });
-    await user.click(
-      screen.getByRole("button", { name: "Pokaż tylko: Tytan" }),
-    );
+    expect(
+      screen.getByRole("button", { name: "Typy potworów" }),
+    ).toHaveTextContent("E2");
+    await user.click(screen.getByRole("button", { name: "Wszystkie" }));
     expect(
       useTimersStore.getState().timersFilters[filtersKey]!.selectedNpcTypes,
-    ).toEqual([NpcType.TITAN]);
+    ).toEqual(TIMER_NPC_TYPES);
+    expect(screen.getByRole("button", { name: "Wszystkie" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Typy potworów" }),
+    ).toHaveTextContent("Typy");
   });
 
   it("switches to one player list, back to several and to all without touching the other filters", async () => {
@@ -133,7 +146,7 @@ describe("timers controls", () => {
         heroes: { id: "heroes", name: "Herosi", npcNames: ["Tanroth"] },
       },
     });
-    render(<TimersFilters filtersKey="guild-1" world="luvia" />);
+    renderFilters();
     await user.click(screen.getByRole("button", { name: "E2" }));
     const heroes = screen.getByRole("button", { name: "Herosi" });
     const event = createEvent.contextMenu(heroes);
