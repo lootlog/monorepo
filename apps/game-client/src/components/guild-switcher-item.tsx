@@ -36,7 +36,11 @@ export const GuildSwitcherItem: FC<GuildSwitcherItemProps> = ({
           tooltipLabel={guild.name}
           unreadLabel={unreadLabel}
         >
-          <GuildAvatar guild={guild} size="sm" />
+          <GuildAvatar
+            guild={guild}
+            size="sm"
+            className="ll:size-full ll:rounded-none"
+          />
         </GuildButton>
       </div>
     </ContextMenuTrigger>

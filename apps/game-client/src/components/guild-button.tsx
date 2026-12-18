@@ -43,7 +43,7 @@ export const GuildButton: FC<GuildButtonProps> = ({
         }
         aria-pressed={isSelected}
         className={cn(
-          "ll-custom-cursor-pointer ll:relative ll:flex ll:size-7 ll:shrink-0 ll:items-center ll:justify-center ll:overflow-visible ll:p-0",
+          "ll-custom-cursor-pointer ll:relative ll:flex ll:size-7 ll:mobile:size-10 ll:shrink-0 ll:items-center ll:justify-center ll:overflow-visible ll:p-0",
           STRIP_CLASS_NAME,
           isSelected && STRIP_SELECTED_CLASS_NAME,
         )}
