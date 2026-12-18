@@ -2,6 +2,7 @@ import type { UserFeedItem } from "@lootlog/protocol/feed";
 import {
   ACTIVITY_FEED_LOOT_AFTER_KILL_MS,
   activityFeedNpcCategory,
+  activityFeedNpcId,
   DEFAULT_ACTIVITY_FEED_SETTINGS,
   lootDistanceFromKill,
   type ActivityFeedSettings,
@@ -35,7 +36,7 @@ export const FEED_WINDOW_MS = 86_400_000;
 
 const occurrence = (item: FeedItem) => ({
   world: item.world,
-  npcId: item.npc?.id ?? Number.NaN,
+  npcId: item.npc ? activityFeedNpcId(item.npc) : Number.NaN,
   occurredAt: Date.parse(item.occurredAt),
 });
 

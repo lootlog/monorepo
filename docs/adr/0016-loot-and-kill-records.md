@@ -101,7 +101,7 @@ must keep consistent.
 ### User feed
 
 - **`kill_groups`** (`apps/api/src/users/user-feed.ts`): groups Organization kill fan-out by a hash of the complete `occurredAt` multiset, because kill creation assigns `occurredAt` once before fan-out and distinct kills in one minute must stay apart.
-- **`linked_loots`** (`apps/api/src/users/user-feed.ts`): joins each loot to the closest kill of its NPC within the Web feed's live window, expanding each loot to the kill minutes its window covers so the join stays an equality join.
+- **`linked_loots`** (`apps/api/src/users/user-feed.ts`): joins each loot to the closest kill of its NPC within the Web feed's live window, expanding each loot to the kill minutes its window covers so the join stays an equality join. A Colossus kill is counted under a hash of its name (`getKillNpcId`), not the runtime id its loot carries, so a Colossus loot joins its kill by the Colossus name; the Web feed compares the same identity through `activityFeedNpcId`.
 
 ### Year in review
 

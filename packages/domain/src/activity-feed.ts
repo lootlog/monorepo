@@ -1,5 +1,6 @@
 import { NpcTypeEnum, NpcTypeSchema } from "@lootlog/schema/npc-type";
 import { Option, Schema } from "effect";
+import { getKillNpcId } from "./npc-identity.js";
 
 export const ACTIVITY_FEED_NPC_CATEGORIES = [
   "ELITE2",
@@ -42,6 +43,13 @@ export const activityFeedNpcTypes = (
   Object.values(NpcTypeEnum).filter((type) =>
     categories.includes(CATEGORY_BY_NPC_TYPE[type]),
   );
+
+export const activityFeedNpcId = (npc: {
+  readonly id: number;
+  readonly name: string;
+  readonly type: string | null;
+}): number =>
+  getKillNpcId(npc, isNpcType(npc.type) ? npc.type : NpcTypeEnum.COMMON);
 
 export const ACTIVITY_FEED_LOOT_BEFORE_KILL_MS = 30_000;
 
