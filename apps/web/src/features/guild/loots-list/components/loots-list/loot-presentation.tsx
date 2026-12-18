@@ -30,7 +30,8 @@ export const LootPresentation = ({
   decorateItem?: DecorateLootItem;
   showWorld?: boolean;
 }) => {
-  const { itemsByPlayer, unassignedItems, sortedPlayers } = buildLootData(loot);
+  const { itemsByPlayer, unassignedItems, sortedPlayers, catchChances } =
+    buildLootData(loot);
 
   return (
     <>
@@ -49,6 +50,7 @@ export const LootPresentation = ({
         sortedPlayers={sortedPlayers}
         itemsByPlayer={itemsByPlayer}
         unassignedItems={unassignedItems}
+        catchChances={catchChances}
         watchContext={{ world: loot.world }}
         onShowPlayerLoots={onShowPlayerLoots}
         selectedPlayerNames={selectedPlayerNames}

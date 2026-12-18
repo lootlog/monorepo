@@ -5,16 +5,19 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { IdenticalItems } from "./group-identical-items";
 import { LootItemIdButton } from "./loot-item-id-button";
+import { formatCatchChance } from "./format-catch-chance";
 
 export const LootItemLine = ({
   entry: { item, hids },
   watchContext,
+  catchChance,
   showIdButton = true,
   action,
   className,
 }: {
   entry: IdenticalItems;
   watchContext: WatchedItemScope;
+  catchChance?: number;
   showIdButton?: boolean;
   action?: ReactNode;
   className?: string;
@@ -33,9 +36,17 @@ export const LootItemLine = ({
             </span>
           )}
         </p>
-        {item.lvl > 0 && (
+        {(item.lvl > 0 || catchChance !== undefined) && (
           <p className="mt-0.5 text-xs tabular-nums text-muted-foreground">
-            {t("common.levelShort", { level: item.lvl })}
+            {item.lvl > 0 && t("common.levelShort", { level: item.lvl })}
+            {item.lvl > 0 && catchChance !== undefined && " · "}
+            {catchChance !== undefined && (
+              <span title={t("loots.list.catchChanceHint")}>
+                {t("loots.list.catchChanceLabel", {
+                  chance: formatCatchChance(catchChance),
+                })}
+              </span>
+            )}
           </p>
         )}
       </div>

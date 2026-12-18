@@ -2,11 +2,13 @@ import { PlayerTile } from "@/components/tiles/player-tile";
 import { ItemStack, type DecorateLootItem } from "./item-stack";
 import { cn } from "cn";
 import type { Item, Loot } from "@/lib/loots/loot-types";
+import type { CatchChances } from "./build-loot-presentation";
 import type { WatchedItemScope } from "@/lib/user-notifications/watched-item-scope";
 
 export const LootPlayerWithItems = ({
   player,
   items,
+  catchChances,
   watchContext,
   onShowLoots,
   hasPlayerFilter,
@@ -16,6 +18,7 @@ export const LootPlayerWithItems = ({
 }: {
   player: Loot["players"][number];
   items: Item[];
+  catchChances: CatchChances;
   watchContext: WatchedItemScope;
   onShowLoots?: () => void;
   hasPlayerFilter: boolean;
@@ -43,6 +46,7 @@ export const LootPlayerWithItems = ({
       playerId={player.id}
       decorateItem={decorateItem}
       items={items}
+      catchChances={catchChances}
       watchContext={watchContext}
       selectedItemNames={selectedItemNames}
     />

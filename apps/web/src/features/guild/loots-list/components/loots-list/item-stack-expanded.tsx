@@ -4,11 +4,14 @@ import type { Item } from "@/lib/loots/loot-types";
 import * as m from "framer-motion/m";
 import { EASE_EMPHASIZED, MOTION_DURATION } from "@/lib/motion";
 import { createPortal } from "react-dom";
-import { Fragment, type FC } from "react";
+import type { FC } from "react";
 import type { DecorateLootItem } from "./item-stack";
+import type { CatchChances } from "./build-loot-presentation";
+import { ItemWithCatchChance } from "./item-with-catch-chance";
 
 type Props = {
   items: Item[];
+  catchChances: CatchChances;
   anchorRect: DOMRect;
   watchContext: WatchedItemScope;
   selectedItemNames: string[];
@@ -17,6 +20,7 @@ type Props = {
 
 export const ItemStackExpanded: FC<Props> = ({
   items,
+  catchChances,
   anchorRect,
   watchContext,
   selectedItemNames,
@@ -46,9 +50,12 @@ export const ItemStackExpanded: FC<Props> = ({
         );
 
         return (
-          <Fragment key={item.id}>
+          <ItemWithCatchChance
+            key={item.id}
+            chance={catchChances.get(item.hid)}
+          >
             {decorateItem ? decorateItem(item, tile) : tile}
-          </Fragment>
+          </ItemWithCatchChance>
         );
       })}
     </m.div>,

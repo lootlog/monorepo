@@ -204,6 +204,8 @@
     "endRias": "Królowa zadecydowała... to już wszystkie łupy.",
     "unassignedItems": "Przedmioty bez podziału",
     "obtainedBy": "Zdobyto przez:",
+    "catchChanceLabel": "Szansa na złapanie: {{chance}}",
+    "catchChanceHint": "Szansa zdobywcy, jeśli każdy w drużynie chciał ten przedmiot. Profesje, które mogą go założyć, mają pierwszeństwo dzięki „Chcę bardzo”.",
     "upgradeLevel": "Ulepszenie",
     "details": "Szczegóły",
     "worldLabel": "Świat",

@@ -1,7 +1,6 @@
-import { minBy } from "es-toolkit";
 import { hasItemStat } from "./item-stat.js";
 import { PRODUCT_LOCALE } from "./locale.js";
-import { getNpcTypeStrengthRank } from "./npc-type.js";
+import { strongestNpc } from "./npc-type.js";
 
 export type LootDrawItem = Readonly<{
   prof: readonly string[];
@@ -16,7 +15,7 @@ export const DEFAULT_LOOT_DRAW_EXCLUDED_NPC_TYPES = [
 ] as const;
 
 const lootNpcType = (npcs: readonly { type: string | null }[]) =>
-  minBy(npcs, ({ type }) => getNpcTypeStrengthRank(type))?.type ?? null;
+  strongestNpc(npcs)?.type ?? null;
 
 export const isLootDrawItem = (
   loot: { npcs: readonly { type: string | null }[] },

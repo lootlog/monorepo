@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Item } from "@/lib/loots/loot-types";
 import type { LootRosterPlayer } from "./build-loot-roster";
+import type { CatchChances } from "./build-loot-presentation";
 import { formatRosterPlayerDetail } from "./format-roster-player-detail";
 import { groupIdenticalItems } from "./group-identical-items";
 import { LootItemLine } from "./loot-item-line";
@@ -13,12 +14,14 @@ import { LootItemLine } from "./loot-item-line";
 export const LootRecipientRow = ({
   player,
   watchContext,
+  catchChances,
   onShowLoots,
   muted = false,
   renderItemAction,
 }: {
   player: LootRosterPlayer;
   watchContext: WatchedItemScope;
+  catchChances?: CatchChances;
   onShowLoots?: () => void;
   muted?: boolean;
   renderItemAction?: (item: Item) => ReactNode;
@@ -60,6 +63,7 @@ export const LootRecipientRow = ({
                 key={entry.item.hid}
                 entry={entry}
                 watchContext={watchContext}
+                catchChance={catchChances?.get(entry.item.hid)}
                 action={renderItemAction?.(entry.item)}
               />
             ))}

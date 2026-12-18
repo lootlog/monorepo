@@ -2,6 +2,7 @@ import { capturesMapPlayers } from "@lootlog/domain/loot-draw";
 import type { Item, Loot } from "@/lib/loots/loot-types";
 import {
   buildLootData,
+  type CatchChances,
   type LootPresentationData,
 } from "./build-loot-presentation";
 
@@ -20,6 +21,7 @@ export type LootRoster = {
   recipients: LootRosterPlayer[];
   unassignedItems: Item[];
   bystanders: LootRosterPlayer[];
+  catchChances: CatchChances;
   isSnapshotUnavailable: boolean;
 };
 
@@ -33,7 +35,8 @@ const expectsSnapshot = (loot: LootRosterInput) =>
   });
 
 export const buildLootRoster = (loot: LootRosterInput): LootRoster => {
-  const { sortedPlayers, itemsByPlayer, unassignedItems } = buildLootData(loot);
+  const { sortedPlayers, itemsByPlayer, unassignedItems, catchChances } =
+    buildLootData(loot);
 
   const recipients = sortedPlayers.map<LootRosterPlayer>((player) => ({
     key: `recipient:${player.id}`,
@@ -71,6 +74,7 @@ export const buildLootRoster = (loot: LootRosterInput): LootRoster => {
     recipients,
     unassignedItems,
     bystanders,
+    catchChances,
     isSnapshotUnavailable: snapshot.length === 0 && expectsSnapshot(loot),
   };
 };

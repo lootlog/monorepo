@@ -36,6 +36,7 @@
     "./item-upgrade-cost": "./src/item-upgrade-cost.ts",
     "./item-upgrade-link": "./src/item-upgrade-link.ts",
     "./loot-acceptance": "./src/loot-acceptance.ts",
+    "./loot-catch-chance": "./src/loot-catch-chance.ts",
     "./loot-draw": "./src/loot-draw.ts",
     "./loot-rolls": "./src/loot-rolls.ts",
     "./manual-timers": "./src/manual-timers.ts",

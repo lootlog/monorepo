@@ -1,6 +1,6 @@
 import { LootPlayerWithItems } from "./loot-player-with-items";
 import { LootUnassignedItems } from "./loot-unassigned-items";
-import type { ItemsByPlayer } from "./build-loot-presentation";
+import type { CatchChances, ItemsByPlayer } from "./build-loot-presentation";
 import type { Loot, Item } from "@/lib/loots/loot-types";
 import type { WatchedItemScope } from "@/lib/user-notifications/watched-item-scope";
 import type { DecorateLootItem } from "./item-stack";
@@ -12,6 +12,7 @@ export const LootContent = ({
   sortedPlayers,
   itemsByPlayer,
   unassignedItems,
+  catchChances,
   watchContext,
   onShowPlayerLoots,
   selectedPlayerNames,
@@ -21,6 +22,7 @@ export const LootContent = ({
   sortedPlayers: Loot["players"];
   itemsByPlayer: ItemsByPlayer;
   unassignedItems: Item[];
+  catchChances: CatchChances;
   watchContext: WatchedItemScope;
   onShowPlayerLoots?: (playerName: string) => void;
   selectedPlayerNames: string[];
@@ -42,6 +44,7 @@ export const LootContent = ({
             key={player.id}
             player={player}
             items={itemsByPlayer[player.id] || []}
+            catchChances={catchChances}
             watchContext={watchContext}
             onShowLoots={
               onShowPlayerLoots
