@@ -16672,6 +16672,9 @@ components:
             - crown
             - wings
             - hearts
+            - koi
+            - shadowcat
+            - nightbloom
             - sovereign
             - seraph
             - eclipse
@@ -16745,6 +16748,9 @@ components:
                 - crown
                 - wings
                 - hearts
+                - koi
+                - shadowcat
+                - nightbloom
                 - sovereign
                 - seraph
                 - eclipse

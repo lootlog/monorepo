@@ -23,6 +23,9 @@ type AuraFx =
   | "haki"
   | "halo"
   | "dragon"
+  | "nightbloom"
+  | "shadowcat"
+  | "koi"
   | "fire-dragon"
   | "crown"
   | "wings"
@@ -113,6 +116,9 @@ export type TipDeco =
   | "sand"
   | "skull-corners"
   | "waves"
+  | "nightbloom"
+  | "shadowcat"
+  | "koi"
   | "sigils"
   | "curtain"
   | "cracks"
@@ -149,7 +155,8 @@ export interface AuraPreset {
   ground?: { style: GroundStyle; color: string; alpha: number };
   emitters: readonly EmitterSpec[];
   fx: readonly AuraFx[];
-  burst: BurstKind;
+  burst: BurstKind | null;
+  cycle?: number;
   tip: TipDeco;
   wind?: number;
   tipEmitters?: readonly EmitterSpec[];

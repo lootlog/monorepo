@@ -1,6 +1,5 @@
-import { sprite } from "../decor";
 import { mulberry32, rgba, type Rgb } from "../math";
-import { pixelLine } from "../paint";
+import { pixelLine, sprite } from "../paint";
 import { scatter, wash } from "../sky";
 import { span, type AuraKit } from "./kit";
 

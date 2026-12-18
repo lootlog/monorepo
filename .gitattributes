@@ -108,3 +108,6 @@ apps/api/src/notifications/delivery/notifications-events.handler.ts size-limit-e
 
 # Discord command messages form one Polish translation namespace shared by all commands.
 apps/discord-bot/src/commands/command-messages.ts size-limit-exempt
+
+# Aura owns one frame lifecycle with shared timing, particle state and layer snapshots.
+apps/game-client/src/features/character-auras/engine/render.ts size-limit-exempt

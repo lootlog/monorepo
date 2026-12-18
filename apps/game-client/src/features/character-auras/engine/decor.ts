@@ -8,10 +8,14 @@ import {
   pixelLine,
   plot,
   RUNES,
+  sprite,
 } from "./paint";
 import { drawTipClock, drawTipGear } from "./chrono";
 import { drawTipPlanet, drawTipStars } from "./cosmos";
-import { drawClouds } from "./dragon";
+import { drawTipKoi, drawWaves } from "./koi";
+import { drawTipNightbloom } from "./nightbloom";
+import { drawTipCat } from "./shadowcat";
+import { drawTipClouds } from "./dragon";
 import { drawTipBrackets, drawTipRain } from "./glitch";
 import { drawTipSnow } from "./winter";
 import type { TipDeco } from "./presets/preset";
@@ -32,26 +36,6 @@ export interface Box {
   y: number;
   w: number;
   h: number;
-}
-
-export function sprite(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  rows: readonly string[],
-  colors: Record<string, Rgb>,
-  alpha: number,
-): void {
-  const left = Math.round(x - (rows[0]?.length ?? 0) / 2);
-  const top = Math.round(y - rows.length / 2);
-
-  for (const [dy, row] of rows.entries()) {
-    for (let dx = 0; dx < row.length; dx++) {
-      const color = colors[row.charAt(dx)];
-
-      if (color) plot(ctx, left + dx, top + dy, color, alpha);
-    }
-  }
 }
 
 const SKULL = [" ### ", "#####", "#o#o#", " ### ", " # # "];
@@ -505,16 +489,6 @@ function drawSkullCorners({ b, corners, mid, a }: TipFrame): void {
   }
 }
 
-function drawWaves({ b, L, R, B, light, mid, dark, a }: TipFrame): void {
-  for (let x = L - 2; x <= R + 2; x++) {
-    const phase = x * 0.3 - b.time * 4;
-    const y = Math.round(B + 3 + Math.sin(phase) * 1.6);
-    plot(b.lit(), x, y, Math.sin(phase) < -0.7 ? [255, 255, 255] : light, a);
-    plot(b.lit(), x, y + 1, mid, a * 0.8);
-    plot(b.lit(), x, y + 2, dark, a * 0.5);
-  }
-}
-
 function drawSigils({ b, L, T, W, H, R, B, light, mid, a }: TipFrame): void {
   const perimeter = 2 * (W + H);
 
@@ -633,11 +607,6 @@ function drawTipHearts({ b, corners, light, mid, a }: TipFrame): void {
   }
 }
 
-function drawTipClouds({ b, L, R, B }: TipFrame): void {
-  drawClouds(b, L + 8, B + 3, 9);
-  drawClouds(b, R - 8, B + 3, 9);
-}
-
 function drawTipCurtain({ b, L, T, W, boost }: TipFrame): void {
   drawCurtain(b, L + W / 2, T - 24, W / 2 + 6, 26, boost);
 }
@@ -659,6 +628,9 @@ const TIP_DECO_PAINTERS: Record<
   blossoms: [{ front: true, draw: drawBlossoms }],
   sand: [{ front: true, draw: drawSand }],
   "skull-corners": [{ front: true, draw: drawSkullCorners }],
+  koi: [{ front: true, draw: drawTipKoi }],
+  nightbloom: [{ front: true, draw: drawTipNightbloom }],
+  shadowcat: [{ front: true, draw: drawTipCat }],
   waves: [{ front: true, draw: drawWaves }],
   sigils: [{ front: true, draw: drawSigils }],
   curtain: [{ front: false, draw: drawTipCurtain }],

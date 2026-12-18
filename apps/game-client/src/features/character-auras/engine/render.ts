@@ -101,6 +101,9 @@ import {
 } from "./glitch";
 import { drawDominion } from "./absolute";
 import { drawPowerFire, drawPowerStreaks, POWER_RELEASE } from "./ascend";
+import { drawNightbloom } from "./nightbloom";
+import { drawShadowCat } from "./shadowcat";
+import { drawKoi } from "./koi";
 import { KITS } from "./kits/registry";
 import { MAP_EFFECTS } from "./map-effects";
 import type { MapScene } from "./sky";
@@ -215,7 +218,7 @@ export class Aura {
   constructor(
     id: CharacterAuraId,
     seed = Math.floor(Math.random() * 1e9),
-    phase = 0,
+    private readonly phase = 0,
   ) {
     this.carry = clamp(phase, 0, 1) * TICK;
     this.rng = mulberry32(seed);
@@ -262,9 +265,12 @@ export class Aura {
         top: place.y + bounds.y,
         half: bounds.w / 2,
         burst:
-          this.burst < 0
+          this.burst < 0 || !this.preset.burst
             ? -1
-            : Math.min(1, this.burst + this.carry / this.burstLength()),
+            : Math.min(
+                1,
+                this.burst + this.carry / this.burstLength(this.preset.burst),
+              ),
         light,
         mid,
         dark,
@@ -459,7 +465,7 @@ export class Aura {
   }
 
   private get roaring(): boolean {
-    return this.burst >= 0 && this.burstKind === "roar";
+    return this.burst >= 0 && this.preset.burst === "roar";
   }
 
   private stepDragon(
@@ -1082,7 +1088,7 @@ export class Aura {
     return {
       lit: () => this.lit,
       dim: () => this.useDim(),
-      time: this.time,
+      time: this.time + this.phase * (this.preset.cycle ?? 0),
       tick: this.tick,
       tones: this.rgb.tones,
       palette: this.rgb.particles,
@@ -1114,6 +1120,12 @@ export class Aura {
     }
 
     const fx = this.preset.fx;
+
+    if (fx.includes("nightbloom")) drawNightbloom(b, place, front);
+
+    if (front && fx.includes("shadowcat")) drawShadowCat(b, place);
+
+    if (fx.includes("koi")) drawKoi(b, place, front);
 
     if (fx.includes("curtain") && !front)
       drawCurtain(
@@ -1151,18 +1163,14 @@ export class Aura {
     }
   }
 
-  private burstLength(): number {
+  private burstLength(kind: BurstKind): number {
     const { kit } = this.preset;
 
-    return kit ? KITS[kit].burst.length : BURST_DURATION[this.burstKind];
-  }
-
-  private get burstKind(): BurstKind {
-    return this.preset.burst;
+    return kit ? KITS[kit].burst.length : BURST_DURATION[kind];
   }
 
   private burstSwell(kind: BurstKind): number {
-    if (this.burst < 0 || this.burstKind !== kind) return 0;
+    if (this.burst < 0 || this.preset.burst !== kind) return 0;
 
     return Math.sin(Math.PI * clamp(this.burst, 0, 1));
   }
@@ -1172,7 +1180,9 @@ export class Aura {
     frame: SpawnFrame,
     intensity: number,
   ): void {
-    const kind = this.burstKind;
+    const kind = this.preset.burst;
+
+    if (!kind) return;
     const k = clamp(intensity, 0.5, 1.5);
 
     if (this.burst >= 0) {
@@ -1196,7 +1206,7 @@ export class Aura {
     k: number,
   ): void {
     const before = this.burst;
-    this.burst += TICK / this.burstLength();
+    this.burst += TICK / this.burstLength(kind);
     const crossed = (at: number) => before < at && this.burst >= at;
 
     if (kind === "bloodrain" && this.burst < 0.8) {
@@ -1918,7 +1928,7 @@ export class Aura {
   }
 
   private drawBurst(b: Brush, place: AuraPlacement, front: boolean): void {
-    if (this.burst < 0) return;
+    if (this.burst < 0 || !this.preset.burst) return;
     const intensity = b.intensity;
     const t = clamp(this.burst, 0, 1);
     const { bounds } = place.silhouette;
@@ -1929,13 +1939,13 @@ export class Aura {
     if (
       !place.ground &&
       front &&
-      (this.burstKind === "descend" ||
-        this.burstKind === "implode" ||
-        this.burstKind === "ascend")
+      (this.preset.burst === "descend" ||
+        this.preset.burst === "implode" ||
+        this.preset.burst === "ascend")
     )
       return;
 
-    if (this.burstKind === "roar") {
+    if (this.preset.burst === "roar") {
       this.drawRoar(place, front, t, light, intensity);
 
       return;
@@ -1943,11 +1953,11 @@ export class Aura {
 
     if (
       this.preset.tier === "mythic" &&
-      (this.burstKind === "conqueror" || this.burstKind === "quake")
+      (this.preset.burst === "conqueror" || this.preset.burst === "quake")
     )
       return;
 
-    drawBurstScene(this.burstKind, b, {
+    drawBurstScene(this.preset.burst, b, {
       place,
       intensity,
       front,

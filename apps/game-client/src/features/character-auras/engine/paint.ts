@@ -145,6 +145,47 @@ export function bindLightPixels(
   else lightPixels.delete(ctx);
 }
 
+export function sprite(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  rows: readonly string[],
+  colors: Record<string, Rgb>,
+  alpha: number,
+): void {
+  const left = Math.round(x - (rows[0]?.length ?? 0) / 2);
+  const top = Math.round(y - rows.length / 2);
+
+  for (const [dy, row] of rows.entries()) {
+    for (let dx = 0; dx < row.length; dx++) {
+      const color = colors[row.charAt(dx)];
+
+      if (color) plot(ctx, left + dx, top + dy, color, alpha);
+    }
+  }
+}
+
+export function spritePose(
+  rows: readonly string[],
+  colors: Record<string, Rgb>,
+) {
+  let image: HTMLCanvasElement | undefined;
+
+  return (ctx: CanvasRenderingContext2D, x: number, bottom: number) => {
+    if (!image) {
+      const width = rows[0]?.length ?? 0;
+      image = createCanvas(width, rows.length);
+      sprite(context2d(image), width / 2, rows.length / 2, rows, colors, 1);
+    }
+
+    ctx.drawImage(
+      image,
+      x - Math.floor(image.width / 2),
+      bottom - image.height,
+    );
+  };
+}
+
 export function plot(
   ctx: CanvasRenderingContext2D,
   x: number,

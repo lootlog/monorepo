@@ -1,6 +1,5 @@
-import { sprite } from "../decor";
 import { ramp, rgba, type Rgb } from "../math";
-import { pixelGlint } from "../paint";
+import { pixelGlint, sprite } from "../paint";
 import { context2d, createCanvas } from "../silhouette";
 import { wash, wrap } from "../sky";
 import { span, type AuraKit } from "./kit";
