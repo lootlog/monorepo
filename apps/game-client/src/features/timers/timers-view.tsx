@@ -208,7 +208,7 @@ export const TimersView = ({ isOpen, isUnderBag }: TimersViewProps) => {
     return (
       <UnderBagTimers>
         {actions && (
-          <div className="ll:grid ll:h-6 ll:shrink-0 ll:grid-cols-[1fr_auto_1fr] ll:items-center ll:gap-1 ll:px-0.5">
+          <div className="ll:-mt-1 ll:grid ll:h-7 ll:shrink-0 ll:grid-cols-[1fr_auto_1fr] ll:items-center ll:gap-1">
             <div className="ll:flex ll:items-center ll:justify-self-start">
               {actions}
             </div>
