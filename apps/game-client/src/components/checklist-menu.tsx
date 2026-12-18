@@ -10,19 +10,13 @@ type ChecklistMenuItem<Value extends string> = {
   trailing?: ReactNode;
 };
 
-type ChecklistMenuOnlyAction<Value extends string> = {
-  getLabel: (itemLabel: string) => string;
-  onSelect: (value: Value) => void;
-  text: string;
-};
-
 type ChecklistMenuProps<Value extends string> = {
   "aria-label": string;
   className?: string;
   dimUnselected?: boolean;
   items: readonly ChecklistMenuItem<Value>[];
   onToggle: (value: Value) => void;
-  only?: ChecklistMenuOnlyAction<Value>;
+  onSelectOnly?: (value: Value) => void;
   selected: ReadonlySet<Value>;
 };
 
@@ -35,7 +29,7 @@ export const ChecklistMenu = <Value extends string>({
   className,
   dimUnselected = true,
   items,
-  only,
+  onSelectOnly,
   onToggle,
   selected,
 }: ChecklistMenuProps<Value>) => {
@@ -91,10 +85,10 @@ export const ChecklistMenu = <Value extends string>({
               )}
               onClick={() => onToggle(item.value)}
               onContextMenu={
-                only
+                onSelectOnly
                   ? (event) => {
                       event.preventDefault();
-                      only.onSelect(item.value);
+                      onSelectOnly(item.value);
                     }
                   : undefined
               }
@@ -120,17 +114,6 @@ export const ChecklistMenu = <Value extends string>({
                 />
               ) : null}
             </Button>
-            {only ? (
-              <Button
-                size="xs"
-                variant="menu"
-                aria-label={only.getLabel(item.label)}
-                className="ll:shrink-0 ll:px-2 ll:text-[11px] ll:font-medium ll:text-muted-foreground ll:hover:text-foreground"
-                onClick={() => only.onSelect(item.value)}
-              >
-                {only.text}
-              </Button>
-            ) : null}
           </div>
         );
       })}

@@ -6,6 +6,7 @@ import { RawEventForm } from "./raw-event-form";
 import { SandboxLogList } from "./sandbox-log-list";
 import { SessionStatus } from "./session-status";
 import { TimerStatesPreview } from "./timer-states-preview";
+import { TimerTypeFilterPreview } from "./timer-type-filter-preview";
 
 const WINDOW_SHORTCUTS: readonly WindowId[] = [
   "settings",
@@ -46,6 +47,10 @@ export function SandboxPanel({
 
   const [timerStatesOpen, setTimerStatesOpen] = useState(() =>
     new URLSearchParams(window.location.search).has("timer-states"),
+  );
+
+  const [timerTypeFilterOpen, setTimerTypeFilterOpen] = useState(() =>
+    new URLSearchParams(window.location.search).has("timer-type-filter"),
   );
 
   if (!open) {
@@ -112,11 +117,21 @@ export function SandboxPanel({
           >
             Timer map states
           </button>
+          <button
+            type="button"
+            onClick={() => setTimerTypeFilterOpen((current) => !current)}
+          >
+            Timer type filter
+          </button>
         </div>
       </section>
 
       {timerStatesOpen && (
         <TimerStatesPreview onClose={() => setTimerStatesOpen(false)} />
+      )}
+
+      {timerTypeFilterOpen && (
+        <TimerTypeFilterPreview onClose={() => setTimerTypeFilterOpen(false)} />
       )}
 
       {SCENARIO_GROUPS.map((group) => (

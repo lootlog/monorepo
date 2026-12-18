@@ -185,3 +185,14 @@ body:has(.sbx-panel) .sandbox-game {
   min-width: 0;
   outline: none;
 }
+
+.sbx-preview-filter {
+  margin-bottom: 10px;
+}
+
+.sbx-preview-filter > h3 {
+  margin: 0 0 3px;
+  font-size: 11px;
+  font-weight: 400;
+  color: #71717a;
+}
