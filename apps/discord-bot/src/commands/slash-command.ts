@@ -28,6 +28,9 @@ export interface CommandOptions {
 }
 
 export interface CommandInvocation {
+  readonly fetchMemberIds: (
+    ids: readonly string[],
+  ) => Effect.Effect<ReadonlySet<string>, CommandFailure>;
   readonly guildId: string;
   readonly channelId?: string;
   readonly discordId: string;

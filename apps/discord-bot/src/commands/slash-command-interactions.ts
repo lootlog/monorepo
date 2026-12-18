@@ -9,7 +9,7 @@ import {
   type StringSelectMenuInteraction,
   type UserContextMenuCommandInteraction,
 } from "discord.js";
-import { Effect } from "effect";
+import { Array as Arr, Effect } from "effect";
 import type { LiveBoards } from "#src/bot/live-boards.service";
 import { FAILURE_MESSAGES, UNKNOWN_COMMAND } from "./command-messages.js";
 import { bingoCommand, bingoTileComponentHandler } from "./bingo-commands.js";
@@ -34,7 +34,7 @@ import {
   createLiveBoardRefreshHandler,
 } from "./live-board-commands.js";
 import { cardCommand, itemCommand, lootsCommand } from "./loot-commands.js";
-import type { CommandFailure } from "./lootlog-client.js";
+import { CommandFailure } from "./lootlog-client.js";
 import { lootlogCommand } from "./lootlog-command.js";
 import { onlineCommand } from "./online-command.js";
 import {
@@ -220,12 +220,33 @@ const answerAutocomplete = (
   );
 };
 
+const DISCORD_MEMBER_BATCH_SIZE = 100;
+
 const commandInvocation = (
   interaction:
     | ChatInputCommandInteraction<"cached" | "raw">
     | AutocompleteInteraction<"cached" | "raw">,
   user: (name: string) => string | null,
 ): CommandInvocation => ({
+  fetchMemberIds: (ids) =>
+    Effect.gen(function* () {
+      const guild = interaction.guild;
+
+      if (!guild) return yield* new CommandFailure({ reason: "unavailable" });
+
+      const present = new Set<string>();
+
+      for (const user of Arr.chunksOf(ids, DISCORD_MEMBER_BATCH_SIZE)) {
+        const members = yield* Effect.tryPromise({
+          try: () => guild.members.fetch({ user, time: 10_000 }),
+          catch: () => new CommandFailure({ reason: "unavailable" }),
+        });
+
+        for (const id of members.keys()) present.add(id);
+      }
+
+      return present;
+    }),
   guildId: interaction.guildId,
   channelId: interaction.channelId,
   discordId: interaction.user.id,

@@ -389,10 +389,17 @@ const invoke = (
     readonly subcommand?: string;
     readonly strings?: Readonly<Record<string, string>>;
     readonly booleans?: Readonly<Record<string, boolean>>;
+    readonly currentMembers?: readonly string[];
     readonly users?: Readonly<Record<string, string>>;
   } = {},
 ): Promise<CommandReply> => {
   const invocation: CommandInvocation = {
+    fetchMemberIds: (ids) =>
+      Effect.succeed(
+        new Set(
+          ids.filter((id) => options.currentMembers?.includes(id) ?? true),
+        ),
+      ),
     guildId,
     discordId,
     appPermissions: 0n,
@@ -1100,6 +1107,13 @@ describe("slash commands", () => {
     expect(body).not.toContain("Szczesciarz");
     expect(body.indexOf("Susza")).toBeLessThan(body.indexOf(`<@${discordId}>`));
     expect(body).toContain("650");
+
+    const afterRemoval = await invoke("pechowiec", {
+      currentMembers: [discordId],
+    });
+
+    expect(description(afterRemoval)).not.toContain("Susza");
+    expect(description(afterRemoval)).toContain(`<@${discordId}>`);
   });
 
   it("scores /pojedynek across kills, legendaries, heroics, and luck while rejecting self-duels", async () => {
@@ -1164,19 +1178,29 @@ describe("slash commands", () => {
       booleans: { publiczne: true },
     });
 
+    const removed = await invoke("pojedynek", {
+      users: { gracz: "discord-2" },
+      currentMembers: [discordId],
+      booleans: { publiczne: true },
+    });
+
+    expect(removed.pings).toBeUndefined();
+    expect(removed.embeds).toBeUndefined();
+
     expect(duelReply.pings).toEqual(["discord-2"]);
     expect(description(duelReply)).toContain("**3 : 1**");
-    expect(description(duelReply)).toContain("Alfa");
-    expect(
-      duelReply.embeds?.[0]?.data.fields?.some((field) =>
-        field.value.includes("Miecz Potegi"),
-      ),
-    ).toBe(true);
+    const fields = duelReply.embeds?.[0]?.data.fields;
+    const alfa = fields?.find((field) => field.name.includes("Alfa"));
+    const beta = fields?.find((field) => field.name.includes("Beta"));
+
+    expect(alfa?.value).toContain("Miecz Potegi");
+    expect(beta?.value).toContain("300");
+    expect(beta?.value).not.toContain("Miecz Potegi");
   });
 
   it("picks /noob-dnia deterministically per Warsaw calendar day regardless of member order", async () => {
     const membersA = [
-      { id: 1, userId: "discord-1", name: "Aria", avatar: "av1", color: null },
+      { id: 1, userId: "discord-4", name: "Aria", avatar: "av1", color: null },
       { id: 2, userId: "discord-2", name: "Borys", avatar: "av2", color: null },
       { id: 3, userId: "discord-3", name: "Cezar", avatar: "av3", color: null },
     ];
@@ -1197,6 +1221,17 @@ describe("slash commands", () => {
     const second = await invoke("noob-dnia");
 
     expect(description(first)).toBe(description(second));
+
+    const afterRemoval = await invoke("noob-dnia", {
+      currentMembers: ["discord-3"],
+      booleans: { publiczne: true },
+    });
+
+    expect(afterRemoval.pings).toEqual(["discord-3"]);
+    expect(description(afterRemoval)).toContain("<@discord-3>");
+
+    const empty = await invoke("noob-dnia", { currentMembers: [] });
+    expect(description(empty)).toBe(COMMAND_TEXT.noobOfTheDay.empty);
     expect(first.embeds?.[0]?.data.title).toContain("01.12.2026");
 
     setSystemTime(new Date("2026-12-02T12:00:00.000Z"));
